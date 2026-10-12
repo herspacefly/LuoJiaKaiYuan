@@ -1,0 +1,24 @@
+{
+  "name": "luojia-open-workbench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "overrides": { "dompurify": "3.4.16" },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
+    "api:types": "openapi-typescript openapi.json -o src/api-schema.d.ts",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "react": "^19.3.0", "react-dom": "^19.3.0", "react-router-dom": "^7.9.0",
+    "@tanstack/react-query": "^5.90.0", "@monaco-editor/react": "^4.7.0", "monaco-editor": "^0.57.0",
+    "lucide-react": "^0.545.0", "recharts": "^3.3.0", "react-markdown": "^10.1.0",
+    "tailwindcss": "^4.1.0", "@tailwindcss/vite": "^4.1.0"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.0", "@types/react": "^19.2.0", "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.0.0", "vite": "^8.3.4", "@playwright/test": "^1.56.0", "openapi-typescript": "^7.10.0"
+  }
+}
