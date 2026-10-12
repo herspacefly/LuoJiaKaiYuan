@@ -3,7 +3,7 @@ import { AlertCircle, ArrowUpRight, Check, Loader2, X, FolderOpen } from 'lucide
 import { useRefresh } from './api'
 
 export const roles: Record<string, string> = { admin: '管理员', teacher: '教师', ta: '助教', student: '学生' }
-export const statuses: Record<string, string> = { awaiting_review: '待人工复核', approved: '已确认达标', graded: '已人工评分', revision_requested: '待修改', pending: '等待处理', running: '分析中', completed: '已完成', failed: '失败', suggested_pass: '建议达标', suspected_issue: '疑似未达标', uncertain: '无法判定' }
+export const statuses: Record<string, string> = { awaiting_review: '待人工复核', approved: '已确认达标', graded: '已人工评分', revision_requested: '待修改', pending: '等待处理', running: '处理中', completed: '已完成', failed: '失败', suggested_pass: '建议达标', suspected_issue: '疑似未达标', uncertain: '无法判定' }
 export const languages: Record<string, string> = { python: 'Python', c: 'C', cpp: 'C++', java: 'Java', javascript: 'JavaScript', typescript: 'TypeScript' }
 export function date(value?: string | null) { return value ? new Date(value).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '未设截止时间' }
 export function Badge({ value }: { value: string }) { return <span className={'badge ' + value}>{statuses[value] || value}</span> }
@@ -53,6 +53,16 @@ export function Modal({ title, children, onClose }: { title: string; children: R
 export function FormDialog({ title, fields, initial = {}, submitLabel = '保存', onSubmit, onClose }: { title: string; fields: Field[]; initial?: FormValues; submitLabel?: string; onSubmit: (values: FormValues) => Promise<unknown>; onClose: () => void }) {
   const [values, setValues] = useState<FormValues>(() => Object.fromEntries(fields.map(f => [f.name, initial[f.name] ?? (f.type === 'checkbox' ? false : f.type === 'select' ? f.options?.[0]?.value ?? '' : '')])))
   const [busy, setBusy] = useState(false), [error, setError] = useState('')
+  useEffect(() => {
+    setValues(previous => {
+      let next = previous
+      for (const field of fields) {
+        if (field.type === 'select' && previous[field.name] === '' && field.options?.length && field.options[0].value !== '')
+          next = { ...next, [field.name]: field.options[0].value }
+      }
+      return next
+    })
+  }, [fields])
   return <Modal title={title} onClose={onClose}><form onSubmit={async e => { e.preventDefault(); setBusy(true); setError(''); try { await onSubmit(values); onClose() } catch (e) { setError(e instanceof Error ? e.message : '保存失败') } finally { setBusy(false) } }}>
     <div className="form-fields">{fields.map(f => <label key={f.name} className={f.type === 'checkbox' ? 'checkbox-field' : 'field'}><span>{f.label}{f.required !== false && f.type !== 'checkbox' && <i> *</i>}</span>{f.type === 'textarea' ? <textarea required={f.required !== false} value={String(values[f.name])} onChange={e => setValues({ ...values, [f.name]: e.target.value })} rows={4} /> : f.type === 'select' ? <select value={String(values[f.name])} onChange={e => setValues({ ...values, [f.name]: f.numeric ? Number(e.target.value) : e.target.value })}>{f.options?.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select> : f.type === 'checkbox' ? <input type="checkbox" checked={Boolean(values[f.name])} onChange={e => setValues({ ...values, [f.name]: e.target.checked })} /> : <input type={f.type || 'text'} min={f.min} max={f.max} step={f.type === 'number' ? 'any' : undefined} required={f.required !== false} value={String(values[f.name])} onChange={e => setValues({ ...values, [f.name]: f.type === 'number' ? Number(e.target.value) : e.target.value })} />}{f.hint && <small>{f.hint}</small>}</label>)}</div>
     {error && <ErrorBox error={error} />}<div className="modal-footer"><button type="button" className="button secondary" onClick={onClose}>取消</button><button className="button" disabled={busy}>{busy && <Loader2 size={16} className="spin" />}{submitLabel}</button></div>

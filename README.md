@@ -1,6 +1,6 @@
 # 珞珈开源
 
-中文校园代码协作学习平台 MVP。学生完成课程任务、编辑和提交真实 Git 仓库，教师与助教复核指定版本的作业，项目负责人主动发布校内作品。提供陪读、批改、诚信与规范四类助手及教学看板。
+中文校园代码协作学习平台 MVP。学生完成课程任务、编辑和提交真实 Git 仓库，教师与助教复核指定版本的作业，学生在每份作业的独立私有工作区完成任务，负责人主动发布独立开源作品。访客可阅读、clone 和下载已公开项目。提供陪读、批改、诚信与规范四类助手及教学看板。
 
 **评分规则：功能正确且满足题目限制，经教师或助教确认后记作业满分，默认 100 分。规范、格式、注释问题只作建议。AI 不发布成绩，首版不执行学生代码。**
 
@@ -16,7 +16,11 @@ pwsh -File .\scripts\start.ps1
 pwsh -File .\scripts\seed.ps1
 ```
 
-打开 [工作台](http://127.0.0.1:8000)、[本地 Gitea](http://127.0.0.1:3001) 或 [API 文档](http://127.0.0.1:8000/docs)。`setup.ps1` 安装锁定依赖、迁移数据库、生成接口类型并构建前端；`start.ps1` 启动两个后台服务并初始化管理员；`seed.ps1` 是独立的可重复示例初始化命令。日常使用只需 `start.ps1`。
+打开 [工作台](http://127.0.0.1:8000)、[本地 Gitea](http://127.0.0.1:3001) 或 [API 文档](http://127.0.0.1:8000/docs)。`setup.ps1` 安装锁定依赖、迁移数据库、生成接口类型并构建前端；`start.ps1` 校验数据库版本、启动两个后台服务、初始化管理员并登记旧作业工作区；`seed.ps1` 是独立的可重复示例初始化命令。
+
+**日常使用直接双击项目根目录的 `启动珞珈开源.cmd`**。它自动启动 Gitea 与网站，检查 Git 连接、登录页面、前端资源和会话接口，成功后打开默认浏览器的 [登录页](http://127.0.0.1:8000/login)。已有登录会话会直接进入工作台。重复或同时点击会复用服务；关闭启动窗口不会停止网站。失败时窗口保留错误，并记录到 `.data/launch.log`，修复后可重新双击。
+
+双击入口使用已有的 PowerShell 7.2+，依次查找 `E:\Software_after2026\PowerShell`、PATH、系统 PowerShell 7 和当前机器已有的 Codex runtime；Git 不在 PATH 时使用 `E:\Software_after2026\Git`，并补齐 Git Bash 路径以支持提交钩子。它不下载工具、不重复初始化演示数据，也不保存或代填用户密码。安装到新机器仍需先完成上面的 `setup.ps1`。终端启动仍可使用 `start.ps1`；验收时可运行 `.\启动珞珈开源.cmd -NoBrowser` 跳过打开浏览器。
 
 Gitea 固定版本为 **28.1.0**，下载到 **`E:\Software_after2026\Gitea`** 并核验官方 SHA256。Playwright 浏览器位于 **`E:\Software_after2026\Playwright`**，下载缓存和临时目录位于 **`E:\Software_after2026\LuojiaDevCache`**，uv 如需下载 Python 则放在 **`E:\Software_after2026\Python`**。项目依赖保存在项目内的 `backend/.venv` 和 `frontend/node_modules`，应用数据保存在项目内的 `.data`；没有把 Gitea 下载到 C 盘。
 
@@ -39,16 +43,43 @@ pwsh -File .\scripts\start.ps1
 
 停止脚本校验可执行文件和进程开始时间，并处理 Windows 虚拟环境启动器的子进程。它只停止本项目拥有的服务。启动时若端口已有其他项目的服务，会明确报错。数据不会因停止服务而清除。默认只监听本机，正式校内网络部署是后续工作。
 
-## 教学与协作流程
+## 课程作业与开源平台
 
-1. 管理员创建教师、助教和学生实名账号。教师创建课程，在课程详情按用户名添加成员，选择对应课程角色。
-2. 教师发布作业，填写题目、示例、限制、允许语言、截止时间、满分和查重阈值。模板项目须属于本课程，发布时固定模板 SHA。已有提交后只可调整截止时间与阈值，修改题目请另发新作业。
-3. 学生创建属于课程的项目，用网页上传或编辑 UTF-8 文件，也可使用 Git 客户端。个人作业使用本人独立仓库；小组作业邀请本课程成员协作，并通过任务、分支和合并请求记录进度。
-4. 在作业页面选择项目与分支提交。平台解析并固定 40 位 commit SHA，重交产生新记录，后续修改不改变旧版本。后台自动做静态分析及同作业查重，模型配置后还会分析题目与代码逻辑。
-5. 教师或助教查看固定版本、AI 参考依据、静态建议与相似片段，点击「确认达标，记满分」。未达标可退回修改，或说明功能／题目限制问题后记录人工成绩。所有复核均保留记录，看板统计最新提交。
-6. 项目负责人在项目页面主动发布作品。所有平台登录用户可搜索、阅读该作品；课程私有作业与 AI 私有对话仍按成员关系授权。
+「我的课程」显示课程卡片，侧栏同时列出课程。点击课程只查看该课程的作业、截止时间、提交状态、成绩和反馈。教师和助教从独立的「教学管理」入口管理成员、发布作业和查看统计。
 
-AI 的结论是「建议达标／疑似未达标／无法判定」，不能直接成为最终成绩。没有实际运行，不能将解析通过解释为测试通过。小组提交率按覆盖的课程学生人数计算，待复核数按最新待复核提交计算。
+1. 管理员创建实名账号，教师创建课程并添加成员，在教学管理中发布作业；需要公共模板时，可在同一入口创建和编辑私有教师模板。
+2. 学生打开作业，点击「开始作业」。系统通过持久化任务初始化本作业的独立私有 Git 工作区，无需在开源平台创建项目。可新建、编辑和上传文件，保存版本；个人作业不允许添加协作者，小组负责人可邀请本课程成员，使用分支、任务及合并请求协作。
+3. 从作业页面选择本作业工作区的分支提交。平台固定完整 commit SHA，历史版本、反馈和成绩集中保留。其他作业工作区及旧共享仓库不能直接用于新的提交。
+4. AI 与静态分析提供参考，教师或助教复核功能和限制，确认达标即记录作业满分。AI 不记成绩，规范、格式和注释只作建议。没有运行学生代码，解析通过不等于运行测试通过。
+5. 在任意有权发布的提交记录点击「发布到开源平台」。个人作业由本人确认，小组由负责人确认，无教师审批或成绩门槛。填写独立名称、仓库标识、简介、分类和标签。
+6. 发布任务复制**选定提交的完整 Git 文件树**，创建一个只有根提交的新仓库。二进制和文件模式保留，课程成绩、反馈、AI 对话及其他分支历史不会复制。显示进度、真实错误及重试；同名已有原生仓库不会被接管。
+7. 新开源仓库与课程仓库独立：课程重交不会更新作品，作品之后的编辑不会改变旧提交与成绩。
+
+网页文本编辑上限为 500KB，文件上传支持文本和二进制，单文件上限 5MB；更大文件使用 Git 客户端或 Release 附件。已提交版本只读，保存文件时通过 blob SHA 检查并发冲突。小组提交率按覆盖的课程学生人数计算，看板和查重使用个人或小组的最新有效提交。
+
+「开源平台」提供发现项目、我的仓库和我的收藏，整合竞赛、社团、校园工具与作业成果分类。仓库首页展示所有者、公开状态、文件列表和 README；代码、Issue、合并请求、讨论、自动化、发布和设置使用中文导航。公开主页仅包含主动填写的公开资料和已发布项目。
+
+- 自主项目和 Fork 初始私有，负责人从设置中主动发布后允许访客浏览、clone、下载。创建、Star、Fork、讨论和写入需要实名登录；写入仍要求负责人或协作者权限。公开平台响应不包含学号、课程成员和成绩字段。
+- Star 使用 Gitea 官方接口。**当前 Gitea 的原生 Fork 会强制继承上游可见性，无法单独改私有**。为满足默认私有，平台使用 Gitea 官方 `/repos/migrate` 接口创建保留 Git 历史的独立派生仓库，SQLite 保存上游关联。可在派生仓库内分支协作并单独发布；原生跨仓库合并请求留待后续适配。该限制经过实际 API 和匿名 Git 验证，也见 [Gitea 上游实现](https://github.com/go-gitea/gitea/blob/main/routers/api/v1/repo/repo.go)。
+- Release 支持固定提交的版本标签、说明、草稿、正式发布、附件上传和下载，附件上限 **100MB**。未发布的版本草稿不向普通访客展示，私有仓库附件也需相应权限。
+- 讨论提供交流、问题、想法和公告分类，可回复、编辑本人内容、采纳问题答案；负责人和管理员可管理、锁定讨论。
+- 自动化提供模板、YAML 编辑和语法／基础结构校验，YAML 保存到 Git，启停状态存于 SQLite。通过 Git push、快照发布或 Fork 带入的流程文件也可管理，初始配置为停用。全局 Gitea Actions 关闭、没有执行器；界面显示「尚未接入执行器」，运行按钮禁用，API 返回 503，没有模拟成功记录。
+
+## 旧数据迁移与备份
+
+升级已有安装时运行：
+
+```powershell
+pwsh -File .\scripts\migrate.ps1
+```
+
+脚本停止本项目服务，完整备份平台数据库、Gitea 数据库、Git 仓库、附件、配置和本地凭据到项目 `.backups/<时间戳>`，再执行 Alembic 迁移并启动。`setup.ps1` 和 `start.ps1` 在检测到旧数据库版本时也会先备份；旧服务还在运行时会提示使用迁移脚本。仅需备份可使用 `scripts/backup.ps1`，完成后服务保持停止。
+
+迁移将原有课程仓库标记为 `coursework`，独立项目标记为 `open`。按每份作业、个人或小组最新提交的 SHA 初始化不同工作区，同一旧仓库用于多份作业也会分开。旧提交编号、SHA、成绩、反馈和复核不修改；旧仓库及分支保留。工作区可将有权限的课程旧版本导入新的 `import-<任务编号>` 分支，不覆盖当前分支。旧页面链接按仓库用途跳转。
+
+仓库编号不复用，已删除项目的历史任务不会指向新仓库。仓库目的及权限在服务器检查，开源搜索、列表、公开主页和开源仓库统计都排除课程仓库。发布状态同步到 Gitea 的真实 private 标记，关闭全站浏览必须登录的限制，但继续禁止自主注册。
+
+恢复时停止服务，用指定备份恢复平台数据库、Gitea 目录及凭据，并在同一项目路径启动；跨路径恢复须更新 `app.ini` 的绝对路径。备份包含私有数据与凭据，应按本地部署权限保管。正式校内备份策略和恢复演练仍是后续工作。
 
 ## 实名账号与 CSV 导入
 
@@ -66,11 +97,11 @@ teacher_demo,T2026002,李老师,teacher,,ChangeMe!2026
 
 ## 真实 Git 使用
 
-在项目页面点击「Git 克隆」查看真实仓库地址。平台与 Git 使用相同用户名，客户端认证使用 Gitea 密码或个人访问令牌。首次输入由 Git 凭据管理器处理，避免将密码写入仓库地址。
+在课程工作区点击「Git 克隆」，或在开源仓库首页复制 clone 命令，使用界面显示的实际地址（下面的编号仅为示例）。平台与 Git 使用相同用户名，客户端认证使用 Gitea 密码或个人访问令牌。首次输入由 Git 凭据管理器处理，避免将密码写入仓库地址。
 
 ```bash
-git clone http://127.0.0.1:3001/student/score-summary.git
-cd score-summary
+git clone http://127.0.0.1:3001/student/coursework-a1-u4.git
+cd coursework-a1-u4
 git config user.name "你的姓名"
 git config user.email "你的邮箱"
 git switch -c feature/input-validation
@@ -82,7 +113,7 @@ git push -u origin feature/input-validation
 
 回到项目页面选择「合并请求」，比较分支并合并。网页保存版本也产生真实 Git 提交，使用文件 blob SHA 防止覆盖已被他人修改的文件。网页提供 Monaco 编辑器、历史版本、单文件差异、任务负责人、成员和贡献记录。界面用中文解释版本、分支与合并请求。
 
-Git 作者信息由客户端填写；平台操作人与签名 Webhook 中的实际 push 用户另行记录。作品发布只授予工作台阅读权限，底层 Gitea 仓库仍私有，Git 客户端访问需要仓库成员权限。Gitea 默认关闭注册和 SSH，使用本机 HTTP Git。
+Git 作者信息由客户端填写；平台操作人与签名 Webhook 中的实际 push 用户另行记录。已发布开源仓库在 Gitea 中真正公开，支持匿名 clone；课程工作区和未发布仓库始终私有，客户端需要相应成员的凭据。Gitea 默认关闭注册和 SSH，使用本机 HTTP Git。
 
 ## AI 配置与四类助手
 
@@ -137,7 +168,7 @@ pwsh -File .\scripts\test.ps1 -NativeGit -Browser
 pwsh -File .\scripts\test.ps1
 ```
 
-后端使用 pytest，协议替身只存在于测试中。`-NativeGit` 创建两个临时真实 Gitea 账号，分别 clone、push、创建分支及合并请求，最后清理临时仓库和账号。`-Browser` 将 Chromium 下载到 E 盘指定目录，Playwright 验证真实工作台、复核与手机导航。浏览器测试会给示例作业增加人工复核记录，因此使用示例账号运行。类型检查和生产构建使用 `npm run typecheck`、`npm run build`。
+后端使用 pytest，协议替身只存在于测试中。`-NativeGit` 使用多组临时真实 Gitea 账号与隔离平台数据库，分别 clone、push、创建分支及合并请求，最后清理临时仓库和账号。`-Browser` 将 Chromium 下载到 E 盘指定目录，Playwright 验证课程导航、真实工作区、复核、访客手机阅读、指定版本发布、讨论、工作流和 Release。发布验收的临时仓库会清理。浏览器测试会给示例作业增加人工复核记录，因此使用示例账号运行。类型检查和生产构建使用 `npm run typecheck`、`npm run build`。
 
 开发模式：
 
@@ -151,6 +182,19 @@ npm run dev
 
 源码结构和验收证据见 [实现说明](docs/architecture.md)、[验收记录](docs/verification.md)。
 
+真实重启验收（已初始化演示账号时）：在 `backend` 运行 `.\.venv\Scripts\python.exe tests/probe_restart.py`。它创建临时私有仓库、讨论、流程与附件，停止并重启实际服务，校验状态后清理临时仓库。
+
+双击启动与真实登录专项验收（Windows、已初始化演示账号；会重启本项目服务）：
+
+```powershell
+cd frontend
+$env:RUN_WINDOWS_LAUNCH = '1'
+npm run test:e2e -- e2e/launch.spec.ts
+Remove-Item Env:RUN_WINDOWS_LAUNCH
+```
+
+该检查从实际 `.cmd` 入口冷启动，模拟没有开发终端 PATH 的双击环境，验证重复及同时点击不增加服务进程、Git 单独停止后的自动恢复、完整重启后的会话保留，并以学生和教师账号在真实浏览器中登录、刷新、退出，确认错误密码被拒绝。普通 Playwright 测试默认跳过此项，避免意外停止服务。启动脚本本身检查服务和登录入口就绪，账号凭据登录验证在验收中执行。
+
 ## Linux 手动运行
 
 业务代码、SQLite 和 Gitea API 保持跨平台；Windows `.ps1` 进程管理脚本使用 Windows CIM，Linux 使用下面的手动流程。Linux 部署未在当前 Windows 机器上执行验收。
@@ -162,7 +206,7 @@ cp .env.example .env
 # 修改 .env 的 GITEA_BINARY 为 Linux 二进制的绝对路径
 cd backend
 uv sync --locked
-uv run alembic upgrade head
+uv run python -m app.cli prepare-db
 uv run python -m app.cli gitea-config
 cd ..
 /your/software/path/gitea --work-path "$PWD/.data/gitea" --config "$PWD/.data/gitea/app.ini" web
@@ -174,6 +218,7 @@ cd ..
 cd backend
 uv run python -m app.cli gitea-token
 uv run python -m app.cli init-admin
+uv run python -m app.cli migrate-workspaces
 uv run python -m app.cli seed          # 可选示例
 uv run python -m app.cli openapi
 cd ../frontend
@@ -188,11 +233,11 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
 
 ## 数据与故障排查
 
-- `.data/luojia.db` 保存实名资料、课程、提交、成绩、任务与对话；`.data/gitea` 保存 Gitea SQLite 数据库、私有 Git 仓库和配置。仅备份平台 SQLite 不足以恢复源代码。
-- 备份时先停止两个服务，再完整复制 `.data` 与 `.env` 到指定备份目录；恢复时停止服务再放回同一项目路径，启动前执行数据库迁移。跨路径恢复需修改 Gitea `app.ini` 中的绝对路径。生产备份与恢复演练属于后续部署工作。
+- `.data/luojia.db` 保存实名资料、课程、提交、成绩、任务与对话；`.data/gitea` 保存 Gitea SQLite 数据库、Git 仓库、Release 附件和配置。仅备份平台 SQLite 不足以恢复源代码。
+- 使用 `scripts/backup.ps1` 或 `scripts/migrate.ps1` 做停止服务后的完整备份；保留 `.backups` 与工作区旧仓库，直到确认升级正常。
 - Git 连接失败检查 `.data/gitea.stderr.log` 和 `.data/gitea.stdout.log`；后端失败检查 `.data/api.stderr.log`。`/api/v1/health` 会分别报告 Git、模型配置及 SSO 状态。
 - 未配置模型不是假 AI 回答；模型错误可在「助手任务」检查原因并重试。网络失败时页面有真实错误提示和重试入口。
-- Gitea 28 的 Webhook 本机访问许可配置为 `[security] EGRESS_MODE = strict`、`ALLOWED_HOST_LIST = 127.0.0.1:8000`。本项目初始化脚本已设置，并使用 HMAC SHA256 验证 Git 事件。Gitea Actions 已关闭，首版不运行学生代码。
+- Gitea 28 的 Webhook 本机访问许可配置为 `[security] EGRESS_MODE = strict`、`ALLOWED_HOST_LIST = 127.0.0.1:8000`。本项目初始化脚本已设置，并使用 HMAC SHA256 验证 Git 事件。Gitea 仓库迁移仅允许 `[migrations] EGRESS_MODE = strict`、`ALLOWED_HOST_LIST = 127.0.0.1:3001`，用于同机派生；不会开放任意导入地址。Gitea Actions 已关闭，本轮不运行学生代码或流程。
 - 首次构建必须联网安装依赖；构建后的字体、Monaco 与资源从本机提供，不依赖公共 CDN。编辑器包较大，生产构建会提示大 chunk，项目页按需加载。
 
 ## 后续功能
@@ -201,6 +246,7 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
 2. 学校统一身份认证登录。当前仅有 `SchoolIdentityProvider` 适配协议和返回「尚未启用」的入口，`SSO_ENABLED` 不会自动启用未实现的认证。
 3. 正式校内部署、HTTPS、学校网络访问策略、自动备份与恢复演练。
 4. 规模扩大后的 PostgreSQL、独立多 worker 任务队列、分析并发和限流。
-5. 更精细的结构相似度、版本连续性分析及有依据的诚信复核工具。首版不推断代写身份。
+5. CI 执行器、原生跨仓库合并请求与 Git LFS 资产的专门迁移适配。
+6. 更精细的结构相似度、版本连续性分析及有依据的诚信复核工具。首版不推断代写身份。
 
 参考：[Gitea API 使用](https://docs.gitea.com/development/api-usage/)、[Winnowing 原论文](https://theory.stanford.edu/~aiken/publications/papers/sigmod03.pdf)。

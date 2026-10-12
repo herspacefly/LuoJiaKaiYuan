@@ -22,6 +22,17 @@ def current_user(request: Request, db=Depends(get_db)):
     return user
 
 
+def optional_user(request: Request, db=Depends(get_db)):
+    if not request.cookies.get("luojia_session"):
+        return None
+    try:
+        return current_user(request, db)
+    except HTTPException as exc:
+        if exc.status_code == 401:
+            return None
+        raise
+
+
 def require_admin(user):
     if user.role != "admin":
         raise HTTPException(403, "需要管理员权限")
@@ -50,6 +61,10 @@ def project_access(db, user, project_id, *, write=False, owner=False):
     project = db.get(Project, project_id)
     if not project:
         raise HTTPException(404, "项目不存在")
+    if user is None:
+        if project.purpose == "open" and project.published and not write and not owner:
+            return project
+        raise HTTPException(404, "项目不存在或未公开")
     if user.role == "admin" or project.owner_id == user.id:
         return project
     if owner:
@@ -63,7 +78,7 @@ def project_access(db, user, project_id, *, write=False, owner=False):
                 return project
         except HTTPException:
             pass
-    if project.published and not write:
+    if project.purpose == "open" and project.published and not write:
         return project
     raise HTTPException(403, "没有该项目的访问权限")
 

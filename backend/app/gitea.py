@@ -7,7 +7,38 @@ from .config import settings
 
 
 class Gitea:
-    def request(self, method, path, *, actor=None, json=None, params=None, basic=None):
+    def download_attachment(self, path):
+        if not re.fullmatch(r"/(?:attachments/[a-zA-Z0-9-]+|[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+/releases/download/[^/]+/[^/]+)", path):
+            raise HTTPException(502, "附件路径无效")
+        try:
+            response = httpx.get(settings.gitea_url.rstrip("/") + path, headers={"Authorization": "token " + settings.token},
+                                timeout=120, trust_env=False, follow_redirects=False)
+            if response.status_code != 200:
+                raise HTTPException(502, "附件下载失败")
+            return response.content
+        except httpx.HTTPError as exc:
+            raise HTTPException(503, "附件服务暂时无法连接") from exc
+
+    def binary(self, method, path, *, actor=None, files=None, params=None):
+        """Use fixed API paths for assets and archives, never follow arbitrary URLs."""
+        if not settings.token:
+            raise HTTPException(503, "Gitea 尚未初始化")
+        headers = {"Authorization": "token " + settings.token}
+        if actor:
+            headers["Sudo"] = actor.username
+        try:
+            with httpx.Client(timeout=120, trust_env=False, follow_redirects=False) as client:
+                response = client.request(method, settings.gitea_url.rstrip("/") + "/api/v1" + path,
+                                          headers=headers, files=files, params=params)
+            if response.status_code >= 400:
+                raise HTTPException(502, "Git 附件或下载服务请求失败")
+            if method == "POST":
+                return response.json()
+            return response.content
+        except (httpx.HTTPError, ValueError) as exc:
+            raise HTTPException(503, "Git 附件服务暂时无法连接") from exc
+
+    def request(self, method, path, *, actor=None, json=None, params=None, basic=None, timeout=25):
         headers = {"Accept": "application/json"}
         if basic is None:
             if not settings.token:
@@ -16,13 +47,15 @@ class Gitea:
             if actor:
                 headers["Sudo"] = actor.username
         try:
-            with httpx.Client(timeout=25, follow_redirects=False, trust_env=False) as client:
+            with httpx.Client(timeout=timeout, follow_redirects=False, trust_env=False) as client:
                 response = client.request(method, settings.gitea_url.rstrip("/") + "/api/v1" + path,
                                           headers=headers, auth=basic, json=json, params=params)
             if response.status_code >= 400:
                 if response.status_code == 401 and basic:
                     raise HTTPException(401, "账号或密码不正确")
                 message = response.json().get("message", "Git 服务请求失败") if "json" in response.headers.get("content-type", "") else "Git 服务请求失败"
+                if settings.token:
+                    message = str(message).replace(settings.token, "[hidden]")
                 raise HTTPException(response.status_code if response.status_code in (400, 403, 404, 409, 422) else 502,
                                     "Gitea: " + str(message)[:300])
             return response.json() if response.content else None

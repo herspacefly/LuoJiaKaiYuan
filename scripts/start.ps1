@@ -3,6 +3,9 @@ param([switch]$NoBackend)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
 . (Join-Path $PSScriptRoot 'processes.ps1')
+$pythonPath = Join-Path $projectRoot 'backend\.venv\Scripts\python.exe'
+Push-Location (Join-Path $projectRoot 'backend')
+try { & $pythonPath -m app.cli prepare-db; if ($LASTEXITCODE -ne 0) { throw '迁移前需要停止旧服务；请运行 scripts/migrate.ps1 自动备份并迁移。' } } finally { Pop-Location }
 $dataDirectory = Join-Path $projectRoot '.data'
 $giteaDirectory = Join-Path $dataDirectory 'gitea'
 New-Item -ItemType Directory -Force -Path $dataDirectory,$giteaDirectory | Out-Null
@@ -43,7 +46,12 @@ EGRESS_MODE = strict
 ALLOWED_HOST_LIST = 127.0.0.1:8000
 [service]
 DISABLE_REGISTRATION = true
-REQUIRE_SIGNIN_VIEW = true
+REQUIRE_SIGNIN_VIEW = false
+[migrations]
+EGRESS_MODE = strict
+ALLOWED_HOST_LIST = 127.0.0.1:3001
+[repository.release]
+FILE_MAX_SIZE = 100
 [actions]
 ENABLED = false
 [log]
@@ -53,6 +61,12 @@ LEVEL = Warn
     & $binaryPath --work-path $giteaDirectory --config $iniPath migrate
     if ($LASTEXITCODE -ne 0) { throw 'Gitea 数据库初始化失败' }
 }
+# Keep anonymous public Git browsing enabled; self-registration stays disabled.
+$iniContent = Get-Content -LiteralPath $iniPath -Raw
+$iniContent = $iniContent -replace '(?im)^REQUIRE_SIGNIN_VIEW\s*=.*$', 'REQUIRE_SIGNIN_VIEW = false'
+if ($iniContent -notmatch '\[repository.release\]') { $iniContent += "`n[repository.release]`nFILE_MAX_SIZE = 100`n" }
+if ($iniContent -notmatch '\[migrations\]') { $iniContent += "`n[migrations]`nEGRESS_MODE = strict`nALLOWED_HOST_LIST = 127.0.0.1:3001`n" }
+$iniContent | Set-Content -LiteralPath $iniPath -Encoding utf8
 $servicePath = Join-Path $dataDirectory 'gitea-service-account.json'
 if (-not (Test-Path -LiteralPath $servicePath)) {
     $servicePassword = 'Lj!' + (New-Secret)
@@ -82,7 +96,7 @@ if (-not (Test-Path -LiteralPath $tokenPath)) {
 }
 $pythonPath = Join-Path $projectRoot 'backend\.venv\Scripts\python.exe'
 Push-Location (Join-Path $projectRoot 'backend')
-try { & $pythonPath -m app.cli init-admin; if ($LASTEXITCODE -ne 0) { throw '平台管理员初始化失败' } } finally { Pop-Location }
+try { & $pythonPath -m app.cli init-admin; if ($LASTEXITCODE -ne 0) { throw '平台管理员初始化失败' }; & $pythonPath -m app.cli migrate-workspaces; if ($LASTEXITCODE -ne 0) { throw '工作区登记或 Git 可见范围同步失败' } } finally { Pop-Location }
 if (-not $NoBackend) {
     $apiAvailable = $false
     try { Invoke-RestMethod -NoProxy -Uri 'http://127.0.0.1:8000/api/v1/health' -TimeoutSec 2 | Out-Null; $apiAvailable = $true } catch { }

@@ -9,7 +9,7 @@ from app.config import settings
 @pytest.mark.asyncio
 async def test_commit_draft_uses_fixed_code_diff_without_writing_repo(classroom, monkeypatch):
     room = classroom
-    repo = room['git'].repositories[('student', 'homework')]
+    repo = room['git'].repositories[('student', room['project']['repo'])]
     base = repo['branches']['main']
     room['student'].put(f"/api/v1/projects/{room['project']['id']}/file", json={'path': 'extra.py', 'content': 'def square(x):\n    return x*x\n', 'message': '添加平方函数'})
     ref = repo['branches']['main']
@@ -29,7 +29,7 @@ async def test_commit_draft_uses_fixed_code_diff_without_writing_repo(classroom,
 
 
 def test_diff_tracks_deletions_and_skips_generated_files(classroom):
-    repo = classroom['git'].repositories[('student', 'homework')]
+    repo = classroom['git'].repositories[('student', classroom['project']['repo'])]
     base = repo['branches']['main']
     ref = classroom['git'].snapshot(repo, {'README.md': '# New\n', 'dist/generated.js': 'generated'}, 'main')
     with classroom['db']() as db:

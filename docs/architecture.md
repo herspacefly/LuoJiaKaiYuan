@@ -17,7 +17,7 @@ flowchart LR
   Queue --> Model[配置的兼容模型服务]
 ```
 
-平台数据库用 SQLAlchemy 建模、Alembic 迁移，SQLite 开启 WAL 和外键。Gitea 负责真实密码验证、私有仓库、分支、提交、合并请求与 HTTP clone/push。文件读取和 API 代操作先通过平台权限检查，再调用 Gitea；没有模拟生产 Git 服务。
+平台数据库用 SQLAlchemy 建模、Alembic 迁移，SQLite 开启 WAL 和外键。Gitea 负责真实密码验证、公开／私有仓库、分支、提交、合并请求与 HTTP clone/push。文件读取和 API 代操作先通过平台权限检查，再调用 Gitea；没有模拟生产 Git 服务。
 
 ## 后端模块
 
@@ -25,6 +25,10 @@ flowchart LR
 | --- | --- |
 | `app/models.py`、`db.py` | 关系模型、SQLite 持久化、会话与事务 |
 | `app/auth.py` | 登录会话、CSRF、角色与课程／项目权限、操作审计 |
+| `app/coursework.py` | 独立作业工作区、旧数据登记、提交版本发布与历史导入 |
+| `app/open_platform.py` | 公开安全的社区接口、派生、Star、Release、讨论与流程管理 |
+| `app/snapshots.py` | 从固定 Git 树生成无父提交快照，幂等恢复时校验树哈希 |
+| `app/maintenance.py` | 升级前完整备份、数据库版本检查 |
 | `app/api.py` | 账号、课程、作业、仓库、提交复核、作品、看板、AI 与任务 API |
 | `app/schemas.py`、`responses.py` | Pydantic 输入及工作台响应契约 |
 | `app/gitea.py` | 官方 API、UTF-8 文件、固定版本源文件、实际 diff 与 Webhook |
@@ -42,7 +46,7 @@ flowchart LR
 
 AI 报告包含 `static.executed=false` 与参考结论。任务处理器不写成绩字段。人工复核 `approved` 无条件取该作业 `max_score`，请求中传递的其他 score 被忽略。人工降分必须提供功能／限制依据，修改已提交作业的评分规则会被拒绝。
 
-项目默认私有。学生只能读本人、成员项目和主动发布作品；教师／助教必须属于课程才能读其作业。教学角色也要求对应账号角色。课程工作人员的只读审阅权限不等于仓库协作写入权限。公开作品仍需登录且不自动开放 Git 客户端。
+项目默认私有。学生只能读本人、成员项目和主动发布作品；教师／助教必须属于课程才能读其作业。教学角色也要求对应账号角色。课程工作人员的只读审阅权限不等于仓库协作写入权限。仅 `purpose=open` 且 `published=true` 的项目允许访客读取，并同步为 Gitea 的真实公开仓库。课程工作区与旧课程仓库不会进入开源查询。
 
 ## 持久化任务和故障
 
@@ -57,3 +61,17 @@ AI 报告包含 `static.executed=false` 与参考结论。任务处理器不写�
 Vite 构建的 React 页面由 FastAPI 同源提供，开发模式使用 Vite 代理。React Query 加载真实数据，中文页面覆盖空数据、加载、失败重试、离线服务和禁用 AI；Monaco 及必要语言包均在本地构建。工作台实体类型由后端 OpenAPI 生成，Git 响应遵循 Gitea 协议。
 
 Windows 使用隐藏后台进程、项目所属 PID 记录和子进程校验；Gitea 位于 E 盘，数据与日志位于项目 `.data`。Linux 可以用 CLI 初始化后运行相同后端和 Gitea，当前验收在 Windows 完成。
+
+## 隔离与社区持久化
+
+`Workspace` 唯一关联作业、负责人和独立 `Project`。提交必须来自当前作业工作区；旧 `Submission.project_id` 保持原值，不重写 SHA 或 Review。组内最新记录按同一负责人聚合，旧共享仓库和新工作区不会重复统计同一组。
+
+`Publication` 关联原提交、独立目标项目和持久化任务。目标先私有创建，Git fetch 选定 SHA 后用 `commit-tree` 引用原树创建无父提交，再只 push 新 main。源版本其他父提交与分支不可达，不会进入目标仓库。队列的仓库预留标记避免接管原生同名仓库，恢复时核对完整树 SHA，包括二进制、模式与 gitlink。
+
+Star 和 Release 由 Gitea 提供。原生 Fork 强制继承上游可见性，因此默认私有派生使用 Gitea 官方迁移 API 保留历史，平台 `forked_from_id` 记录上游；公开统计只计已发布的派生。仓库内分支 PR 可用，原生跨仓库 PR 属于后续适配。
+
+PublicProfile、Discussion、DiscussionReply 和 Workflow 存于 SQLite。公开 DTO 显式排除实名学工号、课程、成员与成绩字段；Gitea 账户对象经过裁剪。Release 附件由平台先校验版本、草稿、项目权限，再从同一 Gitea 主机的确定路径下载。
+
+Workflow 只保存 YAML 和启停状态，YAML 的真实提交 SHA 可追溯。没有执行器，也没有虚构运行记录。全局 Gitea Actions 保持关闭，运行 API 固定返回 503。
+
+Alembic 的初始结构与后续变更分开保存。SQLite 表重建时临时关闭外键执行，迁移后运行 `foreign_key_check` 并恢复约束；升级入口先备份。项目使用 SQLite AUTOINCREMENT，避免删除后复用编号导致历史任务或审计引用新项目。

@@ -38,8 +38,8 @@ def test_cross_student_permissions_and_published_readonly(classroom):
     assert other.get(f"/api/v1/submissions/{row['id']}").status_code == 403
     assert other.post(f"/api/v1/submissions/{row['id']}/review", json={'outcome': 'approved'}).status_code == 403
     assert other.get(f"/api/v1/assignments/{classroom['assignment']['id']}/integrity").status_code == 403
-    assert classroom['student'].post(f'/api/v1/projects/{pid}/publish', json={'published': True, 'summary': '作品', 'tags': []}).status_code == 200
-    assert other.get(f'/api/v1/projects/{pid}/file?path=main.py').status_code == 200
+    assert classroom['student'].post(f'/api/v1/projects/{pid}/publish', json={'published': True, 'summary': '作品', 'tags': []}).status_code == 400
+    assert other.get(f'/api/v1/projects/{pid}/file?path=main.py').status_code == 403
     assert other.put(f'/api/v1/projects/{pid}/file', json={'path': 'hack.py', 'content': '', 'message': 'x'}).status_code == 403
 
 
@@ -149,10 +149,13 @@ def test_course_membership_cannot_elevate_student_role(classroom):
 
 def test_team_dashboard_counts_participating_students(classroom):
     room = classroom
-    course_id, project_id = room['course']['id'], room['project']['id']
+    course_id = room['course']['id']
+    assignment = room['teacher'].post(f'/api/v1/courses/{course_id}/assignments', json={'title': '小组求和', 'team': True}).json()
+    workspace = room['ready_workspace'](room['student'], assignment['id'])
+    project_id = workspace['project_id']
     result = room['student'].post(f'/api/v1/projects/{project_id}/members', json={'username': 'other'})
     assert result.status_code == 200
-    assignment = room['teacher'].post(f'/api/v1/courses/{course_id}/assignments', json={'title': '小组求和', 'team': True}).json()
+    assert room['student'].put(f'/api/v1/projects/{project_id}/file', json={'path': 'main.py', 'content': 'print(1)', 'message': '完成小组代码'}).status_code == 200
     result = room['student'].post(f"/api/v1/assignments/{assignment['id']}/submissions", json={'project_id': project_id})
     assert result.status_code == 201
     progress = next(x for x in room['teacher'].get('/api/v1/dashboard').json()['assignments'] if x['id'] == assignment['id'])
@@ -166,6 +169,6 @@ def test_cpp_assignment_accepts_shared_h_header_extension(classroom):
     body = {key: assignment[key] for key in ('title', 'description', 'constraints', 'examples', 'deadline', 'max_score', 'team', 'template_project_id', 'similarity_threshold')}
     body['languages'] = ['cpp']
     assert room['teacher'].put(f"/api/v1/assignments/{assignment['id']}", json=body).status_code == 200
-    repo = room['git'].repositories[('student', 'homework')]
+    repo = room['git'].repositories[('student', room['project']['repo'])]
     room['git'].snapshot(repo, {'api.h': 'class Sum { public: int result() { return 1; } };'})
     assert room['student'].post(f"/api/v1/assignments/{assignment['id']}/submissions", json={'project_id': room['project']['id']}).status_code == 201

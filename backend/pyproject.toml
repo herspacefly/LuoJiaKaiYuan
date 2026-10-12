@@ -9,6 +9,7 @@ dependencies = [
   "python-multipart>=0.0.20", "tree-sitter>=0.25,<0.27",
   "tree-sitter-python", "tree-sitter-c", "tree-sitter-cpp", "tree-sitter-java",
   "tree-sitter-javascript", "tree-sitter-typescript",
+  "pyyaml>=6,<7",
 ]
 
 [dependency-groups]

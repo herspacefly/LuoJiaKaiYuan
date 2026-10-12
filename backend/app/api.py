@@ -8,7 +8,7 @@ import hashlib
 import hmac
 from datetime import timedelta
 from urllib.parse import quote
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, UploadFile, File, Form
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select, func, or_
 from sqlalchemy.exc import IntegrityError
@@ -327,14 +327,14 @@ def project_public(db, user, project):
     except HTTPException:
         writable = False
     return {**serialize(project), "owner_name": db.get(User, project.owner_id).name,
-            "writable": writable, "is_owner": project.owner_id == user.id or user.role == "admin",
+            "writable": writable, "is_owner": bool(user and (project.owner_id == user.id or user.role == "admin")),
             "clone_url": f"{settings.gitea_url}/{project.gitea_owner}/{project.repo}.git"}
 
 
 @router.get("/projects", response_model=list[ProjectView])
 def projects(db=Depends(get_db), user=Depends(current_user)):
     result = []
-    for project in db.scalars(select(Project).order_by(Project.id.desc())):
+    for project in db.scalars(select(Project).where(Project.purpose == "open").order_by(Project.id.desc())):
         owned = project.owner_id == user.id or user.role == "admin" or db.scalar(select(ProjectMember).where(ProjectMember.project_id == project.id, ProjectMember.user_id == user.id))
         staff = False
         if project.course_id:
@@ -353,10 +353,11 @@ def add_project(data: ProjectIn, db=Depends(get_db), user=Depends(current_user))
     if db.scalar(select(Project).where(Project.owner_id == user.id, Project.repo == data.repo)):
         raise HTTPException(409, "项目仓库标识已存在")
     if data.course_id:
-        course_role(db, user, data.course_id)
+        course_staff(db, user, data.course_id)
     git.request("POST", "/user/repos", actor=user, json={"name": data.repo, "description": data.summary,
                 "private": True, "auto_init": True, "default_branch": "main"})
-    project = Project(**data.model_dump(), owner_id=user.id, gitea_owner=user.username)
+    project = Project(**data.model_dump(), owner_id=user.id, gitea_owner=user.username,
+                      purpose="coursework" if data.course_id else "open")
     db.add(project)
     try:
         db.flush()
@@ -388,6 +389,9 @@ def project_members(project_id: int, db=Depends(get_db), user=Depends(current_us
 @router.post("/projects/{project_id}/members")
 def add_project_member(project_id: int, data: MemberIn, db=Depends(get_db), user=Depends(current_user)):
     project = project_access(db, user, project_id, owner=True)
+    workspace = db.scalar(select(Workspace).where(Workspace.project_id == project_id))
+    if workspace and not db.get(Assignment, workspace.assignment_id).team:
+        raise HTTPException(400, "个人作业工作区不允许添加协作者")
     target = db.get(User, data.user_id) if data.user_id else db.scalar(select(User).where(User.username == data.username))
     if not target or not target.active:
         raise HTTPException(404, "账号不存在")
@@ -410,6 +414,12 @@ def add_project_member(project_id: int, data: MemberIn, db=Depends(get_db), user
 @router.post("/projects/{project_id}/publish")
 def publish(project_id: int, data: PublishIn, db=Depends(get_db), user=Depends(current_user)):
     project = project_access(db, user, project_id, owner=True)
+    if project.purpose != "open":
+        raise HTTPException(400, "课程作业请从提交记录发布独立版本")
+    publication = db.scalar(select(Publication).where(Publication.project_id == project_id))
+    if publication and db.get(Job, publication.job_id).status != "completed":
+        raise HTTPException(409, "快照发布任务尚未完成")
+    git.request("PATCH", git.repo_path(project), json={"private": not data.published, "description": data.summary})
     project.published, project.summary, project.tags = data.published, data.summary, data.tags
     record(db, user, "project.publish", project_id, {"published": data.published})
     commit(db)
@@ -418,7 +428,7 @@ def publish(project_id: int, data: PublishIn, db=Depends(get_db), user=Depends(c
 
 @router.get("/showcase", response_model=list[ProjectView])
 def showcase(q: str = "", db=Depends(get_db), user=Depends(current_user)):
-    query = select(Project).where(Project.published == True).order_by(Project.id.desc())
+    query = select(Project).where(Project.purpose == "open", Project.published == True).order_by(Project.id.desc())
     return [project_public(db, user, x) for x in db.scalars(query)
             if q.lower() in (x.name + " " + x.summary + " " + " ".join(x.tags)).lower()]
 
@@ -454,6 +464,23 @@ def write_file(project_id: int, data: FileIn, db=Depends(get_db), user=Depends(c
 def branches(project_id: int, db=Depends(get_db), user=Depends(current_user)):
     project = project_access(db, user, project_id)
     return git.request("GET", git.repo_path(project) + "/branches", params={"limit": 100})
+
+
+@router.post("/projects/{project_id}/upload")
+async def upload_project_file(project_id: int, file: UploadFile = File(...), path: str = Form(...),
+        branch: str = Form("main"), sha: str | None = Form(None), db=Depends(get_db), user=Depends(current_user)):
+    project = project_access(db, user, project_id, write=True)
+    validate_path(path)
+    content = await file.read(5 * 1024 * 1024 + 1)
+    if len(content) > 5 * 1024 * 1024:
+        raise HTTPException(413, "仓库网页上传单文件上限为 5MB，大文件可使用 Git 或 Release 附件")
+    payload = {"content": base64.b64encode(content).decode(), "message": "上传文件 " + path, "branch": branch}
+    if sha:
+        payload["sha"] = sha
+    result = git.request("PUT" if sha else "POST", git.repo_path(project) + "/contents/" + quote(path, safe="/"), actor=user if user.role != "admin" else None, json=payload)
+    record(db, user, "git.file_upload", project_id, {"path": path, "branch": branch, "commit_sha": result.get("commit", {}).get("sha")})
+    commit(db)
+    return result
 
 
 @router.post("/projects/{project_id}/branches")
@@ -561,7 +588,8 @@ def submissions(assignment_id: int, db=Depends(get_db), user=Depends(current_use
     for row in db.scalars(select(Submission).where(Submission.assignment_id == assignment_id).order_by(Submission.id.desc())):
         try:
             submission_access(db, user, row.id)
-            result.append(submission_public(db, row))
+            source = db.get(Project, row.project_id)
+            result.append({**submission_public(db, row), "can_publish": source.owner_id == user.id if item.team else row.author_id == user.id})
         except HTTPException:
             pass
     return result
@@ -576,6 +604,13 @@ def submit(assignment_id: int, data: SubmissionIn, db=Depends(get_db), user=Depe
     project = project_access(db, user, data.project_id, write=True)
     if project.course_id != assignment.course_id:
         raise HTTPException(400, "请选择属于当前课程的项目")
+    workspace = db.scalar(select(Workspace).where(Workspace.project_id == project.id))
+    if not workspace:
+        raise HTTPException(400, "请在本作业的独立工作区提交，历史仓库仅用于版本查看与导入")
+    if workspace.assignment_id != assignment_id:
+        raise HTTPException(400, "工作区属于其他作业，不能跨作业提交")
+    if workspace and workspace.job_id and db.get(Job, workspace.job_id).status != "completed":
+        raise HTTPException(409, "作业工作区尚未就绪")
     if assignment.deadline and now() > assignment.deadline:
         raise HTTPException(400, "作业已截止，请联系教师调整截止时间")
     if not assignment.team:

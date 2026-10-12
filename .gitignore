@@ -3,6 +3,7 @@ frontend/dist/
 frontend/src/api-schema.d.ts
 .venv/
 .data/
+.backups/
 .env
 __pycache__/
 .pytest_cache/

@@ -3,7 +3,7 @@ from itertools import combinations
 from sqlalchemy import select, update
 from fastapi import HTTPException
 from .db import SessionLocal, now
-from .models import Job, Submission, Assignment, Project, User, IntegrityReport
+from .models import Job, Submission, Assignment, Project, User, IntegrityReport, ProjectMember, Workspace
 from .gitea import git
 from .analysis import static_review, compare_sources, source_fingerprints
 from .auth import project_access, submission_access, course_staff
@@ -12,6 +12,9 @@ from . import ai
 
 
 def enqueue(db, kind, actor, payload):
+    if kind in ("workspace_init", "publish_snapshot"):
+        import secrets
+        payload = {**payload, "reservation": secrets.token_hex(16)}
     job = Job(kind=kind, actor_id=actor.id, payload=payload)
     db.add(job)
     db.flush()
@@ -22,7 +25,7 @@ def latest_submissions(db, assignment):
     rows = db.scalars(select(Submission).where(Submission.assignment_id == assignment.id).order_by(Submission.id.desc())).all()
     selected = {}
     for row in rows:
-        key = row.project_id if assignment.team else row.author_id
+        key = db.get(Project, row.project_id).owner_id if assignment.team else row.author_id
         selected.setdefault(key, row)
     return list(selected.values())
 
@@ -34,6 +37,54 @@ async def process(job_id):
         if not actor or not actor.active:
             raise HTTPException(403, "任务发起者已停用")
         payload = job.payload
+        if job.kind in ("workspace_init", "workspace_import", "publish_snapshot"):
+            from .snapshots import ensure_repository, initialize_snapshot, copy_tree, same_tree
+            project = project_access(db, actor, payload["project_id"], owner=True)
+            source = db.get(Project, payload.get("source_id")) if payload.get("source_id") else None
+            if job.kind == "publish_snapshot":
+                submission = submission_access(db, actor, payload["submission_id"])
+                assignment = db.get(Assignment, submission.assignment_id)
+                if (assignment.team and source.owner_id != actor.id) or (not assignment.team and submission.author_id != actor.id):
+                    raise HTTPException(403, "发布权限已改变")
+                if submission.commit_sha != payload["sha"]:
+                    raise HTTPException(409, "发布任务的提交版本不一致")
+            def progress(message):
+                job.result = {"progress": message, "project_id": project.id}
+                db.commit()
+            progress("正在准备私有 Git 仓库")
+            if job.kind == "workspace_import":
+                project_access(db, actor, source.id)
+                branch = f"import-{job.id}"
+                try:
+                    sha = git.request("GET", git.repo_path(project) + "/branches/" + branch)["commit"]["id"]
+                    if not same_tree(source, payload["sha"], project, sha):
+                        raise HTTPException(409, "导入分支已经修改，任务不会覆盖该分支")
+                except HTTPException as exc:
+                    if exc.status_code != 404:
+                        raise
+                    sha = await asyncio.to_thread(copy_tree, source, payload["sha"], project, actor, branch)
+                return {"project_id": project.id, "commit_sha": sha, "branch": branch, "progress": "已导入独立历史分支"}
+            marker = None if payload.get("remote_created") else "luojia-reservation:" + payload["reservation"]
+            await asyncio.to_thread(ensure_repository, project, actor, empty=bool(source), marker=marker)
+            job.payload = {**payload, "remote_created": True}
+            db.commit()
+            if source:
+                progress("正在复制固定版本的完整文件树")
+                sha = await asyncio.to_thread(initialize_snapshot, source, payload["sha"], project, actor)
+            else:
+                await asyncio.to_thread(ensure_repository, project, actor, empty=False)
+                sha = git.request("GET", git.repo_path(project) + "/branches/main")["commit"]["id"]
+            if job.kind == "workspace_init":
+                for member in db.scalars(select(ProjectMember).where(ProjectMember.project_id == project.id)):
+                    person = db.get(User, member.user_id)
+                    git.request("PUT", git.repo_path(project) + "/collaborators/" + person.username,
+                                json={"permission": member.permission})
+            else:
+                progress("正在开放独立开源仓库")
+                git.request("PATCH", git.repo_path(project), json={"private": False})
+                project.published = True
+                db.commit()
+            return {"project_id": project.id, "commit_sha": sha, "progress": "发布完成" if project.published else "工作区已就绪"}
         if job.kind == "review":
             submission = submission_access(db, actor, payload["submission_id"])
             assignment = db.get(Assignment, submission.assignment_id)
@@ -64,7 +115,11 @@ async def process(job_id):
             pairs = []
             def history(row):
                 query = select(Submission).where(Submission.assignment_id == assignment.id)
-                query = query.where(Submission.project_id == row.project_id) if assignment.team else query.where(Submission.author_id == row.author_id)
+                if assignment.team:
+                    group_projects = select(Project.id).where(Project.owner_id == db.get(Project, row.project_id).owner_id)
+                    query = query.where(Submission.project_id.in_(group_projects))
+                else:
+                    query = query.where(Submission.author_id == row.author_id)
                 return [{"id": version.id, "commit_sha": version.commit_sha, "submitted_at": version.submitted_at.isoformat() + "Z"}
                         for version in db.scalars(query.order_by(Submission.id.desc()).limit(8))]
             for left, right in combinations(rows, 2):
@@ -137,6 +192,13 @@ async def worker(stop):
                 job = db.get(Job, job_id)
                 job.status, job.result, job.error, job.finished_at = "completed", result, "", now()
                 db.commit()
+                if job.kind in ("workspace_init", "publish_snapshot"):
+                    project = db.get(Project, job.payload["project_id"])
+                    try:
+                        await asyncio.to_thread(git.request, "PATCH", git.repo_path(project), json={"description": project.summary})
+                    except HTTPException:
+                        # The completed job is durable; startup reconciliation removes the temporary marker.
+                        pass
         except Exception as exc:
             with SessionLocal() as db:
                 job = db.get(Job, job_id)

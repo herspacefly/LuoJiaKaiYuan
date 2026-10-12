@@ -6,6 +6,8 @@ from fastapi.responses import FileResponse
 from .api import router
 from .config import ROOT, settings
 from .jobs import worker
+from .coursework import router as coursework_router
+from .open_platform import router as open_router
 
 
 @asynccontextmanager
@@ -26,6 +28,8 @@ async def lifespan(app):
 
 app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
 app.include_router(router)
+app.include_router(coursework_router)
+app.include_router(open_router)
 
 
 @app.get("/{path:path}", include_in_schema=False)

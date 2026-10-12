@@ -61,7 +61,7 @@ def seed():
             if not project:
                 git.request("POST", "/user/repos", actor=person, json={"name": "score-summary", "private": True, "auto_init": True, "default_branch": "main"})
                 project = Project(name=f"{person.name}的编程练习", repo="score-summary", gitea_owner=person.username,
-                                  owner_id=person.id, course_id=course.id, summary="成绩统计与边界条件处理，学习版本控制的第一步。", tags=["Python", "课程作业"])
+                                  owner_id=person.id, course_id=course.id, purpose="coursework", summary="成绩统计与边界条件处理，学习版本控制的第一步。", tags=["Python", "课程作业"])
                 db.add(project)
                 db.commit()
                 git.ensure_hook(project)
@@ -89,6 +89,10 @@ def seed():
             git.request("POST", git.repo_path(showcase) + "/contents/tasks.py", actor=first, json={"content": base64.b64encode("tasks = ['复习程序设计', '完成成绩统计作业', '阅读小组成员的合并请求']\nfor index, task in enumerate(tasks, 1):\n    print(f'{index}. {task}')\n".encode()).decode(), "message": "添加学习清单工具", "branch": "main"})
         enqueue(db, "integrity", teacher, {"assignment_id": assignment.id})
         db.commit()
+        for project in db.scalars(select(Project)):
+            git.request("PATCH", git.repo_path(project), json={"private": not (project.purpose == "open" and project.published)})
+    from .coursework import migrate_workspaces
+    migrate_workspaces()
     print("示例课程已初始化。teacher / assistant / student / student2 的演示密码均为 Luojia!Demo2026。")
     print("演示账号仅用于本地试用，正式使用请重置或不执行 seed。")
 
@@ -103,6 +107,10 @@ if __name__ == "__main__":
     from .bootstrap import prepare_gitea, initialize_gitea_token
     commands = {"init-admin": initialize_admin, "seed": seed, "openapi": export_openapi,
                 "gitea-config": prepare_gitea, "gitea-token": initialize_gitea_token}
+    from .coursework import migrate_workspaces
+    commands["migrate-workspaces"] = migrate_workspaces
+    from .maintenance import backup, prepare_database
+    commands.update({"backup": backup, "prepare-db": prepare_database})
     parser.add_argument("command", choices=commands)
     args = parser.parse_args()
     commands[args.command]()

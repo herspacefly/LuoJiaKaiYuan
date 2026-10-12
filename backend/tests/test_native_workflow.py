@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 from app.main import app
 from app.db import Base, make_engine, get_db
+from app.models import Job
 from app.gitea import git
 from app import api, jobs
 from app.config import settings
@@ -47,8 +48,16 @@ async def test_real_platform_teaching_and_team_workflow(tmp_path, monkeypatch):
         for name in names[1:]:
             check(teacher.post(f"/api/v1/courses/{course['id']}/members", json={'username': name}))
         assignment = check(teacher.post(f"/api/v1/courses/{course['id']}/assignments", json={'title': '求和', 'constraints': '不修改输入', 'max_score': 120}), 201)
-        project = check(student.post('/api/v1/projects', json={'name': '真实作业', 'repo': 'homework', 'course_id': course['id']}), 201)
-        repos.append((names[1], 'homework'))
+        async def ready_workspace(assignment_id):
+            workspace = check(student.post(f'/api/v1/assignments/{assignment_id}/workspaces'), 201)
+            repos.append((names[1], workspace['project']['repo']))
+            result = await jobs.process(workspace['job_id'])
+            with factory() as db:
+                job = db.get(Job, workspace['job_id'])
+                job.status, job.result = 'completed', result
+                db.commit()
+            return workspace['project']
+        project = await ready_workspace(assignment['id'])
         path = f"/api/v1/projects/{project['id']}"
         check(student.put(path+'/file', json={'path': 'main.py', 'content': 'def total(items):\n    return sum(items)  \n', 'message': '实现功能'}))
         submitted = check(student.post(f"/api/v1/assignments/{assignment['id']}/submissions", json={'project_id': project['id']}), 201)
@@ -63,8 +72,8 @@ async def test_real_platform_teaching_and_team_workflow(tmp_path, monkeypatch):
         assert reviewed['score'] == 120 and reviewed['commit_sha'] == submitted['commit_sha']
         assert check(student.get('/api/v1/dashboard'))['assignments'][0]['my_status'] == 'approved'
 
-        team = check(student.post('/api/v1/projects', json={'name': '真实小组', 'repo': 'teamwork', 'course_id': course['id']}), 201)
-        repos.append((names[1], 'teamwork'))
+        team_assignment = check(teacher.post(f"/api/v1/courses/{course['id']}/assignments", json={'title': '小组实践', 'team': True}), 201)
+        team = await ready_workspace(team_assignment['id'])
         path = f"/api/v1/projects/{team['id']}"
         check(student.post(path+'/members', json={'username': names[2]}))
         check(student.post(path+'/branches', json={'name': 'feature/square', 'source': 'main'}))

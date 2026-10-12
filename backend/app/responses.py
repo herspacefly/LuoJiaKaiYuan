@@ -1,5 +1,6 @@
 """平台工作台响应契约，由 OpenAPI 生成前端类型。Gitea 原生响应沿用官方协议。"""
 from datetime import datetime
+from typing import Any
 from pydantic import BaseModel
 from .schemas import Role
 from .ai import Assessment, Finding
@@ -51,6 +52,9 @@ class ProjectView(BaseModel):
     writable: bool
     is_owner: bool
     clone_url: str
+    purpose: str = "open"
+    category: str = "校园工具"
+    forked_from_id: int | None = None
 
 
 class AssignmentOut(BaseModel):
@@ -129,6 +133,7 @@ class SubmissionView(BaseModel):
     ai_report: AnalysisOut | None
     submitted_at: datetime
     reviews: list[ReviewOut]
+    can_publish: bool = False
 
 
 class SubmissionCreated(SubmissionView):
@@ -155,3 +160,39 @@ class DashboardOut(BaseModel):
     stats: StatsOut
     grade_distribution: list[ChartValue]
     common_issues: list[ChartValue]
+
+
+class JobOut(BaseModel):
+    id: int
+    kind: str
+    actor_id: int
+    payload: dict[str, Any]
+    status: str
+    result: dict[str, Any] | None
+    error: str
+    attempts: int
+    created_at: datetime
+    started_at: datetime | None
+    finished_at: datetime | None
+
+
+class WorkspaceView(BaseModel):
+    id: int
+    assignment_id: int
+    owner_id: int
+    project_id: int
+    legacy_project_id: int | None
+    job_id: int | None
+    created_at: datetime
+    project: ProjectView
+    status: str
+    error: str
+    progress: str
+
+
+class CourseProgressOut(AssignmentOut):
+    my_status: str
+    score: float | None
+    feedback: str
+    submissions: int
+    pending: int

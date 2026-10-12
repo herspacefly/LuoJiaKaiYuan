@@ -52,7 +52,12 @@ EGRESS_MODE = strict
 ALLOWED_HOST_LIST = 127.0.0.1:8000
 [service]
 DISABLE_REGISTRATION = true
-REQUIRE_SIGNIN_VIEW = true
+REQUIRE_SIGNIN_VIEW = false
+[migrations]
+EGRESS_MODE = strict
+ALLOWED_HOST_LIST = 127.0.0.1:3001
+[repository.release]
+FILE_MAX_SIZE = 100
 [actions]
 ENABLED = false
 [log]
@@ -60,6 +65,14 @@ MODE = console
 LEVEL = Warn
 """)
         command("migrate")
+    content = config.read_text(encoding="utf-8-sig")
+    import re
+    content = re.sub(r"(?im)^REQUIRE_SIGNIN_VIEW\s*=.*$", "REQUIRE_SIGNIN_VIEW = false", content)
+    if "[repository.release]" not in content:
+        content += "\n[repository.release]\nFILE_MAX_SIZE = 100\n"
+    if "[migrations]" not in content:
+        content += "\n[migrations]\nEGRESS_MODE = strict\nALLOWED_HOST_LIST = 127.0.0.1:3001\n"
+    write_private(config, content)
     account = ROOT / ".data" / "gitea-service-account.json"
     if not account.exists():
         password = "Lj!" + secrets.token_urlsafe(32)

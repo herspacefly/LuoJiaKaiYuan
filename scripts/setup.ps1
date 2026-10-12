@@ -35,7 +35,7 @@ Push-Location (Join-Path $projectRoot 'backend')
 try {
     uv sync --locked
     if ($LASTEXITCODE -ne 0) { throw 'Python 依赖安装失败' }
-    uv run alembic upgrade head
+    uv run python -m app.cli prepare-db
     if ($LASTEXITCODE -ne 0) { throw '数据库迁移失败' }
     uv run python -m app.cli openapi
     if ($LASTEXITCODE -ne 0) { throw 'OpenAPI 导出失败' }

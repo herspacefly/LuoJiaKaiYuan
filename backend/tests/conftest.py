@@ -1,5 +1,6 @@
 import base64
 import copy
+import asyncio
 import hashlib
 from urllib.parse import unquote
 import pytest
@@ -8,7 +9,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 from app.main import app
 from app.db import Base, make_engine, get_db
-from app.models import User
+from app.models import User, Job
 from app import api, jobs
 from app.gitea import git
 from app.config import settings
@@ -46,11 +47,21 @@ class FakeGit:
             key = (actor.username, json['name'])
             if key in self.repositories:
                 raise HTTPException(409, 'exists')
-            repo = {'files': {'README.md': '# Project'}, 'versions': {}, 'branches': {}}
+            repo = {'files': {'README.md': '# Project'}, 'versions': {}, 'branches': {}, 'private': json.get('private', True), 'description': json.get('description', '')}
             self.repositories[key] = repo
-            self.snapshot(repo)
+            if json.get('auto_init', True):
+                self.snapshot(repo)
             return {'name': json['name']}
         parts = path.split('/')
+        if len(parts) == 4 and parts[1] == 'repos':
+            repo = self.repositories.get((parts[2], parts[3]))
+            if not repo:
+                raise HTTPException(404, 'not found')
+            if method == 'PATCH':
+                repo.update(json)
+            if method == 'DELETE':
+                self.repositories.pop((parts[2], parts[3]))
+            return {'name': parts[3], 'private': repo['private'], 'description': repo['description'], 'stars_count': 0, 'forks_count': 0}
         if len(parts) >= 5 and parts[1] == 'repos':
             repo = self.repositories[(parts[2], parts[3])]
             section = parts[4]
@@ -65,9 +76,13 @@ class FakeGit:
                     return {'name': json['new_branch_name']}
                 if len(parts) == 5:
                     return [{'name': name, 'commit': {'id': sha}} for name, sha in repo['branches'].items()]
+                if ref not in repo['branches']:
+                    raise HTTPException(404, 'branch not found')
                 return {'commit': {'id': repo['branches'][ref]}}
             if section == 'git' and parts[5] == 'commits':
-                return {'sha': repo['branches'].get(ref, ref)}
+                resolved = repo['branches'].get(ref, ref)
+                contents = repr(sorted(repo['versions'][resolved].items())).encode()
+                return {'sha': resolved, 'tree': {'sha': hashlib.sha1(contents).hexdigest()}}
             if section == 'git' and parts[5] == 'trees':
                 files = repo['versions'][repo['branches'].get(ref, ref)]
                 return {'tree': [{'path': name, 'type': 'blob', 'sha': hashlib.sha1(text.encode()).hexdigest()} for name, text in files.items()]}
@@ -131,7 +146,17 @@ def service(tmp_path, monkeypatch):
         assert response.status_code == 200, response.text
         instance.headers['X-CSRF-Token'] = response.json()['csrf']
         return instance
-    yield {'client': client, 'db': factory, 'git': fake}
+    def ready_workspace(instance, assignment_id):
+        response = instance.post(f'/api/v1/assignments/{assignment_id}/workspaces')
+        assert response.status_code == 201, response.text
+        data = response.json()
+        result = asyncio.run(jobs.process(data['job_id']))
+        with factory() as db:
+            job = db.get(Job, data['job_id'])
+            job.status, job.result = 'completed', result
+            db.commit()
+        return data
+    yield {'client': client, 'db': factory, 'git': fake, 'ready_workspace': ready_workspace}
     app.dependency_overrides.clear()
     engine.dispose()
 
@@ -145,9 +170,8 @@ def classroom(service):
         assert response.status_code == 200, response.text
     assignment = teacher.post(f"/api/v1/courses/{course['id']}/assignments", json={'title': '求和', 'description': '返回列表之和', 'languages': ['python']}).json()
     student = service['client']('student')
-    response = student.post('/api/v1/projects', json={'name': '作业', 'repo': 'homework', 'course_id': course['id']})
-    assert response.status_code == 201, response.text
-    project = response.json()
+    workspace = service['ready_workspace'](student, assignment['id'])
+    project = workspace['project']
     response = student.put(f"/api/v1/projects/{project['id']}/file", json={'path': 'main.py', 'content': 'def total(items):\n    value = 0\n    for item in items:\n        value += item\n    return value\n', 'message': '实现求和'})
     assert response.status_code == 200, response.text
     return {**service, 'teacher': teacher, 'student': student, 'course': course, 'assignment': assignment, 'project': project}
