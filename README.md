@@ -18,6 +18,7 @@
 | --- | --- |
 | 完整文档导航 | [文档索引](docs/README.md) |
 | GitHub 功能及 Gitea 差距 | [功能矩阵](docs/research/github-feature-matrix.md)、[官方来源](docs/research/sources.md) |
+| 24 项代码检查与防攻击 | [安全方案](docs/security/code-security-plan.md)、[43 个专项验收场景](docs/acceptance/security-cases.md)、[安全资料](docs/research/security-sources.md) |
 | 系统关系、信任边界 | [系统架构图](docs/architecture/system.md)、[选型建议](docs/decisions/0001-platform-baseline.md) |
 | 文件放哪里、谁负责 | [目录设计](docs/architecture/repository-layout.md)、[目录所有权](docs/governance/team.md) |
 | 先做什么、何时交付 | [里程碑](docs/planning/milestones.md)、[任务清单](docs/planning/backlog.md) |
@@ -31,5 +32,5 @@
 - 建议基线为 Gitea + PostgreSQL + 独立集成/AI/扫描服务 + 隔离 Runner + 反向代理；**属于建议架构，未部署、未冻结版本**。
 - 当前不做学校 SSO，不安排接入任务，也不把学校身份协议或测试账号作为开发、验收的前置条件。
 - 本轮没有 `compose.yaml`、应用安装入口或业务测试命令。不要把未来目录说明当作可启动应用。
-- 30 天建议目标先交付核心协作闭环和运维验收；AI/扫描增强按门禁推进。完整 GitHub 对标是长期路线，不是 30 天承诺。
+- 30 天优先交付核心协作与 P0 安全基线：接收前保护、基础 secret/SAST/SCA、可信合并、隔离和举报处置；AI（其他 API）和自动更新 PR 为后置增强。版本能力或工时受阻则如实延期，不降低门禁；完整 GitHub 对标是长期路线。
 - 许可协议尚待负责人选择；本次不擅自添加开源许可证或继承历史实现的许可结论。

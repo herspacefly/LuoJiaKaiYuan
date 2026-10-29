@@ -5,7 +5,7 @@
 - 输入：授权仓库的固定 SHA 只读快照和受控 tool profile；不接受用户 shell 命令、镜像名或宿主路径。
 - 执行：独立执行节点中的一次性受限环境，限制网络/CPU/内存/磁盘/时长；不挂平台宿主 socket，不跑仓库安装钩子/构建脚本。
 - 输出：工具/规则/漏洞库版本、路径/行号、SHA、严重性、脱敏报告和真实退出状态；结果查询重新检查 ACL。
-- 首期只选择一种工具完成闭环，其余 secret/SAST/SCA 能力单独验收；静态扫描不等于程序运行正确。
-- 候选 Gitleaks/Semgrep CE/Trivy/OSV 等未安装或冻结，`T-D01` 比较后决定。
+- P0 分别交付 secret/SAST/SCA 基础能力，固定规则/工具/情报版本和支持范围；不能用一种工具声称三类都通过。接收检查、历史/增量/规则重扫及依赖增量各验收，静态扫描不等于程序运行正确。
+- 候选组合 Gitleaks、Semgrep CE、OSV 类数据与 OpenSSF 恶意包情报未安装或冻结，`T-D01` 核验后确定；仓库 ignore/规则不得削弱平台强制扫描，失败/过期/覆盖缺口不能当安全通过。
 
-未来 `T-D05`，依赖 C 的任务协议与 B 的执行区。见 [架构](../../docs/architecture/system.md) 和 AC-SCAN/AC-ISO。
+未来 `T-D08` 负责接收密钥/历史扫描，`T-D05` 负责 SAST/SCA/依赖审查，依赖 C 的可信协议和 B 的执行区。见 [安全方案](../../docs/security/code-security-plan.md)、[架构](../../docs/architecture/system.md) 和专项验收。

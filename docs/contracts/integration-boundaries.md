@@ -1,6 +1,8 @@
-# 集成边界草案 v0.1
+# 集成边界草案 v0.2（含代码安全）
 
 状态：**仅供 W1 接口设计和并行准备，未冻结、未实现**。C 主责，B 审查 Gitea/网络，D 审查任务及执行边界，A 审查范围。成员可按本草案写接口评审和测试用例；实施前通过 `T-C01` 冻结 v1，届时提交真实 OpenAPI/Schema。以下 `/platform/api/v1` 路径是项目自有接口提议，不是 Gitea API。
+
+安全控制以 [24 项方案](../security/code-security-plan.md) 为准。此版本增加受控接收、可信结果、候选合并与举报处置；新增路径均为设计，不表示 Gitea 原生提供，也不表示当前可调用。
 
 ## 身份与授权
 
@@ -16,10 +18,15 @@
 | --- | --- |
 | 仓库引用 | `repository_id`（Gitea 稳定 ID）、`commit_sha`（完整提交标识）、显示用 owner/name；服务校验 SHA 确属授权仓库 |
 | AI 输入 | `kind=explain/pr_summary`、显式 `paths` 或 `pr_number`、`provider_profile`；服务解析 base/head SHA，限制路径/字节/Token |
-| 扫描输入 | `kind=secret/sast/sca`、允许的 `tool_profile`；禁止用户指定任意 shell、镜像或宿主路径 |
+| 扫描输入 | `kind=secret/sast/sca`、平台允许的 `tool_profile`；绑定 head/base/候选树，禁止用户指定任意 shell、镜像、规则覆盖或宿主路径 |
 | 异步任务 | `id`、`kind`、repo/SHA、`status`、提交者、创建/开始/结束 UTC 时间、工具/模型版本、脱敏 `error`、`result_ref` |
 | 扫描发现 | tool/version、rule_id、severity、path、line、commit_sha、message、脱敏 fingerprint；原始报告类型/版本单独记录 |
 | AI 结果 | repo/SHA、来源文件或 diff 范围、模型配置标识、生成时间、内容和 AI 标记；不得伪装成人工评审 |
+| 可信安全结果 | instance/repo/PR、head_sha、base_sha、candidate_tree_oid、policy_digest、worker 身份、工具/规则摘要、情报快照/更新时间、覆盖范围、发现及结果摘要 |
+| 执行与策略状态 | `status` 表示任务执行；`coverage=complete/partial/unsupported`；`verdict=pass/block/review/unknown`；情报 `fresh/stale/unavailable` 分开，不以退出 0/HTTP 200 推导允许合并 |
+| 接收/合并授权 | 固定目标 ref、expected_old_oid、目标树/父关系、head/base、策略、过期时间、一次性 nonce、可信签发身份；精确协议由 C07/C08 版本实验冻结 |
+| 审查事项/例外 | repo/PR/head/base、rule/advisory/fingerprint、open/resolved、授权评审者、理由/期限；作者不能自行关闭阻断项，禁止通用永久 ignore |
+| 举报/处置 | reporter、获准引用的对象、原因/脱敏附件、状态/决定、处置者、权限快照/恢复记录；私库存在性/工单内容不对无权者公开 |
 
 ## 拟定接口
 
@@ -31,6 +38,13 @@
 | `POST /platform/api/v1/scan/tasks` | 仓库/SHA、kind、tool_profile；幂等键 | `202` task id、status、查询路径 | 用户授权；输入过大 `413`、非法配置 `422` |
 | `GET /platform/api/v1/tasks/{id}` | 任务 ID | `200` 状态、SHA、可用结果引用或失败信息 | 每次重验仓库 ACL；不存在/无权统一 `404` |
 | `POST /platform/api/v1/webhooks/gitea` | Gitea 原始 payload、签名和 delivery ID | 验签且持久化后 `202`；重复返回原处理关联 | 服务事件身份；伪签名 `401`，格式错误 `400`，存储失败 `503` |
+| `GET /platform/api/v1/security/reports/{id}` | 报告 ID | `200` 脱敏结果、覆盖/规则/情报/候选/策略 | 用户仓库 ACL；不存在/无权统一 `404` |
+| `POST /platform/api/v1/repositories/{id}/pulls/{number}/merge-requests` | expected head/base、幂等键 | 仅 `202` 排队请求，不表示已合并 | 用户可请求但控制器最终验真；策略拒绝 `403`，过期/竞态 `409`，依赖故障 `503` |
+| `POST /platform/api/v1/abuse/reports` | 可引用对象、原因、受限附件、幂等键 | `202` 本人工单 ID/最小状态 | 对象访问检查与限流；不提供私有对象探测，已存在工单不泄漏 |
+| `GET /platform/api/v1/abuse/reports/{id}` | 工单 ID | `200` 本人最小状态；处置员有受审查细节 | 本人/处置角色；他人工单 `404` |
+| `POST /platform/api/v1/moderation/cases/{id}/decisions` | 限制/恢复决定、理由、期望版本 | `202` 操作 ID，执行完成另查证据 | 仅处置角色、强身份与 CSRF；普通成员 `403`，旧版本 `409`，不含自动删库 |
+
+内部控制接口单独网络/身份：`/internal/admission/evaluate` 接收固定 repo/ref/object manifest 和受限对象流，返回绑定输入摘要/策略的短期决定；`/internal/security/results` 只接受分配给该 worker 的任务结果，校验身份、任务 nonce、输入/输出摘要及版本。它们不接受浏览器用户 Token，不允许任意仓库 URL/回调地址/命令。接收故障必须拒收；明确的扫描违规不可由重试变成通过。
 
 提交任务示意（非可运行调用）：
 
@@ -59,7 +73,10 @@
 - 收到事件只触发已授权配置的仓库/功能；**普通 push 不自动授予向商业模型外发代码的权限**。
 - C 提供任务协议与原子领取/租约、D 提供 worker 结果约定、B 提供受限网络和凭据注入。worker 重启/租约过期的策略由 `T-C04`/`T-D05` 联合验证。
 - 扫描输入输出走限定任务通道；不允许外部用户用报告字段指定回写地址或执行命令。
-- commit status 回写使用固定命名空间和正确 SHA；外部报告只附链接和摘要。AI 结果不作为必需安全检查；扫描通过也不等于运行测试通过。
+- commit status 使用精确 `luojia/security`、`luojia/ci`；它们只作显示，不能凭名称证明来源。控制器验证自己的可信报告/作业台账，普通写入者同名成功不能产生合并授权。
+- 最终合并须核对 repo/head/base/候选树/策略和授权有效期，目标 ref 竞态重查；原生合并限制及全局接收适配不能可靠实现时记 BLOCKED，不用异步监测冒充强制阻断。
+- 缺失/失败/跳过/部分覆盖/情报过期均不能通过必需门禁；判定不适用也须可信策略给理由。AI 结果不作为必需安全检查，工具扫描通过不等于业务测试通过。
+- 异步默认 secret/SAST/SCA 由平台配置和 refs 对账驱动，不要求用户 workflow；规则/情报更新触发重扫。依赖解析默认不执行安装/构建/远程 include，联网查询范围单独控制。
 
 ## 兼容与冻结清单
 

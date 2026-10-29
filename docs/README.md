@@ -6,9 +6,12 @@
 | --- | --- | --- |
 | [功能矩阵](research/github-feature-matrix.md) | 长期 GitHub 对标、差距、优先级、逐项验收 | A，B/C/D 核对各自领域 |
 | [官方来源](research/sources.md) | 调研日期、版本、资料链接与证据限制 | A |
+| [代码安全方案](security/code-security-plan.md) | 24 项逐项覆盖、推送/合并强度、攻击绕过与处置边界 | A/D，B/C 协同 |
+| [安全专项来源](research/security-sources.md) | Git/Gitea/GitHub/工具依据及清单修正，S01–S20 | A/D |
 | [系统架构](architecture/system.md) | 组件、数据流、网络、隔离及故障行为 | B，C/D 协同 |
 | [目录设计](architecture/repository-layout.md) | 当前文件与未来扩展边界 | A |
 | [选型建议 ADR-0001](decisions/0001-platform-baseline.md) | 推荐方案、备选、成本、待验证条件 | A/B |
+| [安全基线 ADR-0002](decisions/0002-code-security-baseline.md) | 安全升 P0、版本能力实验和排期取舍 | A/B/C/D |
 | [集成边界](contracts/integration-boundaries.md) | 身份、事件、异步任务、错误和兼容草案 | C，D 协同 |
 | [团队分工](governance/team.md) | 四人职责、目录所有权与交接 | A |
 | [协作流程](governance/workflow.md) | 分支、PR、评审、模板、远程操作 | A |
@@ -17,6 +20,7 @@
 | [本地初始化计划](plans/2026-10-29-foundation.md) | 本次范围、只读调查、文件清单、检查计划 | A |
 | [新成员指南](onboarding/development.md) | 本周文档环境和后续开发准备 | B |
 | [验收标准](acceptance/criteria.md) | 文档门禁、后续真实集成/隔离/恢复验收 | A/D |
+| [安全专项验收](acceptance/security-cases.md) | 43 个接收/门禁/隔离/供应链/平台/处置场景，当前未运行 | D，B/C 执行各自领域 |
 | [证据模板](acceptance/evidence-template.md) | 记录命令、版本、身份、结果和限制 | D |
 | [本次报告](acceptance/foundation-report.md) | 本次实际检查，明确未运行的业务检查 | A |
 

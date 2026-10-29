@@ -27,6 +27,7 @@ ZhiXieYunShu/
     ├── decisions/               # ADR
     ├── contracts/               # 对接边界；冻结后再生成接口定义
     ├── governance/              # 分工与工作流
+    ├── security/                # 24 项代码检查、拦截策略与防攻击方案
     ├── planning/                # 里程碑和任务清单
     ├── plans/                   # 本次实施计划
     ├── onboarding/              # 新成员环境指南
@@ -42,6 +43,7 @@ ZhiXieYunShu/
 | 平台开发部署 | `infra/platform/` | B 完成版本与持久化设计，文件包含启动/停止/恢复说明 |
 | 隔离 Runner | `infra/runner/` | B/D 完成单独虚拟机或执行节点方案，不能并入平台数据网络 |
 | 不可信扫描执行环境 | `infra/scanner/` | D 验证只读输入、资源限制、网络隔离和销毁 |
+| 接收适配/可信门禁 | `infra/platform/`、`services/integration/`、受审 `scripts/` | B/C 证明正式扩展点/全入口/最终 ref 可控；D 验证规则/伪造/竞态；不开放仓库用户 hook |
 | 对接契约 | `docs/contracts/` | C/D 冻结请求、错误、权限与兼容策略，之后提交 OpenAPI/JSON Schema |
 | 跨服务回归 | `tests/contract/`、`tests/integration/`、`tests/e2e/` | 真实可运行目标已存在，标明替身/真实服务 |
 | 验收附件 | `docs/acceptance/evidence/<task-id>/` | 实测后创建，记录脱敏输出；大体积原始文件不入 Git |

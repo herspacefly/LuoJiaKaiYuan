@@ -4,6 +4,8 @@
 
 范围决定：当前不做学校 SSO，不安排调研或接入任务，不要求学校身份协议、IdP 或学校测试账号。现有身份与授权任务面向 Gitea 内置账号、仓库 ACL 和扩展服务授权。
 
+2026-10-29 安全修订：按 [24 项安全方案](../security/code-security-plan.md) 和 [ADR-0002](../decisions/0002-code-security-baseline.md)，接收前保护、基础 secret/SAST/SCA、可信门禁和最小处置升级为 P0；AI 使用其他 API 作为 P1 建议。以下仍是未来开发任务，当前只补文档，未实现/未实测。
+
 ## 用法
 
 - W1 仅文档。B/C/D 可立即分别开始 B01/C01/D01，不必等服务或模型配置。
@@ -19,10 +21,11 @@
 | [ ] T-A02 官方矩阵 | A / 1.5 | 无 | research 矩阵/来源 | 所有目标类别有条目，逐行九字段及来源、无伪完成状态 | 本地文档已写，待评审 |
 | [ ] T-A03 范围与架构确认 | A / 0.5 | T-B01、T-C01、T-D01 | ADR-0001、P0 清单、team | 确认选型/版本策略/角色，收敛未决项，记录日期和理由 | 提议待确认 |
 | [ ] T-A04 模板和远程准备 | A / 0.5 | 无；生效另需远程授权 | 两平台模板、账号映射、标签/里程碑映射计划 | 本地模板检查；授权后才建远程、设保护/实测模板，分别记录 | 本地模板待检查；远程未授权 |
-| [ ] T-B01 平台可行性设计 | B / 1 | 无 | 更新 ADR、system、onboarding | 精确版本候选/官方链接、安全公告检查；平台/执行区资源、端口、代理、卷、备份/恢复设计及成本 | Ready：无服务也可做 |
-| [ ] T-C01 契约 v1 评审 | C / 1 | 无 | contracts；需要时新增 Schema 草案 | 冻结身份、权限、事件/错误/幂等/状态机/限额；B/D 评审，A 批范围 | Ready：从 v0.1 草案开始 |
-| [ ] T-D01 AI/扫描与质量设计 | D / 1 | 无 | 更新 ADR、criteria、contracts | 模型/工具候选对比、许可及预算；数据发送范围；已知缺陷/凭据样例设计；隔离验收步骤 | Ready：不调用模型或扫描 |
-| [ ] T-A05 文档验收与排期 | A / 0.5 | T-A01、T-A02、T-A03、T-A04、T-B01、T-C01、T-D01 | foundation-report、milestones | AC-DOC 通过，B/C/D 各能说明下一任务/输入/输出；W2 任务允许进入 Ready | 本地检查待完成；人工评审未运行 |
+| [ ] T-B01 平台可行性设计 | B / 1.5 | 无 | 更新 ADR、system、onboarding、安全方案 | 精确版本、安全公告、资源/端口/备份成本；接收 hook 与各写入口、合并 allowlist、签名及升级实验设计 | Ready：先文档设计，不部署 |
+| [ ] T-C01 契约 v1 评审 | C / 1.5 | 无 | contracts；需要时新增 Schema 草案 | 冻结身份/事件/幂等/限额；可信结果绑定、候选授权、状态伪造/竞态及讨论门禁设计；B/D 评审 | Ready：从草案及安全约束开始 |
+| [ ] T-D01 AI/扫描与质量设计 | D / 1.5 | 无 | 更新 ADR、criteria、contracts、安全用例 | 固定 secret/SAST/SCA 工具、语言/生态/规则、情报新鲜度/限额；其他模型 API 数据策略；正负/攻击反例设计 | Ready：不调用模型或扫描 |
+| [ ] T-A10 安全规则与举报流程（P0） | A / 1 | 无 | security、governance、处置流程和验收 | 24 项覆盖、强制/提示策略、有限例外、举报/申诉/限制/恢复、角色工时及发布条件明确；不承诺完整恶意检测 | 方案已补，待成员评审 |
+| [ ] T-A05 文档验收与排期 | A / 0.5 | T-A01、T-A02、T-A03、T-A04、T-B01、T-C01、T-D01、T-A10 | foundation-report、milestones | AC-DOC 通过，含安全来源/24 项/攻击用例；各角色理解任务并完成安全优先的人日重估 | 文档待复核；人工评审未运行 |
 
 ## W2：核心协作与授权（M2，未来）
 
@@ -31,32 +34,39 @@
 | [ ] T-B02 核心开发部署（P0） | B / 2 | T-A05 | infra/platform、onboarding、版本表 | Gitea/PG/代理可启动停止；独立凭据/卷，TLS/SSH/URL 正确；OPS-02、USR-01 | Planned |
 | [ ] T-B03 核心协作和权限（P0） | B / 1.5 | T-B02 | 平台设置说明、验收证据 | REP-01/02/03/05/06/07/16、ORG-01/02、PR-01/02/03/04/06、ISS-01/02/03；AC-CORE/AUTH | Planned |
 | [ ] T-C02 REST/Token 真实探针（P0） | C / 1 | T-B02、T-C01 | integration 中受审探针、tests/integration | USR-03、API-01/07；分页、scope、撤销、越权、上游不可用；AC-API | Planned |
-| [ ] T-C03 扩展最小服务与会话（P1） | C / 2 | T-C02、T-C01；A 选择增强 | services/integration、契约/部署说明 | 不另建密码库；会话/ACL/CSRF/退出反例，跨库隔离；AC-AUTH | Planned，可延后 |
+| [ ] T-C03 安全集成最小服务与会话（P0） | C / 2 | T-C02、T-C01 | services/integration、契约/部署说明 | 不另建密码库；会话/ACL/CSRF/退出、跨库隔离、可信控制面边界；AC-AUTH/PLATFORM | Planned，安全基线必需 |
 | [ ] T-D02 权限回归（P0） | D / 1.5 | T-B03、T-C02 | tests/integration、角色表与证据 | SEC-01；AC-AUTH，匿名/非成员/只读/写/管理五类核心反例通过 | Planned |
-| [ ] T-D03 样例和测试环境（P1） | D / 1 | T-D01；仅项目自建无害样例 | tests 中 fixtures、样例来源说明 | 固定 SHA，真/误报样例分开，不含真实密钥；为 AC-SCAN/AI/JOB 准备 | Planned，可延后 |
-| [ ] T-A06 M2 核心演示（P0） | A / 0.5 | T-B03、T-C02、T-D02 | 证据索引/缺陷清单 | AC-CORE/AUTH/API 有真实结果；P0 缺陷关闭或明确阶段失败 | Planned |
+| [ ] T-D03 安全样例和测试环境（P0） | D / 1 | T-D01；仅项目自建无害样例 | tests 中 fixtures、样例来源说明 | 固定 SHA，人造密钥、中间提交、多 ref、SAST/SCA、状态伪造/越界样例与预期明确 | Planned，安全基线必需 |
+| [ ] T-C07 接收与策略适配能力实验（P0） | C / 1.5 | T-C03、T-B02 | services/integration、contracts、实验记录 | 固定对象输入/失败/预算协议；查清 API/Web/merge/导入覆盖及正式扩展点；不能可靠控制则 BLOCKED | Planned，W2 起先验证可行性 |
+| [ ] T-A06 M2 核心演示（P0） | A / 0.5 | T-B03、T-C02、T-D02、T-C07 | 证据索引/缺陷清单 | AC-CORE/AUTH/API 有真实结果；接收方案有可行性结论；未过强制接收保护前不开放用户写入 | Planned |
 
 ## W3：隔离 CI 与条件增强（M3，未来）
 
 | ID / 复选 | 角色/估计 | 前置 | 文件/交付物 | 完成与验收条件 | 当前状态 |
 | --- | --- | --- | --- | --- | --- |
-| [ ] T-B04 执行区资源与隔离方案（P0） | B / 1 | T-A05 | infra/runner 配置与网络/销毁说明 | 独立 VM/节点确认；无平台 socket/DB/目录访问；资源与出口清单 | Planned |
+| [ ] T-B04 执行区资源与隔离方案（P0） | B / 1 | T-A05 | infra/runner、infra/scanner 配置与网络/销毁说明 | 独立 VM/节点；每 job 一次性环境，平台 socket/DB/目录不可达；W2 起为接收扫描提供资源 | Planned，提前至 W2 启动 |
 | [ ] T-B05 Runner 与可信示例工作流（P0） | B / 1.5 | T-B04、T-B03 | infra/runner、平台对应 workflow | ACT-01/02/04，固定 SHA 触发、正确状态、敏感配置隔离；AC-CI | Planned |
 | [ ] T-D04 CI 权限/销毁回归（P0） | D / 1.5 | T-B05 | tests/integration、隔离证据 | SEC-12、ACT-02；AC-ISO，越界/超时/残留/外网限制验证 | Planned |
-| [ ] T-C04 持久任务与事件（P1） | C / 2 | T-C03、T-C01；A 选择增强 | integration 队列/验签、tests/contract | API-02/06，AC-JOB：重复投递、重启恢复、SHA 绑定；真实 webhook 单独记录 | Planned，可延后 |
-| [ ] T-D05 扫描执行与最小适配（P1） | D / 2 | T-D03、T-B04、T-C04 | scanner、infra/scanner、tests | 只选一种工具先做，AC-SCAN/ISO；不执行样例仓库脚本 | Planned，可延后 |
-| [ ] T-D06 AI 最小适配（P1） | D / 1.5 | T-C04、T-D01；模型配置和发送范围确认 | services/ai、调用和错误说明 | AI-01/02/06，AC-AI；一个解释/摘要流程、无配置/失败真实返回 | Planned，可延后 |
+| [ ] T-C04 持久任务与安全事件（P0） | C / 2 | T-C03、T-C01 | integration 队列/验签/结果查询、tests/contract | API-02/06，AC-JOB/PLATFORM：幂等、重启、refs 对账、规则重扫、可信 worker/报告 ACL | Planned，安全基线必需 |
+| [ ] T-D08 推送密钥/历史扫描适配（P0） | D / 2 | T-D03、T-B04、T-C07 | scanner 受控 Gitleaks profile、测试/证据 | SEC-04/05，固定规则不信仓库 ignore；中间提交/跨 ref/全历史及超时失败；AC-PUSH/SCAN/ISO | Planned |
+| [ ] T-B08 全局接收与引用保护（P0） | B / 2 | T-C07、T-D08、T-B03 | infra/platform、scripts 可信薄适配、入口清单 | SEC-13/14/15：100 MiB、对象/ref、密钥、资源拒收及新库/多入口/升级覆盖；无可靠扩展点则不开放 | Planned |
+| [ ] T-D05 SAST/SCA/依赖审查（P0） | D / 3 | T-D03、T-B04、T-C04 | scanner、infra/scanner、tests、覆盖/情报表 | SEC-03/06/08/09，固定 Semgrep/OSV 等 profile，恶意包情报独立、增量依赖、未覆盖/过期不报清洁；AC-SCAN/SUPPLY/ISO | Planned，三类能力分别验收 |
+| [ ] T-C08 可信结果与合并控制（P0） | C / 3 | T-C04、T-B08、T-D05、T-D08 | integration、contracts、tests；必要时最小受控评审界面 | SEC-16、PR-11：来源/候选/head/base/策略绑定，抗同名状态伪造，审批失效/未解决事项/有限例外/竞态；AC-GATE | Planned，无原子控制能力则 BLOCKED |
+| [ ] T-D06 AI 评审最小适配（P1） | D / 1.5 | T-A07、T-C04、T-D01；其他模型配置和发送范围确认 | services/ai、调用和错误说明 | AI-01/02/06，AC-AI；只读 diff 审逻辑/安全/性能，提示注入/无配置/失败真实处理，不签发安全通过 | Planned，P0 后可选 |
 | [ ] T-C05 增强查询与最小入口（P1） | C / 1 | T-C04、T-D05 或 T-D06 | integration；必要时 apps/portal | 用户可提交/查状态/查报告；撤权后不可查；无需实现全站 UI | Planned，可延后 |
-| [ ] T-A07 M3 退出评审（P0） | A / 0.5 | T-B05、T-D04 | 里程碑证据和增强选择记录 | CI/隔离为必需；可选增强逐项记录成功/受阻/延期 | Planned |
+| [ ] T-A07 M3 退出评审（P0） | A / 0.5 | T-B05、T-D04、T-B08、T-C08 | 里程碑证据和增强选择记录 | 接收/扫描/可信合并/CI/隔离全部有真实结果；AI 等 P1 在此后再选 | Planned |
 
 ## W4 与缓冲：恢复、回归和交付（M4/M5，未来）
 
 | ID / 复选 | 角色/估计 | 前置 | 文件/交付物 | 完成与验收条件 | 当前状态 |
 | --- | --- | --- | --- | --- | --- |
-| [ ] T-B06 一致备份与空白恢复（P0） | B / 2 | T-A06 | scripts、infra、恢复手册与证据 | OPS-01，AC-RECOVERY；新隔离目标恢复、SHA/ACL/PR 核对；记录 RPO/RTO | Planned |
-| [ ] T-B07 可复现部署与维护（P0） | B / 1 | T-B05、T-B06 | onboarding、版本/升级/回退/密钥说明 | 新成员按文档完成已交付服务的部署；不依赖作者本机路径 | Planned |
-| [ ] T-C06 API/故障回归（P0） | C / 1 | T-C02；扩展部分依赖 C04 | tests、契约与证据 | 核心 API 错误/分页/撤销通过；增强未做则明确排除，不伪造结果 | Planned |
-| [ ] T-D07 验收与证据审计（P0） | D / 1.5 | T-A07、T-B06、T-C06 | acceptance 证据索引、缺陷清单 | 所有 P0 功能映射实测；替身/真实环境区分；敏感信息脱敏 | Planned |
+| [ ] T-B06 一致备份与空白恢复（P0） | B / 2 | T-A06、T-B08 | scripts、infra、恢复手册与证据 | OPS-01，AC-RECOVERY；新隔离目标恢复、SHA/ACL/PR 核对，接收/门禁策略复验；记录 RPO/RTO | Planned |
+| [ ] T-B07 可复现部署与维护（P0） | B / 1 | T-B05、T-B06、T-B08 | onboarding、版本/升级/回退/密钥说明 | 新成员可复现部署；升级/恢复后接收/门禁策略必须复验，无策略时不可写 | Planned |
+| [ ] T-C09 举报与受控处置（P0） | C / 1.5 | T-A10、T-C03、T-C04 | integration；最小报告/举报入口、处置手册、tests | SEC-17，受限工单、人工决定、限制全部分发入口、申诉/恢复/审计；AC-ABUSE/PLATFORM | Planned |
+| [ ] T-C06 API/故障回归（P0） | C / 1 | T-C02、T-C08、T-C09 | tests、契约与证据 | 核心/扩展 API 错误、撤销、CSRF/SSRF/注入/报告渲染、事件验签、故障拒绝；AC-PLATFORM | Planned |
+| [ ] T-D09 安全绕过专项回归（P0） | D / 2 | T-C08、T-D02、T-D04、T-C09 | tests、安全用例实际证据 | AC-PUSH/GATE/SUPPLY/PLATFORM/ABUSE：多入口/伪状态/竞态/改规则/工件缓存/举报权限，所有 P0 反例通过 | Planned |
+| [ ] T-D07 验收与证据审计（P0） | D / 1.5 | T-A07、T-B06、T-C06、T-D09 | acceptance 证据索引、缺陷清单 | 原 P0 与安全专项逐项实测；真实/替身/未覆盖区分，不以文档代运行；保存支持/情报版本 | Planned |
+| [ ] T-D10 自动依赖更新 PR（P1） | D / 1 | T-D05、T-C08；A 选择且有剩余工时 | scanner/运维配置、Renovate 文档及测试 | SEC-07，最小权限开 PR、不自批/合并，撤权生效；AC-SUPPLY 的 P1 场景 | Planned，可延后 |
 | [ ] T-A08 发布和交接包（P0） | A / 1 | T-B07、T-D07 | 发布说明、版本清单、演示/维护/限制 | AC-RELEASE；给另一成员执行验证；远程发布仍需授权 | Planned |
 | [ ] T-A09 最终阻断项收敛（P0） | A 协调全员 / 预留 2 天 | T-A08 | M5 最终结论 | P0 失败不得宣称完成；明确未实现项、责任人、下一日期 | Planned |
 
@@ -71,5 +81,6 @@
 | B/C/D 姓名和账号未映射 | 自动评审、CODEOWNERS | 各角色 W1 文档任务 | 成员认领，A 更新 team |
 | 选型/版本未确认 | W2 开发部署 | B01/C01/D01，ADR 评审 | A03 记录结论 |
 | 执行区/域名/服务器未知 | 真实隔离 CI/目标部署 | 本地设计和受控核心验证准备 | B 明确资源；缺资源如实延期 |
+| 接收/最终 ref/可信合并扩展点未实测 | 推送保护与安全合并是否可交付 | W1 设计、用例、版本核验 | B08/C07/C08 验证；不支持则关对应入口/阻止发布，不能改成异步提示冒充 |
 | 模型配置/发送范围未确认 | 真实 AI | 契约、样例和替身测试设计 | A/D 确认供应商/预算/范围并注入配置 |
 | 远程操作未授权 | push、建远程 Issue/PR/里程碑、保护设置 | 所有本地文档和任务设计 | A 另行明确目标与动作，不由本页自动授权 |
