@@ -1,0 +1,34 @@
+# 珞珈开源
+
+面向武汉大学师生的自托管代码协作平台。长期参考 GitHub 的主要能力，优先复用成熟组件，按可部署、可验证、可维护的阶段交付。
+
+**当前阶段：项目基础文档已在本地建立，尚无应用源码、运行服务或业务验收结果。** 本周只做目录、调研、规范、任务和验收设计。后续实施以任务认领和架构决策为入口。
+
+## 新成员从这里开始
+
+1. 阅读 [项目规则](AGENTS.md) 和 [开发环境指南](docs/onboarding/development.md)，完成本周的文档工作环境。
+2. 在 [四人分工](docs/governance/team.md) 中认领 B/C/D 角色并填写姓名、平台账号；A 为项目负责人。
+3. 从 [任务清单](docs/planning/backlog.md) 选择本角色第一个无阻塞任务。W1 全部为文档任务，W2 起的开发任务是后续计划。
+4. 按 [协作规范](CONTRIBUTING.md) 建分支，用 Issue/PR 模板提交可审查结果。
+5. 按 [验收标准](docs/acceptance/criteria.md) 记录证据；“有官方功能”不等于“本项目已运行通过”。
+
+## 文档入口
+
+| 需要了解 | 入口 |
+| --- | --- |
+| 完整文档导航 | [文档索引](docs/README.md) |
+| GitHub 功能及 Gitea 差距 | [功能矩阵](docs/research/github-feature-matrix.md)、[官方来源](docs/research/sources.md) |
+| 系统关系、信任边界 | [系统架构图](docs/architecture/system.md)、[选型建议](docs/decisions/0001-platform-baseline.md) |
+| 文件放哪里、谁负责 | [目录设计](docs/architecture/repository-layout.md)、[目录所有权](docs/governance/team.md) |
+| 先做什么、何时交付 | [里程碑](docs/planning/milestones.md)、[任务清单](docs/planning/backlog.md) |
+| 服务如何对接 | [集成边界草案](docs/contracts/integration-boundaries.md) |
+| 本次完成了什么 | [基础初始化报告](docs/acceptance/foundation-report.md) |
+
+## 范围与当前事实
+
+- 工作目录：`D:\.MyLearning\VSCodeProject\ZhiXieYunShu`；项目名称为“珞珈开源”。
+- 本仓库已有 Git 历史和 `origin` 配置。负责人已授权任务完成并检查后直接提交本地，由负责人执行 `git push`；本次未创建远程仓库、推送或更改远程设置。
+- 建议基线为 Gitea + PostgreSQL + 独立集成/AI/扫描服务 + 隔离 Runner + 反向代理；**属于建议架构，未部署、未冻结版本**。
+- 本轮没有 `compose.yaml`、应用安装入口或业务测试命令。不要把未来目录说明当作可启动应用。
+- 30 天建议目标先交付核心协作闭环和运维验收；AI/扫描增强按门禁推进。完整 GitHub 对标是长期路线，不是 30 天承诺。
+- 许可协议尚待负责人选择；本次不擅自添加开源许可证或继承历史实现的许可结论。

@@ -1,0 +1,37 @@
+# Local credentials and machine-specific configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
+.local/
+secrets/
+*.key
+*.pem
+
+# Runtime data and generated artifacts
+data/
+backups/
+logs/
+*.log
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+coverage/
+htmlcov/
+
+# Editor and OS state
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.DS_Store
+Thumbs.db
+
+# Keep reviewed, sanitized acceptance evidence in docs/acceptance/evidence/
