@@ -6,6 +6,7 @@
 - 数据：独立 integration 数据库角色；通过正式 API 访问 Gitea，不写 Gitea 数据表。
 - 输入：用户显式请求或已授权仓库的签名事件；输出：任务状态、脱敏结果、commit status。
 - 依赖：B 提供 URL/网络/配置，D 提供 worker 结果协议；依赖不可用时返回真实失败。
+- 安全边界：普通同名 status 不是可信证据；合并身份与用户/worker 分离，最终 ref 不可控时保持受阻。按 [安全方案](../../docs/security/code-security-plan.md) 验证 AC-AUTH/API/JOB/GATE/PLATFORM/ABUSE。
 - 框架：FastAPI 候选，尚未冻结。落地后提交锁文件、运行配置、迁移/恢复说明和服务内测试。
 
-立即开始 `T-C01`：[集成边界草案](../../docs/contracts/integration-boundaries.md)。C03/C04 已升级 P0，并增加 C07/C08/C09；见 [安全方案](../../docs/security/code-security-plan.md)。普通同名 status 不是可信证据，合并身份与用户/worker 分离，最终 ref 不可控时保持受阻。验收 AC-AUTH/API/JOB/GATE/PLATFORM/ABUSE。
+立即开始 `T-C01`：[集成边界草案](../../docs/contracts/integration-boundaries.md)。后续 P0 实现任务为 `T-C03`/`T-C04` 和 `T-C07`/`T-C08`/`T-C09`。

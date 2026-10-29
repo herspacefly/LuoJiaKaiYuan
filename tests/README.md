@@ -7,10 +7,11 @@
 | 服务单元测试 | 各服务内部 `tests/` | 业务逻辑/错误/权限判定边界，依赖替身清楚标注 |
 | 契约测试 | `tests/contract/` | 请求/响应/状态机/幂等及 worker 格式；不冒充真实服务 |
 | 真实集成 | `tests/integration/` | Gitea/API、角色 ACL、事件、模型/扫描器和隔离环境 |
+| 安全专项 | `tests/integration/` | 对照 [43 个安全场景](../docs/acceptance/security-cases.md) 验证多入口、状态伪造、管理员旁路、竞态、隔离、缓存/工件和处置；观察真实拒收/最终 ref/合并结果，不只看按钮 |
 | 端到端/部署 | `tests/e2e/` | 用户真实流程、持久化和空白恢复 |
 
 先用项目自建无害 fixtures、临时账号和仓库；含测试凭据样例必须明确人造、日志脱敏。不得在平台主机运行外部上传仓库的安装/测试命令。
 
-`T-D02` 首先实现核心权限回归，按 [验收标准](../docs/acceptance/criteria.md) 及 [证据模板](../docs/acceptance/evidence-template.md) 记录。本周只把这些用例设计清楚。未来 CI 入口/版本/命令必须随代码新增，当前不声称 `pytest`/前端测试已通过。
+`T-D02` 首先实现核心权限回归；`T-D08`/`T-D05` 为 secret/SAST/SCA 提供正负样例，`T-D09` 联合 B/C 验证安全绕过反例。按 [验收标准](../docs/acceptance/criteria.md) 及 [证据模板](../docs/acceptance/evidence-template.md) 记录；SC-17/38/39 随 P1 功能选择执行，其余安全场景属于 P0 发布要求。
 
-[安全专项 43 场景](../docs/acceptance/security-cases.md) 当前全部未运行。D08/D05 为 secret/SAST/SCA 提供正负样例，D09 联合 B/C 验证多入口/状态伪造/管理员旁路/竞态/隔离/工件和处置反例；测试必须观察真实拒收/最终 ref/合并结果，不能只检查页面按钮。SC-17/38/39 随 P1 功能选择执行，其余属于 P0 发布要求。
+本周只完成用例设计，43 个安全场景当前全部未运行。未来 CI 入口/版本/命令必须随代码新增，当前不声称 `pytest`/前端测试已通过。

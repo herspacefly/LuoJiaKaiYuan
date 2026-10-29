@@ -24,7 +24,7 @@ git config --local user.email 'YOUR_EMAIL'
 ```
 
 4. 打开 `README.md` 和 `docs/README.md`。VS Code 用 `Ctrl+Shift+V` 预览 Markdown。Mermaid 图可用支持 Mermaid 的预览器阅读；不支持时查看图后的组件和数据流说明。无需为读文档安装业务依赖。
-5. 读 `AGENTS.md` → team → backlog → criteria。认领角色和任务，记录姓名/账号。A 审阅整体，B 开始 T-B01，C 开始 T-C01，D 开始 T-D01。
+5. 读 `AGENTS.md` → [代码安全方案](../security/code-security-plan.md)和[攻击场景验收](../acceptance/security-cases.md) → team → backlog → criteria，认领角色、任务并记录姓名/账号。A 审阅整体；B 从 T-B01 设计接收/签名/全入口与执行区；C 从 T-C01 设计可信结果/最终合并/举报契约；D 从 T-D01 设计三类扫描/情报/正负样例。其他模型 API 的 AI 工作在 P0 安全基线之后进行。
 6. 按团队确认基线建任务分支，修改一份文档并自查；当前已有未跟踪文件时不要顺手全部提交。参考 [workflow](../governance/workflow.md)。
 
 ## 本周文档自查
@@ -40,15 +40,13 @@ git ls-files --others --exclude-standard
 
 W1 上手完成条件：能找到本人目录、认领一个无依赖文档任务、说明输入/交付物/验收、打开功能矩阵和架构、按模板准备一个本地可评审改动。无需启动数据库或调用商业模型。
 
-新增必读：[24 项代码安全方案](../security/code-security-plan.md) 和 [攻击场景验收](../acceptance/security-cases.md)。B 做接收/签名/全入口与执行区设计，C 做可信结果/最终合并/举报契约，D 做三类扫描/情报/正负样例；AI 使用其他模型 API，后于 P0 安全基线。当前仍无安全服务可启动。
-
 ## 后续应用开发准备（当前可安装工具，但不是启动平台）
 
 | 角色 | 后续工具 | 现在做什么 | 进入实施的条件 |
 | --- | --- | --- | --- |
 | B 平台 | Docker Engine/Desktop + Compose 插件；可用的独立 VM | 核对系统支持、资源和磁盘，完成 B01 | ADR 已确认；B02 提交真实 Compose、版本及配置说明 |
 | C 集成 | 与选定框架匹配的运行时、包管理器 | 在 C01 记录候选版本和锁文件方案 | 不先全局装一套未经确认的业务依赖 |
-| D AI/扫描 | 候选工具镜像和隔离执行环境 | 在 D01 比较兼容、许可、样例和资源 | D05/D06 被选择且满足隔离/模型配置 |
+| D AI/扫描 | 候选工具镜像和隔离执行环境 | 在 D01 比较兼容、许可、样例和资源 | P0 的 D05/D08 满足隔离条件；P1 的 D06 另需模型配置和发送范围确认 |
 | A 文档/验收 | Git、编辑器、浏览器 | 维护入口、任务和证据 | 负责人的本地文档环境已足够 |
 
 Windows 容器开发建议阅读 [Docker Desktop Windows 要求](https://docs.docker.com/desktop/setup/install/windows-install/)、[Compose 安装方式](https://docs.docker.com/compose/install/) 和 [WSL 官方指南](https://learn.microsoft.com/en-us/windows/wsl/install)。按官方安装器配置 WSL2/虚拟化；涉及重启时先保存工作。Linux 使用官方 Engine/Compose 插件方案。Docker Desktop 自带 Compose，不另装旧的 `docker-compose` 工具。

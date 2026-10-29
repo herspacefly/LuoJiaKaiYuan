@@ -22,7 +22,7 @@
 | [验收标准](acceptance/criteria.md) | 文档门禁、后续真实集成/隔离/恢复验收 | A/D |
 | [安全专项验收](acceptance/security-cases.md) | 43 个接收/门禁/隔离/供应链/平台/处置场景，当前未运行 | D，B/C 执行各自领域 |
 | [证据模板](acceptance/evidence-template.md) | 记录命令、版本、身份、结果和限制 | D |
-| [本次报告](acceptance/foundation-report.md) | 本次实际检查，明确未运行的业务检查 | A |
+| [首次初始化报告](acceptance/foundation-report.md) | 首次检查的历史快照，保留当时统计和未运行项，不作为当前状态 | A |
 
 ## 文档与事实的规则
 

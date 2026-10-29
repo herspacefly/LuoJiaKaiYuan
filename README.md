@@ -23,7 +23,7 @@
 | 文件放哪里、谁负责 | [目录设计](docs/architecture/repository-layout.md)、[目录所有权](docs/governance/team.md) |
 | 先做什么、何时交付 | [里程碑](docs/planning/milestones.md)、[任务清单](docs/planning/backlog.md) |
 | 服务如何对接 | [集成边界草案](docs/contracts/integration-boundaries.md) |
-| 本次完成了什么 | [基础初始化报告](docs/acceptance/foundation-report.md) |
+| 首次初始化的检查记录 | [基础初始化报告（历史快照）](docs/acceptance/foundation-report.md) |
 
 ## 范围与当前事实
 
