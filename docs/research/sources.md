@@ -77,10 +77,10 @@
 | GT24 | [Migration](https://docs.gitea.com/1.25/usage/repository/migration/) | 导入来源与迁移范围 |
 | GT25 | [Labels](https://docs.gitea.com/1.25/usage/issues-prs/labels/) | 标签管理 |
 
-## 必须用实验解决的差异
+## 兼容性核验与范围说明
 
 - Actions：1.25 文档列出的忽略字段不能用来充当权限或超时防线；未来选定版本后重新核对文档和 Runner 实际行为。
 - PR merge queue：比较表有支持标记，但未证明与 GitHub 队列语义一致；本次标“待验证”，不纳入 30 天目标。
 - 原生看板能满足简单跟踪，不足以证明支持 GitHub Projects 的全部字段、自动化和路线图。
 - 不将 GitHub security features 套餐、Copilot 订阅或 GitHub Apps 协议移植能力写成 Gitea 原生能力。
-- 学校 SSO 所需的协议、客户端注册和属性映射仍未知；LDAP/OAuth2/OIDC 的上游存在不等于校园认证已经接通。
+- 外部认证资料仅用于 GitHub/Gitea 能力对标。负责人已明确当前不做学校 SSO，不安排协议、客户端注册或属性映射调查，也不把学校身份资源列为依赖或阻塞项。
