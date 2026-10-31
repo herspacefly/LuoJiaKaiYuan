@@ -27,10 +27,11 @@
 
 ## 范围与当前事实
 
-- 工作目录：`D:\.MyLearning\VSCodeProject\ZhiXieYunShu`；项目名称为“珞珈开源”。
+- 当前工作副本：`/home/zhang/hermes-workspace/Luojia_open_source`（WSL）；原 Windows 路径仅作历史记录，不自动同步。项目名称为“珞珈开源”。
 - 本仓库已有 Git 历史和 `origin` 配置。负责人已授权任务完成并检查后直接提交本地，由负责人执行 `git push`；本次未创建远程仓库、推送或更改远程设置。
 - 建议基线为 Gitea + PostgreSQL + 独立集成/AI/扫描服务 + 隔离 Runner + 反向代理；**属于建议架构，未部署、未冻结版本**。
 - 当前不做学校 SSO，不安排接入任务，也不把学校身份协议或测试账号作为开发、验收的前置条件。
 - 本轮没有 `compose.yaml`、应用安装入口或业务测试命令。不要把未来目录说明当作可启动应用。
+- 2026-10-31 环境复核：WSL2/Go/Node/Git 命令可调用；Docker 初查报 I/O 错误且后端停止，同轮复查 CLI/Compose/Engine 已可达（非本次启动），容器运行仍未验证。排查与复查步骤见[开发指南](docs/onboarding/development.md)，本次未启动服务。
 - 30 天优先交付核心协作与 P0 安全基线：接收前保护、基础 secret/SAST/SCA、可信合并、隔离和举报处置；AI（其他 API）和自动更新 PR 为后置增强。版本能力或工时受阻则如实延期，不降低门禁；完整 GitHub 对标是长期路线。
 - 许可协议尚待负责人选择；本次不擅自添加开源许可证或继承历史实现的许可结论。

@@ -3,7 +3,7 @@
 采用单仓库，先按职责隔离，不复制 Gitea 源码。现有根目录 `AGENTS.md` 保留。以下目录均有实质说明；业务代码、容器配置与工作流本周不创建。
 
 ```text
-ZhiXieYunShu/
+<repository-root>/
 ├── AGENTS.md                    # 当前项目规则（已有）
 ├── README.md                    # 新成员入口和实际状态
 ├── CONTRIBUTING.md              # 参与开发最短路径

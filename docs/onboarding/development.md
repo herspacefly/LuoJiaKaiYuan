@@ -4,21 +4,21 @@
 
 ## 第一次加入（约 30–60 分钟）
 
-1. 安装 [Git](https://git-scm.com/downloads/) 和 [VS Code（Windows 官方指南）](https://code.visualstudio.com/docs/setup/windows) 或熟悉的 Markdown 编辑器。Windows 建议使用 PowerShell；系统默认终端可完成本周工作。
-2. 从负责人取得当前仓库副本/获准的 clone 地址和集成基线。负责人本机固定工作目录如下，其他成员使用自己的本地路径，不混用旧 `LuoJiaKaiYuan` 项目。
+1. 安装 [Git](https://git-scm.com/downloads/) 和 [VS Code（Windows 官方指南）](https://code.visualstudio.com/docs/setup/windows) 或熟悉的 Markdown 编辑器。当前负责人使用 WSL2 Ubuntu；用 VS Code 的 WSL 窗口打开仓库，集成终端使用 Linux shell。其他成员按自己的操作系统操作，本周读写文档不依赖 Docker。
+2. 从负责人取得当前仓库副本/获准的 clone 地址和集成基线。当前会话工作副本如下，其他成员使用自己的明确副本，不混用旧 `LuoJiaKaiYuan` 项目。历史 Windows 路径 `D:\.MyLearning\VSCodeProject\ZhiXieYunShu` 尚未核实与本副本关系，不自动切换或双向同步。
 
-```powershell
-Set-Location 'D:\.MyLearning\VSCodeProject\ZhiXieYunShu'
+```bash
+cd /home/zhang/hermes-workspace/Luojia_open_source
 git --version
 git status --short --branch
 git log -1 --oneline
 ```
 
-预期：可显示 Git 版本、当前分支和最新提交。调查时最新短 SHA 为 `5a20cfb`，后续提交变化正常，不强制重置回该提交。已有改动先核对，不运行清理/重置命令。
+预期：可显示 Git 版本、当前分支和最新提交。2026-10-31 修改前最新短 SHA 为 `1ba6fd0`；它和历史报告的 `5a20cfb` 都只是检查快照，不要求重置到这些提交。已有改动先核对，不运行清理/重置命令。
 
 3. 仅为本仓库配置个人提交身份（以下占位值先替换；邮箱按本人隐私选择）。
 
-```powershell
+```bash
 git config --local user.name 'YOUR_NAME'
 git config --local user.email 'YOUR_EMAIL'
 ```
@@ -29,7 +29,7 @@ git config --local user.email 'YOUR_EMAIL'
 
 ## 本周文档自查
 
-```powershell
+```bash
 git status --short --branch
 git diff --check
 git diff --stat
@@ -40,7 +40,7 @@ git ls-files --others --exclude-standard
 
 W1 上手完成条件：能找到本人目录、认领一个无依赖文档任务、说明输入/交付物/验收、打开功能矩阵和架构、按模板准备一个本地可评审改动。无需启动数据库或调用商业模型。
 
-## 后续应用开发准备（当前可安装工具，但不是启动平台）
+## 后续应用开发准备（先核验，不要求提前安装依赖）
 
 | 角色 | 后续工具 | 现在做什么 | 进入实施的条件 |
 | --- | --- | --- | --- |
@@ -51,9 +51,9 @@ W1 上手完成条件：能找到本人目录、认领一个无依赖文档任�
 
 Windows 容器开发建议阅读 [Docker Desktop Windows 要求](https://docs.docker.com/desktop/setup/install/windows-install/)、[Compose 安装方式](https://docs.docker.com/compose/install/) 和 [WSL 官方指南](https://learn.microsoft.com/en-us/windows/wsl/install)。按官方安装器配置 WSL2/虚拟化；涉及重启时先保存工作。Linux 使用官方 Engine/Compose 插件方案。Docker Desktop 自带 Compose，不另装旧的 `docker-compose` 工具。
 
-安装后可自行核对（本次没有据此启动服务）：
+工具可执行后核对（以下不启动容器；Engine 检查需 Docker Desktop 已由操作者启动）：
 
-```powershell
+```bash
 docker --version
 docker compose version
 # 启动自己的 Docker Desktop 后才检查 Engine 连接：
@@ -62,7 +62,40 @@ docker version
 
 预期：前两条显示版本；最后一条 Client 和 Server 均可达。若只显示 Client，先按官方步骤启动/修复本机 Engine，不因没有本项目 Compose 就随意启动历史服务。
 
-本次机器检查值：Git `2.53.0.windows.1`、PowerShell `7.6.5`、Docker CLI `29.9.2`、Compose `v5.6.1`、Python `3.13.9`、Node `v24.18.1`。这些是**本机现有工具版本，不是项目支持矩阵**；没有验证 Docker Engine 可达、框架兼容或业务运行。B01/C01 另行冻结项目版本。
+### 环境快照与 Docker 恢复
+
+2026-10-29 Windows 历史记录：Git `2.53.0.windows.1`、PowerShell `7.6.5`、Docker CLI `29.9.2`、Compose `v5.6.1`、Python `3.13.9`、Node `v24.18.1`。这些值不代表当前 WSL，也不是项目支持矩阵。
+
+2026-10-31 当前会话只读复核：
+
+| 检查对象 | 实际结果 | 判定 |
+| --- | --- | --- |
+| WSL / 发行版 | WSL `2.7.11.0`；`Ubuntu-24.04` Running、Version 2；Ubuntu `24.04.4 LTS` | WSL 可用 |
+| Git / Go | Git `2.43.0`；Go `go1.27.3 linux/amd64` | 命令可调用，未验证应用构建 |
+| Node / npm | Node `v22.23.2`；npm `10.9.8` | 命令可调用，未验证前端兼容 |
+| Docker CLI / Compose | 初查两条命令报 I/O 错误；同轮复查 Docker `29.9.2`、Compose `v5.6.1`，退出 0 | 复查 PASS，仅工具版本 |
+| Desktop 后端 / Engine | 初查 Stopped；复查 Running，Desktop `4.97.0`，Engine `29.9.2` Client/Server 均可达 | 复查 PASS，非本次启动；未运行容器 |
+| 资源 | 当前可见内存约 7.6 GiB、swap 2 GiB；Linux 文件系统可用约 942 GiB | 快照，不等于平台/执行区容量验收 |
+
+`/usr/bin/docker` 是指向 `/mnt/wsl/docker-desktop/cli-tools/usr/bin/docker` 的软链接，初查目标文件元数据可读但执行失败。后续复查两条 CLI 命令及 Engine 查询均成功，Desktop 后端变为 Running；本次没有执行启动、重启或修复，状态变化原因未确认，不能把它归因于文档修改。已验证 Engine 连接，未运行容器。详细证据见[环境与文档复核记录](../acceptance/environment-review-2026-10-31.md)。
+
+当前无需重复启动已可达的 Desktop。以下是故障复发时的恢复步骤，由负责人在 Windows 桌面操作；本轮保留“不启动服务”边界，未执行其中的启停或设置修改：
+
+1. 保存当前工作，先核对 Docker Desktop 是否配置了自动恢复其他项目容器；如有会自动启动的工作负载，先协调其所有者，避免误启动。
+2. 打开 Docker Desktop，检查 Linux containers 模式、WSL2 引擎，以及 Settings → Resources → WSL Integration 中的 `Ubuntu-24.04` 集成。依据 [Docker WSL 指南](https://docs.docker.com/desktop/features/wsl/)。只使用现有 Desktop 路径，不为绕开错误另装第二套 Engine 或复制二进制。
+3. 在 Ubuntu 终端依次执行 `docker --version`、`docker compose version`、`docker version`。预期前两条成功显示版本，第三条 Client/Server 都可达；此时仅能判容器工具链就绪，不能判平台通过。
+4. 若仍报 I/O 错误，记录失败步骤，使用 [Docker Desktop 故障排查](https://docs.docker.com/desktop/troubleshoot-and-support/troubleshoot/) 检查状态和日志。重启 Desktop、WSL 会影响其他工作负载，先保存工作并确认影响；不执行 factory reset、数据清理或重装来试错，不直接替换系统软链接。
+5. 工具链恢复后，另按已确认的部署任务验证可信镜像、卷权限、网络和持久化。当前没有 Compose 文件，不执行 `compose up`。
+
+使用 Linux 工具链时，仓库保存在 WSL 文件系统符合 [Microsoft 文件系统建议](https://learn.microsoft.com/en-us/windows/wsl/filesystems)。VS Code、终端、Git 应指向同一副本；不要在 Windows 另一个目录完成修改后误以为已同步。
+
+### 进入实施的检查清单
+
+- A/B/C/D：填写姓名、账号、每人每周可投入人日及评审时间；按依赖排期，11-27 仍是目标。
+- B：保留本轮 CLI/Compose/Engine 复查证据，检查 Windows 实体盘和 Docker 数据盘、端口及独立执行资源。WSL 空闲空间不能替代这些检查。
+- B/C/D：在 ADR 中填精确版本/摘要、许可、安全公告和兼容依据；当前 Go/Node 已安装不代表选用，FastAPI 若被选用还需单独确认 Python 和锁文件。
+- B/C/D：T-B02 和 T-B04 后先执行 T-C07 最小能力实验，再开展依赖它的完整集成实现；未覆盖写入口保持关闭。
+- 服务器/域名影响目标部署，不阻止本地文档工作；模型凭据和发送范围只阻塞选做 AI；学校 SSO 不列入条件。
 
 ## B02 必须补齐的实际启动说明
 

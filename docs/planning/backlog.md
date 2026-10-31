@@ -22,39 +22,39 @@
 | [ ] T-A03 范围与架构确认 | A / 0.5 | T-B01、T-C01、T-D01 | ADR-0001、P0 清单、team | 确认选型/版本策略/角色，收敛未决项，记录日期和理由 | 提议待确认 |
 | [ ] T-A04 模板和远程准备 | A / 0.5 | 无；生效另需远程授权 | 两平台模板、账号映射、标签/里程碑映射计划 | 本地模板检查；授权后才建远程、设保护/实测模板，分别记录 | 本地模板待检查；远程未授权 |
 | [ ] T-B01 平台可行性设计 | B / 1.5 | 无 | 更新 ADR、system、onboarding、安全方案 | 精确版本、安全公告、资源/端口/备份成本；接收 hook 与各写入口、合并 allowlist、签名及升级实验设计 | Ready：先文档设计，不部署 |
-| [ ] T-C01 契约 v1 评审 | C / 1.5 | 无 | contracts；需要时新增 Schema 草案 | 冻结身份/事件/幂等/限额；可信结果绑定、候选授权、状态伪造/竞态及讨论门禁设计；B/D 评审 | Ready：从草案及安全约束开始 |
+| [ ] T-C01 契约 v1 评审 | C / 1.5 | 无 | contracts；需要时新增 Schema 草案 | 冻结身份/事件/幂等基础契约；接收/候选/最终 ref 协议保留实验状态，T-C07 后再冻结；B/D 评审状态伪造/竞态及讨论门禁设计 | Ready：从草案及安全约束开始 |
 | [ ] T-D01 AI/扫描与质量设计 | D / 1.5 | 无 | 更新 ADR、criteria、contracts、安全用例 | 固定 secret/SAST/SCA 工具、语言/生态/规则、情报新鲜度/限额；其他模型 API 数据策略；正负/攻击反例设计 | Ready：不调用模型或扫描 |
 | [ ] T-A10 安全规则与举报流程（P0） | A / 1 | 无 | security、governance、处置流程和验收 | 24 项覆盖、强制/提示策略、有限例外、举报/申诉/限制/恢复、角色工时及发布条件明确；不承诺完整恶意检测 | 方案已补，待成员评审 |
 | [ ] T-A05 文档验收与排期 | A / 0.5 | T-A01、T-A02、T-A03、T-A04、T-B01、T-C01、T-D01、T-A10 | foundation-report、milestones | AC-DOC 通过，含安全来源/24 项/攻击用例；各角色理解任务并完成安全优先的人日重估 | 文档待复核；人工评审未运行 |
 
-## W2：核心协作与授权（M2，未来）
+## W2：核心协作、基础隔离与能力实验（M2，未来）
 
 | ID / 复选 | 角色/估计 | 前置 | 文件/交付物 | 完成与验收条件 | 当前状态 |
 | --- | --- | --- | --- | --- | --- |
 | [ ] T-B02 核心开发部署（P0） | B / 2 | T-A05 | infra/platform、onboarding、版本表 | Gitea/PG/代理可启动停止；独立凭据/卷，TLS/SSH/URL 正确；OPS-02、USR-01 | Planned |
-| [ ] T-B03 核心协作和权限（P0） | B / 1.5 | T-B02 | 平台设置说明、验收证据 | REP-01/02/03/05/06/07/16、ORG-01/02、PR-01/02/03/04/06、ISS-01/02/03；AC-CORE/AUTH | Planned |
+| [ ] T-B04 执行区资源与隔离方案（P0） | B / 1 | T-A05、T-B02 | infra/runner、infra/scanner 配置与网络/销毁说明 | 独立 VM/节点；AC-ISO 基础网络/挂载/资源/销毁探针通过，B 执行、D 复核；未通过不得启动 CI/扫描；完整 job 回归另由 D04 执行 | Planned，W2 先完成基础隔离 |
+| [ ] T-B03 核心协作和权限演示（P0） | B / 1.5 | T-B02 | 平台设置说明、验收证据 | REP-01/02/03/05/06/07/16、ORG-01/02、PR-01/02/03/04/06、ISS-01/02/03；AC-CORE/AUTH 核心分项，最终合并安全待 C08 复验 | Planned |
 | [ ] T-C02 REST/Token 真实探针（P0） | C / 1 | T-B02、T-C01 | integration 中受审探针、tests/integration | USR-03、API-01/07；分页、scope、撤销、越权、上游不可用；AC-API | Planned |
-| [ ] T-C03 安全集成最小服务与会话（P0） | C / 2 | T-C02、T-C01 | services/integration、契约/部署说明 | 不另建密码库；会话/ACL/CSRF/退出、跨库隔离、可信控制面边界；AC-AUTH/PLATFORM | Planned，安全基线必需 |
+| [ ] T-C03 安全集成最小服务与会话（P0） | C / 2 | T-C02、T-C01、T-C07 | services/integration、契约/部署说明 | API-03：OAuth2 授权码与会话/ACL/CSRF/退出、跨库隔离；不另建密码库；AC-AUTH/PLATFORM | Planned，安全基线必需 |
 | [ ] T-D02 权限回归（P0） | D / 1.5 | T-B03、T-C02 | tests/integration、角色表与证据 | SEC-01；AC-AUTH，匿名/非成员/只读/写/管理五类核心反例通过 | Planned |
 | [ ] T-D03 安全样例和测试环境（P0） | D / 1 | T-D01；仅项目自建无害样例 | tests 中 fixtures、样例来源说明 | 固定 SHA，人造密钥、中间提交、多 ref、SAST/SCA、状态伪造/越界样例与预期明确 | Planned，安全基线必需 |
-| [ ] T-C07 接收与策略适配能力实验（P0） | C / 1.5 | T-C03、T-B02 | services/integration、contracts、实验记录 | 固定对象输入/失败/预算协议；查清 API/Web/merge/导入覆盖及正式扩展点；不能可靠控制则 BLOCKED | Planned，W2 起先验证可行性 |
-| [ ] T-A06 M2 核心演示（P0） | A / 0.5 | T-B03、T-C02、T-D02、T-C07 | 证据索引/缺陷清单 | AC-CORE/AUTH/API 有真实结果；接收方案有可行性结论；未过强制接收保护前不开放用户写入 | Planned |
+| [ ] T-C07 接收与策略适配能力实验（P0） | C / 1.5 | T-B02、T-B04、T-C01、T-D03 | services/integration、contracts、实验记录 | 先用受审最小探针验证首写/全入口、状态伪造/管理员旁路、最终 ref 原子控制及重同步；固定输入/故障/预算协议；不依赖完整 C03；不可靠则 BLOCKED，不进入完整集成实现 | Planned，W2 起先验证可行性 |
+| [ ] T-A06 M2 核心演示（P0） | A / 0.5 | T-B03、T-B04、T-C02、T-C03、T-D02、T-C07 | 证据索引/缺陷清单 | AC-CORE/AUTH/API 分项真实结果；核心演示不记整体安全通过；C07 接收/可信合并能力结论明确；待 C08/AC-GATE 复验，未过强制接收保护不开放用户写入 | Planned |
 
-## W3：隔离 CI 与条件增强（M3，未来）
+## W3：强制接收、扫描、可信合并与隔离 CI（M3，未来）
 
 | ID / 复选 | 角色/估计 | 前置 | 文件/交付物 | 完成与验收条件 | 当前状态 |
 | --- | --- | --- | --- | --- | --- |
-| [ ] T-B04 执行区资源与隔离方案（P0） | B / 1 | T-A05 | infra/runner、infra/scanner 配置与网络/销毁说明 | 独立 VM/节点；每 job 一次性环境，平台 socket/DB/目录不可达；W2 起为接收扫描提供资源 | Planned，提前至 W2 启动 |
-| [ ] T-B05 Runner 与可信示例工作流（P0） | B / 1.5 | T-B04、T-B03 | infra/runner、平台对应 workflow | ACT-01/02/04，固定 SHA 触发、正确状态、敏感配置隔离；AC-CI | Planned |
+| [ ] T-B05 Runner 与可信示例工作流（P0） | B / 1.5 | T-B04、T-B03 | infra/runner、平台对应 workflow | ACT-01/02/04/07/09，基础隔离通过后仅运行固定 SHA 受审样例；状态对应、限额/敏感配置隔离；完整 AC-CI 依赖 D04/C08 | Planned |
 | [ ] T-D04 CI 权限/销毁回归（P0） | D / 1.5 | T-B05 | tests/integration、隔离证据 | SEC-12、ACT-02；AC-ISO，越界/超时/残留/外网限制验证 | Planned |
 | [ ] T-C04 持久任务与安全事件（P0） | C / 2 | T-C03、T-C01 | integration 队列/验签/结果查询、tests/contract | API-02/06，AC-JOB/PLATFORM：幂等、重启、refs 对账、规则重扫、可信 worker/报告 ACL | Planned，安全基线必需 |
 | [ ] T-D08 推送密钥/历史扫描适配（P0） | D / 2 | T-D03、T-B04、T-C07 | scanner 受控 Gitleaks profile、测试/证据 | SEC-04/05，固定规则不信仓库 ignore；中间提交/跨 ref/全历史及超时失败；AC-PUSH/SCAN/ISO | Planned |
 | [ ] T-B08 全局接收与引用保护（P0） | B / 2 | T-C07、T-D08、T-B03 | infra/platform、scripts 可信薄适配、入口清单 | SEC-13/14/15：100 MiB、对象/ref、密钥、资源拒收及新库/多入口/升级覆盖；无可靠扩展点则不开放 | Planned |
 | [ ] T-D05 SAST/SCA/依赖审查（P0） | D / 3 | T-D03、T-B04、T-C04 | scanner、infra/scanner、tests、覆盖/情报表 | SEC-03/06/08/09，固定 Semgrep/OSV 等 profile，恶意包情报独立、增量依赖、未覆盖/过期不报清洁；AC-SCAN/SUPPLY/ISO | Planned，三类能力分别验收 |
-| [ ] T-C08 可信结果与合并控制（P0） | C / 3 | T-C04、T-B08、T-D05、T-D08 | integration、contracts、tests；必要时最小受控评审界面 | SEC-16、PR-11：来源/候选/head/base/策略绑定，抗同名状态伪造，审批失效/未解决事项/有限例外/竞态；AC-GATE | Planned，无原子控制能力则 BLOCKED |
+| [ ] T-C08 可信结果与合并控制（P0） | C / 3 | T-C04、T-B08、T-D05、T-D08、T-B05、T-D04 | integration、contracts、tests；必要时最小受控评审界面 | SEC-16、PR-11：来源/候选/head/base/策略绑定，抗同名状态伪造，审批失效/未解决事项/有限例外/竞态；AC-GATE | Planned，无原子控制能力则 BLOCKED |
 | [ ] T-D06 AI 评审最小适配（P1） | D / 1.5 | T-A07、T-C04、T-D01；其他模型配置和发送范围确认 | services/ai、调用和错误说明 | AI-01/02/06，AC-AI；只读 diff 审逻辑/安全/性能，提示注入/无配置/失败真实处理，不签发安全通过 | Planned，P0 后可选 |
 | [ ] T-C05 增强查询与最小入口（P1） | C / 1 | T-C04、T-D05 或 T-D06 | integration；必要时 apps/portal | 用户可提交/查状态/查报告；撤权后不可查；无需实现全站 UI | Planned，可延后 |
-| [ ] T-A07 M3 退出评审（P0） | A / 0.5 | T-B05、T-D04、T-B08、T-C08 | 里程碑证据和增强选择记录 | 接收/扫描/可信合并/CI/隔离全部有真实结果；AI 等 P1 在此后再选 | Planned |
+| [ ] T-A07 M3 退出评审（P0） | A / 0.5 | T-B05、T-D04、T-B08、T-C08 | 里程碑证据和增强选择记录 | 接收/扫描/可信合并/CI/隔离有真实证据，复验 AC-CORE 的合并/状态门禁；AI 等 P1 在此后再选 | Planned |
 
 ## W4 与缓冲：恢复、回归和交付（M4/M5，未来）
 
@@ -76,8 +76,11 @@
 
 ## 当前阻塞登记
 
+环境现状与恢复步骤见 [开发指南](../onboarding/development.md)；版本能力及资源核验见 [ADR-0001](../decisions/0001-platform-baseline.md)。
+
 | 条件 | 影响 | 可继续工作 | 解除条件/负责人 |
 | --- | --- | --- | --- |
+| Docker CLI/Compose/Engine 复查通过，容器/卷/网络尚未验证 | 本机容器部署是否可复现尚未确认 | 文档、契约和样例设计 | B 按开发指南在进入部署任务后提供真实容器/卷/网络证据 |
 | B/C/D 姓名和账号未映射 | 自动评审、CODEOWNERS | 各角色 W1 文档任务 | 成员认领，A 更新 team |
 | 选型/版本未确认 | W2 开发部署 | B01/C01/D01，ADR 评审 | A03 记录结论 |
 | 执行区/域名/服务器未知 | 真实隔离 CI/目标部署 | 本地设计和受控核心验证准备 | B 明确资源；缺资源如实延期 |
