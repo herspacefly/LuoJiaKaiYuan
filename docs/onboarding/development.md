@@ -24,7 +24,7 @@ git config --local user.email 'YOUR_EMAIL'
 ```
 
 4. 打开 `README.md` 和 `docs/README.md`。VS Code 用 `Ctrl+Shift+V` 预览 Markdown。Mermaid 图可用支持 Mermaid 的预览器阅读；不支持时查看图后的组件和数据流说明。无需为读文档安装业务依赖。
-5. 读 `AGENTS.md` → [代码安全方案](../security/code-security-plan.md)和[攻击场景验收](../acceptance/security-cases.md) → team → backlog → criteria，认领角色、任务并记录姓名/账号。A 审阅整体；B 从 T-B01 设计接收/签名/全入口与执行区；C 从 T-C01 设计可信结果/最终合并/举报契约；D 从 T-D01 设计三类扫描/情报/正负样例。其他模型 API 的 AI 工作在 P0 安全基线之后进行。
+5. 读 `AGENTS.md` → [代码安全方案](../security/code-security-plan.md)和[攻击场景验收](../acceptance/security-cases.md) → team → backlog → criteria，认领角色、任务并记录姓名/账号。A 审阅整体；B 从 T-B01 设计接收/签名/全入口与执行区；C 从 T-C01 设计可信结果/最终合并/举报契约；D 从 T-D01 设计三类扫描/情报/正负样例。商业大模型 API 的 AI 工作在 P0 安全基线之后进行。
 6. 按团队确认基线建任务分支，修改一份文档并自查；当前已有未跟踪文件时不要顺手全部提交。参考 [workflow](../governance/workflow.md)。
 
 ## 本周文档自查
@@ -95,7 +95,7 @@ docker version
 - B：保留本轮 CLI/Compose/Engine 复查证据，检查 Windows 实体盘和 Docker 数据盘、端口及独立执行资源。WSL 空闲空间不能替代这些检查。
 - B/C/D：在 ADR 中填精确版本/摘要、许可、安全公告和兼容依据；当前 Go/Node 已安装不代表选用，FastAPI 若被选用还需单独确认 Python 和锁文件。
 - B/C/D：T-B02 和 T-B04 后先执行 T-C07 最小能力实验，再开展依赖它的完整集成实现；未覆盖写入口保持关闭。
-- 服务器/域名影响目标部署，不阻止本地文档工作；模型凭据和发送范围只阻塞选做 AI；学校 SSO 不列入条件。
+- 服务器/域名影响目标部署，不阻止本地文档工作；模型凭据和发送范围只阻塞选做 AI。
 
 ## B02 必须补齐的实际启动说明
 
