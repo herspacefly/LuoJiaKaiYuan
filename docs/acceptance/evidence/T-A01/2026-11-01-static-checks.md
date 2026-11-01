@@ -117,7 +117,7 @@ for cells in matrix:
         assert re.search(r'\b' + source + r'\b', sources), source
 tasks = {}
 for line in texts[root / 'docs/planning/backlog.md'].splitlines():
-    match = re.match(r'^\| \[ \] (T-[ABCD]\d{2})\b', line)
+    match = re.match(r'^\| \[[ x]\] (T-[ABCD]\d{2})\b', line)
     if match:
         cells = [c.strip() for c in line.strip('|').split('|')]
         assert len(cells) == 6 and all(cells) and match[1] not in tasks, line
@@ -152,6 +152,7 @@ bad = copy.deepcopy(record)
 del bad['readiness']
 bad_done = copy.deepcopy(record)
 bad_done['status'] = 'done'
+bad_done['readiness']['acceptance_ready'] = False
 bad_repo = copy.deepcopy(record)
 bad_repo['pr_url'] = 'https://github.com/example/other/pull/1'
 assert all(not validator.is_valid(case) for case in [bad, bad_done, bad_repo])
@@ -184,6 +185,16 @@ Schema 结构通过不证明文档内容、真实资源或评审已经就绪。�
 ## 限制与下一步
 
 - 真实 Gitea/API、模型、扫描器、CI、隔离、部署和恢复：NOT_RUN；本任务没有这些运行目标，也未获准在 W1 执行。
-- B/C/D 人工上手、模板远程 UI、独立评审：NOT_RUN。本次只供静态证据，不签署完整 AC-DOC 或 T-A01 Done。
+- B/C/D 人工上手、模板远程 UI、独立评审：NOT_RUN。T-A01 文档交付已按下述负责人确认标 Done；完整 AC-DOC 和其他 W1 任务仍单独核验。
 - 范围外发现与可应用修复：[backlog 姓名/账号补丁](backlog-member-facts.patch)。用户本次未授权修改任务表，补丁尚未应用，见 [BLOCKED](../../../planning/ai-handoffs/T-A01/BLOCKED.md)。
 - 无真实凭据、模型外发或真实数据变更；忽略/失败反例均为内存数据或不存在的合成路径，无需清理。根文本规则保持原值。
+
+## 负责人确认
+
+- 日期：2026-11-01（Asia/Shanghai）。
+- 确认人：张宇翔（herspacefly，当前用户），作者 AI 据本会话原文登记。
+- 原文：“已确认没有问题，文档性的修改可以直接标为Done。A01是否已完工？下一步是否是进行A04？”
+- 对象：已交付的 T-A01 源文档 `4c69004cdcca4c5b28db7c1225487d06089babc7` 及交接 `1968785f7894fbacf2444cbc5836c9e3c5836cf9`。
+- 判定：负责人明确确认本次文档交付，T-A01 标 Done，验收阻塞解除。此为真实用户确认，不是作者 AI 自行批准，也不伪装为 B/C/D 独立评审。
+- 本轮仅更新完成状态及记录；已复跑同一静态命令，57 个文件、954 个相对链接/锚点、交接 Schema 与其反例检查通过（退出 0），`git diff --check` 和补丁可应用检查通过。任务解析器支持完成复选框，提前 Done 反例明确将 acceptance_ready 设为 false，继续验证拒绝行为。
+- 真实服务、人工上手和完整阶段验收的 NOT_RUN 保持；其他任务、核心选型及安全门禁不由本次确认自动通过。

@@ -1,8 +1,7 @@
 # T-A01 阻塞
 
-- 开发：无。
-- 联调：无；本任务不涉及真实服务联调。
-- 远端：无；源文档提交已正常快进推送授权默认分支，实际 SHA 见 PROGRESS.md。
-- 验收：独立评审未运行。A 协调 B/C/D 按目录职责检查交付 SHA 的入口、目录和静态证据，记录评审者、SHA、日期及结论；作者 AI 不代签。可继续交付文档与复跑静态检查，不能标 Done。
+无。
 
-范围外待同步：`docs/planning/backlog.md` 的姓名/账号旧表述。A 后续维护任务表时可审阅并应用[补丁](../../../acceptance/evidence/T-A01/backlog-member-facts.patch)，再运行链接与差异检查。本次用户白名单未授权修改该文件，未将补丁当作已经生效。
+2026-11-01，负责人张宇翔在当前会话确认文档无问题并允许标 Done，原文及适用范围见[负责人确认](../../../acceptance/evidence/T-A01/2026-11-01-static-checks.md#负责人确认)。原“等待独立评审”的本任务验收阻塞据此解除；没有代签 B/C/D 评审，也没有验收任何运行功能。
+
+后续非阻塞事项：`docs/planning/backlog.md` 的姓名/账号旧表述仍可用[已有补丁](../../../acceptance/evidence/T-A01/backlog-member-facts.patch)同步；本轮仅同步 T-A01 完成状态，未应用该补丁。
