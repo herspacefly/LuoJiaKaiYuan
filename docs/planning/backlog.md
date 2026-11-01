@@ -24,7 +24,7 @@
 | [ ] T-B01 平台可行性设计 | B / 1.5 | 无 | 更新 ADR、system、onboarding、安全方案 | 精确版本、安全公告、资源/端口/备份成本；接收 hook 与各写入口、合并 allowlist、签名及升级实验设计 | Ready：先文档设计，不部署 · [AI 提示词](ai-prompts/b.md#t-b01) |
 | [ ] T-C01 契约 v1 评审 | C / 1.5 | 无 | contracts；需要时新增 Schema 草案 | 冻结身份/事件/幂等基础契约；接收/候选/最终 ref 协议保留实验状态，T-C07 后再冻结；B/D 评审状态伪造/竞态及讨论门禁设计 | Ready：从草案及安全约束开始 · [AI 提示词](ai-prompts/c.md#t-c01) |
 | [ ] T-D01 AI/扫描与质量设计 | D / 1.5 | 无 | 更新 ADR、criteria、contracts、安全用例 | 固定 secret/SAST/SCA 工具、语言/生态/规则、情报新鲜度/限额；商业大模型 API 数据策略；正负/攻击反例设计 | Ready：不调用模型或扫描 · [AI 提示词](ai-prompts/d.md#t-d01) |
-| [ ] T-A10 安全规则与举报流程（P0） | A / 1 | 无 | security、governance、处置流程和验收 | 24 项覆盖、强制/提示策略、有限例外、举报/申诉/限制/恢复、角色工时及发布条件明确；不承诺完整恶意检测 | 方案已补，待成员评审 · [AI 提示词](ai-prompts/a.md#t-a10) |
+| [x] T-A10 安全规则与举报流程（P0） | A / 1 | 无 | security、governance、处置流程和验收 | 24 项覆盖、强制/提示策略、有限例外、举报/申诉/限制/恢复、角色工时及发布条件明确；不承诺完整恶意检测 | Done：负责人明确接受 W1 文档设计交付并豁免本任务独立评审完成条件；真实安全验收仍 NOT_RUN · [确认记录](../acceptance/evidence/T-A10/user-confirmation.md) · [交接](ai-handoffs/T-A10/handoff.json) · [AI 提示词](ai-prompts/a.md#t-a10) |
 | [ ] T-A05 文档验收与排期 | A / 0.5 | T-A01、T-A02、T-A03、T-A04、T-B01、T-C01、T-D01、T-A10 | foundation-report、milestones | AC-DOC 通过，含安全来源/24 项/攻击用例；各角色理解任务并完成安全优先的人日重估 | 文档待复核；人工评审未运行 · [AI 提示词](ai-prompts/a.md#t-a05) |
 
 ## W2：核心协作、基础隔离与能力实验（M2，未来）

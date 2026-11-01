@@ -72,4 +72,4 @@ T-A10 沿用 backlog 的 A 1 人日估计；建议其中约 0.25 人日用于修
 - C：确认可信审批身份、事务版本/幂等/越权/申诉恢复；把本稿转为 C01/C08/C09 的已评审协议，不能仅消费上传 JSON。
 - D：确认高危规则/情报严重性、真实密钥/恶意包不豁免、例外反例和审计脱敏；维护 SC-01–43 的真实结果。
 
-评审记录针对明确提交 SHA，`pending` 在[交接](../planning/ai-handoffs/T-A10/handoff.json)保留。只跑[静态检查](../acceptance/evidence/T-A10/README.md)，不把 Schema/场景的通过写成 SC-27/40–43 真实处置通过。W1 退出需本地检查与独立评审；产品开放仍须原有 AC-PUSH/GATE/ISO/ABUSE 等真实证据，无证据不开放。
+评审记录针对明确提交 SHA，`pending` 在[交接](../planning/ai-handoffs/T-A10/handoff.json)保留。只跑[静态检查](../acceptance/evidence/T-A10/README.md)，不把 Schema/场景的通过写成 SC-27/40–43 真实处置通过。W1 文档交付已由负责人明确接受并要求标 Done，单任务独立评审完成条件的豁免见[确认记录](../acceptance/evidence/T-A10/user-confirmation.md)；B/C/D 仍 pending，未来运行策略仍须独立评审；产品开放仍须原有 AC-PUSH/GATE/ISO/ABUSE 等真实证据，无证据不开放。

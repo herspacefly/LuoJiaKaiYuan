@@ -178,13 +178,22 @@ def design_checks(table):
 def handoff_check(record):
     validate(load(ROOT/'docs/planning/ai-prompts/handoff.schema.json'), record)
     require(record['task_id'] == 'T-A10' and record['stage'] == 'W1', 'wrong task/stage')
-    require(not record['readiness']['acceptance_ready'] and record['status'] != 'done', 'no independent reviews: cannot be done')
-    require(len(record['reviews']) == 3 and {r['role'] for r in record['reviews']} == {'B', 'C', 'D'}, 'B/C/D review slots')
-    require(all(r['decision'] == 'pending' for r in record['reviews']), 'author cannot fake independent approval')
+    domain_reviews = [r for r in record['reviews'] if r['role'] in ('B', 'C', 'D')]
+    require(len(domain_reviews) == 3 and {r['role'] for r in domain_reviews} == {'B', 'C', 'D'}, 'B/C/D review slots')
+    require(all(r['decision'] == 'pending' for r in domain_reviews), 'author cannot fake independent approval')
+    if record['status'] == 'done' or record['readiness']['acceptance_ready']:
+        confirmation = 'docs/acceptance/evidence/T-A10/user-confirmation.md'
+        owners = [r for r in record['reviews'] if r['role'] == 'project_owner' and r['reviewer'] == '张宇翔 / herspacefly'
+                  and r['decision'] == 'approved' and r['record'] == confirmation
+                  and r['source_commit'] == record['source_commit']]
+        require(len(owners) == 1, 'W1 done requires explicit owner acceptance; no fabricated domain approval')
+        require('直接把A10标为done吧' in (ROOT / confirmation).read_text(), 'missing actual user confirmation record')
+        require(record['status'] == 'done' and record['readiness']['acceptance_ready'], 'inconsistent completion status')
     for artifact in record['artifacts']:
         path = (ROOT / artifact['path']).resolve()
         require(path.is_relative_to(ROOT) and path.is_file(), 'missing/out-of-repo artifact')
-    require(all(c['result'] == 'NOT_RUN' for c in record['checks'] if c['kind'] in ('real_integration','deployment','manual')), 'W1 real/manual result must be NOT_RUN')
+    require(all(c['result'] == 'NOT_RUN' for c in record['checks'] if c['kind'] in ('real_integration','deployment')), 'W1 real result must be NOT_RUN')
+    require(all(c['result'] == 'NOT_RUN' or (c['result'] == 'PASS' and c['evidence_path'] == 'docs/acceptance/evidence/T-A10/user-confirmation.md') for c in record['checks'] if c['kind'] == 'manual'), 'only explicit owner acceptance may be recorded as manual PASS')
 
 
 def link_check(paths):
@@ -215,6 +224,7 @@ def self_test(plan, cases, schema, example, table, handoff):
     tests.append(('missing_unknown_case', lambda: design_checks(missing)))
     done = copy.deepcopy(handoff)
     done['status'] = 'done'
+    done['reviews'] = [r for r in done['reviews'] if r['role'] != 'project_owner']
     tests.append(('unreviewed_done', lambda: handoff_check(done)))
     for name, call in tests:
         try:
@@ -251,7 +261,7 @@ def main():
                   local_links_checked=links, task_count=len(task_ids), matrix_count=len(matrix_ids),
                   file_sha256={str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
                   actual_security_cases={f'SC-{n:02}':'NOT_RUN' for n in range(1,44)},
-                  independent_reviews='pending')
+                  independent_reviews='pending', task_acceptance=handoff['status'])
     if args.report:
         output = args.report.resolve()
         require(output.parent == EVIDENCE, 'report output restricted to T-A10 evidence directory')
