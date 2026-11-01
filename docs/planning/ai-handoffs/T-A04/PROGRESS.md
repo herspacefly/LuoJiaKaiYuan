@@ -27,3 +27,9 @@
 - 最终回填仅更新本任务 handoff/PROGRESS/静态报告，source_commit 指上述模板/检查器实现 SHA；包含记录的后续提交与 PR 最新 head 从 Git/PR 核对，不为记录自身 SHA 无限提交。静态报告 observed_head 是检查时源码 HEAD，输入摘要同时绑定当时工作区交接记录。
 - 下一步：B 审路径、D 审内容与证据，授权合并者决定合入；随后按证据页实测新版 UI。Gitea/远程管理限制详见 BLOCKED，T-A04 不标 Done。
 - 最终推前检查曾退出 128：本副本 remote.origin.fetch 仅映射默认分支，普通 fetch 未建立任务分支的 origin 跟踪引用，故 log 检查停止在 push 之前；ls-remote 确认远端仍为 19718d3。随后显式 fetch 默认分支和本任务分支到各自 refs/remotes/origin（无强制、无配置改写），核对两者均为当前 HEAD 祖先；继续正常快进交付。
+
+## 负责人确认后结项（2026-11-01）
+
+- 用户明确要求“那就直接把A04标为done吧。我相信你的能力”，原文与确认范围保存在 evidence/T-A04/user-confirmation.md；这是用户决定，不冒签 B/D 或 GitHub 审批。
+- 更新 backlog 的 T-A04 行、执行矩阵的本任务验收说明、handoff/证据说明；按 W1 文档/本地静态交付 Done，后续 UI/保护/账号验证仍为 NOT_RUN，B/D 领域评审 pending。
+- 本次包含任务验收范围的明确确认记录，按 workflow 继续走现有任务分支与 PR #3，不将未合并模板直推默认分支，不自动合并 PR；历史“未结项”记录反映确认前状态。

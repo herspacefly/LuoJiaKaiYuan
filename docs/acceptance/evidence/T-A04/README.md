@@ -1,6 +1,6 @@
 # T-A04：两平台模板和远程配置准备
 
-日期/时区：2026-11-01，Asia/Shanghai。操作者：A 角色 AI（协助 herspacefly）；独立评审：pending。本轮仅 W1 文档/设计，验收对应 AC-DOC 的模板分项，不签署整个 AC-DOC/AC-CORE。
+日期/时区：2026-11-01，Asia/Shanghai。操作者：A 角色 AI（协助 herspacefly）；B/D 领域评审：pending；负责人已明确确认 W1 文档完成，见 [确认记录](user-confirmation.md)。本轮仅 W1 文档/设计，验收对应 AC-DOC 的模板分项，不签署整个 AC-DOC/AC-CORE。handoff 中 acceptance_ready=true 仅指本次负责人确认的 W1 文档交付范围，integration_ready 仍为 false。
 
 ## 产物和证据边界
 
@@ -65,4 +65,4 @@ git diff --cached --check
 
 本次检查发现 backlog.md 仍有姓名/账号和权限未核实的旧表述，和 team 及本次 API 结果不一致；未直接修改白名单外文件，提供 [可应用补丁](backlog-account-facts.patch)。后续 A 核对当时基线后运行 `git apply --unidiff-zero --check docs/acceptance/evidence/T-A04/backlog-account-facts.patch`，确认再单独同步，不夹带其他任务状态。
 
-本轮不满足最终验收；UI/保护动态测试、成员演练与独立评审保持 NOT_RUN/pending。配置回退是撤销本任务模板改动的后续评审提交，无数据库迁移，无服务重启。
+负责人于 2026-11-01 明确要求本任务标 Done，按 W1 文档设计与本地静态交付范围结项；不改变 UI/保护动态测试、成员演练为 NOT_RUN、B/D 领域评审为 pending 的事实。远程验证由后续平台任务完成，PR 是否合入单独记录。配置回退是撤销本任务模板改动的后续评审提交，无数据库迁移，无服务重启。

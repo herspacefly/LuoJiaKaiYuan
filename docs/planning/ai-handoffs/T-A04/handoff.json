@@ -6,7 +6,7 @@
   "source_commit": "19718d3415a2f4c6014d816a8095a89d60488dcc",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/3",
   "pr_mode": "draft",
-  "status": "draft",
+  "status": "done",
   "artifacts": [
     {
       "path": ".github/ISSUE_TEMPLATE/",
@@ -77,13 +77,18 @@
       "path": "docs/acceptance/evidence/T-A04/backlog-account-facts.patch",
       "purpose": "白名单外 backlog 旧账号字段的待核对补丁，未应用",
       "version": "T-A04/v1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A04/user-confirmation.md",
+      "purpose": "本会话负责人明确完成确认及范围、后续事项",
+      "version": "2026-11-01"
     }
   ],
   "dependencies": [],
   "readiness": {
     "implementation_ready": true,
     "integration_ready": false,
-    "acceptance_ready": false
+    "acceptance_ready": true
   },
   "checks": [
     {
@@ -150,38 +155,16 @@
       "source_commit": "19718d3415a2f4c6014d816a8095a89d60488dcc",
       "record": null,
       "decision": "pending"
+    },
+    {
+      "reviewer": "张宇翔 / herspacefly",
+      "role": "负责人：明确确认 W1 文档/静态交付完成；非 B/D 领域评审",
+      "source_commit": "19718d3415a2f4c6014d816a8095a89d60488dcc",
+      "record": "docs/acceptance/evidence/T-A04/user-confirmation.md",
+      "decision": "approved"
     }
   ],
-  "blockers": [
-    {
-      "scope": "accept",
-      "reason": "模板未合入目标默认分支且未实测新版 UI",
-      "owner": "独立合并者及 B/D",
-      "unblock_action": "评审后由授权合并者合入，再按 README 验证新版模板",
-      "independent_work": "本地模板与配置草案已提供"
-    },
-    {
-      "scope": "accept",
-      "reason": "平台路径/内容和最终证据的非作者评审 pending",
-      "owner": "B/D",
-      "unblock_action": "对 source_commit 留下独立评审记录",
-      "independent_work": "本地检查与交接可独立交付"
-    },
-    {
-      "scope": "remote",
-      "reason": "Gitea 实例/精确版本/账号/仓库权限未知",
-      "owner": "B/各成员",
-      "unblock_action": "提供测试实例并核验真实登录名和权限",
-      "independent_work": "保留 null 映射与 Gitea 正则设计，不造假账号"
-    },
-    {
-      "scope": "remote",
-      "reason": "GitHub 规则集查询 403，保护未显示启用；本轮不授权管理配置",
-      "owner": "A/B",
-      "unblock_action": "评审套餐/保护方案与直推授权冲突；具体变更另行授权",
-      "independent_work": "标签/里程碑/保护草案已提供，不影响任务 push/PR"
-    }
-  ],
+  "blockers": [],
   "collaboration": [
     {
       "paths": [
@@ -195,9 +178,9 @@
     }
   ],
   "next": [
-    "B/D 对最终 source_commit 评审模板内容、路径及静态证据；独立合并者处理 PR，作者不自批自合。",
-    "合入两平台各自默认分支后按 evidence/T-A04/README.md 逐一验证模板 UI，保存实际 SHA/版本/角色/截图。",
-    "B 提供真实 Gitea 实例/账号及权限，A 再生成该平台 CODEOWNERS；保护/标签/里程碑管理需另行具体授权。",
-    "A 核对 backlog-account-facts.patch；本轮不直接修改白名单外 backlog，勿把 T-A04 标 Done。"
+    "T-A04 按负责人确认的 W1 文档/静态范围 Done；acceptance_ready 仅对该范围为 true，integration_ready 仍为 false。",
+    "PR #3 的合入及 B/D 平台领域评审独立处理；本次未执行自批自合。",
+    "B 在 T-B02/T-B03 提供真实 Gitea 实例和账号，合入各目标默认分支后验证三类 Issue/PR 模板 UI；结果仍为 NOT_RUN。",
+    "保护/可信门禁由 T-B03/T-C08/T-D09 对应任务实测；具体远程管理动作须另行授权。"
   ]
 }
