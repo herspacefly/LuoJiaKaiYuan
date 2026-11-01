@@ -84,7 +84,7 @@
     "PyYAML": "6.0.1",
     "jsonschema": "4.10.3"
   },
-  "observed_head": "19718d3415a2f4c6014d816a8095a89d60488dcc",
+  "observed_head": "722ff6d063f467dde84585d4766c0ee7186bdc5d",
   "inputs_sha256": {
     ".github/ISSUE_TEMPLATE/bug_report.md": "8887d76c68445de73ac9850617d79c9eafb534c65c82f8f849b4ba9f36db846e",
     ".github/ISSUE_TEMPLATE/feature_request.md": "5fe878c4d407454cee4cb248a2256429fc22697b6c142f2cbeaf379fb8c41907",
@@ -97,7 +97,7 @@
     "docs/governance/workflow.md": "2463fb2761f6101d6af484d4f14624fbf2d00159f1788147d08163f420cae34e",
     "docs/governance/team.md": "2c2c86ddb690a27e341194d9e19e7ed0793ee2d785dc8dcc6339f2bcabd5db15",
     "docs/acceptance/evidence/T-A04/README.md": "b43bf3d82560cb924ff76c797e7cc7713ef215e86c65025bd35b12a153c50504",
-    "docs/planning/ai-handoffs/T-A04/PROGRESS.md": "6fd6b644b9db88e973f9d52ef5183313154b57ae87e8c50ea1c382516ce6e4db",
+    "docs/planning/ai-handoffs/T-A04/PROGRESS.md": "27102977ac4986a5fa7ba38a35d028fd82c2cb39810fca94b092206e14cc2936",
     "docs/planning/ai-handoffs/T-A04/BLOCKED.md": "aefd27606098c8edaa0fa9b71631e81499b56a3ff6b875333338effe0306986e",
     "docs/acceptance/evidence/T-A04/remote-plan.example.json": "fb08f3c21488540d60a31ff6565240fbb6fa23d959b4568c33a18e8086a17914",
     "docs/acceptance/evidence/T-A04/remote-plan.schema.json": "655ac466111ad69dc07ac821f8cff141194bec5d02f4f692739f132fb0f8c55a",

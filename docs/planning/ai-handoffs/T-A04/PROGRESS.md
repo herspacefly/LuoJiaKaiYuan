@@ -26,3 +26,4 @@
 - GitHub 连接器 create_pull_request 实际创建 [PR #3](https://github.com/herspacefly/LuoJiaKaiYuan/pull/3)，返回 draft=true、merged=false，目标 `ZhiXieYunShu(Zhang)`。本次套餐允许 Draft，无需 [WIP] 降级；未请求他人批准、未自批自合。
 - 最终回填仅更新本任务 handoff/PROGRESS/静态报告，source_commit 指上述模板/检查器实现 SHA；包含记录的后续提交与 PR 最新 head 从 Git/PR 核对，不为记录自身 SHA 无限提交。静态报告 observed_head 是检查时源码 HEAD，输入摘要同时绑定当时工作区交接记录。
 - 下一步：B 审路径、D 审内容与证据，授权合并者决定合入；随后按证据页实测新版 UI。Gitea/远程管理限制详见 BLOCKED，T-A04 不标 Done。
+- 最终推前检查曾退出 128：本副本 remote.origin.fetch 仅映射默认分支，普通 fetch 未建立任务分支的 origin 跟踪引用，故 log 检查停止在 push 之前；ls-remote 确认远端仍为 19718d3。随后显式 fetch 默认分支和本任务分支到各自 refs/remotes/origin（无强制、无配置改写），核对两者均为当前 HEAD 祖先；继续正常快进交付。
