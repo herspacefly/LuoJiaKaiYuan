@@ -6,7 +6,7 @@
   "source_commit": "4c69004cdcca4c5b28db7c1225487d06089babc7",
   "pr_url": null,
   "pr_mode": "none",
-  "status": "in_review",
+  "status": "done",
   "artifacts": [
     {
       "path": "README.md",
@@ -53,7 +53,7 @@
   "readiness": {
     "implementation_ready": true,
     "integration_ready": false,
-    "acceptance_ready": false
+    "acceptance_ready": true
   },
   "checks": [
     {
@@ -83,26 +83,25 @@
       "exit_code": null,
       "result": "NOT_RUN",
       "evidence_path": "docs/acceptance/evidence/T-A01/2026-11-01-static-checks.md"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "2026-11-01 当前用户确认“已确认没有问题，文档性的修改可以直接标为Done。”；据此验收 T-A01 文档交付，不代填 B/C/D 评审或运行结果。",
+      "exit_code": null,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A01/2026-11-01-static-checks.md"
     }
   ],
   "reviews": [
     {
-      "reviewer": "待 A 协调 B/C/D 非作者评审者",
-      "role": "B/C/D：目录职责与 AC-DOC 静态证据",
+      "reviewer": "张宇翔（herspacefly，当前用户）",
+      "role": "负责人验收确认；明确允许本次文档任务标 Done，非 B/C/D 独立评审",
       "source_commit": "4c69004cdcca4c5b28db7c1225487d06089babc7",
-      "record": null,
-      "decision": "pending"
+      "record": "docs/acceptance/evidence/T-A01/2026-11-01-static-checks.md#负责人确认",
+      "decision": "approved"
     }
   ],
-  "blockers": [
-    {
-      "scope": "accept",
-      "reason": "本任务独立评审未运行，不能标 Done 或签署完整 AC-DOC。",
-      "owner": "A 协调；B/C/D 按职责参与",
-      "unblock_action": "核对交付 SHA，复跑静态检查，按 team 评审入口和目录，在真实记录中写评审者/SHA/日期/结论。",
-      "independent_work": "交付已审计文档、静态证据和范围外补丁；按实际结果正常推送。"
-    }
-  ],
+  "blockers": [],
   "collaboration": [
     {
       "paths": [
@@ -117,8 +116,8 @@
     }
   ],
   "next": [
-    "B/C/D 从 README 经 team、backlog、执行矩阵到验收/交接；复跑本任务静态检查并对 source_commit 留独立评审记录。",
-    "A 后续维护 backlog 时审阅并应用证据目录中的事实同步补丁，检查后提交；本次未改任务表。",
-    "A05 汇总完整 AC-DOC/人工上手和候选评审；此次不安装运行依赖、不启动服务、不调用模型。"
+    "T-A01 已按负责人本次明确确认标 Done；可进行无前置依赖的 T-A04，复核现有模板与远程协作准备，不重建已交付材料。",
+    "backlog 姓名/账号补丁仍未应用，属于后续事实同步项，不阻塞本次负责人确认的 T-A01。",
+    "A05 继续汇总完整 AC-DOC、人工上手与其他 W1 任务；T-A01 Done 不表示阶段验收或平台运行通过。"
   ]
 }
