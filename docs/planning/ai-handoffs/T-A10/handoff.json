@@ -1,0 +1,157 @@
+{
+  "task_id": "T-A10",
+  "stage": "W1",
+  "branch": "codex/T-A10-herspacefly-security-policy",
+  "base_commit": "25b61e301216247a266a348c721c4437605d94e9",
+  "source_commit": null,
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "draft",
+  "artifacts": [
+    {
+      "path": "docs/security/code-security-plan.md",
+      "purpose": "24 项/阈值/专项场景映射",
+      "version": "a10-policy-v0.1-draft"
+    },
+    {
+      "path": "docs/governance/security-response.md",
+      "purpose": "人工授权/例外/举报/申诉/保留候选",
+      "version": "a10-policy-v0.1-draft"
+    },
+    {
+      "path": "docs/decisions/0002-code-security-baseline.md",
+      "purpose": "安全策略取舍与未决边界",
+      "version": "a10-policy-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A10/exception.schema.json",
+      "purpose": "精确误报例外 Schema 候选",
+      "version": "a10-policy-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A10/exception.example.json",
+      "purpose": "未批准的无害申请示例",
+      "version": "a10-policy-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A10/design-cases.json",
+      "purpose": "合成设计真值表，非平台验收",
+      "version": "a10-policy-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A10/check_static.py",
+      "purpose": "只读静态检查及故意破坏自检入口",
+      "version": "a10-policy-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A10/README.md",
+      "purpose": "检查命令与证据边界",
+      "version": "a10-policy-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A10/verification.md",
+      "purpose": "实际命令/结果、失败修复与未运行项",
+      "version": "a10-policy-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A10/static-report.json",
+      "purpose": "静态映射/合成设计检查结果与文件摘要",
+      "version": "a10-policy-v0.1-draft"
+    }
+  ],
+  "dependencies": [],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-A10/check_static.py --self-test",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A10/static-report.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-A10/check_static.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A10/verification.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git diff --check && git diff --cached --check；暂存路径/常见凭据格式启发式核对",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A10/verification.md"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "SC-01–43 真实平台/扫描/CI/处置验证：W1 不运行，后续按原任务联调门禁",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "B/C/D 对明确 SHA 交叉评审，作者不代签",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "周子哲 / qwqwq397",
+      "role": "B",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    },
+    {
+      "reviewer": "林钰桐 / PYbCu",
+      "role": "C",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    },
+    {
+      "reviewer": "汪梦琪 / JJLR7",
+      "role": "D",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "accept",
+      "reason": "B/C/D 独立评审和候选策略确认尚未取得",
+      "owner": "A 协调 B/C/D",
+      "unblock_action": "在本任务 PR 对明确 SHA 分别评审接收/资源/恢复、授权/可信结果/处置、规则/情报/误报/保留，记录实际决定；作者 AI 修复后复验",
+      "independent_work": "完成草稿/Schema/合成示例/静态证据和任务 PR；不标 Done"
+    }
+  ],
+  "collaboration": [
+    {
+      "paths": [
+        "docs/security/code-security-plan.md",
+        "docs/decisions/0002-code-security-baseline.md",
+        "docs/acceptance/evidence/T-A10/"
+      ],
+      "reason_and_interface_impact": "当前用户明确授权 T-A10 在这些路径起草策略与静态证据；不改 B/C/D 的实现和正式契约",
+      "maintainer": "A 协调，D 维护规则/证据",
+      "implementer": "A 角色 AI，协助 herspacefly",
+      "reviewer": "B/C/D，pending",
+      "authorization_record": "本会话用户 T-A10 完整任务书：二、界限及四、本任务"
+    }
+  ],
+  "next": [
+    "B/C/D 按 security-response.md 最后一节在 PR 对明确 SHA 评审；作者 AI 按反馈修正，不让成员补代码",
+    "C01/C08/C09 将已评审候选转为正式身份/例外/处置协议；本 Schema 不构成授权接口",
+    "B01/D01 核对资源预算/规则与保留成本；A05 去重重估评审及处置容量",
+    "真实 SC-27/40–43 仍 NOT_RUN，后续在临时对象与隔离环境按原门禁验证"
+  ]
+}

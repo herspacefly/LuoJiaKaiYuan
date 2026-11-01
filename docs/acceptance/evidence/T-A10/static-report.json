@@ -1,0 +1,756 @@
+{
+  "task_id": "T-A10",
+  "type": "document_static_only",
+  "result": "PASS",
+  "source_commit": "25b61e301216247a266a348c721c4437605d94e9",
+  "checked_at_utc": "2026-11-01T13:08:19.486674+00:00",
+  "source_state": "HEAD plus scoped file hashes; working-tree edits may be present",
+  "python": "3.12.3",
+  "jsonschema": "4.10.3",
+  "policy_version": "a10-policy-v0.1-draft",
+  "mapping": [
+    {
+      "item": "01",
+      "tasks": [
+        "T-B03"
+      ],
+      "acceptance": [
+        "AC-AUTH",
+        "AC-PUSH"
+      ],
+      "security_cases": [
+        "SC-01"
+      ]
+    },
+    {
+      "item": "02",
+      "tasks": [
+        "T-B03",
+        "T-C02"
+      ],
+      "acceptance": [
+        "AC-AUTH"
+      ],
+      "security_cases": [
+        "SC-01",
+        "SC-34"
+      ]
+    },
+    {
+      "item": "03",
+      "tasks": [
+        "T-B08"
+      ],
+      "acceptance": [
+        "AC-PUSH"
+      ],
+      "security_cases": [
+        "SC-02",
+        "SC-08"
+      ]
+    },
+    {
+      "item": "04",
+      "tasks": [
+        "T-B08",
+        "T-D08"
+      ],
+      "acceptance": [
+        "AC-PUSH"
+      ],
+      "security_cases": [
+        "SC-03",
+        "SC-07",
+        "SC-08"
+      ]
+    },
+    {
+      "item": "05",
+      "tasks": [
+        "T-B08",
+        "T-C07",
+        "T-D08"
+      ],
+      "acceptance": [
+        "AC-PUSH"
+      ],
+      "security_cases": [
+        "SC-04",
+        "SC-05",
+        "SC-07",
+        "SC-08",
+        "SC-09"
+      ]
+    },
+    {
+      "item": "06",
+      "tasks": [
+        "T-B03",
+        "T-B08"
+      ],
+      "acceptance": [
+        "AC-PUSH",
+        "AC-GATE"
+      ],
+      "security_cases": [
+        "SC-06",
+        "SC-07",
+        "SC-09",
+        "SC-24"
+      ]
+    },
+    {
+      "item": "07",
+      "tasks": [
+        "T-B08"
+      ],
+      "acceptance": [
+        "AC-PUSH",
+        "AC-ISO"
+      ],
+      "security_cases": [
+        "SC-05",
+        "SC-07",
+        "SC-08",
+        "SC-09"
+      ]
+    },
+    {
+      "item": "08",
+      "tasks": [
+        "T-D05"
+      ],
+      "acceptance": [
+        "AC-SUPPLY"
+      ],
+      "security_cases": [
+        "SC-10",
+        "SC-15",
+        "SC-16"
+      ]
+    },
+    {
+      "item": "09",
+      "tasks": [
+        "T-D05"
+      ],
+      "acceptance": [
+        "AC-SUPPLY",
+        "AC-GATE"
+      ],
+      "security_cases": [
+        "SC-11",
+        "SC-15",
+        "SC-26"
+      ]
+    },
+    {
+      "item": "10",
+      "tasks": [
+        "T-D08"
+      ],
+      "acceptance": [
+        "AC-SCAN",
+        "AC-PUSH"
+      ],
+      "security_cases": [
+        "SC-04",
+        "SC-12",
+        "SC-15"
+      ]
+    },
+    {
+      "item": "11",
+      "tasks": [
+        "T-A10",
+        "T-C09"
+      ],
+      "acceptance": [
+        "AC-ABUSE"
+      ],
+      "security_cases": [
+        "SC-40",
+        "SC-42",
+        "SC-43"
+      ]
+    },
+    {
+      "item": "12",
+      "tasks": [
+        "T-B05",
+        "T-C08"
+      ],
+      "acceptance": [
+        "AC-CI",
+        "AC-GATE"
+      ],
+      "security_cases": [
+        "SC-18",
+        "SC-19",
+        "SC-33"
+      ]
+    },
+    {
+      "item": "13",
+      "tasks": [
+        "T-D05"
+      ],
+      "acceptance": [
+        "AC-SCAN",
+        "AC-GATE"
+      ],
+      "security_cases": [
+        "SC-13",
+        "SC-15",
+        "SC-19",
+        "SC-26"
+      ]
+    },
+    {
+      "item": "14",
+      "tasks": [
+        "T-D10"
+      ],
+      "acceptance": [
+        "AC-SUPPLY"
+      ],
+      "security_cases": [
+        "SC-17"
+      ]
+    },
+    {
+      "item": "15",
+      "tasks": [
+        "T-D05",
+        "T-C08"
+      ],
+      "acceptance": [
+        "AC-SUPPLY",
+        "AC-GATE"
+      ],
+      "security_cases": [
+        "SC-14",
+        "SC-16",
+        "SC-26"
+      ]
+    },
+    {
+      "item": "16",
+      "tasks": [
+        "T-D06"
+      ],
+      "acceptance": [
+        "AC-AI"
+      ],
+      "security_cases": [
+        "SC-38",
+        "SC-39"
+      ]
+    },
+    {
+      "item": "17",
+      "tasks": [
+        "T-C08",
+        "T-B03"
+      ],
+      "acceptance": [
+        "AC-GATE"
+      ],
+      "security_cases": [
+        "SC-18",
+        "SC-19",
+        "SC-20",
+        "SC-21",
+        "SC-24",
+        "SC-26",
+        "SC-27",
+        "SC-34"
+      ]
+    },
+    {
+      "item": "18",
+      "tasks": [
+        "T-B03",
+        "T-C08"
+      ],
+      "acceptance": [
+        "AC-GATE"
+      ],
+      "security_cases": [
+        "SC-21",
+        "SC-22",
+        "SC-27"
+      ]
+    },
+    {
+      "item": "19",
+      "tasks": [
+        "T-C08"
+      ],
+      "acceptance": [
+        "AC-GATE"
+      ],
+      "security_cases": [
+        "SC-23",
+        "SC-27"
+      ]
+    },
+    {
+      "item": "20",
+      "tasks": [
+        "T-B03",
+        "T-B08"
+      ],
+      "acceptance": [
+        "AC-PUSH",
+        "AC-GATE"
+      ],
+      "security_cases": [
+        "SC-06",
+        "SC-24",
+        "SC-25"
+      ]
+    },
+    {
+      "item": "21",
+      "tasks": [
+        "T-B04",
+        "T-D04"
+      ],
+      "acceptance": [
+        "AC-ISO"
+      ],
+      "security_cases": [
+        "SC-28",
+        "SC-29",
+        "SC-32",
+        "SC-33"
+      ]
+    },
+    {
+      "item": "22",
+      "tasks": [
+        "T-B05",
+        "T-C02"
+      ],
+      "acceptance": [
+        "AC-ISO",
+        "AC-GATE"
+      ],
+      "security_cases": [
+        "SC-20",
+        "SC-28",
+        "SC-30"
+      ]
+    },
+    {
+      "item": "23",
+      "tasks": [
+        "T-B05",
+        "T-D04"
+      ],
+      "acceptance": [
+        "AC-ISO",
+        "AC-GATE"
+      ],
+      "security_cases": [
+        "SC-28",
+        "SC-31",
+        "SC-32"
+      ]
+    },
+    {
+      "item": "24",
+      "tasks": [
+        "T-A10",
+        "T-C09"
+      ],
+      "acceptance": [
+        "AC-ABUSE"
+      ],
+      "security_cases": [
+        "SC-40",
+        "SC-41",
+        "SC-42",
+        "SC-43"
+      ]
+    }
+  ],
+  "schema": {
+    "valid_synthetic_examples": 2,
+    "rejected_negative_examples": 13
+  },
+  "design_cases": [
+    {
+      "id": "clean_candidate",
+      "static_verdict": "CONTINUE",
+      "guards": [],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "low_signal",
+      "static_verdict": "CONTINUE",
+      "guards": [],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "exact_false_positive",
+      "static_verdict": "CONTINUE",
+      "guards": [],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "result_missing",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "required_result"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "result_pending",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "required_result"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "result_failure",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "required_result"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "result_cancelled",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "required_result"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "result_timed_out",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "required_result"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "result_skipped",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "required_result"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "result_unknown",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "required_result"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "untrusted_source",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "trusted_source"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "wrong_candidate",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "binding_matches"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "coverage_gap",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "coverage_complete"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "report_expiry_boundary",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "report_age_seconds"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "intel_expiry_boundary",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "intel_age_seconds"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "permit_expiry_boundary",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "permit_age_seconds"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "future_report",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "report_age_seconds"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "unknown_clock",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "timing_known"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "self_approval",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "independent_reviews"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "unauthorized_restore",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "authorized_actor"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "unresolved_item",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "unresolved_items_or_acl_expansion"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "isolation_missing",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "isolation_ready"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "partial_restriction",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "all_distribution_paths_verified"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "restore_acl_expansion",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "unresolved_items_or_acl_expansion"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "real_secret_generic_exception",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "non_waivable_finding"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "known_malicious_generic_exception",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "non_waivable_finding"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "unknown_secret_generic_exception",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "non_waivable_finding"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "new_high_sca",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "non_waivable_finding"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "high_sast",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "non_waivable_finding"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "false_positive_no_approval",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "invalid_exception"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "exception_expired",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "invalid_exception"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "exception_wrong_repo_rule_sha",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "invalid_exception"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "exception_pending",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "invalid_exception"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "exception_replayed",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "invalid_exception"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "exception_revoked",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "invalid_exception"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "uploaded_approval_json",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "invalid_exception"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "failure_with_false_positive_exception",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "required_result"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "stale_with_false_positive_exception",
+      "static_verdict": "BLOCK",
+      "guards": [
+        "intel_age_seconds"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    }
+  ],
+  "self_test_detected": [
+    "missing_item",
+    "unknown_task",
+    "wrong_SC",
+    "weakened_exception_schema",
+    "false_green_truth_table",
+    "missing_unknown_case",
+    "unreviewed_done"
+  ],
+  "local_links_checked": 20,
+  "task_count": 37,
+  "matrix_count": 123,
+  "file_sha256": {
+    "docs/security/code-security-plan.md": "33f9f0898d8a6835510447c2e45f074055952790c136d9006e66c5031e00c735",
+    "docs/governance/security-response.md": "f911cb3dd9d0389a0202c4f3b1c27dfb47a00b3b4ef1d352b3ed8fecee37bbf3",
+    "docs/decisions/0002-code-security-baseline.md": "8669399425c6304d3461122366fc1e3d74708d24d6b20f7ee7c92a65cf3226de",
+    "docs/acceptance/evidence/T-A10/README.md": "733d7313b43998a2423c1b3576aecfbd4e93e359acf1a9573ad957c4f138da11",
+    "docs/acceptance/evidence/T-A10/verification.md": "c29b091d2b8adb8bf3ea72fbf840ff5c004cbfee27e29b87213c91f06d73914b",
+    "docs/planning/backlog.md": "972c81dec5a471e53d546369c9aa8b9d68756b9664be8ebe2b6deb5d8c4e6342",
+    "docs/acceptance/criteria.md": "4dbbe587819794b3f7ba6a34a17dd4d64b450737f5ba16116e729c0802dfe595",
+    "docs/acceptance/security-cases.md": "72015fcf96a4f1b91676984fc261718582e65c87a150d6e44216542fd0723ef0",
+    "docs/planning/ai-prompts/handoff.schema.json": "476a9c51143b6ef4b3781fa09a218351ff065ddeeb10926e81a18e0af50ac62b",
+    "docs/acceptance/evidence/T-A10/exception.schema.json": "cb6d90a9d8c3766df8c9d211c1f25cc4c3673ba210904c6e86c8965a296d5d3e",
+    "docs/acceptance/evidence/T-A10/exception.example.json": "cfb16c7b3902b2addbbe85ca47faf250911244e694f96fc24288cddabd081763",
+    "docs/acceptance/evidence/T-A10/design-cases.json": "3d9ad2b820bb6b84e76392df4a7f8af436f519fd53cd36389fd0c613e23527fe",
+    "docs/acceptance/evidence/T-A10/check_static.py": "b2bfb362afdd971a034a42b751d9707f14929f6d1191fa0ebd5c767a73093856"
+  },
+  "actual_security_cases": {
+    "SC-01": "NOT_RUN",
+    "SC-02": "NOT_RUN",
+    "SC-03": "NOT_RUN",
+    "SC-04": "NOT_RUN",
+    "SC-05": "NOT_RUN",
+    "SC-06": "NOT_RUN",
+    "SC-07": "NOT_RUN",
+    "SC-08": "NOT_RUN",
+    "SC-09": "NOT_RUN",
+    "SC-10": "NOT_RUN",
+    "SC-11": "NOT_RUN",
+    "SC-12": "NOT_RUN",
+    "SC-13": "NOT_RUN",
+    "SC-14": "NOT_RUN",
+    "SC-15": "NOT_RUN",
+    "SC-16": "NOT_RUN",
+    "SC-17": "NOT_RUN",
+    "SC-18": "NOT_RUN",
+    "SC-19": "NOT_RUN",
+    "SC-20": "NOT_RUN",
+    "SC-21": "NOT_RUN",
+    "SC-22": "NOT_RUN",
+    "SC-23": "NOT_RUN",
+    "SC-24": "NOT_RUN",
+    "SC-25": "NOT_RUN",
+    "SC-26": "NOT_RUN",
+    "SC-27": "NOT_RUN",
+    "SC-28": "NOT_RUN",
+    "SC-29": "NOT_RUN",
+    "SC-30": "NOT_RUN",
+    "SC-31": "NOT_RUN",
+    "SC-32": "NOT_RUN",
+    "SC-33": "NOT_RUN",
+    "SC-34": "NOT_RUN",
+    "SC-35": "NOT_RUN",
+    "SC-36": "NOT_RUN",
+    "SC-37": "NOT_RUN",
+    "SC-38": "NOT_RUN",
+    "SC-39": "NOT_RUN",
+    "SC-40": "NOT_RUN",
+    "SC-41": "NOT_RUN",
+    "SC-42": "NOT_RUN",
+    "SC-43": "NOT_RUN"
+  },
+  "independent_reviews": "pending"
+}
