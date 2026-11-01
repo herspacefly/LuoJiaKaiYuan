@@ -12,7 +12,7 @@
 4. 按 [协作规范](CONTRIBUTING.md) 建分支，用 Issue/PR 模板提交可审查结果。
 5. 按 [验收标准](docs/acceptance/criteria.md) 记录证据；“有官方功能”不等于“本项目已运行通过”。
 
-负责人开会可直接使用[成员带读讲稿](docs/governance/2026-11-01-member-briefing.md)。
+负责人开会可直接使用[成员带读讲稿](docs/governance/2026-11-01-member-briefing.md)。 成员实际开工先看[AI 任务入口](docs/planning/ai-prompts/README.md)，再从任务行末复制本阶段提示词。
 
 ## 文档入口
 
