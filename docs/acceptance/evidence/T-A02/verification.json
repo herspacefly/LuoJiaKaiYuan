@@ -67,5 +67,30 @@
     "No services, models, scanners or uploaded code run",
     "HTTP availability does not establish semantic equivalence",
     "Existing task board discrepancies recorded without editing outside scope"
-  ]
+  ],
+  "remote": {
+    "repository": "herspacefly/LuoJiaKaiYuan",
+    "verified_git_ssh_login": "herspacefly",
+    "ssh_probe_exit_code": 1,
+    "ssh_probe_meaning": "GitHub explicitly confirmed authenticated identity and does not provide shell access",
+    "branch": "codex/T-A02-herspacefly-feature-audit",
+    "development_base_commit": "63ea2c66621cae0f131e14a1b09225a162797bb7",
+    "merged_base_commit": "1968785f7894fbacf2444cbc5836c9e3c5836cf9",
+    "verified_source_commit": "e240de3edee34d931daf6767a22e63b8bbae8fbb",
+    "initial_push_command": "git push -u origin HEAD:refs/heads/codex/T-A02-herspacefly-feature-audit",
+    "initial_push_exit_code": 0,
+    "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/2",
+    "pr_mode": "draft",
+    "merged": false
+  },
+  "post_sync_validation": {
+    "source_commit": "e240de3edee34d931daf6767a22e63b8bbae8fbb",
+    "metadata_changes_only": true,
+    "command": "python3 docs/acceptance/evidence/T-A02/check_matrix.py --self-test",
+    "exit_code": 0,
+    "saved_static_report_identical": true,
+    "git_diff_check_exit_code": 0,
+    "git_diff_cached_check_exit_code": 0,
+    "independent_review": "pending"
+  }
 }

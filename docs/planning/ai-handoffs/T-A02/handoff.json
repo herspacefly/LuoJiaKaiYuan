@@ -3,9 +3,9 @@
   "stage": "W1",
   "branch": "codex/T-A02-herspacefly-feature-audit",
   "base_commit": "63ea2c66621cae0f131e14a1b09225a162797bb7",
-  "source_commit": null,
-  "pr_url": null,
-  "pr_mode": "none",
+  "source_commit": "e240de3edee34d931daf6767a22e63b8bbae8fbb",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/2",
+  "pr_mode": "draft",
   "status": "draft",
   "artifacts": [
     {
@@ -121,7 +121,7 @@
     {
       "reviewer": "待 A 协调非作者评审者",
       "role": "B/C/D 按平台/契约/安全领域复核；不冒签",
-      "source_commit": null,
+      "source_commit": "e240de3edee34d931daf6767a22e63b8bbae8fbb",
       "record": null,
       "decision": "pending"
     }
