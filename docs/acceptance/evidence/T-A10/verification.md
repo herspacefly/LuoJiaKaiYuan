@@ -1,7 +1,7 @@
 # T-A10 本次检查记录
 
 - 日期：2026-11-01（Asia/Shanghai）；操作者：A 角色 AI，协助 herspacefly；独立评审：pending。
-- 类型/对象：W1 本地文档/Schema/设计场景静态检查；无真实平台、真实仓库处置或扫描。输入为 `25b61e301216247a266a348c721c4437605d94e9`，本轮新增/修订为未提交工作区。
+- 类型/对象：W1 本地文档/Schema/设计场景静态检查；无真实平台、真实仓库处置或扫描。输入为 `25b61e301216247a266a348c721c4437605d94e9`，内容提交为 `3f49659464f5aa0c8c59c30d490d3727745b9f07`，其后记录提交只补 PR/证据/交接；报告按核验时 HEAD 加工作区文件摘要记录，最终 PR head 另由 Git 核对。
 - 环境：本仓库隔离 worktree `.local/worktrees/T-A10-herspacefly/`；Python/jsonschema 使用已安装版本，具体版本及文件摘要由 static-report.json 记录；Gitea/Runner/扫描器/模型：未部署，本次版本不适用。
 - 凭据/数据：只用 `example-*` 身份、合成 SHA/摘要、标志与无害设计条件；未读写真实业务数据或外发私有代码；没有启动服务、安装依赖或调用模型。
 
@@ -15,6 +15,8 @@
 | git diff --check / git diff --cached --check | 暂存前后均退出 0；13 个本任务路径，暂存差异已审阅 | PASS |
 | 暂存路径断言与凭据格式检查（内联 Python，只扫描新增行，不打印匹配值） | 恰有 13 个任务内文件；常见私钥/Token/嵌入 URL 凭据格式无命中；人工核对仅合成示例，非完整 secret 扫描 | PASS（静态启发式） |
 | SC-01–43 真实接收/扫描/合并/隔离/举报/恢复 | W1 不执行；文档检查与设计真值表不能替代真实成功/拒绝/越权反例 | NOT_RUN |
+| git push -u origin HEAD:refs/heads/codex/T-A10-herspacefly-security-policy | 正常推送成功；仅本任务 1 个内容提交，未改默认分支/权限/保护 | PASS（远端交付） |
+| GitHub connector create_pull_request(draft=true) / request_pull_request_reviewers | [PR #4](https://github.com/herspacefly/LuoJiaKaiYuan/pull/4) 已创建为真实 Draft；B/C/D 三个账号请求均被接受；base/head 与任务一致，未合并 | PASS（远端交付，不是评审） |
 | B/C/D 独立交叉评审与候选确认 | 待对明确 SHA 审阅；无批准记录，不标 Done | NOT_RUN |
 
 证据：static-report.json 保存机读结果；handoff.json 记录分层状态。静态检查无临时服务/数据须清理，保留本任务产物；原副本 T-A04 改动保持原状。本次无数据库迁移/运行配置变更。后续评审与人工操作对象见 security-response.md 与 BLOCKED.md。

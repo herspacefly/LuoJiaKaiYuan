@@ -15,3 +15,11 @@
 - 本地检查：24 项映射、38 个设计场景、2 有效 Schema 示例/13 应拒绝反例、7 项故障注入均通过；实际平台 SC-01–43 全部 NOT_RUN，独立评审 pending。
 - 发现并修复映射两处编号不符与现有 jsonschema 日期格式静默跳过；无安装/启服务/模型调用，详情见 verification.md。
 - 输入无未合并依赖；原副本 T-A04 分支及改动未纳入本任务。
+
+## 提交与远端交接
+
+- 内容提交与提交后复验 SHA：`3f49659464f5aa0c8c59c30d490d3727745b9f07`；基线仍为 `25b61e301216247a266a348c721c4437605d94e9`，无未合并依赖。
+- 正常推送分支 `codex/T-A10-herspacefly-security-policy`；[PR #4](https://github.com/herspacefly/LuoJiaKaiYuan/pull/4) 实际模式为 Draft，base=`ZhiXieYunShu(Zhang)`，未合并。
+- GitHub 已接受对 `qwqwq397`、`PYbCu`、`JJLR7` 的 review requests；这只是邀请，三人决定仍 pending。
+- 后续记录提交只更新 PR/源 SHA/检查证据与交接；最终 head 以 PR/Git 为准，不为包含自身无限提交。`implementation_ready=true`，真实接口 `integration_ready=false`（W1 无运行接口），`acceptance_ready=false`。
+- 下一步：B/C/D 对明确 SHA 留实际意见；本任务 AI 修正并复验；A 协调候选周期/工时，独立评审未齐不标 Done。无数据库迁移/运行配置需成员操作。

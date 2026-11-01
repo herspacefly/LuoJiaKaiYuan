@@ -3,9 +3,9 @@
   "stage": "W1",
   "branch": "codex/T-A10-herspacefly-security-policy",
   "base_commit": "25b61e301216247a266a348c721c4437605d94e9",
-  "source_commit": null,
-  "pr_url": null,
-  "pr_mode": "none",
+  "source_commit": "3f49659464f5aa0c8c59c30d490d3727745b9f07",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/4",
+  "pr_mode": "draft",
   "status": "draft",
   "artifacts": [
     {
@@ -106,22 +106,22 @@
     {
       "reviewer": "周子哲 / qwqwq397",
       "role": "B",
-      "source_commit": null,
-      "record": null,
+      "source_commit": "3f49659464f5aa0c8c59c30d490d3727745b9f07",
+      "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/4",
       "decision": "pending"
     },
     {
       "reviewer": "林钰桐 / PYbCu",
       "role": "C",
-      "source_commit": null,
-      "record": null,
+      "source_commit": "3f49659464f5aa0c8c59c30d490d3727745b9f07",
+      "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/4",
       "decision": "pending"
     },
     {
       "reviewer": "汪梦琪 / JJLR7",
       "role": "D",
-      "source_commit": null,
-      "record": null,
+      "source_commit": "3f49659464f5aa0c8c59c30d490d3727745b9f07",
+      "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/4",
       "decision": "pending"
     }
   ],
@@ -149,7 +149,7 @@
     }
   ],
   "next": [
-    "B/C/D 按 security-response.md 最后一节在 PR 对明确 SHA 评审；作者 AI 按反馈修正，不让成员补代码",
+    "B/C/D 已通过 GitHub review request 邀请；按 security-response.md 在 PR #4 对明确 SHA 评审，作者 AI 修正，不代签；记录提交仅更新证据/交接",
     "C01/C08/C09 将已评审候选转为正式身份/例外/处置协议；本 Schema 不构成授权接口",
     "B01/D01 核对资源预算/规则与保留成本；A05 去重重估评审及处置容量",
     "真实 SC-27/40–43 仍 NOT_RUN，后续在临时对象与隔离环境按原门禁验证"
