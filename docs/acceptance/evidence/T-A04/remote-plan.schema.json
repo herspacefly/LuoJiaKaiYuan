@@ -1,0 +1,214 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "T-A04/v1-draft"
+    },
+    "applied": {
+      "const": false
+    },
+    "repository": {
+      "const": "herspacefly/LuoJiaKaiYuan"
+    },
+    "github_default_branch": {
+      "const": "ZhiXieYunShu(Zhang)"
+    },
+    "gitea_repository": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "gitea_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "accounts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          },
+          "github": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9-]+$"
+          },
+          "github_permission": {
+            "enum": [
+              "admin",
+              "maintain",
+              "write"
+            ]
+          },
+          "gitea": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        },
+        "required": [
+          "role",
+          "github",
+          "github_permission",
+          "gitea"
+        ]
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "color": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[0-9a-f]{6}$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "color",
+          "description"
+        ]
+      },
+      "minItems": 1
+    },
+    "milestones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "starts_on": {
+            "type": "string",
+            "minLength": 1,
+            "format": "date"
+          },
+          "ends_on": {
+            "type": "string",
+            "minLength": 1,
+            "format": "date"
+          }
+        },
+        "required": [
+          "name",
+          "starts_on",
+          "ends_on"
+        ]
+      },
+      "minItems": 5,
+      "maxItems": 5
+    },
+    "template_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "labels": {
+          "const": []
+        },
+        "assignees": {
+          "const": []
+        }
+      },
+      "required": [
+        "labels",
+        "assignees"
+      ]
+    },
+    "protection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "applied": {
+          "const": false
+        },
+        "github_target": {
+          "const": "ZhiXieYunShu(Zhang)"
+        },
+        "github_required_contexts": {
+          "const": []
+        },
+        "gitea_required_contexts": {
+          "const": [
+            "luojia/security",
+            "luojia/ci"
+          ]
+        },
+        "gitea_context_producers_ready": {
+          "const": false
+        }
+      },
+      "required": [
+        "applied",
+        "github_target",
+        "github_required_contexts",
+        "gitea_required_contexts",
+        "gitea_context_producers_ready"
+      ]
+    },
+    "codeowners": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "github_draft": {
+          "const": "docs/acceptance/evidence/T-A04/github.CODEOWNERS.draft"
+        },
+        "gitea_draft": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "github_draft",
+        "gitea_draft"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "applied",
+    "repository",
+    "github_default_branch",
+    "gitea_repository",
+    "gitea_version",
+    "accounts",
+    "labels",
+    "milestones",
+    "template_metadata",
+    "protection",
+    "codeowners"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "T-A04 remote preparation draft (never an apply payload)",
+  "description": "仅约束本轮草案；已应用状态/真实 Gitea 映射需另行核验和升级，不作为平台 API 请求。"
+}

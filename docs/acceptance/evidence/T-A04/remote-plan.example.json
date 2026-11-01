@@ -1,0 +1,121 @@
+{
+  "schema_version": "T-A04/v1-draft",
+  "applied": false,
+  "repository": "herspacefly/LuoJiaKaiYuan",
+  "github_default_branch": "ZhiXieYunShu(Zhang)",
+  "gitea_repository": null,
+  "gitea_version": null,
+  "accounts": [
+    {
+      "role": "A",
+      "github": "herspacefly",
+      "github_permission": "admin",
+      "gitea": null
+    },
+    {
+      "role": "B",
+      "github": "qwqwq397",
+      "github_permission": "write",
+      "gitea": null
+    },
+    {
+      "role": "C",
+      "github": "PYbCu",
+      "github_permission": "write",
+      "gitea": null
+    },
+    {
+      "role": "D",
+      "github": "JJLR7",
+      "github_permission": "write",
+      "gitea": null
+    }
+  ],
+  "labels": [
+    {
+      "name": "bug",
+      "color": "d73a4a",
+      "description": "缺陷"
+    },
+    {
+      "name": "enhancement",
+      "color": "a2eeef",
+      "description": "功能建议"
+    },
+    {
+      "name": "documentation",
+      "color": "0075ca",
+      "description": "文档"
+    },
+    {
+      "name": "type:task",
+      "color": "1d76db",
+      "description": "工程任务"
+    },
+    {
+      "name": "priority:P0",
+      "color": "b60205",
+      "description": "本阶段必需门禁"
+    },
+    {
+      "name": "priority:P1",
+      "color": "fbca04",
+      "description": "负责人选定后实施"
+    },
+    {
+      "name": "status:blocked",
+      "color": "d93f0b",
+      "description": "受阻层级见任务正文"
+    },
+    {
+      "name": "status:in-review",
+      "color": "5319e7",
+      "description": "等待非作者评审"
+    }
+  ],
+  "milestones": [
+    {
+      "name": "M1 / W1",
+      "starts_on": "2026-10-29",
+      "ends_on": "2026-11-04"
+    },
+    {
+      "name": "M2 / W2",
+      "starts_on": "2026-11-05",
+      "ends_on": "2026-11-11"
+    },
+    {
+      "name": "M3 / W3",
+      "starts_on": "2026-11-12",
+      "ends_on": "2026-11-18"
+    },
+    {
+      "name": "M4 / W4",
+      "starts_on": "2026-11-19",
+      "ends_on": "2026-11-25"
+    },
+    {
+      "name": "M5 / 交付缓冲",
+      "starts_on": "2026-11-26",
+      "ends_on": "2026-11-27"
+    }
+  ],
+  "template_metadata": {
+    "labels": [],
+    "assignees": []
+  },
+  "protection": {
+    "applied": false,
+    "github_target": "ZhiXieYunShu(Zhang)",
+    "github_required_contexts": [],
+    "gitea_required_contexts": [
+      "luojia/security",
+      "luojia/ci"
+    ],
+    "gitea_context_producers_ready": false
+  },
+  "codeowners": {
+    "github_draft": "docs/acceptance/evidence/T-A04/github.CODEOWNERS.draft",
+    "gitea_draft": null
+  }
+}

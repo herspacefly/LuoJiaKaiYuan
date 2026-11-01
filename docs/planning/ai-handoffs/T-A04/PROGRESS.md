@@ -1,0 +1,23 @@
+# T-A04 进度
+
+## 开工理解（2026-11-01，Asia/Shanghai）
+
+1. 只交 W1 两平台模板、远程配置草案和静态检查，不装依赖、不启服务、不调用模型。
+2. 从远端默认基线 `25b61e301216247a266a348c721c4437605d94e9` 新建本人分支 `codex/T-A04-herspacefly-templates`；原工作区干净。
+3. 先核对三类 Issue/PR 四组模板，再补账号、标签/里程碑/保护与 CODEOWNERS 草案、Schema/示例。
+4. 仅写用户列明的模板、workflow、team 账号字段、本任务交接和证据目录。
+5. 用静态检查及可信合成反例核对配对、元数据、Schema、相对链接和差异；不运行应用或不可信仓库代码。
+6. GitHub 权限 API 已返回 A admin、B/C/D write；不代表各成员独立副本已完成 push 实测。
+7. GitHub 保护未显示启用、规则集查询 403；Gitea 版本/地址/账号待 B 提供，不复制 GitHub 身份。
+8. 模板配置走任务分支 PR；不改远端管理配置，不自批自合，UI 与独立评审待实际执行。
+
+## 执行记录
+
+- 必读文件和 Git 状态/历史/跟踪文件已核对。T-A02 已合入基线，无未合并依赖；现场仍无应用、Compose、运行锁文件。
+- GitHub 连接器核对仓库/认证与四人权限；`git fetch origin`、`git ls-remote --symref origin HEAD` 确认远端；连接器缺少的标签/里程碑/规则集只读入口用 `gh api` 查询。
+- 四组模板已成对补齐分层就绪、NOT_RUN 与非作者评审字段；workflow/team 仅更新本任务配置准备及已核实账号字段。
+- 标签/里程碑/保护示例和 Schema、GitHub CODEOWNERS 草案已保存；Gitea 账号为 null，未生成带假账号的规则，也未安装依赖或变更远程管理配置。
+- 首次静态检查退出 1：README 预先链接尚未生成的 static-report.json；定位为报告生成顺序的循环依赖，改成普通文件名引用后重跑退出 0，未跳过链接检查。
+- 静态检查实际通过：四组配对、六份元数据、配置/交接 Schema、19 条草案路由和本地文件链接；14 个可信内存错误输入全部被拒。平台 UI/保护动态验证与独立评审未运行。
+- backlog 仍有“姓名/账号未映射、权限待核验”的旧字段，本轮不在写入白名单，提供 evidence/T-A04/backlog-account-facts.patch，未直接修改该文件；补丁不改任务 Done 状态。
+- 首次暂存格式检查发现补丁中的空白上下文行触发 trailing whitespace；改为零上下文 unified diff，使用 git apply --unidiff-zero --check 验证，不跳过 Git 格式检查。
