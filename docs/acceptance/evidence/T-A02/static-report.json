@@ -1,0 +1,55 @@
+{
+  "result": "PASS",
+  "rows": 123,
+  "original_ids_preserved": 115,
+  "sources": 91,
+  "local_links": 27,
+  "priority_counts": {
+    "P0": 49,
+    "P1": 33,
+    "P2": 23,
+    "P3": 18
+  },
+  "native_counts": {
+    "是": 27,
+    "部分": 35,
+    "待验证": 12,
+    "无等价": 49
+  },
+  "rejected_negative_cases": 18,
+  "negative_cases": [
+    "duplicate ID",
+    "missing field",
+    "extra field",
+    "blank field",
+    "invalid ID",
+    "undefined source",
+    "duplicate source",
+    "false completed status",
+    "original ID removed",
+    "missing review",
+    "source link drift",
+    "source fetch failed",
+    "stale source date",
+    "version drift",
+    "malformed nine-field table",
+    "done without approval",
+    "done without acceptance readiness",
+    "done with missing approval record"
+  ],
+  "runtime_acceptance": "NOT_RUN",
+  "task_status": "done",
+  "document_confirmation": "recorded",
+  "checked_content_sha256": {
+    "docs/research/github-feature-matrix.md": "5f6d6bb0051805107b69b3234cff0e55d6ee97ff3dfdf774636b9d885db1e44d",
+    "docs/research/sources.md": "53ceab43d9a1ba06f566561a8e50593cf4b3f933b874f22883f1687ca4721e18",
+    "docs/research/security-sources.md": "3287275ac4ebf0245f7e9997b334d889dd054b219a621947e4df10dcacbaaec2",
+    "docs/acceptance/evidence/T-A02/matrix-row.schema.json": "209284aa0293c351114ac7e6ac5891c4b8ea625c64c899e5f7396c2e2d5cfd67",
+    "docs/acceptance/evidence/T-A02/matrix-row.example.json": "ca17a469c250857d27c86f9cbb57256998bdc7e2490ec2102a2f9c6d3f21ab49",
+    "docs/acceptance/evidence/T-A02/original-ids.json": "fc568e4884f9dbca561e94d16d430c0c906022b8458a6dba4b7c5a37a0816dbb",
+    "docs/acceptance/evidence/T-A02/row-review.json": "9b4b6175e8dd3f9befc2caad8da70a572a947d643f445e4009708ecb7af8a22c",
+    "docs/acceptance/evidence/T-A02/source-checks.json": "d2d8d100513ecad41dbe33a3dd1efe4e80827152267cbadc85306bc2ef42933f",
+    "docs/acceptance/evidence/T-A02/check_matrix.py": "0679ddaa06da3bf0bae9790f27bb4555551ada835059f369ca703f6c1ce79f11",
+    "docs/acceptance/evidence/T-A02/collect_sources.py": "b0755320ee6f3a73313bb19efbe5da3b5f6664f1d2aba5f648f49de10489f499"
+  }
+}

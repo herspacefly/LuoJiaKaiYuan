@@ -1,0 +1,1663 @@
+[
+  {
+    "id": "REP-01",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH01",
+      "GT00",
+      "GT02",
+      "S07"
+    ],
+    "finding": "总览确认仓库管理，权限/配置分别约束可见性；未验证实例。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "REP-02",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH01",
+      "GT00",
+      "GT14",
+      "GT18"
+    ],
+    "finding": "总览与认证/代理资料提供 Git 服务基础；两协议及撤权必须各测。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "REP-03",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH01",
+      "GT00",
+      "GT28"
+    ],
+    "finding": "文件浏览由总览、Markdown 由专页佐证；渲染安全仍需验证。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "REP-04",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH01",
+      "GT01",
+      "GT02"
+    ],
+    "finding": "比较表列 Web editor，权限页限定写入角色；不能绕接收安全策略。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "REP-05",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH01",
+      "GT01",
+      "GT29"
+    ],
+    "finding": "比较表有历史/blame，专页补逐行历史依据；实际作者显示不是现实身份认证。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "REP-06",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH01",
+      "GT00",
+      "GT26"
+    ],
+    "finding": "总览含分支/tag；创建不等于保护，后者分开到 REP-17。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "REP-07",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH04",
+      "GT04"
+    ],
+    "finding": "PR 专页描述 fork→branch→PR；私有 fork 可见性仍需实测。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "REP-08",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH01",
+      "GT20"
+    ],
+    "finding": "模板专页说明模板文件和变量替换，不等于继承全部元数据。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "REP-09",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH01",
+      "GT24"
+    ],
+    "finding": "迁移专页有来源适配；只承诺部分，失败与元数据需对照。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "REP-10",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "待验证",
+    "reviewed_sources": [
+      "GH01",
+      "S07",
+      "GT02"
+    ],
+    "finding": "权限/配置仅给 Release 单元与附件设置；缺精确版本发布语义，改待验证。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "REP-11",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH01",
+      "GT23"
+    ],
+    "finding": "LFS 专页有启用条件；pointer 与实体访问/大小限制分别验收。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "REP-12",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH01",
+      "GT02",
+      "S07"
+    ],
+    "finding": "权限表有 Wiki 单元，配置有开关；必须纳入独立写入口安全检查。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "REP-13",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH01",
+      "GH22",
+      "GT01"
+    ],
+    "finding": "比较表有 topics/活动；star/watch 组合语义缺专页，收紧为部分。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "REP-14",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH23",
+      "GT16"
+    ],
+    "finding": "索引器专页区分后端与启用条件；不支持 GitHub 搜索语法的等价推断。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "REP-15",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "待验证",
+    "reviewed_sources": [
+      "GH01",
+      "GT00"
+    ],
+    "finding": "总览不能证明三种生命周期操作的完整语义，维持待验证。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "REP-16",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH27",
+      "GT03"
+    ],
+    "finding": "保护分支专页支持规则配置；与全局可信合并的差距另见 SEC-16。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "REP-17",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH30",
+      "GT03",
+      "GT26"
+    ],
+    "finding": "新增：GitHub rulesets 可叠加；Gitea 分支/tag 保护只证明子集，不新增 P0。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "USR-01",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH02",
+      "GT00",
+      "S07"
+    ],
+    "finding": "配置有注册/认证策略；注销会话不等于撤销所有持久 Token，收紧未来验收。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "USR-02",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "待验证",
+    "reviewed_sources": [
+      "GH02",
+      "GT00"
+    ],
+    "finding": "总览不足以证明头像、隐私字段与主页组合，改待验证。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "USR-03",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH20",
+      "GT11",
+      "GT14"
+    ],
+    "finding": "API 文档有 scope，认证资料提供 SSH 入口；需分别验证撤销与最小权限。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "USR-04",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH20",
+      "GT15"
+    ],
+    "finding": "MFA 专页明确 TOTP/WebAuthn；Git/API Token 不能当二因子覆盖证明。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "USR-06",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH22",
+      "GT04",
+      "S07"
+    ],
+    "finding": "PR 文档有通知，配置有邮件选项；不推断筛选/退订完全等价。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "USR-07",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "待验证",
+    "reviewed_sources": [
+      "GH02",
+      "GH20",
+      "GT00"
+    ],
+    "finding": "账号停用后各访问渠道与存量凭据行为无充分依据，维持待验证。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "USR-08",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH33",
+      "GT27"
+    ],
+    "finding": "新增：主页专页的 .profile 命名与 GitHub 同用户名仓库不同，按部分记录。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ORG-01",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH03",
+      "GT02"
+    ],
+    "finding": "权限专页描述组织所有者/管理员/团队；移除后的权限与会话须实测。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ORG-02",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH03",
+      "GT02"
+    ],
+    "finding": "团队有单元权限，和 GitHub 角色语义不同，需真实角色矩阵。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ORG-03",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "待验证",
+    "reviewed_sources": [
+      "GH03",
+      "GT02"
+    ],
+    "finding": "成员管理不证明邀请、拒绝及过期机制，收紧为待验证。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ORG-04",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH03",
+      "GT01"
+    ],
+    "finding": "社区版比较资料不证明 Enterprise 跨组织策略；无等价为研究判断。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ORG-05",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH03",
+      "GT00"
+    ],
+    "finding": "普通日志不证明不可篡改的组织审计产品，保留外部方案候选。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ORG-06",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH31",
+      "GT01",
+      "GT14"
+    ],
+    "finding": "新增：GitHub 企业身份有 SAML/供应；LDAP/OAuth 登录不证明 SCIM 生命周期。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PR-01",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH04",
+      "GT04"
+    ],
+    "finding": "PR 专页给分支/fork 发起过程；base/head/diff 要真实核对。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PR-02",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH04",
+      "GT04",
+      "GT03"
+    ],
+    "finding": "PR 页有评论/请求修改/批准；保护规则启用后才约束合并。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PR-03",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH04",
+      "GT01"
+    ],
+    "finding": "比较表列 merge/squash/rebase；保留既有交付 Squash 策略，不自改策略。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PR-04",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH27",
+      "GT03"
+    ],
+    "finding": "保护页证明 head/context 模式，未证明可信生产者/候选绑定，改部分。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PR-05",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH28",
+      "GT06"
+    ],
+    "finding": "Gitea CODEOWNERS 使用 Go regexp/搜索顺序，不能照搬 GitHub glob；审批另配。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PR-06",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH26",
+      "GT05"
+    ],
+    "finding": "模板页要求默认分支，文件存在不证明目标 UI 已生效。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PR-07",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH04",
+      "GT04"
+    ],
+    "finding": "专页以标题 WIP 前缀防合并；与 GitHub Draft 状态不等价，改部分。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PR-08",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH04",
+      "GT01"
+    ],
+    "finding": "比较表 Web conflict resolution 为不支持；本地 Git 替代不能验收 Web 功能。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PR-09",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "待验证",
+    "reviewed_sources": [
+      "GH04",
+      "GT01"
+    ],
+    "finding": "比较表 merge queues 的支持标记不证明更新/重验语义，维持待验证。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PR-10",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH04",
+      "GH05",
+      "GT30"
+    ],
+    "finding": "补 linked references 专页；自动关闭受关键词和目标默认分支条件约束。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PR-11",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "待验证",
+    "reviewed_sources": [
+      "GH27",
+      "S08"
+    ],
+    "finding": "分支保护资料未证明完整未解决对话门禁；受控事项台账仍是待实现方案。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ISS-01",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH05",
+      "GT00",
+      "GT01"
+    ],
+    "finding": "总览/比较表有 Issue tracker；创建/评论/重开流程仍需实测。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ISS-02",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH05",
+      "GT25",
+      "GT00"
+    ],
+    "finding": "总览有负责人/里程碑，标签专页补复用与配置边界。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ISS-03",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH25",
+      "GT05"
+    ],
+    "finding": "模板页同时给 Markdown/YAML；不承诺全部 GitHub form 语义，改部分。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ISS-04",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH05",
+      "GT28"
+    ],
+    "finding": "Markdown checklist 是文本任务，不推断父子关系、汇总等价。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ISS-05",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "待验证",
+    "reviewed_sources": [
+      "GH24",
+      "GT00"
+    ],
+    "finding": "没有版本化父子关系依据，不以依赖关系冒充，维持待验证。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ISS-06",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH05",
+      "GT00",
+      "GT01"
+    ],
+    "finding": "总览与比较表有 Issue dependency；循环处理及 GitHub 语义另验。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ISS-07",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH05",
+      "GH23",
+      "GT01"
+    ],
+    "finding": "比较表区分搜索、全局搜索与批处理；语法与作用域不等价。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ISS-08",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH05",
+      "GT01"
+    ],
+    "finding": "比较表列 reactions/lock；权限反例为未来验证，非本轮运行。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PROJ-01",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH06",
+      "GT00",
+      "GT02"
+    ],
+    "finding": "总览明确 columns/issues，权限有 Projects 单元；只覆盖基础看板。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PROJ-02",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH06",
+      "GT00"
+    ],
+    "finding": "所查资料未建立自定义字段/表格产品等价；外部工具未选。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PROJ-03",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH06",
+      "GT00"
+    ],
+    "finding": "没有 roadmap/iteration 产品等价依据；里程碑文档不是该功能交付。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PROJ-04",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "待验证",
+    "reviewed_sources": [
+      "GH06",
+      "GT13"
+    ],
+    "finding": "仅有看板/Webhook 不能证明自动化/Insights；原生结论改待验证。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ACT-01",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH07",
+      "GT07",
+      "GT08"
+    ],
+    "finding": "Actions 专页确认 YAML+独立 Runner；兼容性页限制具体语法。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ACT-02",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH07",
+      "GT09"
+    ],
+    "finding": "Runner 原生不等于作业隔离；socket 风险明确，改部分并保留独立 VM 要求。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ACT-03",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH07",
+      "GT08"
+    ],
+    "finding": "兼容性有缺失语法；矩阵/复用仅按项目采用子集逐项验证。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ACT-04",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH07",
+      "GT08",
+      "GT09",
+      "GT31",
+      "GT32"
+    ],
+    "finding": "补变量/Secrets 专页；fork 降权和日志脱敏不能用文档配置代实测。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ACT-05",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH07",
+      "GT09",
+      "GT08"
+    ],
+    "finding": "Runner 缓存有额外网络/配置；artifact action/版本与授权须独立验证。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ACT-06",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "待验证",
+    "reviewed_sources": [
+      "GH07",
+      "GT08"
+    ],
+    "finding": "schedule 有说明，不足以证明手动触发/输入兼容，组合行改待验证。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ACT-07",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH07",
+      "GT08"
+    ],
+    "finding": "兼容页明确忽略 concurrency/job timeout，改无等价；执行层限制未实现。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ACT-08",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH07",
+      "GT08"
+    ],
+    "finding": "environment 被忽略，不能视为部署审批；外部控制为候选。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ACT-09",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "待验证",
+    "reviewed_sources": [
+      "GH07",
+      "GT08",
+      "S14"
+    ],
+    "finding": "permissions 被忽略；未证明完整 OIDC 签发/受众，改待验证；P0 身份仍必测。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "ACT-10",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH07",
+      "GT09"
+    ],
+    "finding": "自托管 Runner 不等于 GitHub 托管弹性池；资源/计费仅长期候选。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PKG-01",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH08",
+      "GT10"
+    ],
+    "finding": "包类型表有 Container；TLS/digest/私包授权需实际 registry 验证。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PKG-02",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH08",
+      "GT10"
+    ],
+    "finding": "包总览列四种生态；逐生态验证，先试一种不能把四种全记通过。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PKG-03",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH08",
+      "GT10"
+    ],
+    "finding": "包属于 owner，不由仓库 ACL 决定；关联不自动转权限。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PKG-04",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH08",
+      "GT08",
+      "GT10"
+    ],
+    "finding": "兼容页说明 job Token 包权限缺口；专用最小 Token/清理需另配。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PAGE-01",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH09",
+      "GT01"
+    ],
+    "finding": "比较资料未证明原生 Pages 产品；独立发布服务与隔离构建仅方案。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PAGE-02",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH09",
+      "GT18"
+    ],
+    "finding": "反向代理不等于 Pages 域名管理；站点独立域与证书仍需设计。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "PAGE-03",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH09",
+      "GT01"
+    ],
+    "finding": "缺发布/回滚/私有站点产品等价依据；测试须覆盖失败与越权。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "GIST-01",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH10",
+      "GT01"
+    ],
+    "finding": "未查到原生片段产品等价；Opengist 仅候选，本轮未选型。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "GIST-02",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH10",
+      "GT01"
+    ],
+    "finding": "GitHub secret 是非列表而非私密 ACL；独立服务需区分这两种语义。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "GIST-03",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH10",
+      "GT01"
+    ],
+    "finding": "未查到 fork/评论/嵌入片段的原生产品依据，候选服务另验。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "DISC-01",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH11",
+      "GT00"
+    ],
+    "finding": "Issue 讨论不是 Discussions 分类产品；外部论坛仅候选。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "DISC-02",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH11",
+      "GT00"
+    ],
+    "finding": "Issue 关闭/标签不能当标记最佳答案，需单独问答能力。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "DISC-03",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH11",
+      "GT02"
+    ],
+    "finding": "团队 ACL 只能作集成基础，未证明组织讨论治理产品。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "CSPACE-01",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH12",
+      "GT00"
+    ],
+    "finding": "Git 服务不提供工作区编排；Coder/code-server 仅长期候选。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "CSPACE-02",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH12",
+      "GT09"
+    ],
+    "finding": "Runner 能执行容器不证明 devcontainer/prebuild 产品；未实测且不启动。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "CSPACE-03",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH12",
+      "GT00"
+    ],
+    "finding": "总览未证明工作区配额/端口网关；资源与授权为未来独立工作。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "AI-01",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH13",
+      "GH14",
+      "GT00"
+    ],
+    "finding": "Copilot 官方区分 Chat；本项目需商业 API/授权上下文，无模型不伪输出。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "AI-02",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH29",
+      "GT04"
+    ],
+    "finding": "官方 code review 是独立产品能力；项目只读 diff 辅助建议，不能签发门禁。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "AI-03",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH14",
+      "GT00"
+    ],
+    "finding": "官方工具页区分补全；商业 API 本身不提供 IDE 集成与取消控制。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "AI-04",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH14",
+      "GT09"
+    ],
+    "finding": "官方区分云 Agent/IDE Agent；本项目需另建沙箱/授权/审查闭环。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "AI-05",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH13",
+      "GT02"
+    ],
+    "finding": "权限与撤权是项目检索要求；没有 Gitea 原生 AI 检索等价证据。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "AI-06",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH13",
+      "GH14",
+      "GT00"
+    ],
+    "finding": "团队用量/内容排除须由项目网关实施；不能沿用供应商订阅承诺。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "AI-07",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH14",
+      "GT00"
+    ],
+    "finding": "新增：官方 edit mode 与 ask/agent 分开，多文件编辑需明确授权及接受/撤销。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-01",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "是",
+    "reviewed_sources": [
+      "GH20",
+      "GH27",
+      "GT02",
+      "GT03"
+    ],
+    "finding": "ACL/保护分支有官方依据；各扩展服务对象授权尚未实现。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-02",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH20",
+      "GT22",
+      "S08"
+    ],
+    "finding": "签名/保护页证明相关配置，密钥信任/撤销与服务端生成提交必须额外验证。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-03",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH15",
+      "S18"
+    ],
+    "finding": "Semgrep 本地规则为候选，不等价 GitHub SARIF/alerts 中心；工具未锁/未运行。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-04",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH16",
+      "S12",
+      "S17"
+    ],
+    "finding": "Gitleaks Git 历史扫描为候选；GitHub 托管扫描/供应商撤销不自动继承。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-05",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "S01",
+      "S02",
+      "S05",
+      "S07",
+      "S17"
+    ],
+    "finding": "Git pre-receive 可拒 refs，但 Gitea 全入口覆盖未证明；不得以 webhook 代替。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-06",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH15",
+      "S11",
+      "S19",
+      "S20"
+    ],
+    "finding": "漏洞与已知恶意包是不同情报；须精确生态/版本并验证新鲜度。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-07",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH15",
+      "GT04",
+      "S21"
+    ],
+    "finding": "补登记 Renovate Gitea 官方适配 S21；只开 PR，不自动批准/合并。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-08",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH15",
+      "S10",
+      "S19"
+    ],
+    "finding": "OSV 支持清单/版本提取有局限；P0 依赖结果不等于可视化/SBOM 全产品。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-09",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH15",
+      "S19",
+      "S20"
+    ],
+    "finding": "版本比较/恶意情报审查须自建，不能运行安装脚本推导依赖。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-10",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH15",
+      "GT02"
+    ],
+    "finding": "普通 Issue ACL 不证明私密漏洞协商披露流程；独立通道待实现。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-11",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH15",
+      "GT02"
+    ],
+    "finding": "没有 Gitea 原生安全 campaigns 等价证据；跨库聚合仍需逐库授权。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-12",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH07",
+      "GT09"
+    ],
+    "finding": "Runner 文档提示宿主执行/socket 风险；隔离执行面是项目必需扩展。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-13",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "S01",
+      "S02",
+      "S04"
+    ],
+    "finding": "GitHub 普通 blob 边界为 100 MiB；本项目接收限制未实现，不扩展为所有上传限制。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-14",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "S01",
+      "S03",
+      "S08"
+    ],
+    "finding": "Git 接收 fsck/ref 与分支规则各有配置，不能全称默认强制开启。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-15",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "S02",
+      "S07",
+      "S09"
+    ],
+    "finding": "custom hooks 默认禁用且可宿主执行；重同步会覆盖，不能直接开给普通用户。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-16",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH27",
+      "S08"
+    ],
+    "finding": "保护页按 context 匹配而非可信来源绑定；最终引用/授权仍需 C07/C08 实验。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-17",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "S13"
+    ],
+    "finding": "GitHub 政策只证明治理边界，不证明检测算法；项目举报/人工限制尚未实现。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-18",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "S13",
+      "S20"
+    ],
+    "finding": "恶意包数据不是全仓恶意检测，AI/弱信号不得自动永久处置。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-19",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "S14",
+      "GT08",
+      "GT09"
+    ],
+    "finding": "官方安全指南指出高权触发器/缓存风险；Gitea 兼容差异及身份须实测。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-20",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "S07",
+      "S14",
+      "GT11",
+      "GT13"
+    ],
+    "finding": "扩展端点/事件带来授权/渲染/SSRF 等项目风险；上游文档不证明项目防护通过。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-21",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "S12",
+      "S17",
+      "S19",
+      "S20"
+    ],
+    "finding": "工具/规则/情报更新及缺覆盖治理是项目必需控制；本轮仅保留设计。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "SEC-22",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH32",
+      "GT08",
+      "GT10"
+    ],
+    "finding": "新增：attestation 绑定构建身份/产物；普通 checksum、缓存或 SBOM 均不足。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "API-01",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH17",
+      "GT11"
+    ],
+    "finding": "Gitea /api/v1 与 page/limit 有官方依据；不是 GitHub 路由/响应兼容。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "API-02",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH19",
+      "GT13"
+    ],
+    "finding": "签名投递是原生，持久队列/幂等/补偿不是上游一次交付保证，改部分。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "API-03",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH21",
+      "GT12"
+    ],
+    "finding": "官方 OAuth 授权码/PKCE 是集成基础；state/会话/撤销由项目补验证。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "API-04",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH21",
+      "GT11"
+    ],
+    "finding": "OAuth provider 不等于安装式 GitHub App 细粒度仓库权限模型。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "API-05",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH18",
+      "GT11"
+    ],
+    "finding": "官方 API 为 REST，不证明 GraphQL 等价；查询网关只在明确需求后评估。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "API-06",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH17",
+      "GT03",
+      "GT11",
+      "S08"
+    ],
+    "finding": "状态可显示不等于可信 required check；repo/head/base/策略/生产者必须绑定。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "API-07",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH17",
+      "GT11",
+      "GT18"
+    ],
+    "finding": "原生 scopes/分页有依据；撤销与限流/仓库边界须实测，不能假设细粒度全覆盖。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "EXT-01",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH23",
+      "GT16",
+      "GT02"
+    ],
+    "finding": "代码索引与权限页不足以证明全站语法等价，只记录搜索子集。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "EXT-02",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "待验证",
+    "reviewed_sources": [
+      "GH00",
+      "GT11"
+    ],
+    "finding": "通用 Git 兼容不证明 GitHub 专用客户端 API，改待验证。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "EXT-03",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH34",
+      "GH35",
+      "GH36",
+      "GT00"
+    ],
+    "finding": "原混合生态总索引保留；拆 EXT-04/05/06，不重复统计交付。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "EXT-04",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH34",
+      "GT00"
+    ],
+    "finding": "新增子项：Sponsors 是独立赞助结算；不承诺自托管继承其支付服务。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "EXT-05",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH35",
+      "GH21",
+      "GT12"
+    ],
+    "finding": "新增子项：Marketplace 涉及审核/订阅/权限/计费，不由 OAuth 接通自动交付。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "EXT-06",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "无等价",
+    "reviewed_sources": [
+      "GH36",
+      "GT02",
+      "GT09"
+    ],
+    "finding": "新增子项：Education 包含 Classroom/权益；Gitea 组织仓库不等价课堂生命周期。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "OPS-01",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH00",
+      "GT17"
+    ],
+    "finding": "dump/restore 有专页，恢复步骤含重建 hooks；文件存在不证明一致性/RPO/RTO。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  },
+  {
+    "id": "OPS-02",
+    "checked_on": "2026-11-01",
+    "research_version": "Gitea CE 1.25 documentation (observed 1.25.5); GitHub rolling",
+    "native_conclusion": "部分",
+    "reviewed_sources": [
+      "GH20",
+      "GT18",
+      "GT19"
+    ],
+    "finding": "代理/rootless 可配置但网络/持久化不自动安全，改部分，恢复单独验收。",
+    "runtime_result": "NOT_RUN",
+    "independent_review": "pending"
+  }
+]
