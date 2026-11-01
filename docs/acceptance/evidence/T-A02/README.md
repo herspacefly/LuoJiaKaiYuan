@@ -1,6 +1,6 @@
 # T-A02 官方矩阵复核证据
 
-日期：2026-11-01，Asia/Shanghai。操作者：A 角色 AI（协助 herspacefly）。类型：AC-DOC 的本任务子集，官方资料只读调查与本地静态检查。不是整个 AC-DOC 或产品运行验收；成员上手演练/独立评审仍未运行。输入基线 `63ea2c66621cae0f131e14a1b09225a162797bb7`，本轮被检查内容及提交关联见 [PROGRESS](../../../planning/ai-handoffs/T-A02/PROGRESS.md) 和 [handoff](../../../planning/ai-handoffs/T-A02/handoff.json)。
+日期：2026-11-01，Asia/Shanghai。操作者：A 角色 AI（协助 herspacefly）。类型：AC-DOC 的本任务子集，官方资料只读调查与本地静态检查。不是整个 AC-DOC 或产品运行验收；成员上手演练仍未运行；当前用户已明确确认文档任务可标 Done，见 [确认记录](user-confirmation.md)。输入基线 `63ea2c66621cae0f131e14a1b09225a162797bb7`，本轮被检查内容及提交关联见 [PROGRESS](../../../planning/ai-handoffs/T-A02/PROGRESS.md) 和 [handoff](../../../planning/ai-handoffs/T-A02/handoff.json)。
 
 ## 产物与边界
 
@@ -30,7 +30,7 @@ python3 docs/acceptance/evidence/T-A02/collect_sources.py --checked-on 2026-11-0
 
 ## 结果与限制
 
-实际静态报告见 [static-report.json](static-report.json)，包含被检查研究资料/脚本/Schema 的内容 SHA-256；提交前命令与退出码见 [verification.json](verification.json)。本轮九字段/原 ID/来源/版本/交接 Schema/相对文件链接检查 PASS，15 类故意失败反例全部拒绝；读取器实际结果为 91 个 FETCHED、0 个不可用。检查不验证 Markdown 锚点、全部外站的下级链接或网页语义，也不是全仓库任务依赖/模板检查。
+实际静态报告见 [static-report.json](static-report.json)，包含被检查研究资料/脚本/Schema 的内容 SHA-256；提交前命令与退出码见 [verification.json](verification.json)。本轮九字段/原 ID/来源/版本/交接 Schema/相对文件链接检查 PASS，原 15 类故意失败反例及 3 类非法完成状态全部拒绝；读取器实际结果为 91 个 FETCHED、0 个不可用。检查不验证 Markdown 锚点、全部外站的下级链接或网页语义，也不是全仓库任务依赖/模板检查。
 
 动态部署、Git push 接收、真实 Gitea API、隔离/扫描/CI、模型及五角色越权回归全部 **NOT_RUN**，本任务无运行前置也不解锁它们。未来采用矩阵行内方法和现有 AC/SC 正反例验证，不用本检查器绿灯放行。
 
@@ -38,4 +38,4 @@ python3 docs/acceptance/evidence/T-A02/collect_sources.py --checked-on 2026-11-0
 
 ## 评审与下一步
 
-独立评审 pending；由 A 协调 B/C/D 审核逐行判断和各领域版本限制，在 PR 绑定被审 SHA。B01 获取 1.25 文档快照但仍需确认实际版本；C01/C07 获取可信来源/最终 ref 等未知项；D01 获取工具支持/情报边界。无新增运行接口、配置或迁移。
+当前用户确认已记录，T-A02 文档任务 Done；不代签额外领域评审或 GitHub 审批。下一步可做 A04，A03 收敛仍需 B01/C01/D01。B01 获取 1.25 文档快照但仍需确认实际版本；C01/C07 获取可信来源/最终 ref 等未知项；D01 获取工具支持/情报边界。无新增运行接口、配置或迁移。

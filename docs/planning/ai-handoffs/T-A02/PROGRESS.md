@@ -18,7 +18,7 @@
 - 矩阵：逐项复核原 115 ID，补 8 项为 123；新增均 P2/P3，原 49 项 P0 不变。12 项支持仍待验证，所有产品运行验收 NOT_RUN。
 - 主要纠正：PR WIP 前缀不等于 GitHub Draft、Web 冲突解决不能用本地 Git 冒充；Actions 忽略字段不能充当隔离/权限/超时控制；可信来源与最终 ref 仍待实验。
 - 本地检查：`check_matrix.py --self-test`、九字段与交接 Schema、相对文件链接、来源/版本/ID 保留通过；15 类错误输入均拒绝。`git diff --check`、`git diff --cached --check` 和本任务范围/凭据形状文本审查均退出 0，证据见 `docs/acceptance/evidence/T-A02/verification.json`。
-- 就绪：W1 文档成果可供评审/后续设计使用；无真实联调接口，不声明运行就绪；独立评审未取得，acceptance_ready=false，不标 Done。无新增业务接口、运行配置或迁移。
+- 就绪：W1 文档成果可供评审/后续设计使用；无真实联调接口，不声明运行就绪；当时尚未取得确认，acceptance_ready=false；当前确认结果见下节。无新增业务接口、运行配置或迁移。
 - 文档真源差异：任务表仍含旧成员映射/授权文字，已在 BLOCKED 按范围外事项列明，以当前 team/workflow 为准；本次未改任务表。
 
 ## 提交、同步与交付
@@ -27,5 +27,14 @@
 - 推送前远端新增 T-A01 文档，已 merge `1968785f7894fbacf2444cbc5836c9e3c5836cf9`；无冲突、不覆盖其他任务，合并提交/被验证源为 `e240de3edee34d931daf6767a22e63b8bbae8fbb`。合并后重跑静态检查、diff 检查，报告与提交前一致。
 - origin fetch/push 目标和远端默认分支再次核对；Git SSH 明确认证为 herspacefly（探针退出 1 是 GitHub 不提供 shell 的正常响应，不是认证失败）。待推仅本任务提交与合法基线合并；未推 main 或默认分支。
 - `git push -u origin HEAD:refs/heads/codex/T-A02-herspacefly-feature-audit` 退出 0；已创建 [Draft PR #2](https://github.com/herspacefly/LuoJiaKaiYuan/pull/2)，明确目标仓库及基线 `ZhiXieYunShu(Zhang)`。Draft 实际受支持，未使用 WIP 降级、未自批自合。
-- 本交接元数据关联上述源 SHA；后续仅补交付记录与复验，不为记录包含自身递归生成提交。最终 metadata commit/head 在 PR 说明及本次交付中给出；独立评审仍 pending，任务保持 draft。
+- 本交接元数据关联上述源 SHA；后续仅补交付记录与复验，不为记录包含自身递归生成提交。最终 metadata commit/head 在 PR 说明及本次交付中给出；当时评审 pending、任务为 draft；当前状态见下节。
 - 下一角色：A 协调非作者打开 PR，对照源 SHA/矩阵/row-review/source-checks/static-report 审核；B01/A03 继续精确版本与资源，C01/C07 接收可信来源/最终 ref 未知项，D01 锁工具/规则/情报范围。无业务接口、配置、迁移对接操作。
+
+## 用户确认后的完成状态
+
+- 当前用户明确“已确认没有问题，文档性的修改可以直接标为Done”；真实原文见 `docs/acceptance/evidence/T-A02/user-confirmation.md`，不代签 GitHub 审批。
+- T-A02 W1 文档任务及 backlog 单行同步 Done，acceptance_ready=true 指文档任务；产品状态与运行 NOT_RUN 不变，BLOCKED 无。
+- 检查器由写死待评审改为验证真实完成确认记录；保留原 15 个失败反例，增加无审批、无验收就绪和缺确认文件的 3 个拒绝反例。
+- PR #2 已从 Draft 转为可评审状态；未代签 GitHub 审批、未自动合并。
+- 本轮复验通过：123 行、91 来源、原 15 类及新增 3 类错误输入均拒绝；历史 draft 交接仍可通过结构检查。
+- 下一任务推荐 A04（无前置）；A03 的最终收敛仍需 B01/C01/D01 输入。本轮不启动 A04，也不自动合并 PR。

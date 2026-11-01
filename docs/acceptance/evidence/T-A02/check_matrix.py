@@ -123,14 +123,19 @@ def local_links():
     return count
 
 
-def handoff_check():
+def validate_handoff(record):
     schema = read_json(ROOT / "docs/planning/ai-prompts/handoff.schema.json")
     Draft202012Validator.check_schema(schema)
-    record = read_json(ROOT / "docs/planning/ai-handoffs/T-A02/handoff.json")
     Draft202012Validator(schema).validate(record)
     require(record["task_id"] == "T-A02" and record["stage"] == "W1", "wrong handoff task/stage")
-    require(record["status"] != "done" and not record["readiness"]["acceptance_ready"],
-            "independent review still pending")
+    if record["status"] == "done":
+        approved = [review for review in record["reviews"] if review["decision"] == "approved"]
+        require(not record["blockers"], "completed task still has blockers")
+        for review in approved:
+            path = (ROOT / review["record"]).resolve()
+            require(path.is_relative_to(ROOT) and path.is_file(), "missing approval record")
+    else:
+        require(not record["readiness"]["acceptance_ready"], "acceptance without completed task")
     for artifact in record["artifacts"]:
         require((ROOT / artifact["path"]).is_file(), f"missing artifact: {artifact['path']}")
     for check in record["checks"]:
@@ -138,6 +143,10 @@ def handoff_check():
             require((ROOT / check["evidence_path"]).is_file(), "missing check evidence")
         require(check["result"] != "PASS" or check["exit_code"] == 0, "PASS without zero exit")
     return record
+
+
+def handoff_check():
+    return validate_handoff(read_json(ROOT / "docs/planning/ai-handoffs/T-A02/handoff.json"))
 
 
 def self_test(rows, sources, reviews, links, originals):
@@ -190,14 +199,33 @@ def main():
     example = read_json(HERE / "matrix-row.example.json")
     validator.validate(example)
     require(example == rows[0], "stale row example")
-    handoff_check()
+    handoff = handoff_check()
     negative_cases = self_test(rows, sources, reviews, links, originals) if args.self_test else []
+    if args.self_test:
+        for name in ("done without approval", "done without acceptance readiness", "done with missing approval record"):
+            broken = copy.deepcopy(handoff)
+            broken["status"] = "done"
+            if name == "done without approval":
+                broken["reviews"] = []
+            elif name == "done without acceptance readiness":
+                broken["readiness"]["acceptance_ready"] = False
+            else:
+                broken["reviews"] = [{"reviewer": "synthetic", "role": "test",
+                    "source_commit": "0" * 40, "decision": "approved",
+                    "record": "docs/acceptance/evidence/T-A02/nonexistent-test-record.md"}]
+            try:
+                validate_handoff(broken)
+            except (ValueError, ValidationError):
+                negative_cases.append(name)
+            else:
+                raise ValueError("negative case incorrectly accepted: " + name)
     report = {"result": "PASS", "rows": len(rows), "original_ids_preserved": len(originals),
               "sources": len(sources), "local_links": local_links(),
               "priority_counts": dict(Counter(r["priority"] for r in rows)),
               "native_counts": dict(Counter(r["gitea_native"] for r in rows)),
               "rejected_negative_cases": len(negative_cases), "negative_cases": negative_cases,
-              "runtime_acceptance": "NOT_RUN", "independent_review": "pending"}
+              "runtime_acceptance": "NOT_RUN", "task_status": handoff["status"],
+              "document_confirmation": "recorded" if handoff["status"] == "done" else "pending"}
     paths = [ROOT / "docs/research" / name for name in
              ("github-feature-matrix.md", "sources.md", "security-sources.md")]
     paths += [HERE / name for name in
