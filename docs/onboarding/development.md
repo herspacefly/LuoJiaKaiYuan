@@ -25,7 +25,7 @@ git config --local user.email 'YOUR_EMAIL'
 
 4. 打开 `README.md` 和 `docs/README.md`。VS Code 用 `Ctrl+Shift+V` 预览 Markdown。Mermaid 图可用支持 Mermaid 的预览器阅读；不支持时查看图后的组件和数据流说明。无需为读文档安装业务依赖。
 5. 读 `AGENTS.md` → [代码安全方案](../security/code-security-plan.md)和[攻击场景验收](../acceptance/security-cases.md) → team → backlog → criteria，认领角色、任务并记录姓名/账号。A 审阅整体；B 从 T-B01 设计接收/签名/全入口与执行区；C 从 T-C01 设计可信结果/最终合并/举报契约；D 从 T-D01 设计三类扫描/情报/正负样例。商业大模型 API 的 AI 工作在 P0 安全基线之后进行。
-6. 按团队确认基线建任务分支，修改一份文档并自查；当前已有未跟踪文件时不要顺手全部提交。参考 [workflow](../governance/workflow.md)。
+6. 在本人独立 clone 中核对 origin 为 herspacefly/LuoJiaKaiYuan，从当前集成基线 `ZhiXieYunShu(Zhang)` 建唯一任务分支；检查后 AI 可正常推自己的任务分支并提交 PR，未完成联调用 Draft，不直推基线/main 或强推。已有未跟踪文件不顺手全部提交，见[workflow](../governance/workflow.md)。
 
 ## 本周文档自查
 

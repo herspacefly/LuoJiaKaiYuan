@@ -1,0 +1,441 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "pattern": "^T-[ABCD][0-9]{2}$"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "W1",
+        "W2",
+        "W3",
+        "W4",
+        "M5",
+        "P1"
+      ]
+    },
+    "branch": {
+      "type": "string",
+      "minLength": 1
+    },
+    "base_commit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "source_commit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "pr_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^https://github.com/herspacefly/LuoJiaKaiYuan/pull/[0-9]+$"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "planned",
+        "in_progress",
+        "draft",
+        "in_review",
+        "blocked",
+        "done"
+      ]
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "purpose",
+          "version"
+        ]
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "pattern": "^T-[ABCD][0-9]{2}$"
+          },
+          "used_for": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "develop",
+                "integrate",
+                "accept"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "source_commit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "record_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "satisfied": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "task_id",
+          "used_for",
+          "source_commit",
+          "record_path",
+          "satisfied"
+        ]
+      }
+    },
+    "readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "implementation_ready": {
+          "type": "boolean"
+        },
+        "integration_ready": {
+          "type": "boolean"
+        },
+        "acceptance_ready": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "implementation_ready",
+        "integration_ready",
+        "acceptance_ready"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "document",
+              "unit",
+              "protocol_double",
+              "real_integration",
+              "deployment",
+              "manual"
+            ]
+          },
+          "command_or_step": {
+            "type": "string",
+            "minLength": 1
+          },
+          "exit_code": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL",
+              "BLOCKED",
+              "NOT_RUN"
+            ]
+          },
+          "evidence_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "command_or_step",
+          "exit_code",
+          "result",
+          "evidence_path"
+        ]
+      }
+    },
+    "reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reviewer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_commit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "record": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "changes_requested"
+            ]
+          }
+        },
+        "required": [
+          "reviewer",
+          "role",
+          "source_commit",
+          "record",
+          "decision"
+        ]
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "develop",
+              "integrate",
+              "accept",
+              "remote"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "unblock_action": {
+            "type": "string",
+            "minLength": 1
+          },
+          "independent_work": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "scope",
+          "reason",
+          "owner",
+          "unblock_action",
+          "independent_work"
+        ]
+      }
+    },
+    "collaboration": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+            }
+          },
+          "reason_and_interface_impact": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maintainer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "implementer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reviewer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "authorization_record": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "paths",
+          "reason_and_interface_impact",
+          "maintainer",
+          "implementer",
+          "reviewer",
+          "authorization_record"
+        ]
+      }
+    },
+    "next": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "pr_mode": {
+      "type": "string",
+      "enum": [
+        "none",
+        "draft",
+        "wip",
+        "review"
+      ]
+    }
+  },
+  "required": [
+    "task_id",
+    "stage",
+    "branch",
+    "base_commit",
+    "source_commit",
+    "pr_url",
+    "status",
+    "artifacts",
+    "dependencies",
+    "readiness",
+    "checks",
+    "reviews",
+    "blockers",
+    "collaboration",
+    "next",
+    "pr_mode"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Luojia task handoff record",
+  "description": "结构验证不替代代码、真实测试、权限与独立评审。",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "done"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "readiness": {
+            "properties": {
+              "acceptance_ready": {
+                "const": true
+              }
+            }
+          },
+          "source_commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "reviews": {
+            "contains": {
+              "properties": {
+                "decision": {
+                  "const": "approved"
+                },
+                "record": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_commit": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{40}$"
+                }
+              },
+              "required": [
+                "decision",
+                "record",
+                "source_commit"
+              ]
+            }
+          },
+          "checks": {
+            "minItems": 1,
+            "contains": {
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "evidence_path": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "result",
+                "evidence_path"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}
