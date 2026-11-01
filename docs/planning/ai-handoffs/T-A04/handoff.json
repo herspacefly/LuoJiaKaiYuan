@@ -3,10 +3,10 @@
   "stage": "W1",
   "branch": "codex/T-A04-herspacefly-templates",
   "base_commit": "25b61e301216247a266a348c721c4437605d94e9",
-  "source_commit": null,
-  "pr_url": null,
-  "pr_mode": "none",
-  "status": "in_progress",
+  "source_commit": "19718d3415a2f4c6014d816a8095a89d60488dcc",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/3",
+  "pr_mode": "draft",
+  "status": "draft",
   "artifacts": [
     {
       "path": ".github/ISSUE_TEMPLATE/",
@@ -99,20 +99,55 @@
       "exit_code": null,
       "result": "NOT_RUN",
       "evidence_path": "docs/acceptance/evidence/T-A04/README.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git diff --check; git diff --cached --check",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-A04/PROGRESS.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git apply --unidiff-zero --check docs/acceptance/evidence/T-A04/backlog-account-facts.patch",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-A04/PROGRESS.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "GitHub connector get_repo/get_user_login/get_repo_collaborator_permission + gh api branches/labels/milestones（只读）",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A04/remote-facts.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "gh api repos/herspacefly/LuoJiaKaiYuan/rulesets --paginate",
+      "exit_code": 1,
+      "result": "BLOCKED",
+      "evidence_path": "docs/acceptance/evidence/T-A04/remote-facts.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "目标平台保护成功/失败/越权动态验收；本轮未授权管理变更或故意破坏性测试",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-A04/README.md"
     }
   ],
   "reviews": [
     {
       "reviewer": "周子哲 / qwqwq397",
       "role": "B：平台路径",
-      "source_commit": null,
+      "source_commit": "19718d3415a2f4c6014d816a8095a89d60488dcc",
       "record": null,
       "decision": "pending"
     },
     {
       "reviewer": "汪梦琪 / JJLR7",
       "role": "D：模板内容及证据",
-      "source_commit": null,
+      "source_commit": "19718d3415a2f4c6014d816a8095a89d60488dcc",
       "record": null,
       "decision": "pending"
     }
