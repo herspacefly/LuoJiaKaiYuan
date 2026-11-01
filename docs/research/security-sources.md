@@ -1,6 +1,6 @@
 # 代码安全专项官方资料
 
-核验日期：2026-10-29。本文补充 [总来源表](sources.md)。`S01`–`S20` 为本次安全方案资料编号，供功能矩阵与 [24 项方案](../security/code-security-plan.md) 引用。GitHub 为滚动资料，Gitea 仍以社区版 1.25 文档线调查；部署前锁定实际版本并实测，不能混用其他版本结论。
+复核日期：2026-11-01（Asia/Shanghai，T-A02）；初版 2026-10-29。本文补充 [总来源表](sources.md)。`S01`–`S20` 保留原安全方案编号，`S21` 补登记已有 Renovate 引用，供功能矩阵与 [24 项方案](../security/code-security-plan.md) 引用。GitHub 为滚动资料，Gitea 仍以社区版 1.25 文档线调查（查阅时页面标示 1.25.5，非部署版本确认）；部署前锁定实际版本并实测，不能混用其他版本结论。
 
 | ID | 官方资料 | 用途和边界 |
 | --- | --- | --- |
@@ -24,8 +24,15 @@
 | S18 | [Semgrep 本地规则](https://docs.semgrep.dev/running-rules) | 受控 SAST 规则；不把 CE 当商业 Supply Chain 或通用恶意软件识别器 |
 | S19 | [OSV-Scanner 支持范围](https://google.github.io/osv-scanner/supported-languages-and-lockfiles/) | 解析 lockfile、manifest 的局限；不解析到版本不能算清洁；外部查询可能外发包名/版本 |
 | S20 | [OpenSSF malicious-packages](https://github.com/ossf/malicious-packages) | OSV 格式的已知恶意包情报，需区分生态/包/版本；不是完备零日检测库 |
+| S21 | [Renovate 的 Gitea 适配](https://docs.renovatebot.com/modules/platform/gitea/) | 机器人所需 Token/权限与平台配置；精确 Renovate 版本由 D01 确认 |
 
-补充：自动更新可参考 [Renovate 的 Gitea 适配](https://docs.renovatebot.com/modules/platform/gitea/)，但自动更新 PR 仍为 P1，不能自动获得合并权限。Gitea Actions 的权限兼容差异继续按总表 `GT08` 核验。
+自动更新参考 S21，但自动更新 PR 仍为 P1，不能自动获得合并权限。Gitea Actions 的权限兼容差异继续按总表 `GT08` 核验。
+
+## 本轮证据与版本限制
+
+[source-checks.json](../acceptance/evidence/T-A02/source-checks.json) 记录本次每个链接的日期、HTTP 结果、最终 URL、页面标题/摘要及文档版本；[row-review.json](../acceptance/evidence/T-A02/row-review.json) 记录逐条能力判断。Git/Gitleaks/Semgrep/OSV/OpenSSF/Renovate 为滚动文档或默认分支，工具二进制、规则与情报快照均未锁定，HTTP 200 不证明部署或扫描通过。S06 仅适用 GHES 3.19。
+
+本轮重新核对 quarantine/pre-receive、100 MiB 边界、custom hooks 默认与重同步风险、状态按 context 匹配、扫描支持范围及恶意包情报边界；维持原安全策略，不将其升级成实现结论。扫描、接收、CI、越权、竞态及实际隔离均 NOT_RUN；相关正反例仍由 AC-PUSH/GATE/SUPPLY/ISO/PLATFORM/ABUSE 和 SC 用例验收。官方文档没有证明 Gitea 可满足项目全局最终 ref 与可信来源要求，C07/B08 实验仍不可跳过。
 
 ## 对用户清单的核验结论
 

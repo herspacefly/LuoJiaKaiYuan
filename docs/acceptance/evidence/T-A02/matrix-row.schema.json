@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "T-A02 feature matrix row v1 (documentation only)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "github_feature",
+    "gitea_native",
+    "extension_or_config",
+    "difficulty",
+    "priority",
+    "future_acceptance",
+    "project_status",
+    "sources"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Z]+-[0-9]{2}$"
+    },
+    "github_feature": {
+      "type": "string",
+      "minLength": 1
+    },
+    "gitea_native": {
+      "type": "string",
+      "minLength": 1,
+      "enum": [
+        "是",
+        "部分",
+        "无等价",
+        "待验证"
+      ]
+    },
+    "extension_or_config": {
+      "type": "string",
+      "minLength": 1
+    },
+    "difficulty": {
+      "type": "string",
+      "minLength": 1,
+      "enum": [
+        "低",
+        "中",
+        "高",
+        "极高"
+      ]
+    },
+    "priority": {
+      "type": "string",
+      "minLength": 1,
+      "enum": [
+        "P0",
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    "future_acceptance": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_status": {
+      "type": "string",
+      "minLength": 1,
+      "enum": [
+        "未部署",
+        "未开发",
+        "暂缓"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(GH|GT|S)[0-9]{2}$"
+      }
+    }
+  }
+}

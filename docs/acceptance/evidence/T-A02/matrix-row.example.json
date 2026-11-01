@@ -1,0 +1,16 @@
+{
+  "id": "REP-01",
+  "github_feature": "创建、公开/私有仓库",
+  "gitea_native": "是",
+  "extension_or_config": "可见性及注册策略配置",
+  "difficulty": "低",
+  "priority": "P0",
+  "future_acceptance": "两账号创建公私仓库；匿名只读公开库",
+  "project_status": "未部署",
+  "sources": [
+    "GH01",
+    "GT00",
+    "GT02",
+    "S07"
+  ]
+}

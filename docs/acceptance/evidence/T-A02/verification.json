@@ -1,0 +1,71 @@
+{
+  "checked_on": "2026-11-01",
+  "type": "document",
+  "scope": "T-A02 only; not whole AC-DOC",
+  "environment": {
+    "python": "3.12.3",
+    "jsonschema": "4.10.3 (pre-existing; no installation)"
+  },
+  "source_fetch": {
+    "command": "python3 docs/acceptance/evidence/T-A02/collect_sources.py --checked-on 2026-11-01",
+    "exit_code": 0,
+    "stdout": {
+      "sources": 91,
+      "unavailable": []
+    }
+  },
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "docs/acceptance/evidence/T-A02/check_matrix.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"result\": \"PASS\",\n  \"rows\": 123,\n  \"original_ids_preserved\": 115,\n  \"sources\": 91,\n  \"local_links\": 26,\n  \"priority_counts\": {\n    \"P0\": 49,\n    \"P1\": 33,\n    \"P2\": 23,\n    \"P3\": 18\n  },\n  \"native_counts\": {\n    \"是\": 27,\n    \"部分\": 35,\n    \"待验证\": 12,\n    \"无等价\": 49\n  },\n  \"rejected_negative_cases\": 15,\n  \"negative_cases\": [\n    \"duplicate ID\",\n    \"missing field\",\n    \"extra field\",\n    \"blank field\",\n    \"invalid ID\",\n    \"undefined source\",\n    \"duplicate source\",\n    \"false completed status\",\n    \"original ID removed\",\n    \"missing review\",\n    \"source link drift\",\n    \"source fetch failed\",\n    \"stale source date\",\n    \"version drift\",\n    \"malformed nine-field table\"\n  ],\n  \"runtime_acceptance\": \"NOT_RUN\",\n  \"independent_review\": \"pending\",\n  \"checked_content_sha256\": {\n    \"docs/research/github-feature-matrix.md\": \"5f6d6bb0051805107b69b3234cff0e55d6ee97ff3dfdf774636b9d885db1e44d\",\n    \"docs/research/sources.md\": \"53ceab43d9a1ba06f566561a8e50593cf4b3f933b874f22883f1687ca4721e18\",\n    \"docs/research/security-sources.md\": \"3287275ac4ebf0245f7e9997b334d889dd054b219a621947e4df10dcacbaaec2\",\n    \"docs/acceptance/evidence/T-A02/matrix-row.schema.json\": \"209284aa0293c351114ac7e6ac5891c4b8ea625c64c899e5f7396c2e2d5cfd67\",\n    \"docs/acceptance/evidence/T-A02/matrix-row.example.json\": \"ca17a469c250857d27c86f9cbb57256998bdc7e2490ec2102a2f9c6d3f21ab49\",\n    \"docs/acceptance/evidence/T-A02/original-ids.json\": \"fc568e4884f9dbca561e94d16d430c0c906022b8458a6dba4b7c5a37a0816dbb\",\n    \"docs/acceptance/evidence/T-A02/row-review.json\": \"9b4b6175e8dd3f9befc2caad8da70a572a947d643f445e4009708ecb7af8a22c\",\n    \"docs/acceptance/evidence/T-A02/source-checks.json\": \"d2d8d100513ecad41dbe33a3dd1efe4e80827152267cbadc85306bc2ef42933f\",\n    \"docs/acceptance/evidence/T-A02/check_matrix.py\": \"1862682d7f5d73a6014211912d483fd360fec970c588b7e1680569e909f71ad0\",\n    \"docs/acceptance/evidence/T-A02/collect_sources.py\": \"b0755320ee6f3a73313bb19efbe5da3b5f6664f1d2aba5f648f49de10489f499\"\n  }\n}\n",
+      "stderr": "",
+      "result": "PASS"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "result": "PASS"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "result": "PASS"
+    },
+    {
+      "command": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,subprocess\npaths=subprocess.check_output([\"git\",\"diff\",\"--cached\",\"--name-only\"],text=True).splitlines()\nallowed={\"docs/research/github-feature-matrix.md\",\"docs/research/sources.md\",\"docs/research/security-sources.md\"}\nassert all(p in allowed or p.startswith((\"docs/acceptance/evidence/T-A02/\",\"docs/planning/ai-handoffs/T-A02/\")) for p in paths)\npatterns=[r\"gh[pousr]_[A-Za-z0-9]{20,}\",r\"AKIA[0-9A-Z]{16}\",r\"sk-[A-Za-z0-9]{32,}\",r\"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----\"]\ncount=sum(bool(re.search(pattern,Path(p).read_text())) for p in paths for pattern in patterns)\nassert count==0,\"Credential-shaped content found; do not print matches\"\nprint(\"Task scope and credential-shaped content review: PASS; matches=0\")\n"
+      ],
+      "exit_code": 0,
+      "stdout": "Task scope and credential-shaped content review: PASS; matches=0\n",
+      "stderr": "",
+      "result": "PASS"
+    }
+  ],
+  "runtime_acceptance": "NOT_RUN",
+  "independent_review": "pending",
+  "limitations": [
+    "No services, models, scanners or uploaded code run",
+    "HTTP availability does not establish semantic equivalence",
+    "Existing task board discrepancies recorded without editing outside scope"
+  ]
+}

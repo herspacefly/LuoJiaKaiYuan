@@ -1,0 +1,145 @@
+{
+  "task_id": "T-A02",
+  "stage": "W1",
+  "branch": "codex/T-A02-herspacefly-feature-audit",
+  "base_commit": "63ea2c66621cae0f131e14a1b09225a162797bb7",
+  "source_commit": null,
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "draft",
+  "artifacts": [
+    {
+      "path": "docs/research/github-feature-matrix.md",
+      "purpose": "123 项九字段差距矩阵；保留原 115 ID",
+      "version": "T-A02-review-v1 / 2026-11-01"
+    },
+    {
+      "path": "docs/research/sources.md",
+      "purpose": "官方功能来源与版本/兼容边界",
+      "version": "T-A02-review-v1 / 2026-11-01"
+    },
+    {
+      "path": "docs/research/security-sources.md",
+      "purpose": "安全来源与未验证控制边界",
+      "version": "T-A02-review-v1 / 2026-11-01"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A02/matrix-row.schema.json",
+      "purpose": "九字段文档 Schema 草案",
+      "version": "T-A02-review-v1 / 2026-11-01"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A02/matrix-row.example.json",
+      "purpose": "REP-01 文档示例",
+      "version": "T-A02-review-v1 / 2026-11-01"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A02/original-ids.json",
+      "purpose": "基线 ID 保留证据",
+      "version": "T-A02-review-v1 / 2026-11-01"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A02/row-review.json",
+      "purpose": "123 行逐项复核判据",
+      "version": "T-A02-review-v1 / 2026-11-01"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A02/source-checks.json",
+      "purpose": "91 个官方资料读取结果",
+      "version": "T-A02-review-v1 / 2026-11-01"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A02/check_matrix.py",
+      "purpose": "离线静态检查及故意失败反例",
+      "version": "T-A02-review-v1 / 2026-11-01"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A02/collect_sources.py",
+      "purpose": "仅读取官方 HTTPS 文档的复查入口",
+      "version": "T-A02-review-v1 / 2026-11-01"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A02/README.md",
+      "purpose": "复现命令、限制与后续角色输入",
+      "version": "T-A02-review-v1 / 2026-11-01"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A02/static-report.json",
+      "purpose": "静态检查输出及研究产物内容指纹",
+      "version": "2026-11-01"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A02/verification.json",
+      "purpose": "实际命令、退出码与限制",
+      "version": "2026-11-01"
+    }
+  ],
+  "dependencies": [],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-A02/collect_sources.py --checked-on 2026-11-01",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A02/source-checks.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-A02/check_matrix.py --self-test",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A02/static-report.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git diff --check; git diff --cached --check; review staged paths/content for credentials",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A02/verification.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "W1 不运行真实 Gitea/接收/扫描/CI/模型/五角色越权；见矩阵未来验收",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-A02/README.md"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "非作者在 PR 核对被审 SHA、逐项判断与证据",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "待 A 协调非作者评审者",
+      "role": "B/C/D 按平台/契约/安全领域复核；不冒签",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "accept",
+      "reason": "非作者独立评审未取得；不把作者静态检查当最终验收",
+      "owner": "A 协调非作者领域评审者",
+      "unblock_action": "在任务 PR 核对被审 SHA、123 行判据及检查证据并留下真实评审记录",
+      "independent_work": "官方资料复核、Schema/示例及静态检查可独立交付"
+    }
+  ],
+  "collaboration": [],
+  "next": [
+    "非作者按 PR 被审 SHA 复核官方依据、未知支持与阶段成本，不把推送视为 Done",
+    "B01/A03 选择实际 Gitea/Git/act_runner 版本、摘要与资源；1.25.5 仅文档标示",
+    "C01/C07/B08/C08 实验全入口接收、可信状态和最终 ref；未知项保持不放行",
+    "D01 固定扫描工具/规则/情报支持；A07 后再决定商业模型 API 的预算/外发范围"
+  ]
+}
