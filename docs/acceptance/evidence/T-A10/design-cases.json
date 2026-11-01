@@ -1,0 +1,482 @@
+{
+  "version": "a10-policy-v0.1-draft",
+  "kind": "static_design_truth_table_only",
+  "baseline": {
+    "required_result": "success",
+    "trusted_source": true,
+    "binding_matches": true,
+    "coverage_complete": true,
+    "report_age_seconds": 0,
+    "intel_age_seconds": 0,
+    "permit_age_seconds": 0,
+    "timing_known": true,
+    "independent_reviews": true,
+    "authorized_actor": true,
+    "unresolved_items": 0,
+    "isolation_ready": true,
+    "all_distribution_paths_verified": true,
+    "acl_expands": false,
+    "finding": "none",
+    "exception": "absent",
+    "exception_age_seconds": 0,
+    "exception_binding": true,
+    "exception_consumed": false,
+    "exception_revoked": false,
+    "exception_identity_verified": true
+  },
+  "cases": [
+    {
+      "id": "clean_candidate",
+      "changes": {},
+      "expected": "CONTINUE",
+      "security_cases": [
+        "SC-18"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "low_signal",
+      "changes": {
+        "finding": "low_signal"
+      },
+      "expected": "CONTINUE",
+      "security_cases": [
+        "SC-26",
+        "SC-40"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "exact_false_positive",
+      "changes": {
+        "finding": "false_positive",
+        "exception": "approved_exact"
+      },
+      "expected": "CONTINUE",
+      "security_cases": [
+        "SC-27"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "result_missing",
+      "changes": {
+        "required_result": "missing"
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-18",
+        "SC-26"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "result_pending",
+      "changes": {
+        "required_result": "pending"
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-18",
+        "SC-26"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "result_failure",
+      "changes": {
+        "required_result": "failure"
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-18",
+        "SC-26"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "result_cancelled",
+      "changes": {
+        "required_result": "cancelled"
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-18",
+        "SC-26"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "result_timed_out",
+      "changes": {
+        "required_result": "timed_out"
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-18",
+        "SC-26"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "result_skipped",
+      "changes": {
+        "required_result": "skipped"
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-18",
+        "SC-26"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "result_unknown",
+      "changes": {
+        "required_result": "unknown"
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-18",
+        "SC-26"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "untrusted_source",
+      "changes": {
+        "trusted_source": false
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-20"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "wrong_candidate",
+      "changes": {
+        "binding_matches": false
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-21"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "coverage_gap",
+      "changes": {
+        "coverage_complete": false
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-15",
+        "SC-26"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "report_expiry_boundary",
+      "changes": {
+        "report_age_seconds": 86400
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-21",
+        "SC-26"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "intel_expiry_boundary",
+      "changes": {
+        "intel_age_seconds": 172800
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-15",
+        "SC-26"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "permit_expiry_boundary",
+      "changes": {
+        "permit_age_seconds": 60
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-21"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "future_report",
+      "changes": {
+        "report_age_seconds": -1
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-20"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "unknown_clock",
+      "changes": {
+        "timing_known": false
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-26"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "self_approval",
+      "changes": {
+        "independent_reviews": false
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-22"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "unauthorized_restore",
+      "changes": {
+        "authorized_actor": false
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-43"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "unresolved_item",
+      "changes": {
+        "unresolved_items": 1
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-23"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "isolation_missing",
+      "changes": {
+        "isolation_ready": false
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-28"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "partial_restriction",
+      "changes": {
+        "all_distribution_paths_verified": false
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-42"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "restore_acl_expansion",
+      "changes": {
+        "acl_expands": true
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-43"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "real_secret_generic_exception",
+      "changes": {
+        "finding": "real_secret",
+        "exception": "approved_exact"
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-04",
+        "SC-27"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "known_malicious_generic_exception",
+      "changes": {
+        "finding": "known_malicious",
+        "exception": "approved_exact"
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-11",
+        "SC-27"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "unknown_secret_generic_exception",
+      "changes": {
+        "finding": "unclassified_secret",
+        "exception": "approved_exact"
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-27"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "new_high_sca",
+      "changes": {
+        "finding": "new_high_sca"
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-14",
+        "SC-26"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "high_sast",
+      "changes": {
+        "finding": "high_sast"
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-13",
+        "SC-26"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "false_positive_no_approval",
+      "changes": {
+        "finding": "false_positive"
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-27"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "exception_expired",
+      "changes": {
+        "finding": "false_positive",
+        "exception": "approved_exact",
+        "exception_age_seconds": 86400
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-27"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "exception_wrong_repo_rule_sha",
+      "changes": {
+        "finding": "false_positive",
+        "exception": "approved_exact",
+        "exception_binding": false
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-27"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "exception_pending",
+      "changes": {
+        "finding": "false_positive",
+        "exception": "pending_review"
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-27"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "exception_replayed",
+      "changes": {
+        "finding": "false_positive",
+        "exception": "approved_exact",
+        "exception_consumed": true
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-21",
+        "SC-27"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "exception_revoked",
+      "changes": {
+        "finding": "false_positive",
+        "exception": "approved_exact",
+        "exception_revoked": true
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-27"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "uploaded_approval_json",
+      "changes": {
+        "finding": "false_positive",
+        "exception": "approved_exact",
+        "exception_identity_verified": false
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-27"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "failure_with_false_positive_exception",
+      "changes": {
+        "finding": "false_positive",
+        "exception": "approved_exact",
+        "required_result": "failure"
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-18",
+        "SC-27"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    },
+    {
+      "id": "stale_with_false_positive_exception",
+      "changes": {
+        "finding": "false_positive",
+        "exception": "approved_exact",
+        "intel_age_seconds": 172800
+      },
+      "expected": "BLOCK",
+      "security_cases": [
+        "SC-15",
+        "SC-27"
+      ],
+      "actual_platform_result": "NOT_RUN"
+    }
+  ]
+}

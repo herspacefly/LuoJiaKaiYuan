@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "T-A10 exact false-positive exception candidate v0.1",
+  "description": "Design only. A valid record is not proof of identity, false positive or approval.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "exception_id", "state", "instance_id", "repository_id", "phase", "rule_or_advisory", "fingerprint", "target", "head_sha", "base_sha", "candidate_tree_oid", "ref_updates_digest", "policy_digest", "classification", "reason", "evidence_ref", "requested_by", "approved_by", "reviewed_by", "approved_at", "expires_at", "audit_id", "single_use"],
+  "properties": {
+    "version": {"const": "a10-policy-v0.1-draft"},
+    "exception_id": {"$ref": "#/$defs/exact"},
+    "state": {"enum": ["pending_review", "approved", "rejected", "revoked", "expired", "consumed"]},
+    "instance_id": {"$ref": "#/$defs/exact"},
+    "repository_id": {"$ref": "#/$defs/exact"},
+    "phase": {"enum": ["receive", "merge"]},
+    "rule_or_advisory": {"$ref": "#/$defs/exact"},
+    "fingerprint": {"$ref": "#/$defs/digest"},
+    "target": {"$ref": "#/$defs/exact"},
+    "head_sha": {"$ref": "#/$defs/oid"},
+    "base_sha": {"$ref": "#/$defs/oid"},
+    "candidate_tree_oid": {"$ref": "#/$defs/oid"},
+    "ref_updates_digest": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/digest"}]},
+    "policy_digest": {"$ref": "#/$defs/digest"},
+    "classification": {"const": "false_positive"},
+    "reason": {"type": "string", "minLength": 10, "maxLength": 2000},
+    "evidence_ref": {"$ref": "#/$defs/exact"},
+    "requested_by": {"$ref": "#/$defs/exact"},
+    "approved_by": {"$ref": "#/$defs/nullableExact"},
+    "reviewed_by": {"$ref": "#/$defs/nullableExact"},
+    "approved_at": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/time"}]},
+    "expires_at": {"$ref": "#/$defs/time"},
+    "audit_id": {"$ref": "#/$defs/exact"},
+    "single_use": {"const": true}
+  },
+  "$defs": {
+    "exact": {"type": "string", "minLength": 1, "maxLength": 500, "pattern": "^[^*?\\[\\]\\r\\n]+$"},
+    "nullableExact": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/exact"}]},
+    "oid": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"},
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "time": {"type": "string", "format": "date-time", "pattern": "Z$"}
+  },
+  "allOf": [
+    {"if": {"properties": {"phase": {"const": "receive"}}}, "then": {"properties": {"ref_updates_digest": {"$ref": "#/$defs/digest"}}}},
+    {"if": {"properties": {"state": {"const": "approved"}}}, "then": {"properties": {"approved_by": {"$ref": "#/$defs/exact"}, "reviewed_by": {"$ref": "#/$defs/exact"}, "approved_at": {"$ref": "#/$defs/time"}}}}
+  ]
+}
