@@ -21,5 +21,7 @@
 
 ## 交付与下一步
 
-- 当前纯文档路径，PR 模式为 none；提交、推送结果在实际执行后补记。未合并的 `codex/T-A04-parallel-prompts` 分支不作为本任务输入。
+- 源文档提交：`4c69004cdcca4c5b28db7c1225487d06089babc7`，已运行 `git push origin HEAD:refs/heads/"ZhiXieYunShu(Zhang)"`，退出 0；远端正常快进 `63ea2c6..4c69004`。本任务为纯文档，实际分支 `ZhiXieYunShu(Zhang)`，PR URL 为 null、模式 none，未创建/批准/合并 PR。旧 `codex/T-A04-parallel-prompts` 分支保留，不从中额外带入提交。
+- 本次补记提交只关联源 SHA、推送和检查结果，不改三份源入口文档；最终交付记录提交可用隔离工作区 `git log -1 --oneline` 查询，无需为记录自身 SHA 无限提交。
+- 分层状态：implementation_ready=true（文档可用），integration_ready=false（本任务不交付运行接口或环境），acceptance_ready=false（独立评审 pending）。无前序任务或未合并依赖；无配置/迁移/运行接口交接。
 - B/C/D 按 team 职责独立复核入口/目录与证据，在明确 SHA 上留评审记录；A05 再汇总完整 AC-DOC 和人工演练。独立评审前保持 In review，不标 Done。

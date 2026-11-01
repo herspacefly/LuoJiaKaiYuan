@@ -161,7 +161,7 @@ PY
 
 以上矩阵/依赖/模板检查仅为配套静态回归，不表示执行 T-A02/T-A04/T-A05 或核验上游资料的当前有效性。链接检查覆盖当前 Markdown 中代码围栏外的显式相对链接与标题锚点，不请求外链，也不验证服务 URL；代码块中的未来路径不当作已存在文件。目录断言是本次 W1 快照，未来合法实现到来后需按新阶段更新，不据此回退源码。
 
-另运行：`git diff --check`；提交前运行 `git diff --cached --check`，人工审阅全部暂存差异和敏感信息；用 `git apply --check docs/acceptance/evidence/T-A01/backlog-member-facts.patch` 验证范围外补丁能应用，但不实际应用。
+另运行：`git diff --check`；提交前运行 `git diff --cached --check`，由作者 AI 审阅全部暂存差异和敏感信息；用 `git apply --check docs/acceptance/evidence/T-A01/backlog-member-facts.patch` 验证范围外补丁能应用，但不实际应用。
 
 ## 操作与结果
 
@@ -177,7 +177,9 @@ PY
 
 暂存首检 `git diff --cached --check` 退出 2：新补丁的三行空白上下文自带空格。将空白上下文行规范化为空行，保持差异内容不变；先用标准 `git apply --check -` 验证规范化候选可应用，随后复验补丁与暂存检查。没有更改检查阈值或忽略错误。
 
-Schema 结构通过不证明文档内容、真实资源或评审已经就绪。现有规则足够，本任务未修改 `.editorconfig`、`.gitattributes`、`.gitignore` 或 AGENTS.md。暂存检查和远端结果在实际执行后补记。
+Schema 结构通过不证明文档内容、真实资源或评审已经就绪。现有规则足够，本任务未修改 `.editorconfig`、`.gitattributes`、`.gitignore` 或 AGENTS.md。最终 `git diff --cached --check` 已退出 0。全部 8 个暂存文件经范围核对和作者 AI 逐项差异审阅，已知凭据格式扫描无命中（此扫描不代表完整 secret 检测）。
+
+源文档提交 `4c69004cdcca4c5b28db7c1225487d06089babc7` 已正常快进推送到 `herspacefly/LuoJiaKaiYuan` 的 `ZhiXieYunShu(Zhang)`，push 退出 0，远端从 `63ea2c6` 前进到 `4c69004`。纯文档路径未创建 PR。随后仅补记本证据和交接元数据，最终记录提交见 PROGRESS 和 Git 历史；不把推送当作独立评审或验收。
 
 ## 限制与下一步
 

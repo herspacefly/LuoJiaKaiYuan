@@ -3,7 +3,7 @@
   "stage": "W1",
   "branch": "ZhiXieYunShu(Zhang)",
   "base_commit": "63ea2c66621cae0f131e14a1b09225a162797bb7",
-  "source_commit": null,
+  "source_commit": "4c69004cdcca4c5b28db7c1225487d06089babc7",
   "pr_url": null,
   "pr_mode": "none",
   "status": "in_review",
@@ -89,7 +89,7 @@
     {
       "reviewer": "待 A 协调 B/C/D 非作者评审者",
       "role": "B/C/D：目录职责与 AC-DOC 静态证据",
-      "source_commit": null,
+      "source_commit": "4c69004cdcca4c5b28db7c1225487d06089babc7",
       "record": null,
       "decision": "pending"
     }
