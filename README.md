@@ -30,7 +30,7 @@
 ## 范围与当前事实
 
 - 当前工作副本：`/home/zhang/hermes-workspace/Luojia_open_source`（WSL）；原 Windows 路径仅作历史记录，不自动同步。项目名称为“珞珈开源”。
-- 团队协作仓库为 [herspacefly/LuoJiaKaiYuan](https://github.com/herspacefly/LuoJiaKaiYuan)，与当前 `origin` 一致；当前默认/集成分支为 `ZhiXieYunShu(Zhang)`。成员与 AI 可正常推送自己的任务分支并提交 PR，经评审后合入；禁止直推集成分支、强推或自动合并。当前远端分支未显示保护、规则集受套餐限制，不能将流程约定当作硬门禁，详见[协作流程](docs/governance/workflow.md)。
+- 团队协作仓库为 [herspacefly/LuoJiaKaiYuan](https://github.com/herspacefly/LuoJiaKaiYuan)，与当前 `origin` 一致；当前默认/集成分支为 `ZhiXieYunShu(Zhang)`。成员与 AI 可正常推送自己的任务分支并提交 PR，经评审后合入；纯文档检查后自动提交并正常推默认分支，其他改动走 PR；禁止强推或自动合并。当前远端分支未显示保护、规则集受套餐限制，不能将流程约定当作硬门禁，详见[协作流程](docs/governance/workflow.md)。
 - 建议基线为 Gitea + PostgreSQL + 独立集成/AI/扫描服务 + 隔离 Runner + 反向代理；**属于建议架构，未部署、未冻结版本**。
 - 本轮没有 `compose.yaml`、应用安装入口或业务测试命令。不要把未来目录说明当作可启动应用。
 - 2026-10-31 环境复核：WSL2/Go/Node/Git 命令可调用；Docker 初查报 I/O 错误且后端停止，同轮复查 CLI/Compose/Engine 已可达（非本次启动），容器运行仍未验证。排查与复查步骤见[开发指南](docs/onboarding/development.md)，本次未启动服务。

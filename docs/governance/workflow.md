@@ -4,13 +4,13 @@
 
 唯一协作远端为 [herspacefly/LuoJiaKaiYuan](https://github.com/herspacefly/LuoJiaKaiYuan)。2026-11-01 已核对本地 `origin` 的 fetch 地址与该仓库一致，GitHub 默认分支及 `git ls-remote --symref origin HEAD` 均指向 `ZhiXieYunShu(Zhang)`；另有 `main`，本次不改默认分支、不迁移或删除历史。当前集成基线采用 `ZhiXieYunShu(Zhang)`；未来迁移到 `main` 要单独给出迁移与保护方案并获确认。
 
-2026-11-01 负责人明确授权：四名成员在各自电脑副本协作；AI 可自主创建任务分支、本地提交、向上述仓库推送自己的任务分支，并创建或更新本任务 PR，无需重复索取同范围授权。推送不等于合并；合并仍需非作者评审及适用检查。未授权自动合并、修改默认分支/保护/可见性/成员权限、创建大批远程任务、发布版本或操作生产。
+2026-11-01 负责人明确授权：四名成员在各自电脑副本协作；AI 可自主创建任务分支、本地提交、向上述仓库推送自己的任务分支，并创建或更新本任务 PR，无需重复索取同范围授权。纯文档修改（包括本次工作准则和成员信息同步）检查通过后自动提交并正常推送现场核实的默认分支，无需再次确认；代码、配置、依赖、数据库、CI、权限/安全策略及重要架构或验收标准变更，即使只修改 Markdown，也走独立任务分支与 PR。混合改动按 PR 处理，不将他人提交或未合并功能夹带到默认分支。推送不等于业务验收；PR 合并仍需非作者评审及适用检查。未授权自动合并、修改默认分支/保护/可见性/成员权限、创建大批远程任务、发布版本或操作生产。
 
 仓库名称与旧 Windows 目录同名，不代表应读取或恢复旧项目源码。当前工作副本、用户指定的远端和本项目规则才是协作对象。
 
 | 分支 | 用途 | 规则 |
 | --- | --- | --- |
-| `ZhiXieYunShu(Zhang)` | 当前公共集成基线 | 仅经已评审 PR 合入；成员和 AI 不直接 push |
+| `ZhiXieYunShu(Zhang)` | 当前公共集成基线 | 纯文档检查后自动提交并正常 push；其他改动经评审 PR 合入 |
 | `main` | 已存在的其他分支 | 本轮只读；不假设它包含当前基础材料，不覆盖/合并历史 |
 | `codex/<task-id>-<member>-<topic>` | AI 实现的任务分支 | 每任务一个主责；成员标识避免撞名；只推自己拥有的分支 |
 | `docs/`、`feat/`、`fix/` 等任务前缀 | 人工或其他工具任务分支 | 同样按任务、成员和主题唯一命名，不复用别人的分支 |
@@ -29,12 +29,12 @@
 1. 核对目标仓库、当前任务、分支归属、修改范围和待推的全部提交。已有本地未推提交若不是本任务所需依赖，不混入任务 PR；必要前序提交要在 PR 写明。
 2. 完成当前已解锁部分的实现、服务内测试、配置与操作说明。缺真实环境仍完成可独立部分，区分 `implementation_ready`、`integration_ready`、`acceptance_ready`，见[执行矩阵](../planning/task-execution.md)。
 3. 选择本任务文件暂存，检查暂存差异、敏感信息和 `git diff --cached --check`。使用 Conventional Commits，不用 `git add .` 混入他人文件，不把删测试/跳过/假成功当修复。
-4. 本地提交后再次核对完整推送范围，安全检查通过即可将本任务分支正常推送。联调未解锁的实现可作为 Draft 分享；已知失败、未运行项与原因必须写清，不能转为可合并状态。
-5. 创建或更新本任务 PR，显式指定目标仓库和基线 `ZhiXieYunShu(Zhang)`，附上任务 ID、依赖 PR/SHA、分层状态、实际验证及交接记录。只补充本任务说明，不冒用其他人批准。
+4. 本地提交后再次核对完整推送范围：纯文档按上述授权正常推默认分支，其余检查通过后正常推本任务分支。联调未解锁的实现可作为 Draft 分享；已知失败、未运行项与原因必须写清，不能转为可合并状态。
+5. 走任务分支的改动创建或更新本任务 PR，显式指定目标仓库和基线 `ZhiXieYunShu(Zhang)`，附上任务 ID、依赖 PR/SHA、分层状态、实际验证及交接记录。只补充本任务说明，不冒用其他人批准。
 6. 已有远程同名分支先检查归属与历史；非快进拒绝说明远端有新提交，先 fetch、检查差异、合并自己的合法进展再验证。禁止 `--force`、`--force-with-lease`、mirror/all/tags 推送、删除远程分支、绕过 hook/保护或“重置再推”。
 7. 只有独立评审和适用检查实际通过才由被授权合并者处理 PR。AI 不能自批自合、开启自动合并或把推送成功写成业务验收通过。认证/网络不足时保留本地成果和精确受阻项，不重复要求已经给出的推送授权。
 
-必要的 push 目标格式是 `git push -u origin HEAD:refs/heads/<本任务分支>`，分支名由 AI 在现场确定并检查，尖括号不是可原样执行参数。本次实际推送与 PR 状态另在交付中记录，不把本文示意当已执行命令。
+纯文档直推前先 fetch（不 prune），确认远端默认分支和全部待推提交；仅在本地基于最新远端且只含已检查文档改动时，执行正常快进 push，例如 `git push origin HEAD:refs/heads/"ZhiXieYunShu(Zhang)"`。如当前在含未合并实现的任务分支，应从最新默认分支隔离整理纯文档提交；非快进拒绝时重新 fetch、保留并兼容远端更新后复验，不强推；保护或权限拒绝时改走 PR 并如实报告，不绕过。任务分支的 push 目标格式是 `git push -u origin HEAD:refs/heads/<本任务分支>`，分支名由 AI 在现场确定并检查，尖括号不是可原样执行参数。本次实际推送与 PR 状态另在交付中记录，不把本文示意当已执行命令。
 
 ## PR 准入与独立评审
 
@@ -50,7 +50,7 @@ Draft PR 也可能受私有仓库套餐限制。若 API 明确拒绝 Draft，可
 
 2026-11-01 GitHub 元数据返回：仓库为 private；默认分支是 `ZhiXieYunShu(Zhang)`；分支列表对它和 `main` 均返回 `protected=false`。规则集查询返回 403，并提示升级 GitHub Pro 或公开仓库才可用该能力。该结果不能被写成“保护已开启”，也不能推断成员账号都已有写权限。本次没有修改远程保护、套餐、可见性或成员权限。
 
-上述禁止直推/强推与 PR 规则目前是团队和 AI 必须遵守的流程要求，不能替代服务端强制保护。若需要服务器强制拦截，A/B 需核对当前套餐与权限并准备配置；涉及付费、改可见性或权限须明确授权，不为解决限制自动公开仓库或购买服务。GitHub 官方[分支保护说明](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)说明了私有库保护的套餐条件；[共享仓库与 PR 模式](https://docs.github.com/en/pull-requests/reference/pull-requests#collaborative-development-models)说明了任务分支与评审协作。
+上述按改动类型分流、禁止强推与 PR 规则目前是团队和 AI 必须遵守的流程要求，不能替代服务端强制保护。若需要服务器强制拦截，A/B 需核对当前套餐与权限并准备配置；涉及付费、改可见性或权限须明确授权，不为解决限制自动公开仓库或购买服务。GitHub 官方[分支保护说明](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)说明了私有库保护的套餐条件；[共享仓库与 PR 模式](https://docs.github.com/en/pull-requests/reference/pull-requests#collaborative-development-models)说明了任务分支与评审协作。
 
 团队 GitHub 协作库的当前保护能力，与待建设平台的 Gitea 安全验收是两件事；不能因为 GitHub 有 PR 就宣称 Gitea 接收、扫描或可信合并已实现。
 

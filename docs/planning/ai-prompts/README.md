@@ -4,7 +4,7 @@
 
 ## 当前共同起点与三类前置
 
-目前 B01/C01/D01 可同时起草，A 可复核已有文档、协调资源和评审。普通实现待 A05 真实通过后按[执行矩阵](../task-execution.md)推进。当前仍无应用源码、Compose、运行依赖锁或业务测试；版本、基础契约评审、资源和成员账号需现场确认，不能用历史工具记录证明今天各电脑已就绪。
+目前 B01/C01/D01 可同时起草，A 可复核已有文档、协调资源和评审。普通实现待 A05 真实通过后按[执行矩阵](../task-execution.md)推进。当前仍无应用源码、Compose、运行依赖锁或业务测试；版本、基础契约评审、资源和成员仓库权限需现场确认，不能用历史工具记录证明今天各电脑已就绪。
 
 原任务表的“前置”现在指**最终验收前置**，不再代表整项等待。每张提示词卡分三层：
 
@@ -22,10 +22,10 @@
 
 | 角色 | 第一项与独立工作 | 接下来打开 | 完整提示词 |
 | --- | --- | --- | --- |
-| A | 复核 A01/A02/A04/A10，准备 A03/A05，不重建已有材料 | [执行矩阵](../task-execution.md)、[里程碑](../milestones.md)、[候选 ADR](../../decisions/0001-platform-baseline.md)、[验收](../../acceptance/criteria.md) | [A 任务](a.md#t-a01) |
-| B | B01 版本/资源/部署与能力实验草稿 | [架构](../../architecture/system.md)、[ADR](../../decisions/0001-platform-baseline.md)、[开发指南](../../onboarding/development.md)、[infra](../../../infra/README.md) | [B01](b.md#t-b01) |
-| C | C01 基础契约/Schema/错误示例草稿 | [接口](../../contracts/integration-boundaries.md)、[集成边界](../../../services/integration/README.md)、[安全方案](../../security/code-security-plan.md) | [C01](c.md#t-c01) |
-| D | D01 工具/规则/情报/支持范围与样例设计 | [安全](../../security/code-security-plan.md)、[专项用例](../../acceptance/security-cases.md)、[扫描](../../../services/scanner/README.md)、[AI](../../../services/ai/README.md) | [D01](d.md#t-d01) |
+| A 张宇翔（`herspacefly`） | 复核 A01/A02/A04/A10，准备 A03/A05，不重建已有材料 | [执行矩阵](../task-execution.md)、[里程碑](../milestones.md)、[候选 ADR](../../decisions/0001-platform-baseline.md)、[验收](../../acceptance/criteria.md) | [A 任务](a.md#t-a01) |
+| B 周子哲（`qwqwq397`） | B01 版本/资源/部署与能力实验草稿 | [架构](../../architecture/system.md)、[ADR](../../decisions/0001-platform-baseline.md)、[开发指南](../../onboarding/development.md)、[infra](../../../infra/README.md) | [B01](b.md#t-b01) |
+| C 林钰桐（`PYbCu`） | C01 基础契约/Schema/错误示例草稿 | [接口](../../contracts/integration-boundaries.md)、[集成边界](../../../services/integration/README.md)、[安全方案](../../security/code-security-plan.md) | [C01](c.md#t-c01) |
+| D 汪梦琪（`JJLR7`） | D01 工具/规则/情报/支持范围与样例设计 | [安全](../../security/code-security-plan.md)、[专项用例](../../acceptance/security-cases.md)、[扫描](../../../services/scanner/README.md)、[AI](../../../services/ai/README.md) | [D01](d.md#t-d01) |
 
 B/C/D 先各出草稿并列假设，再交叉评审，不把别人最终定稿设为自己的第一版前提。共享 ADR、Schema、规则、锁文件和公共任务表有唯一维护者；并行起草不等于并行覆盖同一文件。
 
@@ -41,7 +41,7 @@ W1 的设计任务仍不安装运行依赖、启服务或调用模型；进入�
 
 唯一远端是 [herspacefly/LuoJiaKaiYuan](https://github.com/herspacefly/LuoJiaKaiYuan)，与当前 origin 一致。当前集成基线为 `ZhiXieYunShu(Zhang)`；现有 `main` 不自动替换它。成员各自 clone，使用唯一任务分支；不能共用一个工作目录轮流切分支。
 
-AI 已获授权：核对 fetch/push 目标、分支归属和待推全部提交，完成相关检查后，正常推自己的任务分支并创建/更新本任务 PR。独立实现可先以 Draft 分享，不需要等所有外部联调完成才推；套餐明确不支持 Draft 时，用标题带 [WIP] 且说明禁止合并的普通 PR，记录实际模式，不冒称硬门禁。禁止直推集成分支/main、强推（含 force-with-lease）、删除远程分支、mirror/all/tags 推送、自批自合或修改保护/可见性/成员权限。详见[协作流程](../../governance/workflow.md)。
+AI 已获授权：核对 fetch/push 目标、分支归属和待推全部提交，完成相关检查后，正常推自己的任务分支并创建/更新本任务 PR。独立实现可先以 Draft 分享，不需要等所有外部联调完成才推；套餐明确不支持 Draft 时，用标题带 [WIP] 且说明禁止合并的普通 PR，记录实际模式，不冒称硬门禁。纯文档检查后自动提交并正常推默认分支，其他改动走 PR；禁止推 main、强推（含 force-with-lease）、删除远程分支、mirror/all/tags 推送、自批自合或修改保护/可见性/成员权限。详见[协作流程](../../governance/workflow.md)。
 
 当前 GitHub 分支查询返回 `protected=false`；规则集查询 403 提示私有库套餐限制，尚无已验证的服务端硬门禁。流程约定必须遵守，但不能冒称服务器能替团队阻止所有误操作。不自动付费、公开仓库或变更权限来绕过限制。
 
