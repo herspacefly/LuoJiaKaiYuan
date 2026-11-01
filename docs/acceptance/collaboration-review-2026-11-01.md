@@ -26,4 +26,4 @@
 
 ## 状态与后续
 
-文档与规则为 changed-and-verified（检查通过，提交/远端交付单独记录）；应用运行面不适用，成员账号/独立资源/候选选型仍 pending；GitHub 服务端保护能力 pending，套餐/权限管理 out-of-scope。任务分支推送、PR、合并分别在本次交付中记录；不把本地检查通过写成已合并或已部署。没有安排删除已有分支、worktree 或仓库数据。
+文档与规则为 changed-and-verified（检查通过，提交/远端交付单独记录）；应用运行面不适用，成员账号/独立资源/候选选型仍 pending；GitHub 服务端保护能力 pending，套餐/权限管理 out-of-scope。实际交付：提交 `43ee1b0` 已正常推送到 `codex/T-A04-parallel-prompts`，创建 PR `https://github.com/herspacefly/LuoJiaKaiYuan/pull/1`，目标为当前默认分支，状态 open、draft=false、merged=false，待非作者评审。已交付的文档可审阅，不表示已合并或已部署。本记录补充作为独立证据提交，SHA 指被验证的主变更而非要求记录包含自身。没有安排删除已有分支、worktree 或仓库数据。
