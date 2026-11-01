@@ -64,6 +64,24 @@ Draft PR 也可能受私有仓库套餐限制。若 API 明确拒绝 Draft，可
 
 本地任务 ID 是当前任务真源，远程 Issue/标签/里程碑尚未因本次授权自动批量创建。需要创建时再明确操作范围；普通任务分支 push/PR 已获授权，无需重复问。
 
-GitHub/Gitea 的三类 Issue 与一份 PR 模板成对维护；模板进入各自目标仓库默认分支后才实际验证 UI。账号未绑定前不创建假 CODEOWNERS。GitHub glob 和 Gitea 正则分别处理，不能用一个文件假装兼容。
+GitHub/Gitea 的三类 Issue 与一份 PR 模板成对维护。W1 使用 Markdown 预填模板：`name/about/title/labels/assignees` 五个元数据字段成对一致；PR 使用纯 Markdown。元数据中的 labels/assignees 暂为空数组，避免引用尚未同步到两平台的标签或账号。Markdown 不强制必填，也不是权限或合并门禁。平台格式依据分别见 [GitHub Issue 配置](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/configuring-issue-templates-for-your-repository)及 [Gitea 1.25 模板文档](https://docs.gitea.com/1.25/usage/issues-prs/issue-pull-request-templates/)；1.25 仅用于草案对照，不是选型冻结。
+
+两平台分别使用 `.github/ISSUE_TEMPLATE/*.md`、`.github/PULL_REQUEST_TEMPLATE.md` 与 `.gitea/ISSUE_TEMPLATE/*.md`、`.gitea/PULL_REQUEST_TEMPLATE.md`。必须合入各自目标仓库的实际默认分支，再验证新 Issue/PR 的预填表现；把 `.gitea/` 推到 GitHub 不会使自托管 Gitea 同步生效。本协作库的默认分支仍是 `ZhiXieYunShu(Zhang)`，不填 `main`。GitHub PR 的默认分支条件见[官方说明](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository)。不添加固定 ref 字段或平台专有表单字段，以免两平台误指分支。
+
+本轮的[配置示例与 Schema](../acceptance/evidence/T-A04/README.md)准备同名标签、M1–M5 日期与账号映射；它们不是 API 请求，也没有执行器。保留已有标签，按名称核对后补缺，不重复批量创建、不把本地 T-ID 当远端编号；只有明确获准后才落远程管理配置。GitHub 当前已有 bug/enhancement/documentation 等标签、无里程碑；Gitea 清单未知。四人的 GitHub 权限 API 已返回 A admin、B/C/D write，详见 [team 账号字段](team.md#已确认账号字段t-a042026-11-01)与[本次只读证据](../acceptance/evidence/T-A04/remote-facts.json)，不等于各成员推送演练通过。
+
+CODEOWNERS 本轮仅在证据目录保存 GitHub 草案；Gitea 登录名和仓库权限未知，禁止直接照抄 GitHub 账号。后续核对套餐、权限和领域评审后，GitHub 使用 `.github/CODEOWNERS` 的 glob；Gitea 使用 `.gitea/CODEOWNERS` 的 Go 正则，并排查根目录和 docs 中更高优先级文件。GitHub 同一行多个 owner 只要求任一 owner 批准，不能表达领域和安全必须各一人；仍按 team 执行人工评审。[GitHub CODEOWNERS 文档](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)与 [Gitea 1.25 文档](https://docs.gitea.com/1.25/usage/repository/code-owners/)分别约束两种格式，静态检查不冒充平台解析验收。
+
+### T-A04 保护草案与后续验证
+
+| 对象 | 待评审配置方案 | 生效条件 / 当前状态 |
+| --- | --- | --- |
+| GitHub 协作库默认分支 | PR 评审至少 1 位非作者、陈旧审批失效、讨论解决、禁止强推/删除、管理员遵守规则；纯文档直推授权与全 PR 保护的冲突必须由负责人明确后再配置 | 当前 protected=false，规则集查询 403；不自动购买套餐、公开仓库或改保护 |
+| GitHub 必需状态 | 只选真实可信生产者的检查，本轮不配置虚构 context | 尚无 CI/扫描生产者；不能复制未来 Gitea context 当已运行检查 |
+| 自托管 Gitea | 按安全方案设计禁止普通直推/强推/删除、非作者审批及关键双领域评审、可信签名和 Squash；必需 luojia/security、luojia/ci 还要来源/候选绑定及最终 ref 拒绝控制 | 待 B 提供实例/精确版本，C/D 完成能力实验和门禁；原生配置不能代替可信结果台账 |
+
+静态复核命令：`python3 docs/acceptance/evidence/T-A04/check_templates.py --self-test`（使用环境已有 PyYAML/jsonschema，不安装依赖）及 `git diff --check`。它检查四组配对、元数据、Schema、账号/日期映射、草案所有者和本任务相对链接，合成反例只验证检查器拒绝行为。实际日志见 [T-A04 证据](../acceptance/evidence/T-A04/README.md)。
+
+合入后由 B 核对路径、D 核对内容并保存默认分支 SHA、服务版本、浏览器步骤和脱敏截图：新建 Issue 选择页应列出 Bug/Feature/Task，逐一检查标题与正文；新建 PR 检查正文；不提交测试工单即可先看预填。含旧模板的页面不能作为本轮成功证据。若后续明确授权在隔离测试库执行保护验收，再用写入者/只读者验证缺审批、失败/缺失/伪造状态和无权修改被拒，符合条件的候选由独立合并者验证成功。本轮 UI/保护动态测试均为 NOT_RUN，不向当前真实库故意发起强推、删除或绕过操作。
 
 状态区分本地实现、任务分支已推送、Draft/待评审 PR、已合并、真实联调、最终验收。`Done` 要有任务规定的前置、证据与评审，不能只看提交、推送或 PR 合并。没有无用分支/工作区的清理授权时保留现场，不自动删除分支或 worktree。

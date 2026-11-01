@@ -1,6 +1,17 @@
 # 四人分工与目录所有权
 
-负责人于 2026-11-01 确认分工：**A 张宇翔（herspacefly）、B 周子哲（qwqwq397）、C 林钰桐（PYbCu）、D 汪梦琪（JJLR7）**。姓名与 GitHub 账号已绑定；仓库邀请接受、访问及推送权限仍需各成员实测确认。本周四人均只做文档、规范、调研、计划和验收设计，后续周任务另按里程碑进入实施。
+负责人于 2026-11-01 确认分工：**A 张宇翔（herspacefly）、B 周子哲（qwqwq397）、C 林钰桐（PYbCu）、D 汪梦琪（JJLR7）**。姓名与 GitHub 账号已绑定；2026-11-01 T-A04 权限 API 核对 A 为 admin、B/C/D 为 write；各成员独立副本的访问及推送仍需本人实测确认。本周四人均只做文档、规范、调研、计划和验收设计，后续周任务另按里程碑进入实施。
+
+## 已确认账号字段（T-A04，2026-11-01）
+
+| 角色 | GitHub 登录名 | GitHub 仓库权限 API 结果 | Gitea 登录名 / 仓库权限 |
+| --- | --- | --- | --- |
+| A | `herspacefly` | admin | 未提供 / NOT_RUN |
+| B | `qwqwq397` | write | 未提供 / NOT_RUN |
+| C | `PYbCu` | write | 未提供 / NOT_RUN |
+| D | `JJLR7` | write | 未提供 / NOT_RUN |
+
+对象为 `herspacefly/LuoJiaKaiYuan`；证据见 [T-A04 远端只读记录](../acceptance/evidence/T-A04/remote-facts.json)。API 权限不是本人推送实测，也不是 Gitea 身份映射；不填假账号。CODEOWNERS 在本轮仅提供[草案与启用条件](../acceptance/evidence/T-A04/README.md)，不宣称自动评审或保护已生效。
 
 ## 职责与第一天
 

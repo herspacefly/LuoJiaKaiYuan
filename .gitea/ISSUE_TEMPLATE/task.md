@@ -13,7 +13,8 @@ assignees: []
 - 角色 / 姓名：
 - 里程碑 / 优先级：
 - 预计人日：
-- 当前阶段：文档 / 未来开发
+- 当前阶段：W1 文档设计 / 本地实现 / 真实联调 / 最终验收
+- 分层就绪：implementation_ready / integration_ready / acceptance_ready（分别填写 true/false 与依据）
 - 目标与用户可观察的结果：
 - 范围外事项：
 
@@ -23,7 +24,7 @@ assignees: []
 - 真实联调前置与可等待期间先做事项：
 - 最终验收前置及实际状态：
 - 涉及目录/文件：
-- 跨目录所有者同意记录（如有）：
+- 跨目录所有者同意或预授权记录（如有）：
 - 所需环境/账号/配置（不填真实凭据）：
 - 缺少条件时仍可完成的部分：
 
@@ -38,11 +39,16 @@ assignees: []
 验收步骤与预期：
 <!-- 写具体对象、身份、命令或 UI 步骤及通过条件 -->
 
-证据路径 / commit SHA / PR / handoff.json：
+检查类型 / 精确命令或操作 / 实际状态（PASS / FAIL / BLOCKED / NOT_RUN）：
+
+证据路径 / 被检查的 commit SHA / PR / handoff.json：
 
 ## 状态和交接
 
 Ready / In progress / In review / Blocked / Done：
-阻塞原因、解除人和操作：
+独立评审者 / 被评审 SHA / 决定与记录（未评审写 pending）：
+阻塞层级、原因、解除人和操作：
 下一角色需要的接口/配置/操作：
 远程 Issue URL（创建后回填；本地 ID 不等于 Issue 编号）：
+
+<!-- Markdown 模板仅预填文本，不强制字段或实施权限检查；Done 仍需真实证据及非作者评审。 -->

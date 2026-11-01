@@ -1,0 +1,23 @@
+# W1 草案；不在平台搜索路径，不表示自动评审或强制保护已启用。
+# 基于 team.md；真实 GitHub write/admin 权限于 2026-11-01 只读核验。
+# 多人同一行是任一可批准，不能强制领域+安全两人都批准。
+* @herspacefly
+/.github/ @herspacefly @JJLR7
+/.gitea/ @herspacefly @JJLR7
+/infra/ @qwqwq397 @JJLR7
+/docs/architecture/system.md @qwqwq397 @PYbCu @JJLR7
+/docs/onboarding/ @qwqwq397
+/apps/ @PYbCu
+/services/integration/ @PYbCu
+/docs/contracts/ @PYbCu @qwqwq397 @JJLR7
+/services/ai/ @JJLR7
+/services/scanner/ @JJLR7
+/tests/ @JJLR7
+/docs/acceptance/ @JJLR7 @herspacefly
+/docs/security/ @herspacefly @JJLR7
+/docs/decisions/ @herspacefly @qwqwq397 @PYbCu @JJLR7
+# scripts 将按具体脚本领域增加规则，不把整个 scripts 目录判给 B。
+/.github/workflows/ @qwqwq397 @JJLR7
+/.gitea/workflows/ @qwqwq397 @JJLR7
+/.github/CODEOWNERS @herspacefly @JJLR7
+/.gitea/CODEOWNERS @herspacefly @JJLR7

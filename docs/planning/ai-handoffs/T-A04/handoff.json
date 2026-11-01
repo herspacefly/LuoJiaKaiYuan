@@ -1,0 +1,186 @@
+{
+  "task_id": "T-A04",
+  "stage": "W1",
+  "branch": "codex/T-A04-herspacefly-templates",
+  "base_commit": "25b61e301216247a266a348c721c4437605d94e9",
+  "source_commit": "19718d3415a2f4c6014d816a8095a89d60488dcc",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/3",
+  "pr_mode": "draft",
+  "status": "done",
+  "artifacts": [
+    {
+      "path": ".github/ISSUE_TEMPLATE/",
+      "purpose": "GitHub 三类 Issue 模板",
+      "version": "T-A04/v1-draft"
+    },
+    {
+      "path": ".gitea/ISSUE_TEMPLATE/",
+      "purpose": "Gitea 三类 Issue 模板",
+      "version": "T-A04/v1-draft"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "purpose": "GitHub PR 模板",
+      "version": "T-A04/v1-draft"
+    },
+    {
+      "path": ".gitea/PULL_REQUEST_TEMPLATE.md",
+      "purpose": "Gitea PR 模板",
+      "version": "T-A04/v1-draft"
+    },
+    {
+      "path": "docs/governance/workflow.md",
+      "purpose": "模板生效条件及保护配置草案",
+      "version": "T-A04/v1-draft"
+    },
+    {
+      "path": "docs/governance/team.md",
+      "purpose": "已确认账号与本次权限 API 字段",
+      "version": "T-A04/v1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A04/README.md",
+      "purpose": "配置/验证步骤与真实边界",
+      "version": "T-A04/v1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A04/remote-facts.json",
+      "purpose": "远端只读事实",
+      "version": "T-A04/v1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A04/remote-plan.schema.json",
+      "purpose": "草案 Schema",
+      "version": "T-A04/v1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A04/remote-plan.example.json",
+      "purpose": "标签/里程碑/账号/保护示例",
+      "version": "T-A04/v1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A04/github.CODEOWNERS.draft",
+      "purpose": "真实 GitHub 账号草案，未启用",
+      "version": "T-A04/v1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A04/check_templates.py",
+      "purpose": "离线文档检查与可信合成反例",
+      "version": "T-A04/v1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A04/static-report.json",
+      "purpose": "本次静态检查与可信合成反例报告，记录输入摘要",
+      "version": "T-A04/v1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A04/backlog-account-facts.patch",
+      "purpose": "白名单外 backlog 旧账号字段的待核对补丁，未应用",
+      "version": "T-A04/v1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A04/user-confirmation.md",
+      "purpose": "本会话负责人明确完成确认及范围、后续事项",
+      "version": "2026-11-01"
+    }
+  ],
+  "dependencies": [],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": true
+  },
+  "checks": [
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-A04/check_templates.py --self-test --report docs/acceptance/evidence/T-A04/static-report.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A04/static-report.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "合入目标默认分支后逐一预览两平台三类 Issue 与 PR 模板",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-A04/README.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git diff --check; git diff --cached --check",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-A04/PROGRESS.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git apply --unidiff-zero --check docs/acceptance/evidence/T-A04/backlog-account-facts.patch",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-A04/PROGRESS.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "GitHub connector get_repo/get_user_login/get_repo_collaborator_permission + gh api branches/labels/milestones（只读）",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A04/remote-facts.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "gh api repos/herspacefly/LuoJiaKaiYuan/rulesets --paginate",
+      "exit_code": 1,
+      "result": "BLOCKED",
+      "evidence_path": "docs/acceptance/evidence/T-A04/remote-facts.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "目标平台保护成功/失败/越权动态验收；本轮未授权管理变更或故意破坏性测试",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-A04/README.md"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "周子哲 / qwqwq397",
+      "role": "B：平台路径",
+      "source_commit": "19718d3415a2f4c6014d816a8095a89d60488dcc",
+      "record": null,
+      "decision": "pending"
+    },
+    {
+      "reviewer": "汪梦琪 / JJLR7",
+      "role": "D：模板内容及证据",
+      "source_commit": "19718d3415a2f4c6014d816a8095a89d60488dcc",
+      "record": null,
+      "decision": "pending"
+    },
+    {
+      "reviewer": "张宇翔 / herspacefly",
+      "role": "负责人：明确确认 W1 文档/静态交付完成；非 B/D 领域评审",
+      "source_commit": "19718d3415a2f4c6014d816a8095a89d60488dcc",
+      "record": "docs/acceptance/evidence/T-A04/user-confirmation.md",
+      "decision": "approved"
+    }
+  ],
+  "blockers": [],
+  "collaboration": [
+    {
+      "paths": [
+        "docs/acceptance/evidence/T-A04/"
+      ],
+      "reason_and_interface_impact": "保存本任务文档静态检查、草案与脱敏只读证据，无业务接口变化",
+      "maintainer": "D",
+      "implementer": "A 角色 AI，协助 herspacefly",
+      "reviewer": "D（pending），B 核对平台路径",
+      "authorization_record": "用户本轮 T-A04 写入白名单明确允许本任务 evidence 目录；team 由实测者供证"
+    }
+  ],
+  "next": [
+    "T-A04 按负责人确认的 W1 文档/静态范围 Done；acceptance_ready 仅对该范围为 true，integration_ready 仍为 false。",
+    "PR #3 的合入及 B/D 平台领域评审独立处理；本次未执行自批自合。",
+    "B 在 T-B02/T-B03 提供真实 Gitea 实例和账号，合入各目标默认分支后验证三类 Issue/PR 模板 UI；结果仍为 NOT_RUN。",
+    "保护/可信门禁由 T-B03/T-C08/T-D09 对应任务实测；具体远程管理动作须另行授权。"
+  ]
+}
