@@ -2,7 +2,7 @@
 
 阅读顺序：项目入口 → 开发指南 → 分工 → 任务 → 验收。所有状态以当次实测和证据为准。
 
-负责人带读与任务布置：[2026-11-01 三位成员逐段讲稿](governance/2026-11-01-member-briefing.md)（含行号、照读话术、每周任务和复述问题）。 成员执行入口：[37 项 AI 提示词与附件](planning/ai-prompts/README.md)（按 A/B/C/D 和阶段组织）。
+负责人带读与任务布置：[2026-11-01 三位成员逐段讲稿](governance/2026-11-01-member-briefing.md)（含行号、照读话术、每周任务和复述问题）。 成员执行入口：[37 项 AI 提示词与附件](planning/ai-prompts/README.md)（按 A/B/C/D 和阶段组织），开工按[开发/联调/验收矩阵](planning/task-execution.md)，交接按[固定模板](planning/ai-prompts/handoff-template.md)。
 
 | 文档 | 内容 | 维护角色 |
 | --- | --- | --- |
