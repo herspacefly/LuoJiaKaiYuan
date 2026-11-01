@@ -1,0 +1,124 @@
+{
+  "task_id": "T-A01",
+  "stage": "W1",
+  "branch": "ZhiXieYunShu(Zhang)",
+  "base_commit": "63ea2c66621cae0f131e14a1b09225a162797bb7",
+  "source_commit": "4c69004cdcca4c5b28db7c1225487d06089babc7",
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "in_review",
+  "artifacts": [
+    {
+      "path": "README.md",
+      "purpose": "新成员入口、已确认成员及真实阶段",
+      "version": "T-A01-2026-11-01-v1"
+    },
+    {
+      "path": "docs/README.md",
+      "purpose": "规则/执行/证据/交接导航",
+      "version": "T-A01-2026-11-01-v1"
+    },
+    {
+      "path": "docs/architecture/repository-layout.md",
+      "purpose": "真实目录职责、未来落地条件和检查入口",
+      "version": "T-A01-2026-11-01-v1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-A01/PROGRESS.md",
+      "purpose": "任务输入、执行和交付记录",
+      "version": "T-A01-2026-11-01-v1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-A01/BLOCKED.md",
+      "purpose": "分层阻塞及解除操作",
+      "version": "T-A01-2026-11-01-v1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-A01/handoff.json",
+      "purpose": "机器可读交接",
+      "version": "T-A01-2026-11-01-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A01/2026-11-01-static-checks.md",
+      "purpose": "可复跑静态检查、实际结果和限制",
+      "version": "T-A01-2026-11-01-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A01/backlog-member-facts.patch",
+      "purpose": "未应用的范围外任务表事实同步补丁",
+      "version": "T-A01-2026-11-01-v1"
+    }
+  ],
+  "dependencies": [],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "document",
+      "command_or_step": "在仓库根目录执行证据文件“复跑命令”完整 Python 代码块",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A01/2026-11-01-static-checks.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git diff --check；git diff --cached --check；git apply --check docs/acceptance/evidence/T-A01/backlog-member-facts.patch",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A01/2026-11-01-static-checks.md"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "真实平台/API/模型/扫描/CI/隔离/部署/恢复（W1 无运行目标）",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-A01/2026-11-01-static-checks.md"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "B/C/D 独立评审、人工上手及远程模板 UI（非本次静态检查）",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-A01/2026-11-01-static-checks.md"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "待 A 协调 B/C/D 非作者评审者",
+      "role": "B/C/D：目录职责与 AC-DOC 静态证据",
+      "source_commit": "4c69004cdcca4c5b28db7c1225487d06089babc7",
+      "record": null,
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "accept",
+      "reason": "本任务独立评审未运行，不能标 Done 或签署完整 AC-DOC。",
+      "owner": "A 协调；B/C/D 按职责参与",
+      "unblock_action": "核对交付 SHA，复跑静态检查，按 team 评审入口和目录，在真实记录中写评审者/SHA/日期/结论。",
+      "independent_work": "交付已审计文档、静态证据和范围外补丁；按实际结果正常推送。"
+    }
+  ],
+  "collaboration": [
+    {
+      "paths": [
+        "docs/acceptance/evidence/T-A01/2026-11-01-static-checks.md",
+        "docs/acceptance/evidence/T-A01/backlog-member-facts.patch"
+      ],
+      "reason_and_interface_impact": "A 提供本任务实际静态证据及未应用补丁，不改业务契约或其他成员模块。",
+      "maintainer": "D 维护证据；A 供证",
+      "implementer": "A 角色作者 AI",
+      "reviewer": "待 A 协调 B/C/D",
+      "authorization_record": "用户当前 T-A01 指令第二节明确授权 docs/acceptance/evidence/T-A01/；team 允许实测者供证。"
+    }
+  ],
+  "next": [
+    "B/C/D 从 README 经 team、backlog、执行矩阵到验收/交接；复跑本任务静态检查并对 source_commit 留独立评审记录。",
+    "A 后续维护 backlog 时审阅并应用证据目录中的事实同步补丁，检查后提交；本次未改任务表。",
+    "A05 汇总完整 AC-DOC/人工上手和候选评审；此次不安装运行依赖、不启动服务、不调用模型。"
+  ]
+}
