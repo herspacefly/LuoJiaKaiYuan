@@ -22,7 +22,7 @@
 | [执行矩阵](planning/task-execution.md) | 逐任务开发、真实联调、最终验收条件 | A 协调，各角色核对 |
 | [AI 开工入口](planning/ai-prompts/README.md) | 按角色选择一个阶段的完整消息 | A |
 | [交接模板](planning/ai-prompts/handoff-template.md)、[JSON Schema](planning/ai-prompts/handoff.schema.json) | PROGRESS/BLOCKED/handoff.json 字段和状态约束 | A 协调，各任务 AI 填写 |
-| [T-A01 进度](planning/ai-handoffs/T-A01/PROGRESS.md)、[阻塞](planning/ai-handoffs/T-A01/BLOCKED.md)、[交接](planning/ai-handoffs/T-A01/handoff.json) | 本次入口复核产物，已由负责人确认 Done（非 B/C/D 独立评审） | A；B/C/D 参与评审 |
+| [W1 已完成交接](planning/ai-handoffs/) | T-A01 直推默认分支；T-A02、T-A04、T-A10 的 PR #2–#4 已于 2026-11-01 合入默认分支。合并不等于平台、UI 或安全验收，未运行项仍以各交接记录为准。 | 各任务所有者 |
 | [T-A01 静态检查](acceptance/evidence/T-A01/2026-11-01-static-checks.md) | 可复跑命令、实际结果和未运行项 | A 供证，非作者复核 |
 | [本地初始化计划](plans/2026-10-29-foundation.md) | 本次范围、只读调查、文件清单、检查计划 | A |
 | [新成员指南](onboarding/development.md) | 本周文档环境和后续开发准备 | B |

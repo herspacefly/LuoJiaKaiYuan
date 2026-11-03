@@ -19,7 +19,7 @@
 ## 提交与远端交接
 
 - 内容提交与提交后复验 SHA：`3f49659464f5aa0c8c59c30d490d3727745b9f07`；基线仍为 `25b61e301216247a266a348c721c4437605d94e9`，无未合并依赖。
-- 正常推送分支 `codex/T-A10-herspacefly-security-policy`；[PR #4](https://github.com/herspacefly/LuoJiaKaiYuan/pull/4) 实际模式为 Draft，base=`ZhiXieYunShu(Zhang)`，未合并。
+- 正常推送分支 `codex/T-A10-herspacefly-security-policy`；[PR #4](https://github.com/herspacefly/LuoJiaKaiYuan/pull/4) 创建时实际模式为 Draft，base=`ZhiXieYunShu(Zhang)`；当时尚未合并。
 - GitHub 已接受对 `qwqwq397`、`PYbCu`、`JJLR7` 的 review requests；这只是邀请，三人决定仍 pending。
 - 后续记录提交只更新 PR/源 SHA/检查证据与交接；最终 head 以 PR/Git 为准，不为包含自身无限提交。`implementation_ready=true`，真实接口 `integration_ready=false`（W1 无运行接口），`acceptance_ready=true`（仅负责人接受的 W1 设计交付，确认记录见下）。
 - 下一步：B/C/D 对明确 SHA 留实际意见；本任务 AI 修正并复验；A 协调候选周期/工时，本任务已由负责人明确接受，独立评审未取得的事实保留。无数据库迁移/运行配置需成员操作。
@@ -29,3 +29,8 @@
 - 用户明确说“没事我相信你的能力，直接把A10标为done吧。”；按当前指令接受 W1 交付并单独豁免本任务完成所需的独立评审，详情见 evidence/T-A10/user-confirmation.md。
 - 同步 backlog 的 T-A10 状态、handoff 和 BLOCKED；B/C/D 保留 pending、真实安全场景保留 NOT_RUN，不代签、不自动合并、不修改其他任务门禁。
 - 状态检查调整为仅接受有实际用户确认记录的 W1 完成，并保留“缺批准不得 Done”的故障注入反例；安全阈值与设计真值表不改。
+
+## 远端合并状态（2026-11-03 复核）
+
+- GitHub API 显示 PR #4 已于 `2026-11-01T13:30:10Z` 合入 `ZhiXieYunShu(Zhang)`，合并提交为 `d43d76b559a251807cf95ccb3e97961d5495db1c`。
+- 合并不改变 W1 的验证边界：真实 SC-01–43、平台接收/隔离/CI、处置路径和独立评审仍未运行或仍待完成。
