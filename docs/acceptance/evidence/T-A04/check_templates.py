@@ -148,7 +148,7 @@ def negative_cases(texts, plan, schema, facts):
     rejects("pair-content-drift", lambda: check_pair(sample, sample + '\nchanged\n'))
     for name, change in [
         ("false-applied-claim", lambda x: x.update(applied=True)),
-        ("wrong-default-branch", lambda x: x.update(github_default_branch="main")),
+        ("wrong-default-branch", lambda x: x.update(github_default_branch="MVP")),
         ("unverified-gitea-account", lambda x: x["accounts"][1].update(gitea="not-confirmed")),
         ("duplicate-role", lambda x: x["accounts"][1].update(role="A")),
         ("invalid-color", lambda x: x["labels"][0].update(color="red")),

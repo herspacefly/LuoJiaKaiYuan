@@ -13,4 +13,4 @@
 
 ## 范围外文档差异
 
-`backlog.md` 的开头/阻塞表仍写成员姓名未映射，而 `team.md` 已绑定四人账号；T-A04 部分旧授权文字也已被 workflow 的当前授权覆盖。本次以 team/workflow 与用户指令为准，未改写任务表或扩大 T-A02。最新基线 1968785 的 T-A01 已附可应用补丁 `docs/acceptance/evidence/T-A01/backlog-member-facts.patch`；A01/A04 可按其范围核对后更新对应段落，本任务不重复覆盖，不影响研究复核。
+当时 `backlog.md` 的开头/阻塞表仍写成员姓名未映射，而 `team.md` 已绑定四人账号；T-A04 部分旧授权文字也已被 workflow 的当前授权覆盖。本次以 team/workflow 与用户指令为准，未改写任务表或扩大 T-A02。该问题已由后续仓库治理整理直接修正；本任务不重复覆盖，不影响研究复核。

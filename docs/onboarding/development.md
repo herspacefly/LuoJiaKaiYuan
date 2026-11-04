@@ -5,10 +5,10 @@
 ## 第一次加入（约 30–60 分钟）
 
 1. 安装 [Git](https://git-scm.com/downloads/) 和 [VS Code（Windows 官方指南）](https://code.visualstudio.com/docs/setup/windows) 或熟悉的 Markdown 编辑器。当前负责人使用 WSL2 Ubuntu；用 VS Code 的 WSL 窗口打开仓库，集成终端使用 Linux shell。其他成员按自己的操作系统操作，本周读写文档不依赖 Docker。
-2. 从负责人取得当前仓库副本/获准的 clone 地址和集成基线。当前会话工作副本如下，其他成员使用自己的明确副本，不混用旧 `LuoJiaKaiYuan` 项目。历史 Windows 路径 `D:\.MyLearning\VSCodeProject\ZhiXieYunShu` 尚未核实与本副本关系，不自动切换或双向同步。
+2. 从负责人取得获准的 clone 地址和当前集成基线。每位成员使用自己的独立工作副本；在该副本中核对 `origin` 的 fetch/push 均指向 `herspacefly/LuoJiaKaiYuan`。环境历史快照见[环境与文档复核](../acceptance/environment-review-2026-10-31.md)，不能代替本机检查。
 
 ```bash
-cd /home/zhang/hermes-workspace/Luojia_open_source
+cd <repository-root>
 git --version
 git status --short --branch
 git log -1 --oneline
@@ -25,7 +25,7 @@ git config --local user.email 'YOUR_EMAIL'
 
 4. 打开 `README.md` 和 `docs/README.md`。VS Code 用 `Ctrl+Shift+V` 预览 Markdown。Mermaid 图可用支持 Mermaid 的预览器阅读；不支持时查看图后的组件和数据流说明。无需为读文档安装业务依赖。
 5. 读 `AGENTS.md` → [代码安全方案](../security/code-security-plan.md)和[攻击场景验收](../acceptance/security-cases.md) → team → backlog → criteria，认领角色、任务并记录姓名/账号。A 审阅整体；B 从 T-B01 设计接收/签名/全入口与执行区；C 从 T-C01 设计可信结果/最终合并/举报契约；D 从 T-D01 设计三类扫描/情报/正负样例。商业大模型 API 的 AI 工作在 P0 安全基线之后进行。
-6. 在本人独立 clone 中核对 origin 为 herspacefly/LuoJiaKaiYuan，从当前集成基线 `ZhiXieYunShu(Zhang)` 建唯一任务分支；检查后 AI 可正常推自己的任务分支并提交 PR，未完成联调用 Draft，不直推基线/main 或强推。已有未跟踪文件不顺手全部提交，见[workflow](../governance/workflow.md)。
+6. 在本人独立 clone 中核对 origin 为 herspacefly/LuoJiaKaiYuan，从当前集成基线 `ZhiXieYunShu(Zhang)` 建唯一任务分支；检查后 AI 可正常推自己的任务分支并提交 PR，未完成联调用 Draft，不直推集成基线或 `MVP` 或强推。已有未跟踪文件不顺手全部提交，见[workflow](../governance/workflow.md)。
 
 ## 本周文档自查
 

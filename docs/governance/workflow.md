@@ -2,7 +2,7 @@
 
 ## 仓库、集成基线与授权
 
-唯一协作远端为 [herspacefly/LuoJiaKaiYuan](https://github.com/herspacefly/LuoJiaKaiYuan)。2026-11-01 已核对本地 `origin` 的 fetch 地址与该仓库一致，GitHub 默认分支及 `git ls-remote --symref origin HEAD` 均指向 `ZhiXieYunShu(Zhang)`；另有 `main`，本次不改默认分支、不迁移或删除历史。当前集成基线采用 `ZhiXieYunShu(Zhang)`；未来迁移到 `main` 要单独给出迁移与保护方案并获确认。
+唯一协作远端为 [herspacefly/LuoJiaKaiYuan](https://github.com/herspacefly/LuoJiaKaiYuan)。GitHub 默认分支及 `git ls-remote --symref origin HEAD` 均指向 `ZhiXieYunShu(Zhang)`。当前集成基线采用 `ZhiXieYunShu(Zhang)`；`MVP` 保存历史 MVP 实现，不是默认分支且不接收当前开发提交。每位成员在独立工作副本中工作，并核对 `origin` 的 fetch/push 地址与该仓库一致。
 
 2026-11-01 负责人明确授权：四名成员在各自电脑副本协作；AI 可自主创建任务分支、本地提交、向上述仓库推送自己的任务分支，并创建或更新本任务 PR，无需重复索取同范围授权。纯文档修改（包括本次工作准则和成员信息同步）检查通过后自动提交并正常推送现场核实的默认分支，无需再次确认；代码、配置、依赖、数据库、CI、权限/安全策略及重要架构或验收标准变更，即使只修改 Markdown，也走独立任务分支与 PR。混合改动按 PR 处理，不将他人提交或未合并功能夹带到默认分支。推送不等于业务验收；PR 合并仍需非作者评审及适用检查。未授权自动合并、修改默认分支/保护/可见性/成员权限、创建大批远程任务、发布版本或操作生产。
 
@@ -11,7 +11,7 @@
 | 分支 | 用途 | 规则 |
 | --- | --- | --- |
 | `ZhiXieYunShu(Zhang)` | 当前公共集成基线 | 纯文档检查后自动提交并正常 push；其他改动经评审 PR 合入 |
-| `main` | 已存在的其他分支 | 本轮只读；不假设它包含当前基础材料，不覆盖/合并历史 |
+| `MVP` | 历史 MVP 实现 | 只作历史参照；不是默认分支，不接收当前开发提交，不覆盖或合并历史 |
 | `codex/<task-id>-<member>-<topic>` | AI 实现的任务分支 | 每任务一个主责；成员标识避免撞名；只推自己拥有的分支 |
 | `docs/`、`feat/`、`fix/` 等任务前缀 | 人工或其他工具任务分支 | 同样按任务、成员和主题唯一命名，不复用别人的分支 |
 | `release/`、版本标签 | 将来发布 | 不由普通任务推送授权自动创建 |
@@ -48,7 +48,7 @@ Draft PR 也可能受私有仓库套餐限制。若 API 明确拒绝 Draft，可
 
 ## 当前远端保护能力：流程约束与硬门禁分开
 
-2026-11-01 GitHub 元数据返回：仓库为 private；默认分支是 `ZhiXieYunShu(Zhang)`；分支列表对它和 `main` 均返回 `protected=false`。规则集查询返回 403，并提示升级 GitHub Pro 或公开仓库才可用该能力。该结果不能被写成“保护已开启”，也不能推断成员账号都已有写权限。本次没有修改远程保护、套餐、可见性或成员权限。
+2026-11-01 GitHub 元数据返回：仓库为 private；默认分支是 `ZhiXieYunShu(Zhang)`；分支列表对当时默认分支和现为 `MVP` 的历史分支均返回 `protected=false`。规则集查询返回 403，并提示升级 GitHub Pro 或公开仓库才可用该能力。该结果不能被写成“保护已开启”，也不能推断成员账号都已有写权限。本次没有修改远程保护、套餐、可见性或成员权限。
 
 上述按改动类型分流、禁止强推与 PR 规则目前是团队和 AI 必须遵守的流程要求，不能替代服务端强制保护。若需要服务器强制拦截，A/B 需核对当前套餐与权限并准备配置；涉及付费、改可见性或权限须明确授权，不为解决限制自动公开仓库或购买服务。GitHub 官方[分支保护说明](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)说明了私有库保护的套餐条件；[共享仓库与 PR 模式](https://docs.github.com/en/pull-requests/reference/pull-requests#collaborative-development-models)说明了任务分支与评审协作。
 
@@ -66,7 +66,7 @@ Draft PR 也可能受私有仓库套餐限制。若 API 明确拒绝 Draft，可
 
 GitHub/Gitea 的三类 Issue 与一份 PR 模板成对维护。W1 使用 Markdown 预填模板：`name/about/title/labels/assignees` 五个元数据字段成对一致；PR 使用纯 Markdown。元数据中的 labels/assignees 暂为空数组，避免引用尚未同步到两平台的标签或账号。Markdown 不强制必填，也不是权限或合并门禁。平台格式依据分别见 [GitHub Issue 配置](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/configuring-issue-templates-for-your-repository)及 [Gitea 1.25 模板文档](https://docs.gitea.com/1.25/usage/issues-prs/issue-pull-request-templates/)；1.25 仅用于草案对照，不是选型冻结。
 
-两平台分别使用 `.github/ISSUE_TEMPLATE/*.md`、`.github/PULL_REQUEST_TEMPLATE.md` 与 `.gitea/ISSUE_TEMPLATE/*.md`、`.gitea/PULL_REQUEST_TEMPLATE.md`。必须合入各自目标仓库的实际默认分支，再验证新 Issue/PR 的预填表现；把 `.gitea/` 推到 GitHub 不会使自托管 Gitea 同步生效。本协作库的默认分支仍是 `ZhiXieYunShu(Zhang)`，不填 `main`。GitHub PR 的默认分支条件见[官方说明](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository)。不添加固定 ref 字段或平台专有表单字段，以免两平台误指分支。
+两平台分别使用 `.github/ISSUE_TEMPLATE/*.md`、`.github/PULL_REQUEST_TEMPLATE.md` 与 `.gitea/ISSUE_TEMPLATE/*.md`、`.gitea/PULL_REQUEST_TEMPLATE.md`。必须合入各自目标仓库的实际默认分支，再验证新 Issue/PR 的预填表现；把 `.gitea/` 推到 GitHub 不会使自托管 Gitea 同步生效。本协作库的默认分支仍是 `ZhiXieYunShu(Zhang)`，不填 `MVP`。GitHub PR 的默认分支条件见[官方说明](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository)。不添加固定 ref 字段或平台专有表单字段，以免两平台误指分支。
 
 本轮的[配置示例与 Schema](../acceptance/evidence/T-A04/README.md)准备同名标签、M1–M5 日期与账号映射；它们不是 API 请求，也没有执行器。保留已有标签，按名称核对后补缺，不重复批量创建、不把本地 T-ID 当远端编号；只有明确获准后才落远程管理配置。GitHub 当前已有 bug/enhancement/documentation 等标签、无里程碑；Gitea 清单未知。四人的 GitHub 权限 API 已返回 A admin、B/C/D write，详见 [team 账号字段](team.md#已确认账号字段t-a042026-11-01)与[本次只读证据](../acceptance/evidence/T-A04/remote-facts.json)，不等于各成员推送演练通过。
 

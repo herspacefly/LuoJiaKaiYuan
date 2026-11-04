@@ -25,7 +25,7 @@
 
 - 研究/检查成果提交：`57dbe897eee387161d57c2de33f69400018acda4`。
 - 推送前远端新增 T-A01 文档，已 merge `1968785f7894fbacf2444cbc5836c9e3c5836cf9`；无冲突、不覆盖其他任务，合并提交/被验证源为 `e240de3edee34d931daf6767a22e63b8bbae8fbb`。合并后重跑静态检查、diff 检查，报告与提交前一致。
-- origin fetch/push 目标和远端默认分支再次核对；Git SSH 明确认证为 herspacefly（探针退出 1 是 GitHub 不提供 shell 的正常响应，不是认证失败）。待推仅本任务提交与合法基线合并；未推 main 或默认分支。
+- origin fetch/push 目标和远端默认分支再次核对；Git SSH 明确认证为 herspacefly（探针退出 1 是 GitHub 不提供 shell 的正常响应，不是认证失败）。待推仅本任务提交与合法基线合并；未向历史 `MVP` 或默认分支直接推送。
 - `git push -u origin HEAD:refs/heads/codex/T-A02-herspacefly-feature-audit` 退出 0；已创建 [Draft PR #2](https://github.com/herspacefly/LuoJiaKaiYuan/pull/2)，明确目标仓库及基线 `ZhiXieYunShu(Zhang)`。Draft 实际受支持，未使用 WIP 降级、未自批自合。
 - 本交接元数据关联上述源 SHA；后续仅补交付记录与复验，不为记录包含自身递归生成提交。最终 metadata commit/head 在 PR 说明及本次交付中给出；当时评审 pending、任务为 draft；当前状态见下节。
 - 下一角色：A 协调非作者打开 PR，对照源 SHA/矩阵/row-review/source-checks/static-report 审核；B01/A03 继续精确版本与资源，C01/C07 接收可信来源/最终 ref 未知项，D01 锁工具/规则/情报范围。无业务接口、配置、迁移对接操作。

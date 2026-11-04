@@ -74,11 +74,6 @@
       "version": "T-A04/v1-draft"
     },
     {
-      "path": "docs/acceptance/evidence/T-A04/backlog-account-facts.patch",
-      "purpose": "白名单外 backlog 旧账号字段的待核对补丁，未应用",
-      "version": "T-A04/v1-draft"
-    },
-    {
       "path": "docs/acceptance/evidence/T-A04/user-confirmation.md",
       "purpose": "本会话负责人明确完成确认及范围、后续事项",
       "version": "2026-11-01"
@@ -114,7 +109,7 @@
     },
     {
       "kind": "document",
-      "command_or_step": "git apply --unidiff-zero --check docs/acceptance/evidence/T-A04/backlog-account-facts.patch",
+      "command_or_step": "当时范围外 backlog 事实同步候选的静态可应用检查",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/planning/ai-handoffs/T-A04/PROGRESS.md"

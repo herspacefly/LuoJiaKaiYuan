@@ -19,9 +19,9 @@
 - 标签/里程碑/保护示例和 Schema、GitHub CODEOWNERS 草案已保存；Gitea 账号为 null，未生成带假账号的规则，也未安装依赖或变更远程管理配置。
 - 首次静态检查退出 1：README 预先链接尚未生成的 static-report.json；定位为报告生成顺序的循环依赖，改成普通文件名引用后重跑退出 0，未跳过链接检查。
 - 静态检查实际通过：四组配对、六份元数据、配置/交接 Schema、19 条草案路由和本地文件链接；14 个可信内存错误输入全部被拒。平台 UI/保护动态验证与独立评审未运行。
-- backlog 仍有“姓名/账号未映射、权限待核验”的旧字段，本轮不在写入白名单，提供 evidence/T-A04/backlog-account-facts.patch，未直接修改该文件；补丁不改任务 Done 状态。
-- 首次暂存格式检查发现补丁中的空白上下文行触发 trailing whitespace；改为零上下文 unified diff，使用 git apply --unidiff-zero --check 验证，不跳过 Git 格式检查。
-- `git apply --unidiff-zero --check docs/acceptance/evidence/T-A04/backlog-account-facts.patch`、`git diff --check`、`git diff --cached --check` 均退出 0；21 个暂存文件均在白名单，定向凭据模式检查无命中，人工差异审阅未见真实凭据；未运行完整 secret/SAST/SCA 扫描。
+- 当时 backlog 仍有“姓名/账号未映射、权限待核验”的旧字段，本轮不在写入白名单，未直接修改该文件。该问题已由后续仓库治理整理直接修正。
+- 首次暂存格式检查发现临时补丁中的空白上下文行触发 trailing whitespace；后续将空白行规范化并验证，未跳过 Git 格式检查。
+- 当时 `git diff --check`、`git diff --cached --check` 均退出 0；21 个暂存文件均在白名单，定向凭据模式检查无命中，人工差异审阅未见真实凭据；未运行完整 secret/SAST/SCA 扫描。
 - 实现提交（source_commit）：`19718d3415a2f4c6014d816a8095a89d60488dcc`。推前再次 fetch、核对 origin 双目标/默认分支/待推全部提交/同名远端分支；无夹带提交。`git push -u origin HEAD:refs/heads/codex/T-A04-herspacefly-templates` 退出 0。
 - GitHub 连接器 create_pull_request 实际创建 [PR #3](https://github.com/herspacefly/LuoJiaKaiYuan/pull/3)，返回 draft=true、merged=false，目标 `ZhiXieYunShu(Zhang)`。本次套餐允许 Draft，无需 [WIP] 降级；未请求他人批准、未自批自合。
 - 最终回填仅更新本任务 handoff/PROGRESS/静态报告，source_commit 指上述模板/检查器实现 SHA；包含记录的后续提交与 PR 最新 head 从 Git/PR 核对，不为记录自身 SHA 无限提交。静态报告 observed_head 是检查时源码 HEAD，输入摘要同时绑定当时工作区交接记录。

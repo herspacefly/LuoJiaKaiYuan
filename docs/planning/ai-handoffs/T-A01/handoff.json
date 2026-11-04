@@ -42,11 +42,6 @@
       "path": "docs/acceptance/evidence/T-A01/2026-11-01-static-checks.md",
       "purpose": "可复跑静态检查、实际结果和限制",
       "version": "T-A01-2026-11-01-v1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-A01/backlog-member-facts.patch",
-      "purpose": "未应用的范围外任务表事实同步补丁",
-      "version": "T-A01-2026-11-01-v1"
     }
   ],
   "dependencies": [],
@@ -65,7 +60,7 @@
     },
     {
       "kind": "document",
-      "command_or_step": "git diff --check；git diff --cached --check；git apply --check docs/acceptance/evidence/T-A01/backlog-member-facts.patch",
+      "command_or_step": "git diff --check；git diff --cached --check；当时范围外事实同步候选的静态可应用检查",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-A01/2026-11-01-static-checks.md"
@@ -105,10 +100,9 @@
   "collaboration": [
     {
       "paths": [
-        "docs/acceptance/evidence/T-A01/2026-11-01-static-checks.md",
-        "docs/acceptance/evidence/T-A01/backlog-member-facts.patch"
+        "docs/acceptance/evidence/T-A01/2026-11-01-static-checks.md"
       ],
-      "reason_and_interface_impact": "A 提供本任务实际静态证据及未应用补丁，不改业务契约或其他成员模块。",
+      "reason_and_interface_impact": "A 提供本任务实际静态证据；当时范围外事实问题已由后续仓库治理整理直接修正，不改业务契约或其他成员模块。",
       "maintainer": "D 维护证据；A 供证",
       "implementer": "A 角色作者 AI",
       "reviewer": "待 A 协调 B/C/D",
@@ -117,7 +111,7 @@
   ],
   "next": [
     "T-A01 已按负责人本次明确确认标 Done；可进行无前置依赖的 T-A04，复核现有模板与远程协作准备，不重建已交付材料。",
-    "backlog 姓名/账号补丁仍未应用，属于后续事实同步项，不阻塞本次负责人确认的 T-A01。",
+    "backlog 姓名/账号旧表述已由后续仓库治理整理直接修正，不阻塞本次负责人确认的 T-A01。",
     "A05 继续汇总完整 AC-DOC、人工上手与其他 W1 任务；T-A01 Done 不表示阶段验收或平台运行通过。"
   ]
 }

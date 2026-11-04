@@ -12,7 +12,7 @@
 4. 按 [协作规范](CONTRIBUTING.md) 和 [分支与 PR 流程](docs/governance/workflow.md) 在个人独立副本工作：纯文档检查后提交并正常推默认分支，其他改动走唯一任务分支及 PR。
 5. 按 [验收标准](docs/acceptance/criteria.md)、[证据模板](docs/acceptance/evidence-template.md) 保存实际检查，用 [交接模板与 Schema](docs/planning/ai-prompts/handoff-template.md) 记录三层状态。未运行写 NOT_RUN，独立评审未完成不标 Done。
 
-负责人开会可直接使用[成员带读讲稿](docs/governance/2026-11-01-member-briefing.md)。 成员实际开工先看[AI 任务入口](docs/planning/ai-prompts/README.md)，再从任务行末复制本阶段提示词。
+负责人可使用[成员带读与任务布置指南](docs/governance/member-onboarding-guide.md)。 成员实际开工先看[AI 任务入口](docs/planning/ai-prompts/README.md)，再从任务行末复制本阶段提示词。
 
 ## 文档入口
 
@@ -31,8 +31,8 @@
 
 ## 范围与当前事实
 
-- 当前工作副本：`/home/zhang/hermes-workspace/Luojia_open_source`（WSL）；原 Windows 路径仅作历史记录，不自动同步。项目名称为“珞珈开源”。
-- 团队协作仓库为 [herspacefly/LuoJiaKaiYuan](https://github.com/herspacefly/LuoJiaKaiYuan)，与当前 `origin` 一致；当前默认/集成分支为 `ZhiXieYunShu(Zhang)`。成员与 AI 可正常推送自己的任务分支并提交 PR，经评审后合入；纯文档检查后自动提交并正常推默认分支，其他改动走 PR；禁止强推或自动合并。当前远端分支未显示保护、规则集受套餐限制，不能将流程约定当作硬门禁，详见[协作流程](docs/governance/workflow.md)。
+- 工作目录为当前仓库根目录（`<repository-root>`）；每位成员使用独立工作副本，操作前核对 `origin` 的 fetch/push 均指向指定协作仓库。项目名称为“珞珈开源”。
+- 团队协作仓库为 [herspacefly/LuoJiaKaiYuan](https://github.com/herspacefly/LuoJiaKaiYuan)，与当前 `origin` 一致；当前默认/集成分支为 `ZhiXieYunShu(Zhang)`；`MVP` 保存历史 MVP 实现，不是默认分支且不接收当前开发提交。成员与 AI 可正常推送自己的任务分支并提交 PR，经评审后合入；纯文档检查后自动提交并正常推默认分支，其他改动走 PR；禁止强推或自动合并。当前远端分支未显示保护、规则集受套餐限制，不能将流程约定当作硬门禁，详见[协作流程](docs/governance/workflow.md)。
 - 建议基线为 Gitea + PostgreSQL + 独立集成/AI/扫描服务 + 隔离 Runner + 反向代理；**属于建议架构，未部署、未冻结版本**。
 - 本轮没有 `compose.yaml`、应用安装入口或业务测试命令。不要把未来目录说明当作可启动应用。
 - 2026-10-31 的工具检查仅为[环境历史记录](docs/acceptance/environment-review-2026-10-31.md)，不证明当前设备已具备部署条件。T-A01 仅执行文档静态检查；平台、扫描、CI、模型和恢复均为 NOT_RUN。

@@ -5,10 +5,10 @@
 ## 当前事实与授权
 
 - 负责人明确以 `https://github.com/herspacefly/LuoJiaKaiYuan` 为共同仓库，并授权成员及 AI 正常推自己的任务分支。任务内 PR 创建/更新作为协作流程配套，合并仍需非作者评审和适用检查；不自动扩大到改保护、权限、可见性、默认分支、付费或生产。
-- GitHub 连接器 get_repo、branches 读取及本地归一化 origin 检查、`git ls-remote --symref origin HEAD` 一致：默认分支为 `ZhiXieYunShu(Zhang)`；仓库另有 `main`。本次不更改这两条分支或默认设置。
+- GitHub 连接器 get_repo、branches 读取及本地归一化 origin 检查、`git ls-remote --symref origin HEAD` 一致：默认分支为 `ZhiXieYunShu(Zhang)`；当时仓库另有、现已改名为 `MVP` 的历史分支。本次未更改默认设置。
 - 远端查询时默认分支 SHA 为 `a57c80f8f859f45f234b90e865d4c1c6c59021aa`；本地 `10b100e` 是尚未合入的前次提示词交付，本任务基于它优化。新任务 PR 会包含该必要前序提交，不能伪称它已经合入基线。
-- GitHub 分支列表对默认分支和 main 均返回 protected=false；规则集 GET 返回 403，提示升级 Pro 或公开仓库才能用该能力。未验证服务端硬门禁存在；没有自动购买、公开或修改仓库权限。
-- 已运行 `git fetch --no-tags origin`，退出 0；未 prune 或清理任何分支。一次本地比较远程 main 的命令退出 128，因为本地缺该跟踪引用；没有据此推断远端 main 不存在，也没有读取其旧实现来继承验收。
+- GitHub 分支列表对默认分支和现为 `MVP` 的历史分支均返回 protected=false；规则集 GET 返回 403，提示升级 Pro 或公开仓库才能用该能力。未验证服务端硬门禁存在；没有自动购买、公开或修改仓库权限。
+- 已运行 `git fetch --no-tags origin`，退出 0；未 prune 或清理任何分支。一次本地比较当时历史分支的命令退出 128，因为本地缺该跟踪引用；没有据此推断远端历史分支不存在，也没有读取其旧实现来继承验收。
 
 ## 本次调整
 

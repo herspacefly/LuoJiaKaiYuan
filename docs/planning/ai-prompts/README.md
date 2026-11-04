@@ -39,9 +39,9 @@ W1 的设计任务仍不安装运行依赖、启服务或调用模型；进入�
 
 ## 同一个 GitHub 仓库，各电脑独立协作
 
-唯一远端是 [herspacefly/LuoJiaKaiYuan](https://github.com/herspacefly/LuoJiaKaiYuan)，与当前 origin 一致。当前集成基线为 `ZhiXieYunShu(Zhang)`；现有 `main` 不自动替换它。成员各自 clone，使用唯一任务分支；不能共用一个工作目录轮流切分支。
+唯一远端是 [herspacefly/LuoJiaKaiYuan](https://github.com/herspacefly/LuoJiaKaiYuan)，与当前 origin 一致。当前集成基线为 `ZhiXieYunShu(Zhang)`；现有 `MVP` 仅保存历史实现，不替换它。成员各自 clone，使用唯一任务分支；不能共用一个工作目录轮流切分支。
 
-AI 已获授权：核对 fetch/push 目标、分支归属和待推全部提交，完成相关检查后，正常推自己的任务分支并创建/更新本任务 PR。独立实现可先以 Draft 分享，不需要等所有外部联调完成才推；套餐明确不支持 Draft 时，用标题带 [WIP] 且说明禁止合并的普通 PR，记录实际模式，不冒称硬门禁。纯文档检查后自动提交并正常推默认分支，其他改动走 PR；禁止推 main、强推（含 force-with-lease）、删除远程分支、mirror/all/tags 推送、自批自合或修改保护/可见性/成员权限。详见[协作流程](../../governance/workflow.md)。
+AI 已获授权：核对 fetch/push 目标、分支归属和待推全部提交，完成相关检查后，正常推自己的任务分支并创建/更新本任务 PR。独立实现可先以 Draft 分享，不需要等所有外部联调完成才推；套餐明确不支持 Draft 时，用标题带 [WIP] 且说明禁止合并的普通 PR，记录实际模式，不冒称硬门禁。纯文档检查后自动提交并正常推默认分支，其他改动走 PR；禁止向 `MVP` 提交当前开发、强推（含 force-with-lease）、删除远程分支、mirror/all/tags 推送、自批自合或修改保护/可见性/成员权限。详见[协作流程](../../governance/workflow.md)。
 
 当前 GitHub 分支查询返回 `protected=false`；规则集查询 403 提示私有库套餐限制，尚无已验证的服务端硬门禁。流程约定必须遵守，但不能冒称服务器能替团队阻止所有误操作。不自动付费、公开仓库或变更权限来绕过限制。
 
