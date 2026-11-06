@@ -40,4 +40,5 @@
 
 - origin fetch/push均为git@github.com:herspacefly/LuoJiaKaiYuan.git；本轮fetch确认默认基线仍bf78c5b。未合并前序依赖无，设计接口b01-design-v0.1。
 - source_commit指本轮实际复验的提交；包含自身SHA/PR元数据的最终交接提交与合并SHA在PR和最终交付关联，不递归制造提交。
-- 后续按用户明确授权：复验/暂存审查通过后正常push本任务分支，更新PR为可合并状态，按确切head SHA执行Squash合并；不伪造GitHub Approve、不改变远端设置、不删除分支。
+- 本轮设计/检查器复验提交 `9b83f5e80f8c09ab091b7649e8fb47da63c528f3` 已正常push；PR #5 已更新为本轮完成范围，并实际从Draft转为普通PR（draft=false），无GitHub Approve操作。
+- 后续按用户明确授权：固定source_commit/PR元数据后复验并正常续推，按确切head SHA执行Squash合并；不改变远端设置、不删除分支。实际合并结果另回写本节。

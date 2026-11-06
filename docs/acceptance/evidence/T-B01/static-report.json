@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-11-06T13:38:25.789914+08:00",
+  "checked_at": "2026-11-06T13:39:28.456595+08:00",
   "scope": "W1 static only; synthetic rejection tests are not runtime or protocol-double acceptance",
   "result": "PASS",
   "failures": [],
@@ -68,7 +68,7 @@
     "docs/acceptance/evidence/T-B01/review-draft.md": "51cceb59db5296948080fe548f964f0b94b76f3d5dfbdaf2cd1658b53f8dfe04",
     "docs/acceptance/evidence/T-B01/user-confirmation.md": "a3cee87913463e14b0ef5a555aee0b60f52ba3f253ec66058fb6e2fd75b30dcd",
     "docs/planning/ai-handoffs/T-B01/BLOCKED.md": "0c3f0f64c6d6b1f8280cffb04f4df378f9024ee8a3fc2ae79b8c840cb486aa44",
-    "docs/planning/ai-handoffs/T-B01/PROGRESS.md": "4ce589e76996b114b28ca083dce60a0d84eec4d11d1c516465db5de54b5c60b2",
+    "docs/planning/ai-handoffs/T-B01/PROGRESS.md": "f9561733a4636ff1298a3f3fa623361c731ddab2a7597cbd5879ed2402a1682a",
     "docs/acceptance/evidence/T-B01/deployment-plan.example.json": "35679256b5f52ac3dfe68bea17da1215d2d6ab8109e894804256f30f15d31ec3",
     "docs/acceptance/evidence/T-B01/deployment-plan.schema.json": "12c03a14764523ff4ddd73d78676723d52c440586119f25376db5deded2775fb",
     "docs/acceptance/evidence/T-B01/environment.json": "0922b61b03ec7bb31f8004d18ea6e9b3e8657dffeb0bba53d39b1a21b58f661d",
@@ -78,6 +78,6 @@
     "docs/acceptance/evidence/T-B01/check_static.py": "3e3b75ba3f708e840344821c6b7a3e84aa6eee60bbc95f2ab3b8f559e2673bb8",
     "docs/acceptance/evidence/T-B01/collect_environment.py": "3491bf0c00fab0dbf3a3ef6064e8a91d2701f373bf7e89fc382dd68e3295f5ee",
     "docs/acceptance/evidence/T-B01/collect_sources.py": "09442967c47ea1461349a1f44dd6c7c6b2af7c6ac7bb5876a8445c40693af2d7",
-    "docs/planning/ai-handoffs/T-B01/handoff.json": "a1d2cf573db5afe0b36d7a94112b7d8999305bf8d28ef254d240d9f1bc0fa63e"
+    "docs/planning/ai-handoffs/T-B01/handoff.json": "130caba43be9854e11cf48a1139af00754b364d1cacd9867a1cc82d9595824c1"
   }
 }

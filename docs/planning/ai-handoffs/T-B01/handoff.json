@@ -3,9 +3,9 @@
   "stage": "W1",
   "branch": "codex/T-B01-qwqwq397-platform-design",
   "base_commit": "bf78c5b60bcd17b82d053ed9d00e2530d054bef3",
-  "source_commit": "f8ab753fcfdd78df9f587a31c008b40d1911ab0d",
+  "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/5",
-  "pr_mode": "draft",
+  "pr_mode": "review",
   "status": "done",
   "artifacts": [
     {
@@ -162,28 +162,28 @@
     {
       "reviewer": "herspacefly / 张宇翔",
       "role": "A核心选型/资源/ADR协调",
-      "source_commit": "f8ab753fcfdd78df9f587a31c008b40d1911ab0d",
+      "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
       "record": null,
       "decision": "pending"
     },
     {
       "reviewer": "PYbCu / 林钰桐",
       "role": "C接口/身份/最终ref",
-      "source_commit": "f8ab753fcfdd78df9f587a31c008b40d1911ab0d",
+      "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
       "record": null,
       "decision": "pending"
     },
     {
       "reviewer": "JJLR7 / 汪梦琪",
       "role": "D安全/隔离/实验",
-      "source_commit": "f8ab753fcfdd78df9f587a31c008b40d1911ab0d",
+      "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
       "record": null,
       "decision": "pending"
     },
     {
       "reviewer": "本会话用户 / 项目负责人",
       "role": "负责人：接受T-B01 W1文档交付并授权合并PR #5；非领域评审",
-      "source_commit": "f8ab753fcfdd78df9f587a31c008b40d1911ab0d",
+      "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
       "record": "docs/acceptance/evidence/T-B01/user-confirmation.md",
       "decision": "approved"
     }
