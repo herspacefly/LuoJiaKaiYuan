@@ -156,6 +156,13 @@
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/planning/ai-handoffs/T-B01/PROGRESS.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "GitHub merge_pull_request PR #5 expected_head_sha=38862d7030780df09f2d1c61797b7ad7e10ba899 merge_method=squash; get_pr_info confirms merged=true sha=d9539f7eb145824217a34f66c3e9c24b6a125ac3",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-B01/PROGRESS.md"
     }
   ],
   "reviews": [

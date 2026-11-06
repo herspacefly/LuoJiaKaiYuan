@@ -41,4 +41,7 @@
 - origin fetch/push均为git@github.com:herspacefly/LuoJiaKaiYuan.git；本轮fetch确认默认基线仍bf78c5b。未合并前序依赖无，设计接口b01-design-v0.1。
 - source_commit指本轮实际复验的提交；包含自身SHA/PR元数据的最终交接提交与合并SHA在PR和最终交付关联，不递归制造提交。
 - 本轮设计/检查器复验提交 `9b83f5e80f8c09ab091b7649e8fb47da63c528f3` 已正常push；PR #5 已更新为本轮完成范围，并实际从Draft转为普通PR（draft=false），无GitHub Approve操作。
-- 后续按用户明确授权：固定source_commit/PR元数据后复验并正常续推，按确切head SHA执行Squash合并；不改变远端设置、不删除分支。实际合并结果另回写本节。
+- 最终PR head为 `38862d7030780df09f2d1c61797b7ad7e10ba899`；本轮报告输入hash复核一致，41个反例/137处相对链接及Git差异检查通过。GitHub状态接口无已配置status，本项目没有运行CI，不虚构远端绿勾。
+- 按用户本次明确授权，GitHub merge_pull_request 使用 expected_head_sha=38862d7030780df09f2d1c61797b7ad7e10ba899、merge_method=squash，实际返回 merged=true，合并提交 `d9539f7eb145824217a34f66c3e9c24b6a125ac3`。
+- 2026-11-06 13:39:59 +08:00，PR #5 已合入 `ZhiXieYunShu(Zhang)`；复查返回 closed/merged=true。未自写GitHub Approve、未修改保护/权限/默认分支、未删除任务分支。
+- 已fetch并将本地默认分支正常快进至合并提交；本次补记只含合并事实及交接证据，按纯文档规则检查后正常提交/推送默认分支，不夹带未合并代码。

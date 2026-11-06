@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-11-06T13:39:28.456595+08:00",
+  "checked_at": "2026-11-06T13:41:06.609548+08:00",
   "scope": "W1 static only; synthetic rejection tests are not runtime or protocol-double acceptance",
   "result": "PASS",
   "failures": [],
@@ -62,13 +62,13 @@
   "input_sha256": {
     "docs/architecture/system.md": "4e6f2dc82ed93f642bad5f02c2dde1fc7705e40d33db8f82fcd5fd6af276b2f8",
     "docs/onboarding/development.md": "b0f8e4b20e327ae3cd02c7aa301089b14e193e7a5640ca4079cd68e97f3ebe8c",
-    "docs/planning/backlog.md": "2b134d073c7d0bc685f7df3d0fd68a4fdeec265897c97d52480dbc8724e9564c",
+    "docs/planning/backlog.md": "aa30e731b02bad58450141620f99e260fb2ba7e7f75af7dac805123efebc8aca",
     "docs/planning/task-execution.md": "a96ab972afdc010e22d32f2088601fb7d9af2fd5b02d383274cdfc1daaf3b719",
     "docs/acceptance/evidence/T-B01/README.md": "f5faa8ca69e0c09caed7ecc296611f3ca4018f54d27f7fd20968f109de57272c",
     "docs/acceptance/evidence/T-B01/review-draft.md": "51cceb59db5296948080fe548f964f0b94b76f3d5dfbdaf2cd1658b53f8dfe04",
     "docs/acceptance/evidence/T-B01/user-confirmation.md": "a3cee87913463e14b0ef5a555aee0b60f52ba3f253ec66058fb6e2fd75b30dcd",
-    "docs/planning/ai-handoffs/T-B01/BLOCKED.md": "0c3f0f64c6d6b1f8280cffb04f4df378f9024ee8a3fc2ae79b8c840cb486aa44",
-    "docs/planning/ai-handoffs/T-B01/PROGRESS.md": "f9561733a4636ff1298a3f3fa623361c731ddab2a7597cbd5879ed2402a1682a",
+    "docs/planning/ai-handoffs/T-B01/BLOCKED.md": "b0057e3ad3051fb107846275f100add3c2909e9db2caa76a4653f4abd7acdf7e",
+    "docs/planning/ai-handoffs/T-B01/PROGRESS.md": "3b06d9696cc081ed1c0feee8160b3312d956b08c576200ec9e3943a2c178f4d6",
     "docs/acceptance/evidence/T-B01/deployment-plan.example.json": "35679256b5f52ac3dfe68bea17da1215d2d6ab8109e894804256f30f15d31ec3",
     "docs/acceptance/evidence/T-B01/deployment-plan.schema.json": "12c03a14764523ff4ddd73d78676723d52c440586119f25376db5deded2775fb",
     "docs/acceptance/evidence/T-B01/environment.json": "0922b61b03ec7bb31f8004d18ea6e9b3e8657dffeb0bba53d39b1a21b58f661d",
@@ -78,6 +78,6 @@
     "docs/acceptance/evidence/T-B01/check_static.py": "3e3b75ba3f708e840344821c6b7a3e84aa6eee60bbc95f2ab3b8f559e2673bb8",
     "docs/acceptance/evidence/T-B01/collect_environment.py": "3491bf0c00fab0dbf3a3ef6064e8a91d2701f373bf7e89fc382dd68e3295f5ee",
     "docs/acceptance/evidence/T-B01/collect_sources.py": "09442967c47ea1461349a1f44dd6c7c6b2af7c6ac7bb5876a8445c40693af2d7",
-    "docs/planning/ai-handoffs/T-B01/handoff.json": "130caba43be9854e11cf48a1139af00754b364d1cacd9867a1cc82d9595824c1"
+    "docs/planning/ai-handoffs/T-B01/handoff.json": "61bfd43491f3be798e241628f0c5d0b72829185228d29c8797ef4aeec61eb4b8"
   }
 }
