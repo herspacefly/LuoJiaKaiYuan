@@ -8,9 +8,9 @@
 
 1. 阅读 [项目规则](AGENTS.md) 和 [开发环境指南](docs/onboarding/development.md)，准备本周文档工作环境；指南里的历史工具结果不能代替本机检查。
 2. 核对 [四人分工与目录所有权](docs/governance/team.md)：A 张宇翔（`herspacefly`）、B 周子哲（`qwqwq397`）、C 林钰桐（`PYbCu`）、D 汪梦琪（`JJLR7`）。姓名与账号已确认，仓库邀请及各账号权限仍需实测。
-3. 从 [任务清单](docs/planning/backlog.md) 找到本角色任务，按 [执行矩阵](docs/planning/task-execution.md) 区分开发、联调、最终验收条件；一次只执行一个主要任务。A 从 T-A01 复核入口，B/C/D 从 B01/C01/D01 并行起草设计。
+3. 从 [任务清单](docs/planning/backlog.md) 找到本角色任务，按 [执行矩阵](docs/planning/task-execution.md) 区分开发、联调、最终验收条件；一次只执行一个主要任务。B01 已完成 W1 文档交付，B 先读其[交接](docs/planning/ai-handoffs/T-B01/handoff.json)；A 协调 A03/A05，C/D 继续 C01/D01，B02 待前置满足后进入实施。
 4. 按 [协作规范](CONTRIBUTING.md) 和 [分支与 PR 流程](docs/governance/workflow.md) 在个人独立副本工作：纯文档检查后提交并正常推默认分支，其他改动走唯一任务分支及 PR。
-5. 按 [验收标准](docs/acceptance/criteria.md)、[证据模板](docs/acceptance/evidence-template.md) 保存实际检查，用 [交接模板与 Schema](docs/planning/ai-prompts/handoff-template.md) 记录三层状态。未运行写 NOT_RUN，独立评审未完成不标 Done。
+5. 按 [验收标准](docs/acceptance/criteria.md)、[证据模板](docs/acceptance/evidence-template.md) 保存实际检查，用 [交接模板与 Schema](docs/planning/ai-prompts/handoff-template.md) 记录三层状态。未运行写 NOT_RUN；完成条件及负责人已明确接受的 W1 文档结项，以任务行和确认记录为准，不将文档 Done 当作运行验收通过。
 
 负责人可使用[成员带读与任务布置指南](docs/governance/member-onboarding-guide.md)。 成员实际开工先看[AI 任务入口](docs/planning/ai-prompts/README.md)，再从任务行末复制本阶段提示词。
 
@@ -26,6 +26,7 @@
 | 先做什么、何时交付 | [里程碑](docs/planning/milestones.md)、[任务清单](docs/planning/backlog.md) |
 | AI 怎样开工、怎样交接 | [角色提示词](docs/planning/ai-prompts/README.md)、[执行矩阵](docs/planning/task-execution.md)、[交接模板](docs/planning/ai-prompts/handoff-template.md) |
 | 本次入口复核与静态检查命令 | [T-A01 证据及复跑步骤](docs/acceptance/evidence/T-A01/2026-11-01-static-checks.md)、[进度](docs/planning/ai-handoffs/T-A01/PROGRESS.md)、[机器可读交接](docs/planning/ai-handoffs/T-A01/handoff.json) |
+| B01 已完成的部署与接收安全设计 | [证据及复跑入口](docs/acceptance/evidence/T-B01/README.md)、[交接](docs/planning/ai-handoffs/T-B01/handoff.json)；PR #5 已合并，真实部署与安全实验仍 NOT_RUN |
 | 服务如何对接 | [集成边界草案](docs/contracts/integration-boundaries.md) |
 | 首次初始化的检查记录 | [基础初始化报告（历史快照）](docs/acceptance/foundation-report.md) |
 
@@ -35,6 +36,6 @@
 - 团队协作仓库为 [herspacefly/LuoJiaKaiYuan](https://github.com/herspacefly/LuoJiaKaiYuan)，与当前 `origin` 一致；当前默认/集成分支为 `ZhiXieYunShu(Zhang)`；`MVP` 保存历史 MVP 实现，不是默认分支且不接收当前开发提交。成员与 AI 可正常推送自己的任务分支并提交 PR，经评审后合入；纯文档检查后自动提交并正常推默认分支，其他改动走 PR；禁止强推或自动合并。当前远端分支未显示保护、规则集受套餐限制，不能将流程约定当作硬门禁，详见[协作流程](docs/governance/workflow.md)。
 - 建议基线为 Gitea + PostgreSQL + 独立集成/AI/扫描服务 + 隔离 Runner + 反向代理；**属于建议架构，未部署、未冻结版本**。
 - 本轮没有 `compose.yaml`、应用安装入口或业务测试命令。不要把未来目录说明当作可启动应用。
-- 2026-10-31 的工具检查仅为[环境历史记录](docs/acceptance/environment-review-2026-10-31.md)，不证明当前设备已具备部署条件。T-A01 仅执行文档静态检查；平台、扫描、CI、模型和恢复均为 NOT_RUN。
+- 2026-10-31 的工具检查仅为[环境历史记录](docs/acceptance/environment-review-2026-10-31.md)；2026-11-06 B01 已完成文档设计并合入默认分支，最新工具观察与候选版本区别见[开发指南](docs/onboarding/development.md)。Docker 查询通过只证明工具连接；平台、扫描、CI、模型和恢复仍为 NOT_RUN。
 - 30 天优先交付核心协作与 P0 安全基线：接收前保护、基础 secret/SAST/SCA、可信合并、隔离和举报处置；AI（商业大模型 API）和自动更新 PR 为后置增强。版本能力或工时受阻则如实延期，不降低门禁；全面复刻 GitHub 是完整产品目标，不以本阶段基线替代全部目标。
 - 许可协议尚待负责人选择；本次不擅自添加开源许可证或继承历史实现的许可结论。

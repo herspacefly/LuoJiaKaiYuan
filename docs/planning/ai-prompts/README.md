@@ -4,7 +4,7 @@
 
 ## 当前共同起点与三类前置
 
-目前 B01/C01/D01 可同时起草，A 可复核已有文档、协调资源和评审。普通实现待 A05 真实通过后按[执行矩阵](../task-execution.md)推进。当前仍无应用源码、Compose、运行依赖锁或业务测试；版本、基础契约评审、资源和成员仓库权限需现场确认，不能用历史工具记录证明今天各电脑已就绪。
+2026-11-06，B01 已完成 W1 文档交付并合入 PR #5，成果见其[交接](../ai-handoffs/T-B01/handoff.json)；C01/D01 继续独立起草，A 协调 A03/A05。普通实现待 A05 真实通过后按[执行矩阵](../task-execution.md)推进，B02 不因 B01 Done 自动开始。当前仍无应用源码、Compose、运行依赖锁或业务测试；版本采用、基础契约、资源及各成员本机条件仍需按对应任务核对。
 
 原任务表的“前置”现在指**最终验收前置**，不再代表整项等待。每张提示词卡分三层：
 
@@ -23,11 +23,11 @@
 | 角色 | 第一项与独立工作 | 接下来打开 | 完整提示词 |
 | --- | --- | --- | --- |
 | A 张宇翔（`herspacefly`） | 复核 A01/A02/A04/A10，准备 A03/A05，不重建已有材料 | [执行矩阵](../task-execution.md)、[里程碑](../milestones.md)、[候选 ADR](../../decisions/0001-platform-baseline.md)、[验收](../../acceptance/criteria.md) | [A 任务](a.md#t-a01) |
-| B 周子哲（`qwqwq397`） | B01 版本/资源/部署与能力实验草稿 | [架构](../../architecture/system.md)、[ADR](../../decisions/0001-platform-baseline.md)、[开发指南](../../onboarding/development.md)、[infra](../../../infra/README.md) | [B01](b.md#t-b01) |
+| B 周子哲（`qwqwq397`） | 先读已完成的 [B01 交接](../ai-handoffs/T-B01/handoff.json)；A03/A05 后按矩阵进入 B02 | [架构](../../architecture/system.md)、[ADR](../../decisions/0001-platform-baseline.md)、[开发指南](../../onboarding/development.md)、[infra](../../../infra/README.md) | [B01 定义/复核](b.md#t-b01)、[B02](b.md#t-b02) |
 | C 林钰桐（`PYbCu`） | C01 基础契约/Schema/错误示例草稿 | [接口](../../contracts/integration-boundaries.md)、[集成边界](../../../services/integration/README.md)、[安全方案](../../security/code-security-plan.md) | [C01](c.md#t-c01) |
 | D 汪梦琪（`JJLR7`） | D01 工具/规则/情报/支持范围与样例设计 | [安全](../../security/code-security-plan.md)、[专项用例](../../acceptance/security-cases.md)、[扫描](../../../services/scanner/README.md)、[AI](../../../services/ai/README.md) | [D01](d.md#t-d01) |
 
-B/C/D 先各出草稿并列假设，再交叉评审，不把别人最终定稿设为自己的第一版前提。共享 ADR、Schema、规则、锁文件和公共任务表有唯一维护者；并行起草不等于并行覆盖同一文件。
+B01 的文档结项及本任务独立 review 豁免见[负责人确认](../../acceptance/evidence/T-B01/user-confirmation.md)；核心采用与 C/D 后续领域意见没有据此自动批准。C/D 起草仍可先列假设，再交叉评审，不把别人最终定稿设为第一版前提。共享 ADR、Schema、规则、锁文件和公共任务表有唯一维护者；并行起草不等于并行覆盖同一文件。
 
 ## 代码、测试与故障修复都交给 AI
 

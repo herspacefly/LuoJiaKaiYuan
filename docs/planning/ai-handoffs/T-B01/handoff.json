@@ -92,6 +92,36 @@
       "path": "docs/planning/task-execution.md",
       "purpose": "仅同步T-B01的用户确认完成条件",
       "version": "2026-11-06"
+    },
+    {
+      "path": "README.md",
+      "purpose": "项目入口的B01完成状态、证据指针及下一步",
+      "version": "2026-11-06 knowledge closeout"
+    },
+    {
+      "path": "docs/README.md",
+      "purpose": "文档索引补齐B01已合并交付和证据",
+      "version": "2026-11-06 knowledge closeout"
+    },
+    {
+      "path": "docs/governance/member-onboarding-guide.md",
+      "purpose": "成员接续已完成B01，保留B02前置",
+      "version": "2026-11-06 knowledge closeout"
+    },
+    {
+      "path": "docs/planning/ai-prompts/README.md",
+      "purpose": "AI现役入口与B角色下一步同步",
+      "version": "2026-11-06 knowledge closeout"
+    },
+    {
+      "path": "docs/planning/ai-prompts/b.md",
+      "purpose": "B01原任务卡前补当前完成状态指针",
+      "version": "2026-11-06 knowledge closeout"
+    },
+    {
+      "path": "infra/README.md",
+      "purpose": "基础设施入口从B01起草改为读取交接",
+      "version": "2026-11-06 knowledge closeout"
     }
   ],
   "dependencies": [],
@@ -163,6 +193,13 @@
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/planning/ai-handoffs/T-B01/PROGRESS.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "neat-freak read-only inventory; current check_static.check_links over 71 tracked Markdown files; current Docker CLI/Compose/Engine queries; git diff --check",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-B01/PROGRESS.md"
     }
   ],
   "reviews": [
@@ -204,13 +241,19 @@
         "docs/acceptance/evidence/T-B01",
         "docs/planning/ai-handoffs/T-B01",
         "docs/planning/backlog.md",
-        "docs/planning/task-execution.md"
+        "docs/planning/task-execution.md",
+        "README.md",
+        "docs/README.md",
+        "docs/governance/member-onboarding-guide.md",
+        "docs/planning/ai-prompts/README.md",
+        "docs/planning/ai-prompts/b.md",
+        "infra/README.md"
       ],
       "reason_and_interface_impact": "仅W1设计与本任务结项/环境记录；不改共享契约、ADR或安全策略，后续核心采用与领域决定保留。",
       "maintainer": "B；证据按D/A治理",
       "implementer": "B角色AI（当前连接与提交账号herspacefly；不冒充B本人认证）",
       "reviewer": "负责人接受W1交付并豁免本任务独立review；C/D领域意见pending",
-      "authorization_record": "用户本次明确要求更新B01记录、文档标Done且不需要review，并授权检查通过后合并PR #5；原话见docs/acceptance/evidence/T-B01/user-confirmation.md"
+      "authorization_record": "用户本次明确要求更新B01记录、文档标Done且不需要review，并授权检查通过后合并PR #5；原话见docs/acceptance/evidence/T-B01/user-confirmation.md；用户随后明确调用neat-freak作本项目知识收尾，本次只同步B01受影响的现役文档/索引，不改变核心选型、安全策略或其他角色任务。"
     }
   ],
   "next": [

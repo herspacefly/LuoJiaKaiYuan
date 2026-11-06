@@ -24,7 +24,7 @@ git config --local user.email 'YOUR_EMAIL'
 ```
 
 4. 打开 `README.md` 和 `docs/README.md`。VS Code 用 `Ctrl+Shift+V` 预览 Markdown。Mermaid 图可用支持 Mermaid 的预览器阅读；不支持时查看图后的组件和数据流说明。无需为读文档安装业务依赖。
-5. 读 `AGENTS.md` → [代码安全方案](../security/code-security-plan.md)和[攻击场景验收](../acceptance/security-cases.md) → team → backlog → criteria，认领角色、任务并记录姓名/账号。A 审阅整体；B 从 T-B01 设计接收/签名/全入口与执行区；C 从 T-C01 设计可信结果/最终合并/举报契约；D 从 T-D01 设计三类扫描/情报/正负样例。商业大模型 API 的 AI 工作在 P0 安全基线之后进行。
+5. 读 `AGENTS.md` → [代码安全方案](../security/code-security-plan.md)和[攻击场景验收](../acceptance/security-cases.md) → team → backlog → criteria，按已确认分工和任务状态继续。A 审阅整体；B 读取已完成的 [T-B01 交接](../planning/ai-handoffs/T-B01/handoff.json)，A03/A05 后进入 B02；C 从 T-C01 设计可信结果/最终合并/举报契约；D 从 T-D01 设计三类扫描/情报/正负样例。商业大模型 API 的 AI 工作在 P0 安全基线之后进行。
 6. 在本人独立 clone 中核对 origin 为 herspacefly/LuoJiaKaiYuan，从当前集成基线 `ZhiXieYunShu(Zhang)` 建唯一任务分支；检查后 AI 可正常推自己的任务分支并提交 PR，未完成联调用 Draft；普通纯文档按 workflow 自动推默认分支，代码/配置/重要架构与混合改动走任务分支 PR，不向 `MVP` 提交或强推。已有未跟踪文件不顺手全部提交，见[workflow](../governance/workflow.md)。
 
 ## 本周文档自查
@@ -44,7 +44,7 @@ W1 上手完成条件：能找到本人目录、认领一个无依赖文档任�
 
 | 角色 | 后续工具 | 现在做什么 | 进入实施的条件 |
 | --- | --- | --- | --- |
-| B 平台 | Docker Engine/Desktop + Compose 插件；可用的独立 VM | 核对系统支持、资源和磁盘，完成 B01 | ADR 已确认；B02 提交真实 Compose、版本及配置说明 |
+| B 平台 | Docker Engine/Desktop + Compose 插件；可用的独立 VM | 读取已完成 B01 的候选与预算，明确目标资源和磁盘；Docker 查询通过仍需区分候选版本 | A03/A05 通过；B02 提交真实 Compose、版本及配置说明 |
 | C 集成 | 与选定框架匹配的运行时、包管理器 | 在 C01 记录候选版本和锁文件方案 | 不先全局装一套未经确认的业务依赖 |
 | D AI/扫描 | 候选工具镜像和隔离执行环境 | 在 D01 比较兼容、许可、样例和资源 | P0 的 D05/D08 满足隔离条件；P1 的 D06 另需模型配置和发送范围确认 |
 | A 文档/验收 | Git、编辑器、浏览器 | 维护入口、任务和证据 | 负责人的本地文档环境已足够 |
