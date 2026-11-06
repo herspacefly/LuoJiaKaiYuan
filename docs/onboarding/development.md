@@ -25,7 +25,7 @@ git config --local user.email 'YOUR_EMAIL'
 
 4. 打开 `README.md` 和 `docs/README.md`。VS Code 用 `Ctrl+Shift+V` 预览 Markdown。Mermaid 图可用支持 Mermaid 的预览器阅读；不支持时查看图后的组件和数据流说明。无需为读文档安装业务依赖。
 5. 读 `AGENTS.md` → [代码安全方案](../security/code-security-plan.md)和[攻击场景验收](../acceptance/security-cases.md) → team → backlog → criteria，认领角色、任务并记录姓名/账号。A 审阅整体；B 从 T-B01 设计接收/签名/全入口与执行区；C 从 T-C01 设计可信结果/最终合并/举报契约；D 从 T-D01 设计三类扫描/情报/正负样例。商业大模型 API 的 AI 工作在 P0 安全基线之后进行。
-6. 在本人独立 clone 中核对 origin 为 herspacefly/LuoJiaKaiYuan，从当前集成基线 `ZhiXieYunShu(Zhang)` 建唯一任务分支；检查后 AI 可正常推自己的任务分支并提交 PR，未完成联调用 Draft，不直推集成基线或 `MVP` 或强推。已有未跟踪文件不顺手全部提交，见[workflow](../governance/workflow.md)。
+6. 在本人独立 clone 中核对 origin 为 herspacefly/LuoJiaKaiYuan，从当前集成基线 `ZhiXieYunShu(Zhang)` 建唯一任务分支；检查后 AI 可正常推自己的任务分支并提交 PR，未完成联调用 Draft；普通纯文档按 workflow 自动推默认分支，代码/配置/重要架构与混合改动走任务分支 PR，不向 `MVP` 提交或强推。已有未跟踪文件不顺手全部提交，见[workflow](../governance/workflow.md)。
 
 ## 本周文档自查
 
@@ -79,7 +79,7 @@ docker version
 
 `/usr/bin/docker` 是指向 `/mnt/wsl/docker-desktop/cli-tools/usr/bin/docker` 的软链接，初查目标文件元数据可读但执行失败。后续复查两条 CLI 命令及 Engine 查询均成功，Desktop 后端变为 Running；本次没有执行启动、重启或修复，状态变化原因未确认，不能把它归因于文档修改。已验证 Engine 连接，未运行容器。详细证据见[环境与文档复核记录](../acceptance/environment-review-2026-10-31.md)。
 
-当前无需重复启动已可达的 Desktop。以下是故障复发时的恢复步骤，由负责人在 Windows 桌面操作；本轮保留“不启动服务”边界，未执行其中的启停或设置修改：
+上述为历史成功。2026-11-06 T-B01 初查时 CLI/Compose 不可用，用户随后启动 Docker；本轮复查 CLI/Compose/Engine 均已可达，见下方新快照。以下恢复步骤仅供故障复发时使用；本次 AI 未执行启停或设置修改：
 
 1. 保存当前工作，先核对 Docker Desktop 是否配置了自动恢复其他项目容器；如有会自动启动的工作负载，先协调其所有者，避免误启动。
 2. 打开 Docker Desktop，检查 Linux containers 模式、WSL2 引擎，以及 Settings → Resources → WSL Integration 中的 `Ubuntu-24.04` 集成。依据 [Docker WSL 指南](https://docs.docker.com/desktop/features/wsl/)。只使用现有 Desktop 路径，不为绕开错误另装第二套 Engine 或复制二进制。
@@ -89,10 +89,34 @@ docker version
 
 使用 Linux 工具链时，仓库保存在 WSL 文件系统符合 [Microsoft 文件系统建议](https://learn.microsoft.com/en-us/windows/wsl/filesystems)。VS Code、终端、Git 应指向同一副本；不要在 Windows 另一个目录完成修改后误以为已同步。
 
+### T-B01 只读快照与静态复跑（2026-11-06）
+
+本次 [environment.json](../acceptance/evidence/T-B01/environment.json) 为当前 WSL 观察，`previous_snapshots` 保留初查 CLI/Compose 退出 1 的原始快照。系统为 Ubuntu 24.04.4 / WSL2 Linux 6.18.33.2，12 个可见 CPU，内存约 7.62 GiB / swap 2 GiB；Git 2.43.0、Python 3.12.3、环境已有 jsonschema 4.10.3。本轮没有安装依赖。用户启动 Docker 后，CLI `29.9.2`、Compose `v5.6.1` 与 Engine `29.9.2` Client/Server 查询均退出 0，Desktop `4.97.0`；容器运行仍 NOT_RUN。当前安装版本与 system 的 Engine `29.9.3` / Compose `5.7.0` 候选不同，工具连接成功不证明候选兼容、安全升级或应用通过。
+
+WSL 文件系统约 941 GiB 可用，`/mnt/c` 约 108 GiB 可用；Windows 物理设备对应关系、Docker 数据 VHD 所在卷/增长上限、独立执行节点尚未验证。检查时 TCP 8443/2222 未监听，只是时点观察，不是端口预留；不停止任何现有进程。完整平台 8 GiB 与执行区 16 GiB 分开预算，详见 [system](../architecture/system.md)，本机约 7.62 GiB 不能被当成同时承载两区的证据。
+
+本次真正存在、可以在仓库根目录运行的入口：
+
+```bash
+python3 docs/acceptance/evidence/T-B01/collect_environment.py
+# 用户已启动 Docker 时，可只读查询 Engine，不启动任何容器：
+python3 docs/acceptance/evidence/T-B01/collect_environment.py --engine
+python3 docs/acceptance/evidence/T-B01/check_static.py --self-test
+# 联网只读刷新公开官方资料；部分来源不可达时退出非零并保留失败：
+python3 docs/acceptance/evidence/T-B01/collect_sources.py
+# 必须先按具体任务路径暂存并审阅，才检查暂存区：
+git diff --check
+git diff --cached --check
+```
+
+检查器只读本任务设计、链接、Schema/示例/合成反例及交接，生成 static-report.json；它不调用 Docker、Git receive、扫描器、模型或 CI。环境采集保留各命令退出码，`--engine` 还要求 Client/Server 均有真实结果，查询失败时返回非零；来源抓取 HTTP 200 只说明文档可取，不证明镜像存在/兼容/安全。没有 jsonschema 的成员应记录检查 NOT_RUN，W1 不自动安装；不使用缺验证的备用脚本报成功。负责人已按[确认记录](../acceptance/evidence/T-B01/user-confirmation.md)接受 B01 的 W1 文档交付，不需要冒签 C/D 评审才能记 Done。
+
+后续 B02 在 A03/A05 通过后，以实际 Compose 文件补上启动/停止/健康检查命令并核验工具链；B04 提供独立执行资源及基础探针，C07 再做最小接收/最终 ref 实验。当前只有候选 [b01-design-v0.1](../acceptance/evidence/T-B01/deployment-plan.example.json)，不把它复制成可运行配置。C/D 首次接手先读 [T-B01 交接](../planning/ai-handoffs/T-B01/handoff.json)，核对固定 source_commit/接口版本和分层状态；未合并稿只供约定 SHA 的设计接续，不能当已集成依赖。
+
 ### 进入实施的检查清单
 
 - A/B/C/D：填写姓名、账号、每人每周可投入人日及评审时间；按依赖排期，11-27 仍是目标。
-- B：保留本轮 CLI/Compose/Engine 复查证据，检查 Windows 实体盘和 Docker 数据盘、端口及独立执行资源。WSL 空闲空间不能替代这些检查。
+- B：本次 CLI/Compose/Engine 只读复查通过；后续部署前重新核对候选版本、安全补丁、Windows 实体盘和 Docker 数据盘、端口及独立执行资源，WSL 空闲空间不能替代这些检查。
 - B/C/D：在 ADR 中填精确版本/摘要、许可、安全公告和兼容依据；当前 Go/Node 已安装不代表选用，FastAPI 若被选用还需单独确认 Python 和锁文件。
 - B/C/D：T-B02 和 T-B04 后先执行 T-C07 最小能力实验，再开展依赖它的完整集成实现；未覆盖写入口保持关闭。
 - 服务器/域名影响目标部署，不阻止本地文档工作；模型凭据和发送范围只阻塞选做 AI。

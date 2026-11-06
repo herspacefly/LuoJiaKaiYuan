@@ -21,7 +21,7 @@
 | [x] T-A02 官方矩阵 | A / 1.5 | 无 | research 矩阵/来源 | 所有目标类别有条目，逐行九字段及来源、无伪完成状态 | Done：静态检查通过，负责人已确认文档完成；运行验收另记 · [AI 提示词](ai-prompts/a.md#t-a02) |
 | [ ] T-A03 范围与架构确认 | A / 0.5 | T-B01、T-C01、T-D01 | ADR-0001、P0 清单、team | 确认选型/版本策略/角色，收敛未决项，记录日期和理由 | 提议待确认 · [AI 提示词](ai-prompts/a.md#t-a03) |
 | [x] T-A04 模板和远程准备 | A / 0.5 | 无；2026-11-01 负责人确认按 W1 文档/静态交付结项，远程生效另验 | 两平台模板、账号映射、标签/里程碑映射计划 | 本地模板检查与配置草案交付；UI/保护/真实 Gitea 身份在后续平台任务验证 | Done：2026-11-01 负责人明确确认 W1 文档完成；远程验证未运行 · [确认记录](../acceptance/evidence/T-A04/user-confirmation.md) · [交接](ai-handoffs/T-A04/handoff.json) · [AI 提示词](ai-prompts/a.md#t-a04) |
-| [ ] T-B01 平台可行性设计 | B / 1.5 | 无 | 更新 ADR、system、onboarding、安全方案 | 精确版本、安全公告、资源/端口/备份成本；接收 hook 与各写入口、合并 allowlist、签名及升级实验设计 | Ready：先文档设计，不部署 · [AI 提示词](ai-prompts/b.md#t-b01) |
+| [x] T-B01 平台可行性设计 | B / 1.5 | 无；负责人接受 W1 文档交付并豁免本任务独立评审完成条件 | system、onboarding、Schema/示例与静态证据；ADR/安全配置交协调稿 | 精确版本、安全公告、资源/端口/备份成本；接收 hook 与各写入口、合并 allowlist、签名及升级实验设计 | Done：2026-11-06 文档复核通过，负责人授权合并 PR #5；真实平台/安全实验仍 NOT_RUN · [确认记录](../acceptance/evidence/T-B01/user-confirmation.md) · [交接](ai-handoffs/T-B01/handoff.json) · [AI 提示词](ai-prompts/b.md#t-b01) |
 | [ ] T-C01 契约 v1 评审 | C / 1.5 | 无 | contracts；需要时新增 Schema 草案 | 冻结身份/事件/幂等基础契约；接收/候选/最终 ref 协议保留实验状态，T-C07 后再冻结；B/D 评审状态伪造/竞态及讨论门禁设计 | Ready：从草案及安全约束开始 · [AI 提示词](ai-prompts/c.md#t-c01) |
 | [ ] T-D01 AI/扫描与质量设计 | D / 1.5 | 无 | 更新 ADR、criteria、contracts、安全用例 | 固定 secret/SAST/SCA 工具、语言/生态/规则、情报新鲜度/限额；商业大模型 API 数据策略；正负/攻击反例设计 | Ready：不调用模型或扫描 · [AI 提示词](ai-prompts/d.md#t-d01) |
 | [x] T-A10 安全规则与举报流程（P0） | A / 1 | 无 | security、governance、处置流程和验收 | 24 项覆盖、强制/提示策略、有限例外、举报/申诉/限制/恢复、角色工时及发布条件明确；不承诺完整恶意检测 | Done：负责人明确接受 W1 文档设计交付并豁免本任务独立评审完成条件；真实安全验收仍 NOT_RUN · [确认记录](../acceptance/evidence/T-A10/user-confirmation.md) · [交接](ai-handoffs/T-A10/handoff.json) · [AI 提示词](ai-prompts/a.md#t-a10) |
@@ -80,7 +80,7 @@
 
 | 条件 | 影响 | 可继续工作 | 解除条件/负责人 |
 | --- | --- | --- | --- |
-| Docker CLI/Compose/Engine 复查通过，容器/卷/网络尚未验证 | 本机容器部署是否可复现尚未确认 | 文档、契约和样例设计 | B 按开发指南在进入部署任务后提供真实容器/卷/网络证据 |
+| 2026-11-06 用户启动 Docker 后，CLI 29.9.2 / Compose v5.6.1 / Engine 29.9.2 Client/Server 只读复查通过；容器/卷/网络尚未验证 | 后续候选版本与平台部署仍需验证，不阻塞 B01 W1 文档结项 | 已完成版本/资源/恢复设计与静态检查 | B 在 A03/A05 后按 B02/B04 提供真实配置、候选版本与容器/卷/网络/独立执行区证据 |
 | GitHub 姓名、账号和权限 API 已核对；成员独立副本协作演练、Gitea 身份及 CODEOWNERS 生效仍待验证。 | Gitea CODEOWNERS 与真实协作演练；GitHub 自动评审还需核对套餐 | 各角色 W1 文档任务 | B 提供实例；各成员核验身份/协作演练；A 按真实结果维护映射 |
 | 选型/版本未确认 | W2 开发部署 | B01/C01/D01，ADR 评审 | A03 记录结论 |
 | 执行区/域名/服务器未知 | 真实隔离 CI/目标部署 | 本地设计和受控核心验证准备 | B 明确资源；缺资源如实延期 |

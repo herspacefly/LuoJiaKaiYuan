@@ -1,0 +1,251 @@
+{
+  "design_version": "b01-design-v0.1",
+  "stage": "W1",
+  "checked_on": "2026-11-06",
+  "decision": "proposed",
+  "components": [
+    {
+      "name": "gitea",
+      "version": "28.3.0",
+      "image": "docker.gitea.com/gitea:28.3.0-rootless",
+      "digest": null,
+      "license": "MIT",
+      "sources": [
+        "B01-S01",
+        "B01-S03",
+        "B01-S20"
+      ],
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "name": "postgresql",
+      "version": "17.11",
+      "image": "docker.io/library/postgres:17.11-bookworm",
+      "digest": null,
+      "license": "PostgreSQL",
+      "sources": [
+        "B01-S04",
+        "B01-S05",
+        "B01-S06",
+        "B01-S21"
+      ],
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "name": "proxy",
+      "version": "2.11.9",
+      "image": "docker.io/library/caddy:2.11.9",
+      "digest": null,
+      "license": "Apache-2.0",
+      "sources": [
+        "B01-S07",
+        "B01-S22"
+      ],
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "name": "engine",
+      "version": "29.9.3",
+      "image": null,
+      "digest": null,
+      "license": "Apache-2.0 upstream; exact distribution review pending",
+      "sources": [
+        "B01-S08",
+        "B01-S25"
+      ],
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "name": "compose",
+      "version": "5.7.0",
+      "image": null,
+      "digest": null,
+      "license": "Apache-2.0",
+      "sources": [
+        "B01-S09",
+        "B01-S24"
+      ],
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "name": "runner",
+      "version": "5.0.0",
+      "image": "docker.io/gitea/runner:5.0.0",
+      "digest": null,
+      "license": "MIT",
+      "sources": [
+        "B01-S10",
+        "B01-S11",
+        "B01-S23"
+      ],
+      "runtime_result": "NOT_RUN"
+    }
+  ],
+  "resources": [
+    {
+      "zone": "platform",
+      "vcpu": 4,
+      "memory_mib": 8192,
+      "disk_gib": 160
+    },
+    {
+      "zone": "execution",
+      "vcpu": 8,
+      "memory_mib": 16384,
+      "disk_gib": 160
+    },
+    {
+      "zone": "backup",
+      "vcpu": 0,
+      "memory_mib": 0,
+      "disk_gib": 500
+    }
+  ],
+  "isolation": {
+    "separate_execution_node": true,
+    "per_job_vm": true,
+    "platform_socket": false,
+    "job_socket": false,
+    "privileged_jobs": false,
+    "platform_db_reachable": false,
+    "metadata_reachable": false,
+    "shared_cache": false
+  },
+  "receive_budget": {
+    "max_blob_bytes": 104857600,
+    "max_expanded_bytes": 536870912,
+    "max_objects": 50000,
+    "scan_seconds": 10,
+    "per_account_concurrency": 2,
+    "proposed_pack_bytes": 134217728,
+    "proposed_quarantine_bytes": 2147483648,
+    "proposed_global_concurrency": 4
+  },
+  "backup": {
+    "rpo_hours": 24,
+    "rto_minutes": 120,
+    "retention_days": 30,
+    "quiesce_all_writers": true,
+    "coherent_checkpoint": true,
+    "encrypted": true,
+    "independent_target": true,
+    "restore_result": "NOT_RUN"
+  },
+  "write_paths": [
+    {
+      "name": "http_push",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "ssh_push",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "push_to_create",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "repository_seed",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "web_editor",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "web_upload",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "api_contents",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "api_git_objects",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "api_diffpatch",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "merge_squash",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "merge_other",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "import",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "mirror",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "fork",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "template",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "wiki",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "lfs",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "attachments",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "release_assets",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "packages",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    },
+    {
+      "name": "restore",
+      "state": "disabled_pending_probe",
+      "experiment": "E02"
+    }
+  ],
+  "experiments_path": "docs/acceptance/evidence/T-B01/experiments.json",
+  "runtime_results": {
+    "platform": "NOT_RUN",
+    "receive": "NOT_RUN",
+    "scan": "NOT_RUN",
+    "ci": "NOT_RUN",
+    "isolation": "NOT_RUN",
+    "recovery": "NOT_RUN",
+    "model": "NOT_RUN"
+  }
+}

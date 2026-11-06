@@ -1,0 +1,214 @@
+{
+  "task_id": "T-B01",
+  "stage": "W1",
+  "branch": "codex/T-B01-qwqwq397-platform-design",
+  "base_commit": "bf78c5b60bcd17b82d053ed9d00e2530d054bef3",
+  "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/5",
+  "pr_mode": "review",
+  "status": "done",
+  "artifacts": [
+    {
+      "path": "docs/architecture/system.md",
+      "purpose": "版本/边界/资源/存储/恢复草稿",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/onboarding/development.md",
+      "purpose": "最新只读快照与真实静态入口",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/README.md",
+      "purpose": "证据索引、来源表、限制与复跑",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/review-draft.md",
+      "purpose": "交A的ADR/安全配置协调稿",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/deployment-plan.schema.json",
+      "purpose": "W1设计数据Schema，非运行策略",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/deployment-plan.example.json",
+      "purpose": "精确候选/资源/入口无害示例",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/experiments.json",
+      "purpose": "15项真实正负实验设计；NOT_RUN",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/check_static.py",
+      "purpose": "文档/Schema/反例检查入口",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/collect_environment.py",
+      "purpose": "只读工具/资源采集入口",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/environment.json",
+      "purpose": "Docker恢复后的只读快照，含原始失败历史；未运行容器",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/collect_sources.py",
+      "purpose": "官方公开文档只读元数据采集",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/sources.json",
+      "purpose": "29项官方来源及评估",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/source-checks.json",
+      "purpose": "来源HTTP/日期/响应hash及失败历史",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/static-report.json",
+      "purpose": "本轮静态检查与输入hash",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/user-confirmation.md",
+      "purpose": "负责人接受W1文档完成、豁免本任务独立review并授权合并PR #5",
+      "version": "2026-11-06"
+    },
+    {
+      "path": "docs/planning/backlog.md",
+      "purpose": "仅同步T-B01状态和当前Docker只读观察",
+      "version": "2026-11-06"
+    },
+    {
+      "path": "docs/planning/task-execution.md",
+      "purpose": "仅同步T-B01的用户确认完成条件",
+      "version": "2026-11-06"
+    }
+  ],
+  "dependencies": [],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": true
+  },
+  "checks": [
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-B01/collect_environment.py --engine",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B01/environment.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-B01/collect_sources.py --ids B01-S09 B01-S23",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B01/source-checks.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-B01/check_static.py --self-test",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B01/static-report.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git diff --check; git diff --cached --check",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-B01/PROGRESS.md"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "Gitea/PG/Caddy deployment, health, persistence and recovery probes (W2+, no actual Compose yet)",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "E01-E15 receive/signature/final ref/scan/CI/isolation/recovery experiments",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-B01/experiments.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "A core selection; C integration/final-ref review; D isolation/security review",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-B01/review-draft.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git push -u origin HEAD:refs/heads/codex/T-B01-qwqwq397-platform-design; GitHub create_pull_request draft=true base=ZhiXieYunShu(Zhang)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-B01/PROGRESS.md"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "herspacefly / 张宇翔",
+      "role": "A核心选型/资源/ADR协调",
+      "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
+      "record": null,
+      "decision": "pending"
+    },
+    {
+      "reviewer": "PYbCu / 林钰桐",
+      "role": "C接口/身份/最终ref",
+      "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
+      "record": null,
+      "decision": "pending"
+    },
+    {
+      "reviewer": "JJLR7 / 汪梦琪",
+      "role": "D安全/隔离/实验",
+      "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
+      "record": null,
+      "decision": "pending"
+    },
+    {
+      "reviewer": "本会话用户 / 项目负责人",
+      "role": "负责人：接受T-B01 W1文档交付并授权合并PR #5；非领域评审",
+      "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
+      "record": "docs/acceptance/evidence/T-B01/user-confirmation.md",
+      "decision": "approved"
+    }
+  ],
+  "blockers": [],
+  "collaboration": [
+    {
+      "paths": [
+        "docs/architecture/system.md",
+        "docs/onboarding/development.md",
+        "docs/acceptance/evidence/T-B01",
+        "docs/planning/ai-handoffs/T-B01",
+        "docs/planning/backlog.md",
+        "docs/planning/task-execution.md"
+      ],
+      "reason_and_interface_impact": "仅W1设计与本任务结项/环境记录；不改共享契约、ADR或安全策略，后续核心采用与领域决定保留。",
+      "maintainer": "B；证据按D/A治理",
+      "implementer": "B角色AI（当前连接与提交账号herspacefly；不冒充B本人认证）",
+      "reviewer": "负责人接受W1交付并豁免本任务独立review；C/D领域意见pending",
+      "authorization_record": "用户本次明确要求更新B01记录、文档标Done且不需要review，并授权检查通过后合并PR #5；原话见docs/acceptance/evidence/T-B01/user-confirmation.md"
+    }
+  ],
+  "next": [
+    "A03/A05读取已完成B01设计，协调核心采用/资源/RPO/RTO和实施排期；本轮Done不表示候选已冻结。",
+    "C01/D01按证据README接续身份/最终ref契约、工具/规则/隔离/资源设计；后续领域决定不冒签。",
+    "B02/B04等前置满足后补真实配置/镜像锁/数据盘/测试实例/独立执行区；本机工具29.9.2/v5.6.1不替代候选兼容验证；E01-E15全部NOT_RUN。"
+  ]
+}
