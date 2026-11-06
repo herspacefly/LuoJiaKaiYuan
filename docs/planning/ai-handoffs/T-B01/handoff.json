@@ -1,0 +1,210 @@
+{
+  "task_id": "T-B01",
+  "stage": "W1",
+  "branch": "codex/T-B01-qwqwq397-platform-design",
+  "base_commit": "bf78c5b60bcd17b82d053ed9d00e2530d054bef3",
+  "source_commit": null,
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "draft",
+  "artifacts": [
+    {
+      "path": "docs/architecture/system.md",
+      "purpose": "版本/边界/资源/存储/恢复草稿",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/onboarding/development.md",
+      "purpose": "最新只读快照与真实静态入口",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/README.md",
+      "purpose": "证据索引、来源表、限制与复跑",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/review-draft.md",
+      "purpose": "交A的ADR/安全配置协调稿",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/deployment-plan.schema.json",
+      "purpose": "W1设计数据Schema，非运行策略",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/deployment-plan.example.json",
+      "purpose": "精确候选/资源/入口无害示例",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/experiments.json",
+      "purpose": "15项真实正负实验设计；NOT_RUN",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/check_static.py",
+      "purpose": "文档/Schema/反例检查入口",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/collect_environment.py",
+      "purpose": "只读工具/资源采集入口",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/environment.json",
+      "purpose": "本轮现场观察，包含工具失败",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/collect_sources.py",
+      "purpose": "官方公开文档只读元数据采集",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/sources.json",
+      "purpose": "29项官方来源及评估",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/source-checks.json",
+      "purpose": "来源HTTP/日期/响应hash及失败历史",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/static-report.json",
+      "purpose": "本轮静态检查与输入hash",
+      "version": "b01-design-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B01/coordination.patch",
+      "purpose": "共享backlog过期现场状态的可应用补丁，未应用",
+      "version": "b01-design-v0.1"
+    }
+  ],
+  "dependencies": [],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-B01/collect_environment.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B01/environment.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-B01/collect_sources.py; then --ids B01-S25",
+      "exit_code": 1,
+      "result": "FAIL",
+      "evidence_path": "docs/acceptance/evidence/T-B01/source-checks.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-B01/check_static.py --self-test",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B01/static-report.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git diff --check; git diff --cached --check; git apply --check --unidiff-zero docs/acceptance/evidence/T-B01/coordination.patch",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-B01/PROGRESS.md"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "Engine/Gitea/PG/Caddy version/health/persistence/backup recovery probes (W2+, no actual Compose yet)",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "E01-E15 receive/signature/final ref/scan/CI/isolation/recovery experiments",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-B01/experiments.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "A core selection; C integration/final-ref review; D isolation/security review",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-B01/review-draft.md"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "herspacefly / 张宇翔",
+      "role": "A核心选型/资源/ADR协调",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    },
+    {
+      "reviewer": "PYbCu / 林钰桐",
+      "role": "C接口/身份/最终ref",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    },
+    {
+      "reviewer": "JJLR7 / 汪梦琪",
+      "role": "D安全/隔离/实验",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "accept",
+      "reason": "T-B01 W1 设计尚无独立评审，核心版本/资源/RPO/RTO未确认；不冒签 Done。",
+      "owner": "A 协调，C/D 独立评审",
+      "unblock_action": "在本任务 PR 按 review-draft.md 对固定 SHA 记录真实决定；A03另协调核心基线。",
+      "independent_work": "W1草稿/Schema/示例/静态检查完整交接；不以等待评审停止可做部分。"
+    },
+    {
+      "scope": "integrate",
+      "reason": "后续部署锁未形成：Runner精确 tag许可未取得；镜像摘要/SBOM/目标版兼容均未验证。",
+      "owner": "B；D 复核许可/供应链",
+      "unblock_action": "后续部署前从官方发布入口取得Runner许可、校验镜像tag/架构/digest并重审公告；仍缺则不冻结/运行。",
+      "independent_work": "精确候选和官方来源已给出，A/C/D可先审设计。"
+    },
+    {
+      "scope": "integrate",
+      "reason": "未来W2运行：Docker CLI/Compose不可用，Engine/数据盘/独立节点/测试实例未验证；本轮禁止启服务。",
+      "owner": "B，A协调资源",
+      "unblock_action": "A03/A05后按development恢复工具、明确实例/独立执行节点，B04基础探针通过后再做真实实验。",
+      "independent_work": "本轮只读现场与资源估算、全入口/恢复实验设计已交付；非T-B01开发阻塞。"
+    }
+  ],
+  "collaboration": [
+    {
+      "paths": [
+        "docs/architecture/system.md",
+        "docs/onboarding/development.md",
+        "docs/acceptance/evidence/T-B01",
+        "docs/planning/ai-handoffs/T-B01"
+      ],
+      "reason_and_interface_impact": "仅W1设计输入，C/D未定项保留假设；不改共享契约/ADR/安全策略。",
+      "maintainer": "B；证据按D/A治理",
+      "implementer": "B角色AI（当前连接与提交账号herspacefly；不冒充B本人认证）",
+      "reviewer": "A/C/D pending",
+      "authorization_record": "用户本次T-B01明确写入范围与team目录职责；不是AI自行授权"
+    }
+  ],
+  "next": [
+    "A按review-draft.md协调ADR/资源/RPO/RTO，独立评审固定SHA；共享backlog状态修复仅提供coordination.patch待A应用。",
+    "C01读取URL/端口/身份与最终ref输入，D01读取扫描槽预算/实验清单；未合并稿需明确约定SHA，不当验收依赖。",
+    "B02/B04在A03/A05后补真实配置/锁/实例/隔离；Runner许可/镜像摘要未核对不进入部署；E01-E15均未运行。"
+  ]
+}

@@ -1,0 +1,205 @@
+[
+  {
+    "id": "B01-S01",
+    "url": "https://blog.gitea.com/release-of-28.3.0/",
+    "reviewed_on": "2026-11-06",
+    "finding": "2026-11-01 发布 28.3.0；修复账号关联、scope、review-trigger、工件等问题；不代表无剩余漏洞。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S02",
+    "url": "https://blog.gitea.com/release-of-28.0.0/",
+    "reviewed_on": "2026-11-06",
+    "finding": "28 系列编号和迁移变化；出口 strict 策略需显式设置，不能沿用 1.25 配置语义。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S03",
+    "url": "https://docs.gitea.com/installation/install-with-docker-rootless/",
+    "reviewed_on": "2026-11-06",
+    "finding": "滚动文档当前示例为 28.3.0-rootless；数据/config 分卷、SSH 内置 2222；不能直接切换 rootful 布局。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S04",
+    "url": "https://docs.gitea.com/installation/database-prep/",
+    "reviewed_on": "2026-11-06",
+    "finding": "滚动文档声明 PostgreSQL >=12；不是该组合的实测证明。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S05",
+    "url": "https://www.postgresql.org/support/versioning/",
+    "reviewed_on": "2026-11-06",
+    "finding": "17.11 仍支持至 2029-11-08；14 即将 EOL，不选。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S06",
+    "url": "https://www.postgresql.org/support/security/",
+    "reviewed_on": "2026-11-06",
+    "finding": "17.11 是本轮公告对照候选；部署日重新核对漏洞及修复版本。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S07",
+    "url": "https://github.com/caddyserver/caddy/releases/tag/v2.11.9",
+    "reviewed_on": "2026-11-06",
+    "finding": "2026-11-05 补丁版修复回归和安全问题，作为代理候选。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S08",
+    "url": "https://docs.docker.com/engine/release-notes/29/",
+    "reviewed_on": "2026-11-06",
+    "finding": "29.9.3 于 2026-11-03 发布并含安全修复；不以历史 29.9.2 当已就绪。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S09",
+    "url": "https://github.com/docker/compose/releases/tag/v5.7.0",
+    "reviewed_on": "2026-11-06",
+    "finding": "Compose 5.7.0 精确工具候选；本机尚不可调用。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S10",
+    "url": "https://blog.gitea.com/release-of-runner-5.0.0/",
+    "reviewed_on": "2026-11-06",
+    "finding": "Runner 5.0.0 需 Git >=2.34.1；配置变量展开和 runs-on 行为有变化。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S11",
+    "url": "https://docs.gitea.com/runner/jobs/",
+    "reviewed_on": "2026-11-06",
+    "finding": "job 默认可能访问 Docker daemon；候选禁用 job socket 路径且逐项测拒绝。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S12",
+    "url": "https://docs.gitea.com/usage/actions/token-permissions/",
+    "reviewed_on": "2026-11-06",
+    "finding": "当前 token 权限文档与 1.25 调研线不同，需按目标版重新实测，不能只相信 YAML。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S13",
+    "url": "https://docs.gitea.com/administration/config-cheat-sheet/",
+    "reviewed_on": "2026-11-06",
+    "finding": "核对 hooks、接收设置与配置键；存在配置键不证明覆盖所有写路径。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S14",
+    "url": "https://docs.gitea.com/administration/backup-and-restore/",
+    "reviewed_on": "2026-11-06",
+    "finding": "应用/数据库一致性备份及恢复指导；本轮设计停写窗口。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S15",
+    "url": "https://docs.gitea.com/administration/signing/",
+    "reviewed_on": "2026-11-06",
+    "finding": "提交签名配置指导；信任、撤销、最终候选语义待实验。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S16",
+    "url": "https://docs.gitea.com/usage/access-control/protected-branches/",
+    "reviewed_on": "2026-11-06",
+    "finding": "原生规则为候选基础，仍需全局策略及可信最终 ref 实验。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S17",
+    "url": "https://git-scm.com/docs/git-receive-pack",
+    "reviewed_on": "2026-11-06",
+    "finding": "接收 quarantine 和 refs；不把临时落盘当正式发布。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S18",
+    "url": "https://git-scm.com/docs/githooks",
+    "reviewed_on": "2026-11-06",
+    "finding": "pre-receive 可拒绝接收；post-receive 已太晚，最终竞态需额外验证。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S19",
+    "url": "https://git-scm.com/docs/git-config",
+    "reviewed_on": "2026-11-06",
+    "finding": "receive.maxInputSize 和 fsck 的目标版行为仍需实测，HTTP 限额不覆盖 SSH。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S20",
+    "url": "https://raw.githubusercontent.com/go-gitea/gitea/v28.3.0/LICENSE",
+    "reviewed_on": "2026-11-06",
+    "finding": "Gitea 顶层 MIT 许可；镜像内依赖需 B02 单独保存 SBOM/声明。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S21",
+    "url": "https://www.postgresql.org/about/licence/",
+    "reviewed_on": "2026-11-06",
+    "finding": "PostgreSQL License。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S22",
+    "url": "https://raw.githubusercontent.com/caddyserver/caddy/v2.11.9/LICENSE",
+    "reviewed_on": "2026-11-06",
+    "finding": "Caddy Apache-2.0；不额外引入插件。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S23",
+    "url": "https://gitea.com/gitea/runner/raw/tag/5.0.0/LICENSE",
+    "reviewed_on": "2026-11-06",
+    "finding": "Runner 精确 tag 许可待读取，失败时不据旧 act_runner 推断。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S24",
+    "url": "https://raw.githubusercontent.com/docker/compose/v5.7.0/LICENSE",
+    "reviewed_on": "2026-11-06",
+    "finding": "Compose Apache-2.0。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S25",
+    "url": "https://raw.githubusercontent.com/moby/moby/master/LICENSE",
+    "reviewed_on": "2026-11-06",
+    "finding": "Moby 默认分支顶层 Apache-2.0；29.9.3 精确 tag LICENSE 返回404，发行包许可仍待 B02 锁定时复核。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S26",
+    "url": "https://docs.docker.com/subscription-billing/desktop-license/",
+    "reviewed_on": "2026-11-06",
+    "finding": "Desktop 有独立订阅条款，教育用途有免费条款，不等于全校任何用途均获授权。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S27",
+    "url": "https://docs.gitea.com/administration/reverse-proxies/",
+    "reviewed_on": "2026-11-06",
+    "finding": "代理 URL/headers 基础；不假定内置限流可满足平台预算。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S28",
+    "url": "https://caddyserver.com/docs/caddyfile/directives/request_body",
+    "reviewed_on": "2026-11-06",
+    "finding": "代理 body 限额正式指令；细分账号限流另交 C 协议实现。",
+    "scope": "upstream documentation only"
+  },
+  {
+    "id": "B01-S29",
+    "url": "https://docs.gitea.com/installation/upgrade-from-gitea/",
+    "reviewed_on": "2026-11-06",
+    "finding": "升级前备份及 hook/迁移核对，不能用旧镜像直接降级新数据库。",
+    "scope": "upstream documentation only"
+  }
+]

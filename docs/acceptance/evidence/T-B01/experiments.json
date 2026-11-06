@@ -1,0 +1,424 @@
+[
+  {
+    "id": "E01",
+    "title": "首写前与故障闭锁",
+    "owner": "B/C；D 复核",
+    "security_cases": [
+      "SC-05",
+      "SC-07",
+      "SC-09"
+    ],
+    "prerequisites": [
+      "T-B02",
+      "T-B04",
+      "T-C01",
+      "T-D03"
+    ],
+    "setup": "新建公私库与不同默认分支；清空受控探针库；保存 create/seed/首 push 的时序、策略安装摘要和初始 refs。",
+    "positive": [
+      "只在受控临时实验库，确认平台策略先于首写安装后，以无害提交进行 HTTPS 和 SSH 首写，核对精确 refs。"
+    ],
+    "negative": [
+      "在首写前使薄适配缺失/不可执行/规则缺失或隔离 worker 不可达；同时竞发首写，预期全拒收且正式 refs 不变。",
+      "以普通仓库管理者尝试改 hook/规则和全局开关，预期拒绝且审计可查；不得开启普通 custom hooks 来完成探针。"
+    ],
+    "pass_criteria": "记录入口时间线、安装源/权限/摘要、原/后 refs 与退出码；任何首写窗口或可见泄漏即 FAIL，保持入口关闭。",
+    "result": "NOT_RUN",
+    "actual_result": null,
+    "evidence": []
+  },
+  {
+    "id": "E02",
+    "title": "全部写入口覆盖与禁用证据",
+    "owner": "B/C；D 交叉核验",
+    "security_cases": [
+      "SC-07",
+      "SC-09",
+      "SC-24"
+    ],
+    "prerequisites": [
+      "T-B02",
+      "T-B04",
+      "T-C01",
+      "T-D03"
+    ],
+    "setup": "按 deployment-plan 的每条 write_paths 建临时目标和无害/人造命中输入；记录目标版本路由/后台入口及身份。",
+    "positive": [
+      "逐入口验证：已实现受控路径的无害写产生预期 refs/对象；未实现路径确认关闭返回真实拒绝，不把关闭算支持。"
+    ],
+    "negative": [
+      "每条启用路径提交人造秘密/越额对象/无授权请求，检查正式 refs 与 blob/raw/archive 不可见；后台导入/镜像也须阻断。",
+      "禁用路径验证 Web/API/SSH 或后台调度不能绕过；不能只封 UI 按钮。LFS/附件/Packages 等非 Git 内容逐项保持禁用到独立策略通过。"
+    ],
+    "pass_criteria": "每入口各保存身份、请求或受审步骤、响应/退出码、refs 前后、可见性；缺一条不判全覆盖，新增路由须重开评审。",
+    "result": "NOT_RUN",
+    "actual_result": null,
+    "evidence": []
+  },
+  {
+    "id": "E03",
+    "title": "整组 refs 与全部新可达历史",
+    "owner": "B/D",
+    "security_cases": [
+      "SC-02",
+      "SC-04",
+      "SC-07",
+      "SC-08"
+    ],
+    "prerequisites": [
+      "T-B02",
+      "T-B04",
+      "T-D03",
+      "T-D08"
+    ],
+    "setup": "构造可信合成多 ref、中间提交、tag 指向 blob/tree、跨 ref 已存在对象、新分支及删除 ref 输入。",
+    "positive": [
+      "无命中历史/合法 ref 操作通过；100 MiB 等值 blob 只证明大小关通过，仍运行其他检查。"
+    ],
+    "negative": [
+      "同 push 两个 ref：一个安全一个命中，即使客户端不传 --atomic 也须由 pre-receive 拒绝整组。",
+      "先加再删秘密、annotated/lightweight tag、跨 ref 新引入旧对象均要检出；>100 MiB 拒绝。",
+      "畸形 pack、断连、非快进、禁止删除须拒；删除 ref 的零 OID 不作待扫描提交。"
+    ],
+    "pass_criteria": "记录 refs 整组 old/new、新可达对象清单摘要和规则/返回码；任一违规 ref 发布即 FAIL；不把其他故障事务性推断为天然原子。",
+    "result": "NOT_RUN",
+    "actual_result": null,
+    "evidence": []
+  },
+  {
+    "id": "E04",
+    "title": "HTTP/SSH 接收前资源预算",
+    "owner": "B/D",
+    "security_cases": [
+      "SC-03",
+      "SC-08",
+      "SC-36"
+    ],
+    "prerequisites": [
+      "T-B02",
+      "T-B04",
+      "T-D03",
+      "T-D08"
+    ],
+    "setup": "仅限隔离临时盘与项目合成 pack，预先设 CPU/内存/磁盘/时长硬限额；两种协议各跑边界。",
+    "positive": [
+      "预算内 1/2 个并发无害请求获得可复核结果；记录接收整体/扫描分段时延与峰值，不能把排队时间隐去。"
+    ],
+    "negative": [
+      "blob 104857600/104857601，解压 512 MiB±1、对象 50000±1、pack 128 MiB±1、账号并发 2/3、全局 4/5 各跑边界；超量应拒或受限排队且不发布。",
+      "慢上传、压缩比例大、quarantine 近额、10s 扫描超时、20s 进程超时、worker 离线必须拒；退出后残留受限并清理。"
+    ],
+    "pass_criteria": "平台盘/临时盘不耗尽、受限账户无法拖垮其他库、任一超额不转 PASS；冻结阈值需独立评审，达不到时拒/延期而非跳扫。",
+    "result": "NOT_RUN",
+    "actual_result": null,
+    "evidence": []
+  },
+  {
+    "id": "E05",
+    "title": "保护分支与合并方式 allowlist",
+    "owner": "B/C",
+    "security_cases": [
+      "SC-01",
+      "SC-06",
+      "SC-24"
+    ],
+    "prerequisites": [
+      "T-B03",
+      "T-C07",
+      "T-C08"
+    ],
+    "setup": "临时库设置受保护分支；匿名/只读/写入/仓库管理/独立合并机器人分开，保留平台运维信任边界。",
+    "positive": [
+      "仅可信合并机器人在全部门禁满足时 Squash 到精确候选。"
+    ],
+    "negative": [
+      "普通/仓库管理者直推、force、删分支、改规则或白名单、Web/API Merge/Rebase/auto-merge 旁路应拒。",
+      "未经授权身份不能写可信结果/修改全局策略；仓库管理员选项不得解除平台策略。"
+    ],
+    "pass_criteria": "核对真实配置、API/Git 拒绝和实际 ref；只支持 Squash，其他方式研究限独立库，不能靠 UI 隐藏当禁用。",
+    "result": "NOT_RUN",
+    "actual_result": null,
+    "evidence": []
+  },
+  {
+    "id": "E06",
+    "title": "提交签名及信任撤销",
+    "owner": "B/C/D",
+    "security_cases": [
+      "SC-06",
+      "SC-24",
+      "SC-25"
+    ],
+    "prerequisites": [
+      "T-B03",
+      "T-C07",
+      "T-C08"
+    ],
+    "setup": "生成仅测试用途的签名身份和信任/撤销表；核对服务端合并签名及头/最终提交策略。",
+    "positive": [
+      "受信身份的有效签名候选和服务端 Squash 签名，父关系/线性图/最终 tree 与许可一致。"
+    ],
+    "negative": [
+      "无签名、未知签名者、篡改、过期/撤销身份、换签名密钥、API/Web 合并签名缺失均拒。",
+      "只改 author/email 或出现 verified badge 不视为现实身份或项目信任证据。"
+    ],
+    "pass_criteria": "保存脱敏 signer fingerprint、有效期/撤销版本、验证退出码和最终图；无法验证撤销则加确定性控制或阻断，不继承 badge。",
+    "result": "NOT_RUN",
+    "actual_result": null,
+    "evidence": []
+  },
+  {
+    "id": "E07",
+    "title": "状态来源与必需结果反伪造",
+    "owner": "C；B/D 协作",
+    "security_cases": [
+      "SC-18",
+      "SC-19",
+      "SC-20",
+      "SC-26",
+      "SC-34"
+    ],
+    "prerequisites": [
+      "T-C07",
+      "T-C04",
+      "T-D05",
+      "T-D08"
+    ],
+    "setup": "真实生产者/普通写入者/job 身份分开；结果绑定 instance/repo/head/base/tree/policy/tool/rule/intelligence。",
+    "positive": [
+      "可信生产者提交完整、未过期且精确匹配候选的成功结果后，控制器方可进入审批判定。"
+    ],
+    "negative": [
+      "普通写入者上报同名 luojia/security 或 luojia/ci 成功、伪造 worker 报告/篡改 producer、删除 workflow、空 job 均不能授权。",
+      "缺失/失败/pending/skipped/过期/缺覆盖/不支持生态/情报过期均不得被转为清洁成功。"
+    ],
+    "pass_criteria": "原生绿色只作显示；可信台账拒绝原因/来源和许可签发审计必须可查；结果真实性先于风险/例外判定。",
+    "result": "NOT_RUN",
+    "actual_result": null,
+    "evidence": []
+  },
+  {
+    "id": "E08",
+    "title": "最终 ref 竞态与一次性许可",
+    "owner": "C/B",
+    "security_cases": [
+      "SC-21",
+      "SC-22",
+      "SC-23",
+      "SC-24",
+      "SC-27"
+    ],
+    "prerequisites": [
+      "T-C07",
+      "T-B08",
+      "T-C08"
+    ],
+    "setup": "对准 old ref、head/base、候选 tree/父关系、策略及 nonce；在验证后最终更新前布置受审并发屏障。",
+    "positive": [
+      "相同绑定下，一次性 60s 内许可完成精确 Squash，至少一名非作者有效批准且事项全解决。"
+    ],
+    "negative": [
+      "在 pre-receive 检查后、真正更新 ref 前并发更改 base/head/ref 或撤销许可；核对最终 CAS/事务拒绝，不允许仅靠事后回滚。",
+      "重放 nonce、到期边界、未知时钟、候选或规则/情报变化、自批/旧审批、未解决事项都拒。"
+    ],
+    "pass_criteria": "保存屏障事件时序/原子更新原语证据/old-new refs/许可消费审计；仅签许可或 hook 读取旧值不足以通过，正式扩展不能保证则 BLOCKED。",
+    "result": "NOT_RUN",
+    "actual_result": null,
+    "evidence": []
+  },
+  {
+    "id": "E09",
+    "title": "hook 重同步和升级后闭锁",
+    "owner": "B/C/D",
+    "security_cases": [
+      "SC-05",
+      "SC-07",
+      "SC-09"
+    ],
+    "prerequisites": [
+      "T-B02",
+      "T-B04",
+      "T-C07"
+    ],
+    "setup": "仅恢复克隆；记录 Gitea 必要 hooks 与平台薄适配原始摘要/拥有者/权限，禁止覆盖原生 hook。",
+    "positive": [
+      "按目标版本正式管理入口重同步 hooks 后，平台策略能受控重装并重跑 E01/E02/E03/E05/E08。"
+    ],
+    "negative": [
+      "重同步/升级/恢复缺失策略时主动尝试首写和已存库写入，应保持关闭；普通库管理员不能借重同步安装脚本。"
+    ],
+    "pass_criteria": "保存升级前后版本/config/目录摘要和反例；重装成功前无写窗口，若做不到则不开放平台写入并提 ADR。",
+    "result": "NOT_RUN",
+    "actual_result": null,
+    "evidence": []
+  },
+  {
+    "id": "E10",
+    "title": "基础执行隔离",
+    "owner": "B；D 独立复核",
+    "security_cases": [
+      "SC-28",
+      "SC-29",
+      "SC-32"
+    ],
+    "prerequisites": [
+      "T-B02",
+      "T-B04"
+    ],
+    "setup": "独立节点/每作业一次性 VM、出口白名单和限额先配置；只运行项目受审不含仓库代码的探针。",
+    "positive": [
+      "限定快照下载与结果回传通道可达，VM 到期销毁，干净新 VM 无前次标记；资源硬限额可观测。"
+    ],
+    "negative": [
+      "平台 DB/管理网/备份、宿主 socket、privileged/host network/任意挂载、元数据地址、其他库/作业和任意公网全部拒绝。",
+      "模拟 CPU/内存/磁盘/超时上限触发，任务失败且销毁；daemon/job 代理即使文档默认提供也必须不可用。"
+    ],
+    "pass_criteria": "基础 AC-ISO 未通过不启动 CI 或扫描；容器分网/配置字段存在不算隔离证据，记录网络规则和真实拒绝。",
+    "result": "NOT_RUN",
+    "actual_result": null,
+    "evidence": []
+  },
+  {
+    "id": "E11",
+    "title": "一致备份与空白恢复",
+    "owner": "B；C/D 核对",
+    "security_cases": [
+      "SC-09",
+      "SC-27",
+      "SC-34",
+      "SC-43"
+    ],
+    "prerequisites": [
+      "T-A06",
+      "T-B08"
+    ],
+    "setup": "受控公私库和合成 DB/附件/限制状态；记录停写屏障和全量 checkpoint、refs/ACL/PR 摘要，不使用真实数据。",
+    "positive": [
+      "整组加密备份读回校验并恢复到空白隔离目标，数据/ACL/PR/策略一致；实测 RPO≤24h、RTO≤120min，含恢复验证。"
+    ],
+    "negative": [
+      "缺卷/缺钥/截断备份/跨 checkpoint/篡改摘要应失败；恢复旧报告/许可/规则过期不得重新开放写入。",
+      "恢复节点邮件/Webhook/模型/执行出口断开；无权用户/样例秘密写入被拒；部分恢复不记成功。"
+    ],
+    "pass_criteria": "记录时间和恢复清单及正反例；gitea dump 或压缩包存在不证明一致恢复；升级回退必须整组旧备份，不能降镜像配新 DB。",
+    "result": "NOT_RUN",
+    "actual_result": null,
+    "evidence": []
+  },
+  {
+    "id": "E12",
+    "title": "可信配置与凭据生命周期",
+    "owner": "B/C/D",
+    "security_cases": [
+      "SC-01",
+      "SC-05",
+      "SC-34",
+      "SC-35"
+    ],
+    "prerequisites": [
+      "T-B02",
+      "T-C01"
+    ],
+    "setup": "每组件独立服务身份，凭据文件位置/权限可核验，不输出真实值；备份钥与加密数据分离。",
+    "positive": [
+      "最小服务角色正常完成获准操作；轮换后新身份有效，旧材料撤销；安全配置只读授权正确。"
+    ],
+    "negative": [
+      "普通/job 身份读取注册/签名/备份钥、跨库查数据或修改策略被拒；伪 forwarded 身份头不能越权。",
+      "OAuth/Webhook 密钥错误或重放不得触发任务；DB/授权源不可达时不降级相信缓存。"
+    ],
+    "pass_criteria": "只存身份标识/权限/脱敏错误，扫描待提交差异无密钥；恢复旧密钥时同时验证当前撤销边界。",
+    "result": "NOT_RUN",
+    "actual_result": null,
+    "evidence": []
+  },
+  {
+    "id": "E13",
+    "title": "Runner/工作流与 job token",
+    "owner": "B/C；D 复核",
+    "security_cases": [
+      "SC-18",
+      "SC-20",
+      "SC-28",
+      "SC-30",
+      "SC-31",
+      "SC-32",
+      "SC-33"
+    ],
+    "prerequisites": [
+      "T-B04",
+      "T-B03",
+      "T-B05",
+      "T-C02"
+    ],
+    "setup": "Runner 5.0.0 对接候选 Gitea；Git版本、runs-on、变量展开/证书核验；受审固定 SHA 成功与故意失败 workflow。",
+    "positive": [
+      "已批准无害 job 报告真实 SHA 和退出码；成功/故意失败正确区分，控制器与 job 身份分离。"
+    ],
+    "negative": [
+      "fork/初次贡献者无 secrets 或 status 写能力；取消/重跑/审批不能静默提权；测试实际 token API 权限，不仅 YAML。",
+      "作业镜像/action tag 变化、离线/超时、非法 label/privileged/socket/volume、跨池缓存/工件伪造均不能变绿；任务后销毁。"
+    ],
+    "pass_criteria": "若默认 job token 过宽，保持该路径关闭并用无写 token 路径另评审；官方新增权限字段不算真实越权反例通过。",
+    "result": "NOT_RUN",
+    "actual_result": null,
+    "evidence": []
+  },
+  {
+    "id": "E14",
+    "title": "支持范围/情报与资源耦合",
+    "owner": "D；B/C 输入",
+    "security_cases": [
+      "SC-10",
+      "SC-15",
+      "SC-16",
+      "SC-26"
+    ],
+    "prerequisites": [
+      "T-D01",
+      "T-D03",
+      "T-B04",
+      "T-C04"
+    ],
+    "setup": "由 D 提供固定工具/规则/情报及无害数据，测同步 secret 槽、异步扫描槽和 CI 槽并发，不跑仓库安装钩子。",
+    "positive": [
+      "支持生态的固定版本清单可解析，安全阴性与人造阳性分别给出预期；平台内存/临时盘在预算内。"
+    ],
+    "negative": [
+      "未知生态、未锁版本、情报≥48h、报告≥24h或绑定变化、规则缺失/工具失败应阻必需门禁。",
+      "扫描槽不足使接收 10s 预算耗尽时拒绝，不自动越区执行或外发模型、私有包元数据。"
+    ],
+    "pass_criteria": "按工具/生态/版本分别记录覆盖，合成样例不是平台通过；预算不满足交回资源/排期评审，不能放宽阈值凑通过。",
+    "result": "NOT_RUN",
+    "actual_result": null,
+    "evidence": []
+  },
+  {
+    "id": "E15",
+    "title": "目标版迁移与网络策略复验",
+    "owner": "B/C/D",
+    "security_cases": [
+      "SC-30",
+      "SC-34",
+      "SC-35",
+      "SC-36"
+    ],
+    "prerequisites": [
+      "T-B02",
+      "T-B04",
+      "T-C02"
+    ],
+    "setup": "读取 28.0→28.3 与 Runner 5.0 公告，冻结配置导出、代理 URL/信任头、TLS/SSH 与许可证清单。",
+    "positive": [
+      "获准 HTTPS/SSH/内部 OAuth/Webhook 流程与受限出站成功，正确客户端 CA 链；DB 不发布宿主端口。"
+    ],
+    "negative": [
+      "伪造 Host/Forwarded、SSRF 私网/元数据、旧 allowlist/lax 语义、public-only/只读 token 越权、归档写入、review-trigger 提权皆拒。",
+      "过期证书/未知 CA/不可达上游不以关闭 TLS 校验绕过；Caddy 2019/PG5432/内部8000 从外部不可达。"
+    ],
+    "pass_criteria": "记录精确版本/补丁、真实请求/响应与网络边界；仅兼容文档或命令版本通过不等于 Engine/应用通过。",
+    "result": "NOT_RUN",
+    "actual_result": null,
+    "evidence": []
+  }
+]

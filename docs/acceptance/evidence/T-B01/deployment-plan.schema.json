@@ -1,0 +1,425 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "design_version": {
+      "const": "b01-design-v0.1"
+    },
+    "stage": {
+      "const": "W1"
+    },
+    "checked_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "decision": {
+      "const": "proposed"
+    },
+    "components": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "enum": [
+              "gitea",
+              "postgresql",
+              "proxy",
+              "engine",
+              "compose",
+              "runner"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+(?:\\.\\d+)?$"
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^B01-S[0-9]{2}$"
+            }
+          },
+          "runtime_result": {
+            "const": "NOT_RUN"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "image",
+          "digest",
+          "license",
+          "sources",
+          "runtime_result"
+        ]
+      }
+    },
+    "resources": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "zone": {
+            "enum": [
+              "platform",
+              "execution",
+              "backup"
+            ]
+          },
+          "vcpu": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "memory_mib": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "disk_gib": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "zone",
+          "vcpu",
+          "memory_mib",
+          "disk_gib"
+        ]
+      }
+    },
+    "isolation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "separate_execution_node": {
+          "const": true
+        },
+        "per_job_vm": {
+          "const": true
+        },
+        "platform_socket": {
+          "const": false
+        },
+        "job_socket": {
+          "const": false
+        },
+        "privileged_jobs": {
+          "const": false
+        },
+        "platform_db_reachable": {
+          "const": false
+        },
+        "metadata_reachable": {
+          "const": false
+        },
+        "shared_cache": {
+          "const": false
+        }
+      },
+      "required": [
+        "separate_execution_node",
+        "per_job_vm",
+        "platform_socket",
+        "job_socket",
+        "privileged_jobs",
+        "platform_db_reachable",
+        "metadata_reachable",
+        "shared_cache"
+      ]
+    },
+    "receive_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_blob_bytes": {
+          "const": 104857600
+        },
+        "max_expanded_bytes": {
+          "const": 536870912
+        },
+        "max_objects": {
+          "const": 50000
+        },
+        "scan_seconds": {
+          "const": 10
+        },
+        "per_account_concurrency": {
+          "const": 2
+        },
+        "proposed_pack_bytes": {
+          "const": 134217728
+        },
+        "proposed_quarantine_bytes": {
+          "const": 2147483648
+        },
+        "proposed_global_concurrency": {
+          "const": 4
+        }
+      },
+      "required": [
+        "max_blob_bytes",
+        "max_expanded_bytes",
+        "max_objects",
+        "scan_seconds",
+        "per_account_concurrency",
+        "proposed_pack_bytes",
+        "proposed_quarantine_bytes",
+        "proposed_global_concurrency"
+      ]
+    },
+    "backup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rpo_hours": {
+          "const": 24
+        },
+        "rto_minutes": {
+          "const": 120
+        },
+        "retention_days": {
+          "const": 30
+        },
+        "quiesce_all_writers": {
+          "const": true
+        },
+        "coherent_checkpoint": {
+          "const": true
+        },
+        "encrypted": {
+          "const": true
+        },
+        "independent_target": {
+          "const": true
+        },
+        "restore_result": {
+          "const": "NOT_RUN"
+        }
+      },
+      "required": [
+        "rpo_hours",
+        "rto_minutes",
+        "retention_days",
+        "quiesce_all_writers",
+        "coherent_checkpoint",
+        "encrypted",
+        "independent_target",
+        "restore_result"
+      ]
+    },
+    "write_paths": {
+      "type": "array",
+      "minItems": 21,
+      "maxItems": 21,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "enum": [
+              "http_push",
+              "ssh_push",
+              "push_to_create",
+              "repository_seed",
+              "web_editor",
+              "web_upload",
+              "api_contents",
+              "api_git_objects",
+              "api_diffpatch",
+              "merge_squash",
+              "merge_other",
+              "import",
+              "mirror",
+              "fork",
+              "template",
+              "wiki",
+              "lfs",
+              "attachments",
+              "release_assets",
+              "packages",
+              "restore"
+            ]
+          },
+          "state": {
+            "const": "disabled_pending_probe"
+          },
+          "experiment": {
+            "const": "E02"
+          }
+        },
+        "required": [
+          "name",
+          "state",
+          "experiment"
+        ]
+      }
+    },
+    "experiments_path": {
+      "const": "docs/acceptance/evidence/T-B01/experiments.json"
+    },
+    "runtime_results": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "platform": {
+          "const": "NOT_RUN"
+        },
+        "receive": {
+          "const": "NOT_RUN"
+        },
+        "scan": {
+          "const": "NOT_RUN"
+        },
+        "ci": {
+          "const": "NOT_RUN"
+        },
+        "isolation": {
+          "const": "NOT_RUN"
+        },
+        "recovery": {
+          "const": "NOT_RUN"
+        },
+        "model": {
+          "const": "NOT_RUN"
+        }
+      },
+      "required": [
+        "platform",
+        "receive",
+        "scan",
+        "ci",
+        "isolation",
+        "recovery",
+        "model"
+      ]
+    }
+  },
+  "required": [
+    "design_version",
+    "stage",
+    "checked_on",
+    "decision",
+    "components",
+    "resources",
+    "isolation",
+    "receive_budget",
+    "backup",
+    "write_paths",
+    "experiments_path",
+    "runtime_results"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "T-B01 W1 deployment design draft (not executable policy)",
+  "$defs": {
+    "experiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^E[0-9]{2}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "security_cases": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^SC-[0-9]{2}$"
+          }
+        },
+        "prerequisites": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "setup": {
+          "type": "string",
+          "minLength": 1
+        },
+        "positive": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "negative": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "pass_criteria": {
+          "type": "string",
+          "minLength": 1
+        },
+        "result": {
+          "const": "NOT_RUN"
+        },
+        "actual_result": {
+          "type": "null"
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "owner",
+        "security_cases",
+        "prerequisites",
+        "setup",
+        "positive",
+        "negative",
+        "pass_criteria",
+        "result",
+        "actual_result",
+        "evidence"
+      ]
+    }
+  }
+}
