@@ -1,17 +1,15 @@
 {
-  "checked_at": "2026-11-06T13:09:12.719035+08:00",
+  "checked_at": "2026-11-06T13:38:25.789914+08:00",
   "scope": "W1 static only; synthetic rejection tests are not runtime or protocol-double acceptance",
   "result": "PASS",
   "failures": [],
   "source_availability": {
-    "fetched": 28,
+    "fetched": 29,
     "total": 29,
-    "unresolved": [
-      "B01-S23"
-    ],
+    "unresolved": [],
     "scope": "availability only; unresolved license blocks deployment lock, not W1 draft structure"
   },
-  "relative_links": 40,
+  "relative_links": 137,
   "negative_cases": [
     "missing_component",
     "duplicate_component",
@@ -47,7 +45,13 @@
     "fake_done",
     "fake_integration_ready",
     "fake_review_approval",
-    "artifact_outside_repo"
+    "artifact_outside_repo",
+    "owner_confirmation_wrong_commit",
+    "owner_confirmation_without_record",
+    "owner_confirmation_wrong_role",
+    "done_without_w1_acceptance",
+    "done_with_failed_source_check",
+    "runtime_fake_deployment"
   ],
   "positive_cases": [
     "schema-valid draft",
@@ -56,21 +60,24 @@
     "truthful W1 handoff"
   ],
   "input_sha256": {
-    "docs/architecture/system.md": "7b707b81fd9169699189d789e2aaf9d4f9888341e105efc1ec1501d2218b4589",
-    "docs/onboarding/development.md": "6d09523b6fcb0f08b4018888b02ff2f4f90239811853181adfc83a603027329e",
-    "docs/acceptance/evidence/T-B01/README.md": "92dcc5dad8e3071fdd64477c0187dccb58f9976d6fb19316fcde0785568eac73",
-    "docs/acceptance/evidence/T-B01/review-draft.md": "822654e8f43436487069ba5ac6f096f59937d4d5088094fc7a0d0e665fd231a0",
-    "docs/planning/ai-handoffs/T-B01/BLOCKED.md": "d650c6edf8c9f35212c6daa98a75470078ee1a927cc9e1a8f1aeba12e8f8c351",
-    "docs/planning/ai-handoffs/T-B01/PROGRESS.md": "12a3d3f1fe7c6bf98fef20933cad4e89d2da74063bb2da767d3bd95dc1f32599",
-    "docs/acceptance/evidence/T-B01/deployment-plan.example.json": "26281e3df05d7ad15bb518a17d9ff098aa58bf790a88c9d7cb8f272b2a6156fc",
+    "docs/architecture/system.md": "4e6f2dc82ed93f642bad5f02c2dde1fc7705e40d33db8f82fcd5fd6af276b2f8",
+    "docs/onboarding/development.md": "b0f8e4b20e327ae3cd02c7aa301089b14e193e7a5640ca4079cd68e97f3ebe8c",
+    "docs/planning/backlog.md": "2b134d073c7d0bc685f7df3d0fd68a4fdeec265897c97d52480dbc8724e9564c",
+    "docs/planning/task-execution.md": "a96ab972afdc010e22d32f2088601fb7d9af2fd5b02d383274cdfc1daaf3b719",
+    "docs/acceptance/evidence/T-B01/README.md": "f5faa8ca69e0c09caed7ecc296611f3ca4018f54d27f7fd20968f109de57272c",
+    "docs/acceptance/evidence/T-B01/review-draft.md": "51cceb59db5296948080fe548f964f0b94b76f3d5dfbdaf2cd1658b53f8dfe04",
+    "docs/acceptance/evidence/T-B01/user-confirmation.md": "a3cee87913463e14b0ef5a555aee0b60f52ba3f253ec66058fb6e2fd75b30dcd",
+    "docs/planning/ai-handoffs/T-B01/BLOCKED.md": "0c3f0f64c6d6b1f8280cffb04f4df378f9024ee8a3fc2ae79b8c840cb486aa44",
+    "docs/planning/ai-handoffs/T-B01/PROGRESS.md": "4ce589e76996b114b28ca083dce60a0d84eec4d11d1c516465db5de54b5c60b2",
+    "docs/acceptance/evidence/T-B01/deployment-plan.example.json": "35679256b5f52ac3dfe68bea17da1215d2d6ab8109e894804256f30f15d31ec3",
     "docs/acceptance/evidence/T-B01/deployment-plan.schema.json": "12c03a14764523ff4ddd73d78676723d52c440586119f25376db5deded2775fb",
-    "docs/acceptance/evidence/T-B01/environment.json": "d2c7283053500f12a87a51577ddb9fa0a18dfb26fee68c22d5ea5765e01aeacc",
+    "docs/acceptance/evidence/T-B01/environment.json": "0922b61b03ec7bb31f8004d18ea6e9b3e8657dffeb0bba53d39b1a21b58f661d",
     "docs/acceptance/evidence/T-B01/experiments.json": "f087988ba3b11ad80442f9ff253696850a0ad6abef459823022b0c33b471bd3f",
-    "docs/acceptance/evidence/T-B01/source-checks.json": "1ccfe8c3912dd8642458e08fc1bee6ace60b3f863d74d35598193769bbbefb74",
-    "docs/acceptance/evidence/T-B01/sources.json": "a339cd101e511fc04f5a66e0f66bcc78bb7a797bfdbd7d9bafb801beb7885711",
-    "docs/acceptance/evidence/T-B01/check_static.py": "1b9a75c9b8b18ee8725430016b91f91f997d07d65ab17ce08461e4ecfb87bb2c",
-    "docs/acceptance/evidence/T-B01/collect_environment.py": "4eac2d465dfd4268da099ad37876072e31244d135e464baa951dcbea7ff05f14",
+    "docs/acceptance/evidence/T-B01/source-checks.json": "f62e231cb092b81694364e5d9d2f45ab871cf6037636d82b05dde9007f794be6",
+    "docs/acceptance/evidence/T-B01/sources.json": "a65dc34cc4402cfd30007a2e9fe631c298b6f4aa10ae1115916d12392d05c6d4",
+    "docs/acceptance/evidence/T-B01/check_static.py": "3e3b75ba3f708e840344821c6b7a3e84aa6eee60bbc95f2ab3b8f559e2673bb8",
+    "docs/acceptance/evidence/T-B01/collect_environment.py": "3491bf0c00fab0dbf3a3ef6064e8a91d2701f373bf7e89fc382dd68e3295f5ee",
     "docs/acceptance/evidence/T-B01/collect_sources.py": "09442967c47ea1461349a1f44dd6c7c6b2af7c6ac7bb5876a8445c40693af2d7",
-    "docs/planning/ai-handoffs/T-B01/handoff.json": "14df78a18c6428746297ccaef6ca9caf51b1555829987e82485844ba9a875049"
+    "docs/planning/ai-handoffs/T-B01/handoff.json": "a1d2cf573db5afe0b36d7a94112b7d8999305bf8d28ef254d240d9f1bc0fa63e"
   }
 }

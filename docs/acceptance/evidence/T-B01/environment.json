@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-11-06T12:57:05.768498+08:00",
+  "checked_at": "2026-11-06T13:31:29.908624+08:00",
   "scope": "local WSL observation only; not a deployment or isolation acceptance",
   "checks": [
     {
@@ -34,7 +34,7 @@
         "-m"
       ],
       "exit_code": 0,
-      "stdout": "total        used        free      shared  buff/cache   available\nMem:            7802        1704        3686           3        2583        6097\nSwap:           2048           0        2048",
+      "stdout": "total        used        free      shared  buff/cache   available\nMem:            7802        2234        4971          49         819        5568\nSwap:           2048           0        2048",
       "stderr": ""
     },
     {
@@ -45,7 +45,7 @@
         "/mnt/c"
       ],
       "exit_code": 0,
-      "stdout": "Filesystem         1B-blocks         Used     Available Use% Mounted on\n/dev/sdd       1081101176832  15613218816 1010495602688   2% /\nC:\\             322129391616 206326697984  115802693632  65% /mnt/c",
+      "stdout": "Filesystem         1B-blocks         Used     Available Use% Mounted on\n/dev/sdd       1081101176832  15615537152 1010493284352   2% /\nC:\\             322129391616 206830301184  115299090432  65% /mnt/c",
       "stderr": ""
     },
     {
@@ -71,8 +71,8 @@
         "docker",
         "--version"
       ],
-      "exit_code": 1,
-      "stdout": "The command 'docker' could not be found in this WSL 2 distro.\nWe recommend to activate the WSL integration in Docker Desktop settings.\n\nFor details about using Docker Desktop with WSL 2, visit:\n\nhttps://docs.docker.com/go/wsl2/",
+      "exit_code": 0,
+      "stdout": "Docker version 29.9.2, build a82e528",
       "stderr": ""
     },
     {
@@ -81,8 +81,8 @@
         "compose",
         "version"
       ],
-      "exit_code": 1,
-      "stdout": "The command 'docker' could not be found in this WSL 2 distro.\nWe recommend to activate the WSL integration in Docker Desktop settings.\n\nFor details about using Docker Desktop with WSL 2, visit:\n\nhttps://docs.docker.com/go/wsl2/",
+      "exit_code": 0,
+      "stdout": "Docker Compose version v5.6.1",
       "stderr": ""
     },
     {
@@ -96,6 +96,17 @@
       "exit_code": 0,
       "stdout": ".env\n.local/example\nsecrets/example",
       "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "version",
+        "--format",
+        "{{json .}}"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"Client\":{\"Version\":\"29.9.2\",\"ApiVersion\":\"1.56\",\"DefaultAPIVersion\":\"1.56\",\"GitCommit\":\"a82e528\",\"GoVersion\":\"go1.26.10\",\"Os\":\"linux\",\"Arch\":\"amd64\",\"BuildTime\":\"Tue Oct 20 18:44:02 2026\",\"Context\":\"default\"},\"Server\":{\"Platform\":{\"Name\":\"Docker Desktop 4.97.0 (244584)\"},\"Version\":\"29.9.2\",\"ApiVersion\":\"1.56\",\"MinAPIVersion\":\"1.40\",\"Os\":\"linux\",\"Arch\":\"amd64\",\"Components\":[{\"Name\":\"Engine\",\"Version\":\"29.9.2\",\"Details\":{\"ApiVersion\":\"1.56\",\"Arch\":\"amd64\",\"BuildTime\":\"Tue Oct 20 18:45:02 2026\",\"Experimental\":\"false\",\"GitCommit\":\"0367cbe\",\"GoVersion\":\"go1.26.10\",\"KernelVersion\":\"6.18.33.2-microsoft-standard-WSL2\",\"MinAPIVersion\":\"1.40\",\"Module\":\"github.com/moby/moby/v2\",\"ModuleVersion\":\"v2.0.0+unknown\",\"Os\":\"linux\"}},{\"Name\":\"containerd\",\"Version\":\"v2.4.2\",\"Details\":{\"GitCommit\":\"b7a25261e029d68978bbf290df0a62fc819b3c51\"}},{\"Name\":\"runc\",\"Version\":\"1.5.2\",\"Details\":{\"GitCommit\":\"v1.5.2-0-g29dd3dc2\"}},{\"Name\":\"docker-init\",\"Version\":\"0.19.0\",\"Details\":{\"GitCommit\":\"de40ad0\"}}],\"GitCommit\":\"0367cbe\",\"GoVersion\":\"go1.26.10\",\"KernelVersion\":\"6.18.33.2-microsoft-standard-WSL2\",\"BuildTime\":\"2026-10-20T18:45:02.000000000+00:00\"}}",
+      "stderr": ""
     }
   ],
   "tcp_listen_addresses": [
@@ -107,9 +118,127 @@
   ],
   "windows_physical_disk": "NOT_RUN: /mnt/c reports filesystem capacity, not device mapping",
   "docker_data_disk": "NOT_RUN",
-  "engine": "NOT_RUN",
+  "engine": "PASS",
   "independent_execution_node": "NOT_RUN",
+  "containers": "NOT_RUN",
   "installations": "NONE",
   "services_started": "NONE",
-  "model_calls": "NONE"
+  "model_calls": "NONE",
+  "previous_snapshots": [
+    {
+      "checked_at": "2026-11-06T12:57:05.768498+08:00",
+      "scope": "local WSL observation only; not a deployment or isolation acceptance",
+      "checks": [
+        {
+          "command": [
+            "uname",
+            "-srmo"
+          ],
+          "exit_code": 0,
+          "stdout": "Linux 6.18.33.2-microsoft-standard-WSL2 x86_64 GNU/Linux",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "cat",
+            "/etc/os-release"
+          ],
+          "exit_code": 0,
+          "stdout": "PRETTY_NAME=\"Ubuntu 24.04.4 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.4 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "nproc"
+          ],
+          "exit_code": 0,
+          "stdout": "12",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "free",
+            "-m"
+          ],
+          "exit_code": 0,
+          "stdout": "total        used        free      shared  buff/cache   available\nMem:            7802        1704        3686           3        2583        6097\nSwap:           2048           0        2048",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "df",
+            "-B1",
+            ".",
+            "/mnt/c"
+          ],
+          "exit_code": 0,
+          "stdout": "Filesystem         1B-blocks         Used     Available Use% Mounted on\n/dev/sdd       1081101176832  15613218816 1010495602688   2% /\nC:\\             322129391616 206326697984  115802693632  65% /mnt/c",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "git",
+            "--version"
+          ],
+          "exit_code": 0,
+          "stdout": "git version 2.43.0",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "python3",
+            "--version"
+          ],
+          "exit_code": 0,
+          "stdout": "Python 3.12.3",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "docker",
+            "--version"
+          ],
+          "exit_code": 1,
+          "stdout": "The command 'docker' could not be found in this WSL 2 distro.\nWe recommend to activate the WSL integration in Docker Desktop settings.\n\nFor details about using Docker Desktop with WSL 2, visit:\n\nhttps://docs.docker.com/go/wsl2/",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "docker",
+            "compose",
+            "version"
+          ],
+          "exit_code": 1,
+          "stdout": "The command 'docker' could not be found in this WSL 2 distro.\nWe recommend to activate the WSL integration in Docker Desktop settings.\n\nFor details about using Docker Desktop with WSL 2, visit:\n\nhttps://docs.docker.com/go/wsl2/",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "git",
+            "check-ignore",
+            ".env",
+            ".local/example",
+            "secrets/example"
+          ],
+          "exit_code": 0,
+          "stdout": ".env\n.local/example\nsecrets/example",
+          "stderr": ""
+        }
+      ],
+      "tcp_listen_addresses": [
+        "127.0.0.1:36823",
+        "10.255.255.254:53",
+        "127.0.0.1:43647",
+        "127.0.0.54:53",
+        "127.0.0.53%lo:53"
+      ],
+      "windows_physical_disk": "NOT_RUN: /mnt/c reports filesystem capacity, not device mapping",
+      "docker_data_disk": "NOT_RUN",
+      "engine": "NOT_RUN",
+      "independent_execution_node": "NOT_RUN",
+      "installations": "NONE",
+      "services_started": "NONE",
+      "model_calls": "NONE"
+    }
+  ]
 }

@@ -107,14 +107,22 @@
     "id": "B01-S09",
     "url": "https://github.com/docker/compose/releases/tag/v5.7.0",
     "reviewed_on": "2026-11-06",
-    "finding": "Compose 5.7.0 精确工具候选；本机尚不可调用。",
+    "finding": "Compose 5.7.0 精确工具候选；本机已可调用的是 v5.6.1，不能据此证明候选版本已验证。",
     "scope": "upstream documentation only",
-    "fetched_at": "2026-11-06T12:57:50.928665+08:00",
+    "fetched_at": "2026-11-06T13:31:29.968697+08:00",
     "http_status": 200,
     "final_url": "https://github.com/docker/compose/releases/tag/v5.7.0",
-    "response_sha256": "78167f7c223237b9961587d400e39b80204fa85691735918954003ce7562e9ce",
+    "response_sha256": "8c6bf8286ec0ef0c3cf3fb5550ff6443df712db4bdd230e3cc695ac200fec1b7",
     "title": "Release v5.7.0 · docker/compose · GitHub",
-    "fetch_result": "FETCHED"
+    "fetch_result": "FETCHED",
+    "previous_attempts": [
+      {
+        "url": "https://github.com/docker/compose/releases/tag/v5.7.0",
+        "fetched_at": "2026-11-06T12:57:50.928665+08:00",
+        "fetch_result": "FETCHED",
+        "http_status": 200
+      }
+    ]
   },
   {
     "id": "B01-S10",
@@ -287,14 +295,25 @@
   },
   {
     "id": "B01-S23",
-    "url": "https://gitea.com/gitea/runner/raw/tag/5.0.0/LICENSE",
+    "url": "https://gitea.com/gitea/runner/raw/tag/v5.0.0/LICENSE",
     "reviewed_on": "2026-11-06",
-    "finding": "Runner 精确 tag 许可待读取，失败时不据旧 act_runner 推断。",
+    "finding": "Runner v5.0.0 官方源码 LICENSE 为 MIT；原地址遗漏 tag 前缀 v 导致404，已从官方发布链接核对并修正。镜像内依赖许可另核。",
     "scope": "upstream documentation only",
-    "fetched_at": "2026-11-06T12:57:53.399908+08:00",
-    "fetch_result": "UNAVAILABLE",
-    "error": "HTTP Error 404: Not Found",
-    "http_status": 404
+    "fetched_at": "2026-11-06T13:31:29.968214+08:00",
+    "http_status": 200,
+    "final_url": "https://gitea.com/gitea/runner/raw/tag/v5.0.0/LICENSE",
+    "response_sha256": "9a785a6826eaeab1f4961761070b40cf46696b958e8abc6c4d53dd93824be0de",
+    "title": null,
+    "fetch_result": "FETCHED",
+    "previous_attempts": [
+      {
+        "url": "https://gitea.com/gitea/runner/raw/tag/5.0.0/LICENSE",
+        "fetched_at": "2026-11-06T12:57:53.399908+08:00",
+        "fetch_result": "UNAVAILABLE",
+        "http_status": 404,
+        "error": "HTTP Error 404: Not Found"
+      }
+    ]
   },
   {
     "id": "B01-S24",

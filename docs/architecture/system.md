@@ -6,7 +6,7 @@
 
 ## T-B01 版本候选与兼容边界
 
-设计版本 `b01-design-v0.1`；证据日期 **2026-11-06（Asia/Shanghai）**。本次无应用/Compose/依赖锁，只有设计、Schema/示例和静态检查。官方版本公告与顶层许可见 [来源及抓取记录](../acceptance/evidence/T-B01/README.md)，ADR/安全配置提议见 [协调评审稿](../acceptance/evidence/T-B01/review-draft.md)，均待 A/C/D 评审。
+设计版本 `b01-design-v0.1`；证据日期 **2026-11-06（Asia/Shanghai）**。本次无应用/Compose/依赖锁，只有设计、Schema/示例和静态检查。负责人已接受 T-B01 的 W1 文档交付并豁免本任务独立评审完成条件，见[确认记录](../acceptance/evidence/T-B01/user-confirmation.md)；核心采用决策仍由 A03 协调。官方版本公告与顶层许可见 [来源及抓取记录](../acceptance/evidence/T-B01/README.md)，ADR/安全配置提议见 [协调评审稿](../acceptance/evidence/T-B01/review-draft.md)。
 
 | 层 | 精确候选 / 镜像方案 | 理由、兼容依据与剩余条件 |
 | --- | --- | --- |
@@ -14,7 +14,7 @@
 | 数据库 | PostgreSQL `17.11`；`docker.io/library/postgres:17.11-bookworm` | PostgreSQL License；Gitea 当前文档支持 PG ≥12，17 主线支持至 2029-11-08；这是文档兼容范围，未实测此组合。选 17 以减少新主版本迁移变量；不选即将 EOL 的 14 |
 | 代理 | Caddy `2.11.9`；`docker.io/library/caddy:2.11.9` | Apache-2.0；最新复核补丁含安全/回归修复，选无第三方插件的 TLS/反向代理。Nginx 保留替代，未做等深度版本确认；账号级限流还需 C 协调层，不能假定 Caddy 内置满足 |
 | 编排 | Linux Docker Engine `29.9.3` + Compose 插件 `5.7.0` | 上游顶层 Apache-2.0，发行包依赖另核；Engine 29.9.3 含安全修复。Desktop 采用独立订阅条款，教育用途条款需按实际使用确认；目标 Linux 部署不依赖 Desktop |
-| 执行控制 | Gitea Runner `5.0.0`；官方 `gitea/runner:5.0.0` 命名方案 | 后续 B04/B05 候选，替代旧 act_runner 调研称谓。需 Git ≥2.34.1、有效 `runs-on` 与变量转义；精确 tag 许可/镜像摘要及 Gitea 配对未验证，不准据旧 runner 资料冻结 |
+| 执行控制 | Gitea Runner `5.0.0`；官方 `gitea/runner:5.0.0` 命名方案 | MIT，已核对官方 `v5.0.0` 源码 LICENSE；后续 B04/B05 候选，替代旧 act_runner 调研称谓。需 Git ≥2.34.1、有效 `runs-on` 与变量转义；镜像摘要、镜像内依赖许可及 Gitea 配对未验证 |
 | 宿主/扩展 | Ubuntu `24.04 LTS` amd64 候选；C/D 的运行时与扫描器待其任务选定 | 当前本机 24.04.4 可读不等于目标服务器可用。FastAPI/模型/扫描器版本不由 B 擅冻，资源按假设先估 |
 
 镜像标签是候选，**所有 manifest 摘要、镜像内 Git/库版本、SBOM/签名与供应链扫描均未锁定/NOT_RUN**；示例用 null 而非假摘要。B02 通过官方 registry 只读查明 tag 和目标 CPU 架构的 manifest，记录 index/平台 digest 与来源、校验发布材料，再显式拉取该摘要；缺镜像或公告无法核对保持受阻。不使用 latest/nightly，也不自动切到不明镜像站。若网络受限，B 提出校内只读缓存方案：校验上游来源、同步 digest/SBOM、禁止静默换层；不自建公共匿名代理、不关闭 TLS。第三方依赖许可需随最终 SBOM 另查，顶层许可不是整个镜像的法律结论。

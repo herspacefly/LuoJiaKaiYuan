@@ -1,5 +1,0 @@
---- a/docs/planning/backlog.md
-+++ b/docs/planning/backlog.md
-@@ -83 +83 @@
--| Docker CLI/Compose/Engine 复查通过，容器/卷/网络尚未验证 | 本机容器部署是否可复现尚未确认 | 文档、契约和样例设计 | B 按开发指南在进入部署任务后提供真实容器/卷/网络证据 |
-+| 2026-11-06 T-B01：Docker CLI/Compose 退出 1，提示 WSL 集成不可用；Engine/容器未运行，历史成功仅作快照 | 本机后续容器部署未就绪，不影响 W1 文档 | 版本/资源/恢复设计与静态检查 | B 在进入部署任务后核对 Desktop/WSL 集成、实际 Engine 与数据盘，再提供容器/卷/网络证据 |

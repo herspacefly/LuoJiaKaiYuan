@@ -59,7 +59,7 @@
     "id": "B01-S09",
     "url": "https://github.com/docker/compose/releases/tag/v5.7.0",
     "reviewed_on": "2026-11-06",
-    "finding": "Compose 5.7.0 精确工具候选；本机尚不可调用。",
+    "finding": "Compose 5.7.0 精确工具候选；本机已可调用的是 v5.6.1，不能据此证明候选版本已验证。",
     "scope": "upstream documentation only"
   },
   {
@@ -155,9 +155,9 @@
   },
   {
     "id": "B01-S23",
-    "url": "https://gitea.com/gitea/runner/raw/tag/5.0.0/LICENSE",
+    "url": "https://gitea.com/gitea/runner/raw/tag/v5.0.0/LICENSE",
     "reviewed_on": "2026-11-06",
-    "finding": "Runner 精确 tag 许可待读取，失败时不据旧 act_runner 推断。",
+    "finding": "Runner v5.0.0 官方源码 LICENSE 为 MIT；原地址遗漏 tag 前缀 v 导致404，已从官方发布链接核对并修正。镜像内依赖许可另核。",
     "scope": "upstream documentation only"
   },
   {

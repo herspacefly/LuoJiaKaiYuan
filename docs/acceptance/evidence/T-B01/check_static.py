@@ -95,11 +95,35 @@ def validate_experiments(experiments, schema):
 def validate_handoff(handoff):
     schema_validate(handoff, read(ROOT / 'docs/planning/ai-prompts/handoff.schema.json'))
     require(handoff['task_id'] == 'T-B01' and handoff['stage'] == 'W1', 'wrong task/stage')
-    require(handoff['status'] in ('draft', 'in_review'), 'W1 pending review is not Done')
-    require(handoff['readiness'] == dict(implementation_ready=True, integration_ready=False, acceptance_ready=False),
-            'cannot turn W1 static evidence into runtime/final acceptance')
-    require(len(handoff['reviews']) >= 3 and all(r['decision'] == 'pending' for r in handoff['reviews']),
-            'no independent approval exists for this draft')
+    require(handoff['status'] in ('draft', 'in_review', 'done'), 'unexpected W1 status')
+    owner_role = '负责人：接受T-B01 W1文档交付并授权合并PR #5；非领域评审'
+    owner_record = 'docs/acceptance/evidence/T-B01/user-confirmation.md'
+    confirmations = [r for r in handoff['reviews'] if r['role'] == owner_role]
+    independent = [r for r in handoff['reviews'] if r['role'] != owner_role]
+    require(len(independent) >= 3 and all(r['decision'] == 'pending' for r in independent),
+            'independent decisions remain pending; owner acceptance cannot impersonate them')
+    done = handoff['status'] == 'done'
+    require(handoff['readiness'] == dict(implementation_ready=True, integration_ready=False, acceptance_ready=done),
+            'W1 acceptance does not grant integration readiness')
+    if done:
+        require(len(confirmations) == 1, 'Done requires the explicit owner confirmation')
+        confirmation = confirmations[0]
+        require(confirmation['reviewer'] == '本会话用户 / 项目负责人'
+                and confirmation['decision'] == 'approved'
+                and confirmation['record'] == owner_record
+                and confirmation['source_commit'] == handoff['source_commit'], 'owner confirmation binding mismatch')
+        record = safe_file(owner_record).read_text()
+        require('B01顺利无阻地完成后你可以直接merge你的PR' in record
+                and '仅将 T-B01 的 W1' in record, 'missing scoped user authorization')
+        require(not any(b['scope'] in ('develop', 'accept') for b in handoff['blockers']),
+                'W1 Done cannot have unresolved development/acceptance blockers')
+        required_checks = {
+            'python3 docs/acceptance/evidence/T-B01/collect_environment.py --engine',
+            'python3 docs/acceptance/evidence/T-B01/collect_sources.py --ids B01-S09 B01-S23',
+            'python3 docs/acceptance/evidence/T-B01/check_static.py --self-test',
+        }
+        passed = {c['command_or_step'] for c in handoff['checks'] if c['result'] == 'PASS' and c['exit_code'] == 0}
+        require(required_checks <= passed, 'Done requires the current document checks')
     for artifact in handoff['artifacts']:
         safe_file(artifact['path'])
     for check in handoff['checks']:
@@ -201,7 +225,7 @@ def self_test(plan, schema, sources, experiments, handoff):
         mutation(bad)
         reject(name, lambda: validate_experiments(bad, schema))
     for name, mutation in [
-        ('fake_done', lambda h: h.update(status='done')),
+        ('fake_done', lambda h: (h.update(status='done'), h.update(reviews=[r for r in h['reviews'] if r['decision'] != 'approved']))),
         ('fake_integration_ready', lambda h: h['readiness'].update(integration_ready=True)),
         ('fake_review_approval', lambda h: h['reviews'][0].update(decision='approved')),
         ('artifact_outside_repo', lambda h: h['artifacts'][0].update(path='../outside')),
@@ -209,6 +233,18 @@ def self_test(plan, schema, sources, experiments, handoff):
         bad = copy.deepcopy(handoff)
         mutation(bad)
         reject(name, lambda: validate_handoff(bad))
+    if handoff['status'] == 'done':
+        for name, mutation in [
+            ('owner_confirmation_wrong_commit', lambda h: h['reviews'][-1].update(source_commit='0'*40)),
+            ('owner_confirmation_without_record', lambda h: h['reviews'][-1].update(record=None)),
+            ('owner_confirmation_wrong_role', lambda h: h['reviews'][-1].update(role='C independent reviewer')),
+            ('done_without_w1_acceptance', lambda h: h['readiness'].update(acceptance_ready=False)),
+            ('done_with_failed_source_check', lambda h: h['checks'][1].update(result='FAIL', exit_code=1)),
+            ('runtime_fake_deployment', lambda h: h['checks'][4].update(result='PASS', exit_code=0)),
+        ]:
+            bad = copy.deepcopy(handoff)
+            mutation(bad)
+            reject(name, lambda: validate_handoff(bad))
     return cases
 
 
@@ -241,6 +277,7 @@ def main():
                                            unresolved=[r['id'] for r in fetched if r['fetch_result'] != 'FETCHED'])
         report['source_availability']['scope'] = 'availability only; unresolved license blocks deployment lock, not W1 draft structure'
         paths = [ROOT / 'docs/architecture/system.md', ROOT / 'docs/onboarding/development.md',
+                 ROOT / 'docs/planning/backlog.md', ROOT / 'docs/planning/task-execution.md',
                  *sorted(HERE.glob('*.md')), *sorted(HANDOFF.glob('*.md'))]
         report['relative_links'] = check_links(paths)
         report['negative_cases'] = self_test(plan, schema, sources, experiments, handoff) if args.self_test else []

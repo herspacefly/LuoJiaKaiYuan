@@ -72,7 +72,7 @@
       "version": "5.0.0",
       "image": "docker.io/gitea/runner:5.0.0",
       "digest": null,
-      "license": "PENDING exact-tag verification",
+      "license": "MIT",
       "sources": [
         "B01-S10",
         "B01-S11",
