@@ -24,3 +24,13 @@
 - 已运行 `git apply --check --unidiff-zero docs/acceptance/evidence/T-B01/coordination.patch`、`git diff --check`、`git diff --cached --check`，均退出0；补丁只交付未应用。
 - 无越界修改：共享backlog现状行给可应用补丁；共享ADR/安全策略/任务表/其他成员文件未改。A/C/D真实评审pending。
 - 当前分层：本地设计可交接，真实联调/最终验收未就绪；下一步审核暂存内容/敏感信息，提交并正常push任务分支，创建Draft或套餐要求的[WIP] PR。
+
+## Git 与最终交接
+
+- 设计/检查提交：`a36afca59afe55641e5072456805fbd002d618ff`；基线 `bf78c5b60bcd17b82d053ed9d00e2530d054bef3`，无前序未合并 PR 依赖；设计接口 `b01-design-v0.1`。
+- 提交前 `git fetch origin` 核对默认基线未前进；origin fetch/push 均为 `git@github.com:herspacefly/LuoJiaKaiYuan.git`；同名远端任务分支原不存在。
+- 显式审查18个任务文件，3个Python脚本AST解析成功；选定高置信凭据模式无命中（不是完整生产secret扫描），未暂存其他成员文件。git diff/cached 检查通过。
+- `git push -u origin HEAD:refs/heads/codex/T-B01-qwqwq397-platform-design` 退出0；GitHub创建 [PR #5](https://github.com/herspacefly/LuoJiaKaiYuan/pull/5) 返回 draft=true、merged=false，目标 `herspacefly/LuoJiaKaiYuan` / `ZhiXieYunShu(Zhang)`；未使用WIP降级、未改远端设置、未自批自合。
+- 本轮补交只更新交接/检查报告的 SHA 与 PR 元数据，设计提交保持上述固定 SHA；source_commit 不追求包含自身。最终交接提交由 PR head 与最终交付说明关联，不递归制造提交。
+- SHA/PR更新后再运行 `python3 docs/acceptance/evidence/T-B01/check_static.py --self-test`、补丁应用检查、Git差异检查，实际结果以最终 static-report.json 和本次交付为准；不重跑无新疑点的网络采集或运行实验。
+- 下一步仅需 A/C/D 在固定设计 SHA 上独立评审；A协调选型与backlog补丁，C/D按README输入接续各自W1设计。B01未标Done，未来部署/隔离/恢复门禁保持NOT_RUN。

@@ -5,6 +5,6 @@
 - **后续 integrate：部署锁不完整。** Runner 5.0.0 官方精确 tag 许可入口返回 404（B01-S23）；B/D 后续核实原始发布许可，不从旧 act_runner 推断。镜像 manifest/架构摘要、SBOM/发行包声明、安全与配对实验均未验证，缺失不准部署。Moby 精确 tag LICENSE 404 已改用默认分支核顶层许可，精确发行包仍待复核。
 - **后续 integrate：无已验证运行环境。** 本次 Docker CLI/Compose 退出 1；Engine/独立执行节点/数据盘/测试实例 NOT_RUN。B 在 A03/A05 通过后的实施任务恢复工具并提供隔离资源；T-B01 不启服务。C/D 可继续设计，动态实验 E01–E15 等 B02/B04 等前置实际满足后再跑。
 - **跨目录协调：A 维护的 backlog 仍把历史 Engine 成功写作当前。** 已给出 [可应用补丁](../../../acceptance/evidence/T-B01/coordination.patch)，未应用到共享文件；A 审核后用 `git apply --unidiff-zero docs/acceptance/evidence/T-B01/coordination.patch`，应只替换现场状态行。复现/待确认文件清单见证据 README。
-- **remote：尚未执行 push/PR。** 授权已具备；本地检查后继续正常推本任务分支，结果更新本记录，不重复申请授权。
+- **remote：无。** 设计提交 a36afca59afe55641e5072456805fbd002d618ff 已正常推至本任务分支，[PR #5](https://github.com/herspacefly/LuoJiaKaiYuan/pull/5) 为真实 Draft，目标 ZhiXieYunShu(Zhang)，未合并；最终交接元数据按同分支正常续推。
 
 真实运行条件不是本轮 W1 最终验收的新增前置；它们仅阻塞后续部署/联调。W1 的最终人工评审仍 pending。

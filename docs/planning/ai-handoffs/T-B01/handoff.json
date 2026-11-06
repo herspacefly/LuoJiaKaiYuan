@@ -3,9 +3,9 @@
   "stage": "W1",
   "branch": "codex/T-B01-qwqwq397-platform-design",
   "base_commit": "bf78c5b60bcd17b82d053ed9d00e2530d054bef3",
-  "source_commit": null,
-  "pr_url": null,
-  "pr_mode": "none",
+  "source_commit": "a36afca59afe55641e5072456805fbd002d618ff",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/5",
+  "pr_mode": "draft",
   "status": "draft",
   "artifacts": [
     {
@@ -139,27 +139,34 @@
       "exit_code": null,
       "result": "NOT_RUN",
       "evidence_path": "docs/acceptance/evidence/T-B01/review-draft.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git push -u origin HEAD:refs/heads/codex/T-B01-qwqwq397-platform-design; GitHub create_pull_request draft=true base=ZhiXieYunShu(Zhang)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-B01/PROGRESS.md"
     }
   ],
   "reviews": [
     {
       "reviewer": "herspacefly / 张宇翔",
       "role": "A核心选型/资源/ADR协调",
-      "source_commit": null,
+      "source_commit": "a36afca59afe55641e5072456805fbd002d618ff",
       "record": null,
       "decision": "pending"
     },
     {
       "reviewer": "PYbCu / 林钰桐",
       "role": "C接口/身份/最终ref",
-      "source_commit": null,
+      "source_commit": "a36afca59afe55641e5072456805fbd002d618ff",
       "record": null,
       "decision": "pending"
     },
     {
       "reviewer": "JJLR7 / 汪梦琪",
       "role": "D安全/隔离/实验",
-      "source_commit": null,
+      "source_commit": "a36afca59afe55641e5072456805fbd002d618ff",
       "record": null,
       "decision": "pending"
     }
