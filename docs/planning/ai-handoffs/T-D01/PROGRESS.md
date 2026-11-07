@@ -1,29 +1,23 @@
 # T-D01 进度
 
-## 开工理解（2026-11-07，Asia/Shanghai）
-1. 目标：W1 扫描/AI 支持范围、规则/情报、Schema/无害样例设计与静态证据。
-2. 基线：30bdbb58988bf309f53ca2c19147f7a61d6673cf；无应用/Compose/运行依赖锁。
-3. origin fetch/push 为 herspacefly/LuoJiaKaiYuan；新建 D 独立任务分支，保留原 C 分支。
-4. 顺序：官方只读核验 → D 服务说明/共享评审稿 → Schema/样例 → 静态检查 → 提交/推送/PR。
-5. 仅使用现有 Python/jsonschema；不安装依赖，不启服务，不运行扫描器或调用模型。
-6. 风险：规则许可不等于引擎许可；工具版本不等于已部署；情报快照不保证完备。
-7. 预算均待 B 验证；共享安全/契约/ADR 只交评审稿，不覆盖维护者文件。
-8. 完成标准：独立可做稿件与检查可复现，评审 pending、真实验收 NOT_RUN；不标 Done。
+## 当前结论（2026-11-07）
 
-## 本轮执行
+- **Done，仅W1设计交付。** 用户明确确认评审无问题并要求Done，见[确认记录](../../../acceptance/evidence/T-D01/user-confirmation.md)；integration_ready=false，不代表核心采用或运行验收。
+- 原设计head `8559b2182c45fbcbaf6f10b2775f31e9adcc28eb`，PR #7已于2026-11-07合入默认分支，merge `2216a3d53cd0ce72cecd6643494b3852c7788565`。原Draft状态为历史，不再作为当前状态。
+- 原交付含4类能力、20条无害文本、7原生secret格式设计、3提交固定对象设计、22组未来验收用例；未物化样例Git仓库，未运行扫描器/模型/平台/CI或协议替身。
+- A03收敛核心采用，B验证资源/隔离，C收敛正式worker契约；A05后D03物化样例；真实扫描等B04与相关任务通过后再运行，P1等A07选择，不自动开工。
 
-- 原工作区出现C01并发写入后，D产物迁至独立worktree `/home/zhang/hermes-workspace/Luojia_T-D01_design`；原工作区恢复C分支，保留全部C01改动。
-- 读取任务指定16份入口/领域/交接资料、当前AGENTS及ADR-0002；以已合入基线为准，无未合并C01依赖。
-- 官方只读核验4组工具/情报元信息、15页文档与Gitleaks选定规则ID；匿名API遇403限频后改现有gh认证查询成功，不暴露凭据。
-- 更新D的scanner/ai说明；共享ADR/安全/契约/验收/来源文件仅在review-draft.md提出具体段落/字段，未覆盖维护者文件。
-- 交付严格Schema/示例、20条无害文本、7个原生secret格式设计、3提交固定对象链、22组后续真实用例。对象只计算未物化，扫描/模型/CI/平台/协议替身均NOT_RUN。
-- 已运行静态入口：4能力、20文本、7原生规则设计、3对象链提交、22用例、31故障注入自测通过；报告存T-D01/static-report.json。Python语法编译、git差异检查通过；15个暂存路径及凭据形状复核通过（仅启发式/人工，不是实扫）。
-- A/B/C独立评审pending；状态draft、implementation_ready=true、integration_ready=false、acceptance_ready=false。不标Done，核心采用不冒签。
+## 本轮neat-freak收尾
 
-## 提交与交接
+- 机械盘点D独立worktree全部Markdown及规则链；核实原PR已合入、远端原任务分支已不存在；C01原工作区/分支保留。生成记忆只读，未写入。
+- 就地同步D01任务表/入口/执行矩阵/服务说明/证据与交接。原固定设计版本、阈值、NOT_RUN及未来判据不变；不冒签三位成员的具体领域采用决定。
+- 检查器原来只接受draft，现增加显式用户确认、被确认SHA/范围/记录和W1 readiness约束；保留所有原反例，并验证缺确认/伪领域批准/篡改确认/伪运行通过仍拒绝，以及原draft仍可验证。
+- 实际验证：`python3 docs/acceptance/evidence/T-D01/check_static.py --self-test --report docs/acceptance/evidence/T-D01/static-report.json`；结果35个拒绝自测和411个本地链接PASS，输入摘要见报告。C01公共基线兼容命令`python3 docs/acceptance/evidence/T-C01/check_static.py --self-test --report docs/acceptance/evidence/T-D01/c01-compatibility-report.json`（32合法/35拒绝fixture、8自测PASS），未改C文件；`git diff --check`和`git diff --cached --check`按提交前实跑。
+- 本轮含静态检查代码修改，按workflow走独立收尾分支/PR；不直推默认分支或自批自合。原设计PR保留为任务交付来源，收尾PR链接在最终汇报中关联。
+- 清场只读预览与事实面状态见[closeout.md](../../../acceptance/evidence/T-D01/closeout.md)。正式证据/Schema/样例不是临时文件；独立worktree及本地D分支保留，等待完整汇报后的清场确认。
 
-- 设计/检查源码提交 `0231cd23d87c862bf6f65901ef2b1e2d8ff0c705`，仅本任务15个文件；检查报告同时记录实际输入摘要和工作区状态。
-- 分支 `codex/T-D01-JJLR7-scanner-ai-design` 正常推送成功；[Draft PR #7](https://github.com/herspacefly/LuoJiaKaiYuan/pull/7)，目标 `ZhiXieYunShu(Zhang)`。真实Draft已获平台接受，无需WIP降级；未请求自批/合并。
-- 交接补记提交只更新本任务交接与静态报告，不改检查器/设计逻辑；source_commit指上述已验证内容，避免包含自身SHA的循环提交。
-- 本轮精确命令与结果：`python3 docs/acceptance/evidence/T-D01/collect_sources.py`（4组件/15官方页，PASS）；`python3 -m py_compile docs/acceptance/evidence/T-D01/collect_sources.py docs/acceptance/evidence/T-D01/check_static.py`（PASS）；`python3 docs/acceptance/evidence/T-D01/check_static.py --self-test --report docs/acceptance/evidence/T-D01/static-report.json`（PASS/31拒绝自测）；`git diff --check`及`git diff --cached --check`（PASS）。
-- 剩余仅W1独立评审/评审意见修复；A03核心采用另行决定，不给D01引入循环前置。下一角色按review-draft.md处理；真实运行与P1条件仍NOT_RUN。
+## 历史输入与可复现命令
+
+开发基线 `30bdbb58988bf309f53ca2c19147f7a61d6673cf`；原设计提交 `0231cd23d87c862bf6f65901ef2b1e2d8ff0c705`，原交接head8559b21，当前收尾基于merge2216a3d。源代码SHA/报告的工作区摘要按本轮实测记录，不为包含自身SHA无限提交。
+
+原2026-11-07来源采集命令`python3 docs/acceptance/evidence/T-D01/collect_sources.py`读取4组工具/情报及15官方文档成功；Python语法编译和当时31个拒绝自测通过。本轮不重新联网更新设计快照、不安装依赖、不启服务、不调用模型。当前检查次数以新static-report.json为准，历史结果不当本轮新结果。

@@ -3,10 +3,10 @@
   "stage": "W1",
   "branch": "codex/T-D01-JJLR7-scanner-ai-design",
   "base_commit": "30bdbb58988bf309f53ca2c19147f7a61d6673cf",
-  "source_commit": "0231cd23d87c862bf6f65901ef2b1e2d8ff0c705",
+  "source_commit": "8559b2182c45fbcbaf6f10b2775f31e9adcc28eb",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/7",
-  "pr_mode": "draft",
-  "status": "draft",
+  "pr_mode": "review",
+  "status": "done",
   "artifacts": [
     {
       "path": "services/scanner/README.md",
@@ -67,13 +67,28 @@
       "path": "docs/acceptance/evidence/T-D01/static-report.json",
       "purpose": "本次W1静态检查真实报告，运行验收仍NOT_RUN",
       "version": "d01-design-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D01/user-confirmation.md",
+      "purpose": "用户W1评审与Done确认范围",
+      "version": "d01-closeout-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D01/closeout.md",
+      "purpose": "事实面核对、PR合并事实和只读清场预览",
+      "version": "d01-closeout-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D01/c01-compatibility-report.json",
+      "purpose": "已合入C01静态契约兼容复核；未修改C文件，非真实联调",
+      "version": "c01-contract-v1-draft.1"
     }
   ],
   "dependencies": [],
   "readiness": {
     "implementation_ready": true,
     "integration_ready": false,
-    "acceptance_ready": false
+    "acceptance_ready": true
   },
   "checks": [
     {
@@ -85,7 +100,7 @@
     },
     {
       "kind": "real_integration",
-      "command_or_step": "D05/D08真实三类扫描及情报/平台/CI安全验收（未来阶段）",
+      "command_or_step": "D05/D08真实三类扫描及情报/平台/CI安全验收（未来阶段，不属于D01 W1 Done）",
       "exit_code": null,
       "result": "NOT_RUN",
       "evidence_path": null
@@ -106,7 +121,7 @@
     },
     {
       "kind": "manual",
-      "command_or_step": "A/B/C独立评审T-D01明确SHA",
+      "command_or_step": "A/B/C各领域具体签核记录未提供；W1结项依据另见用户确认",
       "exit_code": null,
       "result": "NOT_RUN",
       "evidence_path": null
@@ -138,12 +153,19 @@
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/planning/ai-handoffs/T-D01/PROGRESS.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-C01/check_static.py --self-test --report docs/acceptance/evidence/T-D01/c01-compatibility-report.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D01/c01-compatibility-report.json"
     }
   ],
   "reviews": [
     {
       "reviewer": "herspacefly",
-      "role": "A：候选采用/规则许可/范围与W1验收",
+      "role": "A：核心候选采用/规则分发许可（后续领域决定）",
       "source_commit": "0231cd23d87c862bf6f65901ef2b1e2d8ff0c705",
       "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/7",
       "decision": "pending"
@@ -161,17 +183,16 @@
       "source_commit": "0231cd23d87c862bf6f65901ef2b1e2d8ff0c705",
       "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/7",
       "decision": "pending"
-    }
-  ],
-  "blockers": [
+    },
     {
-      "scope": "accept",
-      "reason": "T-D01 W1独立评审尚无决定记录，不能自签Done；A03核心采用另行确认，不作为D01额外前置",
-      "owner": "A/B/C",
-      "unblock_action": "评审PR明确SHA和review-draft.md；记录决定，AI修复后复验，A确认适用W1范围",
-      "independent_work": "W1设计/Schema/样例与静态检查已可独立交付；未来运行条件另在BLOCKED登记"
+      "reviewer": "用户（本会话）",
+      "role": "负责人确认：T-D01 W1评审通过并要求Done；不代签领域采用",
+      "source_commit": "8559b2182c45fbcbaf6f10b2775f31e9adcc28eb",
+      "record": "docs/acceptance/evidence/T-D01/user-confirmation.md",
+      "decision": "approved"
     }
   ],
+  "blockers": [],
   "collaboration": [
     {
       "paths": [
@@ -185,12 +206,29 @@
       "implementer": "D角色AI",
       "reviewer": "A/B/C",
       "authorization_record": "2026-11-07用户本会话T-D01任务二、界限；docs/governance/team.md目录所有权"
+    },
+    {
+      "paths": [
+        "README.md",
+        "docs/README.md",
+        "docs/planning/backlog.md",
+        "docs/planning/task-execution.md",
+        "docs/planning/ai-prompts/README.md",
+        "docs/planning/ai-prompts/d.md",
+        "docs/governance/member-onboarding-guide.md"
+      ],
+      "reason_and_interface_impact": "按当前用户指令标记D01 W1 Done并同步现役入口，仅改D01状态，不改任务依赖或安全判据",
+      "maintainer": "A协调入口与任务表",
+      "implementer": "D角色AI",
+      "reviewer": "用户已确认原D01 W1评审；收尾代码变更另走PR",
+      "authorization_record": "2026-11-07本会话用户明确要求D01 Done及neat-freak收尾"
     }
   ],
   "next": [
-    "A/B/C评审共享章节草案与固定来源；A03收敛候选与许可，不把模型未决阻塞P0",
+    "A03使用已交付D01设计收敛核心采用/许可；B验证预算，C以正式契约收敛worker，不把W1评审当后续领域签核",
     "A05解锁后D03物化fixtures.json固定Git对象设计并核对OID；不执行样例代码",
     "B04基础隔离通过后D05/D08实扫、C07/C08真实来源/最终ref验证；分别记录NOT_RUN到真实证据",
-    "A07选择P1后确认可用供应商、账号地区、外发和预算，再由D06 AI实现适配与正反例"
+    "A07选择P1后确认可用供应商、账号地区、外发和预算，再由D06 AI实现适配与正反例",
+    "清场预览见T-D01/closeout.md；用户看完本轮汇报并确认后，只清理已集成、无唯一改动的D01分支/worktree"
   ]
 }

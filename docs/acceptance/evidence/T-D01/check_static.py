@@ -149,11 +149,31 @@ def validate_cases(cases):
     require({'failure', 'unsupported', 'status-forgery', 'acl', 'ai-budget', 'stale', 'sast-pairs', 'sca-pairs', 'secret-pairs'} <= names, 'negative/security case missing')
 
 
-def validate_handoff(handoff):
+def validate_handoff(handoff, confirmation=None):
     schema_check(handoff, read(ROOT / 'docs/planning/ai-prompts/handoff.schema.json'))
     require(handoff['task_id'] == 'T-D01' and handoff['stage'] == 'W1', 'wrong handoff stage')
-    require(handoff['status'] in ('draft', 'in_review') and handoff['readiness'] == dict(implementation_ready=True, integration_ready=False, acceptance_ready=False), 'pending review is not Done')
-    require(len(handoff['reviews']) == 3 and all(r['decision'] == 'pending' for r in handoff['reviews']), 'independent review not obtained')
+    done = handoff['status'] == 'done'
+    require(handoff['status'] in ('draft', 'in_review', 'done'), 'unexpected W1 status')
+    require(handoff['readiness'] == dict(implementation_ready=True, integration_ready=False,
+                                        acceptance_ready=done), 'W1 completion cannot grant integration readiness')
+    confirmation_role = '负责人确认：T-D01 W1评审通过并要求Done；不代签领域采用'
+    confirmations = [r for r in handoff['reviews'] if r['role'] == confirmation_role]
+    domain = [r for r in handoff['reviews'] if r['role'] != confirmation_role]
+    require(len(domain) == 3 and {r['reviewer'] for r in domain} == {'herspacefly', 'qwqwq397', 'PYbCu'}
+            and all(r['decision'] == 'pending' for r in domain), 'domain decisions cannot be impersonated')
+    if done:
+        require(len(confirmations) == 1, 'Done requires the explicit user confirmation')
+        accepted = confirmations[0]
+        require(accepted['reviewer'] == '用户（本会话）' and accepted['decision'] == 'approved'
+                and accepted['record'] == 'docs/acceptance/evidence/T-D01/user-confirmation.md',
+                'unexpected completion authority/record')
+        text = safe_file(accepted['record']).read_text() if confirmation is None else confirmation
+        require('评审认为D01没有问题，请直接标注为done，并帮我清理D01的临时文件以及分支。' in text
+                and 'W1' in text and accepted['source_commit'] and accepted['source_commit'] in text
+                and 'NOT_RUN' in text, 'confirmation lacks scope/source or runtime limitation')
+        require(not handoff['blockers'], 'W1 Done still has current task blockers')
+    else:
+        require(not confirmations, 'draft must not carry a completion decision')
     for key in ('base_commit', 'source_commit'):
         if handoff[key]:
             require(subprocess.run(['git', 'cat-file', '-t', handoff[key]], cwd=ROOT, capture_output=True, text=True).stdout.strip() == 'commit', 'unknown handoff commit')
@@ -173,14 +193,18 @@ def validate_handoff(handoff):
 def check_links():
     paths = [ROOT / 'services/scanner/README.md', ROOT / 'services/ai/README.md']
     paths += list(HERE.glob('*.md')) + list(HANDOFF.parent.glob('*.md'))
+    paths += [ROOT / p for p in ('README.md', 'docs/README.md', 'docs/planning/backlog.md',
+              'docs/planning/task-execution.md', 'docs/planning/ai-prompts/README.md',
+              'docs/planning/ai-prompts/d.md', 'docs/governance/member-onboarding-guide.md')]
     n = 0
     for path in paths:
         for link in re.findall(r'\[[^\]]*\]\(([^\s)]+)\)', re.sub(r'```.*?```', '', path.read_text(), flags=re.S)):
             if re.match(r'[a-zA-Z]+:', link):
                 continue
             name, _, fragment = unquote(link).partition('#')
-            target = (path.parent / name).resolve()
-            require(target.is_relative_to(ROOT) and target.is_file(), f'broken local link {path.name}: {link}')
+            target = (path.parent / name).resolve() if name else path
+            require(target.is_relative_to(ROOT) and target.exists(), f'broken local link {path.name}: {link}')
+            require(not fragment or target.is_file(), f'anchor target must be a file: {path.name}: {link}')
             if fragment:
                 slugs = set()
                 for title in re.findall(r'^#{1,6}\s+(.+)$', target.read_text(), re.M):
@@ -234,12 +258,26 @@ def self_test(plan, schema, sources, fixtures, cases, handoff):
         ('missing_case', validate_cases, cases, lambda v: v.pop()),
         ('fake_case_PASS', validate_cases, cases, lambda v: v[0].update(result='PASS')),
         ('unknown_SC', validate_cases, cases, lambda v: v[0].update(security_cases=['SC-99'])),
-        ('fake_Done', validate_handoff, handoff, lambda v: v.update(status='done')),
+        ('fake_Done_without_confirmation', validate_handoff, handoff, lambda v: v.update(status='done', reviews=v['reviews'][:3], readiness=dict(implementation_ready=True, integration_ready=False, acceptance_ready=True))),
         ('fake_review', validate_handoff, handoff, lambda v: v['reviews'][0].update(decision='approved')),
     ]:
         bad = copy.deepcopy(original); mutation(bad)
         reject(name, lambda: fn(bad))
     reject('artifact_traversal', lambda: safe_file('../AGENTS.md'))
+    if handoff['status'] == 'done':
+        reject('confirmation_without_source', lambda: validate_handoff(handoff, confirmation='W1 NOT_RUN'))
+        for name, mutation in [
+            ('completion_grants_integration', lambda v: v['readiness'].update(integration_ready=True)),
+            ('wrong_confirmation_record', lambda v: v['reviews'][-1].update(record='AGENTS.md')),
+            ('completion_fakes_runtime', lambda v: v['checks'][1].update(result='PASS', exit_code=0)),
+        ]:
+            bad = copy.deepcopy(handoff); mutation(bad)
+            reject(name, lambda: validate_handoff(bad))
+        draft = copy.deepcopy(handoff)
+        draft.update(status='draft', reviews=draft['reviews'][:3])
+        draft['readiness']['acceptance_ready'] = False
+        validate_handoff(draft)  # Original draft workflow remains supported.
+
     # Independent Git executable checks the object encoding. --stdin without -w writes nothing.
     for item in fixtures['history']:
         p = subprocess.run(['git', 'hash-object', '-t', 'commit', '--stdin'], input=item['commit_body'],
@@ -273,7 +311,13 @@ def main():
         links = check_links()
         inputs = [p for p in HERE.iterdir() if p.is_file() and p != report_path]
         inputs += list(HANDOFF.parent.glob('*')) + [ROOT/'services/scanner/README.md', ROOT/'services/ai/README.md']
-        report.update(result='PASS', components=4, fixture_texts=20, native_secret_designs=7, history_commits=3,
+        inputs += [ROOT / p for p in ('README.md', 'docs/README.md', 'docs/planning/backlog.md',
+                   'docs/planning/task-execution.md', 'docs/planning/ai-prompts/README.md',
+                   'docs/planning/ai-prompts/d.md', 'docs/governance/member-onboarding-guide.md')]
+        report.update(result='PASS', w1_completion=dict(status=handoff['status'],
+                      basis='explicit_user_confirmation_only' if handoff['status'] == 'done' else 'pending',
+                      domain_adoption_signoffs='pending'),
+                      components=4, fixture_texts=20, native_secret_designs=7, history_commits=3,
                       future_cases=22, local_links=links, rejecting_self_tests=tests,
                       input_sha256={str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(inputs) if p.is_file()})
     except (ValueError, ValidationError, KeyError, OSError, subprocess.SubprocessError) as exc:
