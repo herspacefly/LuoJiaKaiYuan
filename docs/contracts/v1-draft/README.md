@@ -1,6 +1,6 @@
 # T-C01 基础契约提案
 
-版本 `c01-contract-v1-draft.1`，2026-11-07（Asia/Shanghai）。**W1 草稿，未实现、未冻结**。负责人允许本轮文档交付完成后标 Done；这不代表 B/D 已评审或接口已冻结。正式冻结需要 B 核对平台/身份/网络、D 核对 worker/报告，再由 A 协调记录。当前 B01 设计已到位，D01 草稿尚不存在；接收、合并许可和最终 ref 原子授权留给 T-C07，不在本版定义可调用接口。
+版本 `c01-contract-v1-draft.1`，2026-11-07（Asia/Shanghai）。**W1 草稿，未实现、未冻结**。负责人已转述本轮评审无问题并确认 W1 文档 Done，PR #6 已合并；具名 B/D 接口冻结结论仍需单独记录。正式冻结需要 B 核对平台/身份/网络、D 核对 worker/报告，再由 A 协调记录。当前 B01 设计已到位，D01 设计也已合入 PR #7，可用于对齐；接收、合并许可和最终 ref 原子授权留给 T-C07，不在本版定义可调用接口。
 
 机器入口：[OpenAPI 3.1 JSON](openapi.json)、[JSON Schema 2020-12](protocol.schema.json)、[示例索引](examples/index.json)。Schema 是本提案字段形状的唯一来源；本页补充 Schema 无法表达的身份、时间、事务与对象关系约束。示例均为可信合成数据，摘要/版本并非真实扫描证据。`platform-default` / `approved-default` 是待注册 profile 名，运行前必须映射到受审工具/配置摘要，缺映射返回 NOT_CONFIGURED；不能据示例启动任务。
 

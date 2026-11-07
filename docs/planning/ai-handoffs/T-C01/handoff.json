@@ -5,7 +5,7 @@
   "base_commit": "30bdbb58988bf309f53ca2c19147f7a61d6673cf",
   "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/6",
-  "pr_mode": "draft",
+  "pr_mode": "review",
   "status": "done",
   "artifacts": [
     {
@@ -67,6 +67,11 @@
       "path": "docs/acceptance/evidence/T-C01/verification.md",
       "purpose": "命令结果、来源提交、PR 与未运行范围",
       "version": "c01-contract-v1-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C01/closeout.md",
+      "purpose": "现役事实矩阵、合并证据及待确认清场预览",
+      "version": "2026-11-07"
     }
   ],
   "dependencies": [],
@@ -117,6 +122,13 @@
       "exit_code": null,
       "result": "NOT_RUN",
       "evidence_path": "docs/planning/ai-handoffs/T-C01/BLOCKED.md"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "2026-11-07 用户转述评审无问题并再次确认 C01 W1 文档 Done；GitHub PR #6 merged=true，合并 SHA d0c167fc4b4adfd459aef7848723fb41d59c9a25，reviews=[]",
+      "exit_code": null,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C01/user-confirmation.md"
     }
   ],
   "reviews": [
@@ -137,7 +149,7 @@
     {
       "reviewer": "本会话用户/项目负责人（范围确认，非独立代码评审）",
       "role": "owner_scope_confirmation",
-      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "source_commit": "3c8cf2ae72442078c2c0bec576c6a39963a2e3ac",
       "record": "docs/acceptance/evidence/T-C01/user-confirmation.md",
       "decision": "approved"
     }
@@ -145,7 +157,7 @@
   "blockers": [
     {
       "scope": "integrate",
-      "reason": "基础契约未获 B/D 领域评审，核心采用未确认，尚无平台和隔离资源；不阻塞 W1 草稿交付。",
+      "reason": "W1 文档已获用户确认评审通过；基础接口正式冻结仍需具名 B/D 记录及已合入 D01 的字段/预算对齐，后续运行还需核心采用、B02 实例和 B04 隔离证据。",
       "owner": "A/B/D",
       "unblock_action": "B/D 在明确草稿 SHA 上提供平台/worker 反馈，A03/A05 协调采用；B02/B04 提供受控测试实例和基础隔离。",
       "independent_work": "W1 Schema/示例及静态检查可独立交付。"
@@ -158,11 +170,27 @@
       "independent_work": "基础事件/任务契约可审阅；不执行后续任务。"
     }
   ],
-  "collaboration": [],
+  "collaboration": [
+    {
+      "paths": [
+        "README.md",
+        "docs/README.md",
+        "docs/planning/backlog.md",
+        "docs/planning/task-execution.md",
+        "docs/planning/ai-prompts/README.md",
+        "docs/governance/member-onboarding-guide.md"
+      ],
+      "reason_and_interface_impact": "仅同步 C01 Done/已合并事实及现有交接入口，不改变验收、安全或协议语义。",
+      "maintainer": "A",
+      "implementer": "C 角色 AI",
+      "reviewer": "当前用户确认 W1 结项；后续领域冻结仍按原规则",
+      "authorization_record": "当前用户明确调用 neat-freak，确认评审无问题并要求 C01 Done 和任务收尾。"
+    }
+  ],
   "next": [
-    "B 核对 README 的 OAuth/API、hook 注册、资源/网络/mTLS/密钥注入并记录真实评审；D01 提供 profile/支持范围、报告详情和单 attempt 预算。",
+    "D01 设计已合入 PR #7；C 对齐其 worker 字段、单能力报告与预算（C 候选 attempt 300s，D 候选 120s），不在本次状态同步中擅自修改协议。B/D 记录具体 SHA 的冻结意见，A 协调采用。",
     "C 按 B/D 反馈修改新 draft，重跑同一检查器；B/D 评审齐备才记录基础冻结，A 协调核心采用。",
     "C02/C03/C04 按任务矩阵验证真实身份/撤权、事务去重/租约及 SC-34–37；本次静态 PASS 不能复用为真实验收。",
-    "C07 单独验证接收/最终 ref 扩展点；A 维护公共任务表的 W1 Done，不扩展为接口已冻结。"
+    "PR #6 已合并且公共任务表已同步 W1 Done；接收/最终 ref 仍按 C07 单独实验。只读清场清单见 closeout.md，完整汇报后等待确认，不动 D01 工作树。"
   ]
 }

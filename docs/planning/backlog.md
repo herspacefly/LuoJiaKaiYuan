@@ -8,7 +8,7 @@
 
 ## 用法
 
-- W1 仅文档，B/C/D 的 B01/C01/D01 可同时起草；普通实现从 A05 通过后按[开发/联调/验收矩阵](task-execution.md)推进，任务表本列为验收前置，不再据此整项等待。每行末有完整 AI 提示词及交接清单。
+- W1 仅文档，B01/C01 已完成本轮交付，D01 以其交接记录为准；普通实现从 A05 通过后按[开发/联调/验收矩阵](task-execution.md)推进，任务表本列为验收前置，不再据此整项等待。每行末有完整 AI 提示词及交接清单。
 - 认领时在本页状态后填姓名和分支，最多一个主要 In progress。标 Blocked 必须写依赖和可继续的独立事项。
 - 表内耗时为人日估计，含评审和相称验证；联调共同投入不要重复当作完全独立产能。P0 优先；P1 由 A 在核心通过后明确选择。
 - `待评审` 只说明本地文档已写；没有外部批准或实际验收。其他任务初态为 Ready（准备）或 Planned（依赖满足后才进入 Ready）。
@@ -22,7 +22,7 @@
 | [ ] T-A03 范围与架构确认 | A / 0.5 | T-B01、T-C01、T-D01 | ADR-0001、P0 清单、team | 确认选型/版本策略/角色，收敛未决项，记录日期和理由 | 提议待确认 · [AI 提示词](ai-prompts/a.md#t-a03) |
 | [x] T-A04 模板和远程准备 | A / 0.5 | 无；2026-11-01 负责人确认按 W1 文档/静态交付结项，远程生效另验 | 两平台模板、账号映射、标签/里程碑映射计划 | 本地模板检查与配置草案交付；UI/保护/真实 Gitea 身份在后续平台任务验证 | Done：2026-11-01 负责人明确确认 W1 文档完成；远程验证未运行 · [确认记录](../acceptance/evidence/T-A04/user-confirmation.md) · [交接](ai-handoffs/T-A04/handoff.json) · [AI 提示词](ai-prompts/a.md#t-a04) |
 | [x] T-B01 平台可行性设计 | B / 1.5 | 无；负责人接受 W1 文档交付并豁免本任务独立评审完成条件 | system、onboarding、Schema/示例与静态证据；ADR/安全配置交协调稿 | 精确版本、安全公告、资源/端口/备份成本；接收 hook 与各写入口、合并 allowlist、签名及升级实验设计 | Done：2026-11-06 文档复核通过，PR #5 已按负责人授权合并（d9539f7）；真实平台/安全实验仍 NOT_RUN · [确认记录](../acceptance/evidence/T-B01/user-confirmation.md) · [交接](ai-handoffs/T-B01/handoff.json) · [AI 提示词](ai-prompts/b.md#t-b01) |
-| [ ] T-C01 契约 v1 评审 | C / 1.5 | 无 | contracts；需要时新增 Schema 草案 | 冻结身份/事件/幂等基础契约；接收/候选/最终 ref 协议保留实验状态，T-C07 后再冻结；B/D 评审状态伪造/竞态及讨论门禁设计 | Ready：从草案及安全约束开始 · [AI 提示词](ai-prompts/c.md#t-c01) |
+| [x] T-C01 契约 v1 评审 | C / 1.5 | 无；负责人确认本轮 W1 文档交付完成 | contracts 的 OpenAPI/Schema/请求响应示例、静态检查与交接 | 身份/事件/任务基础契约草稿及静态证据已交付；基础冻结另记录 B/D 领域结论，接收/候选/最终 ref 协议待 T-C07 | Done：2026-11-07 用户转述评审无问题并确认结项；PR #6 已合并（d0c167f），真实集成 NOT_RUN · [确认记录](../acceptance/evidence/T-C01/user-confirmation.md) · [交接](ai-handoffs/T-C01/handoff.json) · [AI 提示词](ai-prompts/c.md#t-c01) |
 | [x] T-D01 AI/扫描与质量设计 | D / 1.5 | 无 | 更新 ADR、criteria、contracts、安全用例 | 固定 secret/SAST/SCA 工具、语言/生态/规则、情报新鲜度/限额；商业大模型 API 数据策略；正负/攻击反例设计 | Done：2026-11-07 用户确认 W1 评审通过；PR #7 已合入，扫描/模型/平台仍 NOT_RUN · [确认](../acceptance/evidence/T-D01/user-confirmation.md) · [交接](ai-handoffs/T-D01/handoff.json) · [AI 提示词](ai-prompts/d.md#t-d01) |
 | [x] T-A10 安全规则与举报流程（P0） | A / 1 | 无 | security、governance、处置流程和验收 | 24 项覆盖、强制/提示策略、有限例外、举报/申诉/限制/恢复、角色工时及发布条件明确；不承诺完整恶意检测 | Done：负责人明确接受 W1 文档设计交付并豁免本任务独立评审完成条件；真实安全验收仍 NOT_RUN · [确认记录](../acceptance/evidence/T-A10/user-confirmation.md) · [交接](ai-handoffs/T-A10/handoff.json) · [AI 提示词](ai-prompts/a.md#t-a10) |
 | [ ] T-A05 文档验收与排期 | A / 0.5 | T-A01、T-A02、T-A03、T-A04、T-B01、T-C01、T-D01、T-A10 | foundation-report、milestones | AC-DOC 通过，含安全来源/24 项/攻击用例；各角色理解任务并完成安全优先的人日重估 | 文档待复核；人工评审未运行 · [AI 提示词](ai-prompts/a.md#t-a05) |
