@@ -1,0 +1,7 @@
+{
+  "type": "user",
+  "instance_id": "gitea-test",
+  "user_id": 101,
+  "session_id": "session-synthetic",
+  "auth_epoch": 1
+}

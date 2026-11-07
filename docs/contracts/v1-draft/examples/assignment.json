@@ -1,0 +1,23 @@
+{
+  "lease": {
+    "task_id": "task-001",
+    "attempt": 1,
+    "fence": 1,
+    "lease_id": "lease-synthetic-001",
+    "worker_id": "worker-test",
+    "expires_at": "2026-11-07T02:01:00Z"
+  },
+  "binding": {
+    "instance_id": "gitea-test",
+    "repository_id": 123,
+    "pr_number": 7,
+    "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "base_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "candidate_tree_oid": "cccccccccccccccccccccccccccccccccccccccc",
+    "policy_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  },
+  "kind": "sast",
+  "profile": "platform-default",
+  "input_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "snapshot_id": "snapshot-synthetic"
+}

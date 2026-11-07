@@ -1,0 +1,17 @@
+{
+  "id": "event-001",
+  "identity": {
+    "type": "event",
+    "instance_id": "gitea-test",
+    "hook_id": "hook-test",
+    "key_id": "key-test"
+  },
+  "delivery_id": "12345678-1234-4234-8234-123456789abc",
+  "event": "push",
+  "repository_id": 123,
+  "ref": "refs/heads/topic",
+  "before": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "body_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "received_at": "2026-11-07T02:00:00Z"
+}

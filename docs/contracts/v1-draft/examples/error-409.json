@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "IDEMPOTENCY_CONFLICT",
+    "message": "Synthetic example; no private object details",
+    "request_id": "request-synthetic",
+    "retryable": false
+  }
+}

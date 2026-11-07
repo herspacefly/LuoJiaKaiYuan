@@ -1,0 +1,49 @@
+{
+  "lease": {
+    "task_id": "task-001",
+    "attempt": 1,
+    "fence": 1,
+    "lease_id": "lease-synthetic-001",
+    "worker_id": "worker-test",
+    "expires_at": "2026-11-07T02:01:00Z"
+  },
+  "report": {
+    "id": "report-001",
+    "task_id": "task-001",
+    "binding": {
+      "instance_id": "gitea-test",
+      "repository_id": 123,
+      "pr_number": 7,
+      "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "base_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "candidate_tree_oid": "cccccccccccccccccccccccccccccccccccccccc",
+      "policy_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    "execution": "succeeded",
+    "coverage": "complete",
+    "verdict": "pass",
+    "intelligence": [
+      {
+        "kind": "vulnerability",
+        "snapshot_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "updated_at": "2026-11-07T01:00:00Z",
+        "status": "fresh"
+      },
+      {
+        "kind": "malicious_package",
+        "snapshot_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "updated_at": "2026-11-07T01:00:00Z",
+        "status": "fresh"
+      }
+    ],
+    "tool_version": "synthetic-0.0",
+    "tool_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "rules_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "input_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "output_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "findings_count": 0,
+    "generated_at": "2026-11-07T02:00:30Z",
+    "expires_at": "2026-11-08T02:00:30Z",
+    "retain_until": "2026-12-07T02:00:30Z"
+  }
+}

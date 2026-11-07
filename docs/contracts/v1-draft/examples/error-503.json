@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "DEPENDENCY_UNAVAILABLE",
+    "message": "Synthetic example; no private object details",
+    "request_id": "request-synthetic",
+    "retryable": true
+  }
+}

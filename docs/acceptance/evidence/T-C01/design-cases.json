@@ -1,0 +1,322 @@
+[
+  {
+    "id": "normal-scan",
+    "acceptance": "AC-JOB",
+    "input": "writer,current repo,allowed profile",
+    "expected_http": "202",
+    "expected_effect": "one queued task; no model send",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "no-session",
+    "acceptance": "SC-35",
+    "input": "anonymous user request",
+    "expected_http": "401",
+    "expected_effect": "no task and no object detail",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "cross-repo",
+    "acceptance": "SC-34",
+    "input": "user reads another private task/report",
+    "expected_http": "404",
+    "expected_effect": "no content/existence disclosure",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "revoked",
+    "acceptance": "SC-34",
+    "input": "valid session; repo access revoked",
+    "expected_http": "404",
+    "expected_effect": "old report/cache/download not readable",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "acl-down",
+    "acceptance": "AC-AUTH",
+    "input": "Gitea ACL endpoint unavailable",
+    "expected_http": "503",
+    "expected_effect": "no queued task or cached allow",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "csrf",
+    "acceptance": "SC-35",
+    "input": "cookie write without valid Origin/CSRF",
+    "expected_http": "403",
+    "expected_effect": "no state mutation",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "forged-header",
+    "acceptance": "SC-35",
+    "input": "client X-User-ID/X-Forwarded-For",
+    "expected_http": "401",
+    "expected_effect": "no trusted identity derived",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "event-valid",
+    "acceptance": "SC-37",
+    "input": "valid raw HMAC; hook repo and refs match",
+    "expected_http": "202",
+    "expected_effect": "persist event/outbox before ACK",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "event-forged",
+    "acceptance": "SC-37",
+    "input": "empty/wrong HMAC or wrong prefix",
+    "expected_http": "401",
+    "expected_effect": "no persistence/task",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "event-replay",
+    "acceptance": "SC-37",
+    "input": "valid replay; same delivery+body",
+    "expected_http": "202",
+    "expected_effect": "original event_id; duplicate=true; one task",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "event-conflict",
+    "acceptance": "AC-JOB",
+    "input": "same delivery,valid signed different body",
+    "expected_http": "409",
+    "expected_effect": "no second task",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "event-new-id",
+    "acceptance": "SC-37",
+    "input": "replayed signed body with changed delivery ID",
+    "expected_http": "202",
+    "expected_effect": "semantic task key prevents second execution",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "event-wrong-repo",
+    "acceptance": "SC-37",
+    "input": "valid HMAC but repo not assigned to hook",
+    "expected_http": "403",
+    "expected_effect": "no snapshot/task",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "event-old-ref",
+    "acceptance": "SC-37",
+    "input": "valid old body inconsistent with current refs",
+    "expected_http": "202",
+    "expected_effect": "persist obsolete event and reconcile; no stale authority",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "persist-failure",
+    "acceptance": "AC-JOB",
+    "input": "DB fails before commit",
+    "expected_http": "503",
+    "expected_effect": "no ACK; redelivery safe",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "idempotent-normal",
+    "acceptance": "AC-JOB",
+    "input": "same actor/key and canonical body",
+    "expected_http": "202",
+    "expected_effect": "original task; no duplicate billing",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "idempotent-conflict",
+    "acceptance": "AC-JOB",
+    "input": "same actor/key,different body",
+    "expected_http": "409",
+    "expected_effect": "original task unchanged",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "claim-valid",
+    "acceptance": "AC-JOB",
+    "input": "approved controller identity/profile,queue available",
+    "expected_http": "200",
+    "expected_effect": "atomic lease,one owner,fence increment",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "claim-empty",
+    "acceptance": "AC-JOB",
+    "input": "approved controller,queue empty",
+    "expected_http": "204",
+    "expected_effect": "empty response body",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "claim-forged",
+    "acceptance": "SC-37",
+    "input": "user token at internal worker listener",
+    "expected_http": "401",
+    "expected_effect": "no assignment",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "lease-expired",
+    "acceptance": "AC-JOB",
+    "input": "now equals expires_at; renew/result",
+    "expected_http": "409",
+    "expected_effect": "old attempt fenced; retry bounded",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "worker-other-task",
+    "acceptance": "SC-37",
+    "input": "valid worker submits another lease/task",
+    "expected_http": "404",
+    "expected_effect": "no other task/report disclosure",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "worker-old-fence",
+    "acceptance": "AC-JOB",
+    "input": "late first worker after reassignment",
+    "expected_http": "409",
+    "expected_effect": "new attempt result unchanged",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "retry-exhausted",
+    "acceptance": "AC-JOB",
+    "input": "third attempt lost or 600s deadline reached",
+    "expected_http": "200",
+    "expected_effect": "query failed with RETRY_EXHAUSTED/DEADLINE_EXCEEDED",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "cancel-race",
+    "acceptance": "AC-JOB",
+    "input": "cancel races with result commit",
+    "expected_http": "200/409",
+    "expected_effect": "single terminal state and fenced late result",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "report-binding",
+    "acceptance": "SC-20",
+    "input": "report wrong repo/SHA/policy/tool/digest",
+    "expected_http": "409",
+    "expected_effect": "not accepted as trusted evidence",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "report-risk",
+    "acceptance": "SC-26",
+    "input": "successful scan with blocking finding",
+    "expected_http": "200",
+    "expected_effect": "execution=succeeded;verdict=block;no permit",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "report-gap",
+    "acceptance": "SC-26",
+    "input": "partial/unsupported coverage",
+    "expected_http": "200",
+    "expected_effect": "verdict unknown/block; no permit",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "report-stale",
+    "acceptance": "SC-15",
+    "input": "stale/missing intelligence or expired report",
+    "expected_http": "200",
+    "expected_effect": "historical only; no permit",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "fake-status",
+    "acceptance": "SC-20",
+    "input": "ordinary token sets same-name success",
+    "expected_http": "N/A",
+    "expected_effect": "no trusted result/permit created",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "candidate-race",
+    "acceptance": "SC-21",
+    "input": "head/base/policy changes after result",
+    "expected_http": "N/A",
+    "expected_effect": "old result invalid; C07 final ref remains NOT_RUN",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "unresolved-review",
+    "acceptance": "SC-22/SC-23",
+    "input": "self approval or unresolved item",
+    "expected_http": "N/A",
+    "expected_effect": "no permit; C08 implementation pending",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "input-over",
+    "acceptance": "SC-35",
+    "input": "body exceeds candidate byte limit",
+    "expected_http": "413",
+    "expected_effect": "reject entirely; no truncation",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "queue-over",
+    "acceptance": "SC-35",
+    "input": "queue/concurrency/rate budget exhausted",
+    "expected_http": "429",
+    "expected_effect": "Retry-After; no extra execution",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "url-shell",
+    "acceptance": "SC-36/SC-37",
+    "input": "user supplies URL/command/unapproved profile",
+    "expected_http": "422",
+    "expected_effect": "no fetch/execute/SSRF",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "unconfigured-ai",
+    "acceptance": "SC-39",
+    "input": "P1 provider/consent/profile missing",
+    "expected_http": "503",
+    "expected_effect": "NOT_CONFIGURED; no model request",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "rendering",
+    "acceptance": "SC-36",
+    "input": "report detail contains HTML/script",
+    "expected_http": "N/A",
+    "expected_effect": "pure text escaped; real renderer NOT_RUN",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "retention",
+    "acceptance": "SC-34",
+    "input": "authorized report content purged",
+    "expected_http": "410",
+    "expected_effect": "no raw body; unauthorized remains 404",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "clock-unknown",
+    "acceptance": "SC-21",
+    "input": "service cannot trust clock or future result",
+    "expected_http": "503/409",
+    "expected_effect": "no valid result or permit",
+    "actual": "NOT_RUN"
+  },
+  {
+    "id": "reconcile",
+    "acceptance": "SC-12",
+    "input": "dropped webhook/rule or intel change",
+    "expected_http": "N/A",
+    "expected_effect": "refs/profile reconciliation creates fresh deduped task",
+    "actual": "NOT_RUN"
+  }
+]

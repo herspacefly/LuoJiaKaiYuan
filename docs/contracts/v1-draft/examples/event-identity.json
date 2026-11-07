@@ -1,0 +1,6 @@
+{
+  "type": "event",
+  "instance_id": "gitea-test",
+  "hook_id": "hook-test",
+  "key_id": "key-test"
+}

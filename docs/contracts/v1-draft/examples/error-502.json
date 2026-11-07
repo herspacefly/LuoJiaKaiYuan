@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "UPSTREAM_FAILURE",
+    "message": "Synthetic example; no private object details",
+    "request_id": "request-synthetic",
+    "retryable": true
+  }
+}

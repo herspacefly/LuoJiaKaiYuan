@@ -1,0 +1,108 @@
+{
+  "task_id": "T-C01",
+  "stage": "W1",
+  "branch": "codex/T-C01-PYbCu-contracts",
+  "base_commit": "30bdbb58988bf309f53ca2c19147f7a61d6673cf",
+  "source_commit": null,
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "in_progress",
+  "artifacts": [
+    {
+      "path": "docs/contracts/integration-boundaries.md",
+      "purpose": "基础草案入口 v0.3",
+      "version": "c01-contract-v1-draft.1"
+    },
+    {
+      "path": "docs/contracts/v1-draft/README.md",
+      "purpose": "身份/事件/租约/错误/容量与评审说明",
+      "version": "c01-contract-v1-draft.1"
+    },
+    {
+      "path": "docs/contracts/v1-draft/openapi.json",
+      "purpose": "OpenAPI 3.1 提案",
+      "version": "c01-contract-v1-draft.1"
+    },
+    {
+      "path": "docs/contracts/v1-draft/protocol.schema.json",
+      "purpose": "JSON Schema 2020-12",
+      "version": "c01-contract-v1-draft.1"
+    },
+    {
+      "path": "docs/contracts/v1-draft/examples/index.json",
+      "purpose": "合成请求响应示例索引",
+      "version": "c01-contract-v1-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C01/check_static.py",
+      "purpose": "离线静态检查及故障注入",
+      "version": "c01-contract-v1-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C01/negative-cases.json",
+      "purpose": "拒绝反例",
+      "version": "c01-contract-v1-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C01/design-cases.json",
+      "purpose": "后续真实测试预期，全部 NOT_RUN",
+      "version": "c01-contract-v1-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C01/README.md",
+      "purpose": "复跑命令与限制",
+      "version": "c01-contract-v1-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C01/user-confirmation.md",
+      "purpose": "用户授权本次 W1 完成范围",
+      "version": "c01-contract-v1-draft.1"
+    }
+  ],
+  "dependencies": [],
+  "readiness": {
+    "implementation_ready": false,
+    "integration_ready": false,
+    "acceptance_ready": false
+  },
+  "checks": [],
+  "reviews": [
+    {
+      "reviewer": "qwqwq397",
+      "role": "B",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    },
+    {
+      "reviewer": "JJLR7",
+      "role": "D",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "integrate",
+      "reason": "基础契约未获 B/D 领域评审，核心采用未确认，尚无平台和隔离资源；不阻塞 W1 草稿交付。",
+      "owner": "A/B/D",
+      "unblock_action": "B/D 在明确草稿 SHA 上提供平台/worker 反馈，A03/A05 协调采用；B02/B04 提供受控测试实例和基础隔离。",
+      "independent_work": "W1 Schema/示例及静态检查可独立交付。"
+    },
+    {
+      "scope": "integrate",
+      "reason": "接收/合并许可/最终 ref 协议未实验，本版不冻结。",
+      "owner": "C/B/D",
+      "unblock_action": "按 T-C07 前置完成受控实验，再版本化冻结；不可靠保持入口关闭。",
+      "independent_work": "基础事件/任务契约可审阅；不执行后续任务。"
+    }
+  ],
+  "collaboration": [],
+  "next": [
+    "B 核对 README 的 OAuth/API、hook 注册、资源/网络/mTLS/密钥注入并记录真实评审；D01 提供 profile/支持范围、报告详情和单 attempt 预算。",
+    "C 按 B/D 反馈修改新 draft，重跑同一检查器；B/D 评审齐备才记录基础冻结，A 协调核心采用。",
+    "C02/C03/C04 按任务矩阵验证真实身份/撤权、事务去重/租约及 SC-34–37；本次静态 PASS 不能复用为真实验收。",
+    "C07 单独验证接收/最终 ref 扩展点；A 维护公共任务表的 W1 Done，不扩展为接口已冻结。"
+  ]
+}

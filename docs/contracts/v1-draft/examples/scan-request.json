@@ -1,0 +1,7 @@
+{
+  "repository_id": 123,
+  "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "kind": "sast",
+  "tool_profile": "platform-default",
+  "pr_number": 7
+}
