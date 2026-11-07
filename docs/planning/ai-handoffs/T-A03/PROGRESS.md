@@ -25,4 +25,6 @@
 - 人日复算：A6.5/B12.5/C14.5/D16.5；P1为C1+D2.5，共3.5；已Done估计8，暂缓P1后余38.5；非已消耗工时。A09全员2天另计，额外评审/返工由A05去重。
 - git diff --check退出0。真实平台/扫描/CI/隔离/最终ref/恢复/模型及独立评审均NOT_RUN；implementation_ready=true，integration_ready=false，acceptance_ready=false。
 - 暂存检查首次发现coordination.patch的5行空白上下文在新文件中构成尾随空格；去掉纯空白行的空格后，git apply --check与git diff --cached --check均退出0，未改变补丁适用目标。暂存20个文件均在白名单；Python AST及选定凭据形状复核通过（启发式检查，非真实secret扫描）。
-- 后续：提交后核对待推范围，正常推任务分支并建立Draft PR；核心采用与非作者评审缺失不标Done。
+- 提交/远端：设计与脚本提交 e79c15c6018b60df6eee914f991ce869e13fde64；fetch后默认分支仍为bdb3ba6，SSH问候确认herspacefly（ssh -T退出1是GitHub不提供shell，非认证失败）。只推本任务分支，首次push退出0；已创建真实Draft PR #9：https://github.com/herspacefly/LuoJiaKaiYuan/pull/9，目标ZhiXieYunShu(Zhang)，未合并。
+- 本轮交接元数据回填：source_commit及4条pending评审绑定上述设计SHA，记录PR真实draft模式；复跑check_static及diff检查后另作元数据提交，正常推送，不递归追逐交接自身SHA。PR最新head以远端事实为准。
+- 最终未完成：DEC-01/02核心采用与本任务非作者领域评审；GAP所涉正式契约/资源/真实实验按后续任务处理。下一角色先审ADR/差距，C的AI接续唯一契约，A05另排期；本任务保持Draft，不标Done。

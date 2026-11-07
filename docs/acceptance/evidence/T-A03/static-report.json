@@ -1,9 +1,9 @@
 {
   "result": "PASS",
   "kind": "W1_document_and_synthetic_rejection_only",
-  "source_commit": "bdb3ba6efe06460266606587cec625a975ba7822",
+  "source_commit": "e79c15c6018b60df6eee914f991ce869e13fde64",
   "working_tree": "input_sha256 identifies checked bytes including uncommitted task files",
-  "checked_at_utc": "2026-11-07T09:17:25Z",
+  "checked_at_utc": "2026-11-07T09:18:53Z",
   "python": "3.12.3",
   "jsonschema": "4.10.3",
   "runtime": {
@@ -104,8 +104,8 @@
     "docs/contracts/v1-draft/protocol.schema.json": "7d3b9035bb99b913a15fcb612ef80d64168877efab54354c6e404ee7c7c43061",
     "docs/decisions/0001-platform-baseline.md": "dafafee3bd7e22bdba89dac372a7b07a107bf565eb015a623dd5d08ead9e6ebd",
     "docs/planning/ai-handoffs/T-A03/BLOCKED.md": "2780a7d647e4e8d92cf31b6b5efa2bbc9ad1800ccd279b4501ec8831614b22ba",
-    "docs/planning/ai-handoffs/T-A03/PROGRESS.md": "f870f069a9cc474c4f6cc0a8bbb7da16fd3f06aabe64f6b46f028463f0b21229",
-    "docs/planning/ai-handoffs/T-A03/handoff.json": "cf541f417d5b1faef83e911ed050f648a243eb2e488f736029625490d0bd2dfc",
+    "docs/planning/ai-handoffs/T-A03/PROGRESS.md": "433772eccc35f822eabe51075e0a1299e078f832c33a76978ebdde925964c9b4",
+    "docs/planning/ai-handoffs/T-A03/handoff.json": "66aae085d25ba9b56e3bc98cdb5de267f99929ddc49e628c9122ec90f40df156",
     "docs/planning/ai-prompts/handoff.schema.json": "476a9c51143b6ef4b3781fa09a218351ff065ddeeb10926e81a18e0af50ac62b",
     "docs/planning/backlog.md": "1a21c9050a40c8645da1b94e8a8118fa8e5cf00fc9b87b4d2fe8e08e94e3587a",
     "docs/planning/milestones.md": "7e67c6b7421f60440f852a29735b02ec9a8d7024142b670dd3b471f36439fd0c"
