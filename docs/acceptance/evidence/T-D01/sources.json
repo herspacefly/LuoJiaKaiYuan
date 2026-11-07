@@ -1,0 +1,217 @@
+{
+  "gitleaks_config": {
+    "url": "https://github.com/gitleaks/gitleaks/blob/83d9cd684c87d95d656c1458ef04895a7f1cbd8e/config/gitleaks.toml",
+    "sha256": "e163e53b9e7e8a8511e77271e2b323ed057759542a6d988258afe3a1fa329caf",
+    "selected_ids_verified": [
+      "aws-access-token",
+      "github-pat",
+      "github-fine-grained-pat",
+      "gitlab-pat",
+      "private-key",
+      "openai-api-key",
+      "anthropic-api-key"
+    ]
+  },
+  "checked_on": "2026-11-07",
+  "fetched_at": "2026-11-07T07:57:17.477811+00:00",
+  "evidence_kind": "official_metadata_only",
+  "components": [
+    {
+      "id": "gitleaks",
+      "repository": "gitleaks/gitleaks",
+      "ref": "v8.30.1",
+      "commit": "83d9cd684c87d95d656c1458ef04895a7f1cbd8e",
+      "committed_at": "2026-03-12T15:40:37Z",
+      "license_url": "https://github.com/gitleaks/gitleaks/blob/83d9cd684c87d95d656c1458ef04895a7f1cbd8e/LICENSE",
+      "license_sha256": "e3884b252b3bfc045e55be43a34d1e80da070bc6f804ac95bf4660e97d62ebc6",
+      "release_url": "https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1",
+      "published_at": "2026-03-21T02:17:58Z"
+    },
+    {
+      "id": "semgrep-ce",
+      "repository": "semgrep/semgrep",
+      "ref": "v1.184.0",
+      "commit": "ac37d1f6e47b17648b8f854d6e2f2d72fade2567",
+      "committed_at": "2026-11-05T18:41:07Z",
+      "license_url": "https://github.com/semgrep/semgrep/blob/ac37d1f6e47b17648b8f854d6e2f2d72fade2567/LICENSE",
+      "license_sha256": "20c17d8b8c48a600800dfd14f95d5cb9ff47066a9641ddeab48dc54aec96e331",
+      "release_url": "https://github.com/semgrep/semgrep/releases/tag/v1.184.0",
+      "published_at": "2026-11-05T19:17:04Z"
+    },
+    {
+      "id": "osv-scanner",
+      "repository": "google/osv-scanner",
+      "ref": "v2.7.0",
+      "commit": "bfe2f84abd2f09fe0b83ba7f6dad40d296762f40",
+      "committed_at": "2026-10-12T00:39:39Z",
+      "license_url": "https://github.com/google/osv-scanner/blob/bfe2f84abd2f09fe0b83ba7f6dad40d296762f40/LICENSE",
+      "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "release_url": "https://github.com/google/osv-scanner/releases/tag/v2.7.0",
+      "published_at": "2026-10-12T01:32:07Z"
+    },
+    {
+      "id": "malicious-packages",
+      "repository": "ossf/malicious-packages",
+      "ref": "e39cb5053ace9f276ccacd176f12cd7e3d1330e3",
+      "commit": "e39cb5053ace9f276ccacd176f12cd7e3d1330e3",
+      "committed_at": "2026-11-06T23:20:37Z",
+      "license_url": "https://github.com/ossf/malicious-packages/blob/e39cb5053ace9f276ccacd176f12cd7e3d1330e3/LICENSE",
+      "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    }
+  ],
+  "sources": [
+    {
+      "id": "gitleaks",
+      "url": "https://github.com/gitleaks/gitleaks",
+      "reviewed_on": "2026-11-07",
+      "status": "FETCHED",
+      "http": 200,
+      "final_url": "https://github.com/gitleaks/gitleaks",
+      "content_sha256": "34003e44372dfff6896eeaef761f17f2c8fc7f32e2e661d4cff568204756470f",
+      "bytes": 458233
+    },
+    {
+      "id": "semgrep-license",
+      "url": "https://docs.semgrep.dev/licensing",
+      "reviewed_on": "2026-11-07",
+      "status": "FETCHED",
+      "http": 200,
+      "final_url": "https://docs.semgrep.dev/licensing",
+      "content_sha256": "079cd7f764e13a1b1a5d3418cbdc4c421d21a1171c19ad4da7a6b9942e258ebb",
+      "bytes": 194416
+    },
+    {
+      "id": "semgrep-ignore",
+      "url": "https://docs.semgrep.dev/ignore-oss",
+      "reviewed_on": "2026-11-07",
+      "status": "FETCHED",
+      "http": 200,
+      "final_url": "https://docs.semgrep.dev/ignoring-files-folders-code",
+      "content_sha256": "95991d1d32dc63f5f23786ea5c4f3b556346b8e517768e01a11cc68714b6c53e",
+      "bytes": 379100
+    },
+    {
+      "id": "semgrep-cli",
+      "url": "https://docs.semgrep.dev/cli-reference",
+      "reviewed_on": "2026-11-07",
+      "status": "FETCHED",
+      "http": 200,
+      "final_url": "https://docs.semgrep.dev/cli-reference",
+      "content_sha256": "26c8418f0648715b01f17406f58ede4c9920744bafe19c7c2706de9a03bf56fb",
+      "bytes": 1181301
+    },
+    {
+      "id": "osv-support",
+      "url": "https://google.github.io/osv-scanner/supported-languages-and-lockfiles/",
+      "reviewed_on": "2026-11-07",
+      "status": "FETCHED",
+      "http": 200,
+      "final_url": "https://google.github.io/osv-scanner/supported-languages-and-lockfiles/",
+      "content_sha256": "c38523cc5e8b24340ffba8c0fef6834181132a60e18503fe07772b7441ba82b8",
+      "bytes": 31121
+    },
+    {
+      "id": "osv-offline",
+      "url": "https://google.github.io/osv-scanner/usage/",
+      "reviewed_on": "2026-11-07",
+      "status": "FETCHED",
+      "http": 200,
+      "final_url": "https://google.github.io/osv-scanner/usage/",
+      "content_sha256": "1f69acd55224a9376e6221198772e5a8bcd24a44ad54b70b7f9734ee066577e1",
+      "bytes": 32043
+    },
+    {
+      "id": "osv-api",
+      "url": "https://google.github.io/osv.dev/api/",
+      "reviewed_on": "2026-11-07",
+      "status": "FETCHED",
+      "http": 200,
+      "final_url": "https://google.github.io/osv.dev/api/",
+      "content_sha256": "dc64d5ebac5f7a4e862d672ea0be349dc62e50a399587441ca1bd228ff2308f1",
+      "bytes": 15262
+    },
+    {
+      "id": "osv-data",
+      "url": "https://google.github.io/osv.dev/data/",
+      "reviewed_on": "2026-11-07",
+      "status": "FETCHED",
+      "http": 200,
+      "final_url": "https://google.github.io/osv.dev/data/",
+      "content_sha256": "9cffdecfbcc36d7430c537ad9d9a24a374007c64f503ab9380f3c38f0094a852",
+      "bytes": 27419
+    },
+    {
+      "id": "malware-scope",
+      "url": "https://github.com/ossf/malicious-packages",
+      "reviewed_on": "2026-11-07",
+      "status": "FETCHED",
+      "http": 200,
+      "final_url": "https://github.com/ossf/malicious-packages",
+      "content_sha256": "8947cbca0b2db4a4406635c620b0310cdf9fcececa270b49b3c74b6e7503b331",
+      "bytes": 314086
+    },
+    {
+      "id": "openai-model",
+      "url": "https://developers.openai.com/api/docs/models/gpt-4.1-mini",
+      "reviewed_on": "2026-11-07",
+      "status": "FETCHED",
+      "http": 200,
+      "final_url": "https://developers.openai.com/api/docs/models/gpt-4.1-mini",
+      "content_sha256": "622588e0929c2f62dded6902fb6b75d4244430819a081c4e0a1bb81440141b49",
+      "bytes": 444939
+    },
+    {
+      "id": "openai-data",
+      "url": "https://developers.openai.com/api/docs/guides/your-data",
+      "reviewed_on": "2026-11-07",
+      "status": "FETCHED",
+      "http": 200,
+      "final_url": "https://developers.openai.com/api/docs/guides/your-data",
+      "content_sha256": "48bfbab4f66e5f5d49b75d5f45b5c8f5982fa6e84bdc343bd93bb997d4f059a2",
+      "bytes": 656436
+    },
+    {
+      "id": "openai-regions",
+      "url": "https://developers.openai.com/api/docs/supported-countries",
+      "reviewed_on": "2026-11-07",
+      "status": "FETCHED",
+      "http": 200,
+      "final_url": "https://developers.openai.com/api/docs/supported-countries",
+      "content_sha256": "dab29d1a4ebeb3764fc0c8092ee58ecee0642a8dfe9deef2745f7629e792bc93",
+      "bytes": 369238
+    },
+    {
+      "id": "anthropic-price",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "reviewed_on": "2026-11-07",
+      "status": "FETCHED",
+      "http": 200,
+      "final_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "content_sha256": "606f47324f5f344489a521fbb707d647b8ef875412e44b63c652f03e38c01810",
+      "bytes": 905374
+    },
+    {
+      "id": "anthropic-data",
+      "url": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+      "reviewed_on": "2026-11-07",
+      "status": "FETCHED",
+      "http": 200,
+      "final_url": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+      "content_sha256": "ae2c2171e99cbf060d793c2ae8b6c19380269a2d7505e31a8232402a47b4b2bb",
+      "bytes": 732936
+    },
+    {
+      "id": "anthropic-regions",
+      "url": "https://www.anthropic.com/supported-countries",
+      "reviewed_on": "2026-11-07",
+      "status": "FETCHED",
+      "http": 200,
+      "final_url": "https://www.anthropic.com/legal/supported-regions",
+      "content_sha256": "77a65a7b598d1ba20093374d57269fa2267b82a186cfc02be72a164321a5fdcf",
+      "bytes": 171648
+    }
+  ],
+  "binary_verification": "NOT_RUN",
+  "scanner_execution": "NOT_RUN",
+  "model_calls": "NOT_RUN"
+}

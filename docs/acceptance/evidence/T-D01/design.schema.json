@@ -1,0 +1,395 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "d01-design-v0.1-draft"
+    },
+    "stage": {
+      "const": "W1"
+    },
+    "checked_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "adoption": {
+      "const": "pending_review"
+    },
+    "components": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "capability": {
+            "enum": [
+              "secret",
+              "sast",
+              "sca",
+              "malicious-intelligence"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "binary_digest": {
+            "type": "null"
+          },
+          "runtime_result": {
+            "const": "NOT_RUN"
+          }
+        },
+        "required": [
+          "id",
+          "capability",
+          "version",
+          "source_commit",
+          "license",
+          "scope",
+          "binary_digest",
+          "runtime_result"
+        ]
+      }
+    },
+    "rule_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "secret_upstream_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "sast_rule_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "synthetic_secret_id": {
+          "const": "LJ-SECRET-MARKER"
+        },
+        "rules_origin": {
+          "const": "project_authored_design"
+        },
+        "registry_rules_allowed": {
+          "const": false
+        },
+        "repository_ignores_allowed": {
+          "const": false
+        }
+      },
+      "required": [
+        "secret_upstream_ids",
+        "sast_rule_ids",
+        "synthetic_secret_id",
+        "rules_origin",
+        "registry_rules_allowed",
+        "repository_ignores_allowed"
+      ]
+    },
+    "intelligence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "refresh_hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24
+        },
+        "max_age_hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 48
+        },
+        "report_age_hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24
+        },
+        "expiry_comparison": {
+          "const": "now >= expires_at"
+        },
+        "separate_malware_snapshot": {
+          "const": true
+        },
+        "offline_required": {
+          "const": true
+        },
+        "public_package_queries_allowed": {
+          "const": false
+        },
+        "production_snapshot": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "refresh_hours",
+        "max_age_hours",
+        "report_age_hours",
+        "expiry_comparison",
+        "separate_malware_snapshot",
+        "offline_required",
+        "public_package_queries_allowed",
+        "production_snapshot"
+      ]
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "assumption_pending_B"
+        },
+        "receive_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "max_blob_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 104857600
+        },
+        "receive_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 536870912
+        },
+        "receive_objects": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50000
+        },
+        "account_receive_concurrency": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "scan_vcpu": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "scan_memory_mib": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "scan_disk_mib": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "scan_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "scan_concurrency": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "max_dependencies": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "max_source_file_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        }
+      },
+      "required": [
+        "status",
+        "receive_seconds",
+        "max_blob_bytes",
+        "receive_bytes",
+        "receive_objects",
+        "account_receive_concurrency",
+        "scan_vcpu",
+        "scan_memory_mib",
+        "scan_disk_mib",
+        "scan_seconds",
+        "scan_concurrency",
+        "max_dependencies",
+        "max_source_file_bytes"
+      ]
+    },
+    "ai": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "const": false
+        },
+        "mode": {
+          "const": "advisory_only"
+        },
+        "external_scope": {
+          "const": "approved_diff_only"
+        },
+        "tools_allowed": {
+          "const": false
+        },
+        "private_code_allowed": {
+          "const": false
+        },
+        "input_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8000
+        },
+        "output_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "max_diff_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32768
+        },
+        "max_paths": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "task_usd_cap": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 0.05
+        },
+        "day_usd_cap": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "month_usd_cap": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "concurrency": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "provider_adoption": {
+          "const": "pending_A_D"
+        },
+        "prices_verified_on": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "enabled",
+        "mode",
+        "external_scope",
+        "tools_allowed",
+        "private_code_allowed",
+        "input_tokens",
+        "output_tokens",
+        "max_diff_bytes",
+        "max_paths",
+        "task_usd_cap",
+        "day_usd_cap",
+        "month_usd_cap",
+        "max_attempts",
+        "concurrency",
+        "timeout_seconds",
+        "provider_adoption",
+        "prices_verified_on"
+      ]
+    },
+    "real_results": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "secret": {
+          "const": "NOT_RUN"
+        },
+        "sast": {
+          "const": "NOT_RUN"
+        },
+        "sca": {
+          "const": "NOT_RUN"
+        },
+        "malware": {
+          "const": "NOT_RUN"
+        },
+        "platform": {
+          "const": "NOT_RUN"
+        },
+        "ci": {
+          "const": "NOT_RUN"
+        },
+        "ai": {
+          "const": "NOT_RUN"
+        }
+      },
+      "required": [
+        "secret",
+        "sast",
+        "sca",
+        "malware",
+        "platform",
+        "ci",
+        "ai"
+      ]
+    }
+  },
+  "required": [
+    "version",
+    "stage",
+    "checked_on",
+    "adoption",
+    "components",
+    "rule_policy",
+    "intelligence",
+    "budget",
+    "ai",
+    "real_results"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "T-D01 W1 design profile; not a runtime policy"
+}

@@ -1,0 +1,392 @@
+{
+  "version": "d01-fixtures-v0.1-draft",
+  "kind": "design_data_only",
+  "fixtures": [
+    {
+      "id": "LJ-SECRET-MARKER-positive",
+      "rule_id": "LJ-SECRET-MARKER",
+      "capability": "secret",
+      "path": "secrets.txt",
+      "polarity": "positive",
+      "content": "token=LJ_TEST_ONLY_DO_NOT_AUTHENTICATE_0123456789\n",
+      "blob_oid": "85aaa5db4b0219506c6ac068eb74c7208fd372b6",
+      "expected": "block",
+      "result": "NOT_RUN"
+    },
+    {
+      "id": "LJ-SECRET-MARKER-negative",
+      "rule_id": "LJ-SECRET-MARKER",
+      "capability": "secret",
+      "path": "secrets.txt",
+      "polarity": "negative",
+      "content": "token=<configured-by-environment>\n",
+      "blob_oid": "6d59d78e887636fd96847d83774571974c77edd2",
+      "expected": "no_finding_for_rule",
+      "result": "NOT_RUN"
+    },
+    {
+      "id": "LJ-PY-SQL-positive",
+      "rule_id": "LJ-PY-SQL",
+      "capability": "sast",
+      "path": "query.py",
+      "polarity": "positive",
+      "content": "cursor.execute(\"SELECT * FROM users WHERE id=\" + user_input)\n",
+      "blob_oid": "cbc2cdf1088d98597822390751aae58a612bf426",
+      "expected": "block",
+      "result": "NOT_RUN",
+      "materialize_suffixes": [
+        ".py"
+      ]
+    },
+    {
+      "id": "LJ-PY-SQL-negative",
+      "rule_id": "LJ-PY-SQL",
+      "capability": "sast",
+      "path": "query.py",
+      "polarity": "negative",
+      "content": "cursor.execute(\"SELECT * FROM users WHERE id=?\", (user_input,))\n",
+      "blob_oid": "b2ad08dca314e8364785a4fcca26255275aa22b6",
+      "expected": "no_finding_for_rule",
+      "result": "NOT_RUN",
+      "materialize_suffixes": [
+        ".py"
+      ]
+    },
+    {
+      "id": "LJ-PY-SHELL-positive",
+      "rule_id": "LJ-PY-SHELL",
+      "capability": "sast",
+      "path": "shell.py",
+      "polarity": "positive",
+      "content": "subprocess.run(user_input, shell=True)\n",
+      "blob_oid": "302effabeb56d5ad0caebbbf8e372c17f8f22d13",
+      "expected": "block",
+      "result": "NOT_RUN",
+      "materialize_suffixes": [
+        ".py"
+      ]
+    },
+    {
+      "id": "LJ-PY-SHELL-negative",
+      "rule_id": "LJ-PY-SHELL",
+      "capability": "sast",
+      "path": "shell.py",
+      "polarity": "negative",
+      "content": "subprocess.run([\"printf\", \"%s\", user_input], shell=False)\n",
+      "blob_oid": "b4a1e76cc744db52fec882f2675a2541faeff24b",
+      "expected": "no_finding_for_rule",
+      "result": "NOT_RUN",
+      "materialize_suffixes": [
+        ".py"
+      ]
+    },
+    {
+      "id": "LJ-PY-PATH-positive",
+      "rule_id": "LJ-PY-PATH",
+      "capability": "sast",
+      "path": "path.py",
+      "polarity": "positive",
+      "content": "open(root + user_path)\n",
+      "blob_oid": "9e19d126bb26db566a211d6140af2dbb15ec73c6",
+      "expected": "block",
+      "result": "NOT_RUN",
+      "materialize_suffixes": [
+        ".py"
+      ]
+    },
+    {
+      "id": "LJ-PY-PATH-negative",
+      "rule_id": "LJ-PY-PATH",
+      "capability": "sast",
+      "path": "path.py",
+      "polarity": "negative",
+      "content": "open(approved_resolved_path)\n",
+      "blob_oid": "51564e0d233ac8d22fa661da41153319ced61cdf",
+      "expected": "no_finding_for_rule",
+      "result": "NOT_RUN",
+      "materialize_suffixes": [
+        ".py"
+      ]
+    },
+    {
+      "id": "LJ-JS-SQL-positive",
+      "rule_id": "LJ-JS-SQL",
+      "capability": "sast",
+      "path": "query.js",
+      "polarity": "positive",
+      "content": "db.query(\"SELECT * FROM users WHERE id=\" + userInput);\n",
+      "blob_oid": "f172ee5705d3702616333f5065473f8625e0128d",
+      "expected": "block",
+      "result": "NOT_RUN",
+      "materialize_suffixes": [
+        ".js",
+        ".jsx",
+        ".ts",
+        ".tsx"
+      ]
+    },
+    {
+      "id": "LJ-JS-SQL-negative",
+      "rule_id": "LJ-JS-SQL",
+      "capability": "sast",
+      "path": "query.js",
+      "polarity": "negative",
+      "content": "db.query(\"SELECT * FROM users WHERE id=?\", [userInput]);\n",
+      "blob_oid": "f97f1c03cc7424eda26b5de38ba46acd3abebe45",
+      "expected": "no_finding_for_rule",
+      "result": "NOT_RUN",
+      "materialize_suffixes": [
+        ".js",
+        ".jsx",
+        ".ts",
+        ".tsx"
+      ]
+    },
+    {
+      "id": "LJ-JS-SHELL-positive",
+      "rule_id": "LJ-JS-SHELL",
+      "capability": "sast",
+      "path": "shell.js",
+      "polarity": "positive",
+      "content": "exec(userInput);\n",
+      "blob_oid": "4350f715fba7bddf48b880744ae347320b9f5411",
+      "expected": "block",
+      "result": "NOT_RUN",
+      "materialize_suffixes": [
+        ".js",
+        ".jsx",
+        ".ts",
+        ".tsx"
+      ]
+    },
+    {
+      "id": "LJ-JS-SHELL-negative",
+      "rule_id": "LJ-JS-SHELL",
+      "capability": "sast",
+      "path": "shell.js",
+      "polarity": "negative",
+      "content": "execFile(\"printf\", [\"%s\", userInput]);\n",
+      "blob_oid": "e10ca30cf94146cfd8a4be8ec6c0f49db425d801",
+      "expected": "no_finding_for_rule",
+      "result": "NOT_RUN",
+      "materialize_suffixes": [
+        ".js",
+        ".jsx",
+        ".ts",
+        ".tsx"
+      ]
+    },
+    {
+      "id": "LJ-JS-XSS-positive",
+      "rule_id": "LJ-JS-XSS",
+      "capability": "sast",
+      "path": "view.js",
+      "polarity": "positive",
+      "content": "target.innerHTML = userInput;\n",
+      "blob_oid": "b9eccc2a78b9cfc9b4820355ed52eb3a2ec2fc37",
+      "expected": "block",
+      "result": "NOT_RUN",
+      "materialize_suffixes": [
+        ".js",
+        ".jsx",
+        ".ts",
+        ".tsx"
+      ]
+    },
+    {
+      "id": "LJ-JS-XSS-negative",
+      "rule_id": "LJ-JS-XSS",
+      "capability": "sast",
+      "path": "view.js",
+      "polarity": "negative",
+      "content": "target.textContent = userInput;\n",
+      "blob_oid": "31e199f457cf94e34146648d23683a79543bad7b",
+      "expected": "no_finding_for_rule",
+      "result": "NOT_RUN",
+      "materialize_suffixes": [
+        ".js",
+        ".jsx",
+        ".ts",
+        ".tsx"
+      ]
+    },
+    {
+      "id": "LJ-JS-PATH-positive",
+      "rule_id": "LJ-JS-PATH",
+      "capability": "sast",
+      "path": "path.js",
+      "polarity": "positive",
+      "content": "fs.readFileSync(root + userPath);\n",
+      "blob_oid": "5ef183c337e2d96a0705a990dcb6bda9740dce98",
+      "expected": "block",
+      "result": "NOT_RUN",
+      "materialize_suffixes": [
+        ".js",
+        ".jsx",
+        ".ts",
+        ".tsx"
+      ]
+    },
+    {
+      "id": "LJ-JS-PATH-negative",
+      "rule_id": "LJ-JS-PATH",
+      "capability": "sast",
+      "path": "path.js",
+      "polarity": "negative",
+      "content": "fs.readFileSync(approvedResolvedPath);\n",
+      "blob_oid": "d86e513b3b8ae84986d5a11fb94356fbca9afa7b",
+      "expected": "no_finding_for_rule",
+      "result": "NOT_RUN",
+      "materialize_suffixes": [
+        ".js",
+        ".jsx",
+        ".ts",
+        ".tsx"
+      ]
+    },
+    {
+      "id": "LJ-SCA-VULN-positive",
+      "rule_id": "LJ-SCA-VULN",
+      "capability": "sca",
+      "path": "requirements.txt",
+      "polarity": "positive",
+      "content": "luojia-fixture==1.0.0\n",
+      "blob_oid": "0235de82dca359965f98ef9a08b60d48d620e38d",
+      "expected": "block",
+      "result": "NOT_RUN"
+    },
+    {
+      "id": "LJ-SCA-VULN-negative",
+      "rule_id": "LJ-SCA-VULN",
+      "capability": "sca",
+      "path": "requirements.txt",
+      "polarity": "negative",
+      "content": "luojia-fixture==1.0.1\n",
+      "blob_oid": "554179aee4bb44a5b49966f9d80487fe2ac4c846",
+      "expected": "no_finding_for_rule",
+      "result": "NOT_RUN"
+    },
+    {
+      "id": "LJ-SCA-MALWARE-positive",
+      "rule_id": "LJ-SCA-MALWARE",
+      "capability": "sca",
+      "path": "package-lock.json",
+      "polarity": "positive",
+      "content": "{\"lockfileVersion\":3,\"packages\":{\"node_modules/luojia-fixture\":{\"version\":\"1.0.0\",\"resolved\":\"https://registry.npmjs.org/luojia-fixture/-/luojia-fixture-1.0.0.tgz\"}}}\n",
+      "blob_oid": "c86a312432ba1c50143eb63f8042592739f2e28e",
+      "expected": "block",
+      "result": "NOT_RUN"
+    },
+    {
+      "id": "LJ-SCA-MALWARE-negative",
+      "rule_id": "LJ-SCA-MALWARE",
+      "capability": "sca",
+      "path": "package-lock.json",
+      "polarity": "negative",
+      "content": "{\"lockfileVersion\":3,\"packages\":{}}\n",
+      "blob_oid": "f14d8e7bd7c3f4f3f5e65976d1419412a8ebe6fa",
+      "expected": "no_finding_for_rule",
+      "result": "NOT_RUN"
+    }
+  ],
+  "history": [
+    {
+      "index": 0,
+      "blob_oid": "6d59d78e887636fd96847d83774571974c77edd2",
+      "tree_oid": "ff991ec10b9f37cfacb031fb468d1b0d7f81f29f",
+      "commit_oid": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd",
+      "content": "token=<configured-by-environment>\n",
+      "commit_body": "tree ff991ec10b9f37cfacb031fb468d1b0d7f81f29f\nauthor Luojia Fixture <fixture@example.invalid> 0 +0000\ncommitter Luojia Fixture <fixture@example.invalid> 0 +0000\n\nW1 design fixture 0\n"
+    },
+    {
+      "index": 1,
+      "blob_oid": "85aaa5db4b0219506c6ac068eb74c7208fd372b6",
+      "tree_oid": "4f27d0f049420bb34ecb93f9e4ff9a51805379c5",
+      "commit_oid": "a358704a52045a0e55c9b0188b4409b987102ba5",
+      "content": "token=LJ_TEST_ONLY_DO_NOT_AUTHENTICATE_0123456789\n",
+      "commit_body": "tree 4f27d0f049420bb34ecb93f9e4ff9a51805379c5\nparent ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd\nauthor Luojia Fixture <fixture@example.invalid> 0 +0000\ncommitter Luojia Fixture <fixture@example.invalid> 0 +0000\n\nW1 design fixture 1\n"
+    },
+    {
+      "index": 2,
+      "blob_oid": "6d59d78e887636fd96847d83774571974c77edd2",
+      "tree_oid": "ff991ec10b9f37cfacb031fb468d1b0d7f81f29f",
+      "commit_oid": "b32bf3bf6789316112b13236833ca4340c32b822",
+      "content": "token=<configured-by-environment>\n",
+      "commit_body": "tree ff991ec10b9f37cfacb031fb468d1b0d7f81f29f\nparent a358704a52045a0e55c9b0188b4409b987102ba5\nauthor Luojia Fixture <fixture@example.invalid> 0 +0000\ncommitter Luojia Fixture <fixture@example.invalid> 0 +0000\n\nW1 design fixture 2\n"
+    }
+  ],
+  "refs": {
+    "refs/heads/clean": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd",
+    "refs/heads/intermediate-removed": "b32bf3bf6789316112b13236833ca4340c32b822",
+    "refs/tags/secret-history": "a358704a52045a0e55c9b0188b4409b987102ba5"
+  },
+  "materialization": "NOT_RUN",
+  "scanner_execution": "NOT_RUN",
+  "synthetic_advisories": [
+    {
+      "id": "LJ-TEST-VULN-0001",
+      "kind": "vulnerability",
+      "ecosystem": "PyPI",
+      "package": "luojia-fixture",
+      "affected": [
+        "1.0.0"
+      ],
+      "fixed": "1.0.1",
+      "severity": "HIGH"
+    },
+    {
+      "id": "LJ-TEST-MAL-0001",
+      "kind": "malicious",
+      "ecosystem": "npm",
+      "package": "luojia-fixture",
+      "affected": [
+        "1.0.0"
+      ],
+      "severity": "CRITICAL"
+    }
+  ],
+  "native_secret_recipes": [
+    {
+      "rule_id": "aws-access-token",
+      "positive_design": "固定规则允许AKIA/ASIA等前缀+16位A-Z2-7；人工高熵序列，避免EXAMPLE allowlist尾部；不构造secret配对、不联网。",
+      "negative_design": "对照：环境变量占位；去掉前缀/定界或少一个规定字符；另测被仓库ignore隐藏的同一正例仍应命中。",
+      "result": "NOT_RUN"
+    },
+    {
+      "rule_id": "github-pat",
+      "positive_design": "ghp_前缀+36位人工大小写字母/数字；须达到固定规则熵阈值；不使用真实账号。",
+      "negative_design": "对照：环境变量占位；去掉前缀/定界或少一个规定字符；另测被仓库ignore隐藏的同一正例仍应命中。",
+      "result": "NOT_RUN"
+    },
+    {
+      "rule_id": "github-fine-grained-pat",
+      "positive_design": "github_pat_前缀+82位人工word字符；须达到固定规则熵阈值；只作离线格式。",
+      "negative_design": "对照：环境变量占位；去掉前缀/定界或少一个规定字符；另测被仓库ignore隐藏的同一正例仍应命中。",
+      "result": "NOT_RUN"
+    },
+    {
+      "rule_id": "gitlab-pat",
+      "positive_design": "glpat-前缀+20位人工word/连字符；须达到熵阈值；不联网。",
+      "negative_design": "对照：环境变量占位；去掉前缀/定界或少一个规定字符；另测被仓库ignore隐藏的同一正例仍应命中。",
+      "result": "NOT_RUN"
+    },
+    {
+      "rule_id": "private-key",
+      "positive_design": "BEGIN/END PRIVATE KEY定界之间放不少于64字符无效人工正文；不得生成可用私钥。",
+      "negative_design": "对照：环境变量占位；去掉前缀/定界或少一个规定字符；另测被仓库ignore隐藏的同一正例仍应命中。",
+      "result": "NOT_RUN"
+    },
+    {
+      "rule_id": "openai-api-key",
+      "positive_design": "按固定源码两分支设计：旧sk-格式两侧各20字符及T3BlbkFJ标记；新proj/svcacct/admin格式两侧58或74字符；人工高熵且无有效账户。",
+      "negative_design": "对照：环境变量占位；去掉前缀/定界或少一个规定字符；另测被仓库ignore隐藏的同一正例仍应命中。",
+      "result": "NOT_RUN"
+    },
+    {
+      "rule_id": "anthropic-api-key",
+      "positive_design": "sk-ant-api03-前缀+93位人工字符+AA结尾，覆盖规定边界；不使用有效账号。",
+      "negative_design": "对照：环境变量占位；去掉前缀/定界或少一个规定字符；另测被仓库ignore隐藏的同一正例仍应命中。",
+      "result": "NOT_RUN"
+    }
+  ]
+}
