@@ -141,7 +141,8 @@ def validate_tasks(text):
         if row['done']:done[role]+=amount
     require(totals==dict(A=6.5,B=12.5,C=14.5,D=16.5), 'effort totals')
     require(p1==dict(A=0,B=0,C=1,D=2.5), 'P1 incorrectly counted')
-    require(done==dict(A=3.5,B=1.5,C=1.5,D=1.5), 'W1 done estimate changed')
+    completed=read(HANDOFF)['status']=='done'
+    require(done==dict(A=4.0 if completed else 3.5,B=1.5,C=1.5,D=1.5), 'W1 done estimate changed')
     visiting=set();visited=set()
     def visit(tid):
         require(tid not in visiting,'dependency cycle')
@@ -150,25 +151,37 @@ def validate_tasks(text):
         for parent in current[tid]['dependencies']:visit(parent)
         visiting.remove(tid);visited.add(tid)
     for tid in current:visit(tid)
-    require(not current['T-A03']['done'] and 'Draft' in current['T-A03']['cells'][-1], 'unapproved A03 Done')
+    require(current['T-A03']['done']==completed and ('Done' if completed else 'Draft') in current['T-A03']['cells'][-1], 'A03 status disagrees with handoff')
     for tid in ('T-A10','T-B08','T-C03','T-C04','T-C07','T-C08','T-C09','T-D03','T-D05','T-D08','T-D09'):
         require(tid in current,'P0 missing')
-    return dict(tasks=37,totals=totals,P1=p1,completed_estimate=done,total=50,P1_deferred_total=46.5,remaining_without_P1=38.5,A09='full-team two-day buffer separately; not included in single-role total')
+    return dict(tasks=37,totals=totals,P1=p1,completed_estimate=done,total=50,P1_deferred_total=46.5,remaining_without_P1=38.0 if completed else 38.5,A09='full-team two-day buffer separately; not included in single-role total')
 
 
 def validate_handoff(h):
     schema=read(ROOT/'docs/planning/ai-prompts/handoff.schema.json')
     Draft202012Validator(schema,format_checker=FORMAT).validate(h)
-    require(h['task_id']=='T-A03' and h['stage']=='W1' and h['status']=='draft', 'not a pending W1 draft')
-    require(h['readiness']==dict(implementation_ready=True,integration_ready=False,acceptance_ready=False),'false readiness')
-    require(len(h['reviews'])==4 and all(r['decision']=='pending' and r['record'] is None for r in h['reviews']),'invented approval')
-    require({r['reviewer'] for r in h['reviews']}=={'herspacefly','qwqwq397','PYbCu','JJLR7'},'review routing')
-    require(any(b['scope']=='accept' for b in h['blockers']),'missing acceptance blocker')
+    require(h['task_id']=='T-A03' and h['stage']=='W1' and h['status'] in ('draft','done'), 'unexpected W1 state')
+    completed=h['status']=='done'
+    require(h['readiness']==dict(implementation_ready=True,integration_ready=False,acceptance_ready=completed),'false readiness')
+    scoped=[r for r in h['reviews'] if r['role']=='owner_scope_confirmation']
+    domain=[r for r in h['reviews'] if r['role']!='owner_scope_confirmation']
+    require(len(domain)==4 and all(r['decision']=='pending' and r['record'] is None for r in domain),'invented domain approval')
+    require({r['reviewer'] for r in domain}=={'herspacefly','qwqwq397','PYbCu','JJLR7'},'review routing')
+    if completed:
+        require(len(scoped)==1 and scoped[0]['decision']=='approved' and scoped[0]['reviewer']=='用户/项目负责人','missing scoped owner confirmation')
+        require(scoped[0]['record']=='docs/acceptance/evidence/T-A03/user-confirmation.md' and scoped[0]['source_commit']==h['source_commit'],'confirmation source binding')
+        record=safe_file(scoped[0]['record']).read_text()
+        require('我现在授权你可以自批自合，所以请直接结束A03这一步，我要准备开始A05了' in record and h['source_commit'] in record and '仅 W1' in record and 'NOT_RUN' in record,'confirmation scope missing')
+        require(not h['blockers'],'W1 Done has unresolved task blockers')
+    else:
+        require(not scoped and any(b['scope']=='accept' for b in h['blockers']),'draft must retain acceptance blocker')
     for artifact in h['artifacts']:safe_file(artifact['path'])
     for check in h['checks']:
-        if check['kind'] in ('real_integration','deployment','manual'):require(check['result']=='NOT_RUN' and check['exit_code'] is None,'fake runtime/manual result')
+        owner_check=completed and check['kind']=='manual' and check['evidence_path']=='docs/acceptance/evidence/T-A03/user-confirmation.md'
+        if check['kind'] in ('real_integration','deployment','manual') and not owner_check:require(check['result']=='NOT_RUN' and check['exit_code'] is None,'fake runtime/manual result')
+        if owner_check:require(check['result']=='PASS' and check['exit_code'] is None,'invalid manual owner confirmation')
         if check['result']=='NOT_RUN':require(check['exit_code'] is None,'NOT_RUN exit code')
-        if check['result']=='PASS':require(check['exit_code']==0 and check['evidence_path'],'PASS without evidence')
+        if check['result']=='PASS' and not owner_check:require(check['exit_code']==0 and check['evidence_path'],'PASS without evidence')
         if check['evidence_path']:safe_file(check['evidence_path'])
     for key in ('base_commit','source_commit'):
         if h[key]:require(git('cat-file','-t',h[key])=='commit','unknown source commit')
@@ -236,7 +249,7 @@ def self_test(plan,schema,sources,h,gaps,experiments):
     mutations=[('missing_component',lambda p:p['components'].pop()),('duplicate_component',lambda p:p['components'].__setitem__(1,copy.deepcopy(p['components'][0]))),('wrong_version',lambda p:p['components'][0].update(version='1.25')),('fake_digest',lambda p:p['components'][0].update(binary_digest='sha256:'+'a'*64)),('fake_runtime',lambda p:p['components'][0].update(runtime_result='PASS')),('fake_adoption',lambda p:p.update(adoption='approved',decision_record='AI says yes')),('open_uncovered',lambda p:p['policy'].update(uncovered_write_paths='enabled')),('fail_open',lambda p:p['policy'].update(fail_closed=False)),('loosen_receive',lambda p:p['policy'].update(receive_seconds=11)),('loosen_scan',lambda p:p['policy'].update(scan_attempt_seconds=300)),('no_malicious_intel',lambda p:p['policy'].update(separate_malicious_intelligence=False)),('repo_ignore',lambda p:p['policy'].update(repository_ignores_allowed=True)),('registry_rules',lambda p:p['policy'].update(registry_rules_allowed=True)),('ai_enabled',lambda p:p['ai'].update(enabled=True)),('ai_budget',lambda p:p['ai'].update(approved_budget_usd=1)),('model_blocks_P0',lambda p:p['decisions'][-1].update(blocking_scope='accept')),('bad_date',lambda p:p.update(checked_on='2026-02-30')),('future_date',lambda p:p.update(checked_on='2099-01-01')),('unknown_source',lambda p:p['components'][0].update(source_ids=['unknown'])),('resource_drift',lambda p:p['resources'][0].update(memory_mib=1024))]
     for name,mutate in mutations:
         bad=copy.deepcopy(plan);mutate(bad);reject(name,lambda:validate_plan(bad,schema,sources))
-    for name,mutate in [('fake_Done',lambda v:v.update(status='done')),('fake_review',lambda v:v['reviews'][1].update(decision='approved',record='AGENTS.md')),('fake_ready',lambda v:v['readiness'].update(acceptance_ready=True)),('fake_integrate',lambda v:v['readiness'].update(integration_ready=True)),('unsatisfied_dependency',lambda v:v['dependencies'][0].update(satisfied=False)),('wrong_dependency_SHA',lambda v:v['dependencies'][0].update(source_commit='a'*40))]:
+    for name,mutate in [('fake_Done',lambda v:v.update(status='done',reviews=v['reviews'][:4])),('fake_review',lambda v:v['reviews'][1].update(decision='approved',record='AGENTS.md')),('fake_ready',lambda v:v['readiness'].update(acceptance_ready=not v['readiness']['acceptance_ready'])),('fake_integrate',lambda v:v['readiness'].update(integration_ready=True)),('unsatisfied_dependency',lambda v:v['dependencies'][0].update(satisfied=False)),('wrong_dependency_SHA',lambda v:v['dependencies'][0].update(source_commit='a'*40))]:
         bad=copy.deepcopy(h);mutate(bad);reject(name,lambda:validate_handoff(bad))
     bad=copy.deepcopy(experiments);bad[0]['actual']='PASS';reject('fake_experiment',lambda:validate_experiments(bad))
     bad=copy.deepcopy(experiments);bad[2]['prerequisites'].remove('T-B04');reject('no_isolation_prereq',lambda:validate_experiments(bad))
@@ -246,6 +259,9 @@ def self_test(plan,schema,sources,h,gaps,experiments):
     bad=copy.deepcopy(sources);bad['sources'][0]['checked_at_utc']='2020-01-01T00:00:00Z';reject('stale_source',lambda:validate_plan(plan,schema,bad))
     text=(ROOT/'docs/planning/backlog.md').read_text();reject('P0_removed',lambda:validate_tasks('\n'.join(l for l in text.splitlines() if not l.startswith('| [ ] T-C08'))))
     reject('traversal',lambda:safe_file('../AGENTS.md'));reject('duplicate_json',lambda:parse('{"x":1,"x":2}'));reject('nonfinite_json',lambda:parse('{"x":NaN}'))
+    if h['status']=='done':
+        bad=copy.deepcopy(h);bad['reviews'][-1]['source_commit']='a'*40;reject('wrong_owner_confirmation_SHA',lambda:validate_handoff(bad))
+        bad=copy.deepcopy(h);bad['checks'][5].update(result='PASS',exit_code=0);reject('owner_confirmation_fakes_deployment',lambda:validate_handoff(bad))
     return passed
 
 

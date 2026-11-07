@@ -1,6 +1,6 @@
 # T-A03 W1 候选基线与静态证据
 
-2026-11-07，Asia/Shanghai；a03-baseline-v0.1-draft。作者为 A 角色 AI，协助张宇翔/herspacefly。只做 W1 文档、Schema/示例和静态检查；未安装运行依赖、启服务、运行容器/扫描/CI或调用模型。核心采用/独立领域评审待确认，状态 Draft，不能标 Done。
+2026-11-07，Asia/Shanghai；a03-baseline-v0.1-draft。作者为 A 角色 AI，协助张宇翔/herspacefly。只做 W1 文档、Schema/示例和静态检查；未安装运行依赖、启服务、运行容器/扫描/CI或调用模型。负责人已明确接受本轮W1结项并授权合并，状态Done；正式领域采用/接口/部署锁与真实运行另验。
 
 ## 交付与边界
 
@@ -40,4 +40,4 @@ collect_sources只读取硬编码官方公开URL，保存元数据/响应hash，
 
 ## 下一角色与最终确认
 
-负责人审DEC-01/02/03，B/C/D按明确产物SHA评审候选和GAP；成员可直接给意见，AI负责修复。C接续协调补丁并维护唯一契约；A05另做可投入容量/评审返工去重及日期签署。DEC-06的供应商/模型凭据未知只影响P1。核心确认和本任务独立评审未取得前，acceptance_ready=false；本轮无真实接口，integration_ready=false。A03确认不等于A05/B04/C07或整个P0通过。
+负责人审DEC-01/02/03，B/C/D按明确产物SHA评审候选和GAP；成员可直接给意见，AI负责修复。C接续协调补丁并维护唯一契约；A05另做可投入容量/评审返工去重及日期签署。DEC-06的供应商/模型凭据未知只影响P1。本次用户接受W1交付并豁免本任务独立评审完成条件，acceptance_ready=true仅指文档；领域具体决定仍pending，本轮无真实接口，integration_ready=false。A03确认不等于A05/B04/C07或整个P0通过。

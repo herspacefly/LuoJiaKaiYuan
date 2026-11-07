@@ -3,10 +3,10 @@
   "stage": "W1",
   "branch": "codex/T-A03-herspacefly-platform-baseline",
   "base_commit": "bdb3ba6efe06460266606587cec625a975ba7822",
-  "source_commit": "d8fe0a61c330be14f92919fea551e3bf0bda1194",
+  "source_commit": "2190fd2f29d26e8a40282e69d0d893eec4085ad2",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/9",
-  "pr_mode": "draft",
-  "status": "draft",
+  "pr_mode": "review",
+  "status": "done",
   "artifacts": [
     {
       "path": "docs/decisions/0001-platform-baseline.md",
@@ -112,6 +112,16 @@
       "path": "docs/acceptance/evidence/T-A03/review.md",
       "purpose": "用户要求的AI技术复查、修复证据及未合并分支清理方案；非独立评审",
       "version": "2026-11-07-review"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A03/user-confirmation.md",
+      "purpose": "负责人本任务W1接收与合并清理授权，非领域批准",
+      "version": "2026-11-08"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A03/closeout.md",
+      "purpose": "授权、合并、集成与分支清理实际结果",
+      "version": "2026-11-08"
     }
   ],
   "dependencies": [
@@ -149,7 +159,7 @@
   "readiness": {
     "implementation_ready": true,
     "integration_ready": false,
-    "acceptance_ready": false
+    "acceptance_ready": true
   },
   "checks": [
     {
@@ -203,7 +213,7 @@
     },
     {
       "kind": "manual",
-      "command_or_step": "负责人核心采用、非作者B/C/D适用领域评审，尚未取得",
+      "command_or_step": "B/C/D具名领域意见及正式采用/接口冻结尚未取得；本任务W1结项另获当前用户确认",
       "exit_code": null,
       "result": "NOT_RUN",
       "evidence_path": "docs/planning/ai-handoffs/T-A03/BLOCKED.md"
@@ -221,6 +231,13 @@
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-A03/review.md"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "当前用户明确接受A03 W1结项并授权自批自合；非B/C/D独立领域意见",
+      "exit_code": null,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A03/user-confirmation.md"
     }
   ],
   "reviews": [
@@ -251,24 +268,16 @@
       "source_commit": "d8fe0a61c330be14f92919fea551e3bf0bda1194",
       "record": null,
       "decision": "pending"
-    }
-  ],
-  "blockers": [
-    {
-      "scope": "accept",
-      "reason": "核心候选DEC-01/02尚无负责人决定；本任务独立评审未获得，不移用B/C/D的W1确认。",
-      "owner": "herspacefly；B/C/D非作者领域评审",
-      "unblock_action": "审阅ADR集中待决表，在明确产物SHA上提供决定/领域记录；AI据实修复及复验后更新交接。",
-      "independent_work": "候选稿/Schema/示例、来源/差距/工时和静态检查可独立交付。"
     },
     {
-      "scope": "integrate",
-      "reason": "C/D报告/时限/情报/租约尚未对齐；缺目标实例、锁文件、独立执行资源与真实实验。",
-      "owner": "B/C/D；A协调",
-      "unblock_action": "C维护唯一新draft并获B/D评审；A03/A05后B02锁版本和实例、B04先证明隔离，再按C07实验推进。",
-      "independent_work": "交付差距与可应用coordination.patch，不修改他人契约/规则；所有真实实验NOT_RUN。"
+      "reviewer": "用户/项目负责人",
+      "role": "owner_scope_confirmation",
+      "source_commit": "2190fd2f29d26e8a40282e69d0d893eec4085ad2",
+      "record": "docs/acceptance/evidence/T-A03/user-confirmation.md",
+      "decision": "approved"
     }
   ],
+  "blockers": [],
   "collaboration": [
     {
       "paths": [
@@ -283,13 +292,24 @@
       "implementer": "A角色AI协助张宇翔/herspacefly",
       "reviewer": "B/C/D及负责人，均待确认",
       "authorization_record": "2026-11-07当前用户T-A03指令二写入范围；AGENTS.md与team目录所有权；当前用户未授权核心采用或独立评审豁免。"
+    },
+    {
+      "paths": [
+        "README.md",
+        "docs/README.md",
+        "docs/planning/task-execution.md",
+        "docs/planning/ai-prompts/README.md"
+      ],
+      "reason_and_interface_impact": "仅同步A03 W1 Done、当前用户单任务验收豁免及下一步A05入口；不执行A05、不改公共任务依赖或其他任务状态。",
+      "maintainer": "A",
+      "implementer": "A角色AI",
+      "reviewer": "当前用户接受W1范围；领域实际决定保持pending",
+      "authorization_record": "当前用户明确授权自批自合并要求直接结束A03；此前已授权整理T-A03本地/远端分支及关闭PR。"
     }
   ],
   "next": [
-    "本轮审阅修复后等待用户选择：合并保留草稿后关闭并清理T-A03，或不合并直接关闭并保留可恢复成果；未确定前不删任务分支。",
-    "负责人审阅ADR的DEC-01–06；仅DEC-06影响P1，不能用模型凭据未知阻塞P0。",
-    "B/C/D审阅候选及GAP-01–06，在明确新draft SHA留下领域决定；C的AI可接续coordination.patch，先git apply --check，再在其获授权任务中应用并同步Schema/示例/检查。",
-    "本任务AI修复实际评审问题，重跑检查并更新SHA/PR；独立评审与核心确认缺失不标Done。",
-    "A05独立执行容量/人日去重和日历排期；A03/A05实际通过后才按矩阵进入B02/B04/C07；本轮不执行这些后续任务。"
+    "A03 W1已结束；下一项A05由用户另行启动，本轮不执行。",
+    "A05使用ADR、工时表及DEC/GAP核容量/排期，后续C维护唯一新draft并交B/D评审；正式安装锁、规则许可、隔离/真实能力另验。",
+    "仅在A05等前置实际通过后进入B02/B04/C07；模型凭据未知只影响P1，不阻P0。"
   ]
 }
