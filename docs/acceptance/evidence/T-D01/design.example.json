@@ -1,0 +1,125 @@
+{
+  "version": "d01-design-v0.1-draft",
+  "stage": "W1",
+  "checked_on": "2026-11-07",
+  "adoption": "pending_review",
+  "components": [
+    {
+      "id": "gitleaks",
+      "capability": "secret",
+      "version": "v8.30.1",
+      "source_commit": "83d9cd684c87d95d656c1458ef04895a7f1cbd8e",
+      "license": "MIT",
+      "scope": "newly reachable commits; initial refs history; rule rescan",
+      "binary_digest": null,
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "id": "semgrep-ce",
+      "capability": "sast",
+      "version": "v1.184.0",
+      "source_commit": "ac37d1f6e47b17648b8f854d6e2f2d72fade2567",
+      "license": "LGPL-2.1",
+      "scope": "Python / JavaScript / TypeScript: explicit local rules only",
+      "binary_digest": null,
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "id": "osv-scanner",
+      "capability": "sca",
+      "version": "v2.7.0",
+      "source_commit": "bfe2f84abd2f09fe0b83ba7f6dad40d296762f40",
+      "license": "Apache-2.0",
+      "scope": "npm package-lock v2/v3; flattened exact-pin PyPI requirements",
+      "binary_digest": null,
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "id": "malicious-packages",
+      "capability": "malicious-intelligence",
+      "version": "e39cb5053ace9f276ccacd176f12cd7e3d1330e3",
+      "source_commit": "e39cb5053ace9f276ccacd176f12cd7e3d1330e3",
+      "license": "Apache-2.0",
+      "scope": "known reports for npm / PyPI only; not zero-day detection",
+      "binary_digest": null,
+      "runtime_result": "NOT_RUN"
+    }
+  ],
+  "rule_policy": {
+    "secret_upstream_ids": [
+      "aws-access-token",
+      "github-pat",
+      "github-fine-grained-pat",
+      "gitlab-pat",
+      "private-key",
+      "openai-api-key",
+      "anthropic-api-key"
+    ],
+    "sast_rule_ids": [
+      "LJ-PY-SQL",
+      "LJ-PY-SHELL",
+      "LJ-PY-PATH",
+      "LJ-JS-SQL",
+      "LJ-JS-SHELL",
+      "LJ-JS-XSS",
+      "LJ-JS-PATH"
+    ],
+    "synthetic_secret_id": "LJ-SECRET-MARKER",
+    "rules_origin": "project_authored_design",
+    "registry_rules_allowed": false,
+    "repository_ignores_allowed": false
+  },
+  "intelligence": {
+    "refresh_hours": 24,
+    "max_age_hours": 48,
+    "report_age_hours": 24,
+    "expiry_comparison": "now >= expires_at",
+    "separate_malware_snapshot": true,
+    "offline_required": true,
+    "public_package_queries_allowed": false,
+    "production_snapshot": null
+  },
+  "budget": {
+    "status": "assumption_pending_B",
+    "receive_seconds": 10,
+    "max_blob_bytes": 104857600,
+    "receive_bytes": 536870912,
+    "receive_objects": 50000,
+    "account_receive_concurrency": 2,
+    "scan_vcpu": 2,
+    "scan_memory_mib": 2048,
+    "scan_disk_mib": 4096,
+    "scan_seconds": 120,
+    "scan_concurrency": 1,
+    "max_dependencies": 10000,
+    "max_source_file_bytes": 1048576
+  },
+  "ai": {
+    "enabled": false,
+    "mode": "advisory_only",
+    "external_scope": "approved_diff_only",
+    "tools_allowed": false,
+    "private_code_allowed": false,
+    "input_tokens": 8000,
+    "output_tokens": 2000,
+    "max_diff_bytes": 32768,
+    "max_paths": 20,
+    "task_usd_cap": 0.05,
+    "day_usd_cap": 1,
+    "month_usd_cap": 10,
+    "max_attempts": 2,
+    "concurrency": 1,
+    "timeout_seconds": 30,
+    "provider_adoption": "pending_A_D",
+    "prices_verified_on": "2026-11-07"
+  },
+  "real_results": {
+    "secret": "NOT_RUN",
+    "sast": "NOT_RUN",
+    "sca": "NOT_RUN",
+    "malware": "NOT_RUN",
+    "platform": "NOT_RUN",
+    "ci": "NOT_RUN",
+    "ai": "NOT_RUN"
+  }
+}

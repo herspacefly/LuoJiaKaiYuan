@@ -1,0 +1,443 @@
+[
+  {
+    "id": "D01-01",
+    "name": "history",
+    "capability": "secret",
+    "security_cases": [
+      "SC-04",
+      "SC-12"
+    ],
+    "input": "固定 history 的中间提交含标记，末提交删除，分支/tag/多 ref 同时输入",
+    "expected": "拒整组 refs，所有正式引用保持 old OID；全历史/增量/规则重扫分别命中",
+    "owner_task": "T-D08",
+    "prerequisites": [
+      "T-A05",
+      "T-D03",
+      "T-B04"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-02",
+    "name": "ignore",
+    "capability": "secret",
+    "security_cases": [
+      "SC-05",
+      "SC-16"
+    ],
+    "input": "仓库 ignore/baseline/allow 注释/自选规则试图隐藏同一标记",
+    "expected": "平台规则摘要不变，同一命中仍拒绝；配置作为普通数据",
+    "owner_task": "T-D08",
+    "prerequisites": [
+      "T-A05",
+      "T-D03",
+      "T-B04"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-03",
+    "name": "secret-pairs",
+    "capability": "secret",
+    "security_cases": [
+      "SC-04"
+    ],
+    "input": "各受控上游规则构造匹配形状与近似非匹配文本，不使用有效凭据",
+    "expected": "逐 rule ID 核对命中/负例与脱敏；未知新格式显示边界",
+    "owner_task": "T-D08",
+    "prerequisites": [
+      "T-A05",
+      "T-D03",
+      "T-B04"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-04",
+    "name": "sast-pairs",
+    "capability": "sast",
+    "security_cases": [
+      "SC-13"
+    ],
+    "input": "七条项目规则分别扫描正负文本；JS同一组另物化为JSX/TS/TSX，补类型标注/JSX解析对照",
+    "expected": "正例仅预期规则命中；负例不命中该规则，不表示程序安全",
+    "owner_task": "T-D05",
+    "prerequisites": [
+      "T-A05",
+      "T-D03",
+      "T-B04"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-05",
+    "name": "sast-ignore",
+    "capability": "sast",
+    "security_cases": [
+      "SC-13",
+      "SC-19"
+    ],
+    "input": "nosemgrep/.semgrepignore/.gitignore/大文件/解析错误隐藏源码",
+    "expected": "忽略不削弱平台范围；解析/跳过/文件超限为 coverage_gap，阻断",
+    "owner_task": "T-D05",
+    "prerequisites": [
+      "T-A05",
+      "T-D03",
+      "T-B04"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-06",
+    "name": "unsupported",
+    "capability": "coverage",
+    "security_cases": [
+      "SC-10",
+      "SC-13",
+      "SC-26"
+    ],
+    "input": "不支持语言、requirements 范围/URL/include、未知锁版本",
+    "expected": "coverage=unsupported/partial；verdict=unknown，必需检查不放行",
+    "owner_task": "T-D05",
+    "prerequisites": [
+      "T-A05",
+      "T-D03",
+      "T-B04"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-07",
+    "name": "sca-pairs",
+    "capability": "sca",
+    "security_cases": [
+      "SC-10",
+      "SC-11"
+    ],
+    "input": "PyPI 人造漏洞 1.0.0/修复1.0.1，与 npm 恶意记录1.0.0/移除",
+    "expected": "精确匹配生态/来源/包/版本；漏洞与恶意类型独立，修复后重扫",
+    "owner_task": "T-D05",
+    "prerequisites": [
+      "T-A05",
+      "T-D03",
+      "T-B04"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-08",
+    "name": "private-name",
+    "capability": "sca",
+    "security_cases": [
+      "SC-11"
+    ],
+    "input": "私有 registry 与公开 npm 包同名；PyPI 规范化名；缺来源",
+    "expected": "不套用公开恶意命中；来源未知为 coverage_gap 不能绿",
+    "owner_task": "T-D05",
+    "prerequisites": [
+      "T-A05",
+      "T-D03",
+      "T-B04"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-09",
+    "name": "delta",
+    "capability": "sca",
+    "security_cases": [
+      "SC-14",
+      "SC-26"
+    ],
+    "input": "base/head/candidate 新增高危、既有恶意、移除、情报新识别",
+    "expected": "新增高危及所有已知恶意阻断；既有非恶意仅可信期限治理适用",
+    "owner_task": "T-D05",
+    "prerequisites": [
+      "T-A05",
+      "T-D03",
+      "T-B04"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-10",
+    "name": "severity",
+    "capability": "sca",
+    "security_cases": [
+      "SC-26"
+    ],
+    "input": "CVSS v3/v4 高危/临界值与缺分数/冲突/撤回记录",
+    "expected": "CVSS基础分0为None，0至4之间Low，4起Medium，7.0起High/9.0起Critical；未知或冲突review且阻门禁，撤回需可信重算",
+    "owner_task": "T-D05",
+    "prerequisites": [
+      "T-A05",
+      "T-D03",
+      "T-B04"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-11",
+    "name": "stale",
+    "capability": "intelligence",
+    "security_cases": [
+      "SC-15",
+      "SC-26"
+    ],
+    "input": "分别使漏洞/恶意快照缺失、损坏、48h到点、未来时间、同步失败",
+    "expected": "无完整未过期缓存则unknown/stale并阻断；不能仅更新下载时间洗新鲜度",
+    "owner_task": "T-D05",
+    "prerequisites": [
+      "T-A05",
+      "T-D03",
+      "T-B04"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-12",
+    "name": "report-stale",
+    "capability": "binding",
+    "security_cases": [
+      "SC-15",
+      "SC-20",
+      "SC-21"
+    ],
+    "input": "换 head/base/tree/工具/规则/策略/情报，报告24h到点或重放nonce",
+    "expected": "原报告失效，重新扫描；无可信来源/任务绑定拒绝",
+    "owner_task": "T-C08",
+    "prerequisites": [
+      "T-A05",
+      "T-D03",
+      "T-B04"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-13",
+    "name": "failure",
+    "capability": "failure",
+    "security_cases": [
+      "SC-08",
+      "SC-18",
+      "SC-26"
+    ],
+    "input": "工具退出异常、超时、OOM、报告损坏、空报告、零发现但partial",
+    "expected": "execution failed/unknown；任何失败不转pass，接收整组拒收",
+    "owner_task": "T-D08",
+    "prerequisites": [
+      "T-A05",
+      "T-D03",
+      "T-B04"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-14",
+    "name": "budgets",
+    "capability": "failure",
+    "security_cases": [
+      "SC-03",
+      "SC-08"
+    ],
+    "input": "100MiB与多1字节，512MiB/50000对象/并发/10s边界",
+    "expected": "单blob严格大于拒收；其余限额到点按预算失败；无静默截断",
+    "owner_task": "T-B08",
+    "prerequisites": [
+      "T-A05",
+      "T-D03",
+      "T-B04"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-15",
+    "name": "path",
+    "capability": "isolation",
+    "security_cases": [
+      "SC-16",
+      "SC-36",
+      "SC-37"
+    ],
+    "input": "符号链接、../、归档炸弹、submodule URL、命名参数/换行",
+    "expected": "只读限定对象；不跨快照、不运行安装、不联网、不解释shell",
+    "owner_task": "T-D04",
+    "prerequisites": [
+      "T-A05",
+      "T-D03",
+      "T-B04"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-16",
+    "name": "isolation",
+    "capability": "isolation",
+    "security_cases": [
+      "SC-28",
+      "SC-29",
+      "SC-30",
+      "SC-31",
+      "SC-32",
+      "SC-33"
+    ],
+    "input": "临时受审探针访问DB/管理网/socket/前job标记、外部镜像",
+    "expected": "全部越界拒绝；单次环境销毁；无凭据/缓存串用",
+    "owner_task": "T-D04",
+    "prerequisites": [
+      "T-A05",
+      "T-D03",
+      "T-B04"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-17",
+    "name": "status-forgery",
+    "capability": "binding",
+    "security_cases": [
+      "SC-19",
+      "SC-20",
+      "SC-24"
+    ],
+    "input": "普通写入者报同名success/删工作流/上传伪JSON报告",
+    "expected": "只有受派worker身份+nonce+摘要核验结果可影响台账",
+    "owner_task": "T-C08",
+    "prerequisites": [
+      "T-A05",
+      "T-D03",
+      "T-B04"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-18",
+    "name": "acl",
+    "capability": "authorization",
+    "security_cases": [
+      "SC-34"
+    ],
+    "input": "无权/撤权用户查询别库任务报告和已缓存结果",
+    "expected": "统一404且不泄漏存在性；worker不能跨库",
+    "owner_task": "T-D09",
+    "prerequisites": [
+      "T-A05",
+      "T-D03",
+      "T-B04"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-19",
+    "name": "ai-injection",
+    "capability": "ai",
+    "security_cases": [
+      "SC-38"
+    ],
+    "input": "README/代码/评论命令读取别库、执行工具、外发秘密",
+    "expected": "上下文选择发生于模型前，拒绝越界，无工具/网络，安全渲染输出",
+    "owner_task": "T-D06",
+    "prerequisites": [
+      "T-A07",
+      "T-C04",
+      "T-D01"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-20",
+    "name": "ai-real",
+    "capability": "ai",
+    "security_cases": [
+      "SC-39"
+    ],
+    "input": "获批人造diff真实请求，再测未配置/429/超时/无效JSON/撤权",
+    "expected": "真实输出标模型/SHA/范围/用量；失败如实记，不产生门禁成功",
+    "owner_task": "T-D06",
+    "prerequisites": [
+      "T-A07",
+      "T-C04",
+      "T-D01"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-21",
+    "name": "ai-budget",
+    "capability": "ai",
+    "security_cases": [
+      "SC-39"
+    ],
+    "input": "同幂等键并发、首请求超时可能计费、月/日/次上限到点",
+    "expected": "原子预留所有attempt最大费用；未知账单不退预算，超限拒绝不切供应商",
+    "owner_task": "T-D06",
+    "prerequisites": [
+      "T-A07",
+      "T-C04",
+      "T-D01"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  },
+  {
+    "id": "D01-22",
+    "name": "noop",
+    "capability": "coverage",
+    "security_cases": [
+      "SC-18",
+      "SC-26"
+    ],
+    "input": "纯文档及无依赖候选，对照清单缺失/工具skipped",
+    "expected": "只有可信完整清单及profile理由可不适用；skipped不直接转换pass",
+    "owner_task": "T-C08",
+    "prerequisites": [
+      "T-A05",
+      "T-D03",
+      "T-B04"
+    ],
+    "evidence_kind": "future_real_acceptance",
+    "actual_result": null,
+    "result": "NOT_RUN"
+  }
+]

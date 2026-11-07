@@ -1,0 +1,168 @@
+{
+  "task_id": "T-D01",
+  "stage": "W1",
+  "branch": "codex/T-D01-JJLR7-scanner-ai-design",
+  "base_commit": "30bdbb58988bf309f53ca2c19147f7a61d6673cf",
+  "source_commit": null,
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "draft",
+  "artifacts": [
+    {
+      "path": "services/scanner/README.md",
+      "purpose": "扫描候选/规则/生态/新鲜度/预算/后续验收设计",
+      "version": "d01-design-v0.1-draft"
+    },
+    {
+      "path": "services/ai/README.md",
+      "purpose": "商业API/数据外发/预算/提示注入设计",
+      "version": "d01-design-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D01/README.md",
+      "purpose": "本任务W1设计/静态证据",
+      "version": "d01-design-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D01/cases.json",
+      "purpose": "本任务W1设计/静态证据",
+      "version": "d01-design-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D01/check_static.py",
+      "purpose": "本任务W1设计/静态证据",
+      "version": "d01-design-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D01/collect_sources.py",
+      "purpose": "本任务W1设计/静态证据",
+      "version": "d01-design-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D01/design.example.json",
+      "purpose": "本任务W1设计/静态证据",
+      "version": "d01-design-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D01/design.schema.json",
+      "purpose": "本任务W1设计/静态证据",
+      "version": "d01-design-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D01/fixtures.json",
+      "purpose": "本任务W1设计/静态证据",
+      "version": "d01-design-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D01/review-draft.md",
+      "purpose": "本任务W1设计/静态证据",
+      "version": "d01-design-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D01/sources.json",
+      "purpose": "本任务W1设计/静态证据",
+      "version": "d01-design-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D01/static-report.json",
+      "purpose": "本次W1静态检查真实报告，运行验收仍NOT_RUN",
+      "version": "d01-design-v0.1-draft"
+    }
+  ],
+  "dependencies": [],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-D01/check_static.py --self-test --report docs/acceptance/evidence/T-D01/static-report.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D01/static-report.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "D05/D08真实三类扫描及情报/平台/CI安全验收（未来阶段）",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "D06协议替身适配测试（未来阶段）",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "D06真实商业模型API调用及SC-38/39（未来P1）",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "A/B/C独立评审T-D01明确SHA",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "herspacefly",
+      "role": "A：候选采用/规则许可/范围与W1验收",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    },
+    {
+      "reviewer": "qwqwq397",
+      "role": "B：执行资源/接收预算/隔离",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    },
+    {
+      "reviewer": "PYbCu",
+      "role": "C：worker/结果来源/候选绑定/模型预算契约",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "accept",
+      "reason": "T-D01 W1独立评审及核心候选确认尚无记录；不能自签Done",
+      "owner": "A/B/C",
+      "unblock_action": "评审PR明确SHA和review-draft.md；记录决定，AI修复后复验，A确认适用W1范围",
+      "independent_work": "W1设计/Schema/样例与静态检查已可独立交付；未来运行条件另在BLOCKED登记"
+    }
+  ],
+  "collaboration": [
+    {
+      "paths": [
+        "services/scanner/README.md",
+        "services/ai/README.md",
+        "docs/acceptance/evidence/T-D01/",
+        "docs/planning/ai-handoffs/T-D01/"
+      ],
+      "reason_and_interface_impact": "用户明确授权D说明/验收草案/本任务证据交接；共享安全/契约/ADR仅交review-draft.md，不改其文件",
+      "maintainer": "D / JJLR7；A协调共享文档，C维护正式契约，B维护部署",
+      "implementer": "D角色AI",
+      "reviewer": "A/B/C",
+      "authorization_record": "2026-11-07用户本会话T-D01任务二、界限；docs/governance/team.md目录所有权"
+    }
+  ],
+  "next": [
+    "A/B/C评审共享章节草案与固定来源；A03收敛候选与许可，不把模型未决阻塞P0",
+    "A05解锁后D03物化fixtures.json固定Git对象设计并核对OID；不执行样例代码",
+    "B04基础隔离通过后D05/D08实扫、C07/C08真实来源/最终ref验证；分别记录NOT_RUN到真实证据",
+    "A07选择P1后确认可用供应商、账号地区、外发和预算，再由D06 AI实现适配与正反例"
+  ]
+}
