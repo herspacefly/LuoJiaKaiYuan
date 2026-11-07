@@ -1,9 +1,9 @@
 {
   "result": "PASS",
   "kind": "W1_document_and_synthetic_rejection_only",
-  "source_commit": "2190fd2f29d26e8a40282e69d0d893eec4085ad2",
+  "source_commit": "0698d7ff096dacd9a6738d9418c9331933d33bf1",
   "working_tree": "input_sha256 identifies checked bytes including uncommitted task files",
-  "checked_at_utc": "2026-11-07T16:01:49Z",
+  "checked_at_utc": "2026-11-07T16:13:08Z",
   "python": "3.12.3",
   "jsonschema": "4.10.3",
   "runtime": {
@@ -22,7 +22,7 @@
   "gaps": 6,
   "experiments_not_run": 8,
   "official_sources": 23,
-  "relative_links": 92,
+  "relative_links": 95,
   "capacity": {
     "tasks": 37,
     "totals": {
@@ -89,19 +89,19 @@
     "owner_confirmation_fakes_deployment"
   ],
   "input_sha256": {
-    "docs/acceptance/evidence/T-A03/README.md": "061ba46ffa0f122c4e2f84db54f8bb81abbcac99e73b855aff9617fb3e75b819",
+    "docs/acceptance/evidence/T-A03/README.md": "138f8d7ff9574c1a9acb2571ee19310409befe371d6020e5026c4c0dac21dba2",
     "docs/acceptance/evidence/T-A03/baseline.example.json": "05fef0e8b9afe91c93af2c1654ef8c4a7b56bf67556cd02529003a325d726bd8",
     "docs/acceptance/evidence/T-A03/baseline.schema.json": "c4e2fe38336a50cdcd5a993e390d72411c192e752f1b3a8b2c31112438c638c3",
     "docs/acceptance/evidence/T-A03/check_static.py": "2d8260ca779a9d5ad6ce3dffe97782c9c3d6ba016ad10b517e9b1df9c0186d53",
-    "docs/acceptance/evidence/T-A03/closeout.md": "425a7b7f5c9a807c4a0ec2ad9f7c9006c096b68fcf5744d8359cf0b293dfac4f",
+    "docs/acceptance/evidence/T-A03/closeout.md": "7bd716e6ee3f6bbb8e152930934b4d69f6c6a98e02b24b29bef87ab0d097f009",
     "docs/acceptance/evidence/T-A03/collect_sources.py": "8fb631b5382f8f3d640263e0c9a40d17421b1ed2176a8d334126ea2496f0c267",
     "docs/acceptance/evidence/T-A03/coordination.patch": "5d0ceff312045b89faf26997aaa50fba39f2069f8162d22f65f84f57d9ac96a8",
     "docs/acceptance/evidence/T-A03/dependency-facts.json": "b12f650073bfbdede214455c04b43ab6e1ba26ce75f9e0d773b47364b12c6088",
-    "docs/acceptance/evidence/T-A03/dependency-static-report.json": "b4abb4de73aa255bcd6734cfeee2e19f56d2a2ca6b7d1926d9e957481d563a96",
+    "docs/acceptance/evidence/T-A03/dependency-static-report.json": "948fdaa21033e94d32387e17b7333ea8245718e9603905fce43dc08f4cf028c2",
     "docs/acceptance/evidence/T-A03/experiments.json": "e43d293ad55de857e9a209799db119177ed5a07951cb2aef3516b623bf895a00",
     "docs/acceptance/evidence/T-A03/initial-check-failure.json": "1ec92781d415f36d66f579176995da5b47b1fe18273895a6b496c4f57b65cdb2",
     "docs/acceptance/evidence/T-A03/reconciliation.json": "4dda2085b0e261fec0aa4a2c409f18ba33a4b0fb6720267024bdac752ff049be",
-    "docs/acceptance/evidence/T-A03/review.md": "a06e102337b5cc60bd8a2b0e8fec118b8dfc996a2ee7ed5d994dc4043f8c1a11",
+    "docs/acceptance/evidence/T-A03/review.md": "5064e4941ff0895699ea5e5e0972734dac6bf013edab64e562946cba42d00493",
     "docs/acceptance/evidence/T-A03/sources.json": "143577ffc72dc2f2780b0855e42def1e7a2d4e4bfa0e9636a8a24412f62b2bd6",
     "docs/acceptance/evidence/T-A03/user-confirmation.md": "5ed03f004f65ba41df97b8ecbcec6e6bb17105cdf2e4e3365c1e835398d0e4de",
     "docs/acceptance/evidence/T-A03/verify_dependencies.py": "f92fd7b485fde5e78ae5776d5dd7831c0782865f0a64e3da8da719eb7b9bba8b",
@@ -109,12 +109,12 @@
     "docs/acceptance/evidence/T-D01/design.example.json": "0321ea3108d91390c5e0e0063f28c445c9cdc1a9e847ee4982a2ec0e1d7104ac",
     "docs/contracts/v1-draft/README.md": "ac0c43f2dfe28e4b8fadeb9f079e0264c778efae59a10367a9089ec7f170e4f8",
     "docs/contracts/v1-draft/protocol.schema.json": "7d3b9035bb99b913a15fcb612ef80d64168877efab54354c6e404ee7c7c43061",
-    "docs/decisions/0001-platform-baseline.md": "41d08a271a5dab1c0308fb03c8959421853dc674af5b98caa48cf4e4d78a7f3a",
+    "docs/decisions/0001-platform-baseline.md": "c4b26cc5de62a547b71ce10d234b0c1b19ec60234188b1117c42d3498637781f",
     "docs/planning/ai-handoffs/T-A03/BLOCKED.md": "a2a17b7afacdc1a808050d8bcdec2bd081f3a5c65150cce5e7a3f14a7725d31d",
-    "docs/planning/ai-handoffs/T-A03/PROGRESS.md": "b7087e44568e1215d1ea10e85a5ef0b88f10eddee41221c137201c0ce06cc623",
-    "docs/planning/ai-handoffs/T-A03/handoff.json": "dc79ea3d0347288b6b1cf5db52b5b61c7626288ae997ddfc656f808e5a3691db",
+    "docs/planning/ai-handoffs/T-A03/PROGRESS.md": "8df477536a731179c61fb209409b7e30809f946f2eb90f0706b420454b55f726",
+    "docs/planning/ai-handoffs/T-A03/handoff.json": "986b852efe910e961d8c990c8b77cd2cbcb47d7beb73ea399a63a26659142fd8",
     "docs/planning/ai-prompts/handoff.schema.json": "476a9c51143b6ef4b3781fa09a218351ff065ddeeb10926e81a18e0af50ac62b",
     "docs/planning/backlog.md": "58f7f2987feb6a218eb98ab5ba65092d9df3549e66723b3c63bad76e75464e37",
-    "docs/planning/milestones.md": "060cb88c465a045829c0c0d2fd7cece1489ee97dd6dd15ced97397ded114a6be"
+    "docs/planning/milestones.md": "4f707c49f0e8b9303a07909bfc8da454a998ef9e9e358ba2ba1e7106d7ae366a"
   }
 }

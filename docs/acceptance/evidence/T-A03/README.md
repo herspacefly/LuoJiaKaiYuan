@@ -1,6 +1,6 @@
 # T-A03 W1 候选基线与静态证据
 
-2026-11-07，Asia/Shanghai；a03-baseline-v0.1-draft。作者为 A 角色 AI，协助张宇翔/herspacefly。只做 W1 文档、Schema/示例和静态检查；未安装运行依赖、启服务、运行容器/扫描/CI或调用模型。负责人已明确接受本轮W1结项并授权合并，状态Done；正式领域采用/接口/部署锁与真实运行另验。
+设计日期2026-11-07，结项及知识整理日期2026-11-08，Asia/Shanghai；a03-baseline-v0.1-draft。作者为 A 角色 AI，协助张宇翔/herspacefly。只做 W1 文档、Schema/示例和静态检查；未安装运行依赖、启服务、运行容器/扫描/CI或调用模型。负责人已明确接受本轮W1结项并授权合并，状态Done；正式领域采用/接口/部署锁与真实运行另验。
 
 ## 交付与边界
 
@@ -17,7 +17,8 @@
 | [verify_dependencies.py](verify_dependencies.py)、[dependency-static-report.json](dependency-static-report.json) | 审读已跟踪静态脚本后，以runpy加载定义、调用其静态函数/合成反例；不进入其报告写入main，不改B/C/D证据。C01的5个HMAC向量仅合成协议向量，非HTTP验收 |
 | [check_static.py](check_static.py)、[static-report.json](static-report.json) | 本任务Schema/输入对齐、依赖祖先/交接、任务图/工时/P0保留、链接/补丁及反例检查；含输入hash，失败退出非零 |
 | [initial-check-failure.json](initial-check-failure.json) | 首次过早运行依赖检查时T-A03交接链接目标尚未生成的失败。补齐产物后复验，不删链接/跳检查 |
-| [review.md](review.md) | 本轮技术复查、基础隔离实验顺序修复、36个拒绝反例和分支保留方案；不是独立领域批准 |
+| [review.md](review.md) | 原技术复查及基础隔离顺序修复的历史记录；最终38个拒绝反例见static-report.json，不是独立领域批准 |
+| [closeout.md](closeout.md) | 当前合并/清理事实、六面知识收尾与复核命令；不将原报告快照当作运行验收 |
 | [PROGRESS](../../../planning/ai-handoffs/T-A03/PROGRESS.md)、[BLOCKED](../../../planning/ai-handoffs/T-A03/BLOCKED.md)、[handoff](../../../planning/ai-handoffs/T-A03/handoff.json) | 真实命令/结果、SHA/PR模式、待决/分层状态、下一角色输入 |
 
 ## 实际检查入口

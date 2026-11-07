@@ -93,11 +93,11 @@ Python、Web 框架和库是本稿新增提议，尚无 C 的采用决定；PyPI
 
 | ID | 具体决定 | 决定者与当前记录 | 影响 |
 | --- | --- | --- | --- |
-| DEC-01 | 接受本稿Gitea/PG/Caddy/Compose/Runner及Python/FastAPI为受控实验候选，失败停止并另提ADR | 负责人herspacefly；pending，记录为空 | 阻A03最终确认，不阻静态交付 |
+| DEC-01 | 接受本稿Gitea/PG/Caddy/Compose/Runner及Python/FastAPI为受控实验候选，失败停止并另提ADR | 负责人已接受W1候选资料；正式采用决定pending | 供后续版本采用/受控实验准备，不再阻本次W1文档Done |
 | DEC-02 | 首批语言/生态、原创规则分发许可、三类扫描及独立恶意包情报范围 | A/D，B/C参与；pending | 阻profile冻结/后续扫描，不扩大为全语言安全承诺 |
 | DEC-03 | 提供平台/独立执行/备份资源，确认成本边界及日备份RPO≤24h/RTO≤2h | A/B；pending | 阻真实部署/隔离/恢复，无本轮购买 |
-| DEC-04 | 明确新draft SHA上关闭GAP-01/03/04/05/06，取得B/C/D领域结论和非作者评审 | qwqwq397/PYbCu/JJLR7；pending | 阻接口冻结/真实联调及A03评审通过 |
+| DEC-04 | 明确新draft SHA上关闭GAP-01/03/04/05/06，取得B/C/D领域结论和非作者评审 | qwqwq397/PYbCu/JJLR7；pending | 阻接口冻结/真实联调，不阻本次W1文档Done |
 | DEC-05 | 可投入人日、交叉评审/返工去重，是否调整11-27目标 | A协调四人；pending | 供A05排期，本稿不代填容量 |
 | DEC-06 | A07后是否选择P1、供应商/地区/条款/外发范围/预算 | A/D；pending，默认禁用 | **仅阻P1，不阻P0候选确认** |
 
-W1接收记录：**2026-11-08负责人明确要求结束A03并授权AI合并，候选资料作为A05输入接受，本任务W1记Done**，见user-confirmation.md。本任务独立评审完成条件由当前用户指令豁免，不移用B/C/D旧确认，也不伪造其具体领域批准。上表DEC/GAP是后续正式采用/资源/许可/接口冻结的待决输入，不再阻本次候选文档结项；后续核心基线改变用新ADR。
+W1接收记录：**2026-11-08负责人明确要求结束A03并授权AI合并，候选资料作为A05输入接受，本任务W1记Done**，见[负责人确认](../acceptance/evidence/T-A03/user-confirmation.md)。本任务独立评审完成条件由当前用户指令豁免，不移用B/C/D旧确认，也不伪造其具体领域批准。上表DEC/GAP是后续正式采用/资源/许可/接口冻结的待决输入，不再阻本次候选文档结项；后续核心基线改变用新ADR。

@@ -26,6 +26,7 @@
 | 先做什么、何时交付 | [里程碑](docs/planning/milestones.md)、[任务清单](docs/planning/backlog.md) |
 | AI 怎样开工、怎样交接 | [角色提示词](docs/planning/ai-prompts/README.md)、[执行矩阵](docs/planning/task-execution.md)、[交接模板](docs/planning/ai-prompts/handoff-template.md) |
 | 本次入口复核与静态检查命令 | [T-A01 证据及复跑步骤](docs/acceptance/evidence/T-A01/2026-11-01-static-checks.md)、[进度](docs/planning/ai-handoffs/T-A01/PROGRESS.md)、[机器可读交接](docs/planning/ai-handoffs/T-A01/handoff.json) |
+| A03 已完成的候选基线 | [结项与整理记录](docs/acceptance/evidence/T-A03/closeout.md)、[交接](docs/planning/ai-handoffs/T-A03/handoff.json)；PR #9 已合入，下一项 A05 尚未执行 |
 | B01 已完成的部署与接收安全设计 | [证据及复跑入口](docs/acceptance/evidence/T-B01/README.md)、[交接](docs/planning/ai-handoffs/T-B01/handoff.json)；PR #5 已合并，真实部署与安全实验仍 NOT_RUN |
 | D01 已完成的扫描/AI 设计 | [设计与静态证据](docs/acceptance/evidence/T-D01/README.md)、[W1 评审确认](docs/acceptance/evidence/T-D01/user-confirmation.md)；PR #7 已合入，真实扫描/模型仍 NOT_RUN |
 | 服务如何对接 | [集成边界草案](docs/contracts/integration-boundaries.md) |

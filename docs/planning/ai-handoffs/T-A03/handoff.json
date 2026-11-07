@@ -110,7 +110,7 @@
     },
     {
       "path": "docs/acceptance/evidence/T-A03/review.md",
-      "purpose": "用户要求的AI技术复查、修复证据及未合并分支清理方案；非独立评审",
+      "purpose": "技术审阅历史及隔离顺序修复；当前合并清理事实见closeout.md",
       "version": "2026-11-07-review"
     },
     {
@@ -290,8 +290,8 @@
       "reason_and_interface_impact": "仅更新用户指定A03文档/证据/交接；他人目标文件只交未应用补丁，不改共享契约/安全策略或任务依赖。",
       "maintainer": "A协调；D证据治理",
       "implementer": "A角色AI协助张宇翔/herspacefly",
-      "reviewer": "B/C/D及负责人，均待确认",
-      "authorization_record": "2026-11-07当前用户T-A03指令二写入范围；AGENTS.md与team目录所有权；当前用户未授权核心采用或独立评审豁免。"
+      "reviewer": "B/C/D正式领域决定仍pending；负责人已于2026-11-08接受W1范围",
+      "authorization_record": "初始范围来自2026-11-07用户T-A03指令二及team目录所有权；2026-11-08用户已接受W1结项并授权合并/清理，见user-confirmation.md；不等于正式领域采用。"
     },
     {
       "paths": [
@@ -308,7 +308,7 @@
     }
   ],
   "next": [
-    "A03 W1已结束；下一项A05由用户另行启动，本轮不执行。",
+    "A03 W1已结束并合入PR #9，任务分支已清理；当前默认分支为ZhiXieYunShu(Zhang)。下一项A05仍由用户另行启动，本轮不执行。",
     "A05使用ADR、工时表及DEC/GAP核容量/排期，后续C维护唯一新draft并交B/D评审；正式安装锁、规则许可、隔离/真实能力另验。",
     "仅在A05等前置实际通过后进入B02/B04/C07；模型凭据未知只影响P1，不阻P0。"
   ]
