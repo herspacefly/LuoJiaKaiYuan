@@ -1,0 +1,213 @@
+[
+  {
+    "id": "EXP-01",
+    "prerequisites": [
+      "T-A03",
+      "T-A05"
+    ],
+    "owner": "B02 + C03",
+    "acceptance": "AC-RELEASE/AC-API",
+    "b01_experiments": [
+      "E12",
+      "E15"
+    ],
+    "positive": "Official exact versions, architecture digests, dependency lock and full notices resolved; TLS/volumes/routing match reviewed config.",
+    "negative": "Wrong architecture, missing digest, unresolved known advisory or incompatible runtime is rejected before deployment lock.",
+    "actual": "NOT_RUN",
+    "commands": "Derive from future reviewed real configuration; no service/scanner command exists in W1",
+    "security_cases": []
+  },
+  {
+    "id": "EXP-02",
+    "prerequisites": [
+      "T-B02",
+      "T-B04"
+    ],
+    "owner": "B executes, D reviews",
+    "acceptance": "AC-ISO",
+    "b01_experiments": [
+      "E10",
+      "E13"
+    ],
+    "positive": "Reviewed no-repository-code probes reach only permitted task channels, enforce CPU/memory/disk/time limits and destroy ephemeral VM.",
+    "negative": "DB/admin/backup/socket/privileged/mount attempts denied; next job cannot read previous marker; missing independent zone prevents scheduling.",
+    "actual": "NOT_RUN",
+    "commands": "Derive from future reviewed real configuration; no service/scanner command exists in W1",
+    "security_cases": [
+      "SC-28",
+      "SC-29",
+      "SC-30",
+      "SC-31",
+      "SC-32",
+      "SC-33"
+    ]
+  },
+  {
+    "id": "EXP-03",
+    "prerequisites": [
+      "T-B02",
+      "T-B04",
+      "T-C01",
+      "T-D03"
+    ],
+    "owner": "C07 + B/D",
+    "acceptance": "AC-PUSH",
+    "b01_experiments": [
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E05",
+      "E06",
+      "E09"
+    ],
+    "positive": "Clean fixed object batch passes after policy installed before first write; enumerate all 21 B01 routes, disabled ones have denial evidence.",
+    "negative": "Intermediate secret, one bad ref, oversized blob or timeout rejects all refs; HTTP/SSH/Web/API/merge and upgrade/resync cannot bypass.",
+    "actual": "NOT_RUN",
+    "commands": "Derive from future reviewed real configuration; no service/scanner command exists in W1",
+    "security_cases": [
+      "SC-01",
+      "SC-02",
+      "SC-03",
+      "SC-04",
+      "SC-05",
+      "SC-06",
+      "SC-07",
+      "SC-08",
+      "SC-09"
+    ]
+  },
+  {
+    "id": "EXP-04",
+    "prerequisites": [
+      "T-B02",
+      "T-B04",
+      "T-C01",
+      "T-D03"
+    ],
+    "owner": "C07 then C08 + B/D",
+    "acceptance": "AC-GATE",
+    "b01_experiments": [
+      "E05",
+      "E06",
+      "E07",
+      "E08"
+    ],
+    "positive": "Trusted assignment/result ledger plus exact head/base/tree/policy and current reviews generates one valid permit and atomic final ref update.",
+    "negative": "Same-name green, author/administrator bypass, old head/base, expired/replayed permit and concurrent ref movement never publish protected refs.",
+    "actual": "NOT_RUN",
+    "commands": "Derive from future reviewed real configuration; no service/scanner command exists in W1",
+    "security_cases": [
+      "SC-18",
+      "SC-19",
+      "SC-20",
+      "SC-21",
+      "SC-22",
+      "SC-23",
+      "SC-24",
+      "SC-25",
+      "SC-26",
+      "SC-27"
+    ]
+  },
+  {
+    "id": "EXP-05",
+    "prerequisites": [
+      "T-D03",
+      "T-B04",
+      "T-C04",
+      "T-C07"
+    ],
+    "owner": "D05/D08 + C",
+    "acceptance": "AC-SCAN/AC-SUPPLY",
+    "b01_experiments": [
+      "E03",
+      "E04",
+      "E14"
+    ],
+    "positive": "Separate secret/SAST/SCA known positive and negative fixtures, exact lockfile sources and separate vulnerability/malicious snapshots are accounted for.",
+    "negative": "Parser skip, repo ignore, unsupported format, stale/future/corrupt intel, missing coverage or tool crash blocks required check; no user install/build scripts run.",
+    "actual": "NOT_RUN",
+    "commands": "Derive from future reviewed real configuration; no service/scanner command exists in W1",
+    "security_cases": [
+      "SC-04",
+      "SC-10",
+      "SC-11",
+      "SC-12",
+      "SC-13",
+      "SC-14",
+      "SC-15",
+      "SC-16",
+      "SC-26"
+    ]
+  },
+  {
+    "id": "EXP-06",
+    "prerequisites": [
+      "T-B04",
+      "T-B03",
+      "T-B05"
+    ],
+    "owner": "B05 + D04 + C08",
+    "acceptance": "AC-CI/AC-ISO",
+    "b01_experiments": [
+      "E10",
+      "E12",
+      "E13"
+    ],
+    "positive": "Reviewed success job reports exact candidate with provenance; clean next-job environment, minimal token and fork policy verified.",
+    "negative": "Intentional failed job and offline runner cannot produce pass; fork secrets/status write/cache contamination and job daemon access denied.",
+    "actual": "NOT_RUN",
+    "commands": "Derive from future reviewed real configuration; no service/scanner command exists in W1",
+    "security_cases": [
+      "SC-18",
+      "SC-19",
+      "SC-20",
+      "SC-28",
+      "SC-29",
+      "SC-30",
+      "SC-31",
+      "SC-32",
+      "SC-33"
+    ]
+  },
+  {
+    "id": "EXP-07",
+    "prerequisites": [
+      "T-A06",
+      "T-B08"
+    ],
+    "owner": "B06/B07 + C/D",
+    "acceptance": "AC-RECOVERY",
+    "b01_experiments": [
+      "E09",
+      "E11",
+      "E12",
+      "E15"
+    ],
+    "positive": "Stop all writers, consistent checkpoint, encrypted readback then blank restore; refs/ACL/PR/Issue/signers/policy checked with RPO/RTO measured.",
+    "negative": "Mismatched checkpoint, missing key, tampered backup, revived old permit/expired data or missing hook prevents reopening; preserve original target.",
+    "actual": "NOT_RUN",
+    "commands": "Derive from future reviewed real configuration; no service/scanner command exists in W1",
+    "security_cases": []
+  },
+  {
+    "id": "EXP-08",
+    "prerequisites": [
+      "T-A07",
+      "T-C04",
+      "T-D01"
+    ],
+    "owner": "D06 after A selects P1",
+    "acceptance": "AC-AI",
+    "b01_experiments": [],
+    "positive": "Only approved synthetic diff, exact provider/model/region/terms and reserved budget; real usage separately recorded after authorization.",
+    "negative": "No configuration, budget, consent, revoked ACL, prompt injection or unknown billing cannot trigger extra outbound or deterministic pass; remains disabled now.",
+    "actual": "NOT_RUN",
+    "commands": "Derive from future reviewed real configuration; no service/scanner command exists in W1",
+    "security_cases": [
+      "SC-38",
+      "SC-39"
+    ]
+  }
+]

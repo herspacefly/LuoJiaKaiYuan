@@ -1,0 +1,103 @@
+{
+  "version": "a03-baseline-v0.1-draft",
+  "state": "proposed_only_no_cross_module_edit",
+  "gaps": [
+    {
+      "id": "GAP-01",
+      "priority": "P0",
+      "observed": {
+        "C": "scan attempt 300s",
+        "D": "120s / 2048MiB / 4096MiB temp",
+        "B": "2vCPU / 4GiB async slot"
+      },
+      "proposal": "Propose strict profile 120s / 2GiB / 4GiB, concurrency1; re-evaluate queue/lease/deadline and resource accounting, never extend deadline by renewal.",
+      "target_files": [
+        "docs/contracts/v1-draft/README.md",
+        "services/scanner/README.md",
+        "docs/architecture/system.md"
+      ],
+      "unblock": "B/D resource test, C new deadline draft, B/C/D review at exact SHA",
+      "state": "pending"
+    },
+    {
+      "id": "GAP-02",
+      "priority": "P1_only",
+      "observed": {
+        "C": "8192/2048 tokens; read 256KiB",
+        "D": "8000/2000 tokens; diff 32KiB"
+      },
+      "proposal": "Propose 8000/2000 including system/context, diff32KiB and 20paths; read cap is not outbound permission; disabled with zero approved budget.",
+      "target_files": [
+        "docs/contracts/v1-draft/README.md",
+        "services/ai/README.md"
+      ],
+      "unblock": "C/D align only after A07 P1 selection and provider/scope/terms/budget approval",
+      "state": "pending"
+    },
+    {
+      "id": "GAP-03",
+      "priority": "P0",
+      "observed": {
+        "C": "Report has no kind; all reports require both intelligence kinds",
+        "D": "kind=secret/sast/sca; intelligence in sca"
+      },
+      "proposal": "C adds capability-specific report draft; no fabricated SCA intelligence on secret/SAST, aggregate still requires all three.",
+      "target_files": [
+        "docs/contracts/v1-draft/protocol.schema.json",
+        "docs/contracts/v1-draft/openapi.json",
+        "docs/contracts/v1-draft/examples/report.json",
+        "docs/acceptance/evidence/T-C01/check_static.py",
+        "services/scanner/README.md"
+      ],
+      "unblock": "C authors new draft, D validates per-capability mapping and consumers/tests",
+      "state": "pending"
+    },
+    {
+      "id": "GAP-04",
+      "priority": "P0",
+      "observed": {
+        "C": "intelligence updated_at only; no separate source/fetch/expiry fields",
+        "D": "source_checked_at/source_modified_at/fetched_at/expires_at"
+      },
+      "proposal": "Specify source time, freshness proof and separate fetch time, keep 24h report/48h intelligence; refetch cannot reset source age.",
+      "target_files": [
+        "docs/contracts/v1-draft/protocol.schema.json",
+        "docs/contracts/v1-draft/README.md",
+        "services/scanner/README.md"
+      ],
+      "unblock": "C/D draft and B clock/mirror review",
+      "state": "pending"
+    },
+    {
+      "id": "GAP-05",
+      "priority": "P0",
+      "observed": {
+        "C": "lease_id, attempt, fence",
+        "D": "lease_nonce and additional profile/input/output fields"
+      },
+      "proposal": "C lease_id/attempt/fence canonical; D maps assignment ledger, avoid unsupported fields silently dropped. No parallel API.",
+      "target_files": [
+        "docs/contracts/v1-draft/protocol.schema.json",
+        "services/scanner/README.md",
+        "docs/acceptance/evidence/T-D01/review-draft.md"
+      ],
+      "unblock": "C/D agree field and error table on one draft, update fixtures and callers",
+      "state": "pending"
+    },
+    {
+      "id": "GAP-06",
+      "priority": "P0",
+      "observed": {
+        "B": "global receive4, synchronous secret slot1",
+        "D": "10s end-to-end; max512MiB/50000objects"
+      },
+      "proposal": "Keep strict original budget, include queue/coldstart/transport; concurrent cap is not throughput. HTTP and SSH max/over-limit tests; fail closed.",
+      "target_files": [
+        "docs/architecture/system.md",
+        "services/scanner/README.md"
+      ],
+      "unblock": "B/D measured latency/peak/cleanup, C maps deterministic refusal, B08 before opening",
+      "state": "pending"
+    }
+  ]
+}

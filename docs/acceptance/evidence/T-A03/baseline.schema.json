@@ -1,0 +1,284 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "stage",
+    "checked_on",
+    "adoption",
+    "decision_record",
+    "components",
+    "policy",
+    "resources",
+    "ai",
+    "decisions"
+  ],
+  "properties": {
+    "version": {
+      "const": "a03-baseline-v0.1-draft"
+    },
+    "stage": {
+      "const": "W1"
+    },
+    "checked_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "adoption": {
+      "const": "proposed"
+    },
+    "decision_record": {
+      "type": "null"
+    },
+    "components": {
+      "type": "array",
+      "minItems": 15,
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "origin",
+          "source_ids",
+          "binary_digest",
+          "runtime_result"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "origin": {
+            "enum": [
+              "T-B01",
+              "T-D01",
+              "T-A03-proposal"
+            ]
+          },
+          "source_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "binary_digest": {
+            "type": "null"
+          },
+          "runtime_result": {
+            "const": "NOT_RUN"
+          }
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_blob_bytes",
+        "receive_seconds",
+        "receive_bytes",
+        "receive_objects",
+        "account_receive_concurrency",
+        "scan_attempt_seconds",
+        "scan_memory_mib",
+        "scan_disk_mib",
+        "scan_concurrency",
+        "report_age_hours",
+        "intelligence_age_hours",
+        "merge_permit_seconds",
+        "fail_closed",
+        "uncovered_write_paths",
+        "separate_capabilities",
+        "separate_malicious_intelligence",
+        "repository_ignores_allowed",
+        "registry_rules_allowed"
+      ],
+      "properties": {
+        "max_blob_bytes": {
+          "const": 104857600
+        },
+        "receive_seconds": {
+          "const": 10
+        },
+        "receive_bytes": {
+          "const": 536870912
+        },
+        "receive_objects": {
+          "const": 50000
+        },
+        "account_receive_concurrency": {
+          "const": 2
+        },
+        "scan_attempt_seconds": {
+          "const": 120
+        },
+        "scan_memory_mib": {
+          "const": 2048
+        },
+        "scan_disk_mib": {
+          "const": 4096
+        },
+        "scan_concurrency": {
+          "const": 1
+        },
+        "report_age_hours": {
+          "const": 24
+        },
+        "intelligence_age_hours": {
+          "const": 48
+        },
+        "merge_permit_seconds": {
+          "const": 60
+        },
+        "fail_closed": {
+          "const": true
+        },
+        "uncovered_write_paths": {
+          "const": "closed"
+        },
+        "separate_capabilities": {
+          "const": [
+            "secret",
+            "sast",
+            "sca"
+          ]
+        },
+        "separate_malicious_intelligence": {
+          "const": true
+        },
+        "repository_ignores_allowed": {
+          "const": false
+        },
+        "registry_rules_allowed": {
+          "const": false
+        }
+      }
+    },
+    "resources": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "zone",
+          "vcpu",
+          "memory_mib",
+          "disk_gib"
+        ],
+        "properties": {
+          "zone": {
+            "enum": [
+              "platform",
+              "execution",
+              "backup"
+            ]
+          },
+          "vcpu": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "memory_mib": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "disk_gib": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "ai": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "approved_budget_usd",
+        "input_tokens",
+        "output_tokens",
+        "max_diff_bytes",
+        "max_paths",
+        "tools_allowed",
+        "blocks_P0"
+      ],
+      "properties": {
+        "enabled": {
+          "const": false
+        },
+        "approved_budget_usd": {
+          "const": 0
+        },
+        "input_tokens": {
+          "const": 8000
+        },
+        "output_tokens": {
+          "const": 2000
+        },
+        "max_diff_bytes": {
+          "const": 32768
+        },
+        "max_paths": {
+          "const": 20
+        },
+        "tools_allowed": {
+          "const": false
+        },
+        "blocks_P0": {
+          "const": false
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "owner",
+          "blocking_scope",
+          "state",
+          "record"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^DEC-0[1-6]$"
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "blocking_scope": {
+            "enum": [
+              "accept",
+              "integrate",
+              "schedule",
+              "P1_only"
+            ]
+          },
+          "state": {
+            "const": "pending"
+          },
+          "record": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "T-A03 W1 proposal only; not a runtime policy, dependency lock or approval"
+}

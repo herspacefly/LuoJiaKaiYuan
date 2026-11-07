@@ -1,0 +1,9 @@
+{
+  "kind": "reviewed_dependency_document_checks_only",
+  "checked_at_utc": "2026-11-07T09:11:00.130392+00:00",
+  "result": "FAIL",
+  "tasks": {},
+  "runtime": "NOT_RUN",
+  "error": "backlog.md: broken link ai-handoffs/T-A03/handoff.json",
+  "checkout_commit": "bdb3ba6efe06460266606587cec625a975ba7822"
+}

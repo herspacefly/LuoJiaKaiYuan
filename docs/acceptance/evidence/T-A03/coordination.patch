@@ -1,0 +1,26 @@
+--- a/docs/contracts/v1-draft/README.md
++++ b/docs/contracts/v1-draft/README.md
+@@ -96,6 +96,12 @@
+ B 提供：目标版本导出的 OAuth/API/事件样本、受限 URL/路由/可信代理、实例/hook 注册、分离网络/mTLS 和密钥轮换注入、可用磁盘/扫描槽。配置入口由后续 B02/C03 实现，本轮不创建虚构 .env/Compose。
+ D 提供：profile 版本、支持语言/生态、规则/工具和两种情报摘要、报告详情格式与严重性映射、单 attempt 预算验证、隔离销毁证据。C 负责把反馈修改为新 draft 并重跑检查；B/D 真实评审记录（人、SHA、意见链接）齐备前保持 proposed。A03 决定核心采用；C07 证明接收/最终 ref 后另行冻结相关协议。
+
++## A03 协调输入（待领域评审，未冻结）
++
++A03 在 ADR-0001 的 GAP-01–06 汇总了本 draft 与 D01 的差异。建议以扫描 attempt 120s/2GiB/4GiB 临时盘、并发1为实验起点；原300s/总600s/最多3attempt需由C/B/D统一解释截止时间，不能靠续租延长。报告需按kind区分三类能力，SCA单独要求漏洞/恶意包双情报；补源校验/修改/获取/失效时间，不能用下载时间重置新鲜度。lease_id/attempt/fence继续由本契约维护，D的lease_nonce与其他摘要字段须显式映射。
++
++此处只是可应用的协调文本，不是Schema已修改或正式冻结。C的AI应在后续获授权任务中同时更新唯一Schema、OpenAPI、消费者、示例/拒绝反例及检查器，在明确新SHA上取得B/D意见。AI 8000/2000 Token与32KiB diff仅供A07后P1对齐；功能默认禁用、批准预算0，不阻P0候选评审。
++
+ ## 验证范围与来源
+
+ 本次可复跑 [静态检查说明](../../acceptance/evidence/T-C01/README.md)：Schema 自校验、示例/反例、OpenAPI 本地引用/请求响应一致性、严格 UTC、关联字段、文档链接、检查器故障注入与合成 HMAC。无服务/DB/队列/模型；场景目录中的越权/重放/故障 HTTP 预期只是设计，真实 AC-AUTH/JOB/PLATFORM/GATE 全部 NOT_RUN。
+--- a/docs/acceptance/evidence/T-D01/review-draft.md
++++ b/docs/acceptance/evidence/T-D01/review-draft.md
+@@ -20,7 +20,7 @@
+
+ ## C01 worker 评审字段（不是正式API Schema）
+
+-沿用当前v0.2草案；唯一正式v1由C维护，本任务`design.schema.json`只约束W1设计资料。
++当前已合入 C01 的 v0.3 / c01-contract-v1-draft.1，仍未冻结；唯一正式 v1 由 C 维护。A03 的 GAP-01–06 已列出单能力报告、情报时序、租约命名及预算差异，需对齐新 draft，不能继续假定 v0.2 是当前接口。本任务 `design.schema.json` 只约束 W1 设计资料。
+
+ | 对象 | 建议字段/语义 | 验证与失败 |
+ | --- | --- | --- |

@@ -1,0 +1,52 @@
+{
+  "checked_on": "2026-11-07",
+  "repository": "herspacefly/LuoJiaKaiYuan",
+  "default_branch": "ZhiXieYunShu(Zhang)",
+  "authenticated_login": "herspacefly",
+  "base_commit": "bdb3ba6efe06460266606587cec625a975ba7822",
+  "method": "GitHub connector get_repo/get_user_login/get_pr_info/list_pull_request_reviews; git ancestry and artifact hashes verified separately",
+  "dependencies": [
+    {
+      "task_id": "T-B01",
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/5",
+      "merged": true,
+      "merge_commit": "d9539f7eb145824217a34f66c3e9c24b6a125ac3",
+      "pr_head": "38862d7030780df09f2d1c61797b7ad7e10ba899",
+      "base": "ZhiXieYunShu(Zhang)",
+      "reviews": [
+        {
+          "state": "COMMENTED",
+          "author": "chatgpt-codex-connector",
+          "submitted_at": "2026-11-06T05:41:29Z"
+        }
+      ],
+      "review_scope": "W1 accepted by user-confirmation.md; domain freeze remains pending",
+      "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
+      "record_path": "docs/planning/ai-handoffs/T-B01/handoff.json"
+    },
+    {
+      "task_id": "T-C01",
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/6",
+      "merged": true,
+      "merge_commit": "d0c167fc4b4adfd459aef7848723fb41d59c9a25",
+      "pr_head": "3c8cf2ae72442078c2c0bec576c6a39963a2e3ac",
+      "base": "ZhiXieYunShu(Zhang)",
+      "reviews": [],
+      "review_scope": "W1 accepted by user-confirmation.md; domain freeze remains pending",
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json"
+    },
+    {
+      "task_id": "T-D01",
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/7",
+      "merged": true,
+      "merge_commit": "2216a3d53cd0ce72cecd6643494b3852c7788565",
+      "pr_head": "8559b2182c45fbcbaf6f10b2775f31e9adcc28eb",
+      "base": "ZhiXieYunShu(Zhang)",
+      "reviews": [],
+      "review_scope": "W1 accepted by user-confirmation.md; domain freeze remains pending",
+      "source_commit": "3cae4012d8ef2bca3a15982b75a64cf9b1272937",
+      "record_path": "docs/planning/ai-handoffs/T-D01/handoff.json"
+    }
+  ]
+}

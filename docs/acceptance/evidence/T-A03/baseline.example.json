@@ -1,0 +1,263 @@
+{
+  "version": "a03-baseline-v0.1-draft",
+  "stage": "W1",
+  "checked_on": "2026-11-07",
+  "adoption": "proposed",
+  "decision_record": null,
+  "components": [
+    {
+      "id": "gitea",
+      "version": "28.3.0",
+      "origin": "T-B01",
+      "source_ids": [
+        "A03-S01",
+        "A03-S02"
+      ],
+      "binary_digest": null,
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "id": "postgresql",
+      "version": "17.11",
+      "origin": "T-B01",
+      "source_ids": [
+        "A03-S03",
+        "A03-S04",
+        "A03-S23"
+      ],
+      "binary_digest": null,
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "id": "proxy",
+      "version": "2.11.9",
+      "origin": "T-B01",
+      "source_ids": [
+        "A03-S05"
+      ],
+      "binary_digest": null,
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "id": "engine",
+      "version": "29.9.3",
+      "origin": "T-B01",
+      "source_ids": [
+        "A03-S06"
+      ],
+      "binary_digest": null,
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "id": "compose",
+      "version": "5.7.0",
+      "origin": "T-B01",
+      "source_ids": [
+        "A03-S07"
+      ],
+      "binary_digest": null,
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "id": "runner",
+      "version": "5.0.0",
+      "origin": "T-B01",
+      "source_ids": [
+        "A03-S08",
+        "A03-S22"
+      ],
+      "binary_digest": null,
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "id": "python",
+      "version": "3.12.16",
+      "origin": "T-A03-proposal",
+      "source_ids": [
+        "A03-S09"
+      ],
+      "binary_digest": null,
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "id": "fastapi",
+      "version": "0.162.0",
+      "origin": "T-A03-proposal",
+      "source_ids": [
+        "A03-S10"
+      ],
+      "binary_digest": null,
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "id": "uvicorn",
+      "version": "0.54.0",
+      "origin": "T-A03-proposal",
+      "source_ids": [
+        "A03-S11"
+      ],
+      "binary_digest": null,
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "id": "authlib",
+      "version": "1.9.5",
+      "origin": "T-A03-proposal",
+      "source_ids": [
+        "A03-S12"
+      ],
+      "binary_digest": null,
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "id": "psycopg",
+      "version": "3.3.8",
+      "origin": "T-A03-proposal",
+      "source_ids": [
+        "A03-S13"
+      ],
+      "binary_digest": null,
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "id": "gitleaks",
+      "version": "v8.30.1",
+      "origin": "T-D01",
+      "source_ids": [
+        "A03-S14"
+      ],
+      "binary_digest": null,
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "id": "semgrep-ce",
+      "version": "v1.184.0",
+      "origin": "T-D01",
+      "source_ids": [
+        "A03-S15",
+        "A03-S17"
+      ],
+      "binary_digest": null,
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "id": "osv-scanner",
+      "version": "v2.7.0",
+      "origin": "T-D01",
+      "source_ids": [
+        "A03-S16",
+        "A03-S18"
+      ],
+      "binary_digest": null,
+      "runtime_result": "NOT_RUN"
+    },
+    {
+      "id": "malicious-packages",
+      "version": "e39cb5053ace9f276ccacd176f12cd7e3d1330e3",
+      "origin": "T-D01",
+      "source_ids": [
+        "T-D01:sources.json"
+      ],
+      "binary_digest": null,
+      "runtime_result": "NOT_RUN"
+    }
+  ],
+  "policy": {
+    "max_blob_bytes": 104857600,
+    "receive_seconds": 10,
+    "receive_bytes": 536870912,
+    "receive_objects": 50000,
+    "account_receive_concurrency": 2,
+    "scan_attempt_seconds": 120,
+    "scan_memory_mib": 2048,
+    "scan_disk_mib": 4096,
+    "scan_concurrency": 1,
+    "report_age_hours": 24,
+    "intelligence_age_hours": 48,
+    "merge_permit_seconds": 60,
+    "fail_closed": true,
+    "uncovered_write_paths": "closed",
+    "separate_capabilities": [
+      "secret",
+      "sast",
+      "sca"
+    ],
+    "separate_malicious_intelligence": true,
+    "repository_ignores_allowed": false,
+    "registry_rules_allowed": false
+  },
+  "resources": [
+    {
+      "zone": "platform",
+      "vcpu": 4,
+      "memory_mib": 8192,
+      "disk_gib": 160
+    },
+    {
+      "zone": "execution",
+      "vcpu": 8,
+      "memory_mib": 16384,
+      "disk_gib": 160
+    },
+    {
+      "zone": "backup",
+      "vcpu": 0,
+      "memory_mib": 0,
+      "disk_gib": 500
+    }
+  ],
+  "ai": {
+    "enabled": false,
+    "approved_budget_usd": 0,
+    "input_tokens": 8000,
+    "output_tokens": 2000,
+    "max_diff_bytes": 32768,
+    "max_paths": 20,
+    "tools_allowed": false,
+    "blocks_P0": false
+  },
+  "decisions": [
+    {
+      "id": "DEC-01",
+      "owner": "herspacefly",
+      "blocking_scope": "accept",
+      "state": "pending",
+      "record": null
+    },
+    {
+      "id": "DEC-02",
+      "owner": "A/D with B/C",
+      "blocking_scope": "integrate",
+      "state": "pending",
+      "record": null
+    },
+    {
+      "id": "DEC-03",
+      "owner": "A/B",
+      "blocking_scope": "integrate",
+      "state": "pending",
+      "record": null
+    },
+    {
+      "id": "DEC-04",
+      "owner": "B/C/D",
+      "blocking_scope": "accept",
+      "state": "pending",
+      "record": null
+    },
+    {
+      "id": "DEC-05",
+      "owner": "A/all members; A05",
+      "blocking_scope": "schedule",
+      "state": "pending",
+      "record": null
+    },
+    {
+      "id": "DEC-06",
+      "owner": "A/D; A07",
+      "blocking_scope": "P1_only",
+      "state": "pending",
+      "record": null
+    }
+  ]
+}
