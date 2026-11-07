@@ -3,7 +3,7 @@
   "stage": "W1",
   "branch": "codex/T-D01-JJLR7-scanner-ai-design",
   "base_commit": "30bdbb58988bf309f53ca2c19147f7a61d6673cf",
-  "source_commit": "b8cf110166bc74dfe7123f7db49c5ffc7564a16b",
+  "source_commit": "3cae4012d8ef2bca3a15982b75a64cf9b1272937",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/7",
   "pr_mode": "review",
   "status": "done",
@@ -229,6 +229,6 @@
     "A05解锁后D03物化fixtures.json固定Git对象设计并核对OID；不执行样例代码",
     "B04基础隔离通过后D05/D08实扫、C07/C08真实来源/最终ref验证；分别记录NOT_RUN到真实证据",
     "A07选择P1后确认可用供应商、账号地区、外发和预算，再由D06 AI实现适配与正反例",
-    "清场预览见T-D01/closeout.md；用户看完本轮汇报并确认后，只清理已集成、无唯一改动的D01分支/worktree"
+    "清场已获用户后续明确授权并完成；结果见T-D01/closeout.md，正式交付证据保留"
   ]
 }
