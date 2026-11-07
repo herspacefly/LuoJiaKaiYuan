@@ -3,7 +3,7 @@
   "stage": "W1",
   "branch": "codex/T-A03-herspacefly-platform-baseline",
   "base_commit": "bdb3ba6efe06460266606587cec625a975ba7822",
-  "source_commit": "e79c15c6018b60df6eee914f991ce869e13fde64",
+  "source_commit": "d8fe0a61c330be14f92919fea551e3bf0bda1194",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/9",
   "pr_mode": "draft",
   "status": "draft",
@@ -227,28 +227,28 @@
     {
       "reviewer": "herspacefly",
       "role": "负责人核心采用，非AI自签",
-      "source_commit": "e79c15c6018b60df6eee914f991ce869e13fde64",
+      "source_commit": "d8fe0a61c330be14f92919fea551e3bf0bda1194",
       "record": null,
       "decision": "pending"
     },
     {
       "reviewer": "qwqwq397",
       "role": "B 平台/资源/隔离/恢复",
-      "source_commit": "e79c15c6018b60df6eee914f991ce869e13fde64",
+      "source_commit": "d8fe0a61c330be14f92919fea551e3bf0bda1194",
       "record": null,
       "decision": "pending"
     },
     {
       "reviewer": "PYbCu",
       "role": "C 运行时/身份/任务与最终ref契约",
-      "source_commit": "e79c15c6018b60df6eee914f991ce869e13fde64",
+      "source_commit": "d8fe0a61c330be14f92919fea551e3bf0bda1194",
       "record": null,
       "decision": "pending"
     },
     {
       "reviewer": "JJLR7",
       "role": "D 规则/许可/扫描与安全",
-      "source_commit": "e79c15c6018b60df6eee914f991ce869e13fde64",
+      "source_commit": "d8fe0a61c330be14f92919fea551e3bf0bda1194",
       "record": null,
       "decision": "pending"
     }
