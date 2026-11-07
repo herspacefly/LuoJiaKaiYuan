@@ -3,10 +3,10 @@
   "stage": "W1",
   "branch": "codex/T-C01-PYbCu-contracts",
   "base_commit": "30bdbb58988bf309f53ca2c19147f7a61d6673cf",
-  "source_commit": null,
-  "pr_url": null,
-  "pr_mode": "none",
-  "status": "in_progress",
+  "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/6",
+  "pr_mode": "draft",
+  "status": "done",
   "artifacts": [
     {
       "path": "docs/contracts/integration-boundaries.md",
@@ -57,29 +57,89 @@
       "path": "docs/acceptance/evidence/T-C01/user-confirmation.md",
       "purpose": "用户授权本次 W1 完成范围",
       "version": "c01-contract-v1-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C01/static-report.json",
+      "purpose": "本轮静态与合成向量实际证据",
+      "version": "c01-contract-v1-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C01/verification.md",
+      "purpose": "命令结果、来源提交、PR 与未运行范围",
+      "version": "c01-contract-v1-draft.1"
     }
   ],
   "dependencies": [],
   "readiness": {
-    "implementation_ready": false,
+    "implementation_ready": true,
     "integration_ready": false,
-    "acceptance_ready": false
+    "acceptance_ready": true
   },
-  "checks": [],
+  "checks": [
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-C01/check_static.py --self-test --report docs/acceptance/evidence/T-C01/static-report.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C01/static-report.json"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "同一检查器内 5 个公开合成 HMAC 向量；无 HTTP 服务",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C01/static-report.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git diff --check",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C01/verification.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git diff --cached --check",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C01/verification.md"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "OAuth/ACL、事件 HTTP、DB/队列/租约、扫描/CI/模型/最终 ref 实例验收；W1 不运行",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-C01/design-cases.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "B/D 在本草稿 SHA 的独立领域评审与基础接口冻结",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/planning/ai-handoffs/T-C01/BLOCKED.md"
+    }
+  ],
   "reviews": [
     {
       "reviewer": "qwqwq397",
       "role": "B",
-      "source_commit": null,
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
       "record": null,
       "decision": "pending"
     },
     {
       "reviewer": "JJLR7",
       "role": "D",
-      "source_commit": null,
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
       "record": null,
       "decision": "pending"
+    },
+    {
+      "reviewer": "本会话用户/项目负责人（范围确认，非独立代码评审）",
+      "role": "owner_scope_confirmation",
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record": "docs/acceptance/evidence/T-C01/user-confirmation.md",
+      "decision": "approved"
     }
   ],
   "blockers": [

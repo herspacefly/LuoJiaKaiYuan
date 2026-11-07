@@ -9,7 +9,7 @@
     "oas_operations": 9,
     "oas_inline_examples": 85,
     "design_cases_not_run": 40,
-    "local_links": 19,
+    "local_links": 24,
     "checker_fault_injections": 8,
     "synthetic_hmac_vectors": 5
   },
@@ -18,8 +18,8 @@
     "jsonschema": "4.10.3",
     "full_oas_validator": "NOT_RUN; not installed"
   },
-  "source_commit": "30bdbb58988bf309f53ca2c19147f7a61d6673cf",
-  "checked_at_utc": "2026-11-07T07:52:27Z",
+  "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+  "checked_at_utc": "2026-11-07T07:53:46Z",
   "artifacts_sha256": {
     "docs/acceptance/evidence/T-C01/check_static.py": "05adddb405312557386e3555686ca711dc844b5411016c968947e3aebf455c7d",
     "docs/acceptance/evidence/T-C01/design-cases.json": "8176cca733b2ea24e371232b2f618e61f2c64520dd362927b5503ebff4b77f96",

@@ -17,4 +17,7 @@
 - 资源初稿对齐 B01：单异步扫描槽、300s attempt、512 MiB/50,000 对象、10 GiB 报告/审计分配假设。
 - 本轮检查器退出 0：24 定义、32 正例、35 拒绝反例、9 操作/85 内嵌示例、8 故障注入、5 合成 HMAC；40 真实设计场景全部 NOT_RUN。
 - 已运行 git diff --check 和 git diff --cached --check，退出 0；没有新增运行依赖或服务配置。
-- 下一步：提交草稿产物，推送任务分支并创建 Draft PR（套餐明确不支持时按 workflow 降为 [WIP]），记录实际结果。
+- 产物提交 e9c759d8d972b00fcfe1cab84012c42e69c95344 已正常推送；实际创建 [Draft PR #6](https://github.com/herspacefly/LuoJiaKaiYuan/pull/6)，目标 ZhiXieYunShu(Zhang)，未降级/未合并。
+- 按用户“完成后可以直接标注为done”将 W1 文档交付记 Done，确认范围见 [user-confirmation](../../../acceptance/evidence/T-C01/user-confirmation.md)；acceptance_ready 仅限该范围，integration_ready=false。
+- 最终复跑与证据见 [verification](../../../acceptance/evidence/T-C01/verification.md) 和 static-report.json；source_commit 固定为被核对的产物提交，最终记录提交见 PR head。
+- 下一角色：B/D 在明确 SHA 上提供领域意见，C 修复并复跑后再申请冻结；A 同步公共任务表/核心采用。接收/最终 ref 等待 C07，真实运行全部 NOT_RUN。
