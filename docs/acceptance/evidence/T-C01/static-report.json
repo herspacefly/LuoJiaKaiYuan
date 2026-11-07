@@ -18,8 +18,8 @@
     "jsonschema": "4.10.3",
     "full_oas_validator": "NOT_RUN; not installed"
   },
-  "source_commit": "2216a3d53cd0ce72cecd6643494b3852c7788565",
-  "checked_at_utc": "2026-11-07T08:33:06Z",
+  "source_commit": "3cae4012d8ef2bca3a15982b75a64cf9b1272937",
+  "checked_at_utc": "2026-11-07T08:40:57Z",
   "artifacts_sha256": {
     "docs/acceptance/evidence/T-C01/check_static.py": "05adddb405312557386e3555686ca711dc844b5411016c968947e3aebf455c7d",
     "docs/acceptance/evidence/T-C01/design-cases.json": "8176cca733b2ea24e371232b2f618e61f2c64520dd362927b5503ebff4b77f96",

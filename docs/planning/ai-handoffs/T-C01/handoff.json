@@ -70,7 +70,7 @@
     },
     {
       "path": "docs/acceptance/evidence/T-C01/closeout.md",
-      "purpose": "现役事实矩阵、合并证据及待确认清场预览",
+      "purpose": "现役事实矩阵、合并证据、用户确认及实际清场结果",
       "version": "2026-11-07"
     }
   ],
@@ -129,6 +129,13 @@
       "exit_code": null,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C01/user-confirmation.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "用户汇报后确认；复核任务 SHA/祖先关系/无 worktree 占用后 git branch -d 删除本地 C01 分支；Path.unlink 删除指定同步脚本；逐项验证不存在",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C01/closeout.md"
     }
   ],
   "reviews": [
@@ -191,6 +198,6 @@
     "D01 设计已合入 PR #7；C 对齐其 worker 字段、单能力报告与预算（C 候选 attempt 300s，D 候选 120s），不在本次状态同步中擅自修改协议。B/D 记录具体 SHA 的冻结意见，A 协调采用。",
     "C 按 B/D 反馈修改新 draft，重跑同一检查器；B/D 评审齐备才记录基础冻结，A 协调核心采用。",
     "C02/C03/C04 按任务矩阵验证真实身份/撤权、事务去重/租约及 SC-34–37；本次静态 PASS 不能复用为真实验收。",
-    "PR #6 已合并且公共任务表已同步 W1 Done；接收/最终 ref 仍按 C07 单独实验。只读清场清单见 closeout.md，完整汇报后等待确认，不动 D01 工作树。"
+    "PR #6 已合并，公共任务表已同步 W1 Done；用户在完整汇报后确认清场，本地 C01 分支和临时同步脚本均已删除并核验，D01 工作树未操作。接收/最终 ref 仍按 C07 单独实验。"
   ]
 }

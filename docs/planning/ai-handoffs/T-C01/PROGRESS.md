@@ -21,4 +21,4 @@
 - 用户再次转述评审无问题，确认 W1 文档交付 Done，并授权同步公共任务记录，确认范围见 [user-confirmation](../../../acceptance/evidence/T-C01/user-confirmation.md)；acceptance_ready 仅限该范围，integration_ready=false。
 - 最终复跑与证据见 [verification](../../../acceptance/evidence/T-C01/verification.md) 和 static-report.json；source_commit 固定为被核对的产物提交，最终记录提交见 PR head。
 - 已同步任务表、执行矩阵、成员入口与服务说明；D01 设计已合入 PR #7，C 后续核对 profile 字段和资源预算，再记录具名 B/D 冻结结论；A 协调核心采用。接收/最终 ref 等待 C07，真实运行全部 NOT_RUN。
-- 当前主工作副本已快进到默认分支；C01 工作目录无未跟踪/忽略临时文件，原生成脚本已不存在，远端 C01 分支也已不存在。本地已合并分支及本轮临时同步脚本仅列入[清场预览](../../../acceptance/evidence/T-C01/closeout.md)，等待汇报后确认，未删除。
+- 当前主工作副本已快进到默认分支；C01 工作目录无未跟踪/忽略临时文件，原生成脚本已不存在，远端 C01 分支也已不存在。用户在完整汇报后回复“确认”，已复核并删除本地已合并分支和 `/tmp/tc01_closeout_sync.py`，逐项验证不存在；[清场结果](../../../acceptance/evidence/T-C01/closeout.md)已记录，未动 D01 工作树。
