@@ -9,4 +9,4 @@
 - 安全边界：普通同名 status 不是可信证据；合并身份与用户/worker 分离，最终 ref 不可控时保持受阻。按 [安全方案](../../docs/security/code-security-plan.md) 验证 AC-AUTH/API/JOB/GATE/PLATFORM/ABUSE。
 - 框架：FastAPI 候选，尚未冻结。落地后提交锁文件、运行配置、迁移/恢复说明和服务内测试。
 
-立即开始 `T-C01`：[集成边界草案](../../docs/contracts/integration-boundaries.md)。后续 P0 实现任务为 `T-C03`/`T-C04` 和 `T-C07`/`T-C08`/`T-C09`。
+`T-C01` W1 文档交付已完成并合入 PR #6；接续读取 [基础契约与机器格式](../../docs/contracts/v1-draft/README.md)及[交接](../../docs/planning/ai-handoffs/T-C01/handoff.json)，不把文档 Done 当作接口已实现或冻结。后续 P0 实现任务为 `T-C03`/`T-C04` 和 `T-C07`/`T-C08`/`T-C09`。
