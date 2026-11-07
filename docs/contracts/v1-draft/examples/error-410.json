@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "REPORT_EXPIRED",
+    "message": "Synthetic example; no private object details",
+    "request_id": "request-synthetic",
+    "retryable": false
+  }
+}

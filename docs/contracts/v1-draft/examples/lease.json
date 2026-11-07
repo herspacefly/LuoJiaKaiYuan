@@ -1,0 +1,8 @@
+{
+  "task_id": "task-001",
+  "attempt": 1,
+  "fence": 1,
+  "lease_id": "lease-synthetic-001",
+  "worker_id": "worker-test",
+  "expires_at": "2026-11-07T02:01:00Z"
+}

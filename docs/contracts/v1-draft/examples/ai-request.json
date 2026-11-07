@@ -1,0 +1,10 @@
+{
+  "repository_id": 123,
+  "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "kind": "explain",
+  "paths": [
+    "src/example.py"
+  ],
+  "provider_profile": "approved-default",
+  "consent_id": "consent-synthetic"
+}

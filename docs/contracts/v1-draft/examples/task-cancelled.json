@@ -1,0 +1,27 @@
+{
+  "id": "task-001",
+  "kind": "sast",
+  "binding": {
+    "instance_id": "gitea-test",
+    "repository_id": 123,
+    "pr_number": 7,
+    "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "base_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "candidate_tree_oid": "cccccccccccccccccccccccccccccccccccccccc",
+    "policy_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  },
+  "status": "cancelled",
+  "attempt": 1,
+  "created_at": "2026-11-07T02:00:00Z",
+  "deadline_at": "2026-11-07T02:10:00Z",
+  "lease": null,
+  "report_id": null,
+  "error": {
+    "error": {
+      "code": "CANCELLED",
+      "message": "Synthetic example; no private object details",
+      "request_id": "request-synthetic",
+      "retryable": false
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "RATE_LIMITED",
+    "message": "Synthetic example; no private object details",
+    "request_id": "request-synthetic",
+    "retryable": true
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "worker",
+  "instance_id": "gitea-test",
+  "worker_id": "worker-test",
+  "credential_id": "credential-test",
+  "profiles": [
+    "platform-default"
+  ]
+}

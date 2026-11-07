@@ -1,0 +1,130 @@
+[
+  {
+    "file": "user.json",
+    "definition": "UserIdentity"
+  },
+  {
+    "file": "event-identity.json",
+    "definition": "EventIdentity"
+  },
+  {
+    "file": "worker.json",
+    "definition": "WorkerIdentity"
+  },
+  {
+    "file": "scan-request.json",
+    "definition": "ScanRequest"
+  },
+  {
+    "file": "ai-request.json",
+    "definition": "AiRequest"
+  },
+  {
+    "file": "accepted.json",
+    "definition": "Accepted"
+  },
+  {
+    "file": "task.json",
+    "definition": "Task"
+  },
+  {
+    "file": "report.json",
+    "definition": "Report"
+  },
+  {
+    "file": "claim.json",
+    "definition": "ClaimRequest"
+  },
+  {
+    "file": "assignment.json",
+    "definition": "Assignment"
+  },
+  {
+    "file": "renew.json",
+    "definition": "RenewRequest"
+  },
+  {
+    "file": "result.json",
+    "definition": "ResultRequest"
+  },
+  {
+    "file": "cancel.json",
+    "definition": "CancelRequest"
+  },
+  {
+    "file": "gitea-push.json",
+    "definition": "GiteaPush"
+  },
+  {
+    "file": "event-accepted.json",
+    "definition": "EventAccepted"
+  },
+  {
+    "file": "event.json",
+    "definition": "NormalizedEvent"
+  },
+  {
+    "file": "error-400.json",
+    "definition": "Error"
+  },
+  {
+    "file": "error-401.json",
+    "definition": "Error"
+  },
+  {
+    "file": "error-403.json",
+    "definition": "Error"
+  },
+  {
+    "file": "error-404.json",
+    "definition": "Error"
+  },
+  {
+    "file": "error-409.json",
+    "definition": "Error"
+  },
+  {
+    "file": "error-410.json",
+    "definition": "Error"
+  },
+  {
+    "file": "error-413.json",
+    "definition": "Error"
+  },
+  {
+    "file": "error-422.json",
+    "definition": "Error"
+  },
+  {
+    "file": "error-429.json",
+    "definition": "Error"
+  },
+  {
+    "file": "error-502.json",
+    "definition": "Error"
+  },
+  {
+    "file": "error-503.json",
+    "definition": "Error"
+  },
+  {
+    "file": "error-504.json",
+    "definition": "Error"
+  },
+  {
+    "file": "task-succeeded.json",
+    "definition": "Task"
+  },
+  {
+    "file": "task-failed.json",
+    "definition": "Task"
+  },
+  {
+    "file": "task-cancelled.json",
+    "definition": "Task"
+  },
+  {
+    "file": "lease.json",
+    "definition": "Lease"
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "repository": {
+    "id": 123
+  },
+  "ref": "refs/heads/topic",
+  "before": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}

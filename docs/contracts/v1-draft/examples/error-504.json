@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "DEPENDENCY_TIMEOUT",
+    "message": "Synthetic example; no private object details",
+    "request_id": "request-synthetic",
+    "retryable": true
+  }
+}
