@@ -3,9 +3,9 @@
   "stage": "W1",
   "branch": "codex/T-D01-JJLR7-scanner-ai-design",
   "base_commit": "30bdbb58988bf309f53ca2c19147f7a61d6673cf",
-  "source_commit": null,
-  "pr_url": null,
-  "pr_mode": "none",
+  "source_commit": "0231cd23d87c862bf6f65901ef2b1e2d8ff0c705",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/7",
+  "pr_mode": "draft",
   "status": "draft",
   "artifacts": [
     {
@@ -110,35 +110,63 @@
       "exit_code": null,
       "result": "NOT_RUN",
       "evidence_path": null
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-D01/collect_sources.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D01/sources.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 -m py_compile docs/acceptance/evidence/T-D01/collect_sources.py docs/acceptance/evidence/T-D01/check_static.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-D01/PROGRESS.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git diff --check",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-D01/PROGRESS.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git diff --cached --check",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-D01/PROGRESS.md"
     }
   ],
   "reviews": [
     {
       "reviewer": "herspacefly",
       "role": "A：候选采用/规则许可/范围与W1验收",
-      "source_commit": null,
-      "record": null,
+      "source_commit": "0231cd23d87c862bf6f65901ef2b1e2d8ff0c705",
+      "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/7",
       "decision": "pending"
     },
     {
       "reviewer": "qwqwq397",
       "role": "B：执行资源/接收预算/隔离",
-      "source_commit": null,
-      "record": null,
+      "source_commit": "0231cd23d87c862bf6f65901ef2b1e2d8ff0c705",
+      "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/7",
       "decision": "pending"
     },
     {
       "reviewer": "PYbCu",
       "role": "C：worker/结果来源/候选绑定/模型预算契约",
-      "source_commit": null,
-      "record": null,
+      "source_commit": "0231cd23d87c862bf6f65901ef2b1e2d8ff0c705",
+      "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/7",
       "decision": "pending"
     }
   ],
   "blockers": [
     {
       "scope": "accept",
-      "reason": "T-D01 W1独立评审及核心候选确认尚无记录；不能自签Done",
+      "reason": "T-D01 W1独立评审尚无决定记录，不能自签Done；A03核心采用另行确认，不作为D01额外前置",
       "owner": "A/B/C",
       "unblock_action": "评审PR明确SHA和review-draft.md；记录决定，AI修复后复验，A确认适用W1范围",
       "independent_work": "W1设计/Schema/样例与静态检查已可独立交付；未来运行条件另在BLOCKED登记"

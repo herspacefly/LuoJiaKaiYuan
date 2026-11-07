@@ -1,8 +1,8 @@
 {
   "result": "PASS",
   "kind": "document_static_only",
-  "generated_at": "2026-11-07T07:57:40.985076+00:00",
-  "source_commit": "30bdbb58988bf309f53ca2c19147f7a61d6673cf",
+  "generated_at": "2026-11-07T08:00:43.565631+00:00",
+  "source_commit": "0231cd23d87c862bf6f65901ef2b1e2d8ff0c705",
   "working_tree": "see input_sha256; may include uncommitted task files",
   "python": "3.12.3",
   "jsonschema": "4.10.3",
@@ -63,9 +63,9 @@
     "docs/acceptance/evidence/T-D01/fixtures.json": "074a4b87d910aee743ea7ee5e26987d907b4f1426f63df0fc465c6cbff09195f",
     "docs/acceptance/evidence/T-D01/review-draft.md": "f46a6735dd44ea2db314d8cbaee1e9738268b643237c0d8005914d8e0cf15f3c",
     "docs/acceptance/evidence/T-D01/sources.json": "18eddc5e5468c62ef65caedf9980297907cb6030d298d7648af850eacf83630c",
-    "docs/planning/ai-handoffs/T-D01/BLOCKED.md": "b317267df82ed0f985a35c73302ba568a297ca06e25012dad9a235eb50a949f1",
-    "docs/planning/ai-handoffs/T-D01/PROGRESS.md": "3c33105525871eddddb2476a55c9b3a18e45b5f49187f8f8835db42445990a89",
-    "docs/planning/ai-handoffs/T-D01/handoff.json": "34c77720477fec1f4a5ff13aa0862a8cdd71b0b73e82074daf22a6117e6ab76c",
+    "docs/planning/ai-handoffs/T-D01/BLOCKED.md": "cf36c3b18db0700317975d653b6f1e08e6ff481564eac642b7401eb4ee705577",
+    "docs/planning/ai-handoffs/T-D01/PROGRESS.md": "4c1729515f071d2f13f2753c22deb019fd970b29b4b2369f24892eebc63f4b35",
+    "docs/planning/ai-handoffs/T-D01/handoff.json": "0bb48d53d37e68cbe76314921b3a9f3a2507004b837a21c621040d1577080c21",
     "services/ai/README.md": "5cd140c9805b98bad98dd8ac2760ea2b710578a2772004da619408c52e702229",
     "services/scanner/README.md": "68bcc6da012c76ad5d20961695ac17ad081febc92b92a6df599b6f0a6aa7e25f"
   }
