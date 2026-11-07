@@ -28,3 +28,14 @@
 - 提交/远端：设计与脚本提交 e79c15c6018b60df6eee914f991ce869e13fde64；fetch后默认分支仍为bdb3ba6，SSH问候确认herspacefly（ssh -T退出1是GitHub不提供shell，非认证失败）。只推本任务分支，首次push退出0；已创建真实Draft PR #9：https://github.com/herspacefly/LuoJiaKaiYuan/pull/9，目标ZhiXieYunShu(Zhang)，未合并。
 - 本轮交接元数据回填：source_commit及4条pending评审绑定上述设计SHA，记录PR真实draft模式；复跑check_static及diff检查后另作元数据提交，正常推送，不递归追逐交接自身SHA。PR最新head以远端事实为准。
 - 最终未完成：DEC-01/02核心采用与本任务非作者领域评审；GAP所涉正式契约/资源/真实实验按后续任务处理。下一角色先审ADR/差距，C的AI接续唯一契约，A05另排期；本任务保持Draft，不标Done。
+
+## 2026-11-07 用户要求审阅与分支整理
+
+恢复理解：先审 PR #9 的全部原20文件和真实检查；只修本任务证据；保留W1边界，不代签B/C/D。审阅发现问题由AI修复，整理只针对T-A03。PR尚未合并，需明确关闭是否包含合并，避免删掉唯一成果。
+
+- 只读复核 origin、默认分支、PR head/reviews 与单一工作树：PR #9 仍open/draft/未合并、reviews=[]；本地2分支、远端3分支；默认分支和MVP不清理。两个原提交在默认分支均为独有补丁。
+- 技术审阅发现EXP-02自依赖B04并混入完整job覆盖：按AC-ISO/执行矩阵改为A05/B02后做基础探针，完整job身份/fork/缓存等仍由B05后D04验证；不改公共任务依赖或运行实现。
+- RED：新增顺序检查能拒绝旧实验；GREEN：修正实验后接受。新增2个拒绝反例，本任务现36个；详细发现/复现/修复和清理保留方案见T-A03/review.md。
+- 本轮实际运行verify_dependencies、check_static --self-test均退出0；36拒绝反例和92本地链接通过。git apply --check、git diff --check退出0；8个审阅改动文件的白名单/AST/JSON与选定凭据形状复核通过。暂存后git diff --cached --check通过再提交。
+- W1候选草稿的技术复查无剩余阻断缺陷；当前作者AI复查不冒充独立评审，核心采用、领域冻结、真实运行及A03最终Done仍待原条件。
+- 关闭PR不等于合并；当前成果未入默认分支，先完成可审阅修复/检查并推原任务分支，待用户选择保留方式后执行关闭/清理，不擅自合并或删除唯一成果。

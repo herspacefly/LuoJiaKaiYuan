@@ -1,9 +1,9 @@
 {
   "result": "PASS",
   "kind": "W1_document_and_synthetic_rejection_only",
-  "source_commit": "e79c15c6018b60df6eee914f991ce869e13fde64",
+  "source_commit": "d6a1e6631e9ce63633a7155cec0c6946c11aba12",
   "working_tree": "input_sha256 identifies checked bytes including uncommitted task files",
-  "checked_at_utc": "2026-11-07T09:18:53Z",
+  "checked_at_utc": "2026-11-07T15:53:43Z",
   "python": "3.12.3",
   "jsonschema": "4.10.3",
   "runtime": {
@@ -22,7 +22,7 @@
   "gaps": 6,
   "experiments_not_run": 8,
   "official_sources": 23,
-  "relative_links": 91,
+  "relative_links": 92,
   "capacity": {
     "tasks": 37,
     "totals": {
@@ -77,6 +77,8 @@
     "wrong_dependency_SHA",
     "fake_experiment",
     "no_isolation_prereq",
+    "foundation_self_dependency",
+    "foundation_claims_job_token_coverage",
     "missing_gap",
     "stale_source",
     "P0_removed",
@@ -85,17 +87,18 @@
     "nonfinite_json"
   ],
   "input_sha256": {
-    "docs/acceptance/evidence/T-A03/README.md": "72396be171866fb213d48437df35c3f4d480f549da0a568f8cd74811c88dadca",
+    "docs/acceptance/evidence/T-A03/README.md": "7267960f0d95450222256e8d3d5284ba3696088c79998bebea7a6678dfe7cd1f",
     "docs/acceptance/evidence/T-A03/baseline.example.json": "05fef0e8b9afe91c93af2c1654ef8c4a7b56bf67556cd02529003a325d726bd8",
     "docs/acceptance/evidence/T-A03/baseline.schema.json": "c4e2fe38336a50cdcd5a993e390d72411c192e752f1b3a8b2c31112438c638c3",
-    "docs/acceptance/evidence/T-A03/check_static.py": "72078ee88172e0429ada1e0ef48a202abbc55b132503d5ad504164b59fc01978",
+    "docs/acceptance/evidence/T-A03/check_static.py": "a9f1c1d12bc7822460f58a83e8521e881c33cba7357a53cf7f471ff4dd606a62",
     "docs/acceptance/evidence/T-A03/collect_sources.py": "8fb631b5382f8f3d640263e0c9a40d17421b1ed2176a8d334126ea2496f0c267",
     "docs/acceptance/evidence/T-A03/coordination.patch": "5d0ceff312045b89faf26997aaa50fba39f2069f8162d22f65f84f57d9ac96a8",
     "docs/acceptance/evidence/T-A03/dependency-facts.json": "b12f650073bfbdede214455c04b43ab6e1ba26ce75f9e0d773b47364b12c6088",
-    "docs/acceptance/evidence/T-A03/dependency-static-report.json": "010e6aa5896827cc8ae0dc8cdaa0e39511d54830a6eb697f2d6b05bde0124e58",
-    "docs/acceptance/evidence/T-A03/experiments.json": "f355e6c6184de2af0ebbea8bf7330eb84d8e8ffc520142260af7930e22369539",
+    "docs/acceptance/evidence/T-A03/dependency-static-report.json": "ff5498a3b7d81bce19acc17b698d8286cf6e067118e1b1bf23d755e0c6e47b55",
+    "docs/acceptance/evidence/T-A03/experiments.json": "e43d293ad55de857e9a209799db119177ed5a07951cb2aef3516b623bf895a00",
     "docs/acceptance/evidence/T-A03/initial-check-failure.json": "1ec92781d415f36d66f579176995da5b47b1fe18273895a6b496c4f57b65cdb2",
     "docs/acceptance/evidence/T-A03/reconciliation.json": "4dda2085b0e261fec0aa4a2c409f18ba33a4b0fb6720267024bdac752ff049be",
+    "docs/acceptance/evidence/T-A03/review.md": "9181e644d7f27964c70ff2a51071a6d11cfb7d37c82c27dafdadeb73c7b577f2",
     "docs/acceptance/evidence/T-A03/sources.json": "143577ffc72dc2f2780b0855e42def1e7a2d4e4bfa0e9636a8a24412f62b2bd6",
     "docs/acceptance/evidence/T-A03/verify_dependencies.py": "f92fd7b485fde5e78ae5776d5dd7831c0782865f0a64e3da8da719eb7b9bba8b",
     "docs/acceptance/evidence/T-B01/deployment-plan.example.json": "35679256b5f52ac3dfe68bea17da1215d2d6ab8109e894804256f30f15d31ec3",
@@ -104,8 +107,8 @@
     "docs/contracts/v1-draft/protocol.schema.json": "7d3b9035bb99b913a15fcb612ef80d64168877efab54354c6e404ee7c7c43061",
     "docs/decisions/0001-platform-baseline.md": "dafafee3bd7e22bdba89dac372a7b07a107bf565eb015a623dd5d08ead9e6ebd",
     "docs/planning/ai-handoffs/T-A03/BLOCKED.md": "2780a7d647e4e8d92cf31b6b5efa2bbc9ad1800ccd279b4501ec8831614b22ba",
-    "docs/planning/ai-handoffs/T-A03/PROGRESS.md": "433772eccc35f822eabe51075e0a1299e078f832c33a76978ebdde925964c9b4",
-    "docs/planning/ai-handoffs/T-A03/handoff.json": "66aae085d25ba9b56e3bc98cdb5de267f99929ddc49e628c9122ec90f40df156",
+    "docs/planning/ai-handoffs/T-A03/PROGRESS.md": "33a7bf1abede826b1a356dae459e94426fb05e8f7712a0315eb77ab5b95b8ada",
+    "docs/planning/ai-handoffs/T-A03/handoff.json": "93fd92214955920743f6bd419736cdc2f80b68d65d177720cd7b05d5e5626692",
     "docs/planning/ai-prompts/handoff.schema.json": "476a9c51143b6ef4b3781fa09a218351ff065ddeeb10926e81a18e0af50ac62b",
     "docs/planning/backlog.md": "1a21c9050a40c8645da1b94e8a8118fa8e5cf00fc9b87b4d2fe8e08e94e3587a",
     "docs/planning/milestones.md": "7e67c6b7421f60440f852a29735b02ec9a8d7024142b670dd3b471f36439fd0c"

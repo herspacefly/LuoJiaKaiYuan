@@ -198,6 +198,11 @@ def validate_experiments(rows):
         require(set(row['b01_experiments'])<=b01,'unknown B01 experiment reference')
         require(set(row['security_cases'])<=sc,'unknown SC reference')
     for index in (2,3):require({'T-B02','T-B04','T-C01','T-D03'}<=set(rows[index]['prerequisites']),'C07 isolation/input prerequisite removed')
+    foundation=rows[1]
+    require(set(foundation['prerequisites'])=={'T-A05','T-B02'},'B04 foundation experiment must not require B04 completion')
+    require(foundation.get('phase')=='foundation_only' and set(foundation['security_cases'])=={'SC-28','SC-29'},'foundation evidence cannot claim full job isolation')
+    followup=foundation.get('followup',{})
+    require(followup.get('owner_task')=='T-D04' and followup.get('prerequisites')==['T-B05'] and followup.get('actual')=='NOT_RUN','full job isolation remains D04 after B05')
     require('T-A07' in rows[-1]['prerequisites'],'P1 unlocked early')
 
 
@@ -235,6 +240,8 @@ def self_test(plan,schema,sources,h,gaps,experiments):
         bad=copy.deepcopy(h);mutate(bad);reject(name,lambda:validate_handoff(bad))
     bad=copy.deepcopy(experiments);bad[0]['actual']='PASS';reject('fake_experiment',lambda:validate_experiments(bad))
     bad=copy.deepcopy(experiments);bad[2]['prerequisites'].remove('T-B04');reject('no_isolation_prereq',lambda:validate_experiments(bad))
+    bad=copy.deepcopy(experiments);bad[1]['prerequisites'].append('T-B04');reject('foundation_self_dependency',lambda:validate_experiments(bad))
+    bad=copy.deepcopy(experiments);bad[1]['security_cases'].append('SC-30');reject('foundation_claims_job_token_coverage',lambda:validate_experiments(bad))
     bad=copy.deepcopy(gaps);bad['gaps'].pop();reject('missing_gap',lambda:validate_gaps(bad))
     bad=copy.deepcopy(sources);bad['sources'][0]['checked_at_utc']='2020-01-01T00:00:00Z';reject('stale_source',lambda:validate_plan(plan,schema,bad))
     text=(ROOT/'docs/planning/backlog.md').read_text();reject('P0_removed',lambda:validate_tasks('\n'.join(l for l in text.splitlines() if not l.startswith('| [ ] T-C08'))))

@@ -20,27 +20,31 @@
   {
     "id": "EXP-02",
     "prerequisites": [
-      "T-B02",
-      "T-B04"
+      "T-A05",
+      "T-B02"
     ],
-    "owner": "B executes, D reviews",
-    "acceptance": "AC-ISO",
+    "owner": "T-B04: B executes foundation probes, D reviews",
+    "acceptance": "AC-ISO foundation items 1/2 and resource/destruction part of item 4",
     "b01_experiments": [
-      "E10",
-      "E13"
+      "E10"
     ],
-    "positive": "Reviewed no-repository-code probes reach only permitted task channels, enforce CPU/memory/disk/time limits and destroy ephemeral VM.",
-    "negative": "DB/admin/backup/socket/privileged/mount attempts denied; next job cannot read previous marker; missing independent zone prevents scheduling.",
+    "positive": "After A05 and B02, reviewed probes containing no repository code run in the dedicated execution zone; permitted task channels, CPU/memory/disk/time bounds and ephemeral-environment destruction are verified.",
+    "negative": "DB/admin/backup/socket/privileged/mount attempts are denied; lack of an independent zone or a failed resource/destruction probe prevents CI/scanner scheduling. Foundation evidence alone does not certify job tokens, fork policy or cross-job artifacts.",
     "actual": "NOT_RUN",
     "commands": "Derive from future reviewed real configuration; no service/scanner command exists in W1",
     "security_cases": [
       "SC-28",
-      "SC-29",
-      "SC-30",
-      "SC-31",
-      "SC-32",
-      "SC-33"
-    ]
+      "SC-29"
+    ],
+    "phase": "foundation_only",
+    "followup": {
+      "owner_task": "T-D04",
+      "prerequisites": [
+        "T-B05"
+      ],
+      "scope": "After B05, verify full job identity/token/fork/cache/artifact/cross-job residue and recovery cases; B04 foundation is not complete AC-ISO.",
+      "actual": "NOT_RUN"
+    }
   },
   {
     "id": "EXP-03",
