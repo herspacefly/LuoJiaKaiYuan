@@ -1,6 +1,6 @@
 # 扫描服务 W1 设计（D，T-D01）
 
-版本 `d01-design-v0.1-draft`，2026-11-07，**待 A/B/C 独立评审与 A03 候选确认**。当前只有设计、Schema/样例和静态检查，无扫描器安装、服务、生产规则或真实报告。完整产品目标仍是全面复刻 GitHub；本稿只交付 P0 secret/SAST/SCA 与独立恶意包情报的支持设计。AI 不能代替任一确定性检查。
+版本 `d01-design-v0.1-draft`，2026-11-07，**用户已确认 W1 评审通过并标 Done；A03 核心采用与后续领域签核另行确认**。当前只有设计、Schema/样例和静态检查，无扫描器安装、服务、生产规则或真实报告。完整产品目标仍是全面复刻 GitHub；本稿只交付 P0 secret/SAST/SCA 与独立恶意包情报的支持设计。AI 不能代替任一确定性检查。
 
 本轮来源、不可变源码 SHA/许可文件摘要见 [sources.json](../../docs/acceptance/evidence/T-D01/sources.json)，版本化输入见 [设计示例](../../docs/acceptance/evidence/T-D01/design.example.json) / [Schema](../../docs/acceptance/evidence/T-D01/design.schema.json)。只核验元数据和文档，没有核验二进制/镜像摘要、兼容性或性能。后续采用前需重新检查安全公告、二进制签名/摘要、上游依赖许可和目标平台兼容，不能从“最新版本”推导安全。
 
