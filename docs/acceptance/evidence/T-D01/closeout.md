@@ -6,7 +6,7 @@
 
 - 用户明确确认W1评审无问题并要求Done，原文及范围见[user-confirmation.md](user-confirmation.md)。任务状态以[handoff.json](../../../planning/ai-handoffs/T-D01/handoff.json)为准，不代表生产选型、服务运行或安全基线完成。
 - 原PR [#7](https://github.com/herspacefly/LuoJiaKaiYuan/pull/7)现场已MERGED，head `8559b2182c45fbcbaf6f10b2775f31e9adcc28eb`，merge `2216a3d53cd0ce72cecd6643494b3852c7788565`，目标 `ZhiXieYunShu(Zhang)`；原远端任务分支查询为空，非本轮AI删除。
-- 本轮修改静态交接校验及文档状态，属于混合变更，使用新分支`codex/T-D01-JJLR7-closeout`走PR，不向已合并任务分支追加，也不直推默认分支或自批自合。新PR只同步结项元数据，不重开D01设计工作。
+- 本轮修改静态交接校验及文档状态，属于混合变更，使用新分支`codex/T-D01-JJLR7-closeout`交[收尾PR #8](https://github.com/herspacefly/LuoJiaKaiYuan/pull/8)，不向已合并任务分支追加，也不直推默认分支或自批自合。新PR只同步结项元数据，不重开D01设计工作。
 - C01已合入PR #6。本次只在最新公共基线上做D01收尾，不编辑C01交接、契约或代码；本轮期间远端新增C01收尾fa9ff1b，已以正常merge保留其全部状态并复验；原工作区由外部操作切回默认分支，本轮不切换、不清理。
 
 | 事实面 | 状态 | 处理/证据 |

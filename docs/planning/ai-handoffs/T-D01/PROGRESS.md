@@ -13,7 +13,7 @@
 - 就地同步D01任务表/入口/执行矩阵/服务说明/证据与交接。原固定设计版本、阈值、NOT_RUN及未来判据不变；不冒签三位成员的具体领域采用决定。
 - 检查器原来只接受draft，现增加显式用户确认、被确认SHA/范围/记录和W1 readiness约束；保留所有原反例，并验证缺确认/伪领域批准/篡改确认/伪运行通过仍拒绝，以及原draft仍可验证。
 - 实际验证：`python3 docs/acceptance/evidence/T-D01/check_static.py --self-test --report docs/acceptance/evidence/T-D01/static-report.json`；结果35个拒绝自测和418个本地链接PASS，输入摘要见报告。C01公共基线兼容命令`python3 docs/acceptance/evidence/T-C01/check_static.py --self-test --report docs/acceptance/evidence/T-D01/c01-compatibility-report.json`（32合法/35拒绝fixture、8自测PASS），未改C文件；`git diff --check`和`git diff --cached --check`按提交前实跑。
-- 本轮含静态检查代码修改，按workflow走独立收尾分支/PR；不直推默认分支或自批自合。原设计PR保留为任务交付来源，收尾PR链接在最终汇报中关联。
+- 本轮含静态检查代码修改，按workflow走独立收尾分支/PR；不直推默认分支或自批自合。原设计PR保留为任务交付来源，[收尾PR #8](https://github.com/herspacefly/LuoJiaKaiYuan/pull/8)为当前状态同步入口，尚未自批自合。
 - 清场只读预览与事实面状态见[closeout.md](../../../acceptance/evidence/T-D01/closeout.md)。正式证据/Schema/样例不是临时文件；独立worktree及本地D分支保留，等待完整汇报后的清场确认。
 
 ## 历史输入与可复现命令
