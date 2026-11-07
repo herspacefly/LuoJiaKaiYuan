@@ -9,7 +9,7 @@
     "oas_operations": 9,
     "oas_inline_examples": 85,
     "design_cases_not_run": 40,
-    "local_links": 24,
+    "local_links": 29,
     "checker_fault_injections": 8,
     "synthetic_hmac_vectors": 5
   },
@@ -18,14 +18,14 @@
     "jsonschema": "4.10.3",
     "full_oas_validator": "NOT_RUN; not installed"
   },
-  "source_commit": "2216a3d53cd0ce72cecd6643494b3852c7788565",
-  "checked_at_utc": "2026-11-07T08:32:41Z",
+  "source_commit": "b8cf110166bc74dfe7123f7db49c5ffc7564a16b",
+  "checked_at_utc": "2026-11-07T08:34:35Z",
   "artifacts_sha256": {
     "docs/acceptance/evidence/T-C01/check_static.py": "05adddb405312557386e3555686ca711dc844b5411016c968947e3aebf455c7d",
     "docs/acceptance/evidence/T-C01/design-cases.json": "8176cca733b2ea24e371232b2f618e61f2c64520dd362927b5503ebff4b77f96",
     "docs/acceptance/evidence/T-C01/negative-cases.json": "0c0e426a1b772a4c02c70c4c56182836a42d2066eec34c9517ee5b50b50c5cdd",
     "docs/contracts/integration-boundaries.md": "e9c156a664d1f22fc30636ff59f37aafba9f7b2ed9ee6a0c60731fd27f410a0c",
-    "docs/contracts/v1-draft/README.md": "38bf3a272d4417cf3935a950adc6cf89b323fbbdc9fc0d1b599081e8a52beb8d",
+    "docs/contracts/v1-draft/README.md": "ac0c43f2dfe28e4b8fadeb9f079e0264c778efae59a10367a9089ec7f170e4f8",
     "docs/contracts/v1-draft/examples/accepted.json": "8825d1b69fcf0ae5c61c2275b2d5973082cd76fdcbc8d06eb911425867d51ccf",
     "docs/contracts/v1-draft/examples/ai-request.json": "f282827cf466f5475ff5c62178459196c84f2819f7268a6dba8b7bb8d518881b",
     "docs/contracts/v1-draft/examples/assignment.json": "a2114e55106ac1e856b581714d2263c03a3b8a6239bfe40de273c113e6720a1e",

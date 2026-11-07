@@ -9,15 +9,15 @@
 
 ## 本轮neat-freak收尾
 
-- 机械盘点D独立worktree全部Markdown及规则链；核实原PR已合入、远端原任务分支已不存在；C01原工作区/分支保留。生成记忆只读，未写入。
+- 机械盘点D独立worktree全部Markdown及规则链；核实原PR已合入、远端原任务分支已不存在；不操作C01原工作区/分支。生成记忆只读，未写入。
 - 就地同步D01任务表/入口/执行矩阵/服务说明/证据与交接。原固定设计版本、阈值、NOT_RUN及未来判据不变；不冒签三位成员的具体领域采用决定。
 - 检查器原来只接受draft，现增加显式用户确认、被确认SHA/范围/记录和W1 readiness约束；保留所有原反例，并验证缺确认/伪领域批准/篡改确认/伪运行通过仍拒绝，以及原draft仍可验证。
-- 实际验证：`python3 docs/acceptance/evidence/T-D01/check_static.py --self-test --report docs/acceptance/evidence/T-D01/static-report.json`；结果35个拒绝自测和411个本地链接PASS，输入摘要见报告。C01公共基线兼容命令`python3 docs/acceptance/evidence/T-C01/check_static.py --self-test --report docs/acceptance/evidence/T-D01/c01-compatibility-report.json`（32合法/35拒绝fixture、8自测PASS），未改C文件；`git diff --check`和`git diff --cached --check`按提交前实跑。
+- 实际验证：`python3 docs/acceptance/evidence/T-D01/check_static.py --self-test --report docs/acceptance/evidence/T-D01/static-report.json`；结果35个拒绝自测和418个本地链接PASS，输入摘要见报告。C01公共基线兼容命令`python3 docs/acceptance/evidence/T-C01/check_static.py --self-test --report docs/acceptance/evidence/T-D01/c01-compatibility-report.json`（32合法/35拒绝fixture、8自测PASS），未改C文件；`git diff --check`和`git diff --cached --check`按提交前实跑。
 - 本轮含静态检查代码修改，按workflow走独立收尾分支/PR；不直推默认分支或自批自合。原设计PR保留为任务交付来源，收尾PR链接在最终汇报中关联。
 - 清场只读预览与事实面状态见[closeout.md](../../../acceptance/evidence/T-D01/closeout.md)。正式证据/Schema/样例不是临时文件；独立worktree及本地D分支保留，等待完整汇报后的清场确认。
 
 ## 历史输入与可复现命令
 
-开发基线 `30bdbb58988bf309f53ca2c19147f7a61d6673cf`；原设计提交 `0231cd23d87c862bf6f65901ef2b1e2d8ff0c705`，原交接head8559b21，当前收尾基于merge2216a3d；本轮被验证内容提交`80d5d22214b190022fad6559fc2b721d78e776d2`，后续交接补记只更新SHA与报告，不改变设计逻辑。源代码SHA/报告的工作区摘要按本轮实测记录，不为包含自身SHA无限提交。
+开发基线 `30bdbb58988bf309f53ca2c19147f7a61d6673cf`；原设计提交 `0231cd23d87c862bf6f65901ef2b1e2d8ff0c705`，原交接head8559b21，当前收尾起于merge2216a3d，远端并行合入C01收尾fa9ff1b后，以正常merge保留其全部已集成状态，未重写公开历史；本轮被验证内容提交`b8cf110166bc74dfe7123f7db49c5ffc7564a16b`，后续交接补记只更新SHA与报告，不改变设计逻辑。源代码SHA/报告的工作区摘要按本轮实测记录，不为包含自身SHA无限提交。
 
 原2026-11-07来源采集命令`python3 docs/acceptance/evidence/T-D01/collect_sources.py`读取4组工具/情报及15官方文档成功；Python语法编译和当时31个拒绝自测通过。本轮不重新联网更新设计快照、不安装依赖、不启服务、不调用模型。当前检查次数以新static-report.json为准，历史结果不当本轮新结果。

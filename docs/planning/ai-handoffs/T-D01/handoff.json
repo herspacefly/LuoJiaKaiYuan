@@ -3,7 +3,7 @@
   "stage": "W1",
   "branch": "codex/T-D01-JJLR7-scanner-ai-design",
   "base_commit": "30bdbb58988bf309f53ca2c19147f7a61d6673cf",
-  "source_commit": "80d5d22214b190022fad6559fc2b721d78e776d2",
+  "source_commit": "b8cf110166bc74dfe7123f7db49c5ffc7564a16b",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/7",
   "pr_mode": "review",
   "status": "done",
