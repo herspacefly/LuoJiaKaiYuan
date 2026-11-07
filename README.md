@@ -8,7 +8,7 @@
 
 1. 阅读 [项目规则](AGENTS.md) 和 [开发环境指南](docs/onboarding/development.md)，准备本周文档工作环境；指南里的历史工具结果不能代替本机检查。
 2. 核对 [四人分工与目录所有权](docs/governance/team.md)：A 张宇翔（`herspacefly`）、B 周子哲（`qwqwq397`）、C 林钰桐（`PYbCu`）、D 汪梦琪（`JJLR7`）。姓名与账号已确认，仓库邀请及各账号权限仍需实测。
-3. 从 [任务清单](docs/planning/backlog.md) 找到本角色任务，按 [执行矩阵](docs/planning/task-execution.md) 区分开发、联调、最终验收条件；一次只执行一个主要任务。B01 已完成 W1 文档交付，B 先读其[交接](docs/planning/ai-handoffs/T-B01/handoff.json)；C01 已完成 W1 文档交付并合入 PR #6，C 先读其[交接](docs/planning/ai-handoffs/T-C01/handoff.json)；D01 已获用户确认 W1 Done，先读其[交接](docs/planning/ai-handoffs/T-D01/handoff.json)；A 协调 A03/A05，普通实现待前置满足后进入。
+3. 从 [任务清单](docs/planning/backlog.md) 找到本角色任务，按 [执行矩阵](docs/planning/task-execution.md) 区分开发、联调、最终验收条件；一次只执行一个主要任务。B01 已完成 W1 文档交付，B 先读其[交接](docs/planning/ai-handoffs/T-B01/handoff.json)；C01 已完成 W1 文档交付并合入 PR #6，C 先读其[交接](docs/planning/ai-handoffs/T-C01/handoff.json)；D01 已获用户确认 W1 Done，先读其[交接](docs/planning/ai-handoffs/T-D01/handoff.json)；A03 的W1候选文档已获负责人接受结项，下一项为A05；普通实现待A05等前置实际通过后进入。
 4. 按 [协作规范](CONTRIBUTING.md) 和 [分支与 PR 流程](docs/governance/workflow.md) 在个人独立副本工作：纯文档检查后提交并正常推默认分支，其他改动走唯一任务分支及 PR。
 5. 按 [验收标准](docs/acceptance/criteria.md)、[证据模板](docs/acceptance/evidence-template.md) 保存实际检查，用 [交接模板与 Schema](docs/planning/ai-prompts/handoff-template.md) 记录三层状态。未运行写 NOT_RUN；完成条件及负责人已明确接受的 W1 文档结项，以任务行和确认记录为准，不将文档 Done 当作运行验收通过。
 

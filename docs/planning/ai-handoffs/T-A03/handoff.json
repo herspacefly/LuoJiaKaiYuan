@@ -1,0 +1,315 @@
+{
+  "task_id": "T-A03",
+  "stage": "W1",
+  "branch": "codex/T-A03-herspacefly-platform-baseline",
+  "base_commit": "bdb3ba6efe06460266606587cec625a975ba7822",
+  "source_commit": "2190fd2f29d26e8a40282e69d0d893eec4085ad2",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/9",
+  "pr_mode": "review",
+  "status": "done",
+  "artifacts": [
+    {
+      "path": "docs/decisions/0001-platform-baseline.md",
+      "purpose": "T-A03候选/差距/证据",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/planning/milestones.md",
+      "purpose": "T-A03候选/差距/证据",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/planning/backlog.md",
+      "purpose": "T-A03候选/差距/证据",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A03/README.md",
+      "purpose": "W1设计/静态验证；非运行实现",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A03/baseline.schema.json",
+      "purpose": "W1设计/静态验证；非运行实现",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A03/baseline.example.json",
+      "purpose": "W1设计/静态验证；非运行实现",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A03/reconciliation.json",
+      "purpose": "W1设计/静态验证；非运行实现",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A03/experiments.json",
+      "purpose": "W1设计/静态验证；非运行实现",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A03/sources.json",
+      "purpose": "W1设计/静态验证；非运行实现",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A03/collect_sources.py",
+      "purpose": "W1设计/静态验证；非运行实现",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A03/dependency-facts.json",
+      "purpose": "W1设计/静态验证；非运行实现",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A03/verify_dependencies.py",
+      "purpose": "W1设计/静态验证；非运行实现",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A03/dependency-static-report.json",
+      "purpose": "W1设计/静态验证；非运行实现",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A03/initial-check-failure.json",
+      "purpose": "W1设计/静态验证；非运行实现",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A03/coordination.patch",
+      "purpose": "W1设计/静态验证；非运行实现",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A03/check_static.py",
+      "purpose": "W1设计/静态验证；非运行实现",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A03/static-report.json",
+      "purpose": "W1设计/静态验证；非运行实现",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-A03/PROGRESS.md",
+      "purpose": "进度/阻塞/交接",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-A03/BLOCKED.md",
+      "purpose": "进度/阻塞/交接",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-A03/handoff.json",
+      "purpose": "进度/阻塞/交接",
+      "version": "a03-baseline-v0.1-draft"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A03/review.md",
+      "purpose": "用户要求的AI技术复查、修复证据及未合并分支清理方案；非独立评审",
+      "version": "2026-11-07-review"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A03/user-confirmation.md",
+      "purpose": "负责人本任务W1接收与合并清理授权，非领域批准",
+      "version": "2026-11-08"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A03/closeout.md",
+      "purpose": "授权、合并、集成与分支清理实际结果",
+      "version": "2026-11-08"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-B01",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
+      "record_path": "docs/planning/ai-handoffs/T-B01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D01",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "3cae4012d8ef2bca3a15982b75a64cf9b1272937",
+      "record_path": "docs/planning/ai-handoffs/T-D01/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": true
+  },
+  "checks": [
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-A03/collect_sources.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A03/sources.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-A03/verify_dependencies.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A03/dependency-static-report.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-A03/check_static.py --self-test --report docs/acceptance/evidence/T-A03/static-report.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A03/static-report.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git apply --check docs/acceptance/evidence/T-A03/coordination.patch",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A03/static-report.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git diff --check",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-A03/PROGRESS.md"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "未来B02平台/锁版本，B04独立隔离及B06恢复；W1不运行",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-A03/experiments.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "未来C07/C08接收/可信来源/最终ref、三类扫描/恶意包、隔离CI及P1模型；W1不运行",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-A03/experiments.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "B/C/D具名领域意见及正式采用/接口冻结尚未取得；本任务W1结项另获当前用户确认",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/planning/ai-handoffs/T-A03/BLOCKED.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git diff --cached --check；暂存20文件白名单、Python AST及选定凭据形状复核",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-A03/PROGRESS.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "按用户请求审阅PR #9全部原20文件；EXP-02顺序回归RED/GREEN，基础/完整隔离分层；原作者AI复查非独立评审",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A03/review.md"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "当前用户明确接受A03 W1结项并授权自批自合；非B/C/D独立领域意见",
+      "exit_code": null,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A03/user-confirmation.md"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "herspacefly",
+      "role": "负责人核心采用，非AI自签",
+      "source_commit": "d8fe0a61c330be14f92919fea551e3bf0bda1194",
+      "record": null,
+      "decision": "pending"
+    },
+    {
+      "reviewer": "qwqwq397",
+      "role": "B 平台/资源/隔离/恢复",
+      "source_commit": "d8fe0a61c330be14f92919fea551e3bf0bda1194",
+      "record": null,
+      "decision": "pending"
+    },
+    {
+      "reviewer": "PYbCu",
+      "role": "C 运行时/身份/任务与最终ref契约",
+      "source_commit": "d8fe0a61c330be14f92919fea551e3bf0bda1194",
+      "record": null,
+      "decision": "pending"
+    },
+    {
+      "reviewer": "JJLR7",
+      "role": "D 规则/许可/扫描与安全",
+      "source_commit": "d8fe0a61c330be14f92919fea551e3bf0bda1194",
+      "record": null,
+      "decision": "pending"
+    },
+    {
+      "reviewer": "用户/项目负责人",
+      "role": "owner_scope_confirmation",
+      "source_commit": "2190fd2f29d26e8a40282e69d0d893eec4085ad2",
+      "record": "docs/acceptance/evidence/T-A03/user-confirmation.md",
+      "decision": "approved"
+    }
+  ],
+  "blockers": [],
+  "collaboration": [
+    {
+      "paths": [
+        "docs/decisions/0001-platform-baseline.md",
+        "docs/planning/milestones.md",
+        "docs/planning/backlog.md",
+        "docs/acceptance/evidence/T-A03/",
+        "docs/planning/ai-handoffs/T-A03/"
+      ],
+      "reason_and_interface_impact": "仅更新用户指定A03文档/证据/交接；他人目标文件只交未应用补丁，不改共享契约/安全策略或任务依赖。",
+      "maintainer": "A协调；D证据治理",
+      "implementer": "A角色AI协助张宇翔/herspacefly",
+      "reviewer": "B/C/D及负责人，均待确认",
+      "authorization_record": "2026-11-07当前用户T-A03指令二写入范围；AGENTS.md与team目录所有权；当前用户未授权核心采用或独立评审豁免。"
+    },
+    {
+      "paths": [
+        "README.md",
+        "docs/README.md",
+        "docs/planning/task-execution.md",
+        "docs/planning/ai-prompts/README.md"
+      ],
+      "reason_and_interface_impact": "仅同步A03 W1 Done、当前用户单任务验收豁免及下一步A05入口；不执行A05、不改公共任务依赖或其他任务状态。",
+      "maintainer": "A",
+      "implementer": "A角色AI",
+      "reviewer": "当前用户接受W1范围；领域实际决定保持pending",
+      "authorization_record": "当前用户明确授权自批自合并要求直接结束A03；此前已授权整理T-A03本地/远端分支及关闭PR。"
+    }
+  ],
+  "next": [
+    "A03 W1已结束；下一项A05由用户另行启动，本轮不执行。",
+    "A05使用ADR、工时表及DEC/GAP核容量/排期，后续C维护唯一新draft并交B/D评审；正式安装锁、规则许可、隔离/真实能力另验。",
+    "仅在A05等前置实际通过后进入B02/B04/C07；模型凭据未知只影响P1，不阻P0。"
+  ]
+}
