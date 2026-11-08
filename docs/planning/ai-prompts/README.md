@@ -25,7 +25,7 @@
 | A 张宇翔（`herspacefly`） | 先读已完成A03/A05的交接，按实际进展接续；不重建已有材料 | [执行矩阵](../task-execution.md)、[里程碑](../milestones.md)、[候选 ADR](../../decisions/0001-platform-baseline.md)、[验收](../../acceptance/criteria.md) | [A05](a.md#t-a05) |
 | B 周子哲（`qwqwq397`） | 先读已完成的 [B01 交接](../ai-handoffs/T-B01/handoff.json)；A03/A05 后按矩阵进入 B02 | [架构](../../architecture/system.md)、[ADR](../../decisions/0001-platform-baseline.md)、[开发指南](../../onboarding/development.md)、[infra](../../../infra/README.md) | [B01 定义/复核](b.md#t-b01)、[B02](b.md#t-b02) |
 | C 林钰桐（`PYbCu`） | 先读已完成的 [C01 交接](../ai-handoffs/T-C01/handoff.json)，按 B/D 意见对齐及正式冻结；后续实施遵循矩阵 | [接口](../../contracts/integration-boundaries.md)、[集成边界](../../../services/integration/README.md)、[安全方案](../../security/code-security-plan.md) | [C01](c.md#t-c01) |
-| D 汪梦琪（`JJLR7`） | 先读已完成的[D01交接](../ai-handoffs/T-D01/handoff.json)；A05后按矩阵进入D03，不提前运行扫描/模型 | [安全](../../security/code-security-plan.md)、[专项用例](../../acceptance/security-cases.md)、[扫描](../../../services/scanner/README.md)、[AI](../../../services/ai/README.md) | [D01](d.md#t-d01) |
+| D 汪梦琪（`JJLR7`） | D03输入准备与本地验证已按专项授权结项，先读[D03交接](../ai-handoffs/T-D03/handoff.json)；后续按矩阵核对前置，真实扫描/模型未运行 | [安全](../../security/code-security-plan.md)、[专项用例](../../acceptance/security-cases.md)、[扫描](../../../services/scanner/README.md)、[AI](../../../services/ai/README.md) | [D01](d.md#t-d01) |
 
 B01 的文档结项及本任务独立 review 豁免见[负责人确认](../../acceptance/evidence/T-B01/user-confirmation.md)；核心采用与 C/D 后续领域意见没有据此自动批准。C/D 起草仍可先列假设，再交叉评审，不把别人最终定稿设为第一版前提。共享 ADR、Schema、规则、锁文件和公共任务表有唯一维护者；并行起草不等于并行覆盖同一文件。
 

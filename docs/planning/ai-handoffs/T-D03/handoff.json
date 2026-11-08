@@ -1,0 +1,205 @@
+{
+  "task_id": "T-D03",
+  "stage": "W2",
+  "branch": "codex/T-D03-d-safe-fixtures",
+  "base_commit": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
+  "source_commit": "0cb9437f0c496c7a72b97f57de32e90766cec02e",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/13",
+  "pr_mode": "review",
+  "status": "done",
+  "artifacts": [
+    {
+      "path": "tests/fixtures/luojia_safe/generate.py",
+      "purpose": "确定性bare对象/事务/替身/路径数据生成与篡改验证",
+      "version": "d03-fixtures-v1.1"
+    },
+    {
+      "path": "tests/fixtures/luojia_safe/test_generate.py",
+      "purpose": "31项本地合成输入正反例测试",
+      "version": "d03-fixtures-v1.1"
+    },
+    {
+      "path": "tests/fixtures/luojia_safe/check.py",
+      "purpose": "文档、完整handoff Schema及报告结构检查",
+      "version": "d03-fixtures-v1.1"
+    },
+    {
+      "path": "tests/fixtures/luojia_safe/expected-manifest.json",
+      "purpose": "固定OID、SHA256、大小、refs及逐例预期",
+      "version": "d03-fixtures-v1.1"
+    },
+    {
+      "path": "tests/fixtures/luojia_safe/CATALOG.md",
+      "purpose": "逐例可读预期",
+      "version": "d03-fixtures-v1.1"
+    },
+    {
+      "path": "tests/fixtures/luojia_safe/README.md",
+      "purpose": "生成、维护、消费和执行门禁说明",
+      "version": "d03-fixtures-v1.1"
+    },
+    {
+      "path": "tests/fixtures/luojia_safe/requirements-check.lock",
+      "purpose": "文档检查已有依赖精确版本",
+      "version": "d03-fixtures-v1.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D03/unit-output.txt",
+      "purpose": "实际31项单元检查输出",
+      "version": "d03-fixtures-v1.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D03/verification.md",
+      "purpose": "实测环境、命令、边界与未运行项",
+      "version": "d03-fixtures-v1.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D03/static-report.json",
+      "purpose": "实际文档与Schema检查输出及代码输入摘要",
+      "version": "d03-fixtures-v1.1"
+    },
+    {
+      "path": "tests/fixtures/luojia_safe/test_check.py",
+      "purpose": "10项结项授权状态正反例",
+      "version": "d03-fixtures-v1.1"
+    },
+    {
+      "path": "tests/fixtures/luojia_safe/native-rule-shapes.json",
+      "purpose": "固定上游正则与熵的离线样例形状参考，非扫描器",
+      "version": "d03-fixtures-v1.1"
+    },
+    {
+      "path": "tests/fixtures/luojia_safe/native-rule-shapes.LICENSE",
+      "purpose": "上游MIT版权与许可通知",
+      "version": "d03-fixtures-v1.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D03/regression-red.txt",
+      "purpose": "修复前43项缺失反例的实际RED输出",
+      "version": "d03-fixtures-v1.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D03/review.md",
+      "purpose": "原P2修复和Codex源码复核，不是具名人工签署",
+      "version": "d03-fixtures-v1.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D03/user-confirmation.md",
+      "purpose": "本任务范围结项及合并清理专项授权",
+      "version": "d03-fixtures-v1.1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D01",
+      "used_for": [
+        "develop",
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "3cae4012d8ef2bca3a15982b75a64cf9b1272937",
+      "record_path": "docs/planning/ai-handoffs/T-D01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": true
+  },
+  "checks": [
+    {
+      "kind": "unit",
+      "command_or_step": "python3 -m unittest discover -s tests/fixtures/luojia_safe -p 'test_*.py' -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D03/unit-output.txt"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 tests/fixtures/luojia_safe/check.py --report docs/acceptance/evidence/T-D03/static-report.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D03/static-report.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "下游任务的真实扫描/平台接收/合并/CI/执行探针；本任务不运行",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git diff --check; git diff --cached --check；暂存14文件范围/凭据形状审阅",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-D03/PROGRESS.md"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "用户授权D03修复复验后范围结项、合并及清理；不等同B/C人工意见或运行验收",
+      "exit_code": null,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D03/user-confirmation.md"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "B/C具名人工评审未提供",
+      "role": "C审契约与样例，B审执行边界；人工意见NOT_RUN，本任务按用户范围授权结项",
+      "source_commit": "0cb9437f0c496c7a72b97f57de32e90766cec02e",
+      "record": null,
+      "decision": "pending"
+    },
+    {
+      "reviewer": "用户/项目负责人",
+      "role": "owner_scope_confirmation",
+      "source_commit": "0cb9437f0c496c7a72b97f57de32e90766cec02e",
+      "record": "docs/acceptance/evidence/T-D03/user-confirmation.md",
+      "decision": "approved"
+    }
+  ],
+  "blockers": [],
+  "collaboration": [
+    {
+      "paths": [
+        "tests/fixtures/luojia_safe/",
+        "docs/planning/ai-handoffs/T-D03/",
+        "docs/acceptance/evidence/T-D03/",
+        "docs/planning/backlog.md",
+        "docs/planning/ai-prompts/d.md",
+        "docs/planning/ai-prompts/README.md"
+      ],
+      "reason_and_interface_impact": "修复D03样例及必要结项入口；v1.1新增固定对象/清单摘要，无运行契约/共享安全策略变更。",
+      "maintainer": "D样例/证据，A任务与提示词入口",
+      "implementer": "Codex按当前用户D03专项授权实施",
+      "reviewer": "Codex源码复核；B/C具名人工意见仍pending",
+      "authorization_record": "docs/acceptance/evidence/T-D03/user-confirmation.md；当前用户明确授权完成D03、合并并清理，无需再次批准。"
+    }
+  ],
+  "next": [
+    "D03输入准备与本地验证Done；PR及清理按本次用户授权完成，具体事实见结项记录，不自动开始其他任务。",
+    "C07/B08读取v1.1固定OID、清单摘要和transactions目标初态，只在授权临时目标执行；勿推样例refs到协作origin。",
+    "D08使用50条原生形状/近似负例/有效ignore及历史/tag；D05使用SAST候选树修复对、SCA/情报替身；实际扫描仍须B04与相应前置。",
+    "B/C具名意见和真实平台/扫描/CI/动态探针NOT_RUN；不得将用户范围确认或Codex复核当成员签署或安全通过。"
+  ]
+}
