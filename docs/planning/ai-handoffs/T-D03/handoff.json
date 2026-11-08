@@ -87,6 +87,11 @@
       "path": "docs/acceptance/evidence/T-D03/user-confirmation.md",
       "purpose": "本任务范围结项及合并清理专项授权",
       "version": "d03-fixtures-v1.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D03/closeout.md",
+      "purpose": "真实合并与SHA/树等价核对、已授权清理事实和保留范围",
+      "version": "d03-fixtures-v1.1"
     }
   ],
   "dependencies": [
@@ -197,7 +202,7 @@
     }
   ],
   "next": [
-    "D03输入准备与本地验证Done；PR及清理按本次用户授权完成，具体事实见结项记录，不自动开始其他任务。",
+    "D03输入准备与本地验证Done，PR #13已Squash合入fe9aba6，D03分支与临时文件已按专项授权清理；详见closeout.md，不自动开始其他任务。",
     "C07/B08读取v1.1固定OID、清单摘要和transactions目标初态，只在授权临时目标执行；勿推样例refs到协作origin。",
     "D08使用50条原生形状/近似负例/有效ignore及历史/tag；D05使用SAST候选树修复对、SCA/情报替身；实际扫描仍须B04与相应前置。",
     "B/C具名意见和真实平台/扫描/CI/动态探针NOT_RUN；不得将用户范围确认或Codex复核当成员签署或安全通过。"

@@ -12,6 +12,6 @@
 
 原实现 `88fd2d228a95c83163c929cdb03917ac0475408a`、原交接head `b14b8e8`；本次在原分支正常续交，不强推、不夹带其他任务。GitHub认证为herspacefly，origin fetch/push均为指定仓库SSH地址，远端默认基线核对为bb40e0a。主工作区B02含未提交改动，D03使用独立worktree，不切换或清理B02。
 
-PR #13 修订后按已授权流程合并；实际合并和清理结果在交付时核对并记录。仅删除已证明无用、可由已合入内容恢复的D03分支与本次临时目录，保留正式证据和MVP。
+PR #13 已于本轮按用户授权Squash合入默认分支，合并提交 `fe9aba61e5c6f3ca40f3471cc73a2dafa2e1ba0c`。合并树与已验证head `51250bc60a424a1907264a477130be45d49523eb` 完全相同。已删除D03远程/本地分支、跟踪缓存、修复worktree、旧审查导出及临时日志；完整核对依据见 [closeout.md](../../../acceptance/evidence/T-D03/closeout.md)。本结项worktree在文档记录正常推送后移除；保留正式证据、B02现场和MVP。
 
 C07/B08读取transactions目标初态与固定OID；D08读取50条原生形状/历史/tag/ignore；D05读取SAST候选树修复对、SCA与情报替身。v1.1清单有新摘要，消费者需按本次source与manifest绑定，不沿用旧摘要；所有真实执行仍须B04及各自前置。

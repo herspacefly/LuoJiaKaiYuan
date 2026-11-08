@@ -4,12 +4,13 @@
   "handoff_schema": "PASS",
   "independent_review": "NOT_RUN",
   "inputs_sha256": {
+    "docs/acceptance/evidence/T-D03/closeout.md": "6ab7f556971bfe0289c4358bd81dc59c65c891487c79b4a2a584306fc4389967",
     "docs/acceptance/evidence/T-D03/regression-red.txt": "1b2d6fb1eafc787bdad2d34185db4184bd4967ebe12ac4ba2a4fb9ed0c39bb00",
     "docs/acceptance/evidence/T-D03/review.md": "bb9adfbea819bf6143ba1d74ed41e19cd1ae64762917fbc4291138d940a303ff",
     "docs/acceptance/evidence/T-D03/unit-output.txt": "ee7ab5e4572c888ba2655bb454a9c85cacc498df781630b14419d8fd99a60abd",
     "docs/acceptance/evidence/T-D03/user-confirmation.md": "e785fe313bf4ebb1f69b973f38d09f41b18a7e30895faaf43496dde7e3f0e659",
     "docs/acceptance/evidence/T-D03/verification.md": "cc0587f3b0c97cbd988d05b18f792c820f2049a242fae512d4f222139061d324",
-    "docs/planning/ai-handoffs/T-D03/handoff.json": "b1c24460efbef3df00d0b958e0c89178a284fbb32e0b7cbd7e54d3822bb76933",
+    "docs/planning/ai-handoffs/T-D03/handoff.json": "74234904b9e675662247c88ac171933bee56356fd416e9e6929b7514d70a7338",
     "tests/fixtures/luojia_safe/CATALOG.md": "d78383c62eaafe7fff1c9ef3e3627a3a939521ae2a68e6f2a37c314168ba0033",
     "tests/fixtures/luojia_safe/README.md": "86bfc817450f075749a37da8c13bd7e2169bb1fdda8a8f58d18ec948f73fd15b",
     "tests/fixtures/luojia_safe/check.py": "0038a356a9e42a71078ab07314e9616d491958c6a110907e366e2c3a45e22652",
@@ -23,7 +24,7 @@
   },
   "jsonschema_version": "4.10.3",
   "kind": "document_and_schema_only",
-  "links_checked": 18,
+  "links_checked": 20,
   "platform": "NOT_RUN",
   "real_scan": "NOT_RUN",
   "report_schema_cases": [
