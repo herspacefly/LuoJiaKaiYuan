@@ -1,5 +1,6 @@
 {
   "kind": "deployment",
+  "checked_at": "2026-11-08T15:02:14.499581+00:00",
   "result": "BLOCKED",
   "checks": [],
   "limitations": [
@@ -7,5 +8,5 @@
     "No scanner/CI/isolation/recovery acceptance or human independent review",
     "Tests only own synthetic rows/files; not a B06 backup/blank restore test"
   ],
-  "reason": "Engine below candidate security patch 29.9.3; upgrade existing Desktop/Engine then retry"
+  "reason": "Docker Engine unavailable"
 }

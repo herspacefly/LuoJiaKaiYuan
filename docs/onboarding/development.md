@@ -1,6 +1,6 @@
 # 新成员开发环境指南
 
-2026-11-08：A05 文档复核已完成，B02 进入 W2 受控核心实现。仓库现有 [Compose、镜像锁与维护脚本](../../infra/platform/README.md)，**没有已部署平台或跨机联调实例**：本机 Engine 29.9.2 低于候选安全补丁 29.9.3，启动入口已拒绝；真实 Gitea/PG 的 HTTPS、SSH、数据库和持久化验收仍为 `NOT_RUN`。后续按实际技术条件推进，不沿用“全仓无配置”的 W1 历史状态，也不把配置存在当作运行成功。
+2026-11-08：A05 文档复核已完成，B02 进入 W2 受控核心实现。仓库现有 [Compose、镜像锁与维护脚本](../../infra/platform/README.md)，**没有已部署平台或跨机联调实例**：接续检查时 WSL 的 Docker CLI/Engine 不可用，启动入口非零拒绝；原 PR 的 Engine 29.9.2 是历史快照。真实 Gitea/PG 的 HTTPS、SSH、数据库和持久化验收仍为 `NOT_RUN`。后续按实际技术条件推进，不沿用“全仓无配置”的 W1 历史状态，也不把配置存在当作运行成功。
 
 ## 第一次加入
 
@@ -47,7 +47,9 @@ docker compose version
 docker version
 ```
 
-最后一条必须同时有 Client/Server；CLI 可调用不证明 Engine 可用。本次现场 CLI/Engine 29.9.2、Compose v5.6.1 可查询和解析配置；ADR 候选为 Engine 29.9.3 / Compose 5.7.0。`manage.py pull/up` 拒绝低于 29.9.3 的 Engine；本任务没有升级或重启共享 Desktop。补丁升级先协调其他工作负载，升级现有工具后复查，不关闭门禁试跑。
+最后一条必须同时有 Client/Server；CLI 可调用不证明 Engine 可用。原 PR 的 CLI/Engine 29.9.2、Compose v5.6.1 为历史快照；当前 WSL Docker 集成不可用，无法读取 Server 版本。先启动现有 Desktop 并启用当前 Ubuntu 的 WSL integration，再重新检查。ADR 候选为 Engine 29.9.3 / Compose 5.7.0。`manage.py pull/up` 当前按候选安全策略拒绝低于 29.9.3 的 Engine；这不是已证明的功能兼容最低版本，见[适用性复核](../acceptance/evidence/T-B02/docker-version-assessment.md)。应先恢复现有 Engine 并读取真实版本、评估相关补丁，不能先把升级当功能前置。本任务没有升级或重启共享 Desktop；确需升级时再协调其他工作负载。
+
+没有 Engine 时仍可按[平台手册](../../infra/platform/README.md#初始化与凭据)下载摘要锁定的官方独立 Compose 5.7.0，仅用于 `manage.py check --standalone-compose` 和 `collect_checks.py --standalone-compose`。本轮已验证真实配置、49 项单元/协议替身及脚本检查；这条静态路径不能启动服务或代替部署。
 
 完整平台预算、独立执行节点与磁盘假设见 [system](../architecture/system.md)。本机约 7.62 GiB 历史内存观察、WSL 虚拟盘余量或 Docker 可达，不等于完整平台/执行区容量验收；Docker 数据 VHD 所在实体盘和余量应现场核对。
 
@@ -75,7 +77,7 @@ python3 infra/platform/manage.py up
 python3 infra/platform/manage.py down
 ```
 
-本机 `up` 已在 Engine 门禁处拒绝，没有启动本项目容器；上述顺序不是本次全部通过的命令记录。官方 tag/index/amd64 摘要核对通过，见 [images.json](../acceptance/evidence/T-B02/images.json)；镜像签名、SBOM/完整依赖许可审核、正式核心采用与独立评审未完成。摘要固定不能代替这些检查。
+本机 `up` 因 Docker 集成不可用而非零拒绝，没有启动本项目容器；上述顺序不是本次全部通过的命令记录。官方 tag/index/amd64 摘要核对通过，见 [images.json](../acceptance/evidence/T-B02/images.json)；镜像签名、SBOM/完整依赖许可审核、正式核心采用与独立评审未完成。摘要固定不能代替这些检查。
 
 不依赖 Engine 的代理验证入口 `check_proxy.py` 已完成真实原生 Caddy 2.11.9 配置校验、TLS、13 条路径正反例和不受信 CA 拒绝；[proxy.json](../acceptance/evidence/T-B02/proxy.json)归类为协议替身，因为后端只是可信合成 HTTP 服务，不能记 Gitea/PG 部署通过。`--install-tool` 将经 [tools.lock.json](../../infra/platform/tools.lock.json)锁定的官方工具安装到忽略 `.local/tools/`，核对发布包 SHA512/二进制 SHA256；工具签名仍 `NOT_RUN`。探针只监听临时回环端口，结束停止自身进程，诊断与临时 CA 留在 `.local/proxy-check-*`。
 

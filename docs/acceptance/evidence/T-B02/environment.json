@@ -1,13 +1,13 @@
 {
-  "checked_at": "2026-11-08T11:15:13.150229+00:00",
+  "checked_at": "2026-11-08T15:02:32.538314+00:00",
   "checks": [
     {
       "command": [
         "docker",
         "--version"
       ],
-      "exit_code": 0,
-      "output": "Docker version 29.9.2, build a82e528"
+      "exit_code": 1,
+      "output": "Docker Desktop WSL integration/Engine unavailable; raw output withheld"
     },
     {
       "command": [
@@ -15,8 +15,8 @@
         "compose",
         "version"
       ],
-      "exit_code": 0,
-      "output": "Docker Compose version v5.6.1"
+      "exit_code": 1,
+      "output": "Docker Desktop WSL integration/Engine unavailable; raw output withheld"
     },
     {
       "command": [
@@ -25,22 +25,8 @@
         "--format",
         "{{json .Server}}"
       ],
-      "exit_code": 0,
-      "output": {
-        "Version": "29.9.2",
-        "Os": "linux",
-        "Arch": "amd64"
-      }
-    },
-    {
-      "command": [
-        "docker",
-        "ps",
-        "--format",
-        "{{.Names}}"
-      ],
-      "exit_code": 0,
-      "output": ""
+      "exit_code": 1,
+      "output": "Docker Desktop WSL integration/Engine unavailable; raw output withheld"
     },
     {
       "command": [
@@ -60,8 +46,8 @@
     }
   ],
   "notes": [
-    "No containers running at snapshot; no platform container created",
-    "Docker Engine 29.9.2 is below candidate security patch29.9.3; native proxy test does not use Engine",
-    "No Desktop restart, upgrade or settings change was performed"
+    "Current WSL has no usable Docker CLI/Engine endpoint; previous PR snapshot 29.9.2 is historical, not the current server version",
+    "No platform containers started; no Desktop restart, upgrade or settings change",
+    "Standalone official Compose5.7.0 is used only for config/model validation; no alternate Engine installed"
   ]
 }

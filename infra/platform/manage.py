@@ -3,6 +3,7 @@
 import argparse
 import base64
 import configparser
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -108,6 +109,9 @@ def settings():
     secure_path(LOCAL / 'app.ini')
     secure_path(LOCAL / 'platform.env')
     values = dict(line.split('=', 1) for line in (LOCAL / 'platform.env').read_text().splitlines())
+    if set(values) != {'COMPOSE_PROJECT_NAME', 'PLATFORM_HOST', 'HTTPS_PORT',
+                       'GITEA_IMAGE', 'POSTGRES_IMAGE', 'CADDY_IMAGE'}:
+        raise Refused('unexpected local environment keys; cannot change the Engine or Compose target')
     if not re.fullmatch(r'luojia-b02-[0-9a-f]{8}', values.get('COMPOSE_PROJECT_NAME', '')):
         raise Refused('invalid task-owned project name')
     for service, ref in image_refs(load_lock()).items():
@@ -126,26 +130,62 @@ def settings():
     return values
 
 
-def compose(args, *, timeout=120, input=None):
+def compose(args, *, timeout=120, input=None, standalone=False):
+    prefix = ['docker', 'compose']
+    if standalone:
+        if args != ['config', '--format', 'json']:
+            raise Refused('standalone tool is restricted to static config validation')
+        tool = LOCAL / 'tools/docker-compose'
+        lock = json.loads((ROOT / 'tools.lock.json').read_text())['compose_native']
+        if (tool.parent.is_symlink() or tool.is_symlink()
+                or hashlib.sha256(tool.read_bytes()).hexdigest() != lock['binary_sha256']):
+            raise Refused('standalone Compose differs from reviewed tool lock')
+        prefix = [str(tool)]
     values = settings()
     env = {k: v for k, v in os.environ.items() if not k.startswith('COMPOSE_') and k not in values}
     env.update(values)
-    cmd = ['docker', 'compose', '--project-name', values['COMPOSE_PROJECT_NAME'],
+    cmd = prefix + ['--project-name', values['COMPOSE_PROJECT_NAME'],
            '--env-file', str(LOCAL / 'platform.env'), '-f', str(ROOT / 'compose.yaml')] + args
     return run(cmd, timeout=timeout, env=env, input=input)
 
 
 def validate_model(model, refs):
     services = model['services']
+    project = model.get('name', '')
+    if not re.fullmatch(r'luojia-b02-[0-9a-f]{8}', project):
+        raise Refused('invalid Compose project identity')
+    expected_volumes = {'postgres_data', 'gitea_data', 'gitea_config', 'caddy_data', 'caddy_config'}
+    if set(model.get('volumes', {})) != expected_volumes:
+        raise Refused('unexpected persistent volume set')
+    for name, volume in model['volumes'].items():
+        if (volume.get('external') or volume.get('name') != project + '_' + name
+                or volume.get('driver', 'local') != 'local' or volume.get('driver_opts')):
+            raise Refused('persistent volumes must belong exclusively to this task project')
     if set(services) != {'postgres', 'gitea', 'caddy'}:
         raise Refused('unexpected service (CI/scanner/integration not authorized here)')
     for name, service in services.items():
         if service.get('image') != refs[name] or service.get('platform') != 'linux/amd64':
             raise Refused('image/platform differs from manifest lock')
-        if service.get('privileged') or service.get('network_mode') or service.get('pid') == 'host':
+        if (service.get('privileged') or service.get('network_mode') or service.get('pid')
+                or service.get('ipc') or service.get('devices') or service.get('volumes_from')):
             raise Refused('privileged or shared host namespace')
         if service.get('cap_add'):
             raise Refused('added capabilities forbidden')
+        if not service.get('read_only') or service.get('cap_drop') != ['ALL']:
+            raise Refused('read-only root and dropping all capabilities required')
+        if service.get('security_opt') != ['no-new-privileges:true']:
+            raise Refused('no-new-privileges required')
+        if name in ('postgres', 'gitea') and service.get('user') != '1000:1000':
+            raise Refused('reviewed non-root service identity required')
+        limits = {'postgres': (1024**3, 1, 128), 'gitea': (2 * 1024**3, 2, 256),
+                  'caddy': (256 * 1024**2, .5, 64)}[name]
+        for key, maximum in zip(('mem_limit', 'cpus', 'pids_limit'), limits):
+            try:
+                value = float(service.get(key, 0))
+            except (ValueError, TypeError):
+                raise Refused('invalid container resource limit') from None
+            if not 0 < value <= maximum:
+                raise Refused('missing or excessive container limit: ' + name + '.' + key)
         if not service.get('healthcheck') or service['healthcheck'].get('disable'):
             raise Refused('healthcheck required')
         if name != 'caddy' and service.get('ports'):
@@ -160,20 +200,26 @@ def validate_model(model, refs):
             if re.search(r'PASSWORD|PASSWD|TOKEN|SECRET', key) and not key.endswith('_FILE'):
                 raise Refused('secret-bearing environment variable')
     ports = services['caddy'].get('ports', [])
-    if len(ports) != 1 or str(ports[0].get('published')) != '8443' or ports[0].get('host_ip') != '127.0.0.1':
+    if (len(ports) != 1 or str(ports[0].get('published')) != '8443'
+            or ports[0].get('host_ip') != '127.0.0.1' or ports[0].get('target') != 8443
+            or ports[0].get('protocol', 'tcp') != 'tcp'):
         raise Refused('only loopback HTTPS8443 may be published')
-    if 'data' in services['caddy'].get('networks', {}):
-        raise Refused('proxy must not join database network')
-    if not model['networks']['data'].get('internal'):
-        raise Refused('database network must be internal')
+    if set(model['networks']) != {'edge', 'data'} or any(
+            not network.get('internal') or network.get('external')
+            or network.get('name') != project + '_' + name
+            for name, network in model['networks'].items()):
+        raise Refused('both task-owned networks must be internal')
+    for name, networks in {'postgres': {'data'}, 'gitea': {'edge', 'data'}, 'caddy': {'edge'}}.items():
+        if set(services[name].get('networks', {})) != networks:
+            raise Refused('service network membership changed: ' + name)
     for value in model.get('secrets', {}).values():
         if Path(value['file']).parent.resolve() != LOCAL / 'secrets':
             raise Refused('secret outside ignored project secret directory')
 
 
-def check():
+def check(*, standalone=False):
     refs = image_refs(load_lock())
-    result = compose(['config', '--format', 'json'])
+    result = compose(['config', '--format', 'json'], standalone=standalone)
     if result.returncode:
         raise Refused('compose config failed (output withheld; inspect locally without copying secrets)')
     validate_model(json.loads(result.stdout), refs)
@@ -197,9 +243,11 @@ def require_engine():
     data = json.loads(result.stdout)
     if data.get('Os') != 'linux' or data.get('Arch') != 'amd64':
         raise Refused('requires Linux/amd64 Engine')
-    # Existing Desktop is shared software; do not silently upgrade or weaken baseline.
+    # This is the PR's candidate security gate, not a proven functional minimum.
+    # See T-B02/docker-version-assessment.md for the applicability review.
     if tuple(map(int, data['Version'].split('.')[:3])) < (29, 9, 3):
-        raise Refused('Engine below candidate security patch 29.9.3; upgrade existing Desktop/Engine then retry')
+        raise Refused('Engine below current candidate security gate 29.9.3; '
+                      'this does not establish functional incompatibility; see T-B02/docker-version-assessment.md')
 
 
 def successful(args, timeout=120):
@@ -231,6 +279,16 @@ def request(path, method='GET', context=None):
         return e.code, e.read(65536)
 
 
+def verify_untrusted_ca():
+    try:
+        request('/api/healthz', context=ssl.create_default_context())
+    except urllib.error.URLError as error:
+        if not isinstance(error.reason, ssl.SSLCertVerificationError):
+            raise Refused('untrusted CA probe failed without a certificate verification error') from error
+    else:
+        raise Refused('untrusted local CA unexpectedly accepted')
+
+
 def verify():
     check()
     export_ca()
@@ -248,12 +306,7 @@ def verify():
         status, _ = request(path, method=method, context=context)
         if status != 403:
             raise Refused('uncovered entry was not rejected')
-    try:
-        request('/api/healthz', context=ssl.create_default_context())
-    except urllib.error.URLError:
-        pass
-    else:
-        raise Refused('untrusted local CA unexpectedly accepted')
+    verify_untrusted_ca()
     for port in (2222, 3000, 5432):
         with socket.socket() as sock:
             sock.settimeout(1)
@@ -265,12 +318,15 @@ def verify():
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=('init', 'check', 'pull', 'up', 'stop', 'down', 'status', 'export-ca', 'verify'))
+    parser.add_argument('--standalone-compose', action='store_true', help='check only: use the locked local Compose binary without Docker integration')
     args = parser.parse_args(argv)
+    if args.standalone_compose and args.command != 'check':
+        parser.error('--standalone-compose is permitted only with check')
     try:
         if args.command == 'init':
             init()
         elif args.command == 'check':
-            check()
+            check(standalone=args.standalone_compose)
         elif args.command == 'export-ca':
             export_ca()
         elif args.command == 'verify':

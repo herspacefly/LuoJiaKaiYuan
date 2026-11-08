@@ -30,6 +30,23 @@
       "red": "Native caddy adapt showed wildcard :port listeners",
       "fix": "Generated probe config adds default_bind 127.0.0.1; preflight adapt requires both listeners restricted to loopback before starting",
       "result": "fixed; actual native TLS/path/certificate protocol regression passed"
+    },
+    {
+      "finding": "Cross-database and wrong-password probes accepted generic nonzero Docker/psql failures as successful denial",
+      "red": "Cross-DB diagnostic regression failed on daemon failure, missing psql, refused socket, wrong user and wrong target database",
+      "fix": "Require psql connection failure exit2 plus exact PostgreSQL FATAL diagnostic for target database/account, force C locale, then recheck both service logins",
+      "result": "fixed; synthetic protocol regressions passed; real PostgreSQL denial still NOT_RUN"
+    },
+    {
+      "finding": "Compose validation omitted configured root/capability/resource/network/volume restrictions",
+      "red": "Ten container-isolation mutations passed the previous validator; new regression failed",
+      "fix": "Validate read-only root, cap_drop ALL, no-new-privileges, non-root users, bounded CPU/memory/PIDs, fixed network memberships and task-owned networks/volumes; reject extra local environment keys",
+      "result": "fixed; actual official Compose5.7.0 normalized model accepted, forbidden mutations rejected"
+    },
+    {
+      "finding": "Wrong-CA verification counted arbitrary URLError as certificate rejection",
+      "fix": "Require SSLCertVerificationError; connection refusal/timeout/reset and successful trust are failures",
+      "result": "fixed; unit regressions and native Caddy wrong-CA test passed"
     }
   ],
   "limits": "Synthetic failures contain no real credentials. These findings do not establish deployment or independent review acceptance."

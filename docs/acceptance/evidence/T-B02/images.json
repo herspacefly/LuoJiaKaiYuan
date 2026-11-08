@@ -1,7 +1,7 @@
 {
   "task_id": "T-B02",
   "kind": "official_registry_manifest",
-  "checked_at": "2026-11-08T11:09:03.330088Z",
+  "checked_at": "2026-11-08T15:11:23.746886+00:00",
   "lock_sha256": "ef18535797d6bcce99c171304e3845d4b642d152d9aa26edcc5975a58f5578ed",
   "platform": "linux/amd64",
   "result": "PASS",
@@ -9,8 +9,10 @@
     {
       "service": "gitea",
       "tag": "docker.gitea.com/gitea:28.3.0-rootless",
+      "result": "PASS",
+      "transport": "existing Windows Desktop CLI/buildx over official registry HTTPS",
       "command": [
-        "docker",
+        "docker.exe",
         "buildx",
         "imagetools",
         "inspect",
@@ -19,55 +21,109 @@
         "{{json .Manifest}}"
       ],
       "exit_code": 0,
-      "result": "PASS",
       "observed_index_digest": "sha256:40c5a68a0463c0940e1ae32626c8300dd0572f3558e390073ad8379ca67c0e1d",
-      "observed_platform_digest": "sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
       "expected_index_digest": "sha256:40c5a68a0463c0940e1ae32626c8300dd0572f3558e390073ad8379ca67c0e1d",
+      "observed_platform_digest": "sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
       "expected_platform_digest": "sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
-      "reason": "Official tag index and linux/amd64 descriptor match the lock"
+      "reason": "Official tag/index/linux-amd64 descriptors match lock",
+      "layer_media_types": [
+        "application/vnd.oci.image.layer.v1.tar+gzip"
+      ],
+      "computed_platform_digest": "sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24"
     },
     {
       "service": "postgres",
       "tag": "docker.io/library/postgres:17.11-bookworm",
-      "command": [
-        "docker",
-        "buildx",
-        "imagetools",
-        "inspect",
-        "docker.io/library/postgres:17.11-bookworm",
-        "--format",
-        "{{json .Manifest}}"
-      ],
-      "exit_code": 0,
       "result": "PASS",
-      "observed_index_digest": "sha256:665dc7b37ac52a17e298511414c21d23ffa4e6a6ef6225b3e5d59c7afb35e994",
-      "observed_platform_digest": "sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "transport": "official Registry HTTPS API, Python standard library",
       "expected_index_digest": "sha256:665dc7b37ac52a17e298511414c21d23ffa4e6a6ef6225b3e5d59c7afb35e994",
       "expected_platform_digest": "sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
-      "reason": "Official tag index and linux/amd64 descriptor match the lock"
+      "observed_index_digest": "sha256:665dc7b37ac52a17e298511414c21d23ffa4e6a6ef6225b3e5d59c7afb35e994",
+      "observed_platform_digest": "sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "computed_platform_digest": "sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "layer_media_types": [
+        "application/vnd.oci.image.layer.v1.tar+gzip"
+      ],
+      "manifest_urls": [
+        "https://registry-1.docker.io/v2/library/postgres/manifests/17.11-bookworm",
+        "https://registry-1.docker.io/v2/library/postgres/manifests/sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a"
+      ],
+      "reason": "Official index and platform bytes/descriptor match lock"
     },
     {
       "service": "caddy",
       "tag": "docker.io/library/caddy:2.11.9",
-      "command": [
-        "docker",
-        "buildx",
-        "imagetools",
-        "inspect",
-        "docker.io/library/caddy:2.11.9",
-        "--format",
-        "{{json .Manifest}}"
-      ],
-      "exit_code": 0,
       "result": "PASS",
-      "observed_index_digest": "sha256:0c2243efcf437ab7f7a978f1027fcf0d4f9be8a75df27b1b3fbc5dbe0ffa8cf0",
-      "observed_platform_digest": "sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "transport": "official Registry HTTPS API, Python standard library",
       "expected_index_digest": "sha256:0c2243efcf437ab7f7a978f1027fcf0d4f9be8a75df27b1b3fbc5dbe0ffa8cf0",
       "expected_platform_digest": "sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
-      "reason": "Official tag index and linux/amd64 descriptor match the lock"
+      "observed_index_digest": "sha256:0c2243efcf437ab7f7a978f1027fcf0d4f9be8a75df27b1b3fbc5dbe0ffa8cf0",
+      "observed_platform_digest": "sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "computed_platform_digest": "sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "layer_media_types": [
+        "application/vnd.oci.image.layer.v1.tar+gzip"
+      ],
+      "manifest_urls": [
+        "https://registry-1.docker.io/v2/library/caddy/manifests/2.11.9",
+        "https://registry-1.docker.io/v2/library/caddy/manifests/sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424"
+      ],
+      "reason": "Official index and platform bytes/descriptor match lock"
     }
   ],
+  "notes": [
+    "Used successful official transport per registry: existing Desktop CLI for Gitea; official Docker Hub Registry API for postgres/caddy after CLI failure",
+    "Direct Gitea Registry API returned403; previous failures retained; no mirror or disabled TLS",
+    "Engine remains unavailable; bearer tokens never logged"
+  ],
   "limits": [
-    "Manifest retrieval does not establish signature trust, SBOM review, absence of vulnerabilities, runtime compatibility or deployment acceptance"
+    "Manifest integrity and layer media-type checks do not establish trusted signature, SBOM review, runtime compatibility or security acceptance"
+  ],
+  "previous_attempts": [
+    {
+      "transport": "existing Windows Docker Desktop CLI/buildx",
+      "results": [
+        {
+          "service": "gitea",
+          "result": "PASS",
+          "exit_code": 0,
+          "reason": "Official tag/index/linux-amd64 descriptors match reviewed lock"
+        },
+        {
+          "service": "postgres",
+          "result": "FAIL",
+          "exit_code": 1,
+          "reason": "Official registry query failed; output withheld"
+        },
+        {
+          "service": "caddy",
+          "result": "FAIL",
+          "exit_code": 1,
+          "reason": "Official registry query failed; output withheld"
+        }
+      ]
+    },
+    {
+      "transport": "direct official Registry HTTPS API",
+      "results": [
+        {
+          "service": "gitea",
+          "result": "FAIL",
+          "reason": "HTTPError",
+          "http_status": 403
+        },
+        {
+          "service": "postgres",
+          "result": "PASS",
+          "reason": "Official index and platform bytes/descriptor match lock",
+          "http_status": null
+        },
+        {
+          "service": "caddy",
+          "result": "PASS",
+          "reason": "Official index and platform bytes/descriptor match lock",
+          "http_status": null
+        }
+      ]
+    }
   ]
 }

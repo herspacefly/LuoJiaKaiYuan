@@ -1,0 +1,24 @@
+{
+  "kind": "compose_static",
+  "result": "PASS",
+  "checked_at": "2026-11-08T15:00:15.988004+00:00",
+  "tool_url": "https://github.com/docker/compose/releases/download/v5.7.0/docker-compose-linux-x86_64",
+  "tool_sha256": "7758048ad38e580f22559603312874fec8bb638d021a9e64182385fc17cc12a2",
+  "verification": "GitHub release asset digest and locally downloaded bytes match",
+  "command": [
+    "python3",
+    "infra/platform/manage.py",
+    "check",
+    "--standalone-compose"
+  ],
+  "checks": [
+    "Official pinned Compose5.7.0 parses actual template and local settings",
+    "manage.py check validates normalized actual three-service model, secret permissions, local settings and closed app entries"
+  ],
+  "limits": [
+    "No Engine used",
+    "No real platform deployment",
+    "Normal Docker-based check/up remains BLOCKED until WSL Docker integration is restored",
+    "GitHub asset digest is not signature verification or SBOM review"
+  ]
+}

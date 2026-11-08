@@ -1,4 +1,13 @@
 {
+  "compose_native": {
+    "version": "5.7.0",
+    "platform": "linux/amd64",
+    "asset_url": "https://github.com/docker/compose/releases/download/v5.7.0/docker-compose-linux-x86_64",
+    "checksum_url": "https://github.com/docker/compose/releases/download/v5.7.0/docker-compose-linux-x86_64.sha256",
+    "binary_sha256": "7758048ad38e580f22559603312874fec8bb638d021a9e64182385fc17cc12a2",
+    "purpose": "Static Compose validation only while Desktop WSL integration is unavailable; no Engine or deployment fallback",
+    "signature_verification": "NOT_RUN"
+  },
   "caddy_native": {
     "version": "2.11.9",
     "platform": "linux/amd64",

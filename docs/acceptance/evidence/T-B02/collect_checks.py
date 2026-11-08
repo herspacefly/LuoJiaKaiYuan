@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Re-run independent T-B02 checks; does not start the Compose platform."""
 from datetime import datetime, timezone
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -19,8 +20,13 @@ COMMANDS = [
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--standalone-compose', action='store_true', help='Use the locked local Compose tool for static validation only')
+    args = parser.parse_args()
     checks = []
     for name, command in COMMANDS:
+        if name == 'compose_static' and args.standalone_compose:
+            command = command + ['--standalone-compose']
         result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=60)
         # Commands are deliberately chosen never to echo local credential values.
         checks.append({'name': name, 'command': command, 'exit_code': result.returncode,

@@ -38,7 +38,10 @@ def safe_model(root, local):
     refs = platform.image_refs(candidate_lock())
     services = {name: {'image': refs[name], 'platform': 'linux/amd64',
                        'healthcheck': {'test': ['CMD', 'trusted-probe']},
-                       'networks': {'data': {}} if name == 'postgres' else {'frontend': {}},
+                       'read_only': True, 'cap_drop': ['ALL'],
+                       'security_opt': ['no-new-privileges:true'], 'user': '1000:1000',
+                       'mem_limit': 128 * 1024**2, 'cpus': .5, 'pids_limit': 64,
+                       'networks': {'data': {}} if name == 'postgres' else {'edge': {}},
                        'volumes': []}
                 for name in refs}
     services['gitea']['networks']['data'] = {}
@@ -46,7 +49,11 @@ def safe_model(root, local):
                                        'target': '/etc/gitea/app.ini', 'read_only': True})
     services['caddy']['ports'] = [{'host_ip': '127.0.0.1', 'published': '8443', 'target': 8443}]
     services['postgres']['environment'] = {'POSTGRES_PASSWORD_FILE': '/run/secrets/postgres_admin_password'}
-    return {'services': services, 'networks': {'data': {'internal': True}, 'frontend': {}},
+    project = 'luojia-b02-12345678'
+    return {'name': project, 'services': services,
+            'networks': {name: {'internal': True, 'name': project + '_' + name} for name in ('edge', 'data')},
+            'volumes': {name: {'name': project + '_' + name}
+                        for name in ('postgres_data', 'gitea_data', 'gitea_config', 'caddy_data', 'caddy_config')},
             'secrets': {'postgres_admin_password': {'file': str(local / 'secrets/postgres_admin_password')}}}
 
 
@@ -158,8 +165,68 @@ class IsolatedLocalTest(unittest.TestCase):
         with self.assertRaises(platform.Refused):
             platform.settings()
 
+    def test_settings_rejects_engine_or_compose_target_override(self):
+        self.initialize()
+        path = self.local / 'platform.env'
+        original = path.read_text()
+        for key in ('DOCKER_HOST', 'DOCKER_CONTEXT', 'COMPOSE_FILE'):
+            path.write_text(original + key + '=synthetic-foreign-target\n')
+            with self.subTest(key=key), self.assertRaises(platform.Refused):
+                platform.settings()
+
+    def test_standalone_compose_refuses_operations_and_changed_binary(self):
+        self.initialize()
+        tool = self.local / 'tools/docker-compose'
+        tool.parent.mkdir(mode=0o700)
+        tool.write_bytes(b'unit-only-tool')
+        (self.root / 'tools.lock.json').write_text(json.dumps({'compose_native': {'binary_sha256': '0' * 64}}))
+        with mock.patch.object(platform, 'run') as run:
+            for args in (['up'], ['down'], ['config', '--format', 'json']):
+                with self.subTest(args=args), self.assertRaises(platform.Refused):
+                    platform.compose(args, standalone=True)
+            run.assert_not_called()
+
+    def test_standalone_compose_uses_pinned_binary_for_config_only(self):
+        self.initialize()
+        tool = self.local / 'tools/docker-compose'
+        tool.parent.mkdir(mode=0o700)
+        tool.write_bytes(b'unit-only-tool')
+        (self.root / 'tools.lock.json').write_text(json.dumps({'compose_native': {
+            'binary_sha256': hashlib.sha256(tool.read_bytes()).hexdigest()}}))
+        with mock.patch.object(platform, 'run') as run:
+            platform.compose(['config', '--format', 'json'], standalone=True)
+        self.assertEqual(run.call_args.args[0][0], str(tool))
+        self.assertEqual(run.call_args.args[0][-3:], ['config', '--format', 'json'])
+
     def test_model_allows_only_the_closed_local_platform(self):
         platform.validate_model(safe_model(self.root, self.local), platform.image_refs(candidate_lock()))
+
+    def test_model_rejects_removed_container_limits_and_network_isolation(self):
+        model = safe_model(self.root, self.local)
+        mutations = {
+            'writable root': lambda m: m['services']['gitea'].update(read_only=False),
+            'retained capabilities': lambda m: m['services']['postgres'].update(cap_drop=[]),
+            'privilege escalation': lambda m: m['services']['gitea'].update(security_opt=[]),
+            'unbounded memory': lambda m: m['services']['gitea'].update(mem_limit=0),
+            'unbounded CPU': lambda m: m['services']['postgres'].update(cpus=0),
+            'unbounded processes': lambda m: m['services']['caddy'].update(pids_limit=-1),
+            'root database': lambda m: m['services']['postgres'].update(user='0:0'),
+            'public edge': lambda m: m['networks'].setdefault('edge', {}).update(internal=False),
+            'host IPC': lambda m: m['services']['gitea'].update(ipc='host'),
+            'host device': lambda m: m['services']['gitea'].update(devices=['/dev/sda:/dev/sda']),
+            'foreign volume': lambda m: m['volumes']['postgres_data'].update(name='another-project-data'),
+            'external volume': lambda m: m['volumes']['gitea_data'].update(external=True),
+            'host-backed volume': lambda m: m['volumes']['gitea_data'].update(driver_opts={'device': '/home'}),
+            'foreign network': lambda m: m['networks']['edge'].update(name='another-project-edge'),
+            'wrong TLS target': lambda m: m['services']['caddy']['ports'][0].update(target=2019),
+            'extra volume': lambda m: m['volumes'].update(other={'name': 'foreign'}),
+        }
+        for name, mutate in mutations.items():
+            with self.subTest(name=name):
+                changed = copy.deepcopy(model)
+                mutate(changed)
+                with self.assertRaises(platform.Refused):
+                    platform.validate_model(changed, platform.image_refs(candidate_lock()))
 
     def test_model_rejects_exposure_privilege_and_trust_boundary_regressions(self):
         model = safe_model(self.root, self.local)
@@ -201,6 +268,18 @@ class IsolatedLocalTest(unittest.TestCase):
 
 
 class OperatorFailureTest(unittest.TestCase):
+    def test_untrusted_ca_probe_accepts_only_certificate_verification_failure(self):
+        certificate_error = platform.ssl.SSLCertVerificationError(1, 'unit-only untrusted certificate')
+        with mock.patch.object(platform, 'request', side_effect=platform.urllib.error.URLError(certificate_error)):
+            platform.verify_untrusted_ca()
+        for error in (ConnectionRefusedError(), TimeoutError(), 'connection reset'):
+            with self.subTest(error=error), \
+                 mock.patch.object(platform, 'request', side_effect=platform.urllib.error.URLError(error)), \
+                 self.assertRaises(platform.Refused):
+                platform.verify_untrusted_ca()
+        with mock.patch.object(platform, 'request', return_value=(200, b'')), self.assertRaises(platform.Refused):
+            platform.verify_untrusted_ca()
+
     def engine_result(self, version='29.9.3', os_name='linux', arch='amd64', code=0):
         return subprocess.CompletedProcess(['docker'], code,
                                            json.dumps({'Version': version, 'Os': os_name, 'Arch': arch}), '')
@@ -272,7 +351,7 @@ class RuntimeProtocolDoubleTest(unittest.TestCase):
             self.assertEqual(runtime.main(), 1)
         self.assertNotIn(sentinel, output.getvalue())
         report = json.loads(output.getvalue())
-        self.assertEqual(report['result'], 'BLOCKED')
+        self.assertEqual(report['result'], 'FAIL')
         self.assertIn('ParsingError', report['reason'])
 
     def test_db_rejects_unrecognized_identity_without_executing(self):
@@ -301,6 +380,37 @@ class RuntimeProtocolDoubleTest(unittest.TestCase):
                 runtime.db('SELECT 1;', 'integration', 'integration')
         self.assertNotIn(sentinel, str(failure.exception))
 
+    def test_cross_database_negative_requires_actual_postgres_permission_error(self):
+        for code, error in ((1, 'Cannot connect to Docker daemon'), (127, 'psql: not found'),
+                            (2, 'connection refused'), (2, 'password authentication failed for user "gitea"')):
+            with self.subTest(error=error):
+                result = subprocess.CompletedProcess(['docker'], code, '', error)
+                with mock.patch.object(runtime.operator, 'compose', return_value=result), \
+                     self.assertRaises(runtime.operator.Refused):
+                    runtime.db('SELECT 1;', 'gitea', 'integration', expect=False)
+
+    def test_bad_password_probe_rejects_transport_errors_and_wrong_diagnostics(self):
+        for code, error in ((0, ''), (1, 'Cannot connect to Docker daemon'),
+                            (127, 'psql: not found'), (2, 'connection refused'),
+                            (2, 'FATAL:  password authentication failed for user "integration"')):
+            with self.subTest(error=error), self.assertRaises(runtime.operator.Refused):
+                runtime.require_db_denial(subprocess.CompletedProcess(['docker'], code, '', error),
+                                          'password authentication failed for user "gitea"')
+
+    def test_bad_password_probe_accepts_psql_authentication_denial(self):
+        result = subprocess.CompletedProcess(['docker'], 2, '',
+                    'psql: error: connection failed: FATAL:  password authentication failed for user "gitea"\n')
+        runtime.require_db_denial(result, 'password authentication failed for user "gitea"')
+
+    def test_cross_database_negative_accepts_only_target_database_denial(self):
+        error = 'psql: error: connection to server failed: FATAL:  permission denied for database "integration"\n'
+        result = subprocess.CompletedProcess(['docker'], 2, '', error)
+        with mock.patch.object(runtime.operator, 'compose', return_value=result):
+            runtime.db('SELECT 1;', 'gitea', 'integration', expect=False)
+        with mock.patch.object(runtime.operator, 'compose', return_value=result), \
+             self.assertRaises(runtime.operator.Refused):
+            runtime.db('SELECT 1;', 'integration', 'gitea', expect=False)
+
     def exercise_probe(self, *, restart_failure=False, cleanup_failure=False,
                        db_write_transport_failure=False, file_write_transport_failure=False):
         marker = 'b02_' + 'a' * 24
@@ -324,7 +434,8 @@ class RuntimeProtocolDoubleTest(unittest.TestCase):
             if 'printf %s' in str(args) and file_write_transport_failure:
                 raise runtime.operator.Refused('synthetic file response lost after write')
             if 'deliberately_wrong' in str(args):
-                return subprocess.CompletedProcess(args, 1, '', '')
+                return subprocess.CompletedProcess(args, 2, '',
+                    'psql: error: connection failed: FATAL:  password authentication failed for user "gitea"\n')
             if 'rm' in args and cleanup_failure:
                 return subprocess.CompletedProcess(args, 1, '', '')
             return subprocess.CompletedProcess(args, 0, marker if 'cat' in args else '', '')

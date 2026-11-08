@@ -4,6 +4,7 @@ import json
 import argparse
 import secrets
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 # Load the operator from this file location, independent of the working directory.
 import importlib.util
@@ -19,16 +20,28 @@ def db(sql, role='postgres', database='postgres', expect=True):
         command = ['exec', '-T', 'postgres', 'psql', '-U', role, '-d', database, '-XAt', '-v', 'ON_ERROR_STOP=1']
     else:
         # Fixed operator-authored shell, never interpolate content from a repository.
-        script = 'export PGPASSWORD="$(cat /run/secrets/' + role + '_db_password)"; exec psql -h 127.0.0.1 -U ' + role + ' -d ' + database + ' -XAt -v ON_ERROR_STOP=1'
+        script = 'export LC_ALL=C PGPASSWORD="$(cat /run/secrets/' + role + '_db_password)"; exec psql -h 127.0.0.1 -U ' + role + ' -d ' + database + ' -XAt -v ON_ERROR_STOP=1'
         command = ['exec', '-T', 'postgres', 'sh', '-ec', script]
     result = operator.compose(command, input=sql, timeout=30)
-    if (result.returncode == 0) != expect:
+    if expect and result.returncode:
         raise operator.Refused('DB probe outcome mismatch (SQL/credentials/output withheld)')
+    if not expect:
+        require_db_denial(result, 'permission denied for database "' + database + '"')
     return result.stdout.strip()
 
 
+def require_db_denial(result, diagnostic):
+    # psql exit 2 means a failed connection. Engine/exec errors and other server
+    # failures cannot establish the expected authentication/authorization denial.
+    if result.returncode != 2 or not any(
+            line.rstrip().endswith('FATAL:  ' + diagnostic)
+            for line in result.stderr.splitlines()):
+        raise operator.Refused('expected PostgreSQL denial not established (raw output withheld)')
+
+
 def main(report_path=None):
-    report = {'kind': 'deployment', 'result': 'BLOCKED', 'checks': [], 'limitations': [
+    report = {'kind': 'deployment', 'checked_at': datetime.now(timezone.utc).isoformat(),
+              'result': 'BLOCKED', 'checks': [], 'limitations': [
         'SSH intentionally disabled; authenticated Git SSH success NOT_RUN',
         'No scanner/CI/isolation/recovery acceptance or human independent review',
         'Tests only own synthetic rows/files; not a B06 backup/blank restore test']}
@@ -37,6 +50,7 @@ def main(report_path=None):
     created_file = False
     try:
         operator.require_engine()
+        report['result'] = 'FAIL'
         operator.verify()
         report['checks'].append('HTTPS version/health, certificate and closed ingress')
         roles = db("SELECT rolname || ':' || rolsuper || ':' || rolcreatedb || ':' || rolcreaterole FROM pg_roles WHERE rolname IN ('gitea','integration') ORDER BY rolname;")
@@ -48,9 +62,11 @@ def main(report_path=None):
         db('SELECT 1;', 'gitea', 'integration', expect=False)
         db('SELECT 1;', 'integration', 'gitea', expect=False)
         bad = operator.compose(['exec', '-T', 'postgres', 'sh', '-ec',
-                                'PGPASSWORD=deliberately_wrong psql -h 127.0.0.1 -U gitea -d gitea -c "SELECT 1"'], timeout=30)
-        if bad.returncode == 0:
-            raise operator.Refused('bad DB password accepted')
+                                'LC_ALL=C PGPASSWORD=deliberately_wrong psql -h 127.0.0.1 -U gitea -d gitea -c "SELECT 1"'], timeout=30)
+        require_db_denial(bad, 'password authentication failed for user "gitea"')
+        for role in ('gitea', 'integration'):
+            if db('SELECT current_user;', role, role) != role:
+                raise operator.Refused('service DB unavailable after negative probes')
         report['checks'].append('independent least-privilege DB identities, cross-DB and wrong-password rejection')
         # Unique table prevents collisions with C migrations or user records.
         created_db = True

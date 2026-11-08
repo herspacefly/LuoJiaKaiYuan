@@ -1,6 +1,6 @@
 {
   "kind": "protocol_double",
-  "checked_at": "2026-11-08T11:16:54.376961+00:00",
+  "checked_at": "2026-11-08T15:06:27.527159+00:00",
   "result": "PASS",
   "checks": [
     {
@@ -111,7 +111,7 @@
   "input_sha256": {
     "Caddyfile": "17f135e1c983e2a7afab3d89718910ff4fa0feb3084e71038d104a05ee40436e",
     "check_proxy.py": "526ccf451c3c088347b5de14de55b48ace1f76b8fdf069d947cd8b7bc9abd8ca",
-    "tools.lock.json": "88496c385321455dd5fda9d366a985a2dabcbe63d659597974e845963275a08c"
+    "tools.lock.json": "c845d96e4d12f35eae514054ac1138582ca1210e0b35fe033230adf5cb8d646b"
   },
   "native_binary_sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
 }

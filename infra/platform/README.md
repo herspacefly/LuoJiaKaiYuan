@@ -1,6 +1,6 @@
 # T-B02 受控核心平台
 
-本目录提供 Gitea、PostgreSQL、Caddy 的候选 Compose、独立凭据初始化、维护入口和验证脚本。**当前未部署：本机 Engine 29.9.2 低于候选安全补丁 29.9.3，`up` 已被检查入口拒绝，没有启动本项目容器。** 真实 Gitea/PG 的 HTTPS、数据库权限和持久化仍为 `NOT_RUN`；正式采用、镜像签名/SBOM 审核和独立领域评审未完成，不记 T-B02 Done。
+本目录提供 Gitea、PostgreSQL、Caddy 的候选 Compose、独立凭据初始化、维护入口和验证脚本。**当前未部署：2026-11-08 接续检查时 WSL 的 Docker CLI/Engine 入口不可用，`up` 非零拒绝，没有启动本项目容器。** 原 PR 的 Engine 29.9.2 低于候选安全补丁 29.9.3 是历史快照，当前无法读取 Server 版本。真实 Gitea/PG 的 HTTPS、数据库权限和持久化仍为 `NOT_RUN`；正式采用、镜像签名/SBOM 审核和独立领域评审未完成，不记 T-B02 Done。
 
 ## 文件与工具
 
@@ -13,9 +13,9 @@
 | [manage.py](manage.py) | 初始化、配置检查、拉取、启停、状态、导出 CA 和 HTTPS/关闭入口验证 |
 | [verify_runtime.py](verify_runtime.py) | 临时数据、跨库/错误密码反例、停止重建后持久化及自身标记清理 |
 | [test_platform.py](test_platform.py) | 可信合成输入与协议替身测试，不联系服务或启动容器 |
-| [check_proxy.py](check_proxy.py) / [tools.lock.json](tools.lock.json) | 锁定原生 Caddy 工具，验证真实 Caddy/TLS 与合成上游；独立于 Docker Engine |
+| [check_proxy.py](check_proxy.py) / [tools.lock.json](tools.lock.json) | 锁定原生 Caddy 和静态 Compose 工具；真实 Caddy/TLS 使用合成上游，均独立于 Docker Engine |
 
-脚本只依赖 Python 标准库，无需 `pip install`。要求 Python 3.12、Linux/amd64 Docker Engine 和 Compose 插件。候选工具为 Engine 29.9.3 / Compose 5.7.0；本机 CLI/Engine 29.9.2、Compose v5.6.1 可查询和解析配置，不代表候选运行验收。`manage.py pull/up` 要求 Engine 至少 29.9.3；本任务没有升级共享 Desktop 或安装另一套 Engine。
+脚本只依赖 Python 标准库，无需 `pip install`。真实部署要求 Python 3.12、Linux/amd64 Docker Engine 和 Compose 插件。候选工具为 Engine 29.9.3 / Compose 5.7.0；历史 CLI/Engine 29.9.2、Compose v5.6.1 的查询不代表当前可用或候选运行验收。`manage.py pull/up` 当前保留候选安全门槛 29.9.3，这不是已证明的功能最低版本，见[版本适用性复核](../../docs/acceptance/evidence/T-B02/docker-version-assessment.md)；本任务没有升级共享 Desktop 或安装另一套 Engine。
 
 ## 镜像、资源与网络
 
@@ -47,6 +47,27 @@ python3 -m unittest discover -s infra/platform -p 'test_*.py' -v
 python3 infra/platform/check_proxy.py --install-tool --report docs/acceptance/evidence/T-B02/proxy.json
 ```
 
+Desktop/WSL 集成不可用时，可只安装官方锁定的独立 Compose 二进制做静态检查，不安装 Engine。先完成 `init`；仅在工具尚不存在时执行下载段，已存在则直接运行检查命令。摘要来自官方发布资产，运行前还会与 `tools.lock.json` 再比对；这不代表签名验真已通过。
+
+```bash
+(
+  set -eu
+  task_compose=infra/platform/.local/tools/docker-compose
+  mkdir -p -m 700 infra/platform/.local/tools
+  test ! -e "$task_compose"
+  test ! -L "$task_compose"
+  curl --fail --location --max-time 60 \
+    https://github.com/docker/compose/releases/download/v5.7.0/docker-compose-linux-x86_64 \
+    --output "$task_compose"
+  printf '%s  %s\n' 7758048ad38e580f22559603312874fec8bb638d021a9e64182385fc17cc12a2 "$task_compose" | sha256sum --check
+  chmod 700 "$task_compose"
+)
+python3 infra/platform/manage.py check --standalone-compose
+python3 docs/acceptance/evidence/T-B02/collect_checks.py --standalone-compose
+```
+
+`--standalone-compose` 只允许 `check`，不能用于拉取、启动、停止或运行探针。检查真实 Compose 模型和本地凭据/关闭入口配置；只读根、capabilities、权限提升、资源限额、非 root 身份、回环端口及任务专属内部网络/卷发生漂移时拒绝。它没有运行 Gitea/PG，也不解除 Engine 门禁。
+
 候选要求宿主 UID 1000，以便 Gitea/PG 读取 0600 秘密文件。其他 UID 被拒绝，由 B 修正并验证映射，不改为 0644/777。PostgreSQL 官方镜像支持任意非 root UID，使用 `PGDATA=/var/lib/postgresql/data/pgdata`；权限仍待真实启动验证。
 
 `init` 生成 `infra/platform/.local/`、`secrets/`，目录 0700、文件 0600，根 `.gitignore` 已覆盖。六项随机秘密为 `postgres_admin_password`、`gitea_db_password`、`integration_db_password`、`gitea_secret_key`、`gitea_internal_token`、`oauth2_jwt_secret`，相互独立。PG 从文件注入，Gitea 使用本地渲染 `app.ini` 和 URI 秘密文件；`.local/platform.env` 仅含项目名、URL/端口和镜像引用，也保护为 0600。
@@ -57,7 +78,7 @@ python3 infra/platform/check_proxy.py --install-tool --report docs/acceptance/ev
 
 ## 启动、验证和停止
 
-在已有 Engine/Compose 经补丁和供应链复核的测试主机上执行；本机在版本门禁前停止，以下为真实入口的操作顺序，不能当作本次部署成功记录：
+在现有 Desktop 已启动、当前 Ubuntu 的 WSL integration 已开启，且 Engine/Compose 经补丁和供应链复核的测试主机上执行。先复查 `docker version` 的 Client/Server、Linux/amd64 和真实版本，再按版本适用性复核处理当前候选安全门槛；以下是真实入口的操作顺序，不能当作本次部署成功记录：
 
 ```bash
 python3 infra/platform/manage.py pull
@@ -76,7 +97,7 @@ python3 infra/platform/manage.py down
 
 Caddy 使用持久化的内部开发 CA。`export-ca` 仅将公开根证书导出到 `.local/ca.crt`，不安装系统信任、不导出私钥。`verify` 使用该 CA 验证证书链/主机名和真实 Gitea 版本，并检查不信任 CA 时失败，不用 `-k`。浏览器信任方式由操作者明确选择；当前没有公共域名/公网证书或生产 TLS 验收。
 
-`verify_runtime.py` 仅在本项目维护测试实例运行：检查 HTTPS/版本/关闭入口，测试两业务角色登录和跨库/错误密码拒绝，创建随机 `b02_...` 临时表及 Gitea 卷文件，执行 `down/up` 后核对保留，最后仅清理自身标记。它会短暂中断本实例，已有联调使用者时先协调；重启或清理失败非零报告残留。它不创建真实仓库、不执行上传代码，只验证临时 DB 数据及 Gitea 文件持久化，不是账号/仓库全流程或 B06 空白恢复。当前门禁拒绝，真实结果 `NOT_RUN`。
+`verify_runtime.py` 仅在本项目维护测试实例运行：检查 HTTPS/版本/关闭入口，测试两业务角色登录和跨库/错误密码拒绝，创建随机 `b02_...` 临时表及 Gitea 卷文件，执行 `down/up` 后核对保留，最后仅清理自身标记。数据库反例必须取得 psql 连接失败退出码及匹配目标库/账号的 PostgreSQL 拒绝诊断，之后复验业务登录；Docker 断连、缺命令和其他连接故障不算拒绝通过。错误 CA 反例也必须取得证书验证错误，普通断连不算通过。前置不可用记 `BLOCKED`，进入验证后失败记 `FAIL`，清理残留始终非零报告。它会短暂中断本实例，已有联调使用者时先协调。它不创建真实仓库、不执行上传代码，只验证临时 DB 数据及 Gitea 文件持久化，不是账号/仓库全流程或 B06 空白恢复。当前门禁拒绝，真实结果 `NOT_RUN`。
 
 ## 维护白名单与 C/D 对接
 
