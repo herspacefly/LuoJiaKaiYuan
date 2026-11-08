@@ -1,0 +1,32 @@
+{
+  "base_commit": "fda98fab2c9e5d2079cd425c65bc5635c7749e4b",
+  "default_branch": "ZhiXieYunShu(Zhang)",
+  "origin_fetch": "https://github.com/herspacefly/LuoJiaKaiYuan.git",
+  "origin_push": "https://github.com/herspacefly/LuoJiaKaiYuan.git",
+  "A05": {
+    "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+    "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+    "satisfied": true
+  },
+  "B02": {
+    "branch": "codex/T-B02-qwqwq397-controlled-platform",
+    "observed_head": "e54a79398b51bddfd9e57a008c4cf3404dfd50af",
+    "source_commit": "ed9185bc1f284874f89a4ab823ea9c2238f55d47",
+    "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/15",
+    "record_path": "docs/planning/ai-handoffs/T-B02/handoff.json",
+    "record_location": "remote branch only; inspected with git show, not merged/imported",
+    "pr_mode": "draft",
+    "integration_ready": false,
+    "acceptance_ready": false,
+    "satisfied": false
+  },
+  "execution_node": {
+    "status": "NOT_PROVIDED",
+    "runtime": "NOT_RUN"
+  },
+  "identity": {
+    "authenticated_github": "JJLR7",
+    "assisted_role": "B / qwqwq397",
+    "independent_review": "pending"
+  }
+}

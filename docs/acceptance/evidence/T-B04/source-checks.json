@@ -1,0 +1,46 @@
+{
+  "checked_on": "2026-11-09",
+  "timestamp_utc": "2026-11-08T19:53:47.466332+00:00",
+  "scope": "official documentation and checksum metadata only; no image download or signature verification",
+  "sources": [
+    {
+      "url": "https://www.qemu.org/docs/master/system/invocation.html",
+      "status": 200,
+      "sha256": "c6450e58d0ab38d8dc2d3d6e63fca401e2c83c03aac9c23dec4128c033d1a5a0",
+      "bytes": 427529,
+      "result": "PASS"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/systemd/systemd/v255/man/systemd.exec.xml",
+      "status": 200,
+      "sha256": "a0cba490c60152ca042beeab42183c2f63e209113be18afee89c6e5cdf50478c",
+      "bytes": 298657,
+      "result": "PASS"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/systemd/systemd/v255/man/systemd.resource-control.xml",
+      "status": 200,
+      "sha256": "5666a4f337073cc42482775831f44e07a6a0ca31f7f4db5ba98925e943ecde80",
+      "bytes": 96926,
+      "result": "PASS"
+    },
+    {
+      "url": "https://docs.cloud-init.io/en/latest/reference/datasources/nocloud.html",
+      "status": 200,
+      "sha256": "fd65085d4e142b8e3747782bf7650f1dadcdf2375b982e5742f41ad904580878",
+      "bytes": 72586,
+      "result": "PASS"
+    },
+    {
+      "url": "https://cloud-images.ubuntu.com/releases/noble/release-20261017/SHA256SUMS",
+      "status": 200,
+      "sha256": "0449a33b78dddb301a3ce2b80398984bc3e1f7880e27b86a31e58bdcbd3d3816",
+      "bytes": 7843,
+      "result": "PASS",
+      "image_checksum_line": [
+        "04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94 *ubuntu-24.04-server-cloudimg-amd64.img"
+      ]
+    }
+  ],
+  "prior_method": "freedesktop.org man pages returned tool fetch timeouts; switched to official systemd v255 source documents; no repeated execution attempts"
+}

@@ -1,0 +1,116 @@
+{
+  "version": "b04-offline-probe-v1",
+  "timestamp_utc": "2026-11-08T19:57:53.527626+00:00",
+  "python": "3.12.3",
+  "execution": "local trusted synthetic inputs only",
+  "source_hashes": {
+    "docs/acceptance/evidence/T-B04/collect_checks.py": "f856397cf284d8b11c0073742a89da1f6c0e7ef017466f4b1b790e2477579439",
+    "infra/runner/guest_probe.py": "0fa9af9fa6a736bd5c98e7c0291b21d1d3023f29f0ee22e0c65af17a6beba7d9",
+    "infra/runner/image.lock.json": "60fa46b923ca50abb802f5a34585cfca6db448f1e75107dccdacc3930698d351",
+    "infra/runner/isolation.py": "823d3f04a58eff8c0ffb6b238f8f8d66544846d987d6e98a4a155c9c0275c44f",
+    "infra/runner/launch.py": "421cea51df216f09775dfca5a23f03137551c668e84b56e5fde8678d749744b3",
+    "infra/runner/luojia-b04-probe@.service": "340fe46a813ca9685010b553e7596017514ef4a69629bb167d5c7c5d6d6cad1f",
+    "infra/runner/manage.py": "db00cdf829d819c29c5cf525ffe94a1caf3e1baafeac7aa463be02e90d78298d",
+    "infra/runner/node.example.json": "605e03b0023d2e615e63da7e24b6c1a30113b92aed165de89f98d8ccaa619450",
+    "infra/runner/test_isolation.py": "1e8af797c04cb826cbea9a4124b21ee3bd0b1c16cb1ddf5d911f9c93143ffaf0",
+    "infra/runner/verify.py": "386ac9f5f0926b3b45a22e9387059e148057ff36fb2635a52741dec84442d0ae"
+  },
+  "checks": [
+    {
+      "kind": "document",
+      "argv": [
+        "python3",
+        "infra/runner/manage.py",
+        "plan",
+        "--inventory",
+        "infra/runner/node.example.json"
+      ],
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "stdout": "{\n  \"version\": \"b04-offline-probe-v1\",\n  \"bundle_sha256\": \"4b2c6da4f725a437fe609db8a775016046907847ccae55db7683c46ff21a50d9\",\n  \"modes\": [\n    \"baseline-a\",\n    \"cpu\",\n    \"memory\",\n    \"disk\",\n    \"timeout\",\n    \"baseline-b\"\n  ],\n  \"network\": \"no NIC; no endpoints allowed\",\n  \"vm\": {\n    \"vcpu\": 2,\n    \"memory_mib\": 2048,\n    \"scratch_bytes\": 4294967296\n  },\n  \"host\": {\n    \"cpu_quota_percent\": 200,\n    \"memory_max_bytes\": 4294967296,\n    \"swap_max_bytes\": 0,\n    \"tasks_max\": 64,\n    \"runtime_seconds\": 180\n  },\n  \"execution\": \"NOT_RUN\",\n  \"review\": \"pending\"\n}\n",
+      "stderr": "",
+      "result": "PASS"
+    },
+    {
+      "kind": "unit_and_protocol_double",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "infra/runner",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "test_complete_synthetic_evidence_accepted (test_isolation.EvidenceDoubleTests.test_complete_synthetic_evidence_accepted) ... ok\ntest_journal_requires_separate_exact_records (test_isolation.EvidenceDoubleTests.test_journal_requires_separate_exact_records) ... ok\ntest_missing_failed_duplicate_or_misbound_probe_never_green (test_isolation.EvidenceDoubleTests.test_missing_failed_duplicate_or_misbound_probe_never_green) ... ok\ntest_remaining_process_or_no_observed_cpu_throttle_fails (test_isolation.EvidenceDoubleTests.test_remaining_process_or_no_observed_cpu_throttle_fails) ... ok\ntest_running_or_garbage_collected_unit_is_not_success (test_isolation.EvidenceDoubleTests.test_running_or_garbage_collected_unit_is_not_success) ... ok\ntest_timeout_requires_real_timeout_result_and_duration (test_isolation.EvidenceDoubleTests.test_timeout_requires_real_timeout_result_and_duration) ... ok\ntest_weakened_effective_limits_refused (test_isolation.EvidenceDoubleTests.test_weakened_effective_limits_refused) ... ok\ntest_bad_signature_propagates_before_image_parser (test_isolation.ImageGateDoubleTests.test_bad_signature_propagates_before_image_parser) ... ok\ntest_signed_checksum_mismatch_refuses_before_qemu_parser (test_isolation.ImageGateDoubleTests.test_signed_checksum_mismatch_refuses_before_qemu_parser) ... ok\ntest_complete_synthetic_inventory (test_isolation.InventoryTests.test_complete_synthetic_inventory) ... ok\ntest_coverage_and_port_bool_refused (test_isolation.InventoryTests.test_coverage_and_port_bool_refused) ... ok\ntest_example_only_plan_not_execute (test_isolation.InventoryTests.test_example_only_plan_not_execute) ... ok\ntest_hash_changes_for_policy_and_source_and_not_own_review_hash (test_isolation.InventoryTests.test_hash_changes_for_policy_and_source_and_not_own_review_hash) ... ok\ntest_installed_package_drift_refused (test_isolation.InventoryTests.test_installed_package_drift_refused) ... ok\ntest_malformed_unknown_and_documentation_targets_refused (test_isolation.InventoryTests.test_malformed_unknown_and_documentation_targets_refused) ... ok\ntest_missing_full_host_lock_refused (test_isolation.InventoryTests.test_missing_full_host_lock_refused) ... ok\ntest_missing_review_signature_lock_or_ownership_refused (test_isolation.InventoryTests.test_missing_review_signature_lock_or_ownership_refused) ... ok\ntest_same_host_refused (test_isolation.InventoryTests.test_same_host_refused) ... ok\ntest_wrong_architecture_refused_before_any_command (test_isolation.InventoryTests.test_wrong_architecture_refused_before_any_command) ... ok\ntest_connect_fail_closed_and_success_is_failure (test_isolation.ProbeDoubleTests.test_connect_fail_closed_and_success_is_failure) ... ok\ntest_ipv6_family_is_used (test_isolation.ProbeDoubleTests.test_ipv6_family_is_used) ... ok\ntest_no_arbitrary_mode_or_qemu_arguments (test_isolation.RenderingTests.test_no_arbitrary_mode_or_qemu_arguments) ... ok\ntest_seed_has_only_trusted_probe_no_credentials_or_shell_interpolation (test_isolation.RenderingTests.test_seed_has_only_trusted_probe_no_credentials_or_shell_interpolation) ... ok\ntest_standalone_launch_refuses_before_tools (test_isolation.RenderingTests.test_standalone_launch_refuses_before_tools) ... ok\ntest_unit_has_cleanup_resource_and_network_controls (test_isolation.RenderingTests.test_unit_has_cleanup_resource_and_network_controls) ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 0.015s\n\nOK\n",
+      "result": "PASS"
+    },
+    {
+      "kind": "document",
+      "argv": [
+        "systemd-analyze",
+        "verify",
+        "infra/runner/luojia-b04-probe@.service"
+      ],
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "result": "PASS"
+    },
+    {
+      "kind": "local_gate_denial",
+      "argv": [
+        "python3",
+        "infra/runner/launch.py",
+        "baseline-a"
+      ],
+      "expected_exit_code": 2,
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "LJ_B04_REFUSED Refused\n",
+      "result": "PASS",
+      "scope": "local execution gate refusal, NOT VM/network denial evidence"
+    },
+    {
+      "kind": "local_gate_denial",
+      "argv": [
+        "python3",
+        "infra/runner/manage.py",
+        "gate",
+        "--inventory",
+        "infra/runner/node.example.json"
+      ],
+      "expected_exit_code": 2,
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "{\"result\": \"BLOCKED\", \"error_type\": \"Refused\", \"reason\": \"fixed installed inventory required\"}\n",
+      "result": "PASS",
+      "scope": "local execution gate refusal, NOT VM/network denial evidence"
+    },
+    {
+      "kind": "document",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "result": "PASS"
+    }
+  ],
+  "dynamic": {
+    "result": "NOT_RUN",
+    "reason": "No confirmed independent execution node or D probe approval"
+  },
+  "independent_review": "pending",
+  "result": "PASS"
+}

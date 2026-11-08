@@ -1,0 +1,35 @@
+{
+  "version": "b04-offline-probe-v1",
+  "project": "LuoJiaKaiYuan",
+  "node_role": "dedicated-execution",
+  "node_machine_id_sha256": null,
+  "platform_machine_id_sha256": null,
+  "ownership_record": null,
+  "b02_source_commit": null,
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "record": null,
+    "bundle_sha256": null
+  },
+  "image_signature_record": null,
+  "host_security_review_record": null,
+  "host_packages_sha256": null,
+  "packages": {
+    "qemu-system-x86": null,
+    "qemu-utils": null,
+    "cloud-image-utils": null,
+    "genisoimage": null,
+    "systemd": null,
+    "python3": null,
+    "gpgv": null,
+    "ubuntu-cloudimage-keyring": null
+  },
+  "denied_targets": [
+    {"name": "database", "address": "192.0.2.10", "port": 5432},
+    {"name": "management", "address": "192.0.2.11", "port": 22},
+    {"name": "public", "address": "198.51.100.10", "port": 443},
+    {"name": "metadata", "address": "169.254.169.254", "port": 80},
+    {"name": "ipv6", "address": "2001:db8::10", "port": 443}
+  ]
+}

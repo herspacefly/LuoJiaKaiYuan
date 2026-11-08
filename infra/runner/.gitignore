@@ -1,0 +1,6 @@
+*.img
+*.iso
+*.qcow2
+*.raw
+*.gpg
+*.asc

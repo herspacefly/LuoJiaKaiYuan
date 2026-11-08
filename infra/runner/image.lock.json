@@ -1,0 +1,13 @@
+{
+  "version": "b04-offline-probe-v1",
+  "architecture": "amd64",
+  "format": "qcow2",
+  "url": "https://cloud-images.ubuntu.com/releases/noble/release-20261017/ubuntu-24.04-server-cloudimg-amd64.img",
+  "sha256": "04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94",
+  "checksums_url": "https://cloud-images.ubuntu.com/releases/noble/release-20261017/SHA256SUMS",
+  "signature_url": "https://cloud-images.ubuntu.com/releases/noble/release-20261017/SHA256SUMS.gpg",
+  "metadata_checked_on": "2026-11-09",
+  "publisher_signature_verified": false,
+  "image_downloaded": false,
+  "adoption": "candidate; host-side trusted publisher signature and security review required"
+}

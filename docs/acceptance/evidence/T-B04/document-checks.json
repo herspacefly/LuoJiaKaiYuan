@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "schema": "docs/planning/ai-prompts/handoff.schema.json",
+  "validator": "jsonschema 4.10.3 (already installed; no new dependency)",
+  "handoff_valid": true,
+  "artifacts_exist": 18,
+  "relative_links_checked": 13,
+  "source_hashes_match": 10,
+  "dynamic": "NOT_RUN",
+  "review": "pending"
+}

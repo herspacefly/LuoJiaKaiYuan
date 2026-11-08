@@ -1,0 +1,56 @@
+[Unit]
+Description=LuoJiaKaiYuan reviewed offline VM probe (%i)
+ConditionPathExists=/dev/kvm
+After=local-fs.target
+
+[Service]
+Type=exec
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 -B /opt/luojia-b04/launch.py %i
+DynamicUser=yes
+SupplementaryGroups=kvm
+UMask=0077
+WorkingDirectory=/opt/luojia-b04
+Environment=TMPDIR=/scratch
+PrivateTmp=no
+TemporaryFileSystem=/scratch:rw,nosuid,nodev,noexec,size=4G,mode=1777
+TemporaryFileSystem=/tmp:rw,nosuid,nodev,noexec,size=16M,mode=1777
+TemporaryFileSystem=/var/tmp:rw,nosuid,nodev,noexec,size=16M,mode=1777
+TemporaryFileSystem=/run:ro,nosuid,nodev,noexec,size=1M,mode=0755
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+DevicePolicy=closed
+DeviceAllow=/dev/kvm rw
+PrivateDevices=no
+ProtectSystem=strict
+ProtectHome=yes
+InaccessiblePaths=-/run/docker.sock -/run/containerd -/var/lib/docker -/var/lib/containers -/var/backups -/srv
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictSUIDSGID=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+LimitCORE=0
+LimitNOFILE=256
+TasksMax=64
+CPUAccounting=yes
+CPUQuota=200%
+MemoryAccounting=yes
+MemoryMax=4G
+MemorySwapMax=0
+RuntimeMaxSec=180
+TimeoutStopSec=5
+KillMode=control-group
+SendSIGKILL=yes
+Restart=no
+StandardOutput=journal
+StandardError=journal
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=200
