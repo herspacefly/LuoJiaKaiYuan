@@ -3,9 +3,9 @@
   "stage": "W2",
   "branch": "codex/T-C02-PYbCu-api-probes",
   "base_commit": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
-  "source_commit": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
-  "pr_url": null,
-  "pr_mode": "none",
+  "source_commit": "995634e69e81eb2a3d5b1671a170d618b8f8034a",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/12",
+  "pr_mode": "draft",
   "status": "blocked",
   "artifacts": [
     {
@@ -133,7 +133,7 @@
     {
       "reviewer": "待B/D真实非作者评审",
       "role": "API/权限/故障安全",
-      "source_commit": null,
+      "source_commit": "995634e69e81eb2a3d5b1671a170d618b8f8034a",
       "record": null,
       "decision": "pending"
     }
