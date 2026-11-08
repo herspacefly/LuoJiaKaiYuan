@@ -3,9 +3,9 @@
   "stage": "W1",
   "branch": "codex/T-A05-a-current-audit",
   "base_commit": "6f9e4b05d2dc5ba7f1eb29338ac02d8428b55dee",
-  "source_commit": "6f9e4b05d2dc5ba7f1eb29338ac02d8428b55dee",
-  "pr_url": null,
-  "pr_mode": "none",
+  "source_commit": "a5dbab2a9fd520b64ae28893f345fb5448ada4e1",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/10",
+  "pr_mode": "draft",
   "status": "blocked",
   "artifacts": [
     {
@@ -173,7 +173,7 @@
     {
       "reviewer": "待B/C/D中真实非作者认领",
       "role": "A05独立领域评审",
-      "source_commit": null,
+      "source_commit": "a5dbab2a9fd520b64ae28893f345fb5448ada4e1",
       "record": null,
       "decision": "pending"
     }

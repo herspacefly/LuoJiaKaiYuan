@@ -16,3 +16,7 @@
 2026-11-08：check.py PASS（37任务/123矩阵/24安全映射/1053相对目标，4拒绝反例），check_schedule.py PASS（8拒绝反例；final_gate=BLOCKED）；已有jsonschema完整验证handoff PASS。git diff --check PASS，选定凭据形状扫描无命中。原检查器115计数失败/目录链接误报已修正为当前输入语义，保留合法新增，不放宽产品门禁。
 
 Git连接器实时查询无T-A05远端同名分支；计划发布codex/T-A05-a-current-audit，以核实的6f9e4b0为父增量提交，不推本地导入历史。当前用户仅要求完成任务，未提供容量/演练/独立评审确认；已集中询问信息，最终状态继续blocked。
+
+2026-11-08：已通过认证GitHub连接器发布唯一任务分支和真实Draft PR #10，目标herspacefly/LuoJiaKaiYuan / ZhiXieYunShu(Zhang)。主体a5dbab2a9fd520b64ae28893f345fb5448ada4e1，tree30fd3e97276ae0ac58f058ad096994d87e3370ec；14文件增量，父6f9e4b0，未推本地导入提交。Git HTTPS仍不可用与连接器认证成功分别记录；当前连接器账号PYbCu，只作为实际发布者，不冒充A或非作者评审。PR未合并、未批准。
+
+PR：https://github.com/herspacefly/LuoJiaKaiYuan/pull/10。本次记录回填后复验两个检查器及handoff完整Schema、git diff --cached --check；source_commit指主体而非记录自身。最终签署仍等待真人信息，不解锁B02。
