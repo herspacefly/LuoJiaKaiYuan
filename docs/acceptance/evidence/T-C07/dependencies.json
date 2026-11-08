@@ -1,0 +1,57 @@
+{
+  "base_commit": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
+  "tree_sha": "d67c0eb9c0715a8c4fa0898479d91d6bc0cd1737",
+  "verified_blobs": 200,
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop",
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B02",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": null,
+      "record_path": null,
+      "satisfied": false
+    },
+    {
+      "task_id": "T-B04",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": null,
+      "record_path": null,
+      "satisfied": false
+    },
+    {
+      "task_id": "T-D03",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": null,
+      "record_path": null,
+      "satisfied": false
+    }
+  ]
+}

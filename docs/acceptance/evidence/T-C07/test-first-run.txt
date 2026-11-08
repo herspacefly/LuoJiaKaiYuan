@@ -1,0 +1,38 @@
+test_exact_dependency_sha_d_review_and_real_evidence_required (test_boundary_probe.GateTests.test_exact_dependency_sha_d_review_and_real_evidence_required) ... ok
+test_example_is_structurally_valid_but_unarmed (test_boundary_probe.GateTests.test_example_is_structurally_valid_but_unarmed) ... ok
+test_full_synthetic_gate_and_inventory (test_boundary_probe.GateTests.test_full_synthetic_gate_and_inventory) ... ok
+test_manifest_urls_and_budget_cannot_weaken (test_boundary_probe.GateTests.test_manifest_urls_and_budget_cannot_weaken) ... ok
+test_missing_b02_gate_precedes_subprocess_or_network (test_boundary_probe.GateTests.test_missing_b02_gate_precedes_subprocess_or_network) ... ok
+test_missing_evidence_path_or_wrong_inventory_digest_blocks (test_boundary_probe.GateTests.test_missing_evidence_path_or_wrong_inventory_digest_blocks) ... ok
+test_outside_and_symlink_paths_rejected (test_boundary_probe.GateTests.test_outside_and_symlink_paths_rejected) ... ok
+test_alternates_and_symlink_object_inputs_rejected (test_boundary_probe.LocalGitTests.test_alternates_and_symlink_object_inputs_rejected) ... ok
+test_copy_objects_never_inherits_source_config_or_hooks (test_boundary_probe.LocalGitTests.test_copy_objects_never_inherits_source_config_or_hooks) ... ok
+test_trusted_git_runner_and_output_budget (test_boundary_probe.LocalGitTests.test_trusted_git_runner_and_output_budget) ... ok
+test_actual_partial_ref_change_detected (test_boundary_probe.ProbeTests.test_actual_partial_ref_change_detected) ... ok
+test_cli_unarmed_target_rejected_no_real_operations (test_boundary_probe.ProbeTests.test_cli_unarmed_target_rejected_no_real_operations) ... ok
+test_coverage_cli_no_false_green (test_boundary_probe.ProbeTests.test_coverage_cli_no_false_green) ... ok
+test_git_environment_does_not_inherit_proxy_command_or_headers (test_boundary_probe.ProbeTests.test_git_environment_does_not_inherit_proxy_command_or_headers) ... ok
+test_malformed_ref_snapshot_not_accepted (test_boundary_probe.ProbeTests.test_malformed_ref_snapshot_not_accepted) ... ok
+test_nonempty_repo_cannot_fake_first_write (test_boundary_probe.ProbeTests.test_nonempty_repo_cannot_fake_first_write) ... ok
+test_receive_minimal_fixed_objects_and_denial (test_boundary_probe.ProbeTests.test_receive_minimal_fixed_objects_and_denial) ... ok
+test_status_spoof_success_still_inconclusive_and_no_merge_request (test_boundary_probe.ProbeTests.test_status_spoof_success_still_inconclusive_and_no_merge_request) ... ok
+test_wrong_version_or_admin_never_reaches_git (test_boundary_probe.ProbeTests.test_wrong_version_or_admin_never_reaches_git) ... ok
+test_all_entries_keep_closed_even_with_happy_records (test_boundary_probe.ProtocolTests.test_all_entries_keep_closed_even_with_happy_records) ... ok
+test_batch_is_order_independent_but_ref_unique (test_boundary_probe.ProtocolTests.test_batch_is_order_independent_but_ref_unique) ... ok
+test_changed_batch_cannot_use_previous_receipt_input (test_boundary_probe.ProtocolTests.test_changed_batch_cannot_use_previous_receipt_input) ... ok
+test_duplicate_and_unknown_case_rejected (test_boundary_probe.ProtocolTests.test_duplicate_and_unknown_case_rejected) ... ok
+test_every_candidate_binding_mismatch_is_detected (test_boundary_probe.ProtocolTests.test_every_candidate_binding_mismatch_is_detected) ... ok
+test_exact_expiry_and_replay_rejected (test_boundary_probe.ProtocolTests.test_exact_expiry_and_replay_rejected) ... ok
+test_invalid_refs_and_mixed_object_formats (test_boundary_probe.ProtocolTests.test_invalid_refs_and_mixed_object_formats) ... ok
+test_json_duplicates_nonfinite_and_oversize_rejected (test_boundary_probe.ProtocolTests.test_json_duplicates_nonfinite_and_oversize_rejected) ... ok
+test_object_sha256_supported_zero_or_invalid_oid_rejected (test_boundary_probe.ProtocolTests.test_object_sha256_supported_zero_or_invalid_oid_rejected) ... ok
+test_partial_multi_ref_denial_is_bypass (test_boundary_probe.ProtocolTests.test_partial_multi_ref_denial_is_bypass) ... ok
+test_positive_control_exact_ref_map (test_boundary_probe.ProtocolTests.test_positive_control_exact_ref_map) ... ok
+test_stale_expected_old_rejected (test_boundary_probe.ProtocolTests.test_stale_expected_old_rejected) ... ok
+test_unchanged_refs_or_status_success_alone_not_proof (test_boundary_probe.ProtocolTests.test_unchanged_refs_or_status_success_alone_not_proof) ... ok
+test_valid_observation_and_denial (test_boundary_probe.ProtocolTests.test_valid_observation_and_denial) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.141s
+
+OK

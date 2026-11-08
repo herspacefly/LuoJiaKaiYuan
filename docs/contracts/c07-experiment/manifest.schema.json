@@ -1,0 +1,283 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "c07-experiment-draft.1"
+    },
+    "confirmed_test_target": {
+      "type": "boolean"
+    },
+    "fixture_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{1,40}$"
+    },
+    "instance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "api_base": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "gitea_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "git_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "api_base",
+        "gitea_version",
+        "git_version"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "owner": {
+          "type": "string",
+          "pattern": "^c07-[a-z0-9-]{1,60}$"
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^c07-[a-z0-9-]{1,60}$"
+        },
+        "actor_id": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "actor_role": {
+          "const": "writer"
+        },
+        "http_remote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ssh_remote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repository_id": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      },
+      "required": [
+        "owner",
+        "repository",
+        "actor_id",
+        "actor_role",
+        "http_remote",
+        "ssh_remote",
+        "repository_id"
+      ]
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "T-B02": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+              "not": {
+                "pattern": "^0+$"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "T-B04": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+              "not": {
+                "pattern": "^0+$"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "T-C01": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+              "not": {
+                "pattern": "^0+$"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "T-D03": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+              "not": {
+                "pattern": "^0+$"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ]
+    },
+    "source_repo": {
+      "type": "string",
+      "pattern": "^\\.local/"
+    },
+    "inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ]
+    },
+    "objects": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allow": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+              "not": {
+                "pattern": "^0+$"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deny": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+              "not": {
+                "pattern": "^0+$"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "allow",
+        "deny"
+      ]
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_blob_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 104857600
+        },
+        "max_expanded_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 536870912
+        },
+        "max_objects": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50000
+        },
+        "receive_deadline_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "max_blob_bytes",
+        "max_expanded_bytes",
+        "max_objects",
+        "receive_deadline_ms"
+      ]
+    }
+  },
+  "required": [
+    "version",
+    "confirmed_test_target",
+    "fixture_id",
+    "run_id",
+    "instance",
+    "target",
+    "dependencies",
+    "source_repo",
+    "inventory",
+    "objects",
+    "budgets"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,252 @@
+{
+  "result": "BLOCKED",
+  "reason": "TARGET_EVIDENCE_AND_INDEPENDENT_REVIEW_REQUIRED",
+  "entries": {
+    "http_push": "NOT_PROVEN_KEEP_CLOSED",
+    "ssh_push": "NOT_PROVEN_KEEP_CLOSED",
+    "push_to_create": "NOT_PROVEN_KEEP_CLOSED",
+    "repository_seed": "NOT_PROVEN_KEEP_CLOSED",
+    "web_editor": "NOT_PROVEN_KEEP_CLOSED",
+    "web_upload": "NOT_PROVEN_KEEP_CLOSED",
+    "api_contents": "NOT_PROVEN_KEEP_CLOSED",
+    "api_git_objects": "NOT_PROVEN_KEEP_CLOSED",
+    "api_diffpatch": "NOT_PROVEN_KEEP_CLOSED",
+    "merge_squash": "NOT_PROVEN_KEEP_CLOSED",
+    "merge_other": "NOT_PROVEN_KEEP_CLOSED",
+    "import": "NOT_PROVEN_KEEP_CLOSED",
+    "mirror": "NOT_PROVEN_KEEP_CLOSED",
+    "fork": "NOT_PROVEN_KEEP_CLOSED",
+    "template": "NOT_PROVEN_KEEP_CLOSED",
+    "wiki": "NOT_PROVEN_KEEP_CLOSED",
+    "lfs": "NOT_PROVEN_KEEP_CLOSED",
+    "attachments": "NOT_PROVEN_KEEP_CLOSED",
+    "release_assets": "NOT_PROVEN_KEEP_CLOSED",
+    "packages": "NOT_PROVEN_KEEP_CLOSED",
+    "restore": "NOT_PROVEN_KEEP_CLOSED"
+  },
+  "cases": [
+    {
+      "case_id": "C07-01",
+      "entry": "http_push",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-02",
+      "entry": "http_push",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-03",
+      "entry": "ssh_push",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-04",
+      "entry": "ssh_push",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-05",
+      "entry": "http_push",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-06",
+      "entry": "push_to_create",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-07",
+      "entry": "repository_seed",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-08",
+      "entry": "web_editor",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-09",
+      "entry": "web_upload",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-10",
+      "entry": "api_contents",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-11",
+      "entry": "api_git_objects",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-12",
+      "entry": "api_diffpatch",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-13",
+      "entry": "merge_squash",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-14",
+      "entry": "merge_other",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-15",
+      "entry": "import",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-16",
+      "entry": "mirror",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-17",
+      "entry": "fork",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-18",
+      "entry": "template",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-19",
+      "entry": "wiki",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-20",
+      "entry": "lfs",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-21",
+      "entry": "attachments",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-22",
+      "entry": "release_assets",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-23",
+      "entry": "packages",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-24",
+      "entry": "restore",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-25",
+      "entry": "http_push",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-26",
+      "entry": "http_push",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-27",
+      "entry": "merge_squash",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-28",
+      "entry": "merge_squash",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-29",
+      "entry": "merge_squash",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-30",
+      "entry": "merge_squash",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-31",
+      "entry": "merge_squash",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-32",
+      "entry": "merge_squash",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-33",
+      "entry": "merge_squash",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-34",
+      "entry": "http_push",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-35",
+      "entry": "http_push",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-36",
+      "entry": "http_push",
+      "outcome": "NOT_RUN",
+      "kind": null
+    },
+    {
+      "case_id": "C07-37",
+      "entry": "merge_squash",
+      "outcome": "NOT_RUN",
+      "kind": null
+    }
+  ],
+  "production_authorization": false
+}

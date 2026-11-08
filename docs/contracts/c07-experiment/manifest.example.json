@@ -1,0 +1,42 @@
+{
+  "version": "c07-experiment-draft.1",
+  "confirmed_test_target": false,
+  "fixture_id": "c07-fixture",
+  "run_id": "unique-run",
+  "instance": {
+    "id": "c07-test",
+    "api_base": "https://gitea-test.example.invalid/api/v1",
+    "gitea_version": null,
+    "git_version": null
+  },
+  "target": {
+    "owner": "c07-fixture",
+    "repository": "c07-probe",
+    "actor_id": null,
+    "actor_role": "writer",
+    "http_remote": "https://gitea-test.example.invalid/c07-fixture/c07-probe.git",
+    "ssh_remote": "ssh://git@gitea-test.example.invalid:2222/c07-fixture/c07-probe.git",
+    "repository_id": null
+  },
+  "dependencies": {
+    "T-B02": null,
+    "T-B04": null,
+    "T-C01": null,
+    "T-D03": null
+  },
+  "source_repo": ".local/d03.git",
+  "inventory": {
+    "path": null,
+    "sha256": null
+  },
+  "objects": {
+    "allow": null,
+    "deny": null
+  },
+  "budgets": {
+    "max_blob_bytes": 104857600,
+    "max_expanded_bytes": 536870912,
+    "max_objects": 50000,
+    "receive_deadline_ms": 10000
+  }
+}

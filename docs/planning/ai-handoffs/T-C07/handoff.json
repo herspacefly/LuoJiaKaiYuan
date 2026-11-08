@@ -1,0 +1,244 @@
+{
+  "task_id": "T-C07",
+  "stage": "W2",
+  "branch": "codex/T-C07-PYbCu-boundary-probes",
+  "base_commit": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
+  "source_commit": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "blocked",
+  "artifacts": [
+    {
+      "path": "services/integration/c07/pyproject.toml",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "services/integration/c07/README.md",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "services/integration/c07/boundary_probe/__init__.py",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "services/integration/c07/boundary_probe/protocol.py",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "services/integration/c07/boundary_probe/runtime.py",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "services/integration/c07/boundary_probe/askpass.py",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "services/integration/c07/boundary_probe/ssh_transport.py",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "services/integration/c07/boundary_probe/__main__.py",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "services/integration/c07/tests/test_boundary_probe.py",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/contracts/c07-experiment/manifest.schema.json",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/contracts/c07-experiment/manifest.example.json",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/contracts/c07-experiment/binding.example.json",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/contracts/c07-experiment/cases.json",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/contracts/c07-experiment/observation.example.json",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/contracts/c07-experiment/README.md",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/contracts/c07-experiment/observation.schema.json",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/contracts/c07-experiment/platform-coordination.md",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/tests.txt",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/dependencies.json",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/coverage.json",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/test-first-run.txt",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/README.md",
+      "purpose": "C07最小实验探针/协议/案例/静态及替身证据",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/verification.json",
+      "purpose": "本次静态检查和被检查代码hash",
+      "version": "c07-experiment-draft.1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop",
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B02",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": null,
+      "record_path": null,
+      "satisfied": false
+    },
+    {
+      "task_id": "T-B04",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": null,
+      "record_path": null,
+      "satisfied": false
+    },
+    {
+      "task_id": "T-D03",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": null,
+      "record_path": null,
+      "satisfied": false
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "protocol_double",
+      "command_or_step": "PYTHONPATH=services/integration/c07 python3 -m unittest discover -s services/integration/c07/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C07/tests.txt"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "Python AST/JSON/TOML、manifest/observation Schema示例、37案例/21入口/SC映射、格式/链接、完整handoff Schema与产物路径",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C07/verification.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "PYTHONPATH=services/integration/c07 python3 -m boundary_probe coverage --report docs/acceptance/evidence/T-C07/coverage.json",
+      "exit_code": 2,
+      "result": "BLOCKED",
+      "evidence_path": "docs/acceptance/evidence/T-C07/coverage.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "B02/B04/C01/D03就绪后的首写/21入口/状态伪造/管理员旁路/候选/原子/升级验证",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-C07/README.md"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "待B/D具名非作者评审",
+      "role": "平台扩展点/隔离/可信来源/最终ref",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "integrate",
+      "reason": "B02/B04/D03交接/真实版本/隔离与D复核/固定OID、目标入口配置和锁内实验仪表缺失",
+      "owner": "B/D提供，C AI执行",
+      "unblock_action": "提供明确SHA的真实交接及配置位置，C核验并适配执行，不给管理钥匙/socket",
+      "independent_work": "最小探针/协议/案例与40项本地测试已完成"
+    },
+    {
+      "scope": "accept",
+      "reason": "真实正反例与独立评审NOT_RUN，未证明任何扩展点",
+      "owner": "C/B/D/A",
+      "unblock_action": "C逐入口采实际ref/响应/身份和最终事务证据、修复复验；B/D独立评审，A协调采用",
+      "independent_work": "Draft可审阅，不标Done，不开放未覆盖入口"
+    }
+  ],
+  "collaboration": [],
+  "next": [
+    "B/D提供B02/B04/D03交接SHA、临时测试配置及安全注入位置；C AI继续适配和真实测试，不把补代码交成员。",
+    "真实hook/升级只按platform-coordination.md联动；接收与最终ref不可靠就保持入口关闭，附实际证据评估正式扩展点/成熟替代。"
+  ]
+}
