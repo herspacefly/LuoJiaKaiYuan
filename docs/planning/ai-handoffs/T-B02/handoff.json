@@ -3,10 +3,10 @@
   "stage": "W2",
   "branch": "codex/T-B02-qwqwq397-controlled-platform",
   "base_commit": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
-  "source_commit": null,
-  "pr_url": null,
-  "pr_mode": "none",
-  "status": "in_progress",
+  "source_commit": "65eafe434677acdffdf623390e84a10144f7311c",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/15",
+  "pr_mode": "draft",
+  "status": "draft",
   "artifacts": [
     {
       "path": "infra/platform/compose.yaml",
@@ -187,21 +187,21 @@
     {
       "reviewer": "林钰桐/PYbCu",
       "role": "C接入/业务库与身份边界领域评审",
-      "source_commit": null,
+      "source_commit": "65eafe434677acdffdf623390e84a10144f7311c",
       "record": null,
       "decision": "pending"
     },
     {
       "reviewer": "汪梦琪/JJLR7",
       "role": "D关闭入口/凭据/隔离安全评审",
-      "source_commit": null,
+      "source_commit": "65eafe434677acdffdf623390e84a10144f7311c",
       "record": null,
       "decision": "pending"
     },
     {
       "reviewer": "张宇翔/herspacefly",
       "role": "A协调正式采用及验收结论",
-      "source_commit": null,
+      "source_commit": "65eafe434677acdffdf623390e84a10144f7311c",
       "record": null,
       "decision": "pending"
     }

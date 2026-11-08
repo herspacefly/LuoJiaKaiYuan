@@ -25,3 +25,11 @@
 - `stop/down/status` 针对本次空项目实跑退出 0，不当作真实启停通过。测试只关闭自身原生进程，未停无关进程/删除数据。
 - 已同步开发指南及平台手册；根入口/公共提示词/infra 父入口的旧状态只提供 coordination.patch，`git apply --check --unidiff-zero` 通过，未越界修改。
 - 非作者 AI 做技术复核并修复发现，不是 A/B/C/D 独立领域批准；正式采用、签名/SBOM、真实运行与独立评审待补，不标 Done。
+
+## 远端交付
+
+- 已检查代码提交：`65eafe434677acdffdf623390e84a10144f7311c`，Conventional Commit；仅本任务 28 个文件。
+- 推送前 fetch、origin fetch/push、远端默认分支及完整待推范围均重新核对；基线仍为 `bb40e0a`。
+- 已正常推送 `codex/T-B02-qwqwq397-controlled-platform`；真实 Draft PR [#15](https://github.com/herspacefly/LuoJiaKaiYuan/pull/15)，显式目标 `herspacefly/LuoJiaKaiYuan` / `ZhiXieYunShu(Zhang)`，未自批自合。
+- 分层就绪 `implementation_ready=true / integration_ready=false / acceptance_ready=false`；仅交已验证的独立部分，T-B02 未 Done。
+- 本次交接记录提交只补 source SHA/PR/真实状态，不修改已检查平台代码，不为包含记录自身无限提交。
