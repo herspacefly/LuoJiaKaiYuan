@@ -1,6 +1,6 @@
 # T-D03：项目自建无害输入集
 
-版本 `d03-fixtures-v1`。仅为 C07/B08/D08/D05 提供固定输入与预期，不实现扫描器、接收门禁或合并控制。依赖 A05 PR #11 与 D01 PR #7/#8 的已合入设计；C01 `c01-contract-v1-draft.1` 仅作为报告形状来源，未冻结为运行接口。
+版本 `d03-fixtures-v1.1`。仅为 C07/B08/D08/D05 提供固定输入与预期，不实现扫描器、接收门禁或合并控制。依赖 A05 PR #11 与 D01 PR #7/#8 的已合入设计；C01 `c01-contract-v1-draft.1` 仅作为报告形状来源，未冻结为运行接口。v1.1 补齐 D01 原生密钥配方中的近似负例和 ignore 正例；原 D01 三提交、20 条文本 blob、原始 native 正例/占位负例的 Git 对象不变。
 
 ## 生成与核验
 
@@ -22,7 +22,7 @@ python3 -m unittest discover -s tests/fixtures/luojia_safe -p 'test_*.py' -v
 | 生成产物 | 用途与消费规则 |
 | --- | --- |
 | `fixtures.git/` | 无工作树的 bare 样例仓库；按 manifest 中固定 OID 读取对象，不执行样例内容 |
-| `manifest.json` | 59 个样例、61 个 ref、164 个去重对象的类型/字节数/SHA-256，以及每例 commit/tree/blob/mode/规则/预期/场景 |
+| `manifest.json` | 89 个样例、91 个 ref、250 个去重对象的类型/字节数/SHA-256，以及每例 commit/tree/blob/mode/规则/预期/场景 |
 | `transactions.json` | 9 组临时接收事务的 `preexisting_refs` 与 `updates(ref, old_oid, new_oid)`；new/old 为零的删除/新建分开，整组预期保留 |
 | `intelligence-double.json` | 明确标注非官方的漏洞/恶意包两类替身；固定虚拟 UTC 时钟与48小时到点失效边界，禁止当真实情报库 |
 | `reports-double.json` | 19 条报告/同名状态/失效或缺失情报输入；含完整对照、越库/旧head/错tree/旧策略/篡改摘要/覆盖缺口/失败/过期反例 |
@@ -34,7 +34,13 @@ D01 三个历史提交字节、20 条文本 blob 和原 ref 完整保留：`ee35
 
 SAST 共七组修复对：Python SQL/shell/path，JS SQL/shell/path/XSS。JS 同时物化 `.js/.jsx/.ts/.tsx`；负例 commit 以正例为父，负例只预期 **候选树中的该规则**不命中，不能将全历史视作已修复或把 `approved_resolved_path` 变量当正确路径校验实现。另有范围外 Rust 输入，预期未覆盖。
 
-7 类供应商规则形状按 D01 配方人工构造，其中 OpenAI 另含 proj/svcacct/admin；私钥正文不可解析，未生成可用私钥，其余字符串均无账户绑定且从未联网验证。`candidate_native_rule_match` 是待实扫预期；原生规则、熵阈值及上游 allowlist 的实际效果仍由 D08 在固定 profile 下验收。测试标记 `LJ-SECRET-MARKER` 的命中不能替代供应商规则通过。日志与证据只记录 OID/摘要，不输出原始字符串。
+7 类供应商规则按 D01 配方人工构造为 10 种形状（OpenAI 另含 proj/svcacct/admin），每种含正例、环境占位负例、缺前缀或 BEGIN 定界负例、短负例、原样正例加 ignore，共 50 条。新增样例用 `source_case_id` 关联原正例，ignore 正例复用完全相同的 token blob；负例只预期对应 rule 不命中。私钥短负例保留 BEGIN/END，缩短整个匹配跨度；仅把正文改为 63 字符仍可能被上游宽松正则匹配，不能当作正确负例。
+
+ignore 样例中的 `.gitignore` 指向同一文件，`.gitleaksignore` 使用固定版本支持的全局 `file:rule:line` 指纹（不是无效的 `*`），`.gitleaks.toml` 使用 `[[allowlists]]`。消费者仍须强制平台规则并排除仓库配置的影响，不能把“无效 ignore 没有效果”当作绕过测试成功。
+
+[native-rule-shapes.json](native-rule-shapes.json) 保存 D01 固定 Gitleaks 源码的 7 条正则与熵阈值，用于离线核对样例字节；来源 commit/blob/URL 在文件中，MIT 通知保留于 [native-rule-shapes.LICENSE](native-rule-shapes.LICENSE)。单元测试还验证只认前缀、信任仓库 ignore 的故障替身会被新样例揭露。此文件是样例形状参考，不是生产 profile，也没有实现 Gitleaks 的解析、allowlist、执行或覆盖语义。
+
+私钥正文不可解析，未生成可用私钥，其余字符串均无账户绑定且从未联网验证。`candidate_native_rule_match` 是待实扫预期；原生规则、熵阈值及上游 allowlist 的实际效果仍由 D08 在固定 profile 下验收。测试标记 `LJ-SECRET-MARKER` 的命中不能替代供应商规则通过。日志与证据只记录 OID/摘要，不输出原始字符串。
 
 SCA 输入只按文本解析，包含精确版本、npm v2 传递依赖/v3、修复/移除、同名私有源、缺来源、未知 v1、范围依赖、远程 include 与 PyPI 名称规范化。不存在可安装的测试包；名字/registry URL 都是数据，**不得请求、下载或安装**。D01 的 requirements 正例仅一条人造包，不能证明真实传递依赖完整；D05 必须单独校验目标环境和完整性声明。两个情报记录为项目自造简化格式，不声称符合完整 OSV 数据规范；后续适配由 D05 负责，不能将漏洞条目冒作恶意包识别。
 
@@ -56,4 +62,4 @@ git diff --check
 git diff --cached --check
 ```
 
-检查包含 handoff 完整 Schema、本任务文档链接与格式、固定清单/目录、前序交接及十条报告结构正反例，不证明真实身份/授权、时效控制、扫描或运行隔离。实际证据见 [T-D03 验证记录](../../../docs/acceptance/evidence/T-D03/verification.md)，交接见 [handoff.json](../../../docs/planning/ai-handoffs/T-D03/handoff.json)。最终非作者评审尚待取得；不得以生成、测试或推送代替 Done。
+检查包含 handoff 完整 Schema、本任务文档链接与格式、固定清单/目录、前序交接及十条报告结构正反例，不证明真实身份/授权、时效控制、扫描或运行隔离。实际证据见 [T-D03 验证记录](../../../docs/acceptance/evidence/T-D03/verification.md)，交接见 [handoff.json](../../../docs/planning/ai-handoffs/T-D03/handoff.json)。2026-11-09 用户授权本任务修复、复验、结项、合并与清理，范围记录见 [user-confirmation.md](../../../docs/acceptance/evidence/T-D03/user-confirmation.md)；B/C 具名人工意见仍未取得。Done 只接受本任务输入准备与本地验证，不宣称下游真实扫描或平台安全验收通过。

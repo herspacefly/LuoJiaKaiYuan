@@ -1,26 +1,23 @@
 # T-D03 本地验证记录
 
-日期：2026-11-08（Asia/Shanghai）。执行者：D 角色 Codex，GitHub 认证身份 `JJLR7`；非作者评审者待安排。功能映射：AC-PUSH/SCAN/SUPPLY/GATE/ISO/PLATFORM 的**输入准备**，场景详见样例 CATALOG，不代表这些验收已经通过。
+日期：2026-11-09（Asia/Shanghai）。原作者 JJLR7；本轮由 Codex 依用户授权修复、复验和合并，GitHub 认证身份 `herspacefly`。功能映射：AC-PUSH/SCAN/SUPPLY/GATE/ISO/PLATFORM 的**输入准备**，不是这些能力的真实验收。
 
-环境：本项目独立工作副本、Python 3.12.3、Git 2.43.0；文档 Schema 检查复用已有 jsonschema 4.10.3。未安装扫描器、未启容器/服务、无 Runner/模型镜像，未调用商业 API 或外部情报；未读取平台凭据。生成/测试只使用本项目受审 D01 文本和本次自建数据。
+环境：独立 D03 worktree、Python 3.12.3、Git 2.43.0、已有 jsonschema 4.10.3。主工作区 B02 的未提交改动保持原状。未安装扫描器、启服务/容器、执行样例或调用模型/外部情报。
 
-开发基线 `bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b`，A05 PR #11 已合入，D01 PR #7/#8 已合入；C01 PR #6 的 `c01-contract-v1-draft.1` 只用于报告结构。被验证实现 SHA 在 [handoff.json](../../../planning/ai-handoffs/T-D03/handoff.json) 的 source_commit 中关联；首次运行时为该基线上的未提交工作区，静态报告保存本任务代码/清单输入 SHA-256，后续记录提交不要求包含自身 SHA。
+开发基线 `bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b`，A05 #11、D01 #7/#8、C01 #6 已合入。修订源码 `0cb9437f0c496c7a72b97f57de32e90766cec02e`；后续交接与报告提交不改变被验证实现。静态报告记录代码、清单、授权与交接输入 SHA-256，排除报告本身以避免递归。
 
-| 类型 | 精确命令 / 操作 | 预期 | 实际结果 |
-| --- | --- | --- | --- |
-| 本地单元与数据完整性 | `python3 -m unittest discover -s tests/fixtures/luojia_safe -p 'test_*.py' -v` | 全部通过，故意篡改/覆盖/特殊节点返回失败 | PASS，17 tests；见 unit-output.txt |
-| CLI 本地路径 | 上述 `test_cli_success_and_existing_output_failure` 调用 `generate.py generate <临时新目录>` 和 `generate.py verify <该目录>` | 成功退出0；重复生成到已有目录及篡改 manifest 后 verify 退出非0 | PASS；输出不含样例原文，真实扫描/探针标 NOT_RUN |
-| Git 真实对象检查 | 上述 `test_actual_git_objects_and_strict_fsck` 经隔离环境执行 `git --no-replace-objects --git-dir <临时bare库> -c core.hooksPath=/dev/null fsck --strict --no-reflogs`，以及逐对象 `cat-file -t/-s` | 164 个对象有效；OID、SHA-256、字节数可核对 | PASS；未运行 hook/filter 或样例代码 |
-| 大小边界 | 单元中读取实际 blob 大小并流式解压核对摘要 | 104857599 / 104857600 / 104857601 字节；大文件删除后的父提交仍可达 | PASS；大小门禁预期未在平台执行 |
-| 文档/Schema | `python3 tests/fixtures/luojia_safe/check.py --report docs/acceptance/evidence/T-D03/static-report.json` | 完整 handoff Schema、前序交接、固定清单、十条报告结构及本任务文档链接通过 | 结果见 static-report.json；不是授权/语义门禁实现 |
-| Git 差异 | `git diff --check` 与 `git diff --cached --check` | 无空白格式错误；只纳入本任务路径 | 提交前运行，结果见进度记录 |
-| 真实扫描、平台接收/合并、CI/隔离执行 | 未运行 | B04 及相关任务门禁通过后才执行 | NOT_RUN |
-| 非作者评审 | 未取得 | C/B 相应领域审阅固定源 SHA 和逐例预期，A 协调 | NOT_RUN；不标 Done |
+| 类型 | 精确命令 / 操作 | 实际结果与边界 |
+| --- | --- | --- |
+| 缺陷回归 RED | `PYTHONPATH=tests/fixtures/luojia_safe python3 -m unittest test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive test_generate.FixtureTests.test_short_native_negative_exposes_prefix_only_detector test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant -v`；在旧生成器配新增测试时运行 | exit 1，43 个缺项失败；[regression-red.txt](regression-red.txt) 保留修复前证据，不是当前失败 |
+| 当前完整单元 | `python3 -m unittest discover -s tests/fixtures/luojia_safe -p 'test_*.py' -v` | PASS，31 tests，18.970s；[unit-output.txt](unit-output.txt)；其中21项数据/生成器回归、10项结项状态反例 |
+| Git 对象/CLI | 上述单元调用隔离环境的 `git --no-replace-objects --git-dir <临时bare库> -c core.hooksPath=/dev/null fsck --strict --no-reflogs`，逐对象 `cat-file -t/-s`，以及 `generate.py generate/verify` | 250 个有效对象，OID/摘要/大小、确定性、篡改/额外文件/symlink/FIFO拒绝通过；已有目录不覆盖；不执行 hook/filter/样例 |
+| 原生形状/故障替身 | `test_native_fixture_bytes_match_pinned_rule_shapes_only` 和两项故障替身回归 | 50 条原生样本的固定正则/熵形状检查通过；只认前缀、信任仓库ignore的故障替身被新样本揭露；不是 Gitleaks 实扫 |
+| 大小边界 | 单元流式核对真实 blob 与历史可达性 | 104857599 / 104857600 / 104857601 字节；删除后仍可达；不是平台拒收验收 |
+| 文档/Schema | `python3 tests/fixtures/luojia_safe/check.py --report docs/acceptance/evidence/T-D03/static-report.json` | 结果见 [static-report.json](static-report.json)：完整 handoff、授权范围、固定清单、前序、链接及10条报告结构正反例；2条矛盾报告按预期无效 |
+| Git 差异 | `git diff --check`、`git diff --cached --check` 及暂存范围/凭据形状审阅 | 提交前运行；只含D03实现与必要结项文档，无生成大对象或真实凭据 |
+| 真实扫描/平台/CI/隔离执行/动态探针 | 未运行 | NOT_RUN；由下游在 B04 和相应门禁通过后执行 |
+| B/C 具名人工评审 | 未取得 | NOT_RUN；本次按 [用户专项授权](user-confirmation.md) 结项，不伪造批准 |
 
-17 项检查验证两次生成清单一致、D01 原对象字节与 JS/TS 扩展、真实历史/tag 可达性、多ref/删除/旧OID数据、SCA 来源/固定版本替身、报告对照/伪造/缺失/过期输入、路径/归档仅按数据读取、覆盖已有目录拒绝、篡改对象/ref/manifest/额外hook文件拒绝、文件系统 symlink/FIFO 拒绝、宿主 Git 环境不影响检查与 CLI 正负路径。它们没有启动任何真实扫描/门禁，测试中“拒绝”指生成器/校验器拒绝坏产物，不指 Gitea 已拒收。
+输入总计：89 个样例、91 个 refs、250 个去重对象、9 组接收事务、19 条报告/状态/情报输入、11 条路径字符串。原59个样例中，仅 `ignore-attempt` 的提交因修正无效忽略配置而变化；D01三提交/20blob与原native正负例OID保持。新增30条分别补足10种原生形状的缺前缀/定界、长度不足、完全相同token加有效ignore配置。
 
-预期输入总计：59 个仓库样例、61 个 refs、164 个去重对象、9 组接收事务、19 条报告/状态/情报输入、11 条路径字符串。原生 secret 匹配候选、报告语义/ACL、事务原子拒收、隔离和情报新鲜度的真实实现均仍需下游验证；Schema 合法不能证明可信，故意保留矛盾的两个报告应被 Schema 拒绝。
-
-数据清理：自动生成的 bare 库、100 MiB 对象和 CLI 负例输出仅位于本次 `TemporaryDirectory` 中，测试退出自动清理；保留此目录下的脱敏结果及源码固定清单。未删除任何真实数据、他人文件或远端分支。
-
-最终判定：本地输入准备可供开发/评审；最终验收待非作者评审。B04 缺失不妨碍本任务生成/校验，但任何后续执行探针/扫描必须先通过该门禁。A05 的既有结项授权不扩展为本任务自审自批。
+[review.md](review.md) 记录原问题、修复和源码复核。实际门禁、来源授权、时效控制、覆盖范围和原子拒收仍由下游验证。自动临时bare库由 TemporaryDirectory 清理，正式清单、测试、日志和交接保留。D03结项只接受输入准备与本地验证。
