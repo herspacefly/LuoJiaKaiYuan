@@ -1,0 +1,15 @@
+--- a/README.md
++++ b/README.md
+@@ -5 +5 @@
+-**当前阶段：W1 文档与设计，已有基础文档；仓库尚无应用源码、Compose、运行依赖锁文件或业务测试套件。** 目录中的服务说明不是可运行应用。A05 已完成文档复核，PR #11 已合入；后续按执行矩阵的实际技术条件推进，本次未启动服务或调用模型。
++**当前阶段：W1 文档已交付，T-B02 已交受控核心配置及本地检查，尚未部署。** [平台配置与镜像锁](infra/platform/README.md)已存在；Engine 补丁、真实 Gitea/PG 持久化、SSH 正向验证、正式采用及独立评审未完成。A05 已完成文档复核，PR #11 已合入；按执行矩阵推进，不开放未验证写入口。
+--- a/infra/README.md
++++ b/infra/README.md
+@@ -3 +3 @@
+-当前无 Compose、运行配置、数据卷或已部署服务。目录按 [系统架构](../docs/architecture/system.md) 在后续任务中扩展：
++T-B02 已提交 [受控平台 Compose、镜像锁和维护入口](platform/README.md)，未启动平台容器；真实部署仍受 Engine 补丁等条件阻塞，未开放用户写入。目录按 [系统架构](../docs/architecture/system.md) 分工：
+--- a/docs/planning/ai-prompts/README.md
++++ b/docs/planning/ai-prompts/README.md
+@@ -7 +7 @@
+-2026-11-08 状态核对：B01 的 W1 文档已合入 PR #5；C01 已获用户确认 W1 文档 Done并合入 PR #6，见[C01交接](../ai-handoffs/T-C01/handoff.json)；D01 设计已合入 PR #7，用户确认 W1 Done，见[D01 交接](../ai-handoffs/T-D01/handoff.json)及[确认记录](../../acceptance/evidence/T-D01/user-confirmation.md)。A03 W1候选文档已获负责人接受结项并合入 PR #9，见[A03交接](../ai-handoffs/T-A03/handoff.json)；A05 文档复核已完成，排期及额外确认要求已取消，PR #11 已合入。后续按[执行矩阵](../task-execution.md)推进，B02 不因 B01 Done 自动开始。当前仍无应用源码、Compose、运行依赖锁或业务测试；版本采用、基础契约、资源及各成员本机条件仍需按对应任务核对。
++2026-11-08 状态核对：B01 的 W1 文档已合入 PR #5；C01 已获用户确认 W1 文档 Done并合入 PR #6，见[C01交接](../ai-handoffs/T-C01/handoff.json)；D01 设计已合入 PR #7，用户确认 W1 Done，见[D01 交接](../ai-handoffs/T-D01/handoff.json)及[确认记录](../../acceptance/evidence/T-D01/user-confirmation.md)。A03 W1候选文档已获负责人接受结项并合入 PR #9，见[A03交接](../ai-handoffs/T-A03/handoff.json)；A05 文档复核已完成，排期及额外确认要求已取消，PR #11 已合入。后续按[执行矩阵](../task-execution.md)推进，B02 不因 B01 Done 自动开始。T-B02 的 [受控配置、镜像锁与本地检查](../../../infra/platform/README.md)已提交；真实 Gitea/PG 部署与 SSH 正向验收尚未完成，正式采用、基础契约、资源及各成员本机条件仍按任务核对。

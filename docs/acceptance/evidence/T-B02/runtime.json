@@ -1,0 +1,11 @@
+{
+  "kind": "deployment",
+  "result": "BLOCKED",
+  "checks": [],
+  "limitations": [
+    "SSH intentionally disabled; authenticated Git SSH success NOT_RUN",
+    "No scanner/CI/isolation/recovery acceptance or human independent review",
+    "Tests only own synthetic rows/files; not a B06 backup/blank restore test"
+  ],
+  "reason": "Engine below candidate security patch 29.9.3; upgrade existing Desktop/Engine then retry"
+}

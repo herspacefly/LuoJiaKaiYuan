@@ -1,0 +1,12 @@
+{
+  "caddy_native": {
+    "version": "2.11.9",
+    "platform": "linux/amd64",
+    "asset_url": "https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_linux_amd64.tar.gz",
+    "checksum_url": "https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_checksums.txt",
+    "archive_sha512": "0e85544340290a16ce4bfb76fe7d65e9de1bf3a6e67f5ccfff30b30d27ea4c73e078077b7bf3e58ae60b6b12e44327705287059c775bca5782e8ee85ea7edd75",
+    "binary_sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf",
+    "purpose": "Caddy syntax and local synthetic upstream tests only; no Gitea deployment",
+    "signature_verification": "NOT_RUN"
+  }
+}

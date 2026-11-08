@@ -1,0 +1,554 @@
+#!/usr/bin/env python3
+"""T-B02 unit/protocol-double checks using trusted synthetic input only.
+
+No test starts Docker, executes repository content, or contacts a service.
+Run from the repository root: python3 -m unittest discover -s infra/platform -p 'test_*.py' -v
+"""
+import base64
+import contextlib
+import copy
+import hashlib
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import stat
+import subprocess
+import tempfile
+import tarfile
+import unittest
+from unittest import mock
+
+SPEC = importlib.util.spec_from_file_location('b02_platform', Path(__file__).with_name('manage.py'))
+platform = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(platform)
+
+
+def candidate_lock():
+    # Synthetic manifests are never used to start or pull images.
+    return {'images': {
+        'gitea': {'repository': 'docker.gitea.com/gitea', 'platform_digest': 'sha256:' + '1' * 64},
+        'postgres': {'repository': 'docker.io/library/postgres', 'platform_digest': 'sha256:' + '2' * 64},
+        'caddy': {'repository': 'docker.io/library/caddy', 'platform_digest': 'sha256:' + '3' * 64},
+    }}
+
+
+def safe_model(root, local):
+    refs = platform.image_refs(candidate_lock())
+    services = {name: {'image': refs[name], 'platform': 'linux/amd64',
+                       'healthcheck': {'test': ['CMD', 'trusted-probe']},
+                       'networks': {'data': {}} if name == 'postgres' else {'frontend': {}},
+                       'volumes': []}
+                for name in refs}
+    services['gitea']['networks']['data'] = {}
+    services['gitea']['volumes'].append({'type': 'bind', 'source': str(local / 'app.ini'),
+                                       'target': '/etc/gitea/app.ini', 'read_only': True})
+    services['caddy']['ports'] = [{'host_ip': '127.0.0.1', 'published': '8443', 'target': 8443}]
+    services['postgres']['environment'] = {'POSTGRES_PASSWORD_FILE': '/run/secrets/postgres_admin_password'}
+    return {'services': services, 'networks': {'data': {'internal': True}, 'frontend': {}},
+            'secrets': {'postgres_admin_password': {'file': str(local / 'secrets/postgres_admin_password')}}}
+
+
+class IsolatedLocalTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix='b02-unit-')
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.local = self.root / '.local'
+        self.root_patch = mock.patch.multiple(platform, ROOT=self.root, LOCAL=self.local)
+        self.root_patch.start()
+        self.addCleanup(self.root_patch.stop)
+
+    def initialize(self):
+        (self.root / 'images.lock.json').write_text(json.dumps(candidate_lock()))
+        (self.root / 'gitea.app.ini').write_text(
+            '[database]\nPASSWD=__GITEA_DB_PASSWORD__\n'
+            '[oauth2]\nJWT_SECRET=__OAUTH2_JWT_SECRET__\n')
+        output = io.StringIO()
+        with mock.patch.object(platform.os, 'getuid', return_value=1000), contextlib.redirect_stdout(output):
+            platform.init()
+        return output.getvalue()
+
+    def test_init_creates_independent_private_credentials_without_output(self):
+        output = self.initialize()
+        values = [(self.local / 'secrets' / name).read_text().strip() for name in platform.SECRET_NAMES]
+        self.assertEqual(len(values), len(set(values)))
+        for value in values:
+            self.assertGreaterEqual(len(value), 43)
+            self.assertNotIn(value, output)
+        for directory in (self.local, self.local / 'secrets'):
+            self.assertEqual(stat.S_IMODE(directory.stat().st_mode), 0o700)
+        for file in (self.local / 'app.ini', self.local / 'platform.env',
+                     *(self.local / 'secrets' / name for name in platform.SECRET_NAMES)):
+            self.assertEqual(stat.S_IMODE(file.stat().st_mode), 0o600)
+
+    def test_oauth_jwt_secret_is_unpadded_base64url_for_32_bytes(self):
+        self.initialize()
+        value = (self.local / 'secrets/oauth2_jwt_secret').read_text().strip()
+        self.assertNotIn('=', value)
+        decoded = base64.urlsafe_b64decode(value + '=' * (-len(value) % 4))
+        self.assertEqual(len(decoded), 32)
+
+    def test_repeated_init_refuses_and_preserves_every_existing_byte(self):
+        self.initialize()
+        before = {p.relative_to(self.local): p.read_bytes() for p in self.local.rglob('*') if p.is_file()}
+        with mock.patch.object(platform.os, 'getuid', return_value=1000), self.assertRaises(platform.Refused):
+            platform.init()
+        self.assertEqual(before, {p.relative_to(self.local): p.read_bytes()
+                                  for p in self.local.rglob('*') if p.is_file()})
+
+    def test_init_refuses_unresolved_manifest_before_creating_secret_directory(self):
+        lock = candidate_lock()
+        lock['images']['gitea']['platform_digest'] = None
+        (self.root / 'images.lock.json').write_text(json.dumps(lock))
+        with mock.patch.object(platform.os, 'getuid', return_value=1000), self.assertRaises(platform.Refused):
+            platform.init()
+        self.assertFalse(self.local.exists())
+
+    def test_init_refuses_other_uid_without_creating_files(self):
+        with mock.patch.object(platform.os, 'getuid', return_value=2000), self.assertRaises(platform.Refused):
+            platform.init()
+        self.assertFalse(self.local.exists())
+
+    def test_private_file_will_not_follow_symlink_or_overwrite_credentials(self):
+        target = self.root / 'original'
+        target.write_text('existing-value')
+        link = self.root / 'link'
+        link.symlink_to(target)
+        with self.assertRaises(FileExistsError):
+            platform.private_file(link, 'replacement')
+        self.assertEqual(target.read_text(), 'existing-value')
+
+    def test_secure_path_accepts_owner_private_file_but_rejects_world_readable_and_symlink(self):
+        target = self.root / 'secret'
+        platform.private_file(target, 'unit-only')
+        platform.secure_path(target)
+        target.chmod(0o644)
+        with self.assertRaises(platform.Refused):
+            platform.secure_path(target)
+        target.chmod(0o600)
+        link = self.root / 'link'
+        link.symlink_to(target)
+        with self.assertRaises(platform.Refused):
+            platform.secure_path(link)
+
+    def test_settings_rejects_disagreeing_app_and_database_password(self):
+        self.initialize()
+        (self.local / 'app.ini').write_text('[database]\nPASSWD=synthetic-mismatch\n')
+        with self.assertRaises(platform.Refused):
+            platform.settings()
+
+    def test_settings_rejects_oauth_secret_with_wrong_decoded_length(self):
+        self.initialize()
+        (self.local / 'secrets/oauth2_jwt_secret').write_text('a' * 64 + '\n')
+        with self.assertRaises(platform.Refused):
+            platform.settings()
+
+    def test_image_lock_rejects_unreviewed_repository_even_with_valid_digest(self):
+        lock = candidate_lock()
+        lock['images']['gitea']['repository'] = 'unreviewed.invalid/gitea'
+        with self.assertRaises(platform.Refused):
+            platform.image_refs(lock)
+
+    def test_settings_rejects_local_image_drift(self):
+        self.initialize()
+        path = self.local / 'platform.env'
+        path.write_text(path.read_text().replace('sha256:' + '1' * 64, 'sha256:' + '9' * 64))
+        with self.assertRaises(platform.Refused):
+            platform.settings()
+
+    def test_model_allows_only_the_closed_local_platform(self):
+        platform.validate_model(safe_model(self.root, self.local), platform.image_refs(candidate_lock()))
+
+    def test_model_rejects_exposure_privilege_and_trust_boundary_regressions(self):
+        model = safe_model(self.root, self.local)
+        mutations = {
+            'published database': lambda m: m['services']['postgres'].update(ports=[{'published': '5432'}]),
+            'direct Gitea port': lambda m: m['services']['gitea'].update(ports=[{'published': '3000'}]),
+            'public proxy': lambda m: m['services']['caddy']['ports'][0].update(host_ip='0.0.0.0'),
+            'extra proxy port': lambda m: m['services']['caddy']['ports'].append({'published': '2019'}),
+            'host Docker socket': lambda m: m['services']['gitea']['volumes'].append(
+                {'type': 'bind', 'source': '/var/run/docker.sock', 'target': '/var/run/docker.sock', 'read_only': True}),
+            'writable config': lambda m: m['services']['gitea']['volumes'][0].update(read_only=False),
+            'privileged container': lambda m: m['services']['gitea'].update(privileged=True),
+            'host networking': lambda m: m['services']['gitea'].update(network_mode='host'),
+            'host PID namespace': lambda m: m['services']['gitea'].update(pid='host'),
+            'added capability': lambda m: m['services']['gitea'].update(cap_add=['SYS_ADMIN']),
+            'image drift': lambda m: m['services']['gitea'].update(image='gitea:latest'),
+            'architecture drift': lambda m: m['services']['gitea'].update(platform='linux/arm64'),
+            'disabled healthcheck': lambda m: m['services']['postgres']['healthcheck'].update(disable=True),
+            'proxy on database network': lambda m: m['services']['caddy']['networks'].update(data={}),
+            'public database network': lambda m: m['networks']['data'].update(internal=False),
+            'secret outside ignored directory': lambda m: m['secrets']['postgres_admin_password'].update(file='/tmp/password'),
+            'plaintext environment secret': lambda m: m['services']['postgres']['environment'].update(POSTGRES_PASSWORD='synthetic-unit-only'),
+            'extra runner service': lambda m: m['services'].update(runner=copy.deepcopy(m['services']['gitea'])),
+        }
+        for name, mutate in mutations.items():
+            with self.subTest(name=name):
+                changed = copy.deepcopy(model)
+                mutate(changed)
+                with self.assertRaises(platform.Refused):
+                    platform.validate_model(changed, platform.image_refs(candidate_lock()))
+
+    def test_image_lock_rejects_tag_only_or_malformed_digest(self):
+        for digest in (None, 'latest', 'sha256:' + '0' * 63, 'sha256:' + 'z' * 64):
+            with self.subTest(digest=digest):
+                lock = candidate_lock()
+                lock['images']['postgres']['platform_digest'] = digest
+                with self.assertRaises(platform.Refused):
+                    platform.image_refs(lock)
+
+
+class OperatorFailureTest(unittest.TestCase):
+    def engine_result(self, version='29.9.3', os_name='linux', arch='amd64', code=0):
+        return subprocess.CompletedProcess(['docker'], code,
+                                           json.dumps({'Version': version, 'Os': os_name, 'Arch': arch}), '')
+
+    def test_required_patched_engine_accepted(self):
+        with mock.patch.object(platform, 'run', return_value=self.engine_result()):
+            platform.require_engine()
+
+    def test_outdated_unavailable_or_wrong_platform_engine_refused(self):
+        for result in (self.engine_result(version='29.9.2'), self.engine_result(os_name='windows'),
+                       self.engine_result(arch='arm64'), self.engine_result(code=1),
+                       subprocess.CompletedProcess(['docker'], 0, '', '')):
+            with self.subTest(result=result):
+                with mock.patch.object(platform, 'run', return_value=result), self.assertRaises(platform.Refused):
+                    platform.require_engine()
+
+    def test_up_cannot_reach_compose_mutation_when_engine_is_outdated(self):
+        stderr = io.StringIO()
+        with mock.patch.object(platform, 'check'), \
+             mock.patch.object(platform, 'run', return_value=self.engine_result(version='29.9.2')), \
+             mock.patch.object(platform, 'successful') as mutation, contextlib.redirect_stderr(stderr):
+            self.assertEqual(platform.main(['up']), 1)
+        mutation.assert_not_called()
+        self.assertIn('BLOCKED', stderr.getvalue())
+
+    def test_failed_compose_does_not_echo_secret_bearing_tool_output(self):
+        sentinel = 'unit-only-secret-sentinel'
+        failed = subprocess.CompletedProcess(['docker'], 1, sentinel, sentinel)
+        stderr = io.StringIO()
+        with mock.patch.object(platform, 'compose', return_value=failed), contextlib.redirect_stderr(stderr):
+            self.assertEqual(platform.main(['stop']), 1)
+        self.assertNotIn(sentinel, stderr.getvalue())
+        self.assertIn('BLOCKED', stderr.getvalue())
+
+    def test_configuration_errors_are_redacted_at_operator_boundary(self):
+        sentinel = 'unit-only-secret-sentinel'
+        for error in (ValueError(sentinel), OSError(sentinel),
+                      platform.configparser.Error(sentinel)):
+            with self.subTest(error=type(error).__name__):
+                stderr = io.StringIO()
+                with mock.patch.object(platform, 'compose', side_effect=error), contextlib.redirect_stderr(stderr):
+                    self.assertEqual(platform.main(['stop']), 1)
+                self.assertNotIn(sentinel, stderr.getvalue())
+                self.assertIn('BLOCKED', stderr.getvalue())
+
+    def test_run_reports_missing_tool_without_echoing_command_arguments(self):
+        sentinel = 'unit-only-secret-sentinel'
+        with mock.patch.object(platform.subprocess, 'run', side_effect=FileNotFoundError(sentinel)):
+            with self.assertRaises(platform.Refused) as result:
+                platform.run(['docker', sentinel])
+        self.assertNotIn(sentinel, str(result.exception))
+
+
+RUNTIME_SPEC = importlib.util.spec_from_file_location('b02_runtime', Path(__file__).with_name('verify_runtime.py'))
+runtime = importlib.util.module_from_spec(RUNTIME_SPEC)
+RUNTIME_SPEC.loader.exec_module(runtime)
+
+
+class RuntimeProtocolDoubleTest(unittest.TestCase):
+    """Operator-authored probe protocol only; no claim of actual DB/TLS/persistence."""
+
+    def test_probe_configuration_parse_error_returns_redacted_json(self):
+        sentinel = 'unit-only-secret-sentinel'
+        failure = platform.configparser.ParsingError('unit-only-app.ini')
+        failure.append(1, 'PASSWD = ' + sentinel)
+        output = io.StringIO()
+        with mock.patch.object(runtime.operator, 'require_engine'), \
+             mock.patch.object(runtime.operator, 'verify', side_effect=failure), contextlib.redirect_stdout(output):
+            self.assertEqual(runtime.main(), 1)
+        self.assertNotIn(sentinel, output.getvalue())
+        report = json.loads(output.getvalue())
+        self.assertEqual(report['result'], 'BLOCKED')
+        self.assertIn('ParsingError', report['reason'])
+
+    def test_db_rejects_unrecognized_identity_without_executing(self):
+        with mock.patch.object(runtime.operator, 'compose') as compose:
+            for role, database in (('admin-from-input', 'gitea'), ('gitea', 'another-project')):
+                with self.subTest(role=role, database=database), self.assertRaises(runtime.operator.Refused):
+                    runtime.db('SELECT 1;', role, database)
+            compose.assert_not_called()
+
+    def test_db_probe_sends_sql_on_stdin_and_uses_service_secret_file(self):
+        sql = 'SELECT current_user;'
+        result = subprocess.CompletedProcess(['docker'], 0, 'integration\n', '')
+        with mock.patch.object(runtime.operator, 'compose', return_value=result) as compose:
+            self.assertEqual(runtime.db(sql, 'integration', 'integration'), 'integration')
+        args, kwargs = compose.call_args
+        self.assertEqual(kwargs['input'], sql)
+        self.assertNotIn(sql, args[0])
+        self.assertIn('/run/secrets/integration_db_password', args[0][-1])
+        self.assertNotIn('/run/secrets/postgres_admin_password', args[0][-1])
+
+    def test_db_probe_failure_does_not_reveal_stdout_or_credentials(self):
+        sentinel = 'unit-only-db-secret'
+        result = subprocess.CompletedProcess(['docker'], 1, sentinel, sentinel)
+        with mock.patch.object(runtime.operator, 'compose', return_value=result):
+            with self.assertRaises(runtime.operator.Refused) as failure:
+                runtime.db('SELECT 1;', 'integration', 'integration')
+        self.assertNotIn(sentinel, str(failure.exception))
+
+    def exercise_probe(self, *, restart_failure=False, cleanup_failure=False,
+                       db_write_transport_failure=False, file_write_transport_failure=False):
+        marker = 'b02_' + 'a' * 24
+        sql_calls = []
+        compose_calls = []
+
+        def db_double(sql, role='postgres', database='postgres', expect=True):
+            sql_calls.append((sql, role, database, expect))
+            if 'FROM pg_roles' in sql:
+                return 'gitea:false:false:false\nintegration:false:false:false'
+            if sql == 'SELECT current_user;':
+                return role
+            if 'CREATE TABLE ' in sql and db_write_transport_failure:
+                raise runtime.operator.Refused('synthetic DB response lost after write')
+            if sql.startswith('SELECT value FROM '):
+                return marker
+            return ''
+
+        def compose_double(args, **kwargs):
+            compose_calls.append(args)
+            if 'printf %s' in str(args) and file_write_transport_failure:
+                raise runtime.operator.Refused('synthetic file response lost after write')
+            if 'deliberately_wrong' in str(args):
+                return subprocess.CompletedProcess(args, 1, '', '')
+            if 'rm' in args and cleanup_failure:
+                return subprocess.CompletedProcess(args, 1, '', '')
+            return subprocess.CompletedProcess(args, 0, marker if 'cat' in args else '', '')
+
+        def lifecycle_double(args, **kwargs):
+            if restart_failure and args[0] == 'up':
+                raise runtime.operator.Refused('synthetic restart failure')
+
+        output = io.StringIO()
+        with mock.patch.object(runtime.secrets, 'token_hex', return_value='a' * 24), \
+             mock.patch.object(runtime.operator, 'require_engine'), \
+             mock.patch.object(runtime.operator, 'verify'), \
+             mock.patch.object(runtime.operator, 'compose', side_effect=compose_double), \
+             mock.patch.object(runtime.operator, 'successful', side_effect=lifecycle_double), \
+             mock.patch.object(runtime, 'db', side_effect=db_double), contextlib.redirect_stdout(output):
+            code = runtime.main()
+        return code, json.loads(output.getvalue()), sql_calls, compose_calls, marker
+
+    def test_probe_protocol_success_removes_only_its_own_synthetic_markers(self):
+        code, report, sql_calls, compose_calls, marker = self.exercise_probe()
+        self.assertEqual(code, 0)
+        self.assertEqual(report['result'], 'PASS')
+        self.assertIn(('DROP TABLE IF EXISTS ' + marker + ';', 'integration', 'integration', True), sql_calls)
+        self.assertIn(['exec', '-T', 'gitea', 'rm', '-f', '/var/lib/gitea/' + marker], compose_calls)
+        self.assertTrue(any('SSH' in limitation and 'NOT_RUN' in limitation for limitation in report['limitations']))
+
+    def test_probe_protocol_restart_failure_still_cleans_both_own_markers(self):
+        code, report, sql_calls, compose_calls, marker = self.exercise_probe(restart_failure=True)
+        self.assertEqual(code, 1)
+        self.assertNotEqual(report['result'], 'PASS')
+        self.assertIn(('DROP TABLE IF EXISTS ' + marker + ';', 'integration', 'integration', True), sql_calls)
+        self.assertIn(['exec', '-T', 'gitea', 'rm', '-f', '/var/lib/gitea/' + marker], compose_calls)
+
+    def test_db_response_lost_after_write_still_attempts_own_table_cleanup(self):
+        code, report, sql_calls, compose_calls, marker = self.exercise_probe(db_write_transport_failure=True)
+        self.assertEqual(code, 1)
+        self.assertNotEqual(report['result'], 'PASS')
+        self.assertIn(('DROP TABLE IF EXISTS ' + marker + ';', 'integration', 'integration', True), sql_calls)
+        self.assertFalse(any('printf %s' in str(command) for command in compose_calls))
+
+    def test_file_response_lost_after_write_still_attempts_both_marker_cleanups(self):
+        code, report, sql_calls, compose_calls, marker = self.exercise_probe(file_write_transport_failure=True)
+        self.assertEqual(code, 1)
+        self.assertNotEqual(report['result'], 'PASS')
+        self.assertIn(('DROP TABLE IF EXISTS ' + marker + ';', 'integration', 'integration', True), sql_calls)
+        self.assertIn(['exec', '-T', 'gitea', 'rm', '-f', '/var/lib/gitea/' + marker], compose_calls)
+
+    def test_probe_protocol_cleanup_failure_cannot_report_pass(self):
+        code, report, _, _, marker = self.exercise_probe(cleanup_failure=True)
+        self.assertEqual(code, 1)
+        self.assertEqual(report['result'], 'FAIL')
+        self.assertEqual(report['cleanup_file'], '/var/lib/gitea/' + marker)
+
+
+IMAGE_SPEC = importlib.util.spec_from_file_location('b02_images', Path(__file__).with_name('check_images.py'))
+images = importlib.util.module_from_spec(IMAGE_SPEC)
+IMAGE_SPEC.loader.exec_module(images)
+
+
+class ImageManifestProtocolDoubleTest(unittest.TestCase):
+    """Official-registry response protocol; no actual registry or Docker calls."""
+
+    def fixture(self):
+        locked = {'tag': images.EXPECTED_TAGS['gitea'],
+                  'index_digest': 'sha256:' + '4' * 64,
+                  'platform_digest': 'sha256:' + '1' * 64}
+        manifest = {'digest': locked['index_digest'], 'manifests': [
+            {'platform': {'os': 'linux', 'architecture': 'amd64'}, 'digest': locked['platform_digest']}]}
+        return locked, manifest
+
+    def inspect_double(self, locked, manifest):
+        completed = subprocess.CompletedProcess(['docker'], 0, json.dumps(manifest), '')
+        with mock.patch.object(images.subprocess, 'run', return_value=completed):
+            return images.inspect(('gitea', locked))
+
+    def test_official_tag_index_and_unique_amd64_digest_match(self):
+        locked, manifest = self.fixture()
+        result = self.inspect_double(locked, manifest)
+        self.assertEqual(result['result'], 'PASS')
+        self.assertEqual(result['observed_index_digest'], locked['index_digest'])
+        self.assertEqual(result['observed_platform_digest'], locked['platform_digest'])
+
+    def test_manifest_drift_or_missing_ambiguous_architecture_never_passes(self):
+        locked, original = self.fixture()
+        variants = []
+        changed = copy.deepcopy(original)
+        changed['digest'] = 'sha256:' + '5' * 64
+        variants.append(('index drift', changed))
+        changed = copy.deepcopy(original)
+        changed['manifests'][0]['digest'] = 'sha256:' + '6' * 64
+        variants.append(('platform drift', changed))
+        changed = copy.deepcopy(original)
+        changed['manifests'][0]['platform']['architecture'] = 'arm64'
+        variants.append(('missing amd64', changed))
+        changed = copy.deepcopy(original)
+        changed['manifests'].append(copy.deepcopy(changed['manifests'][0]))
+        variants.append(('duplicate amd64', changed))
+        for name, manifest in variants:
+            with self.subTest(name=name):
+                result = self.inspect_double(locked, manifest)
+                self.assertEqual(result['result'], 'FAIL')
+        self.assertEqual(locked, self.fixture()[0], 'read-only inspector must preserve the input lock')
+
+    def test_unreviewed_tag_refused_before_running_a_command(self):
+        locked, _ = self.fixture()
+        locked['tag'] = 'unreviewed.invalid/gitea:latest'
+        with mock.patch.object(images.subprocess, 'run') as command:
+            result = images.inspect(('gitea', locked))
+        command.assert_not_called()
+        self.assertEqual(result['result'], 'FAIL')
+
+    def test_failed_registry_query_withholds_raw_tool_output(self):
+        sentinel = 'unit-only-registry-secret-sentinel'
+        locked, _ = self.fixture()
+        completed = subprocess.CompletedProcess(['docker'], 1, sentinel, sentinel)
+        with mock.patch.object(images.subprocess, 'run', return_value=completed):
+            result = images.inspect(('gitea', locked))
+        self.assertEqual(result['result'], 'FAIL')
+        self.assertNotIn(sentinel, json.dumps(result))
+
+
+PROXY_SPEC = importlib.util.spec_from_file_location('b02_proxy', Path(__file__).with_name('check_proxy.py'))
+proxy = importlib.util.module_from_spec(PROXY_SPEC)
+PROXY_SPEC.loader.exec_module(proxy)
+
+
+class NativeToolInstallUnitTest(unittest.TestCase):
+    """Tiny synthetic tar archives only; downloaded files are never executed."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix='b02-native-unit-')
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        (self.root / '.local').mkdir(mode=0o700)
+        root_patch = mock.patch.object(proxy, 'ROOT', self.root)
+        root_patch.start()
+        self.addCleanup(root_patch.stop)
+        self.binary = b'unit-only synthetic native binary; never execute'
+        self.tool = self.root / '.local/tools/caddy'
+
+    def archive(self, *, nonregular=False):
+        buffer = io.BytesIO()
+        with tarfile.open(fileobj=buffer, mode='w:gz') as bundle:
+            member = tarfile.TarInfo('caddy')
+            if nonregular:
+                member.type = tarfile.SYMTYPE
+                member.linkname = '/outside-target'
+                bundle.addfile(member)
+            else:
+                member.size = len(self.binary)
+                bundle.addfile(member, io.BytesIO(self.binary))
+        return buffer.getvalue()
+
+    def lock(self, archive):
+        return {'asset_url': 'https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_linux_amd64.tar.gz',
+                'archive_sha512': hashlib.sha512(archive).hexdigest(),
+                'binary_sha256': hashlib.sha256(self.binary).hexdigest()}
+
+    def test_wrong_archive_digest_refuses_without_writing_executable(self):
+        archive = self.archive()
+        lock = self.lock(archive)
+        lock['archive_sha512'] = '0' * 128
+        with mock.patch.object(proxy.urllib.request, 'urlopen', return_value=io.BytesIO(archive)):
+            with self.assertRaises(RuntimeError):
+                proxy.install_tool(lock)
+        self.assertFalse(self.tool.exists())
+
+    def test_wrong_extracted_binary_digest_refuses_without_writing_executable(self):
+        archive = self.archive()
+        lock = self.lock(archive)
+        lock['binary_sha256'] = '0' * 64
+        with mock.patch.object(proxy.urllib.request, 'urlopen', return_value=io.BytesIO(archive)):
+            with self.assertRaises(RuntimeError):
+                proxy.install_tool(lock)
+        self.assertFalse(self.tool.exists())
+
+    def test_archive_symlink_member_is_never_extracted(self):
+        archive = self.archive(nonregular=True)
+        with mock.patch.object(proxy.urllib.request, 'urlopen', return_value=io.BytesIO(archive)):
+            with self.assertRaises(RuntimeError):
+                proxy.install_tool(self.lock(archive))
+        self.assertFalse(self.tool.exists())
+
+    def test_symlink_tool_target_is_refused_before_download_and_preserves_original(self):
+        outside = self.root / 'outside'
+        outside.write_bytes(self.binary)
+        self.tool.parent.mkdir(mode=0o700)
+        self.tool.symlink_to(outside)
+        with mock.patch.object(proxy.urllib.request, 'urlopen') as download:
+            with self.assertRaises(RuntimeError):
+                proxy.install_tool(self.lock(self.archive()))
+        download.assert_not_called()
+        self.assertEqual(outside.read_bytes(), self.binary)
+        self.assertTrue(self.tool.is_symlink())
+
+    def test_symlink_tool_directory_is_refused_before_download(self):
+        outside = self.root / 'outside-directory'
+        outside.mkdir()
+        self.tool.parent.symlink_to(outside, target_is_directory=True)
+        with mock.patch.object(proxy.urllib.request, 'urlopen') as download:
+            with self.assertRaises(RuntimeError):
+                proxy.install_tool(self.lock(self.archive()))
+        download.assert_not_called()
+        self.assertEqual(list(outside.iterdir()), [])
+
+    def test_matching_existing_binary_is_idempotent_without_network(self):
+        self.tool.parent.mkdir(mode=0o700)
+        self.tool.write_bytes(self.binary)
+        self.tool.chmod(0o700)
+        before = self.tool.stat().st_mtime_ns
+        with mock.patch.object(proxy.urllib.request, 'urlopen') as download:
+            proxy.install_tool(self.lock(self.archive()))
+        download.assert_not_called()
+        self.assertEqual(self.tool.read_bytes(), self.binary)
+        self.assertEqual(self.tool.stat().st_mtime_ns, before)
+
+    def test_matching_archive_installs_only_regular_binary_with_private_mode(self):
+        archive = self.archive()
+        with mock.patch.object(proxy.urllib.request, 'urlopen', return_value=io.BytesIO(archive)):
+            proxy.install_tool(self.lock(archive))
+        self.assertEqual(self.tool.read_bytes(), self.binary)
+        self.assertEqual(stat.S_IMODE(self.tool.stat().st_mode), 0o700)
+        self.assertEqual([p.name for p in self.tool.parent.iterdir()], ['caddy'])
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,39 @@
+{
+  "kind": "empty_project_operator_commands",
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "infra/platform/manage.py",
+        "stop"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: compose stop\n",
+      "stderr": "",
+      "interpretation": "Command exercised against empty task-owned Compose project; no real service lifecycle acceptance"
+    },
+    {
+      "command": [
+        "python3",
+        "infra/platform/manage.py",
+        "down"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: compose down\n",
+      "stderr": "",
+      "interpretation": "Command exercised against empty task-owned Compose project; no real service lifecycle acceptance"
+    },
+    {
+      "command": [
+        "python3",
+        "infra/platform/manage.py",
+        "status"
+      ],
+      "exit_code": 0,
+      "stdout": "\n",
+      "stderr": "",
+      "interpretation": "Command exercised against empty task-owned Compose project; no real service lifecycle acceptance"
+    }
+  ],
+  "runtime_lifecycle": "NOT_RUN"
+}

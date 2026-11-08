@@ -1,0 +1,298 @@
+#!/usr/bin/env python3
+"""Local-only T-B02 operator entrypoint. Never prints secret-bearing output."""
+import argparse
+import base64
+import configparser
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import socket
+import ssl
+import stat
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+
+ROOT = Path(__file__).resolve().parent
+LOCAL = ROOT / '.local'
+SECRET_NAMES = ('postgres_admin_password', 'gitea_db_password', 'integration_db_password',
+                'gitea_secret_key', 'gitea_internal_token', 'oauth2_jwt_secret')
+
+
+class Refused(RuntimeError):
+    pass
+
+
+def run(args, *, timeout=120, env=None, input=None):
+    try:
+        return subprocess.run(args, input=input, text=True, capture_output=True,
+                              timeout=timeout, env=env, check=False)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise Refused(f'command unavailable or timed out: {args[0]} ({type(e).__name__})') from e
+
+
+def private_file(path, contents):
+    # O_EXCL prevents accidental credential rotation and symlink following.
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, 'w') as f:
+        f.write(contents)
+
+
+def secure_path(path, directory=False):
+    if path.is_symlink() or not path.exists():
+        raise Refused(f'missing file or symlink: {path.name}')
+    s = path.stat()
+    if s.st_uid != os.getuid() or stat.S_IMODE(s.st_mode) != (0o700 if directory else 0o600):
+        raise Refused(f'owner/mode must be current user and {"0700" if directory else "0600"}: {path.name}')
+    if directory != stat.S_ISDIR(s.st_mode):
+        raise Refused(f'unexpected file type: {path.name}')
+
+
+def load_lock():
+    return json.loads((ROOT / 'images.lock.json').read_text())
+
+
+def image_refs(lock):
+    """Reject unresolved or tag-only deployment inputs; no invented digest fallback."""
+    refs = {}
+    for service in ('gitea', 'postgres', 'caddy'):
+        item = lock['images'][service]
+        digest = item.get('platform_digest')
+        if not isinstance(digest, str) or not re.fullmatch(r'sha256:[0-9a-f]{64}', digest):
+            raise Refused(f'{service}: official linux/amd64 manifest unresolved')
+        official = {'gitea': 'docker.gitea.com/gitea', 'postgres': 'docker.io/library/postgres', 'caddy': 'docker.io/library/caddy'}
+        if item.get('repository') != official[service]:
+            raise Refused('unreviewed image repository')
+        refs[service] = item['repository'] + '@' + digest
+    return refs
+
+
+def init():
+    if os.getuid() != 1000:
+        raise Refused('this rootless candidate requires local UID1000; review bind-secret ownership before adapting')
+    if LOCAL.exists() or LOCAL.is_symlink():
+        raise Refused('.local already exists; reuse it, never regenerate credentials over existing data')
+    refs = image_refs(load_lock())
+    LOCAL.mkdir(mode=0o700)
+    secret_dir = LOCAL / 'secrets'
+    secret_dir.mkdir(mode=0o700)
+    values = {name: secrets.token_hex(32) for name in SECRET_NAMES}
+    values['oauth2_jwt_secret'] = base64.urlsafe_b64encode(secrets.token_bytes(32)).rstrip(b'=').decode('ascii')
+    for name, value in values.items():
+        private_file(secret_dir / name, value + '\n')
+    template = (ROOT / 'gitea.app.ini').read_text()
+    template = template.replace('__GITEA_DB_PASSWORD__', values['gitea_db_password'])
+    template = template.replace('__OAUTH2_JWT_SECRET__', values['oauth2_jwt_secret'])
+    template = template.replace('__ROOT_URL__', 'https://localhost:8443/')
+    template = template.replace('__PLATFORM_HOST__', 'localhost')
+    if re.search(r'__[A-Z_]+__', template):
+        raise Refused('unresolved app.ini placeholder; keep .local for inspection, no services started')
+    private_file(LOCAL / 'app.ini', template)
+    env = {
+        'COMPOSE_PROJECT_NAME': 'luojia-b02-' + secrets.token_hex(4),
+        'PLATFORM_HOST': 'localhost', 'HTTPS_PORT': '8443',
+        'GITEA_IMAGE': refs['gitea'], 'POSTGRES_IMAGE': refs['postgres'], 'CADDY_IMAGE': refs['caddy'],
+    }
+    private_file(LOCAL / 'platform.env', ''.join(f'{k}={v}\n' for k, v in env.items()))
+    print('initialized ignored .local configuration (0700/0600); no credential values printed')
+
+
+def settings():
+    secure_path(LOCAL, True)
+    secure_path(LOCAL / 'secrets', True)
+    for name in SECRET_NAMES:
+        secure_path(LOCAL / 'secrets' / name)
+    secure_path(LOCAL / 'app.ini')
+    secure_path(LOCAL / 'platform.env')
+    values = dict(line.split('=', 1) for line in (LOCAL / 'platform.env').read_text().splitlines())
+    if not re.fullmatch(r'luojia-b02-[0-9a-f]{8}', values.get('COMPOSE_PROJECT_NAME', '')):
+        raise Refused('invalid task-owned project name')
+    for service, ref in image_refs(load_lock()).items():
+        if values.get(service.upper() + '_IMAGE') != ref:
+            raise Refused('local image differs from reviewed lock; explicit upgrade procedure required')
+    if values.get('PLATFORM_HOST') != 'localhost' or values.get('HTTPS_PORT') != '8443':
+        raise Refused('local-only host/port changed; separate integration deployment review required')
+    jwt = (LOCAL / 'secrets/oauth2_jwt_secret').read_text().strip()
+    if not re.fullmatch(r'[A-Za-z0-9_-]{43}', jwt) or len(base64.urlsafe_b64decode(jwt + '=')) != 32:
+        raise Refused('OAuth JWT secret must be 32 bytes in unpadded base64url format')
+    # A changed secret without corresponding DB rotation must not silently start.
+    cfg = configparser.ConfigParser(interpolation=None)
+    cfg.read_string('[DEFAULT]\n' + (LOCAL / 'app.ini').read_text())
+    if cfg.get('database', 'PASSWD') != (LOCAL / 'secrets/gitea_db_password').read_text().strip():
+        raise Refused('gitea DB credential files disagree')
+    return values
+
+
+def compose(args, *, timeout=120, input=None):
+    values = settings()
+    env = {k: v for k, v in os.environ.items() if not k.startswith('COMPOSE_') and k not in values}
+    env.update(values)
+    cmd = ['docker', 'compose', '--project-name', values['COMPOSE_PROJECT_NAME'],
+           '--env-file', str(LOCAL / 'platform.env'), '-f', str(ROOT / 'compose.yaml')] + args
+    return run(cmd, timeout=timeout, env=env, input=input)
+
+
+def validate_model(model, refs):
+    services = model['services']
+    if set(services) != {'postgres', 'gitea', 'caddy'}:
+        raise Refused('unexpected service (CI/scanner/integration not authorized here)')
+    for name, service in services.items():
+        if service.get('image') != refs[name] or service.get('platform') != 'linux/amd64':
+            raise Refused('image/platform differs from manifest lock')
+        if service.get('privileged') or service.get('network_mode') or service.get('pid') == 'host':
+            raise Refused('privileged or shared host namespace')
+        if service.get('cap_add'):
+            raise Refused('added capabilities forbidden')
+        if not service.get('healthcheck') or service['healthcheck'].get('disable'):
+            raise Refused('healthcheck required')
+        if name != 'caddy' and service.get('ports'):
+            raise Refused('database/Gitea direct ports must not be published')
+        for mount in service.get('volumes', []):
+            if mount['type'] == 'bind':
+                source = Path(mount['source']).resolve()
+                allowed = {ROOT / 'Caddyfile', ROOT / 'postgres-init.sh', LOCAL / 'app.ini'}
+                if source not in allowed or not mount.get('read_only'):
+                    raise Refused('unapproved or writable host mount')
+        for key, value in service.get('environment', {}).items():
+            if re.search(r'PASSWORD|PASSWD|TOKEN|SECRET', key) and not key.endswith('_FILE'):
+                raise Refused('secret-bearing environment variable')
+    ports = services['caddy'].get('ports', [])
+    if len(ports) != 1 or str(ports[0].get('published')) != '8443' or ports[0].get('host_ip') != '127.0.0.1':
+        raise Refused('only loopback HTTPS8443 may be published')
+    if 'data' in services['caddy'].get('networks', {}):
+        raise Refused('proxy must not join database network')
+    if not model['networks']['data'].get('internal'):
+        raise Refused('database network must be internal')
+    for value in model.get('secrets', {}).values():
+        if Path(value['file']).parent.resolve() != LOCAL / 'secrets':
+            raise Refused('secret outside ignored project secret directory')
+
+
+def check():
+    refs = image_refs(load_lock())
+    result = compose(['config', '--format', 'json'])
+    if result.returncode:
+        raise Refused('compose config failed (output withheld; inspect locally without copying secrets)')
+    validate_model(json.loads(result.stdout), refs)
+    # Check nonsecret template too; protecting the proxy alone is insufficient.
+    cfg = configparser.ConfigParser(interpolation=None)
+    cfg.read_string('[DEFAULT]\n' + (LOCAL / 'app.ini').read_text())
+    required = {('server', 'DISABLE_SSH'): 'true', ('repository', 'DISABLE_HTTP_GIT'): 'true',
+                ('security', 'INSTALL_LOCK'): 'true', ('security', 'DISABLE_GIT_HOOKS'): 'true',
+                ('actions', 'ENABLED'): 'false', ('packages', 'ENABLED'): 'false',
+                ('service', 'DISABLE_REGISTRATION'): 'true'}
+    for (section, key), expected in required.items():
+        if cfg.get(section, key, fallback='').lower() != expected:
+            raise Refused(f'required closed entry changed: {section}.{key}')
+    print('PASS: Compose model, pinned images, loopback exposure, secret files and closed-entry settings')
+
+
+def require_engine():
+    result = run(['docker', 'version', '--format', '{{json .Server}}'])
+    if result.returncode or not result.stdout.strip():
+        raise Refused('Docker Engine unavailable')
+    data = json.loads(result.stdout)
+    if data.get('Os') != 'linux' or data.get('Arch') != 'amd64':
+        raise Refused('requires Linux/amd64 Engine')
+    # Existing Desktop is shared software; do not silently upgrade or weaken baseline.
+    if tuple(map(int, data['Version'].split('.')[:3])) < (29, 9, 3):
+        raise Refused('Engine below candidate security patch 29.9.3; upgrade existing Desktop/Engine then retry')
+
+
+def successful(args, timeout=120):
+    result = compose(args, timeout=timeout)
+    if result.returncode:
+        raise Refused('compose operation failed: ' + args[0] + ' (secret-bearing output withheld)')
+    print('PASS: compose ' + args[0])
+
+
+def export_ca():
+    target = LOCAL / 'ca.crt'
+    if target.is_symlink():
+        raise Refused('CA target cannot be a symlink')
+    result = compose(['cp', 'caddy:/data/caddy/pki/authorities/local/root.crt', str(target)])
+    if result.returncode:
+        raise Refused('local CA not available; start proxy successfully first')
+    target.chmod(0o600)
+    print('local development CA exported to ignored .local/ca.crt; do not install it globally')
+
+
+def request(path, method='GET', context=None):
+    req = urllib.request.Request('https://localhost:8443' + path, data=b'{}' if method == 'POST' else None, method=method)
+    # Disable environment proxying for the local test target.
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=context))
+    try:
+        with opener.open(req, timeout=8) as response:
+            return response.status, response.read(65536)
+    except urllib.error.HTTPError as e:
+        return e.code, e.read(65536)
+
+
+def verify():
+    check()
+    export_ca()
+    context = ssl.create_default_context(cafile=str(LOCAL / 'ca.crt'))
+    status, body = request('/api/healthz', context=context)
+    if status != 200:
+        raise Refused('HTTPS upstream health is not ready')
+    status, body = request('/api/v1/version', context=context)
+    if status != 200 or json.loads(body).get('version') != '28.3.0':
+        raise Refused('actual Gitea version mismatch')
+    for path, method in [('/api/v1/user/repos', 'POST'), ('/user/login', 'POST'),
+                         ('/repo/create', 'GET'), ('/api/v1/repos/x/y/contents/a', 'GET'),
+                         ('/%61pi/v1/user/repos', 'POST'), ('//repo/create', 'GET'),
+                         ('/a/../repo/create', 'GET')]:
+        status, _ = request(path, method=method, context=context)
+        if status != 403:
+            raise Refused('uncovered entry was not rejected')
+    try:
+        request('/api/healthz', context=ssl.create_default_context())
+    except urllib.error.URLError:
+        pass
+    else:
+        raise Refused('untrusted local CA unexpectedly accepted')
+    for port in (2222, 3000, 5432):
+        with socket.socket() as sock:
+            sock.settimeout(1)
+            if sock.connect_ex(('127.0.0.1', port)) == 0:
+                raise Refused(f'port {port} reachable; identify owner before acceptance')
+    print('PASS: trusted HTTPS health/version, wrong trust rejection, closed write paths and no direct DB/Git/SSH ports')
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command', choices=('init', 'check', 'pull', 'up', 'stop', 'down', 'status', 'export-ca', 'verify'))
+    args = parser.parse_args(argv)
+    try:
+        if args.command == 'init':
+            init()
+        elif args.command == 'check':
+            check()
+        elif args.command == 'export-ca':
+            export_ca()
+        elif args.command == 'verify':
+            verify()
+        elif args.command == 'status':
+            result = compose(['ps', '--format', 'json'])
+            if result.returncode:
+                raise Refused('compose ps failed')
+            print(result.stdout)
+        elif args.command in ('pull', 'up'):
+            check()
+            require_engine()
+            successful(['pull'] if args.command == 'pull' else ['up', '-d', '--wait', '--wait-timeout', '180'], timeout=600)
+        else:
+            # Down preserves every named volume. No destructive reset command is provided.
+            successful(['stop', '--timeout', '30'] if args.command == 'stop' else ['down', '--timeout', '30'])
+    except (Refused, KeyError, ValueError, OSError, configparser.Error) as e:
+        message = str(e) if isinstance(e, Refused) else type(e).__name__ + ' in local configuration (details withheld)'
+        print('BLOCKED: ' + message, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

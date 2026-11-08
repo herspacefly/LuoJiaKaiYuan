@@ -1,0 +1,36 @@
+{
+  "kind": "implementation_regression_record",
+  "task_id": "T-B02",
+  "findings": [
+    {
+      "finding": "OAuth2 JWT was hex64, decoding to 48 bytes; Gitea requires 32 raw bytes in base64url",
+      "red": "AssertionError: 48 != 32",
+      "fix": "Generate 32 random bytes and encode unpadded base64url; validate on every use",
+      "result": "fixed; regression executed"
+    },
+    {
+      "finding": "Runtime probe configparser error could include secret-bearing INI line",
+      "red": "Synthetic ParsingError propagated out of runtime probe",
+      "fix": "Catch configuration errors and report only exception class; no raw parser output",
+      "result": "fixed; regression executed"
+    },
+    {
+      "finding": "Successful synthetic write with lost response could bypass cleanup flags",
+      "fix": "Record attempted writes before I/O, transactional SQL and DROP TABLE IF EXISTS on this run's random marker",
+      "result": "fixed; lost-response and failed-cleanup regressions executed"
+    },
+    {
+      "finding": "Native Caddy release checksum file uses SHA512, initial local verification assumed SHA256",
+      "red": "Checksum comparison rejected archive before extraction/execution",
+      "fix": "Verify pinned official SHA512 archive checksum and record SHA256 of extracted binary",
+      "result": "corrected; actual native Caddy protocol check passed"
+    },
+    {
+      "finding": "Native Caddy site hostname was treated as host matching, not a loopback bind",
+      "red": "Native caddy adapt showed wildcard :port listeners",
+      "fix": "Generated probe config adds default_bind 127.0.0.1; preflight adapt requires both listeners restricted to loopback before starting",
+      "result": "fixed; actual native TLS/path/certificate protocol regression passed"
+    }
+  ],
+  "limits": "Synthetic failures contain no real credentials. These findings do not establish deployment or independent review acceptance."
+}

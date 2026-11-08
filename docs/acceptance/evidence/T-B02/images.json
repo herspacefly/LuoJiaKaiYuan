@@ -1,0 +1,73 @@
+{
+  "task_id": "T-B02",
+  "kind": "official_registry_manifest",
+  "checked_at": "2026-11-08T11:09:03.330088Z",
+  "lock_sha256": "ef18535797d6bcce99c171304e3845d4b642d152d9aa26edcc5975a58f5578ed",
+  "platform": "linux/amd64",
+  "result": "PASS",
+  "checks": [
+    {
+      "service": "gitea",
+      "tag": "docker.gitea.com/gitea:28.3.0-rootless",
+      "command": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "inspect",
+        "docker.gitea.com/gitea:28.3.0-rootless",
+        "--format",
+        "{{json .Manifest}}"
+      ],
+      "exit_code": 0,
+      "result": "PASS",
+      "observed_index_digest": "sha256:40c5a68a0463c0940e1ae32626c8300dd0572f3558e390073ad8379ca67c0e1d",
+      "observed_platform_digest": "sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "expected_index_digest": "sha256:40c5a68a0463c0940e1ae32626c8300dd0572f3558e390073ad8379ca67c0e1d",
+      "expected_platform_digest": "sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "reason": "Official tag index and linux/amd64 descriptor match the lock"
+    },
+    {
+      "service": "postgres",
+      "tag": "docker.io/library/postgres:17.11-bookworm",
+      "command": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "inspect",
+        "docker.io/library/postgres:17.11-bookworm",
+        "--format",
+        "{{json .Manifest}}"
+      ],
+      "exit_code": 0,
+      "result": "PASS",
+      "observed_index_digest": "sha256:665dc7b37ac52a17e298511414c21d23ffa4e6a6ef6225b3e5d59c7afb35e994",
+      "observed_platform_digest": "sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "expected_index_digest": "sha256:665dc7b37ac52a17e298511414c21d23ffa4e6a6ef6225b3e5d59c7afb35e994",
+      "expected_platform_digest": "sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "reason": "Official tag index and linux/amd64 descriptor match the lock"
+    },
+    {
+      "service": "caddy",
+      "tag": "docker.io/library/caddy:2.11.9",
+      "command": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "inspect",
+        "docker.io/library/caddy:2.11.9",
+        "--format",
+        "{{json .Manifest}}"
+      ],
+      "exit_code": 0,
+      "result": "PASS",
+      "observed_index_digest": "sha256:0c2243efcf437ab7f7a978f1027fcf0d4f9be8a75df27b1b3fbc5dbe0ffa8cf0",
+      "observed_platform_digest": "sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "expected_index_digest": "sha256:0c2243efcf437ab7f7a978f1027fcf0d4f9be8a75df27b1b3fbc5dbe0ffa8cf0",
+      "expected_platform_digest": "sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "reason": "Official tag index and linux/amd64 descriptor match the lock"
+    }
+  ],
+  "limits": [
+    "Manifest retrieval does not establish signature trust, SBOM review, absence of vulnerabilities, runtime compatibility or deployment acceptance"
+  ]
+}
