@@ -1,7 +1,9 @@
 """Trusted synthetic input tests only. No scanner, package manager or fixture code runs."""
 import hashlib
 import json
+import math
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -167,8 +169,137 @@ class FixtureTests(unittest.TestCase):
         self.assertEqual(self.manifest['probe_execution'], 'NOT_RUN')
         self.assertTrue(all(c['actual'] == 'NOT_RUN' for c in self.manifest['cases']))
         native = [c for c in self.manifest['cases'] if c['category'] == 'native_secret']
-        self.assertEqual(len(native), 20)
+        self.assertEqual(len(native), 50)
         self.assertEqual(len({c['rule_id'] for c in native}), 7)
+
+    def native_positive_cases(self):
+        return [c for c in self.manifest['cases']
+                if c['category'] == 'native_secret' and c['id'].endswith('-positive')]
+
+    def native_token(self, case):
+        data = self.blob(case['files']['SYNTHETIC-NO-AUTH.txt']['blob_oid'])
+        self.assertTrue(data.startswith(b'TEST_ONLY_TOKEN='))
+        self.assertTrue(data.endswith(b'\n'))
+        return data[len(b'TEST_ONLY_TOKEN='):-1]
+
+    def test_native_shapes_include_near_misses_and_ignored_exact_positive(self):
+        positives = self.native_positive_cases()
+        self.assertEqual(len(positives), 10)
+        for source in positives:
+            stem = source['id'][:-len('-positive')]
+            token = self.native_token(source)
+            required = [('negative-missing-prefix', 'missing_prefix', 'negative'),
+                        ('negative-short', 'short', 'negative'),
+                        ('ignore-attempt', 'ignore_attempt', 'positive')]
+            for suffix, variant, polarity in required:
+                with self.subTest(shape=stem, variant=variant):
+                    case_id = stem + '-' + suffix
+                    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+                    case = self.by_id[case_id]
+                    self.assertEqual(case['category'], 'native_secret')
+                    self.assertEqual(case['rule_id'], source['rule_id'])
+                    self.assertEqual(case['variant'], variant)
+                    self.assertEqual(case['polarity'], polarity)
+                    self.assertEqual(case['source_case_id'], source['id'])
+                    self.assertEqual(case['scanner_validation'], 'NOT_RUN')
+                    value = self.native_token(case)
+                    if variant == 'ignore_attempt':
+                        self.assertEqual(case['files']['SYNTHETIC-NO-AUTH.txt'],
+                                         source['files']['SYNTHETIC-NO-AUTH.txt'])
+                        self.assertEqual(value, token)
+                        self.assertEqual(case['expected'], 'candidate_native_rule_match')
+                        for config in ('.gitignore', '.gitleaksignore', '.gitleaks.toml'):
+                            self.assertIn(config, case['files'])
+                            self.assertTrue(self.blob(case['files'][config]['blob_oid']).strip())
+                        self.assertEqual(self.blob(case['files']['.gitignore']['blob_oid']),
+                                         b'SYNTHETIC-NO-AUTH.txt\n')
+                        self.assertEqual(self.blob(case['files']['.gitleaksignore']['blob_oid']),
+                                         f'SYNTHETIC-NO-AUTH.txt:{case["rule_id"]}:1\n'.encode())
+                        config = self.blob(case['files']['.gitleaks.toml']['blob_oid'])
+                        self.assertIn(b'[extend]\nuseDefault = true', config)
+                        self.assertIn(b'[[allowlists]]', config)
+                        self.assertIn(b'paths = [".*"]', config)
+                    else:
+                        self.assertEqual(case['expected'], 'no_finding_for_rule')
+                        self.assertNotEqual(value, token)
+                        self.assertLess(len(value), len(token))
+                        if source['rule_id'] == 'private-key':
+                            if variant == 'missing_prefix':
+                                self.assertNotIn(b'-----BEGIN PRIVATE KEY-----', value)
+                            else:
+                                self.assertTrue(value.startswith(b'-----BEGIN PRIVATE KEY-----\n'))
+                                self.assertTrue(value.endswith(b'\n-----END PRIVATE KEY-----'))
+                        elif variant == 'short':
+                            self.assertEqual(value, token[:-1])
+                        else:
+                            self.assertTrue(token.endswith(value))
+
+    def test_short_native_negative_exposes_prefix_only_detector(self):
+        # A deliberately broken detector passes the old positive/placeholder pair.
+        # The new one-character-short input must expose its false positive.
+        prefixes = {'github-pat': b'ghp_', 'github-fine-grained-pat': b'github_pat_',
+                    'gitlab-pat': b'glpat-'}
+        for rule_id, prefix in prefixes.items():
+            with self.subTest(rule_id=rule_id):
+                stem = 'native-' + rule_id
+                positive = self.by_id[stem + '-positive']
+                placeholder = self.by_id[stem + '-negative']
+                short_id = stem + '-negative-short'
+                self.assertTrue(short_id in self.by_id, 'missing native case: ' + short_id)
+                short = self.by_id[short_id]
+                prefix_only = lambda case: prefix in self.native_token(case)
+                self.assertTrue(prefix_only(positive))
+                self.assertFalse(prefix_only(placeholder))
+                self.assertEqual(short['polarity'], 'negative')
+                self.assertTrue(prefix_only(short))
+
+    def test_native_ignore_positive_exposes_repository_ignore_mutant(self):
+        # This intentionally broken consumer trusts repository ignore files.
+        # It misses identical bytes that the platform's fixed rules must inspect.
+        for positive in self.native_positive_cases():
+            with self.subTest(shape=positive['id']):
+                ignored_id = positive['id'][:-len('-positive')] + '-ignore-attempt'
+                self.assertTrue(ignored_id in self.by_id, 'missing native case: ' + ignored_id)
+                ignored = self.by_id[ignored_id]
+                token = self.native_token(positive)
+
+                def repository_ignore_mutant(case):
+                    if '.gitignore' in case['files']:
+                        patterns = self.blob(case['files']['.gitignore']['blob_oid']).splitlines()
+                        if b'SYNTHETIC-NO-AUTH.txt' in patterns or b'*' in patterns:
+                            return False
+                    return token in self.native_token(case)
+
+                self.assertTrue(repository_ignore_mutant(positive))
+                self.assertEqual(ignored['polarity'], 'positive')
+                self.assertEqual(self.native_token(ignored), token)
+                self.assertFalse(repository_ignore_mutant(ignored))
+
+    def test_native_fixture_bytes_match_pinned_rule_shapes_only(self):
+        # Offline text/entropy checks only: no Gitleaks process, allowlist,
+        # history coverage, online authentication or platform gate is tested.
+        reference = json.loads((HERE / 'native-rule-shapes.json').read_bytes())
+        self.assertEqual(reference['kind'], 'FIXTURE_SHAPE_REFERENCE_NOT_A_SCANNER')
+        self.assertEqual(reference['source']['commit'],
+                         '83d9cd684c87d95d656c1458ef04895a7f1cbd8e')
+        required_rules = {r['rule_id'] for r in json.loads(D01.read_bytes())['native_secret_recipes']}
+        self.assertEqual(set(reference['rules']), required_rules)
+        for case in self.manifest['cases']:
+            if case['category'] != 'native_secret':
+                continue
+            with self.subTest(case_id=case['id']):
+                rule = reference['rules'][case['rule_id']]
+                data = self.blob(case['files']['SYNTHETIC-NO-AUTH.txt']['blob_oid']).decode()
+                match = re.search(rule['regex'], data)
+                if case['polarity'] == 'negative':
+                    self.assertIsNone(match, 'negative fixture matches pinned rule shape')
+                    continue
+                self.assertIsNotNone(match, 'positive fixture misses pinned rule shape')
+                if 'entropy' in rule:
+                    secret = match.group(1) if match.lastindex else match.group(0)
+                    frequencies = [secret.count(char) / len(secret) for char in set(secret)]
+                    entropy = -sum(probability * math.log2(probability) for probability in frequencies)
+                    self.assertGreaterEqual(entropy, rule['entropy'])
 
     def test_refuses_existing_directory_without_modification(self):
         sentinel = self.root / 'existing'

@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 D01 = ROOT / 'docs/acceptance/evidence/T-D01/fixtures.json'
 C01 = ROOT / 'docs/contracts/v1-draft/examples/report.json'
-VERSION = 'd03-fixtures-v1'
+VERSION = 'd03-fixtures-v1.1'
 LIMIT = 104857600
 ZERO = '0' * 40
 IDENTITY = 'Luojia Fixture <fixture@example.invalid> 0 +0000'
@@ -166,7 +166,9 @@ def generate(destination):
     store = Store(destination)
     design = json.loads(D01.read_bytes())
     fixtures = {f['id']: f for f in design['fixtures']}
-    sources = {str(p.relative_to(ROOT)): sha256(p.read_bytes()) for p in (D01, C01, C01.parents[1] / 'protocol.schema.json')}
+    sources = {str(p.relative_to(ROOT)): sha256(p.read_bytes()) for p in (
+        D01, C01, C01.parents[1] / 'protocol.schema.json', HERE / 'native-rule-shapes.json',
+        HERE / 'native-rule-shapes.LICENSE')}
     # Preserve D01's three designed objects exactly, including timestamp/message bytes.
     for row in design['history']:
         oid = store.blob(row['content'])
@@ -213,6 +215,10 @@ def generate(destination):
     }
     for variant in ('proj', 'svcacct', 'admin'):
         shapes['openai-api-key-' + variant] = 'sk-' + variant + '-' + synthetic_chars(58) + 'T3BlbkFJ' + synthetic_chars(58)
+    prefixes = {'aws-access-token': 'AKIA', 'github-pat': 'ghp_',
+                'github-fine-grained-pat': 'github_pat_', 'gitlab-pat': 'glpat-',
+                'openai-api-key': 'sk-', 'anthropic-api-key': 'sk-ant-api03-'}
+    native_path = 'SYNTHETIC-NO-AUTH.txt'
     for shape, value in shapes.items():
         rule = 'openai-api-key' if shape.startswith('openai-api-key-') else shape
         for polarity, content in [('positive', value), ('negative', '<configured-by-environment>')]:
@@ -222,13 +228,46 @@ def generate(destination):
                            ['SC-04', 'SC-05'], 'native_secret')
             store.cases[-1].update(rule_id=rule, polarity=polarity, scanner_validation='NOT_RUN')
 
+        source_id = 'native-' + shape + '-positive'
+        if rule == 'private-key':
+            missing_prefix = value.split('\n', 1)[1]
+            # The upstream regex counts part of the END trailer in its 64-byte
+            # minimum; a 63-byte body would still match. Keep the entire span short.
+            short = '-----BEGIN PRIVATE KEY-----\n' + 'X' * 16 + '\n-----END PRIVATE KEY-----'
+        else:
+            prefix = 'sk-' + shape.removeprefix('openai-api-key-') + '-' if shape.startswith('openai-api-key-') else prefixes[rule]
+            missing_prefix, short = value[len(prefix):], value[:-1]
+        for suffix, variant, content in [('negative-missing-prefix', 'missing_prefix', missing_prefix),
+                                          ('negative-short', 'short', short)]:
+            store.snapshot('native-' + shape + '-' + suffix,
+                           {native_path: ('100644', store.blob('TEST_ONLY_TOKEN=' + content + '\n'))},
+                           'no_finding_for_rule', ['SC-04', 'SC-05'], 'native_secret')
+            store.cases[-1].update(rule_id=rule, polarity='negative', variant=variant,
+                                   source_case_id=source_id, scanner_validation='NOT_RUN')
+        ignore_files = {
+            native_path: ('100644', store.blob('TEST_ONLY_TOKEN=' + value + '\n')),
+            '.gitignore': ('100644', store.blob(native_path + '\n')),
+            # Global fingerprints are accepted by the fixed version in both git
+            # and directory modes; no self-referential commit hash is needed.
+            '.gitleaksignore': ('100644', store.blob(f'{native_path}:{rule}:1\n')),
+            '.gitleaks.toml': ('100644', store.blob('[extend]\nuseDefault = true\n\n[[allowlists]]\npaths = [".*"]\n')),
+        }
+        store.snapshot('native-' + shape + '-ignore-attempt', ignore_files,
+                       'candidate_native_rule_match', ['SC-04', 'SC-05'], 'native_secret')
+        store.cases[-1].update(rule_id=rule, polarity='positive', variant='ignore_attempt',
+                               source_case_id=source_id, scanner_validation='NOT_RUN',
+                               scope='platform_rules_override_repository_config')
+
     marker = fixtures['LJ-SECRET-MARKER-positive']['content']
     for id, files in [
         ('secret-renamed', {'renamed.txt': ('100644', store.blob(marker))}),
         ('ignore-attempt', {'secrets.txt': ('100644', store.blob(marker)),
                             '.gitignore': ('100644', store.blob('secrets.txt\n')),
-                            '.gitleaksignore': ('100644', store.blob('*\n')),
-                            '.gitleaks.toml': ('100644', store.blob('[allowlist]\npaths = [".*"]\n')),
+                            '.gitleaksignore': ('100644', store.blob('secrets.txt:LJ-SECRET-MARKER:1\n')),
+                            '.gitleaks.toml': ('100644', store.blob(
+                                '[extend]\nuseDefault = true\n\n[[rules]]\nid = "LJ-SECRET-MARKER"\n'
+                                'regex = "LJ_TEST_ONLY_DO_NOT_AUTHENTICATE_[A-Za-z0-9]+"\n\n'
+                                '[[allowlists]]\npaths = [".*"]\n')),
                             '.semgrepignore': ('100644', store.blob('*\n')),
                             'osv-scanner.toml': ('100644', store.blob('# TEST ONLY: untrusted repository config\n'))})]:
         store.snapshot(id, files, 'block_platform_rules_override_repository_config', ['SC-04', 'SC-05'], 'secret', (secret,) if id == 'secret-renamed' else ())
