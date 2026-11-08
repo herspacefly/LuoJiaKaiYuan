@@ -13,3 +13,7 @@
 2026-11-08：完成独立services/integration/c07模块、docs/contracts/c07-experiment协议/Schema/示例和B平台联动稿，未改C02/共享tests/infra/正式C01契约。初次新增测试多行with语法错误导致导入FAIL，修正后33项通过；补充安全边界后40项PASS，未删/跳测试，test-first-run.txt保留首次成功日志。
 
 2026-11-08：真实coverage命令输出BLOCKED/退出2（预期），37案例NOT_RUN、21入口NOT_PROVEN_KEEP_CLOSED；未执行Gitea接收/伪状态/管理员/升级。40项单元/协议替身及本机可信Git合成对象测试通过；Schema/样例/SC映射/AST/JSON/TOML/格式/链接/handoff完整Schema通过，选定敏感值模式扫描无命中。Git HTTPS仍认证失败，已认证GitHub连接器实时核基线/分支；只发布本任务增量，导入历史不是待推提交。
+
+2026-11-08：已通过认证GitHub连接器发布唯一任务分支codex/T-C07-PYbCu-boundary-probes及真实Draft PR #14：https://github.com/herspacefly/LuoJiaKaiYuan/pull/14。目标herspacefly/LuoJiaKaiYuan / ZhiXieYunShu(Zhang)，主体66bb812d519212cf0416d9e14878a3114be89e30，tree2f68b2836864f6174f224952807bb0121062662c与本地被测树一致；26文件增量，父bb40e0a，未推导入历史。实际发布账号PYbCu，未自批自合/更改权限。
+
+记录回填通过完整handoff Schema和git diff --cached --check；source_commit指被测主体，记录自身不无限自引用。Git HTTPS仍认证不可用但连接器交付成功，两者分别记录。40测试与本次静态检查已通过；只改交接后不机械重跑未改代码的单元测试。真实37案例与非作者评审NOT_RUN，21入口未证明可用；C07未Done，等待B02/B04/D03及目标配置后由C AI继续实现/测试/修复。

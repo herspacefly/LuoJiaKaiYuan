@@ -3,9 +3,9 @@
   "stage": "W2",
   "branch": "codex/T-C07-PYbCu-boundary-probes",
   "base_commit": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
-  "source_commit": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
-  "pr_url": null,
-  "pr_mode": "none",
+  "source_commit": "66bb812d519212cf0416d9e14878a3114be89e30",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/14",
+  "pr_mode": "draft",
   "status": "blocked",
   "artifacts": [
     {
@@ -215,7 +215,7 @@
     {
       "reviewer": "待B/D具名非作者评审",
       "role": "平台扩展点/隔离/可信来源/最终ref",
-      "source_commit": null,
+      "source_commit": "66bb812d519212cf0416d9e14878a3114be89e30",
       "record": null,
       "decision": "pending"
     }
