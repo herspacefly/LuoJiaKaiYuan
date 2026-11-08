@@ -3,7 +3,7 @@
   "stage": "W2",
   "branch": "codex/T-B02-qwqwq397-controlled-platform",
   "base_commit": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
-  "source_commit": "65eafe434677acdffdf623390e84a10144f7311c",
+  "source_commit": "23427e6ee2098e674e69fc2bf82e6a73270626f7",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/15",
   "pr_mode": "draft",
   "status": "draft",
@@ -87,6 +87,16 @@
       "path": "docs/acceptance/evidence/T-B02/coordination.patch",
       "purpose": "未越界应用的公共入口同步提议",
       "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/docker-version-assessment.md",
+      "purpose": "Docker功能需求与候选安全门槛适用性复核",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/compose-offline.json",
+      "purpose": "官方独立Compose静态检查和工具来源",
+      "version": "tb02-platform-v0.1"
     }
   ],
   "dependencies": [
@@ -128,7 +138,7 @@
   "checks": [
     {
       "kind": "document",
-      "command_or_step": "python3 infra/platform/manage.py check",
+      "command_or_step": "python3 infra/platform/manage.py check --standalone-compose",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B02/checks.json"
@@ -142,7 +152,7 @@
     },
     {
       "kind": "document",
-      "command_or_step": "python3 infra/platform/check_images.py --report docs/acceptance/evidence/T-B02/images.json",
+      "command_or_step": "官方 Registry HTTPS API 重查 PG/Caddy，现有 Desktop docker.exe buildx 重查 Gitea；index/amd64 摘要及 gzip 层类型核对",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B02/images.json"
@@ -181,27 +191,34 @@
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B02/README.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "核对 Compose/require_engine/ADR 与 Docker29.9.3 上游补丁适用性；无功能最低版本证据，未修改原安全拦截",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/docker-version-assessment.md"
     }
   ],
   "reviews": [
     {
       "reviewer": "林钰桐/PYbCu",
       "role": "C接入/业务库与身份边界领域评审",
-      "source_commit": "65eafe434677acdffdf623390e84a10144f7311c",
+      "source_commit": "23427e6ee2098e674e69fc2bf82e6a73270626f7",
       "record": null,
       "decision": "pending"
     },
     {
       "reviewer": "汪梦琪/JJLR7",
       "role": "D关闭入口/凭据/隔离安全评审",
-      "source_commit": "65eafe434677acdffdf623390e84a10144f7311c",
+      "source_commit": "23427e6ee2098e674e69fc2bf82e6a73270626f7",
       "record": null,
       "decision": "pending"
     },
     {
       "reviewer": "张宇翔/herspacefly",
       "role": "A协调正式采用及验收结论",
-      "source_commit": "65eafe434677acdffdf623390e84a10144f7311c",
+      "source_commit": "23427e6ee2098e674e69fc2bf82e6a73270626f7",
       "record": null,
       "decision": "pending"
     }
@@ -209,10 +226,10 @@
   "blockers": [
     {
       "scope": "integrate",
-      "reason": "Engine29.9.2低于候选安全补丁29.9.3，启动门槛已拒绝，真实平台尚未运行",
+      "reason": "本轮 WSL Docker CLI/Engine 入口不可用；当前 Server 版本未知，旧29.9.2只是历史快照。29.9.3是当前脚本候选安全门槛，非已证明的功能最低版本",
       "owner": "本机工具维护者/B",
-      "unblock_action": "协调现有工作负载，升级现有Desktop/Engine并复查；B AI按README实跑up与运行探针",
-      "independent_work": "配置、独立凭据、官方镜像查询、静态与合成反例、原生代理协议替身已完成"
+      "unblock_action": "启动现有Desktop并启用当前Ubuntu的WSL integration，先读取真实Server/API/资源及Swarm状态；按版本适用性复核决定安全门槛修订与部署，不把升级先当功能前置",
+      "independent_work": "49项单元/协议替身、真实配置的官方独立Compose5.7.0检查、官方manifest重查与原生Caddy检查已完成；无第二套Engine"
     },
     {
       "scope": "accept",
@@ -244,7 +261,7 @@
     }
   ],
   "next": [
-    "本机维护者升级现有Engine至已复核补丁后，B AI运行README的pull/up/verify_runtime并保存真实证据，当前不标Done。",
+    "本机维护者先恢复现有Desktop/Ubuntu WSL integration；B AI读取真实Engine版本并复核适用性，无29.9.3功能最低要求证据，不把升级先作前置。处理候选安全门槛后运行README的up/verify_runtime补真实证据。",
     "C/D从source_commit拿配置和锁，自行生成本地秘密；当前仅localhost维护读路径，无跨机实例/账号/可写API/执行区。",
     "C/D及A对明确SHA作真实领域评审/采用决定；公共入口维护者可检查应用coordination.patch，不能将AI技术复查当人的批准。"
   ]

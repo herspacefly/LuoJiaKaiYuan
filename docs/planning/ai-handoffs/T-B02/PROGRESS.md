@@ -6,13 +6,13 @@
 4. A05 文档 Done、PR #11 合入，可开始本地受控实施；核心正式采用与独立评审不代签。
 5. 顺序：官方候选/摘要 → 配置/凭据与关闭入口 → 静态/合成反例 → 可行的真实启动/持久化 → PR/交接。
 6. 写入只限 infra/platform、B 开发说明及本任务证据/交接，不改 C/D 契约、A 公共任务表。
-7. Engine 29.9.2、Compose v5.6.1 当前可达；与候选版本有差异，运行前核对兼容/公告。
+7. 原 PR 的 Engine29.9.2/Compose5.6.1 可达记录为历史；本轮 WSL Docker 不可用，Server 版本未知。29.9.3为候选安全拦截，未证明为功能最低要求。
 8. 风险：候选镜像/摘要可能无法核验；无独立执行区，不运行扫描/CI/上传代码；不公开平台写入。
 
 ## 输入与现场
 
 - 阅读用户要求的 14 份必读材料及 handoff Schema；B01/A03/A05 为设计与前置来源，不继承运行结论。
-- 当前 Git 认证为 `herspacefly`，提交身份沿现有配置；B 是本次任务角色，不伪装 `qwqwq397` 登录。
+- 原 PR 认证为 `herspacefly`；本轮 GitHub/gh 实查为 `JJLR7`，提交按当前账号使用 `JJLR7 (via Codex)` 和官方 noreply 邮箱，只对本次 commit 注入身份，不改共享 Git 配置或冒用 B 成员。
 - fetch 后远端 HEAD 仍为开发基线；未修改远端配置/保护/权限。
 
 ## 实施与验证
@@ -25,6 +25,17 @@
 - `stop/down/status` 针对本次空项目实跑退出 0，不当作真实启停通过。测试只关闭自身原生进程，未停无关进程/删除数据。
 - 已同步开发指南及平台手册；根入口/公共提示词/infra 父入口的旧状态只提供 coordination.patch，`git apply --check --unidiff-zero` 通过，未越界修改。
 - 非作者 AI 做技术复核并修复发现，不是 A/B/C/D 独立领域批准；正式采用、签名/SBOM、真实运行与独立评审待补，不标 Done。
+
+## 本轮接续与版本复核
+
+- 用户明确要求接续 `codex/T-B02-qwqwq397-controlled-platform` 并至少检查 PR #15。保留原工作区 D03 分支及其 `docs/governance/workflow.md` 未提交改动，在独立 B02 worktree 工作。
+- PR 起点 `60c4821`：open / Draft / 未合并；reviews、inline threads、combined statuses 和 workflow runs 查询为空，未声称 CI 已通过。origin 和远端默认分支重新核对一致。
+- 先加入回归，实际复现旧实现误收数据库/Docker 故障及遗漏容器限制的失败；修复后 49 项单元/协议替身通过。数据库负例要求匹配目标的真实 PostgreSQL 拒绝诊断；CA 负例要求证书验证错误。任务卷/网络归属、非 root、只读根、权限与资源限制均加入静态校验。
+- 锁定官方独立 Compose5.7.0 到忽略目录，仅开放 `check --standalone-compose`；真实配置和秘密/关闭入口检查通过，没有第二套 Engine 或启动旁路。原生 Caddy/TLS、13条路径和不受信CA重跑通过。
+- 官方镜像重查：Windows Desktop CLI 对 Gitea 成功、Docker Hub 失败；官方 Registry HTTPS API 对 PG/Caddy 成功、Gitea 返回403。按成功的官方路径核对三项 index/amd64 摘要和 gzip 层，保留失败记录；没有切第三方镜像站或关闭TLS。签名/SBOM审核仍未通过。
+- 用户追问最低版本后复核代码、候选来源和官方补丁：没有29.9.3功能最低要求证据，先前“必须升级”的转述过度。当前仅保留候选安全拦截并修正提示；按真实宿主状态审补丁适用性，不能把兼容分析当安全通过。
+- 当前 WSL Docker/Engine 不可达；`up` 和 `verify_runtime.py` 非零拒绝，无平台容器/测试数据。真实Gitea/PG/SSH/持久化仍NOT_RUN；恢复现有Engine后先查真实版本，不先要求升级。
+- 本轮验证源码为 `23427e6ee2098e674e69fc2bf82e6a73270626f7`；后续交接记录提交只同步此 SHA/当前状态，不递归追逐自身 SHA。
 
 ## 远端交付
 
