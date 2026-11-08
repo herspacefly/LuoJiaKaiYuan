@@ -1,53 +1,78 @@
 {
-  "checked_at": "2026-11-08T15:02:32.538314+00:00",
-  "checks": [
-    {
-      "command": [
-        "docker",
-        "--version"
-      ],
-      "exit_code": 1,
-      "output": "Docker Desktop WSL integration/Engine unavailable; raw output withheld"
-    },
-    {
-      "command": [
-        "docker",
-        "compose",
-        "version"
-      ],
-      "exit_code": 1,
-      "output": "Docker Desktop WSL integration/Engine unavailable; raw output withheld"
-    },
-    {
-      "command": [
-        "docker",
-        "version",
-        "--format",
-        "{{json .Server}}"
-      ],
-      "exit_code": 1,
-      "output": "Docker Desktop WSL integration/Engine unavailable; raw output withheld"
-    },
-    {
-      "command": [
-        "python3",
-        "--version"
-      ],
-      "exit_code": 0,
-      "output": "Python 3.12.3"
-    },
-    {
-      "command": [
-        "id",
-        "-u"
-      ],
-      "exit_code": 0,
-      "output": "1000"
-    }
-  ],
-  "notes": [
-    "Current WSL has no usable Docker CLI/Engine endpoint; previous PR snapshot 29.9.2 is historical, not the current server version",
-    "No platform containers started; no Desktop restart, upgrade or settings change",
-    "Standalone official Compose5.7.0 is used only for config/model validation; no alternate Engine installed"
+  "checked_at": "2026-11-08T15:25:07.660694+00:00",
+  "kind": "controlled_platform_runtime_environment",
+  "client": {
+    "Version": "29.9.2",
+    "ApiVersion": "1.56",
+    "Os": "linux",
+    "Arch": "amd64",
+    "Context": "default"
+  },
+  "server": {
+    "Version": "29.9.2",
+    "ApiVersion": "1.56",
+    "Os": "linux",
+    "Arch": "amd64",
+    "Components": [
+      {
+        "Name": "Engine",
+        "Version": "29.9.2",
+        "Details": {
+          "ApiVersion": "1.56",
+          "Arch": "amd64",
+          "BuildTime": "Tue Oct 20 18:45:02 2026",
+          "Experimental": "false",
+          "GitCommit": "0367cbe",
+          "GoVersion": "go1.26.10",
+          "KernelVersion": "6.18.33.2-microsoft-standard-WSL2",
+          "MinAPIVersion": "1.40",
+          "Module": "github.com/moby/moby/v2",
+          "ModuleVersion": "v2.0.0+unknown",
+          "Os": "linux"
+        }
+      },
+      {
+        "Name": "containerd",
+        "Version": "v2.4.2",
+        "Details": {
+          "GitCommit": "b7a25261e029d68978bbf290df0a62fc819b3c51"
+        }
+      },
+      {
+        "Name": "runc",
+        "Version": "1.5.2",
+        "Details": {
+          "GitCommit": "v1.5.2-0-g29dd3dc2"
+        }
+      },
+      {
+        "Name": "docker-init",
+        "Version": "0.19.0",
+        "Details": {
+          "GitCommit": "de40ad0"
+        }
+      }
+    ]
+  },
+  "compose": "5.6.1",
+  "runtime": {
+    "MemoryLimit": true,
+    "CpuCfsPeriod": true,
+    "CpuCfsQuota": true,
+    "PidsLimit": true,
+    "CgroupVersion": "2",
+    "SecurityOptions": [
+      "name=seccomp,profile=builtin",
+      "name=cgroupns"
+    ],
+    "NCPU": 16,
+    "MemTotal": 16401461248
+  },
+  "swarm_state": "inactive",
+  "user_authorization": "User explicitly requested continuation on Engine29.9.2 after starting Desktop and Ubuntu WSL integration",
+  "limits": [
+    "No Engine/Desktop settings changed",
+    "No untrusted builds, CI/scanners or production acceptance",
+    "29.9.3 patch recommendation is separate from this controlled maintenance run"
   ]
 }

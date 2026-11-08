@@ -45,13 +45,15 @@ def safe_model(root, local):
                        'volumes': []}
                 for name in refs}
     services['gitea']['networks']['data'] = {}
+    services['caddy']['networks']['ingress'] = {}
     services['gitea']['volumes'].append({'type': 'bind', 'source': str(local / 'app.ini'),
                                        'target': '/etc/gitea/app.ini', 'read_only': True})
     services['caddy']['ports'] = [{'host_ip': '127.0.0.1', 'published': '8443', 'target': 8443}]
     services['postgres']['environment'] = {'POSTGRES_PASSWORD_FILE': '/run/secrets/postgres_admin_password'}
     project = 'luojia-b02-12345678'
     return {'name': project, 'services': services,
-            'networks': {name: {'internal': True, 'name': project + '_' + name} for name in ('edge', 'data')},
+            'networks': {name: {'internal': name != 'ingress', 'name': project + '_' + name}
+                         for name in ('ingress', 'edge', 'data')},
             'volumes': {name: {'name': project + '_' + name}
                         for name in ('postgres_data', 'gitea_data', 'gitea_config', 'caddy_data', 'caddy_config')},
             'secrets': {'postgres_admin_password': {'file': str(local / 'secrets/postgres_admin_password')}}}
@@ -218,6 +220,9 @@ class IsolatedLocalTest(unittest.TestCase):
             'external volume': lambda m: m['volumes']['gitea_data'].update(external=True),
             'host-backed volume': lambda m: m['volumes']['gitea_data'].update(driver_opts={'device': '/home'}),
             'foreign network': lambda m: m['networks']['edge'].update(name='another-project-edge'),
+            'application on ingress': lambda m: m['services']['gitea']['networks'].update(ingress={}),
+            'database on ingress': lambda m: m['services']['postgres']['networks'].update(ingress={}),
+            'unpublishable proxy': lambda m: m['networks']['ingress'].update(internal=True),
             'wrong TLS target': lambda m: m['services']['caddy']['ports'][0].update(target=2019),
             'extra volume': lambda m: m['volumes'].update(other={'name': 'foreign'}),
         }
@@ -282,14 +287,43 @@ class OperatorFailureTest(unittest.TestCase):
 
     def engine_result(self, version='29.9.3', os_name='linux', arch='amd64', code=0):
         return subprocess.CompletedProcess(['docker'], code,
-                                           json.dumps({'Version': version, 'Os': os_name, 'Arch': arch}), '')
+                                           json.dumps({'Version': version, 'Os': os_name, 'Arch': arch, 'ApiVersion': '1.56'}), '')
+
+    def info_result(self, version='29.9.3', **changes):
+        info = {'ServerVersion': version, 'MemoryLimit': True, 'CpuCfsPeriod': True,
+                'CpuCfsQuota': True, 'PidsLimit': True, 'SecurityOptions': ['name=seccomp,profile=builtin'],
+                'Swarm': {'LocalNodeState': 'inactive'}}
+        info.update(changes)
+        return subprocess.CompletedProcess(['docker'], 0, json.dumps(info), '')
 
     def test_required_patched_engine_accepted(self):
-        with mock.patch.object(platform, 'run', return_value=self.engine_result()):
-            platform.require_engine()
+        for version in ('29.9.2', '29.9.3'):
+            with self.subTest(version=version), mock.patch.object(platform, 'run', side_effect=[
+                    self.engine_result(version=version), self.info_result(version=version)]):
+                platform.require_engine()
+
+    def test_engine_rejects_missing_runtime_controls_swarm_or_identity_change(self):
+        for result in (self.info_result(MemoryLimit=False), self.info_result(PidsLimit=False),
+                       self.info_result(CpuCfsQuota=False), self.info_result(CpuCfsPeriod=False),
+                       self.info_result(SecurityOptions=[]), self.info_result(version='29.9.2'),
+                       self.info_result(Swarm={'LocalNodeState': 'active'})):
+            with self.subTest(info=result.stdout), mock.patch.object(platform, 'run', side_effect=[
+                    self.engine_result(), result]), self.assertRaises(platform.Refused):
+                platform.require_engine()
+
+    def test_engine_rejects_insufficient_or_unknown_api_before_runtime_query(self):
+        for api in ('1.43', '', None, 'unrecognized'):
+            result = self.engine_result(version='29.9.2')
+            data = json.loads(result.stdout)
+            data['ApiVersion'] = api
+            result.stdout = json.dumps(data)
+            with self.subTest(api=api), mock.patch.object(platform, 'run', return_value=result) as run, \
+                 self.assertRaises(platform.Refused):
+                platform.require_engine()
+            self.assertEqual(run.call_count, 1)
 
     def test_outdated_unavailable_or_wrong_platform_engine_refused(self):
-        for result in (self.engine_result(version='29.9.2'), self.engine_result(os_name='windows'),
+        for result in (self.engine_result(version='29.9.1'), self.engine_result(version='29.9.3-rc.1'), self.engine_result(os_name='windows'),
                        self.engine_result(arch='arm64'), self.engine_result(code=1),
                        subprocess.CompletedProcess(['docker'], 0, '', '')):
             with self.subTest(result=result):
@@ -299,7 +333,7 @@ class OperatorFailureTest(unittest.TestCase):
     def test_up_cannot_reach_compose_mutation_when_engine_is_outdated(self):
         stderr = io.StringIO()
         with mock.patch.object(platform, 'check'), \
-             mock.patch.object(platform, 'run', return_value=self.engine_result(version='29.9.2')), \
+             mock.patch.object(platform, 'run', return_value=self.engine_result(version='29.9.1')), \
              mock.patch.object(platform, 'successful') as mutation, contextlib.redirect_stderr(stderr):
             self.assertEqual(platform.main(['up']), 1)
         mutation.assert_not_called()
@@ -336,6 +370,56 @@ class OperatorFailureTest(unittest.TestCase):
 RUNTIME_SPEC = importlib.util.spec_from_file_location('b02_runtime', Path(__file__).with_name('verify_runtime.py'))
 runtime = importlib.util.module_from_spec(RUNTIME_SPEC)
 RUNTIME_SPEC.loader.exec_module(runtime)
+
+
+class EffectiveRuntimeProtocolTest(unittest.TestCase):
+    def inventory(self):
+        project = 'luojia-b02-12345678'
+        refs = platform.image_refs(candidate_lock())
+        containers = []
+        for service, networks in {'postgres': ['data'], 'gitea': ['edge', 'data'], 'caddy': ['ingress', 'edge']}.items():
+            containers.append({
+                'Config': {'Image': refs[service], 'User': '1000:1000', 'Labels': {
+                    'com.docker.compose.project': project, 'com.docker.compose.service': service}},
+                'State': {'Health': {'Status': 'healthy'}},
+                'HostConfig': {'ReadonlyRootfs': True, 'Privileged': False, 'CapDrop': ['ALL'],
+                               'SecurityOpt': ['no-new-privileges:true'], 'Memory': 128 * 1024**2,
+                               'NanoCpus': 500000000, 'PidsLimit': 64},
+                'NetworkSettings': {'Networks': {project + '_' + name: {} for name in networks},
+                                    'Ports': {'8443/tcp': [{'HostIp': '127.0.0.1', 'HostPort': '8443'}]}
+                                             if service == 'caddy' else {'5432/tcp': None}},
+            })
+        return containers
+
+    def inspect(self, containers):
+        with mock.patch.object(runtime.operator, 'settings', return_value={'COMPOSE_PROJECT_NAME': 'luojia-b02-12345678'}), \
+             mock.patch.object(runtime.operator, 'load_lock', return_value=candidate_lock()), \
+             mock.patch.object(runtime.operator, 'compose', return_value=subprocess.CompletedProcess([], 0, 'id1\nid2\nid3\n', '')), \
+             mock.patch.object(runtime.operator, 'run', return_value=subprocess.CompletedProcess([], 0, json.dumps(containers), '')):
+            return runtime.inspect_runtime()
+
+    def test_effective_inventory_excludes_environment_and_records_all_services(self):
+        containers = self.inventory()
+        for container in containers:
+            container['Config']['Env'] = ['UNIT_ONLY_SECRET=do-not-export']
+        summary = self.inspect(containers)
+        self.assertEqual(set(summary), {'postgres', 'gitea', 'caddy'})
+        self.assertNotIn('do-not-export', json.dumps(summary))
+
+    def test_effective_port_or_resource_drift_cannot_be_hidden_by_valid_compose(self):
+        mutations = {
+            'unpublished HTTPS': lambda c: c[2]['NetworkSettings'].update(Ports={'8443/tcp': []}),
+            'public HTTPS': lambda c: c[2]['NetworkSettings']['Ports']['8443/tcp'][0].update(HostIp='0.0.0.0'),
+            'unbounded memory': lambda c: c[0]['HostConfig'].update(Memory=0),
+            'writable root': lambda c: c[1]['HostConfig'].update(ReadonlyRootfs=False),
+            'foreign project': lambda c: c[0]['Config']['Labels'].update({'com.docker.compose.project': 'another-project'}),
+            'missing service': lambda c: c.pop(),
+        }
+        for name, mutate in mutations.items():
+            containers = self.inventory()
+            mutate(containers)
+            with self.subTest(name=name), self.assertRaises(runtime.operator.Refused):
+                self.inspect(containers)
 
 
 class RuntimeProtocolDoubleTest(unittest.TestCase):
@@ -446,6 +530,7 @@ class RuntimeProtocolDoubleTest(unittest.TestCase):
 
         output = io.StringIO()
         with mock.patch.object(runtime.secrets, 'token_hex', return_value='a' * 24), \
+             mock.patch.object(runtime, 'inspect_runtime', return_value={}), \
              mock.patch.object(runtime.operator, 'require_engine'), \
              mock.patch.object(runtime.operator, 'verify'), \
              mock.patch.object(runtime.operator, 'compose', side_effect=compose_double), \

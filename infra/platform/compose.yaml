@@ -103,7 +103,9 @@ services:
     depends_on:
       gitea:
         condition: service_healthy
-    networks: [edge]
+    # A published port needs a non-internal ingress bridge. Only the proxy joins
+    # it; application/database networks remain externally isolated.
+    networks: [ingress, edge]
     mem_limit: 256m
     cpus: 0.5
     pids_limit: 64
@@ -117,6 +119,8 @@ services:
     logging: *bounded-log
 
 networks:
+  ingress:
+    internal: false
   edge:
     internal: true
   data:

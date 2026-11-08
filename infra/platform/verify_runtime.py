@@ -39,6 +39,53 @@ def require_db_denial(result, diagnostic):
         raise operator.Refused('expected PostgreSQL denial not established (raw output withheld)')
 
 
+def inspect_runtime():
+    """Read effective Engine configuration without exporting environment/secrets."""
+    project = operator.settings()['COMPOSE_PROJECT_NAME']
+    result = operator.compose(['ps', '--all', '-q'])
+    ids = result.stdout.split()
+    if result.returncode or len(ids) != 3:
+        raise operator.Refused('expected exactly three task-owned containers')
+    result = operator.run(['docker', 'inspect', *ids])
+    if result.returncode:
+        raise operator.Refused('cannot inspect effective container configuration')
+    summary = {}
+    refs = operator.image_refs(operator.load_lock())
+    memberships = {'postgres': {'data'}, 'gitea': {'edge', 'data'}, 'caddy': {'ingress', 'edge'}}
+    for container in json.loads(result.stdout):
+        config, host = container['Config'], container['HostConfig']
+        labels = config['Labels']
+        service = labels.get('com.docker.compose.service')
+        if labels.get('com.docker.compose.project') != project or service not in refs or service in summary:
+            raise operator.Refused('unexpected or foreign runtime container')
+        if config['Image'] != refs[service] or container['State'].get('Health', {}).get('Status') != 'healthy':
+            raise operator.Refused('runtime image/health mismatch')
+        if (not host.get('ReadonlyRootfs') or host.get('Privileged') or host.get('CapDrop') != ['ALL']
+                or host.get('CapAdd') or 'no-new-privileges:true' not in host.get('SecurityOpt', [])):
+            raise operator.Refused('effective container privilege differs from closed profile')
+        limits = {'postgres': (1024**3, 10**9, 128), 'gitea': (2 * 1024**3, 2 * 10**9, 256),
+                  'caddy': (256 * 1024**2, 500000000, 64)}[service]
+        if any(not 0 < host.get(key, 0) <= maximum
+               for key, maximum in zip(('Memory', 'NanoCpus', 'PidsLimit'), limits)):
+            raise operator.Refused('effective runtime resource limit missing or excessive')
+        if service != 'caddy' and config.get('User') != '1000:1000':
+            raise operator.Refused('effective service user changed')
+        networks = container['NetworkSettings']['Networks']
+        if set(networks) != {project + '_' + name for name in memberships[service]}:
+            raise operator.Refused('effective runtime network membership changed')
+        published = {port: bindings for port, bindings in container['NetworkSettings']['Ports'].items() if bindings}
+        expected = {'8443/tcp': [{'HostIp': '127.0.0.1', 'HostPort': '8443'}]} if service == 'caddy' else {}
+        if published != expected:
+            raise operator.Refused('effective published ports differ from loopback HTTPS only')
+        summary[service] = {'image': config['Image'], 'health': 'healthy', 'user': config.get('User', ''),
+                            'read_only': True, 'cap_drop': host['CapDrop'], 'security_opt': host['SecurityOpt'],
+                            'memory_bytes': host['Memory'], 'nano_cpus': host['NanoCpus'], 'pids_limit': host['PidsLimit'],
+                            'networks': sorted(memberships[service]), 'published_ports': published}
+    if set(summary) != set(refs):
+        raise operator.Refused('runtime service coverage incomplete')
+    return summary
+
+
 def main(report_path=None):
     report = {'kind': 'deployment', 'checked_at': datetime.now(timezone.utc).isoformat(),
               'result': 'BLOCKED', 'checks': [], 'limitations': [
@@ -53,6 +100,8 @@ def main(report_path=None):
         report['result'] = 'FAIL'
         operator.verify()
         report['checks'].append('HTTPS version/health, certificate and closed ingress')
+        report['effective_runtime'] = inspect_runtime()
+        report['checks'].append('effective Engine image, health, privileges, resource bounds, networks and loopback ports')
         roles = db("SELECT rolname || ':' || rolsuper || ':' || rolcreatedb || ':' || rolcreaterole FROM pg_roles WHERE rolname IN ('gitea','integration') ORDER BY rolname;")
         if roles.splitlines() != ['gitea:false:false:false', 'integration:false:false:false']:
             raise operator.Refused('service roles have incorrect privileges')

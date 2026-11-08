@@ -204,12 +204,12 @@ def validate_model(model, refs):
             or ports[0].get('host_ip') != '127.0.0.1' or ports[0].get('target') != 8443
             or ports[0].get('protocol', 'tcp') != 'tcp'):
         raise Refused('only loopback HTTPS8443 may be published')
-    if set(model['networks']) != {'edge', 'data'} or any(
-            not network.get('internal') or network.get('external')
+    if set(model['networks']) != {'ingress', 'edge', 'data'} or any(
+            bool(network.get('internal')) != (name != 'ingress') or network.get('external')
             or network.get('name') != project + '_' + name
             for name, network in model['networks'].items()):
-        raise Refused('both task-owned networks must be internal')
-    for name, networks in {'postgres': {'data'}, 'gitea': {'edge', 'data'}, 'caddy': {'edge'}}.items():
+        raise Refused('only the proxy ingress network may be non-internal; all networks must be task-owned')
+    for name, networks in {'postgres': {'data'}, 'gitea': {'edge', 'data'}, 'caddy': {'ingress', 'edge'}}.items():
         if set(services[name].get('networks', {})) != networks:
             raise Refused('service network membership changed: ' + name)
     for value in model.get('secrets', {}).values():
@@ -243,11 +243,27 @@ def require_engine():
     data = json.loads(result.stdout)
     if data.get('Os') != 'linux' or data.get('Arch') != 'amd64':
         raise Refused('requires Linux/amd64 Engine')
-    # This is the PR's candidate security gate, not a proven functional minimum.
-    # See T-B02/docker-version-assessment.md for the applicability review.
-    if tuple(map(int, data['Version'].split('.')[:3])) < (29, 9, 3):
-        raise Refused('Engine below current candidate security gate 29.9.3; '
-                      'this does not establish functional incompatibility; see T-B02/docker-version-assessment.md')
+    # User authorized 29.9.2 for this closed maintenance profile. This does not
+    # authorize untrusted builds, Swarm, CI/scanners or production deployment.
+    version = re.fullmatch(r'(\d+)\.(\d+)\.(\d+)', str(data.get('Version', '')))
+    if not version or tuple(map(int, version.groups())) < (29, 9, 2):
+        raise Refused('Engine outside reviewed stable version range (29.9.2 or newer)')
+    api = str(data.get('ApiVersion', ''))
+    if not re.fullmatch(r'\d+\.\d+', api) or tuple(map(int, api.split('.'))) < (1, 44):
+        raise Refused('Engine API lacks required Compose capabilities')
+    result = run(['docker', 'info', '--format', '{{json .}}'])
+    if result.returncode:
+        raise Refused('cannot verify Engine runtime capabilities')
+    info = json.loads(result.stdout)
+    if info.get('ServerVersion') != data['Version']:
+        raise Refused('Engine identity changed during preflight')
+    for feature in ('MemoryLimit', 'CpuCfsPeriod', 'CpuCfsQuota', 'PidsLimit'):
+        if info.get(feature) is not True:
+            raise Refused('required Engine resource control unavailable: ' + feature)
+    if not any(option.startswith('name=seccomp') for option in info.get('SecurityOptions', [])):
+        raise Refused('Engine seccomp support required')
+    if info.get('Swarm', {}).get('LocalNodeState') != 'inactive':
+        raise Refused('this maintenance profile requires an inactive Swarm')
 
 
 def successful(args, timeout=120):

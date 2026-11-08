@@ -1,6 +1,6 @@
 # 新成员开发环境指南
 
-2026-11-08：A05 文档复核已完成，B02 进入 W2 受控核心实现。仓库现有 [Compose、镜像锁与维护脚本](../../infra/platform/README.md)，**没有已部署平台或跨机联调实例**：接续检查时 WSL 的 Docker CLI/Engine 不可用，启动入口非零拒绝；原 PR 的 Engine 29.9.2 是历史快照。真实 Gitea/PG 的 HTTPS、SSH、数据库和持久化验收仍为 `NOT_RUN`。后续按实际技术条件推进，不沿用“全仓无配置”的 W1 历史状态，也不把配置存在当作运行成功。
+2026-11-08：A05 文档复核已完成；B02 的 [Gitea/PG/Caddy 受控核心平台](../../infra/platform/README.md)已在本机 Engine 29.9.2 / Compose 5.6.1 真实启动。HTTPS、业务库正反例、停止启动及 down/up 临时数据保留通过，当前本机维护地址 `https://localhost:8443/`。SSH、用户写入口、跨机实例及正式验收尚未完成；本地维护部署不等于完整协作平台已验收。
 
 ## 第一次加入
 
@@ -47,9 +47,9 @@ docker compose version
 docker version
 ```
 
-最后一条必须同时有 Client/Server；CLI 可调用不证明 Engine 可用。原 PR 的 CLI/Engine 29.9.2、Compose v5.6.1 为历史快照；当前 WSL Docker 集成不可用，无法读取 Server 版本。先启动现有 Desktop 并启用当前 Ubuntu 的 WSL integration，再重新检查。ADR 候选为 Engine 29.9.3 / Compose 5.7.0。`manage.py pull/up` 当前按候选安全策略拒绝低于 29.9.3 的 Engine；这不是已证明的功能兼容最低版本，见[适用性复核](../acceptance/evidence/T-B02/docker-version-assessment.md)。应先恢复现有 Engine 并读取真实版本、评估相关补丁，不能先把升级当功能前置。本任务没有升级或重启共享 Desktop；确需升级时再协调其他工作负载。
+最后一条必须同时有 Client/Server；CLI 可调用不证明 Engine 可用。用户恢复现有 Desktop/Ubuntu WSL integration 后，本轮现场 Engine 29.9.2 / API 1.56 / Compose 5.6.1 已通过受控维护部署。脚本允许稳定 Engine ≥29.9.2，并核验 Linux/amd64、API 和必需资源/安全能力、Swarm 未启用。29.9.3 是补丁推荐，不是已证明的功能最低版本，见[适用性及用户授权](../acceptance/evidence/T-B02/docker-version-assessment.md)。未升级或重启共享 Desktop；这些结果不扩大为生产、用户构建或独立执行区通过。
 
-没有 Engine 时仍可按[平台手册](../../infra/platform/README.md#初始化与凭据)下载摘要锁定的官方独立 Compose 5.7.0，仅用于 `manage.py check --standalone-compose` 和 `collect_checks.py --standalone-compose`。本轮已验证真实配置、49 项单元/协议替身及脚本检查；这条静态路径不能启动服务或代替部署。
+没有 Engine 时仍可按[平台手册](../../infra/platform/README.md#初始化与凭据)下载摘要锁定的官方独立 Compose 5.7.0，仅用于 `manage.py check --standalone-compose` 和 `collect_checks.py --standalone-compose`。本轮已验证真实配置、53 项单元/协议替身及脚本检查；这条静态路径不能启动服务或代替部署。
 
 完整平台预算、独立执行节点与磁盘假设见 [system](../architecture/system.md)。本机约 7.62 GiB 历史内存观察、WSL 虚拟盘余量或 Docker 可达，不等于完整平台/执行区容量验收；Docker 数据 VHD 所在实体盘和余量应现场核对。
 
@@ -64,7 +64,7 @@ python3 infra/platform/manage.py init
 python3 infra/platform/manage.py check
 python3 -m unittest discover -s infra/platform -p 'test_*.py' -v
 python3 infra/platform/check_proxy.py --install-tool --report docs/acceptance/evidence/T-B02/proxy.json
-# 在已补丁、经复核的本项目测试主机上：
+# 在运行能力已核验的本项目受控测试主机上：
 python3 infra/platform/manage.py pull
 python3 infra/platform/manage.py up
 python3 infra/platform/manage.py status
@@ -77,13 +77,13 @@ python3 infra/platform/manage.py up
 python3 infra/platform/manage.py down
 ```
 
-本机 `up` 因 Docker 集成不可用而非零拒绝，没有启动本项目容器；上述顺序不是本次全部通过的命令记录。官方 tag/index/amd64 摘要核对通过，见 [images.json](../acceptance/evidence/T-B02/images.json)；镜像签名、SBOM/完整依赖许可审核、正式核心采用与独立评审未完成。摘要固定不能代替这些检查。
+本机已真实执行 `pull/up/verify/verify_runtime/stop/up`，并验证停止时 HTTPS 检查非零失败、重启后恢复健康；`verify_runtime` 内部的 down/up 验证了临时数据保留并仅清理自身标记。记录见 [runtime.json](../acceptance/evidence/T-B02/runtime.json)、[lifecycle-commands.json](../acceptance/evidence/T-B02/lifecycle-commands.json)和[实际部署清单](../acceptance/evidence/T-B02/deployment.json)。镜像签名、SBOM/完整依赖许可审核、正式核心采用与独立评审仍待完成。
 
 不依赖 Engine 的代理验证入口 `check_proxy.py` 已完成真实原生 Caddy 2.11.9 配置校验、TLS、13 条路径正反例和不受信 CA 拒绝；[proxy.json](../acceptance/evidence/T-B02/proxy.json)归类为协议替身，因为后端只是可信合成 HTTP 服务，不能记 Gitea/PG 部署通过。`--install-tool` 将经 [tools.lock.json](../../infra/platform/tools.lock.json)锁定的官方工具安装到忽略 `.local/tools/`，核对发布包 SHA512/二进制 SHA256；工具签名仍 `NOT_RUN`。探针只监听临时回环端口，结束停止自身进程，诊断与临时 CA 留在 `.local/proxy-check-*`。
 
 `init` 要求本地 UID 1000，生成独立业务库密码及平台密钥，放 `infra/platform/.local/secrets/`；目录 0700、文件与渲染 `app.ini` 0600，根忽略规则已覆盖。其他 UID 由 B 修正并验证映射，不 chmod 777/0644。重复初始化拒绝覆盖；不删 `.local` 重来或随意轮换卷中密码，丢失密钥可能无法解密原数据。秘密不进入输出、Git 或截图。
 
-URL 固定 `https://localhost:8443/`，只绑定 `127.0.0.1`。代理白名单为 GET/HEAD 根页面、`/api/healthz`、`/api/v1/version`、`/user/login` 及受限静态资源；未知/编码变体和写方法默认 403。登录 POST、注册、上传、Git HTTP/SSH、仓库写入/导入/合并、Webhook、OAuth2、Actions、Packages、LFS、附件和镜像关闭。当前没有管理员或已发放测试账号；成功 SSH clone/push 仍 `NOT_RUN`，不能为演示绕过关闭状态。
+URL 固定 `https://localhost:8443/`，只绑定 `127.0.0.1`。代理独占入口 `ingress` bridge；Gitea/PG 只在内部 `edge/data` 网络，未发布宿主端口。代理白名单为 GET/HEAD 根页面、`/api/healthz`、`/api/v1/version`、`/user/login` 及受限静态资源；未知/编码变体和写方法默认 403。登录 POST、注册、上传、Git HTTP/SSH、仓库写入/导入/合并、Webhook、OAuth2、Actions、Packages、LFS、附件和镜像关闭。当前没有管理员或已发放测试账号；成功 SSH clone/push 仍 `NOT_RUN`，不能为演示绕过关闭状态。
 
 `export-ca` 导出 Caddy 开发 CA 公开根证书至 `infra/platform/.local/ca.crt`，客户端用 `--cacert`，不用 `-k`，不自动安装系统信任。CA 私钥留在 Caddy 卷，不发给 C/D 或 worker；正式域名、公网 TLS 和跨机可达性尚未提供。
 

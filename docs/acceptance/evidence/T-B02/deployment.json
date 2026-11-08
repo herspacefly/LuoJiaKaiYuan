@@ -1,0 +1,111 @@
+{
+  "checked_at": "2026-11-08T15:32:04.669943+00:00",
+  "kind": "live_deployment_inventory",
+  "result": "PASS",
+  "url": "https://localhost:8443/",
+  "versions": {
+    "gitea": "gitea version 28.3.0 built with go1.27.3 : bindata, timetzdata,",
+    "postgres": "postgres (PostgreSQL) 17.11 (Debian 17.11-1.pgdg12+2)",
+    "caddy": "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE="
+  },
+  "effective_runtime": {
+    "caddy": {
+      "image": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "health": "healthy",
+      "user": "",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "memory_bytes": 268435456,
+      "nano_cpus": 500000000,
+      "pids_limit": 64,
+      "networks": [
+        "edge",
+        "ingress"
+      ],
+      "published_ports": {
+        "8443/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "8443"
+          }
+        ]
+      }
+    },
+    "gitea": {
+      "image": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "health": "healthy",
+      "user": "1000:1000",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "memory_bytes": 2147483648,
+      "nano_cpus": 2000000000,
+      "pids_limit": 256,
+      "networks": [
+        "data",
+        "edge"
+      ],
+      "published_ports": {}
+    },
+    "postgres": {
+      "image": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "health": "healthy",
+      "user": "1000:1000",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "memory_bytes": 1073741824,
+      "nano_cpus": 1000000000,
+      "pids_limit": 128,
+      "networks": [
+        "data"
+      ],
+      "published_ports": {}
+    }
+  },
+  "networks": {
+    "ingress": {
+      "driver": "bridge",
+      "internal": false,
+      "attached_services": [
+        "caddy"
+      ]
+    },
+    "edge": {
+      "driver": "bridge",
+      "internal": true,
+      "attached_services": [
+        "caddy",
+        "gitea"
+      ]
+    },
+    "data": {
+      "driver": "bridge",
+      "internal": true,
+      "attached_services": [
+        "gitea",
+        "postgres"
+      ]
+    }
+  },
+  "data_filesystem_observation": "Filesystem     1024-blocks    Used Available Capacity Mounted on\n/dev/sde        1055762868 2477664 999581732       1% /var/lib/postgresql/data\n",
+  "notes": [
+    "Current services left running after successful lifecycle verification",
+    "Only host127.0.0.1:8443 published; health8080, Gitea3000, PostgreSQL5432, SSH2222 not published",
+    "Docker filesystem free space observation is not a Windows physical capacity or per-repository disk quota acceptance",
+    "Raw docker inspect Config.Env and secret values were not exported"
+  ]
+}

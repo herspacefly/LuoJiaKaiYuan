@@ -1,12 +1,84 @@
 {
   "kind": "deployment",
-  "checked_at": "2026-11-08T15:02:14.499581+00:00",
-  "result": "BLOCKED",
-  "checks": [],
+  "checked_at": "2026-11-08T15:29:15.653388+00:00",
+  "result": "PASS",
+  "checks": [
+    "HTTPS version/health, certificate and closed ingress",
+    "effective Engine image, health, privileges, resource bounds, networks and loopback ports",
+    "independent least-privilege DB identities, cross-DB and wrong-password rejection",
+    "own synthetic DB row and Gitea volume marker preserved across down/up"
+  ],
   "limitations": [
     "SSH intentionally disabled; authenticated Git SSH success NOT_RUN",
     "No scanner/CI/isolation/recovery acceptance or human independent review",
     "Tests only own synthetic rows/files; not a B06 backup/blank restore test"
   ],
-  "reason": "Docker Engine unavailable"
+  "effective_runtime": {
+    "caddy": {
+      "image": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "health": "healthy",
+      "user": "",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "memory_bytes": 268435456,
+      "nano_cpus": 500000000,
+      "pids_limit": 64,
+      "networks": [
+        "edge",
+        "ingress"
+      ],
+      "published_ports": {
+        "8443/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "8443"
+          }
+        ]
+      }
+    },
+    "gitea": {
+      "image": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "health": "healthy",
+      "user": "1000:1000",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "memory_bytes": 2147483648,
+      "nano_cpus": 2000000000,
+      "pids_limit": 256,
+      "networks": [
+        "data",
+        "edge"
+      ],
+      "published_ports": {}
+    },
+    "postgres": {
+      "image": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "health": "healthy",
+      "user": "1000:1000",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "memory_bytes": 1073741824,
+      "nano_cpus": 1000000000,
+      "pids_limit": 128,
+      "networks": [
+        "data"
+      ],
+      "published_ports": {}
+    }
+  }
 }

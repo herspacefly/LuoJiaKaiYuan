@@ -15,7 +15,7 @@
       "manifest_check": "PASS",
       "signature_verification": "NOT_RUN",
       "sbom_review": "NOT_RUN",
-      "runtime": "NOT_RUN",
+      "runtime": "PASS_CONTROLLED_MAINTENANCE",
       "repository": "docker.gitea.com/gitea",
       "platform_digest": "sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24"
     },
@@ -30,7 +30,7 @@
       "manifest_check": "PASS",
       "signature_verification": "NOT_RUN",
       "sbom_review": "NOT_RUN",
-      "runtime": "NOT_RUN",
+      "runtime": "PASS_CONTROLLED_MAINTENANCE",
       "repository": "docker.io/library/postgres",
       "platform_digest": "sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a"
     },
@@ -45,7 +45,7 @@
       "manifest_check": "PASS",
       "signature_verification": "NOT_RUN",
       "sbom_review": "NOT_RUN",
-      "runtime": "NOT_RUN",
+      "runtime": "PASS_CONTROLLED_MAINTENANCE",
       "repository": "docker.io/library/caddy",
       "platform_digest": "sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424"
     }
@@ -55,5 +55,6 @@
     "Digest queries used the official registries over verified TLS; no alternate mirror was selected.",
     "An attestation manifest in an index is not a verified signature or a completed SBOM/security review.",
     "Top-level licenses do not establish the licenses of every bundled library."
-  ]
+  ],
+  "runtime_evidence": "docs/acceptance/evidence/T-B02/deployment.json"
 }

@@ -1,6 +1,6 @@
 # T-B02 受控核心平台
 
-本目录提供 Gitea、PostgreSQL、Caddy 的候选 Compose、独立凭据初始化、维护入口和验证脚本。**当前未部署：2026-11-08 接续检查时 WSL 的 Docker CLI/Engine 入口不可用，`up` 非零拒绝，没有启动本项目容器。** 原 PR 的 Engine 29.9.2 低于候选安全补丁 29.9.3 是历史快照，当前无法读取 Server 版本。真实 Gitea/PG 的 HTTPS、数据库权限和持久化仍为 `NOT_RUN`；正式采用、镜像签名/SBOM 审核和独立领域评审未完成，不记 T-B02 Done。
+本目录提供 Gitea、PostgreSQL、Caddy 的受控核心平台。**2026-11-08 已在现有 Docker Engine 29.9.2 / Compose 5.6.1 上真实部署，三个服务健康，维护入口为 `https://localhost:8443/`。** HTTPS、业务库登录/越权拒绝、停止启动及 down/up 临时数据保留均已通过，见[运行证据](../../docs/acceptance/evidence/T-B02/runtime.json)。SSH 和未覆盖写入口保持关闭；正式采用、镜像签名/SBOM 审核及独立领域评审仍未完成，不把本地维护部署记为整个 T-B02 验收 Done。
 
 ## 文件与工具
 
@@ -15,7 +15,7 @@
 | [test_platform.py](test_platform.py) | 可信合成输入与协议替身测试，不联系服务或启动容器 |
 | [check_proxy.py](check_proxy.py) / [tools.lock.json](tools.lock.json) | 锁定原生 Caddy 和静态 Compose 工具；真实 Caddy/TLS 使用合成上游，均独立于 Docker Engine |
 
-脚本只依赖 Python 标准库，无需 `pip install`。真实部署要求 Python 3.12、Linux/amd64 Docker Engine 和 Compose 插件。候选工具为 Engine 29.9.3 / Compose 5.7.0；历史 CLI/Engine 29.9.2、Compose v5.6.1 的查询不代表当前可用或候选运行验收。`manage.py pull/up` 当前保留候选安全门槛 29.9.3，这不是已证明的功能最低版本，见[版本适用性复核](../../docs/acceptance/evidence/T-B02/docker-version-assessment.md)；本任务没有升级共享 Desktop 或安装另一套 Engine。
+脚本只依赖 Python 标准库，无需 `pip install`。真实部署要求 Python 3.12、Linux/amd64 Docker Engine 和 Compose 插件。候选补丁推荐仍为 Engine 29.9.3 / Compose 5.7.0；用户明确要求使用现有 29.9.2，本轮已验证 Engine 29.9.2 / API 1.56 / Compose 5.6.1 的受控维护部署。`pull/up` 接受稳定 Engine ≥29.9.2，并检查 Linux/amd64、API ≥1.44、CPU/内存/PID 限制、seccomp 和 Swarm 未启用；拒绝缺能力、未知/预发布版本和旧版本。版本适用性及授权边界见[复核](../../docs/acceptance/evidence/T-B02/docker-version-assessment.md)，不扩大为生产、用户构建或 CI 的安全认可；本任务没有升级 Desktop 或安装第二套 Engine。
 
 ## 镜像、资源与网络
 
@@ -23,13 +23,13 @@
 | --- | --- | --- |
 | `gitea` | `docker.gitea.com/gitea:28.3.0-rootless` | UID/GID 1000；数据与配置分卷 |
 | `postgres` | `docker.io/library/postgres:17.11-bookworm` | UID/GID 1000；PGDATA 子目录 `pgdata` |
-| `caddy` | `docker.io/library/caddy:2.11.9` | 默认镜像用户、删除全部 capabilities；只接 `edge` |
+| `caddy` | `docker.io/library/caddy:2.11.9` | 默认镜像用户、删除全部 capabilities；连接 `ingress`、`edge` |
 
 启动使用 [锁文件](images.lock.json)的 `linux/amd64` digest。[本次查询](../../docs/acceptance/evidence/T-B02/images.json)仅证明官方 tag/index/amd64 描述符匹配，不能证明签名可信、SBOM/完整依赖许可已审或无漏洞；正式核心采用仍 pending。配置依据：[Gitea rootless](https://docs.gitea.com/installation/install-with-docker-rootless/)、[Gitea 配置](https://docs.gitea.com/administration/config-cheat-sheet/)、[PostgreSQL 官方镜像](https://hub.docker.com/_/postgres)、[Caddy 匹配规则](https://caddyserver.com/docs/caddyfile/matchers)。
 
 Compose 限制 Gitea 2 CPU/2 GiB、PG 1 CPU/1 GiB、Caddy 0.5 CPU/256 MiB，另有限进程数、临时目录和日志轮转；这是维护测试配置，未压测。完整平台预算仍为 [B01 的 4 vCPU/8 GiB/160 GiB](../../docs/architecture/system.md)，执行节点另算。本目录不部署 Runner、扫描或集成服务，不证明磁盘硬配额和独立执行隔离。启动前核实 Docker 数据盘真实余量及端口归属。
 
-唯一发布地址为 `127.0.0.1:8443`，外部 URL 固定 `https://localhost:8443/`。Gitea `3000`、PG `5432` 不发布宿主端口；`edge`/`data` 均为内部网络，代理不接 `data`。SSH `2222` 未发布，Gitea SSH 服务停用。没有宿主 Docker socket、特权容器或管理 Token 便利通道。
+唯一发布地址为 `127.0.0.1:8443`，外部 URL 固定 `https://localhost:8443/`。Gitea `3000`、PG `5432` 不发布宿主端口；`edge`/`data` 均为内部网络，代理不接 `data`。只有代理加入非内部 `ingress` bridge，以支持回环端口发布；Gitea/PG 不加入该网。代理因此具备普通 bridge 的出口能力，本配置未提供独立出站防火墙，不能宣称代理出站已强制封锁。实际网络归属和唯一发布端口已核对，见[部署清单](../../docs/acceptance/evidence/T-B02/deployment.json)。SSH `2222` 未发布，Gitea SSH 服务停用。没有宿主 Docker socket、特权容器或管理 Token 便利通道。
 
 ## 初始化与凭据
 
@@ -68,7 +68,7 @@ python3 docs/acceptance/evidence/T-B02/collect_checks.py --standalone-compose
 
 `--standalone-compose` 只允许 `check`，不能用于拉取、启动、停止或运行探针。检查真实 Compose 模型和本地凭据/关闭入口配置；只读根、capabilities、权限提升、资源限额、非 root 身份、回环端口及任务专属内部网络/卷发生漂移时拒绝。它没有运行 Gitea/PG，也不解除 Engine 门禁。
 
-候选要求宿主 UID 1000，以便 Gitea/PG 读取 0600 秘密文件。其他 UID 被拒绝，由 B 修正并验证映射，不改为 0644/777。PostgreSQL 官方镜像支持任意非 root UID，使用 `PGDATA=/var/lib/postgresql/data/pgdata`；权限仍待真实启动验证。
+候选要求宿主 UID 1000，以便 Gitea/PG 读取 0600 秘密文件。其他 UID 被拒绝，由 B 修正并验证映射，不改为 0644/777。PostgreSQL 官方镜像支持任意非 root UID，使用 `PGDATA=/var/lib/postgresql/data/pgdata`；该映射已通过真实首次初始化、数据库认证和重建持久化验证。
 
 `init` 生成 `infra/platform/.local/`、`secrets/`，目录 0700、文件 0600，根 `.gitignore` 已覆盖。六项随机秘密为 `postgres_admin_password`、`gitea_db_password`、`integration_db_password`、`gitea_secret_key`、`gitea_internal_token`、`oauth2_jwt_secret`，相互独立。PG 从文件注入，Gitea 使用本地渲染 `app.ini` 和 URI 秘密文件；`.local/platform.env` 仅含项目名、URL/端口和镜像引用，也保护为 0600。
 
@@ -78,7 +78,7 @@ python3 docs/acceptance/evidence/T-B02/collect_checks.py --standalone-compose
 
 ## 启动、验证和停止
 
-在现有 Desktop 已启动、当前 Ubuntu 的 WSL integration 已开启，且 Engine/Compose 经补丁和供应链复核的测试主机上执行。先复查 `docker version` 的 Client/Server、Linux/amd64 和真实版本，再按版本适用性复核处理当前候选安全门槛；以下是真实入口的操作顺序，不能当作本次部署成功记录：
+在现有 Desktop 已启动、当前 Ubuntu 的 WSL integration 已开启，且 Engine/Compose 经补丁和供应链复核的测试主机上执行。先复查 `docker version` 的 Client/Server、Linux/amd64 和运行能力。以下是真实操作入口；本次实际运行结果见 runtime.json 和 lifecycle-commands.json，`down` 为按需停止，当前交付保留服务运行：
 
 ```bash
 python3 infra/platform/manage.py pull
@@ -97,7 +97,7 @@ python3 infra/platform/manage.py down
 
 Caddy 使用持久化的内部开发 CA。`export-ca` 仅将公开根证书导出到 `.local/ca.crt`，不安装系统信任、不导出私钥。`verify` 使用该 CA 验证证书链/主机名和真实 Gitea 版本，并检查不信任 CA 时失败，不用 `-k`。浏览器信任方式由操作者明确选择；当前没有公共域名/公网证书或生产 TLS 验收。
 
-`verify_runtime.py` 仅在本项目维护测试实例运行：检查 HTTPS/版本/关闭入口，测试两业务角色登录和跨库/错误密码拒绝，创建随机 `b02_...` 临时表及 Gitea 卷文件，执行 `down/up` 后核对保留，最后仅清理自身标记。数据库反例必须取得 psql 连接失败退出码及匹配目标库/账号的 PostgreSQL 拒绝诊断，之后复验业务登录；Docker 断连、缺命令和其他连接故障不算拒绝通过。错误 CA 反例也必须取得证书验证错误，普通断连不算通过。前置不可用记 `BLOCKED`，进入验证后失败记 `FAIL`，清理残留始终非零报告。它会短暂中断本实例，已有联调使用者时先协调。它不创建真实仓库、不执行上传代码，只验证临时 DB 数据及 Gitea 文件持久化，不是账号/仓库全流程或 B06 空白恢复。当前门禁拒绝，真实结果 `NOT_RUN`。
+`verify_runtime.py` 仅在本项目维护测试实例运行：检查 HTTPS/版本/关闭入口，测试两业务角色登录和跨库/错误密码拒绝，创建随机 `b02_...` 临时表及 Gitea 卷文件，执行 `down/up` 后核对保留，最后仅清理自身标记。数据库反例必须取得 psql 连接失败退出码及匹配目标库/账号的 PostgreSQL 拒绝诊断，之后复验业务登录；Docker 断连、缺命令和其他连接故障不算拒绝通过。错误 CA 反例也必须取得证书验证错误，普通断连不算通过。前置不可用记 `BLOCKED`，进入验证后失败记 `FAIL`，清理残留始终非零报告。它会短暂中断本实例，已有联调使用者时先协调。它不创建真实仓库、不执行上传代码，只验证临时 DB 数据及 Gitea 文件持久化，不是账号/仓库全流程或 B06 空白恢复。本轮真实结果为 `PASS`；探针同时读取实际 Engine 容器配置，检查镜像、健康、权限、CPU/内存/PID 限额、网络及回环端口，避免将仅配置存在当作生效。
 
 ## 维护白名单与 C/D 对接
 

@@ -47,6 +47,12 @@
       "finding": "Wrong-CA verification counted arbitrary URLError as certificate rejection",
       "fix": "Require SSLCertVerificationError; connection refusal/timeout/reset and successful trust are failures",
       "result": "fixed; unit regressions and native Caddy wrong-CA test passed"
+    },
+    {
+      "finding": "All-internal proxy networking produced healthy containers without an effective host8443 binding",
+      "red": "Actual up succeeded and all healthchecks passed, but host HTTPS failed; Engine NetworkSettings.Ports8443 was empty despite configured PortBindings",
+      "fix": "Add proxy-only ingress bridge, keep application/database on internal edge/data networks; inspect effective Engine ports and constraints in runtime probe",
+      "result": "Fixed and verified on same Engine29.9.2; real HTTPS, runtime inventory and down/up persistence passed; forbidden network/runtime-port mutations rejected"
     }
   ],
   "limits": "Synthetic failures contain no real credentials. These findings do not establish deployment or independent review acceptance."

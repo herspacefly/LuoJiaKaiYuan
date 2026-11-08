@@ -39,8 +39,9 @@ def main():
               'result': 'PASS' if all(c['result'] == 'PASS' for c in checks) else 'FAIL',
               'checks': checks,
               'input_sha256': {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs},
-              'limits': ['No Compose platform started', 'No real Gitea/PG/SSH/persistence acceptance',
-                         'No scanner/CI/isolation/recovery/model test or human independent review']}
+              'limits': ['These static/unit commands do not start platform services',
+                         'Real Gitea/PG/HTTPS/persistence evidence is separate in runtime.json',
+                         'No SSH/scanner/CI/isolation/recovery/model acceptance or human independent review']}
     (EVIDENCE / 'checks.json').write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
     print(json.dumps({'result': report['result'], 'checks': len(checks)}, ensure_ascii=False))
     return 0 if report['result'] == 'PASS' else 1

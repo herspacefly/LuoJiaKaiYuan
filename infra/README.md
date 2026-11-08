@@ -1,6 +1,6 @@
 # 部署与执行基础设施边界（B）
 
-当前无 Compose、运行配置、数据卷或已部署服务。目录按 [系统架构](../docs/architecture/system.md) 在后续任务中扩展：
+T-B02 的 [Gitea/PG/Caddy 受控平台](platform/README.md)已在本机 Engine 29.9.2 / Compose 5.6.1 部署，HTTPS、业务库隔离和重建持久化已验证；SSH、用户写入、跨机联调及完整验收仍未完成。目录按 [系统架构](../docs/architecture/system.md) 分工：
 
 | 未来目录 | 负责内容 | 交付条件 |
 | --- | --- | --- |
