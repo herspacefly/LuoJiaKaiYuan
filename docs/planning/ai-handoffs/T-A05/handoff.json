@@ -3,9 +3,9 @@
   "stage": "W1",
   "branch": "codex/T-A05-simplify-doc-review",
   "base_commit": "6f9e4b05d2dc5ba7f1eb29338ac02d8428b55dee",
-  "source_commit": "a5dbab2a9fd520b64ae28893f345fb5448ada4e1",
-  "pr_url": null,
-  "pr_mode": "none",
+  "source_commit": "6059636c2bf0cac9c724f07f6731f0815a000697",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/11",
+  "pr_mode": "review",
   "status": "done",
   "artifacts": [
     {
@@ -146,7 +146,7 @@
     {
       "reviewer": "当前用户",
       "role": "A05范围调整：取消流程要求；非独立领域评审或GitHub批准",
-      "source_commit": "a5dbab2a9fd520b64ae28893f345fb5448ada4e1",
+      "source_commit": "6059636c2bf0cac9c724f07f6731f0815a000697",
       "record": "docs/acceptance/evidence/T-A05/2026-11-08-audit.md",
       "decision": "approved"
     }

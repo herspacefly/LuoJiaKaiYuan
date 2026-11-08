@@ -7,3 +7,5 @@
 修改从 PR #10 的确切 head 创建独立分支 codex/T-A05-simplify-doc-review，不改原作者分支。新 PR 包含原文档验证及本次精简，供替代 #10 的完整交付；原 PR 不自动关闭，不自批自合。
 
 验证：复跑文档检查；完整 handoff Schema；八项前置 source SHA、Done 状态与产物路径；Git 差异。结果和限制见 A05 复核报告。文档范围 Done；真实平台、扫描、CI、隔离、恢复和模型 NOT_RUN。不开展后续实施。
+
+精简主体提交：6059636c2bf0cac9c724f07f6731f0815a000697。已正常推送独立任务分支并创建 PR #11：https://github.com/herspacefly/LuoJiaKaiYuan/pull/11（普通PR，待评审合入）。原 PR #10 保留。记录提交不递归绑定自身；本轮没有合并、部署或分支清场。
