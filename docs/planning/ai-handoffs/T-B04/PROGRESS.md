@@ -25,3 +25,11 @@
 - 官方公开文档与固定 Ubuntu SHA256SUMS 五项 HTTP 读取成功；freedesktop.org 工具抓取超时后改读官方 systemd v255 源文档。只采元数据，未下载/执行镜像、未验签；目标发行包/安全公告仍需在节点确认。
 - 真实平台/执行节点/扫描/CI/网络/资源/销毁/下一作业残留全部 NOT_RUN；预审和最终独立评审 pending。开发 true，联调 false，验收 false，任务未 Done。
 - 提交前修正成功 unit 被 systemd 回收导致证据丢失的竞态：RemainAfterExit 保留真实终态，记录后 stop，再观察清理；补回归拒绝 running/空 InvocationID 的假成功，25 项实际通过。
+
+## 分支与 Draft 交付
+
+- 暂存 22 个本任务文件；检查完整暂存差异、路径范围与敏感模式（不是完整 secret 扫描），`git diff --cached --check` 退出 0。用户 workflow.md 改动未暂存。
+- 实现与本地证据提交 `cf099dd3746259dc6aa7aa1a67c70b30b4427601`，该 SHA 为 handoff 的受检源码；后续交接记录提交不改该源码，不为包含记录自身无限提交。
+- 推送前再次 fetch、核实 origin fetch/push 和远端默认分支，完整待推仅本任务提交，无 B02/D03 未合并实现；正常 push 到 `codex/T-B04-qwqwq397-isolated-execution` 成功。未改默认分支、MVP、远程保护或权限。
+- GitHub 返回 [PR #16](https://github.com/herspacefly/LuoJiaKaiYuan/pull/16)，实际 `draft=true`、base=`ZhiXieYunShu(Zhang)`、作者 `JJLR7`；不是 WIP 降级。PR 明确禁止合并与 CI/扫描放行，记录 A05/B02 SHA、分层状态、实际命令/证据及待审项。未请求自批、自合或伪造 D 评审。
+- 当前交付状态 Draft：本地独立成果 true，联调 false，验收 false；B04 未 Done。下一步输入是独立节点/网络/宿主材料和 D 实际预审，之后由本任务 AI 继续真实部署/验证/修复。

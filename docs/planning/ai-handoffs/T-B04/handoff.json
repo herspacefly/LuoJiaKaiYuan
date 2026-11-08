@@ -3,10 +3,10 @@
   "stage": "W2",
   "branch": "codex/T-B04-qwqwq397-isolated-execution",
   "base_commit": "fda98fab2c9e5d2079cd425c65bc5635c7749e4b",
-  "source_commit": null,
-  "pr_url": null,
-  "pr_mode": "none",
-  "status": "in_progress",
+  "source_commit": "cf099dd3746259dc6aa7aa1a67c70b30b4427601",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/16",
+  "pr_mode": "draft",
+  "status": "draft",
   "artifacts": [
     {
       "path": "infra/runner/isolation.py",
@@ -197,13 +197,20 @@
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B04/document-checks.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git push -u origin HEAD:refs/heads/codex/T-B04-qwqwq397-isolated-execution; GitHub create_pull_request repository=herspacefly/LuoJiaKaiYuan base=ZhiXieYunShu(Zhang) draft=true",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-B04/PROGRESS.md"
     }
   ],
   "reviews": [
     {
       "reviewer": "汪梦琪/JJLR7；A另协调非作者复核者（当前连接账号JJLR7为PR作者，不能自批）",
       "role": "D隔离/探针安全领域预审及实际动态复核；非作者独立评审另需真实记录",
-      "source_commit": null,
+      "source_commit": "cf099dd3746259dc6aa7aa1a67c70b30b4427601",
       "record": null,
       "decision": "pending"
     }
