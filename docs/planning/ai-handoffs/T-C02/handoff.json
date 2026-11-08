@@ -1,0 +1,163 @@
+{
+  "task_id": "T-C02",
+  "stage": "W2",
+  "branch": "codex/T-C02-PYbCu-api-probes",
+  "base_commit": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
+  "source_commit": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "blocked",
+  "artifacts": [
+    {
+      "path": "services/integration/pyproject.toml",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.1"
+    },
+    {
+      "path": "services/integration/probe.example.json",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.1"
+    },
+    {
+      "path": "services/integration/README.md",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.1"
+    },
+    {
+      "path": "services/integration/luojia_gitea/probe.py",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.1"
+    },
+    {
+      "path": "services/integration/luojia_gitea/__init__.py",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.1"
+    },
+    {
+      "path": "services/integration/luojia_gitea/client.py",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.1"
+    },
+    {
+      "path": "services/integration/tests/test_client.py",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C02/gate-check.json",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C02/initial-test-failure.txt",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C02/protocol-tests.txt",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C02/README.md",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C02/verification.json",
+      "purpose": "本次AST/JSON/TOML/Schema与输入hash静态证据",
+      "version": "c02-client-0.1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop",
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B02",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": null,
+      "record_path": null,
+      "satisfied": false
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "protocol_double",
+      "command_or_step": "PYTHONPATH=services/integration python3 -m unittest discover -s services/integration/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C02/protocol-tests.txt"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "缺B02交接的本地前置检查拒绝，未发网络请求",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C02/gate-check.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "B02上AC-API真实分页、最小scope、撤销、私库及故障/限流",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-C02/README.md"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "待B/D真实非作者评审",
+      "role": "API/权限/故障安全",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "integrate",
+      "reason": "缺B02目标实例/API/版本、测试角色安全配置、已知ID清单及受控故障/限额条件",
+      "owner": "B提供，C AI执行",
+      "unblock_action": "按服务README提供明确B02 SHA和就绪交接；配置安全注入，核验后运行真实正反例",
+      "independent_work": "客户端/探针/37项单元和协议替身测试已完成"
+    },
+    {
+      "scope": "accept",
+      "reason": "真实AC-API与非作者评审尚未运行",
+      "owner": "C/B/D/A",
+      "unblock_action": "C AI据实例结果修复复验，B/D独立评审具体SHA，A判定",
+      "independent_work": "先交Draft PR及可复现本地证据"
+    }
+  ],
+  "collaboration": [],
+  "next": [
+    "B提供目标实例与凭据安全配置位置、稳定临时库/PR及受控故障/限额条件；不在聊天提供Token。",
+    "C AI核B02/source SHA，按README执行baseline与同Token人工撤销后的revoked；另验真实故障/限流并记录版本/状态。",
+    "独立评审/真实验证齐备后再申请最终验收；本地通过不标Done。"
+  ]
+}

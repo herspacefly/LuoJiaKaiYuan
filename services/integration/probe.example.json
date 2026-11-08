@@ -1,0 +1,22 @@
+{
+  "fixture_label": "b02-disposable-c02",
+  "api_base": "https://gitea-test.example.invalid/api/v1",
+  "expected_version": "REPLACE_WITH_B02_VERSION",
+  "b02_source_commit": "0000000000000000000000000000000000000000",
+  "confirmed_test_instance": false,
+  "allow_http_loopback": false,
+  "owner": "c02-fixture",
+  "repository": "allowed",
+  "private_owner": "other-fixture",
+  "private_repository": "private",
+  "target_sha": "0000000000000000000000000000000000000000",
+  "tag_prefix": "c02-run-unique",
+  "expected_repository_ids": [101, 102],
+  "expected_pull_ids": [201, 202],
+  "tokens": {
+    "reader": "C02_READER_TOKEN",
+    "writer": "C02_WRITER_TOKEN",
+    "outsider": "C02_OUTSIDER_TOKEN",
+    "revocable": "C02_REVOCABLE_TOKEN"
+  }
+}

@@ -1,0 +1,42 @@
+test_auth_only_header_and_no_response_repr (test_client.ClientTests.test_auth_only_header_and_no_response_repr) ... ok
+test_base_and_paths_cannot_redirect_credentials (test_client.ClientTests.test_base_and_paths_cannot_redirect_credentials) ... ok
+test_clamped_page_without_total_continues_to_empty (test_client.ClientTests.test_clamped_page_without_total_continues_to_empty) ... ok
+test_credentials_refresh_and_revocation_never_cached_or_retried (test_client.ClientTests.test_credentials_refresh_and_revocation_never_cached_or_retried) ... ok
+test_duplicate_page_rejected (test_client.ClientTests.test_duplicate_page_rejected) ... ok
+test_empty_repository_list_is_valid (test_client.ClientTests.test_empty_repository_list_is_valid) ... ok
+test_invalid_parameters_credentials_and_payload_never_sent (test_client.ClientTests.test_invalid_parameters_credentials_and_payload_never_sent) ... ok
+test_json_media_and_size_fail_closed (test_client.ClientTests.test_json_media_and_size_fail_closed) ... ok
+test_link_origin_path_query_and_loop_defended (test_client.ClientTests.test_link_origin_path_query_and_loop_defended) ... ok
+test_malformed_total_and_item (test_client.ClientTests.test_malformed_total_and_item) ... ok
+test_missing_items_is_not_success (test_client.ClientTests.test_missing_items_is_not_success) ... ok
+test_paginate_total_and_next_no_omission (test_client.ClientTests.test_paginate_total_and_next_no_omission) ... ok
+test_pagination_bounds (test_client.ClientTests.test_pagination_bounds) ... ok
+test_post_never_retried_including_timeouts (test_client.ClientTests.test_post_never_retried_including_timeouts) ... ok
+test_private_not_found_and_read_only_forbidden_preserve_semantics (test_client.ClientTests.test_private_not_found_and_read_only_forbidden_preserve_semantics) ... ok
+test_relative_valid_link_and_duplicate_next (test_client.ClientTests.test_relative_valid_link_and_duplicate_next) ... ok
+test_retry_after_seconds_date_and_excessive_delay (test_client.ClientTests.test_retry_after_seconds_date_and_excessive_delay) ... ok
+test_total_changes_rejected (test_client.ClientTests.test_total_changes_rejected) ... ok
+test_transient_get_retry_is_bounded (test_client.ClientTests.test_transient_get_retry_is_bounded) ... ok
+test_transport_failures_retry_get_but_not_auth (test_client.ClientTests.test_transport_failures_retry_get_but_not_auth) ... ok
+test_b02_source_and_integration_readiness_must_match (test_client.ProbeTests.test_b02_source_and_integration_readiness_must_match) ... ok
+test_cli_missing_gate_has_nonzero_exit_and_safe_evidence (test_client.ProbeTests.test_cli_missing_gate_has_nonzero_exit_and_safe_evidence) ... ok
+test_complete_baseline_double (test_client.ProbeTests.test_complete_baseline_double) ... ok
+test_insufficient_scope_cannot_count_as_revoked_credential (test_client.ProbeTests.test_insufficient_scope_cannot_count_as_revoked_credential) ... ok
+test_manifest_requires_test_instance_and_no_inline_tokens (test_client.ProbeTests.test_manifest_requires_test_instance_and_no_inline_tokens) ... ok
+test_missing_b02_blocks_before_network (test_client.ProbeTests.test_missing_b02_blocks_before_network) ... ok
+test_private_nonexistence_cannot_fake_acl_success (test_client.ProbeTests.test_private_nonexistence_cannot_fake_acl_success) ... ok
+test_revoked_requires_matching_successful_before_report (test_client.ProbeTests.test_revoked_requires_matching_successful_before_report) ... ok
+test_unexpected_read_only_write_success_is_failure (test_client.ProbeTests.test_unexpected_read_only_write_success_is_failure) ... ok
+test_write_requires_explicit_flag (test_client.ProbeTests.test_write_requires_explicit_flag) ... ok
+test_wrong_fixture_before_report_rejected (test_client.ProbeTests.test_wrong_fixture_before_report_rejected) ... ok
+test_wrong_principal_prevents_write_attempts (test_client.ProbeTests.test_wrong_principal_prevents_write_attempts) ... ok
+test_http_error_body_is_not_exposed (test_client.TransportTests.test_http_error_body_is_not_exposed) ... ok
+test_proxy_environment_is_not_used (test_client.TransportTests.test_proxy_environment_is_not_used) ... ok
+test_real_http_transport_synthetic_server (test_client.TransportTests.test_real_http_transport_synthetic_server) ... ok
+test_redirect_does_not_follow_or_forward (test_client.TransportTests.test_redirect_does_not_follow_or_forward) ... ok
+test_response_byte_limit (test_client.TransportTests.test_response_byte_limit) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 2.585s
+
+OK

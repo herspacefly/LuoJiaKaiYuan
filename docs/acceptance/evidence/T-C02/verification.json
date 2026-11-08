@@ -1,0 +1,22 @@
+{
+  "result": "PASS",
+  "python": "3.12.3",
+  "source_base": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
+  "checks": [
+    "Python AST",
+    "JSON/TOML",
+    "UTF8/LF/trailing whitespace",
+    "relative file links",
+    "full handoff schema",
+    "artifact paths"
+  ],
+  "unit_protocol_tests": 37,
+  "real_integration": "NOT_RUN",
+  "sha256": {
+    "services/integration/pyproject.toml": "b6c26d68819e50b224e90c4cbbbf8045781f766ac21038a78e04c1dc5d937437",
+    "services/integration/luojia_gitea/probe.py": "10526714a90e92f12090b93d3127f5ba26a03aad2d5d2013e703892276fc35ea",
+    "services/integration/luojia_gitea/__init__.py": "32c128661c98708fa0cd062561be62d18127234ea2cdc328851e1bd089e3ff5f",
+    "services/integration/luojia_gitea/client.py": "b3bf7bdb954271b6b881989ad5c791583ca1dee2b316cd608573d3aa731892c2",
+    "services/integration/tests/test_client.py": "85ed3db74748fa4421906b79035072e3a3d8182e2b4a5403941f82377212985c"
+  }
+}
