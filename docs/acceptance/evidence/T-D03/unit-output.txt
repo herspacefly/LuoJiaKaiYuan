@@ -1,0 +1,22 @@
+test_actual_git_objects_and_strict_fsck (test_generate.FixtureTests.test_actual_git_objects_and_strict_fsck) ... ok
+test_cli_success_and_existing_output_failure (test_generate.FixtureTests.test_cli_success_and_existing_output_failure) ... ok
+test_d01_exact_bytes_and_extension_coverage (test_generate.FixtureTests.test_d01_exact_bytes_and_extension_coverage) ... ok
+test_ignores_host_git_environment_and_never_installs_template_hook (test_generate.FixtureTests.test_ignores_host_git_environment_and_never_installs_template_hook) ... ok
+test_no_real_scan_is_claimed (test_generate.FixtureTests.test_no_real_scan_is_claimed) ... ok
+test_probes_remain_data_and_no_hook_execution (test_generate.FixtureTests.test_probes_remain_data_and_no_hook_execution) ... ok
+test_real_size_boundary_and_deleted_oversize_history (test_generate.FixtureTests.test_real_size_boundary_and_deleted_oversize_history) ... ok
+test_refuses_existing_directory_without_modification (test_generate.FixtureTests.test_refuses_existing_directory_without_modification) ... ok
+test_rejects_filesystem_symlink_without_reading_target (test_generate.FixtureTests.test_rejects_filesystem_symlink_without_reading_target) ... ok
+test_rejects_forged_manifest_and_extra_files (test_generate.FixtureTests.test_rejects_forged_manifest_and_extra_files) ... ok
+test_rejects_special_node_without_opening_it (test_generate.FixtureTests.test_rejects_special_node_without_opening_it) ... ok
+test_rejects_tampered_object_and_ref (test_generate.FixtureTests.test_rejects_tampered_object_and_ref) ... ok
+test_removed_secret_is_still_reachable (test_generate.FixtureTests.test_removed_secret_is_still_reachable) ... ok
+test_report_doubles_cover_forgery_failures_and_expiry (test_generate.FixtureTests.test_report_doubles_cover_forgery_failures_and_expiry) ... ok
+test_reproducibility_and_pinned_manifest (test_generate.FixtureTests.test_reproducibility_and_pinned_manifest) ... ok
+test_sca_and_intelligence_are_explicit_doubles (test_generate.FixtureTests.test_sca_and_intelligence_are_explicit_doubles) ... ok
+test_transactions_reference_real_objects_and_zero_semantics (test_generate.FixtureTests.test_transactions_reference_real_objects_and_zero_semantics) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 16.492s
+
+OK

@@ -1,0 +1,2 @@
+# Generated repositories belong in a temporary directory, never in this tree.
+/generated/

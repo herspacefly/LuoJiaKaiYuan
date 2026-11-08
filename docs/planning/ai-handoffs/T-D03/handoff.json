@@ -1,0 +1,153 @@
+{
+  "task_id": "T-D03",
+  "stage": "W2",
+  "branch": "codex/T-D03-d-safe-fixtures",
+  "base_commit": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
+  "source_commit": null,
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "in_progress",
+  "artifacts": [
+    {
+      "path": "tests/fixtures/luojia_safe/generate.py",
+      "purpose": "确定性bare对象/事务/替身/路径数据生成与篡改验证",
+      "version": "d03-fixtures-v1"
+    },
+    {
+      "path": "tests/fixtures/luojia_safe/test_generate.py",
+      "purpose": "17项本地合成输入正反例测试",
+      "version": "d03-fixtures-v1"
+    },
+    {
+      "path": "tests/fixtures/luojia_safe/check.py",
+      "purpose": "文档、完整handoff Schema及报告结构检查",
+      "version": "d03-fixtures-v1"
+    },
+    {
+      "path": "tests/fixtures/luojia_safe/expected-manifest.json",
+      "purpose": "固定OID、SHA256、大小、refs及逐例预期",
+      "version": "d03-fixtures-v1"
+    },
+    {
+      "path": "tests/fixtures/luojia_safe/CATALOG.md",
+      "purpose": "逐例可读预期",
+      "version": "d03-fixtures-v1"
+    },
+    {
+      "path": "tests/fixtures/luojia_safe/README.md",
+      "purpose": "生成、维护、消费和执行门禁说明",
+      "version": "d03-fixtures-v1"
+    },
+    {
+      "path": "tests/fixtures/luojia_safe/requirements-check.lock",
+      "purpose": "文档检查已有依赖精确版本",
+      "version": "d03-fixtures-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D03/unit-output.txt",
+      "purpose": "实际17项单元检查输出",
+      "version": "d03-fixtures-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D03/verification.md",
+      "purpose": "实测环境、命令、边界与未运行项",
+      "version": "d03-fixtures-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D03/static-report.json",
+      "purpose": "实际文档与Schema检查输出及代码输入摘要",
+      "version": "d03-fixtures-v1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D01",
+      "used_for": [
+        "develop",
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "3cae4012d8ef2bca3a15982b75a64cf9b1272937",
+      "record_path": "docs/planning/ai-handoffs/T-D01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "unit",
+      "command_or_step": "python3 -m unittest discover -s tests/fixtures/luojia_safe -p 'test_*.py' -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D03/unit-output.txt"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 tests/fixtures/luojia_safe/check.py --report docs/acceptance/evidence/T-D03/static-report.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D03/static-report.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "下游任务的真实扫描/平台接收/合并/CI/执行探针；本任务不运行",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "待A协调的非作者评审者",
+      "role": "C审契约与样例，B审执行边界",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "integrate",
+      "reason": "固定样例与逐例预期待非作者评审，尚无本任务批准记录",
+      "owner": "A协调C/B",
+      "unblock_action": "复跑README命令，审阅源SHA与预期，提供真实领域结论记录；作者AI修复反馈",
+      "independent_work": "本地生成器及17项测试已交；消费者可按明确SHA准备本地适配，真实执行仍遵守B04及各自前置"
+    },
+    {
+      "scope": "accept",
+      "reason": "固定样例与逐例预期待非作者评审，尚无本任务批准记录",
+      "owner": "A协调C/B",
+      "unblock_action": "复跑README命令，审阅源SHA与预期，提供真实领域结论记录；作者AI修复反馈",
+      "independent_work": "本地生成器及17项测试已交；消费者可按明确SHA准备本地适配，真实执行仍遵守B04及各自前置"
+    }
+  ],
+  "collaboration": [],
+  "next": [
+    "C07/B08读取transactions.json中的目标初态/整组更新和固定OID，只在授权临时目标验证拒收/原子性；勿向协作origin推样例refs。",
+    "D08读取历史/tag/ignore及原生规则形状，B04通过后实扫；匹配仍NOT_RUN，不用LJ测试标记代替原生规则。",
+    "D05读取SAST候选树修复对、SCA固定输入/替身/时钟和报告反例；不安装依赖，真实扫描须B04及本任务评审通过。",
+    "非作者复跑本地命令并提供审阅SHA/记录后，再由被授权者决定验收及PR合并；本任务不自批自合。"
+  ]
+}

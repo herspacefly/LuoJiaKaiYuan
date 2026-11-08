@@ -1,0 +1,82 @@
+{
+  "dynamic_probes": "NOT_RUN",
+  "handoff_schema": "PASS",
+  "independent_review": "NOT_RUN",
+  "inputs_sha256": {
+    "tests/fixtures/luojia_safe/CATALOG.md": "4e089809d7bbdafd10e4f1d48bc9620e57f833ab03f5515c0831bb9d4a3d03a2",
+    "tests/fixtures/luojia_safe/README.md": "917c8e9ec2fb969904de381eeabfcbd81f6e93120dc39c1b23184fabf593b31f",
+    "tests/fixtures/luojia_safe/check.py": "df9f76d0391d5d0b554749f30440c90712d4673ae0cd715926a4e24f4501df97",
+    "tests/fixtures/luojia_safe/expected-manifest.json": "93edd3f09c30902869cea2a76e588cbd171ae86157eb8aa6732909034065f80d",
+    "tests/fixtures/luojia_safe/generate.py": "014b64d2ddf00b7009cf72687d770b09156ae320577843d644f4bbf8d064c2a2",
+    "tests/fixtures/luojia_safe/requirements-check.lock": "b376f82f8342b10cccbbe0434c89c17e94bb5a52c4f894f34a9f0718b6922bb6",
+    "tests/fixtures/luojia_safe/test_generate.py": "6d1daa2eb473a109fdbfe792edd6dd76a6780d0b8dc36e4a3b8ac6f2d4fa9cc3"
+  },
+  "jsonschema_version": "4.10.3",
+  "kind": "document_and_schema_only",
+  "links_checked": 6,
+  "platform": "NOT_RUN",
+  "real_scan": "NOT_RUN",
+  "report_schema_cases": [
+    {
+      "expected": "valid",
+      "id": "trusted-control-input",
+      "result": "PASS",
+      "schema_valid": true
+    },
+    {
+      "expected": "valid",
+      "id": "unsigned-green",
+      "result": "PASS",
+      "schema_valid": true
+    },
+    {
+      "expected": "valid",
+      "id": "other-repository",
+      "result": "PASS",
+      "schema_valid": true
+    },
+    {
+      "expected": "valid",
+      "id": "old-head",
+      "result": "PASS",
+      "schema_valid": true
+    },
+    {
+      "expected": "valid",
+      "id": "wrong-tree",
+      "result": "PASS",
+      "schema_valid": true
+    },
+    {
+      "expected": "valid",
+      "id": "old-policy",
+      "result": "PASS",
+      "schema_valid": true
+    },
+    {
+      "expected": "invalid",
+      "id": "partial",
+      "result": "PASS",
+      "schema_valid": false
+    },
+    {
+      "expected": "valid",
+      "id": "expired",
+      "result": "PASS",
+      "schema_valid": true
+    },
+    {
+      "expected": "invalid",
+      "id": "tool-failed",
+      "result": "PASS",
+      "schema_valid": false
+    },
+    {
+      "expected": "valid",
+      "id": "tampered-output",
+      "result": "PASS",
+      "schema_valid": true
+    }
+  ],
+  "result": "PASS"
+}
