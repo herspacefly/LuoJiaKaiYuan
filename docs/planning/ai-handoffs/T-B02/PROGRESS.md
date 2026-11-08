@@ -6,7 +6,7 @@
 4. A05 文档 Done、PR #11 合入，可开始本地受控实施；核心正式采用与独立评审不代签。
 5. 顺序：官方候选/摘要 → 配置/凭据与关闭入口 → 静态/合成反例 → 可行的真实启动/持久化 → PR/交接。
 6. 写入只限 infra/platform、B 开发说明及本任务证据/交接，不改 C/D 契约、A 公共任务表。
-7. 原 PR 的 Engine29.9.2/Compose5.6.1 可达记录为历史；本轮 WSL Docker 不可用，Server 版本未知。29.9.3为候选安全拦截，未证明为功能最低要求。
+7. 当前用户恢复现有Desktop/WSL并明确要求Engine29.9.2继续；已核实API1.56/Compose5.6.1并完成本机真实维护部署，不升级Desktop。
 8. 风险：候选镜像/摘要可能无法核验；无独立执行区，不运行扫描/CI/上传代码；不公开平台写入。
 
 ## 输入与现场
@@ -15,7 +15,7 @@
 - 原 PR 认证为 `herspacefly`；本轮 GitHub/gh 实查为 `JJLR7`，提交按当前账号使用 `JJLR7 (via Codex)` 和官方 noreply 邮箱，只对本次 commit 注入身份，不改共享 Git 配置或冒用 B 成员。
 - fetch 后远端 HEAD 仍为开发基线；未修改远端配置/保护/权限。
 
-## 实施与验证
+## 初版实施与验证（历史）
 
 - 新增三服务 Compose、Gitea/Caddy/PG 模板、官方 index/amd64 锁、六项独立随机秘密初始化及维护/运行探针；秘密仅在忽略目录，未输出真实值。
 - 实跑官方 registry 查询 3/3 匹配；`manage.py init/check` 通过，重复初始化/坏权限/镜像漂移等由合成反例验证。
@@ -26,7 +26,7 @@
 - 已同步开发指南及平台手册；根入口/公共提示词/infra 父入口的旧状态只提供 coordination.patch，`git apply --check --unidiff-zero` 通过，未越界修改。
 - 非作者 AI 做技术复核并修复发现，不是 A/B/C/D 独立领域批准；正式采用、签名/SBOM、真实运行与独立评审待补，不标 Done。
 
-## 本轮接续与版本复核
+## 前轮接续与版本复核（历史）
 
 - 用户明确要求接续 `codex/T-B02-qwqwq397-controlled-platform` 并至少检查 PR #15。保留原工作区 D03 分支及其 `docs/governance/workflow.md` 未提交改动，在独立 B02 worktree 工作。
 - PR 起点 `60c4821`：open / Draft / 未合并；reviews、inline threads、combined statuses 和 workflow runs 查询为空，未声称 CI 已通过。origin 和远端默认分支重新核对一致。
@@ -36,6 +36,16 @@
 - 用户追问最低版本后复核代码、候选来源和官方补丁：没有29.9.3功能最低要求证据，先前“必须升级”的转述过度。当前仅保留候选安全拦截并修正提示；按真实宿主状态审补丁适用性，不能把兼容分析当安全通过。
 - 当前 WSL Docker/Engine 不可达；`up` 和 `verify_runtime.py` 非零拒绝，无平台容器/测试数据。真实Gitea/PG/SSH/持久化仍NOT_RUN；恢复现有Engine后先查真实版本，不先要求升级。
 - 本轮验证源码为 `23427e6ee2098e674e69fc2bf82e6a73270626f7`；后续交接记录提交只同步此 SHA/当前状态，不递归追逐自身 SHA。
+
+## 当前真实部署与修复
+
+- 用户明确要求直接在Ubuntu的Engine29.9.2继续；实查CLI/Server29.9.2、API1.56、Compose5.6.1、containerd2.4.2/runc1.5.2，Swarm inactive，CPU/内存/PID/seccomp能力可用。按用户授权将候选版本拦截改为稳定Engine≥29.9.2与能力检查，保留关闭入口/最小权限/固定镜像，不扩大为生产或不可信作业。
+- 官方三镜像正常pull。首轮up三个容器都healthy，但宿主HTTPS失败；Engine实际8443绑定为空。修复为代理独占ingress bridge，Gitea/PG仍只用internal edge/data；实际生效端口仅127.0.0.1:8443。新增运行参数/端口探针及有意义的错误配置反例；53项单元/协议替身通过。
+- 真正执行HTTPS证书/版本/健康、错误CA、关闭路径；数据库业务账号登录、跨库拒绝及错误密码拒绝均通过。down/up后随机DB行和Gitea卷文件保留，随后仅清理自己的标记。另实跑stop/up，停止期间verify必须失败，重启恢复通过；未清卷或删除真实数据。
+- 当前三个服务保留healthy，维护URL为https://localhost:8443/。实际Gitea28.3.0、PostgreSQL17.11、Caddy2.11.9，版本、网络、权限/资源、端口与数据盘观察见deployment.json。没有生成或外发用户代码、平台账号/Token、扫描/模型任务。
+- B维护的infra父入口和开发指南同步真实状态；A的根入口/公共提示词仅更新coordination.patch，未越界应用。原D03工作区及workflow.md已有改动保留。
+- 当前真实部署的验证源码为 `0c156f24606467d0f32e57ba2ad06d01d7369d3b`；交接记录提交仅更新源码/状态，不递归追逐记录自身 SHA。
+- 本机运行技术阻塞已解除；SSH正向、用户仓库、跨机角色接入、供应链和独立领域验收未完成，仍保持Draft与分层true/false/false，不自批自合。
 
 ## 远端交付
 

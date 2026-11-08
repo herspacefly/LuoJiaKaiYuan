@@ -1,8 +1,9 @@
 # T-B02 阻塞
 
-- **联调/真实部署**：本轮 WSL 的 Docker CLI/Engine 不可用，当前 Server 版本未知；旧 PR 的 29.9.2 是历史快照。`up` 与 `verify_runtime.py` 非零拒绝，没有创建平台容器。先启动现有 Desktop、启用当前 Ubuntu 的 WSL integration，读取真实版本/API、资源限制和 Swarm 状态。29.9.3 当前是脚本候选安全门槛，**没有证明它是 B02 功能最低版本**，不应先要求升级才做兼容判断，详见[版本适用性复核](../../../acceptance/evidence/T-B02/docker-version-assessment.md)。本轮尚保留原安全拦截；应按实际宿主和补丁适用性在本 PR 修订，再由 B AI 运行正常 check/pull/up 和持久化探针。49 项单元/协议替身、官方独立 Compose 5.7.0 的真实配置检查、官方 manifest 重查和原生 Caddy/TLS 已独立通过；未安装第二套 Engine、重启共享环境或关闭安全检查。
-- **验收/采用**：三个镜像 index/amd64 摘要已核实；签名验真、SBOM/镜像内完整依赖许可与供应链审核、正式核心采用及 C/D 接入/安全领域非作者评审仍未完成。A/B/C/D 对明确 SHA 记录实际结论后再判断，AI 技术复核不代签。当前无真实 Gitea/PG 健康、数据库权限及 down/up 数据保留结果。
-- **验收/SSH 与写入口**：当前维护模式主动关闭 SSH、Git HTTP、登录 POST、注册、仓库写入与其他未覆盖路由。SSH 正向连接/clone/push 未运行，不能以关闭成功冒充完成。B04/C07/B08 及相应评审满足后由 B AI 提交受控开放方案并实测；本次不提前实现后续任务。
-- **跨机联调**：尚无供 C/D 使用的测试地址、角色/账号、OAuth/Webhook 注入材料和独立执行节点。当前只有各人独立 clone/本地复现方案；B 后续提供网络范围、版本/SHA、数据归属与重置约定，不把 localhost 当跨机实例。
+当前本机受控维护部署的技术阻塞：**无**。用户明确要求在现有 Engine29.9.2 继续，已通过真实启动、HTTPS、数据库正反例、stop/up 和 down/up 临时数据保留；三个服务保留 healthy。当前门槛接受稳定 Engine≥29.9.2，并检查平台/API、资源能力、seccomp 和 Swarm inactive，未升级或重启 Desktop。见[部署清单](../../../acceptance/evidence/T-B02/deployment.json)与[运行结果](../../../acceptance/evidence/T-B02/runtime.json)。
 
-交付通道为同一任务分支和真实 Draft PR #15；未合并，implementation_ready=true / integration_ready=false / acceptance_ready=false。当前 GitHub 认证为 JJLR7，按用户要求接续 B02，不冒签原作者、B 成员或非作者评审。
+- **最终验收/采用与供应链**：正式核心采用、镜像签名验真、SBOM/完整依赖许可审核及 C 接入/D 安全领域非作者评审仍 pending。真实运行成功不能代替这些结论；没有冒签成员批准。对本轮明确源码 SHA 复核后再判定全任务验收。
+- **SSH 与用户写入口**：维护模式仍关闭 SSH、Git HTTP、登录 POST、注册及仓库写入。SSH 正向 clone/push、账号/仓库完整流程 NOT_RUN。未覆盖接收/最终 ref 安全链的入口不提前开放；按原 B04/C07/B08 等任务实验和评审接续，不把关闭验证计为 SSH 正向通过。
+- **跨机联调/角色材料**：当前仅本机 `https://localhost:8443/`，无跨机地址、五类平台账号、OAuth/Webhook 凭据或独立执行节点。C/D 可独立 clone 同一源码并生成各自秘密；真实协作前由 B 提供明确网络范围、角色/注入材料及数据归属。localhost 不能当跨机实例。
+
+交付通道为原任务分支和 Draft PR #15；implementation_ready=true / integration_ready=false / acceptance_ready=false。当前 GitHub 认证按现场复核记录，不把技术实施当独立领域批准。

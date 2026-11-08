@@ -3,7 +3,7 @@
   "stage": "W2",
   "branch": "codex/T-B02-qwqwq397-controlled-platform",
   "base_commit": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
-  "source_commit": "23427e6ee2098e674e69fc2bf82e6a73270626f7",
+  "source_commit": "0c156f24606467d0f32e57ba2ad06d01d7369d3b",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/15",
   "pr_mode": "draft",
   "status": "draft",
@@ -97,6 +97,16 @@
       "path": "docs/acceptance/evidence/T-B02/compose-offline.json",
       "purpose": "官方独立Compose静态检查和工具来源",
       "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/deployment.json",
+      "purpose": "当前实际版本/权限/资源/网络/端口和数据盘证据",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "infra/README.md",
+      "purpose": "B维护的基础设施入口同步当前真实平台状态",
+      "version": "tb02-platform-v0.1"
     }
   ],
   "dependencies": [
@@ -138,7 +148,7 @@
   "checks": [
     {
       "kind": "document",
-      "command_or_step": "python3 infra/platform/manage.py check --standalone-compose",
+      "command_or_step": "python3 infra/platform/manage.py check",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B02/checks.json"
@@ -152,7 +162,7 @@
     },
     {
       "kind": "document",
-      "command_or_step": "官方 Registry HTTPS API 重查 PG/Caddy，现有 Desktop docker.exe buildx 重查 Gitea；index/amd64 摘要及 gzip 层类型核对",
+      "command_or_step": "python3 infra/platform/check_images.py --report docs/acceptance/evidence/T-B02/images.json",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B02/images.json"
@@ -167,22 +177,22 @@
     {
       "kind": "deployment",
       "command_or_step": "python3 infra/platform/manage.py up",
-      "exit_code": 1,
-      "result": "BLOCKED",
+      "exit_code": 0,
+      "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B02/runtime.json"
     },
     {
       "kind": "deployment",
       "command_or_step": "python3 infra/platform/verify_runtime.py --report docs/acceptance/evidence/T-B02/runtime.json",
-      "exit_code": 1,
-      "result": "BLOCKED",
+      "exit_code": 0,
+      "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B02/runtime.json"
     },
     {
       "kind": "real_integration",
-      "command_or_step": "真实Gitea/PG HTTPS就绪、业务角色和down/up数据保留；SSH成功连接",
-      "exit_code": null,
-      "result": "NOT_RUN",
+      "command_or_step": "真实Gitea/PG HTTPS健康/版本/错误CA/关闭入口、数据库正反例及down/up临时数据保留",
+      "exit_code": 0,
+      "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B02/runtime.json"
     },
     {
@@ -194,53 +204,67 @@
     },
     {
       "kind": "document",
-      "command_or_step": "核对 Compose/require_engine/ADR 与 Docker29.9.3 上游补丁适用性；无功能最低版本证据，未修改原安全拦截",
+      "command_or_step": "按用户明确指令在Engine29.9.2继续，核验实际平台/API/资源/seccomp/Swarm后修订候选门槛；真实维护部署通过，不扩大为生产或不可信作业",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B02/docker-version-assessment.md"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "真实stop/up、停止期间verify非零失败、恢复后verify成功",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/lifecycle-commands.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "检查三服务实际版本/权限/资源、网络归属及唯一回环端口，保留healthy服务",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/deployment.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "SSH正向clone/push与用户仓库/账号全流程：入口尚关闭",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-B02/runtime.json"
     }
   ],
   "reviews": [
     {
       "reviewer": "林钰桐/PYbCu",
       "role": "C接入/业务库与身份边界领域评审",
-      "source_commit": "23427e6ee2098e674e69fc2bf82e6a73270626f7",
+      "source_commit": "0c156f24606467d0f32e57ba2ad06d01d7369d3b",
       "record": null,
       "decision": "pending"
     },
     {
       "reviewer": "汪梦琪/JJLR7",
       "role": "D关闭入口/凭据/隔离安全评审",
-      "source_commit": "23427e6ee2098e674e69fc2bf82e6a73270626f7",
+      "source_commit": "0c156f24606467d0f32e57ba2ad06d01d7369d3b",
       "record": null,
       "decision": "pending"
     },
     {
       "reviewer": "张宇翔/herspacefly",
       "role": "A协调正式采用及验收结论",
-      "source_commit": "23427e6ee2098e674e69fc2bf82e6a73270626f7",
+      "source_commit": "0c156f24606467d0f32e57ba2ad06d01d7369d3b",
       "record": null,
       "decision": "pending"
     }
   ],
   "blockers": [
     {
-      "scope": "integrate",
-      "reason": "本轮 WSL Docker CLI/Engine 入口不可用；当前 Server 版本未知，旧29.9.2只是历史快照。29.9.3是当前脚本候选安全门槛，非已证明的功能最低版本",
-      "owner": "本机工具维护者/B",
-      "unblock_action": "启动现有Desktop并启用当前Ubuntu的WSL integration，先读取真实Server/API/资源及Swarm状态；按版本适用性复核决定安全门槛修订与部署，不把升级先当功能前置",
-      "independent_work": "49项单元/协议替身、真实配置的官方独立Compose5.7.0检查、官方manifest重查与原生Caddy检查已完成；无第二套Engine"
-    },
-    {
       "scope": "accept",
-      "reason": "正式核心采用、镜像签名/SBOM/完整依赖审核和非作者C/D领域评审pending；真实运行证据未齐",
+      "reason": "正式核心采用、镜像签名/SBOM/完整依赖审核和非作者C/D领域评审pending；本机受控Gitea/PG/HTTPS/持久化已真实通过",
       "owner": "A/B/C/D",
-      "unblock_action": "对明确源码SHA和官方安装物记录采用/安全/接入评审；补真实正反例，保留失败/未知状态",
+      "unblock_action": "对本轮源码SHA和官方安装物作采用/供应链/接入安全评审；SSH等尚未覆盖项目按原技术前置验收，不把本地运行PASS当全任务Done",
       "independent_work": "本任务Draft实现可在约定SHA开发准备，不作为最终验收"
     },
     {
       "scope": "integrate",
-      "reason": "SSH与写入口为未覆盖安全链而主动关闭，无跨机测试实例/账号/网络/独立执行区",
+      "reason": "SSH和用户写入口保持关闭；当前仅localhost维护实例，无跨机测试账号/OAuth/Webhook/独立执行区",
       "owner": "B/C/D",
       "unblock_action": "B提供受控实例清单；B04/C07/B08等通过并完成领域评审后提交受控开放方案、运行SSH与接入验证",
       "independent_work": "C/D可独立clone复用同一配置并生成本地凭据；不在平台跑上传内容"
@@ -250,19 +274,18 @@
     {
       "paths": [
         "README.md",
-        "docs/planning/ai-prompts/README.md",
-        "infra/README.md"
+        "docs/planning/ai-prompts/README.md"
       ],
-      "reason_and_interface_impact": "全仓无Compose旧状态在本任务分支已不成立；只交coordination.patch，未改维护者文件",
-      "maintainer": "A公共入口；B infra父入口",
+      "reason_and_interface_impact": "A维护的根入口/公共提示词仍是旧状态，只交更新后的coordination.patch；B维护infra父入口已同步真实部署，不跨越C/D或A目录",
+      "maintainer": "A公共入口；infra父入口由B在本任务维护",
       "implementer": "B角色AI提供补丁，尚未应用",
       "reviewer": "A及相关领域",
-      "authorization_record": "用户本次指令仅允许未授权跨模块缺陷交复现/补丁与文件清单；没有取得写入这些文件的新授权"
+      "authorization_record": "按AGENTS已确认目录归属修改B维护的infra与onboarding；A公共入口未取得跨目录修改授权，继续只提供补丁"
     }
   ],
   "next": [
-    "本机维护者先恢复现有Desktop/Ubuntu WSL integration；B AI读取真实Engine版本并复核适用性，无29.9.3功能最低要求证据，不把升级先作前置。处理候选安全门槛后运行README的up/verify_runtime补真实证据。",
-    "C/D从source_commit拿配置和锁，自行生成本地秘密；当前仅localhost维护读路径，无跨机实例/账号/可写API/执行区。",
-    "C/D及A对明确SHA作真实领域评审/采用决定；公共入口维护者可检查应用coordination.patch，不能将AI技术复查当人的批准。"
+    "本机运行技术阻塞已解除，三服务保留healthy；在本轮source_commit上复核部署证据、供应链及非作者领域意见，尚不标整个T-B02 Done。",
+    "本机维护URL https://localhost:8443/；各成员从同一源码/锁文件独立复现并生成本地秘密，不复制.local或数据卷；SSH/用户写入继续关闭。",
+    "按原技术前置提供跨机网络/角色/OAuth/Webhook/独立执行区及接收/最终ref实验，再开展相应联调；不把维护读路径PASS当写链路安全通过。"
   ]
 }
