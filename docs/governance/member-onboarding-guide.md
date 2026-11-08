@@ -21,7 +21,7 @@
 
 ## A：当前交接与下一项
 
-A03 的 W1 候选文档已于 2026-11-08 经负责人接受结项，PR #9 已合入；当前状态见 [A03 结项记录](../acceptance/evidence/T-A03/closeout.md)及[交接](../planning/ai-handoffs/T-A03/handoff.json)。正式领域采用、接口冻结和真实运行仍各自待验证。A05 文档复核已完成；用户取消容量、排期、成员复述及额外签署要求，见 [A05 证据](../acceptance/evidence/T-A05/2026-11-08-audit.md)。精简改动待 PR 合入，后续按执行矩阵的实际技术条件推进。
+A03 的 W1 候选文档已于 2026-11-08 经负责人接受结项，PR #9 已合入；当前状态见 [A03 结项记录](../acceptance/evidence/T-A03/closeout.md)及[交接](../planning/ai-handoffs/T-A03/handoff.json)。正式领域采用、接口冻结和真实运行仍各自待验证。A05 文档复核已完成；用户取消容量、排期、成员复述及额外签署要求，见 [A05 证据](../acceptance/evidence/T-A05/2026-11-08-audit.md)。PR #11 已合入，后续按执行矩阵的实际技术条件推进。
 
 ## B：平台、部署与恢复
 

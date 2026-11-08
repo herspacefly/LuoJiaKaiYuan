@@ -4,7 +4,7 @@
 
 ## 当前共同起点与三类前置
 
-2026-11-08 状态核对：B01 的 W1 文档已合入 PR #5；C01 已获用户确认 W1 文档 Done并合入 PR #6，见[C01交接](../ai-handoffs/T-C01/handoff.json)；D01 设计已合入 PR #7，用户确认 W1 Done，见[D01 交接](../ai-handoffs/T-D01/handoff.json)及[确认记录](../../acceptance/evidence/T-D01/user-confirmation.md)。A03 W1候选文档已获负责人接受结项并合入 PR #9，见[A03交接](../ai-handoffs/T-A03/handoff.json)；A05 文档复核已完成，排期及额外确认要求已取消，精简改动待 PR 合入。后续按[执行矩阵](../task-execution.md)推进，B02 不因 B01 Done 自动开始。当前仍无应用源码、Compose、运行依赖锁或业务测试；版本采用、基础契约、资源及各成员本机条件仍需按对应任务核对。
+2026-11-08 状态核对：B01 的 W1 文档已合入 PR #5；C01 已获用户确认 W1 文档 Done并合入 PR #6，见[C01交接](../ai-handoffs/T-C01/handoff.json)；D01 设计已合入 PR #7，用户确认 W1 Done，见[D01 交接](../ai-handoffs/T-D01/handoff.json)及[确认记录](../../acceptance/evidence/T-D01/user-confirmation.md)。A03 W1候选文档已获负责人接受结项并合入 PR #9，见[A03交接](../ai-handoffs/T-A03/handoff.json)；A05 文档复核已完成，排期及额外确认要求已取消，PR #11 已合入。后续按[执行矩阵](../task-execution.md)推进，B02 不因 B01 Done 自动开始。当前仍无应用源码、Compose、运行依赖锁或业务测试；版本采用、基础契约、资源及各成员本机条件仍需按对应任务核对。
 
 原任务表的“前置”现在指**最终验收前置**，不再代表整项等待。每张提示词卡分三层：
 
