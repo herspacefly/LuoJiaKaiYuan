@@ -1,0 +1,116 @@
+{
+  "version": "a05-schedule-draft.1",
+  "base_commit": "6f9e4b05d2dc5ba7f1eb29338ac02d8428b55dee",
+  "stage": "W1",
+  "target_date": "2026-11-27",
+  "target_confirmed": false,
+  "gate": "BLOCKED",
+  "roles": [
+    {
+      "role": "A",
+      "name": "张宇翔",
+      "github": "herspacefly",
+      "remaining_p0_person_days": 2.5,
+      "available_person_days": null,
+      "unavailable_dates": null,
+      "review_slots": null,
+      "onboarding_result": "NOT_RUN",
+      "confirmation_record": null
+    },
+    {
+      "role": "B",
+      "name": "周子哲",
+      "github": "qwqwq397",
+      "remaining_p0_person_days": 11,
+      "available_person_days": null,
+      "unavailable_dates": null,
+      "review_slots": null,
+      "onboarding_result": "NOT_RUN",
+      "confirmation_record": null
+    },
+    {
+      "role": "C",
+      "name": "林钰桐",
+      "github": "PYbCu",
+      "remaining_p0_person_days": 12,
+      "available_person_days": null,
+      "unavailable_dates": null,
+      "review_slots": null,
+      "onboarding_result": "NOT_RUN",
+      "confirmation_record": null
+    },
+    {
+      "role": "D",
+      "name": "汪梦琪",
+      "github": "JJLR7",
+      "remaining_p0_person_days": 12.5,
+      "available_person_days": null,
+      "unavailable_dates": null,
+      "review_slots": null,
+      "onboarding_result": "NOT_RUN",
+      "confirmation_record": null
+    }
+  ],
+  "remaining_p0_person_days": 38,
+  "additional_review_rework_person_days": null,
+  "buffer": {
+    "task": "T-A09",
+    "duration_days": 2,
+    "participants": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "included_in_38": false
+  },
+  "reviews": [
+    {
+      "subject": "T-A05",
+      "reviewer_roles": [
+        "B",
+        "C",
+        "D"
+      ],
+      "reviewer": null,
+      "record": null,
+      "result": "NOT_RUN"
+    },
+    {
+      "subject": "平台/隔离",
+      "reviewer_roles": [
+        "B",
+        "D"
+      ],
+      "reviewer": null,
+      "record": null,
+      "result": "NOT_RUN"
+    },
+    {
+      "subject": "契约/可信结果",
+      "reviewer_roles": [
+        "C",
+        "D"
+      ],
+      "reviewer": null,
+      "record": null,
+      "result": "NOT_RUN"
+    },
+    {
+      "subject": "扫描/报告",
+      "reviewer_roles": [
+        "D",
+        "C"
+      ],
+      "reviewer": null,
+      "record": null,
+      "result": "NOT_RUN"
+    }
+  ],
+  "signature": {
+    "signer": null,
+    "source_commit": null,
+    "record": null,
+    "result": "NOT_RUN"
+  }
+}

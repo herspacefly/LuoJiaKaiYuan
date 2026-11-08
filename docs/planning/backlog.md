@@ -25,7 +25,7 @@
 | [x] T-C01 契约 v1 评审 | C / 1.5 | 无；负责人确认本轮 W1 文档交付完成 | contracts 的 OpenAPI/Schema/请求响应示例、静态检查与交接 | 身份/事件/任务基础契约草稿及静态证据已交付；基础冻结另记录 B/D 领域结论，接收/候选/最终 ref 协议待 T-C07 | Done：2026-11-07 用户转述评审无问题并确认结项；PR #6 已合并（d0c167f），真实集成 NOT_RUN · [确认记录](../acceptance/evidence/T-C01/user-confirmation.md) · [交接](ai-handoffs/T-C01/handoff.json) · [AI 提示词](ai-prompts/c.md#t-c01) |
 | [x] T-D01 AI/扫描与质量设计 | D / 1.5 | 无 | 更新 ADR、criteria、contracts、安全用例 | 固定 secret/SAST/SCA 工具、语言/生态/规则、情报新鲜度/限额；商业大模型 API 数据策略；正负/攻击反例设计 | Done：2026-11-07 用户确认 W1 评审通过；PR #7 已合入，扫描/模型/平台仍 NOT_RUN · [确认](../acceptance/evidence/T-D01/user-confirmation.md) · [交接](ai-handoffs/T-D01/handoff.json) · [AI 提示词](ai-prompts/d.md#t-d01) |
 | [x] T-A10 安全规则与举报流程（P0） | A / 1 | 无 | security、governance、处置流程和验收 | 24 项覆盖、强制/提示策略、有限例外、举报/申诉/限制/恢复、角色工时及发布条件明确；不承诺完整恶意检测 | Done：负责人明确接受 W1 文档设计交付并豁免本任务独立评审完成条件；真实安全验收仍 NOT_RUN · [确认记录](../acceptance/evidence/T-A10/user-confirmation.md) · [交接](ai-handoffs/T-A10/handoff.json) · [AI 提示词](ai-prompts/a.md#t-a10) |
-| [ ] T-A05 文档验收与排期 | A / 0.5 | T-A01、T-A02、T-A03、T-A04、T-B01、T-C01、T-D01、T-A10 | foundation-report、milestones | AC-DOC 通过，含安全来源/24 项/攻击用例；各角色理解任务并完成安全优先的人日重估 | 文档待复核；人工评审未运行 · [AI 提示词](ai-prompts/a.md#t-a05) |
+| [ ] T-A05 文档验收与排期 | A / 0.5 | T-A01、T-A02、T-A03、T-A04、T-B01、T-C01、T-D01、T-A10 | foundation-report、milestones | AC-DOC 通过，含安全来源/24 项/攻击用例；各角色理解任务并完成安全优先的人日重估 | Blocked（仅最终签署）：八项W1前置已接收、静态审计/排期草案已交；缺真实容量/成员演练/A05独立评审，不解锁B02 · [本次证据](../acceptance/evidence/T-A05/2026-11-08-audit.md) · [交接](ai-handoffs/T-A05/handoff.json) |
 
 ## W2：核心协作、基础隔离与能力实验（M2，未来）
 
