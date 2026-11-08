@@ -1,6 +1,6 @@
 # T-B02 受控核心平台
 
-本目录提供 Gitea、PostgreSQL、Caddy 的受控核心平台。**2026-11-08 已在现有 Docker Engine 29.9.2 / Compose 5.6.1 上真实部署，三个服务健康，维护入口为 `https://localhost:8443/`。** HTTPS、业务库登录/越权拒绝、停止启动及 down/up 临时数据保留均已通过，见[运行证据](../../docs/acceptance/evidence/T-B02/runtime.json)。SSH 和未覆盖写入口保持关闭；正式采用、镜像签名/SBOM 审核及独立领域评审仍未完成，不把本地维护部署记为整个 T-B02 验收 Done。
+本目录提供 Gitea、PostgreSQL、Caddy 的受控核心平台。**2026-11-09 已在现有 Docker Engine 29.9.2 / Compose 5.6.1 上真实部署，三个服务健康，维护入口为 `https://localhost:8443/`。** HTTPS、业务库登录/越权拒绝、停止启动及 down/up 临时数据保留均已通过，见[运行证据](../../docs/acceptance/evidence/T-B02/runtime.json)。原生登录/退出、账号/只读 Token 和隔离临时实例 SSH 鉴权已验证；主实例 SSH 和仓库写入口保持关闭。正式采用、完整 OCI 镜像签名及依赖完整性/许可独立复核仍未完成，不把本地维护部署记为整个 T-B02 验收 Done。
 
 ## 文件与工具
 
@@ -12,8 +12,12 @@
 | [postgres-init.sh](postgres-init.sh) | 空数据卷首次创建两个独立业务角色/库；不修改 Gitea 内部表 |
 | [manage.py](manage.py) | 初始化、配置检查、拉取、启停、状态、导出 CA 和 HTTPS/关闭入口验证 |
 | [verify_runtime.py](verify_runtime.py) | 临时数据、跨库/错误密码反例、停止重建后持久化及自身标记清理 |
-| [test_platform.py](test_platform.py) | 可信合成输入与协议替身测试，不联系服务或启动容器 |
-| [check_proxy.py](check_proxy.py) / [tools.lock.json](tools.lock.json) | 锁定原生 Caddy 和静态 Compose 工具；真实 Caddy/TLS 使用合成上游，均独立于 Docker Engine |
+| [onboard.py](onboard.py) / [onboarding.md](onboarding.md) | 正式 CLI 创建本机账号、最小 Token、可重复执行交接与 C/D 连接清单 |
+| [verify_session.py](verify_session.py) | 真实同源登录/退出、错误密码/跨站拒绝与旧 Cookie 失效 |
+| [verify_ssh.py](verify_ssh.py) | 独立临时项目的真实 SSH 成功及错误客户端/服务端密钥反例 |
+| [collect_supply_chain.py](collect_supply_chain.py) / [verify_caddy_release.py](verify_caddy_release.py) | 只读收集依赖/许可/SBOM 与验证 Caddy 发布归档签名；不执行仓库代码 |
+| `test_*.py` | 77 项单元/协议替身测试，不联系服务或启动容器 |
+| [check_proxy.py](check_proxy.py) / [tools.lock.json](tools.lock.json) | 锁定原生 Caddy、Cosign、Go 元数据与静态 Compose 工具；真实 Caddy/TLS 使用合成上游，均独立于 Docker Engine |
 
 脚本只依赖 Python 标准库，无需 `pip install`。真实部署要求 Python 3.12、Linux/amd64 Docker Engine 和 Compose 插件。候选补丁推荐仍为 Engine 29.9.3 / Compose 5.7.0；用户明确要求使用现有 29.9.2，本轮已验证 Engine 29.9.2 / API 1.56 / Compose 5.6.1 的受控维护部署。`pull/up` 接受稳定 Engine ≥29.9.2，并检查 Linux/amd64、API ≥1.44、CPU/内存/PID 限制、seccomp 和 Swarm 未启用；拒绝缺能力、未知/预发布版本和旧版本。版本适用性及授权边界见[复核](../../docs/acceptance/evidence/T-B02/docker-version-assessment.md)，不扩大为生产、用户构建或 CI 的安全认可；本任务没有升级 Desktop 或安装第二套 Engine。
 
@@ -74,7 +78,7 @@ python3 docs/acceptance/evidence/T-B02/collect_checks.py --standalone-compose
 
 `init` 拒绝覆盖已有目录；不要打印、提交或截图秘密和 `.local/app.ini`。不要删除 `.local` 重来：数据库卷密码会失配，丢失 Gitea 密钥可能破坏已加密数据。不要在有数据时随意轮换凭据。Compose secrets 是文件注入，不自动提供加密保管。
 
-`check_proxy.py --install-tool` 只下载锁定的官方 Caddy 2.11.9 资产到被忽略 `.local/tools/`，核对官方发布包 SHA512 及本地二进制 SHA256，不运行安装脚本。随后在临时回环端口以真实原生 Caddy 做配置校验、TLS、13 条正反路径及不受信 CA 拒绝测试，上游是 Python 合成 HTTP 服务；结束停止本次进程，诊断与临时 CA 留在 `.local/proxy-check-*`。本次 [proxy.json](../../docs/acceptance/evidence/T-B02/proxy.json)为 `protocol_double: PASS`，不依赖旧 Engine，也不证明 Gitea/PG/Compose 已部署；工具签名验真仍 `NOT_RUN`。
+`check_proxy.py --install-tool` 只下载锁定的官方 Caddy 2.11.9 资产到被忽略 `.local/tools/`，核对官方发布包 SHA512 及本地二进制 SHA256，不运行安装脚本。随后在临时回环端口以真实原生 Caddy 做配置校验、TLS、27 条路径/来源正反例及不受信 CA 拒绝测试，上游是 Python 合成 HTTP 服务；结束停止本次进程，诊断与临时 CA 留在 `.local/proxy-check-*`。本次 [proxy.json](../../docs/acceptance/evidence/T-B02/proxy.json)为 `protocol_double: PASS`，不依赖旧 Engine，也不证明 Gitea/PG/Compose 已部署；原生 Caddy 与部署二进制的发布者签名已实测通过，见 [caddy-signature.json](../../docs/acceptance/evidence/T-B02/caddy-signature.json)；不覆盖 OCI 镜像/OS 层。
 
 ## 启动、验证和停止
 
@@ -101,11 +105,24 @@ Caddy 使用持久化的内部开发 CA。`export-ca` 仅将公开根证书导�
 
 ## 维护白名单与 C/D 对接
 
-代理仅允许 GET/HEAD 的 `/`、`/api/v1/version`、`/api/healthz`、`/user/login` 及受限 `/assets/...`，检查原始 URI；未知路径、编码/目录变体及写方法默认 403。登录页面可看，登录 POST、注册、仓库创建/导入/fork/编辑/合并、上传、Git HTTP/SSH、Webhook、OAuth2、Actions、Packages、LFS、附件和镜像均关闭。没有默认管理员或已发放测试账号；不能用管理员或直连内网绕过。**SSH 关闭是维护状态，成功 SSH clone/push 验收仍 `NOT_RUN`。**
+代理允许 GET/HEAD 的 `/`、`/api/v1/version`、`/api/healthz`、`/api/v1/user`、`/user/login` 及受限静态资源；检查原始 URI。仅额外开放精确同源登录 POST，及带浏览器同源 Fetch Metadata 的原生退出 GET。其他方法/未知路径/查询和编码变体默认403。登录、错误密码、跨站拒绝、退出后旧 Cookie 失效已通过真实 HTTP 测试，不将 Token API 的401混同网页会话无效。仓库创建/导入/fork/编辑/合并、上传、Git HTTP/SSH、注册、Webhook、OAuth2、Actions、Packages、LFS、附件和镜像继续关闭。
 
-C/D 在各自独立 clone 中取得同一 SHA 配置/锁文件，本地生成自己的凭据。`localhost` 仅指各自电脑；当前没有跨机实例、测试角色/账号、OAuth client、Webhook HMAC、可写 API 或独立执行资源。C 的未来集成服务使用 `integration` 库/角色，密码仅在各自 `.local/secrets/integration_db_password`；只向获准内部服务注入，不能读写 Gitea 表或公开 PG。
+[账号与接入指南](onboarding.md)提供三种本机测试账号、仅 C/D 非管理员 `read:user` Token、CA 指纹、注入文件与真实响应。`onboard.py` 重跑不重置秘密，已在平台重建后验证凭据字节/ID不变且 Token 仍有效。管理员只供本机运维，不生成管理员 Token，也未开放管理 UI。C 的内部业务库使用 `integration` 角色，与 Gitea DB 分离；不能将密码或管理员材料给 D/worker。
 
-真实联调由 B 另交 URL/端口、网络范围、SHA/版本、测试角色、凭据注入位置、数据归属和重置约定。B04 证明独立执行隔离，C07/B08 证明接收/最终 ref 及全写入口控制，相关领域与安全评审完成后再决定开放；本任务不实现后续功能。模型默认不接入、不外发、无调用预算。
+`manage.py reload-proxy` 明确只重建 Caddy；普通 `up` 不保证重新读取绑定配置的内容。`verify_ssh.py` 在独立临时实例验证正确密钥、错误客户端密钥和错误服务端公钥，清理仅限该随机项目。正式平台 SSH 仍关闭；仓库 clone/push/权限演示交由 B03，完整接收/最终 ref 安全链交 C07/B08，不以这些下游任务倒置阻塞 B02 的传输验证。
+
+当前仅本机回环 URL，未验证第二台电脑；隧道模板在接入指南，不能当跨机验收。OAuth/Webhook、五类仓库角色与独立执行区属于对应后续任务，不伪造凭据或资源。模型默认不接入、不外发、无调用预算。
+
+## 供应链材料复跑
+
+```bash
+python3 infra/platform/collect_supply_chain.py --install-go --report docs/acceptance/evidence/T-B02/supply-chain.json
+python3 infra/platform/verify_caddy_release.py --install-tool --report docs/acceptance/evidence/T-B02/caddy-signature.json
+```
+
+Go 仅用于已部署 ELF 的构建元数据及公开模块下载，Cosign 用于 Caddy 官方归档签名；均锁定官方工具摘要，安装在忽略目录，不构建或运行模块源码。公开模块经 sum.golang.org 和二进制内记录的 h1 双重校验，仅从压缩包读取许可。模块缓存可能占用数 GiB，不随提交分发。模块下载失败或许可缺失使采集命令非零；签名脚本要求指定发布者、OIDC issuer、透明日志，错误发布者及篡改反例必须取得明确验签拒绝，断网不能当反例通过。
+
+本轮采集 Gitea457、PostgreSQL144、Caddy179条组件，332个唯一 Go 模块许可材料无遗漏；PG/Caddy 从锁定 index 读取的 SPDX SBOM/Provenance 已核对各层 digest 及 subject。它们尚未证明发布者签名或完整文件级许可义务。Gitea 发布者 SBOM 未返回；有本机包/Go/内嵌前端清单。完整 OCI 镜像可信发布者签名未建立，不能用应用二进制签名、官方域名或摘要匹配替代。采集 `collection_result=PASS` 与正式 `acceptance_result=BLOCKED` 分开记录；[本机完成清单](../../docs/acceptance/evidence/T-B02/local-completion.md)列明剩余条件。
 
 ## 数据、故障和后续维护
 

@@ -37,16 +37,21 @@ class Upstream(BaseHTTPRequestHandler):
         self.send_response(200)
         self.end_headers()
 
+    do_POST = do_GET
+
     def log_message(self, *args):
         pass
 
 
-def fetch(port, path, method, context):
+def fetch(port, path, method, context, origin='same'):
     # http.client preserves dot segments/encoded URIs needed for negative cases.
     import http.client
     conn = http.client.HTTPSConnection('localhost', port, context=context, timeout=3)
     try:
-        conn.request(method, path, body=b'{}' if method == 'POST' else None)
+        headers = {} if origin is None else {'Origin': 'https://localhost:' + str(port) if origin == 'same' else origin}
+        if origin == 'same':
+            headers['Sec-Fetch-Site'] = 'same-origin'
+        conn.request(method, path, body=b'{}' if method == 'POST' else None, headers=headers)
         res = conn.getresponse()
         res.read()
         return res.status
@@ -153,8 +158,11 @@ def main():
         else:
             raise RuntimeError('native Caddy readiness timed out')
         cases = [('/', 'GET', 200), ('/api/v1/version', 'GET', 200), ('/api/healthz', 'HEAD', 200),
+                 ('/api/v1/user', 'GET', 200), ('/api/v1/user', 'POST', 403),
+                 ('/api/v1/user?sudo=b02-local-admin', 'GET', 403), ('/api/v1/user/tokens', 'GET', 403),
                  ('/assets/css/index.css?v=1', 'GET', 200), ('/repo/create', 'GET', 403),
-                 ('/api/v1/user/repos', 'POST', 403), ('/user/login', 'POST', 403),
+                 ('/api/v1/user/repos', 'POST', 403), ('/user/login', 'POST', 200),
+                 ('/user/logout', 'POST', 403), ('/user/logout', 'GET', 200),
                  ('/%61pi/v1/version', 'GET', 403), ('//api/v1/version', 'GET', 403),
                  ('/x/../api/v1/version', 'GET', 403), ('/assets/../repo/create', 'GET', 403),
                  ('/assets/%2e%2e/repo/create', 'GET', 403), ('/api/v1/version?x=1', 'GET', 403)]
@@ -164,6 +172,13 @@ def main():
                                      'actual': actual, 'result': 'PASS' if actual == expected else 'FAIL'})
             if actual != expected:
                 raise RuntimeError('proxy allowlist case failed')
+        for path in ('/user/login', '/user/logout'):
+            for origin in (None, 'null', 'https://outside.example.invalid', 'https://localhost:' + str(https_port) + '.evil.invalid'):
+                actual = fetch(https_port, path, 'POST' if path.endswith('login') else 'GET', context, origin)
+                result['checks'].append({'path': path, 'origin': origin, 'actual': actual, 'expected': 403,
+                                         'result': 'PASS' if actual == 403 else 'FAIL'})
+                if actual != 403:
+                    raise RuntimeError('session origin protection failed')
         try:
             fetch(https_port, '/', 'GET', ssl.create_default_context())
         except ssl.SSLCertVerificationError:

@@ -1,6 +1,6 @@
 {
   "kind": "deployment",
-  "checked_at": "2026-11-08T15:29:15.653388+00:00",
+  "checked_at": "2026-11-08T17:03:22.940381+00:00",
   "result": "PASS",
   "checks": [
     "HTTPS version/health, certificate and closed ingress",
@@ -9,7 +9,7 @@
     "own synthetic DB row and Gitea volume marker preserved across down/up"
   ],
   "limitations": [
-    "SSH intentionally disabled; authenticated Git SSH success NOT_RUN",
+    "Maintenance SSH disabled; disposable SSH transport/auth separately recorded in ssh.json; clone/push NOT_RUN",
     "No scanner/CI/isolation/recovery acceptance or human independent review",
     "Tests only own synthetic rows/files; not a B06 backup/blank restore test"
   ],

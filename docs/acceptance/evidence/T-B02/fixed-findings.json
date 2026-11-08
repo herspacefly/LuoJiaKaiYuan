@@ -35,7 +35,7 @@
       "finding": "Cross-database and wrong-password probes accepted generic nonzero Docker/psql failures as successful denial",
       "red": "Cross-DB diagnostic regression failed on daemon failure, missing psql, refused socket, wrong user and wrong target database",
       "fix": "Require psql connection failure exit2 plus exact PostgreSQL FATAL diagnostic for target database/account, force C locale, then recheck both service logins",
-      "result": "fixed; synthetic protocol regressions passed; real PostgreSQL denial still NOT_RUN"
+      "result": "fixed; synthetic protocol regressions passed; real PostgreSQL cross-database and wrong-password denials subsequently PASS in runtime.json"
     },
     {
       "finding": "Compose validation omitted configured root/capability/resource/network/volume restrictions",
@@ -53,6 +53,28 @@
       "red": "Actual up succeeded and all healthchecks passed, but host HTTPS failed; Engine NetworkSettings.Ports8443 was empty despite configured PortBindings",
       "fix": "Add proxy-only ingress bridge, keep application/database on internal edge/data networks; inspect effective Engine ports and constraints in runtime probe",
       "result": "Fixed and verified on same Engine29.9.2; real HTTPS, runtime inventory and down/up persistence passed; forbidden network/runtime-port mutations rejected"
+    },
+    {
+      "finding": "Bound Caddyfile content change was not loaded by ordinary compose up",
+      "red": "Added identity route still403 until explicit proxy recreation",
+      "fix": "Add reload-proxy with preflights and force-recreate only caddy, plus regression",
+      "result": "Real identity endpoint and native session checks PASS"
+    },
+    {
+      "finding": "Single-platform SBOM lookup omitted index-attached attestations",
+      "fix": "Query pinned index, follow attestation descriptors and validate blob digest plus locked platform subject",
+      "result": "PG/Caddy SBOM/Provenance collected and bound; trusted publisher signature still BLOCKED"
+    },
+    {
+      "finding": "Native login route allows any origin; token-only API cannot prove browser session login/logout",
+      "red": "Cross-origin login303; authenticated browser cookie API401",
+      "fix": "Strict login Origin and logout same-origin Fetch Metadata at proxy; assert native user page and stale-cookie replay",
+      "result": "Real cross-origin403, wrong-password rejection, owned login and stale-cookie logout checks PASS"
+    },
+    {
+      "finding": "Collector exception could leave stale previous PASS report on disk",
+      "fix": "Write sanitized FAIL/BLOCKED receipt on exception and return nonzero",
+      "result": "Regression proves stale PASS overwritten and synthetic secret excluded"
     }
   ],
   "limits": "Synthetic failures contain no real credentials. These findings do not establish deployment or independent review acceptance."

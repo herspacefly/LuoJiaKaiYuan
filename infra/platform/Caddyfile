@@ -19,19 +19,28 @@ https://{$PLATFORM_HOST:localhost}:8443 {
 		max_size 1MB
 	}
 	# Inspect the original URI, before Caddy's decoded/cleaned path matching.
-	# No generic /api/*, arbitrary GET routes or write-method exceptions.
-	@read_only expression <<CEL
+	# No generic /api/* or arbitrary GET routes. Native sessions require origin checks.
+	@maintenance expression <<CEL
+		(
 		method('GET', 'HEAD')
 		&& (
-			{http.request.orig_uri} in ['/', '/api/v1/version', '/api/healthz', '/user/login']
+			{http.request.orig_uri} in ['/', '/api/v1/version', '/api/healthz', '/api/v1/user', '/user/login']
 			|| (
 				{http.request.orig_uri}.matches('^/assets/[A-Za-z0-9_./@-]+([?][A-Za-z0-9_.=&-]*)?$')
 				&& !{http.request.orig_uri}.contains('..')
 				&& !{http.request.orig_uri}.contains('//')
 			)
 		)
+		)
+		|| (
+			method('POST')
+			&& {http.request.orig_uri} == '/user/login'
+			&& header({'Origin': 'https://{$PLATFORM_HOST:localhost}:{$HTTPS_PORT:8443}'})
+			&& !header({'Sec-Fetch-Site': 'cross-site'})
+		)
+		|| (method('GET') && {http.request.orig_uri} == '/user/logout' && header({'Sec-Fetch-Site': 'same-origin'}))
 		CEL
-	handle @read_only {
+	handle @maintenance {
 		reverse_proxy gitea:3000 {
 			header_up -X-WEBAUTH-USER
 			header_up -X-WEBAUTH-EMAIL

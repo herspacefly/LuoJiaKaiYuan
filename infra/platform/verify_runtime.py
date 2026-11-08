@@ -89,7 +89,7 @@ def inspect_runtime():
 def main(report_path=None):
     report = {'kind': 'deployment', 'checked_at': datetime.now(timezone.utc).isoformat(),
               'result': 'BLOCKED', 'checks': [], 'limitations': [
-        'SSH intentionally disabled; authenticated Git SSH success NOT_RUN',
+        'Maintenance SSH disabled; disposable SSH transport/auth separately recorded in ssh.json; clone/push NOT_RUN',
         'No scanner/CI/isolation/recovery acceptance or human independent review',
         'Tests only own synthetic rows/files; not a B06 backup/blank restore test']}
     marker = 'b02_' + secrets.token_hex(12)

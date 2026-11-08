@@ -13,11 +13,12 @@
       "source": "https://github.com/go-gitea/gitea/tree/v28.3.0",
       "license": "MIT",
       "manifest_check": "PASS",
-      "signature_verification": "NOT_RUN",
-      "sbom_review": "NOT_RUN",
+      "signature_verification": "BLOCKED_NO_VERIFIED_OCI_PUBLISHER_SIGNATURE",
+      "sbom_review": "LOCAL_INVENTORY_COLLECTED_VENDOR_SBOM_NOT_RETURNED",
       "runtime": "PASS_CONTROLLED_MAINTENANCE",
       "repository": "docker.gitea.com/gitea",
-      "platform_digest": "sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24"
+      "platform_digest": "sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "supply_chain_evidence": "docs/acceptance/evidence/T-B02/supply-chain.json"
     },
     "postgres": {
       "tag": "docker.io/library/postgres:17.11-bookworm",
@@ -28,11 +29,12 @@
       "source": "https://github.com/docker-library/postgres/tree/2603e26e245e558218728ee14e0a42dcb020dc7f/17/bookworm",
       "license": "PostgreSQL",
       "manifest_check": "PASS",
-      "signature_verification": "NOT_RUN",
-      "sbom_review": "NOT_RUN",
+      "signature_verification": "BLOCKED_NO_VERIFIED_OCI_PUBLISHER_SIGNATURE",
+      "sbom_review": "PUBLISHER_SBOM_DIGEST_BOUND_REVIEW_PENDING",
       "runtime": "PASS_CONTROLLED_MAINTENANCE",
       "repository": "docker.io/library/postgres",
-      "platform_digest": "sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a"
+      "platform_digest": "sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "supply_chain_evidence": "docs/acceptance/evidence/T-B02/supply-chain.json"
     },
     "caddy": {
       "tag": "docker.io/library/caddy:2.11.9",
@@ -43,11 +45,13 @@
       "source": "https://github.com/caddyserver/caddy-docker/tree/d322e6686bbce5622d98a04c84fadd43b5eb8c58/2.11/alpine",
       "license": "Apache-2.0",
       "manifest_check": "PASS",
-      "signature_verification": "NOT_RUN",
-      "sbom_review": "NOT_RUN",
+      "signature_verification": "BLOCKED_NO_VERIFIED_OCI_PUBLISHER_SIGNATURE",
+      "sbom_review": "PUBLISHER_SBOM_DIGEST_BOUND_REVIEW_PENDING",
       "runtime": "PASS_CONTROLLED_MAINTENANCE",
       "repository": "docker.io/library/caddy",
-      "platform_digest": "sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424"
+      "platform_digest": "sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "supply_chain_evidence": "docs/acceptance/evidence/T-B02/supply-chain.json",
+      "application_binary_signature": "PASS_SIGSTORE_RELEASE_MATCH"
     }
   },
   "verification_command": "docker buildx imagetools inspect <tag> --format '{{json .Manifest}}'",

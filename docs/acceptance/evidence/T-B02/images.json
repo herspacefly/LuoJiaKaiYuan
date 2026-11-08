@@ -1,8 +1,8 @@
 {
   "task_id": "T-B02",
   "kind": "official_registry_manifest",
-  "checked_at": "2026-11-08T15:36:56.623614Z",
-  "lock_sha256": "69d130d60816fb828c21bb4664ad14294cc8ac6aa0f1062d1ad55b6d54b7de2a",
+  "checked_at": "2026-11-08T17:05:57.113366Z",
+  "lock_sha256": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
   "platform": "linux/amd64",
   "result": "PASS",
   "checks": [

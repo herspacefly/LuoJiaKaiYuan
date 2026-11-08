@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-11-08T15:32:04.669943+00:00",
+  "checked_at": "2026-11-08T17:07:22.916472+00:00",
   "kind": "live_deployment_inventory",
   "result": "PASS",
   "url": "https://localhost:8443/",
@@ -101,9 +101,9 @@
       ]
     }
   },
-  "data_filesystem_observation": "Filesystem     1024-blocks    Used Available Capacity Mounted on\n/dev/sde        1055762868 2477664 999581732       1% /var/lib/postgresql/data\n",
+  "data_filesystem_observation": "Filesystem     1024-blocks    Used Available Capacity Mounted on\n/dev/sde        1055762868 2477964 999581432       1% /var/lib/postgresql/data\n",
   "notes": [
-    "Current services left running after successful lifecycle verification",
+    "Current services left running after successful recreation, onboarding and native session verification",
     "Only host127.0.0.1:8443 published; health8080, Gitea3000, PostgreSQL5432, SSH2222 not published",
     "Docker filesystem free space observation is not a Windows physical capacity or per-repository disk quota acceptance",
     "Raw docker inspect Config.Env and secret values were not exported"

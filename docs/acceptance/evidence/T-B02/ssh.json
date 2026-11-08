@@ -1,0 +1,18 @@
+{
+  "kind": "real_ssh_transport_authentication",
+  "checked_at": "2026-11-08T16:27:26.434328+00:00",
+  "result": "PASS",
+  "project": "luojia-b02-ssh-029590105e84",
+  "checks": [
+    "own key authenticates to Gitea, with no shell access and pinned server host key",
+    "unregistered key rejected by SSH public-key authentication, not a transport timeout",
+    "mismatched pinned server host key rejected without disabling host-key verification"
+  ],
+  "limits": [
+    "Disposable official Gitea/PostgreSQL stack with independent credentials/volumes",
+    "No repository created or clone/push performed; no repository code or CI/scanner executed",
+    "Maintenance SSH/login/write settings and volumes unchanged; this is transport/auth evidence only"
+  ],
+  "host_key_fingerprint": "256 SHA256:90/lU2Wd1AYHU+DMtDvYB9IC3n/TcwzL4y9f1rJc8I8 [127.0.0.1]:44743 (ED25519)",
+  "cleanup": "PASS: only this disposable project containers/networks/volumes removed"
+}

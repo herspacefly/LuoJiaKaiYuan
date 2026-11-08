@@ -107,6 +107,71 @@
       "path": "infra/README.md",
       "purpose": "B维护的基础设施入口同步当前真实平台状态",
       "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "infra/platform/onboard.py",
+      "purpose": "正式CLI幂等测试账号/最小Token初始化",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "infra/platform/onboarding.md",
+      "purpose": "本机C/D连接、秘密注入、原生会话与跨机边界",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "infra/platform/verify_session.py",
+      "purpose": "真实登录/跨站/错误密码/退出旧会话检查",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "infra/platform/verify_ssh.py",
+      "purpose": "独立临时项目SSH传输及双密钥反例",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "infra/platform/collect_supply_chain.py",
+      "purpose": "只读供应链/许可/SBOM材料采集",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "infra/platform/verify_caddy_release.py",
+      "purpose": "Caddy官方归档签名与部署二进制匹配",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/local-completion.md",
+      "purpose": "本机完成范围、剩余材料/决定/网络及后续任务",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/signature-investigation.json",
+      "purpose": "OCI发现限制、官方来源哈希与版本相关性收据",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/onboarding.json",
+      "purpose": "真实账号/Token/重建后幂等与连接清单",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/session.json",
+      "purpose": "原生会话真实正反例",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/ssh.json",
+      "purpose": "临时实例真实SSH与清理",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/supply-chain.json",
+      "purpose": "依赖/许可、摘要绑定SBOM/Provenance，正式审核BLOCKED",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/caddy-signature.json",
+      "purpose": "Caddy二进制发布者签名及明确拒绝反例",
+      "version": "tb02-platform-v0.2"
     }
   ],
   "dependencies": [
@@ -225,10 +290,52 @@
     },
     {
       "kind": "real_integration",
-      "command_or_step": "SSH正向clone/push与用户仓库/账号全流程：入口尚关闭",
+      "command_or_step": "正式主实例仓库clone/push与完整ACL：属B03，主实例写入口未开放；B02临时实例SSH鉴权单列已PASS",
       "exit_code": null,
       "result": "NOT_RUN",
       "evidence_path": "docs/acceptance/evidence/T-B02/runtime.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "onboard.py --prepare-read-tokens；平台重建后账号ID/凭据字节/journal不变且Token仍有效",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/onboarding.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "verify_session.py：精确同源、错误密码、正确登录、退出后旧Cookie重放",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/session.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "verify_ssh.py：独立临时项目正确密钥成功、错误客户端/服务端密钥拒绝及清理",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/ssh.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "collect_supply_chain.py：780组件/332唯一Go模块许可及PG/Caddy摘要绑定SBOM；采集成功不等于采用验收",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/supply-chain.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "verify_caddy_release.py：指定发布者/issuer/日志、部署二进制匹配、错误身份与篡改拒绝",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/caddy-signature.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "完整OCI可信发布者签名与独立完整性/许可及正式采用：尚未通过",
+      "exit_code": null,
+      "result": "BLOCKED",
+      "evidence_path": "docs/acceptance/evidence/T-B02/signature-investigation.json"
     }
   ],
   "reviews": [
@@ -257,17 +364,17 @@
   "blockers": [
     {
       "scope": "accept",
-      "reason": "正式核心采用、镜像签名/SBOM/完整依赖审核和非作者C/D领域评审pending；本机受控Gitea/PG/HTTPS/持久化已真实通过",
-      "owner": "A/B/C/D",
-      "unblock_action": "对本轮源码SHA和官方安装物作采用/供应链/接入安全评审；SSH等尚未覆盖项目按原技术前置验收，不把本地运行PASS当全任务Done",
-      "independent_work": "本任务Draft实现可在约定SHA开发准备，不作为最终验收"
+      "reason": "完整OCI可信发布者链未建立，Gitea发布者SBOM未返回；正式采用、依赖完整性/许可及非作者领域审核pending；本机采集/运行/身份/SSH鉴权已有证据",
+      "owner": "A/B/C/D及上游发布方材料",
+      "unblock_action": "取得绑定固定OCI摘要的可信上游签名/身份或bundle后本机验签，按本轮source_commit完成采用和C/D独立领域意见；不自签替代原发布者",
+      "independent_work": "材料与脚本已齐到可得范围，Caddy应用签名已验证；审查发现缺陷继续由任务AI修复"
     },
     {
       "scope": "integrate",
-      "reason": "SSH和用户写入口保持关闭；当前仅localhost维护实例，无跨机测试账号/OAuth/Webhook/独立执行区",
-      "owner": "B/C/D",
-      "unblock_action": "B提供受控实例清单；B04/C07/B08等通过并完成领域评审后提交受控开放方案、运行SSH与接入验证",
-      "independent_work": "C/D可独立clone复用同一配置并生成本地凭据；不在平台跑上传内容"
+      "reason": "本机只读自身份/原生会话可用；缺真实第二端/获准网络。主实例SSH/仓库写入口未开放，跨服务回调/完整仓库ACL与执行区属后续任务",
+      "owner": "B/C/D按任务归属",
+      "unblock_action": "在真实第二端及获准主机/网络验证连接清单；B03/C02等继续权限/API开发，B04提供独立执行区、C07/B08验证接收链；不倒置这些下游任务为B02传输前置",
+      "independent_work": "各成员独立clone生成本机秘密，或获准消费者只读取自己的非管理员账号文件进行身份读取；未公开PG/管理员秘密"
     }
   ],
   "collaboration": [
@@ -284,8 +391,8 @@
     }
   ],
   "next": [
-    "本机运行技术阻塞已解除，三服务保留healthy；在本轮source_commit上复核部署证据、供应链及非作者领域意见，尚不标整个T-B02 Done。",
-    "本机维护URL https://localhost:8443/；各成员从同一源码/锁文件独立复现并生成本地秘密，不复制.local或数据卷；SSH/用户写入继续关闭。",
-    "按原技术前置提供跨机网络/角色/OAuth/Webhook/独立执行区及接收/最终ref实验，再开展相应联调；不把维护读路径PASS当写链路安全通过。"
+    "现有机器和可取得上游材料下的B02本机工作已完成；整个任务保持Draft/分层true-false-false，具体剩余条件见local-completion.md。",
+    "本机https://localhost:8443/保留healthy；连接/CA指纹/三个自建身份及C/D最小Token注入见onboarding.md/onboarding.json；同源原生登录退出已实测，正式SSH/仓库写仍关闭。",
+    "取得可信上游OCI签名材料后继续本机验签；安排非作者领域/正式采用决定及真实第二端，其他仓库/隔离/接收链功能按对应任务开发，不称全部都是别人验收。"
   ]
 }

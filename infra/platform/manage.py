@@ -316,6 +316,7 @@ def verify():
     if status != 200 or json.loads(body).get('version') != '28.3.0':
         raise Refused('actual Gitea version mismatch')
     for path, method in [('/api/v1/user/repos', 'POST'), ('/user/login', 'POST'),
+                         ('/api/v1/user', 'POST'), ('/api/v1/user?sudo=b02-local-admin', 'GET'),
                          ('/repo/create', 'GET'), ('/api/v1/repos/x/y/contents/a', 'GET'),
                          ('/%61pi/v1/user/repos', 'POST'), ('//repo/create', 'GET'),
                          ('/a/../repo/create', 'GET')]:
@@ -333,7 +334,7 @@ def verify():
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('init', 'check', 'pull', 'up', 'stop', 'down', 'status', 'export-ca', 'verify'))
+    parser.add_argument('command', choices=('init', 'check', 'pull', 'up', 'reload-proxy', 'stop', 'down', 'status', 'export-ca', 'verify'))
     parser.add_argument('--standalone-compose', action='store_true', help='check only: use the locked local Compose binary without Docker integration')
     args = parser.parse_args(argv)
     if args.standalone_compose and args.command != 'check':
@@ -352,10 +353,13 @@ def main(argv=None):
             if result.returncode:
                 raise Refused('compose ps failed')
             print(result.stdout)
-        elif args.command in ('pull', 'up'):
+        elif args.command in ('pull', 'up', 'reload-proxy'):
             check()
             require_engine()
-            successful(['pull'] if args.command == 'pull' else ['up', '-d', '--wait', '--wait-timeout', '180'], timeout=600)
+            if args.command == 'reload-proxy':
+                successful(['up', '-d', '--no-deps', '--force-recreate', '--wait', '--wait-timeout', '60', 'caddy'], timeout=120)
+            else:
+                successful(['pull'] if args.command == 'pull' else ['up', '-d', '--wait', '--wait-timeout', '180'], timeout=600)
         else:
             # Down preserves every named volume. No destructive reset command is provided.
             successful(['stop', '--timeout', '30'] if args.command == 'stop' else ['down', '--timeout', '30'])

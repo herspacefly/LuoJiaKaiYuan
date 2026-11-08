@@ -273,6 +273,17 @@ class IsolatedLocalTest(unittest.TestCase):
 
 
 class OperatorFailureTest(unittest.TestCase):
+    def test_reload_proxy_recreates_only_caddy_after_preflight(self):
+        with mock.patch.object(platform, 'check') as check, mock.patch.object(platform, 'require_engine') as engine, \
+             mock.patch.object(platform, 'successful') as operation:
+            self.assertEqual(platform.main(['reload-proxy']), 0)
+        check.assert_called_once()
+        engine.assert_called_once()
+        args = operation.call_args.args[0]
+        self.assertIn('--no-deps', args)
+        self.assertIn('--force-recreate', args)
+        self.assertEqual(args[-1], 'caddy')
+
     def test_untrusted_ca_probe_accepts_only_certificate_verification_failure(self):
         certificate_error = platform.ssl.SSLCertVerificationError(1, 'unit-only untrusted certificate')
         with mock.patch.object(platform, 'request', side_effect=platform.urllib.error.URLError(certificate_error)):

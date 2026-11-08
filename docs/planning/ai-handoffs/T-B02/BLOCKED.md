@@ -1,9 +1,11 @@
-# T-B02 阻塞
+# T-B02 剩余条件
 
-当前本机受控维护部署的技术阻塞：**无**。用户明确要求在现有 Engine29.9.2 继续，已通过真实启动、HTTPS、数据库正反例、stop/up 和 down/up 临时数据保留；三个服务保留 healthy。当前门槛接受稳定 Engine≥29.9.2，并检查平台/API、资源能力、seccomp 和 Swarm inactive，未升级或重启 Desktop。见[部署清单](../../../acceptance/evidence/T-B02/deployment.json)与[运行结果](../../../acceptance/evidence/T-B02/runtime.json)。
+2026-11-09：现有机器及可取得材料下的本机实现/验证已完成，服务保留healthy。Engine29.9.2可完成本轮，未升级Desktop。真实结果见[完成清单](../../../acceptance/evidence/T-B02/local-completion.md)；不能标整个B02 Done，也不能说后面全是他人的验收。
 
-- **最终验收/采用与供应链**：正式核心采用、镜像签名验真、SBOM/完整依赖许可审核及 C 接入/D 安全领域非作者评审仍 pending。真实运行成功不能代替这些结论；没有冒签成员批准。对本轮明确源码 SHA 复核后再判定全任务验收。
-- **SSH 与用户写入口**：维护模式仍关闭 SSH、Git HTTP、登录 POST、注册及仓库写入。SSH 正向 clone/push、账号/仓库完整流程 NOT_RUN。未覆盖接收/最终 ref 安全链的入口不提前开放；按原 B04/C07/B08 等任务实验和评审接续，不把关闭验证计为 SSH 正向通过。
-- **跨机联调/角色材料**：当前仅本机 `https://localhost:8443/`，无跨机地址、五类平台账号、OAuth/Webhook 凭据或独立执行节点。C/D 可独立 clone 同一源码并生成各自秘密；真实协作前由 B 提供明确网络范围、角色/注入材料及数据归属。localhost 不能当跨机实例。
+- **上游材料/信任链**：完整OCI发布者签名尚未建立；官方index/platform的签名发现和查询限制已记录。PG/Caddy摘要绑定SBOM/Provenance已取得，Gitea发布者SBOM未返回；Caddy应用归档签名已通过但不覆盖OCI。需要上游可信签名/身份或bundle后继续本机验签，不靠Docker版本或自签替代。
+- **正式采用与独立复核**：组件/许可材料已备齐到可得范围，仍需A协调核心采用、C/D非作者接入/安全领域意见，以及依赖完整性/许可义务复核。实施AI不代签；反馈中的代码缺陷继续由AI修复。
+- **真实跨机条件**：本机账号、最小Token、CA指纹/注入位置/连接清单已给出；缺真实第二端及获准主机/网络，跨机尚未实测。完整五类仓库角色、OAuth/Webhook、独立执行区和仓库接收链由对应后续任务开发/联调。
 
-交付通道为原任务分支和 Draft PR #15；implementation_ready=true / integration_ready=false / acceptance_ready=false。当前 GitHub 认证按现场复核记录，不把技术实施当独立领域批准。
+原生登录/退出、错误密码/跨站拒绝/旧Cookie失效以及隔离临时实例SSH鉴权已PASS，不能继续列为本机未做。主实例SSH和仓库写入口仍关闭；clone/push与权限演示属B03，接收/最终ref属C07/B08，不要求下游全部完成才承认B02传输证据。
+
+原任务分支/Draft PR #15；implementation_ready=true / integration_ready=false / acceptance_ready=false。只读自身份接入可用，完整跨服务/跨机与写链路未通过。当前认证JJLR7；未自批自合或冒用其他成员。

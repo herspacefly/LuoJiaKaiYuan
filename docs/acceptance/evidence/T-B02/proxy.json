@@ -1,6 +1,6 @@
 {
   "kind": "protocol_double",
-  "checked_at": "2026-11-08T15:06:27.527159+00:00",
+  "checked_at": "2026-11-08T17:10:49.972275+00:00",
   "result": "PASS",
   "checks": [
     {
@@ -33,6 +33,34 @@
       "result": "PASS"
     },
     {
+      "path": "/api/v1/user",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "path": "/api/v1/user",
+      "method": "POST",
+      "expected": 403,
+      "actual": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/api/v1/user?sudo=b02-local-admin",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/api/v1/user/tokens",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403,
+      "result": "PASS"
+    },
+    {
       "path": "/assets/css/index.css?v=1",
       "method": "GET",
       "expected": 200,
@@ -56,8 +84,22 @@
     {
       "path": "/user/login",
       "method": "POST",
+      "expected": 200,
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/logout",
+      "method": "POST",
       "expected": 403,
       "actual": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/logout",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200,
       "result": "PASS"
     },
     {
@@ -103,15 +145,71 @@
       "result": "PASS"
     },
     {
+      "path": "/user/login",
+      "origin": null,
+      "actual": 403,
+      "expected": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/login",
+      "origin": "null",
+      "actual": 403,
+      "expected": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/login",
+      "origin": "https://outside.example.invalid",
+      "actual": 403,
+      "expected": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/login",
+      "origin": "https://localhost:46443.evil.invalid",
+      "actual": 403,
+      "expected": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/logout",
+      "origin": null,
+      "actual": 403,
+      "expected": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/logout",
+      "origin": "null",
+      "actual": 403,
+      "expected": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/logout",
+      "origin": "https://outside.example.invalid",
+      "actual": 403,
+      "expected": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/logout",
+      "origin": "https://localhost:46443.evil.invalid",
+      "actual": 403,
+      "expected": 403,
+      "result": "PASS"
+    },
+    {
       "step": "untrusted CA rejected",
       "result": "PASS"
     }
   ],
   "limits": "Real native Caddy + synthetic HTTP upstream only; Gitea/PG/Compose and SSH NOT_RUN",
   "input_sha256": {
-    "Caddyfile": "17f135e1c983e2a7afab3d89718910ff4fa0feb3084e71038d104a05ee40436e",
-    "check_proxy.py": "526ccf451c3c088347b5de14de55b48ace1f76b8fdf069d947cd8b7bc9abd8ca",
-    "tools.lock.json": "c845d96e4d12f35eae514054ac1138582ca1210e0b35fe033230adf5cb8d646b"
+    "Caddyfile": "95908c789bbb7d6a0326fcfcfd444b99ffa9c78464d6b012b73a108d92bd83cc",
+    "check_proxy.py": "1ab99e5efcf2a92050298eca08ce4bd26a75f5e13505a975ff30e2993991e48b",
+    "tools.lock.json": "292b80956b3f326716a3d650bb071c011adfab62a3b341fd58f2a8f540f0eefb"
   },
   "native_binary_sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
 }

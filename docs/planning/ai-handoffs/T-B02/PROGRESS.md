@@ -37,7 +37,15 @@
 - 当前 WSL Docker/Engine 不可达；`up` 和 `verify_runtime.py` 非零拒绝，无平台容器/测试数据。真实Gitea/PG/SSH/持久化仍NOT_RUN；恢复现有Engine后先查真实版本，不先要求升级。
 - 本轮验证源码为 `23427e6ee2098e674e69fc2bf82e6a73270626f7`；后续交接记录提交只同步此 SHA/当前状态，不递归追逐自身 SHA。
 
-## 当前真实部署与修复
+## 2026-11-09 本机收尾执行范围
+
+1. 完成可独立进行的签名发布方式核对、镜像包/依赖/许可材料收集，不把缺失上游材料或未签名证明写成验真通过。
+2. 补受控实例的幂等账号初始化、独立凭据文件与 C/D 接入清单；不开放正式写入口或外发平台管理秘密。
+3. 使用独立临时 Gitea/PG 实例验证 SSH 传输、身份与错误密钥拒绝，证明与后续仓库写链路的边界；不动正式平台配置/卷，不运行仓库代码。
+4. 为新增脚本补成功、拒绝、幂等与清理测试，复验正式平台；所有暂存/推送仍限定本任务分支/PR #15。
+5. 独立领域决定、真实跨机可达性及无法取得的上游签名/完整材料分别写明解除条件，不再统一写成“等别人验收”。
+
+## 前轮真实部署与修复（历史）
 
 - 用户明确要求直接在Ubuntu的Engine29.9.2继续；实查CLI/Server29.9.2、API1.56、Compose5.6.1、containerd2.4.2/runc1.5.2，Swarm inactive，CPU/内存/PID/seccomp能力可用。按用户授权将候选版本拦截改为稳定Engine≥29.9.2与能力检查，保留关闭入口/最小权限/固定镜像，不扩大为生产或不可信作业。
 - 官方三镜像正常pull。首轮up三个容器都healthy，但宿主HTTPS失败；Engine实际8443绑定为空。修复为代理独占ingress bridge，Gitea/PG仍只用internal edge/data；实际生效端口仅127.0.0.1:8443。新增运行参数/端口探针及有意义的错误配置反例；53项单元/协议替身通过。
@@ -47,10 +55,21 @@
 - 当前真实部署的验证源码为 `0c156f24606467d0f32e57ba2ad06d01d7369d3b`；交接记录提交仅更新源码/状态，不递归追逐记录自身 SHA。
 - 本机运行技术阻塞已解除；SSH正向、用户仓库、跨机角色接入、供应链和独立领域验收未完成，仍保持Draft与分层true/false/false，不自批自合。
 
-## 远端交付
+## 早期远端交付（历史）
 
 - 已检查代码提交：`65eafe434677acdffdf623390e84a10144f7311c`，Conventional Commit；仅本任务 28 个文件。
 - 推送前 fetch、origin fetch/push、远端默认分支及完整待推范围均重新核对；基线仍为 `bb40e0a`。
 - 已正常推送 `codex/T-B02-qwqwq397-controlled-platform`；真实 Draft PR [#15](https://github.com/herspacefly/LuoJiaKaiYuan/pull/15)，显式目标 `herspacefly/LuoJiaKaiYuan` / `ZhiXieYunShu(Zhang)`，未自批自合。
 - 分层就绪 `implementation_ready=true / integration_ready=false / acceptance_ready=false`；仅交已验证的独立部分，T-B02 未 Done。
 - 本次交接记录提交只补 source SHA/PR/真实状态，不修改已检查平台代码，不为包含记录自身无限提交。
+
+## 2026-11-09 当前实现与真实结果
+
+- 现场复查 PR #15：open/Draft/未合并，原head0e49d87；继续原分支，认证JJLR7，不代签B成员或独立领域批准。原D03工作副本/workflow改动保留。
+- 新增正式CLI幂等账号初始化与独立私有文件：运维账号、C/D非管理员受限账号、仅read:user Token。匿名/错误Token401，两个正确身份200；正式平台down/up后账号ID/凭据与journal字节不变，Token仍有效。
+- 只增加精确自身份读、同源登录POST与带浏览器同源Fetch Metadata的原生退出GET。真实错误密码/跨站登录退出被拒，正确账号登录，退出后旧Cookie失效。复核原生路由后纠正隐藏CSRF字段/API Cookie假设；不修改上游核心、不把API401当网页登录失效证据。主实例SSH/仓库写入口继续关闭。
+- 独立随机临时Gitea/PG项目完成SSH正确密钥用户成功且无shell、错误客户端密钥与错误服务端公钥拒绝；固定known_hosts，未关闭验证，临时项目已自行清理。仅传输/鉴权，不冒充仓库clone/push。
+- 只读采集Gitea457/PG144/Caddy179组件、332唯一Go模块许可、Gitea内嵌410节notice；公开模块sumdb+h1绑定。PG/Caddy从锁定index获得SBOM/Provenance并验descriptor/blob/subject，修正先前只查平台manifest的遗漏。Gitea发布者SBOM未返回；源码tag与二进制vcs.revision匹配不等于构建完全相同。
+- 官方Cosign3.1.4和Go1.27.3工具摘要已锁，忽略目录保留；不执行仓库/模块源码。Caddy官方归档发布者/issuer/透明日志通过，部署二进制匹配，错误身份和篡改明确拒绝；不能扩大为OCI/OS层签名。完整OCI可信发布者链仍BLOCKED，采集PASS与采用验收分开。
+- 新增失败证据覆盖保护、账号幂等/响应丢失/秘密边界、SSH归属/失败清理、签名诊断及会话断言；77项单元/协议替身。真实平台重建/数据库正反例/临时数据保留重跑通过；实际清单刷新，服务保留healthy。
+- B所属手册/接入/开发说明、证据/交接已同步；A公共入口仍只给coordination.patch。剩余上游材料、独立决定、第二端条件及下游任务分别列在local-completion.md/BLOCKED.md；不标整个B02 Done。

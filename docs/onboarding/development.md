@@ -1,6 +1,6 @@
 # 新成员开发环境指南
 
-2026-11-08：A05 文档复核已完成；B02 的 [Gitea/PG/Caddy 受控核心平台](../../infra/platform/README.md)已在本机 Engine 29.9.2 / Compose 5.6.1 真实启动。HTTPS、业务库正反例、停止启动及 down/up 临时数据保留通过，当前本机维护地址 `https://localhost:8443/`。SSH、用户写入口、跨机实例及正式验收尚未完成；本地维护部署不等于完整协作平台已验收。
+2026-11-09：B02 的 [Gitea/PG/Caddy 受控核心平台](../../infra/platform/README.md)已在本机 Engine29.9.2 / Compose5.6.1 运行。HTTPS、数据库隔离、停止/重建持久化、原生登录/退出、本机 C/D 只读身份以及临时实例 SSH 鉴权均有真实证据。正式平台 SSH/仓库写入口继续关闭；完整 OCI 签名/依赖审核、正式采用、独立领域评审及跨机联调尚未完成。
 
 ## 第一次加入
 
@@ -49,55 +49,49 @@ docker version
 
 最后一条必须同时有 Client/Server；CLI 可调用不证明 Engine 可用。用户恢复现有 Desktop/Ubuntu WSL integration 后，本轮现场 Engine 29.9.2 / API 1.56 / Compose 5.6.1 已通过受控维护部署。脚本允许稳定 Engine ≥29.9.2，并核验 Linux/amd64、API 和必需资源/安全能力、Swarm 未启用。29.9.3 是补丁推荐，不是已证明的功能最低版本，见[适用性及用户授权](../acceptance/evidence/T-B02/docker-version-assessment.md)。未升级或重启共享 Desktop；这些结果不扩大为生产、用户构建或独立执行区通过。
 
-没有 Engine 时仍可按[平台手册](../../infra/platform/README.md#初始化与凭据)下载摘要锁定的官方独立 Compose 5.7.0，仅用于 `manage.py check --standalone-compose` 和 `collect_checks.py --standalone-compose`。本轮已验证真实配置、53 项单元/协议替身及脚本检查；这条静态路径不能启动服务或代替部署。
+没有 Engine 时仍可按[平台手册](../../infra/platform/README.md#初始化与凭据)下载摘要锁定的官方独立 Compose 5.7.0，仅用于 `manage.py check --standalone-compose` 和 `collect_checks.py --standalone-compose`。本轮已验证真实配置、77 项单元/协议替身及脚本检查；这条静态路径不能启动服务或代替部署。
 
 完整平台预算、独立执行节点与磁盘假设见 [system](../architecture/system.md)。本机约 7.62 GiB 历史内存观察、WSL 虚拟盘余量或 Docker 可达，不等于完整平台/执行区容量验收；Docker 数据 VHD 所在实体盘和余量应现场核对。
 
 ## B02 本地复现
 
-以下入口已存在，均从仓库根执行。每人从 Git 取得约定 SHA 的配置和 [镜像锁](../../infra/platform/images.lock.json)，本地创建凭据；不交换整个平台镜像、数据卷或 `.local`：
+每人独立 clone 约定 SHA，核对官方镜像锁，在新副本生成各自秘密；不能交换整份 `.local`、管理员材料或数据卷。从仓库根执行：
 
 ```bash
 python3 infra/platform/check_images.py
-# 仅新副本首次初始化；已有 .local 时跳过 init，直接复用。
+# 仅新副本首次初始化；已有 .local 时跳过。
 python3 infra/platform/manage.py init
 python3 infra/platform/manage.py check
 python3 -m unittest discover -s infra/platform -p 'test_*.py' -v
-python3 infra/platform/check_proxy.py --install-tool --report docs/acceptance/evidence/T-B02/proxy.json
-# 在运行能力已核验的本项目受控测试主机上：
 python3 infra/platform/manage.py pull
 python3 infra/platform/manage.py up
-python3 infra/platform/manage.py status
 python3 infra/platform/manage.py export-ca
-curl --noproxy '*' --cacert infra/platform/.local/ca.crt https://localhost:8443/api/healthz
 python3 infra/platform/manage.py verify
-python3 infra/platform/verify_runtime.py --report docs/acceptance/evidence/T-B02/runtime.json
-python3 infra/platform/manage.py stop
-python3 infra/platform/manage.py up
-python3 infra/platform/manage.py down
+python3 infra/platform/onboard.py --prepare-read-tokens --report docs/acceptance/evidence/T-B02/onboarding.json
+python3 infra/platform/verify_session.py --report docs/acceptance/evidence/T-B02/session.json
 ```
 
-本机已真实执行 `pull/up/verify/verify_runtime/stop/up`，并验证停止时 HTTPS 检查非零失败、重启后恢复健康；`verify_runtime` 内部的 down/up 验证了临时数据保留并仅清理自身标记。记录见 [runtime.json](../acceptance/evidence/T-B02/runtime.json)、[lifecycle-commands.json](../acceptance/evidence/T-B02/lifecycle-commands.json)和[实际部署清单](../acceptance/evidence/T-B02/deployment.json)。镜像签名、SBOM/完整依赖许可审核、正式核心采用与独立评审仍待完成。
+首次 UID1000、文件0600/目录0700等约束、停启及故障恢复详见[平台手册](../../infra/platform/README.md)。`init` 拒绝覆盖；不要删除 `.local` 重来，不随意轮换卷中密码，不 chmod777/0644。平台 `stop/down` 均保留卷，没有清盘入口。`verify_runtime.py` 会短暂中断本项目，以自己的随机表/文件验证 down/up 保留并清理；本轮结果PASS，不代表 B06 空白恢复。
 
-不依赖 Engine 的代理验证入口 `check_proxy.py` 已完成真实原生 Caddy 2.11.9 配置校验、TLS、13 条路径正反例和不受信 CA 拒绝；[proxy.json](../acceptance/evidence/T-B02/proxy.json)归类为协议替身，因为后端只是可信合成 HTTP 服务，不能记 Gitea/PG 部署通过。`--install-tool` 将经 [tools.lock.json](../../infra/platform/tools.lock.json)锁定的官方工具安装到忽略 `.local/tools/`，核对发布包 SHA512/二进制 SHA256；工具签名仍 `NOT_RUN`。探针只监听临时回环端口，结束停止自身进程，诊断与临时 CA 留在 `.local/proxy-check-*`。
+当前 URL `https://localhost:8443/` 只发布127.0.0.1:8443；Gitea/PG无宿主端口。开发 CA 公开证书在 `infra/platform/.local/ca.crt`，按请求使用该 CA，不用 `-k`；不导出 CA 私钥、不自动安装系统信任。代理独占 ingress bridge，edge/data 内部；代理普通 bridge 出口未另设强制防火墙。
 
-`init` 要求本地 UID 1000，生成独立业务库密码及平台密钥，放 `infra/platform/.local/secrets/`；目录 0700、文件与渲染 `app.ini` 0600，根忽略规则已覆盖。其他 UID 由 B 修正并验证映射，不 chmod 777/0644。重复初始化拒绝覆盖；不删 `.local` 重来或随意轮换卷中密码，丢失密钥可能无法解密原数据。秘密不进入输出、Git 或截图。
+修改 Caddyfile 后执行 `python3 infra/platform/manage.py reload-proxy`，明确只重建代理；普通 `up` 不保证重新读取绑定文件内容。维护白名单允许精确身份读与同源登录/退出；注册、仓库写入/Git、管理 UI及其他未知路径仍403。原生代理+合成上游27条路径/来源反例仅计协议替身；[session.json](../acceptance/evidence/T-B02/session.json)才是真实登录、错误密码、跨站拒绝及旧 Cookie 失效证据。
 
-URL 固定 `https://localhost:8443/`，只绑定 `127.0.0.1`。代理独占入口 `ingress` bridge；Gitea/PG 只在内部 `edge/data` 网络，未发布宿主端口。代理白名单为 GET/HEAD 根页面、`/api/healthz`、`/api/v1/version`、`/user/login` 及受限静态资源；未知/编码变体和写方法默认 403。登录 POST、注册、上传、Git HTTP/SSH、仓库写入/导入/合并、Webhook、OAuth2、Actions、Packages、LFS、附件和镜像关闭。当前没有管理员或已发放测试账号；成功 SSH clone/push 仍 `NOT_RUN`，不能为演示绕过关闭状态。
+## C/D 本机接入与后续边界
 
-`export-ca` 导出 Caddy 开发 CA 公开根证书至 `infra/platform/.local/ca.crt`，客户端用 `--cacert`，不用 `-k`，不自动安装系统信任。CA 私钥留在 Caddy 卷，不发给 C/D 或 worker；正式域名、公网 TLS 和跨机可达性尚未提供。
+[账号与接入指南](../../infra/platform/onboarding.md)和[机器清单](../acceptance/evidence/T-B02/onboarding.json)提供 URL、CA 指纹、测试账号、版本和秘密文件注入位置。C/D 各有非管理员受限测试账号，Token 仅 `read:user`；匿名/错误 Token401，正确身份200。只允许获准消费者读取自己的账号文件，不给管理员密码或 Token，不通过聊天/仓库分发秘密。重复运行不会重置账号，平台重建后凭据/ID/Token保持已实测。
 
-`stop` 保留容器/卷，`down` 删除本项目容器/网络并保留命名卷，`up` 继续使用原数据。卷由随机项目名前缀隔离，分别保存 PG、Gitea 数据/配置及 Caddy CA/状态；没有清盘或 `down -v` 入口。
+内部集成库使用 `postgres:5432/integration`、独立 `integration` 角色，仅注入相应密码文件；不直写 Gitea 表，不公开 PG，不给 worker 数据库凭据。OAuth client、Webhook HMAC、写接口和五类仓库角色尚未配置，由对应任务按真实需求接续。
 
-`verify_runtime.py` 在本项目测试实例创建随机临时 DB 表和卷文件，测试业务库登录、跨库/错误密码拒绝，执行 `down/up` 核对数据后仅清理自身标记。它短暂中断本实例，已有使用者时先协调；启动受阻则不创建数据，故障/清理残留非零报告。该探针不证明真实仓库/账号全流程、完整 AC-RECOVERY 或 B06 空白恢复。
+`verify_ssh.py` 已用同一镜像的独立临时实例验证正确密钥登录、错误客户端密钥和错误服务端公钥拒绝；该项目已自行清理，正式平台 SSH 仍关闭。仓库 clone/push 与角色演示由 B03 接续，完整接收/最终 ref 由 C07/B08 验证；不提前开放写入口，也不反过来以这些下游结果阻塞 B02 的传输准备。
 
-## C/D 首次对接和后续维护
+本机 `localhost` 不是其他成员的电脑。跨机隧道只提供模板，没有实际第二端/主机授权，不声称跨机已验收。Runner/扫描需 B04 独立执行区，不能用当前平台主机执行上传代码。模型仍无外发或预算授权。
 
-C/D 的 `localhost` 不是 B 的电脑。当前没有跨机实例、平台测试身份、OAuth client、Webhook HMAC、API 写入入口、Runner 或独立执行资源。未来 B 另交明确地址/端口、网络范围、实例版本/SHA、角色和秘密注入位置、数据归属/重置方式，不自动公开 PG 或管理接口。集成服务使用独立 `integration` 库/角色，其密码仅经本地文件或凭据系统注入，不给它 Gitea DB/管理员凭据。
+## 供应链与维护交付
 
-B04 基础隔离须真实通过并由 D 复核；C07/B08 再验证首写、全部开放写入口、正式 ref、策略安装/重同步。开放写入还需领域与安全评审，未通过保持维护状态，不先接 CI/扫描或普通用户仓库。模型配置缺失只影响获选 P1，不阻 P0 独立工作。
+[本机完成清单](../acceptance/evidence/T-B02/local-completion.md)区分已验证内容和真正剩余条件。组件/许可材料采集已通过，PG/Caddy SBOM/Provenance已与锁定摘要绑定；Caddy 应用发布归档签名已验证并匹配部署二进制。完整 OCI 发布者签名、依赖完整性/许可独立审核与正式采用仍pending，不能用摘要或运行PASS替代。
 
-本次没有一致备份、空白恢复、升级或回退交付。B06/B07 按 [B01 设计](../architecture/system.md)为同一 checkpoint 的 DB/Git/附件/配置/密钥提供实测命令与证据；升级先审供应链/锁新摘要并在恢复克隆演练。DB 迁移后回退须整组恢复匹配备份，不只切旧镜像，不覆盖真实数据，不声称 RPO/RTO 达标。
+复跑供应链、Go/Cosign工具锁和缓存用途见平台手册。Go只读取构建元数据及下载公开模块许可，不执行源码。B06/B07的一致备份、空白恢复、升级/回退属于后续交付，不声称 RPO/RTO 达标；DB迁移后回退须匹配整组备份。
 
 ## 自查和故障排查
 
