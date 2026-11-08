@@ -4,7 +4,7 @@
 
 ## 当前共同起点与三类前置
 
-2026-11-08 状态核对：B01 的 W1 文档已合入 PR #5；C01 已获用户确认 W1 文档 Done并合入 PR #6，见[C01交接](../ai-handoffs/T-C01/handoff.json)；D01 设计已合入 PR #7，用户确认 W1 Done，见[D01 交接](../ai-handoffs/T-D01/handoff.json)及[确认记录](../../acceptance/evidence/T-D01/user-confirmation.md)。A03 W1候选文档已获负责人接受结项并合入 PR #9，见[A03交接](../ai-handoffs/T-A03/handoff.json)；下一项为A05，本轮不执行。普通实现待 A05 真实通过后按[执行矩阵](../task-execution.md)推进，B02 不因 B01 Done 自动开始。当前仍无应用源码、Compose、运行依赖锁或业务测试；版本采用、基础契约、资源及各成员本机条件仍需按对应任务核对。
+2026-11-08 状态核对：B01 的 W1 文档已合入 PR #5；C01 已获用户确认 W1 文档 Done并合入 PR #6，见[C01交接](../ai-handoffs/T-C01/handoff.json)；D01 设计已合入 PR #7，用户确认 W1 Done，见[D01 交接](../ai-handoffs/T-D01/handoff.json)及[确认记录](../../acceptance/evidence/T-D01/user-confirmation.md)。A03 W1候选文档已获负责人接受结项并合入 PR #9，见[A03交接](../ai-handoffs/T-A03/handoff.json)；A05 文档复核已完成，排期及额外确认要求已取消，精简改动待 PR 合入。后续按[执行矩阵](../task-execution.md)推进，B02 不因 B01 Done 自动开始。当前仍无应用源码、Compose、运行依赖锁或业务测试；版本采用、基础契约、资源及各成员本机条件仍需按对应任务核对。
 
 原任务表的“前置”现在指**最终验收前置**，不再代表整项等待。每张提示词卡分三层：
 
@@ -22,7 +22,7 @@
 
 | 角色 | 第一项与独立工作 | 接下来打开 | 完整提示词 |
 | --- | --- | --- | --- |
-| A 张宇翔（`herspacefly`） | 先读已完成A03的交接，再准备A05；不重建已有材料 | [执行矩阵](../task-execution.md)、[里程碑](../milestones.md)、[候选 ADR](../../decisions/0001-platform-baseline.md)、[验收](../../acceptance/criteria.md) | [A05](a.md#t-a05) |
+| A 张宇翔（`herspacefly`） | 先读已完成A03/A05的交接，按实际进展接续；不重建已有材料 | [执行矩阵](../task-execution.md)、[里程碑](../milestones.md)、[候选 ADR](../../decisions/0001-platform-baseline.md)、[验收](../../acceptance/criteria.md) | [A05](a.md#t-a05) |
 | B 周子哲（`qwqwq397`） | 先读已完成的 [B01 交接](../ai-handoffs/T-B01/handoff.json)；A03/A05 后按矩阵进入 B02 | [架构](../../architecture/system.md)、[ADR](../../decisions/0001-platform-baseline.md)、[开发指南](../../onboarding/development.md)、[infra](../../../infra/README.md) | [B01 定义/复核](b.md#t-b01)、[B02](b.md#t-b02) |
 | C 林钰桐（`PYbCu`） | 先读已完成的 [C01 交接](../ai-handoffs/T-C01/handoff.json)，按 B/D 意见对齐及正式冻结；后续实施遵循矩阵 | [接口](../../contracts/integration-boundaries.md)、[集成边界](../../../services/integration/README.md)、[安全方案](../../security/code-security-plan.md) | [C01](c.md#t-c01) |
 | D 汪梦琪（`JJLR7`） | 先读已完成的[D01交接](../ai-handoffs/T-D01/handoff.json)；A05后按矩阵进入D03，不提前运行扫描/模型 | [安全](../../security/code-security-plan.md)、[专项用例](../../acceptance/security-cases.md)、[扫描](../../../services/scanner/README.md)、[AI](../../../services/ai/README.md) | [D01](d.md#t-d01) |
@@ -73,7 +73,7 @@ CI/扫描使用 B04 证明的独立执行区，不因为每人有 Docker 就认�
 
 ## 判定与维护
 
-A05 控制普通实施启动；[执行矩阵](../task-execution.md)区分每任务开发/联调/验收条件。C05、D06、D10 的 P1 开始条件均显式包含 A07 与 A 的选择。真实安全检查缺失、失败、过期、覆盖不足、来源不可信时不放行。
+A05 已完成文档复核，不再以容量/排期/复述/额外签署阻塞实施；[执行矩阵](../task-execution.md)区分每任务开发/联调/验收条件。C05、D06、D10 的 P1 开始条件均显式包含 A07 与 A 的选择。真实安全检查缺失、失败、过期、覆盖不足、来源不可信时不放行。
 
 37 个阶段仍保持任务 ID、人日及原验收要求；仅补充 C05/D10 的 A07 显式前置，并将 A04 的旧远程授权描述更新为当前 push/PR 授权。未来改依赖或接口时同时同步矩阵、任务表、提示词和交接，不把“到了某周”当作自动开工或验收。
 

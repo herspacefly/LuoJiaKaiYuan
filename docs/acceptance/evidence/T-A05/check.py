@@ -93,7 +93,7 @@ def main():
         try: validate(bad,schema)
         except AssertionError: pass
         else: raise AssertionError('invalid handoff accepted')
-    print(json.dumps({'result':'PASS','tasks':len(tasks),'matrix':len(matrix),'relative_file_links':links,'security_mappings':len(security),'person_days':dict(totals),'p1_days':dict(p1),'negative_cases_rejected':4,'limitations':'File targets only; anchors/rendering/UI/member confirmations require separate review.'},ensure_ascii=False,indent=2))
+    print(json.dumps({'result':'PASS','tasks':len(tasks),'matrix':len(matrix),'relative_file_links':links,'security_mappings':len(security),'person_days':dict(totals),'p1_days':dict(p1),'negative_cases_rejected':4,'limitations':'File targets only; anchors/rendering/UI and runtime behavior are not verified.'},ensure_ascii=False,indent=2))
 if __name__=='__main__':
     try: main()
     except (AssertionError,ValueError) as e:

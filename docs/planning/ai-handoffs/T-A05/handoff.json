@@ -1,62 +1,42 @@
 {
   "task_id": "T-A05",
   "stage": "W1",
-  "branch": "codex/T-A05-a-current-audit",
+  "branch": "codex/T-A05-simplify-doc-review",
   "base_commit": "6f9e4b05d2dc5ba7f1eb29338ac02d8428b55dee",
   "source_commit": "a5dbab2a9fd520b64ae28893f345fb5448ada4e1",
-  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/10",
-  "pr_mode": "draft",
-  "status": "blocked",
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "done",
   "artifacts": [
     {
-      "path": "docs/planning/milestones.md",
-      "purpose": "T-A05 本轮文档审计/排期草案/检查证据",
-      "version": "a05-schedule-draft.1"
+      "path": "docs/acceptance/evidence/T-A05/check.py",
+      "purpose": "可复跑的文档静态检查",
+      "version": "a05-doc-review.1"
     },
     {
-      "path": "docs/planning/backlog.md",
-      "purpose": "T-A05 本轮文档审计/排期草案/检查证据",
-      "version": "a05-schedule-draft.1"
-    },
-    {
-      "path": "docs/governance/team.md",
-      "purpose": "T-A05 本轮文档审计/排期草案/检查证据",
-      "version": "a05-schedule-draft.1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-A05/2026-11-08-audit.md",
-      "purpose": "T-A05 本轮文档审计/排期草案/检查证据",
-      "version": "a05-schedule-draft.1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-A05/schedule.example.json",
-      "purpose": "T-A05 本轮文档审计/排期草案/检查证据",
-      "version": "a05-schedule-draft.1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-A05/schedule.schema.json",
-      "purpose": "T-A05 本轮文档审计/排期草案/检查证据",
-      "version": "a05-schedule-draft.1"
+      "path": "docs/acceptance/evidence/T-A05/static-results.json",
+      "purpose": "本次实际检查结果",
+      "version": "a05-doc-review.1"
     },
     {
       "path": "docs/acceptance/evidence/T-A05/dependencies.json",
-      "purpose": "T-A05 本轮文档审计/排期草案/检查证据",
-      "version": "a05-schedule-draft.1"
+      "purpose": "八项已完成W1前置的来源与限制",
+      "version": "a05-doc-review.1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A05/check.py",
-      "purpose": "T-A05 本轮文档审计/排期草案/检查证据",
-      "version": "a05-schedule-draft.1"
+      "path": "docs/acceptance/evidence/T-A05/2026-11-08-audit.md",
+      "purpose": "复核结论、用户缩减范围及真实验证边界",
+      "version": "a05-doc-review.1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A05/schedule-results.json",
-      "purpose": "T-A05 本轮文档审计/排期草案/检查证据",
-      "version": "a05-schedule-draft.1"
+      "path": "docs/planning/backlog.md",
+      "purpose": "A05文档复核完成状态",
+      "version": "a05-doc-review.1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A05/check_schedule.py",
-      "purpose": "T-A05 本轮文档审计/排期草案/检查证据",
-      "version": "a05-schedule-draft.1"
+      "path": "docs/planning/ai-prompts/a.md",
+      "purpose": "精简后的A05任务定义",
+      "version": "a05-doc-review.1"
     }
   ],
   "dependencies": [
@@ -144,7 +124,7 @@
   "readiness": {
     "implementation_ready": true,
     "integration_ready": false,
-    "acceptance_ready": false
+    "acceptance_ready": true
   },
   "checks": [
     {
@@ -156,40 +136,26 @@
     },
     {
       "kind": "document",
-      "command_or_step": "python3 docs/acceptance/evidence/T-A05/check_schedule.py",
+      "command_or_step": "完整handoff Schema、八项前置状态/source SHA/产物路径及Git差异复核",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-A05/schedule-results.json"
-    },
-    {
-      "kind": "manual",
-      "command_or_step": "真实容量、成员演练、A05独立评审与最终签署",
-      "exit_code": null,
-      "result": "NOT_RUN",
       "evidence_path": "docs/acceptance/evidence/T-A05/2026-11-08-audit.md"
     }
   ],
   "reviews": [
     {
-      "reviewer": "待B/C/D中真实非作者认领",
-      "role": "A05独立领域评审",
+      "reviewer": "当前用户",
+      "role": "A05范围调整：取消流程要求；非独立领域评审或GitHub批准",
       "source_commit": "a5dbab2a9fd520b64ae28893f345fb5448ada4e1",
-      "record": null,
-      "decision": "pending"
+      "record": "docs/acceptance/evidence/T-A05/2026-11-08-audit.md",
+      "decision": "approved"
     }
   ],
-  "blockers": [
-    {
-      "scope": "accept",
-      "reason": "实际容量/成员演练、适用DEC-01–05决定、A05独立评审与签署尚未提供",
-      "owner": "A协调B/C/D",
-      "unblock_action": "填写team/schedule原始记录与日期、候选采用决定；非作者评审明确SHA后A签署",
-      "independent_work": "本次静态审计/排期草案已完成，B02仍未解锁"
-    }
-  ],
+  "blockers": [],
   "collaboration": [],
   "next": [
-    "当前用户补四人净人日/不可用日期/评审时段、上手结果或已有记录路径；不要求成员补代码。",
-    "A确认适用DEC/GAP决定，具名非作者评审本次交付；作者AI修复复验后A签署，再解锁执行矩阵相应实施。"
+    "按PR流程审阅并合入本次精简修改；不自批自合。",
+    "B02/C02/D03等按实际技术条件接续；强制排期、容量、成员复述和额外签署已取消，不列待办。",
+    "真实平台/扫描/CI/隔离/恢复/模型仍由对应任务验收，本次未运行。"
   ]
 }

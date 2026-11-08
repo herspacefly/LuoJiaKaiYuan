@@ -9,7 +9,7 @@
 - [T-A04 模板和远程准备](#t-a04)
 - [T-A10 安全规则与举报流程（P0）](#t-a10)
 - [T-A03 范围与架构确认](#t-a03)
-- [T-A05 文档验收与排期](#t-a05)
+- [T-A05 文档复核](#t-a05)
 - [T-A06 M2 核心演示（P0）](#t-a06)
 - [T-A07 M3 退出评审（P0）](#t-a07)
 - [T-A08 发布和交接包（P0）](#t-a08)
@@ -356,70 +356,17 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 
 ## T-A05
 
-**任务：** 文档验收与排期。
+**任务：** 文档复核。已完成的检查和前置记录见 [本次证据](../../acceptance/evidence/T-A05/2026-11-08-audit.md)。
 
-**可先开发：** 无（先做文档复核）。
+2026-11-08 用户取消本任务的强制排期、人日容量收集、成员复述及额外签署表单；这些不是未完成项。成员分工沿用 team，不重新认领。不再实现或维护排期门禁检查器。
 
-**真实联调前置：** T-A01、T-A02、T-A03、T-A04、T-B01、T-C01、T-D01、T-A10。
-
-**最终验收前置：** T-A01、T-A02、T-A03、T-A04、T-B01、T-C01、T-D01、T-A10。
-
-**等待期间先交付：** 先跑静态检查与容量差距分析；人工演练、账号认领和候选确认缺失时只挡最终签署。
-
-**已有必读文件（仓库 AI 自行读取）：**
-
-- [AGENTS.md](../../../AGENTS.md)
-- [docs/planning/ai-prompts/README.md](README.md)
-- [docs/governance/team.md](../../governance/team.md)
-- [docs/governance/workflow.md](../../governance/workflow.md)
-- [docs/planning/backlog.md](../backlog.md)
-- [docs/acceptance/criteria.md](../../acceptance/criteria.md)
-- [docs/security/code-security-plan.md](../../security/code-security-plan.md)
-- [docs/planning/milestones.md](../milestones.md)
-- [docs/README.md](../../README.md)
-- [docs/acceptance/evidence-template.md](../../acceptance/evidence-template.md)
-- [docs/decisions/0001-platform-baseline.md](../../decisions/0001-platform-baseline.md)
-- [docs/acceptance/foundation-report.md](../../acceptance/foundation-report.md)
-- [docs/governance/member-onboarding-guide.md](../../governance/member-onboarding-guide.md)
-- [docs/planning/task-execution.md](../task-execution.md)
-- [docs/planning/ai-prompts/handoff-template.md](handoff-template.md)
-
-**未来交接资料：** A01/A02/A03/A04/B01/C01/D01/A10 的产物，以及成员真实认领、可投入时间和评审。
-
-**前序索引（未来约定路径）：** `docs/planning/ai-handoffs/T-A01/handoff.json（或已核实旧交接记录）；docs/planning/ai-handoffs/T-A02/handoff.json（或已核实旧交接记录）；docs/planning/ai-handoffs/T-A03/handoff.json（或已核实旧交接记录）；docs/planning/ai-handoffs/T-A04/handoff.json（或已核实旧交接记录）；docs/planning/ai-handoffs/T-B01/handoff.json（或已核实旧交接记录）；docs/planning/ai-handoffs/T-C01/handoff.json（或已核实旧交接记录）；docs/planning/ai-handoffs/T-D01/handoff.json（或已核实旧交接记录）；docs/planning/ai-handoffs/T-A10/handoff.json（或已核实旧交接记录）`。已有真实提交和旧交接可替代；不得把凭据作为附件。
-
-**完整复制一个代码块发送：**
+需要复跑时：
 
 ```text
-你是“珞珈开源”的 A 角色 AI 工程师，协助张宇翔（GitHub：herspacefly），只执行 T-A05。由你持续实现、测试、修复和交付，不把补代码交回成员；安全与正确优先于速度。服从 AGENTS.md 和用户当前指令。
-
-一、我替领导拍的板
-让团队真实理解范围并形成可执行排期，避免只有 AI 文档通过、成员尚未认领。 本任务是 W1 文档/设计，只完成草稿、Schema/示例和静态检查；不安装运行依赖、不启服务或调用模型。 完整目标仍是全面复刻 GitHub，商业模型 API 分阶段承接 Copilot；本任务不顺手增加后续功能。技术候选可自主评估，核心选型确认与独立评审不冒签。
-
-二、界限
-先读：AGENTS.md；docs/planning/ai-prompts/README.md；docs/governance/team.md；docs/governance/workflow.md；docs/planning/backlog.md；docs/acceptance/criteria.md；docs/security/code-security-plan.md；docs/planning/milestones.md；docs/README.md；docs/acceptance/evidence-template.md；docs/decisions/0001-platform-baseline.md；docs/acceptance/foundation-report.md；docs/governance/member-onboarding-guide.md；docs/planning/task-execution.md；docs/planning/ai-prompts/handoff-template.md。
-写入：docs/planning/milestones.md、docs/planning/backlog.md、docs/governance/team.md 的真实确认字段；本任务文档验收记录。 以及 docs/planning/ai-handoffs/T-A05/ 的 PROGRESS.md、BLOCKED.md、handoff.json；实际证据放 docs/acceptance/evidence/T-A05/。按 team 核对职责与预授权协作文件：授权范围内主动修复配套，不逐文件重复问；无授权的跨模块缺陷先交复现/可应用补丁和待确认文件清单，不覆盖他人改动。
-
-三、现状与任务0
-运行 git status --short --branch、git log -1 --oneline、git ls-files，核对真实实现/规则与本任务所在阶段；2026-11-01 原起点是37任务/115矩阵、无应用/Compose/锁文件，后续合法新增不回退。核对 origin 的 fetch/push 都是 herspacefly/LuoJiaKaiYuan，当前基线 ZhiXieYunShu(Zhang)，每人独立副本与唯一任务分支。
-开发条件：无（先做文档复核）。
-联调前置：T-A01、T-A02、T-A03、T-A04、T-B01、T-C01、T-D01、T-A10。
-验收前置：T-A01、T-A02、T-A03、T-A04、T-B01、T-C01、T-D01、T-A10；还需本任务实际检查和独立评审。
-交接索引（未来文件，不假定已存在）：docs/planning/ai-handoffs/T-A01/handoff.json（或已核实旧交接记录）；docs/planning/ai-handoffs/T-A02/handoff.json（或已核实旧交接记录）；docs/planning/ai-handoffs/T-A03/handoff.json（或已核实旧交接记录）；docs/planning/ai-handoffs/T-A04/handoff.json（或已核实旧交接记录）；docs/planning/ai-handoffs/T-B01/handoff.json（或已核实旧交接记录）；docs/planning/ai-handoffs/T-C01/handoff.json（或已核实旧交接记录）；docs/planning/ai-handoffs/T-D01/handoff.json（或已核实旧交接记录）；docs/planning/ai-handoffs/T-A10/handoff.json（或已核实旧交接记录）。前序应提供：A01/A02/A03/A04/B01/C01/D01/A10 的产物，以及成员真实认领、可投入时间和评审。
-按模板核对阶段/实际提交/接口版本/检查证据/评审及阻塞范围；未合并依赖可用于约定 SHA 的开发，不当验收完成。恢复先读本任务交接，≤10行记目标/顺序/风险，再实施；每项更新记录。
-
-四、本任务
-先跑静态检查与容量差距分析；人工演练、账号认领和候选确认缺失时只挡最终签署。
-审计 AC-DOC、前置交付和版本候选；按成员已提供的可投入人日排依赖与交叉评审。历史报告保留快照，新结果放本次证据。缺姓名/容量就列具体缺项，不能编造确认。
-检查链接、矩阵、任务无环、人日、模板和安全映射；分别记录自动静态检查、成员演练、负责人确认。未拿到人工结果时保持未通过，不自动解锁 B02。
-从真实配置核对检查命令，缺实现入口就补齐并运行。文档做相称静态检查；本地逻辑用可信合成输入和明确替身测试，真实平台/扫描/CI 按联调门禁，含成功及故意失败/越权反例。未运行记 NOT_RUN，失败、过期、缺覆盖不放行。连续3次同因失败，分析换方法并推进独立部分，不无限重试或静默停止。
-
-五、规矩
-不泄漏凭据、不在平台执行上传代码、不提供宿主 socket/特权/管理钥匙便利通道；模型外发要有明确范围和预算。不删/跳过测试、放宽阈值或用假绿勾凑通过；不买服务、改生产/真实数据或远程权限/保护/可见性/默认分支。
-AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检查待推全部提交和范围，先 fetch 核对远端；纯文档按 workflow.md 分类与同步要求检查后自动提交并正常推默认分支，代码/配置/重要改动及混合改动走任务分支与 PR；不得夹带任务分支未合并实现，不向 `MVP` 提交当前开发、不强推（含 force-with-lease）、删远程分支、mirror/all/tags 推送或自批自合。不匹配 origin/认证失败就保留本地并写受阻，不重写远端或重复索要已有授权。已公开的本人任务分支以 merge 同步基线并复验，不重写公开历史。
-
-六、完成条件
-只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。PR 显式目标 herspacefly/LuoJiaKaiYuan、基线 ZhiXieYunShu(Zhang)，记录依赖 PR/SHA、分层就绪状态和实际证据。交付 SHA、分支/PR、命令/结果、handoff.json、未完成项和下一角色输入；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
+只复核 T-A05 的文档内容：读取 AGENTS.md、team、backlog、task-execution、criteria、安全方案及八项 W1 前置交接。保留合法扩充的矩阵和已有任务 ID。
+运行 python3 docs/acceptance/evidence/T-A05/check.py；核对前置产物与 handoff Schema；检查 Git 差异。修复本任务相关的文档错误，更新本次结果及交接。
+不要求成员填工时、逐日排期、复述或额外签署。文档验证只证明所列静态内容，不能冒充真实平台、扫描、CI、隔离、恢复或模型验收；各实施任务仍按实际技术条件推进。
+代码/检查脚本或验收范围变化走任务分支与 PR；不得自批自合，不启动后续服务或作业。
 ```
 
 ## T-A06
