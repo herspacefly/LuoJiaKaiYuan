@@ -3,7 +3,7 @@
   "stage": "W1",
   "branch": "codex/T-A05-simplify-doc-review",
   "base_commit": "6f9e4b05d2dc5ba7f1eb29338ac02d8428b55dee",
-  "source_commit": "6059636c2bf0cac9c724f07f6731f0815a000697",
+  "source_commit": "53d49c1c55d6bac46cdb27de8042f9332da0115e",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/11",
   "pr_mode": "review",
   "status": "done",
@@ -149,12 +149,19 @@
       "source_commit": "6059636c2bf0cac9c724f07f6731f0815a000697",
       "record": "docs/acceptance/evidence/T-A05/2026-11-08-audit.md",
       "decision": "approved"
+    },
+    {
+      "reviewer": "Codex（当前用户授权自审）",
+      "role": "新版A05文档自审；非他人领域批准或GitHub Approve",
+      "source_commit": "53d49c1c55d6bac46cdb27de8042f9332da0115e",
+      "record": "docs/acceptance/evidence/T-A05/2026-11-08-audit.md",
+      "decision": "approved"
     }
   ],
   "blockers": [],
   "collaboration": [],
   "next": [
-    "按PR流程审阅并合入本次精简修改；不自批自合。",
+    "按当前用户的本次自审自批授权合并PR #11并同步默认分支；不执行后续开发任务。",
     "B02/C02/D03等按实际技术条件接续；强制排期、容量、成员复述和额外签署已取消，不列待办。",
     "真实平台/扫描/CI/隔离/恢复/模型仍由对应任务验收，本次未运行。"
   ]
