@@ -2,8 +2,8 @@
   "task_id": "T-B02",
   "stage": "W2",
   "branch": "codex/T-B02-qwqwq397-controlled-platform",
-  "base_commit": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
-  "source_commit": "0c156f24606467d0f32e57ba2ad06d01d7369d3b",
+  "base_commit": "fda98fab2c9e5d2079cd425c65bc5635c7749e4b",
+  "source_commit": "ed9185bc1f284874f89a4ab823ea9c2238f55d47",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/15",
   "pr_mode": "draft",
   "status": "draft",
@@ -342,21 +342,21 @@
     {
       "reviewer": "林钰桐/PYbCu",
       "role": "C接入/业务库与身份边界领域评审",
-      "source_commit": "0c156f24606467d0f32e57ba2ad06d01d7369d3b",
+      "source_commit": "ed9185bc1f284874f89a4ab823ea9c2238f55d47",
       "record": null,
       "decision": "pending"
     },
     {
       "reviewer": "汪梦琪/JJLR7",
       "role": "D关闭入口/凭据/隔离安全评审",
-      "source_commit": "0c156f24606467d0f32e57ba2ad06d01d7369d3b",
+      "source_commit": "ed9185bc1f284874f89a4ab823ea9c2238f55d47",
       "record": null,
       "decision": "pending"
     },
     {
       "reviewer": "张宇翔/herspacefly",
       "role": "A协调正式采用及验收结论",
-      "source_commit": "0c156f24606467d0f32e57ba2ad06d01d7369d3b",
+      "source_commit": "ed9185bc1f284874f89a4ab823ea9c2238f55d47",
       "record": null,
       "decision": "pending"
     }
