@@ -3,10 +3,10 @@
   "stage": "W2",
   "branch": "codex/T-D03-d-safe-fixtures",
   "base_commit": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
-  "source_commit": null,
-  "pr_url": null,
-  "pr_mode": "none",
-  "status": "in_progress",
+  "source_commit": "88fd2d228a95c83163c929cdb03917ac0475408a",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/13",
+  "pr_mode": "draft",
+  "status": "draft",
   "artifacts": [
     {
       "path": "tests/fixtures/luojia_safe/generate.py",
@@ -116,13 +116,20 @@
       "exit_code": null,
       "result": "NOT_RUN",
       "evidence_path": null
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git diff --check; git diff --cached --check；暂存14文件范围/凭据形状审阅",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-D03/PROGRESS.md"
     }
   ],
   "reviews": [
     {
       "reviewer": "待A协调的非作者评审者",
       "role": "C审契约与样例，B审执行边界",
-      "source_commit": null,
+      "source_commit": "88fd2d228a95c83163c929cdb03917ac0475408a",
       "record": null,
       "decision": "pending"
     }
