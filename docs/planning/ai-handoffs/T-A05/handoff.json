@@ -1,0 +1,168 @@
+{
+  "task_id": "T-A05",
+  "stage": "W1",
+  "branch": "codex/T-A05-simplify-doc-review",
+  "base_commit": "6f9e4b05d2dc5ba7f1eb29338ac02d8428b55dee",
+  "source_commit": "53d49c1c55d6bac46cdb27de8042f9332da0115e",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/11",
+  "pr_mode": "review",
+  "status": "done",
+  "artifacts": [
+    {
+      "path": "docs/acceptance/evidence/T-A05/check.py",
+      "purpose": "可复跑的文档静态检查",
+      "version": "a05-doc-review.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A05/static-results.json",
+      "purpose": "本次实际检查结果",
+      "version": "a05-doc-review.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A05/dependencies.json",
+      "purpose": "八项已完成W1前置的来源与限制",
+      "version": "a05-doc-review.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A05/2026-11-08-audit.md",
+      "purpose": "复核结论、用户缩减范围及真实验证边界",
+      "version": "a05-doc-review.1"
+    },
+    {
+      "path": "docs/planning/backlog.md",
+      "purpose": "A05文档复核完成状态",
+      "version": "a05-doc-review.1"
+    },
+    {
+      "path": "docs/planning/ai-prompts/a.md",
+      "purpose": "精简后的A05任务定义",
+      "version": "a05-doc-review.1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A01",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "4c69004cdcca4c5b28db7c1225487d06089babc7",
+      "record_path": "docs/planning/ai-handoffs/T-A01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-A02",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "30c95878f10dabb5f6a0faa13a2e74db19d2633c",
+      "record_path": "docs/planning/ai-handoffs/T-A02/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-A03",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "2190fd2f29d26e8a40282e69d0d893eec4085ad2",
+      "record_path": "docs/planning/ai-handoffs/T-A03/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-A04",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "19718d3415a2f4c6014d816a8095a89d60488dcc",
+      "record_path": "docs/planning/ai-handoffs/T-A04/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B01",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
+      "record_path": "docs/planning/ai-handoffs/T-B01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D01",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "3cae4012d8ef2bca3a15982b75a64cf9b1272937",
+      "record_path": "docs/planning/ai-handoffs/T-D01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-A10",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "d8524b8fd7193336846e12dcdce3d7c0602e75c7",
+      "record_path": "docs/planning/ai-handoffs/T-A10/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": true
+  },
+  "checks": [
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-A05/check.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A05/static-results.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "完整handoff Schema、八项前置状态/source SHA/产物路径及Git差异复核",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A05/2026-11-08-audit.md"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "当前用户",
+      "role": "A05范围调整：取消流程要求；非独立领域评审或GitHub批准",
+      "source_commit": "6059636c2bf0cac9c724f07f6731f0815a000697",
+      "record": "docs/acceptance/evidence/T-A05/2026-11-08-audit.md",
+      "decision": "approved"
+    },
+    {
+      "reviewer": "Codex（当前用户授权自审）",
+      "role": "新版A05文档自审；非他人领域批准或GitHub Approve",
+      "source_commit": "53d49c1c55d6bac46cdb27de8042f9332da0115e",
+      "record": "docs/acceptance/evidence/T-A05/2026-11-08-audit.md",
+      "decision": "approved"
+    }
+  ],
+  "blockers": [],
+  "collaboration": [],
+  "next": [
+    "按当前用户的本次自审自批授权合并PR #11并同步默认分支；不执行后续开发任务。",
+    "B02/C02/D03等按实际技术条件接续；强制排期、容量、成员复述和额外签署已取消，不列待办。",
+    "真实平台/扫描/CI/隔离/恢复/模型仍由对应任务验收，本次未运行。"
+  ]
+}

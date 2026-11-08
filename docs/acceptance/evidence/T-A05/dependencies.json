@@ -1,0 +1,79 @@
+{
+  "base_commit": "6f9e4b05d2dc5ba7f1eb29338ac02d8428b55dee",
+  "tree_sha": "b874ac68b6aff2a07bb83f67dc9f268cc1dd3eae",
+  "verified_blobs": 193,
+  "dependencies": [
+    {
+      "task_id": "T-A01",
+      "source_commit": "4c69004cdcca4c5b28db7c1225487d06089babc7",
+      "record_path": "docs/planning/ai-handoffs/T-A01/handoff.json",
+      "status": "done",
+      "pr_url": null,
+      "w1_accepted": true,
+      "limitations": "W1 文档接收；真实联调/正式冻结另验，不移用任务级评审豁免"
+    },
+    {
+      "task_id": "T-A02",
+      "source_commit": "30c95878f10dabb5f6a0faa13a2e74db19d2633c",
+      "record_path": "docs/planning/ai-handoffs/T-A02/handoff.json",
+      "status": "done",
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/2",
+      "w1_accepted": true,
+      "limitations": "W1 文档接收；真实联调/正式冻结另验，不移用任务级评审豁免"
+    },
+    {
+      "task_id": "T-A03",
+      "source_commit": "2190fd2f29d26e8a40282e69d0d893eec4085ad2",
+      "record_path": "docs/planning/ai-handoffs/T-A03/handoff.json",
+      "status": "done",
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/9",
+      "w1_accepted": true,
+      "limitations": "W1 文档接收；真实联调/正式冻结另验，不移用任务级评审豁免"
+    },
+    {
+      "task_id": "T-A04",
+      "source_commit": "19718d3415a2f4c6014d816a8095a89d60488dcc",
+      "record_path": "docs/planning/ai-handoffs/T-A04/handoff.json",
+      "status": "done",
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/3",
+      "w1_accepted": true,
+      "limitations": "W1 文档接收；真实联调/正式冻结另验，不移用任务级评审豁免"
+    },
+    {
+      "task_id": "T-B01",
+      "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
+      "record_path": "docs/planning/ai-handoffs/T-B01/handoff.json",
+      "status": "done",
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/5",
+      "w1_accepted": true,
+      "limitations": "W1 文档接收；真实联调/正式冻结另验，不移用任务级评审豁免"
+    },
+    {
+      "task_id": "T-C01",
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "status": "done",
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/6",
+      "w1_accepted": true,
+      "limitations": "W1 文档接收；真实联调/正式冻结另验，不移用任务级评审豁免"
+    },
+    {
+      "task_id": "T-D01",
+      "source_commit": "3cae4012d8ef2bca3a15982b75a64cf9b1272937",
+      "record_path": "docs/planning/ai-handoffs/T-D01/handoff.json",
+      "status": "done",
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/7",
+      "w1_accepted": true,
+      "limitations": "W1 文档接收；真实联调/正式冻结另验，不移用任务级评审豁免"
+    },
+    {
+      "task_id": "T-A10",
+      "source_commit": "d8524b8fd7193336846e12dcdce3d7c0602e75c7",
+      "record_path": "docs/planning/ai-handoffs/T-A10/handoff.json",
+      "status": "done",
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/4",
+      "w1_accepted": true,
+      "limitations": "W1 文档接收；真实联调/正式冻结另验，不移用任务级评审豁免"
+    }
+  ]
+}

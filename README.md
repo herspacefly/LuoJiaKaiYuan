@@ -2,13 +2,13 @@
 
 面向武汉大学师生的自托管代码协作平台。完整产品目标是全面复刻 GitHub 的功能，优先复用成熟组件，按可部署、可验证、可维护的阶段逐步交付。GitHub Copilot 对应能力由商业大模型 API 分阶段承接；安全防护贯穿全部阶段。
 
-**当前阶段：W1 文档与设计，已有基础文档；仓库尚无应用源码、Compose、运行依赖锁文件或业务测试套件。** 目录中的服务说明不是可运行应用。本阶段不安装运行依赖、不启动服务、不调用模型；普通实现须经 T-A05 实际通过，日期不会自动解锁。
+**当前阶段：W1 文档与设计，已有基础文档；仓库尚无应用源码、Compose、运行依赖锁文件或业务测试套件。** 目录中的服务说明不是可运行应用。A05 已完成文档复核，精简改动待 PR 合入；后续按执行矩阵的实际技术条件推进，本次未启动服务或调用模型。
 
 ## 新成员从这里开始
 
 1. 阅读 [项目规则](AGENTS.md) 和 [开发环境指南](docs/onboarding/development.md)，准备本周文档工作环境；指南里的历史工具结果不能代替本机检查。
 2. 核对 [四人分工与目录所有权](docs/governance/team.md)：A 张宇翔（`herspacefly`）、B 周子哲（`qwqwq397`）、C 林钰桐（`PYbCu`）、D 汪梦琪（`JJLR7`）。姓名与账号已确认，仓库邀请及各账号权限仍需实测。
-3. 从 [任务清单](docs/planning/backlog.md) 找到本角色任务，按 [执行矩阵](docs/planning/task-execution.md) 区分开发、联调、最终验收条件；一次只执行一个主要任务。B01 已完成 W1 文档交付，B 先读其[交接](docs/planning/ai-handoffs/T-B01/handoff.json)；C01 已完成 W1 文档交付并合入 PR #6，C 先读其[交接](docs/planning/ai-handoffs/T-C01/handoff.json)；D01 已获用户确认 W1 Done，先读其[交接](docs/planning/ai-handoffs/T-D01/handoff.json)；A03 的W1候选文档已获负责人接受结项，下一项为A05；普通实现待A05等前置实际通过后进入。
+3. 从 [任务清单](docs/planning/backlog.md) 找到本角色任务，按 [执行矩阵](docs/planning/task-execution.md) 区分开发、联调、最终验收条件；一次只执行一个主要任务。B01 已完成 W1 文档交付，B 先读其[交接](docs/planning/ai-handoffs/T-B01/handoff.json)；C01 已完成 W1 文档交付并合入 PR #6，C 先读其[交接](docs/planning/ai-handoffs/T-C01/handoff.json)；D01 已获用户确认 W1 Done，先读其[交接](docs/planning/ai-handoffs/T-D01/handoff.json)；A03 的W1候选文档已获负责人接受结项，A05已完成文档复核；后续按实际技术依赖推进。
 4. 按 [协作规范](CONTRIBUTING.md) 和 [分支与 PR 流程](docs/governance/workflow.md) 在个人独立副本工作：纯文档检查后提交并正常推默认分支，其他改动走唯一任务分支及 PR。
 5. 按 [验收标准](docs/acceptance/criteria.md)、[证据模板](docs/acceptance/evidence-template.md) 保存实际检查，用 [交接模板与 Schema](docs/planning/ai-prompts/handoff-template.md) 记录三层状态。未运行写 NOT_RUN；完成条件及负责人已明确接受的 W1 文档结项，以任务行和确认记录为准，不将文档 Done 当作运行验收通过。
 
@@ -26,7 +26,7 @@
 | 先做什么、何时交付 | [里程碑](docs/planning/milestones.md)、[任务清单](docs/planning/backlog.md) |
 | AI 怎样开工、怎样交接 | [角色提示词](docs/planning/ai-prompts/README.md)、[执行矩阵](docs/planning/task-execution.md)、[交接模板](docs/planning/ai-prompts/handoff-template.md) |
 | 本次入口复核与静态检查命令 | [T-A01 证据及复跑步骤](docs/acceptance/evidence/T-A01/2026-11-01-static-checks.md)、[进度](docs/planning/ai-handoffs/T-A01/PROGRESS.md)、[机器可读交接](docs/planning/ai-handoffs/T-A01/handoff.json) |
-| A03 已完成的候选基线 | [结项与整理记录](docs/acceptance/evidence/T-A03/closeout.md)、[交接](docs/planning/ai-handoffs/T-A03/handoff.json)；PR #9 已合入，下一项 A05 尚未执行 |
+| A03 已完成的候选基线 | [结项与整理记录](docs/acceptance/evidence/T-A03/closeout.md)、[交接](docs/planning/ai-handoffs/T-A03/handoff.json)；PR #9 已合入，A05 文档复核见[本次证据](docs/acceptance/evidence/T-A05/2026-11-08-audit.md) |
 | B01 已完成的部署与接收安全设计 | [证据及复跑入口](docs/acceptance/evidence/T-B01/README.md)、[交接](docs/planning/ai-handoffs/T-B01/handoff.json)；PR #5 已合并，真实部署与安全实验仍 NOT_RUN |
 | D01 已完成的扫描/AI 设计 | [设计与静态证据](docs/acceptance/evidence/T-D01/README.md)、[W1 评审确认](docs/acceptance/evidence/T-D01/user-confirmation.md)；PR #7 已合入，真实扫描/模型仍 NOT_RUN |
 | 服务如何对接 | [集成边界草案](docs/contracts/integration-boundaries.md) |
