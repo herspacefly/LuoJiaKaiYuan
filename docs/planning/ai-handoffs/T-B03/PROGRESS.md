@@ -31,4 +31,4 @@
 - `implementation_ready=true`、`integration_ready=true`：策略、可复跑工具和一次性真实集成证据可供 D02/B05/A06 接续。
 - `acceptance_ready=false`、`status=in_review`：本任务要求的独立评审尚未完成；PR 用于审查，不由作者 AI 自批自合。
 - 真实报告同时绑定 policy、探针、B02 `manage.py`、Compose、Gitea 配置和模板摘要；当前摘要已逐项复核一致。
-- `source_commit` 与 PR URL 在提交实现并创建 PR 后写入 handoff；记录提交不递归追逐自身 SHA。
+- 被检查的实现与真实证据 source commit 为 `51353c0b1290e4ed78c209f8c685083050280120`；已正常推送任务分支并创建待评审 [PR #17](https://github.com/herspacefly/LuoJiaKaiYuan/pull/17)，目标为 `herspacefly/LuoJiaKaiYuan` 的 `ZhiXieYunShu(Zhang)`。后续交接记录提交只关联该 source/PR，不递归追逐自身 SHA；未自批自合。
