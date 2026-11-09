@@ -3,7 +3,7 @@
   "stage": "W2",
   "branch": "codex/T-C07-PYbCu-boundary-probes",
   "base_commit": "610582fc3949e5a4057e86b550252185ee8ebbcb",
-  "source_commit": "66bb812d519212cf0416d9e14878a3114be89e30",
+  "source_commit": "9c60f61c7fa2290bf9c76e548b6cd4ef80081531",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/14",
   "pr_mode": "draft",
   "status": "blocked",
@@ -152,6 +152,16 @@
       "path": "docs/acceptance/evidence/T-C07/b04-handoff-snapshot-2026-11-09.json",
       "purpose": "B04 PR #16确切head的原始交接快照，仅核对状态，不冒充验收",
       "version": "b04-offline-probe-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/publication-2026-11-09.json",
+      "purpose": "真实发布父提交/被测树/分支与PR核对",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/sensitive-review-2026-11-09.json",
+      "purpose": "选定凭据形状和合成反例的人工源码核对",
+      "version": "c07-experiment-draft.1"
     }
   ],
   "dependencies": [
@@ -252,7 +262,7 @@
     {
       "reviewer": "待B/D具名非作者评审",
       "role": "平台扩展点/隔离/可信来源/最终ref",
-      "source_commit": "66bb812d519212cf0416d9e14878a3114be89e30",
+      "source_commit": "9c60f61c7fa2290bf9c76e548b6cd4ef80081531",
       "record": null,
       "decision": "pending"
     }

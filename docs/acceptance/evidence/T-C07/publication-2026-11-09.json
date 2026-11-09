@@ -1,0 +1,24 @@
+{
+  "repository": "herspacefly/LuoJiaKaiYuan",
+  "base_branch": "ZhiXieYunShu(Zhang)",
+  "base_commit": "610582fc3949e5a4057e86b550252185ee8ebbcb",
+  "branch": "codex/T-C07-PYbCu-boundary-probes",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/14",
+  "pr_mode": "draft",
+  "tested_source_commit": "9c60f61c7fa2290bf9c76e548b6cd4ef80081531",
+  "tested_tree": "c943dd5f3c35f9367e78a69ce6a203245f4c078d",
+  "local_verified_tree_matches": true,
+  "parents": [
+    "a0dca605a5b8ee9974d42b6a9cc218605adb4c1d",
+    "610582fc3949e5a4057e86b550252185ee8ebbcb"
+  ],
+  "method": "authenticated GitHub Git Data API, normal fast-forward merge; no force; native HTTPS authentication unavailable",
+  "blob_sha_verified": 17,
+  "files_added_or_updated_against_base": 34,
+  "force": false,
+  "local_import_history_published": false,
+  "self_approved": false,
+  "self_merged": false,
+  "real_cases": "37 NOT_RUN",
+  "independent_review": "pending"
+}
