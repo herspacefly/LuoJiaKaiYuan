@@ -5,6 +5,7 @@
 | 记录 | 实际范围 |
 | --- | --- |
 | [images.json](images.json) | 官方tag/index/amd64摘要匹配，不等于发布者签名 |
+| [closeout.json](closeout.json) | PR真实合入、主工作副本运行迁移、账号凭据保留及精确清理；其他任务与平台卷保留 |
 | [checks.json](checks.json) | Compose静态、81项单元/协议替身、shell/差异检查及输入哈希 |
 | [environment.json](environment.json) / [docker-version-assessment.md](docker-version-assessment.md) | Engine29.9.2、API1.56、Compose5.6.1及版本适用性；没有29.9.3功能最低要求证据 |
 | [compose-offline.json](compose-offline.json) | 早期独立Compose5.7.0静态记录，不当当前部署 |

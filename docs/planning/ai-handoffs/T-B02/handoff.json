@@ -187,6 +187,11 @@
       "path": "docs/acceptance/evidence/T-B02/identity-persistence.json",
       "purpose": "本轮账号与凭据重建保留证据",
       "version": "b02-controlled-closeout.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/closeout.json",
+      "purpose": "真实合入、主副本运行迁移与精确清理结果",
+      "version": "b02-controlled-closeout.1"
     }
   ],
   "dependencies": [
@@ -309,6 +314,13 @@
       "exit_code": null,
       "result": "NOT_RUN",
       "evidence_path": "docs/acceptance/evidence/T-B02/local-completion.md"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "合并后的主副本启动/HTTPS/真实mount与卷网络归属/账号Token/原生会话复核；B02任务分支和临时树精确清理",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/closeout.json"
     }
   ],
   "reviews": [
@@ -339,6 +351,7 @@
     }
   ],
   "next": [
+    "PR #15已合入e5da6e336e12cc5843262e6b4684f71ec335c1cc；branch字段为历史PR来源，任务分支已清理。当前平台在主工作副本按onboarding.md运行。",
     "B02本机范围完成，integration_ready仅指本机只读身份/内部DB接口和各人独立复现；真实第二端、完整跨服务/仓库写链路未由本次验收。",
     "C/D按infra/platform/onboarding.md从各自本机注入仅本人获准身份与CA，不共享管理员/平台密钥；主实例SSH/仓库写入继续关闭。",
     "B03/C02/B04/C07/B08、生产TLS、CI/扫描/模型、备份恢复和完整OCI发布者链按对应任务继续；未知签名/许可状态未被改成PASS。",
