@@ -1,0 +1,87 @@
+{
+  "kind": "implementation_regression_record",
+  "task_id": "T-B02",
+  "findings": [
+    {
+      "finding": "OAuth2 JWT was hex64, decoding to 48 bytes; Gitea requires 32 raw bytes in base64url",
+      "red": "AssertionError: 48 != 32",
+      "fix": "Generate 32 random bytes and encode unpadded base64url; validate on every use",
+      "result": "fixed; regression executed"
+    },
+    {
+      "finding": "Runtime probe configparser error could include secret-bearing INI line",
+      "red": "Synthetic ParsingError propagated out of runtime probe",
+      "fix": "Catch configuration errors and report only exception class; no raw parser output",
+      "result": "fixed; regression executed"
+    },
+    {
+      "finding": "Successful synthetic write with lost response could bypass cleanup flags",
+      "fix": "Record attempted writes before I/O, transactional SQL and DROP TABLE IF EXISTS on this run's random marker",
+      "result": "fixed; lost-response and failed-cleanup regressions executed"
+    },
+    {
+      "finding": "Native Caddy release checksum file uses SHA512, initial local verification assumed SHA256",
+      "red": "Checksum comparison rejected archive before extraction/execution",
+      "fix": "Verify pinned official SHA512 archive checksum and record SHA256 of extracted binary",
+      "result": "corrected; actual native Caddy protocol check passed"
+    },
+    {
+      "finding": "Native Caddy site hostname was treated as host matching, not a loopback bind",
+      "red": "Native caddy adapt showed wildcard :port listeners",
+      "fix": "Generated probe config adds default_bind 127.0.0.1; preflight adapt requires both listeners restricted to loopback before starting",
+      "result": "fixed; actual native TLS/path/certificate protocol regression passed"
+    },
+    {
+      "finding": "Cross-database and wrong-password probes accepted generic nonzero Docker/psql failures as successful denial",
+      "red": "Cross-DB diagnostic regression failed on daemon failure, missing psql, refused socket, wrong user and wrong target database",
+      "fix": "Require psql connection failure exit2 plus exact PostgreSQL FATAL diagnostic for target database/account, force C locale, then recheck both service logins",
+      "result": "fixed; synthetic protocol regressions passed; real PostgreSQL cross-database and wrong-password denials subsequently PASS in runtime.json"
+    },
+    {
+      "finding": "Compose validation omitted configured root/capability/resource/network/volume restrictions",
+      "red": "Ten container-isolation mutations passed the previous validator; new regression failed",
+      "fix": "Validate read-only root, cap_drop ALL, no-new-privileges, non-root users, bounded CPU/memory/PIDs, fixed network memberships and task-owned networks/volumes; reject extra local environment keys",
+      "result": "fixed; actual official Compose5.7.0 normalized model accepted, forbidden mutations rejected"
+    },
+    {
+      "finding": "Wrong-CA verification counted arbitrary URLError as certificate rejection",
+      "fix": "Require SSLCertVerificationError; connection refusal/timeout/reset and successful trust are failures",
+      "result": "fixed; unit regressions and native Caddy wrong-CA test passed"
+    },
+    {
+      "finding": "All-internal proxy networking produced healthy containers without an effective host8443 binding",
+      "red": "Actual up succeeded and all healthchecks passed, but host HTTPS failed; Engine NetworkSettings.Ports8443 was empty despite configured PortBindings",
+      "fix": "Add proxy-only ingress bridge, keep application/database on internal edge/data networks; inspect effective Engine ports and constraints in runtime probe",
+      "result": "Fixed and verified on same Engine29.9.2; real HTTPS, runtime inventory and down/up persistence passed; forbidden network/runtime-port mutations rejected"
+    },
+    {
+      "finding": "Bound Caddyfile content change was not loaded by ordinary compose up",
+      "red": "Added identity route still403 until explicit proxy recreation",
+      "fix": "Add reload-proxy with preflights and force-recreate only caddy, plus regression",
+      "result": "Real identity endpoint and native session checks PASS"
+    },
+    {
+      "finding": "Single-platform SBOM lookup omitted index-attached attestations",
+      "fix": "Query pinned index, follow attestation descriptors and validate blob digest plus locked platform subject",
+      "result": "PG/Caddy SBOM/Provenance collected and bound; trusted publisher signature still BLOCKED"
+    },
+    {
+      "finding": "Native login route allows any origin; token-only API cannot prove browser session login/logout",
+      "red": "Cross-origin login303; authenticated browser cookie API401",
+      "fix": "Strict login Origin and logout same-origin Fetch Metadata at proxy; assert native user page and stale-cookie replay",
+      "result": "Real cross-origin403, wrong-password rejection, owned login and stale-cookie logout checks PASS"
+    },
+    {
+      "finding": "Collector exception could leave stale previous PASS report on disk",
+      "fix": "Write sanitized FAIL/BLOCKED receipt on exception and return nonzero",
+      "result": "Regression proves stale PASS overwritten and synthetic secret excluded"
+    },
+    {
+      "finding": "effective_runtime ignored actual host binds, volume labels/driver options and network owner/Internal attributes",
+      "red": "Foreign host mount under a safe static model was not rejected; regression failed before fix",
+      "fix": "Exact runtime mount source/type/destination/RW plus owned volume/network labels and driver/Internal, bounded tmpfs and namespace validation; Desktop aliases require matching bytes",
+      "result": "fixed; 81 local tests and real reconstructed platform check PASS"
+    }
+  ],
+  "limits": "Synthetic failures contain no real credentials. These findings do not establish deployment or independent review acceptance."
+}

@@ -1,0 +1,360 @@
+{
+  "task_id": "T-B02",
+  "stage": "W2",
+  "branch": "codex/T-B02-qwqwq397-controlled-platform",
+  "base_commit": "fda98fab2c9e5d2079cd425c65bc5635c7749e4b",
+  "source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/15",
+  "pr_mode": "review",
+  "status": "done",
+  "artifacts": [
+    {
+      "path": "infra/platform/compose.yaml",
+      "purpose": "Gitea/PG/Caddy受控Compose",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "infra/platform/images.lock.json",
+      "purpose": "官方index与amd64镜像锁",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "infra/platform/tools.lock.json",
+      "purpose": "原生代理检查工具校验锁",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "infra/platform/Caddyfile",
+      "purpose": "默认拒绝的维护代理",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "infra/platform/gitea.app.ini",
+      "purpose": "无真实凭据Gitea模板",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "infra/platform/postgres-init.sh",
+      "purpose": "独立业务角色和库",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "infra/platform/manage.py",
+      "purpose": "初始化、静态检查和维护入口",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "infra/platform/check_images.py",
+      "purpose": "官方镜像漂移检查",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "infra/platform/check_proxy.py",
+      "purpose": "真实原生代理与合成上游反例",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "infra/platform/verify_runtime.py",
+      "purpose": "真实部署与临时数据持久化探针",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "infra/platform/test_platform.py",
+      "purpose": "单元与协议替身测试",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "infra/platform/README.md",
+      "purpose": "平台使用维护和C/D接入边界",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "docs/onboarding/development.md",
+      "purpose": "新成员现场复现说明",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/collect_checks.py",
+      "purpose": "可复跑静态/合成检查汇总",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/README.md",
+      "purpose": "证据范围与复跑索引",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/coordination.patch",
+      "purpose": "历史公共入口提议；已按本次用户授权同步，保留审计而非待应用补丁",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/docker-version-assessment.md",
+      "purpose": "Docker功能需求与候选安全门槛适用性复核",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/compose-offline.json",
+      "purpose": "官方独立Compose静态检查和工具来源",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/deployment.json",
+      "purpose": "当前实际版本/权限/资源/网络/端口和数据盘证据",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "infra/README.md",
+      "purpose": "B维护的基础设施入口同步当前真实平台状态",
+      "version": "tb02-platform-v0.1"
+    },
+    {
+      "path": "infra/platform/onboard.py",
+      "purpose": "正式CLI幂等测试账号/最小Token初始化",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "infra/platform/onboarding.md",
+      "purpose": "本机C/D连接、秘密注入、原生会话与跨机边界",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "infra/platform/verify_session.py",
+      "purpose": "真实登录/跨站/错误密码/退出旧会话检查",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "infra/platform/verify_ssh.py",
+      "purpose": "独立临时项目SSH传输及双密钥反例",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "infra/platform/collect_supply_chain.py",
+      "purpose": "只读供应链/许可/SBOM材料采集",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "infra/platform/verify_caddy_release.py",
+      "purpose": "Caddy官方归档签名与部署二进制匹配",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/local-completion.md",
+      "purpose": "本机完成范围、剩余材料/决定/网络及后续任务",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/signature-investigation.json",
+      "purpose": "OCI发现限制、官方来源哈希与版本相关性收据",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/onboarding.json",
+      "purpose": "真实账号/Token/重建后幂等与连接清单",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/session.json",
+      "purpose": "原生会话真实正反例",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/ssh.json",
+      "purpose": "临时实例真实SSH与清理",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/supply-chain.json",
+      "purpose": "依赖/许可、摘要绑定SBOM/Provenance，正式审核BLOCKED",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/caddy-signature.json",
+      "purpose": "Caddy二进制发布者签名及明确拒绝反例",
+      "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "docs/decisions/0003-b02-controlled-baseline.md",
+      "purpose": "本任务采用范围、供应链限制与后续边界",
+      "version": "b02-controlled-closeout.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/user-authorization.md",
+      "purpose": "本次自主收尾/合并/清理授权范围",
+      "version": "b02-controlled-closeout.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/identity-persistence.json",
+      "purpose": "本轮账号与凭据重建保留证据",
+      "version": "b02-controlled-closeout.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/closeout.json",
+      "purpose": "真实合入、主副本运行迁移与精确清理结果",
+      "version": "b02-controlled-closeout.1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop",
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-A03",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "2190fd2f29d26e8a40282e69d0d893eec4085ad2",
+      "record_path": "docs/planning/ai-handoffs/T-A03/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B01",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
+      "record_path": "docs/planning/ai-handoffs/T-B01/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": true,
+    "acceptance_ready": true
+  },
+  "checks": [
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-B02/collect_checks.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/checks.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 infra/platform/check_images.py --report docs/acceptance/evidence/T-B02/images.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/images.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "python3 infra/platform/verify_runtime.py --report docs/acceptance/evidence/T-B02/runtime.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/runtime.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "stop → verify非零 → up → verify成功（仅本任务实例）",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/lifecycle-commands.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "python3 infra/platform/onboard.py --prepare-read-tokens --report docs/acceptance/evidence/T-B02/onboarding.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/onboarding.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "python3 infra/platform/verify_session.py --report docs/acceptance/evidence/T-B02/session.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/session.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "python3 infra/platform/verify_ssh.py --report docs/acceptance/evidence/T-B02/ssh.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/ssh.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "实际down/up后账号/最小Token复验，私有凭据/journal字节不变",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/identity-persistence.json"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "python3 infra/platform/check_proxy.py --install-tool --report docs/acceptance/evidence/T-B02/proxy.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/proxy.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 infra/platform/verify_caddy_release.py --install-tool --report docs/acceptance/evidence/T-B02/caddy-signature.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/caddy-signature.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "非作者AI对f73cc879755ca3f502771d3b188ecd710b6e4693的平台/安全源码与范围技术复核",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/review.md"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "真实跨机第二端、完整仓库写链路/CI/扫描/生产；B02本机范围以外",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-B02/local-completion.md"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "合并后的主副本启动/HTTPS/真实mount与卷网络归属/账号Token/原生会话复核；B02任务分支和临时树精确清理",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/closeout.json"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "非作者AI技术复核者",
+      "role": "平台与安全技术评审；不是具名C/D人类批准或GitHub Approve",
+      "source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+      "record": "docs/acceptance/evidence/T-B02/review.md",
+      "decision": "approved"
+    }
+  ],
+  "blockers": [],
+  "collaboration": [
+    {
+      "paths": [
+        "README.md",
+        "docs/planning/ai-prompts/README.md",
+        "docs/planning/backlog.md",
+        "docs/architecture/system.md",
+        "docs/decisions/0001-platform-baseline.md",
+        "docs/decisions/0003-b02-controlled-baseline.md"
+      ],
+      "reason_and_interface_impact": "将B02已实测受控基线同步至公共入口与任务状态，不修改C/D契约、扫描规则或远端权限",
+      "maintainer": "A协调公共资料，B维护平台",
+      "implementer": "当前B角色AI",
+      "reviewer": "非作者AI平台/安全技术复核；不冒具名人类批准",
+      "authorization_record": "docs/acceptance/evidence/T-B02/user-authorization.md"
+    }
+  ],
+  "next": [
+    "PR #15已合入e5da6e336e12cc5843262e6b4684f71ec335c1cc；branch字段为历史PR来源，任务分支已清理。当前平台在主工作副本按onboarding.md运行。",
+    "B02本机范围完成，integration_ready仅指本机只读身份/内部DB接口和各人独立复现；真实第二端、完整跨服务/仓库写链路未由本次验收。",
+    "C/D按infra/platform/onboarding.md从各自本机注入仅本人获准身份与CA，不共享管理员/平台密钥；主实例SSH/仓库写入继续关闭。",
+    "B03/C02/B04/C07/B08、生产TLS、CI/扫描/模型、备份恢复和完整OCI发布者链按对应任务继续；未知签名/许可状态未被改成PASS。",
+    "合并与本任务分支/临时工作树清理依用户授权执行，保留必要运行配置、卷、证据和可恢复备份；结果见PROGRESS。"
+  ]
+}

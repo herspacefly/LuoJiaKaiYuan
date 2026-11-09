@@ -1,0 +1,248 @@
+{
+  "task_id": "T-B04",
+  "stage": "W2",
+  "branch": "codex/T-B04-qwqwq397-isolated-execution",
+  "base_commit": "fda98fab2c9e5d2079cd425c65bc5635c7749e4b",
+  "source_commit": "cf099dd3746259dc6aa7aa1a67c70b30b4427601",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/16",
+  "pr_mode": "draft",
+  "status": "draft",
+  "artifacts": [
+    {
+      "path": "infra/runner/isolation.py",
+      "purpose": "严格节点配置、配置绑定和固定无网QEMU参数",
+      "version": "b04-offline-probe-v1"
+    },
+    {
+      "path": "infra/runner/manage.py",
+      "purpose": "静态计划、目标节点门禁、上游验签和只读探针ISO准备",
+      "version": "b04-offline-probe-v1"
+    },
+    {
+      "path": "infra/runner/launch.py",
+      "purpose": "systemd DynamicUser内的固定探针VM监督",
+      "version": "b04-offline-probe-v1"
+    },
+    {
+      "path": "infra/runner/verify.py",
+      "purpose": "真实节点六阶段探针/清理证据采集与失败判定；本轮未运行",
+      "version": "b04-offline-probe-v1"
+    },
+    {
+      "path": "infra/runner/guest_probe.py",
+      "purpose": "无仓库代码的网络/socket/资源/标记探针；动态本轮未运行",
+      "version": "b04-offline-probe-v1"
+    },
+    {
+      "path": "infra/runner/luojia-b04-probe@.service",
+      "purpose": "一次性VM的宿主权限、网络、资源和销毁限制",
+      "version": "b04-offline-probe-v1"
+    },
+    {
+      "path": "infra/runner/image.lock.json",
+      "purpose": "官方固定Ubuntu候选摘要；未下载或验签",
+      "version": "b04-offline-probe-v1"
+    },
+    {
+      "path": "infra/runner/node.example.json",
+      "purpose": "不能直接执行的节点清单模板",
+      "version": "b04-offline-probe-v1"
+    },
+    {
+      "path": "infra/runner/test_isolation.py",
+      "purpose": "可信合成输入与明确协议替身测试",
+      "version": "b04-offline-probe-v1"
+    },
+    {
+      "path": "infra/runner/README.md",
+      "purpose": "资源/网络/销毁/部署维护操作与限制",
+      "version": "b04-offline-probe-v1"
+    },
+    {
+      "path": "infra/scanner/README.md",
+      "purpose": "扫描接入边界；未配置扫描器或仓库执行",
+      "version": "b04-offline-probe-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/collect_checks.py",
+      "purpose": "可复跑本地检查入口",
+      "version": "b04-offline-probe-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/local-checks.json",
+      "purpose": "实际本地输出/退出码/hash及动态NOT_RUN",
+      "version": "b04-offline-probe-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/source-checks.json",
+      "purpose": "官方文档与镜像校验表元数据",
+      "version": "b04-offline-probe-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/dependencies.json",
+      "purpose": "基线与前置真实状态",
+      "version": "b04-offline-probe-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/review-plan.md",
+      "purpose": "交D的探针/动态证据评审和后续测试方案",
+      "version": "b04-offline-probe-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/README.md",
+      "purpose": "分层证据索引",
+      "version": "b04-offline-probe-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/document-checks.json",
+      "purpose": "环境已有Schema验证器、链接/产物和证据hash静态核对",
+      "version": "b04-offline-probe-v1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop",
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B02",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "ed9185bc1f284874f89a4ab823ea9c2238f55d47",
+      "record_path": "https://github.com/herspacefly/LuoJiaKaiYuan/blob/e54a79398b51bddfd9e57a008c4cf3404dfd50af/docs/planning/ai-handoffs/T-B02/handoff.json",
+      "satisfied": false
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "document",
+      "command_or_step": "python3 infra/runner/manage.py plan --inventory infra/runner/node.example.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/local-checks.json"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "python3 -m unittest discover -s infra/runner -p 'test_*.py' -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/local-checks.json"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "same unittest suite: synthetic socket, signature/package gate and dynamic evidence assessment; no real network/VM",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/local-checks.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "systemd-analyze verify infra/runner/luojia-b04-probe@.service",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/local-checks.json"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "python3 infra/runner/launch.py baseline-a (expected exit=2: standalone invocation refused; not network denial evidence)",
+      "exit_code": 2,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/local-checks.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-B04/collect_checks.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/local-checks.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "independent node: manage.py gate/prepare then verify.py; actual image signature, network/socket/resources/destruction/next-VM residue",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Gitea/Runner/scanner input/status/identity integration: probe-only profile has no network or repository input",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "D probe/configuration pre-review, dynamic evidence review and non-author review",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-B04/review-plan.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "jsonschema.Draft202012Validator(handoff.schema.json).validate(handoff); relative links, artifacts and recorded code SHA256 verification",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/document-checks.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "git push -u origin HEAD:refs/heads/codex/T-B04-qwqwq397-isolated-execution; GitHub create_pull_request repository=herspacefly/LuoJiaKaiYuan base=ZhiXieYunShu(Zhang) draft=true",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-B04/PROGRESS.md"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "汪梦琪/JJLR7；A另协调非作者复核者（当前连接账号JJLR7为PR作者，不能自批）",
+      "role": "D隔离/探针安全领域预审及实际动态复核；非作者独立评审另需真实记录",
+      "source_commit": "cf099dd3746259dc6aa7aa1a67c70b30b4427601",
+      "record": null,
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "integrate",
+      "reason": "没有明确归属本项目且与平台分离的执行VM/节点、连接方式、机器身份及实际DB/管理网目标",
+      "owner": "A/B资源提供者",
+      "unblock_action": "提供独立KVM节点清单和安全连接方式；由任务AI部署并运行受审固定探针",
+      "independent_work": "配置、门禁、探针、本地合成测试、说明和评审材料已实现"
+    },
+    {
+      "scope": "integrate",
+      "reason": "T-B02 PR #15 Draft、未合入且integration_ready=false；本次只读取交接，不采用未合并代码",
+      "owner": "B及B02所需评审者",
+      "unblock_action": "按B02范围补真实联调与材料/评审，交付明确版本和平台输入",
+      "independent_work": "B04独立部分不依赖B02源码，已完成"
+    },
+    {
+      "scope": "accept",
+      "reason": "缺D对配置/探针的真实预审、目标镜像/宿主安全材料、动态拒绝/资源/销毁输出及非作者评审",
+      "owner": "B执行；D安全复核；A协调至少一位非作者评审",
+      "unblock_action": "先审实际bundle与节点材料，再在独立节点跑gate/prepare/verify保存逐用例报告并复核；不由作者AI批准",
+      "independent_work": "review-plan与本地失败/越权反例已交；动态NOT_RUN不放行CI/扫描"
+    }
+  ],
+  "collaboration": [],
+  "next": [
+    "本地可独立部分已实现且检查通过；提供独立执行节点、实际网络/宿主锁和D真实预审记录后由任务AI继续部署与动态修复，不让成员补代码。",
+    "D读取infra/runner及review-plan，未批准前不得填写approved或运行动态探针；当前认证账号JJLR7，至少一位非作者评审由A协调。",
+    "B02真实输入与本任务逐项动态输出/复核齐备前，不注册Runner、不运行仓库CI/扫描，不标AC-ISO/任务Done。",
+    "B05/D04及D08/D05接入需另审通信、身份、快照、规则和结果边界；offline probe通过不能代替完整job/扫描验收。"
+  ]
+}

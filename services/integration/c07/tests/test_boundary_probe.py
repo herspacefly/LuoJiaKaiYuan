@@ -386,4 +386,37 @@ class ApiTransportTests(unittest.TestCase):
             r.api_call(manifest(),'GET','/user')
 
 
+class NativeD03Tests(unittest.TestCase):
+    def setUp(self):
+        self.native=json.loads((ROOT/'tests/fixtures/luojia_safe/expected-manifest.json').read_text())
+        self.selected={'allow':self.native['refs']['refs/heads/clean'],
+                       'deny':self.native['refs']['refs/heads/intermediate-removed']}
+
+    def test_native_manifest_fixed_clean_and_deleted_history_supported(self):
+        r.validate_inventory(self.native,self.selected)
+        self.assertEqual(len(self.native['objects']),250)
+
+    def test_swapped_clean_and_denied_case_rejected(self):
+        with self.assertRaises(p.ProbeError):
+            r.validate_inventory(self.native,{'allow':self.selected['deny'],'deny':self.selected['allow']})
+
+    def test_noncommit_or_unknown_selected_object_rejected(self):
+        blob=next(oid for oid,item in self.native['objects'].items() if item['type']=='blob')
+        for value in [blob,'f'*40]:
+            with self.subTest(value=value),self.assertRaises(p.ProbeError):
+                r.validate_inventory(self.native,{**self.selected,'allow':value})
+
+    def test_changed_expected_history_semantics_not_accepted(self):
+        changed=copy.deepcopy(self.native)
+        next(c for c in changed['cases'] if c['id']=='history-removed')['expected']='allow'
+        with self.assertRaises(p.ProbeError):r.validate_inventory(changed,self.selected)
+
+    def test_d03_runtime_not_run_does_not_block_completed_fixture_delivery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);m=manifest();helper=GateTests();helper.fake_dependencies(root,m)
+            path=root/'docs/planning/ai-handoffs/T-D03/handoff.json';h=json.loads(path.read_text())
+            h['readiness']['integration_ready']=False;path.write_text(json.dumps(h))
+            self.assertEqual(r.preflight(m,root),root/m['source_repo'])
+
+
 if __name__=='__main__':unittest.main()

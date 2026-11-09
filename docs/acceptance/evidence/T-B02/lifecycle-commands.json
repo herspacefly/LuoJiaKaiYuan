@@ -1,0 +1,55 @@
+{
+  "kind": "actual_owned_service_lifecycle",
+  "result": "PASS",
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "infra/platform/manage.py",
+        "stop"
+      ],
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "result": "PASS",
+      "stdout": "PASS: compose stop\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "infra/platform/manage.py",
+        "verify"
+      ],
+      "expected_exit_code": 1,
+      "exit_code": 1,
+      "result": "PASS",
+      "stdout": "PASS: Compose model, pinned images, loopback exposure, secret files and closed-entry settings\nlocal development CA exported to ignored .local/ca.crt; do not install it globally\n",
+      "stderr": "BLOCKED: URLError in local configuration (details withheld)\n"
+    },
+    {
+      "command": [
+        "python3",
+        "infra/platform/manage.py",
+        "up"
+      ],
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "result": "PASS",
+      "stdout": "PASS: Compose model, pinned images, loopback exposure, secret files and closed-entry settings\nPASS: compose up\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "infra/platform/manage.py",
+        "verify"
+      ],
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "result": "PASS",
+      "stdout": "PASS: Compose model, pinned images, loopback exposure, secret files and closed-entry settings\nlocal development CA exported to ignored .local/ca.crt; do not install it globally\nPASS: trusted HTTPS health/version, wrong trust rejection, closed write paths and no direct DB/Git/SSH ports\n",
+      "stderr": ""
+    }
+  ],
+  "limits": "Stops only this project; volumes preserved. Stopped verify must fail rather than report stale health."
+}

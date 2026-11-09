@@ -1,0 +1,84 @@
+{
+  "kind": "local_account_bootstrap",
+  "connection_contract_version": "b02-local-handoff-v1",
+  "checked_at": "2026-11-09T02:06:01.635425+00:00",
+  "result": "PASS",
+  "project": "luojia-b02-98b51eb0",
+  "url": "https://localhost:8443/",
+  "accounts": [
+    {
+      "username": "b02-local-admin",
+      "purpose": "local-operator",
+      "id": 1,
+      "email": "b02-local-admin@example.invalid",
+      "active": true,
+      "admin": true,
+      "credential_file": "infra/platform/.local/onboarding/b02-local-admin.json",
+      "restricted_requested": false
+    },
+    {
+      "username": "b02-c-client",
+      "purpose": "integration-test",
+      "id": 2,
+      "email": "b02-c-client@example.invalid",
+      "active": true,
+      "admin": false,
+      "credential_file": "infra/platform/.local/onboarding/b02-c-client.json",
+      "restricted_requested": true
+    },
+    {
+      "username": "b02-d-reviewer",
+      "purpose": "security-test",
+      "id": 3,
+      "email": "b02-d-reviewer@example.invalid",
+      "active": true,
+      "admin": false,
+      "credential_file": "infra/platform/.local/onboarding/b02-d-reviewer.json",
+      "restricted_requested": true
+    }
+  ],
+  "authenticated_identity_checks": [
+    {
+      "username": "b02-c-client",
+      "status": 200,
+      "admin": false,
+      "scopes": [
+        "read:user"
+      ]
+    },
+    {
+      "username": "b02-d-reviewer",
+      "status": 200,
+      "admin": false,
+      "scopes": [
+        "read:user"
+      ]
+    }
+  ],
+  "connection": {
+    "url": "https://localhost:8443/",
+    "scope": "host-loopback only; not a cross-machine address",
+    "ca_file": "infra/platform/.local/ca.crt",
+    "identity_endpoint": "GET /api/v1/user",
+    "ca_sha256_der": "861502a1696b22801efac65a0d434a13edd7687f02e10e1b0261b03d854992c7",
+    "credential_injection": "load only the approved account JSON; send read_token in Authorization over verified TLS",
+    "integration_database": {
+      "host": "postgres:5432",
+      "database": "integration",
+      "role": "integration",
+      "scope": "approved internal data network only, not host/public TCP",
+      "password_file": "infra/platform/.local/secrets/integration_db_password"
+    },
+    "ssh": "disabled on maintenance stack; disposable transport/auth probe available",
+    "login_post": "exact same-origin only; native session tested separately",
+    "repository_writes": "closed",
+    "oauth_webhook": "not provisioned"
+  },
+  "limits": [
+    "No repository/org ACL or five-role acceptance",
+    "Exact self-identity read, same-origin login POST and same-origin native logout GET only; repository writes stay closed",
+    "Read-only identity tokens created only with explicit --prepare-read-tokens; no credentials sent to members",
+    "This verifies token self-identity only; native login/logout evidence is in session.json; no repository ACL, OAuth or token revocation acceptance",
+    "Only non-admin C/D credential files may be handed to approved local consumers; never the operator file"
+  ]
+}

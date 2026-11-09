@@ -1,0 +1,35 @@
+{
+  "purpose": "sanitized development history; final results in real-integration.json",
+  "events": [
+    {
+      "stage": "repository name regression before fix",
+      "result": "FAIL",
+      "detail": "one test, three subcases rejected legal names; preserved in repository-name-red.txt"
+    },
+    {
+      "stage": "disposable Caddy startup",
+      "result": "FAIL",
+      "cause": "generated public config 0600 unreadable by root Caddy with dropped DAC_OVERRIDE",
+      "fix": "public configuration 0644 under0700 parent; all credential files retained0600"
+    },
+    {
+      "stage": "fixture setup",
+      "result": "FAIL",
+      "http_status": 403,
+      "cause": "POST /user/repos also requires write:user in Gitea28.3.0",
+      "fix": "separate non-admin setup token, revoked before probe; reader/writer tested tokens unchanged"
+    },
+    {
+      "stage": "source guard",
+      "result": "BLOCKED",
+      "cause": "mistyped source SHA",
+      "fix": "read exact current git HEAD; guard refused before Docker"
+    },
+    {
+      "stage": "runtime inspection/cleanup",
+      "result": "FAIL",
+      "cause": "runtime service dict shadowed compose config path",
+      "fix": "distinct config_path/service_config names; exact leftover test project removed after ownership checks; full final rerun PASS"
+    }
+  ]
+}

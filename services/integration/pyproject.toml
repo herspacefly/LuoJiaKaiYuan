@@ -1,0 +1,6 @@
+[project]
+name = "luojia-gitea-client"
+version = "0.1.0"
+requires-python = ">=3.12"
+description = "Bounded Gitea REST client and fixture-scoped AC-API probe"
+dependencies = []

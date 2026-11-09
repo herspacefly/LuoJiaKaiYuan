@@ -1,6 +1,6 @@
 # 系统架构与边界
 
-状态：**建议架构，未部署，未冻结版本**。Gitea 作为当前任务要求分析的底座；PostgreSQL、Docker Compose、FastAPI、反向代理及模型/扫描器实现见 [ADR-0001](../decisions/0001-platform-baseline.md)。本周只确定设计输入，具体采用情况须由 A 协调在 ADR 中确认；T-B01 的精确候选见下文，不等于已经选型。
+状态：**B02 的 Gitea/PG/Caddy 受控本机基线已部署验证；完整产品/写入/执行架构尚未验收**，见 [ADR-0003](../decisions/0003-b02-controlled-baseline.md)。Gitea 作为当前任务要求分析的底座；PostgreSQL、Docker Compose、FastAPI、反向代理及模型/扫描器实现见 [ADR-0001](../decisions/0001-platform-baseline.md)。本周只确定设计输入，具体采用情况须由 A 协调在 ADR 中确认；T-B01 的精确候选见下文，不等于已经选型。
 
 安全要求按 [ADR-0002](../decisions/0002-code-security-baseline.md) 升级：接收前策略、三类基础扫描、可信合并门禁与最小处置属于 P0。详见 [24 项与分层安全图](../security/code-security-plan.md)。Gitea 正式扩展点能否覆盖全部写入口/最终 ref 及可信合并，须先实验；以下箭头不是可行性已验证的证据。
 

@@ -5,13 +5,13 @@
 ## 输入与机器格式
 
 - [案例清单](cases.json)：继承 B01 的21类写入口，37个案例；包含HTTP/SSH首写及正常/拒绝对照、多ref、Web/API/merge/导入、重同步/升级、同名状态、管理员旁路、head/base/候选/old-ref竞态、过期重放及故障。入口别名不等于功能已启用。
-- [manifest Schema](manifest.schema.json)、[未启用示例](manifest.example.json)：目标必须为专用HTTPS实例的 `c07-*` owner/repo、普通writer身份、明确对象和预算，默认confirmed=false及版本/前置SHA/OID为null，不会凭示例运行。API与HTTP远端绑定同origin，SSH远端同主机和固定repo。
+- [manifest Schema](manifest.schema.json)、[未启用示例](manifest.example.json)：目标必须为专用HTTPS实例的 `c07-*` owner/repo、普通writer身份、明确对象和预算，默认confirmed=false，目标版本/身份及B04前置SHA未定，不会凭示例运行。API与HTTP远端绑定同origin，SSH远端同主机和固定repo。
 - [观察 Schema](observation.schema.json)、[合成示例](observation.example.json)：kind区分protocol_double/real_integration；固定instance/repo/actor、版本、依赖SHA、case/run/fixture、整组before/after refs、更新批次及其摘要、退出码/HTTP状态/耗时/故障。没有原始Token、URL、上游私有响应或代码正文。
 - [候选绑定合成向量](binding.example.json)：比较instance/repo/head/base/candidate_tree/expected_old/ref/policy/batch/nonce、到期点和已消费状态。`binding_mismatches`只比较输入，**不验签、不锁ref、不保存nonce、不证明原子性、不签授权**。真实签名/一次性消费/最终锁内校验留待目标扩展点实验及C08。
 
-前置SHA按各任务handoff.source_commit精确匹配。B04须有基础真实隔离PASS及D（JJLR7）在该SHA的approved记录；证据文件必须存在。C01仅需已接收基础设计，D03需提供实际固定对象清单及就绪交接。当前B02/B04/D03均未交付，本目录未预建其交接、伪造账号或假绿勾。
+前置SHA按各任务handoff.source_commit精确匹配。B04须有基础真实隔离PASS及D（JJLR7）在该SHA的approved记录；证据文件必须存在。C01仅需已接收基础设计，D03需提供实际固定对象清单及就绪交接。2026-11-09复核：D03已合并并Done；B02 PR #15已合并并完成受控本机范围，但主实例仓库写入/SSH仍关闭，不能用只读身份接口代替C07写入实验；B04主线交接仍404，但已发现Draft PR #16（head 1b4a39a），其本地实现已交，真实节点/隔离验证及D复核均未运行；未把该未合并交接导入当前基线，本目录未预建其交接、伪造账号或假绿勾。
 
-D03对象适配输入形状为 `{"version":"c07-oid-inventory.1","object_ids":["<固定OID>"]}`：由D03真实交接artifacts列出路径，manifest锁文件SHA256，allow/deny OID必须在其中；这是C07可评审适配提案，未覆盖D目录或宣称D已采用。现有D03格式不同时由C的任务AI适配，再交D评审，不要求成员补代码。
+早期合成对象适配输入形状为 `{"version":"c07-oid-inventory.1","object_ids":["<固定OID>"]}`：旧形状继续用于协议替身。实际已支持合入的D03 `d03-fixtures-v1.1`原生expected-manifest：验证kind/object_format、固定commit类型/摘要、history-clean和history-removed语义。默认示例已钉其source SHA、清单SHA256及固定OID，不要求D改格式，也未修改D目录。D03的integration_ready=false表示下游扫描/平台尚未运行，不阻塞其已Done的固定输入交付；B02/B04真实门禁仍保留。
 
 ## 预算与拒绝协议
 

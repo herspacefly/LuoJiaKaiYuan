@@ -2,7 +2,7 @@
   "task_id": "T-C07",
   "stage": "W2",
   "branch": "codex/T-C07-PYbCu-boundary-probes",
-  "base_commit": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
+  "base_commit": "610582fc3949e5a4057e86b550252185ee8ebbcb",
   "source_commit": "66bb812d519212cf0416d9e14878a3114be89e30",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/14",
   "pr_mode": "draft",
@@ -122,6 +122,36 @@
       "path": "docs/acceptance/evidence/T-C07/verification.json",
       "purpose": "本次静态检查和被检查代码hash",
       "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/tests-2026-11-09.txt",
+      "purpose": "2026-11-09接续检查及可复跑证据，保留历史快照",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/d03-compatibility-2026-11-09.json",
+      "purpose": "2026-11-09接续检查及可复跑证据，保留历史快照",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/dependencies-2026-11-09.json",
+      "purpose": "2026-11-09接续检查及可复跑证据，保留历史快照",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/verification-2026-11-09.json",
+      "purpose": "2026-11-09接续检查及可复跑证据，保留历史快照",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/check_static.py",
+      "purpose": "2026-11-09接续检查及可复跑证据，保留历史快照",
+      "version": "c07-experiment-draft.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/b04-handoff-snapshot-2026-11-09.json",
+      "purpose": "B04 PR #16确切head的原始交接快照，仅核对状态，不冒充验收",
+      "version": "b04-offline-probe-v1"
     }
   ],
   "dependencies": [
@@ -151,9 +181,9 @@
         "integrate",
         "accept"
       ],
-      "source_commit": null,
-      "record_path": null,
-      "satisfied": false
+      "source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+      "record_path": "docs/planning/ai-handoffs/T-B02/handoff.json",
+      "satisfied": true
     },
     {
       "task_id": "T-B04",
@@ -161,8 +191,8 @@
         "integrate",
         "accept"
       ],
-      "source_commit": null,
-      "record_path": null,
+      "source_commit": "cf099dd3746259dc6aa7aa1a67c70b30b4427601",
+      "record_path": "https://github.com/herspacefly/LuoJiaKaiYuan/blob/1b4a39a9c00c569107f5974f15577afd893bb0e3/docs/planning/ai-handoffs/T-B04/handoff.json",
       "satisfied": false
     },
     {
@@ -171,9 +201,9 @@
         "integrate",
         "accept"
       ],
-      "source_commit": null,
-      "record_path": null,
-      "satisfied": false
+      "source_commit": "0cb9437f0c496c7a72b97f57de32e90766cec02e",
+      "record_path": "docs/planning/ai-handoffs/T-D03/handoff.json",
+      "satisfied": true
     }
   ],
   "readiness": {
@@ -187,14 +217,21 @@
       "command_or_step": "PYTHONPATH=services/integration/c07 python3 -m unittest discover -s services/integration/c07/tests -v",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-C07/tests.txt"
+      "evidence_path": "docs/acceptance/evidence/T-C07/tests-2026-11-09.txt"
     },
     {
       "kind": "document",
-      "command_or_step": "Python AST/JSON/TOML、manifest/observation Schema示例、37案例/21入口/SC映射、格式/链接、完整handoff Schema与产物路径",
+      "command_or_step": "python3 docs/acceptance/evidence/T-C07/check_static.py",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-C07/verification.json"
+      "evidence_path": "docs/acceptance/evidence/T-C07/verification-2026-11-09.json"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "D03原生固定对象生成、摘要核对、C07 prepared_objects/fsck及commit类型验证；未运行fixture脚本",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C07/d03-compatibility-2026-11-09.json"
     },
     {
       "kind": "document",
@@ -223,10 +260,10 @@
   "blockers": [
     {
       "scope": "integrate",
-      "reason": "B02/B04/D03交接/真实版本/隔离与D复核/固定OID、目标入口配置和锁内实验仪表缺失",
+      "reason": "B04 Draft PR #16已交本地实现，但真实独立节点验证及D复核NOT_RUN，不能作为隔离通过；专用C07目标、受审通信配置及hook/最终ref锁内仪表仍缺。",
       "owner": "B/D提供，C AI执行",
-      "unblock_action": "提供明确SHA的真实交接及配置位置，C核验并适配执行，不给管理钥匙/socket",
-      "independent_work": "最小探针/协议/案例与40项本地测试已完成"
+      "unblock_action": "B提供B04真实证据与D在确切SHA的复核，以及受控目标/身份安全注入位置和服务端仪表；C AI核验后继续适配与真实测试。",
+      "independent_work": "最小探针/协议/案例、D03原生兼容及45项本地测试已完成"
     },
     {
       "scope": "accept",
@@ -238,7 +275,8 @@
   ],
   "collaboration": [],
   "next": [
-    "B/D提供B02/B04/D03交接SHA、临时测试配置及安全注入位置；C AI继续适配和真实测试，不把补代码交成员。",
-    "真实hook/升级只按platform-coordination.md联动；接收与最终ref不可靠就保持入口关闭，附实际证据评估正式扩展点/成熟替代。"
+    "B提供B04隔离真实检查和D在交付SHA的复核；提供专用C07目标/普通writer/安全配置位置及hook与最终锁内实验仪表，C AI接续适配与测试，不要求成员补代码。",
+    "B02本机范围已Done，主实例仓库写入/SSH保持关闭；不为C07擅自开放。D03原生固定对象已适配，无需D重做。",
+    "真实37案例/21入口及B/D非作者评审仍未完成；保留Draft，未证明入口保持关闭要求，禁止合并或标Done。"
   ]
 }

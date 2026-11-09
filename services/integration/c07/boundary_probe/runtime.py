@@ -83,6 +83,33 @@ def validate_manifest(m, *, ready=False):
         require(m['objects']['allow']!=m['objects']['deny'],'IDENTICAL_ALLOW_DENY_OBJECTS')
 
 
+def validate_inventory(inventory, selected):
+    """Read the merged D03 native manifest; do not force D to invent a C07 format."""
+    if inventory.get('version') == 'c07-oid-inventory.1':
+        exact_keys(inventory,['version','object_ids'])
+        require(type(inventory['object_ids']) is list,'INVALID_D03_INVENTORY')
+        for value in inventory['object_ids']:oid(value)
+        require(set(selected.values())<=set(inventory['object_ids']),'OBJECT_NOT_IN_D03')
+        return
+    require(inventory.get('version')=='d03-fixtures-v1.1' and
+            inventory.get('kind')=='PROJECT_AUTHORED_INERT_FIXTURES' and
+            inventory.get('object_format')=='sha1' and type(inventory.get('objects')) is dict,
+            'UNSUPPORTED_D03_INVENTORY_FORMAT')
+    objects=inventory['objects']
+    for value in selected.values():
+        oid(value);require(value in objects,'OBJECT_NOT_IN_D03')
+        item=objects[value]
+        require(item.get('type')=='commit' and type(item.get('bytes')) is int and item['bytes']>0,
+                'FIXTURE_NOT_FIXED_COMMIT')
+        digest(item.get('sha256'))
+    cases={c['id']:c for c in inventory.get('cases',[])}
+    require(cases.get('history-clean',{}).get('commit_sha')==selected['allow'] and
+            cases.get('history-clean',{}).get('expected')=='no_finding_for_rule' and
+            cases.get('history-removed',{}).get('commit_sha')==selected['deny'] and
+            cases.get('history-removed',{}).get('expected')=='block_reachable_history',
+            'D03_ALLOW_DENY_SEMANTICS_MISMATCH')
+
+
 def preflight(m,root=ROOT):
     validate_manifest(m,ready=True)
     handoffs={}
@@ -93,8 +120,8 @@ def preflight(m,root=ROOT):
         require(expected is not None and h.get('task_id')==task and h.get('source_commit')==expected,
                 'DEPENDENCY_SOURCE_MISMATCH_'+task)
         require(h.get('readiness',{}).get('implementation_ready') is True,'DEPENDENCY_NOT_READY_'+task)
-        if task=='T-C01':
-            require(h.get('status')=='done','C01_DESIGN_NOT_ACCEPTED')
+        if task in ('T-C01','T-D03'):
+            require(h.get('status')=='done','DESIGN_OR_FIXTURE_NOT_ACCEPTED_'+task)
         else:
             require(h.get('readiness',{}).get('integration_ready') is True,'DEPENDENCY_NOT_READY_'+task)
         if task=='T-B04':
@@ -115,11 +142,7 @@ def preflight(m,root=ROOT):
     require(len(raw)<=1024*1024,'INPUT_TOO_LARGE')
     require(hashlib.sha256(raw).hexdigest()==m['inventory']['sha256'],'INVENTORY_DIGEST_MISMATCH')
     inventory=read_json(path)
-    exact_keys(inventory,['version','object_ids'])
-    require(inventory['version']=='c07-oid-inventory.1' and type(inventory['object_ids']) is list,
-            'UNSUPPORTED_D03_INVENTORY_FORMAT')
-    for value in inventory['object_ids']:oid(value)
-    require(set(m['objects'].values())<=set(inventory['object_ids']),'OBJECT_NOT_IN_D03')
+    validate_inventory(inventory,m['objects'])
     source=safe_path(root,m['source_repo']);require(source.is_dir(),'NO_FIXED_OBJECT_SOURCE')
     return source
 

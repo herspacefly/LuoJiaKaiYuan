@@ -1,0 +1,20 @@
+{
+  "kind": "real_native_login_logout",
+  "checked_at": "2026-11-09T02:21:48.516208+00:00",
+  "result": "PASS",
+  "input_sha256": {
+    "Caddyfile": "95908c789bbb7d6a0326fcfcfd444b99ffa9c78464d6b012b73a108d92bd83cc",
+    "verify_session.py": "ca1bfebde812266721009e59583dc178b8bb81ac402115c891552c64a82c79d5"
+  },
+  "checks": [
+    "cross-origin CSRF request rejected",
+    "wrong password does not authenticate",
+    "correct password authenticates non-admin fixture over verified TLS",
+    "cross-site logout rejected; same-origin GET logout invalidates original session cookie server-side"
+  ],
+  "limits": [
+    "No cookie/password/token exported",
+    "No public registration or repository writes opened",
+    "Native Gitea session only; no OAuth/SSO/extension-service or full five-role ACL acceptance"
+  ]
+}

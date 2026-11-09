@@ -1,0 +1,233 @@
+{
+  "task_id": "T-C02",
+  "stage": "W2",
+  "branch": "codex/T-C02-PYbCu-api-probes",
+  "base_commit": "79de5897b36ab4545220d134645ecb0845f29ff7",
+  "source_commit": "9229a63ad59867062eb97bb3b3e7660e73ef77e1",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/12",
+  "pr_mode": "review",
+  "status": "done",
+  "artifacts": [
+    {
+      "path": "services/integration/pyproject.toml",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "services/integration/probe.example.json",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "services/integration/README.md",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "services/integration/luojia_gitea/probe.py",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "services/integration/luojia_gitea/__init__.py",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "services/integration/luojia_gitea/client.py",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "services/integration/tests/test_client.py",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C02/gate-check.json",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C02/initial-test-failure.txt",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C02/protocol-tests.txt",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C02/README.md",
+      "purpose": "C02客户端/受控探针/服务内测试/证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C02/verification.json",
+      "purpose": "本次AST/JSON/TOML/Schema与输入hash静态证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "services/integration/luojia_gitea/verify_real.py",
+      "purpose": "C02真实API复跑、安全回归与可核验收尾证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "services/integration/tests/test_real_safety.py",
+      "purpose": "C02真实API复跑、安全回归与可核验收尾证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C02/real-integration.json",
+      "purpose": "C02真实API复跑、安全回归与可核验收尾证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C02/repository-name-red.txt",
+      "purpose": "C02真实API复跑、安全回归与可核验收尾证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C02/maintenance-check.txt",
+      "purpose": "C02真实API复跑、安全回归与可核验收尾证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C02/check_delivery.py",
+      "purpose": "C02真实API复跑、安全回归与可核验收尾证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C02/review.md",
+      "purpose": "C02真实API复跑、安全回归与可核验收尾证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C02/user-authorization.md",
+      "purpose": "C02真实API复跑、安全回归与可核验收尾证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C02/development-failures.json",
+      "purpose": "C02真实API复跑、安全回归与可核验收尾证据",
+      "version": "c02-client-0.2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C02/closeout.json",
+      "purpose": "C02真实API复跑、安全回归与可核验收尾证据",
+      "version": "c02-client-0.2"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop",
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B02",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+      "record_path": "docs/planning/ai-handoffs/T-B02/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": true,
+    "acceptance_ready": true
+  },
+  "checks": [
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONPATH=services/integration python3 -m unittest discover -s services/integration/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C02/protocol-tests.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "PYTHONPATH=services/integration python3 -m luojia_gitea.verify_real --allow-disposable-write --source-commit 9229a63ad59867062eb97bb3b3e7660e73ef77e1 --report docs/acceptance/evidence/T-C02/real-integration.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C02/real-integration.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "python3 infra/platform/manage.py verify (existing B02 main checkout; maintenance writes remain closed)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C02/maintenance-check.txt"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-C02/check_delivery.py; git diff --check; git diff --cached --check",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C02/verification.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "current author technical self-review and owner-delegated merge; no impersonation of independent B/D approval",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C02/review.md"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "B/D named human independent review / GitHub Approve; owner authorized autonomous completion and merge for this task",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-C02/user-authorization.md"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "当前执行 AI（作者技术自检）",
+      "role": "API/凭据/隔离与故障复核；依本轮负责人授权自行合并，不冒签B/D或独立人类审批",
+      "source_commit": "9229a63ad59867062eb97bb3b3e7660e73ef77e1",
+      "record": "docs/acceptance/evidence/T-C02/review.md",
+      "decision": "approved"
+    }
+  ],
+  "blockers": [],
+  "collaboration": [
+    {
+      "paths": [
+        "docs/planning/backlog.md",
+        "docs/planning/task-execution.md",
+        "docs/planning/ai-prompts/README.md",
+        "docs/planning/ai-prompts/c.md"
+      ],
+      "reason_and_interface_impact": "按当前用户全权完成C02的专项授权同步任务状态与接续入口；不改变下游验收条件、C01协议或B02主实例权限",
+      "maintainer": "A协调公共资料；C维护集成",
+      "implementer": "当前C02执行AI",
+      "reviewer": "当前AI作者自检；非独立人类签署",
+      "authorization_record": "docs/acceptance/evidence/T-C02/user-authorization.md"
+    }
+  ],
+  "next": [
+    "C02本机AC-API范围完成；C03/C06按各自前置接续，C07/D02/B03等任务不因本次通过自动验收。",
+    "使用服务README的显式CA客户端，或在自己的本机按verify_real工具重建临时API测试环境；不共享管理员或平台秘密。",
+    "B02主实例仓库写入口继续关闭；本次受控故障代理不是正式限流部署，跨机/生产、OAuth/Webhook、CI/扫描/模型和最终ref控制仍按后续任务验收。"
+  ]
+}

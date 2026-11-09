@@ -1,0 +1,16 @@
+{
+  "kind": "current_environment",
+  "checked_at": "2026-11-09T02:12:05.470305+00:00",
+  "tools": {
+    "desktop": "Docker Desktop 4.98.0 (245422)",
+    "engine": "29.9.2",
+    "api": "1.56",
+    "compose": "5.6.1"
+  },
+  "uid": "1000",
+  "platform": {
+    "os": "linux",
+    "arch": "amd64"
+  },
+  "limits": "Desktop4.98.0 does not imply Engine29.9.3; Engine29.9.2 remains limited to reviewed closed profile."
+}

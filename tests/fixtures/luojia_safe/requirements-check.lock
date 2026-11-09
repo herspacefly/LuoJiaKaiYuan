@@ -1,0 +1,5 @@
+# Full dependency set used for the optional schema/document checker.
+# Generator, verifier and unittest suite use only Python's standard library + Git.
+attrs==23.2.0
+jsonschema==4.10.3
+pyrsistent==0.20.0

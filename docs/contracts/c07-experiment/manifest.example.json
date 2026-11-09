@@ -19,19 +19,19 @@
     "repository_id": null
   },
   "dependencies": {
-    "T-B02": null,
+    "T-B02": "f73cc879755ca3f502771d3b188ecd710b6e4693",
     "T-B04": null,
-    "T-C01": null,
-    "T-D03": null
+    "T-C01": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+    "T-D03": "0cb9437f0c496c7a72b97f57de32e90766cec02e"
   },
   "source_repo": ".local/d03.git",
   "inventory": {
-    "path": null,
-    "sha256": null
+    "path": "tests/fixtures/luojia_safe/expected-manifest.json",
+    "sha256": "1c6852074e0cdbf3dc974535cc479546263437e0d44237a205d13fed6373d88d"
   },
   "objects": {
-    "allow": null,
-    "deny": null
+    "allow": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd",
+    "deny": "b32bf3bf6789316112b13236833ca4340c32b822"
   },
   "budgets": {
     "max_blob_bytes": 104857600,

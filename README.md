@@ -2,11 +2,11 @@
 
 面向武汉大学师生的自托管代码协作平台。完整产品目标是全面复刻 GitHub 的功能，优先复用成熟组件，按可部署、可验证、可维护的阶段逐步交付。GitHub Copilot 对应能力由商业大模型 API 分阶段承接；安全防护贯穿全部阶段。
 
-**当前阶段：W1 文档与设计，已有基础文档；仓库尚无应用源码、Compose、运行依赖锁文件或业务测试套件。** 目录中的服务说明不是可运行应用。A05 已完成文档复核，PR #11 已合入；后续按执行矩阵的实际技术条件推进，本次未启动服务或调用模型。
+**当前阶段：W1 文档已交付，T-B02 受控本机核心平台已完成。** [平台手册](infra/platform/README.md)提供真实 Compose、固定镜像、启停和接入说明；HTTPS、数据库隔离、账号会话、SSH独立实例与持久化均有实测。[B02 基线决定](docs/decisions/0003-b02-controlled-baseline.md)限定本机维护范围，未开放用户仓库写入，不代表完整产品/生产/CI/扫描通过。
 
 ## 新成员从这里开始
 
-1. 阅读 [项目规则](AGENTS.md) 和 [开发环境指南](docs/onboarding/development.md)，准备本周文档工作环境；指南里的历史工具结果不能代替本机检查。
+1. 阅读 [项目规则](AGENTS.md) 和 [开发环境指南](docs/onboarding/development.md)，按当前任务准备文档或受控开发环境；指南里的历史工具结果不能代替本机检查。
 2. 核对 [四人分工与目录所有权](docs/governance/team.md)：A 张宇翔（`herspacefly`）、B 周子哲（`qwqwq397`）、C 林钰桐（`PYbCu`）、D 汪梦琪（`JJLR7`）。姓名与账号已确认，仓库邀请及各账号权限仍需实测。
 3. 从 [任务清单](docs/planning/backlog.md) 找到本角色任务，按 [执行矩阵](docs/planning/task-execution.md) 区分开发、联调、最终验收条件；一次只执行一个主要任务。B01 已完成 W1 文档交付，B 先读其[交接](docs/planning/ai-handoffs/T-B01/handoff.json)；C01 已完成 W1 文档交付并合入 PR #6，C 先读其[交接](docs/planning/ai-handoffs/T-C01/handoff.json)；D01 已获用户确认 W1 Done，先读其[交接](docs/planning/ai-handoffs/T-D01/handoff.json)；A03 的W1候选文档已获负责人接受结项，A05已完成文档复核；后续按实际技术依赖推进。
 4. 按 [协作规范](CONTRIBUTING.md) 和 [分支与 PR 流程](docs/governance/workflow.md) 在个人独立副本工作：纯文档检查后提交并正常推默认分支，其他改动走唯一任务分支及 PR。
@@ -36,8 +36,8 @@
 
 - 工作目录为当前仓库根目录（`<repository-root>`）；每位成员使用独立工作副本，操作前核对 `origin` 的 fetch/push 均指向指定协作仓库。项目名称为“珞珈开源”。
 - 团队协作仓库为 [herspacefly/LuoJiaKaiYuan](https://github.com/herspacefly/LuoJiaKaiYuan)，与当前 `origin` 一致；当前默认/集成分支为 `ZhiXieYunShu(Zhang)`；`MVP` 保存历史 MVP 实现，不是默认分支且不接收当前开发提交。成员与 AI 可正常推送自己的任务分支并提交 PR，经评审后合入；纯文档检查后自动提交并正常推默认分支，其他改动走 PR；禁止强推或自动合并。当前远端分支未显示保护、规则集受套餐限制，不能将流程约定当作硬门禁，详见[协作流程](docs/governance/workflow.md)。
-- 建议基线为 Gitea + PostgreSQL + 独立集成/AI/扫描服务 + 隔离 Runner + 反向代理；**属于建议架构，未部署、未冻结版本**。
-- 本轮没有 `compose.yaml`、应用安装入口或业务测试命令。不要把未来目录说明当作可启动应用。
-- 2026-10-31 的工具检查仅为[环境历史记录](docs/acceptance/environment-review-2026-10-31.md)；2026-11-06 B01 已完成文档设计并合入默认分支，最新工具观察与候选版本区别见[开发指南](docs/onboarding/development.md)。Docker 查询通过只证明工具连接；平台、扫描、CI、模型和恢复仍为 NOT_RUN。
+- Gitea/PostgreSQL/Caddy 已按 B02 固定摘要完成受控本机验证；完整集成、AI/扫描与隔离 Runner 仍按任务推进。
+- 已有 `infra/platform/compose.yaml` 与维护/验收入口，按平台手册使用；用户仓库、CI、扫描和模型入口仍未开放。
+- 2026-10-31 的工具检查仅为[环境历史记录](docs/acceptance/environment-review-2026-10-31.md)；2026-11-06 B01 已完成文档设计并合入默认分支，最新工具观察与候选版本区别见[开发指南](docs/onboarding/development.md)。Docker 查询通过只证明工具连接；平台本机证据见 B02；扫描、CI、模型和空白恢复仍为 NOT_RUN。
 - 30 天优先交付核心协作与 P0 安全基线：接收前保护、基础 secret/SAST/SCA、可信合并、隔离和举报处置；AI（商业大模型 API）和自动更新 PR 为后置增强。版本能力或工时受阻则如实延期，不降低门禁；全面复刻 GitHub 是完整产品目标，不以本阶段基线替代全部目标。
 - 许可协议尚待负责人选择；本次不擅自添加开源许可证或继承历史实现的许可结论。

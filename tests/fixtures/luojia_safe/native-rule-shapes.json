@@ -1,0 +1,38 @@
+{
+  "kind": "FIXTURE_SHAPE_REFERENCE_NOT_A_SCANNER",
+  "source": {
+    "repository": "gitleaks/gitleaks",
+    "commit": "83d9cd684c87d95d656c1458ef04895a7f1cbd8e",
+    "path": "config/gitleaks.toml",
+    "url": "https://github.com/gitleaks/gitleaks/blob/83d9cd684c87d95d656c1458ef04895a7f1cbd8e/config/gitleaks.toml",
+    "git_blob_sha": "256f64790ea6d954f0041024be2938089ae1e7a7"
+  },
+  "rules": {
+    "anthropic-api-key": {
+      "regex": "\\b(sk-ant-api03-[a-zA-Z0-9_\\-]{93}AA)(?:[\\x60'\"\\s;]|\\\\[nr]|$)"
+    },
+    "aws-access-token": {
+      "regex": "\\b((?:A3T[A-Z0-9]|AKIA|ASIA|ABIA|ACCA)[A-Z2-7]{16})\\b",
+      "entropy": 3
+    },
+    "github-fine-grained-pat": {
+      "regex": "github_pat_\\w{82}",
+      "entropy": 3
+    },
+    "github-pat": {
+      "regex": "ghp_[0-9a-zA-Z]{36}",
+      "entropy": 3
+    },
+    "gitlab-pat": {
+      "regex": "glpat-[\\w-]{20}",
+      "entropy": 3
+    },
+    "openai-api-key": {
+      "regex": "\\b(sk-(?:proj|svcacct|admin)-(?:[A-Za-z0-9_-]{74}|[A-Za-z0-9_-]{58})T3BlbkFJ(?:[A-Za-z0-9_-]{74}|[A-Za-z0-9_-]{58})\\b|sk-[a-zA-Z0-9]{20}T3BlbkFJ[a-zA-Z0-9]{20})(?:[\\x60'\"\\s;]|\\\\[nr]|$)",
+      "entropy": 3
+    },
+    "private-key": {
+      "regex": "(?i)-----BEGIN[ A-Z0-9_-]{0,100}PRIVATE KEY(?: BLOCK)?-----[\\s\\S-]{64,}?KEY(?: BLOCK)?-----"
+    }
+  }
+}
