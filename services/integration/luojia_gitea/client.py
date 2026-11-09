@@ -36,9 +36,13 @@ class _NoRedirect(request.HTTPRedirectHandler):
 
 class UrllibTransport:
     """TLS verified, no environment proxy, redirect or netrc credential use."""
-    def __init__(self):
+    def __init__(self, ca_file=None):
+        try:
+            context = ssl.create_default_context(cafile=ca_file)
+        except (OSError, ValueError):
+            raise GiteaError('INVALID_CA_CONFIGURATION') from None
         self._opener = request.build_opener(request.ProxyHandler({}), _NoRedirect(),
-                                           request.HTTPSHandler(context=ssl.create_default_context()))
+                                           request.HTTPSHandler(context=context))
 
     def __call__(self, method, url, headers, body, timeout, max_bytes):
         req = request.Request(url, data=body, headers=headers, method=method)
@@ -57,7 +61,8 @@ class UrllibTransport:
         except (TimeoutError, socket.timeout):
             raise GiteaError('UPSTREAM_TIMEOUT') from None
         except error.URLError as exc:
-            code = 'UPSTREAM_TIMEOUT' if isinstance(exc.reason, TimeoutError) else 'UPSTREAM_UNAVAILABLE'
+            code = ('TLS_VERIFICATION_FAILED' if isinstance(exc.reason, ssl.SSLCertVerificationError)
+                    else 'UPSTREAM_TIMEOUT' if isinstance(exc.reason, TimeoutError) else 'UPSTREAM_UNAVAILABLE')
             raise GiteaError(code) from None
         except (OSError, http.client.HTTPException, ValueError):
             raise GiteaError('UPSTREAM_UNAVAILABLE') from None
@@ -108,6 +113,15 @@ def segment(value):
     return value
 
 
+def repository_segment(value):
+    """Gitea 28.3 repository names, kept distinct from user/tag constraints."""
+    if (not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}', value)
+            or '..' in value or value in ('.', '-')
+            or value.lower().endswith(('.git', '.wiki', '.rss', '.atom'))):
+        raise GiteaError('INVALID_RESOURCE_NAME')
+    return value
+
+
 def _unique_object(pairs):
     result = {}
     for key, value in pairs:
@@ -118,12 +132,12 @@ def _unique_object(pairs):
 
 class Client:
     def __init__(self, api_base: str, token_provider: Callable[[], str | None], *,
-                 transport=None, allow_http_loopback=False, timeout=5.0,
+                 transport=None, ca_file=None, allow_http_loopback=False, timeout=5.0,
                  max_bytes=2 * 1024 * 1024, retries=2, max_retry_after=5.0,
                  sleep=time.sleep, clock=lambda: datetime.now(timezone.utc)):
         self.base = validate_base(api_base, allow_http_loopback)
         self._token_provider = token_provider
-        self._transport = transport if transport is not None else UrllibTransport()
+        self._transport = transport if transport is not None else UrllibTransport(ca_file)
         self.timeout = _number(timeout, .01, 60)
         self.max_bytes = _integer(max_bytes, 1, 8 * 1024 * 1024)
         self.retries = _integer(retries, 0, 3)
@@ -273,14 +287,14 @@ class Client:
         return self.paginate('/user/repos', **limits)
 
     def pulls(self, owner, repo, **limits):
-        return self.paginate(f'/repos/{segment(owner)}/{segment(repo)}/pulls', state='all', **limits)
+        return self.paginate(f'/repos/{segment(owner)}/{repository_segment(repo)}/pulls', state='all', **limits)
 
     def repository(self, owner, repo):
-        return self.get(f'/repos/{segment(owner)}/{segment(repo)}')
+        return self.get(f'/repos/{segment(owner)}/{repository_segment(repo)}')
 
     def create_test_tag(self, owner, repo, name, target):
         segment(name)
         if not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', target or ''):
             raise GiteaError('INVALID_TEST_TARGET')
-        return self.request('POST', f'/repos/{segment(owner)}/{segment(repo)}/tags',
+        return self.request('POST', f'/repos/{segment(owner)}/{repository_segment(repo)}/tags',
                             payload={'tag_name': name, 'target': target})[0]

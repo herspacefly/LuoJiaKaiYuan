@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import sys
 
-from .client import Client, GiteaError, segment, validate_base
+from .client import Client, GiteaError, repository_segment, segment, validate_base
 
 ROOT = Path(__file__).resolve().parents[3]
 ENV_NAME = re.compile(r'C02_[A-Z0-9_]+_TOKEN')
@@ -33,8 +33,10 @@ def load_manifest(path):
         _require(re.fullmatch(r'[0-9a-f]{40}', manifest['b02_source_commit']))
         _require(re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', manifest['target_sha']))
         _require(re.fullmatch(r'[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}', manifest['expected_version']))
-        for key in ['owner', 'repository', 'private_owner', 'private_repository']:
+        for key in ['owner', 'private_owner']:
             segment(manifest[key])
+        for key in ['repository', 'private_repository']:
+            repository_segment(manifest[key])
         _require(re.fullmatch(r'c02-[a-z0-9-]{1,40}', manifest['tag_prefix']))
         for key in ['expected_repository_ids', 'expected_pull_ids']:
             v = manifest[key]
@@ -69,7 +71,7 @@ def environment_token(name):
 
 
 def run_probe(manifest, phase, *, allow_test_write=False, baseline=None,
-              make_client=None, source_commit=None):
+              make_client=None, source_commit=None, ca_file=None):
     """make_client enables reviewed in-memory protocol doubles, never real evidence."""
     response_statuses = []
     is_double = make_client is not None
@@ -77,6 +79,7 @@ def run_probe(manifest, phase, *, allow_test_write=False, baseline=None,
         def make_client(role):
             provider = (lambda: None) if role == 'anonymous' else environment_token(manifest['tokens'][role])
             return Client(manifest['api_base'], provider,
+                          ca_file=ca_file,
                           allow_http_loopback=manifest['allow_http_loopback'])
     original_factory = make_client
     def observed_client(role):
@@ -174,6 +177,7 @@ def main(argv=None):
     parser.add_argument('--allow-test-write', action='store_true')
     parser.add_argument('--source-commit', required=True)
     parser.add_argument('--report', required=True)
+    parser.add_argument('--ca-file', help='Approved public CA; certificate and hostname verification stay enabled')
     args = parser.parse_args(argv)
     report = {'task_id': 'T-C02', 'kind': 'real_integration', 'result': 'BLOCKED', 'cases': []}
     try:
@@ -184,7 +188,7 @@ def main(argv=None):
         report.update(result='FAIL', phase=args.phase, source_commit=args.source_commit,
                       fixture_label=manifest['fixture_label'], b02_source_commit=manifest['b02_source_commit'])
         report = run_probe(manifest, args.phase, allow_test_write=args.allow_test_write,
-                           baseline=baseline, source_commit=args.source_commit)
+                           baseline=baseline, source_commit=args.source_commit, ca_file=args.ca_file)
     except GiteaError as exc:
         report['code'] = exc.code
         if exc.status is not None: report['http_status'] = exc.status

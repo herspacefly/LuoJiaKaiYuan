@@ -32,6 +32,28 @@ class Scripted:
 
 
 class ClientTests(unittest.TestCase):
+    def test_repository_reserved_and_traversal_names_are_rejected_before_transport(self):
+        for name in ['.', '..', '-', '../repo', 'repo/name', 'r..x', 'a.git', 'a.wiki', 'a.rss', 'a.atom', '%2e', 'x?y']:
+            with self.subTest(name=name):
+                c, t = self.client()
+                with self.assertRaises(GiteaError): c.repository('owner', name)
+                self.assertFalse(t.calls)
+
+    def test_invalid_ca_is_safe_and_cannot_disable_tls(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)/'ca'; p.write_text('invalid public CA')
+            with self.assertRaises(GiteaError) as exc: Client(BASE, lambda: None, ca_file=p)
+            self.assertEqual(exc.exception.code, 'INVALID_CA_CONFIGURATION')
+            self.assertNotIn(str(p), str(exc.exception))
+
+    def test_gitea_repository_names_with_leading_dot_and_hyphen(self):
+        for name in ['.github', '.gitea', '-demo']:
+            with self.subTest(name=name):
+                c, t = self.client(response({'id': 1}), response([], **{'x-total-count': '0'}))
+                self.assertEqual(c.repository('owner', name), {'id': 1})
+                self.assertEqual(c.pulls('owner', name), [])
+                self.assertIn('/repos/owner/' + name, t.calls[0][1])
+
     def client(self, *events, **kwargs):
         transport = Scripted(*events)
         self.sleeps = []
