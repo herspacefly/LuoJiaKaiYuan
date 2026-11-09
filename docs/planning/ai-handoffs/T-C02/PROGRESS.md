@@ -16,3 +16,5 @@
 最终真实复跑：4个仓库、2个PR独立回执比对；read403/write201、私库存在正控200/无权404、原Token撤销200→401；错误CA拒绝；明确故障代理429/503/断线/超时与POST不重试均通过。运行容器镜像/网络/权限检查和cleanup=PASS，秘密值未进入报告。原B02维护边界复验通过。本机C02范围Done；跨机、生产及后续任务仍未由本次验收。具名B/D独立人类审批NOT_RUN，本轮按负责人专项授权收尾。
 
 交付SHA/PR/合并/清理最终状态以docs/acceptance/evidence/T-C02/closeout.json为准；source指被测代码，无须使交接文件无限包含自身SHA。
+
+2026-11-09远端收尾：PR #12已Squash合入默认分支，merge为926d792bfca00aa582b814caaef80d46e6059e66，PR head为884427e4c39bd35fdfdf20cb50e9dc5664a350c5；完整文件树等价且refs/pull/12/head可恢复。精确删除原任务远程/本地分支、旧tracking cache、临时worktree/诊断及上轮审查目录；B02主实例、正式证据与其他任务worktree保留。旧tracking cache因origin仅跟踪默认分支仍停在e8a2fdc，另核其为已合并PR head祖先后按旧SHA删除。cleanup=PASS，明细见closeout.json。

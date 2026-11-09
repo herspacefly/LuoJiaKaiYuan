@@ -1,7 +1,7 @@
 {
   "task_id": "T-C02",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/12",
-  "status": "pending_merge_and_cleanup",
+  "status": "merged_and_cleaned",
   "implementation_source": "9229a63ad59867062eb97bb3b3e7660e73ef77e1",
   "authorized_cleanup": [
     "remote/local codex/T-C02-PYbCu-api-probes and its tracking ref after merge/tree/recovery checks",
@@ -14,5 +14,42 @@
     "MVP",
     "all formal C02 implementation, tests and acceptance evidence"
   ],
-  "authorization": "user-authorization.md"
+  "authorization": "user-authorization.md",
+  "checked_at_utc": "2026-11-09T02:47:18.460122+00:00",
+  "pr_head": "884427e4c39bd35fdfdf20cb50e9dc5664a350c5",
+  "merge_commit": "926d792bfca00aa582b814caaef80d46e6059e66",
+  "merge_tree": "d9b78a98cd4c48e87522d21464912e3f4c8fade3",
+  "pr_head_tree": "d9b78a98cd4c48e87522d21464912e3f4c8fade3",
+  "pr_head_recoverable_ref": "refs/pull/12/head",
+  "tree_equivalence": "PASS",
+  "remote_before": {
+    "refs/heads/codex/T-C02-PYbCu-api-probes": "884427e4c39bd35fdfdf20cb50e9dc5664a350c5",
+    "refs/pull/12/head": "884427e4c39bd35fdfdf20cb50e9dc5664a350c5"
+  },
+  "removed": [
+    "remote refs/heads/codex/T-C02-PYbCu-api-probes at 884427e4c39bd35fdfdf20cb50e9dc5664a350c5",
+    "local refs/heads/codex/T-C02-PYbCu-api-probes at 884427e4c39bd35fdfdf20cb50e9dc5664a350c5",
+    "/tmp/luojia-c02-finish-20261109 (clean worktree and six owned private diagnostics)",
+    "refs/remotes/origin/codex/T-C02-PYbCu-api-probes at e8a2fdc4f9709681a17075ccaab8d98615139fb6",
+    "/tmp/luojia-c02-review.q1wS8V",
+    "/tmp/luojia-c02-root.8Lxumj",
+    "/tmp/luojia-c02-root.ENzOdN",
+    "/tmp/luojia-c02-root.LjqpVs",
+    "/tmp/luojia-c02-root.VEYgds",
+    "/tmp/luojia-c02-root.tEb9Hb",
+    "C02-generated __pycache__ directories under services/integration after merged-checkout tests"
+  ],
+  "tracking_ref_predelete_sha": "e8a2fdc4f9709681a17075ccaab8d98615139fb6",
+  "tracking_ref_note": "narrow origin fetch refspec left the original reviewed task head cached; ancestry to merged PR head and remote absence verified",
+  "cleanup": "PASS",
+  "remote_after": {
+    "refs/pull/12/head": "884427e4c39bd35fdfdf20cb50e9dc5664a350c5"
+  },
+  "worktrees_after": "worktree /home/zhang/hermes-workspace/Luojia_open_source\nHEAD 926d792bfca00aa582b814caaef80d46e6059e66\nbranch refs/heads/ZhiXieYunShu(Zhang)\n\nworktree /tmp/luojia-pr16-review-20261109\nHEAD 1b4a39a9c00c569107f5974f15577afd893bb0e3\ndetached",
+  "merged_checkout_tests": {
+    "command": "PYTHONPATH=services/integration python3 -m unittest discover -s services/integration/tests -v",
+    "result": "PASS",
+    "count": 44,
+    "evidence": "protocol-tests.txt"
+  }
 }

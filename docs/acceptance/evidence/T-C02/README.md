@@ -25,6 +25,8 @@ reader scope 为 `read:user/read:repository/read:issue`，writer 仅将 reposito
 
 复核命令（无需安装运行依赖；离线Schema检查使用环境已有jsonschema）：
 
+首次clone或只获取默认分支时，先执行 `git fetch --no-tags origin refs/pull/12/head`，使原PR中的被测提交可读；后续 `check_delivery.py` 纯离线核对历史源文件摘要。源码对象缺失不能当作验证通过。PR已合并及分支清理后，该PR head仍可恢复，精确SHA见closeout.json。
+
 ```sh
 PYTHONPATH=services/integration python3 -m unittest discover -s services/integration/tests -v
 python3 docs/acceptance/evidence/T-C02/check_delivery.py
