@@ -1,0 +1,64 @@
+{
+  "version": "tb02-platform-v0.1",
+  "checked_on": "2026-11-08",
+  "platform": "linux/amd64",
+  "purpose": "Controlled development candidate; formal component adoption and independent review remain pending",
+  "images": {
+    "gitea": {
+      "tag": "docker.gitea.com/gitea:28.3.0-rootless",
+      "index_digest": "sha256:40c5a68a0463c0940e1ae32626c8300dd0572f3558e390073ad8379ca67c0e1d",
+      "digest": "sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "ref": "docker.gitea.com/gitea:28.3.0-rootless@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "registry": "https://docker.gitea.com/v2/",
+      "source": "https://github.com/go-gitea/gitea/tree/v28.3.0",
+      "license": "MIT",
+      "manifest_check": "PASS",
+      "signature_verification": "BLOCKED_NO_VERIFIED_OCI_PUBLISHER_SIGNATURE",
+      "sbom_review": "LOCAL_INVENTORY_COLLECTED_VENDOR_SBOM_NOT_RETURNED",
+      "runtime": "PASS_CONTROLLED_MAINTENANCE",
+      "repository": "docker.gitea.com/gitea",
+      "platform_digest": "sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "supply_chain_evidence": "docs/acceptance/evidence/T-B02/supply-chain.json"
+    },
+    "postgres": {
+      "tag": "docker.io/library/postgres:17.11-bookworm",
+      "index_digest": "sha256:665dc7b37ac52a17e298511414c21d23ffa4e6a6ef6225b3e5d59c7afb35e994",
+      "digest": "sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "ref": "docker.io/library/postgres:17.11-bookworm@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "registry": "https://registry-1.docker.io/v2/",
+      "source": "https://github.com/docker-library/postgres/tree/2603e26e245e558218728ee14e0a42dcb020dc7f/17/bookworm",
+      "license": "PostgreSQL",
+      "manifest_check": "PASS",
+      "signature_verification": "BLOCKED_NO_VERIFIED_OCI_PUBLISHER_SIGNATURE",
+      "sbom_review": "PUBLISHER_SBOM_DIGEST_BOUND_REVIEW_PENDING",
+      "runtime": "PASS_CONTROLLED_MAINTENANCE",
+      "repository": "docker.io/library/postgres",
+      "platform_digest": "sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "supply_chain_evidence": "docs/acceptance/evidence/T-B02/supply-chain.json"
+    },
+    "caddy": {
+      "tag": "docker.io/library/caddy:2.11.9",
+      "index_digest": "sha256:0c2243efcf437ab7f7a978f1027fcf0d4f9be8a75df27b1b3fbc5dbe0ffa8cf0",
+      "digest": "sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "ref": "docker.io/library/caddy:2.11.9@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "registry": "https://registry-1.docker.io/v2/",
+      "source": "https://github.com/caddyserver/caddy-docker/tree/d322e6686bbce5622d98a04c84fadd43b5eb8c58/2.11/alpine",
+      "license": "Apache-2.0",
+      "manifest_check": "PASS",
+      "signature_verification": "BLOCKED_NO_VERIFIED_OCI_PUBLISHER_SIGNATURE",
+      "sbom_review": "PUBLISHER_SBOM_DIGEST_BOUND_REVIEW_PENDING",
+      "runtime": "PASS_CONTROLLED_MAINTENANCE",
+      "repository": "docker.io/library/caddy",
+      "platform_digest": "sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "supply_chain_evidence": "docs/acceptance/evidence/T-B02/supply-chain.json",
+      "application_binary_signature": "PASS_SIGSTORE_RELEASE_MATCH"
+    }
+  },
+  "verification_command": "docker buildx imagetools inspect <tag> --format '{{json .Manifest}}'",
+  "notes": [
+    "Digest queries used the official registries over verified TLS; no alternate mirror was selected.",
+    "An attestation manifest in an index is not a verified signature or a completed SBOM/security review.",
+    "Top-level licenses do not establish the licenses of every bundled library."
+  ],
+  "runtime_evidence": "docs/acceptance/evidence/T-B02/deployment.json"
+}
