@@ -31,13 +31,13 @@
 
 | ID / 复选 | 角色/估计 | 验收前置 | 文件/交付物 | 完成与验收条件 | 当前状态 |
 | --- | --- | --- | --- | --- | --- |
-| [ ] T-B02 核心开发部署（P0） | B / 2 | T-A05 | infra/platform、onboarding、版本表 | Gitea/PG/代理可启动停止；独立凭据/卷，TLS/SSH/URL 正确；OPS-02、USR-01 | Planned · [AI 提示词](ai-prompts/b.md#t-b02) |
+| [x] T-B02 核心开发部署（P0） | B / 2 | T-A05 | infra/platform、onboarding、版本表 | Gitea/PG/代理可启动停止；独立凭据/卷，TLS/SSH/URL 正确；OPS-02、USR-01 | Done（受控本机）：真实启停/TLS/SSH鉴权/账号会话/持久化与非作者AI技术复核通过；用户授权合并，后续生产/写入口另验 · [交接](ai-handoffs/T-B02/handoff.json) · [AI 提示词](ai-prompts/b.md#t-b02) |
 | [ ] T-B04 执行区资源与隔离方案（P0） | B / 1 | T-A05、T-B02 | infra/runner、infra/scanner 配置与网络/销毁说明 | 独立 VM/节点；AC-ISO 基础网络/挂载/资源/销毁探针通过，B 执行、D 复核；未通过不得启动 CI/扫描；完整 job 回归另由 D04 执行 | Planned，W2 先完成基础隔离 · [AI 提示词](ai-prompts/b.md#t-b04) |
 | [ ] T-B03 核心协作和权限演示（P0） | B / 1.5 | T-B02 | 平台设置说明、验收证据 | REP-01/02/03/05/06/07/16、ORG-01/02、PR-01/02/03/04/06、ISS-01/02/03；AC-CORE/AUTH 核心分项，最终合并安全待 C08 复验 | Planned · [AI 提示词](ai-prompts/b.md#t-b03) |
 | [ ] T-C02 REST/Token 真实探针（P0） | C / 1 | T-B02、T-C01 | integration 中受审探针、tests/integration | USR-03、API-01/07；分页、scope、撤销、越权、上游不可用；AC-API | Planned · [AI 提示词](ai-prompts/c.md#t-c02) |
 | [ ] T-C03 安全集成最小服务与会话（P0） | C / 2 | T-C02、T-C01、T-C07 | services/integration、契约/部署说明 | API-03：OAuth2 授权码与会话/ACL/CSRF/退出、跨库隔离；不另建密码库；AC-AUTH/PLATFORM | Planned，安全基线必需 · [AI 提示词](ai-prompts/c.md#t-c03) |
 | [ ] T-D02 权限回归（P0） | D / 1.5 | T-B03、T-C02 | tests/integration、角色表与证据 | SEC-01；AC-AUTH，匿名/非成员/只读/写/管理五类核心反例通过 | Planned · [AI 提示词](ai-prompts/d.md#t-d02) |
-| [ ] T-D03 安全样例和测试环境（P0） | D / 1 | T-D01；仅项目自建无害样例 | tests 中 fixtures、样例来源说明 | 固定 SHA，人造密钥、中间提交、多 ref、SAST/SCA、状态伪造/越界样例与预期明确 | Planned，安全基线必需 · [AI 提示词](ai-prompts/d.md#t-d03) |
+| [x] T-D03 安全样例和测试环境（P0） | D / 1 | T-D01；仅项目自建无害样例 | tests/fixtures/luojia_safe、固定清单、来源及验证证据 | v1.1：89样例/91refs/250对象，近似负例/原生ignore补齐；31项本地回归及静态检查 | Done：2026-11-09按用户专项授权完成输入准备与本地验证；PR #13已合入（fe9aba6），真实扫描/平台/CI仍NOT_RUN · [确认](../acceptance/evidence/T-D03/user-confirmation.md) · [交接](ai-handoffs/T-D03/handoff.json) · [AI 提示词](ai-prompts/d.md#t-d03) |
 | [ ] T-C07 接收与策略适配能力实验（P0） | C / 1.5 | T-B02、T-B04、T-C01、T-D03 | services/integration、contracts、实验记录 | 先用受审最小探针验证首写/全入口、状态伪造/管理员旁路、最终 ref 原子控制及重同步；固定输入/故障/预算协议；不依赖完整 C03；不可靠则 BLOCKED，不进入完整集成实现 | Planned，W2 起先验证可行性 · [AI 提示词](ai-prompts/c.md#t-c07) |
 | [ ] T-A06 M2 核心演示（P0） | A / 0.5 | T-B03、T-B04、T-C02、T-C03、T-D02、T-C07 | 证据索引/缺陷清单 | AC-CORE/AUTH/API 分项真实结果；核心演示不记整体安全通过；C07 接收/可信合并能力结论明确；待 C08/AC-GATE 复验，未过强制接收保护不开放用户写入 | Planned · [AI 提示词](ai-prompts/a.md#t-a06) |
 

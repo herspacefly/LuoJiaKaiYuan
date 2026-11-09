@@ -1,0 +1,19 @@
+{
+  "result": "PASS",
+  "tasks": 37,
+  "matrix": 123,
+  "relative_file_links": 1139,
+  "security_mappings": 24,
+  "person_days": {
+    "A": 6.5,
+    "B": 12.5,
+    "C": 14.5,
+    "D": 16.5
+  },
+  "p1_days": {
+    "D": 2.5,
+    "C": 1.0
+  },
+  "negative_cases_rejected": 4,
+  "limitations": "File targets only; anchors/rendering/UI and runtime behavior are not verified."
+}

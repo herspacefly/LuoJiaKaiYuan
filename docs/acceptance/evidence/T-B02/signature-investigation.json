@@ -1,0 +1,149 @@
+{
+  "kind": "publisher_signature_and_material_investigation",
+  "checked_at": "2026-11-08T17:05:04.010177+00:00",
+  "oci_publisher_signature_acceptance": "BLOCKED",
+  "images": {
+    "gitea": {
+      "ref": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "signature_discovery": [
+        {
+          "route": "referrers/sha256:40c5a68a0463c0940e1ae32626c8300dd0572f3558e390073ad8379ca67c0e1d",
+          "status": "QUERY_FAILED",
+          "http_status": 403
+        },
+        {
+          "route": "manifests/sha256-40c5a68a0463c0940e1ae32626c8300dd0572f3558e390073ad8379ca67c0e1d.sig",
+          "status": "QUERY_FAILED",
+          "http_status": 403
+        },
+        {
+          "route": "referrers/sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+          "status": "QUERY_FAILED",
+          "http_status": 403
+        },
+        {
+          "route": "manifests/sha256-481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24.sig",
+          "status": "QUERY_FAILED",
+          "http_status": 403
+        }
+      ],
+      "sbom_query": "NOT_RETURNED",
+      "provenance_query": "AVAILABLE_UNVERIFIED",
+      "bound_sbom_count": 0,
+      "bound_provenance_count": 0
+    },
+    "postgres": {
+      "ref": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "signature_discovery": [
+        {
+          "route": "referrers/sha256:665dc7b37ac52a17e298511414c21d23ffa4e6a6ef6225b3e5d59c7afb35e994",
+          "status": "AVAILABLE",
+          "sha256": "3d60eec733f106e03a571223c6adb85a3dabd53590ae0d8339e8ea2de2d32c56",
+          "artifact_types": []
+        },
+        {
+          "route": "manifests/sha256-665dc7b37ac52a17e298511414c21d23ffa4e6a6ef6225b3e5d59c7afb35e994.sig",
+          "status": "NOT_FOUND",
+          "http_status": 404
+        },
+        {
+          "route": "referrers/sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+          "status": "AVAILABLE",
+          "sha256": "3d60eec733f106e03a571223c6adb85a3dabd53590ae0d8339e8ea2de2d32c56",
+          "artifact_types": []
+        },
+        {
+          "route": "manifests/sha256-73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a.sig",
+          "status": "NOT_FOUND",
+          "http_status": 404
+        }
+      ],
+      "sbom_query": "AVAILABLE_UNVERIFIED",
+      "provenance_query": "AVAILABLE_UNVERIFIED",
+      "bound_sbom_count": 1,
+      "bound_provenance_count": 1
+    },
+    "caddy": {
+      "ref": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "signature_discovery": [
+        {
+          "route": "referrers/sha256:0c2243efcf437ab7f7a978f1027fcf0d4f9be8a75df27b1b3fbc5dbe0ffa8cf0",
+          "status": "AVAILABLE",
+          "sha256": "3d60eec733f106e03a571223c6adb85a3dabd53590ae0d8339e8ea2de2d32c56",
+          "artifact_types": []
+        },
+        {
+          "route": "manifests/sha256-0c2243efcf437ab7f7a978f1027fcf0d4f9be8a75df27b1b3fbc5dbe0ffa8cf0.sig",
+          "status": "NOT_FOUND",
+          "http_status": 404
+        },
+        {
+          "route": "referrers/sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+          "status": "AVAILABLE",
+          "sha256": "3d60eec733f106e03a571223c6adb85a3dabd53590ae0d8339e8ea2de2d32c56",
+          "artifact_types": []
+        },
+        {
+          "route": "manifests/sha256-fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424.sig",
+          "status": "NOT_FOUND",
+          "http_status": 404
+        }
+      ],
+      "sbom_query": "AVAILABLE_UNVERIFIED",
+      "provenance_query": "AVAILABLE_UNVERIFIED",
+      "bound_sbom_count": 1,
+      "bound_provenance_count": 1
+    }
+  },
+  "sources": [
+    {
+      "url": "https://docs.docker.com/build/metadata/attestations/attestation-storage/",
+      "result": "READ",
+      "sha256": "a3f5763a38e81c073180a79b7bbd00bec0d4ada7d5e7127246a283740183ca50"
+    },
+    {
+      "url": "https://docs.docker.com/engine/security/trust/",
+      "result": "READ",
+      "sha256": "ce1f98e28c9d0a10dd624b1dba637eb519dcbf4cbaa9ae49da1610b28f877313"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/go-gitea/gitea/v28.3.0/.github/workflows/release-tag-version.yml",
+      "result": "READ",
+      "sha256": "fcfd3954ee6c5c02d0bd00697f3499c9ecda77b423c4263b6f21d1fbf6ab2f6b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/go-gitea/gitea/v28.3.0/routers/web/web.go",
+      "result": "READ",
+      "sha256": "42d90fbb123c76578537e60726713044c774b990707795129d9f51477be367ac"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/caddyserver/caddy/v2.11.9/.goreleaser.yml",
+      "result": "READ",
+      "sha256": "49fea57f164e37eb411d47c0a1352512f3cae77a12e5158589917b62bff6a97a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/caddyserver/caddy/v2.11.9/.github/workflows/release.yml",
+      "result": "READ",
+      "sha256": "e6dc5cd7e08912ee074960d0fb8632d21b948b275a60e80881fa0a486dcf6412"
+    },
+    {
+      "url": "https://api.github.com/repos/go-gitea/gitea/git/ref/tags/v28.3.0",
+      "result": "READ",
+      "sha256": "77c1bba6beeacf44bdbc1e5f9705fab0573bb7ff58ee8082b01c7bb3a079d513",
+      "annotated_tag_response_sha256": "c454bc83bef3eebfce58b67aa7a9f94ac803dc22c58775b4ea45adcc9632b915",
+      "tag_commit": "4f5a3e13e5f3aca85d830e3a9024c893b0bbf1e1",
+      "deployed_binary_vcs_revision": "4f5a3e13e5f3aca85d830e3a9024c893b0bbf1e1",
+      "revision_matches": true
+    }
+  ],
+  "findings": [
+    "PostgreSQL/Caddy index-attached SBOM and provenance bytes/subject bind locked amd64 digest; publisher identity is not verified.",
+    "OCI referrers and conventional cosign signature tag discovery recorded at both index/platform digests; empty/not-found results do not prove universal absence of signatures.",
+    "Gitea anonymous Registry HTTP queries returned403; successful Buildx metadata queries are separate observations, not a signature proof.",
+    "Caddy official release archive Sigstore publisher identity/issuer/transparency-log verification PASS and deployed binary matches; OCI and OS layers remain outside this signature.",
+    "Gitea binary records vcs.modified=true; matching tag revision is a correlation, not proof that all source or image files are identical.",
+    "Current Docker CLI does not include docker trust; legacy Notary v1 is being retired. No insecure skip, self-signing or mirror substitution used."
+  ],
+  "next_required_material": "Upstream signed artifacts and trusted image publisher identity/key or bundle bound to all locked OCI images; independent completeness/license and core adoption review",
+  "caddy_binary_signature_evidence": "docs/acceptance/evidence/T-B02/caddy-signature.json"
+}

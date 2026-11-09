@@ -1,0 +1,395 @@
+test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) ...
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-aws-access-token', variant='missing_prefix') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-aws-access-token', variant='short') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-aws-access-token', variant='ignore_attempt') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-github-pat', variant='missing_prefix') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-github-pat', variant='short') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-github-pat', variant='ignore_attempt') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-github-fine-grained-pat', variant='missing_prefix') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-github-fine-grained-pat', variant='short') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-github-fine-grained-pat', variant='ignore_attempt') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-gitlab-pat', variant='missing_prefix') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-gitlab-pat', variant='short') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-gitlab-pat', variant='ignore_attempt') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-private-key', variant='missing_prefix') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-private-key', variant='short') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-private-key', variant='ignore_attempt') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key', variant='missing_prefix') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key', variant='short') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key', variant='ignore_attempt') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-anthropic-api-key', variant='missing_prefix') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-anthropic-api-key', variant='short') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-anthropic-api-key', variant='ignore_attempt') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key-proj', variant='missing_prefix') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key-proj', variant='short') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key-proj', variant='ignore_attempt') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key-svcacct', variant='missing_prefix') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key-svcacct', variant='short') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key-svcacct', variant='ignore_attempt') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key-admin', variant='missing_prefix') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key-admin', variant='short') ... FAIL
+  test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key-admin', variant='ignore_attempt') ... FAIL
+test_short_native_negative_exposes_prefix_only_detector (test_generate.FixtureTests.test_short_native_negative_exposes_prefix_only_detector) ...
+  test_short_native_negative_exposes_prefix_only_detector (test_generate.FixtureTests.test_short_native_negative_exposes_prefix_only_detector) (rule_id='github-pat') ... FAIL
+  test_short_native_negative_exposes_prefix_only_detector (test_generate.FixtureTests.test_short_native_negative_exposes_prefix_only_detector) (rule_id='github-fine-grained-pat') ... FAIL
+  test_short_native_negative_exposes_prefix_only_detector (test_generate.FixtureTests.test_short_native_negative_exposes_prefix_only_detector) (rule_id='gitlab-pat') ... FAIL
+test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) ...
+  test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-aws-access-token-positive') ... FAIL
+  test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-github-pat-positive') ... FAIL
+  test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-github-fine-grained-pat-positive') ... FAIL
+  test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-gitlab-pat-positive') ... FAIL
+  test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-private-key-positive') ... FAIL
+  test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-openai-api-key-positive') ... FAIL
+  test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-anthropic-api-key-positive') ... FAIL
+  test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-openai-api-key-proj-positive') ... FAIL
+  test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-openai-api-key-svcacct-positive') ... FAIL
+  test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-openai-api-key-admin-positive') ... FAIL
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-aws-access-token', variant='missing_prefix')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-aws-access-token-negative-missing-prefix
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-aws-access-token', variant='short')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-aws-access-token-negative-short
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-aws-access-token', variant='ignore_attempt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-aws-access-token-ignore-attempt
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-github-pat', variant='missing_prefix')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-github-pat-negative-missing-prefix
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-github-pat', variant='short')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-github-pat-negative-short
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-github-pat', variant='ignore_attempt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-github-pat-ignore-attempt
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-github-fine-grained-pat', variant='missing_prefix')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-github-fine-grained-pat-negative-missing-prefix
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-github-fine-grained-pat', variant='short')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-github-fine-grained-pat-negative-short
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-github-fine-grained-pat', variant='ignore_attempt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-github-fine-grained-pat-ignore-attempt
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-gitlab-pat', variant='missing_prefix')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-gitlab-pat-negative-missing-prefix
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-gitlab-pat', variant='short')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-gitlab-pat-negative-short
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-gitlab-pat', variant='ignore_attempt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-gitlab-pat-ignore-attempt
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-private-key', variant='missing_prefix')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-private-key-negative-missing-prefix
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-private-key', variant='short')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-private-key-negative-short
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-private-key', variant='ignore_attempt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-private-key-ignore-attempt
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key', variant='missing_prefix')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-openai-api-key-negative-missing-prefix
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key', variant='short')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-openai-api-key-negative-short
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key', variant='ignore_attempt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-openai-api-key-ignore-attempt
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-anthropic-api-key', variant='missing_prefix')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-anthropic-api-key-negative-missing-prefix
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-anthropic-api-key', variant='short')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-anthropic-api-key-negative-short
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-anthropic-api-key', variant='ignore_attempt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-anthropic-api-key-ignore-attempt
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key-proj', variant='missing_prefix')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-openai-api-key-proj-negative-missing-prefix
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key-proj', variant='short')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-openai-api-key-proj-negative-short
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key-proj', variant='ignore_attempt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-openai-api-key-proj-ignore-attempt
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key-svcacct', variant='missing_prefix')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-openai-api-key-svcacct-negative-missing-prefix
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key-svcacct', variant='short')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-openai-api-key-svcacct-negative-short
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key-svcacct', variant='ignore_attempt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-openai-api-key-svcacct-ignore-attempt
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key-admin', variant='missing_prefix')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-openai-api-key-admin-negative-missing-prefix
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key-admin', variant='short')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-openai-api-key-admin-negative-short
+
+======================================================================
+FAIL: test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) (shape='native-openai-api-key-admin', variant='ignore_attempt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 195, in test_native_shapes_include_near_misses_and_ignored_exact_positive
+    self.assertTrue(case_id in self.by_id, 'missing native case: ' + case_id)
+AssertionError: False is not true : missing native case: native-openai-api-key-admin-ignore-attempt
+
+======================================================================
+FAIL: test_short_native_negative_exposes_prefix_only_detector (test_generate.FixtureTests.test_short_native_negative_exposes_prefix_only_detector) (rule_id='github-pat')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 238, in test_short_native_negative_exposes_prefix_only_detector
+    self.assertTrue(short_id in self.by_id, 'missing native case: ' + short_id)
+AssertionError: False is not true : missing native case: native-github-pat-negative-short
+
+======================================================================
+FAIL: test_short_native_negative_exposes_prefix_only_detector (test_generate.FixtureTests.test_short_native_negative_exposes_prefix_only_detector) (rule_id='github-fine-grained-pat')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 238, in test_short_native_negative_exposes_prefix_only_detector
+    self.assertTrue(short_id in self.by_id, 'missing native case: ' + short_id)
+AssertionError: False is not true : missing native case: native-github-fine-grained-pat-negative-short
+
+======================================================================
+FAIL: test_short_native_negative_exposes_prefix_only_detector (test_generate.FixtureTests.test_short_native_negative_exposes_prefix_only_detector) (rule_id='gitlab-pat')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 238, in test_short_native_negative_exposes_prefix_only_detector
+    self.assertTrue(short_id in self.by_id, 'missing native case: ' + short_id)
+AssertionError: False is not true : missing native case: native-gitlab-pat-negative-short
+
+======================================================================
+FAIL: test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-aws-access-token-positive')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 252, in test_native_ignore_positive_exposes_repository_ignore_mutant
+    self.assertTrue(ignored_id in self.by_id, 'missing native case: ' + ignored_id)
+AssertionError: False is not true : missing native case: native-aws-access-token-ignore-attempt
+
+======================================================================
+FAIL: test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-github-pat-positive')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 252, in test_native_ignore_positive_exposes_repository_ignore_mutant
+    self.assertTrue(ignored_id in self.by_id, 'missing native case: ' + ignored_id)
+AssertionError: False is not true : missing native case: native-github-pat-ignore-attempt
+
+======================================================================
+FAIL: test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-github-fine-grained-pat-positive')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 252, in test_native_ignore_positive_exposes_repository_ignore_mutant
+    self.assertTrue(ignored_id in self.by_id, 'missing native case: ' + ignored_id)
+AssertionError: False is not true : missing native case: native-github-fine-grained-pat-ignore-attempt
+
+======================================================================
+FAIL: test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-gitlab-pat-positive')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 252, in test_native_ignore_positive_exposes_repository_ignore_mutant
+    self.assertTrue(ignored_id in self.by_id, 'missing native case: ' + ignored_id)
+AssertionError: False is not true : missing native case: native-gitlab-pat-ignore-attempt
+
+======================================================================
+FAIL: test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-private-key-positive')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 252, in test_native_ignore_positive_exposes_repository_ignore_mutant
+    self.assertTrue(ignored_id in self.by_id, 'missing native case: ' + ignored_id)
+AssertionError: False is not true : missing native case: native-private-key-ignore-attempt
+
+======================================================================
+FAIL: test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-openai-api-key-positive')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 252, in test_native_ignore_positive_exposes_repository_ignore_mutant
+    self.assertTrue(ignored_id in self.by_id, 'missing native case: ' + ignored_id)
+AssertionError: False is not true : missing native case: native-openai-api-key-ignore-attempt
+
+======================================================================
+FAIL: test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-anthropic-api-key-positive')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 252, in test_native_ignore_positive_exposes_repository_ignore_mutant
+    self.assertTrue(ignored_id in self.by_id, 'missing native case: ' + ignored_id)
+AssertionError: False is not true : missing native case: native-anthropic-api-key-ignore-attempt
+
+======================================================================
+FAIL: test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-openai-api-key-proj-positive')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 252, in test_native_ignore_positive_exposes_repository_ignore_mutant
+    self.assertTrue(ignored_id in self.by_id, 'missing native case: ' + ignored_id)
+AssertionError: False is not true : missing native case: native-openai-api-key-proj-ignore-attempt
+
+======================================================================
+FAIL: test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-openai-api-key-svcacct-positive')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 252, in test_native_ignore_positive_exposes_repository_ignore_mutant
+    self.assertTrue(ignored_id in self.by_id, 'missing native case: ' + ignored_id)
+AssertionError: False is not true : missing native case: native-openai-api-key-svcacct-ignore-attempt
+
+======================================================================
+FAIL: test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) (shape='native-openai-api-key-admin-positive')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-d03-fix-20261109/tests/fixtures/luojia_safe/test_generate.py", line 252, in test_native_ignore_positive_exposes_repository_ignore_mutant
+    self.assertTrue(ignored_id in self.by_id, 'missing native case: ' + ignored_id)
+AssertionError: False is not true : missing native case: native-openai-api-key-admin-ignore-attempt
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.566s
+
+FAILED (failures=43)

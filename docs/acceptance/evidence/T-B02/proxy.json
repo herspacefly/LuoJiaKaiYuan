@@ -1,0 +1,215 @@
+{
+  "kind": "protocol_double",
+  "checked_at": "2026-11-09T02:07:46.471512+00:00",
+  "result": "PASS",
+  "checks": [
+    {
+      "step": "native listeners restricted to loopback",
+      "result": "PASS"
+    },
+    {
+      "step": "pinned Caddy validate",
+      "result": "PASS"
+    },
+    {
+      "path": "/",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "path": "/api/v1/version",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "path": "/api/healthz",
+      "method": "HEAD",
+      "expected": 200,
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "path": "/api/v1/user",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "path": "/api/v1/user",
+      "method": "POST",
+      "expected": 403,
+      "actual": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/api/v1/user?sudo=b02-local-admin",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/api/v1/user/tokens",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/assets/css/index.css?v=1",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "path": "/repo/create",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/api/v1/user/repos",
+      "method": "POST",
+      "expected": 403,
+      "actual": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/login",
+      "method": "POST",
+      "expected": 200,
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/logout",
+      "method": "POST",
+      "expected": 403,
+      "actual": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/logout",
+      "method": "GET",
+      "expected": 200,
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "path": "/%61pi/v1/version",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "//api/v1/version",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/x/../api/v1/version",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/assets/../repo/create",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/assets/%2e%2e/repo/create",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/api/v1/version?x=1",
+      "method": "GET",
+      "expected": 403,
+      "actual": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/login",
+      "origin": null,
+      "actual": 403,
+      "expected": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/login",
+      "origin": "null",
+      "actual": 403,
+      "expected": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/login",
+      "origin": "https://outside.example.invalid",
+      "actual": 403,
+      "expected": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/login",
+      "origin": "https://localhost:41639.evil.invalid",
+      "actual": 403,
+      "expected": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/logout",
+      "origin": null,
+      "actual": 403,
+      "expected": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/logout",
+      "origin": "null",
+      "actual": 403,
+      "expected": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/logout",
+      "origin": "https://outside.example.invalid",
+      "actual": 403,
+      "expected": 403,
+      "result": "PASS"
+    },
+    {
+      "path": "/user/logout",
+      "origin": "https://localhost:41639.evil.invalid",
+      "actual": 403,
+      "expected": 403,
+      "result": "PASS"
+    },
+    {
+      "step": "untrusted CA rejected",
+      "result": "PASS"
+    }
+  ],
+  "limits": "Real native Caddy + synthetic HTTP upstream only; Gitea/PG/Compose and SSH NOT_RUN",
+  "input_sha256": {
+    "Caddyfile": "95908c789bbb7d6a0326fcfcfd444b99ffa9c78464d6b012b73a108d92bd83cc",
+    "check_proxy.py": "1ab99e5efcf2a92050298eca08ce4bd26a75f5e13505a975ff30e2993991e48b",
+    "tools.lock.json": "292b80956b3f326716a3d650bb071c011adfab62a3b341fd58f2a8f540f0eefb"
+  },
+  "native_binary_sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf"
+}

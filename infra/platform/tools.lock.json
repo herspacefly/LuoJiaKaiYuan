@@ -1,0 +1,37 @@
+{
+  "compose_native": {
+    "version": "5.7.0",
+    "platform": "linux/amd64",
+    "asset_url": "https://github.com/docker/compose/releases/download/v5.7.0/docker-compose-linux-x86_64",
+    "checksum_url": "https://github.com/docker/compose/releases/download/v5.7.0/docker-compose-linux-x86_64.sha256",
+    "binary_sha256": "7758048ad38e580f22559603312874fec8bb638d021a9e64182385fc17cc12a2",
+    "purpose": "Static Compose validation only while Desktop WSL integration is unavailable; no Engine or deployment fallback",
+    "signature_verification": "NOT_RUN"
+  },
+  "caddy_native": {
+    "version": "2.11.9",
+    "platform": "linux/amd64",
+    "asset_url": "https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_linux_amd64.tar.gz",
+    "checksum_url": "https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_checksums.txt",
+    "archive_sha512": "0e85544340290a16ce4bfb76fe7d65e9de1bf3a6e67f5ccfff30b30d27ea4c73e078077b7bf3e58ae60b6b12e44327705287059c775bca5782e8ee85ea7edd75",
+    "binary_sha256": "a563843e11cbce39c557bd429ebb787d56f49d51d9bbb3292cd9b36b37a60cdf",
+    "purpose": "Caddy syntax and local synthetic upstream tests only; no Gitea deployment",
+    "signature_verification": "PASS_RELEASE_ARCHIVE_SIGSTORE",
+    "signature_evidence": "docs/acceptance/evidence/T-B02/caddy-signature.json"
+  },
+  "go_metadata": {
+    "version": "go1.27.3",
+    "asset_url": "https://go.dev/dl/go1.27.3.linux-amd64.tar.gz",
+    "archive_sha256": "65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40",
+    "binary_sha256": "5f5eb6d0b2fb6aa0bb5d5f8c5f1c944e0de955c925f0111af92a9d8f79680b5b",
+    "purpose": "Read build metadata and download public module LICENSE data; never build or execute repository code",
+    "signature_verification": "NOT_RUN"
+  },
+  "cosign": {
+    "version": "3.1.4",
+    "asset_url": "https://github.com/sigstore/cosign/releases/download/v3.1.4/cosign-linux-amd64",
+    "binary_sha256": "424e2c97d0b45fd7a6b608a87f090f35633f4c23ece5f092d48bba11aaf4bbfa",
+    "purpose": "Verify public Caddy release archive and checksum signatures with fixed issuer/workflow identity",
+    "signature_verification": "Official GitHub release asset digest checked; no claim of recursive tool signature verification"
+  }
+}
