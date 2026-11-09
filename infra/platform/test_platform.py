@@ -395,18 +395,40 @@ class EffectiveRuntimeProtocolTest(unittest.TestCase):
                 'State': {'Health': {'Status': 'healthy'}},
                 'HostConfig': {'ReadonlyRootfs': True, 'Privileged': False, 'CapDrop': ['ALL'],
                                'SecurityOpt': ['no-new-privileges:true'], 'Memory': 128 * 1024**2,
-                               'NanoCpus': 500000000, 'PidsLimit': 64},
+                               'NanoCpus': 500000000, 'PidsLimit': 64, 'IpcMode': 'private',
+                               'Tmpfs': {'postgres': {'/tmp': 'size=64m,mode=1777', '/var/run/postgresql': 'size=16m,mode=1777'},
+                                         'gitea': {'/tmp': 'size=256m,mode=1777'}, 'caddy': {'/tmp': 'size=32m,mode=1777'}}[service]},
+                'Mounts': [dict(Type=m['type'], Destination=target, RW=m['rw'],
+                                **({'Name': m['name'], 'Driver': 'local'} if m['type']=='volume' else {'Source': m['source']}))
+                           for target, m in runtime.expected_mounts(service, project).items()],
                 'NetworkSettings': {'Networks': {project + '_' + name: {} for name in networks},
                                     'Ports': {'8443/tcp': [{'HostIp': '127.0.0.1', 'HostPort': '8443'}]}
                                              if service == 'caddy' else {'5432/tcp': None}},
             })
         return containers
 
-    def inspect(self, containers):
-        with mock.patch.object(runtime.operator, 'settings', return_value={'COMPOSE_PROJECT_NAME': 'luojia-b02-12345678'}), \
+    def inspect(self, containers, mutate_resource=None):
+        project = 'luojia-b02-12345678'
+        def run(args, **kwargs):
+            if args[:3] == ['docker', 'volume', 'inspect']:
+                result = [{'Name': name, 'Driver': 'local', 'Options': {}, 'Labels': {
+                    'com.docker.compose.project': project, 'com.docker.compose.volume': name[len(project)+1:]}}
+                          for name in args[3:]]
+                kind = 'volume'
+            elif args[:3] == ['docker', 'network', 'inspect']:
+                result = [{'Name': name, 'Driver': 'bridge', 'Internal': not name.endswith('_ingress'), 'Labels': {
+                    'com.docker.compose.project': project, 'com.docker.compose.network': name[len(project)+1:]}}
+                          for name in args[3:]]
+                kind = 'network'
+            else:
+                result, kind = containers, 'container'
+            if mutate_resource:
+                mutate_resource(kind, result)
+            return subprocess.CompletedProcess([], 0, json.dumps(result), '')
+        with mock.patch.object(runtime.operator, 'settings', return_value={'COMPOSE_PROJECT_NAME': project}), \
              mock.patch.object(runtime.operator, 'load_lock', return_value=candidate_lock()), \
              mock.patch.object(runtime.operator, 'compose', return_value=subprocess.CompletedProcess([], 0, 'id1\nid2\nid3\n', '')), \
-             mock.patch.object(runtime.operator, 'run', return_value=subprocess.CompletedProcess([], 0, json.dumps(containers), '')):
+             mock.patch.object(runtime.operator, 'run', side_effect=run):
             return runtime.inspect_runtime()
 
     def test_effective_inventory_excludes_environment_and_records_all_services(self):
@@ -416,6 +438,51 @@ class EffectiveRuntimeProtocolTest(unittest.TestCase):
         summary = self.inspect(containers)
         self.assertEqual(set(summary), {'postgres', 'gitea', 'caddy'})
         self.assertNotIn('do-not-export', json.dumps(summary))
+
+    def test_actual_foreign_mount_is_rejected_even_when_static_profile_is_safe(self):
+        containers = self.inventory()
+        containers[0]['Mounts'] = [{'Type': 'bind', 'Source': '/unrelated/host/data', 'Destination': '/host', 'RW': True}]
+        with self.assertRaises(runtime.operator.Refused):
+            self.inspect(containers)
+
+    def test_actual_mount_drift_never_passes(self):
+        mutations = {
+            'foreign volume': lambda c: c[0]['Mounts'][0].update(Name='another-project_data'),
+            'writable credential': lambda c: next(m for m in c[1]['Mounts'] if m['Destination'].startswith('/run/secrets/')).update(RW=True),
+            'foreign config file': lambda c: next(m for m in c[2]['Mounts'] if m['Type']=='bind').update(Source='/another/Caddyfile'),
+            'unbounded tmpfs': lambda c: c[0]['HostConfig']['Tmpfs'].update({'/tmp':'size=9g'}),
+            'host IPC': lambda c: c[0]['HostConfig'].update(IpcMode='host'),
+        }
+        for name, mutate in mutations.items():
+            containers = self.inventory(); mutate(containers)
+            with self.subTest(name=name), self.assertRaises(runtime.operator.Refused):
+                self.inspect(containers)
+
+    def test_same_named_foreign_resources_or_public_data_network_never_pass(self):
+        def corrupt(kind, values):
+            if kind == self.bad_kind:
+                self.bad_mutation(values[0])
+        for kind, mutation in [('volume', lambda v: v['Labels'].update({'com.docker.compose.project':'foreign'})),
+                               ('volume', lambda v: v.update(Options={'device':'/host/data','type':'none','o':'bind'})),
+                               ('network', lambda n: n['Labels'].update({'com.docker.compose.project':'foreign'})),
+                               ('network', lambda n: n.update(Internal=True))]:
+            self.bad_kind, self.bad_mutation = kind, mutation
+            with self.subTest(kind=kind), self.assertRaises(runtime.operator.Refused):
+                self.inspect(self.inventory(), corrupt)
+
+    def test_desktop_file_alias_requires_matching_bytes_and_readonly_mount(self):
+        container = self.inventory()[0]
+        mount = next(m for m in container['Mounts'] if m['Type']=='bind')
+        mount['Source'] = '/run/desktop/mnt/host/wsl/docker-desktop-bind-mounts/Ubuntu-24.04/' + 'a'*64
+        expected = hashlib.sha256((runtime.operator.ROOT/'postgres-init.sh').read_bytes()).hexdigest()
+        for digest in (expected, '0'*64):
+            with mock.patch.object(runtime.operator, 'compose', return_value=subprocess.CompletedProcess([],0,digest+'  file\n','')):
+                if digest == expected:
+                    checked = runtime.verify_mounts(container, 'postgres', 'luojia-b02-12345678')
+                    self.assertNotIn(expected, json.dumps(checked))
+                else:
+                    with self.assertRaises(runtime.operator.Refused):
+                        runtime.verify_mounts(container, 'postgres', 'luojia-b02-12345678')
 
     def test_effective_port_or_resource_drift_cannot_be_hidden_by_valid_compose(self):
         mutations = {

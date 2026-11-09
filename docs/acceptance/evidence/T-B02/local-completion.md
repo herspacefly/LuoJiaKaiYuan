@@ -1,27 +1,25 @@
-# B02 本机完成情况
+# B02 完成与验收范围
 
-2026-11-09（Asia/Shanghai），Engine29.9.2 / Compose5.6.1，任务分支 `codex/T-B02-qwqwq397-controlled-platform`，Draft [PR #15](https://github.com/herspacefly/LuoJiaKaiYuan/pull/15)。已完成当前机器、现有访问权限和可取得上游材料下的 B02 实现与验证；整个任务未标 Done。这里不承接 B03/B04/C02/C07/B08 等后续功能。
+2026-11-09，Asia/Shanghai。B02 受控本机核心平台已按原任务判据完成；本轮在 PR #15 最新贡献上独立复跑，并修复实际运行挂载/卷/网络归属检查的缺覆盖。版本/范围决定见 [ADR-0003](../../../decisions/0003-b02-controlled-baseline.md)，实际代码 SHA 与 PR 状态见[交接](../../../planning/ai-handoffs/T-B02/handoff.json)。
 
-| B02 本机工作 | 实际结果与证据 |
+| 原任务判据 | 本轮证据 |
 | --- | --- |
-| 官方镜像锁、独立秘密/业务角色/卷、资源与关闭入口 | 三个镜像摘要重查通过；77项单元/协议替身通过，见 images.json / checks.json |
-| HTTPS/URL/健康、数据库不可公开访问、实际容器参数 | PASS；唯一回环127.0.0.1:8443，见 runtime.json / deployment.json |
-| 停启及重建持久化 | stop/up实测记录保留；本轮重新执行down/up后临时DB行/卷文件保留并清理成功，见 lifecycle-commands.json / runtime.json |
-| 原生账号、C/D身份和连接材料 | 运维账号+两个非管理员受限测试账号；C/D仅read:user Token；匿名/错误Token401、正确身份200；重建后ID/凭据字节不变且Token仍有效，见 onboarding.json |
-| 原生登录/退出 | 精确同源登录；错误密码不建立会话；跨站登录/退出403；正确用户页面；退出后旧Cookie重放失效，见 session.json。使用真实HTTP客户端，未运行人工浏览器验收 |
-| SSH传输/鉴权 | 相同锁定镜像、独立临时实例：正确密钥/用户成功且无shell，错误客户端密钥拒绝，错误服务端公钥拒绝；临时项目清理通过，见 ssh.json。主实例SSH仍关闭 |
-| 本机可取得的供应链材料 | 780条组件记录：Gitea457/PG144/Caddy179；332个唯一Go模块均取得经h1绑定的许可材料；Gitea内嵌410节notice，见 supply-chain.json |
-| 上游SBOM/Provenance | PG/Caddy已从锁定index读取并核对descriptor/blob/statement subject；SPDX包条目分别204/188。Gitea查询未返回发布者SBOM，保留本机清单；摘要绑定不代表可信签名 |
-| 可验证的发布归档签名 | Caddy Sigstore指定发布者/issuer/透明日志验证通过，部署二进制一致，错误身份与篡改被明确拒绝，见 caddy-signature.json。仅覆盖应用二进制 |
+| A05 前置与来源 | A05 #11 已合入；沿用已接收 A03/B01 候选，没有把旧运行记录冒充本次结果 |
+| Compose/版本摘要/配置正确 | 三个官方 tag/index/amd64 摘要重查 PASS；Compose 静态和 81 项单元/协议替身 PASS |
+| 独立凭据、DB、卷与最小权限 | 实际角色非超级用户；跨库/错误密码取得真实 PG 拒绝诊断；新增实际 mount 类型/来源/RW、卷/网络 owner、network Internal 和 tmpfs/namespace 校验；runtime.json |
+| 真实健康、HTTPS 与 URL | 三服务 healthy；受信 CA/主机名验证成功，错误 CA 必须明确证书拒绝；未知写路径403；runtime.json |
+| SSH 传输与鉴权 | 独立临时 Gitea/PG：正确用户密钥成功且无 shell、错误客户端密钥/服务端公钥拒绝；自有临时项目清理 PASS；ssh.json |
+| USR-01 账号登录/退出 | 非管理员账号真实登录；错误密码与跨站请求拒绝；原生退出后旧 Cookie 重放失效；session.json |
+| 实际停止/启动和故障拒绝 | stop退出0、停止时verify必须非零、up和恢复verify退出0；lifecycle-commands.json |
+| 重启/重建数据保留 | 实际 down/up 后随机 DB 行/卷文件保留并清理；账号ID/Token仍有效、私有凭据与journal字节不变；runtime.json / identity-persistence.json |
+| C/D 接入准备 | 固定URL、CA指纹、两个非管理员 read:user 身份包、内部 integration DB 角色与秘密注入位置；onboarding.json / onboarding.md |
+| 供应链审核 | 固定镜像和既有组件/许可/SBOM材料已核对；本轮 Caddy 发布归档验签/部署二进制匹配及反例 PASS。完整 OCI 签名仍未知，未改为PASS |
+| 非作者复核与交付 | 独立 AI 技术审阅发现的 mount 缺口已先复现失败再修复；技术评审通过记录在review.md。用户明确授权自主合并/任务清理；没有冒签人类C/D |
 
-## 真正剩余条件及接续方式
+## 保留的真实限制
 
-1. **完整 OCI 镜像可信发布者链未建立。** 已查官方锁定index/platform的referrers和传统cosign签名tag；PG/Caddy返回空列表/404，Gitea相关HTTP查询403，不能据此断言所有签名不存在。Docker当前CLI无`docker trust`，上游亦在退役DCT。需要可绑定三个固定OCI摘要的上游签名、可信身份/公钥或bundle；取得材料后仍可在本机继续验签，无须升级Docker来代替它。见 signature-investigation.json；不能自行签名充当原发布者签名。
-2. **正式核心采用、供应链完整性/许可独立复核及非作者领域意见。** 已准备组件版本、许可原文哈希、SBOM及来源收据供审查；仍需对手工vendored文件/构建资产/文件级义务、Gitea缺少发布者SBOM等差异作判断。A协调采用结论，C/D核对接入/安全，不由实施AI代签。若审查发现代码缺陷，仍由任务AI修复，不能将“待评审”解释为拒绝后续修复。
-3. **真实第二端/获准网络尚无。** 当前仅本机回环实例；已给出地址、CA指纹、角色、只读身份接口、内部业务库、秘密注入与隧道模板。需要真实第二台客户端和获准的主机/网络后才能验跨机，不能用本机HTTP测试冒充。无需现在开放公网、防火墙或分发管理员材料。
+B02 的本机接口/开发复现与本任务验收就绪；跨机第二端仍 NOT_RUN。主实例 SSH 与仓库写入保持关闭，SSH报告不代表clone/push。完整 OCI 发布者身份、Gitea上游SBOM缺口、文件级许可/生产供应链审核未被本次结项转换为通过。原有 supply-chain.json 的采集PASS/正式供应链审核BLOCKED仍保持，见ADR中的受控使用判断。
 
-## 与后续任务的边界
+B03仓库协作/角色ACL、C02完整API/撤权、B04独立执行、C07/B08接收与最终ref、生产部署/公开TLS、CI/扫描/模型、一致备份/空白恢复与升级回退仍由对应后续任务交付。没有运行用户仓库代码或向模型外发源码。
 
-B03继续仓库clone/push、协作和角色ACL演示；C02继续分页/撤销/越权等Token/API验收；B04提供独立执行节点，C07/B08验证接收与最终ref。它们是实际开发/集成工作，不全是“别人点验收”。B02不以这些后续任务全部完成作为本机传输/身份准备的前置，也不提前开放正式写入口。
-
-OAuth/Webhook配置依赖对应接口/回调需求；Runner、扫描、模型、生产TLS、一致备份/空白恢复、升级回退本轮未部署或验收。主平台保留healthy，访问与账号使用见 [onboarding](../../../../infra/platform/onboarding.md)。原D03工作副本已有workflow改动未改动。
+三服务最终保留在当前主工作副本的私有配置与任务专属卷中。访问方式及凭据位置见 [onboarding](../../../../infra/platform/onboarding.md)，平台数据/密钥不随 Git 清理删除。合并与精确清理结果另在 PROGRESS/closeout 中记录，不把计划写成已执行。

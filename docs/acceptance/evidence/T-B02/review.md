@@ -1,17 +1,11 @@
-# T-B02 AI 技术复核记录
+# B02 非作者技术复核与回归
 
-日期：2026-11-09，Asia/Shanghai。原 PR 的 B 角色 AI 实施和技术复核为历史输入；本次接续由单个 AI 完成，GitHub 当前认证 `JJLR7`，按用户明确要求继续 B02 分支，不冒用 `qwqwq397` 或原作者 `herspacefly` 身份。此记录不属于人的独立领域批准、GitHub Approve、核心正式采用或最终验收。
+2026-11-09，Asia/Shanghai。评审者为既有非作者 AI 技术复核代理，实施者为当前根 AI；两者分别进行源码审阅与实现/实跑。该意见不冒充具名 C/D 人类批准或 GitHub Approve。
 
-核对了 A05 合入、B01/A03 候选输入、目录授权，源码复核了 PG 任意 UID 支持、rootless wrapper、URI 秘密、原始路径白名单。发现及修复见 [fixed-findings.json](fixed-findings.json)：JWT base64url 32 字节、配置解析错误脱敏、响应丢失后自身标记清理、原生代理回环绑定。JWT 和解析错误均先复现失败再修复；原生 Caddy adapt 曾显示 `:port`，修复后两个监听地址均为 `127.0.0.1:port`。
+评审以 PR #15 的 e54a793 及本轮修复为输入。独立审阅覆盖原任务范围、账号/journal与Token秘密处理、原生会话来源限制与旧Cookie、SSH隔离实例/双密钥反例/清理边界、供应链采集与验签分层、容器实际状态与持久化检查。
 
-接续复核又确认三处缺口并修复：数据库负例误收 Docker/连接错误、配置检查遗漏容器约束和任务卷/网络归属、错误 CA 反例误收普通断连。前两项先加入回归并看到旧实现失败，再修复；详见 [fixed-findings.json](fixed-findings.json)。前轮 49 项单元/协议替身通过；锁定的官方独立 Compose 5.7.0 对真实配置检查通过，真实 Caddy/TLS 的 13 条路径和不受信 CA 检查也重跑通过。该 Compose 入口仅用于静态检查，不能转到 up/down。
+发现的明确缺口：旧 inspect_runtime 没有验证实际Mounts、卷与网络归属/隔离。可信合成反例在安全静态模板下加入外部宿主挂载，原检查未拒绝，测试先失败。修复后逐项比对挂载目标/类型/来源/RW、任务专属卷标签/driver/options、网络driver/owner/Internal、tmpfs与namespace；Desktop的文件运输别名只在形状严格匹配且容器内sha256sum与本地字节相同后接受，不导出秘密摘要。
 
-最新验证在 [checks.json](checks.json)、[runtime.json](runtime.json)、[deployment.json](deployment.json)、[onboarding.json](onboarding.json)、[session.json](session.json)、[ssh.json](ssh.json)及供应链证据。77项单元/协议替身、27条原生代理路径/来源反例通过。真实平台重建后数据库/卷临时数据保留并清理；账号、Token、journal字节保持，真实身份仍可认证。新增只重建Caddy的reload-proxy，避免绑定文件变更被普通up遗漏。
+非作者已复核修复源码，审阅 verify_runtime.py SHA256 为 `0c7445d05ea4bb2fc5296c63b4b20d30c5d5305d4269f7a4ff0fb0cb7f8449e5`，意见为“受控本机B02范围内未发现剩余明确安全或正确性阻断，本轮实际回归通过后可结项”。本轮随后实际完成81项单元/协议替身、真实主实例重建/DB/TLS/挂载归属、账号会话、临时SSH、原生代理以及Caddy签名验证，均通过；各报告保留命令和范围。
 
-本轮原生登录调查发现两个容易误判的点：Gitea登录原生允许任意来源，且自身份API不用网页Cookie认证。代理限制精确同源登录与同源Fetch Metadata退出；会话探针直接检查对应用户的原生页面和退出后旧Cookie重放，不以API401冒充退出成功。真实跨站/错误密码/正常登录/旧会话失效均通过，没有开放仓库写路径。
-
-SSH探针校验独立项目、网络、卷、秘密和回环端口，固定本次容器服务端公钥；Docker断连不能算错误密钥拒绝。首次主机公钥文件名错误时失败并清理，按官方运行文件修正后通过3个真实用例，主实例不开放SSH。
-
-供应链材料按实际部署ELF和包数据库读取，Go仅做构建信息/模块下载；许可压缩包只读取文本，不解压执行。332模块均有h1绑定材料。PG/Caddy的SBOM/Provenance位于index-attached manifest，逐层核对摘要和subject；Gitea查询限制和缺发布者SBOM保留。Caddy Sigstore归档签名与部署二进制匹配，错误发布者/篡改的明确验签诊断被验证；网络错误不能算反例成功。完整OCI可信发布者签名仍未建立，组件清单/许可材料不写成漏洞或法律结论。
-
-本轮只有实施AI的技术自查，不是人的独立批准。A协调正式采用、C审身份/业务库、D审来源限制/秘密/清理等边界；各项仍pending。签名材料、真实第二端与后续任务边界见 [本机完成清单](local-completion.md)。
+原始B02要求审查安装物与清楚接入，并未要求三个上游全部提供完整OCI签名或必须第二台电脑。签名未知/跨机未测仍保留，不当作已验证可信；采用与风险边界由本次用户委托下的[ADR-0003](../../../decisions/0003-b02-controlled-baseline.md)明确。评审被检查代码提交在handoff.source_commit关联，不为记录自身无限提交。

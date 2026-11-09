@@ -1,31 +1,19 @@
 {
-  "kind": "scoped_B02_documents_and_handoff",
-  "checked_at": "2026-11-08T17:12:29.961395+00:00",
-  "source_commit": "ed9185bc1f284874f89a4ab823ea9c2238f55d47",
-  "base_commit": "fda98fab2c9e5d2079cd425c65bc5635c7749e4b",
   "result": "PASS",
-  "markdown_files": 10,
-  "relative_file_links": 85,
-  "checks": [
-    "owned Markdown formatting and relative file targets",
-    "handoff validated with repository JSON Schema",
-    "all declared artifact/evidence files exist",
-    "coordination.patch applies to current merged base without mutating A files"
-  ],
-  "input_sha256": {
-    "infra/platform/README.md": "943542d3e2bc3f4a414a692fc53a25318d6b3f7b62ce060410812564bba0d779",
-    "infra/platform/onboarding.md": "c77855a4fbca0af798e22d47227a9c2f61c4050f641e37365d2b8c15db6031a2",
-    "infra/README.md": "058845c8d23b776e953d3cd0fc465aa93ade9740fb15964ec1e47f06483707b0",
-    "docs/onboarding/development.md": "2c786d9460f7b1c00f39d403d9a2975d0c1308fd4b2ff9066c7ecb5805aba190",
-    "docs/acceptance/evidence/T-B02/README.md": "dd49350309b14b6a19f5320cc7ad6d8e3fbcf6447ae3188df8d6d0ee7dc48b7b",
-    "docs/acceptance/evidence/T-B02/docker-version-assessment.md": "c907ca52b890ae23b865d9505c4b8e88c49bd7c60ec0a68c5e57000f02de6e83",
-    "docs/acceptance/evidence/T-B02/review.md": "d5ec6674d10e257c75e0dc7c273ab268db780f26fb213eaeb92c0d114c308dce",
-    "docs/acceptance/evidence/T-B02/local-completion.md": "03143e2858de29ffca095f77217d4b3cb2ebb87f4b91c9ddf858a8e25563f804",
-    "docs/planning/ai-handoffs/T-B02/PROGRESS.md": "8a97b6eed6669b8c4ee86ebb32122595ffe064c6bd6496b49861e6ebd557d7d2",
-    "docs/planning/ai-handoffs/T-B02/BLOCKED.md": "e303fe6b00054a1b937e9c732e6fc80b0a5046ca0897de62fe08536b0fc109d8"
+  "tasks": 37,
+  "matrix": 123,
+  "relative_file_links": 1139,
+  "security_mappings": 24,
+  "person_days": {
+    "A": 6.5,
+    "B": 12.5,
+    "C": 14.5,
+    "D": 16.5
   },
-  "limitations": [
-    "Only B02-owned documentation inspected; no broad crawl of ignored caches/secrets or unrelated fixture payloads",
-    "No anchor/rendering/browser or independent human acceptance"
-  ]
+  "p1_days": {
+    "D": 2.5,
+    "C": 1.0
+  },
+  "negative_cases_rejected": 4,
+  "limitations": "File targets only; anchors/rendering/UI and runtime behavior are not verified."
 }

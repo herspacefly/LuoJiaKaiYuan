@@ -1,6 +1,6 @@
 {
   "kind": "caddy_release_binary_signature",
-  "checked_at": "2026-11-08T17:02:36.283989+00:00",
+  "checked_at": "2026-11-09T02:08:14.900337+00:00",
   "result": "PASS",
   "expected_identity": "https://github.com/caddyserver/caddy/.github/workflows/release.yml@refs/tags/v2.11.9",
   "expected_oidc_issuer": "https://token.actions.githubusercontent.com",

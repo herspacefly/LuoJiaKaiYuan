@@ -31,7 +31,7 @@
 
 | ID / 复选 | 角色/估计 | 验收前置 | 文件/交付物 | 完成与验收条件 | 当前状态 |
 | --- | --- | --- | --- | --- | --- |
-| [ ] T-B02 核心开发部署（P0） | B / 2 | T-A05 | infra/platform、onboarding、版本表 | Gitea/PG/代理可启动停止；独立凭据/卷，TLS/SSH/URL 正确；OPS-02、USR-01 | Planned · [AI 提示词](ai-prompts/b.md#t-b02) |
+| [x] T-B02 核心开发部署（P0） | B / 2 | T-A05 | infra/platform、onboarding、版本表 | Gitea/PG/代理可启动停止；独立凭据/卷，TLS/SSH/URL 正确；OPS-02、USR-01 | Done（受控本机）：真实启停/TLS/SSH鉴权/账号会话/持久化与非作者AI技术复核通过；用户授权合并，后续生产/写入口另验 · [交接](ai-handoffs/T-B02/handoff.json) · [AI 提示词](ai-prompts/b.md#t-b02) |
 | [ ] T-B04 执行区资源与隔离方案（P0） | B / 1 | T-A05、T-B02 | infra/runner、infra/scanner 配置与网络/销毁说明 | 独立 VM/节点；AC-ISO 基础网络/挂载/资源/销毁探针通过，B 执行、D 复核；未通过不得启动 CI/扫描；完整 job 回归另由 D04 执行 | Planned，W2 先完成基础隔离 · [AI 提示词](ai-prompts/b.md#t-b04) |
 | [ ] T-B03 核心协作和权限演示（P0） | B / 1.5 | T-B02 | 平台设置说明、验收证据 | REP-01/02/03/05/06/07/16、ORG-01/02、PR-01/02/03/04/06、ISS-01/02/03；AC-CORE/AUTH 核心分项，最终合并安全待 C08 复验 | Planned · [AI 提示词](ai-prompts/b.md#t-b03) |
 | [ ] T-C02 REST/Token 真实探针（P0） | C / 1 | T-B02、T-C01 | integration 中受审探针、tests/integration | USR-03、API-01/07；分页、scope、撤销、越权、上游不可用；AC-API | Planned · [AI 提示词](ai-prompts/c.md#t-c02) |

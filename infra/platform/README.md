@@ -1,6 +1,6 @@
 # T-B02 受控核心平台
 
-本目录提供 Gitea、PostgreSQL、Caddy 的受控核心平台。**2026-11-09 已在现有 Docker Engine 29.9.2 / Compose 5.6.1 上真实部署，三个服务健康，维护入口为 `https://localhost:8443/`。** HTTPS、业务库登录/越权拒绝、停止启动及 down/up 临时数据保留均已通过，见[运行证据](../../docs/acceptance/evidence/T-B02/runtime.json)。原生登录/退出、账号/只读 Token 和隔离临时实例 SSH 鉴权已验证；主实例 SSH 和仓库写入口保持关闭。正式采用、完整 OCI 镜像签名及依赖完整性/许可独立复核仍未完成，不把本地维护部署记为整个 T-B02 验收 Done。
+本目录提供 Gitea、PostgreSQL、Caddy 的受控核心平台。**2026-11-09 已在 Docker Desktop4.98.0 / Engine29.9.2 / Compose5.6.1 上重新部署验证，三个服务健康，维护入口为 `https://localhost:8443/`。** HTTPS、业务库登录/越权拒绝、停止启动及 down/up 临时数据保留均已通过，见[运行证据](../../docs/acceptance/evidence/T-B02/runtime.json)。原生登录/退出、账号/只读 Token 和隔离临时实例 SSH 鉴权已验证；主实例 SSH 和仓库写入口保持关闭。B02原任务范围已完成，受控基线及保留风险见[ADR-0003](../../docs/decisions/0003-b02-controlled-baseline.md)。非作者AI已完成平台/安全技术复核；完整OCI发布者链、生产依赖/许可审核和跨机仍未通过，不冒签C/D人类意见。
 
 ## 文件与工具
 
@@ -29,7 +29,7 @@
 | `postgres` | `docker.io/library/postgres:17.11-bookworm` | UID/GID 1000；PGDATA 子目录 `pgdata` |
 | `caddy` | `docker.io/library/caddy:2.11.9` | 默认镜像用户、删除全部 capabilities；连接 `ingress`、`edge` |
 
-启动使用 [锁文件](images.lock.json)的 `linux/amd64` digest。[本次查询](../../docs/acceptance/evidence/T-B02/images.json)仅证明官方 tag/index/amd64 描述符匹配，不能证明签名可信、SBOM/完整依赖许可已审或无漏洞；正式核心采用仍 pending。配置依据：[Gitea rootless](https://docs.gitea.com/installation/install-with-docker-rootless/)、[Gitea 配置](https://docs.gitea.com/administration/config-cheat-sheet/)、[PostgreSQL 官方镜像](https://hub.docker.com/_/postgres)、[Caddy 匹配规则](https://caddyserver.com/docs/caddyfile/matchers)。
+启动使用 [锁文件](images.lock.json)的 `linux/amd64` digest。[本次查询](../../docs/acceptance/evidence/T-B02/images.json)仅证明官方 tag/index/amd64 描述符匹配，不能证明签名可信、SBOM/完整依赖许可已审或无漏洞；本机三组件采用范围见 ADR-0003，其他组件与生产采用未冻结。配置依据：[Gitea rootless](https://docs.gitea.com/installation/install-with-docker-rootless/)、[Gitea 配置](https://docs.gitea.com/administration/config-cheat-sheet/)、[PostgreSQL 官方镜像](https://hub.docker.com/_/postgres)、[Caddy 匹配规则](https://caddyserver.com/docs/caddyfile/matchers)。
 
 Compose 限制 Gitea 2 CPU/2 GiB、PG 1 CPU/1 GiB、Caddy 0.5 CPU/256 MiB，另有限进程数、临时目录和日志轮转；这是维护测试配置，未压测。完整平台预算仍为 [B01 的 4 vCPU/8 GiB/160 GiB](../../docs/architecture/system.md)，执行节点另算。本目录不部署 Runner、扫描或集成服务，不证明磁盘硬配额和独立执行隔离。启动前核实 Docker 数据盘真实余量及端口归属。
 
@@ -101,7 +101,7 @@ python3 infra/platform/manage.py down
 
 Caddy 使用持久化的内部开发 CA。`export-ca` 仅将公开根证书导出到 `.local/ca.crt`，不安装系统信任、不导出私钥。`verify` 使用该 CA 验证证书链/主机名和真实 Gitea 版本，并检查不信任 CA 时失败，不用 `-k`。浏览器信任方式由操作者明确选择；当前没有公共域名/公网证书或生产 TLS 验收。
 
-`verify_runtime.py` 仅在本项目维护测试实例运行：检查 HTTPS/版本/关闭入口，测试两业务角色登录和跨库/错误密码拒绝，创建随机 `b02_...` 临时表及 Gitea 卷文件，执行 `down/up` 后核对保留，最后仅清理自身标记。数据库反例必须取得 psql 连接失败退出码及匹配目标库/账号的 PostgreSQL 拒绝诊断，之后复验业务登录；Docker 断连、缺命令和其他连接故障不算拒绝通过。错误 CA 反例也必须取得证书验证错误，普通断连不算通过。前置不可用记 `BLOCKED`，进入验证后失败记 `FAIL`，清理残留始终非零报告。它会短暂中断本实例，已有联调使用者时先协调。它不创建真实仓库、不执行上传代码，只验证临时 DB 数据及 Gitea 文件持久化，不是账号/仓库全流程或 B06 空白恢复。本轮真实结果为 `PASS`；探针同时读取实际 Engine 容器配置，检查镜像、健康、权限、CPU/内存/PID 限额、网络及回环端口，避免将仅配置存在当作生效。
+`verify_runtime.py` 仅在本项目维护测试实例运行：检查 HTTPS/版本/关闭入口，测试两业务角色登录和跨库/错误密码拒绝，创建随机 `b02_...` 临时表及 Gitea 卷文件，执行 `down/up` 后核对保留，最后仅清理自身标记。数据库反例必须取得 psql 连接失败退出码及匹配目标库/账号的 PostgreSQL 拒绝诊断，之后复验业务登录；Docker 断连、缺命令和其他连接故障不算拒绝通过。错误 CA 反例也必须取得证书验证错误，普通断连不算通过。前置不可用记 `BLOCKED`，进入验证后失败记 `FAIL`，清理残留始终非零报告。它会短暂中断本实例，已有联调使用者时先协调。它不创建真实仓库、不执行上传代码，只验证临时 DB 数据及 Gitea 文件持久化，不是账号/仓库全流程或 B06 空白恢复。本轮真实结果为 `PASS`；探针同时读取实际 Engine 容器配置，检查镜像、健康、权限、CPU/内存/PID 限额、网络及回环端口，并核对实际挂载/卷和网络owner/Internal/tmpfs/namespace，避免将仅配置存在当作生效。
 
 ## 维护白名单与 C/D 对接
 
@@ -122,7 +122,7 @@ python3 infra/platform/verify_caddy_release.py --install-tool --report docs/acce
 
 Go 仅用于已部署 ELF 的构建元数据及公开模块下载，Cosign 用于 Caddy 官方归档签名；均锁定官方工具摘要，安装在忽略目录，不构建或运行模块源码。公开模块经 sum.golang.org 和二进制内记录的 h1 双重校验，仅从压缩包读取许可。模块缓存可能占用数 GiB，不随提交分发。模块下载失败或许可缺失使采集命令非零；签名脚本要求指定发布者、OIDC issuer、透明日志，错误发布者及篡改反例必须取得明确验签拒绝，断网不能当反例通过。
 
-本轮采集 Gitea457、PostgreSQL144、Caddy179条组件，332个唯一 Go 模块许可材料无遗漏；PG/Caddy 从锁定 index 读取的 SPDX SBOM/Provenance 已核对各层 digest 及 subject。它们尚未证明发布者签名或完整文件级许可义务。Gitea 发布者 SBOM 未返回；有本机包/Go/内嵌前端清单。完整 OCI 镜像可信发布者签名未建立，不能用应用二进制签名、官方域名或摘要匹配替代。采集 `collection_result=PASS` 与正式 `acceptance_result=BLOCKED` 分开记录；[本机完成清单](../../docs/acceptance/evidence/T-B02/local-completion.md)列明剩余条件。
+本轮采集 Gitea457、PostgreSQL144、Caddy179条组件，332个唯一 Go 模块许可材料无遗漏；PG/Caddy 从锁定 index 读取的 SPDX SBOM/Provenance 已核对各层 digest 及 subject。它们尚未证明发布者签名或完整文件级许可义务。Gitea 发布者 SBOM 未返回；有本机包/Go/内嵌前端清单。完整 OCI 镜像可信发布者签名未建立，不能用应用二进制签名、官方域名或摘要匹配替代。采集 `collection_result=PASS` 与完整供应链 `acceptance_result=BLOCKED` 保持分开；B02本机范围的采用与结项不把后者改为PASS；[本机完成清单](../../docs/acceptance/evidence/T-B02/local-completion.md)列明剩余条件。
 
 ## 数据、故障和后续维护
 

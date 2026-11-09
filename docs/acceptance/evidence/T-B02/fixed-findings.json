@@ -75,6 +75,12 @@
       "finding": "Collector exception could leave stale previous PASS report on disk",
       "fix": "Write sanitized FAIL/BLOCKED receipt on exception and return nonzero",
       "result": "Regression proves stale PASS overwritten and synthetic secret excluded"
+    },
+    {
+      "finding": "effective_runtime ignored actual host binds, volume labels/driver options and network owner/Internal attributes",
+      "red": "Foreign host mount under a safe static model was not rejected; regression failed before fix",
+      "fix": "Exact runtime mount source/type/destination/RW plus owned volume/network labels and driver/Internal, bounded tmpfs and namespace validation; Desktop aliases require matching bytes",
+      "result": "fixed; 81 local tests and real reconstructed platform check PASS"
     }
   ],
   "limits": "Synthetic failures contain no real credentials. These findings do not establish deployment or independent review acceptance."

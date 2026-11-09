@@ -1,6 +1,6 @@
 # 新成员开发环境指南
 
-2026-11-09：B02 的 [Gitea/PG/Caddy 受控核心平台](../../infra/platform/README.md)已在本机 Engine29.9.2 / Compose5.6.1 运行。HTTPS、数据库隔离、停止/重建持久化、原生登录/退出、本机 C/D 只读身份以及临时实例 SSH 鉴权均有真实证据。正式平台 SSH/仓库写入口继续关闭；完整 OCI 签名/依赖审核、正式采用、独立领域评审及跨机联调尚未完成。
+2026-11-09：B02 的 [Gitea/PG/Caddy 受控核心平台](../../infra/platform/README.md)已在本机 Engine29.9.2 / Compose5.6.1 运行。HTTPS、数据库隔离、停止/重建持久化、原生登录/退出、本机 C/D 只读身份以及临时实例 SSH 鉴权均有真实证据。B02受控本机范围已通过实际回归与非作者AI技术复核，采用决定见[ADR-0003](../decisions/0003-b02-controlled-baseline.md)。主实例SSH/仓库写入口继续关闭；完整OCI发布者链、生产审核与跨机联调仍未通过，不扩大结论。
 
 ## 第一次加入
 

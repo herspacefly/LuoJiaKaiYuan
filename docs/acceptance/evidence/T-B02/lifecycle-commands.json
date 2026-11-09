@@ -1,6 +1,5 @@
 {
-  "kind": "real_controlled_lifecycle",
-  "checked_at": "2026-11-08T15:30:51.118472+00:00",
+  "kind": "actual_owned_service_lifecycle",
   "result": "PASS",
   "checks": [
     {
@@ -14,24 +13,6 @@
       "result": "PASS",
       "stdout": "PASS: compose stop\n",
       "stderr": ""
-    },
-    {
-      "step": "actual owned containers stopped",
-      "result": "PASS",
-      "services": [
-        {
-          "Service": "caddy",
-          "State": "exited"
-        },
-        {
-          "Service": "gitea",
-          "State": "exited"
-        },
-        {
-          "Service": "postgres",
-          "State": "exited"
-        }
-      ]
     },
     {
       "command": [
@@ -70,10 +51,5 @@
       "stderr": ""
     }
   ],
-  "limits": [
-    "Only this task-owned three-service project",
-    "down/up persistence separately tested in runtime.json",
-    "No volumes removed; no backup/blank-restore acceptance",
-    "Stopped HTTPS verification is an intentionally failing negative check"
-  ]
+  "limits": "Stops only this project; volumes preserved. Stopped verify must fail rather than report stale health."
 }

@@ -3,6 +3,8 @@
 import json
 import argparse
 import secrets
+import hashlib
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -39,6 +41,97 @@ def require_db_denial(result, diagnostic):
         raise operator.Refused('expected PostgreSQL denial not established (raw output withheld)')
 
 
+
+def expected_mounts(service, project):
+    """Exact persistent/config/secret mounts for the closed maintenance profile."""
+    volume_targets = {
+        'postgres': {'postgres_data': '/var/lib/postgresql/data'},
+        'gitea': {'gitea_data': '/var/lib/gitea', 'gitea_config': '/etc/gitea'},
+        'caddy': {'caddy_data': '/data', 'caddy_config': '/config'},
+    }
+    mounts = {target: {'type': 'volume', 'name': project + '_' + name, 'rw': True}
+              for name, target in volume_targets[service].items()}
+    bindings = {'postgres': {'/docker-entrypoint-initdb.d/10-luojia.sh': operator.ROOT / 'postgres-init.sh'},
+                'gitea': {'/etc/gitea/app.ini': operator.LOCAL / 'app.ini'},
+                'caddy': {'/etc/caddy/Caddyfile': operator.ROOT / 'Caddyfile'}}[service]
+    secret_names = {'postgres': ('postgres_admin_password', 'gitea_db_password', 'integration_db_password'),
+                    'gitea': ('gitea_secret_key', 'gitea_internal_token', 'oauth2_jwt_secret'), 'caddy': ()}[service]
+    bindings.update({'/run/secrets/' + name: operator.LOCAL / 'secrets' / name for name in secret_names})
+    mounts.update({target: {'type': 'bind', 'source': str(source.resolve()), 'rw': False}
+                   for target, source in bindings.items()})
+    return mounts
+
+
+def verify_owned_resources(project):
+    volume_names = {project + '_' + name: name for name in
+                    ('postgres_data', 'gitea_data', 'gitea_config', 'caddy_data', 'caddy_config')}
+    result = operator.run(['docker', 'volume', 'inspect', *volume_names])
+    if result.returncode:
+        raise operator.Refused('cannot verify effective persistent volume ownership')
+    volumes = json.loads(result.stdout)
+    if len(volumes) != len(volume_names) or {item['Name'] for item in volumes} != set(volume_names):
+        raise operator.Refused('persistent volume inventory incomplete or duplicated')
+    for volume in volumes:
+        labels = volume.get('Labels') or {}
+        if (labels.get('com.docker.compose.project') != project
+                or labels.get('com.docker.compose.volume') != volume_names[volume['Name']]
+                or volume.get('Driver') != 'local' or volume.get('Options')):
+            raise operator.Refused('persistent volume belongs to another project or uses host driver options')
+    network_names = {project + '_' + name: name for name in ('ingress', 'edge', 'data')}
+    result = operator.run(['docker', 'network', 'inspect', *network_names])
+    if result.returncode:
+        raise operator.Refused('cannot verify effective network ownership')
+    networks = json.loads(result.stdout)
+    if len(networks) != len(network_names) or {item['Name'] for item in networks} != set(network_names):
+        raise operator.Refused('network inventory incomplete or duplicated')
+    for network in networks:
+        name = network_names[network['Name']]
+        labels = network.get('Labels') or {}
+        if (labels.get('com.docker.compose.project') != project
+                or labels.get('com.docker.compose.network') != name or network.get('Driver') != 'bridge'
+                or network.get('Internal') is not (name != 'ingress')):
+            raise operator.Refused('effective network ownership or isolation differs from the closed profile')
+
+
+def verify_mounts(container, service, project):
+    expected = expected_mounts(service, project)
+    mounts = container.get('Mounts', [])
+    if len(mounts) != len(expected) or {item['Destination'] for item in mounts} != set(expected):
+        raise operator.Refused('effective mount destinations incomplete, duplicated or outside the closed profile')
+    summary = []
+    for mount in mounts:
+        target = mount['Destination']
+        wanted = expected[target]
+        if mount.get('Type') != wanted['type'] or mount.get('RW') is not wanted['rw']:
+            raise operator.Refused('effective mount type or write permission changed')
+        item = {'target': target, 'type': wanted['type'], 'read_only': not wanted['rw']}
+        if wanted['type'] == 'volume':
+            if mount.get('Name') != wanted['name'] or mount.get('Driver') != 'local':
+                raise operator.Refused('effective mount uses another persistent volume')
+            item['owned_volume'] = wanted['name']
+        else:
+            source = mount.get('Source', '')
+            if source != wanted['source']:
+                # Desktop can translate a reviewed WSL file bind into a daemon
+                # transport path. Accept only that exact transport format AND
+                # identical mounted bytes; never accept an arbitrary host path.
+                if not re.fullmatch(r'/run/desktop/mnt/host/wsl/docker-desktop-bind-mounts/[^/]+/[0-9a-f]{64}', source):
+                    raise operator.Refused('effective host bind source is outside the reviewed workspace')
+                digest = hashlib.sha256(Path(wanted['source']).read_bytes()).hexdigest()
+                result = operator.compose(['exec', '-T', service, 'sha256sum', '--', target])
+                if result.returncode or result.stdout.split()[:1] != [digest]:
+                    raise operator.Refused('Desktop translated mount does not contain the reviewed configuration bytes')
+                item['source_check'] = 'verified Desktop file transport; digest not exported'
+            else:
+                item['source_check'] = 'exact reviewed workspace file'
+        summary.append(item)
+    expected_tmpfs = {'postgres': {'/tmp': 'size=64m,mode=1777', '/var/run/postgresql': 'size=16m,mode=1777'},
+                      'gitea': {'/tmp': 'size=256m,mode=1777'}, 'caddy': {'/tmp': 'size=32m,mode=1777'}}[service]
+    if container['HostConfig'].get('Tmpfs') != expected_tmpfs:
+        raise operator.Refused('effective temporary mounts differ from bounded profile')
+    return summary
+
+
 def inspect_runtime():
     """Read effective Engine configuration without exporting environment/secrets."""
     project = operator.settings()['COMPOSE_PROJECT_NAME']
@@ -52,7 +145,9 @@ def inspect_runtime():
     summary = {}
     refs = operator.image_refs(operator.load_lock())
     memberships = {'postgres': {'data'}, 'gitea': {'edge', 'data'}, 'caddy': {'ingress', 'edge'}}
-    for container in json.loads(result.stdout):
+    containers = json.loads(result.stdout)
+    verify_owned_resources(project)
+    for container in containers:
         config, host = container['Config'], container['HostConfig']
         labels = config['Labels']
         service = labels.get('com.docker.compose.service')
@@ -70,6 +165,10 @@ def inspect_runtime():
             raise operator.Refused('effective runtime resource limit missing or excessive')
         if service != 'caddy' and config.get('User') != '1000:1000':
             raise operator.Refused('effective service user changed')
+        if (host.get('PidMode') or host.get('UTSMode') or host.get('IpcMode') not in ('private', '')
+                or host.get('Devices') or host.get('VolumesFrom')):
+            raise operator.Refused('effective container shares namespaces, devices or foreign volumes')
+        mounts = verify_mounts(container, service, project)
         networks = container['NetworkSettings']['Networks']
         if set(networks) != {project + '_' + name for name in memberships[service]}:
             raise operator.Refused('effective runtime network membership changed')
@@ -80,7 +179,8 @@ def inspect_runtime():
         summary[service] = {'image': config['Image'], 'health': 'healthy', 'user': config.get('User', ''),
                             'read_only': True, 'cap_drop': host['CapDrop'], 'security_opt': host['SecurityOpt'],
                             'memory_bytes': host['Memory'], 'nano_cpus': host['NanoCpus'], 'pids_limit': host['PidsLimit'],
-                            'networks': sorted(memberships[service]), 'published_ports': published}
+                            'networks': sorted(memberships[service]), 'published_ports': published, 'mounts': mounts,
+                            'owned_volumes_and_networks_verified': True}
     if set(summary) != set(refs):
         raise operator.Refused('runtime service coverage incomplete')
     return summary
@@ -101,7 +201,7 @@ def main(report_path=None):
         operator.verify()
         report['checks'].append('HTTPS version/health, certificate and closed ingress')
         report['effective_runtime'] = inspect_runtime()
-        report['checks'].append('effective Engine image, health, privileges, resource bounds, networks and loopback ports')
+        report['checks'].append('effective Engine image/health/privileges/resources, exact mounts, owned volumes/network isolation and loopback ports')
         roles = db("SELECT rolname || ':' || rolsuper || ':' || rolcreatedb || ':' || rolcreaterole FROM pg_roles WHERE rolname IN ('gitea','integration') ORDER BY rolname;")
         if roles.splitlines() != ['gitea:false:false:false', 'integration:false:false:false']:
             raise operator.Refused('service roles have incorrect privileges')

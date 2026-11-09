@@ -1,6 +1,6 @@
 {
   "kind": "protocol_double",
-  "checked_at": "2026-11-08T17:10:49.972275+00:00",
+  "checked_at": "2026-11-09T02:07:46.471512+00:00",
   "result": "PASS",
   "checks": [
     {
@@ -167,7 +167,7 @@
     },
     {
       "path": "/user/login",
-      "origin": "https://localhost:46443.evil.invalid",
+      "origin": "https://localhost:41639.evil.invalid",
       "actual": 403,
       "expected": 403,
       "result": "PASS"
@@ -195,7 +195,7 @@
     },
     {
       "path": "/user/logout",
-      "origin": "https://localhost:46443.evil.invalid",
+      "origin": "https://localhost:41639.evil.invalid",
       "actual": 403,
       "expected": 403,
       "result": "PASS"

@@ -1,78 +1,16 @@
 {
-  "checked_at": "2026-11-08T15:25:07.660694+00:00",
-  "kind": "controlled_platform_runtime_environment",
-  "client": {
-    "Version": "29.9.2",
-    "ApiVersion": "1.56",
-    "Os": "linux",
-    "Arch": "amd64",
-    "Context": "default"
+  "kind": "current_environment",
+  "checked_at": "2026-11-09T02:12:05.470305+00:00",
+  "tools": {
+    "desktop": "Docker Desktop 4.98.0 (245422)",
+    "engine": "29.9.2",
+    "api": "1.56",
+    "compose": "5.6.1"
   },
-  "server": {
-    "Version": "29.9.2",
-    "ApiVersion": "1.56",
-    "Os": "linux",
-    "Arch": "amd64",
-    "Components": [
-      {
-        "Name": "Engine",
-        "Version": "29.9.2",
-        "Details": {
-          "ApiVersion": "1.56",
-          "Arch": "amd64",
-          "BuildTime": "Tue Oct 20 18:45:02 2026",
-          "Experimental": "false",
-          "GitCommit": "0367cbe",
-          "GoVersion": "go1.26.10",
-          "KernelVersion": "6.18.33.2-microsoft-standard-WSL2",
-          "MinAPIVersion": "1.40",
-          "Module": "github.com/moby/moby/v2",
-          "ModuleVersion": "v2.0.0+unknown",
-          "Os": "linux"
-        }
-      },
-      {
-        "Name": "containerd",
-        "Version": "v2.4.2",
-        "Details": {
-          "GitCommit": "b7a25261e029d68978bbf290df0a62fc819b3c51"
-        }
-      },
-      {
-        "Name": "runc",
-        "Version": "1.5.2",
-        "Details": {
-          "GitCommit": "v1.5.2-0-g29dd3dc2"
-        }
-      },
-      {
-        "Name": "docker-init",
-        "Version": "0.19.0",
-        "Details": {
-          "GitCommit": "de40ad0"
-        }
-      }
-    ]
+  "uid": "1000",
+  "platform": {
+    "os": "linux",
+    "arch": "amd64"
   },
-  "compose": "5.6.1",
-  "runtime": {
-    "MemoryLimit": true,
-    "CpuCfsPeriod": true,
-    "CpuCfsQuota": true,
-    "PidsLimit": true,
-    "CgroupVersion": "2",
-    "SecurityOptions": [
-      "name=seccomp,profile=builtin",
-      "name=cgroupns"
-    ],
-    "NCPU": 16,
-    "MemTotal": 16401461248
-  },
-  "swarm_state": "inactive",
-  "user_authorization": "User explicitly requested continuation on Engine29.9.2 after starting Desktop and Ubuntu WSL integration",
-  "limits": [
-    "No Engine/Desktop settings changed",
-    "No untrusted builds, CI/scanners or production acceptance",
-    "29.9.3 patch recommendation is separate from this controlled maintenance run"
-  ]
+  "limits": "Desktop4.98.0 does not imply Engine29.9.3; Engine29.9.2 remains limited to reviewed closed profile."
 }

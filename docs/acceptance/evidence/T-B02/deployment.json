@@ -1,14 +1,14 @@
 {
-  "checked_at": "2026-11-08T17:07:22.916472+00:00",
-  "kind": "live_deployment_inventory",
+  "kind": "current_effective_deployment",
+  "checked_at": "2026-11-09T02:12:05.470305+00:00",
   "result": "PASS",
-  "url": "https://localhost:8443/",
-  "versions": {
-    "gitea": "gitea version 28.3.0 built with go1.27.3 : bindata, timetzdata,",
-    "postgres": "postgres (PostgreSQL) 17.11 (Debian 17.11-1.pgdg12+2)",
-    "caddy": "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE="
+  "tools": {
+    "desktop": "Docker Desktop 4.98.0 (245422)",
+    "engine": "29.9.2",
+    "api": "1.56",
+    "compose": "5.6.1"
   },
-  "effective_runtime": {
+  "services": {
     "caddy": {
       "image": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
       "health": "healthy",
@@ -34,7 +34,28 @@
             "HostPort": "8443"
           }
         ]
-      }
+      },
+      "mounts": [
+        {
+          "target": "/config",
+          "type": "volume",
+          "read_only": false,
+          "owned_volume": "luojia-b02-98b51eb0_caddy_config"
+        },
+        {
+          "target": "/data",
+          "type": "volume",
+          "read_only": false,
+          "owned_volume": "luojia-b02-98b51eb0_caddy_data"
+        },
+        {
+          "target": "/etc/caddy/Caddyfile",
+          "type": "bind",
+          "read_only": true,
+          "source_check": "exact reviewed workspace file"
+        }
+      ],
+      "owned_volumes_and_networks_verified": true
     },
     "gitea": {
       "image": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
@@ -54,7 +75,46 @@
         "data",
         "edge"
       ],
-      "published_ports": {}
+      "published_ports": {},
+      "mounts": [
+        {
+          "target": "/etc/gitea",
+          "type": "volume",
+          "read_only": false,
+          "owned_volume": "luojia-b02-98b51eb0_gitea_config"
+        },
+        {
+          "target": "/etc/gitea/app.ini",
+          "type": "bind",
+          "read_only": true,
+          "source_check": "exact reviewed workspace file"
+        },
+        {
+          "target": "/run/secrets/gitea_internal_token",
+          "type": "bind",
+          "read_only": true,
+          "source_check": "exact reviewed workspace file"
+        },
+        {
+          "target": "/run/secrets/gitea_secret_key",
+          "type": "bind",
+          "read_only": true,
+          "source_check": "exact reviewed workspace file"
+        },
+        {
+          "target": "/run/secrets/oauth2_jwt_secret",
+          "type": "bind",
+          "read_only": true,
+          "source_check": "exact reviewed workspace file"
+        },
+        {
+          "target": "/var/lib/gitea",
+          "type": "volume",
+          "read_only": false,
+          "owned_volume": "luojia-b02-98b51eb0_gitea_data"
+        }
+      ],
+      "owned_volumes_and_networks_verified": true
     },
     "postgres": {
       "image": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
@@ -73,39 +133,41 @@
       "networks": [
         "data"
       ],
-      "published_ports": {}
+      "published_ports": {},
+      "mounts": [
+        {
+          "target": "/docker-entrypoint-initdb.d/10-luojia.sh",
+          "type": "bind",
+          "read_only": true,
+          "source_check": "verified Desktop file transport; digest not exported"
+        },
+        {
+          "target": "/run/secrets/gitea_db_password",
+          "type": "bind",
+          "read_only": true,
+          "source_check": "exact reviewed workspace file"
+        },
+        {
+          "target": "/run/secrets/integration_db_password",
+          "type": "bind",
+          "read_only": true,
+          "source_check": "exact reviewed workspace file"
+        },
+        {
+          "target": "/run/secrets/postgres_admin_password",
+          "type": "bind",
+          "read_only": true,
+          "source_check": "exact reviewed workspace file"
+        },
+        {
+          "target": "/var/lib/postgresql/data",
+          "type": "volume",
+          "read_only": false,
+          "owned_volume": "luojia-b02-98b51eb0_postgres_data"
+        }
+      ],
+      "owned_volumes_and_networks_verified": true
     }
   },
-  "networks": {
-    "ingress": {
-      "driver": "bridge",
-      "internal": false,
-      "attached_services": [
-        "caddy"
-      ]
-    },
-    "edge": {
-      "driver": "bridge",
-      "internal": true,
-      "attached_services": [
-        "caddy",
-        "gitea"
-      ]
-    },
-    "data": {
-      "driver": "bridge",
-      "internal": true,
-      "attached_services": [
-        "gitea",
-        "postgres"
-      ]
-    }
-  },
-  "data_filesystem_observation": "Filesystem     1024-blocks    Used Available Capacity Mounted on\n/dev/sde        1055762868 2477964 999581432       1% /var/lib/postgresql/data\n",
-  "notes": [
-    "Current services left running after successful recreation, onboarding and native session verification",
-    "Only host127.0.0.1:8443 published; health8080, Gitea3000, PostgreSQL5432, SSH2222 not published",
-    "Docker filesystem free space observation is not a Windows physical capacity or per-repository disk quota acceptance",
-    "Raw docker inspect Config.Env and secret values were not exported"
-  ]
+  "scope": "Closed host-loopback B02 platform. Main SSH and repository writes disabled; no CI/scanner/model/production acceptance."
 }

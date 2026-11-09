@@ -1,7 +1,7 @@
 # ADR-0001：平台候选基线与受控实验决策稿
 
 - 初稿：2026-10-29；T-A03 收敛：**2026-11-07，Asia/Shanghai**，版本 a03-baseline-v0.1-draft。
-- 状态：**候选文档W1 Done，负责人已接受并授权合并；正式部署锁/接口/领域采用未冻结，未部署**。见[本次确认](../acceptance/evidence/T-A03/user-confirmation.md)。
+- 状态：**候选文档W1 Done，负责人已接受并授权合并；B02三组件受控本机基线已确定并验证，见[ADR-0003](0003-b02-controlled-baseline.md)；完整产品/接口/领域采用未冻结**。见[本次确认](../acceptance/evidence/T-A03/user-confirmation.md)。
 - A 张宇翔（herspacefly）协调；B 周子哲（qwqwq397）、C 林钰桐（PYbCu）、D 汪梦琪（JJLR7）评审各自领域。AI 整理提议，不代签成员决定。
 - 安全优先级沿用 [ADR-0002](0002-code-security-baseline.md)；本稿不放宽 P0、不修改 C 的正式契约或 D 的规则。
 
@@ -9,7 +9,7 @@
 
 完整产品目标仍为全面复刻 GitHub，商业模型 API 分阶段承接 Copilot。首个 30 天阶段仅交付可维护的协作基础和全部 P0 安全闭环，不包含完整 Copilot、Pages、Gist、Discussions、Codespaces、Marketplace 或支付。保留原生 Git/账号/UI，以正式接口扩展；不从零实现 Git、身份或数据库。
 
-T-A03 本次只交 W1 决策草案、Schema/示例和静态证据。确认本候选只允许在 A05 实际通过后按执行矩阵准备受控实验，不能据此开放用户写入、运行未隔离作业或宣称安全通过。当前仍无应用、Compose、运行依赖锁和目标平台；[证据及复跑入口](../acceptance/evidence/T-A03/README.md)将本地检查与后续 NOT_RUN 分开。
+T-A03 本次只交 W1 决策草案、Schema/示例和静态证据。确认本候选只允许在 A05 实际通过后按执行矩阵准备受控实验，不能据此开放用户写入、运行未隔离作业或宣称安全通过。该 W1 快照当时尚无应用、Compose、运行依赖锁和目标平台；B02 后续实测见 ADR-0003；[证据及复跑入口](../acceptance/evidence/T-A03/README.md)将本地检查与后续 NOT_RUN 分开。
 
 ## 方案比较与推荐
 

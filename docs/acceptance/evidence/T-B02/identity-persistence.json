@@ -1,0 +1,10 @@
+{
+  "kind": "identity_persistence",
+  "result": "PASS",
+  "checks": [
+    "actual down/up completed",
+    "account IDs and read-only identity revalidated after recreation",
+    "credential and journal bytes unchanged"
+  ],
+  "secrets_or_hashes_exported": false
+}
