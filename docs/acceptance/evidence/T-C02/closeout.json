@@ -1,0 +1,18 @@
+{
+  "task_id": "T-C02",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/12",
+  "status": "pending_merge_and_cleanup",
+  "implementation_source": "9229a63ad59867062eb97bb3b3e7660e73ef77e1",
+  "authorized_cleanup": [
+    "remote/local codex/T-C02-PYbCu-api-probes and its tracking ref after merge/tree/recovery checks",
+    "/tmp/luojia-c02-finish-20261109 after clean tracked state and checked ignored C02 diagnostics",
+    "C02-only review artifacts from prior review if still present and no longer needed"
+  ],
+  "preserved": [
+    "B02 main platform, volumes and local secrets",
+    "unrelated branches/worktrees",
+    "MVP",
+    "all formal C02 implementation, tests and acceptance evidence"
+  ],
+  "authorization": "user-authorization.md"
+}

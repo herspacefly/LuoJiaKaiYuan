@@ -1,0 +1,27 @@
+{
+  "result": "PASS",
+  "source_commit": "9229a63ad59867062eb97bb3b3e7660e73ef77e1",
+  "unit_protocol_tests": 44,
+  "real_integration": "PASS",
+  "real_scope": "Disposable B02-pinned Gitea/PostgreSQL/Caddy; reviewed text fixtures only; no builds or repository code execution",
+  "artifacts_checked": 25,
+  "checks": [
+    "Python AST",
+    "JSON/TOML",
+    "UTF8/LF/format",
+    "relative links",
+    "full handoff schema",
+    "artifact existence",
+    "real reports all PASS",
+    "same revoked credential",
+    "tested source SHA and file hashes"
+  ],
+  "sha256": {
+    "services/integration/luojia_gitea/__init__.py": "32c128661c98708fa0cd062561be62d18127234ea2cdc328851e1bd089e3ff5f",
+    "services/integration/luojia_gitea/client.py": "f2e64ef7b340220c65b0ec5594ecaa91fa76551f4db59ba9c8dca495a429a489",
+    "services/integration/luojia_gitea/probe.py": "54d36d9832c5b72166b9d3d622b177bab9338c1dce35032b4f9116fa7672f092",
+    "services/integration/luojia_gitea/verify_real.py": "124cc1bb9cd5476c98db95303496c5d8fc72a8d0715e80b6084b9bcfe0b4f915",
+    "services/integration/tests/test_client.py": "226e36baef5244c7716b2de357d17b6be74c3ae2162dc3c22ac325542463c672",
+    "services/integration/tests/test_real_safety.py": "0337cb90d3ef86520e287670bd0a8153991be7c5178ab20ee83692e552e9b37c"
+  }
+}

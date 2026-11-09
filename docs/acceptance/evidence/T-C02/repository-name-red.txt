@@ -1,0 +1,51 @@
+test_gitea_repository_names_with_leading_dot_and_hyphen (test_client.ClientTests.test_gitea_repository_names_with_leading_dot_and_hyphen) ...
+  test_gitea_repository_names_with_leading_dot_and_hyphen (test_client.ClientTests.test_gitea_repository_names_with_leading_dot_and_hyphen) (name='.github') ... ERROR
+  test_gitea_repository_names_with_leading_dot_and_hyphen (test_client.ClientTests.test_gitea_repository_names_with_leading_dot_and_hyphen) (name='.gitea') ... ERROR
+  test_gitea_repository_names_with_leading_dot_and_hyphen (test_client.ClientTests.test_gitea_repository_names_with_leading_dot_and_hyphen) (name='-demo') ... ERROR
+
+======================================================================
+ERROR: test_gitea_repository_names_with_leading_dot_and_hyphen (test_client.ClientTests.test_gitea_repository_names_with_leading_dot_and_hyphen) (name='.github')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-c02-finish-20261109/services/integration/tests/test_client.py", line 39, in test_gitea_repository_names_with_leading_dot_and_hyphen
+    self.assertEqual(c.repository('owner', name), {'id': 1})
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/luojia-c02-finish-20261109/services/integration/luojia_gitea/client.py", line 279, in repository
+    return self.get(f'/repos/{segment(owner)}/{segment(repo)}')
+                                               ^^^^^^^^^^^^^
+  File "/tmp/luojia-c02-finish-20261109/services/integration/luojia_gitea/client.py", line 107, in segment
+    raise GiteaError('INVALID_RESOURCE_NAME')
+luojia_gitea.client.GiteaError: INVALID_RESOURCE_NAME
+
+======================================================================
+ERROR: test_gitea_repository_names_with_leading_dot_and_hyphen (test_client.ClientTests.test_gitea_repository_names_with_leading_dot_and_hyphen) (name='.gitea')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-c02-finish-20261109/services/integration/tests/test_client.py", line 39, in test_gitea_repository_names_with_leading_dot_and_hyphen
+    self.assertEqual(c.repository('owner', name), {'id': 1})
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/luojia-c02-finish-20261109/services/integration/luojia_gitea/client.py", line 279, in repository
+    return self.get(f'/repos/{segment(owner)}/{segment(repo)}')
+                                               ^^^^^^^^^^^^^
+  File "/tmp/luojia-c02-finish-20261109/services/integration/luojia_gitea/client.py", line 107, in segment
+    raise GiteaError('INVALID_RESOURCE_NAME')
+luojia_gitea.client.GiteaError: INVALID_RESOURCE_NAME
+
+======================================================================
+ERROR: test_gitea_repository_names_with_leading_dot_and_hyphen (test_client.ClientTests.test_gitea_repository_names_with_leading_dot_and_hyphen) (name='-demo')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/luojia-c02-finish-20261109/services/integration/tests/test_client.py", line 39, in test_gitea_repository_names_with_leading_dot_and_hyphen
+    self.assertEqual(c.repository('owner', name), {'id': 1})
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/luojia-c02-finish-20261109/services/integration/luojia_gitea/client.py", line 279, in repository
+    return self.get(f'/repos/{segment(owner)}/{segment(repo)}')
+                                               ^^^^^^^^^^^^^
+  File "/tmp/luojia-c02-finish-20261109/services/integration/luojia_gitea/client.py", line 107, in segment
+    raise GiteaError('INVALID_RESOURCE_NAME')
+luojia_gitea.client.GiteaError: INVALID_RESOURCE_NAME
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (errors=3)
