@@ -1,0 +1,137 @@
+{
+  "task_id": "T-B03",
+  "stage": "W2",
+  "branch": "codex/T-B03-qwqwq397-core-collaboration",
+  "base_commit": "610582fc3949e5a4057e86b550252185ee8ebbcb",
+  "source_commit": null,
+  "pr_url": null,
+  "pr_mode": "review",
+  "status": "in_review",
+  "artifacts": [
+    {
+      "path": "infra/platform/collaboration-policy.json",
+      "purpose": "五角色、保护分支、Squash签名与关闭入口的失败关闭策略",
+      "version": "tb03-collaboration-v1"
+    },
+    {
+      "path": "infra/platform/verify_collaboration.py",
+      "purpose": "一次性真实Gitea核心协作正反例与清理探针",
+      "version": "tb03-collaboration-v1"
+    },
+    {
+      "path": "infra/platform/test_collaboration.py",
+      "purpose": "策略变异、配置渲染、权限scope、拒绝分类和profile防逃逸测试",
+      "version": "tb03-collaboration-v1"
+    },
+    {
+      "path": "infra/platform/collaboration.md",
+      "purpose": "T-B03设置、运行、证据和后续安全边界",
+      "version": "tb03-collaboration-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B03/collaboration.json",
+      "purpose": "真实五角色、仓库协作、保护分支、Squash签名及清理证据",
+      "version": "tb03-collaboration-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B03/README.md",
+      "purpose": "证据索引、复跑命令与NOT_RUN边界",
+      "version": "tb03-collaboration-v1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B02",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+      "record_path": "docs/planning/ai-handoffs/T-B02/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": true,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "unit",
+      "command_or_step": "python3 -m unittest infra/platform/test_collaboration.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B03/README.md"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "python3 -m unittest discover -s infra/platform -p 'test_*.py' -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/planning/ai-handoffs/T-B03/PROGRESS.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 infra/platform/verify_collaboration.py --check-policy",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "infra/platform/collaboration-policy.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "python3 infra/platform/verify_collaboration.py --report docs/acceptance/evidence/T-B03/collaboration.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B03/collaboration.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "T-C08可信来源/候选绑定/反重放/最终ref授权",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-B03/collaboration.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "T-C07/T-B08全部写入口统一receive保护",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-B03/collaboration.json"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "待指定的非作者平台/安全评审者",
+      "role": "核对精确source_commit、真实正反例和安全边界；作者AI不自批",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "accept",
+      "reason": "任务要求的独立评审尚未取得，作者AI不能冒签",
+      "owner": "非作者平台/安全评审者或项目负责人指定评审者",
+      "unblock_action": "对精确source_commit复核策略、探针、测试和真实证据并记录决定",
+      "independent_work": "实现和真实联调均已通过，可供D02/B05/A06按此版本继续开发或复验"
+    }
+  ],
+  "collaboration": [],
+  "next": [
+    "独立评审者核对source_commit、collaboration.json输入摘要、五角色正反例与清理结果，记录approved或changes_requested。",
+    "D02可使用本策略/一次性profile扩展五角色回归；不得把匿名公共读与私有库拒绝混为同一授权。",
+    "B05/A06可复用已验证的平台协作能力；任何作业执行仍需B04隔离门禁。",
+    "C08与C07/B08分别补可信来源/最终ref和所有写入口的统一保护，不能继承原生verified标记作为通过。"
+  ]
+}

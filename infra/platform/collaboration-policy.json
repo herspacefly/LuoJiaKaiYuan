@@ -1,0 +1,107 @@
+{
+  "version": "tb03-collaboration-v1",
+  "purpose": "Disposable core collaboration and ACL verification; not a production or security-gate profile",
+  "roles": [
+    {
+      "name": "anonymous",
+      "username": null,
+      "expected_private_permission": "none"
+    },
+    {
+      "name": "nonmember",
+      "username": "b03-outsider",
+      "expected_private_permission": "none"
+    },
+    {
+      "name": "read",
+      "username": "b03-reader",
+      "expected_private_permission": "read"
+    },
+    {
+      "name": "write",
+      "username": "b03-writer",
+      "expected_private_permission": "write"
+    },
+    {
+      "name": "admin",
+      "username": "b03-admin",
+      "expected_private_permission": "admin"
+    }
+  ],
+  "organization": {
+    "name": "b03-collaboration",
+    "visibility": "public",
+    "teams": [
+      {
+        "name": "readers",
+        "permission": "read",
+        "member": "b03-reader"
+      },
+      {
+        "name": "writers",
+        "permission": "write",
+        "member": "b03-writer"
+      },
+      {
+        "name": "administrators",
+        "permission": "admin",
+        "member": "b03-admin"
+      }
+    ]
+  },
+  "repositories": [
+    {
+      "name": "public-collaboration",
+      "private": false
+    },
+    {
+      "name": "private-collaboration",
+      "private": true
+    }
+  ],
+  "branch_policy": {
+    "rule_name": "main",
+    "enable_push": false,
+    "enable_force_push": false,
+    "enable_force_push_allowlist": false,
+    "enable_push_whitelist": false,
+    "enable_merge_whitelist": false,
+    "enable_status_check": false,
+    "status_check_contexts": [],
+    "required_approvals": 1,
+    "dismiss_stale_approvals": true,
+    "ignore_stale_approvals": false,
+    "block_on_rejected_reviews": true,
+    "block_on_outdated_branch": true,
+    "block_on_official_review_requests": true,
+    "block_admin_merge_override": true,
+    "require_signed_commits": true
+  },
+  "merge_policy": {
+    "allow_merge_commits": false,
+    "allow_rebase": false,
+    "allow_rebase_explicit": false,
+    "allow_squash_merge": true,
+    "allow_fast_forward_only_merge": false,
+    "default_merge_style": "squash",
+    "server_signing_format": "ssh",
+    "server_signing_mode": "always"
+  },
+  "exposure": {
+    "bind_host": "127.0.0.1",
+    "https_target_port": 8443,
+    "ssh_target_port": 2222,
+    "database_published": false,
+    "actions_enabled": false,
+    "packages_enabled": false,
+    "webhooks_enabled": false,
+    "custom_hooks_enabled": false
+  },
+  "not_claimed": [
+    "trusted status producer or candidate binding",
+    "final-ref atomic authorization and anti-replay",
+    "global receive policy for every write path",
+    "production or cross-machine readiness",
+    "complete AC-CORE, AC-AUTH, AC-GATE, or AC-PUSH acceptance"
+  ]
+}
