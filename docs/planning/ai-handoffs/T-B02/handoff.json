@@ -3,10 +3,10 @@
   "stage": "W2",
   "branch": "codex/T-B02-qwqwq397-controlled-platform",
   "base_commit": "fda98fab2c9e5d2079cd425c65bc5635c7749e4b",
-  "source_commit": "ed9185bc1f284874f89a4ab823ea9c2238f55d47",
+  "source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/15",
-  "pr_mode": "draft",
-  "status": "draft",
+  "pr_mode": "review",
+  "status": "done",
   "artifacts": [
     {
       "path": "infra/platform/compose.yaml",
@@ -85,7 +85,7 @@
     },
     {
       "path": "docs/acceptance/evidence/T-B02/coordination.patch",
-      "purpose": "未越界应用的公共入口同步提议",
+      "purpose": "历史公共入口提议；已按本次用户授权同步，保留审计而非待应用补丁",
       "version": "tb02-platform-v0.1"
     },
     {
@@ -172,6 +172,21 @@
       "path": "docs/acceptance/evidence/T-B02/caddy-signature.json",
       "purpose": "Caddy二进制发布者签名及明确拒绝反例",
       "version": "tb02-platform-v0.2"
+    },
+    {
+      "path": "docs/decisions/0003-b02-controlled-baseline.md",
+      "purpose": "本任务采用范围、供应链限制与后续边界",
+      "version": "b02-controlled-closeout.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/user-authorization.md",
+      "purpose": "本次自主收尾/合并/清理授权范围",
+      "version": "b02-controlled-closeout.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B02/identity-persistence.json",
+      "purpose": "本轮账号与凭据重建保留证据",
+      "version": "b02-controlled-closeout.1"
     }
   ],
   "dependencies": [
@@ -207,20 +222,13 @@
   ],
   "readiness": {
     "implementation_ready": true,
-    "integration_ready": false,
-    "acceptance_ready": false
+    "integration_ready": true,
+    "acceptance_ready": true
   },
   "checks": [
     {
       "kind": "document",
-      "command_or_step": "python3 infra/platform/manage.py check",
-      "exit_code": 0,
-      "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-B02/checks.json"
-    },
-    {
-      "kind": "unit",
-      "command_or_step": "python3 -m unittest discover -s infra/platform -p 'test_*.py' -v",
+      "command_or_step": "python3 docs/acceptance/evidence/T-B02/collect_checks.py",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B02/checks.json"
@@ -233,20 +241,6 @@
       "evidence_path": "docs/acceptance/evidence/T-B02/images.json"
     },
     {
-      "kind": "protocol_double",
-      "command_or_step": "python3 infra/platform/check_proxy.py --install-tool --report docs/acceptance/evidence/T-B02/proxy.json",
-      "exit_code": 0,
-      "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-B02/proxy.json"
-    },
-    {
-      "kind": "deployment",
-      "command_or_step": "python3 infra/platform/manage.py up",
-      "exit_code": 0,
-      "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-B02/runtime.json"
-    },
-    {
       "kind": "deployment",
       "command_or_step": "python3 infra/platform/verify_runtime.py --report docs/acceptance/evidence/T-B02/runtime.json",
       "exit_code": 0,
@@ -254,145 +248,100 @@
       "evidence_path": "docs/acceptance/evidence/T-B02/runtime.json"
     },
     {
-      "kind": "real_integration",
-      "command_or_step": "真实Gitea/PG HTTPS健康/版本/错误CA/关闭入口、数据库正反例及down/up临时数据保留",
-      "exit_code": 0,
-      "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-B02/runtime.json"
-    },
-    {
-      "kind": "document",
-      "command_or_step": "git apply --check --unidiff-zero docs/acceptance/evidence/T-B02/coordination.patch",
-      "exit_code": 0,
-      "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-B02/README.md"
-    },
-    {
-      "kind": "document",
-      "command_or_step": "按用户明确指令在Engine29.9.2继续，核验实际平台/API/资源/seccomp/Swarm后修订候选门槛；真实维护部署通过，不扩大为生产或不可信作业",
-      "exit_code": 0,
-      "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-B02/docker-version-assessment.md"
-    },
-    {
       "kind": "deployment",
-      "command_or_step": "真实stop/up、停止期间verify非零失败、恢复后verify成功",
+      "command_or_step": "stop → verify非零 → up → verify成功（仅本任务实例）",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B02/lifecycle-commands.json"
     },
     {
       "kind": "real_integration",
-      "command_or_step": "检查三服务实际版本/权限/资源、网络归属及唯一回环端口，保留healthy服务",
-      "exit_code": 0,
-      "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-B02/deployment.json"
-    },
-    {
-      "kind": "real_integration",
-      "command_or_step": "正式主实例仓库clone/push与完整ACL：属B03，主实例写入口未开放；B02临时实例SSH鉴权单列已PASS",
-      "exit_code": null,
-      "result": "NOT_RUN",
-      "evidence_path": "docs/acceptance/evidence/T-B02/runtime.json"
-    },
-    {
-      "kind": "real_integration",
-      "command_or_step": "onboard.py --prepare-read-tokens；平台重建后账号ID/凭据字节/journal不变且Token仍有效",
+      "command_or_step": "python3 infra/platform/onboard.py --prepare-read-tokens --report docs/acceptance/evidence/T-B02/onboarding.json",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B02/onboarding.json"
     },
     {
       "kind": "real_integration",
-      "command_or_step": "verify_session.py：精确同源、错误密码、正确登录、退出后旧Cookie重放",
+      "command_or_step": "python3 infra/platform/verify_session.py --report docs/acceptance/evidence/T-B02/session.json",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B02/session.json"
     },
     {
       "kind": "real_integration",
-      "command_or_step": "verify_ssh.py：独立临时项目正确密钥成功、错误客户端/服务端密钥拒绝及清理",
+      "command_or_step": "python3 infra/platform/verify_ssh.py --report docs/acceptance/evidence/T-B02/ssh.json",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B02/ssh.json"
     },
     {
-      "kind": "document",
-      "command_or_step": "collect_supply_chain.py：780组件/332唯一Go模块许可及PG/Caddy摘要绑定SBOM；采集成功不等于采用验收",
+      "kind": "deployment",
+      "command_or_step": "实际down/up后账号/最小Token复验，私有凭据/journal字节不变",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-B02/supply-chain.json"
+      "evidence_path": "docs/acceptance/evidence/T-B02/identity-persistence.json"
     },
     {
-      "kind": "real_integration",
-      "command_or_step": "verify_caddy_release.py：指定发布者/issuer/日志、部署二进制匹配、错误身份与篡改拒绝",
+      "kind": "protocol_double",
+      "command_or_step": "python3 infra/platform/check_proxy.py --install-tool --report docs/acceptance/evidence/T-B02/proxy.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/proxy.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 infra/platform/verify_caddy_release.py --install-tool --report docs/acceptance/evidence/T-B02/caddy-signature.json",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B02/caddy-signature.json"
     },
     {
-      "kind": "manual",
-      "command_or_step": "完整OCI可信发布者签名与独立完整性/许可及正式采用：尚未通过",
+      "kind": "document",
+      "command_or_step": "非作者AI对f73cc879755ca3f502771d3b188ecd710b6e4693的平台/安全源码与范围技术复核",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B02/review.md"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "真实跨机第二端、完整仓库写链路/CI/扫描/生产；B02本机范围以外",
       "exit_code": null,
-      "result": "BLOCKED",
-      "evidence_path": "docs/acceptance/evidence/T-B02/signature-investigation.json"
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-B02/local-completion.md"
     }
   ],
   "reviews": [
     {
-      "reviewer": "林钰桐/PYbCu",
-      "role": "C接入/业务库与身份边界领域评审",
-      "source_commit": "ed9185bc1f284874f89a4ab823ea9c2238f55d47",
-      "record": null,
-      "decision": "pending"
-    },
-    {
-      "reviewer": "汪梦琪/JJLR7",
-      "role": "D关闭入口/凭据/隔离安全评审",
-      "source_commit": "ed9185bc1f284874f89a4ab823ea9c2238f55d47",
-      "record": null,
-      "decision": "pending"
-    },
-    {
-      "reviewer": "张宇翔/herspacefly",
-      "role": "A协调正式采用及验收结论",
-      "source_commit": "ed9185bc1f284874f89a4ab823ea9c2238f55d47",
-      "record": null,
-      "decision": "pending"
+      "reviewer": "非作者AI技术复核者",
+      "role": "平台与安全技术评审；不是具名C/D人类批准或GitHub Approve",
+      "source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+      "record": "docs/acceptance/evidence/T-B02/review.md",
+      "decision": "approved"
     }
   ],
-  "blockers": [
-    {
-      "scope": "accept",
-      "reason": "完整OCI可信发布者链未建立，Gitea发布者SBOM未返回；正式采用、依赖完整性/许可及非作者领域审核pending；本机采集/运行/身份/SSH鉴权已有证据",
-      "owner": "A/B/C/D及上游发布方材料",
-      "unblock_action": "取得绑定固定OCI摘要的可信上游签名/身份或bundle后本机验签，按本轮source_commit完成采用和C/D独立领域意见；不自签替代原发布者",
-      "independent_work": "材料与脚本已齐到可得范围，Caddy应用签名已验证；审查发现缺陷继续由任务AI修复"
-    },
-    {
-      "scope": "integrate",
-      "reason": "本机只读自身份/原生会话可用；缺真实第二端/获准网络。主实例SSH/仓库写入口未开放，跨服务回调/完整仓库ACL与执行区属后续任务",
-      "owner": "B/C/D按任务归属",
-      "unblock_action": "在真实第二端及获准主机/网络验证连接清单；B03/C02等继续权限/API开发，B04提供独立执行区、C07/B08验证接收链；不倒置这些下游任务为B02传输前置",
-      "independent_work": "各成员独立clone生成本机秘密，或获准消费者只读取自己的非管理员账号文件进行身份读取；未公开PG/管理员秘密"
-    }
-  ],
+  "blockers": [],
   "collaboration": [
     {
       "paths": [
         "README.md",
-        "docs/planning/ai-prompts/README.md"
+        "docs/planning/ai-prompts/README.md",
+        "docs/planning/backlog.md",
+        "docs/architecture/system.md",
+        "docs/decisions/0001-platform-baseline.md",
+        "docs/decisions/0003-b02-controlled-baseline.md"
       ],
-      "reason_and_interface_impact": "A维护的根入口/公共提示词仍是旧状态，只交更新后的coordination.patch；B维护infra父入口已同步真实部署，不跨越C/D或A目录",
-      "maintainer": "A公共入口；infra父入口由B在本任务维护",
-      "implementer": "B角色AI提供补丁，尚未应用",
-      "reviewer": "A及相关领域",
-      "authorization_record": "按AGENTS已确认目录归属修改B维护的infra与onboarding；A公共入口未取得跨目录修改授权，继续只提供补丁"
+      "reason_and_interface_impact": "将B02已实测受控基线同步至公共入口与任务状态，不修改C/D契约、扫描规则或远端权限",
+      "maintainer": "A协调公共资料，B维护平台",
+      "implementer": "当前B角色AI",
+      "reviewer": "非作者AI平台/安全技术复核；不冒具名人类批准",
+      "authorization_record": "docs/acceptance/evidence/T-B02/user-authorization.md"
     }
   ],
   "next": [
-    "现有机器和可取得上游材料下的B02本机工作已完成；整个任务保持Draft/分层true-false-false，具体剩余条件见local-completion.md。",
-    "本机https://localhost:8443/保留healthy；连接/CA指纹/三个自建身份及C/D最小Token注入见onboarding.md/onboarding.json；同源原生登录退出已实测，正式SSH/仓库写仍关闭。",
-    "取得可信上游OCI签名材料后继续本机验签；安排非作者领域/正式采用决定及真实第二端，其他仓库/隔离/接收链功能按对应任务开发，不称全部都是别人验收。"
+    "B02本机范围完成，integration_ready仅指本机只读身份/内部DB接口和各人独立复现；真实第二端、完整跨服务/仓库写链路未由本次验收。",
+    "C/D按infra/platform/onboarding.md从各自本机注入仅本人获准身份与CA，不共享管理员/平台密钥；主实例SSH/仓库写入继续关闭。",
+    "B03/C02/B04/C07/B08、生产TLS、CI/扫描/模型、备份恢复和完整OCI发布者链按对应任务继续；未知签名/许可状态未被改成PASS。",
+    "合并与本任务分支/临时工作树清理依用户授权执行，保留必要运行配置、卷、证据和可恢复备份；结果见PROGRESS。"
   ]
 }
