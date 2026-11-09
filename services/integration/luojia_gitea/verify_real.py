@@ -302,12 +302,12 @@ def verify(source_commit):
     attempted = False
     try:
         profile = make_profile(folder, project, port)
-        config = folder/'compose.json'; manage.private_file(config, json.dumps(profile))
+        config_path = folder/'compose.json'; manage.private_file(config_path, json.dumps(profile))
         def compose(args, **kwargs):
             guard(profile, folder, project)
-            manage.secure_path(config)
-            require(json.loads(config.read_text()) == profile, 'CONFIG_DRIFT')
-            return manage.run(['docker', 'compose', '--project-name', project, '--env-file', '/dev/null', '-f', str(config), *args], **kwargs)
+            manage.secure_path(config_path)
+            require(json.loads(config_path.read_text()) == profile, 'CONFIG_DRIFT')
+            return manage.run(['docker', 'compose', '--project-name', project, '--env-file', '/dev/null', '-f', str(config_path), *args], **kwargs)
         for kind in ('container', 'network', 'volume'):
             args = ['docker', kind, 'ls', '-q', '--filter', 'label=com.docker.compose.project='+project]
             if kind == 'container': args.insert(3, '--all')
@@ -327,14 +327,14 @@ def verify(source_commit):
             labels = container['Config']['Labels']
             name = labels.get('com.docker.compose.service')
             require(labels.get('com.docker.compose.project') == project and name in profile['services'], 'UNOWNED_CONTAINER')
-            config, host = profile['services'][name], container['HostConfig']
-            require(container['Config']['Image'] == config['image'] and container['State']['Running']
+            service_config, host = profile['services'][name], container['HostConfig']
+            require(container['Config']['Image'] == service_config['image'] and container['State']['Running']
                     and host['ReadonlyRootfs'] and not host['Privileged'] and host['CapDrop'] == ['ALL'], 'UNSAFE_RUNTIME')
-            require(set(container['NetworkSettings']['Networks']) == {project+'_'+n for n in config['networks']}, 'SHARED_RUNTIME_NETWORK')
+            require(set(container['NetworkSettings']['Networks']) == {project+'_'+n for n in service_config['networks']}, 'SHARED_RUNTIME_NETWORK')
             for mount in container['Mounts']:
                 if mount['Type'] == 'volume':
                     require(mount['Name'] in {v['name'] for v in profile['volumes'].values()}, 'SHARED_RUNTIME_VOLUME')
-            report['runtime'].append({'service': name, 'image': config['image'], 'health': container['State'].get('Health', {}).get('Status'),
+            report['runtime'].append({'service': name, 'image': service_config['image'], 'health': container['State'].get('Health', {}).get('Status'),
                                       'read_only': True, 'privileged': False, 'cap_drop': host['CapDrop'],
                                       'networks': sorted(container['NetworkSettings']['Networks'])})
         successful(compose(['cp', 'caddy:/data/caddy/pki/authorities/local/root.crt', str(folder/'ca.crt')]), 'CA_EXPORT_FAILED')
