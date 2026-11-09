@@ -1,21 +1,33 @@
-# T-C02 API 客户端与探针证据
+# T-C02 API 客户端、真实探针与证据
 
-日期2026-11-08（Asia/Shanghai）。作者：C角色Codex，当前连接账号以实际PR为准；独立评审未取得。本轮仅C02客户端/探针实现与合成测试，不是W1设计任务；A05/C01开发前置已在远端满足，B02真实交接尚不存在。
+2026-11-09（Asia/Shanghai）。本轮在原 [PR #12](https://github.com/herspacefly/LuoJiaKaiYuan/pull/12) 接续；被测实现 SHA 为 `9229a63ad59867062eb97bb3b3e7660e73ef77e1`，B02 source 为 `f73cc879755ca3f502771d3b188ecd710b6e4693`。本机 AC-API 已完成，运行条件/复跑命令见[服务说明](../../../../services/integration/README.md)。本轮按[用户专项授权](user-authorization.md)由当前 AI 自检并自行合并，不冒签 B/D 人类批准或 GitHub Approve。
 
-输入远端默认分支 `bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b`，tree `d67c0eb9c0715a8c4fa0898479d91d6bc0cd1737`；200 blob逐一Git SHA一致。旧主工作区C02四份暂存核查文件保留，本次使用独立C02-current副本和任务分支；旧核查中“A05未完成”的条件已过时。Git HTTPS fetch认证失败，未继续重试；已认证GitHub连接器读远端，发布时只用远端父提交增量，不推本地导入历史。
-
-运行命令与限制见 [服务说明](../../../../services/integration/README.md)。客户端实现/测试全部位于C所有的services/integration，未修改D共享tests、A公共任务表、C01正式契约或B部署目录。没有运行依赖新增，pyproject dependencies=[]；没有依赖安装/锁更新、框架采用、迁移或服务部署。
-
-| 检查 | 结果/证据 | 含义 |
+| 检查层级 | 实际结果与证据 | 范围 |
 | --- | --- | --- |
-| `PYTHONPATH=services/integration python3 -m unittest discover -s services/integration/tests -v` | PASS，37测试，退出0；protocol-tests.txt | 单元/内存协议替身/本机HTTP传输替身；不是真实Gitea |
-| 新增测试记录器引用错误的首次失败 | initial-test-failure.txt | 37测试中1 ERROR，记录器包裹transport后测试引用calls错误；修正原始记录器引用，保留全部反例后通过 |
-| CLI未具备真实B02时拒绝执行 | gate-check.json | 测试前置检查，不发网络请求；不是AC-API真实失败/成功 |
-| Gitea PAT/page/limit/Link/total官方依据 | https://docs.gitea.com/development/api-usage/ | 本轮核对正式文档；具体安装版本仍以B02 swagger为准 |
-| JSON/TOML、完整handoff Schema、相对文件链接/格式、暂存差异 | 见verification.json | 本任务静态检查，不宣称运行平台 |
-| 真实分页/只读写拒绝/撤销/私库/上游故障/限流 | NOT_RUN | 缺B02 URL/API/精确版本、临时身份安全配置、已知ID清单及受控故障/限额条件 |
-| B/D非作者评审 | NOT_RUN | 待明确交付SHA上的真实结论，不自批自合 |
+| 单元/协议替身 | 44 项 PASS，退出 0；[protocol-tests.txt](protocol-tests.txt) | 内存响应、本机 HTTP 替身与资源安全检查，独立于真实验证 |
+| 仓库名修复前反例 | [repository-name-red.txt](repository-name-red.txt)，1 项测试的 3 个子例 ERROR | 证实 `.github`、`.gitea`、`-demo` 被错误拒绝，随后修复；仅规范日志行尾空白 |
+| 真实 Gitea API | [real-integration.json](real-integration.json)，PASS，退出 0 | B02 精确镜像的独立临时 Gitea28.3.0/PG17.11/Caddy2.11.9，非模拟 API |
+| TLS/主机名 | 同真实报告，可信开发 CA 成功；无信任 CA 返回 TLS_VERIFICATION_FAILED | 显式公开 CA，不关闭验证、不安装系统信任 |
+| 主实例边界 | [maintenance-check.txt](maintenance-check.txt)，退出 0 | 在原 B02 副本验证健康/TLS及仓库写路径403，内部 DB/Git/SSH无直出端口 |
+| 静态交付 | [verification.json](verification.json)，PASS；[check_delivery.py](check_delivery.py) | AST/JSON/TOML/格式/链接/完整交接Schema、实际文件与被测提交绑定 |
+| 作者技术自检与专项流程例外 | [review.md](review.md)、[授权](user-authorization.md) | 自检真实进行，具名 B/D 人工独立审批仍 NOT_RUN |
+| 合并/清理 | [closeout.json](closeout.json) | 逐项记录真实远端状态和精确清理对象，不以计划冒充已执行 |
 
-测试含分页遗漏/重复/total变化、短页被服务端钳制、恶意next/redirect、Token仅header且每次重取、401/403/404不重试、GET有界恢复/POST不重试、Retry-After日期/长等待/非法值、超大/非JSON/重复JSON key、私库不存在不能冒充ACL拒绝、不同账号不能冒充scope对照、只读写意外成功判FAIL、缺B02/测试写入授权/撤销前记录不放行。所有Token为公开合成字符串，仅用于本机替身。
+真实 baseline 的11项用例及撤销后1项全部 PASS：同一账号 read/write 凭证、4个仓库分页、2个PR分页、只读写入403、writer创建tag201、私库存在性正控200、匿名/非成员访问私库404、原专用令牌撤销前200/撤销后401。已知 ID 来自创建回执，不从被测分页反推。数据在分页期间保持静止。
 
-源代码SHA/PR、前序source SHA及分层状态见 [handoff](../../../planning/ai-handoffs/T-C02/handoff.json)。implementation_ready=true，integration_ready=false，acceptance_ready=false；不得记Done。真实探针只在指定临时库创建唯一标记tag，无自动删库/撤销权限或管理钥匙。测试本机临时HTTP服务器和临时目录已由测试关闭/清理，无真实平台数据操作。
+reader scope 为 `read:user/read:repository/read:issue`，writer 仅将 repository 升为 write；没有 `all` 或管理员令牌。临时初始化另用账号所有者的 write:user/write:repository/write:issue 令牌，因为目标版本 `/user/repos` 同时要求 write:user；该初始化令牌在探针前撤销。正式客户端与探针不持有账号密码，也没有创建/撤销令牌接口。撤销由临时账号所有者调用正式 API 完成，后续探针仍使用同一原令牌字节。
+
+故障证据为明确标注的真实 HTTPS 测试代理连接真实 Gitea：429→等待1秒→200；503→200；连续503、断线和超时各3次后失败；POST503只请求1次。失败是用例的预期结果，未转为业务放行。这证明受控代理限额及客户端行为，不证明主实例/原生 Gitea 已配置生产限流。
+
+临时 Compose 只暴露随机回环 HTTPS 端口，Gitea/PG使用内部网络及独立卷；实际运行的镜像、健康、只读根、capabilities和网络已核查。只创建固定无害文本，不执行仓库代码、构建、CI、扫描或模型。测试资源及凭据已由工具精确清理，报告 cleanup=PASS；B02主实例和其卷/凭据保持可用。开发过程的失败和修复见[development-failures.json](development-failures.json)，没有删除或跳过测试。
+
+当前交付为 C02 本机 API 范围 Done，`implementation_ready/integration_ready/acceptance_ready=true` 按本轮负责人自主完成/合并授权记录。独立 B/D 人类签署、跨机第二端、OAuth/Webhook、会话、完整五角色ACL、接收/最终ref、生产、CI/扫描/模型不在本次完成声明中；仍由对应任务实际验收。历史 `gate-check.json`、`initial-test-failure.txt` 保留为2026-11-08开发证据，不当作本轮真实结果。
+
+复核命令（无需安装运行依赖；离线Schema检查使用环境已有jsonschema）：
+
+```sh
+PYTHONPATH=services/integration python3 -m unittest discover -s services/integration/tests -v
+python3 docs/acceptance/evidence/T-C02/check_delivery.py
+git diff --check
+git diff --cached --check
+```

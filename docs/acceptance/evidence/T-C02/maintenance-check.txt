@@ -1,0 +1,3 @@
+PASS: Compose model, pinned images, loopback exposure, secret files and closed-entry settings
+local development CA exported to ignored .local/ca.crt; do not install it globally
+PASS: trusted HTTPS health/version, wrong trust rejection, closed write paths and no direct DB/Git/SSH ports

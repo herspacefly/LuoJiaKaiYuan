@@ -1,10 +1,10 @@
 # 集成服务（C）
 
-T-C02 已实现标准库 Gitea REST 客户端及受控 API 探针；尚无 Web 服务、数据库或任务队列。C01 的 W1 文档已经完成，但基础接口冻结与 worker 待决项不因本客户端出现而自动通过。后续会话/事件/可信合并与处置分别属于 C03/C04/C07/C08/C09，本次不实现。
+T-C02 提供标准库 Gitea REST 客户端、受控 API 探针及可复跑的独立真实测试实例。C01 的 W1 文档已经完成，但基础接口冻结与 worker 待决项不因本客户端出现而自动通过。后续会话/事件/可信合并与处置分别属于 C03/C04/C07/C08/C09，本次不实现；当前没有集成 Web 服务、业务数据库或任务队列。
 
 服务边界继续有效：通过Gitea正式API和独立integration数据库角色集成，不读写Gitea内部表，不重写账号/Git服务；输入限用户明确请求或已授权签名事件。后续合并控制身份必须与用户/worker分离，同名status不是可信证据，最终ref不可控即受阻。FastAPI仍是候选，本次无框架采用决定。安全验收沿用[安全方案](../../docs/security/code-security-plan.md)，不因本地客户端测试而放宽。
 
-客户端位于 `luojia_gitea/client.py`，支持 `/api/v1` 下的仓库、PR 分页和错误处理。运行环境 Python ≥3.12；运行与测试均只用标准库，`pyproject.toml` 的依赖为空，无需安装、额外依赖锁或启动平台。TLS 使用系统信任库，不关闭验证；企业 CA 由 B 在受控环境配置。
+客户端位于 `luojia_gitea/client.py`，支持 `/api/v1` 下的仓库、PR 分页和错误处理。运行环境 Python ≥3.12；客户端与单元测试只用标准库，`pyproject.toml` 的依赖为空，无需安装或额外依赖锁。TLS 默认使用系统信任库，也可通过 `Client(..., ca_file=公开CA路径)` 或探针 `--ca-file` 显式指定开发 CA，始终验证证书链和主机名。错误 CA 返回 `TLS_VERIFICATION_FAILED`，无自动降级。
 
 从仓库根执行：
 
@@ -18,6 +18,7 @@ PYTHONPATH=services/integration python3 -m luojia_gitea.probe --help
 ## 客户端约束
 
 - 基地址来自 B02 受控实例清单，必须以 `/api/v1` 结尾，支持固定子路径；禁止 URL 凭据/query/fragment、GitHub API 地址和路径穿越。不可把外部用户输入直接当实例地址。HTTP 只允许显式启用的数值 loopback IP；`localhost` 不能靠域名解析默认获得明文例外。
+- 仓库名与用户/tag 名分开校验；兼容 Gitea 28.3.0 的 `.github`、`.gitea`、`-demo`，仍拒绝路径分隔符、连续 `..`、保留名及保留后缀。依据为目标版[命名实现](https://github.com/go-gitea/gitea/blob/v28.3.0/models/repo/repo.go#L66-L82)。
 - PAT 每次从配置提供器重新读取，仅注入 `Authorization: token ...`；不缓存授权结论。环境变量名不是凭据；不接受 CLI 明文 Token 参数。当前 PAT 客户端不实现 OAuth2 流程（C03）。
 - 禁环境代理、自动重定向及跨站分页；Link 仅用于核对同origin/路径和下一页参数，实际请求地址由本地构造，不跟随上游任意URL。不注入管理员/Sudo头。
 - 分页默认 limit50、最多200页/10000项。按唯一正整数id拒重复，拒绝变化/非法total、缺项、畸形数据/Link、额外query或无限分页；无total时即使短页也继续到空页，以容忍服务端页大小钳制。检出不完整即抛错，不交付部分列表当成功。
@@ -45,4 +46,22 @@ PYTHONPATH=services/integration python3 -m luojia_gitea.probe --manifest .local/
 
 退出0只代表对应阶段通过，退出1为用例失败，退出2为配置/前置受阻。baseline或revoked单独PASS均不是整个AC-API通过，真实限流/故障和独立评审还须补齐。报告仅含固定用例标签、状态序列、错误码、版本与输入SHA，不写原始库/PR内容、URL或凭据。脱敏复核后才能选入证据提交。
 
-上游故障与限流：B另提供明确受控代理/故障注入环境、限额和恢复操作。在其测试端点复验503/断线/超时不放行、429及真实Retry-After/恢复；使用此Client记录状态与等待次数，不向未知/生产实例刷请求，不为制造故障停掉身份不明的服务。尚未提供条件时记录NOT_RUN，本次协议替身只验证重试算法，不声称平台限流已开启。
+上游故障与限流可通过下节自建的受控 HTTPS 故障代理复跑，记录实际限额、状态和等待次数；不向未知/生产实例刷请求，不为制造故障停掉身份不明的服务。其他实例的故障/限流条件未提供时仍记 NOT_RUN，不把本次测试代理的结果推广为正式平台限流已开启。
+
+## 自建独立实例复跑 C02
+
+当前 B02 主实例只开放维护和身份读取接口，不直接用于仓库写测试。`verify_real.py` 复用 B02 的配置、Engine 检查与精确镜像摘要，在新建的 `luojia-c02-*` Compose 项目执行同一组真实测试。需要运行中的已核实 Docker Engine/Compose、已缓存的 B02 三个镜像及本机 `openssl`；没有 pip 依赖，不安装第二套 Engine。先提交被测代码；工具要求 SHA 等于当前 HEAD，且服务实现/测试与 `infra/platform` 未相对该提交修改。报告另保存实际文件 SHA256。
+
+```sh
+PYTHONPATH=services/integration python3 -m luojia_gitea.verify_real \
+  --allow-disposable-write --source-commit "$(git rev-parse HEAD)" \
+  --report docs/acceptance/evidence/T-C02/real-integration.json
+```
+
+仅发布随机 `127.0.0.1` HTTPS 端口，Gitea/PG 不直出端口；新项目使用独立卷/内部网络和随机秘密，保留只读根、最小 capabilities、资源限制、关闭 SSH/HTTP Git、Actions、hooks、注册和模型/扫描执行。初始化只创建非管理员测试账号，通过官方 CLI/API 创建凭据；测试准备令牌在探针前撤销。reader 为 `read:user/read:repository/read:issue`，writer 仅将 repository 升为 write，outsider 没有目标仓库权限；全部凭据只存在内存/子进程环境，不进入命令参数或报告。
+
+工具创建四个私有临时仓库及两个只含固定文本的 PR，从创建回执取得独立 ID 清单，再由正式探针分页核对。通过账号所有者 API 撤销专用令牌，保留原令牌字节运行 revoked 阶段；正式客户端与探针本身不获得 Basic 凭据或令牌管理接口。
+
+故障测试另用自建 HTTPS 代理连接该真实 Gitea，仅允许测试身份路径：前 1 秒返回 429/`Retry-After:1`，随后转发；另注入 503、断线、超时，检查有界失败/恢复及 POST 不重试。这是明确测试代理的真实限额和故障行为，不代表主实例或 Gitea 原生限流已经配置。其日志关闭，报告只记录状态、次数、等待及固定错误码。
+
+成功或失败均清理且只清理本轮项目的容器、网络、卷和临时凭据；删除前检查项目/路径/配置与资源归属，清理残留记 FAIL。失败的原始诊断只留在被忽略的服务 `.local/diagnostic-*`（0600），供本机排查，不能直接提交。永久证据保留在 [T-C02](../../docs/acceptance/evidence/T-C02/README.md)。本轮没有迁移、生产部署、公开写入口或跨机验收。

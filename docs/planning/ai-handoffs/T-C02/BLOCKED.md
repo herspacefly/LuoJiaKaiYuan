@@ -1,8 +1,9 @@
 # T-C02 阻塞
 
-开发：无。A05最新PR #11已完成；C01基础草案已交付，C02不依赖尚未冻结的worker字段。本次客户端/受控探针及37项单元/协议替身测试已完成，不把旧A05容量等条件继续当阻塞。
+本次C02本机API开发、真实联调与专项授权收尾阻塞：**无**。
 
-- integrate：明确基线bb40e0a下B02 handoff返回404；无目标URL/API/精确版本、临时身份/最小scope安全配置、独立已知仓库/PR ID和受控故障/限额条件。负责人B提供B02交接与配置位置（不提供Token文本），C AI核验SHA和integration_ready后跑baseline/revoked及受控限流/故障，不以GitHub连接器API冒充Gitea。
-- accept：实际AC-API正反例和B/D非作者评审NOT_RUN。C AI据真实差异修复并复验，B/D在明确SHA评审，A判定；本地PASS/PR不算Done。
+B02真实交接已存在；当前44项单元/协议测试及独立临时Gitea上的分页、最小scope、原Token撤销、私库正反例、TLS、受控限流/故障均通过。证据见[README](../../../acceptance/evidence/T-C02/README.md)。
 
-Git HTTPS fetch认证失败已留证；已认证GitHub连接器已发布真实Draft PR #12，远程交付不再阻塞；不把连接器发布说成Git HTTPS fetch通过。原主工作区四份暂存核查文件未修改；本次独立副本只交C02增量。无数据库迁移/模型/CI/扫描或共享tests修改。无需成员补代码。
+具名B/D人类独立审批及GitHub Approve未执行；本轮按负责人明确自行完成/合并授权使用作者自检，不冒签，见[授权](../../../acceptance/evidence/T-C02/user-authorization.md)。
+
+后续任务边界：跨机第二端、OAuth/Webhook、扩展会话、完整五角色ACL、CI/扫描/模型与最终ref控制仍按各自任务验收；B02主实例仓库写入口保持关闭。无本任务数据库迁移或成员补代码事项。合并与清理实际结果另见closeout.json。

@@ -4,6 +4,8 @@ test_clamped_page_without_total_continues_to_empty (test_client.ClientTests.test
 test_credentials_refresh_and_revocation_never_cached_or_retried (test_client.ClientTests.test_credentials_refresh_and_revocation_never_cached_or_retried) ... ok
 test_duplicate_page_rejected (test_client.ClientTests.test_duplicate_page_rejected) ... ok
 test_empty_repository_list_is_valid (test_client.ClientTests.test_empty_repository_list_is_valid) ... ok
+test_gitea_repository_names_with_leading_dot_and_hyphen (test_client.ClientTests.test_gitea_repository_names_with_leading_dot_and_hyphen) ... ok
+test_invalid_ca_is_safe_and_cannot_disable_tls (test_client.ClientTests.test_invalid_ca_is_safe_and_cannot_disable_tls) ... ok
 test_invalid_parameters_credentials_and_payload_never_sent (test_client.ClientTests.test_invalid_parameters_credentials_and_payload_never_sent) ... ok
 test_json_media_and_size_fail_closed (test_client.ClientTests.test_json_media_and_size_fail_closed) ... ok
 test_link_origin_path_query_and_loop_defended (test_client.ClientTests.test_link_origin_path_query_and_loop_defended) ... ok
@@ -14,6 +16,7 @@ test_pagination_bounds (test_client.ClientTests.test_pagination_bounds) ... ok
 test_post_never_retried_including_timeouts (test_client.ClientTests.test_post_never_retried_including_timeouts) ... ok
 test_private_not_found_and_read_only_forbidden_preserve_semantics (test_client.ClientTests.test_private_not_found_and_read_only_forbidden_preserve_semantics) ... ok
 test_relative_valid_link_and_duplicate_next (test_client.ClientTests.test_relative_valid_link_and_duplicate_next) ... ok
+test_repository_reserved_and_traversal_names_are_rejected_before_transport (test_client.ClientTests.test_repository_reserved_and_traversal_names_are_rejected_before_transport) ... ok
 test_retry_after_seconds_date_and_excessive_delay (test_client.ClientTests.test_retry_after_seconds_date_and_excessive_delay) ... ok
 test_total_changes_rejected (test_client.ClientTests.test_total_changes_rejected) ... ok
 test_transient_get_retry_is_bounded (test_client.ClientTests.test_transient_get_retry_is_bounded) ... ok
@@ -35,8 +38,12 @@ test_proxy_environment_is_not_used (test_client.TransportTests.test_proxy_enviro
 test_real_http_transport_synthetic_server (test_client.TransportTests.test_real_http_transport_synthetic_server) ... ok
 test_redirect_does_not_follow_or_forward (test_client.TransportTests.test_redirect_does_not_follow_or_forward) ... ok
 test_response_byte_limit (test_client.TransportTests.test_response_byte_limit) ... ok
+test_cleanup_guard_rejects_shared_or_unsafe_resources (test_real_safety.SafetyTests.test_cleanup_guard_rejects_shared_or_unsafe_resources) ... ok
+test_operator_http_errors_do_not_include_credentials_or_raw_body (test_real_safety.SafetyTests.test_operator_http_errors_do_not_include_credentials_or_raw_body) ... ok
+test_real_write_requires_explicit_flag_before_docker (test_real_safety.SafetyTests.test_real_write_requires_explicit_flag_before_docker) ... ok
+test_wrong_source_and_dirty_code_block_before_engine (test_real_safety.SafetyTests.test_wrong_source_and_dirty_code_block_before_engine) ... ok
 
 ----------------------------------------------------------------------
-Ran 37 tests in 2.585s
+Ran 44 tests in 2.764s
 
 OK
