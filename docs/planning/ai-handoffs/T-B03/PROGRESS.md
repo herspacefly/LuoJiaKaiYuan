@@ -25,4 +25,4 @@
 
 实现/联调/本轮授权验收均 ready，状态 Done 仅指 B03 本机核心协作分项。D 具名人工评审未执行，专项授权与技术自检分别留痕。T-C08 的可信来源/候选/反重放/最终 ref、T-C07/T-B08 全写入口、生产/跨机/扫描/CI/模型与完整产品验收不随本轮结项解锁。
 
-[PR #17](https://github.com/herspacefly/LuoJiaKaiYuan/pull/17) 持续承载本轮修复；正常推送后核对精确 head，再按授权合并。任务分支和临时工作区仅在合并、文件树等价和可恢复引用验证后删除，实际清单/结果写入本任务 closeout.json。D02 读取策略和证据继续回归；管理员权限恢复步骤不可省略。
+[PR #17](https://github.com/herspacefly/LuoJiaKaiYuan/pull/17) 已于 2026-11-10 按授权 Squash 合并，合并提交 `4fcb0a544f7a42fdff200fbfa97e2a44c63c6ffa`，最终 PR head `a117c37d8f0cfc628e25ce6f325584767cb040a2`。两者文件树一致，远端 `refs/pull/17/head` 可恢复。任务远程/本地分支、临时 worktree 和六个日志/报告文件已精确删除；正式证据、其他 worktree、主实例配置和 MVP 保留，见 [清理记录](../../../acceptance/evidence/T-B03/closeout.json)。D02 读取策略和证据继续回归；管理员权限恢复步骤不可省略。

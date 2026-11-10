@@ -10,6 +10,7 @@
 | [unit-tests.txt](unit-tests.txt) | 本地 114 项，其中 B03 33 项 | PASS；含临时 Git 签名及协议替身，不代表真实服务 |
 | [verification.json](verification.json) | 四项修复、故意失败回归及环境兼容问题 | 本轮结果索引 |
 | [review-fixes.md](review-fixes.md) | 审查结论、修复证据、恢复限制 | 技术自检；不冒充 D 的人工评审 |
+| [closeout.json](closeout.json) | PR #17 合并、文件树等价与精确清理 | PASS；保留 PR 恢复引用和其他任务现场 |
 | [user-authorization.md](user-authorization.md) | 当前会话负责人明确授权继续本 PR、自行合并和任务清理 | 仅用于 B03 本轮结项 |
 
 真实覆盖：组织/三支团队、公私库、五角色 API/Git 权限、HTTPS/SSH clone/push、branch/tag/fork、README/目录/两次提交历史/diff/blame、真实 Issue/PR 模板、Issue 生命周期、保护分支、普通直推与带签名的非快进强推拒绝、作者自批拒绝、请求修改阻塞、另一账号批准、禁用 merge 方法拒绝、Squash 单父/tree/内容/服务端 SSH 签名、读者撤权与恢复。仓库管理员是普通账号；另验证其不能读未分配私有库，团队撤权会拒绝访问，显式权限重算后恢复管理权。

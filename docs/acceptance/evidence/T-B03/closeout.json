@@ -1,0 +1,61 @@
+{
+  "task_id": "T-B03",
+  "date": "2026-11-10",
+  "checked_at_utc": "2026-11-10T02:47:34.298462+00:00",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/17",
+  "merged": true,
+  "merge_method": "squash",
+  "pr_head": "a117c37d8f0cfc628e25ce6f325584767cb040a2",
+  "merge_commit": "4fcb0a544f7a42fdff200fbfa97e2a44c63c6ffa",
+  "pr_head_tree": "65b323c9860d94de649c6b1110d786cccd1315dd",
+  "merge_tree": "65b323c9860d94de649c6b1110d786cccd1315dd",
+  "tree_equivalence": "PASS",
+  "source_commit": "eb4fac9d89a5c31fabd1b2302c872dff98958e0d",
+  "recovery_ref": "refs/pull/17/head",
+  "remote_after": "a117c37d8f0cfc628e25ce6f325584767cb040a2\trefs/pull/17/head",
+  "cleanup": "PASS",
+  "removed": [
+    "remote refs/heads/codex/T-B03-qwqwq397-core-collaboration at a117c37d8f0cfc628e25ce6f325584767cb040a2 (expected-SHA-guarded deletion)",
+    "local refs/heads/codex/T-B03-qwqwq397-core-collaboration at a117c37d8f0cfc628e25ce6f325584767cb040a2",
+    "/tmp/luojia-pr17-review-20261110 (clean worktree; 17 generated Python cache files removed first)",
+    "/tmp/luojia-pr17-red.log",
+    "/tmp/luojia-pr17-all-tests.log",
+    "/tmp/luojia-pr17-unit.log",
+    "/tmp/luojia-pr17-real.json",
+    "/tmp/luojia-pr17-doc-check.json",
+    "/tmp/luojia-pr17-real.log"
+  ],
+  "runtime_cleanup": "PASS: no luojia-b03-collab containers, networks or volumes remain; probe credential directory absent",
+  "preserved": [
+    "default branch and all formal B03 code/tests/evidence",
+    "MVP",
+    "/tmp/luojia-pr16-review-20261109 worktree registry entry (preexisting, prunable; not modified)",
+    "preexisting .local/, infra/platform/.local/ and main-checkout Python caches",
+    "all unrelated branches, files and resources"
+  ],
+  "worktrees_after": "worktree /home/zhang/hermes-workspace/Luojia_open_source\nHEAD 4fcb0a544f7a42fdff200fbfa97e2a44c63c6ffa\nbranch refs/heads/ZhiXieYunShu(Zhang)\n\nworktree /tmp/luojia-pr16-review-20261109\nHEAD 1b4a39a9c00c569107f5974f15577afd893bb0e3\ndetached\nprunable gitdir file points to non-existent location",
+  "github_checks": "No commit statuses or PR-triggered workflow runs returned for final head; no CI PASS claimed",
+  "authorization": "user-authorization.md",
+  "scope": "B03 local core collaboration only; named D human review NOT_RUN; downstream trusted-gate/receive/scanner/CI/model and production acceptance not inferred",
+  "document_check": {
+    "result": "PASS",
+    "tasks": 37,
+    "matrix": 123,
+    "relative_file_links": 1185,
+    "security_mappings": 24,
+    "person_days": {
+      "A": 6.5,
+      "B": 12.5,
+      "C": 14.5,
+      "D": 16.5
+    },
+    "p1_days": {
+      "D": 2.5,
+      "C": 1.0
+    },
+    "negative_cases_rejected": 4,
+    "limitations": "File targets only; anchors/rendering/UI and runtime behavior are not verified."
+  },
+  "handoff_schema": "PASS: Draft 2020-12",
+  "merged_script_matches_real_probe": "PASS"
+}
