@@ -193,7 +193,12 @@ def validate_model(model, refs):
         for mount in service.get('volumes', []):
             if mount['type'] == 'bind':
                 source = Path(mount['source']).resolve()
-                allowed = {ROOT / 'Caddyfile', ROOT / 'postgres-init.sh', LOCAL / 'app.ini'}
+                # macOS exposes /var as /private/var.  Resolve both sides so a
+                # task-owned temporary directory is not mistaken for a foreign
+                # host mount solely because one spelling crosses that alias.
+                allowed = {(ROOT / 'Caddyfile').resolve(),
+                           (ROOT / 'postgres-init.sh').resolve(),
+                           (LOCAL / 'app.ini').resolve()}
                 if source not in allowed or not mount.get('read_only'):
                     raise Refused('unapproved or writable host mount')
         for key, value in service.get('environment', {}).items():
@@ -213,7 +218,7 @@ def validate_model(model, refs):
         if set(services[name].get('networks', {})) != networks:
             raise Refused('service network membership changed: ' + name)
     for value in model.get('secrets', {}).values():
-        if Path(value['file']).parent.resolve() != LOCAL / 'secrets':
+        if Path(value['file']).parent.resolve() != (LOCAL / 'secrets').resolve():
             raise Refused('secret outside ignored project secret directory')
 
 

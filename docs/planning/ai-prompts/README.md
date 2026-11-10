@@ -23,7 +23,7 @@
 | 角色 | 第一项与独立工作 | 接下来打开 | 完整提示词 |
 | --- | --- | --- | --- |
 | A 张宇翔（`herspacefly`） | 先读已完成A03/A05的交接，按实际进展接续；不重建已有材料 | [执行矩阵](../task-execution.md)、[里程碑](../milestones.md)、[候选 ADR](../../decisions/0001-platform-baseline.md)、[验收](../../acceptance/criteria.md) | [A05](a.md#t-a05) |
-| B 周子哲（`qwqwq397`） | B02受控本机核心已完成，先读[B02交接](../ai-handoffs/T-B02/handoff.json)，B03/B04按矩阵接续 | [架构](../../architecture/system.md)、[ADR](../../decisions/0001-platform-baseline.md)、[开发指南](../../onboarding/development.md)、[infra](../../../infra/README.md) | [B01 定义/复核](b.md#t-b01)、[B02](b.md#t-b02) |
+| B 周子哲（`qwqwq397`） | B02/B03受控本机分项已完成，先读[B03交接](../ai-handoffs/T-B03/handoff.json)；B04按矩阵接续 | [架构](../../architecture/system.md)、[ADR](../../decisions/0001-platform-baseline.md)、[开发指南](../../onboarding/development.md)、[infra](../../../infra/README.md) | [B01 定义/复核](b.md#t-b01)、[B02](b.md#t-b02) |
 | C 林钰桐（`PYbCu`） | C02本机API范围已完成，先读[C02交接](../ai-handoffs/T-C02/handoff.json)；C03/C07等按矩阵接续，C01正式冻结仍单独核对 | [接口](../../contracts/integration-boundaries.md)、[集成边界](../../../services/integration/README.md)、[安全方案](../../security/code-security-plan.md) | [C02](c.md#t-c02)、[C07](c.md#t-c07) |
 | D 汪梦琪（`JJLR7`） | D03输入准备与本地验证已按专项授权结项，先读[D03交接](../ai-handoffs/T-D03/handoff.json)；后续按矩阵核对前置，真实扫描/模型未运行 | [安全](../../security/code-security-plan.md)、[专项用例](../../acceptance/security-cases.md)、[扫描](../../../services/scanner/README.md)、[AI](../../../services/ai/README.md) | [D01](d.md#t-d01) |
 

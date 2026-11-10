@@ -33,7 +33,7 @@
 | --- | --- | --- | --- | --- | --- |
 | [x] T-B02 核心开发部署（P0） | B / 2 | T-A05 | infra/platform、onboarding、版本表 | Gitea/PG/代理可启动停止；独立凭据/卷，TLS/SSH/URL 正确；OPS-02、USR-01 | Done（受控本机）：真实启停/TLS/SSH鉴权/账号会话/持久化与非作者AI技术复核通过；用户授权合并，后续生产/写入口另验 · [交接](ai-handoffs/T-B02/handoff.json) · [AI 提示词](ai-prompts/b.md#t-b02) |
 | [ ] T-B04 执行区资源与隔离方案（P0） | B / 1 | T-A05、T-B02 | infra/runner、infra/scanner 配置与网络/销毁说明 | 独立 VM/节点；AC-ISO 基础网络/挂载/资源/销毁探针通过，B 执行、D 复核；未通过不得启动 CI/扫描；完整 job 回归另由 D04 执行 | Planned，W2 先完成基础隔离 · [AI 提示词](ai-prompts/b.md#t-b04) |
-| [ ] T-B03 核心协作和权限演示（P0） | B / 1.5 | T-B02 | 平台设置说明、验收证据 | REP-01/02/03/05/06/07/16、ORG-01/02、PR-01/02/03/04/06、ISS-01/02/03；AC-CORE/AUTH 核心分项，最终合并安全待 C08 复验 | Planned · [AI 提示词](ai-prompts/b.md#t-b03) |
+| [x] T-B03 核心协作和权限演示（P0） | B / 1.5 | T-B02 | 平台设置说明、验收证据 | REP-01/02/03/05/06/07/16、ORG-01/02、PR-01/02/03/04/06、ISS-01/02/03；AC-CORE/AUTH 核心分项，最终合并安全待 C08 复验 | Done（本机）：四项审查修复，114项本地测试与真实核心分项通过；2026-11-10负责人专项授权自行合并，D人工评审未执行 · [证据](../acceptance/evidence/T-B03/README.md) · [授权](../acceptance/evidence/T-B03/user-authorization.md) · [AI 提示词](ai-prompts/b.md#t-b03) |
 | [x] T-C02 REST/Token 真实探针（P0） | C / 1 | T-B02、T-C01 | integration 客户端/真实复跑工具与服务内测试 | USR-03、API-01/07；分页、scope、撤销、越权、上游不可用；AC-API | Done（本机；44项本地及真实API通过；专项自行合并授权）· [证据](../acceptance/evidence/T-C02/README.md) · [AI 提示词](ai-prompts/c.md#t-c02) |
 | [ ] T-C03 安全集成最小服务与会话（P0） | C / 2 | T-C02、T-C01、T-C07 | services/integration、契约/部署说明 | API-03：OAuth2 授权码与会话/ACL/CSRF/退出、跨库隔离；不另建密码库；AC-AUTH/PLATFORM | Planned，安全基线必需 · [AI 提示词](ai-prompts/c.md#t-c03) |
 | [ ] T-D02 权限回归（P0） | D / 1.5 | T-B03、T-C02 | tests/integration、角色表与证据 | SEC-01；AC-AUTH，匿名/非成员/只读/写/管理五类核心反例通过 | Planned · [AI 提示词](ai-prompts/d.md#t-d02) |
