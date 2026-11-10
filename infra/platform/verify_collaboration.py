@@ -3,8 +3,8 @@
 
 The probe uses only generated repositories and text, never executes repository
 content, never joins the maintenance project, and removes only its random
-Compose project. Credentials live below the ignored ``.local`` directory and
-are never printed or written to the report.
+Compose project. Credentials live in a private task-owned temporary directory
+and are never printed or written to the report.
 """
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 import hashlib
 import http.cookiejar
 import html
+from html.parser import HTMLParser
 import json
 import os
 from pathlib import Path
@@ -56,7 +57,8 @@ TOKEN_SCOPES = {
     'nonmember': ['read:repository', 'read:organization', 'read:issue', 'write:user'],
     'read': ['read:repository', 'read:organization', 'write:issue', 'write:user'],
     'write': ['write:repository', 'read:organization', 'write:issue', 'write:user'],
-    'admin': ['all'],
+    'admin': ['write:repository', 'read:organization', 'write:issue', 'write:user'],
+    'bootstrap': ['all'],
 }
 EXPECTED_IMAGE_REFS = manage.image_refs(manage.load_lock())
 MAX_HTTP_BODY = 4 * 1024 * 1024
@@ -264,6 +266,10 @@ http://127.0.0.1:8080 {
 '''
     target = folder / 'Caddyfile'
     manage.private_file(target, text)
+    # This file has no secrets. Caddy runs as container root with ALL
+    # capabilities dropped and cannot read a UID1000-owned 0600 bind on Linux.
+    # The enclosing host workspace stays 0700; credential files stay 0600.
+    target.chmod(0o644)
     return text
 
 
@@ -481,8 +487,15 @@ class DisposableStack:
             excerpt = excerpt.replace(str(self.folder), '<probe-folder>').replace(self.project, '<probe-project>')
             excerpt = re.sub(r'(?i)\b[a-z0-9_-]{32,}\b', '<redacted-long-value>', excerpt)
             excerpt = (re.sub(r'\s+', ' ', excerpt)[-500:] or 'unavailable')
+            # Before account creation, Caddy's startup log contains only this
+            # generated proxy configuration and bind/listen diagnostics.
+            proxy_logs = self.compose(['logs', '--no-color', '--tail', '15', 'caddy'], timeout=30)
+            proxy_diagnostic = (proxy_logs.stdout + '\n' + proxy_logs.stderr).strip()
+            proxy_diagnostic = proxy_diagnostic.replace(str(self.folder), '<probe-folder>').replace(self.project, '<probe-project>')
+            proxy_diagnostic = re.sub(r'(?i)\b[a-z0-9_-]{32,}\b', '<redacted-long-value>', proxy_diagnostic)[-1500:]
             raise manage.Refused('disposable collaboration stack startup failed; category=' + category
-                                 + '; service states=' + detail + '; diagnostic=' + excerpt)
+                                 + '; service states=' + detail + '; diagnostic=' + excerpt
+                                 + '; proxy=' + proxy_diagnostic)
 
     def export_ca(self):
         target = self.folder / 'ca.crt'
@@ -532,13 +545,19 @@ class ApiClient:
                 status, payload, response_headers = response.status, response.read(MAX_HTTP_BODY), response.headers
         except urllib.error.HTTPError as error:
             status, payload, response_headers = error.code, error.read(MAX_HTTP_BODY), error.headers
-        require(status in expected, f'{method} {path}: unexpected HTTP status {status}')
         parsed = None
         if payload:
             try:
                 parsed = json.loads(payload)
             except json.JSONDecodeError:
                 parsed = payload.decode('utf-8', errors='replace')
+        if status not in expected:
+            # Classify trusted server errors without exporting arbitrary bodies.
+            message = str(parsed.get('message', '')) if isinstance(parsed, dict) else ''
+            known = ('scope', 'Branch protection already exist', 'owner or a collaborator',
+                     'not allowed', 'must be', 'admin')
+            category = next((marker for marker in known if marker in message), 'unclassified')
+            raise manage.Refused(f'{method} {path}: unexpected HTTP status {status}; category={category}')
         return status, parsed, response_headers
 
 
@@ -550,10 +569,12 @@ def parse_created_password(output):
 
 def create_accounts(stack):
     accounts = {}
-    for role, username in ROLE_USERNAMES.items():
+    # The first account bootstraps the instance and owns the organization.
+    # None of the four tested actors may inherit that authority.
+    for role, username in {'bootstrap': 'b03-bootstrap', **ROLE_USERNAMES}.items():
         args = ['admin', 'user', 'create', '--username', username, '--email', f'{username}@example.invalid',
                 '--random-password', '--random-password-length', '40', '--must-change-password=false']
-        if role == 'admin':
+        if role == 'bootstrap':
             args.append('--admin')
         password = parse_created_password(stack.cli(args))
         token = stack.cli(['admin', 'user', 'generate-access-token', '--username', username,
@@ -703,18 +724,30 @@ def configure_repository(api, admin_token, organization, repository, merge_polic
     return data
 
 
+def team_payload(team):
+    payload = {
+        'name': team['name'], 'description': 'T-B03 ' + team['permission'] + ' role',
+        'permission': team['permission'], 'includes_all_repositories': False, 'can_create_org_repo': False,
+    }
+    # Gitea 28 treats a nonempty units/units_map as unit-level permissions and
+    # resets the repository-level access mode. Admin must use permission alone.
+    if team['permission'] != 'admin':
+        payload['units'] = ['repo.code', 'repo.issues', 'repo.pulls']
+    return payload
+
+
 def create_org_teams_repos(api, policy, accounts, seed, https_port, audit):
-    admin_token = accounts['admin']['token']
+    admin_token = accounts['bootstrap']['token']
     organization = policy['organization']['name']
     api.request('POST', '/api/v1/orgs', token=admin_token, body={
         'username': organization, 'full_name': 'T-B03 disposable collaboration organization',
         'visibility': policy['organization']['visibility'], 'repo_admin_change_team_access': False}, expected=(201,))
     team_ids = {}
     for team in policy['organization']['teams']:
-        _, created, _ = api.request('POST', f'/api/v1/orgs/{organization}/teams', token=admin_token, body={
-            'name': team['name'], 'description': 'T-B03 ' + team['permission'] + ' role',
-            'permission': team['permission'], 'includes_all_repositories': False,
-            'can_create_org_repo': False, 'units': ['repo.code', 'repo.issues', 'repo.pulls']}, expected=(201,))
+        _, created, _ = api.request('POST', f'/api/v1/orgs/{organization}/teams', token=admin_token,
+                                    body=team_payload(team), expected=(201,))
+        if team['permission'] == 'admin':
+            require(created.get('permission') == 'admin', 'repository-level admin team permission not applied')
         team_ids[team['name']] = created['id']
         api.request('PUT', f'/api/v1/teams/{created["id"]}/members/{team["member"]}',
                     token=admin_token, expected=(204,))
@@ -723,14 +756,56 @@ def create_org_teams_repos(api, policy, accounts, seed, https_port, audit):
             'name': repository['name'], 'description': 'T-B03 generated safe fixture',
             'private': repository['private'], 'auto_init': False, 'default_branch': 'main',
             'has_issues': True, 'has_pull_requests': True}, expected=(201,))
-        push_seed(seed, https_port, organization, repository['name'], accounts['admin'])
-        configure_repository(api, admin_token, organization, repository['name'], policy['merge_policy'])
+        push_seed(seed, https_port, organization, repository['name'], accounts['bootstrap'])
         for team_id in team_ids.values():
             api.request('PUT', f'/api/v1/teams/{team_id}/repos/{organization}/{repository["name"]}',
                         token=admin_token, expected=(204,))
+        configure_repository(api, accounts['admin']['token'], organization, repository['name'], policy['merge_policy'])
     audit.pass_('ORG-01/02', 'real_integration',
                 'public fixture organization and explicit read/write/admin teams created; fixed members and both repositories attached')
     return team_ids
+
+
+def assert_admin_team_boundary(api, policy, accounts, team_ids, audit):
+    organization = policy['organization']['name']
+    bootstrap = accounts['bootstrap']['token']
+    admin = accounts['admin']['token']
+    _, identity, _ = api.request('GET', '/api/v1/user', token=admin)
+    require(identity.get('login') == accounts['admin']['username'] and identity.get('is_admin') is False,
+            'tested repository administrator must not be a site administrator')
+    _, teams, _ = api.request('GET', f'/api/v1/orgs/{organization}/teams', token=bootstrap)
+    owners = [team for team in teams if team['name'] == 'Owners']
+    require(len(owners) == 1, 'organization owner team missing or ambiguous')
+    _, members, _ = api.request('GET', f'/api/v1/teams/{owners[0]["id"]}/members', token=bootstrap)
+    require(accounts['admin']['username'] not in {item['login'] for item in members},
+            'tested repository administrator must not be an organization owner')
+    api.request('POST', f'/api/v1/orgs/{organization}/repos', token=bootstrap,
+                body={'name': 'unassigned-control', 'private': True, 'auto_init': False}, expected=(201,))
+    api.request('GET', f'/api/v1/repos/{organization}/unassigned-control', token=admin, expected=(404,))
+    base = f'/api/v1/repos/{organization}/private-collaboration'
+    _, changed, _ = api.request('PATCH', base, token=admin,
+                                 body={'description': 'team administrator authorized setting'}, expected=(200,))
+    require(changed.get('description') == 'team administrator authorized setting', 'team administrator setting failed')
+    membership = f'/api/v1/teams/{team_ids["administrators"]}/members/{accounts["admin"]["username"]}'
+    api.request('DELETE', membership, token=bootstrap, expected=(204,))
+    try:
+        api.request('GET', base, token=admin, expected=(404,))
+        api.request('PATCH', base, token=admin, body={'description': 'must be denied'}, expected=(404,))
+    finally:
+        api.request('PUT', membership, token=bootstrap, expected=(204,))
+        # Gitea 28.3.0 AddTeamMember inserts membership but does not recalculate
+        # the legacy repository-admin access record removed by RemoveTeamMember.
+        # Reapply the exact fixture role through supported APIs (reduce first,
+        # then restore); do not write the DB or silently use bootstrap authority.
+        team_path = f'/api/v1/teams/{team_ids["administrators"]}'
+        api.request('PATCH', team_path, token=bootstrap, body={'permission': 'read'}, expected=(200,))
+        _, restored_team, _ = api.request('PATCH', team_path, token=bootstrap,
+                                           body={'permission': 'admin'}, expected=(200,))
+        require(restored_team.get('permission') == 'admin', 'fixture admin team role reconciliation failed')
+    _, restored, _ = api.request('GET', base, token=admin, expected=(200,))
+    require(restored.get('permissions', {}).get('admin') is True, 'admin team restoration did not restore admin capability')
+    audit.pass_('ORG-02-admin-boundary', 'real_integration',
+                'non-site-admin and non-owner actor changed assigned repository settings; unassigned private repository denied; removal denied access; membership restore plus explicit read-to-admin role reconciliation restored admin capability')
 
 
 def assert_api_permissions(api, policy, accounts, audit):
@@ -850,12 +925,7 @@ def test_fork(api, organization, accounts, audit):
     audit.pass_('REP-07', 'real_integration', 'writer created a personal fork of the generated public repository')
 
 
-def assert_template_api_and_ui(api, folder, organization, accounts, https_port, audit):
-    _, templates, _ = api.request('GET', f'/api/v1/repos/{organization}/private-collaboration/issue_templates',
-                                  token=accounts['write']['token'], expected=(200,))
-    expected_names = {'Bug / 缺陷报告', 'Feature / 功能建议', 'Task / 开发任务'}
-    require({item.get('name') for item in templates} == expected_names, 'Gitea issue-template API did not parse all three templates')
-    require(any('## 影响与预期' in item.get('content', '') for item in templates), 'parsed bug template content missing')
+def native_web_session(folder, account, https_port):
     context = ssl.create_default_context(cafile=str(folder / 'ca.crt'))
     jar = http.cookiejar.CookieJar()
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=context),
@@ -872,8 +942,97 @@ def assert_template_api_and_ui(api, folder, organization, accounts, https_port, 
         except urllib.error.HTTPError as error:
             return error.code, error.read(MAX_HTTP_BODY)
 
-    status, _ = web('/user/login', {'user_name': accounts['write']['username'], 'password': accounts['write']['password']})
-    require(status == 303, 'native writer login failed during template UI verification')
+    status, _ = web('/user/login', {'user_name': account['username'], 'password': account['password']})
+    require(status == 303, 'native actor login failed during UI verification')
+    return web
+
+
+class BlameRows(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.rows = []
+        self.row = None
+        self.in_code = False
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == 'tr':
+            self.row = {'links': [], 'lines': [], 'code': ''}
+        if self.row is not None:
+            if tag == 'a':
+                self.row['links'].append(attrs.get('href', ''))
+            if 'data-line-number' in attrs:
+                self.row['lines'].append(attrs['data-line-number'])
+            if tag == 'code':
+                self.in_code = True
+
+    def handle_data(self, data):
+        if self.row is not None and self.in_code:
+            self.row['code'] += data
+
+    def handle_endtag(self, tag):
+        if tag == 'code':
+            self.in_code = False
+        if tag == 'tr' and self.row is not None:
+            self.rows.append(self.row)
+            self.row = None
+            self.in_code = False
+
+
+def validate_blame_view(text, repository_path, head):
+    parser = BlameRows()
+    parser.feed(text)
+    expected_link = f'{repository_path}/commit/{head}'
+    require(any(row['lines'] == ['1'] and row['code'].strip() == 'T-B03 safe feature content'
+                and expected_link in row['links'] for row in parser.rows),
+            'blame line 1 must attribute the exact fixture content to its known commit')
+
+
+def assert_repository_views(api, folder, organization, accounts, https_port, writer_repo, audit):
+    token = accounts['read']['token']
+    base = f'/api/v1/repos/{organization}/private-collaboration'
+    head = require_git_success(git_run(['-C', str(writer_repo), 'rev-parse', 'feature/template-and-pr']), 'view fixture head')
+    parent = require_git_success(git_run(['-C', str(writer_repo), 'rev-parse', head + '^']), 'view fixture parent')
+    _, directory, _ = api.request('GET', base + '/contents?ref=' + head, token=token)
+    require({'README.md', 'feature.txt'} <= {item['name'] for item in directory}, 'repository directory content missing')
+    _, readme, _ = api.request('GET', base + '/contents/README.md?ref=' + head, token=token)
+    require(base64.b64decode(readme['content'], validate=False).decode() == (writer_repo / 'README.md').read_text(),
+            'README contents differ from the local committed fixture')
+    _, history, _ = api.request('GET', base + '/commits?sha=' + head, token=token)
+    require([item['sha'] for item in history[:2]] == [head, parent], 'server commit history differs from Git')
+    author = history[0]['commit']['author']
+    require(author['name'] == 'T-B03 writer' and author['email'] == 'b03-writer@example.invalid',
+            'blamed fixture commit author differs from the local Git author')
+    _, comparison, _ = api.request('GET', base + f'/compare/{parent}...{head}', token=token)
+    require(comparison.get('total_commits') == 1 and [item['sha'] for item in comparison['commits']] == [head],
+            'server comparison does not identify the fixture commit')
+    web = native_web_session(folder, accounts['read'], https_port)
+    repo = f'/{organization}/private-collaboration'
+    for path, markers in (
+        (f'{repo}/src/commit/{head}', ('README.md', 'feature.txt', 'T-B03 collaboration fixture')),
+        (f'{repo}/src/commit/{head}/README.md', ('T-B03 collaboration fixture', 'Generated safe text only.')),
+        (f'{repo}/commits/commit/{head}', ('feat: add safe collaboration fixture', 'chore: initialize T-B03 collaboration fixture')),
+        (f'{repo}/commit/{head}', ('feature.txt', 'T-B03 safe feature content')),
+    ):
+        status, body = web(path)
+        text = html.unescape(body.decode(errors='replace'))
+        missing = [marker for marker in markers if marker not in text]
+        require(status == 200 and not missing,
+                f'repository file/history/diff/blame view failed: {path}; status={status}; missing={missing!r}')
+    status, body = web(f'{repo}/blame/commit/{head}/feature.txt')
+    require(status == 200, 'blame page unavailable')
+    validate_blame_view(body.decode(errors='replace'), repo, head)
+    audit.pass_('REP-03/05', 'real_integration',
+                'reader browsed directory and rendered README, two-commit history, added-file diff and line blame with expected author/content/SHA; API file/history/comparison matched local Git')
+
+
+def assert_template_api_and_ui(api, folder, organization, accounts, https_port, audit):
+    _, templates, _ = api.request('GET', f'/api/v1/repos/{organization}/private-collaboration/issue_templates',
+                                  token=accounts['write']['token'], expected=(200,))
+    expected_names = {'Bug / 缺陷报告', 'Feature / 功能建议', 'Task / 开发任务'}
+    require({item.get('name') for item in templates} == expected_names, 'Gitea issue-template API did not parse all three templates')
+    require(any('## 影响与预期' in item.get('content', '') for item in templates), 'parsed bug template content missing')
+    web = native_web_session(folder, accounts['write'], https_port)
     status, choose = web(f'/{organization}/private-collaboration/issues/new/choose')
     require(status == 200 and all(name.encode() in choose for name in expected_names), 'issue chooser did not render all template names')
     choose_text = html.unescape(choose.decode(errors='replace'))
@@ -927,12 +1086,25 @@ def get_main_sha(api, organization, token):
 
 def protect_main(api, policy, organization, accounts, audit):
     payload = copy.deepcopy(policy['branch_policy'])
+    _, actual, _ = api.request('GET', f'/api/v1/repos/{organization}/private-collaboration', token=accounts['admin']['token'])
+    require(actual.get('permissions', {}).get('admin') is True, 'admin actor lost repository administration before protection')
     _, protection, _ = api.request('POST', f'/api/v1/repos/{organization}/private-collaboration/branch_protections',
                                    token=accounts['admin']['token'], body=payload, expected=(201,))
     for key, value in payload.items():
         require(protection.get(key) == value, 'branch protection field mismatch: ' + key)
     audit.pass_('REP-16/SEC-01/02', 'real_integration',
                 'main protection requires one approval and signed commits, blocks stale/rejected/outdated/requested review and admin merge override; no status contexts configured')
+
+
+def create_rewrite_commit(writer_repo, signing_key):
+    tree = require_git_success(git_run(['-C', str(writer_repo), 'rev-parse', 'main^{tree}']), 'rewrite fixture tree')
+    # No parent: the proposed ref really replaces history, even in a one-commit repository.
+    rewrite = require_git_success(git_run(['-C', str(writer_repo), '-c', 'gpg.format=ssh', '-c',
+        'user.signingkey=' + str(signing_key), 'commit-tree', '-S', tree, '-m', 'test: denied signed history rewrite']),
+        'signed non-fast-forward fixture')
+    result = git_run(['-C', str(writer_repo), 'merge-base', '--is-ancestor', 'main', rewrite])
+    require(result.returncode == 1, 'force-push fixture must be a genuine non-fast-forward update')
+    return rewrite
 
 
 def protected_push_negatives(writer_repo, api, organization, accounts, audit):
@@ -942,13 +1114,14 @@ def protected_push_negatives(writer_repo, api, organization, accounts, audit):
     require_git_rejection(result, 'writer direct push to protected main')
     require(get_main_sha(api, organization, accounts['admin']['token']) == original,
             'protected main changed after direct-push rejection')
-    result = git_run(['-C', str(writer_repo), 'push', '--force', 'origin', 'feature/template-and-pr:main'],
+    rewrite = create_rewrite_commit(writer_repo, accounts['write']['key'])
+    result = git_run(['-C', str(writer_repo), 'push', '--force', 'origin', rewrite + ':main'],
                      env=git_env(accounts['write']), timeout=60)
     require_git_rejection(result, 'writer force push to protected main')
     require(get_main_sha(api, organization, accounts['admin']['token']) == original,
             'protected main changed after force-push rejection')
     audit.pass_('SC-06-core', 'real_integration',
-                'writer direct and force pushes were explicit protected-ref rejections and main SHA remained unchanged')
+                'writer direct push and signed non-fast-forward history rewrite were rejected and main SHA remained unchanged')
 
 
 def pull_request_flow(api, organization, accounts, folder, audit):
@@ -1012,7 +1185,7 @@ def pull_request_flow(api, organization, accounts, folder, audit):
 
 def revoke_and_restore_reader(api, organization, team_ids, accounts, audit):
     team_id = team_ids['readers']
-    admin = accounts['admin']['token']
+    admin = accounts['bootstrap']['token']
     reader = accounts['read']['token']
     api.request('DELETE', f'/api/v1/teams/{team_id}/members/{accounts["read"]["username"]}', token=admin, expected=(204,))
     api.request('GET', f'/api/v1/repos/{organization}/private-collaboration', token=reader, expected=(404,))
@@ -1022,37 +1195,72 @@ def revoke_and_restore_reader(api, organization, team_ids, accounts, audit):
                 'removing reader team membership immediately hid private repository; re-adding restored read access')
 
 
+def write_report(report_path, report):
+    # Publish a fresh failure before touching the Engine or credentials. Atomic
+    # replacement also prevents an interrupted write from leaving half a JSON.
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    require(not report_path.is_symlink(), 'report must not be a symlink')
+    fd, temporary = tempfile.mkstemp(prefix='.' + report_path.name + '-', dir=report_path.parent)
+    try:
+        with os.fdopen(fd, 'w') as stream:
+            json.dump(report, stream, indent=2, ensure_ascii=False)
+            stream.write('\n')
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, report_path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
 def run_real_probe(report_path):
-    policy = read_policy()
-    engine = require_engine_for_probe()
-    local_created = False
-    folder = PROBE_PARENT / FOLDER_NAME
-    require(not folder.exists() and not folder.is_symlink(), 'fixed task-owned probe folder already exists')
-    folder.mkdir(mode=0o700)
-    folder.chmod(0o700)
-    project = 'luojia-b03-collab-' + secrets.token_hex(6)
-    https_port = find_free_port()
-    ssh_port = find_free_port()
-    while ssh_port == https_port:
-        ssh_port = find_free_port()
-    audit = Audit()
     report = {
         'task_id': 'T-B03', 'kind': 'real_disposable_core_collaboration',
         'checked_at': datetime.now(timezone.utc).isoformat(), 'result': 'FAIL',
-        'profile_version': policy['version'], 'project': project,
-        'environment': engine, 'checks': audit.checks,
-        'input_sha256': {
+        'checks': [], 'cleanup': 'NOT_RUN: no task resources created',
+    }
+    write_report(report_path, report)
+    try:
+        execute_real_probe(report)
+    except (Exception, KeyboardInterrupt) as error:
+        report['result'] = 'FAIL'
+        # Unknown exceptions can contain response bodies, URLs or credentials.
+        report['reason'] = str(error) if isinstance(error, manage.Refused) else type(error).__name__
+    finally:
+        write_report(report_path, report)
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    return 0 if report['result'] == 'PASS' else 1
+
+
+def execute_real_probe(report):
+    folder = PROBE_PARENT / FOLDER_NAME
+    folder_created = False
+    stack = None
+    try:
+        policy = read_policy()
+        report['environment'] = require_engine_for_probe()
+        report['profile_version'] = policy['version']
+        report['limits'] = policy['not_claimed']
+        report['input_sha256'] = {
             'policy': sha256(POLICY_PATH), 'script': sha256(Path(__file__)),
             'base_manage': sha256(manage.ROOT / 'manage.py'),
             'base_compose': sha256(manage.ROOT / 'compose.yaml'),
             'base_app_ini': sha256(manage.ROOT / 'gitea.app.ini'),
             'gitea_issue_templates': {path.name: sha256(path) for path in sorted((manage.ROOT.parent.parent / '.gitea/ISSUE_TEMPLATE').glob('*.md'))},
             'gitea_pr_template': sha256(manage.ROOT.parent.parent / '.gitea/PULL_REQUEST_TEMPLATE.md'),
-        },
-        'limits': policy['not_claimed'],
-    }
-    stack = None
-    try:
+        }
+        require(not folder.exists() and not folder.is_symlink(), 'fixed task-owned probe folder already exists')
+        folder.mkdir(mode=0o700)
+        folder_created = True
+        folder.chmod(0o700)
+        project = 'luojia-b03-collab-' + secrets.token_hex(6)
+        report['project'] = project
+        https_port = find_free_port()
+        ssh_port = find_free_port()
+        while ssh_port == https_port:
+            ssh_port = find_free_port()
+        audit = Audit()
+        report['checks'] = audit.checks
         values = create_secret_material(folder)
         app_ini = render_app_ini(folder, values, https_port, ssh_port)
         caddyfile = render_caddyfile(folder)
@@ -1087,9 +1295,11 @@ def run_real_probe(report_path):
         seed = init_seed_repo(folder)
         team_ids = create_org_teams_repos(api, policy, accounts, seed, https_port, audit)
         assert_api_permissions(api, policy, accounts, audit)
+        assert_admin_team_boundary(api, policy, accounts, team_ids, audit)
         known_hosts, fingerprint = prepare_known_hosts(stack, folder)
         report['ssh_host_key_fingerprint'] = fingerprint
         writer_repo = clone_and_push_matrix(folder, stack, api, policy, accounts, known_hosts, audit)
+        assert_repository_views(api, folder, policy['organization']['name'], accounts, stack.https_port, writer_repo, audit)
         test_fork(api, policy['organization']['name'], accounts, audit)
         assert_template_api_and_ui(api, folder, policy['organization']['name'], accounts, https_port, audit)
         issue_flow(api, policy['organization']['name'], accounts, audit)
@@ -1103,37 +1313,17 @@ def run_real_probe(report_path):
         audit.not_run('AC-PUSH-global-entry-coverage', 'real_integration',
                       'T-C07/T-B08 not implemented: this task did not claim Web/API/import/mirror/new-repo global receive protection')
         report['result'] = 'PASS'
-    except (manage.Refused, OSError, ValueError, KeyError, configparser.Error, json.JSONDecodeError) as error:
-        report['reason'] = str(error) if isinstance(error, manage.Refused) else type(error).__name__
     finally:
         try:
             if stack is not None:
-                if report.get('result') != 'PASS':
-                    logs = stack.compose(['logs', '--no-color', '--tail', '300', 'gitea'], timeout=30)
-                    if logs.returncode == 0:
-                        selected = [line for line in (logs.stdout + '\n' + logs.stderr).splitlines()
-                                    if any(marker in line.lower() for marker in
-                                           ('sign', 'merge', 'ssh-keygen', 'error'))]
-                        diagnostic = '\n'.join(selected)
-                        diagnostic = diagnostic.replace(str(folder), '<probe-folder>').replace(project, '<probe-project>')
-                        diagnostic = re.sub(r'(?i)\b[a-z0-9_-]{32,}\b', '<redacted-long-value>', diagnostic)
-                        report['runtime_diagnostic'] = diagnostic[-4000:] or 'no matching log lines'
                 stack.cleanup()
-            report['cleanup'] = 'PASS: random task containers/networks/volumes and credential workspace removed'
-            shutil.rmtree(folder)
-            if local_created:
-                try:
-                    manage.LOCAL.rmdir()
-                except OSError:
-                    pass
-        except (manage.Refused, OSError, ValueError, KeyError) as error:
+            if folder_created:
+                shutil.rmtree(folder)
+                report['cleanup'] = 'PASS: random task containers/networks/volumes and credential workspace removed'
+        except Exception:
             report['result'] = 'FAIL'
             report['cleanup'] = 'FAIL: retained task workspace for scoped recovery: ' + str(folder)
-            report['cleanup_reason'] = str(error) if isinstance(error, manage.Refused) else type(error).__name__
-    report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
-    print(json.dumps(report, indent=2, ensure_ascii=False))
-    return 0 if report['result'] == 'PASS' else 1
+            raise
 
 
 def check_policy_only():

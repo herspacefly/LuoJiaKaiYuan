@@ -1,17 +1,8 @@
 {
   "task_id": "T-B03",
   "kind": "real_disposable_core_collaboration",
-  "checked_at": "2026-11-09T15:29:10.355620+00:00",
+  "checked_at": "2026-11-10T02:37:53.790822+00:00",
   "result": "PASS",
-  "profile_version": "tb03-collaboration-v1",
-  "project": "luojia-b03-collab-d7f6c3dde34d",
-  "environment": {
-    "engine_version": "29.9.2",
-    "engine_api": "1.56",
-    "engine_arch": "arm64",
-    "container_platform": "linux/amd64",
-    "emulated_container_platform": true
-  },
   "checks": [
     {
       "id": "TB03-CONFIG",
@@ -44,10 +35,22 @@
       "actual": "anonymous/nonmember private API returned 404; role-scoped pull/push/admin capability bits matched; writer settings change returned 403"
     },
     {
+      "id": "ORG-02-admin-boundary",
+      "category": "real_integration",
+      "result": "PASS",
+      "actual": "non-site-admin and non-owner actor changed assigned repository settings; unassigned private repository denied; removal denied access; membership restore plus explicit read-to-admin role reconciliation restored admin capability"
+    },
+    {
       "id": "REP-02/06 AC-AUTH-git",
       "category": "real_integration",
       "result": "PASS",
       "actual": "verified-TLS HTTPS and pinned-host SSH clone/push; anonymous/nonmember/read-only negatives were policy/auth rejections; branch/tag refs present"
+    },
+    {
+      "id": "REP-03/05",
+      "category": "real_integration",
+      "result": "PASS",
+      "actual": "reader browsed directory and rendered README, two-commit history, added-file diff and line blame with expected author/content/SHA; API file/history/comparison matched local Git"
     },
     {
       "id": "REP-07",
@@ -77,7 +80,7 @@
       "id": "SC-06-core",
       "category": "real_integration",
       "result": "PASS",
-      "actual": "writer direct and force pushes were explicit protected-ref rejections and main SHA remained unchanged"
+      "actual": "writer direct push and signed non-fast-forward history rewrite were rejected and main SHA remained unchanged"
     },
     {
       "id": "PR-01/02/03/04 SEC-02",
@@ -104,9 +107,25 @@
       "actual": "T-C07/T-B08 not implemented: this task did not claim Web/API/import/mirror/new-repo global receive protection"
     }
   ],
+  "cleanup": "PASS: random task containers/networks/volumes and credential workspace removed",
+  "environment": {
+    "engine_version": "29.9.2",
+    "engine_api": "1.56",
+    "engine_arch": "amd64",
+    "container_platform": "linux/amd64",
+    "emulated_container_platform": false
+  },
+  "profile_version": "tb03-collaboration-v1",
+  "limits": [
+    "trusted status producer or candidate binding",
+    "final-ref atomic authorization and anti-replay",
+    "global receive policy for every write path",
+    "production or cross-machine readiness",
+    "complete AC-CORE, AC-AUTH, AC-GATE, or AC-PUSH acceptance"
+  ],
   "input_sha256": {
     "policy": "8406d25cc0a733343b265c3fd0297089904c4e76ccacabd24d112b6a9d10c538",
-    "script": "3752438e2515cb1e3765b5bb72465d6e577a44503b119380d0ff26be480ae2b5",
+    "script": "c3b7199451cd6b51734a5fd7d9d983b3c1ca55aefacb9731c667c8975b175e20",
     "base_manage": "4157131955d9996998f523abf409fd3f14dfda7346343294d0736c11221c1dfe",
     "base_compose": "1e3e94a0916c736a2bdcf2179541f301a3c476fca5bb8afafbfc423cbb896c47",
     "base_app_ini": "02ce88fa6ef5387d0264f07c33e52da36ca5f4a822f91ea43dd47c734e785640",
@@ -117,14 +136,7 @@
     },
     "gitea_pr_template": "cd0b1cdd51401eebb2fcc06f485d39c7ff922f13983f7cdb68f1ae1f3c51f2bd"
   },
-  "limits": [
-    "trusted status producer or candidate binding",
-    "final-ref atomic authorization and anti-replay",
-    "global receive policy for every write path",
-    "production or cross-machine readiness",
-    "complete AC-CORE, AC-AUTH, AC-GATE, or AC-PUSH acceptance"
-  ],
-  "ssh_host_key_fingerprint": "256 SHA256:D3nHGA9L2+QvNi9IDnycKfsCahJChcDhQZKW7Fq1g7o [127.0.0.1]:50230 (ED25519)",
-  "verified_merge_sha": "e139aa0cff57831688f449d93d285f6d500e57e7",
-  "cleanup": "PASS: random task containers/networks/volumes and credential workspace removed"
+  "project": "luojia-b03-collab-6fd7c9fa7c7c",
+  "ssh_host_key_fingerprint": "256 SHA256:fMAenufgApqUxX7I6d3gRUs/DU2rkPxD00VSonk4BxI [127.0.0.1]:42399 (ED25519)",
+  "verified_merge_sha": "12a0a73dcf4751d217ba0df5314b573741c2bbd1"
 }

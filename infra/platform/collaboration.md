@@ -10,9 +10,11 @@
 | 非成员 `b03-outsider` | clone/read、可建个人 fork | 不可发现、不可 clone | 不可写组织仓库 |
 | 读者 `b03-reader` | read | clone/read、Issue 评论 | 不可 push/tag/改设置；撤出团队后立即失权 |
 | 写者 `b03-writer` | read/write | 分支、tag、Issue、PR | 不可直推/强推 `main`，不可改仓库设置 |
-| 管理者 `b03-admin` | 管理 | 管理、独立评审与合并 | 仍受保护分支约束，不能管理者绕过合并门禁 |
+| 仓库管理者 `b03-admin` | 管理已分配仓库 | 管理、评审与合并 | 非站点管理员、非组织所有者；不能读未分配私有库，撤出管理员团队后失权 |
 
-测试组织固定为公开的 `b03-collaboration`，以便匿名公共 clone 形成真实正例；私有仓库仍保持私有。读、写、管理三支团队使用明确的 `read`、`write`、`admin` 权限，不依赖组织所有者的隐式授权。
+测试组织固定为公开的 `b03-collaboration`，以便匿名公共 clone 形成真实正例；私有仓库仍保持私有。单独的 `b03-bootstrap` 仅负责初始化、组织所有权与团队成员设置，不属于五类被测身份。管理员团队使用仓库级 `permission=admin`；读写团队使用 Code/Issues/PR 单元权限。Gitea 28 在传入非空 `units/units_map` 时会切换为单元权限，不能用它代替仓库管理员权限。
+
+Gitea 28.3.0 在移除管理员团队成员后会删除其仓库访问记录，重新加入成员并不自动重建该管理员记录。临时探针使用组织所有者的正式 API 将该团队权限降为 `read` 再恢复为原有 `admin`，触发权限重算；随后要求实际 `permissions.admin=true` 才继续。这是有记录的恢复步骤，不能宣称仅重新加入团队即可恢复管理权；不修改数据库或上游源码。未分配私有库的拒绝与管理员团队撤权反例均在恢复前实际验证。
 
 ## 平台设置
 
@@ -24,28 +26,33 @@
 - Actions、Packages、Webhook、custom hooks、迁移与镜像入口保持关闭；PostgreSQL 不发布端口，无宿主 Docker socket、特权容器或宿主目录便利挂载。
 - HTTPS 与 SSH 只发布到随机 `127.0.0.1` 端口；HTTPS 使用本次私有 CA 并校验证书，SSH 固定本次 `known_hosts`，不关闭主机密钥检查。
 - 平台签名私钥仅进入任务专属 Gitea 卷，权限为 `0600`；报告只保留公开密钥一致性、主机指纹和结果，不保留账号密码、Token 或私钥。
+- 强推反例使用写者密钥签名、没有父提交的独立提交；先确认它对 `main` 为非快进，再强推并确认远端 SHA 不变。它与正常直推分别验证。
+- 读者实际浏览目录、渲染后的 README、两次提交历史和新增文件 diff；blame 的第 1 行必须指向已知提交，内容及提交作者与本地 Git 一致。
+- Linux 上无敏感信息的临时 Caddyfile 为 `0644`，使丢弃全部 capabilities 的容器能读取；外围目录为 `0700`，含数据库密码的 app.ini 与凭据仍为 `0600`。
 
 ## 运行
 
-从仓库根目录执行。静态策略与 20 项单元/协议替身不启动容器：
+从仓库根目录执行。静态策略和本地回归不启动容器；签名历史改写测试仅在临时仓库生成无害文本与一次性密钥：
 
 ```bash
 python3 infra/platform/verify_collaboration.py --check-policy
 python3 -m unittest infra/platform/test_collaboration.py
 ```
 
-真实探针会启动一次性 Docker 项目，要求 Docker Engine、Compose、`git` 与 `ssh-keygen` 可用。不要并发运行两个 T-B03 探针；脚本独占 `/private/tmp/collaboration-probe-tb03`，发现已有目录或符号链接就拒绝继续：
+真实探针会启动一次性 Docker 项目，要求 Docker Engine、Compose、`git` 与 `ssh-keygen` 可用。不要并发运行两个 T-B03 探针；macOS 使用 `/private/tmp/collaboration-probe-tb03`，Linux 使用系统临时目录下同名目录，发现已有目录或符号链接就拒绝继续并保留原目录：
 
 ```bash
 python3 infra/platform/verify_collaboration.py \
   --report docs/acceptance/evidence/T-B03/collaboration.json
 ```
 
-脚本在开始前检查锁定镜像、`linux/amd64` 容器平台、最小权限、任务专属卷/网络/secret、回环端口和关闭入口。运行中创建四个临时账号，匿名为第五类角色；每个 Token 仅取得该角色所需 scope。成功或失败都会尝试删除本次随机项目的容器、网络、卷和凭据目录；清理不完整会使命令非零退出，不能将旧报告当作新结果。
+脚本在开始前检查锁定镜像、`linux/amd64` 容器平台、最小权限、任务专属卷/网络/secret、回环端口和关闭入口。运行中创建五个账号，其中一个仅作初始化；四个被测账号加匿名构成五类身份。只有初始化 Token 使用 `all`，仓库管理员仍使用列明的最小 scope。
+
+在检查 Engine、策略和工作区之前，脚本先原子写入本次 `FAIL` 报告；正常结束后再写最终结果。初始化失败、网络异常、已有工作区或运行中断均不能保留旧的成功结果。成功或失败都会清理本次创建的随机容器、网络、卷和凭据目录；清理失败返回非零并保留工作区供精确恢复，不删除预先存在的目录。运行中报告仍为 `FAIL`，只有完整验证及清理结束才可使用 `PASS`。
 
 ## 证据与边界
 
-本轮真实结果记录在 [T-B03 collaboration.json](../../docs/acceptance/evidence/T-B03/collaboration.json)，包含 Engine/Gitea 版本、逐项 PASS/NOT_RUN、输入摘要、验证过的 Squash SHA 和清理结果。实际宿主为 arm64，锁定的 `linux/amd64` 容器以模拟方式运行；该结果是本机一次性集成证据，不是生产或跨机容量结论。
+本轮真实结果记录在 [T-B03 collaboration.json](../../docs/acceptance/evidence/T-B03/collaboration.json)，包含 Engine/Gitea 版本、实际架构与是否模拟、逐项 PASS/NOT_RUN、输入摘要、验证过的 Squash SHA 和清理结果。该结果是本机一次性集成证据，不是生产或跨机容量结论。
 
 下列内容故意没有配置成假绿灯：
 

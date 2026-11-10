@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Unit and protocol-shape tests for the T-B03 disposable verifier."""
 import copy
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
@@ -9,11 +11,140 @@ import sys
 from types import SimpleNamespace
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import manage
 import verify_collaboration as collaboration
+
+
+class ReportFailureTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='tb03-report-')
+        self.addCleanup(self.temp.cleanup)
+        self.report = Path(self.temp.name) / 'report.json'
+        self.report.write_text(json.dumps({'result': 'PASS', 'checked_at': 'old-run'}))
+
+    def assert_fresh_failure(self, target, error):
+        with mock.patch.object(collaboration, target, side_effect=error), contextlib.redirect_stdout(io.StringIO()):
+            code = collaboration.run_real_probe(self.report)
+        report = json.loads(self.report.read_text())
+        self.assertEqual(code, 1)
+        self.assertEqual(report['result'], 'FAIL')
+        self.assertNotEqual(report['checked_at'], 'old-run')
+        self.assertNotIn('secret-sentinel', self.report.read_text())
+
+    def test_unavailable_engine_invalidates_previous_pass(self):
+        self.assert_fresh_failure('require_engine_for_probe', manage.Refused('Docker Engine unavailable'))
+
+    def test_invalid_policy_invalidates_previous_pass_without_raw_exception(self):
+        self.assert_fresh_failure('read_policy', ValueError('secret-sentinel'))
+
+    def test_existing_probe_workspace_is_preserved_and_report_fails(self):
+        folder = Path(self.temp.name) / collaboration.FOLDER_NAME
+        folder.mkdir()
+        marker = folder / 'foreign-marker'
+        marker.write_text('preserve')
+        with mock.patch.object(collaboration, 'PROBE_PARENT', Path(self.temp.name)), \
+             mock.patch.object(collaboration, 'require_engine_for_probe', return_value={}), \
+             contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(collaboration.run_real_probe(self.report), 1)
+        self.assertEqual(marker.read_text(), 'preserve')
+        self.assertEqual(json.loads(self.report.read_text())['result'], 'FAIL')
+
+    def test_unexpected_network_exception_invalidates_old_report_without_secrets(self):
+        self.assert_fresh_failure('execute_real_probe', RuntimeError('secret-sentinel'))
+
+    def test_report_is_already_fail_before_runtime_starts(self):
+        def execute(report):
+            self.assertEqual(json.loads(self.report.read_text())['result'], 'FAIL')
+            report['result'] = 'PASS'
+        with mock.patch.object(collaboration, 'execute_real_probe', side_effect=execute), \
+             contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(collaboration.run_real_probe(self.report), 0)
+
+    def test_preexisting_workspace_and_secrets_survive_early_failure(self):
+        folder = Path(self.temp.name) / collaboration.FOLDER_NAME
+        folder.mkdir()
+        marker = folder / 'secret-marker'
+        marker.write_text('existing task data')
+        with mock.patch.object(collaboration, 'PROBE_PARENT', Path(self.temp.name)), \
+             mock.patch.object(collaboration, 'require_engine_for_probe', side_effect=manage.Refused('unavailable')), \
+             contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(collaboration.run_real_probe(self.report), 1)
+        self.assertEqual(marker.read_text(), 'existing task data')
+
+
+class ActorSeparationTests(unittest.TestCase):
+    def test_admin_team_uses_repository_admin_permission_instead_of_unit_permissions(self):
+        teams = collaboration.read_policy()['organization']['teams']
+        payload = collaboration.team_payload(teams[2])
+        self.assertEqual(payload['permission'], 'admin')
+        self.assertNotIn('units', payload)
+        self.assertNotIn('units_map', payload)
+        self.assertEqual(collaboration.team_payload(teams[0])['units'], ['repo.code', 'repo.issues', 'repo.pulls'])
+
+    def test_only_bootstrap_account_is_site_administrator(self):
+        calls = []
+        def cli(args):
+            calls.append(args)
+            if args[:3] == ['admin', 'user', 'create']:
+                return "generated random password is '" + 'x' * 40 + "'\n"
+            return 't' * 40
+        accounts = collaboration.create_accounts(SimpleNamespace(cli=cli))
+        created = {args[args.index('--username') + 1]: args for args in calls if args[2] == 'create'}
+        self.assertIn('bootstrap', accounts)
+        self.assertIn('--admin', created[accounts['bootstrap']['username']])
+        self.assertNotIn('--admin', created[accounts['admin']['username']])
+        self.assertNotIn('all', collaboration.TOKEN_SCOPES['admin'])
+
+
+class RewriteFixtureTests(unittest.TestCase):
+    def test_rewrite_commit_has_unrelated_history_and_valid_signature(self):
+        with tempfile.TemporaryDirectory(prefix='tb03-rewrite-') as td:
+            root = Path(td)
+            repo, key = root / 'repo', root / 'key'
+            def git(*args):
+                return collaboration.require_git_success(collaboration.git_run(list(args)), 'fixture Git')
+            git('init', '-b', 'main', str(repo))
+            git('-C', str(repo), 'config', 'user.name', 'T-B03 writer')
+            git('-C', str(repo), 'config', 'user.email', 'b03-writer@example.invalid')
+            (repo / 'fixture.txt').write_text('safe generated text\n')
+            git('-C', str(repo), 'add', 'fixture.txt')
+            git('-C', str(repo), 'commit', '-m', 'seed')
+            original = git('-C', str(repo), 'rev-parse', 'main')
+            result = manage.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', str(key)])
+            self.assertEqual(result.returncode, 0)
+            rewrite = collaboration.create_rewrite_commit(repo, key)
+            self.assertNotEqual(rewrite, original)
+            self.assertEqual(git('-C', str(repo), 'rev-parse', rewrite + '^{tree}'),
+                             git('-C', str(repo), 'rev-parse', 'main^{tree}'))
+            self.assertEqual(collaboration.git_run(['-C', str(repo), 'merge-base', '--is-ancestor',
+                                                  original, rewrite]).returncode, 1)
+            self.assertIn('gpgsig -----BEGIN SSH SIGNATURE-----', git('-C', str(repo), 'cat-file', '-p', rewrite))
+            allowed = root / 'allowed_signers'
+            allowed.write_text('b03-writer@example.invalid ' + key.with_suffix('.pub').read_text())
+            self.assertEqual(collaboration.git_run(['-C', str(repo), '-c', 'gpg.format=ssh', '-c',
+                'gpg.ssh.allowedSignersFile=' + str(allowed), 'verify-commit', rewrite]).returncode, 0)
+
+
+class BlameViewTests(unittest.TestCase):
+    def fixture(self, commit='a' * 40, content='T-B03 safe feature content'):
+        return ('<a href="/org/repo/commit/' + 'a' * 40 + '">navigation</a><table><tr>'
+                '<td><a href="/org/repo/commit/' + commit + '">fixture commit</a></td>'
+                '<td><span data-line-number="1"></span></td><td><code>' + content + '</code></td></tr></table>')
+
+    def test_actual_blame_row_binds_line_content_to_commit(self):
+        collaboration.validate_blame_view(self.fixture(), '/org/repo', 'a' * 40)
+
+    def test_expected_commit_in_navigation_cannot_hide_wrong_line_author(self):
+        with self.assertRaises(manage.Refused):
+            collaboration.validate_blame_view(self.fixture(commit='b' * 40), '/org/repo', 'a' * 40)
+
+    def test_wrong_file_content_cannot_pass_blame_check(self):
+        with self.assertRaises(manage.Refused):
+            collaboration.validate_blame_view(self.fixture(content='wrong line'), '/org/repo', 'a' * 40)
 
 
 class PolicyTests(unittest.TestCase):
@@ -93,6 +224,14 @@ class RenderTests(unittest.TestCase):
         app_ini = app_ini.replace('[actions]\nENABLED = false', '[actions]\nENABLED = true')
         with self.assertRaises(manage.Refused):
             collaboration.validate_rendered_settings(app_ini, caddyfile, self.public)
+
+    def test_secret_free_proxy_config_is_readable_without_dac_override(self):
+        collaboration.render_caddyfile(self.root)
+        self.assertEqual((self.root / 'Caddyfile').stat().st_mode & 0o777, 0o644)
+        self.assertEqual(self.root.stat().st_mode & 0o777, 0o700)
+        app_ini = collaboration.render_app_ini(self.root, self.values, 14443, 12222)
+        self.assertIn(self.values['gitea_db_password'], app_ini)
+        self.assertEqual((self.root / 'app.ini').stat().st_mode & 0o777, 0o600)
 
     def test_unresolved_template_change_fails_closed(self):
         original = collaboration.manage.ROOT

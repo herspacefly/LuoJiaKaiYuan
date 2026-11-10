@@ -1,0 +1,47 @@
+{
+  "task_id": "T-B03",
+  "reviewed_head": "bd49f4713fba3119552a6da401ba843163afb746",
+  "result": "PASS",
+  "date": "2026-11-10",
+  "unit_tests": 114,
+  "collaboration_tests": 33,
+  "regression_red": {
+    "initial_findings": {
+      "failures": 1,
+      "errors": 4
+    },
+    "linux_proxy_config": {
+      "failures": 1
+    },
+    "admin_team_payload": {
+      "errors": 1
+    }
+  },
+  "real_probe": {
+    "command": "python3 infra/platform/verify_collaboration.py --report /tmp/luojia-pr17-real.json",
+    "exit_code": 0,
+    "evidence": "collaboration.json",
+    "promotion": "Validated report copied byte-for-byte to the formal evidence path; no runtime result was regenerated or edited.",
+    "pass_checks": 15,
+    "not_run_checks": 2,
+    "cleanup": "PASS: random task containers/networks/volumes and credential workspace removed"
+  },
+  "fixed_findings": [
+    "fresh atomic failure report before preflight and after exceptions",
+    "signed non-fast-forward history rewrite with unchanged protected main SHA",
+    "native directory/README/history/diff/blame with exact line-to-commit binding",
+    "non-site-admin non-owner team administrator and unassigned-repository denial"
+  ],
+  "additional_fixes": [
+    "Linux secret-free Caddyfile readable without DAC_OVERRIDE; secrets retain 0600",
+    "Gitea 28 repository-admin team must omit units/units_map",
+    "Gitea 28.3 admin membership restoration requires explicit role reconciliation via supported API"
+  ],
+  "not_claimed": [
+    "D named human review",
+    "GitHub approval",
+    "complete AC-CORE/AC-AUTH/AC-GATE/AC-PUSH",
+    "production/cross-machine readiness",
+    "scanner/CI/model acceptance"
+  ]
+}
