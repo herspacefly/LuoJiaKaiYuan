@@ -3,10 +3,10 @@
   "stage": "W2",
   "branch": "codex/T-B03-qwqwq397-core-collaboration",
   "base_commit": "610582fc3949e5a4057e86b550252185ee8ebbcb",
-  "source_commit": "51353c0b1290e4ed78c209f8c685083050280120",
+  "source_commit": "eb4fac9d89a5c31fabd1b2302c872dff98958e0d",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/17",
   "pr_mode": "review",
-  "status": "in_review",
+  "status": "done",
   "artifacts": [
     {
       "path": "infra/platform/collaboration-policy.json",
@@ -37,6 +37,21 @@
       "path": "docs/acceptance/evidence/T-B03/README.md",
       "purpose": "证据索引、复跑命令与NOT_RUN边界",
       "version": "tb03-collaboration-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B03/review-fixes.md",
+      "purpose": "四项审查修复、兼容步骤和自检边界",
+      "version": "tb03-collaboration-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B03/user-authorization.md",
+      "purpose": "负责人本轮自行合并和任务清理授权",
+      "version": "tb03-collaboration-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B03/verification.json",
+      "purpose": "本地与真实检查索引",
+      "version": "tb03-collaboration-v1"
     }
   ],
   "dependencies": [
@@ -63,7 +78,7 @@
   "readiness": {
     "implementation_ready": true,
     "integration_ready": true,
-    "acceptance_ready": false
+    "acceptance_ready": true
   },
   "checks": [
     {
@@ -71,14 +86,14 @@
       "command_or_step": "python3 -m unittest infra/platform/test_collaboration.py",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-B03/README.md"
+      "evidence_path": "docs/acceptance/evidence/T-B03/unit-tests.txt"
     },
     {
       "kind": "unit",
       "command_or_step": "python3 -m unittest discover -s infra/platform -p 'test_*.py' -v",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/planning/ai-handoffs/T-B03/PROGRESS.md"
+      "evidence_path": "docs/acceptance/evidence/T-B03/unit-tests.txt"
     },
     {
       "kind": "document",
@@ -89,7 +104,7 @@
     },
     {
       "kind": "real_integration",
-      "command_or_step": "python3 infra/platform/verify_collaboration.py --report docs/acceptance/evidence/T-B03/collaboration.json",
+      "command_or_step": "python3 infra/platform/verify_collaboration.py --report /tmp/luojia-pr17-real.json（报告核验后逐字节复制到本任务证据目录）",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B03/collaboration.json"
@@ -111,27 +126,41 @@
   ],
   "reviews": [
     {
-      "reviewer": "待指定的非作者平台/安全评审者",
-      "role": "核对精确source_commit、真实正反例和安全边界；作者AI不自批",
-      "source_commit": "51353c0b1290e4ed78c209f8c685083050280120",
+      "reviewer": "Codex（本轮修复及技术自检）",
+      "role": "负责人专项授权下的 B03 本机技术自检；非独立人工评审，非 GitHub Approve",
+      "source_commit": "eb4fac9d89a5c31fabd1b2302c872dff98958e0d",
+      "record": "docs/acceptance/evidence/T-B03/review-fixes.md",
+      "decision": "approved"
+    },
+    {
+      "reviewer": "D 具名人工评审（未执行）",
+      "role": "保留未执行事实；负责人已对本轮 B03 结项豁免独立评审条件，见 user-authorization.md",
+      "source_commit": "eb4fac9d89a5c31fabd1b2302c872dff98958e0d",
       "record": null,
       "decision": "pending"
     }
   ],
-  "blockers": [
+  "blockers": [],
+  "collaboration": [
     {
-      "scope": "accept",
-      "reason": "任务要求的独立评审尚未取得，作者AI不能冒签",
-      "owner": "非作者平台/安全评审者或项目负责人指定评审者",
-      "unblock_action": "对精确source_commit复核策略、探针、测试和真实证据并记录决定",
-      "independent_work": "实现和真实联调均已通过，可供D02/B05/A06按此版本继续开发或复验"
+      "paths": [
+        "docs/planning/backlog.md",
+        "docs/planning/task-execution.md",
+        "docs/planning/ai-prompts/README.md",
+        "docs/planning/ai-handoffs/T-B03/",
+        "docs/acceptance/evidence/T-B03/"
+      ],
+      "reason_and_interface_impact": "同步 B03 修复、真实证据和专项授权结项状态；不改变后续技术门禁或接口",
+      "maintainer": "A 统筹任务资料，B 实施平台，D 维护证据",
+      "implementer": "本轮 Codex",
+      "reviewer": "Codex 技术自检；非 D 人工评审",
+      "authorization_record": "docs/acceptance/evidence/T-B03/user-authorization.md"
     }
   ],
-  "collaboration": [],
   "next": [
-    "独立评审者核对source_commit、collaboration.json输入摘要、五角色正反例与清理结果，记录approved或changes_requested。",
-    "D02可使用本策略/一次性profile扩展五角色回归；不得把匿名公共读与私有库拒绝混为同一授权。",
-    "B05/A06可复用已验证的平台协作能力；任何作业执行仍需B04隔离门禁。",
-    "C08与C07/B08分别补可信来源/最终ref和所有写入口的统一保护，不能继承原生verified标记作为通过。"
+    "D02 从本 source/策略和真实证据接续五角色回归；管理员团队恢复须显式权限重算，不能假定重新加入即恢复管理权。",
+    "B05/A06 可复用本次平台协作分项；作业运行仍需 B04 独立执行区，完整核心/安全验收由后续任务汇总。",
+    "C08 与 C07/B08 分别补可信来源/最终 ref 和所有写入口保护；本报告对应两项 NOT_RUN 不改变。",
+    "按本轮 user-authorization 正常推送、合并原 PR #17，再以精确 SHA/tree/PR 恢复引用验证后清理任务分支和临时文件。"
   ]
 }
