@@ -280,6 +280,17 @@ class CommandTests(unittest.TestCase):
 
 
 class ProbeTests(unittest.TestCase):
+    def test_permission_denied_forbidden_path_is_not_visible_to_job(self):
+        path = mock.Mock()
+        path.lstat.side_effect = PermissionError(13, "permission denied")
+        self.assertFalse(probe.path_visible_to_job(path))
+
+    def test_unexpected_forbidden_path_error_is_not_hidden(self):
+        path = mock.Mock()
+        path.lstat.side_effect = OSError(5, "input/output error")
+        with self.assertRaises(OSError):
+            probe.path_visible_to_job(path)
+
     def test_marker_reports_clean_then_residue(self):
         with tempfile.TemporaryDirectory() as directory:
             marker = Path(directory) / "marker"

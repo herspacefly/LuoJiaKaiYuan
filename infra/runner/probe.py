@@ -73,6 +73,16 @@ def non_loopback_route_present(route=Path("/proc/net/route")):
                for line in lines if len(line.split()) >= 2)
 
 
+def path_visible_to_job(path):
+    try:
+        path.lstat()
+    except OSError as exc:
+        if exc.errno in {errno.ENOENT, errno.ENOTDIR, errno.EACCES, errno.EPERM}:
+            return False
+        raise
+    return True
+
+
 def cgroup_limits():
     values = {}
     candidates = {
@@ -258,7 +268,7 @@ def isolation_probe():
     marker = os.environ.get("TB04_MARKER", "")
     if not marker or len(marker) > 128 or not marker.replace("-", "").isalnum():
         refuse("marker must be a short alphanumeric token")
-    forbidden = {path: Path(path).exists() for path in FORBIDDEN_PATHS}
+    forbidden = {path: path_visible_to_job(Path(path)) for path in FORBIDDEN_PATHS}
     targets = [denied_connection(item) for item in load_targets()]
     report = {
         "version": "tb04-probe-v1",
