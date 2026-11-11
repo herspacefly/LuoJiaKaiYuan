@@ -22,6 +22,12 @@
       "result": "PASS"
     },
     {
+      "command": "ast.parse(manage.py,node_preflight.py, feature_version=(3,6)); ast.parse(probe.py, feature_version=(3,12))",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "ECS host scripts satisfy the observed Python 3.6 grammar; the digest-pinned container probe satisfies Python 3.12 grammar. This is syntax compatibility, not remote execution."
+    },
+    {
       "command": "python3 -m json.tool <each T-B04 JSON>",
       "exit_code": 0,
       "result": "PASS",
