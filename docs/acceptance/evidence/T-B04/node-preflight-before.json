@@ -1,0 +1,46 @@
+{
+  "version": "tb04-node-preflight-evidence-v1",
+  "recorded_at": "2026-11-11T15:11:20+08:00",
+  "source_commit": "963b104d3bc9eb425df6b6bc84bb9518def1a3a3",
+  "environment": "dedicated Alibaba Cloud Linux test ECS; hostname and network addresses redacted",
+  "command": "python3 /opt/luojia/runner/node_preflight.py",
+  "exit_code": 0,
+  "result": "PASS",
+  "report": {
+    "version": "tb04-node-preflight-v1",
+    "ready": true,
+    "checks": {
+      "linux": true,
+      "root_controller": true,
+      "cpu_capacity": true,
+      "memory_capacity": true,
+      "disk_capacity": true,
+      "docker_available": true,
+      "seccomp_available": true,
+      "no_existing_containers": true,
+      "listen_probe_available": true,
+      "no_platform_listener": true
+    },
+    "facts": {
+      "system": "Linux",
+      "kernel": "5.10.134-19.8.al8.x86_64",
+      "effective_uid": 0,
+      "cpu_count": 2,
+      "memory_bytes": 3736563712,
+      "disk_free_bytes": 34712510464,
+      "cgroup_v2": false,
+      "kvm_available": false,
+      "docker_socket_on_controller": true,
+      "docker_server_version": "26.1.3",
+      "docker_arch": "linux/amd64",
+      "docker_seccomp": "builtin",
+      "existing_container_count": 0,
+      "listen_ports": [22]
+    }
+  },
+  "redactions": [
+    "facts.hostname",
+    "public and private network addresses"
+  ],
+  "acceptance_boundary": "Read-only node preflight passed. It does not prove image build, job-network denial, resource exhaustion handling, cleanup, or independent review."
+}

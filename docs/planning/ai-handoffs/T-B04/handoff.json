@@ -52,6 +52,11 @@
       "path": "docs/acceptance/evidence/T-B04/deployment-manifest.json",
       "purpose": "固定源码提交的八文件干净部署包、逐文件 SHA-256 与目标权限清单",
       "version": "tb04-deployment-manifest-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/node-preflight-before.json",
+      "purpose": "最新版八文件安装后的真实专用 ECS 只读节点预检",
+      "version": "tb04-node-preflight-evidence-v1"
     }
   ],
   "dependencies": [
@@ -99,10 +104,10 @@
     },
     {
       "kind": "deployment",
-      "command_or_step": "Docker Hub official tag API linux/amd64 digest lookup; local and ECS archive SHA-256 comparison; install to /opt/luojia/runner",
-      "exit_code": null,
+      "command_or_step": "fixed-source git archive; local/ECS archive and eight-file SHA-256 comparison; root-owned install; node_preflight.py",
+      "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-B04/stage4-deployment.json"
+      "evidence_path": "docs/acceptance/evidence/T-B04/node-preflight-before.json"
     },
     {
       "kind": "real_integration",

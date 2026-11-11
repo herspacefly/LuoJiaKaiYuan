@@ -7,7 +7,8 @@
 | `local-checks.json` | PASS（2026-11-11 本地快照） | 策略/JSON/编译及 33 项合成输入单元测试；覆盖临时 canary 生命周期、实际资源负例结果校验和超时清理，但不调用 Docker |
 | `environment-observation.json` | OBSERVED | 阶段 2 对测试 ECS 的只读事实；未部署文件、未运行探针 |
 | `stage4-deployment.json` | DEPLOYED_PARTIAL | 官方摘要、制品传输哈希、正式文件用途和可删除 AppleDouble 文件；预检/动态测试未运行 |
-| `deployment-manifest.json` | PREPARED | 从固定源码提交生成的八文件干净制品、逐文件 SHA-256 与目标权限；尚未传输到 ECS |
+| `deployment-manifest.json` | PASS | 固定源码提交的八文件干净制品已传输、逐文件 SHA-256/权限通过；旧版备份与 8 个保留 AppleDouble 文件已记录 |
+| `node-preflight-before.json` | PASS | 最新八文件安装后的真实 ECS 只读预检；10 项检查全 true、`ready=true`，主机名/网络地址已脱敏 |
 | `d-review-plan.md` | PENDING | 提交 D 的独立复核范围；不是评审签字 |
 | `dynamic-probe.json` | NOT_RUN（文件尚不存在） | 阶段 4 才能由专用节点生成 |
 

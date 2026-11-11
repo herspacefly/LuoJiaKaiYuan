@@ -61,7 +61,18 @@
     "._*",
     "repository or user code"
   ],
-  "transfer_status": "NOT_RUN",
-  "remote_hash_verification": "NOT_RUN",
-  "node_preflight": "NOT_RUN"
+  "remote_install": {
+    "recorded_at": "2026-11-11T15:11:20+08:00",
+    "archive_path": "/tmp/T-B04-runner-963b104-v2.tar.gz",
+    "staging_path": "/opt/luojia/runner-stage-963b104",
+    "backup_path": "/opt/luojia/runner-backup-pre-963b104",
+    "formal_files_installed": 8,
+    "formal_files_match_manifest": true,
+    "appledouble_files_retained": 8,
+    "appledouble_files_modified": false,
+    "static_check_probe_sha256": "72236f4c3f1437ac3d53c6f1b664adc743f7ccbff07e3961a0f5b9768c21bb4c"
+  },
+  "transfer_status": "PASS",
+  "remote_hash_verification": "PASS",
+  "node_preflight": "PASS"
 }
