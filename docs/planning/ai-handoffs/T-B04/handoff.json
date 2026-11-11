@@ -3,7 +3,7 @@
   "stage": "W2",
   "branch": "codex/T-B04-qwqwq397-execution-isolation",
   "base_commit": "51aaebbac5473f98650b66b969a14dbbdc0e7c6d",
-  "source_commit": null,
+  "source_commit": "963b104d3bc9eb425df6b6bc84bb9518def1a3a3",
   "pr_url": null,
   "pr_mode": "none",
   "status": "in_progress",

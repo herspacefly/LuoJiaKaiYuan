@@ -1,7 +1,7 @@
 {
   "version": "tb04-local-checks-v1",
   "recorded_at": "2026-11-11T09:17:46+08:00",
-  "source_commit": null,
+  "source_commit": "963b104d3bc9eb425df6b6bc84bb9518def1a3a3",
   "environment": "local macOS workspace; no ECS connection; no Docker container execution",
   "results": [
     {
