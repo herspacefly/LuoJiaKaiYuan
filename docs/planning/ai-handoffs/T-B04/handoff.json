@@ -167,6 +167,13 @@
       "owner": "D",
       "unblock_action": "按 d-review-plan.md 复核固定 source commit 与动态证据",
       "independent_work": "B 先完成动态证据"
+    },
+    {
+      "scope": "remote",
+      "reason": "任务分支已推送，但当前电脑没有 gh/hub、GitHub API Token 或 HTTPS 凭据，且不获准操控浏览器，AI 无法创建 PR",
+      "owner": "周子哲",
+      "unblock_action": "从已推任务分支创建以 ZhiXieYunShu(Zhang) 为 base 的普通待评审 PR，并保持未合并等待 D 复核",
+      "independent_work": "D 可先按固定 source commit、远端任务分支和 T-B04 证据执行审查"
     }
   ],
   "collaboration": [
@@ -181,6 +188,7 @@
   ],
   "next": [
     "受审文件已部署到 /opt/luojia/runner；8 个 ._* AppleDouble 文件可安全删除但按用户指示暂时保留，不执行也不计入正式制品。",
+    "打开 GitHub 新建 PR 页面，以 codex/T-B04-qwqwq397-execution-isolation 为 head、ZhiXieYunShu(Zhang) 为 base 创建普通待评审 PR；D 批准前不要合并。",
     "D 以 source commit a0b3004f9fac6a42f968321ac49ddfe49d10a028、不可变镜像 ID 和 T-B04 动态证据执行独立复核并记录决定。",
     "独立复核前不启动 B05、扫描器、CI 或任意仓库/用户代码；测试节点更换或重新置备后重跑预检和动态 suite。"
   ]

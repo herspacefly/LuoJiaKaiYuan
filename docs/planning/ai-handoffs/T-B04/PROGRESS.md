@@ -20,8 +20,9 @@
 - 失败关闭 PASS：缺少拒绝类别、可变镜像和凭据环境注入均被拒绝；最终任务容器 0、临时 canary 关闭、监听恢复为仅 22。
 - 动态调试中发现并修复三项真实缺陷：镜像脚本属主/权限、Python 3.12 对不可访问路径的 `PermissionError`、tmpfs 默认 root 属主；每项先补测试再部署回归。
 - 用户要求保留的 8 个 `._*` AppleDouble 文件仍在节点上；它们可安全删除但不执行、不入镜像、不计入正式制品。
+- 最终复验后，10 个 T-B04 提交已正常推送到 `origin/codex/T-B04-qwqwq397-execution-isolation`，远端基线未变化；未强推、未写默认分支。
 
 ## 待完成
 
 - 由 D 对固定源码与 `docs/acceptance/evidence/T-B04/` 动态证据做具名独立复核；作者 AI 不冒签。
-- 将最终证据/交接提交并复验，正常推送任务分支并创建指向 `ZhiXieYunShu(Zhang)` 的 PR；推送或 PR 不等于验收通过。
+- 本机只有 GitHub SSH 推送能力，无 `gh`/`hub`、API Token 或 HTTPS 凭据；分支已推，需由成员通过 GitHub 新建 PR 页面创建指向 `ZhiXieYunShu(Zhang)` 的 PR。推送或 PR 不等于验收通过。
