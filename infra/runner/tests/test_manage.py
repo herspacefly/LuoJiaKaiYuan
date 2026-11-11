@@ -114,6 +114,14 @@ class CommandTests(unittest.TestCase):
         joined = " ".join(command)
         self.assertNotIn("--privileged", joined)
         self.assertNotIn("/var/run/docker.sock", joined)
+        self.assertIn(
+            "/job:rw,noexec,nosuid,nodev,uid=65532,gid=65532,mode=0700,size=134217728",
+            command,
+        )
+        self.assertIn(
+            "/tmp:rw,noexec,nosuid,nodev,uid=65532,gid=65532,mode=0700,size=33554432",
+            command,
+        )
 
     def test_resource_command_uses_reviewed_profile_and_mode(self):
         image_id = "sha256:" + "a" * 64

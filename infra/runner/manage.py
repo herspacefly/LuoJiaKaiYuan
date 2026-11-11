@@ -194,8 +194,10 @@ def safe_run_command(image_id, marker, targets, profile_name="reviewed_probe", n
         "--ulimit", f"nofile={profile['nofile']}:{profile['nofile']}",
         "--ulimit", f"nproc={profile['pids']}:{profile['pids']}",
         "--ulimit", "core=0:0", "--stop-timeout", "2",
-        "--tmpfs", f"/job:rw,noexec,nosuid,nodev,size={profile['job_tmpfs_bytes']}",
-        "--tmpfs", f"/tmp:rw,noexec,nosuid,nodev,size={profile['tmp_tmpfs_bytes']}",
+        "--tmpfs", (f"/job:rw,noexec,nosuid,nodev,uid=65532,gid=65532,mode=0700,"
+                    f"size={profile['job_tmpfs_bytes']}"),
+        "--tmpfs", (f"/tmp:rw,noexec,nosuid,nodev,uid=65532,gid=65532,mode=0700,"
+                    f"size={profile['tmp_tmpfs_bytes']}"),
         "--label", policy["cleanup"]["container_label"],
         "--env", f"TB04_MARKER={marker}", "--env", f"TB04_DENY_TARGETS_JSON={target_json}",
         *environment_arguments,
