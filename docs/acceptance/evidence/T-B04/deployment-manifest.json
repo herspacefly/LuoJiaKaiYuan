@@ -1,0 +1,67 @@
+{
+  "version": "tb04-deployment-manifest-v1",
+  "created_at": "2026-11-11T09:29:00+08:00",
+  "source_commit": "963b104d3bc9eb425df6b6bc84bb9518def1a3a3",
+  "destination": "/opt/luojia/runner",
+  "archive": {
+    "filename": "T-B04-runner-963b104-v2.tar.gz",
+    "format": "git archive tar.gz",
+    "root": "runner/",
+    "size_bytes": 15966,
+    "sha256": "a97d879b7961d19523b2427a58aebb795225e610287b379b395d71fd7426bf6b",
+    "contains_appledouble": false,
+    "tracked_in_repository": false
+  },
+  "files": [
+    {
+      "name": ".dockerignore",
+      "sha256": "d8f7a003ae69bdda5bbbc5d5ba3e096270b1d7a48104271eaafca5a281991313",
+      "deploy_mode": "0600"
+    },
+    {
+      "name": "Dockerfile.probe",
+      "sha256": "718b3c47e24b434aa64f3989e74e6248d67caed38396bdda05d130473c8d2aab",
+      "deploy_mode": "0600"
+    },
+    {
+      "name": "README.md",
+      "sha256": "d1fea3b302278ffc9c61d291571ded53a2a7c06609eb5511593b5c4b8aa30dc2",
+      "deploy_mode": "0600"
+    },
+    {
+      "name": "base-image.lock.json",
+      "sha256": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+      "deploy_mode": "0600"
+    },
+    {
+      "name": "isolation-policy.json",
+      "sha256": "6ebea2fa5fae8998d96e6937d7057d78073d5072c0ed66987eeaabd63253e152",
+      "deploy_mode": "0600"
+    },
+    {
+      "name": "manage.py",
+      "sha256": "97deab1d62ff2b965e18061c7fbc8bfcae738179844f0ca3ce022fed5860f638",
+      "deploy_mode": "0700"
+    },
+    {
+      "name": "node_preflight.py",
+      "sha256": "ec9062211721f74f296239514ad27d759c0a48eff6077d62dba5655cee2665c5",
+      "deploy_mode": "0700"
+    },
+    {
+      "name": "probe.py",
+      "sha256": "72236f4c3f1437ac3d53c6f1b664adc743f7ccbff07e3961a0f5b9768c21bb4c",
+      "deploy_mode": "0700"
+    }
+  ],
+  "excluded": [
+    "tests/",
+    "__pycache__/",
+    ".local/",
+    "._*",
+    "repository or user code"
+  ],
+  "transfer_status": "NOT_RUN",
+  "remote_hash_verification": "NOT_RUN",
+  "node_preflight": "NOT_RUN"
+}

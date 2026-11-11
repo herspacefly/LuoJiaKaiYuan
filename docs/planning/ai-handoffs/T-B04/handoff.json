@@ -47,6 +47,11 @@
       "path": "docs/acceptance/evidence/T-B04/stage4-deployment.json",
       "purpose": "官方摘要、ECS 制品完整性、正式文件和可删除 AppleDouble 辅助文件记录",
       "version": "tb04-stage4-deployment-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/deployment-manifest.json",
+      "purpose": "固定源码提交的八文件干净部署包、逐文件 SHA-256 与目标权限清单",
+      "version": "tb04-deployment-manifest-v1"
     }
   ],
   "dependencies": [
