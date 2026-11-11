@@ -1,0 +1,23 @@
+# T-B04 执行记录
+
+1. 目标：先交独立执行节点策略、资源/网络/凭据限额、受审探针和一次性销毁控制器，再到测试 ECS 动态验证。
+2. 任务分支：`codex/T-B04-qwqwq397-execution-isolation`；基线 `51aaebbac5473f98650b66b969a14dbbdc0e7c6d`。
+3. origin fetch/push 均核对为 `herspacefly/LuoJiaKaiYuan`，基线为 `ZhiXieYunShu(Zhang)`，未向 `MVP` 写入。
+4. 前置 T-A05、T-B02 交接存在且满足开发/联调输入；B03 已合并但不是本任务验收替代。
+5. 写入仅限 `infra/runner`、`infra/scanner`、B 基础设施索引和 T-B04 独立交接/证据。
+6. 测试 ECS 只作专用测试节点；普通容器不是安全边界，ECS VM 才是平台外边界。
+7. 当前不运行仓库/用户代码、扫描器或 CI，不把本地测试记为真实隔离通过。
+8. 风险：动态探针未运行、官方镜像尚未在节点成功拉取/构建、D 独立复核未取得，均失败关闭。
+
+## 阶段进度
+
+- 阶段 1：核对项目、分支、前置交接、职责及验收边界。
+- 阶段 2：经用户批准在 Workbench 只读检查测试 ECS；未部署、未安装、未启动容器，事实见 `environment-observation.json`。
+- 阶段 3：完成 `tb04-isolation-v1` 策略、不可变镜像入口、探针/控制器、节点预检、扫描器不可执行契约和 D 复核计划。
+- 本地 `manage.py check --require-resolved-image`、33 项单元测试、Python 编译与 T-B04 JSON 格式检查均 PASS；另有一项轻量 handoff 字段/枚举对照 PASS。
+- 当前 Python 环境缺少 `jsonschema`，统一 handoff 完整 Schema 校验为 NOT_RUN；字段已按仓库 Schema 原文逐项对齐，不伪报完整验证。
+- 阶段 4：从 Docker Hub 官方标签 API 解析 `python:3.12-alpine` 的 `linux/amd64` 摘要 `sha256:a61cbd76...3618b20`，锁文件校验 PASS；Registry 拉取通道曾超时，不能据此宣称镜像已拉取或构建。
+- 经用户批准，通过 Workbench 将 12,157 字节制品上传测试 ECS；本机与节点 SHA-256 均为 `bb55d72a...e38f2ecb9`，安装到原本不存在的 `/opt/luojia/runner/`。
+- 正式八个文件已安装；Linux 解包同时展开七个 macOS `._*` AppleDouble 辅助文件。它们不被代码或镜像读取、可以安全删除；用户指示本轮保留，已在 runner README 和部署证据中标记。
+- 2026-11-11 本地收口 AC-ISO 第 4 项：新增 `run-suite`，在控制面启动/关闭两个无数据私网 canary，并实际触发 CPU 节流、内存超限、tmpfs 写满、PID 超限和墙钟超时；所有负例均要求精确清理和零任务容器残留。该实现尚未同步到 ECS 或动态运行，不能把本地测试记为真实通过。
+- 节点预检、镜像构建、四类拒绝、资源限额、两次销毁和 D 独立复核仍为 NOT_RUN；阶段 4 尚未完成，任务不标 Done。

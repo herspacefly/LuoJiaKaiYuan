@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "image": {
+    "repository": "docker.io/library/python",
+    "tag_hint": "3.12-alpine",
+    "platform": "linux/amd64",
+    "platform_digest": "sha256:a61cbd76a882645de7f91423329fe43a67eed60d7da24f9e5331414bb3618b20",
+    "resolved_at": "2026-11-10T21:11:54+08:00",
+    "source": "https://hub.docker.com/_/python"
+  }
+}

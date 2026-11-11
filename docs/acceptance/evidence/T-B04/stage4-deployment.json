@@ -1,0 +1,55 @@
+{
+  "version": "tb04-stage4-deployment-v1",
+  "recorded_at": "2026-11-10",
+  "status": "DEPLOYED_PARTIAL",
+  "environment": "dedicated low-spec test ECS through Alibaba Cloud Workbench; no repository or user code executed",
+  "base_image": {
+    "repository": "docker.io/library/python",
+    "tag_hint": "3.12-alpine",
+    "platform": "linux/amd64",
+    "platform_digest": "sha256:a61cbd76a882645de7f91423329fe43a67eed60d7da24f9e5331414bb3618b20",
+    "metadata_source": "Docker Hub official tag API",
+    "image_pull_or_build": "NOT_RUN"
+  },
+  "transfer": {
+    "destination_archive": "/tmp/T-B04-runner-20261110-v2.tar.gz",
+    "size_bytes": 12157,
+    "local_sha256": "bb55d72a1638c8660f1133a5cb3c63b8ac2a1a65de3e90997b367b7e38f2ecb9",
+    "remote_sha256": "bb55d72a1638c8660f1133a5cb3c63b8ac2a1a65de3e90997b367b7e38f2ecb9",
+    "integrity": "PASS"
+  },
+  "deployment": {
+    "directory": "/opt/luojia/runner",
+    "directory_preexisting": false,
+    "formal_files": [
+      {"name": ".dockerignore", "purpose": "reviewed build-context allowlist and AppleDouble exclusion"},
+      {"name": "Dockerfile.probe", "purpose": "digest-pinned reviewed probe image recipe"},
+      {"name": "base-image.lock.json", "purpose": "official linux/amd64 base-image digest lock"},
+      {"name": "isolation-policy.json", "purpose": "node, network, resource, credential and cleanup invariants"},
+      {"name": "manage.py", "purpose": "fail-closed checker, builder, two-run probe controller and exact cleanup"},
+      {"name": "node_preflight.py", "purpose": "read-only dedicated-node capacity and safety preflight"},
+      {"name": "probe.py", "purpose": "reviewed no-repository-code isolation probe"},
+      {"name": "README.md", "purpose": "deployment, maintenance, cleanup and release rules"}
+    ],
+    "formal_file_permissions": "root-managed; data files 0600; Python entrypoints 0700",
+    "node_preflight": "NOT_RUN",
+    "dynamic_probe": "NOT_RUN"
+  },
+  "deletable_auxiliary_files": {
+    "origin": "macOS AppleDouble extended-attribute records materialized by Linux tar",
+    "names": [
+      "._base-image.lock.json",
+      "._Dockerfile.probe",
+      "._isolation-policy.json",
+      "._manage.py",
+      "._node_preflight.py",
+      "._probe.py",
+      "._README.md"
+    ],
+    "meaning": "metadata copies only; not source code, runtime configuration, lock data or acceptance evidence",
+    "runtime_references": false,
+    "safe_to_delete": true,
+    "current_action": "retained by explicit user instruction; do not execute, commit, hash as a formal artifact or include in images"
+  },
+  "acceptance_boundary": "Deployment integrity passed only. Node preflight, image build, four denial classes, resource enforcement, two-run residue cleanup and independent D review remain NOT_RUN."
+}

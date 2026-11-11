@@ -1,0 +1,150 @@
+{
+  "task_id": "T-B04",
+  "stage": "W2",
+  "branch": "codex/T-B04-qwqwq397-execution-isolation",
+  "base_commit": "51aaebbac5473f98650b66b969a14dbbdc0e7c6d",
+  "source_commit": null,
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "in_progress",
+  "artifacts": [
+    {
+      "path": "infra/runner/isolation-policy.json",
+      "purpose": "专用节点、容器、网络、资源、凭据与销毁不变量",
+      "version": "tb04-isolation-v1"
+    },
+    {
+      "path": "infra/runner/manage.py",
+      "purpose": "失败关闭的静态检查、摘要锁定构建、临时 canary、隔离/资源/超时 suite 和精确清理控制器",
+      "version": "tb04-isolation-v1"
+    },
+    {
+      "path": "infra/runner/probe.py",
+      "purpose": "不含仓库代码的网络、挂载、身份、实际资源超限与残留受审探针",
+      "version": "tb04-probe-v1"
+    },
+    {
+      "path": "infra/runner/node_preflight.py",
+      "purpose": "专用 ECS 的只读容量、Docker、安全选项和监听预检",
+      "version": "tb04-node-preflight-v1"
+    },
+    {
+      "path": "infra/runner/base-image.lock.json",
+      "purpose": "Docker Hub 官方 Python 基础镜像的 linux/amd64 平台摘要锁",
+      "version": "sha256:a61cbd76a882645de7f91423329fe43a67eed60d7da24f9e5331414bb3618b20"
+    },
+    {
+      "path": "infra/scanner/isolation-profile.json",
+      "purpose": "后续扫描器不可执行的隔离边界契约",
+      "version": "tb04-scanner-boundary-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/README.md",
+      "purpose": "本地/动态证据状态与 NOT_RUN 边界",
+      "version": "tb04-evidence-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/stage4-deployment.json",
+      "purpose": "官方摘要、ECS 制品完整性、正式文件和可删除 AppleDouble 辅助文件记录",
+      "version": "tb04-stage4-deployment-v1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": ["develop", "accept"],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B02",
+      "used_for": ["integrate", "accept"],
+      "source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+      "record_path": "docs/planning/ai-handoffs/T-B02/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "unit",
+      "command_or_step": "python3 -m unittest discover -s infra/runner/tests -p 'test_*.py' -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/local-checks.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 infra/runner/manage.py check --require-resolved-image; 33 unit tests; py_compile; json.tool",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/local-checks.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "Draft202012Validator(handoff.schema.json).validate(T-B04/handoff.json)",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-B04/local-checks.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "Docker Hub official tag API linux/amd64 digest lookup; local and ECS archive SHA-256 comparison; install to /opt/luojia/runner",
+      "exit_code": null,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/stage4-deployment.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "dedicated ECS node preflight and reviewed two-run probe",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "D 具名独立评审",
+      "role": "AC-ISO 基础配置与动态证据复核",
+      "source_commit": null,
+      "record": "docs/acceptance/evidence/T-B04/d-review-plan.md",
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "integrate",
+      "reason": "受审文件已部署且官方摘要已锁定，但节点预检、镜像拉取/构建、四类拒绝、资源和两轮销毁探针未运行；官方 Registry 通道曾超时",
+      "owner": "B",
+      "unblock_action": "在已部署 ECS 上先运行只读预检，再按锁定摘要构建并运行受审动态探针；不使用未经评估的第三方镜像源",
+      "independent_work": "本地实现、文档、节点只读检查和失败关闭验证"
+    },
+    {
+      "scope": "accept",
+      "reason": "D 独立复核未执行",
+      "owner": "D",
+      "unblock_action": "按 d-review-plan.md 复核固定 source commit 与动态证据",
+      "independent_work": "B 先完成动态证据"
+    }
+  ],
+  "collaboration": [
+    {
+      "paths": ["infra/scanner/isolation-profile.json", "docs/acceptance/evidence/T-B04/d-review-plan.md"],
+      "reason_and_interface_impact": "B 仅定义执行边界和待 D 复核方案；不实现扫描器、报告 Schema 或 D 测试",
+      "maintainer": "B 维护隔离配置，D 维护扫描与专项测试",
+      "implementer": "B 角色 AI",
+      "reviewer": "D（待执行）",
+      "authorization_record": "T-B04 用户指令的 infra/scanner 与 D 评审方案范围"
+    }
+  ],
+  "next": [
+    "受审文件已部署到 /opt/luojia/runner；七个 ._* AppleDouble 文件可安全删除但按用户指示暂时保留，不执行也不计入正式制品。",
+    "运行节点只读预检；失败则停止，不放宽策略。随后验证官方 Registry 可按已锁定 linux/amd64 摘要取得并构建基础镜像。",
+    "固定动态证据和 source commit 后交 D 独立复核；未取得批准不启动 B05、扫描或 CI。"
+  ]
+}

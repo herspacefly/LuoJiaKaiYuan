@@ -1,0 +1,35 @@
+{
+  "version": "tb04-environment-observation-v1",
+  "observed_at": "2026-11-10",
+  "method": "Alibaba Cloud Workbench root session; read-only commands; session exited after inspection",
+  "scope": "test ECS candidate only; not a dynamic isolation acceptance run",
+  "facts": {
+    "operating_system": "Alibaba Cloud Linux 3.2104 U13.4 (OpenAnolis edition)",
+    "cpu_count": 2,
+    "memory_gib_approx": 3.5,
+    "swap": "none",
+    "root_disk": "single 40 GiB ext4 system disk; approximately 33 GiB free",
+    "independent_data_disk": false,
+    "systemd_version": 239,
+    "cgroup": "v1 legacy hierarchy",
+    "docker": "26.1.3 active",
+    "docker_socket": "present on controller host; root:docker mode 0660; must never enter a job",
+    "running_containers": 0,
+    "kvm_available": false,
+    "user_namespaces_enabled": true,
+    "host_firewall_service": "firewalld not running",
+    "selinux": "disabled",
+    "external_listeners_summary": "SSH only",
+    "security_notice_summary": "login banner reported outstanding notices; no update was applied"
+  },
+  "changes_made": [
+    "Created the Alibaba Cloud Workbench service-linked RAM role required for the approved console session"
+  ],
+  "changes_not_made": [
+    "No project files copied to ECS",
+    "No package installed or upgraded",
+    "No Docker image pulled or container started",
+    "No firewall, SSH, disk, user, credential or platform setting changed"
+  ],
+  "conclusion": "Suitable only as a low-spec test candidate. The dedicated ECS VM is the isolation boundary; Docker is only the disposable probe unit. Production untrusted execution requires reprovisioning and renewed review."
+}

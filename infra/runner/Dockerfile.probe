@@ -1,0 +1,11 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+
+RUN addgroup -S -g 65532 probe \
+    && adduser -S -D -H -u 65532 -G probe probe
+
+COPY probe.py /opt/luojia/probe.py
+
+USER 65532:65532
+WORKDIR /job
+ENTRYPOINT ["python3", "/opt/luojia/probe.py"]

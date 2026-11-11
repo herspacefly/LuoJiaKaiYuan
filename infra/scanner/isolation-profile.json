@@ -1,0 +1,40 @@
+{
+  "version": "tb04-scanner-boundary-v1",
+  "status": "contract_only_not_executable",
+  "execution_backend": {
+    "policy": "../runner/isolation-policy.json",
+    "required_profile": "planned_job",
+    "dedicated_node_required": true,
+    "platform_host_execution_forbidden": true
+  },
+  "input": {
+    "immutable_snapshot_required": true,
+    "read_only_to_scanner": true,
+    "repository_scripts_forbidden": true,
+    "install_hooks_forbidden": true,
+    "submodule_network_fetch_forbidden": true
+  },
+  "network": {
+    "default": "deny_all",
+    "allowlist_defined_by": null,
+    "online_scanning_enabled": false
+  },
+  "credentials": {
+    "platform_admin": false,
+    "database": false,
+    "docker_socket": false,
+    "model_api": false,
+    "report_writer": "not_defined_in_T-B04"
+  },
+  "output": {
+    "report_schema": "not_defined_in_T-B04",
+    "trusted_status_write": false,
+    "copy_out_only_after_process_exit": true
+  },
+  "activation_gates": [
+    "T-B04 dynamic probe PASS",
+    "D independent review approved",
+    "scanner-specific profile and immutable tool digest reviewed",
+    "report transport and least-privilege identity separately implemented"
+  ]
+}

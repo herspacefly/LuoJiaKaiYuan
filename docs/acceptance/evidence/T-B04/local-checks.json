@@ -1,0 +1,65 @@
+{
+  "version": "tb04-local-checks-v1",
+  "recorded_at": "2026-11-11T09:17:46+08:00",
+  "source_commit": null,
+  "environment": "local macOS workspace; no ECS connection; no Docker container execution",
+  "results": [
+    {
+      "command": "python3 infra/runner/manage.py check --require-resolved-image",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "policy tb04-isolation-v1 valid; official linux/amd64 base image digest resolved and fail-closed runtime input accepted"
+    },
+    {
+      "command": "python3 -m unittest discover -s infra/runner/tests -p 'test_*.py' -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "33 tests; policy weakening, unsafe image/environment input, canary lifecycle, command flags, timeout cleanup, marker, route, actual-resource report validation, node preflight and lightweight handoff field/enum comparison"
+    },
+    {
+      "command": "python3 -m py_compile infra/runner/manage.py infra/runner/probe.py infra/runner/node_preflight.py",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "python3 -m json.tool <each T-B04 JSON>",
+      "exit_code": 0,
+      "result": "PASS",
+      "detail": "isolation-policy.json, base-image.lock.json and scanner/isolation-profile.json"
+    },
+    {
+      "command": "Draft202012Validator(handoff.schema.json).validate(T-B04/handoff.json)",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "detail": "the local Python environment has no jsonschema package; fields were aligned to the checked-in schema but this is not recorded as full schema validation"
+    },
+    {
+      "command": "docker buildx imagetools inspect docker.io/library/python:3.12-alpine",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "detail": "not rerun in this local snapshot; an earlier official registry lookup timed out, while the official tag API digest is recorded separately and does not prove pull/build"
+    }
+  ],
+  "sha256": {
+    "infra/runner/.dockerignore": "d8f7a003ae69bdda5bbbc5d5ba3e096270b1d7a48104271eaafca5a281991313",
+    "infra/runner/isolation-policy.json": "6ebea2fa5fae8998d96e6937d7057d78073d5072c0ed66987eeaabd63253e152",
+    "infra/runner/base-image.lock.json": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+    "infra/runner/Dockerfile.probe": "718b3c47e24b434aa64f3989e74e6248d67caed38396bdda05d130473c8d2aab",
+    "infra/runner/probe.py": "72236f4c3f1437ac3d53c6f1b664adc743f7ccbff07e3961a0f5b9768c21bb4c",
+    "infra/runner/manage.py": "97deab1d62ff2b965e18061c7fbc8bfcae738179844f0ca3ce022fed5860f638",
+    "infra/runner/node_preflight.py": "ec9062211721f74f296239514ad27d759c0a48eff6077d62dba5655cee2665c5",
+    "infra/runner/tests/test_manage.py": "f6c40293951466a8c61ed48857e20f07f042846fe71c53f5c0e8b26a1010380d",
+    "infra/runner/README.md": "d1fea3b302278ffc9c61d291571ded53a2a7c06609eb5511593b5c4b8aa30dc2",
+    "infra/scanner/isolation-profile.json": "7cd9cbea50d98448ed973e4874623b8b663dbadf53fa41f74960f23d18499f1e",
+    "infra/scanner/README.md": "accbcd8ec6be635a3389c56bc7bfb0db2de376662a1f7ec0dfe41c17d9187c04"
+  },
+  "not_run": [
+    "ECS node preflight from committed source",
+    "official base image pull/build on ECS",
+    "control-plane canary reachability",
+    "four-class dynamic connection denial",
+    "kernel resource limit observation on ECS",
+    "two-run residue and cleanup verification",
+    "D independent review"
+  ]
+}
