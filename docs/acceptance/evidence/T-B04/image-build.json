@@ -1,0 +1,42 @@
+{
+  "version": "tb04-image-build-evidence-v1",
+  "recorded_at": "2026-11-11T15:15:54+08:00",
+  "source_commit": "963b104d3bc9eb425df6b6bc84bb9518def1a3a3",
+  "environment": "dedicated Alibaba Cloud Linux test ECS; hostname and network addresses redacted",
+  "commands": [
+    "python3 /opt/luojia/runner/manage.py check --require-resolved-image",
+    "python3 /opt/luojia/runner/manage.py build-probe",
+    "docker image inspect <immutable-image-id>"
+  ],
+  "exit_code": 0,
+  "result": "PASS",
+  "base_image": {
+    "reference": "docker.io/library/python@sha256:a61cbd76a882645de7f91423329fe43a67eed60d7da24f9e5331414bb3618b20",
+    "local_image_id": "sha256:4076016aea5420e5c87eb52280edfc527ace1ce31dc1c9288b1cc4ef9a0e8905",
+    "repo_digests": [
+      "python@sha256:a61cbd76a882645de7f91423329fe43a67eed60d7da24f9e5331414bb3618b20"
+    ],
+    "platform": "linux/amd64",
+    "registry_route_boundary": "The daemon has multiple preconfigured Registry Mirrors. The requested and inspected content digest matches the official Docker Hub platform digest, but direct Docker Hub transport was not independently proven."
+  },
+  "probe_image": {
+    "tag": "luojia/tb04-reviewed-probe:local",
+    "immutable_image_id": "sha256:d14b22a7b97a9dc96ba2465d5c45ac7edb51afa721f3dd9766fec65c9a64a4e2",
+    "platform": "linux/amd64",
+    "user": "65532:65532",
+    "entrypoint": [
+      "python3",
+      "/opt/luojia/probe.py"
+    ],
+    "labels": {
+      "org.luojia.policy-sha256": "6ebea2fa5fae8998d96e6937d7057d78073d5072c0ed66987eeaabd63253e152",
+      "org.luojia.probe-sha256": "72236f4c3f1437ac3d53c6f1b664adc743f7ccbff07e3961a0f5b9768c21bb4c"
+    }
+  },
+  "post_build": {
+    "task_owned_container_count": 0,
+    "previous_dangling_probe_image_retained": true,
+    "image_deletion_performed": false
+  },
+  "acceptance_boundary": "Digest-locked build and immutable local image identity passed. Dynamic network denial, resource enforcement, timeout cleanup and two-run residue checks remain NOT_RUN."
+}

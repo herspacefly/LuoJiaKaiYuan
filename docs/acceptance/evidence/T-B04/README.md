@@ -9,9 +9,10 @@
 | `stage4-deployment.json` | DEPLOYED_PARTIAL | 官方摘要、制品传输哈希、正式文件用途和可删除 AppleDouble 文件；预检/动态测试未运行 |
 | `deployment-manifest.json` | PASS | 固定源码提交的八文件干净制品已传输、逐文件 SHA-256/权限通过；旧版备份与 8 个保留 AppleDouble 文件已记录 |
 | `node-preflight-before.json` | PASS | 最新八文件安装后的真实 ECS 只读预检；10 项检查全 true、`ready=true`，主机名/网络地址已脱敏 |
+| `image-build.json` | PASS | 锁定基础摘要、节点基础 image ID、最新版探针不可变 image ID、安全标签/身份/入口；旧版悬空镜像按不删除要求保留 |
 | `d-review-plan.md` | PENDING | 提交 D 的独立复核范围；不是评审签字 |
 | `dynamic-probe.json` | NOT_RUN（文件尚不存在） | 阶段 4 才能由专用节点生成 |
 
-基础镜像摘要已通过 Docker Hub 官方标签 API 解析并锁定；但节点访问官方 Registry 的拉取通道曾超时，镜像尚未成功取得或构建。锁定摘要不等于镜像构建通过。部署目录中七个 `._*` 文件是 macOS AppleDouble 元数据副本，可以安全删除且不参与运行；本轮按用户指示保留。
+基础镜像已按 Docker Hub 官方 `linux/amd64` 平台摘要取得，节点 RepoDigest 与锁定值一致；最新版探针镜像已构建并固定不可变 image ID。节点预配置多个 Registry Mirror，因此内容摘要已证明、Docker Hub 直连传输路径未证明。部署目录中八个 `._*` 文件是 macOS AppleDouble 元数据副本，可以安全删除且不参与运行；本轮按用户指示保留。
 
 动态报告至少应同时包含：节点预检、控制面 canary 前置可达及退出后监听关闭证明、不可变基础镜像和本地 image ID、四类连接拒绝、UID/GID、禁用路径、无非回环路由、CPU 节流、内存/PID/tmpfs 超限拒绝、墙钟超时清理、两次标记无残留、任务标签容器余量为零，以及策略和探针 SHA-256。证据必须脱敏，不保存 Token、密码、目标地址以外的网络详情或环境变量值。

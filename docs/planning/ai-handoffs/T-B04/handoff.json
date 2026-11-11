@@ -57,6 +57,11 @@
       "path": "docs/acceptance/evidence/T-B04/node-preflight-before.json",
       "purpose": "最新版八文件安装后的真实专用 ECS 只读节点预检",
       "version": "tb04-node-preflight-evidence-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/image-build.json",
+      "purpose": "锁定基础摘要和最新版探针不可变 image ID、安全标签、身份与入口构建证据",
+      "version": "tb04-image-build-evidence-v1"
     }
   ],
   "dependencies": [
@@ -111,10 +116,17 @@
     },
     {
       "kind": "real_integration",
-      "command_or_step": "dedicated ECS node preflight and reviewed two-run probe",
+      "command_or_step": "dedicated ECS reviewed dynamic suite: control-plane canaries, four denials, actual resource limits, timeout and two-run cleanup",
       "exit_code": null,
       "result": "NOT_RUN",
       "evidence_path": null
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "manage.py build-probe; inspect immutable image ID, digest, labels, platform, user and entrypoint",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/image-build.json"
     }
   ],
   "reviews": [
