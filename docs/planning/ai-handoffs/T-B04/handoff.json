@@ -3,7 +3,7 @@
   "stage": "W2",
   "branch": "codex/T-B04-qwqwq397-execution-isolation",
   "base_commit": "51aaebbac5473f98650b66b969a14dbbdc0e7c6d",
-  "source_commit": "963b104d3bc9eb425df6b6bc84bb9518def1a3a3",
+  "source_commit": "a0b3004f9fac6a42f968321ac49ddfe49d10a028",
   "pr_url": null,
   "pr_mode": "none",
   "status": "in_progress",
@@ -40,7 +40,7 @@
     },
     {
       "path": "docs/acceptance/evidence/T-B04/README.md",
-      "purpose": "本地/动态证据状态与 NOT_RUN 边界",
+      "purpose": "本地与真实动态证据索引、脱敏范围和独立评审边界",
       "version": "tb04-evidence-v1"
     },
     {
@@ -60,8 +60,23 @@
     },
     {
       "path": "docs/acceptance/evidence/T-B04/image-build.json",
-      "purpose": "锁定基础摘要和最新版探针不可变 image ID、安全标签、身份与入口构建证据",
+      "purpose": "锁定基础摘要和最终探针不可变 image ID、安全标签、身份、入口与文件权限构建证据",
       "version": "tb04-image-build-evidence-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/dynamic-probe.json",
+      "purpose": "专用 ECS 四类拒绝、两轮销毁、实际资源限制与墙钟超时动态证据",
+      "version": "tb04-dynamic-evidence-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/failure-closed.json",
+      "purpose": "缺失拒绝类别、可变镜像与凭据环境注入的失败关闭反例",
+      "version": "tb04-failure-closed-evidence-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/node-preflight-after.json",
+      "purpose": "动态 suite 后零容器、零临时监听和专用节点状态复验",
+      "version": "tb04-node-preflight-evidence-v1"
     }
   ],
   "dependencies": [
@@ -82,7 +97,7 @@
   ],
   "readiness": {
     "implementation_ready": true,
-    "integration_ready": false,
+    "integration_ready": true,
     "acceptance_ready": false
   },
   "checks": [
@@ -95,7 +110,7 @@
     },
     {
       "kind": "document",
-      "command_or_step": "python3 infra/runner/manage.py check --require-resolved-image; 33 unit tests; py_compile; json.tool",
+      "command_or_step": "python3 infra/runner/manage.py check --require-resolved-image; 36 unit tests; py_compile; json.tool",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B04/local-checks.json"
@@ -103,8 +118,8 @@
     {
       "kind": "document",
       "command_or_step": "Draft202012Validator(handoff.schema.json).validate(T-B04/handoff.json)",
-      "exit_code": null,
-      "result": "NOT_RUN",
+      "exit_code": 0,
+      "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B04/local-checks.json"
     },
     {
@@ -117,9 +132,9 @@
     {
       "kind": "real_integration",
       "command_or_step": "dedicated ECS reviewed dynamic suite: control-plane canaries, four denials, actual resource limits, timeout and two-run cleanup",
-      "exit_code": null,
-      "result": "NOT_RUN",
-      "evidence_path": null
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/dynamic-probe.json"
     },
     {
       "kind": "deployment",
@@ -127,6 +142,13 @@
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-B04/image-build.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "dedicated ECS fail-closed counterexamples and post-suite node preflight",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/failure-closed.json"
     }
   ],
   "reviews": [
@@ -139,13 +161,6 @@
     }
   ],
   "blockers": [
-    {
-      "scope": "integrate",
-      "reason": "受审文件已部署且官方摘要已锁定，但节点预检、镜像拉取/构建、四类拒绝、资源和两轮销毁探针未运行；官方 Registry 通道曾超时",
-      "owner": "B",
-      "unblock_action": "在已部署 ECS 上先运行只读预检，再按锁定摘要构建并运行受审动态探针；不使用未经评估的第三方镜像源",
-      "independent_work": "本地实现、文档、节点只读检查和失败关闭验证"
-    },
     {
       "scope": "accept",
       "reason": "D 独立复核未执行",
@@ -165,8 +180,8 @@
     }
   ],
   "next": [
-    "受审文件已部署到 /opt/luojia/runner；七个 ._* AppleDouble 文件可安全删除但按用户指示暂时保留，不执行也不计入正式制品。",
-    "运行节点只读预检；失败则停止，不放宽策略。随后验证官方 Registry 可按已锁定 linux/amd64 摘要取得并构建基础镜像。",
-    "固定动态证据和 source commit 后交 D 独立复核；未取得批准不启动 B05、扫描或 CI。"
+    "受审文件已部署到 /opt/luojia/runner；8 个 ._* AppleDouble 文件可安全删除但按用户指示暂时保留，不执行也不计入正式制品。",
+    "D 以 source commit a0b3004f9fac6a42f968321ac49ddfe49d10a028、不可变镜像 ID 和 T-B04 动态证据执行独立复核并记录决定。",
+    "独立复核前不启动 B05、扫描器、CI 或任意仓库/用户代码；测试节点更换或重新置备后重跑预检和动态 suite。"
   ]
 }

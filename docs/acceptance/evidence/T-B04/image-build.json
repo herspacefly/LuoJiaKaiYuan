@@ -1,12 +1,13 @@
 {
   "version": "tb04-image-build-evidence-v1",
-  "recorded_at": "2026-11-11T15:15:54+08:00",
-  "source_commit": "963b104d3bc9eb425df6b6bc84bb9518def1a3a3",
+  "recorded_at": "2026-11-11T16:30:45+08:00",
+  "source_commit": "a0b3004f9fac6a42f968321ac49ddfe49d10a028",
   "environment": "dedicated Alibaba Cloud Linux test ECS; hostname and network addresses redacted",
   "commands": [
     "python3 /opt/luojia/runner/manage.py check --require-resolved-image",
     "python3 /opt/luojia/runner/manage.py build-probe",
-    "docker image inspect <immutable-image-id>"
+    "docker image inspect <immutable-image-id>",
+    "docker run --rm --network=none --entrypoint stat <immutable-image-id> -c '%u:%g %a' /opt/luojia/probe.py"
   ],
   "exit_code": 0,
   "result": "PASS",
@@ -21,7 +22,7 @@
   },
   "probe_image": {
     "tag": "luojia/tb04-reviewed-probe:local",
-    "immutable_image_id": "sha256:d14b22a7b97a9dc96ba2465d5c45ac7edb51afa721f3dd9766fec65c9a64a4e2",
+    "immutable_image_id": "sha256:e2159ce0fdaacac78a9255e126d27e70cd10b74d34391d2ad610f3a82f9e0bce",
     "platform": "linux/amd64",
     "user": "65532:65532",
     "entrypoint": [
@@ -30,13 +31,15 @@
     ],
     "labels": {
       "org.luojia.policy-sha256": "6ebea2fa5fae8998d96e6937d7057d78073d5072c0ed66987eeaabd63253e152",
-      "org.luojia.probe-sha256": "72236f4c3f1437ac3d53c6f1b664adc743f7ccbff07e3961a0f5b9768c21bb4c"
-    }
+      "org.luojia.probe-sha256": "c6005f57a904ef822b3a5beb15307cf6cec215d473f2ac08eeb824c9d24ee3ee"
+    },
+    "probe_file_owner": "65532:65532",
+    "probe_file_mode": "0555"
   },
   "post_build": {
     "task_owned_container_count": 0,
-    "previous_dangling_probe_image_retained": true,
+    "previous_probe_images_retained": true,
     "image_deletion_performed": false
   },
-  "acceptance_boundary": "Digest-locked build and immutable local image identity passed. Dynamic network denial, resource enforcement, timeout cleanup and two-run residue checks remain NOT_RUN."
+  "acceptance_boundary": "Digest-locked build and immutable local image identity passed, and the matching image was used by the successful dynamic suite. Direct Docker Hub transport and D independent review are not proven here."
 }

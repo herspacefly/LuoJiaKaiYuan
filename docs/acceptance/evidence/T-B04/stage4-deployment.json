@@ -1,26 +1,30 @@
 {
   "version": "tb04-stage4-deployment-v1",
-  "recorded_at": "2026-11-10",
-  "status": "DEPLOYED_PARTIAL",
-  "environment": "dedicated low-spec test ECS through Alibaba Cloud Workbench; no repository or user code executed",
+  "recorded_at": "2026-11-11T16:36:59+08:00",
+  "status": "DYNAMIC_PASS_REVIEW_PENDING",
+  "source_commit": "a0b3004f9fac6a42f968321ac49ddfe49d10a028",
+  "environment": "dedicated low-spec Alibaba Cloud Linux test ECS through approved SSH; only the fixed reviewed probe ran, with no repository or user code",
   "base_image": {
     "repository": "docker.io/library/python",
     "tag_hint": "3.12-alpine",
     "platform": "linux/amd64",
     "platform_digest": "sha256:a61cbd76a882645de7f91423329fe43a67eed60d7da24f9e5331414bb3618b20",
     "metadata_source": "Docker Hub official tag API",
-    "image_pull_or_build": "NOT_RUN"
+    "local_base_image_id": "sha256:4076016aea5420e5c87eb52280edfc527ace1ce31dc1c9288b1cc4ef9a0e8905",
+    "probe_image_id": "sha256:e2159ce0fdaacac78a9255e126d27e70cd10b74d34391d2ad610f3a82f9e0bce",
+    "image_pull_or_build": "PASS",
+    "transport_boundary": "Content and RepoDigest match the locked official digest; the daemon has preconfigured mirrors, so direct Docker Hub transport is not independently proven."
   },
   "transfer": {
-    "destination_archive": "/tmp/T-B04-runner-20261110-v2.tar.gz",
-    "size_bytes": 12157,
-    "local_sha256": "bb55d72a1638c8660f1133a5cb3c63b8ac2a1a65de3e90997b367b7e38f2ecb9",
-    "remote_sha256": "bb55d72a1638c8660f1133a5cb3c63b8ac2a1a65de3e90997b367b7e38f2ecb9",
+    "destination_archive": "/tmp/T-B04-runner-a0b3004.tar.gz",
+    "size_bytes": 16101,
+    "local_sha256": "e744935099b163d0145989b438d583501684b41c7e944a9f7994802da2971cdc",
+    "remote_sha256": "e744935099b163d0145989b438d583501684b41c7e944a9f7994802da2971cdc",
     "integrity": "PASS"
   },
   "deployment": {
     "directory": "/opt/luojia/runner",
-    "directory_preexisting": false,
+    "directory_initially_preexisting": false,
     "formal_files": [
       {"name": ".dockerignore", "purpose": "reviewed build-context allowlist and AppleDouble exclusion"},
       {"name": "Dockerfile.probe", "purpose": "digest-pinned reviewed probe image recipe"},
@@ -32,12 +36,25 @@
       {"name": "README.md", "purpose": "deployment, maintenance, cleanup and release rules"}
     ],
     "formal_file_permissions": "root-managed; data files 0600; Python entrypoints 0700",
-    "node_preflight": "NOT_RUN",
-    "dynamic_probe": "NOT_RUN"
+    "node_preflight_before": "PASS",
+    "dynamic_probe": "PASS",
+    "failure_closed_counterexamples": "PASS",
+    "node_preflight_after": "PASS"
+  },
+  "dynamic_summary": {
+    "control_plane_targets_reachable": 4,
+    "isolated_runs": 2,
+    "denied_target_classes_per_run": 4,
+    "resource_limits_enforced": ["cpu", "memory", "pids", "tmpfs"],
+    "wall_timeout_enforced": true,
+    "second_run_residue": false,
+    "remaining_task_containers": 0,
+    "post_suite_listen_ports": [22]
   },
   "deletable_auxiliary_files": {
     "origin": "macOS AppleDouble extended-attribute records materialized by Linux tar",
     "names": [
+      "._.dockerignore",
       "._base-image.lock.json",
       "._Dockerfile.probe",
       "._isolation-policy.json",
@@ -51,5 +68,5 @@
     "safe_to_delete": true,
     "current_action": "retained by explicit user instruction; do not execute, commit, hash as a formal artifact or include in images"
   },
-  "acceptance_boundary": "Deployment integrity passed only. Node preflight, image build, four denial classes, resource enforcement, two-run residue cleanup and independent D review remain NOT_RUN."
+  "acceptance_boundary": "B-side deployment, node preflight, immutable build, four denial classes, resource enforcement, timeout, two-run cleanup and fail-closed counterexamples passed on the dedicated test ECS. D independent review remains pending; scanner/CI and arbitrary untrusted jobs remain disabled."
 }
