@@ -150,7 +150,9 @@ def check(require_resolved=False):
     policy = validate_policy(load_json(POLICY_PATH))
     ref = base_image_ref(load_json(LOCK_PATH), require_resolved=require_resolved)
     dockerfile = (ROOT / "Dockerfile.probe").read_text()
-    if "FROM ${BASE_IMAGE}" not in dockerfile or "USER 65532:65532" not in dockerfile:
+    if ("FROM ${BASE_IMAGE}" not in dockerfile
+            or "COPY --chown=65532:65532 --chmod=0555 probe.py /opt/luojia/probe.py" not in dockerfile
+            or "USER 65532:65532" not in dockerfile):
         raise Refused("probe image lost its locked base or non-root user")
     if sha256_file(ROOT / "probe.py") == sha256_file(ROOT / "manage.py"):
         raise Refused("unexpected identical controller and probe")

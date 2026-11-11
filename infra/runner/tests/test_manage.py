@@ -34,6 +34,13 @@ class PolicyTests(unittest.TestCase):
     def test_reviewed_policy_passes(self):
         self.assertEqual(manage.validate_policy(self.policy)["version"], "tb04-isolation-v1")
 
+    def test_probe_image_grants_only_read_execute_to_runtime_user(self):
+        dockerfile = (RUNNER / "Dockerfile.probe").read_text()
+        self.assertIn(
+            "COPY --chown=65532:65532 --chmod=0555 probe.py /opt/luojia/probe.py",
+            dockerfile,
+        )
+
     def test_network_weakening_is_refused(self):
         changed = copy.deepcopy(self.policy)
         changed["runtime"]["network"] = "bridge"
