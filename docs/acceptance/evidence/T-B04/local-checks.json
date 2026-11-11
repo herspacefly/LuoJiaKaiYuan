@@ -1,6 +1,6 @@
 {
   "version": "tb04-local-checks-v1",
-  "recorded_at": "2026-11-11T16:42:00+08:00",
+  "recorded_at": "2026-11-11T21:23:03+08:00",
   "source_commit": "a0b3004f9fac6a42f968321ac49ddfe49d10a028",
   "environment": "local macOS workspace; no ECS connection; no Docker container execution",
   "results": [
@@ -31,7 +31,7 @@
       "command": "python3 -m json.tool <each T-B04 JSON>",
       "exit_code": 0,
       "result": "PASS",
-      "detail": "runner/scanner JSON, all T-B04 evidence JSON and handoff.json"
+      "detail": "runner/scanner JSON, all T-B04 evidence JSON including Docker 29.9.3 runtime revalidation, and handoff.json"
     },
     {
       "command": "inline T-B04 evidence invariant verifier",

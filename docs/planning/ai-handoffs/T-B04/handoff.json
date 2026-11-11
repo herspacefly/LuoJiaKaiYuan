@@ -69,6 +69,11 @@
       "version": "tb04-dynamic-evidence-v1"
     },
     {
+      "path": "docs/acceptance/evidence/T-B04/runtime-revalidation.json",
+      "purpose": "Docker 29.9.3 与授权宿主工具变更后的完整动态套件、正式制品哈希和事后预检复验证据",
+      "version": "tb04-runtime-revalidation-v1"
+    },
+    {
       "path": "docs/acceptance/evidence/T-B04/failure-closed.json",
       "purpose": "缺失拒绝类别、可变镜像与凭据环境注入的失败关闭反例",
       "version": "tb04-failure-closed-evidence-v1"
@@ -137,6 +142,13 @@
       "evidence_path": "docs/acceptance/evidence/T-B04/dynamic-probe.json"
     },
     {
+      "kind": "real_integration",
+      "command_or_step": "repeat the complete reviewed suite and postflight after Docker changed to 29.9.3 and authorized host tooling was installed",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/runtime-revalidation.json"
+    },
+    {
       "kind": "deployment",
       "command_or_step": "manage.py build-probe; inspect immutable image ID, digest, labels, platform, user and entrypoint",
       "exit_code": 0,
@@ -189,7 +201,7 @@
   "next": [
     "受审文件已部署到 /opt/luojia/runner；8 个 ._* AppleDouble 文件可安全删除但按用户指示暂时保留，不执行也不计入正式制品。",
     "打开 GitHub 新建 PR 页面，以 codex/T-B04-qwqwq397-execution-isolation 为 head、ZhiXieYunShu(Zhang) 为 base 创建普通待评审 PR；D 批准前不要合并。",
-    "D 以 source commit a0b3004f9fac6a42f968321ac49ddfe49d10a028、不可变镜像 ID 和 T-B04 动态证据执行独立复核并记录决定。",
+    "D 以 source commit a0b3004f9fac6a42f968321ac49ddfe49d10a028、不可变镜像 ID、原始动态证据和 Docker 29.9.3 复验证据执行独立复核并记录决定。",
     "独立复核前不启动 B05、扫描器、CI 或任意仓库/用户代码；测试节点更换或重新置备后重跑预检和动态 suite。"
   ]
 }

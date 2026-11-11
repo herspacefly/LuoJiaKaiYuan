@@ -1,0 +1,115 @@
+{
+  "evidence_version": "tb04-runtime-revalidation-v1",
+  "recorded_at": "2026-11-11T21:21:35+08:00",
+  "source_commit": "a0b3004f9fac6a42f968321ac49ddfe49d10a028",
+  "trigger": "The dedicated test ECS Docker Engine changed from the 26.1.3 recorded by the original evidence to 29.9.3. Revalidation was required before PR review.",
+  "environment": "dedicated Alibaba Cloud Linux 3.2104 test ECS; hostname and all target addresses redacted",
+  "host_runtime": {
+    "kernel": "5.10.134-19.8.al8.x86_64",
+    "docker_server_version": "29.9.3",
+    "docker_driver": "overlay2",
+    "docker_security": [
+      "name=seccomp,profile=builtin"
+    ],
+    "cgroup_version": 1,
+    "cpu_count": 2,
+    "memory_bytes": 3736580096,
+    "disk_free_bytes_after_suite": 30207827968,
+    "kvm_available": false,
+    "listen_ports_after_suite": [
+      22
+    ]
+  },
+  "host_tooling_state": {
+    "packages_confirmed_present": [
+      "jq",
+      "unzip",
+      "wget",
+      "ca-certificates",
+      "openssh-server"
+    ],
+    "sshd_active_and_enabled": true,
+    "system_python_unchanged": "3.6.8",
+    "user_managed_uv": "0.13.7",
+    "user_managed_python": "3.12.16",
+    "user_virtual_environment": "/home/<uid-1000-user>/luojia-venv",
+    "job_boundary": "Host convenience tooling and the user virtual environment were not mounted, injected or executed inside the reviewed probe."
+  },
+  "artifact_integrity": {
+    "local_and_ecs_sha256_match": true,
+    "files": {
+      ".dockerignore": "d8f7a003ae69bdda5bbbc5d5ba3e096270b1d7a48104271eaafca5a281991313",
+      "Dockerfile.probe": "cbbf7d1917f7d06ae62d4b85326b552f9d414f7896d0c0c61e495c110b3540a3",
+      "base-image.lock.json": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+      "isolation-policy.json": "6ebea2fa5fae8998d96e6937d7057d78073d5072c0ed66987eeaabd63253e152",
+      "manage.py": "a2662f04faf65082415182db20373ac1497a24ecadcfa848953c0d3587f10149",
+      "node_preflight.py": "ec9062211721f74f296239514ad27d759c0a48eff6077d62dba5655cee2665c5",
+      "probe.py": "c6005f57a904ef822b3a5beb15307cf6cec215d473f2ac08eeb824c9d24ee3ee",
+      "README.md": "d1fea3b302278ffc9c61d291571ded53a2a7c06609eb5511593b5c4b8aa30dc2"
+    }
+  },
+  "command": "python3 /opt/luojia/runner/manage.py run-suite --local-canary-host <redacted-private-ip> --deny-target <four-reviewed-redacted-targets>",
+  "preflight": {
+    "ready": true,
+    "checks_passed": 10,
+    "checks_total": 10
+  },
+  "dynamic_suite": {
+    "version": "tb04-dynamic-suite-v1",
+    "ok": true,
+    "policy_version": "tb04-isolation-v1",
+    "policy_sha256": "6ebea2fa5fae8998d96e6937d7057d78073d5072c0ed66987eeaabd63253e152",
+    "probe_sha256": "c6005f57a904ef822b3a5beb15307cf6cec215d473f2ac08eeb824c9d24ee3ee",
+    "base_image": "docker.io/library/python@sha256:a61cbd76a882645de7f91423329fe43a67eed60d7da24f9e5331414bb3618b20",
+    "local_image_id": "sha256:e2159ce0fdaacac78a9255e126d27e70cd10b74d34391d2ad610f3a82f9e0bce",
+    "control_plane_targets_reachable": [
+      "platform_database",
+      "platform_admin",
+      "instance_metadata",
+      "non_allowlisted_network"
+    ],
+    "target_provenance": {
+      "platform_database": "ephemeral no-data TCP canary bound to the dedicated node private address",
+      "platform_admin": "ephemeral no-data TCP canary bound to the dedicated node private address",
+      "instance_metadata": "Alibaba Cloud documented instance metadata endpoint",
+      "non_allowlisted_network": "current IPv4 resolved from www.aliyun.com, TCP 443 connect only with no application data"
+    },
+    "isolation_runs": 2,
+    "denial_result_each_run": {
+      "platform_database": "ENETUNREACH",
+      "platform_admin": "ENETUNREACH",
+      "instance_metadata": "ENETUNREACH",
+      "non_allowlisted_network": "ENETUNREACH"
+    },
+    "identity_each_run": "65532:65532",
+    "non_loopback_route_present": false,
+    "forbidden_paths_present": false,
+    "second_run_saw_first_marker": false,
+    "resource_limits": {
+      "cpu": "0.5 CPU enforced; observed 1000 ms CPU over 2000 ms wall",
+      "memory": "128 MiB enforced; 256 MiB child terminated with exit -9",
+      "job_tmpfs": "8 MiB enforced; excess write returned ENOSPC and test file was removed",
+      "pids": "32 enforced; excess fork returned EAGAIN and children were reaped",
+      "wall_time": "5 seconds enforced; over-limit container timed out and was removed"
+    },
+    "platform_canary_listeners_stopped": true,
+    "remaining_task_containers": 0
+  },
+  "postflight": {
+    "ready": true,
+    "checks_passed": 10,
+    "checks_total": 10,
+    "existing_containers": 0,
+    "task_label_containers": 0,
+    "listen_ports": [
+      22
+    ]
+  },
+  "result": "PASS_REVIEW_PENDING",
+  "redactions": [
+    "hostname",
+    "host account name",
+    "private and public target addresses"
+  ],
+  "acceptance_boundary": "The fixed B04 suite passed again on Docker 29.9.3 after the authorized host-tool installation. This refreshes B-side runtime evidence but does not approve arbitrary repository code, enable scanner/CI/B05, prove a production node, or replace D independent review."
+}

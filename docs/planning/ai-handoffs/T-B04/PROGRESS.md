@@ -13,14 +13,15 @@
 - 实现 `tb04-isolation-v1`：摘要锁定构建、非 root/只读/无 capability/无网络/无宿主挂载、CPU/内存/PID/tmpfs/墙钟限制、两轮标记和精确清理。
 - 本地静态检查、Python 编译、36 项单元测试和 T-B04 JSON 检查 PASS；安全策略弱化、可变镜像、凭据环境、路径权限、tmpfs 所有权及清理失败路径均有反例覆盖。
 - 最终八文件制品 `T-B04-runner-a0b3004.tar.gz` 为 16,101 字节，SHA-256 `e7449350…1cdc`；本地/远端摘要、清单、逐文件哈希和权限一致。
-- ECS 前置与事后预检均 10/10 PASS：Docker 26.1.3、seccomp builtin、2 CPU、约 3.48 GiB、cgroup v1、无已有容器、仅监听 22。
+- 初次 ECS 前置与事后预检均 10/10 PASS：Docker 26.1.3、seccomp builtin、2 CPU、约 3.48 GiB、cgroup v1、无已有容器、仅监听 22。
+- 2026-11-11 Docker 已变为 29.9.3；授权补齐宿主工具和用户级 Python 3.12 后，用哈希一致的正式八文件与同一不可变镜像重跑完整动态 suite 和事后预检，四类拒绝、全部资源反例、超时、两轮销毁及 10/10 预检再次 PASS，最终仅监听 22、容器 0。证据见 `runtime-revalidation.json`。
 - 官方 Python `linux/amd64` 平台摘要固定为 `sha256:a61cbd…8b20`；节点 RepoDigest 匹配。daemon 有预配置镜像站，因此不宣称已证明 Docker Hub 直连路径。
 - 动态 suite PASS：四类目标宿主控制面均可达；两轮 `--network=none` 作业内均为 `ENETUNREACH`；UID/GID 65532、无非回环路由和禁用路径、第二轮无旧标记。
 - 资源负例 PASS：CPU 0.5 配额实际节流、128 MiB 内存子进程被终止、8 MiB tmpfs 返回 `ENOSPC`、PID 32 返回 `EAGAIN`、5 秒墙钟超时后容器销毁。
 - 失败关闭 PASS：缺少拒绝类别、可变镜像和凭据环境注入均被拒绝；最终任务容器 0、临时 canary 关闭、监听恢复为仅 22。
 - 动态调试中发现并修复三项真实缺陷：镜像脚本属主/权限、Python 3.12 对不可访问路径的 `PermissionError`、tmpfs 默认 root 属主；每项先补测试再部署回归。
 - 用户要求保留的 8 个 `._*` AppleDouble 文件仍在节点上；它们可安全删除但不执行、不入镜像、不计入正式制品。
-- 最终复验后，10 个 T-B04 提交已正常推送到 `origin/codex/T-B04-qwqwq397-execution-isolation`，远端基线未变化；未强推、未写默认分支。
+- T-B04 提交均正常推送到 `origin/codex/T-B04-qwqwq397-execution-isolation`，远端基线未变化；未强推、未写默认分支。
 
 ## 待完成
 
