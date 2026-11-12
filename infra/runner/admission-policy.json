@@ -1,13 +1,13 @@
 {
   "version": "tb04-fixed-probe-admission-v1",
   "repository_url": "https://github.com/herspacefly/LuoJiaKaiYuan",
-  "source_commit": "bf9c0c9dde5c102aa3151d3db1a732ba33f4f63c",
+  "source_commit": "a652ff630a077fda5aacfe74525f9b6dd7a57604",
   "workflow": {
     "path": "probe.py",
-    "sha256": "c6005f57a904ef822b3a5beb15307cf6cec215d473f2ac08eeb824c9d24ee3ee"
+    "sha256": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac"
   },
   "configuration": {
-    "isolation-policy.json": "952794eaac22c75c6f7b761b5f13f4c29ce393303d218735f5f910347f6864ed",
+    "isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
     "Dockerfile.probe": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
     "base-image.lock.json": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e"
   },
