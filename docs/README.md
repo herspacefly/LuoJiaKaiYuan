@@ -17,6 +17,7 @@
 | [集成边界](contracts/integration-boundaries.md) | 身份、事件、异步任务、错误和兼容草案；C01 W1 文档 Done，OpenAPI/Schema 仍待正式冻结 | C，D 协同 |
 | [团队分工](governance/team.md) | 四人职责、目录所有权与交接 | A |
 | [协作流程](governance/workflow.md) | 分支、PR、评审、模板、远程操作 | A |
+| [服务器访问约定](governance/server-access.md) | 已购 ECS 的 Workbench 优先入口、CLI 用法与 SSH 备用方式；连通性另验 | A 记录用户约定 |
 | [里程碑](planning/milestones.md) | W1–W4 和交付缓冲；每周退出条件 | A |
 | [任务清单](planning/backlog.md) | 可认领任务、依赖、交付物、验收、状态 | 各任务所有者 |
 | [执行矩阵](planning/task-execution.md) | 逐任务开发、真实联调、最终验收条件 | A 协调，各角色核对 |
