@@ -21,6 +21,10 @@ FORBIDDEN_PATHS = (
     "/etc/gitea",
     "/root/.ssh",
     "/host",
+    "/run/luojia-b04/docker.sock",
+    "/var/lib/luojia-b04",
+    "/var/lib/luojia-b04-controller",
+    "/opt/luojia/b04-platform/.local",
 )
 
 

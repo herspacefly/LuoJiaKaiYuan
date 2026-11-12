@@ -82,7 +82,11 @@
     "/var/lib/postgresql",
     "/etc/gitea",
     "/root/.ssh",
-    "/host"
+    "/host",
+    "/run/luojia-b04/docker.sock",
+    "/var/lib/luojia-b04",
+    "/var/lib/luojia-b04-controller",
+    "/opt/luojia/b04-platform/.local"
   ],
   "forbidden_environment_keys": [
     "GITEA_TOKEN",

@@ -1,91 +1,87 @@
-# T-B04 独立执行区与受审探针
+# T-B04 单服务器受限容器演示
 
-本目录交付 `tb04-isolation-v1`：专用 ECS 虚拟机是与平台、数据库分离的安全边界；虚拟机内的短生命周期 Docker 容器只是每次探针的销毁单元，不能单独冒充独立 VM。当前只允许运行仓库内受审的 `probe.py`，不运行仓库代码、用户脚本、安装器、CI 或扫描器。
+当前路线为 `tb04-shared-demo-v2`：受控 Gitea/PostgreSQL/Caddy 与专用 CI Docker daemon 共机。只执行本目录固定受审的 `probe.py`，无仓库 checkout、任意 workflow、上传代码、扫描器或 B05 Actions 执行入口。容器共享宿主内核，本次结论只覆盖固定无害输入的演示，不扩大为生产或任意不可信代码安全。
 
-## 边界与已知限制
+PR #18 保留原独立节点历史证据；新版证据放在 [shared-demo](../../docs/acceptance/evidence/T-B04/shared-demo/)。PR #16 的 KVM 方案由当前路线替代，不引入第二后端。A05/B02 是已合并依赖；B02 的旧本机结果不能代替本轮服务器共机结果。
 
-- 执行节点不得承载 Gitea、PostgreSQL、平台管理服务或其凭据；节点上除 SSH 管理入口外不得监听平台端口。
-- 探针使用 `--network=none`、只读根文件系统、非 root `65532:65532`、丢弃全部 capability、`no-new-privileges`，不使用特权模式、host PID/IPC、宿主目录或 Docker socket。
-- `/job` 与 `/tmp` 都是有大小上限的匿名 `tmpfs`；每次容器退出后随容器销毁。控制器连续运行两次不同标记，第二次看到旧标记即失败。
-- 控制器需要在专用节点上以 root 调用宿主 Docker socket；该 socket只属于受审控制面，绝不进入 job。
-- 当前测试 ECS 没有 `/dev/kvm`，因此不能提供嵌套 VM。正式运行不可信 CI 前必须重建/重新置备专用节点并重新验收；B04 基础通过也不等于 D04 的完整 job/fork/身份验收通过。
-- `planned_job` 是下一任务的资源上限契约，不会在 T-B04 启动作业。低配测试节点更换后，应在 B05 重新评估而不是静默放宽。
+## 执行边界
 
-## 文件
-
-| 文件 | 用途 |
+| 对象 | 本轮限制 |
 | --- | --- |
-| `.dockerignore` | 仅允许固定 Dockerfile 和探针进入构建上下文，并显式排除 macOS `._*` 元数据 |
-| `isolation-policy.json` | 节点、容器、网络、资源、凭据和销毁的不变量 |
-| `base-image.lock.json` | 官方 Python 基础镜像的 `linux/amd64` 平台摘要；未解析时运行入口拒绝执行 |
-| `Dockerfile.probe` / `probe.py` | 不含仓库代码的固定受审探针 |
-| `manage.py` | 静态检查、摘要锁定构建、临时 canary、隔离/资源/超时探针、失败清理及残留检查 |
-| `node_preflight.py` | 专用节点容量、Docker、安全选项、容器和监听端口的只读预检 |
-| `README.md` | 目录边界、部署、检查、清理和放行规则 |
-| `tests/` | 合成输入的策略变异、失败关闭和报告校验测试 |
+| 平台 | 原 B02 锁定镜像及关闭入口配置；原 Docker daemon；HTTPS 仅 `127.0.0.1:8443`，DB 不发布；Actions/仓库写入口保持关闭 |
+| 专用执行运行时 | `unix:///run/luojia-b04/docker.sock`，root 专用目录；数据根 `/var/lib/luojia-b04`；独立 containerd/exec-root，无桥接、iptables 或转发修改 |
+| 总预算 | 执行池 1 GiB、0.75 CPU、256 tasks；2 GiB ext4 loop 文件系统限制全部镜像/日志/可写层；单作业并发 1；平台另有 1.5 GiB/1 CPU 资源池 |
+| job | 每次随机环境 ID、新容器与匿名 tmpfs；UID/GID 65532；只读根、cap-drop ALL、NNP、默认 seccomp；无宿主挂载/socket/平台凭据；网络为 `none` |
+| 作业空间 | `/job`、`/tmp` 均有容量上限、noexec/nosuid/nodev；CPU/内存/PID/文件描述符/时长分别有界；日志轮换至单份 256 KiB |
+| 准入 | 作业外固定仓库 URL、精确 source SHA、`probe.py` 摘要及三份配置摘要；fork、未知 SHA、workflow/配置漂移、缺材料拒绝 |
+| 回收 | task+owner+environment+job 标签与名称逐项核对；正常/失败/取消/超时均销毁并复查；SIGKILL/启动时收回孤儿；禁用广泛 prune |
 
-### 部署目录命名与 AppleDouble 辅助文件
+`network=none` 比当前需要的 job 出口更严格：必要的 Gitea 健康读取由作业外控制器完成，job 不取源码、不回传平台状态、不持有 Token。后续 B05 若要源码/结果通路，应在控制器受审路径或另审网络代理实现，不直接给 job 开网或挂宿主 socket。本轮不宣称源码获取和可信结果上报已经实现。
 
-- ECS 上的正式目录固定命名为 `/opt/luojia/runner/`：`luojia` 表示本项目控制面，`runner` 表示隔离执行节点的受审控制文件；它不是仓库工作区，也不能放置用户代码。
-- 正式部署文件是上表除 `tests/` 外的八项：`.dockerignore`、`Dockerfile.probe`、`base-image.lock.json`、`isolation-policy.json`、`manage.py`、`node_preflight.py`、`probe.py` 和 `README.md`。
-- 从 macOS 归档解包时可能同时出现 `._base-image.lock.json`、`._Dockerfile.probe`、`._isolation-policy.json`、`._manage.py`、`._node_preflight.py`、`._probe.py` 和 `._README.md`。它们是 Finder/归档工具生成的 AppleDouble 扩展属性副本，不是代码、配置、锁文件或验收证据；控制器、Dockerfile 和探针均不读取它们。
-- 上述 `._*` 文件可以安全删除，删除不会改变正式文件内容或任务行为；保留时也不得执行、提交、计入制品摘要或复制进镜像。本次测试节点按用户指令暂时保留，并在交接证据中明确标记为“可删除辅助文件”，不把它们当作运行产物。
+`admission.py` 是实际执行 API 的硬前置；`Controller.run_probe` 和 CLI 均检查外置策略与实物摘要。准入摘要不是扫描或 AI 评分。策略由 root 控制，不进入 job。`controller.json` 另绑定专用 daemon ID、数据根和本地不可变镜像 ID；镜像标签与准入材料必须一致。
 
-## 本地检查（不连接执行节点）
+## 文件与可信控制面
+
+- `lifecycle.py`：创建→就绪核验→启动→完成/取消/超时→日志→销毁→残留检查；独立持久 journal/audit 和运行时全局锁。
+- `demo.py`：锁定基础镜像导入、离线固定镜像构建、外置准入、共机固定探针 suite。
+- `restart_probe.py`：只杀本任务控制器子进程并重启专用执行 daemon，核验自动回收和平台健康；不重启宿主或平台。
+- `runtime/`、`setup_runtime.py`：专用 daemon、资源 slice、有界文件系统和自动回收服务。挂载前拒绝非空目录，核对 ext4/loop backing file/安全选项，不遮蔽其他数据。
+- `deploy_platform.py`：复用原 `infra/platform/` 已合并文件，在 `/opt/luojia/b04-platform` 初始化独立演示凭据和预算 override；不修改原模块。UID1000 只初始化私有文件，不获 Docker socket 权限。
+- `Dockerfile.probe`、`base-image.lock.json`、`isolation-policy.json`：固定源码/官方基础镜像摘要/资源不变量。
+- `manage.py`：保留探针校验函数和 `check`；旧运行 CLI 已拒绝，不能绕新版准入进入平台 daemon。`node_preflight.py` 仅为旧独立节点诊断，不作为新版共机准入。
+
+控制器拥有专用运行时权限，绝不将其暴露给 job。镜像准备阶段只在平台 daemon 拉取/导出锁定内容；job 和受审镜像构建均使用专用 daemon。`docker save/load` 可能丢失 RepoDigest，准备流程先从官方 manifest 锁定引用解析内容 ID，再比较导入 ID，离线 `FROM` 使用该不可变 ID；报告同时保留官方 manifest 和内容 ID。不能据此声称已验证所有上游发布者签名。
+
+## 本地检查
 
 ```bash
-python3 infra/runner/manage.py check
+python3 infra/runner/manage.py check --require-resolved-image
 python3 -m unittest discover -s infra/runner/tests -p 'test_*.py' -v
-python3 -m py_compile infra/runner/manage.py infra/runner/probe.py infra/runner/node_preflight.py
+python3 -m py_compile infra/runner/*.py
 ```
 
-`check` 默认允许镜像摘要尚未解析，便于审查配置；部署前必须追加 `--require-resolved-image`。单元测试只使用合成策略、临时文件和替身 socket，不调用 Docker。
+测试只使用可信合成文件和明确 subprocess 替身，覆盖未知提交/fork/缺材料、镜像/配置漂移、启动/日志失败、挂载/seccomp/tmpfs 漂移、取消/超时、中断、重复销毁、重启、清理/审计失败和并发。替身通过不等于共机动态通过。
 
-## 专用节点部署与动态检查
+## 共机部署与复验
 
-以下步骤只能在明确归属本项目、与平台分离的执行节点上进行。不得把本目录放到平台主机，也不得把平台密钥复制到节点。
+先读 [服务器访问约定](../../docs/governance/server-access.md)，使用 Workbench。长命令不要复用同一活跃 session；显式指定本任务会话并将长任务输出存入私有日志。只接收完整结果/退出码，空输出不算通过。
 
-1. 从官方 Docker Library 元数据解析 `python:3.12-alpine` 的 `linux/amd64` 平台摘要，将摘要和解析时间写入 `base-image.lock.json`，复核后运行：
-
-   ```bash
-   python3 infra/runner/manage.py check --require-resolved-image
-   ```
-
-2. 将本目录的受审文件部署到节点 `/opt/luojia/runner/`，目录由 root 管理且普通 job 不可写。先执行只读预检：
+1. 从已审 source SHA 导出本目录（排除 `.local/`、`controller.json`、缓存），放入 root 控制的 `/opt/luojia/b04-demo/infra/runner`。原平台文件从已合并 `infra/platform/` 导出至 `/opt/luojia/b04-platform`。不要复制开发机凭据。
+2. 用 [准入封存命令](admission.py) 记录明确 source SHA。封存不会批准任意代码，也不代替独立复核。探针/配置变化须重新审查、封存和验证。正式命令：
 
    ```bash
-   sudo python3 /opt/luojia/runner/node_preflight.py
+   python3 infra/runner/admission.py --seal --source-commit <被审代码SHA>
    ```
 
-   `ready` 必须为 `true`。已有容器、平台监听端口、容量不足、Docker/seccomp 不可用都必须先处理，不能跳过。
-
-3. 构建固定探针镜像。Dockerfile 的 `FROM` 使用平台摘要，控制器再记录本地不可变 image ID；运行时设置 `--pull=never`，因此不会临时漂移：
+3. 在当前演示服务器使用已有 Python 3.12，系统 Python 不替换：
 
    ```bash
-   sudo python3 /opt/luojia/runner/manage.py build-probe
+   /home/herspacefly/luojia-venv/bin/python /opt/luojia/b04-demo/infra/runner/setup_runtime.py
+   /home/herspacefly/luojia-venv/bin/python /opt/luojia/b04-demo/infra/runner/deploy_platform.py
+   /home/herspacefly/luojia-venv/bin/python /opt/luojia/b04-demo/infra/runner/demo.py prepare --report /opt/luojia/b04-demo/image-receipt.json
    ```
 
-4. 准备四个经过复核的拒绝目标。数据库和管理网应使用真实测试端点或在 job 外可确认可达的无数据 canary；元数据端点使用该云厂商正式地址；非白名单目标使用受控无害端点。当前 B02 平台仅绑定开发机回环地址，不能从 ECS 当真实端点使用，因此 `run-suite --local-canary-host` 会在 ECS 私网地址临时启动两个不读写业务数据的 TCP canary，分别代表数据库和管理网类别。控制器先证明四个目标从节点控制面可达，再运行探针，避免把“目标本来不存在”误记为隔离成功；suite 退出时无论成功失败都会关闭临时监听。
+   平台初始化只在首次创建凭据，复跑不轮换。锁定镜像存在时不重新下载；未存在时真实拉取失败必须停止。平台凭据在 `/opt/luojia/b04-platform/.local/secrets`，只交注入位置；不输出文件内容。
+
+4. 固定基础 suite 与受控重启：
 
    ```bash
-   sudo python3 /opt/luojia/runner/manage.py run-suite \
-     --local-canary-host <ecs-private-ip> \
-     --deny-target platform_database,<ecs-private-ip>,15432 \
-     --deny-target platform_admin,<ecs-private-ip>,13000 \
-     --deny-target instance_metadata,100.100.100.200,80 \
-     --deny-target non_allowlisted_network,<reviewed-external-canary-ip>,443
+   /home/herspacefly/luojia-venv/bin/python /opt/luojia/b04-demo/infra/runner/demo.py suite --report /opt/luojia/b04-demo/cohost-suite.json
+   /home/herspacefly/luojia-venv/bin/python /opt/luojia/b04-demo/infra/runner/restart_probe.py --report /opt/luojia/b04-demo/restart.json
    ```
 
-   `run-suite` 使用同一个不可变 image ID 完成两轮隔离探针，并动态执行以下受控反例：CPU 忙循环必须被配额节流；内存子进程申请两倍限额必须被 cgroup 拒绝；`/job` 写入超过 tmpfs 配额必须得到 `ENOSPC/EDQUOT`；子进程数超过 PID 配额必须得到 `EAGAIN/ENOMEM`；睡眠超过墙钟上限必须由控制器超时终止。每个容器均以精确任务名/标签清理，最后任务标签容器数必须为零。`run-probe` 只保留为两轮基础隔离诊断入口，不能单独代替 B04 动态验收。
+   suite 从已核验平台项目取得真实 DB/Gitea 地址；先证明控制面 TCP 与 Gitea 健康路径可达，再在断网 job 中验证 DB、管理监听、云元数据和临时无数据 canary 均拒绝。元数据只做 TCP 连接，不请求凭据。两轮环境标记、CPU 节流、内存/PID/tmpfs 超额拒绝、墙钟超时及取消均必须实际通过。结束后平台三个容器身份/健康不变，临时 canary 关闭，任务容器为零。
 
-5. suite 完成后再次运行 `node_preflight.py`，确认临时 canary 监听和容器均无残留。控制器超时或探针失败时也会按唯一容器名执行 `docker rm -f`。异常恢复只清理带精确标签 `org.luojia.task=T-B04` 的本任务容器：
+5. `setup_runtime.py` 启用专用 mount/daemon/recover 单元。`luojia-b04-recover.service` 在专用 daemon 启动/重启时先回收精确归属孤儿。正式控制器每次启动也应调用 `startup_recover()`。源/镜像漂移时可清理已核实归属残留，但保持拒绝新作业。
 
-   ```bash
-   sudo python3 /opt/luojia/runner/manage.py cleanup
-   ```
+## 清理与故障
 
-不得使用 `docker system prune`、通配删除或清理未知容器。每次运行保存脱敏 JSON、命令退出码、策略/探针摘要和 canary 前置可达证明；不得保存 IP 以外的凭据、Token、完整环境值。
+```bash
+/home/herspacefly/luojia-venv/bin/python /opt/luojia/b04-demo/infra/runner/demo.py recover
+```
 
-## 放行规则
+状态目录 `/var/lib/luojia-b04-controller` 含 `journal.json`、`audit.jsonl` 和失败时的 `paused.json`。执行状态、清理状态、最终策略状态独立记录；清理失败永远不能成为 pass。审计容量耗尽、runtime 不可达或归属不明都拒绝并保留现场，只有显式恢复确实成功才解除 pause。禁止 `docker system prune`、通配 rm 或删未知容器。平台数据卷、凭据、正式证据和当前运行时不属于临时清理对象。
 
-本地检查通过只表示实现可部署。只有节点预检、四类动态拒绝、两次环境销毁、资源限额观测和 D 独立复核都通过，才可把 B04 记为基础隔离验收就绪。任何 `FAIL`、`NOT_RUN`、过期证据、镜像摘要漂移或复核缺失都不得启动 B05、扫描或用户作业。
+本轮依据用户专项自主合并授权，由非作者 AI 做技术复核；人类 D 签署单独记真实状态，不冒签。B05 只可在本轮基础结果接收后接续其独立任务，不由 B04 启动。完整产品、任意上传代码和生产安全均不在本次完成声明中。
+
+Docker 多 daemon 参数及默认 seccomp 依据：[dockerd](https://docs.docker.com/reference/cli/dockerd/#run-multiple-daemons)、[seccomp](https://docs.docker.com/engine/security/seccomp/)。
