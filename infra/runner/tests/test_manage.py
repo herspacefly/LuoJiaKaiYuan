@@ -32,14 +32,16 @@ class PolicyTests(unittest.TestCase):
         self.policy = manage.load_json(RUNNER / "isolation-policy.json")
 
     def test_reviewed_policy_passes(self):
-        self.assertEqual(manage.validate_policy(self.policy)["version"], "tb04-isolation-v1")
+        self.assertEqual(manage.validate_policy(self.policy)["version"], "tb04-shared-demo-v2")
 
     def test_probe_image_grants_only_read_execute_to_runtime_user(self):
         dockerfile = (RUNNER / "Dockerfile.probe").read_text()
         self.assertIn(
-            "COPY --chown=65532:65532 --chmod=0555 probe.py /opt/luojia/probe.py",
+            "COPY --chown=65532:65532 probe.py /opt/luojia/probe.py",
             dockerfile,
         )
+
+        self.assertIn("RUN chmod 0555 /opt/luojia/probe.py", dockerfile)
 
     def test_network_weakening_is_refused(self):
         changed = copy.deepcopy(self.policy)

@@ -1,11 +1,11 @@
 {
-  "version": "tb04-isolation-v1",
+  "version": "tb04-shared-demo-v2",
   "node": {
-    "security_boundary": "dedicated-ecs-vm",
-    "dedicated_to_untrusted_execution": true,
-    "platform_services_forbidden": true,
+    "security_boundary": "reviewed-harmless-single-host-demo",
+    "dedicated_runtime_required": true,
+    "platform_daemon_forbidden": true,
     "platform_credentials_forbidden": true,
-    "reprovision_before_production_untrusted_jobs": true
+    "arbitrary_untrusted_code_allowed": false
   },
   "runtime": {
     "engine": "docker",
@@ -55,12 +55,12 @@
       "nofile": 64
     },
     "planned_job": {
-      "cpus": 1.0,
-      "memory_bytes": 1073741824,
-      "pids": 256,
+      "cpus": 0.5,
+      "memory_bytes": 268435456,
+      "pids": 64,
       "wall_seconds": 120,
-      "job_tmpfs_bytes": 536870912,
-      "tmp_tmpfs_bytes": 268435456,
+      "job_tmpfs_bytes": 67108864,
+      "tmp_tmpfs_bytes": 33554432,
       "nofile": 4096
     }
   },
@@ -99,5 +99,13 @@
     "remove_container_on_all_exits": true,
     "verify_no_container_after_run": true,
     "verify_second_run_has_no_marker": true
+  },
+  "shared_host": {
+    "concurrency": 1,
+    "runtime_memory_bytes": 1073741824,
+    "runtime_cpu_quota_percent": 75,
+    "runtime_disk_bytes": 2147483648,
+    "minimum_host_memory_bytes": 3221225472,
+    "minimum_platform_reserve_bytes": 1610612736
   }
 }

@@ -4,7 +4,8 @@ FROM ${BASE_IMAGE}
 RUN addgroup -S -g 65532 probe \
     && adduser -S -D -H -u 65532 -G probe probe
 
-COPY --chown=65532:65532 --chmod=0555 probe.py /opt/luojia/probe.py
+COPY --chown=65532:65532 probe.py /opt/luojia/probe.py
+RUN chmod 0555 /opt/luojia/probe.py
 
 USER 65532:65532
 WORKDIR /job

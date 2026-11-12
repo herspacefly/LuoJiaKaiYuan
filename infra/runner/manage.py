@@ -64,18 +64,18 @@ def sha256_file(path):
 
 
 def validate_policy(policy):
-    if policy.get("version") != "tb04-isolation-v1":
+    if policy.get("version") != "tb04-shared-demo-v2":
         raise Refused("unexpected isolation policy version")
     node = policy.get("node", {})
     required_node = {
-        "security_boundary": "dedicated-ecs-vm",
-        "dedicated_to_untrusted_execution": True,
-        "platform_services_forbidden": True,
+        "security_boundary": "reviewed-harmless-single-host-demo",
+        "dedicated_runtime_required": True,
+        "platform_daemon_forbidden": True,
         "platform_credentials_forbidden": True,
-        "reprovision_before_production_untrusted_jobs": True,
+        "arbitrary_untrusted_code_allowed": False,
     }
     if any(node.get(key) != value for key, value in required_node.items()):
-        raise Refused("dedicated-node boundary was weakened")
+        raise Refused("shared-demo boundary was weakened")
     runtime = policy.get("runtime", {})
     required_runtime = {
         "engine": "docker",
@@ -151,7 +151,8 @@ def check(require_resolved=False):
     ref = base_image_ref(load_json(LOCK_PATH), require_resolved=require_resolved)
     dockerfile = (ROOT / "Dockerfile.probe").read_text()
     if ("FROM ${BASE_IMAGE}" not in dockerfile
-            or "COPY --chown=65532:65532 --chmod=0555 probe.py /opt/luojia/probe.py" not in dockerfile
+            or "COPY --chown=65532:65532 probe.py /opt/luojia/probe.py" not in dockerfile
+            or "RUN chmod 0555 /opt/luojia/probe.py" not in dockerfile
             or "USER 65532:65532" not in dockerfile):
         raise Refused("probe image lost its locked base or non-root user")
     if sha256_file(ROOT / "probe.py") == sha256_file(ROOT / "manage.py"):
@@ -599,6 +600,8 @@ def main():
     try:
         if args.command == "check":
             print(json.dumps(check(args.require_resolved_image), sort_keys=True))
+        elif args.command != "check":
+            raise Refused("legacy runtime CLI disabled; use demo.py with admission and dedicated daemon")
         elif args.command == "build-probe":
             build_probe()
         elif args.command == "cleanup":

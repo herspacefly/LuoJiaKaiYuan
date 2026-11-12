@@ -1,0 +1,34 @@
+import importlib.util
+import json
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+spec = importlib.util.spec_from_file_location('setup_runtime', Path(__file__).parents[1] / 'setup_runtime.py')
+setup = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(setup)
+
+
+class MountOwnershipTests(unittest.TestCase):
+    def facts(self, **changed):
+        mount = {'target': '/var/lib/luojia-b04', 'source': '/dev/loop0',
+                 'fstype': 'ext4', 'options': 'rw,nosuid,nodev,relatime'}
+        mount.update(changed)
+        return json.dumps({'filesystems': [mount]})
+
+    def test_exact_bounded_runtime_mount(self):
+        with patch.object(setup, 'run', side_effect=[self.facts(), '/var/lib/luojia-b04.ext4']):
+            setup.verify_mount()
+
+    def test_foreign_backing_file_is_refused(self):
+        with patch.object(setup, 'run', side_effect=[self.facts(), '/var/lib/other.ext4']):
+            with self.assertRaisesRegex(RuntimeError, 'foreign backing'):
+                setup.verify_mount()
+
+    def test_foreign_or_unsafe_mount_never_proceeds(self):
+        for changed in ({'source': '/dev/vda3'}, {'options': 'rw'}, {'fstype': 'xfs'},
+                        {'target': '/var/lib/docker'}):
+            with self.subTest(changed=changed), patch.object(setup, 'run', return_value=self.facts(**changed)) as run:
+                with self.assertRaisesRegex(RuntimeError, 'foreign or unsafe'):
+                    setup.verify_mount()
+                self.assertEqual(run.call_count, 1)

@@ -1,0 +1,11 @@
+[Unit]
+Description=LuoJia B04 bounded private runtime filesystem
+
+[Mount]
+What=/var/lib/luojia-b04.ext4
+Where=/var/lib/luojia-b04
+Type=ext4
+Options=loop,nodev,nosuid
+
+[Install]
+WantedBy=local-fs.target

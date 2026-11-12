@@ -1,6 +1,7 @@
-# T-B04 阻塞项
+# T-B04 当前未完成项
 
-1. **最终验收**：B 侧实现、部署、动态拒绝、资源限制、超时、销毁无残留和失败关闭证据均已 PASS；D 具名独立复核仍未执行。解除人：D。解除操作：按 `docs/acceptance/evidence/T-B04/d-review-plan.md` 复算固定源码/镜像/报告摘要并留下真实决定。仍可做：提交、推送任务分支、创建待评审 PR；不得启动扫描器、CI、B05 任意作业或把本任务标为最终 Done。
-2. **远程交付**：任务分支已正常推送，但当前电脑没有 `gh`/`hub`、GitHub API Token 或 HTTPS 凭据，且不获准操控浏览器，无法由 AI 创建 PR。解除人：周子哲。解除操作：打开 `https://github.com/herspacefly/LuoJiaKaiYuan/pull/new/codex/T-B04-qwqwq397-execution-isolation`，确认 base 为 `ZhiXieYunShu(Zhang)`，使用标题 `feat(runner): complete T-B04 isolated execution validation` 和本次交付说明创建普通待评审 PR；不要合并。仍可做：D 可先按固定分支/SHA审查证据。
+- 共机动态验证进行中：平台 PostgreSQL 锁定镜像的大层正在下载；专用运行时和固定镜像已就绪。镜像未完成时不把平台记为已部署。
+- 正式 source SHA、共机 suite/受控重启证据及非作者最终技术复核尚待本轮完成；本地 99 项替身/单元 PASS 不代替动态结果。
+- 用户已专项授权本任务自主合并与精确清理；无需再等待 GitHub 权限或重复批准。无 D 人类签署，不冒签。
 
-其他开发或联调阻塞：无。
+开发可独立部分持续进行。其他范围外事项不列为本轮阻塞。
