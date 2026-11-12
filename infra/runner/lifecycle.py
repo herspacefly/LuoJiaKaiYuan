@@ -25,6 +25,10 @@ _ADMISSION_SPEC = importlib.util.spec_from_file_location(
     "b04_controller_admission", Path(__file__).resolve().parent / "admission.py")
 admission = importlib.util.module_from_spec(_ADMISSION_SPEC)
 _ADMISSION_SPEC.loader.exec_module(admission)
+_MANAGE_SPEC = importlib.util.spec_from_file_location(
+    "b04_controller_report_verification", Path(__file__).resolve().parent / "manage.py")
+report_verification = importlib.util.module_from_spec(_MANAGE_SPEC)
+_MANAGE_SPEC.loader.exec_module(report_verification)
 
 
 class Refused(RuntimeError):
@@ -46,6 +50,7 @@ SHA = re.compile(r"sha256:[a-f0-9]{64}")
 HEX = re.compile(r"[a-f0-9]{64}")
 ENVIRONMENT = re.compile(r"[a-f0-9]{32}")
 SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
+DENIAL_CLASSES = {"platform_database", "platform_admin", "instance_metadata", "non_allowlisted_network"}
 
 
 def digest(data):
@@ -365,6 +370,38 @@ class Controller:
             raise Refused("created container isolation/configuration drift")
         return data
 
+    def _verify_success_report(self, logs, targets, mode, profile):
+        try:
+            report = admission._parse_json(logs)
+            if not isinstance(report, dict):
+                raise Refused("probe report must be a complete JSON object")
+            if mode == "probe":
+                required = {"version", "ok", "identity", "forbidden_paths_present",
+                            "non_loopback_route_present", "denial_targets", "limits_observed",
+                            "job_filesystem_bytes", "marker", "environment_key_names"}
+                if not required <= set(report):
+                    raise Refused("probe report material missing")
+                observed = report["denial_targets"]
+                if (not isinstance(observed, list) or len(observed) != 4
+                        or any(not isinstance(item, dict) for item in observed)
+                        or {item.get("name") for item in observed} != DENIAL_CLASSES):
+                    raise Refused("probe report denial coverage is incomplete")
+                if (type(report["job_filesystem_bytes"]) is not int
+                        or report["job_filesystem_bytes"] <= 0
+                        or not isinstance(report["environment_key_names"], list)
+                        or not {"TB04_MARKER", "TB04_DENY_TARGETS_JSON"} <= set(report["environment_key_names"])):
+                    raise Refused("probe report storage/environment evidence missing")
+                report_verification.verify_probe_report(report, targets, PROFILES[profile])
+            elif mode == "resource":
+                if not {"version", "ok", "identity", "checks", "limits_observed"} <= set(report):
+                    raise Refused("resource probe report material missing")
+                report_verification.verify_resource_report(report, PROFILES[profile])
+            else:
+                raise Refused("fixed timeout probe exited without enforced timeout")
+        except (ValueError, TypeError, KeyError, AttributeError, report_verification.Refused) as exc:
+            raise Refused("successful exit lacked valid complete probe evidence") from exc
+        return report
+
     def run_probe(self, job_id, marker, targets, mode="probe", profile="reviewed_probe", cancel_event=None, descriptor=None):
         """Run only the fixed reviewed probe, returning separate execution/cleanup states.
 
@@ -389,6 +426,10 @@ class Controller:
                 ipaddress.ip_address(target["host"])
             except ValueError as exc:
                 raise Refused("probe targets must be IP literals") from exc
+        if mode == "probe" and (len(targets) != 4 or {item["name"] for item in targets} != DENIAL_CLASSES):
+            raise Refused("fixed probe requires complete unique four-class denial coverage")
+        if mode != "probe" and targets:
+            raise Refused("resource and timeout probe targets must be empty")
         with self._lock():
             # cancel() applies to the active job only. A previous job's event
             # must not leak into this newly admitted environment.
@@ -450,6 +491,8 @@ class Controller:
                 if len(logs.stdout.encode()) + len(logs.stderr.encode()) > 512 * 1024:
                     raise Refused("probe logs exceeded bounded collection")
                 outcome["logs"] = logs.stdout
+                if outcome["execution"]["status"] == "succeeded":
+                    outcome["report"] = self._verify_success_report(logs.stdout, targets, mode, profile)
                 self._audit("execution_finished", environment_id=environment, **outcome["execution"])
             except (Refused, ValueError, OSError) as exc:
                 outcome["execution"] = {"status": "failed", "reason": type(exc).__name__}

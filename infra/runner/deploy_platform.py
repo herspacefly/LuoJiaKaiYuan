@@ -102,11 +102,11 @@ def deploy(root):
     for reference in manage.image_refs(manage.load_lock()).values():
         inspect = ['docker', '--host', 'unix:///var/run/docker.sock', 'image',
                    'inspect', '--format', '{{json .RepoDigests}}', reference]
-        found = subprocess.run(inspect, capture_output=True, text=True, env=env)
+        found = subprocess.run(inspect, capture_output=True, text=True, env=env, timeout=15)
         if found.returncode:
             command(['docker', '--host', 'unix:///var/run/docker.sock', 'pull', reference],
                     timeout=900, env=env)
-            found = subprocess.run(inspect, capture_output=True, text=True, env=env)
+            found = subprocess.run(inspect, capture_output=True, text=True, env=env, timeout=15)
         # Docker normalizes docker.io/library in its digest names.
         expected = reference.removeprefix('docker.io/library/')
         if found.returncode or not any(

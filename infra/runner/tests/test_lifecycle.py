@@ -15,6 +15,12 @@ import unittest
 SPEC = importlib.util.spec_from_file_location("b04_lifecycle", Path(__file__).resolve().parents[1] / "lifecycle.py")
 lifecycle = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(lifecycle)
+TARGETS = [
+    {"name": "platform_database", "host": "10.0.0.1", "port": 5432},
+    {"name": "platform_admin", "host": "10.0.0.1", "port": 3000},
+    {"name": "instance_metadata", "host": "100.100.100.200", "port": 80},
+    {"name": "non_allowlisted_network", "host": "198.51.100.1", "port": 80},
+]
 IMAGE = "sha256:" + "a" * 64
 CONFIG = {"schema_version": 1, "owner": "luojia-b04-demo",
           "docker_socket": "unix:///run/luojia-b04/docker.sock", "docker_data_root": "/var/lib/luojia-b04",
@@ -33,7 +39,7 @@ class DockerDouble:
         self.image_mutator = lambda value: value
         self.info_mutator = lambda value: value
         self.ready_mutator = lambda value: value
-        self.logs = '{"trusted_fixed_probe":true}\n'
+        self.logs = None
         self.serial = 0
 
     def __call__(self, argv, **kwargs):
@@ -76,6 +82,8 @@ class DockerDouble:
                                    "CapDrop": ["ALL"], "SecurityOpt": ["no-new-privileges", "seccomp=builtin"],
                                    "Tmpfs": dict(arg.split(":", 1) for i, arg in enumerate(args) if i and args[i-1] == "--tmpfs")},
                     "State": {"Running": False, "ExitCode": self.exit_code}}
+            data["ProbeMode"] = args[image_index + 1:]
+            data["ProbeTargets"] = json.loads(next(arg.split("=", 1)[1] for arg in args if arg.startswith("TB04_DENY_TARGETS_JSON=")))
             self.containers[data["Id"]] = self.ready_mutator(data)
             return result(data["Id"])
         if action == "inspect":
@@ -90,7 +98,28 @@ class DockerDouble:
             value["State"] = {"Running": False, "ExitCode": 143}
             return result(args[-1])
         if action == "logs":
-            return result(self.logs)
+            if self.logs is not None:
+                return result(self.logs)
+            data = next(value for value in self.containers.values() if value["Name"] == "/" + args[-1])
+            profile = (lifecycle.PROFILES["limit_probe"] if data["ProbeMode"] == ["resource"]
+                       else lifecycle.PROFILES["reviewed_probe"])
+            limits = {"memory_v1": str(profile["memory_bytes"]), "pids_v1": str(profile["pids"]),
+                      "cpu_quota_v1": str(int(profile["cpus"] * 100000)), "cpu_period_v1": "100000"}
+            if data["ProbeMode"] == ["resource"]:
+                return result({"version": "tb04-resource-probe-v1", "ok": True,
+                    "identity": {"uid": 65532, "gid": 65532}, "limits_observed": limits,
+                    "checks": {"cpu": {"enforced": True, "expected_cpus": profile["cpus"]},
+                               "memory": {"enforced": True, "expected_bytes": profile["memory_bytes"]},
+                               "disk": {"enforced": True, "expected_bytes": profile["job_tmpfs_bytes"], "file_removed": True},
+                               "pids": {"enforced": True, "expected_pids": profile["pids"], "children_reaped": True}}})
+            policy = json.loads((Path(__file__).resolve().parents[1] / "isolation-policy.json").read_text())
+            return result({"version": "tb04-probe-v1", "ok": True,
+                "identity": {"uid": 65532, "gid": 65532}, "non_loopback_route_present": False,
+                "forbidden_paths_present": {path: False for path in policy["forbidden_job_paths"]},
+                "denial_targets": [{"name": item["name"], "denied": True, "reason": "ENETUNREACH"} for item in data["ProbeTargets"]],
+                "marker": {"existed_before": False, "written_and_read_back": True},
+                "environment_key_names": ["PATH", "TB04_MARKER", "TB04_DENY_TARGETS_JSON"],
+                "job_filesystem_bytes": profile["job_tmpfs_bytes"], "limits_observed": limits})
         if action == "rm":
             del self.containers[args[-1]]
             return result(args[-1])
@@ -126,7 +155,8 @@ class LifecycleTests(unittest.TestCase):
                                       clock=self.clock, sleeper=self.clock.sleep, bundle_root=self.bundle, lock_path=self.root / "runtime.lock")
 
     def run_probe(self, **kwargs):
-        return self.c.run_probe("fixed-test-1", "marker-12345678", [], **kwargs)
+        targets = kwargs.pop("targets", [] if kwargs.get("mode") in {"resource", "sleep"} else TARGETS)
+        return self.c.run_probe("fixed-test-1", "marker-12345678", targets, **kwargs)
 
     def record(self, container):
         return self.c._owned(container)
@@ -342,7 +372,7 @@ class LifecycleTests(unittest.TestCase):
             c = lifecycle.Controller(self.config, self.c.state, runner=self.docker, bundle_root=self.bundle, lock_path=self.root / "runtime.lock")
             self.assertNotIn("DOCKER_HOST", c.env)
             self.assertNotIn("GITHUB_TOKEN", c.env)
-            self.assertEqual(c.run_probe("job-1", "marker-12345678", [])["policy_status"], "pass")
+            self.assertEqual(c.run_probe("job-1", "marker-12345678", TARGETS)["policy_status"], "pass")
         finally:
             os.environ.clear()
             os.environ.update(saved)
@@ -415,7 +445,7 @@ class LifecycleTests(unittest.TestCase):
         self.config.write_text(json.dumps({**CONFIG, "policy_sha256": "b" * 64}))
         c = lifecycle.Controller(self.config, self.c.state, runner=self.docker, bundle_root=self.bundle, lock_path=self.root / "runtime.lock")
         with self.assertRaisesRegex(lifecycle.Refused, "physical artifacts"):
-            c.run_probe("job-1", "marker-12345678", [])
+            c.run_probe("job-1", "marker-12345678", TARGETS)
         self.assertFalse(self.docker.calls)
 
 
@@ -474,7 +504,7 @@ class LifecycleTests(unittest.TestCase):
                                      bundle_root=self.bundle, lock_path=self.root / "runtime.lock")
         with self.c._lock():
             with self.assertRaisesRegex(lifecycle.Refused, "concurrency"):
-                other.run_probe("other-job", "marker-12345678", [])
+                other.run_probe("other-job", "marker-12345678", TARGETS)
         self.assertFalse(self.docker.calls)
 
     def test_recovery_cleans_orphan_on_image_drift_but_keeps_pause(self):
@@ -484,6 +514,39 @@ class LifecycleTests(unittest.TestCase):
             self.c.startup_recover()
         self.assertFalse(self.docker.containers)
         self.assertTrue((self.c.state / "paused.json").exists())
+
+
+    def test_probe_requires_all_four_unique_denial_classes_before_docker(self):
+        for targets in ([], TARGETS[:3], TARGETS + [TARGETS[0]], [TARGETS[0]] * 4):
+            with self.subTest(targets=targets):
+                with self.assertRaisesRegex(lifecycle.Refused, "coverage"):
+                    self.run_probe(targets=targets)
+                self.assertFalse(self.docker.calls)
+
+    def test_non_network_modes_require_empty_targets_before_docker(self):
+        for mode, profile in (("resource", "limit_probe"), ("sleep", "timeout_probe")):
+            with self.assertRaisesRegex(lifecycle.Refused, "targets"):
+                self.run_probe(mode=mode, profile=profile, targets=TARGETS)
+        self.assertFalse(self.docker.calls)
+
+    def test_exit_zero_with_missing_invalid_or_incomplete_logs_is_denied(self):
+        for logs in ("", "not-json", "null", "[]", "{}", '{"ok":true}', '{"ok":true,"ok":false}'):
+            with self.subTest(logs=logs):
+                self.docker.logs = logs
+                outcome = self.run_probe()
+                self.assertEqual(outcome["execution"]["status"], "failed")
+                self.assertEqual(outcome["policy_status"], "deny")
+                self.assertFalse(self.docker.containers)
+
+    def test_resource_exit_zero_without_complete_report_is_denied(self):
+        self.docker.logs = '{"version":"tb04-resource-probe-v1","ok":true}'
+        outcome = self.run_probe(mode="resource", profile="limit_probe")
+        self.assertEqual(outcome["execution"]["status"], "failed")
+        self.assertEqual(outcome["policy_status"], "deny")
+        self.assertFalse(self.docker.containers)
+
+    def test_sleep_exit_zero_without_timeout_is_denied(self):
+        self.assertEqual(self.run_probe(mode="sleep", profile="timeout_probe")["policy_status"], "deny")
 
     def test_runtime_outage_during_cleanup_does_not_mean_absent(self):
         record = self.orphan()
