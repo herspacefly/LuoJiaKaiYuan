@@ -1,6 +1,6 @@
 # A：负责人：范围、评审与验收 AI 任务提示词
 
-先读[使用说明](README.md)和[三类前置矩阵](../task-execution.md)。每个代码块是一条完整任务消息，不要把全文件发给 AI。先看该阶段的前置与交接资料，再复制一个代码块到仓库 AI 会话。提示词编制于 2026-11-01，当前状态始终以[任务清单](../backlog.md)和真实证据为准。
+先读[使用说明](README.md)和[三类前置矩阵](../task-execution.md)。每个代码块是一条完整任务消息，不要把全文件发给 AI。先看该阶段的前置与交接资料，再复制一个代码块到仓库 AI 会话。原提示词编制于 2026-11-01；2026-11-12 按负责人确认的完成清单与双分支 CI 方案修订。先看[当前起点与模式边界](README.md)，已完成卡只作复核；正式前置仍按[任务清单](../backlog.md)与真实证据，demo 分项不得替代正式验收。
 
 ## 阶段导航
 
@@ -16,6 +16,8 @@
 - [T-A09 最终阻断项收敛（P0）](#t-a09)
 
 ## T-A01
+
+**当前状态：** 2026-11-12 负责人确认 T-A01 已完成（原 W1 文档、Schema/示例与静态检查范围）；先读[交接](../ai-handoffs/T-A01/handoff.json)，以下保留任务定义/复核，不重复实施，不扩展为后续运行或生产验收。
 
 **任务：** 基础目录和入口。
 
@@ -61,6 +63,7 @@
 写入：README.md、docs/README.md、docs/architecture/repository-layout.md、根文本规则；AGENTS.md 仅修正已获授权的事实，不能削弱规范。 以及 docs/planning/ai-handoffs/T-A01/ 的 PROGRESS.md、BLOCKED.md、handoff.json；实际证据放 docs/acceptance/evidence/T-A01/。按 team 核对职责与预授权协作文件：授权范围内主动修复配套，不逐文件重复问；无授权的跨模块缺陷先交复现/可应用补丁和待确认文件清单，不覆盖他人改动。
 
 三、现状与任务0
+任务状态：2026-11-12 负责人已确认 T-A01 完成，仅限原 W1 文档、Schema/示例与静态检查范围。本卡保留历史定义，默认只核对已有交接并交接下一任务；没有新的复核/修复指令时不重复实施，也不补造旧审批或解锁后续验收。
 运行 git status --short --branch、git log -1 --oneline、git ls-files，核对真实实现/规则与本任务所在阶段；2026-11-01 原起点是37任务/115矩阵、无应用/Compose/锁文件，后续合法新增不回退。核对 origin 的 fetch/push 都是 herspacefly/LuoJiaKaiYuan，当前基线 ZhiXieYunShu(Zhang)，每人独立副本与唯一任务分支。
 开发条件：无。
 联调前置：无。
@@ -83,6 +86,8 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 ```
 
 ## T-A02
+
+**当前状态：** 2026-11-12 负责人确认 T-A02 已完成（原 W1 文档、Schema/示例与静态检查范围）；先读[交接](../ai-handoffs/T-A02/handoff.json)，以下保留任务定义/复核，不重复实施，不扩展为后续运行或生产验收。
 
 **任务：** 官方矩阵。
 
@@ -129,6 +134,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 写入：docs/research/github-feature-matrix.md、docs/research/sources.md、docs/research/security-sources.md。 以及 docs/planning/ai-handoffs/T-A02/ 的 PROGRESS.md、BLOCKED.md、handoff.json；实际证据放 docs/acceptance/evidence/T-A02/。按 team 核对职责与预授权协作文件：授权范围内主动修复配套，不逐文件重复问；无授权的跨模块缺陷先交复现/可应用补丁和待确认文件清单，不覆盖他人改动。
 
 三、现状与任务0
+任务状态：2026-11-12 负责人已确认 T-A02 完成，仅限原 W1 文档、Schema/示例与静态检查范围。本卡保留历史定义，默认只核对已有交接并交接下一任务；没有新的复核/修复指令时不重复实施，也不补造旧审批或解锁后续验收。
 运行 git status --short --branch、git log -1 --oneline、git ls-files，核对真实实现/规则与本任务所在阶段；2026-11-01 原起点是37任务/115矩阵、无应用/Compose/锁文件，后续合法新增不回退。核对 origin 的 fetch/push 都是 herspacefly/LuoJiaKaiYuan，当前基线 ZhiXieYunShu(Zhang)，每人独立副本与唯一任务分支。
 开发条件：无。
 联调前置：无。
@@ -151,6 +157,8 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 ```
 
 ## T-A04
+
+**当前状态：** 2026-11-12 负责人确认 T-A04 已完成（原 W1 文档、Schema/示例与静态检查范围）；先读[交接](../ai-handoffs/T-A04/handoff.json)，以下保留任务定义/复核，不重复实施，不扩展为后续运行或生产验收。
 
 **任务：** 模板和远程准备。
 
@@ -198,6 +206,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 写入：.github/ISSUE_TEMPLATE/、.gitea/ISSUE_TEMPLATE/、两套 PULL_REQUEST_TEMPLATE.md、docs/governance/workflow.md 与 team 的已确认账号字段。 以及 docs/planning/ai-handoffs/T-A04/ 的 PROGRESS.md、BLOCKED.md、handoff.json；实际证据放 docs/acceptance/evidence/T-A04/。按 team 核对职责与预授权协作文件：授权范围内主动修复配套，不逐文件重复问；无授权的跨模块缺陷先交复现/可应用补丁和待确认文件清单，不覆盖他人改动。
 
 三、现状与任务0
+任务状态：2026-11-12 负责人已确认 T-A04 完成，仅限原 W1 文档、Schema/示例与静态检查范围。本卡保留历史定义，默认只核对已有交接并交接下一任务；没有新的复核/修复指令时不重复实施，也不补造旧审批或解锁后续验收。
 运行 git status --short --branch、git log -1 --oneline、git ls-files，核对真实实现/规则与本任务所在阶段；2026-11-01 原起点是37任务/115矩阵、无应用/Compose/锁文件，后续合法新增不回退。核对 origin 的 fetch/push 都是 herspacefly/LuoJiaKaiYuan，当前基线 ZhiXieYunShu(Zhang)，每人独立副本与唯一任务分支。
 开发条件：无。
 联调前置：无。
@@ -220,6 +229,8 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 ```
 
 ## T-A10
+
+**当前状态：** 2026-11-12 负责人确认 T-A10 已完成（原 W1 文档、Schema/示例与静态检查范围）；先读[交接](../ai-handoffs/T-A10/handoff.json)，以下保留任务定义/复核，不重复实施，不扩展为后续运行或生产验收。
 
 **任务：** 安全规则与举报流程（P0）。
 
@@ -265,6 +276,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 写入：docs/security/code-security-plan.md、docs/governance/ 中本任务实质处置说明、docs/decisions/0002-code-security-baseline.md。 以及 docs/planning/ai-handoffs/T-A10/ 的 PROGRESS.md、BLOCKED.md、handoff.json；实际证据放 docs/acceptance/evidence/T-A10/。按 team 核对职责与预授权协作文件：授权范围内主动修复配套，不逐文件重复问；无授权的跨模块缺陷先交复现/可应用补丁和待确认文件清单，不覆盖他人改动。
 
 三、现状与任务0
+任务状态：2026-11-12 负责人已确认 T-A10 完成，仅限原 W1 文档、Schema/示例与静态检查范围。本卡保留历史定义，默认只核对已有交接并交接下一任务；没有新的复核/修复指令时不重复实施，也不补造旧审批或解锁后续验收。
 运行 git status --short --branch、git log -1 --oneline、git ls-files，核对真实实现/规则与本任务所在阶段；2026-11-01 原起点是37任务/115矩阵、无应用/Compose/锁文件，后续合法新增不回退。核对 origin 的 fetch/push 都是 herspacefly/LuoJiaKaiYuan，当前基线 ZhiXieYunShu(Zhang)，每人独立副本与唯一任务分支。
 开发条件：无。
 联调前置：无。
@@ -287,6 +299,8 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 ```
 
 ## T-A03
+
+**当前状态：** 2026-11-12 负责人确认 T-A03 已完成（原 W1 文档、Schema/示例与静态检查范围）；先读[交接](../ai-handoffs/T-A03/handoff.json)，以下保留任务定义/复核，不重复实施，不扩展为后续运行或生产验收。
 
 **任务：** 范围与架构确认。
 
@@ -333,6 +347,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 写入：docs/decisions/0001-platform-baseline.md、docs/planning/milestones.md、docs/planning/backlog.md；team 只填成员明确提供的信息。 以及 docs/planning/ai-handoffs/T-A03/ 的 PROGRESS.md、BLOCKED.md、handoff.json；实际证据放 docs/acceptance/evidence/T-A03/。按 team 核对职责与预授权协作文件：授权范围内主动修复配套，不逐文件重复问；无授权的跨模块缺陷先交复现/可应用补丁和待确认文件清单，不覆盖他人改动。
 
 三、现状与任务0
+任务状态：2026-11-12 负责人已确认 T-A03 完成，仅限原 W1 文档、Schema/示例与静态检查范围。本卡保留历史定义，默认只核对已有交接并交接下一任务；没有新的复核/修复指令时不重复实施，也不补造旧审批或解锁后续验收。
 运行 git status --short --branch、git log -1 --oneline、git ls-files，核对真实实现/规则与本任务所在阶段；2026-11-01 原起点是37任务/115矩阵、无应用/Compose/锁文件，后续合法新增不回退。核对 origin 的 fetch/push 都是 herspacefly/LuoJiaKaiYuan，当前基线 ZhiXieYunShu(Zhang)，每人独立副本与唯一任务分支。
 开发条件：无（先准备决策稿）。
 联调前置：T-B01、T-C01、T-D01。
@@ -356,6 +371,8 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 
 ## T-A05
 
+**当前状态：** 2026-11-12 负责人确认 T-A05 已完成（文档内容复核与前置静态验证范围）；先读[交接](../ai-handoffs/T-A05/handoff.json)，以下保留任务定义/复核，不重复实施，不扩展为后续运行或生产验收。
+
 **任务：** 文档复核。已完成的检查和前置记录见 [本次证据](../../acceptance/evidence/T-A05/2026-11-08-audit.md)。
 
 2026-11-08 用户取消本任务的强制排期、人日容量收集、成员复述及额外签署表单；这些不是未完成项。成员分工沿用 team，不重新认领。不再实现或维护排期门禁检查器。
@@ -363,6 +380,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 需要复跑时：
 
 ```text
+任务状态：2026-11-12 负责人已确认 T-A05 完成，仅限文档内容复核与前置静态验证。本卡仅在明确要求复跑或修复文档时使用，不恢复已取消的排期/容量/复述/额外签署要求。
 只复核 T-A05 的文档内容：读取 AGENTS.md、team、backlog、task-execution、criteria、安全方案及八项 W1 前置交接。保留合法扩充的矩阵和已有任务 ID。
 运行 python3 docs/acceptance/evidence/T-A05/check.py；核对前置产物与 handoff Schema；检查 Git 差异。修复本任务相关的文档错误，更新本次结果及交接。
 不要求成员填工时、逐日排期、复述或额外签署。文档验证只证明所列静态内容，不能冒充真实平台、扫描、CI、隔离、恢复或模型验收；各实施任务仍按实际技术条件推进。
@@ -379,7 +397,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 
 **最终验收前置：** T-B03、T-B04、T-C02、T-C03、T-D02、T-C07。
 
-**等待期间先交付：** 先完成受控演示脚本/检查清单；真实步骤等目标实例和临时账号到位后运行。
+**等待期间先交付：** 先编制核心与 demo CI 分项演示脚本、模式/SHA/证据清单；已有 B03/C02 成果直接复用，未齐正式前置不妨碍准备，但不提前给 M2/安全整体结论。
 
 **已有必读文件（仓库 AI 自行读取）：**
 
@@ -410,6 +428,8 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 一、我替领导拍的板
 用真实受控核心演示发现问题，明确阶段成果与完整安全验收的区别。 满足开发条件后自主实现、安装任务依赖、补锁文件/忽略配置、测试修复与说明；真实联调按单独前置，不能整项等待。 完整目标仍是全面复刻 GitHub，商业模型 API 分阶段承接 Copilot；本任务不顺手增加后续功能。技术候选可自主评估，核心选型确认与独立评审不冒签。
 
+模式约定：本任务涉及 CI/扫描时按 README 的 demo/kvm 分项执行；demo 只运行受审固定无害样例，正式独立 KVM 的缺失实测保持 NOT_RUN，原正式验收前置不因演示通过而满足。共享实现与模式配置分离，不把本任务扩大为全部 CI/AI 开发。
+
 二、界限
 先读：AGENTS.md；docs/planning/ai-prompts/README.md；docs/governance/team.md；docs/governance/workflow.md；docs/planning/backlog.md；docs/acceptance/criteria.md；docs/security/code-security-plan.md；docs/planning/milestones.md；docs/README.md；docs/acceptance/evidence-template.md；docs/acceptance/security-cases.md；docs/architecture/system.md；docs/planning/task-execution.md；docs/planning/ai-prompts/handoff-template.md。
 写入：docs/acceptance/evidence/T-A06/、docs/planning/backlog.md 的本任务记录、milestones 中真实阶段结论。 以及 docs/planning/ai-handoffs/T-A06/ 的 PROGRESS.md、BLOCKED.md、handoff.json；实际证据放 docs/acceptance/evidence/T-A06/。按 team 核对职责与预授权协作文件：授权范围内主动修复配套，不逐文件重复问；无授权的跨模块缺陷先交复现/可应用补丁和待确认文件清单，不覆盖他人改动。
@@ -423,9 +443,10 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 按模板核对阶段/实际提交/接口版本/检查证据/评审及阻塞范围；未合并依赖可用于约定 SHA 的开发，不当验收完成。恢复先读本任务交接，≤10行记目标/顺序/风险，再实施；每项更新记录。
 
 四、本任务
-先完成受控演示脚本/检查清单；真实步骤等目标实例和临时账号到位后运行。
+先编制核心与 demo CI 分项演示脚本、模式/SHA/证据清单；已有 B03/C02 成果直接复用，未齐正式前置不妨碍准备，但不提前给 M2/安全整体结论。
 自动准备并执行临时仓库/角色演示的可运行检查：登录、HTTPS/SSH、PR/Issue/组织、API 与撤权；复核 C07 能力结论。故障定位到 B/C/D 的具体交接，不替他们宣称完成。
 AC-CORE/AUTH 分项与 AC-API 有版本/SHA/身份/命令证据；最终合并门禁未完成记 NOT_RUN/BLOCKED；不开放用户写入，不把页面截图当整体通过。
+demo 展示仅使用 B04 demo 基础探针和 D 复核通过、B05 已交付的固定无害样例；如 B05 未到位，只编制 CI 演示步骤，不假装已经演示，也不新增为原 M2 正式验收前置。记录 Gitea 页面/日志对应的精确 SHA、真实成功/失败、取消/超时与清理结果；按需展示已实现扫描/AI 的真实状态，未接入写 NOT_RUN。共机演示不开放任意用户写入或外部 workflow，不替代 C07/C08、正式 AC-ISO/AC-CI。
 从真实配置核对检查命令，缺实现入口就补齐并运行。文档做相称静态检查；本地逻辑用可信合成输入和明确替身测试，真实平台/扫描/CI 按联调门禁，含成功及故意失败/越权反例。未运行记 NOT_RUN，失败、过期、缺覆盖不放行。连续3次同因失败，分析换方法并推进独立部分，不无限重试或静默停止。
 
 五、规矩
@@ -433,7 +454,7 @@ AC-CORE/AUTH 分项与 AC-API 有版本/SHA/身份/命令证据；最终合并�
 AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检查待推全部提交和范围，先 fetch 核对远端；纯文档按 workflow.md 分类与同步要求检查后自动提交并正常推默认分支，代码/配置/重要改动及混合改动走任务分支与 PR；不得夹带任务分支未合并实现，不向 `MVP` 提交当前开发、不强推（含 force-with-lease）、删远程分支、mirror/all/tags 推送或自批自合。不匹配 origin/认证失败就保留本地并写受阻，不重写远端或重复索要已有授权。已公开的本人任务分支以 merge 同步基线并复验，不重写公开历史。
 
 六、完成条件
-只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。PR 显式目标 herspacefly/LuoJiaKaiYuan、基线 ZhiXieYunShu(Zhang)，记录依赖 PR/SHA、分层就绪状态和实际证据。交付 SHA、分支/PR、命令/结果、handoff.json、未完成项和下一角色输入；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
+只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。PR 显式目标 herspacefly/LuoJiaKaiYuan；公共改动基线 ZhiXieYunShu(Zhang)，模式专用改动按 README 核对已存在的 demo/single-server 或 feat/kvm-ci 目标及完整差异，记录依赖 PR/SHA、分层就绪状态和实际证据。交付各适用模式的 SHA、分支/PR、配置摘要、命令/结果、同格式交接和未完成项；根 handoff 按正式范围汇总，demo 通过不自动标 Done；按模板写下一角色输入；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
 ```
 
 ## T-A07
@@ -446,7 +467,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 
 **最终验收前置：** T-B05、T-D04、T-B08、T-C08。
 
-**等待期间先交付：** 先建立 P0 对照和审计步骤，持续接收分项证据；最终阶段通过不能提前签。
+**等待期间先交付：** 先分别审计 demo 功能证据与 kvm 正式 P0 缺口；演示通过不解锁 M3、P1 或发布，缺学校实测继续整理可复跑材料。
 
 **已有必读文件（仓库 AI 自行读取）：**
 
@@ -477,6 +498,8 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 一、我替领导拍的板
 确认 M3 的安全闭环实际成立，再决定是否投入增强功能。 满足开发条件后自主实现、安装任务依赖、补锁文件/忽略配置、测试修复与说明；真实联调按单独前置，不能整项等待。 完整目标仍是全面复刻 GitHub，商业模型 API 分阶段承接 Copilot；本任务不顺手增加后续功能。技术候选可自主评估，核心选型确认与独立评审不冒签。
 
+模式约定：本任务涉及 CI/扫描时按 README 的 demo/kvm 分项执行；demo 只运行受审固定无害样例，正式独立 KVM 的缺失实测保持 NOT_RUN，原正式验收前置不因演示通过而满足。共享实现与模式配置分离，不把本任务扩大为全部 CI/AI 开发。
+
 二、界限
 先读：AGENTS.md；docs/planning/ai-prompts/README.md；docs/governance/team.md；docs/governance/workflow.md；docs/planning/backlog.md；docs/acceptance/criteria.md；docs/security/code-security-plan.md；docs/planning/milestones.md；docs/README.md；docs/acceptance/evidence-template.md；docs/acceptance/security-cases.md；docs/decisions/0002-code-security-baseline.md；docs/planning/task-execution.md；docs/planning/ai-prompts/handoff-template.md。
 写入：docs/acceptance/evidence/T-A07/、docs/planning/milestones.md、backlog 本任务和明确选择的 P1 记录。 以及 docs/planning/ai-handoffs/T-A07/ 的 PROGRESS.md、BLOCKED.md、handoff.json；实际证据放 docs/acceptance/evidence/T-A07/。按 team 核对职责与预授权协作文件：授权范围内主动修复配套，不逐文件重复问；无授权的跨模块缺陷先交复现/可应用补丁和待确认文件清单，不覆盖他人改动。
@@ -490,9 +513,10 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 按模板核对阶段/实际提交/接口版本/检查证据/评审及阻塞范围；未合并依赖可用于约定 SHA 的开发，不当验收完成。恢复先读本任务交接，≤10行记目标/顺序/风险，再实施；每项更新记录。
 
 四、本任务
-先建立 P0 对照和审计步骤，持续接收分项证据；最终阶段通过不能提前签。
+先分别审计 demo 功能证据与 kvm 正式 P0 缺口；演示通过不解锁 M3、P1 或发布，缺学校实测继续整理可复跑材料。
 对 B05/D04/B08/C08 及传递依赖的报告做证据审计和受控复跑；核对接收、扫描、供应链、可信合并、任务、CI、隔离及 AC-CORE 合并复验。给出可审阅阶段结论。
 核对假状态、旧 SHA、过期情报、越权、隔离和并发反例确实拒绝；P0 未通过不能开启 P1。P1 选择与最终签署由负责人确认，AI 不假造批准。
+分别审查 demo/single-server 的受限功能演示和 feat/kvm-ci 的正式隔离证据；检查来源模式、节点、源码/镜像/策略摘要及销毁结果，demo 的绿勾不能充当 kvm 可信证据。学校 KVM 尚无实测时给出实现已交与正式验收 NOT_RUN 的清单，不给 M3/P0 通过，不因此解锁 P1；扫描/AI 无发现不能替代确定性门禁。
 从真实配置核对检查命令，缺实现入口就补齐并运行。文档做相称静态检查；本地逻辑用可信合成输入和明确替身测试，真实平台/扫描/CI 按联调门禁，含成功及故意失败/越权反例。未运行记 NOT_RUN，失败、过期、缺覆盖不放行。连续3次同因失败，分析换方法并推进独立部分，不无限重试或静默停止。
 
 五、规矩
@@ -500,7 +524,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检查待推全部提交和范围，先 fetch 核对远端；纯文档按 workflow.md 分类与同步要求检查后自动提交并正常推默认分支，代码/配置/重要改动及混合改动走任务分支与 PR；不得夹带任务分支未合并实现，不向 `MVP` 提交当前开发、不强推（含 force-with-lease）、删远程分支、mirror/all/tags 推送或自批自合。不匹配 origin/认证失败就保留本地并写受阻，不重写远端或重复索要已有授权。已公开的本人任务分支以 merge 同步基线并复验，不重写公开历史。
 
 六、完成条件
-只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。PR 显式目标 herspacefly/LuoJiaKaiYuan、基线 ZhiXieYunShu(Zhang)，记录依赖 PR/SHA、分层就绪状态和实际证据。交付 SHA、分支/PR、命令/结果、handoff.json、未完成项和下一角色输入；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
+只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。PR 显式目标 herspacefly/LuoJiaKaiYuan；公共改动基线 ZhiXieYunShu(Zhang)，模式专用改动按 README 核对已存在的 demo/single-server 或 feat/kvm-ci 目标及完整差异，记录依赖 PR/SHA、分层就绪状态和实际证据。交付各适用模式的 SHA、分支/PR、配置摘要、命令/结果、同格式交接和未完成项；根 handoff 按正式范围汇总，demo 通过不自动标 Done；按模板写下一角色输入；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
 ```
 
 ## T-A08
@@ -513,7 +537,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 
 **最终验收前置：** T-B07、T-D07。
 
-**等待期间先交付：** 先整理版本/操作手册/已知限制；最终交接与独立复现等前置真实通过。
+**等待期间先交付：** 先整理双分支版本、支持范围、演示说明和学校迁移清单；正式发布与独立复现仍等原前置真实通过。
 
 **已有必读文件（仓库 AI 自行读取）：**
 
@@ -545,6 +569,8 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 一、我替领导拍的板
 让另一位成员能接手运行和维护已交付范围，而非只会看演示。 满足开发条件后自主实现、安装任务依赖、补锁文件/忽略配置、测试修复与说明；真实联调按单独前置，不能整项等待。 完整目标仍是全面复刻 GitHub，商业模型 API 分阶段承接 Copilot；本任务不顺手增加后续功能。技术候选可自主评估，核心选型确认与独立评审不冒签。
 
+模式约定：本任务涉及 CI/扫描时按 README 的 demo/kvm 分项执行；demo 只运行受审固定无害样例，正式独立 KVM 的缺失实测保持 NOT_RUN，原正式验收前置不因演示通过而满足。共享实现与模式配置分离，不把本任务扩大为全部 CI/AI 开发。
+
 二、界限
 先读：AGENTS.md；docs/planning/ai-prompts/README.md；docs/governance/team.md；docs/governance/workflow.md；docs/planning/backlog.md；docs/acceptance/criteria.md；docs/security/code-security-plan.md；docs/planning/milestones.md；docs/README.md；docs/acceptance/evidence-template.md；docs/acceptance/security-cases.md；docs/onboarding/development.md；docs/research/github-feature-matrix.md；docs/planning/task-execution.md；docs/planning/ai-prompts/handoff-template.md。
 写入：README.md、docs/ 中发布/维护/限制的实质交接说明、docs/acceptance/evidence/T-A08/。 以及 docs/planning/ai-handoffs/T-A08/ 的 PROGRESS.md、BLOCKED.md、handoff.json；实际证据放 docs/acceptance/evidence/T-A08/。按 team 核对职责与预授权协作文件：授权范围内主动修复配套，不逐文件重复问；无授权的跨模块缺陷先交复现/可应用补丁和待确认文件清单，不覆盖他人改动。
@@ -558,9 +584,10 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 按模板核对阶段/实际提交/接口版本/检查证据/评审及阻塞范围；未合并依赖可用于约定 SHA 的开发，不当验收完成。恢复先读本任务交接，≤10行记目标/顺序/风险，再实施；每项更新记录。
 
 四、本任务
-先整理版本/操作手册/已知限制；最终交接与独立复现等前置真实通过。
+先整理双分支版本、支持范围、演示说明和学校迁移清单；正式发布与独立复现仍等原前置真实通过。
 生成完整交接包：已验版本/配置、启动停止、备份恢复、升级回退、密钥轮换、故障与举报手册、支持范围和未完成项。核对 B07/D07；准备另一成员实际演练步骤。
 按 AC-RELEASE 核验所有 P0 与升级/恢复策略复验；另一成员未实跑则标未运行，不能冒签。可推任务分支和本任务 PR，版本标签/正式发布/生产仍需独立授权。
+交接包分别列 demo/single-server 和 feat/kvm-ci 的实际 SHA、公共基线、差异、允许代码范围、部署命令、证据与限制。明确从单机演示迁往学校独立执行节点的操作、Runner 身份重建/撤销及正式安全复验；不复制演示秘密、缓存或临时磁盘，不把 KVM 可部署配置写成已部署。
 从真实配置核对检查命令，缺实现入口就补齐并运行。文档做相称静态检查；本地逻辑用可信合成输入和明确替身测试，真实平台/扫描/CI 按联调门禁，含成功及故意失败/越权反例。未运行记 NOT_RUN，失败、过期、缺覆盖不放行。连续3次同因失败，分析换方法并推进独立部分，不无限重试或静默停止。
 
 五、规矩
@@ -568,7 +595,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检查待推全部提交和范围，先 fetch 核对远端；纯文档按 workflow.md 分类与同步要求检查后自动提交并正常推默认分支，代码/配置/重要改动及混合改动走任务分支与 PR；不得夹带任务分支未合并实现，不向 `MVP` 提交当前开发、不强推（含 force-with-lease）、删远程分支、mirror/all/tags 推送或自批自合。不匹配 origin/认证失败就保留本地并写受阻，不重写远端或重复索要已有授权。已公开的本人任务分支以 merge 同步基线并复验，不重写公开历史。
 
 六、完成条件
-只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。PR 显式目标 herspacefly/LuoJiaKaiYuan、基线 ZhiXieYunShu(Zhang)，记录依赖 PR/SHA、分层就绪状态和实际证据。交付 SHA、分支/PR、命令/结果、handoff.json、未完成项和下一角色输入；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
+只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。PR 显式目标 herspacefly/LuoJiaKaiYuan；公共改动基线 ZhiXieYunShu(Zhang)，模式专用改动按 README 核对已存在的 demo/single-server 或 feat/kvm-ci 目标及完整差异，记录依赖 PR/SHA、分层就绪状态和实际证据。交付各适用模式的 SHA、分支/PR、配置摘要、命令/结果、同格式交接和未完成项；根 handoff 按正式范围汇总，demo 通过不自动标 Done；按模板写下一角色输入；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
 ```
 
 ## T-A09
@@ -581,7 +608,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 
 **最终验收前置：** T-A08。
 
-**等待期间先交付：** 已发现问题可先收敛和准备修复任务，最终收尾结论等 A08 及相关回归。
+**等待期间先交付：** 先按 demo/kvm 分别维护缺陷与阻塞；无 KVM 不阻塞代码/替身测试收敛，正式 P0 未过不改为已完成。
 
 **已有必读文件（仓库 AI 自行读取）：**
 
@@ -612,6 +639,8 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 一、我替领导拍的板
 在缓冲阶段把阻断项逐个落到实际状态和下一步，而非为了截止日涂绿。 满足开发条件后自主实现、安装任务依赖、补锁文件/忽略配置、测试修复与说明；真实联调按单独前置，不能整项等待。 完整目标仍是全面复刻 GitHub，商业模型 API 分阶段承接 Copilot；本任务不顺手增加后续功能。技术候选可自主评估，核心选型确认与独立评审不冒签。
 
+模式约定：本任务涉及 CI/扫描时按 README 的 demo/kvm 分项执行；demo 只运行受审固定无害样例，正式独立 KVM 的缺失实测保持 NOT_RUN，原正式验收前置不因演示通过而满足。共享实现与模式配置分离，不把本任务扩大为全部 CI/AI 开发。
+
 二、界限
 先读：AGENTS.md；docs/planning/ai-prompts/README.md；docs/governance/team.md；docs/governance/workflow.md；docs/planning/backlog.md；docs/acceptance/criteria.md；docs/security/code-security-plan.md；docs/planning/milestones.md；docs/README.md；docs/acceptance/evidence-template.md；docs/acceptance/security-cases.md；docs/research/github-feature-matrix.md；docs/planning/task-execution.md；docs/planning/ai-prompts/handoff-template.md。
 写入：本任务缺陷/证据记录、docs/planning/backlog.md、docs/planning/milestones.md 和发布限制。 以及 docs/planning/ai-handoffs/T-A09/ 的 PROGRESS.md、BLOCKED.md、handoff.json；实际证据放 docs/acceptance/evidence/T-A09/。按 team 核对职责与预授权协作文件：授权范围内主动修复配套，不逐文件重复问；无授权的跨模块缺陷先交复现/可应用补丁和待确认文件清单，不覆盖他人改动。
@@ -625,9 +654,10 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 按模板核对阶段/实际提交/接口版本/检查证据/评审及阻塞范围；未合并依赖可用于约定 SHA 的开发，不当验收完成。恢复先读本任务交接，≤10行记目标/顺序/风险，再实施；每项更新记录。
 
 四、本任务
-已发现问题可先收敛和准备修复任务，最终收尾结论等 A08 及相关回归。
+先按 demo/kvm 分别维护缺陷与阻塞；无 KVM 不阻塞代码/替身测试收敛，正式 P0 未过不改为已完成。
 汇总 A08 后剩余问题，按影响与依赖排序；主动完成 A 职责内的文档和交接修正，为 B/C/D 生成精确缺陷任务。未经目录授权不代改他人实现；不新增大功能。
 复核失败修复的真实回归，给出可交付范围、未完成 P0、负责人和待确认下一日期；不降门禁、不删除测试，负责人未签署不写发布成功。
+将演示功能缺陷、KVM 实机条件和正式安全阻断分开，列出对应分支/SHA/模式与解除操作。检查共享修复是否已同步两个分支、演示配置是否误入正式部署；不得用受限演示成功关闭学校 VM 实测或独立评审缺口。
 从真实配置核对检查命令，缺实现入口就补齐并运行。文档做相称静态检查；本地逻辑用可信合成输入和明确替身测试，真实平台/扫描/CI 按联调门禁，含成功及故意失败/越权反例。未运行记 NOT_RUN，失败、过期、缺覆盖不放行。连续3次同因失败，分析换方法并推进独立部分，不无限重试或静默停止。
 
 五、规矩
@@ -635,5 +665,5 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检查待推全部提交和范围，先 fetch 核对远端；纯文档按 workflow.md 分类与同步要求检查后自动提交并正常推默认分支，代码/配置/重要改动及混合改动走任务分支与 PR；不得夹带任务分支未合并实现，不向 `MVP` 提交当前开发、不强推（含 force-with-lease）、删远程分支、mirror/all/tags 推送或自批自合。不匹配 origin/认证失败就保留本地并写受阻，不重写远端或重复索要已有授权。已公开的本人任务分支以 merge 同步基线并复验，不重写公开历史。
 
 六、完成条件
-只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。PR 显式目标 herspacefly/LuoJiaKaiYuan、基线 ZhiXieYunShu(Zhang)，记录依赖 PR/SHA、分层就绪状态和实际证据。交付 SHA、分支/PR、命令/结果、handoff.json、未完成项和下一角色输入；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
+只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。PR 显式目标 herspacefly/LuoJiaKaiYuan；公共改动基线 ZhiXieYunShu(Zhang)，模式专用改动按 README 核对已存在的 demo/single-server 或 feat/kvm-ci 目标及完整差异，记录依赖 PR/SHA、分层就绪状态和实际证据。交付各适用模式的 SHA、分支/PR、配置摘要、命令/结果、同格式交接和未完成项；根 handoff 按正式范围汇总，demo 通过不自动标 Done；按模板写下一角色输入；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
 ```

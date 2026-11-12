@@ -6,7 +6,15 @@
 
 - `PROGRESS.md`：不超过十行开工理解，之后记录输入/执行步骤/检查/下一步；引用对应接口、配置、测试及提交，不复制所有日志。
 - `BLOCKED.md`：没有项写“无”；有项逐条写阻塞开发、联调还是验收，以及原因、可继续事项、解除人和操作。缺真实环境不能抹掉独立实现成果。
-- `handoff.json`：供下一位成员或 AI 快速检查，结构遵循 [handoff.schema.json](handoff.schema.json)，字段见下表。JSON 格式正确不等于真实前置通过；来源、权限、证据和评审仍须核验。
+- `handoff.json`：供下一位成员或 AI 快速检查，结构遵循 [handoff.schema.json](handoff.schema.json)，字段见下表。双模式任务仍使用该结构，记录方式见下节；JSON 格式正确不等于真实前置通过，来源、权限、证据和评审仍须核验。
+
+## 双分支任务怎样分别记录
+
+只对实际涉及双模式的任务，在本任务目录下按需创建 `demo/`、`kvm/`，各放同格式的 `PROGRESS.md`、`BLOCKED.md`、`handoff.json`；不预建空记录、不引入新任务 ID 或额外 JSON 字段。根目录三份文件保留为下一任务的汇总入口。模式记录中的 task_id 仍为原任务 ID，branch/source_commit 填对应实际分支与被检查 SHA；尚无分支或 SHA 时在阻塞项说明，不能填约定名称假装已创建。
+
+每种模式分别列目标环境、配置/镜像/工作流摘要、输入仓库/精确提交、准入材料、命令、执行结果、清理结果、评审和限制；证据按需存于 `docs/acceptance/evidence/<任务ID>/demo/`、`kvm/`。在现有 checks.command_or_step、artifacts.purpose/version 和 next 中说明模式；缺真实 KVM 的检查用 NOT_RUN/null 退出码，并在 blockers 说明学校环境解除步骤，不能用替身测试或 demo 结果填 PASS。
+
+根 handoff 的 artifacts 引用已存在的模式记录；dependencies.record_path 指向实际使用的模式记录，不能只凭 task_id 把 demo 等同正式前置。根 readiness/status 以原任务正式验收范围汇总，demo 已验证但 kvm 必需实测/复核未满足时，acceptance_ready=false，不标 done；demo 的分项通过和下一步单独写明。模式内 acceptance_ready=true 只表示其明示范围的检查与评审齐备，不能继承为正式 AC-ISO/AC-CI、M3/P0 或发布通过。非双模式任务维持原三文件方式。
 
 ## 固定字段
 
@@ -55,7 +63,7 @@
 
 ## 交接通过怎样判
 
-开发接收方核对产物真实存在、输入 SHA/接口版本一致、适用本地检查通过；可以继续写代码，不等于可以运行真实扫描/作业。联调接收方再核对实例、网络、版本、资源和相应身份；扫描/CI 必须有 B04 基础隔离与所需复核。最终验收方按任务原判据和 [执行矩阵](../task-execution.md)核对前序真实结果及独立评审，不接受假状态/过期证据。
+开发接收方核对产物真实存在、输入 SHA/接口版本一致、适用本地检查通过；可以继续写代码，不等于可以运行真实扫描/作业。联调接收方再核对实例、网络、版本、资源和相应身份；正式扫描/CI 必须有 B04 独立执行区基础隔离与所需复核。demo 只按 [README 的限定范围](README.md#本次确认的双分支-ci-方案)，在 B04 demo 基础探针及 D 复核通过后运行受审固定样例，不能将模式记录当作正式验收。最终验收方按任务原判据和 [执行矩阵](../task-execution.md)核对前序真实结果及独立评审，不接受假状态/过期证据。
 
 未合并 Draft PR 的代码可按双方约定的 SHA 用于开发准备；不能将该分支结果直接记为已集成验收。若依赖更新 SHA/Schema/规则，应重跑受影响检查并更新接收状态。
 
