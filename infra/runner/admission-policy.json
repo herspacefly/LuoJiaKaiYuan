@@ -1,7 +1,7 @@
 {
   "version": "tb04-fixed-probe-admission-v1",
   "repository_url": "https://github.com/herspacefly/LuoJiaKaiYuan",
-  "source_commit": "bd48380b147d2fed54ecdc05116652ea040bf6f6",
+  "source_commit": "bf9c0c9dde5c102aa3151d3db1a732ba33f4f63c",
   "workflow": {
     "path": "probe.py",
     "sha256": "c6005f57a904ef822b3a5beb15307cf6cec215d473f2ac08eeb824c9d24ee3ee"
