@@ -1,0 +1,36 @@
+{
+  "version": "c07-final-state.1",
+  "collected_at": "2026-11-13T07:19:41.680020+00:00",
+  "remaining_c07_containers": [],
+  "platform": [
+    {
+      "name": "/luojia-b02-28e4378a-caddy-1",
+      "id": "14eb79e42952d1068586d22ba62bfa662a25d7b8d5e598956750ca671cf0e63e",
+      "image": "sha256:5813f7eb9b94fac4970f9f576695fe1ed1d53d41586fd3eaa350caf7c4627d9c",
+      "health": "healthy",
+      "oom_killed": false
+    },
+    {
+      "name": "/luojia-b02-28e4378a-gitea-1",
+      "id": "488bdc011a784defcd6d66fc9c0c87bb73e5f2f902254e34ee3c087fd2a5f1f0",
+      "image": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76",
+      "health": "healthy",
+      "oom_killed": false
+    },
+    {
+      "name": "/luojia-b02-28e4378a-postgres-1",
+      "id": "a2c5b31477c8b6e4a123b022da6c99cb5e2d085a1afebc387b81c23fef80e6b0",
+      "image": "sha256:018dbecf6a31cfed1f83c218b5e428a52ac389ad46e495f72831641db49d85a9",
+      "health": "healthy",
+      "oom_killed": false
+    }
+  ],
+  "source_sha256": "9ec078b9441ab8ce417a278734d97ea647c2d5269f6b1dd601def88307f91196",
+  "fixture_pack_sha256": "2dfa1f8450ec3967db1ef7155be22ec46c47bbda07d6c5de5f1e6e9b5a032e38",
+  "private_daemon_id": "8c298ed1-2c1c-4681-80df-0564c5a3e3ad",
+  "proposed_cleanup": {
+    "server_directory": "/opt/luojia/c07-20261113",
+    "private_image": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76"
+  },
+  "result": "PASS"
+}

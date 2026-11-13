@@ -1,0 +1,28 @@
+{
+  "result": "PASS",
+  "python": "3.12.3",
+  "base_commit": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
+  "tests": 40,
+  "cases": 37,
+  "entries": 21,
+  "checks": [
+    "JSON Schema examples",
+    "catalog coverage/unique IDs/SC mappings",
+    "Python AST",
+    "JSON/TOML",
+    "UTF8/LF/trailing whitespace",
+    "local relative links",
+    "handoff schema/artifacts"
+  ],
+  "real_integration": "NOT_RUN",
+  "sha256": {
+    "services/integration/c07/pyproject.toml": "5b52b3d631cb4122936c603271afea00c98c98d8d6c549aa8843a03a48480add",
+    "services/integration/c07/boundary_probe/__init__.py": "1264fae43a33a666a42eda72b6e36268e16d0ca80600ca0cca93560fa99281de",
+    "services/integration/c07/boundary_probe/protocol.py": "6e634de723c70e8948b5fa64e3f01c4cb13ccb99c093a30047652d908cf31636",
+    "services/integration/c07/boundary_probe/runtime.py": "505e4f1e7c94ea5c401217ba8d88b1fa9d1b1365f4f171a71765a02515756295",
+    "services/integration/c07/boundary_probe/askpass.py": "64850ec1f5f8f1ac641ab8ac5a2257e87f7d2167f6410e9ef8006bce203aa1c2",
+    "services/integration/c07/boundary_probe/ssh_transport.py": "a58250768eafa42337039df3c9412a702c434fa67ef85a5d637b74e126f8d49d",
+    "services/integration/c07/boundary_probe/__main__.py": "715ae1ec36acef7ad0348575eed0c8f2542d78e8d8db4142f525c9dcd0d1a80c",
+    "services/integration/c07/tests/test_boundary_probe.py": "5806e034057a1f62fef95bce4669c755ade16f471ffb698dd739cfb2bd8c18c0"
+  }
+}

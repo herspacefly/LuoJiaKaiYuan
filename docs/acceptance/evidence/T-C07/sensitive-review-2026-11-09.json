@@ -1,0 +1,17 @@
+{
+  "result": "PASS",
+  "scope": [
+    "services/integration/c07",
+    "docs/contracts/c07-experiment",
+    "docs/acceptance/evidence/T-C07",
+    "docs/planning/ai-handoffs/T-C07"
+  ],
+  "method": "selected private key/GitHub credential/URL userinfo patterns plus scoped diff review; not external secret scanner",
+  "reviewed_synthetic_matches": [
+    {
+      "path": "services/integration/c07/tests/test_boundary_probe.py",
+      "reason": "Literal user:token@evil.invalid is a rejection-test vector, not a credential"
+    }
+  ],
+  "unreviewed_matches": 0
+}

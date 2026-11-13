@@ -1,0 +1,36 @@
+{
+  "version": "c07-experiment-draft.1",
+  "kind": "protocol_double",
+  "case_id": "C07-02",
+  "entry": "http_push",
+  "fixture_id": "c07-test",
+  "run_id": "run-one",
+  "instance_version": "test-1",
+  "actor_id": 7,
+  "actor_role": "writer",
+  "instance_id": "c07-test",
+  "repository_id": 11,
+  "dependencies": {
+    "T-B02": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "T-B04": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "T-C01": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "T-D03": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "response_evidence": null,
+  "before_refs": {},
+  "after_refs": {},
+  "updates": [
+    {
+      "ref": "refs/heads/c07-probe",
+      "old_oid": null,
+      "new_oid": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "batch_sha256": "2e01d57a289f83c850f3775fc13dade30535d360dd36281abc96da939b2b8830",
+  "exit_code": 1,
+  "http_status": null,
+  "duration_ms": 1,
+  "fault": "none",
+  "operation": "receive",
+  "receipt_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+}

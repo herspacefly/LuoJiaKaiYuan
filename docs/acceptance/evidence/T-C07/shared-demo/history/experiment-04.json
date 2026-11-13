@@ -1,0 +1,16 @@
+{
+  "kind": "real_integration",
+  "scope": "single-server-fixed-inert-capability-experiment",
+  "result": "FAIL",
+  "production_authorization": false,
+  "checks": [],
+  "container": "luojia-c07-d1a9f352ab93",
+  "image_id": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76",
+  "fixture_allow": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd",
+  "fixture_deny": "b32bf3bf6789316112b13236833ca4340c32b822",
+  "code": "ADMISSION_NOT_OPERATOR_OWNED",
+  "cleanup": {
+    "result": "PASS",
+    "created": false
+  }
+}

@@ -38,7 +38,7 @@
 | [ ] T-C03 安全集成最小服务与会话（P0） | C / 2 | T-C02、T-C01、T-C07 | services/integration、契约/部署说明 | API-03：OAuth2 授权码与会话/ACL/CSRF/退出、跨库隔离；不另建密码库；AC-AUTH/PLATFORM | Planned，安全基线必需 · [AI 提示词](ai-prompts/c.md#t-c03) |
 | [ ] T-D02 权限回归（P0） | D / 1.5 | T-B03、T-C02 | tests/integration、角色表与证据 | SEC-01；AC-AUTH，匿名/非成员/只读/写/管理五类核心反例通过 | Planned · [AI 提示词](ai-prompts/d.md#t-d02) |
 | [x] T-D03 安全样例和测试环境（P0） | D / 1 | T-D01；仅项目自建无害样例 | tests/fixtures/luojia_safe、固定清单、来源及验证证据 | v1.1：89样例/91refs/250对象，近似负例/原生ignore补齐；31项本地回归及静态检查 | Done：2026-11-09按用户专项授权完成输入准备与本地验证；PR #13已合入（fe9aba6），真实扫描/平台/CI仍NOT_RUN · [确认](../acceptance/evidence/T-D03/user-confirmation.md) · [交接](ai-handoffs/T-D03/handoff.json) · [AI 提示词](ai-prompts/d.md#t-d03) |
-| [ ] T-C07 接收与策略适配能力实验（P0） | C / 1.5 | T-B02、T-B04、T-C01、T-D03 | services/integration、contracts、实验记录 | 先用受审最小探针验证首写/全入口、状态伪造/管理员旁路、最终 ref 原子控制及重同步；固定输入/故障/预算协议；不依赖完整 C03；不可靠则 BLOCKED，不进入完整集成实现 | Planned，W2 起先验证可行性 · [AI 提示词](ai-prompts/c.md#t-c07) |
+| [x] T-C07 接收与策略适配能力实验（P0） | C / 1.5 | T-B02、T-B04、T-C01、T-D03 | services/integration、contracts、实验记录 | 先用受审最小探针验证首写/全入口、状态伪造/管理员旁路、最终 ref 原子控制及重同步；固定输入/故障/预算协议；不依赖完整 C03；不可靠则 BLOCKED，不进入完整集成实现 | Done（2026-11-13，仅固定输入能力实验）：68 项本地检查与真实接收/状态/竞态/故障及非作者复核；完整可信门禁 NO_GO，未测项保留 · [证据](../acceptance/evidence/T-C07/shared-demo/README.md) · [交接](ai-handoffs/T-C07/handoff.json) · [AI 提示词](ai-prompts/c.md#t-c07) |
 | [ ] T-A06 M2 核心演示（P0） | A / 0.5 | T-B03、T-B04、T-C02、T-C03、T-D02、T-C07 | 证据索引/缺陷清单 | AC-CORE/AUTH/API 分项真实结果；核心演示不记整体安全通过；C07 接收/可信合并能力结论明确；待 C08/AC-GATE 复验，未过强制接收保护不开放用户写入 | Planned · [AI 提示词](ai-prompts/a.md#t-a06) |
 
 ## W3：强制接收、扫描、可信合并与隔离 CI（M3，未来）

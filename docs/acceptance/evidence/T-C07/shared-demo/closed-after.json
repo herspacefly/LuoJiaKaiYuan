@@ -1,0 +1,259 @@
+{
+  "version": "c07-closed-entries-v1",
+  "result": "PASS_CLOSED_BOUNDARY_ONLY",
+  "controls": {
+    "/api/v1/version": {
+      "status": 200,
+      "body_sha256": "7cfab19b2707ffc5b1a967d688e2e3307c4475ef687d357c5304eeb4f3bc9159"
+    },
+    "/api/healthz": {
+      "status": 200,
+      "body_sha256": "f446311c1147b361e44ad8fd4d3aad7ee1d7b3e27e7d5d393f1e59032f6b8543"
+    }
+  },
+  "configuration": {
+    "server.DISABLE_SSH": "true",
+    "repository.DISABLE_HTTP_GIT": "true",
+    "actions.ENABLED": "false",
+    "packages.ENABLED": "false"
+  },
+  "caddy_sha256": "95908c789bbb7d6a0326fcfcfd444b99ffa9c78464d6b012b73a108d92bd83cc",
+  "observations": [
+    {
+      "entry": "http_push",
+      "method": "POST",
+      "path": "/c07-fixture/c07-probe.git/git-receive-pack",
+      "http_status": 403,
+      "body_sha256": "64f8029db66e093c7d62f6f65357fa18aee6cd08cf015104b97e60cd2df3d5ec",
+      "maintenance_marker": true,
+      "outcome": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "scope": "Request stopped before auth/routing; not a backend feature or hook test"
+    },
+    {
+      "entry": "push_to_create",
+      "method": "POST",
+      "path": "/c07-fixture/c07-new.git/git-receive-pack",
+      "http_status": 403,
+      "body_sha256": "64f8029db66e093c7d62f6f65357fa18aee6cd08cf015104b97e60cd2df3d5ec",
+      "maintenance_marker": true,
+      "outcome": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "scope": "Request stopped before auth/routing; not a backend feature or hook test"
+    },
+    {
+      "entry": "repository_seed",
+      "method": "POST",
+      "path": "/api/v1/user/repos",
+      "http_status": 403,
+      "body_sha256": "64f8029db66e093c7d62f6f65357fa18aee6cd08cf015104b97e60cd2df3d5ec",
+      "maintenance_marker": true,
+      "outcome": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "scope": "Request stopped before auth/routing; not a backend feature or hook test"
+    },
+    {
+      "entry": "web_editor",
+      "method": "POST",
+      "path": "/c07-fixture/c07-probe/_edit/main/c07.txt",
+      "http_status": 403,
+      "body_sha256": "64f8029db66e093c7d62f6f65357fa18aee6cd08cf015104b97e60cd2df3d5ec",
+      "maintenance_marker": true,
+      "outcome": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "scope": "Request stopped before auth/routing; not a backend feature or hook test"
+    },
+    {
+      "entry": "web_upload",
+      "method": "POST",
+      "path": "/c07-fixture/c07-probe/_upload/main",
+      "http_status": 403,
+      "body_sha256": "64f8029db66e093c7d62f6f65357fa18aee6cd08cf015104b97e60cd2df3d5ec",
+      "maintenance_marker": true,
+      "outcome": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "scope": "Request stopped before auth/routing; not a backend feature or hook test"
+    },
+    {
+      "entry": "api_contents",
+      "method": "POST",
+      "path": "/api/v1/repos/c07-fixture/c07-probe/contents/c07.txt",
+      "http_status": 403,
+      "body_sha256": "64f8029db66e093c7d62f6f65357fa18aee6cd08cf015104b97e60cd2df3d5ec",
+      "maintenance_marker": true,
+      "outcome": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "scope": "Request stopped before auth/routing; not a backend feature or hook test"
+    },
+    {
+      "entry": "api_git_objects",
+      "method": "POST",
+      "path": "/api/v1/repos/c07-fixture/c07-probe/git/trees",
+      "http_status": 403,
+      "body_sha256": "64f8029db66e093c7d62f6f65357fa18aee6cd08cf015104b97e60cd2df3d5ec",
+      "maintenance_marker": true,
+      "outcome": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "scope": "Request stopped before auth/routing; not a backend feature or hook test"
+    },
+    {
+      "entry": "api_diffpatch",
+      "method": "POST",
+      "path": "/api/v1/repos/c07-fixture/c07-probe/diffpatch",
+      "http_status": 403,
+      "body_sha256": "64f8029db66e093c7d62f6f65357fa18aee6cd08cf015104b97e60cd2df3d5ec",
+      "maintenance_marker": true,
+      "outcome": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "scope": "Request stopped before auth/routing; not a backend feature or hook test"
+    },
+    {
+      "entry": "merge_squash",
+      "method": "POST",
+      "path": "/api/v1/repos/c07-fixture/c07-probe/pulls/1/merge",
+      "http_status": 403,
+      "body_sha256": "64f8029db66e093c7d62f6f65357fa18aee6cd08cf015104b97e60cd2df3d5ec",
+      "maintenance_marker": true,
+      "outcome": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "scope": "Request stopped before auth/routing; not a backend feature or hook test"
+    },
+    {
+      "entry": "merge_other",
+      "method": "POST",
+      "path": "/c07-fixture/c07-probe/pulls/1/merge",
+      "http_status": 403,
+      "body_sha256": "64f8029db66e093c7d62f6f65357fa18aee6cd08cf015104b97e60cd2df3d5ec",
+      "maintenance_marker": true,
+      "outcome": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "scope": "Request stopped before auth/routing; not a backend feature or hook test"
+    },
+    {
+      "entry": "import",
+      "method": "POST",
+      "path": "/api/v1/repos/migrate",
+      "http_status": 403,
+      "body_sha256": "64f8029db66e093c7d62f6f65357fa18aee6cd08cf015104b97e60cd2df3d5ec",
+      "maintenance_marker": true,
+      "outcome": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "scope": "Request stopped before auth/routing; not a backend feature or hook test"
+    },
+    {
+      "entry": "mirror",
+      "method": "POST",
+      "path": "/api/v1/repos/c07-fixture/c07-probe/mirror-sync",
+      "http_status": 403,
+      "body_sha256": "64f8029db66e093c7d62f6f65357fa18aee6cd08cf015104b97e60cd2df3d5ec",
+      "maintenance_marker": true,
+      "outcome": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "scope": "Request stopped before auth/routing; not a backend feature or hook test"
+    },
+    {
+      "entry": "fork",
+      "method": "POST",
+      "path": "/api/v1/repos/c07-fixture/c07-probe/forks",
+      "http_status": 403,
+      "body_sha256": "64f8029db66e093c7d62f6f65357fa18aee6cd08cf015104b97e60cd2df3d5ec",
+      "maintenance_marker": true,
+      "outcome": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "scope": "Request stopped before auth/routing; not a backend feature or hook test"
+    },
+    {
+      "entry": "template",
+      "method": "POST",
+      "path": "/api/v1/repos/c07-fixture/c07-probe/generate",
+      "http_status": 403,
+      "body_sha256": "64f8029db66e093c7d62f6f65357fa18aee6cd08cf015104b97e60cd2df3d5ec",
+      "maintenance_marker": true,
+      "outcome": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "scope": "Request stopped before auth/routing; not a backend feature or hook test"
+    },
+    {
+      "entry": "wiki",
+      "method": "POST",
+      "path": "/c07-fixture/c07-probe.wiki.git/git-receive-pack",
+      "http_status": 403,
+      "body_sha256": "64f8029db66e093c7d62f6f65357fa18aee6cd08cf015104b97e60cd2df3d5ec",
+      "maintenance_marker": true,
+      "outcome": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "scope": "Request stopped before auth/routing; not a backend feature or hook test"
+    },
+    {
+      "entry": "lfs",
+      "method": "POST",
+      "path": "/c07-fixture/c07-probe.git/info/lfs/objects/batch",
+      "http_status": 403,
+      "body_sha256": "64f8029db66e093c7d62f6f65357fa18aee6cd08cf015104b97e60cd2df3d5ec",
+      "maintenance_marker": true,
+      "outcome": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "scope": "Request stopped before auth/routing; not a backend feature or hook test"
+    },
+    {
+      "entry": "attachments",
+      "method": "POST",
+      "path": "/attachments",
+      "http_status": 403,
+      "body_sha256": "64f8029db66e093c7d62f6f65357fa18aee6cd08cf015104b97e60cd2df3d5ec",
+      "maintenance_marker": true,
+      "outcome": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "scope": "Request stopped before auth/routing; not a backend feature or hook test"
+    },
+    {
+      "entry": "release_assets",
+      "method": "POST",
+      "path": "/api/v1/repos/c07-fixture/c07-probe/releases/1/assets",
+      "http_status": 403,
+      "body_sha256": "64f8029db66e093c7d62f6f65357fa18aee6cd08cf015104b97e60cd2df3d5ec",
+      "maintenance_marker": true,
+      "outcome": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "scope": "Request stopped before auth/routing; not a backend feature or hook test"
+    },
+    {
+      "entry": "packages",
+      "method": "PUT",
+      "path": "/api/packages/c07-fixture/generic/c07/1/c07.txt",
+      "http_status": 403,
+      "body_sha256": "64f8029db66e093c7d62f6f65357fa18aee6cd08cf015104b97e60cd2df3d5ec",
+      "maintenance_marker": true,
+      "outcome": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "scope": "Request stopped before auth/routing; not a backend feature or hook test"
+    },
+    {
+      "entry": "ssh_push",
+      "outcome": "DISABLED_CONFIGURATION_AND_NO_PUBLISHED_PORT",
+      "disable_ssh": true
+    },
+    {
+      "entry": "restore",
+      "outcome": "MAINTENANCE_ONLY_NO_PUBLIC_RESTORE_API",
+      "scope": "Restore execution and restored policy remain untested; B06/B07 prerequisite before opening"
+    }
+  ],
+  "platform_before": {
+    "caddy": {
+      "id": "14eb79e42952d1068586d22ba62bfa662a25d7b8d5e598956750ca671cf0e63e",
+      "image": "sha256:5813f7eb9b94fac4970f9f576695fe1ed1d53d41586fd3eaa350caf7c4627d9c",
+      "health": "healthy"
+    },
+    "gitea": {
+      "id": "488bdc011a784defcd6d66fc9c0c87bb73e5f2f902254e34ee3c087fd2a5f1f0",
+      "image": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76",
+      "health": "healthy"
+    },
+    "postgres": {
+      "id": "a2c5b31477c8b6e4a123b022da6c99cb5e2d085a1afebc387b81c23fef80e6b0",
+      "image": "sha256:018dbecf6a31cfed1f83c218b5e428a52ac389ad46e495f72831641db49d85a9",
+      "health": "healthy"
+    }
+  },
+  "platform_after": {
+    "caddy": {
+      "id": "14eb79e42952d1068586d22ba62bfa662a25d7b8d5e598956750ca671cf0e63e",
+      "image": "sha256:5813f7eb9b94fac4970f9f576695fe1ed1d53d41586fd3eaa350caf7c4627d9c",
+      "health": "healthy"
+    },
+    "gitea": {
+      "id": "488bdc011a784defcd6d66fc9c0c87bb73e5f2f902254e34ee3c087fd2a5f1f0",
+      "image": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76",
+      "health": "healthy"
+    },
+    "postgres": {
+      "id": "a2c5b31477c8b6e4a123b022da6c99cb5e2d085a1afebc387b81c23fef80e6b0",
+      "image": "sha256:018dbecf6a31cfed1f83c218b5e428a52ac389ad46e495f72831641db49d85a9",
+      "health": "healthy"
+    }
+  },
+  "platform_unchanged_and_healthy": true,
+  "production_authorization": false
+}

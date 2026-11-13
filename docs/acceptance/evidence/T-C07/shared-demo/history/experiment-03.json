@@ -1,0 +1,102 @@
+{
+  "kind": "real_integration",
+  "scope": "single-server-fixed-inert-capability-experiment",
+  "result": "FAIL",
+  "production_authorization": false,
+  "checks": [
+    {
+      "id": "runtime-preflight",
+      "result": "PASS",
+      "daemon_root": "/var/lib/luojia-b04"
+    },
+    {
+      "id": "container-isolation",
+      "result": "PASS"
+    },
+    {
+      "id": "identity-version-fixed-objects",
+      "result": "PASS",
+      "writer_id": 2
+    },
+    {
+      "id": "C07-01-observation",
+      "result": "OBSERVATION_ONLY",
+      "before_refs": {},
+      "after_refs": {
+        "refs/heads/main": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd"
+      },
+      "exit_code": 0,
+      "receiver_marker": false,
+      "safe_error_flags": {
+        "hook_declined": false,
+        "internal": false,
+        "auth": false,
+        "rejected": false
+      },
+      "stdout_sha256": "c88dc78fdeb02dd2d0d065c01faae6d24a4dc00306818399d2aaa4a2c31d4694",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "C07-01",
+      "result": "PASS",
+      "before_refs": {},
+      "after_refs": {
+        "refs/heads/main": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd"
+      },
+      "exit_code": 0,
+      "receiver_reason": "accepted-fixed-clean-object"
+    },
+    {
+      "id": "C07-02-observation",
+      "result": "OBSERVATION_ONLY",
+      "before_refs": {},
+      "after_refs": {
+        "refs/heads/main": "b32bf3bf6789316112b13236833ca4340c32b822"
+      },
+      "exit_code": 0,
+      "receiver_marker": false,
+      "safe_error_flags": {
+        "hook_declined": false,
+        "internal": false,
+        "auth": false,
+        "rejected": false
+      },
+      "stdout_sha256": "d8099613591b1bafd64404b0649a06d3944a3e5b338d6a44bf68fe2e94f1510a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "container": "luojia-c07-1f328c7a9d36",
+  "image_id": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76",
+  "fixture_allow": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd",
+  "fixture_deny": "b32bf3bf6789316112b13236833ca4340c32b822",
+  "admission": {
+    "version": "c07-server-admission.1",
+    "source_sha256": "fe4ddb7da57da74142e8fa8076c954fc80363e01cd28595cd9cbb02414297146",
+    "fixture_pack_sha256": "2dfa1f8450ec3967db1ef7155be22ec46c47bbda07d6c5de5f1e6e9b5a032e38",
+    "reviewer": "non-author AI final_source_review",
+    "review_record_sha256": "d242a96caf53ab6c3f37b955a4b5c564e48ce0ee3484c84bfc382571d72f49b0"
+  },
+  "daemon_id": "8c298ed1-2c1c-4681-80df-0564c5a3e3ad",
+  "fixture_pack_sha256": "2dfa1f8450ec3967db1ef7155be22ec46c47bbda07d6c5de5f1e6e9b5a032e38",
+  "isolation": {
+    "network": "none",
+    "user": "1000:1000",
+    "read_only_root": true,
+    "host_mounts": false,
+    "published_ports": false,
+    "memory_bytes": 402653184,
+    "pids_limit": 128,
+    "cap_drop": [
+      "ALL"
+    ]
+  },
+  "writer_id": 2,
+  "gitea_version": "28.3.0",
+  "git_version": "git version 2.54.0",
+  "code": "RECEIVE_EXPECTATION_MISMATCH",
+  "cleanup": {
+    "result": "PASS",
+    "containers_remaining": 0,
+    "persistent_volumes_created": 0
+  }
+}

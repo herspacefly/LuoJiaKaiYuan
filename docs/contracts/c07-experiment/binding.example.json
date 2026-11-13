@@ -1,0 +1,18 @@
+{
+  "kind": "protocol_double",
+  "now_ms": 9999,
+  "binding": {
+    "instance_id": "c07-test",
+    "repository_id": 11,
+    "head_oid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "base_oid": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "candidate_tree_oid": "cccccccccccccccccccccccccccccccccccccccc",
+    "expected_old_oid": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "policy_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "batch_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "ref": "refs/heads/c07-protected",
+    "nonce": "nonce-one",
+    "expires_at_ms": 10000,
+    "consumed": false
+  }
+}

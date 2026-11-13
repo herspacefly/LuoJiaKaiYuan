@@ -1,0 +1,317 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "c07-experiment-draft.1"
+    },
+    "kind": {
+      "enum": [
+        "protocol_double",
+        "real_integration"
+      ]
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^C07-[0-9]{2}$"
+    },
+    "entry": {
+      "enum": [
+        "http_push",
+        "ssh_push",
+        "push_to_create",
+        "repository_seed",
+        "web_editor",
+        "web_upload",
+        "api_contents",
+        "api_git_objects",
+        "api_diffpatch",
+        "merge_squash",
+        "merge_other",
+        "import",
+        "mirror",
+        "fork",
+        "template",
+        "wiki",
+        "lfs",
+        "attachments",
+        "release_assets",
+        "packages",
+        "restore"
+      ]
+    },
+    "fixture_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instance_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actor_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "actor_role": {
+      "enum": [
+        "writer",
+        "reader",
+        "anonymous",
+        "repository_admin",
+        "merge_identity"
+      ]
+    },
+    "instance_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "repository_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "T-B02": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+          "not": {
+            "pattern": "^0+$"
+          }
+        },
+        "T-B04": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+          "not": {
+            "pattern": "^0+$"
+          }
+        },
+        "T-C01": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+          "not": {
+            "pattern": "^0+$"
+          }
+        },
+        "T-D03": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+          "not": {
+            "pattern": "^0+$"
+          }
+        }
+      },
+      "required": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ]
+    },
+    "response_evidence": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "context": {
+              "const": "luojia/security"
+            },
+            "state": {
+              "const": "success"
+            },
+            "producer_id": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "context",
+            "state",
+            "producer_id"
+          ]
+        }
+      ]
+    },
+    "before_refs": {
+      "type": "object",
+      "maxProperties": 10000,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+        "not": {
+          "pattern": "^0+$"
+        }
+      },
+      "propertyNames": {
+        "type": "string",
+        "maxLength": 1024,
+        "pattern": "^refs/[^\\u0000-\\u0020\\u007f~^:?*\\[\\\\]+/[^\\u0000-\\u0020\\u007f~^:?*\\[\\\\]+$",
+        "not": {
+          "anyOf": [
+            {
+              "pattern": "\\.\\.|//|@\\{"
+            },
+            {
+              "pattern": "/\\.|\\.lock(?:/|$)|[/.]$"
+            }
+          ]
+        }
+      }
+    },
+    "after_refs": {
+      "type": "object",
+      "maxProperties": 10000,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+        "not": {
+          "pattern": "^0+$"
+        }
+      },
+      "propertyNames": {
+        "type": "string",
+        "maxLength": 1024,
+        "pattern": "^refs/[^\\u0000-\\u0020\\u007f~^:?*\\[\\\\]+/[^\\u0000-\\u0020\\u007f~^:?*\\[\\\\]+$",
+        "not": {
+          "anyOf": [
+            {
+              "pattern": "\\.\\.|//|@\\{"
+            },
+            {
+              "pattern": "/\\.|\\.lock(?:/|$)|[/.]$"
+            }
+          ]
+        }
+      }
+    },
+    "updates": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "old_oid": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+                "not": {
+                  "pattern": "^0+$"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "new_oid": {
+            "type": "string",
+            "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+            "not": {
+              "pattern": "^0+$"
+            }
+          }
+        },
+        "required": [
+          "ref",
+          "old_oid",
+          "new_oid"
+        ]
+      }
+    },
+    "batch_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "exit_code": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "http_status": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 100,
+      "maximum": 599
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "fault": {
+      "enum": [
+        "none",
+        "timeout",
+        "dependency_unavailable",
+        "budget_exceeded"
+      ]
+    },
+    "operation": {
+      "enum": [
+        "receive",
+        "status_spoof",
+        "merge",
+        "web",
+        "api",
+        "import",
+        "lifecycle",
+        "disabled_control"
+      ]
+    },
+    "receipt_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "version",
+    "kind",
+    "case_id",
+    "entry",
+    "fixture_id",
+    "run_id",
+    "instance_version",
+    "actor_id",
+    "actor_role",
+    "instance_id",
+    "repository_id",
+    "dependencies",
+    "response_evidence",
+    "before_refs",
+    "after_refs",
+    "updates",
+    "batch_sha256",
+    "exit_code",
+    "http_status",
+    "duration_ms",
+    "fault",
+    "operation",
+    "receipt_sha256"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

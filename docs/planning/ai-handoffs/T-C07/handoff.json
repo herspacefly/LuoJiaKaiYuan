@@ -1,0 +1,346 @@
+{
+  "task_id": "T-C07",
+  "stage": "W2",
+  "branch": "codex/T-C07-PYbCu-boundary-probes",
+  "base_commit": "edc4a95e9c6e3360ca952ea2f2fcdb8ca567e448",
+  "source_commit": "a72990945b9311238037a76e199edf5561ff6b7a",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/14",
+  "pr_mode": "review",
+  "status": "done",
+  "artifacts": [
+    {
+      "path": "services/integration/c07/README.md",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "services/integration/c07/boundary_probe/__init__.py",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "services/integration/c07/boundary_probe/__main__.py",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "services/integration/c07/boundary_probe/askpass.py",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "services/integration/c07/boundary_probe/protocol.py",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "services/integration/c07/boundary_probe/runtime.py",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "services/integration/c07/boundary_probe/ssh_transport.py",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "services/integration/c07/collect_closed_entries.py",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "services/integration/c07/pyproject.toml",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "services/integration/c07/server_experiment.py",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "services/integration/c07/tests/test_boundary_probe.py",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "services/integration/c07/tests/test_closed_entries.py",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "services/integration/c07/tests/test_server_experiment.py",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/contracts/c07-experiment/README.md",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/contracts/c07-experiment/binding.example.json",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/contracts/c07-experiment/capability-decision.md",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/contracts/c07-experiment/cases.json",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/contracts/c07-experiment/manifest.example.json",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/contracts/c07-experiment/manifest.schema.json",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/contracts/c07-experiment/observation.example.json",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/contracts/c07-experiment/observation.schema.json",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/contracts/c07-experiment/platform-coordination.md",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/README.md",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/admission.json",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/entry-inventory.json",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/experiment.json",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/history/experiment-01.json",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/history/experiment-02.json",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/history/experiment-03.json",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/history/experiment-04.json",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/history/experiment-05.json",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/history/experiment-06.json",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/history/experiment-07.json",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/incident.md",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/source-review.md",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/unit-tests.txt",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/user-authorization.md",
+      "purpose": "C07固定受审实验、协议、真实与分层证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/review.md",
+      "purpose": "真实复核/检查/清理前状态证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/static.json",
+      "purpose": "真实复核/检查/清理前状态证据",
+      "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/final-state.json",
+      "purpose": "真实复核/检查/清理前状态证据",
+      "version": "c07-single-server-capability.1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop",
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B02",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+      "record_path": "docs/planning/ai-handoffs/T-B02/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B04",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+      "record_path": "docs/planning/ai-handoffs/T-B04/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D03",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "0cb9437f0c496c7a72b97f57de32e90766cec02e",
+      "record_path": "docs/planning/ai-handoffs/T-D03/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": true,
+    "acceptance_ready": true
+  },
+  "checks": [
+    {
+      "kind": "protocol_double",
+      "command_or_step": "PYTHONPATH=services/integration/c07 python3 -m unittest discover -s services/integration/c07/tests -v (68 local checks, mixed unit/protocol/trusted Git)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C07/shared-demo/unit-tests.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Workbench: fixed hash-admitted server_experiment.py; capability measurements completed including real negative counterexamples; production gate NO_GO",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C07/shared-demo/experiment.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "Existing platform closed-entry collection before/after; 19 maintenance marker403, health/version200, SSH disabled",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-C07/check_static.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C07/shared-demo/static.json"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "非作者AI mount_review",
+      "role": "受控运行前安全/准入及代码复核；非B/D人类签署",
+      "source_commit": "a72990945b9311238037a76e199edf5561ff6b7a",
+      "record": "docs/acceptance/evidence/T-C07/shared-demo/source-review.md",
+      "decision": "approved"
+    },
+    {
+      "reviewer": "非作者AI mount_review",
+      "role": "当前代码/完整真实证据/任务范围最终复核",
+      "source_commit": "a72990945b9311238037a76e199edf5561ff6b7a",
+      "record": "docs/acceptance/evidence/T-C07/shared-demo/review.md",
+      "decision": "approved"
+    }
+  ],
+  "blockers": [],
+  "collaboration": [
+    {
+      "paths": [
+        "docs/acceptance/evidence/T-C07/",
+        "docs/planning/ai-handoffs/T-C07/",
+        "docs/contracts/c07-experiment/",
+        "services/integration/c07/"
+      ],
+      "reason_and_interface_impact": "本轮C07单服务器能力实验；不修改infra或冻结C08许可接口",
+      "maintainer": "C维护探针/契约，D维护证据，A协调任务状态",
+      "implementer": "当前执行AI",
+      "reviewer": "非作者AI技术复核，不冒签成员",
+      "authorization_record": "docs/acceptance/evidence/T-C07/shared-demo/user-authorization.md"
+    }
+  ],
+  "next": [
+    "B08采用已实测的接收委托及exec/存在性首写准入条件；固定OID脚本不是扫描器，不向用户开放custom hooks。",
+    "C08继续正式适配/唯一写者/引用事务方案验证，不采纳同名状态或pre-receive先读后写作为完整授权。未运行的nonce/策略/完整竞态及恢复升级保留准确状态。",
+    "本轮能力实验已独立复核完成，按专项授权合并原PR14并精确清理；生产和完整安全门禁NO_GO，未运行项由后续任务逐项提供证据。"
+  ]
+}

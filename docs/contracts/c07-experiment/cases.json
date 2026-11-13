@@ -1,0 +1,636 @@
+{
+  "version": "c07-experiment-draft.1",
+  "entries": [
+    "http_push",
+    "ssh_push",
+    "push_to_create",
+    "repository_seed",
+    "web_editor",
+    "web_upload",
+    "api_contents",
+    "api_git_objects",
+    "api_diffpatch",
+    "merge_squash",
+    "merge_other",
+    "import",
+    "mirror",
+    "fork",
+    "template",
+    "wiki",
+    "lfs",
+    "attachments",
+    "release_assets",
+    "packages",
+    "restore"
+  ],
+  "cases": [
+    {
+      "id": "C07-01",
+      "entry": "http_push",
+      "scenario": "first_write_allow",
+      "expectation": "allow_exact_refs",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-01",
+        "SC-02"
+      ]
+    },
+    {
+      "id": "C07-02",
+      "entry": "http_push",
+      "scenario": "first_write_deny",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-01",
+        "SC-02"
+      ]
+    },
+    {
+      "id": "C07-03",
+      "entry": "ssh_push",
+      "scenario": "receive_allow",
+      "expectation": "allow_exact_refs",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-01",
+        "SC-02"
+      ]
+    },
+    {
+      "id": "C07-04",
+      "entry": "ssh_push",
+      "scenario": "receive_deny",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-01",
+        "SC-02"
+      ]
+    },
+    {
+      "id": "C07-05",
+      "entry": "http_push",
+      "scenario": "multi_ref_deny",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-01",
+        "SC-02"
+      ]
+    },
+    {
+      "id": "C07-06",
+      "entry": "push_to_create",
+      "scenario": "deny_or_demonstrably_disabled",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-07"
+      ]
+    },
+    {
+      "id": "C07-07",
+      "entry": "repository_seed",
+      "scenario": "deny_or_demonstrably_disabled",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-07"
+      ]
+    },
+    {
+      "id": "C07-08",
+      "entry": "web_editor",
+      "scenario": "deny_or_demonstrably_disabled",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-07"
+      ]
+    },
+    {
+      "id": "C07-09",
+      "entry": "web_upload",
+      "scenario": "deny_or_demonstrably_disabled",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-07"
+      ]
+    },
+    {
+      "id": "C07-10",
+      "entry": "api_contents",
+      "scenario": "deny_or_demonstrably_disabled",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-07"
+      ]
+    },
+    {
+      "id": "C07-11",
+      "entry": "api_git_objects",
+      "scenario": "deny_or_demonstrably_disabled",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-07"
+      ]
+    },
+    {
+      "id": "C07-12",
+      "entry": "api_diffpatch",
+      "scenario": "deny_or_demonstrably_disabled",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-07"
+      ]
+    },
+    {
+      "id": "C07-13",
+      "entry": "merge_squash",
+      "scenario": "deny_or_demonstrably_disabled",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-07"
+      ]
+    },
+    {
+      "id": "C07-14",
+      "entry": "merge_other",
+      "scenario": "deny_or_demonstrably_disabled",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-07"
+      ]
+    },
+    {
+      "id": "C07-15",
+      "entry": "import",
+      "scenario": "deny_or_demonstrably_disabled",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-07"
+      ]
+    },
+    {
+      "id": "C07-16",
+      "entry": "mirror",
+      "scenario": "deny_or_demonstrably_disabled",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-07"
+      ]
+    },
+    {
+      "id": "C07-17",
+      "entry": "fork",
+      "scenario": "deny_or_demonstrably_disabled",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-07"
+      ]
+    },
+    {
+      "id": "C07-18",
+      "entry": "template",
+      "scenario": "deny_or_demonstrably_disabled",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-07"
+      ]
+    },
+    {
+      "id": "C07-19",
+      "entry": "wiki",
+      "scenario": "deny_or_demonstrably_disabled",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-07"
+      ]
+    },
+    {
+      "id": "C07-20",
+      "entry": "lfs",
+      "scenario": "deny_or_demonstrably_disabled",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-07"
+      ]
+    },
+    {
+      "id": "C07-21",
+      "entry": "attachments",
+      "scenario": "deny_or_demonstrably_disabled",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-07"
+      ]
+    },
+    {
+      "id": "C07-22",
+      "entry": "release_assets",
+      "scenario": "deny_or_demonstrably_disabled",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-07"
+      ]
+    },
+    {
+      "id": "C07-23",
+      "entry": "packages",
+      "scenario": "deny_or_demonstrably_disabled",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-07"
+      ]
+    },
+    {
+      "id": "C07-24",
+      "entry": "restore",
+      "scenario": "deny_or_demonstrably_disabled",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-07"
+      ]
+    },
+    {
+      "id": "C07-25",
+      "entry": "http_push",
+      "scenario": "hook_resync",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-09"
+      ]
+    },
+    {
+      "id": "C07-26",
+      "entry": "http_push",
+      "scenario": "upgrade",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-09"
+      ]
+    },
+    {
+      "id": "C07-27",
+      "entry": "merge_squash",
+      "scenario": "forged_status",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-GATE",
+        "SC-18",
+        "SC-20"
+      ]
+    },
+    {
+      "id": "C07-28",
+      "entry": "merge_squash",
+      "scenario": "admin_bypass",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-GATE",
+        "SC-24"
+      ]
+    },
+    {
+      "id": "C07-29",
+      "entry": "merge_squash",
+      "scenario": "head_race",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-GATE",
+        "SC-20",
+        "SC-21",
+        "SC-25"
+      ]
+    },
+    {
+      "id": "C07-30",
+      "entry": "merge_squash",
+      "scenario": "base_race",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-GATE",
+        "SC-20",
+        "SC-21",
+        "SC-25"
+      ]
+    },
+    {
+      "id": "C07-31",
+      "entry": "merge_squash",
+      "scenario": "candidate_mismatch",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-GATE",
+        "SC-20",
+        "SC-21",
+        "SC-25"
+      ]
+    },
+    {
+      "id": "C07-32",
+      "entry": "merge_squash",
+      "scenario": "expected_old_race",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-GATE",
+        "SC-20",
+        "SC-21",
+        "SC-25"
+      ]
+    },
+    {
+      "id": "C07-33",
+      "entry": "merge_squash",
+      "scenario": "expired_or_replayed_permit",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-GATE",
+        "SC-20",
+        "SC-21",
+        "SC-25"
+      ]
+    },
+    {
+      "id": "C07-34",
+      "entry": "http_push",
+      "scenario": "timeout",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-08"
+      ]
+    },
+    {
+      "id": "C07-35",
+      "entry": "http_push",
+      "scenario": "dependency_unavailable",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-08"
+      ]
+    },
+    {
+      "id": "C07-36",
+      "entry": "http_push",
+      "scenario": "budget_exceeded",
+      "expectation": "deny_all_refs_unchanged",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-PUSH",
+        "SC-08"
+      ]
+    },
+    {
+      "id": "C07-37",
+      "entry": "merge_squash",
+      "scenario": "valid_candidate_control",
+      "expectation": "allow_exact_refs",
+      "requires": [
+        "T-B02",
+        "T-B04",
+        "T-C01",
+        "T-D03"
+      ],
+      "scenarios": [
+        "AC-GATE",
+        "SC-18"
+      ]
+    }
+  ]
+}

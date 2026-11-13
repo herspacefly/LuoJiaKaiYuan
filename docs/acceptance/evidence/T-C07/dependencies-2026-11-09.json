@@ -1,0 +1,86 @@
+{
+  "checked_date": "2026-11-09",
+  "base_commit": "610582fc3949e5a4057e86b550252185ee8ebbcb",
+  "origin_fetch": "https://github.com/herspacefly/LuoJiaKaiYuan.git",
+  "origin_push": "https://github.com/herspacefly/LuoJiaKaiYuan.git",
+  "git_native_fetch": {
+    "result": "FAIL",
+    "exit_code": 128,
+    "reason": "HTTPS authentication unavailable; no interactive username"
+  },
+  "github_connector": {
+    "result": "PASS",
+    "operation": "read branch and PR; task branch publication via Git Data API"
+  },
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop",
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B02",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+      "record_path": "docs/planning/ai-handoffs/T-B02/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B04",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "cf099dd3746259dc6aa7aa1a67c70b30b4427601",
+      "record_path": "https://github.com/herspacefly/LuoJiaKaiYuan/blob/1b4a39a9c00c569107f5974f15577afd893bb0e3/docs/planning/ai-handoffs/T-B04/handoff.json",
+      "satisfied": false
+    },
+    {
+      "task_id": "T-D03",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "0cb9437f0c496c7a72b97f57de32e90766cec02e",
+      "record_path": "docs/planning/ai-handoffs/T-D03/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "b02_scope": "controlled local identity/internal DB; main repository write and SSH remain closed",
+  "missing": [
+    "B04 real isolation verification and D review (implementation now available in Draft PR #16)",
+    "dedicated C07 target writer, reviewed communication profile and service-side hook/ref instrumentation"
+  ],
+  "real_integration": "NOT_RUN",
+  "b04_unmerged_snapshot": {
+    "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/16",
+    "head_commit": "1b4a39a9c00c569107f5974f15577afd893bb0e3",
+    "source_commit": "cf099dd3746259dc6aa7aa1a67c70b30b4427601",
+    "status": "draft",
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": false,
+    "dynamic_checks": "NOT_RUN",
+    "independent_review": "pending",
+    "local_snapshot": "docs/acceptance/evidence/T-C07/b04-handoff-snapshot-2026-11-09.json",
+    "not_imported_as_dependency": true
+  }
+}
