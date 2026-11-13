@@ -8,4 +8,4 @@
 4. **10:06 平台接口恢复**：先停止本任务误绑定的 containerd，随后重启原 `containerd.service` 控制进程以恢复其 socket。原单元 `KillMode=process`；三个业务容器的 ID（Caddy `14eb79e42952`、Gitea `488bdc011a78`、PostgreSQL `a2c5b31477c8`）、约 10 小时运行时长与健康状态保持不变。没有重启宿主或业务容器；这一控制接口恢复动作如实保留，不表述为“从未操作平台服务”。
 5. **Docker namespace 选项差异**：现场 Engine 接受文档中的 JSON 复数键却未应用插件 namespace，单数 JSON 键又被其 validator 拒绝。最终使用已验证的显式 CLI 参数；实际 API 必须精确返回私有地址、`luojia-b04` 和 `luojia-b04-plugins`，否则执行 API 在创建前拒绝。没有放宽检查来消除失败。
 
-修复后的私有 containerd 有独立进程、root/state/socket，Docker 有独立 exec-root/data-root；全局运行锁所在目录跨服务重启保留。配置/镜像/源码漂移、缺覆盖或缺日志仍拒绝。历史原始报告及失败日志保留于 `history/`；最终重跑结果单列，不混同。
+修复后的私有 containerd 有独立进程、root/state/socket，Docker 有独立 exec-root/data-root；全局运行锁所在目录跨服务重启保留。配置/镜像/源码漂移、缺覆盖或缺日志仍拒绝。历史原始报告及失败日志保留于 `history/`（`initial-restart.json` 保留原日志全文与原始字节 SHA-256，可逐字节恢复）；最终重跑结果单列，不混同。
