@@ -66,6 +66,15 @@ class ProtocolTests(unittest.TestCase):
             with self.subTest(ref=ref),self.assertRaises(p.ProbeError):p.refs({ref:A})
         with self.assertRaises(p.ProbeError):p.refs({'refs/heads/c07-a':A,'refs/heads/c07-b':'b'*64})
 
+    def test_read_only_pr_and_unicode_refs_do_not_expand_update_targets(self):
+        p.refs({'refs/pull/1/head':A,'refs/heads/中文分支':B})
+        for ref in ('refs/pull/1/head','refs/heads/中文分支'):
+            with self.subTest(ref=ref),self.assertRaises(p.ProbeError):
+                p.batch_digest([dict(ref=ref,old_oid=None,new_oid=A)])
+        for ref in ('refs/pull/../head','refs/pull/.hidden/head','refs/pull/1/head.lock',
+                    'refs/pull/1/he ad','refs/pull/1/head\t','refs/pull/1/head\\bad'):
+            with self.subTest(ref=ref),self.assertRaises(p.ProbeError):p.refs({ref:A})
+
     def test_object_sha256_supported_zero_or_invalid_oid_rejected(self):
         p.refs({'refs/heads/c07-test':'a'*64})
         for oid in ['0'*40,True,'a'*39,'https://example.invalid']:
@@ -154,13 +163,14 @@ class GateTests(unittest.TestCase):
         (root/m['source_repo']).mkdir(parents=True)
         evidence=root/'docs/acceptance/evidence/T-B04/isolation.json';evidence.parent.mkdir(parents=True)
         evidence.write_text('{"result":"PASS","kind":"synthetic-test-only"}')
+        review=root/'docs/acceptance/evidence/T-B04/review.md';review.write_text('Synthetic review fixture only.\n')
         for task in m['dependencies']:
             path=root/f'docs/planning/ai-handoffs/{task}/handoff.json';path.parent.mkdir(parents=True)
             h=dict(task_id=task,status='done',source_commit=A,
                    readiness=dict(implementation_ready=True,integration_ready=True),
                    artifacts=[{'path':m['inventory']['path']}] if task=='T-D03' else [],
                    checks=[dict(kind='deployment',result='PASS',evidence_path=str(evidence.relative_to(root)))],
-                   reviews=[dict(reviewer='JJLR7',decision='approved',source_commit=A,record='synthetic-test-only')])
+                   reviews=[dict(reviewer='JJLR7',decision='approved',source_commit=A,record=str(review.relative_to(root)))])
             path.write_text(json.dumps(h))
 
     def test_example_is_structurally_valid_but_unarmed(self):
@@ -226,6 +236,38 @@ class GateTests(unittest.TestCase):
             for value in ['../secret','/etc/passwd','link']:
                 with self.assertRaises(p.ProbeError):r.safe_path(root,value)
 
+    def test_current_shared_demo_review_requires_exact_source_reviewers_and_records(self):
+        h=json.loads((ROOT/'docs/planning/ai-handoffs/T-B04/handoff.json').read_text())
+        self.assertEqual(h['source_commit'],r.B04_SHARED_SOURCE)
+        r.verify_isolation_review(h,r.B04_SHARED_SOURCE,ROOT)
+        for mutate in (lambda copy:copy.update(reviews=[]),
+                       lambda copy:copy['reviews'][0].update(reviewer='author'),
+                       lambda copy:copy['reviews'][0].update(source_commit=A),
+                       lambda copy:copy['reviews'][0].update(record='other.md')):
+            changed=copy.deepcopy(h);mutate(changed)
+            with self.assertRaises(p.ProbeError):r.verify_isolation_review(changed,r.B04_SHARED_SOURCE,ROOT)
+        with self.assertRaises(p.ProbeError):r.verify_isolation_review(h,A,ROOT)
+
+    def test_shared_demo_review_missing_or_changed_record_rejected(self):
+        h=json.loads((ROOT/'docs/planning/ai-handoffs/T-B04/handoff.json').read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for relative in r.B04_SHARED_RECORDS:
+                path=root/relative;path.parent.mkdir(parents=True,exist_ok=True)
+                path.write_bytes((ROOT/relative).read_bytes())
+            r.verify_isolation_review(h,r.B04_SHARED_SOURCE,root)
+            path=root/r.B04_SHARED_AUTHORIZATION
+            path.write_text('Unreviewed replacement.\n')
+            with self.assertRaises(p.ProbeError):r.verify_isolation_review(h,r.B04_SHARED_SOURCE,root)
+            path.unlink()
+            with self.assertRaises(p.ProbeError):r.verify_isolation_review(h,r.B04_SHARED_SOURCE,root)
+
+    def test_legacy_review_record_must_exist(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);m=manifest();self.fake_dependencies(root,m)
+            (root/'docs/acceptance/evidence/T-B04/review.md').unlink()
+            with self.assertRaises(p.ProbeError):r.preflight(m,root)
+
 
 class ProbeTests(unittest.TestCase):
     def api(self,m,method,path,payload=None):
@@ -286,6 +328,12 @@ class ProbeTests(unittest.TestCase):
     def test_malformed_ref_snapshot_not_accepted(self):
         git,_=self.git_double(before=b'not-a-ref\n')
         with self.assertRaises(p.ProbeError):r.snapshot(manifest(),'http',Path('/synthetic'),git)
+
+    def test_snapshot_retains_gitea_pr_refs_and_unicode_branch(self):
+        initial=(A+'\trefs/pull/1/head\n'+B+'\trefs/heads/中文分支\n').encode('utf-8')
+        git,_=self.git_double(before=initial)
+        self.assertEqual(r.snapshot(manifest(),'http',Path('/synthetic'),git),
+                         {'refs/pull/1/head':A,'refs/heads/中文分支':B})
 
     def test_cli_unarmed_target_rejected_no_real_operations(self):
         with tempfile.TemporaryDirectory() as tmp,redirect_stdout(io.StringIO()),patch('boundary_probe.__main__.prepared_objects',side_effect=AssertionError('must not execute')):

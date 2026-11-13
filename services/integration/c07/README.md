@@ -13,6 +13,8 @@ PYTHONPATH=services/integration/c07 python3 -m boundary_probe coverage --report 
 
 真实运行必须先取得B02/B04/C01/D03精确SHA与真实交接。复制[示例](../../../docs/contracts/c07-experiment/manifest.example.json)到`.local/c07-manifest.json`，由C AI核对填写；示例confirmed=false、B04及目标版本/身份未定，拒绝运行；D03原生清单、固定allow/deny OID与source SHA现已钉住。测试库owner/repo限c07前缀，初始状态固定，已知普通writer的API actor ID和repository ID必须匹配目标，Gitea实际`/version`也须匹配。
 
+B04前置现兼容已合并的单服务器受限演示：仅认可源码`05d7d015f3307299c56012d62d7e90a59d069310`及其两位真实非作者AI复核，绑定复核/专项授权文件的精确SHA256。源码、评审主体或记录发生变化会拒绝，不能用任意新建的approved字段解锁；这不扩大B04的固定无害作业范围。历史D评审路径仍要求同源码和实际记录文件。只读ref快照保留Gitea的`refs/pull/*`及合法UTF-8分支；可写ref批次仍受原heads/tags白名单限制。
+
 安全注入`C07_API_TOKEN`（普通writer）、`C07_GIT_USERNAME`/`C07_GIT_TOKEN`（同一测试身份的Git HTTPS）、或`C07_SSH_IDENTITY_FILE`/`C07_SSH_KNOWN_HOSTS`（测试SSH身份和可信主机文件）。不放在manifest、命令参数或Git URL。SSH主体与API主体的实际对应还需B服务端认证轨迹复核，不以两组配置自证相同用户。所有凭据是测试主体，不能是管理身份。API与Git均禁自动重定向/隐式代理，不关闭TLS/主机验证。
 
 ```sh

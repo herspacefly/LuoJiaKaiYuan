@@ -19,6 +19,16 @@ from .protocol import (VERSION, BUDGETS, ProbeError, require, exact_keys, read_j
 
 ROOT=Path(__file__).resolve().parents[4]
 
+# This is the reviewed predecessor, not a general permission for AI self-approval.
+# A changed source or record requires a new C07 review of the predecessor binding.
+B04_SHARED_SOURCE='05d7d015f3307299c56012d62d7e90a59d069310'
+B04_SHARED_REVIEW='docs/acceptance/evidence/T-B04/shared-demo/review.md'
+B04_SHARED_AUTHORIZATION='docs/acceptance/evidence/T-B04/shared-demo/user-authorization.md'
+B04_SHARED_RECORDS={
+    B04_SHARED_REVIEW:'e44f0bde2b7410504b6cec0e8e874cad337717ba3a22ffdcbf52670869990a1e',
+    B04_SHARED_AUTHORIZATION:'e1f7327e665dc15b1e00c8521af05b936ff9c9504c7b512ea242d5745293ea37',
+}
+
 
 def safe_path(root, relative):
     require(type(relative) is str and not Path(relative).is_absolute() and '..' not in Path(relative).parts,
@@ -110,6 +120,27 @@ def validate_inventory(inventory, selected):
             'D03_ALLOW_DENY_SEMANTICS_MISMATCH')
 
 
+def verify_isolation_review(h, expected, root):
+    approved=[review for review in h.get('reviews',[]) if
+              review.get('decision')=='approved' and review.get('source_commit')==expected]
+    if expected==B04_SHARED_SOURCE:
+        required={'非作者AI requirements_audit','非作者AI cohost_platform'}
+        require(required <= {review.get('reviewer') for review in approved
+                             if review.get('record')==B04_SHARED_REVIEW},
+                'NO_INDEPENDENT_ISOLATION_REVIEW')
+        for relative, expected_hash in B04_SHARED_RECORDS.items():
+            path=safe_path(root,relative)
+            require(path.is_file(),'ISOLATION_REVIEW_RECORD_MISSING')
+            with path.open('rb') as stream:raw=stream.read(1024*1024+1)
+            require(len(raw)<=1024*1024 and hashlib.sha256(raw).hexdigest()==expected_hash,
+                    'ISOLATION_REVIEW_RECORD_MISMATCH')
+        return
+    legacy=[review for review in approved if review.get('reviewer')=='JJLR7' and review.get('record')]
+    require(legacy,'NO_D_ISOLATION_REVIEW')
+    require(any(safe_path(root,review['record']).is_file() for review in legacy),
+            'ISOLATION_REVIEW_RECORD_MISSING')
+
+
 def preflight(m,root=ROOT):
     validate_manifest(m,ready=True)
     handoffs={}
@@ -127,9 +158,7 @@ def preflight(m,root=ROOT):
         if task=='T-B04':
             relevant=[c for c in h.get('checks',[]) if c.get('kind') in ('deployment','real_integration')]
             require(relevant and all(c.get('result')=='PASS' and c.get('evidence_path') for c in relevant), 'NO_REAL_ISOLATION_EVIDENCE')
-            approved=[r for r in h.get('reviews',[]) if r.get('decision')=='approved' and
-                      r.get('reviewer')=='JJLR7' and r.get('source_commit')==expected and r.get('record')]
-            require(approved,'NO_D_ISOLATION_REVIEW')
+            verify_isolation_review(h,expected,root)
             for check in h['checks']:
                 if check.get('kind') in ('deployment','real_integration') and check.get('result')=='PASS':
                     require(check.get('evidence_path') and safe_path(root,check['evidence_path']).is_file(),'ISOLATION_EVIDENCE_MISSING')
@@ -246,7 +275,7 @@ def snapshot(m,transport,source,git=run_git):
     require(result['exit_code']==0 and result['fault']=='none','REF_SNAPSHOT_FAILED')
     try:
         output={}
-        for line in result['stdout'].decode('ascii').splitlines():
+        for line in result['stdout'].decode('utf-8').splitlines():
             value,name=line.split('\t');oid(value)
             require(name not in output,'DUPLICATE_REF_SNAPSHOT');output[name]=value
         refs(output);return output

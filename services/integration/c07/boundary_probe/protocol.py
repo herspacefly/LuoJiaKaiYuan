@@ -69,11 +69,22 @@ def refname(value):
             'INVALID_REF')
 
 
+def snapshot_refname(value):
+    """Read-only refs include Gitea's refs/pull; they are never update targets."""
+    require(type(value) is str and len(value) <= 1024 and
+            value.startswith('refs/') and value.count('/') >= 2 and
+            not re.search(r'[\x00-\x20\x7f~^:?*\[\\]', value) and
+            not any(s in value for s in ('..','//','@{')) and
+            not value.endswith(('/', '.')) and
+            not any(s.startswith('.') or s.endswith('.lock') for s in value.split('/')),
+            'INVALID_REF')
+
+
 def refs(value):
     require(type(value) is dict and len(value) <= 10000, 'INVALID_REFS')
     lengths=set()
     for name, value in value.items():
-        refname(name); oid(value); lengths.add(len(value))
+        snapshot_refname(name); oid(value); lengths.add(len(value))
     require(len(lengths) <= 1, 'MIXED_OBJECT_FORMAT')
 
 

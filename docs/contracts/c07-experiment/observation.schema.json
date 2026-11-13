@@ -144,30 +144,54 @@
     "before_refs": {
       "type": "object",
       "maxProperties": 10000,
-      "patternProperties": {
-        "^refs/(heads|tags)/": {
-          "type": "string",
-          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
-          "not": {
-            "pattern": "^0+$"
-          }
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+        "not": {
+          "pattern": "^0+$"
         }
       },
-      "additionalProperties": false
+      "propertyNames": {
+        "type": "string",
+        "maxLength": 1024,
+        "pattern": "^refs/[^\\u0000-\\u0020\\u007f~^:?*\\[\\\\]+/[^\\u0000-\\u0020\\u007f~^:?*\\[\\\\]+$",
+        "not": {
+          "anyOf": [
+            {
+              "pattern": "\\.\\.|//|@\\{"
+            },
+            {
+              "pattern": "/\\.|\\.lock(?:/|$)|[/.]$"
+            }
+          ]
+        }
+      }
     },
     "after_refs": {
       "type": "object",
       "maxProperties": 10000,
-      "patternProperties": {
-        "^refs/(heads|tags)/": {
-          "type": "string",
-          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
-          "not": {
-            "pattern": "^0+$"
-          }
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+        "not": {
+          "pattern": "^0+$"
         }
       },
-      "additionalProperties": false
+      "propertyNames": {
+        "type": "string",
+        "maxLength": 1024,
+        "pattern": "^refs/[^\\u0000-\\u0020\\u007f~^:?*\\[\\\\]+/[^\\u0000-\\u0020\\u007f~^:?*\\[\\\\]+$",
+        "not": {
+          "anyOf": [
+            {
+              "pattern": "\\.\\.|//|@\\{"
+            },
+            {
+              "pattern": "/\\.|\\.lock(?:/|$)|[/.]$"
+            }
+          ]
+        }
+      }
     },
     "updates": {
       "type": "array",
