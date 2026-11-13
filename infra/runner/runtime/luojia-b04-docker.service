@@ -1,6 +1,7 @@
 [Unit]
 Description=LuoJia B04 private demonstration runtime
-After=local-fs.target network.target
+After=local-fs.target network.target luojia-b04-containerd.service
+Requires=luojia-b04-containerd.service
 RequiresMountsFor=/var/lib/luojia-b04
 ConditionPathIsMountPoint=/var/lib/luojia-b04
 
@@ -8,6 +9,7 @@ ConditionPathIsMountPoint=/var/lib/luojia-b04
 Type=notify
 RuntimeDirectory=luojia-b04
 RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
 ExecStart=/usr/bin/dockerd --config-file=/opt/luojia/b04-demo/infra/runner/runtime/daemon.json
 ExecReload=/bin/kill -s HUP $MAINPID
 Slice=luojia-b04.slice

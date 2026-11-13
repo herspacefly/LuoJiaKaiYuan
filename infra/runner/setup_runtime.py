@@ -36,9 +36,22 @@ def verify_mount():
         raise RuntimeError('runtime mount has a foreign backing file')
 
 
+def validate_runtime_configuration(configuration):
+    expected = {'hosts': [SOCKET], 'data-root': str(DATA),
+                'containerd': '/run/luojia-b04/containerd.sock',
+                'containerd-namespace': 'luojia-b04',
+                'containerd-plugins-namespace': 'luojia-b04-plugins',
+                'exec-root': '/run/luojia-b04/exec', 'cgroup-parent': 'luojia-b04.slice',
+                'bridge': 'none', 'iptables': False, 'ip6tables': False,
+                'ip-forward': False, 'ip-masq': False}
+    if any(configuration.get(key) != value for key, value in expected.items()):
+        raise RuntimeError('private runtime configuration drift')
+
+
 def main():
     if os.geteuid() != 0 or ROOT != Path('/opt/luojia/b04-demo/infra/runner'):
         raise RuntimeError('install the reviewed bundle at /opt/luojia/b04-demo; requires root')
+    validate_runtime_configuration(json.loads((ROOT / 'runtime/daemon.json').read_text()))
     if DATA.is_symlink() or DISK.is_symlink():
         raise RuntimeError('task runtime path is a symlink')
     DATA.mkdir(mode=0o700, exist_ok=True)
@@ -59,7 +72,7 @@ def main():
         raise RuntimeError('unexpected runtime filesystem owner or capacity')
     # Explicit files, no glob/prune/deletion, no overwrite of foreign services.
     for source in (ROOT / 'runtime').iterdir():
-        if source.name == 'daemon.json':
+        if source.suffix in {'.json', '.toml'}:
             continue
         target = Path('/etc/systemd/system') / source.name
         if target.exists() and target.read_bytes() != source.read_bytes():
@@ -69,7 +82,7 @@ def main():
             target.chmod(0o644)
     run(['systemctl', 'daemon-reload'])
     run(['systemctl', 'enable', r'var-lib-luojia\x2db04.mount',
-         'luojia-b04-docker.service', 'luojia-b04-recover.service'])
+         'luojia-b04-docker.service', 'luojia-b04-containerd.service', 'luojia-b04-recover.service'])
     run(['systemctl', 'start', r'var-lib-luojia\x2db04.mount'])
     verify_mount()
     DATA.chmod(0o700)
@@ -77,9 +90,14 @@ def main():
     info = json.loads(run(['docker', '--host', SOCKET, 'info', '--format', '{{json .}}']))
     if info['DockerRootDir'] != str(DATA) or info['CgroupDriver'] != 'systemd':
         raise RuntimeError('private runtime identity mismatch')
+    if info.get('Containerd') != {
+            'Address': '/run/luojia-b04/containerd.sock',
+            'Namespaces': {'Containers': 'luojia-b04', 'Plugins': 'luojia-b04-plugins'}}:
+        raise RuntimeError('runtime reused a foreign containerd address/namespace')
     print(json.dumps({'ready': True, 'daemon_id': info['ID'], 'data_root': info['DockerRootDir'],
                       'docker_version': info['ServerVersion'], 'socket': SOCKET,
-                      'cgroup_driver': info['CgroupDriver'], 'disk_bytes': DISK.stat().st_size}))
+                      'cgroup_driver': info['CgroupDriver'], 'containerd': info['Containerd'],
+                      'disk_bytes': DISK.stat().st_size}))
 
 
 if __name__ == '__main__':

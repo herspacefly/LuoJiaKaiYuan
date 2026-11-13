@@ -56,6 +56,8 @@ class DockerDouble:
         if action == "info":
             return result(self.info_mutator({"ID": CONFIG["daemon_id"],
                           "DockerRootDir": CONFIG["docker_data_root"],
+                          "Containerd": {"Address": "/run/luojia-b04/containerd.sock",
+                                         "Namespaces": {"Containers": "luojia-b04", "Plugins": "luojia-b04-plugins"}},
                           "SecurityOptions": ["name=seccomp,profile=builtin"]}))
         if action == "image":
             return result([self.image_mutator({"Id": IMAGE, "Config": {
@@ -343,6 +345,14 @@ class LifecycleTests(unittest.TestCase):
         self.docker.info_mutator = lambda info: {**info, "DockerRootDir": "/var/lib/docker"}
         with self.assertRaisesRegex(lifecycle.Refused, "identity/data-root"):
             self.run_probe()
+
+    def test_shared_containerd_refused_before_create(self):
+        self.docker.info_mutator = lambda info: {**info, "Containerd": {
+            "Address": "/run/containerd/containerd.sock",
+            "Namespaces": {"Containers": "moby", "Plugins": "plugins.moby"}}}
+        with self.assertRaisesRegex(lifecycle.Refused, "containerd"):
+            self.run_probe()
+        self.assertNotIn("create", [call[0][3] for call in self.docker.calls])
 
     def test_platform_socket_and_tcp_runtime_refused(self):
         for socket in ("unix:///var/run/docker.sock", "unix:///run/docker.sock", "tcp://localhost:2375"):

@@ -207,6 +207,10 @@ class Controller:
         if (info.get("ID") != self.config["daemon_id"]
                 or info.get("DockerRootDir") != self.config["docker_data_root"]):
             raise Refused("runtime identity/data-root drift")
+        if info.get("Containerd") != {
+                "Address": "/run/luojia-b04/containerd.sock",
+                "Namespaces": {"Containers": "luojia-b04", "Plugins": "luojia-b04-plugins"}}:
+            raise Refused("private containerd address/namespace drift")
         return info
 
     def _preflight(self):

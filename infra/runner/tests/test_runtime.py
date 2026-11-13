@@ -1,4 +1,5 @@
 import importlib.util
+import copy
 import json
 from pathlib import Path
 import unittest
@@ -10,6 +11,16 @@ spec.loader.exec_module(setup)
 
 
 class MountOwnershipTests(unittest.TestCase):
+    def test_shared_containerd_or_namespace_is_refused(self):
+        configuration = json.loads((Path(__file__).parents[1] / 'runtime/daemon.json').read_text())
+        setup.validate_runtime_configuration(configuration)
+        for key, value in [('containerd', '/run/containerd/containerd.sock'),
+                           ('containerd-namespace', 'moby'), ('hosts', ['unix:///var/run/docker.sock'])]:
+            changed = copy.deepcopy(configuration)
+            changed[key] = value
+            with self.subTest(key=key), self.assertRaisesRegex(RuntimeError, 'configuration drift'):
+                setup.validate_runtime_configuration(changed)
+
     def facts(self, **changed):
         mount = {'target': '/var/lib/luojia-b04', 'source': '/dev/loop0',
                  'fstype': 'ext4', 'options': 'rw,nosuid,nodev,relatime'}
