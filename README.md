@@ -2,7 +2,7 @@
 
 面向武汉大学师生的自托管代码协作平台。完整产品目标是全面复刻 GitHub 的功能，优先复用成熟组件，按可部署、可验证、可维护的阶段逐步交付。GitHub Copilot 对应能力由商业大模型 API 分阶段承接；安全防护贯穿全部阶段。
 
-**当前阶段：W1 文档已交付，T-B02 受控本机核心平台及 T-B04 单服务器固定无害执行基础已完成。** [平台手册](infra/platform/README.md)提供真实 Compose、固定镜像、启停和接入说明；HTTPS、数据库隔离、账号会话、SSH独立实例与持久化均有实测。[B02 基线决定](docs/decisions/0003-b02-controlled-baseline.md)限定本机维护范围，未开放用户仓库写入，不代表完整产品/生产/CI/扫描通过。
+**当前阶段：W1 文档已交付，T-B02 受控本机核心平台及 T-B04 单服务器固定无害执行基础已完成。** [平台手册](infra/platform/README.md)提供真实 Compose、固定镜像、启停和接入说明；HTTPS、数据库隔离、账号会话、SSH独立实例与持久化均有实测。[B02 基线决定](docs/decisions/0003-b02-controlled-baseline.md)限定本机维护范围，未开放用户仓库写入，不代表完整产品/生产/CI/扫描通过。 C07 已完成[固定输入能力实验](docs/acceptance/evidence/T-C07/shared-demo/README.md)，正式接收点有有限证据，完整可信合并仍 NO_GO，后续按 B08/C08 接续。
 
 ## 新成员从这里开始
 

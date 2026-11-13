@@ -1,5 +1,7 @@
 # C07 实验探针
 
+2026-11-13 当前交付：新版 B04 交接适配和完整只读引用快照已修复，68 项服务内检查通过。新增 `server_experiment.py` 为外置精确摘要准入的固定操作者实验，`collect_closed_entries.py` 仅核对已有平台维护边界。真实结果、复跑和限制见 [shared-demo](../../../docs/acceptance/evidence/T-C07/shared-demo/README.md)，采用决定见 [能力边界](../../../docs/contracts/c07-experiment/capability-decision.md)。旧 2026-11-09 段落仅作历史，不再以 KVM、独立节点或缺 B04 作为当前阻塞。
+
 本目录是独立C07代码；最新基线已包含完成合并的C02 PR #12，本探针仍独立运行。Python≥3.12、运行和测试均为标准库；`pyproject.toml` dependencies=[]，无安装依赖/锁文件变动、Web服务或生产控制器。协议/37案例/21入口及限制见[实验协议](../../../docs/contracts/c07-experiment/README.md)。
 
 从仓库根运行本地验证：
@@ -22,7 +24,7 @@ PYTHONPATH=services/integration/c07 python3 -m boundary_probe run --manifest .lo
 PYTHONPATH=services/integration/c07 python3 -m boundary_probe coverage --observation .local/c07-case01.json --report .local/c07-coverage.json
 ```
 
-`run`退出0仅表示已采集观察，report结果是OBSERVATION_ONLY，不是平台通过。退出2表示前置/配置/环境无法执行。首五例自动化HTTP/SSH receive；同名状态案例自动发送普通主体固定context，不自动合并。其他入口/生命周期/原子竞态尚需B目标配置后由C AI补对应适配；当前全部NOT_RUN，不由通用`run`冒充已覆盖。
+`run`退出0仅表示已采集观察，report结果是OBSERVATION_ONLY，不是平台通过。退出2表示前置/配置/环境无法执行。首五例自动化HTTP/SSH receive；同名状态案例自动发送普通主体固定context，不自动合并。该通用 CLI 未实现其他入口、生命周期或原子竞态适配；本轮这些项目的固定服务器实验另由 `server_experiment.py` 执行，结果逐项见 shared-demo。不得把 CLI 的支持范围或其 coverage 结果当成服务器实验状态。
 
 源Git对象只从明确D03固定清单取allow/deny commit。程序复制对象字节到全新临时bare库，不复制refs/config/hooks/alternates，执行fsck和cat-file后才发送固定refspec；子进程无shell、禁本地hooks/fsmonitor/credential helper及不必要Git协议；不发送不可信仓库脚本/工作流。这里只执行经过审核的Git工具，真实对象处理须在B04执行区，不能在平台主机补跑。
 
@@ -30,6 +32,6 @@ PYTHONPATH=services/integration/c07 python3 -m boundary_probe coverage --observa
 
 实验代码不保证目标Git进程之外的网络/资源隔离：子进程墙钟/输出限制是补充，B04系统配额/最小网络仍必需。临时源必须为B/D审核后不可并发修改的D03样例；copy字节/文件数限制不证明目标展开对象/扫描阈值已生效。
 
-2026-11-09接续：已merge已核实的基线`610582f`（B02、C02、D03均已合并）。45项本地测试通过；在本地生成并按D03原生清单核对89案例/250对象，C07干净对象复制、fsck和选定commit类型检查通过。这是静态数据兼容验证，不执行setup.py/postinstall/过滤器、不联网或推送。B02只完成受控本机范围，主实例仓库写入/SSH仍关闭；B04 Draft #16已交本地实现，真实独立节点/隔离及D复核NOT_RUN，且当前仅offline固定探针；C07真实入口等待该基础验证和专用目标/受审通信/仪表，未宣称Gitea扩展点通过。
+历史 2026-11-09 的 45 项本地结果及 D03 89 案例/250 对象兼容材料保留在旧证据文件中；新版 B04 和此次真实实验已取代当时的缺资源说明。
 
-复跑文档和交接检查：`python3 docs/acceptance/evidence/T-C07/check_static.py`。使用本机已有jsonschema，仅用于静态检查，运行探针和45项测试仍无第三方依赖。
+复跑文档和交接检查：`python3 docs/acceptance/evidence/T-C07/check_static.py`。使用本机已有jsonschema，仅用于静态检查，运行探针和68项服务内测试仍无第三方依赖。

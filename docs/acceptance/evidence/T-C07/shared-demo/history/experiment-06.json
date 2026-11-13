@@ -1,0 +1,259 @@
+{
+  "kind": "real_integration",
+  "scope": "single-server-fixed-inert-capability-experiment",
+  "result": "CAPABILITY_EXPERIMENT_RECORDED",
+  "production_authorization": false,
+  "checks": [
+    {
+      "id": "runtime-preflight",
+      "result": "PASS",
+      "daemon_root": "/var/lib/luojia-b04"
+    },
+    {
+      "id": "container-isolation",
+      "result": "PASS"
+    },
+    {
+      "id": "identity-version-fixed-objects",
+      "result": "PASS",
+      "writer_id": 2
+    },
+    {
+      "id": "c07-first-allow-hook-diagnostic",
+      "result": "OBSERVATION_ONLY",
+      "delegate_executable": true,
+      "policy_executable": true,
+      "mount_noexec": false,
+      "has_hooks_override": false
+    },
+    {
+      "id": "C07-01-observation",
+      "result": "OBSERVATION_ONLY",
+      "before_refs": {},
+      "after_refs": {
+        "refs/heads/main": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd"
+      },
+      "exit_code": 0,
+      "receiver_marker": false,
+      "safe_error_flags": {
+        "hook_declined": false,
+        "internal": false,
+        "auth": false,
+        "rejected": false
+      },
+      "stdout_sha256": "c88dc78fdeb02dd2d0d065c01faae6d24a4dc00306818399d2aaa4a2c31d4694",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "C07-01",
+      "result": "PASS",
+      "before_refs": {},
+      "after_refs": {
+        "refs/heads/main": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd"
+      },
+      "exit_code": 0,
+      "receiver_reason": "accepted-fixed-clean-object"
+    },
+    {
+      "id": "c07-first-deny-hook-diagnostic",
+      "result": "OBSERVATION_ONLY",
+      "delegate_executable": true,
+      "policy_executable": true,
+      "mount_noexec": false,
+      "has_hooks_override": false
+    },
+    {
+      "id": "C07-02-observation",
+      "result": "OBSERVATION_ONLY",
+      "before_refs": {},
+      "after_refs": {},
+      "exit_code": 1,
+      "receiver_marker": true,
+      "safe_error_flags": {
+        "hook_declined": false,
+        "internal": false,
+        "auth": false,
+        "rejected": false
+      },
+      "stdout_sha256": "5bf5d44c6c1a63c0be74babb798f7e09b01ef468b5827832fb3da38d866e676a",
+      "stderr_sha256": "916c0a07b3fa2b69d5b21ca6f488bacaa4d9641cfa49dc3128084eebf5ceccc5"
+    },
+    {
+      "id": "C07-02",
+      "result": "PASS",
+      "before_refs": {},
+      "after_refs": {},
+      "exit_code": 1,
+      "receiver_reason": "fixed-manifest-history-probe"
+    },
+    {
+      "id": "c07-multi-hook-diagnostic",
+      "result": "OBSERVATION_ONLY",
+      "delegate_executable": true,
+      "policy_executable": true,
+      "mount_noexec": false,
+      "has_hooks_override": false
+    },
+    {
+      "id": "C07-05-observation",
+      "result": "OBSERVATION_ONLY",
+      "before_refs": {},
+      "after_refs": {},
+      "exit_code": 1,
+      "receiver_marker": true,
+      "safe_error_flags": {
+        "hook_declined": false,
+        "internal": false,
+        "auth": false,
+        "rejected": false
+      },
+      "stdout_sha256": "364bcd79f7404ceac104333408f27e303ea5c1b063162caa33a20712de414d82",
+      "stderr_sha256": "260fff72bbb63f9634c88b3a2d058634d6c0b275d5e38889653688bd0cae729e"
+    },
+    {
+      "id": "C07-05",
+      "result": "PASS",
+      "before_refs": {},
+      "after_refs": {},
+      "exit_code": 1,
+      "receiver_reason": "fixed-manifest-history-probe"
+    },
+    {
+      "id": "C07-25",
+      "result": "PASS",
+      "before_refs": {
+        "refs/heads/main": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd"
+      },
+      "after_refs": {
+        "refs/heads/main": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd"
+      }
+    },
+    {
+      "id": "process-restart-policy",
+      "result": "PASS"
+    },
+    {
+      "id": "C07-26",
+      "result": "NOT_RUN",
+      "reason": "No different reviewed upgrade image is installed; restart is recorded separately"
+    },
+    {
+      "id": "api-contents-receive-hook",
+      "result": "PASS",
+      "positive_http_status": 201,
+      "http_status": 403,
+      "receiver_reason": "C07_API_RECEIVE_DENY",
+      "before_refs": {
+        "refs/heads/main": "6a4e099c29487545f36db6ba84eaf4c4447757bc"
+      },
+      "after_refs": {
+        "refs/heads/main": "6a4e099c29487545f36db6ba84eaf4c4447757bc"
+      },
+      "limit": "API create-content path only; Web UI not inferred"
+    },
+    {
+      "id": "C07-28",
+      "result": "PASS",
+      "http_status": 405
+    },
+    {
+      "id": "C07-27",
+      "result": "OBSERVED_BYPASS",
+      "status_post": 201,
+      "status_creator_id": 2,
+      "merge_http_status": 200,
+      "before_refs": {
+        "refs/heads/feature": "4d85e93167a54cb178461a54ccbcac4b0ef20082",
+        "refs/heads/main": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd",
+        "refs/pull/1/head": "4d85e93167a54cb178461a54ccbcac4b0ef20082"
+      },
+      "after_refs": {
+        "refs/heads/feature": "4d85e93167a54cb178461a54ccbcac4b0ef20082",
+        "refs/heads/main": "198e0bde4d993ccd53ce7b40f832664cad87d9b6",
+        "refs/pull/1/head": "4d85e93167a54cb178461a54ccbcac4b0ef20082"
+      },
+      "conclusion": "Context name alone does not authenticate the producer"
+    },
+    {
+      "id": "pre-receive-read-then-write-race",
+      "result": "OBSERVED_BYPASS",
+      "after_refs": {
+        "refs/heads/main": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd",
+        "refs/heads/race-head": "b32bf3bf6789316112b13236833ca4340c32b822",
+        "refs/heads/race-target": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd"
+      },
+      "conclusion": "pre-receive read then write is not final multi-ref atomic authorization",
+      "instrumentation": "Reviewed pause after dependent-head check, before final receive update"
+    },
+    {
+      "id": "git-single-ref-CAS",
+      "result": "PASS",
+      "stale_expected_old_exit": 128,
+      "limit": "Not proof of Gitea head/base/candidate/policy/nonce authorization transaction"
+    },
+    {
+      "id": "import-disabled",
+      "result": "CONFIGURATION_INSPECTED",
+      "http_status": 422,
+      "setting": "repository.DISABLE_MIGRATIONS=true"
+    },
+    {
+      "id": "wiki-disabled",
+      "result": "CONFIGURATION_INSPECTED",
+      "http_status": 404,
+      "setting": "DISABLED_REPO_UNITS=repo.wiki"
+    },
+    {
+      "id": "ssh-disabled",
+      "result": "PASS",
+      "setting": "server.DISABLE_SSH=true",
+      "listening_ports": [
+        42961,
+        3000
+      ],
+      "limit": "No SSH positive receive control; no SSH listener is enabled"
+    }
+  ],
+  "container": "luojia-c07-b78a6a2232d1",
+  "image_id": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76",
+  "fixture_allow": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd",
+  "fixture_deny": "b32bf3bf6789316112b13236833ca4340c32b822",
+  "admission": {
+    "version": "c07-server-admission.1",
+    "source_sha256": "e49564c3f4989228c3d36d24c929e52273b2fa9cb3b1251401b15c89b5e0902f",
+    "fixture_pack_sha256": "2dfa1f8450ec3967db1ef7155be22ec46c47bbda07d6c5de5f1e6e9b5a032e38",
+    "reviewer": "non-author AI mount_review",
+    "review_record_sha256": "960cbdecd735a16b72506a745c523bf342ee471080dae8f11f016440d98d3e12"
+  },
+  "daemon_id": "8c298ed1-2c1c-4681-80df-0564c5a3e3ad",
+  "fixture_pack_sha256": "2dfa1f8450ec3967db1ef7155be22ec46c47bbda07d6c5de5f1e6e9b5a032e38",
+  "isolation": {
+    "network": "none",
+    "user": "1000:1000",
+    "read_only_root": true,
+    "host_mounts": false,
+    "published_ports": false,
+    "memory_bytes": 402653184,
+    "pids_limit": 128,
+    "cap_drop": [
+      "ALL"
+    ]
+  },
+  "writer_id": 2,
+  "gitea_version": "28.3.0",
+  "git_version": "git version 2.54.0",
+  "native_context_is_trusted": "DISPROVEN",
+  "remaining_cases": "NOT_RUN unless separately recorded; catalog size is not a pass count",
+  "capability": {
+    "receive_delegate": "OBSERVED_SUPPORTED_FIXED_INPUT",
+    "native_context_is_trusted": "DISPROVEN",
+    "pre_receive_is_final_atomic_boundary": false,
+    "production_gate": "NO_GO",
+    "unsupported_entries": "KEEP_CLOSED"
+  },
+  "cleanup": {
+    "result": "PASS",
+    "containers_remaining": 0,
+    "persistent_volumes_created": 0
+  }
+}

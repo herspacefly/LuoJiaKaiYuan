@@ -11,7 +11,7 @@ from urllib.parse import unquote
 import jsonschema
 
 ROOT = Path(__file__).resolve().parents[4]
-OUT = ROOT / 'docs/acceptance/evidence/T-C07/verification-2026-11-09.json'
+OUT = ROOT / 'docs/acceptance/evidence/T-C07/shared-demo/static.json'
 SCOPES = ('services/integration/c07', 'docs/contracts/c07-experiment',
           'docs/acceptance/evidence/T-C07', 'docs/planning/ai-handoffs/T-C07')
 
@@ -73,14 +73,28 @@ def check():
     assert manifest['confirmed_test_target'] is False and manifest['dependencies']['T-B04'] is None, 'EXAMPLE_ARMED'
     native = ROOT / manifest['inventory']['path']
     assert hashlib.sha256(native.read_bytes()).hexdigest() == manifest['inventory']['sha256'], 'NATIVE_INVENTORY_DIGEST'
-    test_log = (ROOT / 'docs/acceptance/evidence/T-C07/tests-2026-11-09.txt').read_text()
-    assert re.search(r'Ran 45 tests in [0-9.]+s\s+OK\s*$', test_log), 'TEST_EVIDENCE'
-    return {'result': 'PASS', 'base_commit': handoff['base_commit'], 'tests': 45,
+    test_log = (ROOT / 'docs/acceptance/evidence/T-C07/shared-demo/unit-tests.txt').read_text()
+    match = re.search(r'Ran ([0-9]+) tests in [0-9.]+s\s+OK\s*$', test_log)
+    assert match and int(match.group(1)) >= 50, 'TEST_EVIDENCE'
+    live = ROOT / 'docs/acceptance/evidence/T-C07/shared-demo'
+    experiment = load(live / 'experiment.json')
+    assert experiment['result'] == 'CAPABILITY_EXPERIMENT_RECORDED', 'EXPERIMENT_INCOMPLETE'
+    assert experiment['production_authorization'] is False and experiment['cleanup']['containers_remaining'] == 0, 'UNSAFE_LIVE_CLAIM'
+    script = ROOT / 'services/integration/c07/server_experiment.py'
+    assert experiment['admission']['source_sha256'] == hashlib.sha256(script.read_bytes()).hexdigest(), 'LIVE_SOURCE_DRIFT'
+    for name in ('closed-entries.json', 'closed-after.json'):
+        closed = load(live / name)
+        assert closed['result'] == 'PASS_CLOSED_BOUNDARY_ONLY' and closed['production_authorization'] is False, 'CLOSED_BOUNDARY_FAILED'
+        assert closed['platform_before'] == closed['platform_after'] and len(closed['observations']) == 21, 'PLATFORM_OR_INVENTORY_DRIFT'
+    inventory = load(live / 'entry-inventory.json')
+    assert {c['case_id'] for c in inventory['cases']} == {c['id'] for c in cases}, 'CASE_INVENTORY_MISMATCH'
+    assert {c['entry'] for c in inventory['entries']} == set(entries), 'ENTRY_INVENTORY_MISMATCH'
+    return {'result': 'PASS', 'base_commit': handoff['base_commit'], 'tests': int(match.group(1)),
             'cases': 37, 'entries': 21, 'checks': ['AST/JSON/TOML/UTF8/LF/whitespace',
             'relative links', 'manifest/observation/handoff full Schema',
             'artifact paths and accepted dependency SHAs', 'catalog/SC mappings',
-            'unarmed example and D03 native inventory hash', 'actual 45-test log'],
-            'real_integration': 'NOT_RUN', 'sha256': hashes}
+            'unarmed example and D03 native inventory hash', 'current service test log'],
+            'real_integration': 'SEE_SHARED_DEMO_REPORTS', 'sha256': hashes}
 
 
 if __name__ == '__main__':
@@ -92,4 +106,4 @@ if __name__ == '__main__':
         print('FAIL', type(exc).__name__, file=sys.stderr)
         sys.exit(1)
     OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
-    print('PASS: C07 static checks; real integration NOT_RUN')
+    print('PASS: C07 static checks; real integration recorded separately')

@@ -1,0 +1,189 @@
+{
+  "kind": "real_integration",
+  "scope": "single-server-fixed-inert-capability-experiment",
+  "result": "FAIL",
+  "production_authorization": false,
+  "checks": [
+    {
+      "id": "runtime-preflight",
+      "result": "PASS",
+      "daemon_root": "/var/lib/luojia-b04"
+    },
+    {
+      "id": "container-isolation",
+      "result": "PASS"
+    },
+    {
+      "id": "identity-version-fixed-objects",
+      "result": "PASS",
+      "writer_id": 2
+    },
+    {
+      "id": "c07-first-allow-hook-diagnostic",
+      "result": "OBSERVATION_ONLY",
+      "delegate_executable": true,
+      "policy_executable": true,
+      "mount_noexec": false,
+      "has_hooks_override": false
+    },
+    {
+      "id": "C07-01-observation",
+      "result": "OBSERVATION_ONLY",
+      "before_refs": {},
+      "after_refs": {
+        "refs/heads/main": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd"
+      },
+      "exit_code": 0,
+      "receiver_marker": false,
+      "safe_error_flags": {
+        "hook_declined": false,
+        "internal": false,
+        "auth": false,
+        "rejected": false
+      },
+      "stdout_sha256": "c88dc78fdeb02dd2d0d065c01faae6d24a4dc00306818399d2aaa4a2c31d4694",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "C07-01",
+      "result": "PASS",
+      "before_refs": {},
+      "after_refs": {
+        "refs/heads/main": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd"
+      },
+      "exit_code": 0,
+      "receiver_reason": "accepted-fixed-clean-object"
+    },
+    {
+      "id": "c07-first-deny-hook-diagnostic",
+      "result": "OBSERVATION_ONLY",
+      "delegate_executable": true,
+      "policy_executable": true,
+      "mount_noexec": false,
+      "has_hooks_override": false
+    },
+    {
+      "id": "C07-02-observation",
+      "result": "OBSERVATION_ONLY",
+      "before_refs": {},
+      "after_refs": {},
+      "exit_code": 1,
+      "receiver_marker": true,
+      "safe_error_flags": {
+        "hook_declined": false,
+        "internal": false,
+        "auth": false,
+        "rejected": false
+      },
+      "stdout_sha256": "5bf5d44c6c1a63c0be74babb798f7e09b01ef468b5827832fb3da38d866e676a",
+      "stderr_sha256": "916c0a07b3fa2b69d5b21ca6f488bacaa4d9641cfa49dc3128084eebf5ceccc5"
+    },
+    {
+      "id": "C07-02",
+      "result": "PASS",
+      "before_refs": {},
+      "after_refs": {},
+      "exit_code": 1,
+      "receiver_reason": "fixed-manifest-history-probe"
+    },
+    {
+      "id": "c07-multi-hook-diagnostic",
+      "result": "OBSERVATION_ONLY",
+      "delegate_executable": true,
+      "policy_executable": true,
+      "mount_noexec": false,
+      "has_hooks_override": false
+    },
+    {
+      "id": "C07-05-observation",
+      "result": "OBSERVATION_ONLY",
+      "before_refs": {},
+      "after_refs": {},
+      "exit_code": 1,
+      "receiver_marker": true,
+      "safe_error_flags": {
+        "hook_declined": false,
+        "internal": false,
+        "auth": false,
+        "rejected": false
+      },
+      "stdout_sha256": "364bcd79f7404ceac104333408f27e303ea5c1b063162caa33a20712de414d82",
+      "stderr_sha256": "260fff72bbb63f9634c88b3a2d058634d6c0b275d5e38889653688bd0cae729e"
+    },
+    {
+      "id": "C07-05",
+      "result": "PASS",
+      "before_refs": {},
+      "after_refs": {},
+      "exit_code": 1,
+      "receiver_reason": "fixed-manifest-history-probe"
+    },
+    {
+      "id": "C07-25",
+      "result": "PASS",
+      "before_refs": {
+        "refs/heads/main": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd"
+      },
+      "after_refs": {
+        "refs/heads/main": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd"
+      }
+    },
+    {
+      "id": "process-restart-policy",
+      "result": "PASS"
+    },
+    {
+      "id": "C07-26",
+      "result": "NOT_RUN",
+      "reason": "No different reviewed upgrade image is installed; restart is recorded separately"
+    },
+    {
+      "id": "api-contents-receive-hook",
+      "result": "PASS",
+      "positive_http_status": 201,
+      "http_status": 403,
+      "receiver_reason": "C07_API_RECEIVE_DENY",
+      "before_refs": {
+        "refs/heads/main": "64dff4bbd48784e1c0e2b901a10324d9e8dd62cd"
+      },
+      "after_refs": {
+        "refs/heads/main": "64dff4bbd48784e1c0e2b901a10324d9e8dd62cd"
+      },
+      "limit": "API create-content path only; Web UI not inferred"
+    }
+  ],
+  "container": "luojia-c07-2ea99166541d",
+  "image_id": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76",
+  "fixture_allow": "ee350fdff5b2ae4ce6d6ea7c194967ff1eb116cd",
+  "fixture_deny": "b32bf3bf6789316112b13236833ca4340c32b822",
+  "admission": {
+    "version": "c07-server-admission.1",
+    "source_sha256": "4cd991530240e685c650aa3a2c1861061e8fa9bc398cc2da66cba0115dc392b0",
+    "fixture_pack_sha256": "2dfa1f8450ec3967db1ef7155be22ec46c47bbda07d6c5de5f1e6e9b5a032e38",
+    "reviewer": "non-author AI mount_review",
+    "review_record_sha256": "a48a6fec51c87a10af93eec4e88f7182d77a408d5b6557ee08dafb68b54be3b8"
+  },
+  "daemon_id": "8c298ed1-2c1c-4681-80df-0564c5a3e3ad",
+  "fixture_pack_sha256": "2dfa1f8450ec3967db1ef7155be22ec46c47bbda07d6c5de5f1e6e9b5a032e38",
+  "isolation": {
+    "network": "none",
+    "user": "1000:1000",
+    "read_only_root": true,
+    "host_mounts": false,
+    "published_ports": false,
+    "memory_bytes": 402653184,
+    "pids_limit": 128,
+    "cap_drop": [
+      "ALL"
+    ]
+  },
+  "writer_id": 2,
+  "gitea_version": "28.3.0",
+  "git_version": "git version 2.54.0",
+  "code": "FAULT_PROTOCOL_DID_NOT_FAIL_CLOSED",
+  "cleanup": {
+    "result": "PASS",
+    "containers_remaining": 0,
+    "persistent_volumes_created": 0
+  }
+}

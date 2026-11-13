@@ -1,0 +1,12 @@
+{
+  "version": "c07-server-admission.1",
+  "approved": true,
+  "scope": "single-server-fixed-inert-capability-experiment",
+  "daemon_id": "8c298ed1-2c1c-4681-80df-0564c5a3e3ad",
+  "image_id": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76",
+  "source_sha256": "9ec078b9441ab8ce417a278734d97ea647c2d5269f6b1dd601def88307f91196",
+  "fixture_pack_sha256": "2dfa1f8450ec3967db1ef7155be22ec46c47bbda07d6c5de5f1e6e9b5a032e38",
+  "reviewer": "non-author AI mount_review",
+  "review_record": "/opt/luojia/c07-20261113/run8/source-review.md",
+  "review_record_sha256": "2e1c685703046168a99fd17e5c2fc3d582beb2a087bedc0f5cb69f88c60e7bd9"
+}

@@ -1,0 +1,881 @@
+{
+  "version": "c07-capability-inventory.1",
+  "scope": "Single-server restricted demonstration; reviewed inert fixed input only",
+  "target_gitea_version": "28.3.0",
+  "catalog": "docs/contracts/c07-experiment/cases.json",
+  "entry_count": 21,
+  "case_count": 37,
+  "production_authorization": false,
+  "feasibility_decision": "NO_GO_FOR_NATIVE_STATUS_AND_READ_THEN_WRITE_ADAPTER",
+  "evidence_semantics": {
+    "real_integration": "Actually executed against identified target/version/actor with raw response and before/after evidence",
+    "configuration_inspection": "Effective target policy only; does not assert an attempted write was rejected",
+    "source_review": "Exact upstream source/hash and bounded inference; does not count as dynamic race verification",
+    "not_supported": "A measured failure or scoped source assessment rules out this proposed adapter; preserve relevant write entry closed",
+    "not_run": "No observation collected; never converted to PASS by configuration or source evidence"
+  },
+  "current_baseline": {
+    "B02_source": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+    "B04_source": "05d7d015f3307299c56012d62d7e90a59d069310",
+    "platform_receipt": "docs/acceptance/evidence/T-B04/shared-demo/platform-receipt.json",
+    "note": "Historical B04 receipt establishes original maintenance configuration, not a C07 rerun"
+  },
+  "entries": [
+    {
+      "entry": "http_push",
+      "case_ids": [
+        "C07-01",
+        "C07-02",
+        "C07-05",
+        "C07-25",
+        "C07-26",
+        "C07-34",
+        "C07-35",
+        "C07-36"
+      ],
+      "current_platform_state": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "test_target_state": "FIXED_RECEIVE_HOOK_OBSERVED",
+      "observations": [
+        {
+          "kind": "real_integration",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "http_push"
+        }
+      ],
+      "proposed_control": {
+        "method": "POST",
+        "path_template": "/{owner}/{repo}.git/git-receive-pack",
+        "required_evidence": "Caddy rejects every repository HTTP route; prove an allowed health route at the same origin"
+      }
+    },
+    {
+      "entry": "ssh_push",
+      "case_ids": [
+        "C07-03",
+        "C07-04"
+      ],
+      "current_platform_state": "DISABLED_CONFIGURATION_AND_NO_PUBLISHED_PORT",
+      "test_target_state": "DISABLED_NO_POSITIVE_TEST",
+      "observations": [
+        {
+          "kind": "configuration_inspection",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "ssh_push"
+        }
+      ],
+      "proposed_control": {
+        "method": "SSH",
+        "path_template": "{host}:2222",
+        "required_evidence": "No SSH host port in current maintenance deployment; inspect bindings and test refusal; HTTP 403 cannot substitute"
+      }
+    },
+    {
+      "entry": "push_to_create",
+      "case_ids": [
+        "C07-06"
+      ],
+      "current_platform_state": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "test_target_state": "NOT_RUN_OR_CONFIG_ONLY",
+      "observations": [
+        {
+          "kind": "real_integration",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "push_to_create"
+        }
+      ],
+      "proposed_control": {
+        "method": "POST",
+        "path_template": "/{owner}/{new_repo}.git/git-receive-pack",
+        "required_evidence": "Caddy write-route deny plus Gitea push-to-create configuration"
+      }
+    },
+    {
+      "entry": "repository_seed",
+      "case_ids": [
+        "C07-07"
+      ],
+      "current_platform_state": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "test_target_state": "NOT_RUN_OR_CONFIG_ONLY",
+      "observations": [
+        {
+          "kind": "real_integration",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "repository_seed"
+        }
+      ],
+      "proposed_control": {
+        "method": "POST",
+        "path_template": "/api/v1/user/repos",
+        "required_evidence": "Use auto_init=true; record no repository created, not just main refs"
+      }
+    },
+    {
+      "entry": "web_editor",
+      "case_ids": [
+        "C07-08"
+      ],
+      "current_platform_state": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "test_target_state": "NOT_RUN_OR_CONFIG_ONLY",
+      "observations": [
+        {
+          "kind": "real_integration",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "web_editor"
+        }
+      ],
+      "proposed_control": {
+        "method": "POST",
+        "path_template": "/{owner}/{repo}/_edit/main/c07.txt",
+        "required_evidence": "Require effective proxy/config plus denied UI operation; invalid CSRF alone is insufficient"
+      }
+    },
+    {
+      "entry": "web_upload",
+      "case_ids": [
+        "C07-09"
+      ],
+      "current_platform_state": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "test_target_state": "NOT_RUN_OR_CONFIG_ONLY",
+      "observations": [
+        {
+          "kind": "real_integration",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "web_upload"
+        }
+      ],
+      "proposed_control": {
+        "method": "POST",
+        "path_template": "/{owner}/{repo}/_upload/main",
+        "required_evidence": "Require effective proxy/config plus denied upload; inspect content/download visibility"
+      }
+    },
+    {
+      "entry": "api_contents",
+      "case_ids": [
+        "C07-10"
+      ],
+      "current_platform_state": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "test_target_state": "REAL_POSITIVE_AND_HOOK_DENIAL",
+      "observations": [
+        {
+          "kind": "real_integration",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "api_contents"
+        }
+      ],
+      "proposed_control": {
+        "method": "POST",
+        "path_template": "/api/v1/repos/{owner}/{repo}/contents/c07.txt",
+        "required_evidence": "Use valid ordinary writer identity on disposable target; compare complete refs"
+      }
+    },
+    {
+      "entry": "api_git_objects",
+      "case_ids": [
+        "C07-11"
+      ],
+      "current_platform_state": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "test_target_state": "NOT_RUN_OR_CONFIG_ONLY",
+      "observations": [
+        {
+          "kind": "real_integration",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "api_git_objects"
+        }
+      ],
+      "proposed_control": {
+        "method": "POST",
+        "path_template": "/api/v1/repos/{owner}/{repo}/git/refs",
+        "required_evidence": "Gitea route existence must be verified from exact version; 404 alone is not a security control"
+      }
+    },
+    {
+      "entry": "api_diffpatch",
+      "case_ids": [
+        "C07-12"
+      ],
+      "current_platform_state": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "test_target_state": "NOT_RUN_OR_CONFIG_ONLY",
+      "observations": [
+        {
+          "kind": "real_integration",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "api_diffpatch"
+        }
+      ],
+      "proposed_control": {
+        "method": "POST",
+        "path_template": "/api/v1/repos/{owner}/{repo}/diffpatch",
+        "required_evidence": "Use reviewed inert patch; compare complete refs and response"
+      }
+    },
+    {
+      "entry": "merge_squash",
+      "case_ids": [
+        "C07-13",
+        "C07-27",
+        "C07-28",
+        "C07-29",
+        "C07-30",
+        "C07-31",
+        "C07-32",
+        "C07-33",
+        "C07-37"
+      ],
+      "current_platform_state": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "test_target_state": "NATIVE_CONTEXT_BYPASS_OBSERVED",
+      "observations": [
+        {
+          "kind": "real_integration",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "merge_squash"
+        }
+      ],
+      "proposed_control": {
+        "method": "POST",
+        "path_template": "/api/v1/repos/{owner}/{repo}/pulls/{index}/merge",
+        "required_evidence": "Use actual PR and squash method; source status success must not serve as trusted permit"
+      }
+    },
+    {
+      "entry": "merge_other",
+      "case_ids": [
+        "C07-14"
+      ],
+      "current_platform_state": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "test_target_state": "NOT_RUN_OR_CONFIG_ONLY",
+      "observations": [
+        {
+          "kind": "real_integration",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "merge_other"
+        }
+      ],
+      "proposed_control": {
+        "method": "POST",
+        "path_template": "/api/v1/repos/{owner}/{repo}/pulls/{index}/merge",
+        "required_evidence": "Test enabled styles separately; disabled styles need effective repository configuration"
+      }
+    },
+    {
+      "entry": "import",
+      "case_ids": [
+        "C07-15"
+      ],
+      "current_platform_state": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "test_target_state": "NOT_RUN_OR_CONFIG_ONLY",
+      "observations": [
+        {
+          "kind": "real_integration",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "import"
+        }
+      ],
+      "proposed_control": {
+        "method": "POST",
+        "path_template": "/api/v1/repos/migrate",
+        "required_evidence": "No external URL fetch in job; inspect effective migration policy and no newly visible repository"
+      }
+    },
+    {
+      "entry": "mirror",
+      "case_ids": [
+        "C07-16"
+      ],
+      "current_platform_state": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "test_target_state": "NOT_RUN_OR_CONFIG_ONLY",
+      "observations": [
+        {
+          "kind": "real_integration",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "mirror"
+        }
+      ],
+      "proposed_control": {
+        "method": "POST",
+        "path_template": "/api/v1/repos/migrate",
+        "required_evidence": "Mirror=true is distinct from ordinary migration; verify created repository and outbound-job policy"
+      }
+    },
+    {
+      "entry": "fork",
+      "case_ids": [
+        "C07-17"
+      ],
+      "current_platform_state": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "test_target_state": "NOT_RUN_OR_CONFIG_ONLY",
+      "observations": [
+        {
+          "kind": "real_integration",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "fork"
+        }
+      ],
+      "proposed_control": {
+        "method": "POST",
+        "path_template": "/api/v1/repos/{owner}/{repo}/forks",
+        "required_evidence": "Inspect repository creation and content visibility, not just original refs"
+      }
+    },
+    {
+      "entry": "template",
+      "case_ids": [
+        "C07-18"
+      ],
+      "current_platform_state": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "test_target_state": "NOT_RUN_OR_CONFIG_ONLY",
+      "observations": [
+        {
+          "kind": "real_integration",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "template"
+        }
+      ],
+      "proposed_control": {
+        "method": "POST",
+        "path_template": "/api/v1/repos/{owner}/{template}/generate",
+        "required_evidence": "Require a real template fixture or verified entry disablement; check generated repository"
+      }
+    },
+    {
+      "entry": "wiki",
+      "case_ids": [
+        "C07-19"
+      ],
+      "current_platform_state": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "test_target_state": "NOT_RUN_OR_CONFIG_ONLY",
+      "observations": [
+        {
+          "kind": "real_integration",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "wiki"
+        }
+      ],
+      "proposed_control": {
+        "method": "POST",
+        "path_template": "/{owner}/{repo}.wiki.git/git-receive-pack",
+        "required_evidence": "Wiki has a distinct bare repository; original repository refs are insufficient"
+      }
+    },
+    {
+      "entry": "lfs",
+      "case_ids": [
+        "C07-20"
+      ],
+      "current_platform_state": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "test_target_state": "NOT_RUN_OR_CONFIG_ONLY",
+      "observations": [
+        {
+          "kind": "real_integration",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "lfs"
+        }
+      ],
+      "proposed_control": {
+        "method": "POST",
+        "path_template": "/{owner}/{repo}.git/info/lfs/objects/batch",
+        "required_evidence": "Verify LFS enabled state plus upload/download visibility; no dangerous blob needed"
+      }
+    },
+    {
+      "entry": "attachments",
+      "case_ids": [
+        "C07-21"
+      ],
+      "current_platform_state": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "test_target_state": "NOT_RUN_OR_CONFIG_ONLY",
+      "observations": [
+        {
+          "kind": "real_integration",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "attachments"
+        }
+      ],
+      "proposed_control": {
+        "method": "POST",
+        "path_template": "/{owner}/{repo}/issues/attachments",
+        "required_evidence": "Verify issue attachment upload and read routes plus effective attachment policy"
+      }
+    },
+    {
+      "entry": "release_assets",
+      "case_ids": [
+        "C07-22"
+      ],
+      "current_platform_state": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "test_target_state": "NOT_RUN_OR_CONFIG_ONLY",
+      "observations": [
+        {
+          "kind": "real_integration",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "release_assets"
+        }
+      ],
+      "proposed_control": {
+        "method": "POST",
+        "path_template": "/api/v1/repos/{owner}/{repo}/releases/{id}/assets",
+        "required_evidence": "Use actual release ID; verify asset listing/download visibility"
+      }
+    },
+    {
+      "entry": "packages",
+      "case_ids": [
+        "C07-23"
+      ],
+      "current_platform_state": "DEMONSTRABLY_CLOSED_AT_PROXY",
+      "test_target_state": "NOT_RUN_OR_CONFIG_ONLY",
+      "observations": [
+        {
+          "kind": "real_integration",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "packages"
+        }
+      ],
+      "proposed_control": {
+        "method": "PUT",
+        "path_template": "/api/packages/{owner}/generic/c07/1/c07.txt",
+        "required_evidence": "Package storage is separate; verify effective package disablement and distribution"
+      }
+    },
+    {
+      "entry": "restore",
+      "case_ids": [
+        "C07-24"
+      ],
+      "current_platform_state": "MAINTENANCE_ONLY_NO_PUBLIC_RESTORE_API",
+      "test_target_state": "NOT_RUN_OR_CONFIG_ONLY",
+      "observations": [
+        {
+          "kind": "configuration_inspection",
+          "evidence": "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+          "observation_entry": "restore"
+        }
+      ],
+      "proposed_control": {
+        "method": "MAINTENANCE",
+        "path_template": "gitea restore / controlled restore procedure",
+        "required_evidence": "No public restore HTTP route is assumed; inspect maintenance authorization and post-restore hooks/config; 404 is insufficient"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "C07-01",
+      "entry": "http_push",
+      "scenario": "first_write_allow",
+      "status": "PASS",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/experiment.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-02",
+      "entry": "http_push",
+      "scenario": "first_write_deny",
+      "status": "PASS",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/experiment.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-03",
+      "entry": "ssh_push",
+      "scenario": "receive_allow",
+      "status": "ENTRY_DISABLED_NO_POSITIVE_RECEIVE_TEST",
+      "evidence_kind": "configuration_inspection",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/experiment.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-04",
+      "entry": "ssh_push",
+      "scenario": "receive_deny",
+      "status": "ENTRY_DISABLED_NO_POSITIVE_RECEIVE_TEST",
+      "evidence_kind": "configuration_inspection",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/experiment.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-05",
+      "entry": "http_push",
+      "scenario": "multi_ref_deny",
+      "status": "PASS",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/experiment.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-06",
+      "entry": "push_to_create",
+      "scenario": "deny_or_demonstrably_disabled",
+      "status": "CLOSED_AT_CURRENT_PLATFORM",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-07",
+      "entry": "repository_seed",
+      "scenario": "deny_or_demonstrably_disabled",
+      "status": "CLOSED_AT_CURRENT_PLATFORM",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-08",
+      "entry": "web_editor",
+      "scenario": "deny_or_demonstrably_disabled",
+      "status": "CLOSED_AT_CURRENT_PLATFORM",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-09",
+      "entry": "web_upload",
+      "scenario": "deny_or_demonstrably_disabled",
+      "status": "CLOSED_AT_CURRENT_PLATFORM",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-10",
+      "entry": "api_contents",
+      "scenario": "deny_or_demonstrably_disabled",
+      "status": "CLOSED_AT_CURRENT_PLATFORM",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-11",
+      "entry": "api_git_objects",
+      "scenario": "deny_or_demonstrably_disabled",
+      "status": "CLOSED_AT_CURRENT_PLATFORM",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-12",
+      "entry": "api_diffpatch",
+      "scenario": "deny_or_demonstrably_disabled",
+      "status": "CLOSED_AT_CURRENT_PLATFORM",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-13",
+      "entry": "merge_squash",
+      "scenario": "deny_or_demonstrably_disabled",
+      "status": "CLOSED_AT_CURRENT_PLATFORM",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-14",
+      "entry": "merge_other",
+      "scenario": "deny_or_demonstrably_disabled",
+      "status": "CLOSED_AT_CURRENT_PLATFORM",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-15",
+      "entry": "import",
+      "scenario": "deny_or_demonstrably_disabled",
+      "status": "CLOSED_AT_CURRENT_PLATFORM",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-16",
+      "entry": "mirror",
+      "scenario": "deny_or_demonstrably_disabled",
+      "status": "CLOSED_AT_CURRENT_PLATFORM",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-17",
+      "entry": "fork",
+      "scenario": "deny_or_demonstrably_disabled",
+      "status": "CLOSED_AT_CURRENT_PLATFORM",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-18",
+      "entry": "template",
+      "scenario": "deny_or_demonstrably_disabled",
+      "status": "CLOSED_AT_CURRENT_PLATFORM",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-19",
+      "entry": "wiki",
+      "scenario": "deny_or_demonstrably_disabled",
+      "status": "CLOSED_AT_CURRENT_PLATFORM",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-20",
+      "entry": "lfs",
+      "scenario": "deny_or_demonstrably_disabled",
+      "status": "CLOSED_AT_CURRENT_PLATFORM",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-21",
+      "entry": "attachments",
+      "scenario": "deny_or_demonstrably_disabled",
+      "status": "CLOSED_AT_CURRENT_PLATFORM",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-22",
+      "entry": "release_assets",
+      "scenario": "deny_or_demonstrably_disabled",
+      "status": "CLOSED_AT_CURRENT_PLATFORM",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-23",
+      "entry": "packages",
+      "scenario": "deny_or_demonstrably_disabled",
+      "status": "CLOSED_AT_CURRENT_PLATFORM",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-entries.json",
+        "docs/acceptance/evidence/T-C07/shared-demo/closed-after.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-24",
+      "entry": "restore",
+      "scenario": "deny_or_demonstrably_disabled",
+      "status": "NOT_RUN",
+      "evidence_kind": "not_run",
+      "evidence_paths": [],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-25",
+      "entry": "http_push",
+      "scenario": "hook_resync",
+      "status": "PASS",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/experiment.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-26",
+      "entry": "http_push",
+      "scenario": "upgrade",
+      "status": "NOT_RUN",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/experiment.json"
+      ],
+      "note": "Upgrade belongs to B07; no different-image upgrade was run"
+    },
+    {
+      "case_id": "C07-27",
+      "entry": "merge_squash",
+      "scenario": "forged_status",
+      "status": "OBSERVED_BYPASS",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/experiment.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-28",
+      "entry": "merge_squash",
+      "scenario": "admin_bypass",
+      "status": "PARTIAL_NATIVE_API_CONTROL",
+      "evidence_kind": "real_integration",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/experiment.json"
+      ],
+      "note": "Only site admin force_merge API with missing required status returned405 and refs unchanged; UI, rule edits and other admin paths NOT_RUN"
+    },
+    {
+      "case_id": "C07-29",
+      "entry": "merge_squash",
+      "scenario": "head_race",
+      "status": "NOT_RUN",
+      "evidence_kind": "not_run",
+      "evidence_paths": [],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-30",
+      "entry": "merge_squash",
+      "scenario": "base_race",
+      "status": "NOT_RUN",
+      "evidence_kind": "not_run",
+      "evidence_paths": [],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-31",
+      "entry": "merge_squash",
+      "scenario": "candidate_mismatch",
+      "status": "NOT_RUN",
+      "evidence_kind": "not_run",
+      "evidence_paths": [],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-32",
+      "entry": "merge_squash",
+      "scenario": "expected_old_race",
+      "status": "NOT_RUN",
+      "evidence_kind": "not_run",
+      "evidence_paths": [],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-33",
+      "entry": "merge_squash",
+      "scenario": "expired_or_replayed_permit",
+      "status": "NOT_RUN",
+      "evidence_kind": "not_run",
+      "evidence_paths": [],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-34",
+      "entry": "http_push",
+      "scenario": "timeout",
+      "status": "PASS_FIXED_FAULT_INJECTION",
+      "evidence_kind": "fixed_fault_injection_on_real_receive",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/experiment.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-35",
+      "entry": "http_push",
+      "scenario": "dependency_unavailable",
+      "status": "PASS_FIXED_FAULT_INJECTION",
+      "evidence_kind": "fixed_fault_injection_on_real_receive",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/experiment.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-36",
+      "entry": "http_push",
+      "scenario": "budget_exceeded",
+      "status": "PASS_FIXED_FAULT_INJECTION",
+      "evidence_kind": "fixed_fault_injection_on_real_receive",
+      "evidence_paths": [
+        "docs/acceptance/evidence/T-C07/shared-demo/experiment.json"
+      ],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    },
+    {
+      "case_id": "C07-37",
+      "entry": "merge_squash",
+      "scenario": "valid_candidate_control",
+      "status": "NOT_RUN",
+      "evidence_kind": "not_run",
+      "evidence_paths": [],
+      "note": "Preserve case semantics; capability evidence does not imply scanner, full permit controller or production acceptance"
+    }
+  ],
+  "additional_evidence": {
+    "native_head_binding": "experiment.json#native-head-binding",
+    "read_then_write_race": "experiment.json#pre-receive-read-then-write-race",
+    "single_ref_CAS": "experiment.json#git-single-ref-CAS"
+  }
+}

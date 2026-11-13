@@ -4,7 +4,7 @@
 
 ## 当前共同起点与三类前置
 
-当前已完成 14 项：T-A01、T-A02、T-A04、T-A10、T-B01、T-C01、T-D01、T-A03、T-A05、T-D03、T-B02、T-C02、T-B03、T-B04。前 13 项由负责人于 2026-11-12 确认；B04 于 2026-11-13 按本轮专项自主结项授权、共机实测和真实非作者技术复核完成。已完成卡保留原格式供复核，不重新开工、不补造历史评审；W1 完成限于文档/Schema/静态范围，B02/C02/B03 完成限于已有受控本机分项，不扩展为生产或整体安全验收。先读取各任务真实交接与证据，再接续未完成任务。B02 采用边界见[ADR-0003](../../decisions/0003-b02-controlled-baseline.md)，C02/B03 分别见[C02 证据](../../acceptance/evidence/T-C02/README.md)、[B03 交接](../ai-handoffs/T-B03/handoff.json)；A05 排期及额外确认要求不恢复。
+当前已完成 15 项：T-A01、T-A02、T-A04、T-A10、T-B01、T-C01、T-D01、T-A03、T-A05、T-D03、T-B02、T-C02、T-B03、T-B04、T-C07。前 13 项由负责人于 2026-11-12 确认；B04 于 2026-11-13 按本轮专项自主结项授权、共机实测和真实非作者技术复核完成。C07 于 2026-11-13 完成固定无害能力实验及非作者技术复核，结论为有限接收能力可用、完整可信合并 NO_GO；[证据](../../acceptance/evidence/T-C07/shared-demo/README.md)不代表安全基线通过。已完成卡保留原格式供复核，不重新开工、不补造历史评审；W1 完成限于文档/Schema/静态范围，B02/C02/B03 完成限于已有受控本机分项，不扩展为生产或整体安全验收。先读取各任务真实交接与证据，再接续未完成任务。B02 采用边界见[ADR-0003](../../decisions/0003-b02-controlled-baseline.md)，C02/B03 分别见[C02 证据](../../acceptance/evidence/T-C02/README.md)、[B03 交接](../ai-handoffs/T-B03/handoff.json)；A05 排期及额外确认要求不恢复。
 
 T-B04 已在 [PR #18](https://github.com/herspacefly/LuoJiaKaiYuan/pull/18) 接续新版，共机专用运行时、固定准入、限额/清理与自动回收实测及独立技术复核见 [交接](../ai-handoffs/T-B04/handoff.json)。旧独立节点证据保留为历史，新版只采用本轮 [shared-demo 证据](../../acceptance/evidence/T-B04/shared-demo/README.md)；旧 PR #16 的 KVM 路线由新版替代。Done 仅指固定受审无害探针，不代表 B05、扫描、生产或任意不可信代码安全。
 
@@ -47,7 +47,7 @@ secret/SAST/SCA/恶意包检查各自记录覆盖与结果。扫描或 AI 无发
 | --- | --- | --- | --- |
 | A 张宇翔（`herspacefly`） | A01/A02/A03/A04/A05/A10 已完成；先准备单服务器核心/CI 演示与证据计划，按本轮范围核对结论 | [执行矩阵](../task-execution.md)、[里程碑](../milestones.md)、[候选 ADR](../../decisions/0001-platform-baseline.md)、[验收](../../acceptance/criteria.md) | [A06](a.md#t-a06)、[A07](a.md#t-a07) |
 | B 周子哲（`qwqwq397`） | B01/B02/B03 已完成；先核对 PR #18，接续 B04 专用容器环境与准入，再做 B05 原生 Actions | [架构](../../architecture/system.md)、[ADR](../../decisions/0001-platform-baseline.md)、[开发指南](../../onboarding/development.md)、[infra](../../../infra/README.md) | [B04](b.md#t-b04)、[B05](b.md#t-b05) |
-| C 林钰桐（`PYbCu`） | C02本机API范围已完成，先读[C02交接](../ai-handoffs/T-C02/handoff.json)；C03/C07等按矩阵接续，C01正式冻结仍单独核对 | [接口](../../contracts/integration-boundaries.md)、[集成边界](../../../services/integration/README.md)、[安全方案](../../security/code-security-plan.md) | [C07](c.md#t-c07)、[C03](c.md#t-c03) |
+| C 林钰桐（`PYbCu`） | C02本机API范围已完成，先读[C02交接](../ai-handoffs/T-C02/handoff.json)；C07能力实验已完成，C03/C04及B08/C08按实测边界接续，C01正式冻结仍单独核对 | [接口](../../contracts/integration-boundaries.md)、[集成边界](../../../services/integration/README.md)、[安全方案](../../security/code-security-plan.md) | [C07](c.md#t-c07)、[C03](c.md#t-c03) |
 | D 汪梦琪（`JJLR7`） | D01/D03 已完成；D02 可接续，按 B04 实际交付做基础复核，并先准备 D04 单机 CI 回归；真实扫描/模型状态单独核验 | [安全](../../security/code-security-plan.md)、[专项用例](../../acceptance/security-cases.md)、[扫描](../../../services/scanner/README.md)、[AI](../../../services/ai/README.md) | [D02](d.md#t-d02)、[D04](d.md#t-d04) |
 
 B01 的文档结项及本任务独立 review 豁免见[负责人确认](../../acceptance/evidence/T-B01/user-confirmation.md)；核心采用与 C/D 后续领域意见没有据此自动批准。C/D 起草仍可先列假设，再交叉评审，不把别人最终定稿设为第一版前提。共享 ADR、Schema、规则、锁文件和公共任务表有唯一维护者；并行起草不等于并行覆盖同一文件。

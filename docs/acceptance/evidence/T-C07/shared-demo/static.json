@@ -1,0 +1,31 @@
+{
+  "result": "PASS",
+  "base_commit": "edc4a95e9c6e3360ca952ea2f2fcdb8ca567e448",
+  "tests": 68,
+  "cases": 37,
+  "entries": 21,
+  "checks": [
+    "AST/JSON/TOML/UTF8/LF/whitespace",
+    "relative links",
+    "manifest/observation/handoff full Schema",
+    "artifact paths and accepted dependency SHAs",
+    "catalog/SC mappings",
+    "unarmed example and D03 native inventory hash",
+    "current service test log"
+  ],
+  "real_integration": "SEE_SHARED_DEMO_REPORTS",
+  "sha256": {
+    "services/integration/c07/boundary_probe/__init__.py": "1264fae43a33a666a42eda72b6e36268e16d0ca80600ca0cca93560fa99281de",
+    "services/integration/c07/boundary_probe/__main__.py": "715ae1ec36acef7ad0348575eed0c8f2542d78e8d8db4142f525c9dcd0d1a80c",
+    "services/integration/c07/boundary_probe/askpass.py": "64850ec1f5f8f1ac641ab8ac5a2257e87f7d2167f6410e9ef8006bce203aa1c2",
+    "services/integration/c07/boundary_probe/protocol.py": "270f3e1f188b2e2e2910fd2f15371250d08326d97787fab744a56f2e571ccba7",
+    "services/integration/c07/boundary_probe/runtime.py": "0c0f09e81024295c1a720bde6fe6c2f76f760872f9f0a4fd98211b44864f9ae8",
+    "services/integration/c07/boundary_probe/ssh_transport.py": "a58250768eafa42337039df3c9412a702c434fa67ef85a5d637b74e126f8d49d",
+    "services/integration/c07/collect_closed_entries.py": "477ce38fdbe25520c23662274236a12f5b6cc59916f59c08ba06705fc11a2a47",
+    "services/integration/c07/pyproject.toml": "5b52b3d631cb4122936c603271afea00c98c98d8d6c549aa8843a03a48480add",
+    "services/integration/c07/server_experiment.py": "9ec078b9441ab8ce417a278734d97ea647c2d5269f6b1dd601def88307f91196",
+    "services/integration/c07/tests/test_boundary_probe.py": "4c251146cc9d31df8a85a024787f00d9dc315e7443d6729144fefb4a8725b0d2",
+    "services/integration/c07/tests/test_closed_entries.py": "97d943f9b6e5ed29e978becca371b3574f447eafe52121c2d137bf1fa2ced4cf",
+    "services/integration/c07/tests/test_server_experiment.py": "7fb1f52337f2a21c9d50d086f2aadcc381bb251366532b8bd1efb01a07e232bd"
+  }
+}
