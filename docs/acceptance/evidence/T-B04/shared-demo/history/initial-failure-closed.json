@@ -1,0 +1,38 @@
+{
+  "source_commit": "a652ff630a077fda5aacfe74525f9b6dd7a57604",
+  "kind": "real deployed admission and zero-runtime-call rejections",
+  "cases": {
+    "unknown_commit": {
+      "refused": true,
+      "docker_calls": 0,
+      "reason": "fixed-probe admission refused"
+    },
+    "fork": {
+      "refused": true,
+      "docker_calls": 0,
+      "reason": "fixed-probe admission refused"
+    },
+    "unknown_workflow": {
+      "refused": true,
+      "docker_calls": 0,
+      "reason": "fixed-probe admission refused"
+    },
+    "missing_configuration": {
+      "refused": true,
+      "docker_calls": 0,
+      "reason": "fixed-probe admission refused"
+    },
+    "missing_denial_coverage": {
+      "refused": true,
+      "docker_calls": 0,
+      "reason": "fixed probe requires complete unique four-class denial coverage"
+    },
+    "mutable_image": {
+      "refused": true,
+      "docker_calls": 0,
+      "reason": "immutable local image ID required"
+    }
+  },
+  "remaining_owned_containers": 0,
+  "ok": true
+}

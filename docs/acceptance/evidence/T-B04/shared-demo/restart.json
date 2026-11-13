@@ -1,0 +1,46 @@
+{
+  "admission": {
+    "admission_policy_sha256": "995131c4682510eeacc50f5b6d2f641a3f0d7a026303ceac6d55f1856aec7deb",
+    "admitted": true,
+    "config_sha256": {
+      "Dockerfile.probe": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
+      "base-image.lock.json": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+      "isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9"
+    },
+    "human_D_approval": false,
+    "repository_url": "https://github.com/herspacefly/LuoJiaKaiYuan",
+    "scope": "T-B04 fixed harmless probe only",
+    "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+    "workflow_sha256": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac"
+  },
+  "automatic_recovery": {
+    "phase": "idle",
+    "recovered": [
+      {
+        "cleanup": {
+          "container_removed": true,
+          "residue": false,
+          "status": "clean"
+        },
+        "environment_id": "abd81a8c26dea87cee0d13671d3a801e",
+        "job_id": "fixed-3e277214db17",
+        "name": "luojia-b04-08c30c05-abd81a8c26dea87cee0d13671d3a801e"
+      }
+    ]
+  },
+  "automatic_recovery_unit": {
+    "ActiveState": "active",
+    "Result": "success",
+    "SubState": "exited",
+    "elapsed_seconds": 0.667
+  },
+  "controller_killed_only": true,
+  "daemon_restarted": "luojia-b04-docker.service",
+  "host_crash": "NOT_RUN; service-internal synthetic interruption tests cover this boundary",
+  "ok": true,
+  "orphan_count_before_restart": 1,
+  "platform_unchanged_and_healthy": true,
+  "remaining_owned_containers": 0,
+  "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+  "version": "b04-controlled-component-restart-v1"
+}

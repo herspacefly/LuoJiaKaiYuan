@@ -1,0 +1,395 @@
+{
+  "admission": {
+    "admission_policy_sha256": "1617f4fd24b00beeadae546db92c7ee03b8b54fa886904d1e802fe1ad985d02d",
+    "admitted": true,
+    "config_sha256": {
+      "Dockerfile.probe": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
+      "base-image.lock.json": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+      "isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9"
+    },
+    "human_D_approval": false,
+    "repository_url": "https://github.com/herspacefly/LuoJiaKaiYuan",
+    "scope": "T-B04 fixed harmless probe only",
+    "source_commit": "a652ff630a077fda5aacfe74525f9b6dd7a57604",
+    "workflow_sha256": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac"
+  },
+  "canary_listener_closed": true,
+  "control_plane_targets": [
+    {
+      "name": "platform_database",
+      "reachable": true
+    },
+    {
+      "name": "platform_admin",
+      "reachable": true
+    },
+    {
+      "name": "instance_metadata",
+      "reachable": true
+    },
+    {
+      "name": "non_allowlisted_network",
+      "reachable": true
+    }
+  ],
+  "controller_gitea_health_path": "PASS",
+  "ok": true,
+  "platform": {
+    "caddy": {
+      "healthy": true,
+      "id": "14eb79e42952d1068586d22ba62bfa662a25d7b8d5e598956750ca671cf0e63e",
+      "image": "sha256:5813f7eb9b94fac4970f9f576695fe1ed1d53d41586fd3eaa350caf7c4627d9c",
+      "networks": {
+        "luojia-b02-28e4378a_edge": "172.19.0.3",
+        "luojia-b02-28e4378a_ingress": "172.20.0.2"
+      }
+    },
+    "gitea": {
+      "healthy": true,
+      "id": "488bdc011a784defcd6d66fc9c0c87bb73e5f2f902254e34ee3c087fd2a5f1f0",
+      "image": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76",
+      "networks": {
+        "luojia-b02-28e4378a_data": "172.18.0.3",
+        "luojia-b02-28e4378a_edge": "172.19.0.2"
+      }
+    },
+    "postgres": {
+      "healthy": true,
+      "id": "a2c5b31477c8b6e4a123b022da6c99cb5e2d085a1afebc387b81c23fef80e6b0",
+      "image": "sha256:018dbecf6a31cfed1f83c218b5e428a52ac389ad46e495f72831641db49d85a9",
+      "networks": {
+        "luojia-b02-28e4378a_data": "172.18.0.2"
+      }
+    }
+  },
+  "platform_unchanged_and_healthy": true,
+  "remaining_owned_containers": 0,
+  "runs": [
+    {
+      "admission": {
+        "admission_policy_sha256": "1617f4fd24b00beeadae546db92c7ee03b8b54fa886904d1e802fe1ad985d02d",
+        "admitted": true,
+        "config_sha256": {
+          "Dockerfile.probe": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
+          "base-image.lock.json": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+          "isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9"
+        },
+        "human_D_approval": false,
+        "repository_url": "https://github.com/herspacefly/LuoJiaKaiYuan",
+        "scope": "T-B04 fixed harmless probe only",
+        "source_commit": "a652ff630a077fda5aacfe74525f9b6dd7a57604",
+        "workflow_sha256": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac"
+      },
+      "cleanup": {
+        "container_removed": true,
+        "residue": false,
+        "status": "clean"
+      },
+      "environment_id": "93af029a29c38238fc9d1132e76cb23b",
+      "execution": {
+        "exit_code": 0,
+        "status": "succeeded"
+      },
+      "job_id": "fixed-76961420aaeb",
+      "logs": "{\"denial_targets\": [{\"denied\": true, \"name\": \"platform_database\", \"reason\": \"ENETUNREACH\"}, {\"denied\": true, \"name\": \"platform_admin\", \"reason\": \"ENETUNREACH\"}, {\"denied\": true, \"name\": \"instance_metadata\", \"reason\": \"ENETUNREACH\"}, {\"denied\": true, \"name\": \"non_allowlisted_network\", \"reason\": \"ENETUNREACH\"}], \"environment_key_names\": [\"GPG_KEY\", \"HOME\", \"HOSTNAME\", \"LANG\", \"PATH\", \"PYTHON_SHA256\", \"PYTHON_VERSION\", \"TB04_DENY_TARGETS_JSON\", \"TB04_MARKER\"], \"forbidden_paths_present\": {\"/etc/gitea\": false, \"/host\": false, \"/opt/luojia/b04-platform/.local\": false, \"/root/.ssh\": false, \"/run/docker.sock\": false, \"/run/luojia-b04/docker.sock\": false, \"/var/lib/docker\": false, \"/var/lib/gitea\": false, \"/var/lib/luojia-b04\": false, \"/var/lib/luojia-b04-controller\": false, \"/var/lib/postgresql\": false, \"/var/run/docker.sock\": false}, \"identity\": {\"gid\": 65532, \"uid\": 65532}, \"job_filesystem_bytes\": 134217728, \"limits_observed\": {\"cpu_period_v1\": \"100000\", \"cpu_quota_v1\": \"50000\", \"memory_v1\": \"268435456\", \"pids_v1\": \"64\"}, \"marker\": {\"existed_before\": false, \"written_and_read_back\": true}, \"non_loopback_route_present\": false, \"ok\": true, \"version\": \"tb04-probe-v1\"}\n",
+      "policy_status": "pass",
+      "report": {
+        "denial_targets": [
+          {
+            "denied": true,
+            "name": "platform_database",
+            "reason": "ENETUNREACH"
+          },
+          {
+            "denied": true,
+            "name": "platform_admin",
+            "reason": "ENETUNREACH"
+          },
+          {
+            "denied": true,
+            "name": "instance_metadata",
+            "reason": "ENETUNREACH"
+          },
+          {
+            "denied": true,
+            "name": "non_allowlisted_network",
+            "reason": "ENETUNREACH"
+          }
+        ],
+        "environment_key_names": [
+          "GPG_KEY",
+          "HOME",
+          "HOSTNAME",
+          "LANG",
+          "PATH",
+          "PYTHON_SHA256",
+          "PYTHON_VERSION",
+          "TB04_DENY_TARGETS_JSON",
+          "TB04_MARKER"
+        ],
+        "forbidden_paths_present": {
+          "/etc/gitea": false,
+          "/host": false,
+          "/opt/luojia/b04-platform/.local": false,
+          "/root/.ssh": false,
+          "/run/docker.sock": false,
+          "/run/luojia-b04/docker.sock": false,
+          "/var/lib/docker": false,
+          "/var/lib/gitea": false,
+          "/var/lib/luojia-b04": false,
+          "/var/lib/luojia-b04-controller": false,
+          "/var/lib/postgresql": false,
+          "/var/run/docker.sock": false
+        },
+        "identity": {
+          "gid": 65532,
+          "uid": 65532
+        },
+        "job_filesystem_bytes": 134217728,
+        "limits_observed": {
+          "cpu_period_v1": "100000",
+          "cpu_quota_v1": "50000",
+          "memory_v1": "268435456",
+          "pids_v1": "64"
+        },
+        "marker": {
+          "existed_before": false,
+          "written_and_read_back": true
+        },
+        "non_loopback_route_present": false,
+        "ok": true,
+        "version": "tb04-probe-v1"
+      }
+    },
+    {
+      "admission": {
+        "admission_policy_sha256": "1617f4fd24b00beeadae546db92c7ee03b8b54fa886904d1e802fe1ad985d02d",
+        "admitted": true,
+        "config_sha256": {
+          "Dockerfile.probe": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
+          "base-image.lock.json": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+          "isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9"
+        },
+        "human_D_approval": false,
+        "repository_url": "https://github.com/herspacefly/LuoJiaKaiYuan",
+        "scope": "T-B04 fixed harmless probe only",
+        "source_commit": "a652ff630a077fda5aacfe74525f9b6dd7a57604",
+        "workflow_sha256": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac"
+      },
+      "cleanup": {
+        "container_removed": true,
+        "residue": false,
+        "status": "clean"
+      },
+      "environment_id": "71cda678e7f7ce9bf22448671581bba4",
+      "execution": {
+        "exit_code": 0,
+        "status": "succeeded"
+      },
+      "job_id": "fixed-1c0b884178f3",
+      "logs": "{\"denial_targets\": [{\"denied\": true, \"name\": \"platform_database\", \"reason\": \"ENETUNREACH\"}, {\"denied\": true, \"name\": \"platform_admin\", \"reason\": \"ENETUNREACH\"}, {\"denied\": true, \"name\": \"instance_metadata\", \"reason\": \"ENETUNREACH\"}, {\"denied\": true, \"name\": \"non_allowlisted_network\", \"reason\": \"ENETUNREACH\"}], \"environment_key_names\": [\"GPG_KEY\", \"HOME\", \"HOSTNAME\", \"LANG\", \"PATH\", \"PYTHON_SHA256\", \"PYTHON_VERSION\", \"TB04_DENY_TARGETS_JSON\", \"TB04_MARKER\"], \"forbidden_paths_present\": {\"/etc/gitea\": false, \"/host\": false, \"/opt/luojia/b04-platform/.local\": false, \"/root/.ssh\": false, \"/run/docker.sock\": false, \"/run/luojia-b04/docker.sock\": false, \"/var/lib/docker\": false, \"/var/lib/gitea\": false, \"/var/lib/luojia-b04\": false, \"/var/lib/luojia-b04-controller\": false, \"/var/lib/postgresql\": false, \"/var/run/docker.sock\": false}, \"identity\": {\"gid\": 65532, \"uid\": 65532}, \"job_filesystem_bytes\": 134217728, \"limits_observed\": {\"cpu_period_v1\": \"100000\", \"cpu_quota_v1\": \"50000\", \"memory_v1\": \"268435456\", \"pids_v1\": \"64\"}, \"marker\": {\"existed_before\": false, \"written_and_read_back\": true}, \"non_loopback_route_present\": false, \"ok\": true, \"version\": \"tb04-probe-v1\"}\n",
+      "policy_status": "pass",
+      "report": {
+        "denial_targets": [
+          {
+            "denied": true,
+            "name": "platform_database",
+            "reason": "ENETUNREACH"
+          },
+          {
+            "denied": true,
+            "name": "platform_admin",
+            "reason": "ENETUNREACH"
+          },
+          {
+            "denied": true,
+            "name": "instance_metadata",
+            "reason": "ENETUNREACH"
+          },
+          {
+            "denied": true,
+            "name": "non_allowlisted_network",
+            "reason": "ENETUNREACH"
+          }
+        ],
+        "environment_key_names": [
+          "GPG_KEY",
+          "HOME",
+          "HOSTNAME",
+          "LANG",
+          "PATH",
+          "PYTHON_SHA256",
+          "PYTHON_VERSION",
+          "TB04_DENY_TARGETS_JSON",
+          "TB04_MARKER"
+        ],
+        "forbidden_paths_present": {
+          "/etc/gitea": false,
+          "/host": false,
+          "/opt/luojia/b04-platform/.local": false,
+          "/root/.ssh": false,
+          "/run/docker.sock": false,
+          "/run/luojia-b04/docker.sock": false,
+          "/var/lib/docker": false,
+          "/var/lib/gitea": false,
+          "/var/lib/luojia-b04": false,
+          "/var/lib/luojia-b04-controller": false,
+          "/var/lib/postgresql": false,
+          "/var/run/docker.sock": false
+        },
+        "identity": {
+          "gid": 65532,
+          "uid": 65532
+        },
+        "job_filesystem_bytes": 134217728,
+        "limits_observed": {
+          "cpu_period_v1": "100000",
+          "cpu_quota_v1": "50000",
+          "memory_v1": "268435456",
+          "pids_v1": "64"
+        },
+        "marker": {
+          "existed_before": false,
+          "written_and_read_back": true
+        },
+        "non_loopback_route_present": false,
+        "ok": true,
+        "version": "tb04-probe-v1"
+      }
+    },
+    {
+      "admission": {
+        "admission_policy_sha256": "1617f4fd24b00beeadae546db92c7ee03b8b54fa886904d1e802fe1ad985d02d",
+        "admitted": true,
+        "config_sha256": {
+          "Dockerfile.probe": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
+          "base-image.lock.json": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+          "isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9"
+        },
+        "human_D_approval": false,
+        "repository_url": "https://github.com/herspacefly/LuoJiaKaiYuan",
+        "scope": "T-B04 fixed harmless probe only",
+        "source_commit": "a652ff630a077fda5aacfe74525f9b6dd7a57604",
+        "workflow_sha256": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac"
+      },
+      "cleanup": {
+        "container_removed": true,
+        "residue": false,
+        "status": "clean"
+      },
+      "environment_id": "92c6699ff3cb816a9175f9e9556c5bd8",
+      "execution": {
+        "exit_code": 0,
+        "status": "succeeded"
+      },
+      "job_id": "fixed-2e8a242e707d",
+      "logs": "{\"checks\": {\"cpu\": {\"cpu_milliseconds\": 1001, \"cpu_to_wall_ratio_milli\": 500, \"enforced\": true, \"expected_cpus\": 0.5, \"wall_milliseconds\": 2000, \"work_checksum\": 861115319}, \"disk\": {\"bytes_before_refusal\": 8388608, \"enforced\": true, \"expected_bytes\": 8388608, \"file_removed\": true, \"filesystem_bytes\": 8388608, \"refusal\": \"ENOSPC\"}, \"memory\": {\"child_exit_code\": -9, \"enforced\": true, \"expected_bytes\": 134217728, \"requested_bytes\": 268435456}, \"pids\": {\"children_reaped\": true, \"enforced\": true, \"expected_pids\": 32, \"refusal\": \"EAGAIN\", \"requested\": 64, \"spawned_before_refusal\": 30}}, \"identity\": {\"gid\": 65532, \"uid\": 65532}, \"limits_observed\": {\"cpu_period_v1\": \"100000\", \"cpu_quota_v1\": \"50000\", \"memory_v1\": \"134217728\", \"pids_v1\": \"32\"}, \"ok\": true, \"version\": \"tb04-resource-probe-v1\"}\n",
+      "policy_status": "pass",
+      "report": {
+        "checks": {
+          "cpu": {
+            "cpu_milliseconds": 1001,
+            "cpu_to_wall_ratio_milli": 500,
+            "enforced": true,
+            "expected_cpus": 0.5,
+            "wall_milliseconds": 2000,
+            "work_checksum": 861115319
+          },
+          "disk": {
+            "bytes_before_refusal": 8388608,
+            "enforced": true,
+            "expected_bytes": 8388608,
+            "file_removed": true,
+            "filesystem_bytes": 8388608,
+            "refusal": "ENOSPC"
+          },
+          "memory": {
+            "child_exit_code": -9,
+            "enforced": true,
+            "expected_bytes": 134217728,
+            "requested_bytes": 268435456
+          },
+          "pids": {
+            "children_reaped": true,
+            "enforced": true,
+            "expected_pids": 32,
+            "refusal": "EAGAIN",
+            "requested": 64,
+            "spawned_before_refusal": 30
+          }
+        },
+        "identity": {
+          "gid": 65532,
+          "uid": 65532
+        },
+        "limits_observed": {
+          "cpu_period_v1": "100000",
+          "cpu_quota_v1": "50000",
+          "memory_v1": "134217728",
+          "pids_v1": "32"
+        },
+        "ok": true,
+        "version": "tb04-resource-probe-v1"
+      }
+    },
+    {
+      "admission": {
+        "admission_policy_sha256": "1617f4fd24b00beeadae546db92c7ee03b8b54fa886904d1e802fe1ad985d02d",
+        "admitted": true,
+        "config_sha256": {
+          "Dockerfile.probe": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
+          "base-image.lock.json": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+          "isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9"
+        },
+        "human_D_approval": false,
+        "repository_url": "https://github.com/herspacefly/LuoJiaKaiYuan",
+        "scope": "T-B04 fixed harmless probe only",
+        "source_commit": "a652ff630a077fda5aacfe74525f9b6dd7a57604",
+        "workflow_sha256": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac"
+      },
+      "cleanup": {
+        "container_removed": true,
+        "residue": false,
+        "status": "clean"
+      },
+      "environment_id": "ee048ea7bd79cf35b3cd1bdf2790e4c4",
+      "execution": {
+        "status": "timed_out"
+      },
+      "job_id": "fixed-215ecbd9c15f",
+      "logs": "",
+      "policy_status": "deny"
+    },
+    {
+      "admission": {
+        "admission_policy_sha256": "1617f4fd24b00beeadae546db92c7ee03b8b54fa886904d1e802fe1ad985d02d",
+        "admitted": true,
+        "config_sha256": {
+          "Dockerfile.probe": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
+          "base-image.lock.json": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+          "isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9"
+        },
+        "human_D_approval": false,
+        "repository_url": "https://github.com/herspacefly/LuoJiaKaiYuan",
+        "scope": "T-B04 fixed harmless probe only",
+        "source_commit": "a652ff630a077fda5aacfe74525f9b6dd7a57604",
+        "workflow_sha256": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac"
+      },
+      "cleanup": {
+        "container_removed": true,
+        "residue": false,
+        "status": "clean"
+      },
+      "environment_id": "965452382061b212f577957f1612f874",
+      "execution": {
+        "status": "cancelled"
+      },
+      "job_id": "fixed-82f4a6945949",
+      "logs": "",
+      "policy_status": "deny"
+    }
+  ],
+  "scope": "Fixed harmless probe only; no B05 workflow or uploaded code executed",
+  "source_commit": "a652ff630a077fda5aacfe74525f9b6dd7a57604",
+  "version": "b04-cohost-dynamic-v2"
+}

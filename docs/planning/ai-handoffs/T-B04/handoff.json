@@ -2,99 +2,92 @@
   "task_id": "T-B04",
   "stage": "W2",
   "branch": "codex/T-B04-qwqwq397-execution-isolation",
-  "base_commit": "51aaebbac5473f98650b66b969a14dbbdc0e7c6d",
-  "source_commit": "a0b3004f9fac6a42f968321ac49ddfe49d10a028",
-  "pr_url": null,
-  "pr_mode": "none",
-  "status": "in_progress",
+  "base_commit": "b300773bcb867890235962c9e15748daa0c4bd63",
+  "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/18",
+  "pr_mode": "review",
+  "status": "done",
   "artifacts": [
     {
-      "path": "infra/runner/isolation-policy.json",
-      "purpose": "专用节点、容器、网络、资源、凭据与销毁不变量",
-      "version": "tb04-isolation-v1"
+      "path": "infra/runner/lifecycle.py",
+      "purpose": "专用运行时生命周期、严格准入、限额、取消/超时、失败暂停及精确回收",
+      "version": "tb04-shared-demo-v2"
     },
     {
-      "path": "infra/runner/manage.py",
-      "purpose": "失败关闭的静态检查、摘要锁定构建、临时 canary、隔离/资源/超时 suite 和精确清理控制器",
-      "version": "tb04-isolation-v1"
+      "path": "infra/runner/admission.py",
+      "purpose": "固定仓库/提交/探针/配置外置许可清单",
+      "version": "tb04-shared-demo-v2"
     },
     {
-      "path": "infra/runner/probe.py",
-      "purpose": "不含仓库代码的网络、挂载、身份、实际资源超限与残留受审探针",
-      "version": "tb04-probe-v1"
+      "path": "infra/runner/runtime",
+      "purpose": "私有Docker/containerd、资源池、有界文件系统与自动回收单元",
+      "version": "tb04-shared-demo-v2"
     },
     {
-      "path": "infra/runner/node_preflight.py",
-      "purpose": "专用 ECS 的只读容量、Docker、安全选项和监听预检",
-      "version": "tb04-node-preflight-v1"
+      "path": "infra/runner/demo.py",
+      "purpose": "锁定镜像准备与共机固定探针",
+      "version": "tb04-shared-demo-v2"
     },
     {
-      "path": "infra/runner/base-image.lock.json",
-      "purpose": "Docker Hub 官方 Python 基础镜像的 linux/amd64 平台摘要锁",
-      "version": "sha256:a61cbd76a882645de7f91423329fe43a67eed60d7da24f9e5331414bb3618b20"
+      "path": "infra/runner/restart_probe.py",
+      "purpose": "受控控制器中断与专用daemon自动回收验证",
+      "version": "tb04-shared-demo-v2"
+    },
+    {
+      "path": "infra/runner/README.md",
+      "purpose": "本轮部署、复验与维护接口",
+      "version": "tb04-shared-demo-v2"
     },
     {
       "path": "infra/scanner/isolation-profile.json",
-      "purpose": "后续扫描器不可执行的隔离边界契约",
-      "version": "tb04-scanner-boundary-v1"
+      "purpose": "后续扫描不可执行边界约定",
+      "version": "tb04-shared-demo-v2"
     },
     {
-      "path": "docs/acceptance/evidence/T-B04/README.md",
-      "purpose": "本地与真实动态证据索引、脱敏范围和独立评审边界",
-      "version": "tb04-evidence-v1"
+      "path": "docs/acceptance/evidence/T-B04/shared-demo/cohost-suite.json",
+      "purpose": "最终共机动态原始结果",
+      "version": "tb04-shared-demo-v2"
     },
     {
-      "path": "docs/acceptance/evidence/T-B04/stage4-deployment.json",
-      "purpose": "官方摘要、ECS 制品完整性、正式文件和可删除 AppleDouble 辅助文件记录",
-      "version": "tb04-stage4-deployment-v1"
+      "path": "docs/acceptance/evidence/T-B04/shared-demo/restart.json",
+      "purpose": "自动启动回收原始结果",
+      "version": "tb04-shared-demo-v2"
     },
     {
-      "path": "docs/acceptance/evidence/T-B04/deployment-manifest.json",
-      "purpose": "固定源码提交的八文件干净部署包、逐文件 SHA-256 与目标权限清单",
-      "version": "tb04-deployment-manifest-v1"
+      "path": "docs/acceptance/evidence/T-B04/shared-demo/after.json",
+      "purpose": "28文件摘要、进程/namespace/资源/健康与事后残留",
+      "version": "tb04-shared-demo-v2"
     },
     {
-      "path": "docs/acceptance/evidence/T-B04/node-preflight-before.json",
-      "purpose": "最新版八文件安装后的真实专用 ECS 只读节点预检",
-      "version": "tb04-node-preflight-evidence-v1"
+      "path": "docs/acceptance/evidence/T-B04/shared-demo/review.md",
+      "purpose": "真实非作者代码与材料复核",
+      "version": "tb04-shared-demo-v2"
     },
     {
-      "path": "docs/acceptance/evidence/T-B04/image-build.json",
-      "purpose": "锁定基础摘要和最终探针不可变 image ID、安全标签、身份、入口与文件权限构建证据",
-      "version": "tb04-image-build-evidence-v1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-B04/dynamic-probe.json",
-      "purpose": "专用 ECS 四类拒绝、两轮销毁、实际资源限制与墙钟超时动态证据",
-      "version": "tb04-dynamic-evidence-v1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-B04/runtime-revalidation.json",
-      "purpose": "Docker 29.9.3 与授权宿主工具变更后的完整动态套件、正式制品哈希和事后预检复验证据",
-      "version": "tb04-runtime-revalidation-v1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-B04/failure-closed.json",
-      "purpose": "缺失拒绝类别、可变镜像与凭据环境注入的失败关闭反例",
-      "version": "tb04-failure-closed-evidence-v1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-B04/node-preflight-after.json",
-      "purpose": "动态 suite 后零容器、零临时监听和专用节点状态复验",
-      "version": "tb04-node-preflight-evidence-v1"
+      "path": "docs/acceptance/evidence/T-B04/shared-demo/task-history.bundle",
+      "purpose": "PR16旧源码与PR18任务历史可恢复归档",
+      "version": "tb04-shared-demo-v2"
     }
   ],
   "dependencies": [
     {
       "task_id": "T-A05",
-      "used_for": ["develop", "accept"],
+      "used_for": [
+        "develop",
+        "integrate",
+        "accept"
+      ],
       "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
       "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
       "satisfied": true
     },
     {
       "task_id": "T-B02",
-      "used_for": ["integrate", "accept"],
+      "used_for": [
+        "develop",
+        "integrate",
+        "accept"
+      ],
       "source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
       "record_path": "docs/planning/ai-handoffs/T-B02/handoff.json",
       "satisfied": true
@@ -103,105 +96,97 @@
   "readiness": {
     "implementation_ready": true,
     "integration_ready": true,
-    "acceptance_ready": false
+    "acceptance_ready": true
   },
   "checks": [
     {
-      "kind": "unit",
+      "kind": "protocol_double",
       "command_or_step": "python3 -m unittest discover -s infra/runner/tests -p 'test_*.py' -v",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-B04/local-checks.json"
+      "evidence_path": "docs/acceptance/evidence/T-B04/shared-demo/local-checks.json"
     },
     {
       "kind": "document",
-      "command_or_step": "python3 infra/runner/manage.py check --require-resolved-image; 36 unit tests; py_compile; json.tool",
+      "command_or_step": "manage.py check --require-resolved-image; py_compile; source/config hash and handoff Schema",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-B04/local-checks.json"
+      "evidence_path": "docs/acceptance/evidence/T-B04/shared-demo/document-checks.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "setup_runtime.py; private containerd/Docker API identity, named systemd units and loop backing verification",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/shared-demo/after.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "demo.py suite --report /opt/luojia/b04-demo/cohost-suite.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/shared-demo/cohost-suite.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "restart_probe.py --report /opt/luojia/b04-demo/restart.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/shared-demo/restart.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "collect_final.py deployed admission refusals; no job created",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/shared-demo/failure-closed.json"
     },
     {
       "kind": "document",
-      "command_or_step": "Draft202012Validator(handoff.schema.json).validate(T-B04/handoff.json)",
+      "command_or_step": "non-author AI source and evidence audit; no human D signature asserted",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-B04/local-checks.json"
-    },
-    {
-      "kind": "deployment",
-      "command_or_step": "fixed-source git archive; local/ECS archive and eight-file SHA-256 comparison; root-owned install; node_preflight.py",
-      "exit_code": 0,
-      "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-B04/node-preflight-before.json"
-    },
-    {
-      "kind": "real_integration",
-      "command_or_step": "dedicated ECS reviewed dynamic suite: control-plane canaries, four denials, actual resource limits, timeout and two-run cleanup",
-      "exit_code": 0,
-      "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-B04/dynamic-probe.json"
-    },
-    {
-      "kind": "real_integration",
-      "command_or_step": "repeat the complete reviewed suite and postflight after Docker changed to 29.9.3 and authorized host tooling was installed",
-      "exit_code": 0,
-      "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-B04/runtime-revalidation.json"
-    },
-    {
-      "kind": "deployment",
-      "command_or_step": "manage.py build-probe; inspect immutable image ID, digest, labels, platform, user and entrypoint",
-      "exit_code": 0,
-      "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-B04/image-build.json"
-    },
-    {
-      "kind": "real_integration",
-      "command_or_step": "dedicated ECS fail-closed counterexamples and post-suite node preflight",
-      "exit_code": 0,
-      "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-B04/failure-closed.json"
+      "evidence_path": "docs/acceptance/evidence/T-B04/shared-demo/review.md"
     }
   ],
   "reviews": [
     {
-      "reviewer": "D 具名独立评审",
-      "role": "AC-ISO 基础配置与动态证据复核",
-      "source_commit": null,
-      "record": "docs/acceptance/evidence/T-B04/d-review-plan.md",
-      "decision": "pending"
-    }
-  ],
-  "blockers": [
-    {
-      "scope": "accept",
-      "reason": "D 独立复核未执行",
-      "owner": "D",
-      "unblock_action": "按 d-review-plan.md 复核固定 source commit 与动态证据",
-      "independent_work": "B 先完成动态证据"
+      "reviewer": "非作者AI requirements_audit",
+      "role": "执行隔离/平台与最终材料技术复核；非D人类签署",
+      "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+      "record": "docs/acceptance/evidence/T-B04/shared-demo/review.md",
+      "decision": "approved"
     },
     {
-      "scope": "remote",
-      "reason": "任务分支已推送，但当前电脑没有 gh/hub、GitHub API Token 或 HTTPS 凭据，且不获准操控浏览器，AI 无法创建 PR",
-      "owner": "周子哲",
-      "unblock_action": "从已推任务分支创建以 ZhiXieYunShu(Zhang) 为 base 的普通待评审 PR，并保持未合并等待 D 复核",
-      "independent_work": "D 可先按固定 source commit、远端任务分支和 T-B04 证据执行审查"
+      "reviewer": "非作者AI cohost_platform",
+      "role": "准入代码与当前实物绑定独立复核；非D人类签署",
+      "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+      "record": "docs/acceptance/evidence/T-B04/shared-demo/review.md",
+      "decision": "approved"
     }
   ],
+  "blockers": [],
   "collaboration": [
     {
-      "paths": ["infra/scanner/isolation-profile.json", "docs/acceptance/evidence/T-B04/d-review-plan.md"],
-      "reason_and_interface_impact": "B 仅定义执行边界和待 D 复核方案；不实现扫描器、报告 Schema 或 D 测试",
-      "maintainer": "B 维护隔离配置，D 维护扫描与专项测试",
-      "implementer": "B 角色 AI",
-      "reviewer": "D（待执行）",
-      "authorization_record": "T-B04 用户指令的 infra/scanner 与 D 评审方案范围"
+      "paths": [
+        "README.md",
+        "docs/planning/backlog.md",
+        "docs/planning/task-execution.md",
+        "docs/planning/ai-prompts/README.md",
+        "docs/architecture/system.md",
+        "docs/acceptance/criteria.md"
+      ],
+      "reason_and_interface_impact": "仅同步B04受限演示路线与真实完成状态；不改其他任务实现、接口或必需安全门禁",
+      "maintainer": "A协调公共资料，B维护平台，D维护证据",
+      "implementer": "当前B角色AI",
+      "reviewer": "非作者AI技术复核，公共文档范围另经requirements_audit核对",
+      "authorization_record": "docs/acceptance/evidence/T-B04/shared-demo/user-authorization.md"
     }
   ],
   "next": [
-    "受审文件已部署到 /opt/luojia/runner；8 个 ._* AppleDouble 文件可安全删除但按用户指示暂时保留，不执行也不计入正式制品。",
-    "打开 GitHub 新建 PR 页面，以 codex/T-B04-qwqwq397-execution-isolation 为 head、ZhiXieYunShu(Zhang) 为 base 创建普通待评审 PR；D 批准前不要合并。",
-    "D 以 source commit a0b3004f9fac6a42f968321ac49ddfe49d10a028、不可变镜像 ID、原始动态证据和 Docker 29.9.3 复验证据执行独立复核并记录决定。",
-    "独立复核前不启动 B05、扫描器、CI 或任意仓库/用户代码；测试节点更换或重新置备后重跑预检和动态 suite。"
+    "B04仅单服务器固定无害探针范围Done；B05由该任务AI接续原生Actions/Runner及受审工作流，不由B04启动。",
+    "B05/C/D从infra/runner/README.md、当前source SHA和shared-demo原始结果对接，job不得持有runtime socket/平台凭据或直接回写可信状态。",
+    "实际演示平台project=luojia-b02-28e4378a，HTTPS仅服务器127.0.0.1:8443；CA和身份注入位置见平台receipt，不向成员外发管理员凭据，也不把各电脑localhost当同一实例。",
+    "PR16旧KVM路线由新版替代；当前源码/正式证据/平台卷凭据与专用运行时保留，授权合并及精确清理结果由closeout记录关联。"
   ]
 }
