@@ -1,0 +1,63 @@
+{
+  "pr18_merge": "80970084118130150f50580d9293869d29450960",
+  "pr18_head": "1e62a45a76311ca571d41dce85601f89ef421da1",
+  "pr16_closed_superseded": true,
+  "remote_deleted": {
+    "codex/T-B04-qwqwq397-execution-isolation": "1e62a45a76311ca571d41dce85601f89ef421da1",
+    "codex/T-B04-qwqwq397-isolated-execution": "1b4a39a9c00c569107f5974f15577afd893bb0e3"
+  },
+  "local_deleted": [
+    "codex/T-B04-qwqwq397-execution-isolation"
+  ],
+  "tracking_deleted": [
+    {
+      "ref": "refs/remotes/origin/codex/T-B04-qwqwq397-execution-isolation",
+      "sha": "48dcb2d3c7b0f88ea70aa8ef48ff1670fae06f85"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/T-B04-qwqwq397-isolated-execution",
+      "sha": "1b4a39a9c00c569107f5974f15577afd893bb0e3"
+    },
+    {
+      "ref": "refs/remotes/origin/pr-16",
+      "sha": "1b4a39a9c00c569107f5974f15577afd893bb0e3"
+    },
+    {
+      "ref": "refs/remotes/origin/pr-18",
+      "sha": "48dcb2d3c7b0f88ea70aa8ef48ff1670fae06f85"
+    }
+  ],
+  "tree_equal_before_deletion": true,
+  "squash_history_recovery": "task-history.bundle plus GitHub pull refs",
+  "preserved": [
+    "default branch",
+    "MVP",
+    "C07 and unrelated refs",
+    "current code/evidence/runtime/platform data"
+  ],
+  "server_cleanup": "server-cleanup.json",
+  "server_directories_deleted": 9,
+  "server_platform_healthy_after_cleanup": true,
+  "local_temporary_removed": [
+    "/tmp/luojia-b04-runtime-20261112.tar.gz",
+    "/tmp/luojia-b04-application-20261112.tar.gz",
+    "/tmp/luojia-b04-application2-20261112.tar.gz",
+    "/tmp/luojia-b04-final-source-bf9c0c9.tar.gz",
+    "/tmp/luojia-b04-source-de109b4.tar.gz",
+    "/tmp/luojia-b04-reviewed-source-v3.tar.gz",
+    "/tmp/luojia-b04-private-containerd-20261113.tar.gz",
+    "/tmp/luojia-b04-effective-runtime-20261113.tar.gz",
+    "/tmp/luojia-b04-initial-receipts-20261112.tar.gz",
+    "/tmp/luojia-b04-final-evidence-20261113.tar.gz",
+    "/tmp/luojia-b04-unit-20261112.txt",
+    "/tmp/luojia-b04-unit-20261113.txt",
+    "/tmp/luojia-b04-doc-check-20261113.json",
+    "/tmp/luojia-b04-doc-check-final-20261113.json",
+    "/tmp/luojia-b04-server-cleanup-20261113.json",
+    "infra/runner/__pycache__",
+    "infra/runner/tests/__pycache__",
+    "docs/acceptance/evidence/T-B04/shared-demo/__pycache__"
+  ],
+  "current_branch": "ZhiXieYunShu(Zhang)",
+  "worktree_count": 1
+}

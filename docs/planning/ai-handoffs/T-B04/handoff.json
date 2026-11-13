@@ -67,6 +67,11 @@
       "path": "docs/acceptance/evidence/T-B04/shared-demo/task-history.bundle",
       "purpose": "PR16旧源码与PR18任务历史可恢复归档",
       "version": "tb04-shared-demo-v2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/shared-demo/closeout.json",
+      "purpose": "真实合并、替代关闭与精确清理结果",
+      "version": "tb04-shared-demo-v2"
     }
   ],
   "dependencies": [
@@ -184,7 +189,7 @@
     }
   ],
   "next": [
-    "B04仅单服务器固定无害探针范围Done；B05由该任务AI接续原生Actions/Runner及受审工作流，不由B04启动。",
+    "PR #18 已合入80970084118130150f50580d9293869d29450960，PR #16 被新版替代关闭；branch字段为历史来源且任务分支已清理。B04仅本轮固定无害基础Done，B05由其任务AI另行接续。",
     "B05/C/D从infra/runner/README.md、当前source SHA和shared-demo原始结果对接，job不得持有runtime socket/平台凭据或直接回写可信状态。",
     "实际演示平台project=luojia-b02-28e4378a，HTTPS仅服务器127.0.0.1:8443；CA和身份注入位置见平台receipt，不向成员外发管理员凭据，也不把各电脑localhost当同一实例。",
     "PR16旧KVM路线由新版替代；当前源码/正式证据/平台卷凭据与专用运行时保留，授权合并及精确清理结果由closeout记录关联。"

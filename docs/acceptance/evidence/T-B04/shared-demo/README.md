@@ -18,4 +18,4 @@
 
 作业始终无网络、宿主挂载/socket 和平台凭据；必要 Gitea 健康路径在作业外核验。源码/配置变化须重新审查准入，未知提交、fork 或缺证据拒绝。执行、清理和策略状态分开，清理失败不放行。
 
-复跑入口见 [runner 手册](../../../../../infra/runner/README.md)。`collect_final.py` 为本次实际事后采集与准入拒绝检查脚本；`migrate-containerd.py` 是已执行的一次性兼容迁移审计记录，受旧单位摘要保护，不是重复运行入口。最终合并和清理结果另见 closeout 记录；保留正式证据、历史恢复归档和运行数据。
+复跑入口见 [runner 手册](../../../../../infra/runner/README.md)。`collect_final.py` 为本次实际事后采集与准入拒绝检查脚本；`migrate-containerd.py` 是已执行的一次性兼容迁移审计记录，受旧单位摘要保护，不是重复运行入口。最终合并和清理结果见 [closeout.json](closeout.json) 及 [服务器清理收据](server-cleanup.json)；保留正式证据、历史恢复归档和运行数据。

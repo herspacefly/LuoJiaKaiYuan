@@ -2,7 +2,7 @@
   "result": "PASS",
   "tasks": 37,
   "matrix": 123,
-  "relative_file_links": 1228,
+  "relative_file_links": 1231,
   "security_mappings": 24,
   "person_days": {
     "A": 6.5,
@@ -16,12 +16,7 @@
   },
   "negative_cases_rejected": 4,
   "limitations": "File targets only; anchors/rendering/UI and runtime behavior are not verified.",
-  "handoff_schema": "PASS",
   "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
-  "commands": [
-    "python3 docs/acceptance/evidence/T-A05/check.py",
-    "Draft202012Validator(handoff.schema.json).validate(T-B04/handoff.json)",
-    "git diff --check",
-    "git bundle verify task-history.bundle"
-  ]
+  "handoff_schema": "PASS",
+  "phase": "post_merge_closeout"
 }
