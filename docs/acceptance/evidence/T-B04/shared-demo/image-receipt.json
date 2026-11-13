@@ -1,0 +1,9 @@
+{
+  "base_content_id": "sha256:4076016aea5420e5c87eb52280edfc527ace1ce31dc1c9288b1cc4ef9a0e8905",
+  "base_image": "docker.io/library/python@sha256:a61cbd76a882645de7f91423329fe43a67eed60d7da24f9e5331414bb3618b20",
+  "daemon_id": "8c298ed1-2c1c-4681-80df-0564c5a3e3ad",
+  "image_id": "sha256:6886aa3c811561fd0825d40aa21139daf91cf4c28178206da7ffdf6150eb06a4",
+  "policy_sha256": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+  "prepared": true,
+  "probe_sha256": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac"
+}

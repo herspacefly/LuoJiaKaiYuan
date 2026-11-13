@@ -1,0 +1,22 @@
+[Unit]
+Description=LuoJia B04 private containerd
+After=local-fs.target
+RequiresMountsFor=/var/lib/luojia-b04
+ConditionPathIsMountPoint=/var/lib/luojia-b04
+
+[Service]
+Type=notify
+RuntimeDirectory=luojia-b04
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+ExecStart=/usr/bin/containerd --config /opt/luojia/b04-demo/infra/runner/runtime/containerd.toml
+Slice=luojia-b04.slice
+Delegate=yes
+KillMode=process
+TimeoutStartSec=30
+TimeoutStopSec=30
+Restart=no
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

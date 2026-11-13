@@ -1,0 +1,45 @@
+{
+  "version": "tb04-image-build-evidence-v1",
+  "recorded_at": "2026-11-11T16:30:45+08:00",
+  "source_commit": "a0b3004f9fac6a42f968321ac49ddfe49d10a028",
+  "environment": "dedicated Alibaba Cloud Linux test ECS; hostname and network addresses redacted",
+  "commands": [
+    "python3 /opt/luojia/runner/manage.py check --require-resolved-image",
+    "python3 /opt/luojia/runner/manage.py build-probe",
+    "docker image inspect <immutable-image-id>",
+    "docker run --rm --network=none --entrypoint stat <immutable-image-id> -c '%u:%g %a' /opt/luojia/probe.py"
+  ],
+  "exit_code": 0,
+  "result": "PASS",
+  "base_image": {
+    "reference": "docker.io/library/python@sha256:a61cbd76a882645de7f91423329fe43a67eed60d7da24f9e5331414bb3618b20",
+    "local_image_id": "sha256:4076016aea5420e5c87eb52280edfc527ace1ce31dc1c9288b1cc4ef9a0e8905",
+    "repo_digests": [
+      "python@sha256:a61cbd76a882645de7f91423329fe43a67eed60d7da24f9e5331414bb3618b20"
+    ],
+    "platform": "linux/amd64",
+    "registry_route_boundary": "The daemon has multiple preconfigured Registry Mirrors. The requested and inspected content digest matches the official Docker Hub platform digest, but direct Docker Hub transport was not independently proven."
+  },
+  "probe_image": {
+    "tag": "luojia/tb04-reviewed-probe:local",
+    "immutable_image_id": "sha256:e2159ce0fdaacac78a9255e126d27e70cd10b74d34391d2ad610f3a82f9e0bce",
+    "platform": "linux/amd64",
+    "user": "65532:65532",
+    "entrypoint": [
+      "python3",
+      "/opt/luojia/probe.py"
+    ],
+    "labels": {
+      "org.luojia.policy-sha256": "6ebea2fa5fae8998d96e6937d7057d78073d5072c0ed66987eeaabd63253e152",
+      "org.luojia.probe-sha256": "c6005f57a904ef822b3a5beb15307cf6cec215d473f2ac08eeb824c9d24ee3ee"
+    },
+    "probe_file_owner": "65532:65532",
+    "probe_file_mode": "0555"
+  },
+  "post_build": {
+    "task_owned_container_count": 0,
+    "previous_probe_images_retained": true,
+    "image_deletion_performed": false
+  },
+  "acceptance_boundary": "Digest-locked build and immutable local image identity passed, and the matching image was used by the successful dynamic suite. Direct Docker Hub transport and D independent review are not proven here."
+}

@@ -1,0 +1,26 @@
+{
+  "evidence_version": "tb04-failure-closed-evidence-v1",
+  "recorded_at": "2026-11-11T16:36:59+08:00",
+  "source_commit": "a0b3004f9fac6a42f968321ac49ddfe49d10a028",
+  "environment": "dedicated Alibaba Cloud Linux test ECS; no repository or user code executed",
+  "raw_report_sha256": "10a22328f7d9108ad2f38170bc68a1e5fdede2a0ebd6443d4815cf9b2b22e151",
+  "checks": {
+    "credential_environment_injection": {
+      "reason": "unexpected probe environment input",
+      "refused": true
+    },
+    "missing_denial_class": {
+      "exit_code": 2,
+      "reason": "REFUSED: all four reviewed denial target classes are required",
+      "refused": true
+    },
+    "mutable_image_reference": {
+      "reason": "runtime probe must use a local immutable image ID",
+      "refused": true
+    }
+  },
+  "ok": true,
+  "remaining_task_containers": 0,
+  "version": "tb04-failure-closed-v1",
+  "acceptance_boundary": "These reviewed negative inputs prove controller fail-closed behavior only; they do not replace the successful dynamic isolation suite or D independent review."
+}

@@ -2,7 +2,7 @@
 
 面向武汉大学师生的自托管代码协作平台。完整产品目标是全面复刻 GitHub 的功能，优先复用成熟组件，按可部署、可验证、可维护的阶段逐步交付。GitHub Copilot 对应能力由商业大模型 API 分阶段承接；安全防护贯穿全部阶段。
 
-**当前阶段：W1 文档已交付，T-B02 受控本机核心平台已完成。** [平台手册](infra/platform/README.md)提供真实 Compose、固定镜像、启停和接入说明；HTTPS、数据库隔离、账号会话、SSH独立实例与持久化均有实测。[B02 基线决定](docs/decisions/0003-b02-controlled-baseline.md)限定本机维护范围，未开放用户仓库写入，不代表完整产品/生产/CI/扫描通过。
+**当前阶段：W1 文档已交付，T-B02 受控本机核心平台及 T-B04 单服务器固定无害执行基础已完成。** [平台手册](infra/platform/README.md)提供真实 Compose、固定镜像、启停和接入说明；HTTPS、数据库隔离、账号会话、SSH独立实例与持久化均有实测。[B02 基线决定](docs/decisions/0003-b02-controlled-baseline.md)限定本机维护范围，未开放用户仓库写入，不代表完整产品/生产/CI/扫描通过。
 
 ## 新成员从这里开始
 
@@ -36,7 +36,7 @@
 
 - 工作目录为当前仓库根目录（`<repository-root>`）；每位成员使用独立工作副本，操作前核对 `origin` 的 fetch/push 均指向指定协作仓库。项目名称为“珞珈开源”。
 - 团队协作仓库为 [herspacefly/LuoJiaKaiYuan](https://github.com/herspacefly/LuoJiaKaiYuan)，与当前 `origin` 一致；当前默认/集成分支为 `ZhiXieYunShu(Zhang)`；`MVP` 保存历史 MVP 实现，不是默认分支且不接收当前开发提交。成员与 AI 可正常推送自己的任务分支并提交 PR，经评审后合入；纯文档检查后自动提交并正常推默认分支，其他改动走 PR；禁止强推或自动合并。当前远端分支未显示保护、规则集受套餐限制，不能将流程约定当作硬门禁，详见[协作流程](docs/governance/workflow.md)。
-- Gitea/PostgreSQL/Caddy 已按 B02 固定摘要完成受控本机验证；完整集成、AI/扫描与隔离 Runner 仍按任务推进。
+- Gitea/PostgreSQL/Caddy 已按 B02 固定摘要完成受控本机验证；B04 又完成共机专用 Docker/containerd、固定准入、网络/资源/销毁及自动回收实测与独立技术复核，见 [B04 交接](docs/planning/ai-handoffs/T-B04/handoff.json)。仅覆盖受审固定无害探针；B05、扫描、模型和完整产品分别验收。
 - 已有 `infra/platform/compose.yaml` 与维护/验收入口，按平台手册使用；用户仓库、CI、扫描和模型入口仍未开放。
 - 2026-10-31 的工具检查仅为[环境历史记录](docs/acceptance/environment-review-2026-10-31.md)；2026-11-06 B01 已完成文档设计并合入默认分支，最新工具观察与候选版本区别见[开发指南](docs/onboarding/development.md)。Docker 查询通过只证明工具连接；平台本机证据见 B02；扫描、CI、模型和空白恢复仍为 NOT_RUN。
 - 30 天优先交付核心协作与 P0 安全基线：接收前保护、基础 secret/SAST/SCA、可信合并、隔离和举报处置；AI（商业大模型 API）和自动更新 PR 为后置增强。版本能力或工时受阻则如实延期，不降低门禁；全面复刻 GitHub 是完整产品目标，不以本阶段基线替代全部目标。

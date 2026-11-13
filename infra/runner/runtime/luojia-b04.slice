@@ -1,0 +1,10 @@
+[Unit]
+Description=LuoJia B04 bounded execution pool (daemon and jobs)
+
+[Slice]
+CPUAccounting=yes
+CPUQuota=75%
+MemoryAccounting=yes
+MemoryLimit=1G
+TasksAccounting=yes
+TasksMax=256

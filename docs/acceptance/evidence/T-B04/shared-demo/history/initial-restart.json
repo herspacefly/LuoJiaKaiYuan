@@ -1,0 +1,6 @@
+{
+  "source_file": "initial-restart.log",
+  "encoding": "utf-8",
+  "sha256": "7361b74503c9dfec67431cab7c8c92616adc7f52b37cd949d508a22b0d88343e",
+  "text": "Traceback (most recent call last):\n  File \"/opt/luojia/b04-demo/infra/runner/restart_probe.py\", line 80, in <module>\n    main()\n  File \"/opt/luojia/b04-demo/infra/runner/restart_probe.py\", line 74, in main\n    result = exercise()\n             ^^^^^^^^^^\n  File \"/opt/luojia/b04-demo/infra/runner/restart_probe.py\", line 46, in exercise\n    demo.run(['systemctl', 'is-active', 'luojia-b04-recover.service'])\n  File \"/opt/luojia/b04-demo/infra/runner/demo.py\", line 31, in run\n    raise RuntimeError('trusted controller command failed: ' + args[0] + ' ' + r.stderr[-1000:])\nRuntimeError: trusted controller command failed: systemctl \n"
+}

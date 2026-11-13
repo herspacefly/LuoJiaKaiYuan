@@ -1,0 +1,28 @@
+{
+  "version": "b04-shared-local-v2",
+  "recorded_at": "2026-11-13T10:16:24.630567+08:00",
+  "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+  "commands": [
+    {
+      "command": "python3 -m unittest discover -s infra/runner/tests -p 'test_*.py' -v",
+      "exit_code": 0,
+      "tests": 118,
+      "kind": "unit_and_trusted_subprocess_double",
+      "result": "PASS",
+      "evidence": "unit-tests.txt"
+    },
+    {
+      "command": "python3 -m py_compile infra/runner/*.py",
+      "exit_code": 0,
+      "kind": "static",
+      "result": "PASS"
+    },
+    {
+      "command": "python3 infra/runner/manage.py check --require-resolved-image",
+      "exit_code": 0,
+      "kind": "static",
+      "result": "PASS"
+    }
+  ],
+  "boundary": "No real scanner, CI workflow, uploaded code or whole-host crash executed by these checks"
+}

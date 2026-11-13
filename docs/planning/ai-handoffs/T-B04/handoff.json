@@ -1,0 +1,192 @@
+{
+  "task_id": "T-B04",
+  "stage": "W2",
+  "branch": "codex/T-B04-qwqwq397-execution-isolation",
+  "base_commit": "b300773bcb867890235962c9e15748daa0c4bd63",
+  "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/18",
+  "pr_mode": "review",
+  "status": "done",
+  "artifacts": [
+    {
+      "path": "infra/runner/lifecycle.py",
+      "purpose": "专用运行时生命周期、严格准入、限额、取消/超时、失败暂停及精确回收",
+      "version": "tb04-shared-demo-v2"
+    },
+    {
+      "path": "infra/runner/admission.py",
+      "purpose": "固定仓库/提交/探针/配置外置许可清单",
+      "version": "tb04-shared-demo-v2"
+    },
+    {
+      "path": "infra/runner/runtime",
+      "purpose": "私有Docker/containerd、资源池、有界文件系统与自动回收单元",
+      "version": "tb04-shared-demo-v2"
+    },
+    {
+      "path": "infra/runner/demo.py",
+      "purpose": "锁定镜像准备与共机固定探针",
+      "version": "tb04-shared-demo-v2"
+    },
+    {
+      "path": "infra/runner/restart_probe.py",
+      "purpose": "受控控制器中断与专用daemon自动回收验证",
+      "version": "tb04-shared-demo-v2"
+    },
+    {
+      "path": "infra/runner/README.md",
+      "purpose": "本轮部署、复验与维护接口",
+      "version": "tb04-shared-demo-v2"
+    },
+    {
+      "path": "infra/scanner/isolation-profile.json",
+      "purpose": "后续扫描不可执行边界约定",
+      "version": "tb04-shared-demo-v2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/shared-demo/cohost-suite.json",
+      "purpose": "最终共机动态原始结果",
+      "version": "tb04-shared-demo-v2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/shared-demo/restart.json",
+      "purpose": "自动启动回收原始结果",
+      "version": "tb04-shared-demo-v2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/shared-demo/after.json",
+      "purpose": "28文件摘要、进程/namespace/资源/健康与事后残留",
+      "version": "tb04-shared-demo-v2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/shared-demo/review.md",
+      "purpose": "真实非作者代码与材料复核",
+      "version": "tb04-shared-demo-v2"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B04/shared-demo/task-history.bundle",
+      "purpose": "PR16旧源码与PR18任务历史可恢复归档",
+      "version": "tb04-shared-demo-v2"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop",
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B02",
+      "used_for": [
+        "develop",
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+      "record_path": "docs/planning/ai-handoffs/T-B02/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": true,
+    "acceptance_ready": true
+  },
+  "checks": [
+    {
+      "kind": "protocol_double",
+      "command_or_step": "python3 -m unittest discover -s infra/runner/tests -p 'test_*.py' -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/shared-demo/local-checks.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "manage.py check --require-resolved-image; py_compile; source/config hash and handoff Schema",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/shared-demo/document-checks.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "setup_runtime.py; private containerd/Docker API identity, named systemd units and loop backing verification",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/shared-demo/after.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "demo.py suite --report /opt/luojia/b04-demo/cohost-suite.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/shared-demo/cohost-suite.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "restart_probe.py --report /opt/luojia/b04-demo/restart.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/shared-demo/restart.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "collect_final.py deployed admission refusals; no job created",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/shared-demo/failure-closed.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "non-author AI source and evidence audit; no human D signature asserted",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B04/shared-demo/review.md"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "非作者AI requirements_audit",
+      "role": "执行隔离/平台与最终材料技术复核；非D人类签署",
+      "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+      "record": "docs/acceptance/evidence/T-B04/shared-demo/review.md",
+      "decision": "approved"
+    },
+    {
+      "reviewer": "非作者AI cohost_platform",
+      "role": "准入代码与当前实物绑定独立复核；非D人类签署",
+      "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+      "record": "docs/acceptance/evidence/T-B04/shared-demo/review.md",
+      "decision": "approved"
+    }
+  ],
+  "blockers": [],
+  "collaboration": [
+    {
+      "paths": [
+        "README.md",
+        "docs/planning/backlog.md",
+        "docs/planning/task-execution.md",
+        "docs/planning/ai-prompts/README.md",
+        "docs/architecture/system.md",
+        "docs/acceptance/criteria.md"
+      ],
+      "reason_and_interface_impact": "仅同步B04受限演示路线与真实完成状态；不改其他任务实现、接口或必需安全门禁",
+      "maintainer": "A协调公共资料，B维护平台，D维护证据",
+      "implementer": "当前B角色AI",
+      "reviewer": "非作者AI技术复核，公共文档范围另经requirements_audit核对",
+      "authorization_record": "docs/acceptance/evidence/T-B04/shared-demo/user-authorization.md"
+    }
+  ],
+  "next": [
+    "B04仅单服务器固定无害探针范围Done；B05由该任务AI接续原生Actions/Runner及受审工作流，不由B04启动。",
+    "B05/C/D从infra/runner/README.md、当前source SHA和shared-demo原始结果对接，job不得持有runtime socket/平台凭据或直接回写可信状态。",
+    "实际演示平台project=luojia-b02-28e4378a，HTTPS仅服务器127.0.0.1:8443；CA和身份注入位置见平台receipt，不向成员外发管理员凭据，也不把各电脑localhost当同一实例。",
+    "PR16旧KVM路线由新版替代；当前源码/正式证据/平台卷凭据与专用运行时保留，授权合并及精确清理结果由closeout记录关联。"
+  ]
+}

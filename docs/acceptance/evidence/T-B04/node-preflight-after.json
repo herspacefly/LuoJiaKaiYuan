@@ -1,0 +1,48 @@
+{
+  "version": "tb04-node-preflight-evidence-v1",
+  "recorded_at": "2026-11-11T16:36:59+08:00",
+  "source_commit": "a0b3004f9fac6a42f968321ac49ddfe49d10a028",
+  "environment": "dedicated Alibaba Cloud Linux test ECS; hostname and network addresses redacted",
+  "command": "python3 /opt/luojia/runner/node_preflight.py",
+  "exit_code": 0,
+  "result": "PASS",
+  "raw_report_sha256": "4d89a4b91902a6a2659c7deffcf1bbd53a2d1739f9c53efdd9452bb4514259e5",
+  "report": {
+    "version": "tb04-node-preflight-v1",
+    "ready": true,
+    "checks": {
+      "linux": true,
+      "root_controller": true,
+      "cpu_capacity": true,
+      "memory_capacity": true,
+      "disk_capacity": true,
+      "docker_available": true,
+      "seccomp_available": true,
+      "no_existing_containers": true,
+      "listen_probe_available": true,
+      "no_platform_listener": true
+    },
+    "facts": {
+      "system": "Linux",
+      "kernel": "5.10.134-19.8.al8.x86_64",
+      "effective_uid": 0,
+      "cpu_count": 2,
+      "memory_bytes": 3736563712,
+      "disk_free_bytes": 34710478848,
+      "cgroup_v2": false,
+      "kvm_available": false,
+      "docker_socket_on_controller": true,
+      "docker_server_version": "26.1.3",
+      "docker_arch": "linux/amd64",
+      "docker_seccomp": "builtin",
+      "existing_container_count": 0,
+      "listen_ports": [22],
+      "hostname": "[redacted]"
+    }
+  },
+  "redactions": [
+    "facts.hostname",
+    "public and private network addresses"
+  ],
+  "acceptance_boundary": "Post-suite preflight proves no task container or temporary listener remained. It does not replace D independent review or authorize arbitrary jobs."
+}
