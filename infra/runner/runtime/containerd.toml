@@ -1,9 +1,14 @@
 version = 4
 root = "/var/lib/luojia-b04/containerd"
 state = "/run/luojia-b04/containerd-state"
-disabled_plugins = ["io.containerd.cri.v1.images", "io.containerd.cri.v1.runtime"]
+disabled_plugins = ["io.containerd.cri.v1.images", "io.containerd.cri.v1.runtime", "io.containerd.grpc.v1.cri"]
 
-[grpc]
+[plugins."io.containerd.server.v1.grpc"]
   address = "/run/luojia-b04/containerd.sock"
+  uid = 0
+  gid = 0
+
+[plugins."io.containerd.server.v1.ttrpc"]
+  address = "/run/luojia-b04/containerd.sock.ttrpc"
   uid = 0
   gid = 0

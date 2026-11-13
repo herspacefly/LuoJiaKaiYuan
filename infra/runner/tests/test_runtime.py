@@ -3,6 +3,7 @@ import copy
 import json
 from pathlib import Path
 import unittest
+import tomllib
 from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location('setup_runtime', Path(__file__).parents[1] / 'setup_runtime.py')
@@ -11,6 +12,14 @@ spec.loader.exec_module(setup)
 
 
 class MountOwnershipTests(unittest.TestCase):
+    def test_containerd_four_old_grpc_section_is_refused(self):
+        configuration = tomllib.loads((Path(__file__).parents[1] / 'runtime/containerd.toml').read_text())
+        setup.validate_containerd_configuration(configuration)
+        wrong = copy.deepcopy(configuration)
+        wrong['grpc'] = wrong['plugins'].pop('io.containerd.server.v1.grpc')
+        with self.assertRaisesRegex(RuntimeError, 'containerd configuration drift'):
+            setup.validate_containerd_configuration(wrong)
+
     def test_shared_containerd_or_namespace_is_refused(self):
         configuration = json.loads((Path(__file__).parents[1] / 'runtime/daemon.json').read_text())
         setup.validate_runtime_configuration(configuration)

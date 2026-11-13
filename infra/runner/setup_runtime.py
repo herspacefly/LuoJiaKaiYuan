@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import stat
 import subprocess
+import tomllib
 
 ROOT = Path(__file__).resolve().parent
 DATA = Path('/var/lib/luojia-b04')
@@ -48,10 +49,26 @@ def validate_runtime_configuration(configuration):
         raise RuntimeError('private runtime configuration drift')
 
 
+def validate_containerd_configuration(configuration):
+    plugins = configuration.get('plugins', {})
+    if (configuration.get('version') != 4
+            or configuration.get('root') != '/var/lib/luojia-b04/containerd'
+            or configuration.get('state') != '/run/luojia-b04/containerd-state'
+            or plugins.get('io.containerd.server.v1.grpc', {}).get('address') != '/run/luojia-b04/containerd.sock'
+            or plugins.get('io.containerd.server.v1.ttrpc', {}).get('address') != '/run/luojia-b04/containerd.sock.ttrpc'):
+        raise RuntimeError('private containerd configuration drift')
+
+
 def main():
     if os.geteuid() != 0 or ROOT != Path('/opt/luojia/b04-demo/infra/runner'):
         raise RuntimeError('install the reviewed bundle at /opt/luojia/b04-demo; requires root')
     validate_runtime_configuration(json.loads((ROOT / 'runtime/daemon.json').read_text()))
+    containerd_config = ROOT / 'runtime/containerd.toml'
+    validate_containerd_configuration(tomllib.loads(containerd_config.read_text()))
+    # Validate the binary's effective configuration, not just TOML syntax:
+    # containerd 4 moved listener addresses into server plugin sections.
+    validate_containerd_configuration(tomllib.loads(run([
+        '/usr/bin/containerd', '--config', str(containerd_config), 'config', 'dump'])))
     if DATA.is_symlink() or DISK.is_symlink():
         raise RuntimeError('task runtime path is a symlink')
     DATA.mkdir(mode=0o700, exist_ok=True)

@@ -18,14 +18,14 @@ PR #18 保留原独立节点历史证据；新版证据放在 [shared-demo](../.
 
 `network=none` 比当前需要的 job 出口更严格：必要的 Gitea 健康读取由作业外控制器完成，job 不取源码、不回传平台状态、不持有 Token。后续 B05 若要源码/结果通路，应在控制器受审路径或另审网络代理实现，不直接给 job 开网或挂宿主 socket。本轮不宣称源码获取和可信结果上报已经实现。
 
-`admission.py` 是实际执行 API 的硬前置；`Controller.run_probe` 和 CLI 均检查外置策略与实物摘要。准入摘要不是扫描或 AI 评分。策略由 root 控制，不进入 job。`controller.json` 另绑定专用 daemon ID、数据根和本地不可变镜像 ID；镜像标签与准入材料必须一致。
+`admission.py` 是实际执行 API 的硬前置；`Controller.run_probe` 和 CLI 均检查外置策略与实物摘要。准入摘要不是扫描或 AI 评分。策略由 root 控制，不进入 job。`controller.json` 另绑定专用 daemon ID、数据根和本地不可变镜像 ID；镜像标签与准入材料必须一致。运行时还必须报告 `/run/luojia-b04/containerd.sock` 和 `luojia-b04` namespace；若自动选中平台 containerd，实际执行 API 在创建前拒绝。
 
 ## 文件与可信控制面
 
 - `lifecycle.py`：创建→就绪核验→启动→完成/取消/超时→日志→销毁→残留检查；独立持久 journal/audit 和运行时全局锁。
 - `demo.py`：锁定基础镜像导入、离线固定镜像构建、外置准入、共机固定探针 suite。
 - `restart_probe.py`：只杀本任务控制器子进程并重启专用执行 daemon，核验自动回收和平台健康；不重启宿主或平台。
-- `runtime/`、`setup_runtime.py`：专用 daemon、资源 slice、有界文件系统和自动回收服务。挂载前拒绝非空目录，核对 ext4/loop backing file/安全选项，不遮蔽其他数据。
+- `runtime/`、`setup_runtime.py`：专用 Docker/containerd 进程、独立 containerd socket/namespace、资源 slice、有界文件系统和自动回收服务。挂载前拒绝非空目录，核对 ext4/loop backing file/安全选项，不遮蔽其他数据。
 - `deploy_platform.py`：复用原 `infra/platform/` 已合并文件，在 `/opt/luojia/b04-platform` 初始化独立演示凭据和预算 override；不修改原模块。UID1000 只初始化私有文件，不获 Docker socket 权限。
 - `Dockerfile.probe`、`base-image.lock.json`、`isolation-policy.json`：固定源码/官方基础镜像摘要/资源不变量。
 - `manage.py`：保留探针校验函数和 `check`；旧运行 CLI 已拒绝，不能绕新版准入进入平台 daemon。`node_preflight.py` 仅为旧独立节点诊断，不作为新版共机准入。
@@ -72,7 +72,7 @@ python3 -m py_compile infra/runner/*.py
 
    suite 从已核验平台项目取得真实 DB/Gitea 地址；先证明控制面 TCP 与 Gitea 健康路径可达，再在断网 job 中验证 DB、管理监听、云元数据和临时无数据 canary 均拒绝。元数据只做 TCP 连接，不请求凭据。两轮环境标记、CPU 节流、内存/PID/tmpfs 超额拒绝、墙钟超时及取消均必须实际通过。结束后平台三个容器身份/健康不变，临时 canary 关闭，任务容器为零。
 
-5. `setup_runtime.py` 启用专用 mount/daemon/recover 单元。`luojia-b04-recover.service` 在专用 daemon 启动/重启时先回收精确归属孤儿。正式控制器每次启动也应调用 `startup_recover()`。源/镜像漂移时可清理已核实归属残留，但保持拒绝新作业。
+5. `setup_runtime.py` 启用专用 mount/containerd/Docker/recover 单元。`luojia-b04-recover.service` 在专用 daemon 启动/重启时先回收精确归属孤儿。正式控制器每次启动也应调用 `startup_recover()`。源/镜像漂移时可清理已核实归属残留，但保持拒绝新作业。
 
 ## 清理与故障
 
