@@ -217,6 +217,26 @@
       "path": "docs/acceptance/evidence/T-C07/shared-demo/final-state.json",
       "purpose": "真实复核/检查/清理前状态证据",
       "version": "c07-single-server-capability.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/cleanup-plan.json",
+      "purpose": "授权合并、精确清理和可恢复历史",
+      "version": "c07-single-server-closeout.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/closeout.json",
+      "purpose": "授权合并、精确清理和可恢复历史",
+      "version": "c07-single-server-closeout.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/server-cleanup.json",
+      "purpose": "授权合并、精确清理和可恢复历史",
+      "version": "c07-single-server-closeout.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C07/shared-demo/task-history.bundle.base64",
+      "purpose": "授权合并、精确清理和可恢复历史",
+      "version": "c07-single-server-closeout.1"
     }
   ],
   "dependencies": [
@@ -339,6 +359,7 @@
     }
   ],
   "next": [
+    "PR #14已于2026-11-13专项授权Squash合入00473eb517547bca39853814cc88ec64bdd9e5fd；branch字段为历史来源，远程/本地C07任务分支已精确删除，历史bundle已验证。",
     "B08采用已实测的接收委托及exec/存在性首写准入条件；固定OID脚本不是扫描器，不向用户开放custom hooks。",
     "C08继续正式适配/唯一写者/引用事务方案验证，不采纳同名状态或pre-receive先读后写作为完整授权。未运行的nonce/策略/完整竞态及恢复升级保留准确状态。",
     "本轮能力实验已独立复核完成，按专项授权合并原PR14并精确清理；生产和完整安全门禁NO_GO，未运行项由后续任务逐项提供证据。"

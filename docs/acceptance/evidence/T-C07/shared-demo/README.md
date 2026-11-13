@@ -37,3 +37,5 @@ PYTHONPATH=services/integration/c07 python3 -m boundary_probe coverage --report 
 ```
 
 B04 原有固定 probe 准入配置保持；本次 C07 维护实验使用另行复核、外置摘要绑定的固定控制器，不声称旧 B04 已开放任意工作流。容器无网络/宿主目录/socket/公开端口，UID1000、只读根、cap-drop ALL/NNP、384 MiB/0.5 CPU/PID128；测试管理动作在受审操作者控制面完成，不把平台管理员身份给作业。临时容器和 tmpfs 已清除，正式证据保留；源码变化需重新审查/绑定/验证。
+
+合并与清理已完成：PR #14 Squash 提交 `00473eb517547bca39853814cc88ec64bdd9e5fd`，C07 两端任务分支、临时目录和专用 runtime 测试镜像已按[精确计划](cleanup-plan.json)删除，平台原 ID/卷/凭据保留且健康。见[收尾](closeout.json)和[服务器收据](server-cleanup.json)。任务历史保存为[Base64 bundle](task-history.bundle.base64)，可解码后 `git bundle verify`/恢复任务 ref；原验证成功摘要在计划中。

@@ -1,0 +1,31 @@
+{
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/14",
+  "merged": true,
+  "merge_method": "squash",
+  "merge_commit": "00473eb517547bca39853814cc88ec64bdd9e5fd",
+  "former_head": "300238766443679ecf7adfacbd2fc4eb684b3555",
+  "remote_branch_deleted": true,
+  "local_branch_deleted": true,
+  "tree_equivalent_to_merge": true,
+  "history_bundle_verified": true,
+  "local_directories_removed": [
+    "/home/zhang/hermes-workspace/Luojia_open_source/.local/c07-session",
+    "/tmp/luojia-c07-review-H0Z64K",
+    "/home/zhang/hermes-workspace/Luojia_open_source/services/integration/c07/__pycache__",
+    "/home/zhang/hermes-workspace/Luojia_open_source/services/integration/c07/tests/__pycache__",
+    "/home/zhang/hermes-workspace/Luojia_open_source/services/integration/c07/boundary_probe/__pycache__",
+    "/home/zhang/hermes-workspace/Luojia_open_source/docs/acceptance/evidence/T-C07/__pycache__"
+  ],
+  "server_cleanup": "server-cleanup.json",
+  "platform_healthy_after_cleanup": true,
+  "preserved": [
+    "default branch",
+    "MVP",
+    "all other task refs/worktrees",
+    "formal C07 evidence",
+    "platform containers/volumes/credentials",
+    "B04 runtime and fixed probe image"
+  ],
+  "production_gate": "NO_GO",
+  "scope": "C07 fixed inert single-server capability experiment only"
+}
