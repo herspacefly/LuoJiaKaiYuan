@@ -12,6 +12,12 @@ spec.loader.exec_module(setup)
 
 
 class MountOwnershipTests(unittest.TestCase):
+    def test_plugin_namespace_requires_explicit_supported_cli_option(self):
+        service = (Path(__file__).parents[1] / 'runtime/luojia-b04-docker.service').read_text()
+        setup.validate_runtime_service(service)
+        with self.assertRaisesRegex(RuntimeError, 'CLI option missing'):
+            setup.validate_runtime_service(service.replace(' --containerd-plugins-namespace=luojia-b04-plugins', ''))
+
     def test_containerd_four_old_grpc_section_is_refused(self):
         configuration = tomllib.loads((Path(__file__).parents[1] / 'runtime/containerd.toml').read_text())
         setup.validate_containerd_configuration(configuration)

@@ -10,7 +10,7 @@ Type=notify
 RuntimeDirectory=luojia-b04
 RuntimeDirectoryMode=0700
 RuntimeDirectoryPreserve=yes
-ExecStart=/usr/bin/dockerd --config-file=/opt/luojia/b04-demo/infra/runner/runtime/daemon.json
+ExecStart=/usr/bin/dockerd --config-file=/opt/luojia/b04-demo/infra/runner/runtime/daemon.json --containerd-plugins-namespace=luojia-b04-plugins
 ExecReload=/bin/kill -s HUP $MAINPID
 Slice=luojia-b04.slice
 Delegate=yes

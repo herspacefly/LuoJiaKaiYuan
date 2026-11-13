@@ -41,7 +41,6 @@ def validate_runtime_configuration(configuration):
     expected = {'hosts': [SOCKET], 'data-root': str(DATA),
                 'containerd': '/run/luojia-b04/containerd.sock',
                 'containerd-namespace': 'luojia-b04',
-                'containerd-plugin-namespace': 'luojia-b04-plugins',
                 'exec-root': '/run/luojia-b04/exec', 'cgroup-parent': 'luojia-b04.slice',
                 'bridge': 'none', 'iptables': False, 'ip6tables': False,
                 'ip-forward': False, 'ip-masq': False}
@@ -59,10 +58,23 @@ def validate_containerd_configuration(configuration):
         raise RuntimeError('private containerd configuration drift')
 
 
+def validate_runtime_service(service):
+    # The installed Engine accepts the JSON namespace key but does not apply
+    # it consistently. Use its explicit supported CLI option and verify info.
+    required = ('ExecStart=/usr/bin/dockerd --config-file='
+                '/opt/luojia/b04-demo/infra/runner/runtime/daemon.json '
+                '--containerd-plugins-namespace=luojia-b04-plugins')
+    if required not in service.splitlines():
+        raise RuntimeError('private plugin namespace CLI option missing')
+
+
 def main():
     if os.geteuid() != 0 or ROOT != Path('/opt/luojia/b04-demo/infra/runner'):
         raise RuntimeError('install the reviewed bundle at /opt/luojia/b04-demo; requires root')
     validate_runtime_configuration(json.loads((ROOT / 'runtime/daemon.json').read_text()))
+    validate_runtime_service((ROOT / 'runtime/luojia-b04-docker.service').read_text())
+    run(['/usr/bin/dockerd', '--validate', '--containerd-plugins-namespace=luojia-b04-plugins',
+         '--config-file=' + str(ROOT / 'runtime/daemon.json')])
     containerd_config = ROOT / 'runtime/containerd.toml'
     validate_containerd_configuration(tomllib.loads(containerd_config.read_text()))
     # Validate the binary's effective configuration, not just TOML syntax:
