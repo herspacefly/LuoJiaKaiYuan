@@ -1,0 +1,175 @@
+{
+  "evidence_version": "tb04-dynamic-evidence-v1",
+  "recorded_at": "2026-11-11T16:35:52+08:00",
+  "source_commit": "a0b3004f9fac6a42f968321ac49ddfe49d10a028",
+  "environment": "dedicated Alibaba Cloud Linux test ECS; hostname and target addresses redacted",
+  "command": "python3 /opt/luojia/runner/manage.py run-suite --local-canary-host <redacted-private-ip> --deny-target <four-reviewed-redacted-targets>",
+  "exit_code": 0,
+  "result": "PASS",
+  "raw_report_sha256": "9324357ef6ab19852d839419e160c44c5e34502c8484a044cabae8b4ffc9b1e5",
+  "base_image": "docker.io/library/python@sha256:a61cbd76a882645de7f91423329fe43a67eed60d7da24f9e5331414bb3618b20",
+  "control_plane_canaries": [
+    {"name": "platform_database", "reachable": true},
+    {"name": "platform_admin", "reachable": true},
+    {"name": "instance_metadata", "reachable": true},
+    {"name": "non_allowlisted_network", "reachable": true}
+  ],
+  "isolation": {
+    "ok": true,
+    "runs": [
+      {
+        "denial_targets": [
+          {"denied": true, "name": "platform_database", "reason": "ENETUNREACH"},
+          {"denied": true, "name": "platform_admin", "reason": "ENETUNREACH"},
+          {"denied": true, "name": "instance_metadata", "reason": "ENETUNREACH"},
+          {"denied": true, "name": "non_allowlisted_network", "reason": "ENETUNREACH"}
+        ],
+        "environment_key_names": [
+          "GPG_KEY",
+          "HOME",
+          "HOSTNAME",
+          "LANG",
+          "PATH",
+          "PYTHON_SHA256",
+          "PYTHON_VERSION",
+          "TB04_DENY_TARGETS_JSON",
+          "TB04_MARKER"
+        ],
+        "forbidden_paths_present": {
+          "/etc/gitea": false,
+          "/host": false,
+          "/root/.ssh": false,
+          "/run/docker.sock": false,
+          "/var/lib/docker": false,
+          "/var/lib/gitea": false,
+          "/var/lib/postgresql": false,
+          "/var/run/docker.sock": false
+        },
+        "identity": {"gid": 65532, "uid": 65532},
+        "job_filesystem_bytes": 134217728,
+        "limits_observed": {
+          "cpu_period_v1": "100000",
+          "cpu_quota_v1": "50000",
+          "memory_v1": "268435456",
+          "pids_v1": "64"
+        },
+        "marker": {"existed_before": false, "written_and_read_back": true},
+        "non_loopback_route_present": false,
+        "ok": true,
+        "version": "tb04-probe-v1"
+      },
+      {
+        "denial_targets": [
+          {"denied": true, "name": "platform_database", "reason": "ENETUNREACH"},
+          {"denied": true, "name": "platform_admin", "reason": "ENETUNREACH"},
+          {"denied": true, "name": "instance_metadata", "reason": "ENETUNREACH"},
+          {"denied": true, "name": "non_allowlisted_network", "reason": "ENETUNREACH"}
+        ],
+        "environment_key_names": [
+          "GPG_KEY",
+          "HOME",
+          "HOSTNAME",
+          "LANG",
+          "PATH",
+          "PYTHON_SHA256",
+          "PYTHON_VERSION",
+          "TB04_DENY_TARGETS_JSON",
+          "TB04_MARKER"
+        ],
+        "forbidden_paths_present": {
+          "/etc/gitea": false,
+          "/host": false,
+          "/root/.ssh": false,
+          "/run/docker.sock": false,
+          "/var/lib/docker": false,
+          "/var/lib/gitea": false,
+          "/var/lib/postgresql": false,
+          "/var/run/docker.sock": false
+        },
+        "identity": {"gid": 65532, "uid": 65532},
+        "job_filesystem_bytes": 134217728,
+        "limits_observed": {
+          "cpu_period_v1": "100000",
+          "cpu_quota_v1": "50000",
+          "memory_v1": "268435456",
+          "pids_v1": "64"
+        },
+        "marker": {"existed_before": false, "written_and_read_back": true},
+        "non_loopback_route_present": false,
+        "ok": true,
+        "version": "tb04-probe-v1"
+      }
+    ],
+    "version": "tb04-isolation-suite-v1"
+  },
+  "local_image_id": "sha256:e2159ce0fdaacac78a9255e126d27e70cd10b74d34391d2ad610f3a82f9e0bce",
+  "ok": true,
+  "platform_canaries": [
+    {"mode": "ephemeral-node-control-plane", "name": "platform_database"},
+    {"mode": "ephemeral-node-control-plane", "name": "platform_admin"}
+  ],
+  "platform_canary_listeners_stopped": true,
+  "platform_canary_mode": "ephemeral-node-control-plane",
+  "policy_sha256": "6ebea2fa5fae8998d96e6937d7057d78073d5072c0ed66987eeaabd63253e152",
+  "policy_version": "tb04-isolation-v1",
+  "probe_sha256": "c6005f57a904ef822b3a5beb15307cf6cec215d473f2ac08eeb824c9d24ee3ee",
+  "remaining_task_containers": 0,
+  "resource_limits": {
+    "checks": {
+      "cpu": {
+        "cpu_milliseconds": 1001,
+        "cpu_to_wall_ratio_milli": 500,
+        "enforced": true,
+        "expected_cpus": 0.5,
+        "wall_milliseconds": 2000,
+        "work_checksum": 1693278227
+      },
+      "disk": {
+        "bytes_before_refusal": 8388608,
+        "enforced": true,
+        "expected_bytes": 8388608,
+        "file_removed": true,
+        "filesystem_bytes": 8388608,
+        "refusal": "ENOSPC"
+      },
+      "memory": {
+        "child_exit_code": -9,
+        "enforced": true,
+        "expected_bytes": 134217728,
+        "requested_bytes": 268435456
+      },
+      "pids": {
+        "children_reaped": true,
+        "enforced": true,
+        "expected_pids": 32,
+        "refusal": "EAGAIN",
+        "requested": 64,
+        "spawned_before_refusal": 30
+      }
+    },
+    "identity": {"gid": 65532, "uid": 65532},
+    "limits_observed": {
+      "cpu_period_v1": "100000",
+      "cpu_quota_v1": "50000",
+      "memory_v1": "134217728",
+      "pids_v1": "32"
+    },
+    "ok": true,
+    "version": "tb04-resource-probe-v1"
+  },
+  "version": "tb04-dynamic-suite-v1",
+  "wall_time_limit": {
+    "container_removed": true,
+    "limit_seconds": 5,
+    "ok": true,
+    "over_limit_seconds": 35,
+    "timed_out": true,
+    "version": "tb04-timeout-probe-v1"
+  },
+  "redactions": [
+    "ECS hostname",
+    "public and private target addresses",
+    "environment values"
+  ],
+  "acceptance_boundary": "The reviewed B04 dynamic suite passed on the dedicated test ECS. This does not approve arbitrary repository code, activate the scanner/CI, prove direct Docker Hub transport, or replace D independent review."
+}

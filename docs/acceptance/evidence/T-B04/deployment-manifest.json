@@ -1,0 +1,82 @@
+{
+  "version": "tb04-deployment-manifest-v1",
+  "created_at": "2026-11-11T16:34:03+08:00",
+  "source_commit": "a0b3004f9fac6a42f968321ac49ddfe49d10a028",
+  "destination": "/opt/luojia/runner",
+  "archive": {
+    "filename": "T-B04-runner-a0b3004.tar.gz",
+    "format": "tar.gz from explicit eight-file allowlist; no xattrs",
+    "root": "./",
+    "size_bytes": 16101,
+    "sha256": "e744935099b163d0145989b438d583501684b41c7e944a9f7994802da2971cdc",
+    "contains_appledouble": false,
+    "tracked_in_repository": false
+  },
+  "files": [
+    {
+      "name": ".dockerignore",
+      "sha256": "d8f7a003ae69bdda5bbbc5d5ba3e096270b1d7a48104271eaafca5a281991313",
+      "deploy_mode": "0600"
+    },
+    {
+      "name": "Dockerfile.probe",
+      "sha256": "cbbf7d1917f7d06ae62d4b85326b552f9d414f7896d0c0c61e495c110b3540a3",
+      "deploy_mode": "0600"
+    },
+    {
+      "name": "README.md",
+      "sha256": "d1fea3b302278ffc9c61d291571ded53a2a7c06609eb5511593b5c4b8aa30dc2",
+      "deploy_mode": "0600"
+    },
+    {
+      "name": "base-image.lock.json",
+      "sha256": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+      "deploy_mode": "0600"
+    },
+    {
+      "name": "isolation-policy.json",
+      "sha256": "6ebea2fa5fae8998d96e6937d7057d78073d5072c0ed66987eeaabd63253e152",
+      "deploy_mode": "0600"
+    },
+    {
+      "name": "manage.py",
+      "sha256": "a2662f04faf65082415182db20373ac1497a24ecadcfa848953c0d3587f10149",
+      "deploy_mode": "0700"
+    },
+    {
+      "name": "node_preflight.py",
+      "sha256": "ec9062211721f74f296239514ad27d759c0a48eff6077d62dba5655cee2665c5",
+      "deploy_mode": "0700"
+    },
+    {
+      "name": "probe.py",
+      "sha256": "c6005f57a904ef822b3a5beb15307cf6cec215d473f2ac08eeb824c9d24ee3ee",
+      "deploy_mode": "0700"
+    }
+  ],
+  "excluded": [
+    "tests/",
+    "__pycache__/",
+    ".local/",
+    "._*",
+    "repository or user code"
+  ],
+  "remote_install": {
+    "recorded_at": "2026-11-11T16:34:30+08:00",
+    "archive_path": "/tmp/T-B04-runner-a0b3004.tar.gz",
+    "staging_path": "/opt/luojia/runner-stage-a0b3004",
+    "backup_path": "/opt/luojia/runner-backup-pre-a0b3004",
+    "formal_files_installed": 8,
+    "formal_files_match_manifest": true,
+    "appledouble_files_retained": 8,
+    "appledouble_files_modified": false,
+    "static_check_probe_sha256": "c6005f57a904ef822b3a5beb15307cf6cec215d473f2ac08eeb824c9d24ee3ee",
+    "prior_backups_and_images_retained": true
+  },
+  "transfer_status": "PASS",
+  "remote_hash_verification": "PASS",
+  "node_preflight": "PASS",
+  "dynamic_suite": "PASS",
+  "failure_closed_counterexamples": "PASS",
+  "independent_review": "PENDING"
+}

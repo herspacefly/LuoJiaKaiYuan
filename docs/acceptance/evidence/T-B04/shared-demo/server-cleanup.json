@@ -1,0 +1,37 @@
+{
+  "archive": "/opt/luojia/b04-history-20261113.tar.gz",
+  "archive_sha256": "e76df465d21bbdf045d68554d53e549edda2ba85ab641a3a4a8e3cda26a8afd8",
+  "archive_bytes": 149277,
+  "removed_directories": [
+    "/opt/luojia/runner",
+    "/opt/luojia/runner-backup-pre-03ec27f",
+    "/opt/luojia/runner-backup-pre-963b104",
+    "/opt/luojia/runner-backup-pre-a0b3004",
+    "/opt/luojia/runner-backup-pre-a676ade",
+    "/opt/luojia/runner-stage-03ec27f",
+    "/opt/luojia/runner-stage-963b104",
+    "/opt/luojia/runner-stage-a0b3004",
+    "/opt/luojia/runner-stage-a676ade"
+  ],
+  "removed_transfer_files": [
+    "/tmp/luojia-b04-runtime-20261112.tar.gz",
+    "/tmp/luojia-b04-application-20261112.tar.gz",
+    "/tmp/luojia-b04-application2-20261112.tar.gz",
+    "/tmp/luojia-b04-final-source-bf9c0c9.tar.gz",
+    "/tmp/luojia-b04-source-de109b4.tar.gz",
+    "/tmp/luojia-b04-reviewed-source-v3.tar.gz",
+    "/tmp/luojia-b04-private-containerd-20261113.tar.gz",
+    "/tmp/luojia-b04-effective-runtime-20261113.tar.gz",
+    "/tmp/luojia-b04-initial-receipts-20261112.tar.gz",
+    "/tmp/luojia-b04-final-evidence-20261113.tar.gz"
+  ],
+  "remaining_old_directories": [],
+  "platform_healthy": true,
+  "platform_container_ids": {
+    "caddy": "14eb79e42952d1068586d22ba62bfa662a25d7b8d5e598956750ca671cf0e63e",
+    "gitea": "488bdc011a784defcd6d66fc9c0c87bb73e5f2f902254e34ee3c087fd2a5f1f0",
+    "postgres": "a2c5b31477c8b6e4a123b022da6c99cb5e2d085a1afebc387b81c23fef80e6b0"
+  },
+  "private_containers": 0,
+  "current_runtime_and_platform_data_preserved": true
+}

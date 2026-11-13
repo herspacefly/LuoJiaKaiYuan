@@ -1,0 +1,1 @@
+{"ready": true, "daemon_id": "8c298ed1-2c1c-4681-80df-0564c5a3e3ad", "data_root": "/var/lib/luojia-b04", "docker_version": "29.9.3", "socket": "unix:///run/luojia-b04/docker.sock", "cgroup_driver": "systemd", "containerd": {"Address": "/run/luojia-b04/containerd.sock", "Namespaces": {"Containers": "luojia-b04", "Plugins": "luojia-b04-plugins"}}, "disk_bytes": 2147483648}

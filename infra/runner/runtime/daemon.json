@@ -1,0 +1,27 @@
+{
+  "hosts": [
+    "unix:///run/luojia-b04/docker.sock"
+  ],
+  "data-root": "/var/lib/luojia-b04",
+  "exec-root": "/run/luojia-b04/exec",
+  "pidfile": "/run/luojia-b04/docker.pid",
+  "containerd": "/run/luojia-b04/containerd.sock",
+  "containerd-namespace": "luojia-b04",
+  "group": "root",
+  "bridge": "none",
+  "iptables": false,
+  "ip6tables": false,
+  "ip-forward": false,
+  "ip-masq": false,
+  "exec-opts": [
+    "native.cgroupdriver=systemd"
+  ],
+  "cgroup-parent": "luojia-b04.slice",
+  "log-driver": "local",
+  "log-opts": {
+    "max-size": "1m",
+    "max-file": "2"
+  },
+  "live-restore": false,
+  "storage-driver": "overlay2"
+}

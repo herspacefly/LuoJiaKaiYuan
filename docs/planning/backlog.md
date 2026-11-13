@@ -4,7 +4,7 @@
 
 完整产品目标为全面复刻 GitHub 功能；以下任务仅覆盖首个 30 天阶段，后续能力持续拆分进入任务池。身份与授权任务面向 Gitea 内置账号、仓库 ACL 和扩展服务授权。Copilot 对应能力采用商业大模型 API 分阶段实现，安全基线优先。
 
-2026-10-29 安全修订：按 [24 项安全方案](../security/code-security-plan.md) 和 [ADR-0002](../decisions/0002-code-security-baseline.md)，接收前保护、基础 secret/SAST/SCA、可信门禁和最小处置升级为 P0；AI 使用商业大模型 API 作为 P1 建议。以下仍是未来开发任务，当前只补文档，未实现/未实测。
+2026-10-29 安全修订：按 [24 项安全方案](../security/code-security-plan.md) 和 [ADR-0002](../decisions/0002-code-security-baseline.md)，接收前保护、基础 secret/SAST/SCA、可信门禁和最小处置升级为 P0；AI 使用商业大模型 API 作为 P1 建议。该段为初始安全修订背景；当前各项实现与实测以任务行和真实交接为准。
 
 ## 用法
 
@@ -32,8 +32,8 @@
 | ID / 复选 | 角色/估计 | 验收前置 | 文件/交付物 | 完成与验收条件 | 当前状态 |
 | --- | --- | --- | --- | --- | --- |
 | [x] T-B02 核心开发部署（P0） | B / 2 | T-A05 | infra/platform、onboarding、版本表 | Gitea/PG/代理可启动停止；独立凭据/卷，TLS/SSH/URL 正确；OPS-02、USR-01 | Done（受控本机）：真实启停/TLS/SSH鉴权/账号会话/持久化与非作者AI技术复核通过；用户授权合并，后续生产/写入口另验 · [交接](ai-handoffs/T-B02/handoff.json) · [AI 提示词](ai-prompts/b.md#t-b02) |
-| [ ] T-B04 执行区资源与隔离方案（P0） | B / 1 | T-A05、T-B02 | infra/runner、infra/scanner 配置与网络/销毁说明 | 独立 VM/节点；AC-ISO 基础网络/挂载/资源/销毁探针通过，B 执行、D 复核；未通过不得启动 CI/扫描；完整 job 回归另由 D04 执行 | Planned，W2 先完成基础隔离 · [AI 提示词](ai-prompts/b.md#t-b04) |
-| [ ] T-B03 核心协作和权限演示（P0） | B / 1.5 | T-B02 | 平台设置说明、验收证据 | REP-01/02/03/05/06/07/16、ORG-01/02、PR-01/02/03/04/06、ISS-01/02/03；AC-CORE/AUTH 核心分项，最终合并安全待 C08 复验 | Planned · [AI 提示词](ai-prompts/b.md#t-b03) |
+| [x] T-B04 执行区资源与隔离方案（P0） | B / 1 | T-A05、T-B02 | infra/runner、infra/scanner 配置与网络/销毁说明 | 单服务器固定无害探针；专用Docker/containerd、外置准入、网络/限额/销毁/自动回收实测和非作者技术复核齐备；不等于完整AC-ISO或B05通过 | Done：本轮受限演示 · [交接](ai-handoffs/T-B04/handoff.json) · [证据](../acceptance/evidence/T-B04/shared-demo/README.md) · [AI 提示词](ai-prompts/b.md#t-b04) |
+| [x] T-B03 核心协作和权限演示（P0） | B / 1.5 | T-B02 | 平台设置说明、验收证据 | REP-01/02/03/05/06/07/16、ORG-01/02、PR-01/02/03/04/06、ISS-01/02/03；AC-CORE/AUTH 核心分项，最终合并安全待 C08 复验 | Done（本机）：四项审查修复，114项本地测试与真实核心分项通过；PR #17已按2026-11-10负责人专项授权合入，D人工评审未执行 · [证据](../acceptance/evidence/T-B03/README.md) · [授权](../acceptance/evidence/T-B03/user-authorization.md) · [AI 提示词](ai-prompts/b.md#t-b03) |
 | [x] T-C02 REST/Token 真实探针（P0） | C / 1 | T-B02、T-C01 | integration 客户端/真实复跑工具与服务内测试 | USR-03、API-01/07；分页、scope、撤销、越权、上游不可用；AC-API | Done（本机；44项本地及真实API通过；专项自行合并授权）· [证据](../acceptance/evidence/T-C02/README.md) · [AI 提示词](ai-prompts/c.md#t-c02) |
 | [ ] T-C03 安全集成最小服务与会话（P0） | C / 2 | T-C02、T-C01、T-C07 | services/integration、契约/部署说明 | API-03：OAuth2 授权码与会话/ACL/CSRF/退出、跨库隔离；不另建密码库；AC-AUTH/PLATFORM | Planned，安全基线必需 · [AI 提示词](ai-prompts/c.md#t-c03) |
 | [ ] T-D02 权限回归（P0） | D / 1.5 | T-B03、T-C02 | tests/integration、角色表与证据 | SEC-01；AC-AUTH，匿名/非成员/只读/写/管理五类核心反例通过 | Planned · [AI 提示词](ai-prompts/d.md#t-d02) |

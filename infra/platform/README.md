@@ -2,6 +2,8 @@
 
 本目录提供 Gitea、PostgreSQL、Caddy 的受控核心平台。**2026-11-09 已在 Docker Desktop4.98.0 / Engine29.9.2 / Compose5.6.1 上重新部署验证，三个服务健康，维护入口为 `https://localhost:8443/`。** HTTPS、业务库登录/越权拒绝、停止启动及 down/up 临时数据保留均已通过，见[运行证据](../../docs/acceptance/evidence/T-B02/runtime.json)。原生登录/退出、账号/只读 Token 和隔离临时实例 SSH 鉴权已验证；主实例 SSH 和仓库写入口保持关闭。B02原任务范围已完成，受控基线及保留风险见[ADR-0003](../../docs/decisions/0003-b02-controlled-baseline.md)。非作者AI已完成平台/安全技术复核；完整OCI发布者链、生产依赖/许可审核和跨机仍未通过，不冒签C/D人类意见。
 
+T-B03 另提供[一次性核心协作验收 profile](collaboration.md)：在随机项目、随机回环端口和一次性账号/仓库中验证五类角色、HTTPS/SSH clone/push、分支/tag、Issue/PR/组织、保护分支、Squash 与服务端 SSH 签名，结束后删除本次容器、网络、卷和凭据工作区。它不修改上面的 B02 主实例，也不开放主实例写入口；可信状态来源、候选绑定、最终 ref 和所有写入口的统一接收门禁仍留给 T-C08/T-C07/T-B08。
+
 ## 文件与工具
 
 | 文件 | 用途 |
@@ -15,8 +17,10 @@
 | [onboard.py](onboard.py) / [onboarding.md](onboarding.md) | 正式 CLI 创建本机账号、最小 Token、可重复执行交接与 C/D 连接清单 |
 | [verify_session.py](verify_session.py) | 真实同源登录/退出、错误密码/跨站拒绝与旧 Cookie 失效 |
 | [verify_ssh.py](verify_ssh.py) | 独立临时项目的真实 SSH 成功及错误客户端/服务端密钥反例 |
+| [collaboration-policy.json](collaboration-policy.json) / [verify_collaboration.py](verify_collaboration.py) | T-B03 五角色、仓库协作、保护分支、Squash 签名的策略与一次性真实探针 |
+| [collaboration.md](collaboration.md) | T-B03 设置、运行、证据和安全边界 |
 | [collect_supply_chain.py](collect_supply_chain.py) / [verify_caddy_release.py](verify_caddy_release.py) | 只读收集依赖/许可/SBOM 与验证 Caddy 发布归档签名；不执行仓库代码 |
-| `test_*.py` | 77 项单元/协议替身测试，不联系服务或启动容器 |
+| `test_*.py` | 101 项单元/协议替身测试，不联系服务或启动容器 |
 | [check_proxy.py](check_proxy.py) / [tools.lock.json](tools.lock.json) | 锁定原生 Caddy、Cosign、Go 元数据与静态 Compose 工具；真实 Caddy/TLS 使用合成上游，均独立于 Docker Engine |
 
 脚本只依赖 Python 标准库，无需 `pip install`。真实部署要求 Python 3.12、Linux/amd64 Docker Engine 和 Compose 插件。候选补丁推荐仍为 Engine 29.9.3 / Compose 5.7.0；用户明确要求使用现有 29.9.2，本轮已验证 Engine 29.9.2 / API 1.56 / Compose 5.6.1 的受控维护部署。`pull/up` 接受稳定 Engine ≥29.9.2，并检查 Linux/amd64、API ≥1.44、CPU/内存/PID 限制、seccomp 和 Swarm 未启用；拒绝缺能力、未知/预发布版本和旧版本。版本适用性及授权边界见[复核](../../docs/acceptance/evidence/T-B02/docker-version-assessment.md)，不扩大为生产、用户构建或 CI 的安全认可；本任务没有升级 Desktop 或安装第二套 Engine。

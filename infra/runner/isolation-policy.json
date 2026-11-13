@@ -1,0 +1,115 @@
+{
+  "version": "tb04-shared-demo-v2",
+  "node": {
+    "security_boundary": "reviewed-harmless-single-host-demo",
+    "dedicated_runtime_required": true,
+    "platform_daemon_forbidden": true,
+    "platform_credentials_forbidden": true,
+    "arbitrary_untrusted_code_allowed": false
+  },
+  "runtime": {
+    "engine": "docker",
+    "network": "none",
+    "read_only_rootfs": true,
+    "job_user": "65532:65532",
+    "cap_drop": [
+      "ALL"
+    ],
+    "security_opt": [
+      "no-new-privileges:true",
+      "seccomp=builtin"
+    ],
+    "host_mounts": [],
+    "host_pid": false,
+    "host_ipc": false,
+    "privileged": false,
+    "docker_socket": false,
+    "automatic_remove": true
+  },
+  "profiles": {
+    "reviewed_probe": {
+      "cpus": 0.5,
+      "memory_bytes": 268435456,
+      "pids": 64,
+      "wall_seconds": 30,
+      "job_tmpfs_bytes": 134217728,
+      "tmp_tmpfs_bytes": 33554432,
+      "nofile": 1024
+    },
+    "limit_probe": {
+      "cpus": 0.5,
+      "memory_bytes": 134217728,
+      "pids": 32,
+      "wall_seconds": 15,
+      "job_tmpfs_bytes": 8388608,
+      "tmp_tmpfs_bytes": 8388608,
+      "nofile": 128
+    },
+    "timeout_probe": {
+      "cpus": 0.25,
+      "memory_bytes": 67108864,
+      "pids": 16,
+      "wall_seconds": 5,
+      "job_tmpfs_bytes": 4194304,
+      "tmp_tmpfs_bytes": 4194304,
+      "nofile": 64
+    },
+    "planned_job": {
+      "cpus": 0.5,
+      "memory_bytes": 268435456,
+      "pids": 64,
+      "wall_seconds": 120,
+      "job_tmpfs_bytes": 67108864,
+      "tmp_tmpfs_bytes": 33554432,
+      "nofile": 4096
+    }
+  },
+  "network": {
+    "default": "deny_all",
+    "allowed_endpoints": [],
+    "required_denial_classes": [
+      "platform_database",
+      "platform_admin",
+      "instance_metadata",
+      "non_allowlisted_network"
+    ]
+  },
+  "forbidden_job_paths": [
+    "/var/run/docker.sock",
+    "/run/docker.sock",
+    "/var/lib/docker",
+    "/var/lib/gitea",
+    "/var/lib/postgresql",
+    "/etc/gitea",
+    "/root/.ssh",
+    "/host",
+    "/run/luojia-b04/docker.sock",
+    "/var/lib/luojia-b04",
+    "/var/lib/luojia-b04-controller",
+    "/opt/luojia/b04-platform/.local"
+  ],
+  "forbidden_environment_keys": [
+    "GITEA_TOKEN",
+    "GITHUB_TOKEN",
+    "ALIYUN_ACCESS_KEY_ID",
+    "ALIYUN_ACCESS_KEY_SECRET",
+    "AWS_ACCESS_KEY_ID",
+    "AWS_SECRET_ACCESS_KEY",
+    "DOCKER_AUTH_CONFIG"
+  ],
+  "cleanup": {
+    "container_label": "org.luojia.task=T-B04",
+    "container_prefix": "luojia-tb04-",
+    "remove_container_on_all_exits": true,
+    "verify_no_container_after_run": true,
+    "verify_second_run_has_no_marker": true
+  },
+  "shared_host": {
+    "concurrency": 1,
+    "runtime_memory_bytes": 1073741824,
+    "runtime_cpu_quota_percent": 75,
+    "runtime_disk_bytes": 2147483648,
+    "minimum_host_memory_bytes": 3221225472,
+    "minimum_platform_reserve_bytes": 1610612736
+  }
+}

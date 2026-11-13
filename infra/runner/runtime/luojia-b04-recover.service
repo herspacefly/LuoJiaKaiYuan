@@ -1,0 +1,15 @@
+[Unit]
+Description=Recover precisely owned LuoJia B04 probe environments
+After=luojia-b04-docker.service
+Requires=luojia-b04-docker.service
+PartOf=luojia-b04-docker.service
+ConditionPathExists=/opt/luojia/b04-demo/infra/runner/controller.json
+
+[Service]
+Type=oneshot
+ExecStart=/home/herspacefly/luojia-venv/bin/python /opt/luojia/b04-demo/infra/runner/demo.py recover
+RemainAfterExit=yes
+UMask=0077
+
+[Install]
+WantedBy=luojia-b04-docker.service

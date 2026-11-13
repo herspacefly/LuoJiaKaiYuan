@@ -1,0 +1,5 @@
+*
+# macOS tar/AppleDouble metadata is never part of the reviewed build context.
+._*
+!Dockerfile.probe
+!probe.py

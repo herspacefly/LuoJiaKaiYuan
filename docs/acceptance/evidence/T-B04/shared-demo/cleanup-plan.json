@@ -1,0 +1,56 @@
+{
+  "authorization": "user-authorization.md",
+  "phase": "reviewed_exact_scope_before_merge",
+  "remote_branches": [
+    "codex/T-B04-qwqwq397-execution-isolation",
+    "codex/T-B04-qwqwq397-isolated-execution"
+  ],
+  "local_branch": "codex/T-B04-qwqwq397-execution-isolation",
+  "tracking_refs": [
+    "refs/remotes/origin/codex/T-B04-qwqwq397-execution-isolation",
+    "refs/remotes/origin/codex/T-B04-qwqwq397-isolated-execution",
+    "refs/remotes/origin/pr-16",
+    "refs/remotes/origin/pr-18"
+  ],
+  "server_directories": [
+    "/opt/luojia/runner",
+    "/opt/luojia/runner-backup-pre-03ec27f",
+    "/opt/luojia/runner-backup-pre-963b104",
+    "/opt/luojia/runner-backup-pre-a0b3004",
+    "/opt/luojia/runner-backup-pre-a676ade",
+    "/opt/luojia/runner-stage-03ec27f",
+    "/opt/luojia/runner-stage-963b104",
+    "/opt/luojia/runner-stage-a0b3004",
+    "/opt/luojia/runner-stage-a676ade"
+  ],
+  "server_preflight": {
+    "uid": 0,
+    "mountpoints": false,
+    "active_process_references": [],
+    "systemd_service_references": []
+  },
+  "server_backup_before_deletion": "/opt/luojia/b04-history-20261113.tar.gz",
+  "recovery_bundle": {
+    "path": "task-history.bundle",
+    "sha256": "f293aacc05f03573822a88e570a4dc909e00df41d3573cf1eea4e15961d3ee5d",
+    "refs": [
+      "PR16 @1b4a39a9c00c569107f5974f15577afd893bb0e3",
+      "PR18 source @05d7d015f3307299c56012d62d7e90a59d069310"
+    ],
+    "verified": true
+  },
+  "preserve": [
+    "current platform volumes/credentials and CA",
+    "current B04 private runtime and controller audit",
+    "all formal evidence/history/bundle",
+    "MVP",
+    "default branch",
+    "C07 and unrelated work"
+  ],
+  "guards": [
+    "PR18 merged and PR16 superseded before branch deletion",
+    "re-query exact remote SHA before deletion",
+    "only named task resources, no prune/force push",
+    "archive and verify exact server paths first"
+  ]
+}
