@@ -41,7 +41,7 @@ def validate_runtime_configuration(configuration):
     expected = {'hosts': [SOCKET], 'data-root': str(DATA),
                 'containerd': '/run/luojia-b04/containerd.sock',
                 'containerd-namespace': 'luojia-b04',
-                'containerd-plugins-namespace': 'luojia-b04-plugins',
+                'containerd-plugin-namespace': 'luojia-b04-plugins',
                 'exec-root': '/run/luojia-b04/exec', 'cgroup-parent': 'luojia-b04.slice',
                 'bridge': 'none', 'iptables': False, 'ip6tables': False,
                 'ip-forward': False, 'ip-masq': False}

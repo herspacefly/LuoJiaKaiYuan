@@ -5,7 +5,7 @@
   "pidfile": "/run/luojia-b04/docker.pid",
   "containerd": "/run/luojia-b04/containerd.sock",
   "containerd-namespace": "luojia-b04",
-  "containerd-plugins-namespace": "luojia-b04-plugins",
+  "containerd-plugin-namespace": "luojia-b04-plugins",
   "group": "root",
   "bridge": "none",
   "iptables": false,
