@@ -4,8 +4,8 @@
   "branch": "codex/T-C03-PYbCu-session-acl",
   "base_commit": "9e0d0819e98bf2b8bce151d2a332c1178ab8870e",
   "source_commit": "e58e02554a8dab45a6e542143066d1255aef567a",
-  "pr_url": null,
-  "pr_mode": "none",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/23",
+  "pr_mode": "draft",
   "status": "draft",
   "artifacts": [
     {

@@ -18,3 +18,10 @@
 - 原三个B02容器收尾读取均healthy：luojia-b02-28e4378a-caddy-1、gitea-1、postgres-1；最终临时项目luojia-c02-de51a64da59b的容器/网络/卷标签查询均为空。
 - 本轮不安装长期系统服务，不开启原平台用户写入口；部署模板由B审查、C04消费逐次授权接口。
 - 只缺非作者身份/权限与部署领域评审，acceptance_ready=false；推送任务分支与Draft PR，不直推默认分支、不自批自合。
+
+## 发布与最终核对
+
+- 当前PR：https://github.com/herspacefly/LuoJiaKaiYuan/pull/23，真实Draft，作者PYbCu，目标ZhiXieYunShu(Zhang)。首次发布head1557400；被测源码仍e58e025，无源码变化。
+- 开发期间默认分支合法合入D08，已以普通merge同步0497a55；PR相对新基线仅27项C03文件，未夹带未合并成员工作。合并后交付/摘要/Schema检查通过。
+- 服务器仅本次创建的源码副本、临时依赖环境、bundle及私有诊断文件已精确删除，Workbench回执C03_OWNED_TEMP_CLEANUP_PASS；正式脱敏JSON与失败历史已下载入仓库。会话s-28guvqgtd18jd83pb已关闭。
+- 分层：implementation_ready=true、integration_ready=true、acceptance_ready=false；状态draft，唯一验收阻塞是非作者身份/权限/部署领域评审。
