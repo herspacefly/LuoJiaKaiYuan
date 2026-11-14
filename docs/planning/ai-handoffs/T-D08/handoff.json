@@ -3,7 +3,7 @@
   "stage": "W3",
   "branch": "codex/T-D08-JJLR7-controlled-secrets",
   "base_commit": "9e0d0819e98bf2b8bce151d2a332c1178ab8870e",
-  "source_commit": "18051ca5d9d92ff7c1575f6db294951c025167d7",
+  "source_commit": "31d691fcd2a1ab291eca2358128ad89be015a7a0",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/21",
   "pr_mode": "review",
   "status": "done",
@@ -188,6 +188,20 @@
       "exit_code": null,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-D08/technical-self-check.md"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "干净副本无Gitleaks下载物：python3 -m unittest discover -s infra/scanner/tests -v（33项）",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/review-container-tests.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Workbench整套命令300秒客户端超时exit1；服务器完成74条执行ok=true，下载核对摘要并独立实时后检exit0；保留两层状态",
+      "exit_code": null,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/review-verification.json"
     }
   ],
   "reviews": [
@@ -196,6 +210,13 @@
       "role": "作者技术自查；用户本轮明确接受此例外，非独立评审或B/C人类签署",
       "source_commit": "18051ca5d9d92ff7c1575f6db294951c025167d7",
       "record": "docs/acceptance/evidence/T-D08/technical-self-check.md",
+      "decision": "approved"
+    },
+    {
+      "reviewer": "本次PR审查会话AI",
+      "role": "用户授权技术审查与修复复验；非B/C具名人工签署",
+      "source_commit": "31d691fcd2a1ab291eca2358128ad89be015a7a0",
+      "record": "docs/acceptance/evidence/T-D08/review.md",
       "decision": "approved"
     }
   ],
@@ -218,6 +239,6 @@
     "D08仅本轮固定D03无害单服务器演示Done；当前镜像/封存来源/报告与操作命令见infra/scanner/README.md和runtime-preparation.json。",
     "C后续按d08-objects-v1/worker-envelope验证任务身份、输入/候选/规则/覆盖/时效及外置清理；报告不是许可，job无平台写凭据。",
     "B08/C08正式接收/最终ref及合并许可不在此实现，不从此Done推断生产或任意上传安全；平台入口未开放。",
-    "PR21按最新结果更新供人工合并者处理，作者未自批自合；复跑仅使用清单固定case与专用运行时，不放行未知输入。"
+    "本次用户明确授权原PR审查、修复、合并与精确清理；新增复验见review.md。服务器仍运行18051ca封存镜像，扫描/控制器代码与修复提交逐字节相同；未来重建需重新绑定并激活。"
   ]
 }

@@ -1,6 +1,6 @@
 # T-D08 本轮受限演示验收证据
 
-2026-11-14（Asia/Shanghai），D角色AI协助JJLR7。**本轮固定无害单服务器D08演示通过**。受验运行源码 `18051ca5d9d92ff7c1575f6db294951c025167d7`，原分支 `codex/T-D08-JJLR7-controlled-secrets` / [PR #21](https://github.com/herspacefly/LuoJiaKaiYuan/pull/21)。用户明确接受作者严格技术自查，见 [授权](configuration-authorization.md) 与 [自查](technical-self-check.md)；未伪造独立评审，不自动合并PR。
+2026-11-14（Asia/Shanghai），D角色AI协助JJLR7。**本轮固定无害单服务器D08演示通过**。受验运行源码 `18051ca5d9d92ff7c1575f6db294951c025167d7`，原分支 `codex/T-D08-JJLR7-controlled-secrets` / [PR #21](https://github.com/herspacefly/LuoJiaKaiYuan/pull/21)。用户明确接受作者严格技术自查，见 [授权](configuration-authorization.md) 与 [自查](technical-self-check.md)；保留原作者自查记录。后续用户已另行授权本次PR审查、修复、合并与精确清理，见 [本次review](review.md)。
 
 完整产品、生产、任意上传、正式接收/最终ref/合并许可不在此完成声明。未实现B08/C08，平台维护入口未开放。secret/SAST/SCA/恶意包/AI分别独立；此处仅验secret及对应执行分项。
 
@@ -56,5 +56,7 @@
 首次c77bf9f逐对象启动Gitleaks在`native-cross-ref`触发10秒超时，真实结果/清理保留于 [real-first-run-timeout.json](real-first-run-timeout.json)，不是当前通过证据。修复为一次dir扫描私有目录中的独立OID只读文本文件，严格映射File；未增加预算、未删历史/测试。另修复EACCES检查、失败报告元数据约束、必需工具版本、1MiB+1错误码；详细见作者自查。
 
 临时job/原始报告/tmpfs随容器销毁，未留作业残留；已清理旧c77部署/旧镜像和两份传输包。当前D08镜像、封存源码/固定输入、activation、自查/正式证据与B04共享audit/journal为必要交付，继续保留。没有删除平台数据/卷/凭据或其他任务资源。
+
+本次PR审查修复了干净副本依赖本机下载物的问题，本地检查由194项增至196项；详细复现、修复和验证见 [review.md](review.md)、[新容器测试日志](review-container-tests.txt)。服务器复跑沿用原封存运行源码与镜像，具体见 [本次真实复跑](review-real-suite.json)。
 
 本轮未完成项：无。下一角色接口及部署维护命令见 [infra/scanner](../../../../infra/scanner/README.md)；三份交接见 [handoff](../../../planning/ai-handoffs/T-D08/handoff.json)。B08/C08后续必须另行证明正式接收与最终ref/许可，不因本任务Done开放入口。
