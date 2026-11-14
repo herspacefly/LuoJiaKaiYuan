@@ -35,7 +35,8 @@ def main():
     report={'task_id':'T-D08','kind':'document_static_only','result':'PASS',
             'profile_digest':approved.digest,'source_sha256':sources,
             'handoff_schema':'PASS','dependencies':'SOURCE_RECORD_MATCH',
-            'real_scan':'NOT_RUN','independent_review':'NOT_RUN'}
+            'real_scan':('PASS' if any(c['kind']=='real_integration' and c['result']=='PASS' for c in handoff['checks']) else 'NOT_RUN'),
+            'independent_review':('USER_ACCEPTED_AUTHOR_SELF_CHECK' if any('作者' in r['role'] and r['decision']=='approved' for r in handoff['reviews']) else 'NOT_RUN')}
     print(json.dumps(report,indent=2,ensure_ascii=False))
 
 

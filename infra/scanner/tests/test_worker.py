@@ -26,6 +26,7 @@ class RecordingToolDouble:
         self.binary = binary
         self.binary_sha256 = binary_sha256
         self.calls = []
+        self.batch_calls = []
         type(self).instances.append(self)
 
     def verify(self):
@@ -37,6 +38,12 @@ class RecordingToolDouble:
         if 'LJ-SECRET-MARKER' in approved.rules and b'LJ_TEST_ONLY_DO_NOT_AUTHENTICATE_' in content:
             return [{'rule_id': 'LJ-SECRET-MARKER', 'start_line': 1, 'end_line': 1}]
         return []
+
+    def scan_many(self, items, approved, seconds, max_findings):
+        # Transport-only batch double; preserve separate object boundaries and
+        # existing per-object observations without launching a native tool.
+        self.batch_calls.append((tuple(item.oid for item in items), approved, seconds, max_findings))
+        return {item.oid: self.scan(item.body, approved, seconds, max_findings) for item in items}
 
 
 class WorkerTests(unittest.TestCase):
@@ -78,6 +85,7 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(result['report']['verdict'], 'pass')
         self.assertEqual(result['report']['authorization'], 'NOT_A_PERMIT')
         self.assertTrue(RecordingToolDouble.instances[0].calls)
+        self.assertEqual(len(RecordingToolDouble.instances[0].batch_calls), 1)
 
     def test_unknown_and_path_cases_never_construct_a_tool(self):
         with patch.object(worker.tool, 'Gitleaks') as tool:

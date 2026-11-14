@@ -1,4 +1,4 @@
-"""Gitleaks stdin adapter; instantiate only INSIDE the B-approved scan container.
+"""Gitleaks object-text adapter; instantiate only INSIDE the B-approved scan container.
 
 No checkout, Git invocation, archive extraction, network, shell or user config.
 The controller must pin this package/profile/tool and provide trusted admission.
@@ -140,3 +140,53 @@ class Gitleaks:
             except (OSError, ValueError, RecursionError):
                 raise Rejected('INVALID_REPORT') from None
             return normalize(rows, proc.returncode, approved.rules, content, max_findings)
+
+    def scan_many(self, items, approved: Profile, seconds: float, max_findings: int):
+        """One process over flat OID-named text files, never repository paths.
+
+        Each immutable object remains a separate file, so matches cannot cross
+        object boundaries. All input limits/encodings are checked by objects.plan.
+        """
+        if seconds<=0:raise Rejected('TIMEOUT')
+        with tempfile.TemporaryDirectory(prefix='luojia-d08-batch-') as directory:
+            root=Path(directory);source=root/'objects';source.mkdir()
+            mapping={}
+            for item in items:
+                target=source/item.oid
+                target.write_bytes(item.body);target.chmod(0o400)
+                mapping[str(target)]=item
+            config=root/'platform.toml';config.write_bytes(approved.content);config.chmod(0o400)
+            ignore=root/'empty.ignore';ignore.write_bytes(b'');ignore.chmod(0o400)
+            report=root/'report.json'
+            command=[str(self.binary),'dir',str(source),'--config',str(config),
+                     '--gitleaks-ignore-path',str(ignore),'--ignore-gitleaks-allow',
+                     '--redact=100','--no-banner','--no-color','--log-level','fatal',
+                     '--exit-code','42','--report-format','json','--report-path',str(report),
+                     '--timeout',str(max(1,math.ceil(seconds))),
+                     '--max-archive-depth','0','--max-decode-depth','0','--max-target-megabytes','0']
+            env={'PATH':os.defpath,'HOME':str(root),'TMPDIR':str(root),'XDG_CONFIG_HOME':str(root),
+                 'LC_ALL':'C.UTF-8','GOMAXPROCS':'1'}
+            try:
+                proc=subprocess.Popen(command,cwd=root,env=env,stdin=subprocess.DEVNULL,
+                                      stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
+                                      start_new_session=True,preexec_fn=_child_limits)
+                try:proc.communicate(timeout=seconds)
+                except BaseException:
+                    try:os.killpg(proc.pid,signal.SIGKILL)
+                    except ProcessLookupError:pass
+                    proc.communicate();raise
+            except subprocess.TimeoutExpired:raise Rejected('TIMEOUT') from None
+            except OSError:raise Rejected('TOOL_UNAVAILABLE') from None
+            if proc.returncode not in (0,42):raise Rejected('TOOL_FAILED')
+            try:
+                if report.stat().st_size>REPORT_LIMIT:raise Rejected('REPORT_LIMIT')
+                rows=json.loads(report.read_bytes())
+            except (OSError,ValueError,RecursionError):raise Rejected('INVALID_REPORT') from None
+            if not isinstance(rows,list) or len(rows)>max_findings:raise Rejected('REPORT_LIMIT')
+            if (proc.returncode==0 and rows) or (proc.returncode==42 and not rows):raise Rejected('TOOL_FAILED')
+            grouped={item.oid:[] for item in items}
+            for row in rows:
+                if not isinstance(row,dict) or row.get('File') not in mapping:raise Rejected('INVALID_REPORT')
+                grouped[mapping[row['File']].oid].append(row)
+            return {item.oid:normalize(grouped[item.oid],42 if grouped[item.oid] else 0,
+                                      approved.rules,item.body,max_findings) for item in items}

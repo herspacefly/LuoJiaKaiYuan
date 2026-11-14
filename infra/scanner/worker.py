@@ -89,8 +89,8 @@ def execute(case, root=Path('/opt/luojia'), inputs=Path('/input'), binary=Path('
     if operation=='tool_fault':scanner=tool.Gitleaks(Path('/missing/gitleaks'),scanner.binary_sha256)
     if operation=='tool_timeout':
         class DeadlineTool(tool.Gitleaks):
-            def scan(self,content,approved,seconds,max_findings):
-                return super().scan(content,approved,.000001,max_findings)
+            def scan_many(self,items,approved,seconds,max_findings):
+                return super().scan_many(items,approved,.000001,max_findings)
         scanner=DeadlineTool(binary,scanner.binary_sha256)
     saved=service.profile
     try:

@@ -38,3 +38,16 @@
 6. 不执行仓库脚本/依赖/hook，不提供宿主挂载/socket/特权/平台密钥，不实现B08/C08。
 7. 先封存被验源码SHA与自查，再准备固定镜像；逐次执行/销毁/残留分别记录。
 8. 风险：readonly输入及tmpfs输出需修正原提案，缺规则/故障/限额不能降级放行。
+
+## 受验源码与专用环境
+
+- `c77bf9f19afc09c822869fb95a206b8585ecacbb`封存运行源码；31+38+3+118=190项本地检查通过，严格作者自查记录见technical-self-check.md/author-self-check.json。当前用户接受作者自查，不冒充独立审批。
+- Workbench实查：root身份；系统Python3.6不改，现有venv Python3.12.16；专用daemon为8c298ed1-2c1c-4681-80df-0564c5a3e3ad，root=/var/lib/luojia-b04，独立containerd/socket/namespace正确；初始作业容器0，2GiB盘余1.8GiB，平台三服务健康。
+- prepare.py以本地已提交源码生成70个封存case：D03原始native50条，另有D03字节派生历史/ref/tag、独立marker规则更新及有界故障仪表，均不是未知上传。传输包不含凭据。
+- 服务器D08目录 `/opt/luojia/d08-c77bf9f`；在原专用daemon离线构建镜像 `sha256:bfc31f9d559213c596fba66cc3d1649826faaab12e2fd740a65c1369bbba9413`，不修改原B04或平台配置。实际扫描suite已启动，逐次保存执行/脱敏报告/销毁证据；最终结论待完整结果。
+
+## 首次真实试跑缺陷与修复
+
+- c77bf9f首次试跑在22条记录后的`native-cross-ref`触发10秒墙钟；状态timed_out，cleanup=clean/residue=false，suite exit1，原始脱敏证据保留real-first-run-timeout.json，不记本次验收通过。
+- 分析为逐对象启动Gitleaks带来重复初始化开销。改为私有临时目录中的独立OID文本文件，一次Gitleaks dir扫描并按File精确映射；不同对象不拼接、仓库文件名/ignore不能影响目录。8/10秒预算未提高，历史范围未缩减。
+- 新增4项batch回归覆盖单进程/对象独立/精确报告映射/超时killgroup/总发现预算；31+42+3+118共194项通过。追加独立新ref和新tag实际样例，封存case由70增至72。

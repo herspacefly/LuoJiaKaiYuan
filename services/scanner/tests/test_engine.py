@@ -106,3 +106,56 @@ class EngineTests(unittest.TestCase):
 
 
 if __name__=='__main__':unittest.main()
+
+class BatchEngineTests(unittest.TestCase):
+    def setUp(self):
+        from luojia_scanner.objects import Item
+        self.items=(Item('a'*40,'blob',b'first inert text\n'),Item('b'*40,'commit',b'second inert text\n'))
+        self.tool=Gitleaks(Path('/fixed/gitleaks'),'0'*64)
+
+    def process(self,unknown=False,timeout=False):
+        outer=self
+        class P:
+            pid=12345;returncode=42
+            calls=0
+            def communicate(self,**kw):
+                self.calls+=1
+                if timeout and self.calls==1:raise subprocess.TimeoutExpired('fixed',1)
+                return None,None
+        def popen(command,**kw):
+            self.command=command;self.options=kw
+            self.source=Path(command[2]);self.assertEqual(command[1],'dir')
+            self.assertEqual({p.name for p in self.source.iterdir()},{i.oid for i in self.items})
+            for item in self.items:
+                p=self.source/item.oid;self.assertEqual(p.read_bytes(),item.body)
+                self.assertEqual(p.stat().st_mode&0o777,0o400)
+            rows=[{'RuleID':'github-pat','StartLine':1,'EndLine':1,
+                   'File':'../../outside' if unknown else str(self.source/('b'*40)),'Secret':'DO_NOT_COPY'}]
+            Path(command[command.index('--report-path')+1]).write_text(json.dumps(rows))
+            return P()
+        return popen
+
+    def test_one_process_exact_oid_files_and_mapping_without_cross_object_join(self):
+        with patch('subprocess.Popen',side_effect=self.process()) as proc:
+            result=self.tool.scan_many(self.items,profile(),1,10)
+        self.assertEqual(proc.call_count,1)
+        self.assertEqual(result['a'*40],[])
+        self.assertEqual(result['b'*40][0]['rule_id'],'github-pat')
+        self.assertNotIn('DO_NOT_COPY',json.dumps(result));self.assertFalse(self.source.exists())
+        self.assertNotIn('--follow-symlinks',self.command)
+        self.assertEqual(self.options['stdin'],subprocess.DEVNULL)
+        self.assertEqual(self.command[self.command.index('--max-target-megabytes')+1],'0')
+
+    def test_unknown_report_file_never_maps_to_an_object(self):
+        with patch('subprocess.Popen',self.process(unknown=True)):
+            with self.assertRaisesRegex(Rejected,'INVALID_REPORT'):self.tool.scan_many(self.items,profile(),1,10)
+        self.assertFalse(self.source.exists())
+
+    def test_batch_timeout_reaps_group_and_private_files(self):
+        with patch('subprocess.Popen',self.process(timeout=True)),patch('os.killpg') as kill:
+            with self.assertRaisesRegex(Rejected,'TIMEOUT'):self.tool.scan_many(self.items,profile(),.1,10)
+        kill.assert_called_once_with(12345,signal.SIGKILL);self.assertFalse(self.source.exists())
+
+    def test_global_finding_budget_is_not_per_file(self):
+        with patch('subprocess.Popen',self.process()):
+            with self.assertRaisesRegex(Rejected,'REPORT_LIMIT'):self.tool.scan_many(self.items,profile(),1,0)

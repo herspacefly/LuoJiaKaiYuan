@@ -6,7 +6,7 @@
 
 ## T-D08 当前可用实现（2026-11-14）
 
-版本 `d08-secret-v1`。`luojia_scanner/objects.py` 验证只读对象快照并遍历可达历史，`engine.py` 提供固定 Gitleaks stdin 进程适配，`service.py` 输出脱敏的单能力报告。没有公网端点、Git/hook 安装、平台写权限或调度器；B/C 配置方案见 [具体文件与接口](../../docs/acceptance/evidence/T-D08/bc-configuration-proposal.md)，真实状态见 [D08 交接](../../docs/planning/ai-handoffs/T-D08/handoff.json)。后文 D01 中的“本轮”指原 W1 设计，不能沿用其 NOT_RUN 覆盖新的实测，也不能把新替身测试当作真实扫描。
+版本 `d08-secret-v1`。`luojia_scanner/objects.py` 验证只读对象快照并遍历可达历史，`engine.py` 提供固定 Gitleaks 进程适配，`service.py` 输出脱敏的单能力报告。没有公网端点、Git/hook 安装、平台写权限或调度器；B/C 配置方案见 [具体文件与接口](../../docs/acceptance/evidence/T-D08/bc-configuration-proposal.md)，真实状态见 [D08 交接](../../docs/planning/ai-handoffs/T-D08/handoff.json)。后文 D01 中的“本轮”指原 W1 设计，不能沿用其 NOT_RUN 覆盖新的实测，也不能把新替身测试当作真实扫描。
 
 运行时仅需 Python 3.11+ 标准库，**无需在输入仓库安装任何依赖**。profile 与工具候选锁见 [profile.lock.json](luojia_scanner/profiles/profile.lock.json)，保留上游 [MIT 通知](luojia_scanner/profiles/GITLEAKS-LICENSE)。本地检查从项目根运行：
 
@@ -22,7 +22,7 @@ python3 services/scanner/check.py
 
 内部调用形状（只能在受审扫描容器内接入真实工具）：`service.scan(snapshot, updates, mode, engine, budget=Budget())`。`updates` 为整组 `{ref,old_oid,new_oid}`，全零表示新建/删除；拒绝重复 ref 与 stale old。`mode=initial/rules/reconcile` 扫描更新后全部 refs；`push/incremental` 扫更新后 refs 的**完整祖先**，不使用 `--not --all` 或仅末次工作树，允许 tag 指向 commit/tree/blob/嵌套 tag。逐对象去重但不复用跨任务清洁缓存。删除-only 输出明确空覆盖，仍非删除权限许可。规则变化使用 `rules`，C 的调度器/定时 refs 对账负责触发；D08 不创建持久任务或代替 C04。
 
-固定七规则从 D01 指定上游配置导出 regex/entropy/keywords，移除全局和规则内 allowlist，不扩展上游默认集。不 checkout，不让仓库路径进入文件系统；blob/commit/tag文字与tree条目名称均作为有界stdin文本扫描。固定 `--config`、隔离HOME/工作目录、空ignore、`--ignore-gitleaks-allow`、无baseline；仓库规则/ignore/filter/submodule/install脚本只作对象数据。每对象独立调用工具，吞吐不足即10秒总超时拒绝，不减少历史覆盖。大于1MiB对象、4MiB总对象、5000对象/128refs/20000边、1000发现、二进制/未知编码、归档、symlink/gitlink及本profile不支持的路径均failed/partial/unknown；这些更严限制不改变 B08 的100MiB大小关。
+固定七规则从 D01 指定上游配置导出 regex/entropy/keywords，移除全局和规则内 allowlist，不扩展上游默认集。不 checkout，不让仓库路径进入文件系统；blob/commit/tag文字与tree条目名称均作为有界对象文本扫描。固定 `--config`、隔离HOME/工作目录、空ignore、`--ignore-gitleaks-allow`、无baseline；仓库规则/ignore/filter/submodule/install脚本只作对象数据。所有对象以OID命名的独立只读文本文件置于私有临时目录，单次Gitleaks dir扫描；不使用仓库路径，且不同对象不会拼接误匹配。保留单对象stdin接口用于协议测试。10秒总超时仍拒绝，不减少历史覆盖。大于1MiB对象、4MiB总对象、5000对象/128refs/20000边、1000发现、二进制/未知编码、归档、symlink/gitlink及本profile不支持的路径均failed/partial/unknown；这些更严限制不改变 B08 的100MiB大小关。
 
 报告版本 `d08-secret-report-v1` 绑定输入/更新/mode、profile、工具版本、root和全部covered OIDs，记录UTC生成和24小时到期。C仍须核对当下profile/策略/输入变更使旧结果立即失效。发现仅含固定rule/行/OID/类型/路径摘要/fingerprint；不复制原始密钥、Match/Line/File/作者或工具日志。路径摘要 `SHA256(tree_oid + NUL + entry_name)` 可由C授权视图映射路径，避免文件名自身含秘密泄漏。缺规则/缺对象/损坏/工具故障/超时/超限都不得放行。
 

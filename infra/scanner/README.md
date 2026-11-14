@@ -8,7 +8,7 @@
 
 - `prepare.py`：从已提交SHA逐字节验证源码；调用现有D03生成器核对固定清单，提取50条原生形状的精确对象闭包。另将D03 native blob/marker包装为固定D08派生历史/refs/tags及有界故障仪表；派生OID不冒称D03原始OID。未新增可执行样例。打包不运行Docker或扫描器。
 - `Dockerfile.secret`：以B04锁定的官方Python镜像内容ID离线构建。仅COPY受控包，工具0555、输入root:0444，UID/GID65532，入口`python3 -I /opt/luojia/worker.py`，无镜像VOLUME。
-- `worker.py`：仅允许清单case标识；读固定镜像内packet并验摘要，检查非root/只读根与输入/无前作业标记/四类网络拒绝/敏感路径不可访问；实际Gitleaks输出先脱敏。stdout限192KiB，原始日志丢弃。测试marker只在独立demo规则更新配置出现，正式七规则不变。
+- `worker.py`：仅允许清单case标识；读固定镜像内packet并验摘要，检查非root/只读根与输入/无前作业标记/四类网络拒绝/敏感路径不可访问；实际Gitleaks在私有临时目录单次扫描独立OID文本文件，输出先脱敏；不拼接不同对象、不采用仓库文件名。stdout限192KiB，原始日志丢弃。测试marker只在独立demo规则更新配置出现，正式七规则不变。
 - `controller.py`：绑定源码/物理文件/包/工具/规则/镜像及作者自查记录，检查专用daemon和私有containerd。只提供固定case运行/恢复，不签发合并许可。完整报告校验包含输入/覆盖/规则/时效/原生rule预期，错误文本不写journal。
 - `demo.py`：root控制面离线准备镜像、采集平台只读健康正控，实际扫描及取消/超时/清理故障注入、暂停/恢复、原B04重启回收与平台不变证据。
 

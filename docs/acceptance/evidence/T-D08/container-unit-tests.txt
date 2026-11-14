@@ -31,6 +31,6 @@ test_tampered_rule_update_fails_before_tool (test_worker.WorkerTests.test_tamper
 test_unknown_and_path_cases_never_construct_a_tool (test_worker.WorkerTests.test_unknown_and_path_cases_never_construct_a_tool) ... ok
 
 ----------------------------------------------------------------------
-Ran 31 tests in 4.343s
+Ran 31 tests in 4.852s
 
 OK

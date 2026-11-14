@@ -33,11 +33,17 @@ def scan(snapshot, updates, mode, engine, *, budget=Budget()):
                       updates_digest=scope.updates_digest, roots=list(scope.roots))
         engine.verify()
         findings = []
+        batch = None
+        if scope.items and hasattr(engine, 'scan_many'):
+            left = budget.seconds - (time.monotonic() - begin)
+            if left <= 0:raise Rejected('TIMEOUT')
+            batch = engine.scan_many(scope.items, approved, left, budget.findings)
+            if set(batch) != {i.oid for i in scope.items}:raise Rejected('INVALID_REPORT')
         for item in scope.items:
             left = budget.seconds - (time.monotonic() - begin)
             if left <= 0:
                 raise Rejected('TIMEOUT')
-            rows = engine.scan(item.body, approved, left, budget.findings - len(findings))
+            rows = batch[item.oid] if batch is not None else engine.scan(item.body, approved, left, budget.findings - len(findings))
             # Validate even an internal transport implementation; never echo payload.
             rows = normalize([{'RuleID': r['rule_id'], 'StartLine': r['start_line'],
                                'EndLine': r['end_line']} for r in rows],

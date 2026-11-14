@@ -20,6 +20,10 @@ test_stale_old_duplicate_ref_zero_zero_and_empty_batch (test_adapter.AdapterTest
 test_total_deadline_and_finding_limit (test_adapter.AdapterTests.test_total_deadline_and_finding_limit) ... ok
 test_unsupported_modes_paths_encodings_archives_fail_closed (test_adapter.AdapterTests.test_unsupported_modes_paths_encodings_archives_fail_closed) ... ok
 test_wrong_object_hash_and_type (test_adapter.AdapterTests.test_wrong_object_hash_and_type) ... ok
+test_batch_timeout_reaps_group_and_private_files (test_engine.BatchEngineTests.test_batch_timeout_reaps_group_and_private_files) ... ok
+test_global_finding_budget_is_not_per_file (test_engine.BatchEngineTests.test_global_finding_budget_is_not_per_file) ... ok
+test_one_process_exact_oid_files_and_mapping_without_cross_object_join (test_engine.BatchEngineTests.test_one_process_exact_oid_files_and_mapping_without_cross_object_join) ... ok
+test_unknown_report_file_never_maps_to_an_object (test_engine.BatchEngineTests.test_unknown_report_file_never_maps_to_an_object) ... ok
 test_binary_integrity_and_absent_lock (test_engine.EngineTests.test_binary_integrity_and_absent_lock) ... ok
 test_empty_and_missing_reports (test_engine.EngineTests.test_empty_and_missing_reports) ... ok
 test_failure_and_start_error (test_engine.EngineTests.test_failure_and_start_error) ... ok
@@ -38,6 +42,6 @@ test_missing_failed_partial_stale_wrong_profile_binding_or_coverage (test_report
 test_tamper_and_timezone_unknown_rejected (test_report.ReportTests.test_tamper_and_timezone_unknown_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 38 tests in 0.046s
+Ran 42 tests in 0.054s
 
 OK

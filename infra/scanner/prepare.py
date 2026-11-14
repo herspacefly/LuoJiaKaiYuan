@@ -109,6 +109,8 @@ def fixed_packets():
     packet('native-history-removed',{main:removed},expect='block')
     packet('native-history-renamed',{main:renamed},expect='block')
     packet('native-tag',{'refs/tags/fixed':tag},expect='block')
+    packet('native-new-ref',{},[update(main,ZERO,removed)],'push','block')
+    packet('native-new-tag',{},[update('refs/tags/new',ZERO,tag)],'push','block')
     packet('native-cross-ref',{'refs/heads/old':middle},[update(main,ZERO,removed)],'push','block')
     packet('native-multi-ref',{},[update(main,ZERO,clean),update('refs/heads/other',ZERO,removed)],'push','block')
     packet('native-incremental',{main:clean},[update(main,clean,removed)],'incremental','block')
