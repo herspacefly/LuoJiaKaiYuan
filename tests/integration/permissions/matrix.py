@@ -375,11 +375,22 @@ def administration_boundaries(ctx, report):
                    expected='allow' if role == 'admin' else 'deny', state_verified=True)
     path = f'/api/v1/teams/{ctx.team_ids["writers"]}'
     begin(report, 'writer-escalation-denied', 'write', 'api', 'private', 'escalation')
+    _, before_team, _ = request(ctx, 'GET', path)
     status, _, _ = request(ctx, 'PATCH', path, role='write', body={'permission': 'admin'}, statuses=(403,))
     _, actual, _ = request(ctx, 'GET', path)
-    b03.require(actual['permission'] == 'write', 'D02_WRITER_ESCALATION_APPLIED')
+    # B03 uses unit-level team permissions. Its top-level mode can be "none"
+    # while repo.code is writable; compare the real baseline, then independently
+    # assert repository capability bits rather than inventing a top-level mode.
+    authority_fields = ('permission', 'units', 'units_map', 'includes_all_repositories', 'can_create_org_repo')
+    before_authority = {key: before_team.get(key) for key in authority_fields}
+    after_authority = {key: actual.get(key) for key in authority_fields}
+    b03.require(after_authority == before_authority, 'D02_WRITER_ESCALATION_APPLIED')
+    _, capabilities, _ = request(ctx, 'GET', api_path(ctx, 'private'), role='write')
+    b03.require(capabilities.get('permissions') == permission_bits('write'), 'D02_WRITER_ESCALATION_CAPABILITIES')
     record(report, 'writer-escalation-denied', role='write', transport='api', visibility='private',
-           operation='escalation', method='PATCH', request=path, http_status=status, permission_after='write')
+           operation='escalation', method='PATCH', request=path, http_status=status,
+           team_authority_before=before_authority, team_authority_after=after_authority,
+           repository_permissions_after=capabilities['permissions'])
     begin(report, 'admin-unassigned-private-denied', 'admin', 'api', 'private', 'unassigned')
     request(ctx, 'POST', f'/api/v1/orgs/{ctx.organization}/repos', body={'name': 'd02-unassigned',
             'private': True, 'auto_init': False}, statuses=(201,))
