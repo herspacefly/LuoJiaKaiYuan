@@ -20,6 +20,8 @@ import sys
 import tempfile
 import time
 import traceback
+import threading
+from werkzeug.serving import make_server, WSGIRequestHandler
 from urllib.parse import urlencode, urlsplit, parse_qs
 
 from cryptography.fernet import Fernet
@@ -55,10 +57,10 @@ def verify():
     LOCAL.mkdir(mode=0o700,exist_ok=True)
     folder=Path(tempfile.mkdtemp(prefix='c02-c03-',dir=LOCAL))
     project='luojia-c02-'+secrets.token_hex(6)
-    port,pgport=free_port(),free_port()
+    port,integration_port=free_port(),free_port()
     origin=f'https://localhost:{port}'
     initial=successful(manage.run(['docker','ps','-q']),'ENGINE_REQUIRED').split()
-    report={'task_id':'T-C03','result':'FAIL','scope':'Real disposable Gitea OAuth and PostgreSQL; C03 WSGI browser driver; no production deployment',
+    report={'task_id':'T-C03','result':'FAIL','scope':'Real disposable Gitea OAuth and PostgreSQL with live C03 loopback HTTPS; no production deployment',
             'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
             'checked_at_utc':datetime.now(timezone.utc).isoformat(),'python':platform.python_version(),
             'cases':[],'images':manage.image_refs(manage.load_lock()),'project':project}
@@ -66,6 +68,9 @@ def verify():
     report['source_sha256']={name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in tracked}
     config_path=folder/'compose.json'
     attempted=False
+    web_server=None
+    web_thread=None
+    browser_clients=[]
     def check(name,condition):
         report['cases'].append({'case':name,'result':'PASS' if condition else 'FAIL'})
         if not condition: raise RuntimeError(name)
@@ -77,7 +82,7 @@ def verify():
     try:
         profile=make_profile(folder,project,port)
         # Scoped deviations from C02: enable OAuth/login on this disposable instance,
-        # and expose its independent integration DB solely on random loopback port.
+        # and connect the controller to its owned internal database bridge; no DB ports.
         ini=(folder/'app.ini').read_text().replace('[oauth2]\nENABLED = false','[oauth2]\nENABLED = true')
         (folder/'app.ini').write_text(ini)
         caddy=(folder/'Caddyfile').read_text().replace('@api path /api/v1/* /swagger.v1.json',
@@ -91,7 +96,6 @@ def verify():
             (manage.ROOT/'postgres-init.sh').chmod(0o755)
         elif os.geteuid() != 1000:
             raise RuntimeError('CONTROLLER_UID_MUST_MATCH_B02_UID1000')
-        profile['services']['postgres']['ports']=[{'host_ip':'127.0.0.1','published':str(pgport),'target':5432,'protocol':'tcp'}]
         for service in profile['services'].values():
             check('bounded-service-'+service['image'].split('@')[0].split('/')[-1],
                   service['read_only'] and service['cap_drop']==['ALL'] and not service.get('privileged') and
@@ -115,6 +119,10 @@ def verify():
             h=container['HostConfig']
             check('runtime-'+container['Config']['Labels']['com.docker.compose.service'],h['ReadonlyRootfs'] and not h['Privileged'] and h['CapDrop']==['ALL'] and h['Memory']>0 and h['PidsLimit']>0)
             report['runtime'].append({'image':container['Config']['Image'],'readonly_root':h['ReadonlyRootfs'],'privileged':h['Privileged'],'cap_drop':h['CapDrop'],'memory':h['Memory'],'pids':h['PidsLimit']})
+        pg_container=next(c for c in runtime if c['Config']['Labels']['com.docker.compose.service']=='postgres')
+        pg_host=pg_container['NetworkSettings']['Networks'][project+'_data']['IPAddress']
+        pgport=5432
+        check('owned-internal-database-address',bool(pg_host) and not pg_container['HostConfig'].get('PortBindings'))
         api=FixtureAPI(origin+'/api/v1',str(folder/'ca.crt'))
         check('gitea-version',api.call('GET','/version')['version']=='28.3.0')
         passwords={}; tokens={}
@@ -126,13 +134,13 @@ def verify():
             tokens[name]=result.get('sha1') or result.get('token')
         repo=api.call('POST','/user/repos',{'name':'c03-private','private':True,'auto_init':True},token=tokens['c03-owner'])
         api.call('PUT','/repos/c03-owner/c03-private/collaborators/c03-reader',{'permission':'read'},token=tokens['c03-owner'],expected=(204,))
-        public='https://integration.example'; callback=public+PREFIX+'/auth/callback'
+        public=f'https://localhost:{integration_port}'; callback=public+PREFIX+'/auth/callback'
         registered=api.call('POST','/user/applications/oauth2',{'name':'C03 disposable','redirect_uris':[callback],'confidential_client':True},token=tokens['c03-owner'])
         password=(folder/'secrets/integration_db_password').read_text().strip()
         app=create_app(dict(SECRET_KEY=secrets.token_hex(32),C03_TOKEN_KEY=Fernet.generate_key(),
             C03_SESSION_DIR=str(folder/'sessions'),C03_PUBLIC_ORIGIN=public,C03_GITEA_ORIGIN=origin,
             C03_CLIENT_ID=registered['client_id'],C03_CLIENT_SECRET=registered['client_secret'],C03_CA_FILE=str(folder/'ca.crt'),
-            SQLALCHEMY_DATABASE_URI=f'postgresql+psycopg://integration:{password}@127.0.0.1:{pgport}/integration'))
+            SQLALCHEMY_DATABASE_URI=f'postgresql+psycopg://integration:{password}@{pg_host}:{pgport}/integration'))
         initialized=app.test_cli_runner().invoke(args=['init-db'])
         if initialized.exit_code:
             failure=initialized.exception
@@ -147,14 +155,27 @@ def verify():
             check('independent-least-privilege-db',row[0]=='integration' and not any(row[1:]))
         denied=False
         try:
-            with psycopg.connect(host='127.0.0.1',port=pgport,user='integration',password=password,dbname='gitea',connect_timeout=5):
+            with psycopg.connect(host=pg_host,port=pgport,user='integration',password=password,dbname='gitea',connect_timeout=5):
                 pass
         except psycopg.OperationalError as exc:
             denied=exc.sqlstate in (None,'42501') and 'permission denied' in str(exc).lower()
         check('integration-cannot-connect-gitea-db',denied)
-        def get(client,path,**kwargs): return client.get(PREFIX+path,base_url=public,**kwargs)
+        for suffix in ['crt','key']:
+            successful(compose(['cp','caddy:/data/caddy/certificates/local/localhost/localhost.'+suffix,str(folder/('tls.'+suffix))]),'EXPORT_DISPOSABLE_TLS')
+        class QuietHandler(WSGIRequestHandler):
+            def log(self, *args, **kwargs): pass
+        web_server=make_server('127.0.0.1',integration_port,app,threaded=True,
+                               ssl_context=(str(folder/'tls.crt'),str(folder/'tls.key')),request_handler=QuietHandler)
+        web_thread=threading.Thread(target=web_server.serve_forever,daemon=True); web_thread.start()
+        def browser_client():
+            client=requests.Session(); client.trust_env=False; client.verify=str(folder/'ca.crt')
+            browser_clients.append(client); return client
+        def get(client,path,**kwargs): return client.get(public+PREFIX+path,timeout=10,allow_redirects=False,**kwargs)
+        def post(client,path,**kwargs): return client.post(public+PREFIX+path,timeout=10,allow_redirects=False,**kwargs)
+        check('real-https-health',get(browser_client(),'/health').status_code==200)
+        check('real-https-readiness',get(browser_client(),'/readiness').status_code==200)
         def login(name):
-            client=app.test_client()
+            client=browser_client()
             start=get(client,'/auth/login'); check('login-start-'+name,start.status_code==302)
             with requests.Session() as browser:
                 browser.trust_env=False; browser.verify=str(folder/'ca.crt')
@@ -163,10 +184,10 @@ def verify():
                 form.update(user_name=name,password=passwords[name])
                 response=browser.post(origin+'/user/login',data=form,timeout=10,allow_redirects=False)
                 check('native-user-login-'+name,response.status_code in (302,303))
-                consent=browser.get(start.location,timeout=10,allow_redirects=False)
+                consent=browser.get(start.headers['Location'],timeout=10,allow_redirects=False)
                 if consent.status_code==200:
                     fields=Form(consent.text).values; fields['authorized']='yes'
-                    consent=browser.post(start.location,data=fields,timeout=10,allow_redirects=False)
+                    consent=browser.post(start.headers['Location'],data=fields,timeout=10,allow_redirects=False)
                 check('native-oauth-consent-'+name,consent.status_code in (302,303) and consent.headers.get('Location','').startswith(callback+'?'))
                 target=urlsplit(consent.headers['Location'])
                 response=get(client,'/auth/callback?'+target.query)
@@ -177,16 +198,16 @@ def verify():
         reader=login('c03-reader'); outsider=login('c03-outsider')
         path='/repositories/'+str(repo['id'])+'/access'
         check('reader-access',get(reader,path).status_code==200)
-        check('reader-no-write',get(reader,path).json['permissions']['push'] is False)
+        check('reader-no-write',get(reader,path).json()['permissions']['push'] is False)
         check('cross-user-private-hidden',get(outsider,path).status_code==404)
-        check('anonymous-rejected',get(app.test_client(),path).status_code==401)
+        check('anonymous-rejected',get(browser_client(),path).status_code==401)
         check('forged-identity',get(outsider,path,headers={'X-User-ID':'1'}).status_code==400)
         api.call('DELETE','/repos/c03-owner/c03-private/collaborators/c03-reader',token=tokens['c03-owner'],expected=(204,))
         check('same-session-acl-revocation',get(reader,path).status_code==404)
-        csrf=get(reader,'/session').json['csrf_token']
-        check('csrf-missing-denied',reader.post(PREFIX+'/auth/logout',base_url=public).status_code==403)
-        check('csrf-cross-origin-denied',reader.post(PREFIX+'/auth/logout',base_url=public,headers={'X-CSRF-Token':csrf,'Origin':'https://other.example'}).status_code==403)
-        check('logout',reader.post(PREFIX+'/auth/logout',base_url=public,headers={'X-CSRF-Token':csrf,'Origin':public}).status_code==204)
+        csrf=get(reader,'/session').json()['csrf_token']
+        check('csrf-missing-denied',post(reader,'/auth/logout').status_code==403)
+        check('csrf-cross-origin-denied',post(reader,'/auth/logout',headers={'X-CSRF-Token':csrf,'Origin':'https://other.example'}).status_code==403)
+        check('logout',post(reader,'/auth/logout',headers={'X-CSRF-Token':csrf,'Origin':public}).status_code==204)
         check('logged-out-rejected',get(reader,'/session').status_code==401)
         # Native user revokes the actual grant, not a substituted invalid token.
         revoked=api.call('DELETE','/user/applications/oauth2/'+str(registered['id']),token=tokens['c03-owner'],expected=(204,))
@@ -205,6 +226,9 @@ def verify():
         report['error_trace']=[{'file':Path(t.filename).name,'line':t.lineno,'function':t.name} for t in traceback.extract_tb(exc.__traceback__)]
         if isinstance(exc,RuntimeError): report['error_case']=str(exc)
     finally:
+        if web_server is not None:
+            web_server.shutdown(); web_server.server_close(); web_thread.join(timeout=10)
+        for client in browser_clients: client.close()
         if attempted:
             stopped=compose(['down','--volumes','--remove-orphans'],120)
             leftovers=[]
