@@ -1,0 +1,328 @@
+{
+  "task_id": "T-D02",
+  "stage": "W2",
+  "branch": "codex/T-D02-JJLR7-core-permissions",
+  "base_commit": "f92d02102332d22a36d587f9554c71f0bf479d15",
+  "source_commit": "6bedf6ca4b189c6d34d6559305ed09142b988380",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/20",
+  "pr_mode": "draft",
+  "status": "draft",
+  "artifacts": [
+    {
+      "path": "docs/acceptance/evidence/T-D02/README.md",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/ai-review.md",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/history/attempt-01.json",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/history/attempt-02.json",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/history/attempt-03.json",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/history/attempt-04.json",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/history/attempt-05.json",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/history/attempt-06.json",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/history/attempt-07.json",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/history/attempt-08.json",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/history/attempt-09.json",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/history/attempt-10.json",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/history/attempt-12.json",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/history/attempt-13.json",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/history/attempt-14.json",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/history/attempt-15.json",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/history/attempt-16-dirty-pass.json",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/history/merge-diagnostic.json",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/history/signing-diagnostic.json",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/history/signing-parser-red.txt",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/real-permissions.json",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/ssh-denial-red.txt",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/unit-tests.txt",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-D02/BLOCKED.md",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-D02/PROGRESS.md",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-D02/handoff.json",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "tests/fixtures/permissions/README.md",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "tests/integration/permissions/README.md",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "tests/integration/permissions/check_delivery.py",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "tests/integration/permissions/matrix.py",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "tests/integration/permissions/provision.py",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "tests/integration/permissions/run.py",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "tests/integration/permissions/signing.py",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "tests/integration/permissions/test_delivery.py",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "tests/integration/permissions/test_harness.py",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "tests/integration/permissions/test_matrix.py",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "tests/integration/permissions/test_signing.py",
+      "purpose": "五角色核心权限回归实现、实际证据与复跑/交接说明",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/delivery-check.json",
+      "purpose": "独立技术复核或实际文档/来源/覆盖校验",
+      "version": "td02-core-acl-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D02/document-check.json",
+      "purpose": "独立技术复核或实际文档/来源/覆盖校验",
+      "version": "td02-core-acl-v1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B03",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "eb4fac9d89a5c31fabd1b2302c872dff98958e0d",
+      "record_path": "docs/planning/ai-handoffs/T-B03/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C02",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "9229a63ad59867062eb97bb3b3e7660e73ef77e1",
+      "record_path": "docs/planning/ai-handoffs/T-C02/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": true,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "unit",
+      "command_or_step": "python3 -m unittest discover -s tests/integration/permissions -p 'test_*.py' -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D02/unit-tests.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "DOCKER_CONTEXT=default python3 tests/integration/permissions/run.py --allow-disposable-write --report docs/acceptance/evidence/T-D02/real-permissions.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D02/real-permissions.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "run.py finally -> DisposableStack.cleanup(): exact project down --volumes --remove-orphans; verify no project containers/volumes/networks; remove own credential workspace",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D02/real-permissions.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "PR #20：按 team/workflow 取得非作者权限领域评审；AI技术复核单列",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 tests/integration/permissions/check_delivery.py --report docs/acceptance/evidence/T-D02/delivery-check.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D02/delivery-check.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 docs/acceptance/evidence/T-A05/check.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D02/document-check.json"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "independent_review agent",
+      "role": "独立AI技术复核；非人类签署或GitHub Approve",
+      "source_commit": "6bedf6ca4b189c6d34d6559305ed09142b988380",
+      "record": "docs/acceptance/evidence/T-D02/ai-review.md",
+      "decision": "approved"
+    },
+    {
+      "reviewer": "按team/workflow协调的非作者评审者",
+      "role": "正式PR及权限领域评审",
+      "source_commit": "6bedf6ca4b189c6d34d6559305ed09142b988380",
+      "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/20",
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "accept",
+      "reason": "PR #20尚待正式非作者权限领域评审；独立AI技术复核不冒签成员决定",
+      "owner": "A协调现有B/C领域评审者",
+      "unblock_action": "在PR #20核对6bedf6c源码及本次证据并留下真实评审决定；若需修改由D AI在原分支修复并复验",
+      "independent_work": "实现、33本地检查、174真实检查及资源清理已完成；可供A06及C03/C06/D09按本轮范围接收"
+    }
+  ],
+  "collaboration": [],
+  "next": [
+    "A协调PR #20非作者权限领域评审。现为真实Draft；不自批自合、不标Done。评审修改继续交本任务AI实现并复验。",
+    "A06读取T-D02真实报告的174个核心分项、源SHA、输入hash和清理；不能据此记完整AC-AUTH或CI隔离通过。",
+    "C03/C06/D09在各自服务实现后复用五角色、同Token/cookie/key撤权及上游错误结构，接入扩展会话和历史报告对象级权限；属于相应任务技术依赖，不是本任务核心ACL阻塞。",
+    "复跑按tests/integration/permissions/README.md：使用本地Linux Engine与缓存锁定镜像，创建全新一次性实例；无需真实账号或共享凭据。新增部署配置、依赖安装和数据库迁移均无。"
+  ]
+}

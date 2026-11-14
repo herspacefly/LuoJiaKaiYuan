@@ -1,0 +1,16 @@
+{
+  "task_id": "T-D02",
+  "kind": "offline_delivery_validation",
+  "result": "PASS",
+  "source_commit": "6bedf6ca4b189c6d34d6559305ed09142b988380",
+  "source_files": 20,
+  "real_checks": 174,
+  "core_cells": 80,
+  "special_cells": 94,
+  "required_cells": 174,
+  "real_integration": "PASS",
+  "handoff_schema": "PASS",
+  "dependencies": 4,
+  "checked_at": "2026-11-14T07:58:43.555297+00:00",
+  "limitations": "Offline source/coverage checks do not independently prove request outcomes or human approval."
+}

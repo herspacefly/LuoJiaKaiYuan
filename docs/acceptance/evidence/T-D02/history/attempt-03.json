@@ -1,0 +1,147 @@
+{
+  "task_id": "T-D02",
+  "kind": "real_disposable_core_permissions",
+  "checked_at": "2026-11-14T07:21:37.883757+00:00",
+  "result": "FAIL",
+  "checks": [
+    {
+      "id": "identity-nonmember",
+      "category": "real_integration",
+      "result": "PASS",
+      "role": "nonmember",
+      "transport": "api",
+      "visibility": "private",
+      "operation": "identity",
+      "method": "GET",
+      "request": "/api/v1/user",
+      "http_status": 200,
+      "site_admin": false,
+      "organization_owner": false,
+      "principal_id": 2
+    },
+    {
+      "id": "identity-read",
+      "category": "real_integration",
+      "result": "PASS",
+      "role": "read",
+      "transport": "api",
+      "visibility": "private",
+      "operation": "identity",
+      "method": "GET",
+      "request": "/api/v1/user",
+      "http_status": 200,
+      "site_admin": false,
+      "organization_owner": false,
+      "principal_id": 3
+    },
+    {
+      "id": "identity-write",
+      "category": "real_integration",
+      "result": "PASS",
+      "role": "write",
+      "transport": "api",
+      "visibility": "private",
+      "operation": "identity",
+      "method": "GET",
+      "request": "/api/v1/user",
+      "http_status": 200,
+      "site_admin": false,
+      "organization_owner": false,
+      "principal_id": 4
+    },
+    {
+      "id": "identity-admin",
+      "category": "real_integration",
+      "result": "PASS",
+      "role": "admin",
+      "transport": "api",
+      "visibility": "private",
+      "operation": "identity",
+      "method": "GET",
+      "request": "/api/v1/user",
+      "http_status": 200,
+      "site_admin": false,
+      "organization_owner": false,
+      "principal_id": 5
+    }
+  ],
+  "cleanup": "PASS",
+  "source_commit": "f92d02102332d22a36d587f9554c71f0bf479d15",
+  "source_dirty": true,
+  "scope": "single-server restricted demonstration; Gitea core ACL only",
+  "not_claimed": [
+    "C03 sessions, C06 reports and D09 cross-service ACL",
+    "CI execution isolation, scanners or model connectivity",
+    "complete AC-AUTH, AC-GATE or production acceptance"
+  ],
+  "input_sha256": {
+    "infra/platform/Caddyfile": "95908c789bbb7d6a0326fcfcfd444b99ffa9c78464d6b012b73a108d92bd83cc",
+    "infra/platform/collaboration-policy.json": "8406d25cc0a733343b265c3fd0297089904c4e76ccacabd24d112b6a9d10c538",
+    "infra/platform/compose.yaml": "1e3e94a0916c736a2bdcf2179541f301a3c476fca5bb8afafbfc423cbb896c47",
+    "infra/platform/gitea.app.ini": "02ce88fa6ef5387d0264f07c33e52da36ca5f4a822f91ea43dd47c734e785640",
+    "infra/platform/images.lock.json": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
+    "infra/platform/manage.py": "4157131955d9996998f523abf409fd3f14dfda7346343294d0736c11221c1dfe",
+    "infra/platform/postgres-init.sh": "427500709566210c2856b0d3cbc667d7ec3d4e72d3896c4d993423f2f90e0ba1",
+    "infra/platform/verify_collaboration.py": "c3b7199451cd6b51734a5fd7d9d983b3c1ca55aefacb9731c667c8975b175e20",
+    "services/integration/luojia_gitea/__init__.py": "32c128661c98708fa0cd062561be62d18127234ea2cdc328851e1bd089e3ff5f",
+    "services/integration/luojia_gitea/client.py": "f2e64ef7b340220c65b0ec5594ecaa91fa76551f4db59ba9c8dca495a429a489",
+    "tests/fixtures/permissions/README.md": "99c2fff5f9b4e7811bf807028da86b56f980e3086f34f99f63fc3758eb6b2c15",
+    "tests/integration/permissions/check_delivery.py": "9578c8217fef5e3a15fcae707b2a6ae89d4c84a73067c8273c47f3f6ade96f90",
+    "tests/integration/permissions/matrix.py": "085c9ce3c089fe7275f072c4a50c5976157193c30550f7b2596fd84e70b5c4f1",
+    "tests/integration/permissions/provision.py": "7c090b994f970372607d725e079161abc568a2b9420638c2f740ae74e5713a2d",
+    "tests/integration/permissions/run.py": "006f294e03d202b058ed834ad58aa7a4e1db7bf92d08d6d60611f7a2bb340983",
+    "tests/integration/permissions/test_delivery.py": "e73caa7927dda6e5a6ea3fe227eb70ccb2a06a988a9337e096999149a40e6a24",
+    "tests/integration/permissions/test_harness.py": "48a60caa372769384ccc48e8d6a6ad7bbfddc54ec9297729ca9205e7f58c901e",
+    "tests/integration/permissions/test_matrix.py": "506e1a8e7c3798c75f3219dd3587bc80a8cb5aac65932a2188a8d87b372699cb"
+  },
+  "phase": "permission_checks",
+  "environment": {
+    "engine_version": "29.9.2",
+    "engine_api": "1.56",
+    "engine_arch": "amd64",
+    "container_platform": "linux/amd64",
+    "emulated_container_platform": false,
+    "gitea_version": "28.3.0"
+  },
+  "images": {
+    "gitea": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+    "postgres": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+    "caddy": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424"
+  },
+  "project": "luojia-b03-collab-67ed0961e748",
+  "resource_profile": "T-B03 tb03-collaboration-v1 (unchanged guard)",
+  "configuration": {
+    "generated_app_ini_sha256": "5712ae4ea761e97a7bb9b95b2f063e4886cabe15864dd7971e7c90554087fde5",
+    "generated_caddyfile_sha256": "8405bc6e961f188f9f1f3d8583093233955ec90a74e77658ca4500899fb5d1ec",
+    "loopback_only": true,
+    "actions_enabled": false,
+    "hooks_enabled": false,
+    "external_code_execution": false
+  },
+  "ssh_host_key_fingerprint": "256 SHA256:mgMi3mMk2e8JLDpx6VGZNSX1iwx7GC4317Euod2Jqw4 [127.0.0.1]:52311 (ED25519)",
+  "data_ownership": {
+    "organization": "b03-collaboration",
+    "repositories": [
+      "public-collaboration",
+      "private-collaboration",
+      "d02-unassigned"
+    ],
+    "owner": "separate disposable bootstrap; actors are not site administrators or organization owners",
+    "input": "tests/fixtures/permissions/README.md; reviewed plain text only",
+    "seed_sha": "20577f7e1a1398463d5c3f7012869e39f366ba29",
+    "lifetime": "one probe invocation; exact project resources destroyed in finally"
+  },
+  "active_request": {
+    "role": "admin",
+    "method": "GET",
+    "path": "/api/v1/user",
+    "http_status": 200
+  },
+  "error_type": "Refused",
+  "error_location": {
+    "function": "require",
+    "line": 85
+  },
+  "error_code": "D02_COOKIE_WRONG_PRINCIPAL",
+  "finished_at": "2026-11-14T07:22:00.565795+00:00"
+}
