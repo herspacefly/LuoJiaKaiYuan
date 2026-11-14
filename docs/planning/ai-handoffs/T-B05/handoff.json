@@ -4,8 +4,8 @@
   "branch": "codex/T-B05-qwqwq397-actions-demo",
   "base_commit": "9e0d0819e98bf2b8bce151d2a332c1178ab8870e",
   "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
-  "pr_url": null,
-  "pr_mode": "none",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/22",
+  "pr_mode": "review",
   "status": "in_review",
   "artifacts": [
     {
