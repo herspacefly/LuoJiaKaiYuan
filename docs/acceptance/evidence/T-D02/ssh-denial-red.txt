@@ -1,0 +1,25 @@
+test_cookie_principal_comes_from_protected_profile_input (test_matrix.MatrixControlTests.test_cookie_principal_comes_from_protected_profile_input) ... ok
+test_gitea_private_ssh_write_denial_is_a_recognized_acl_result (test_matrix.MatrixControlTests.test_gitea_private_ssh_write_denial_is_a_recognized_acl_result) ... ERROR
+test_network_and_tls_failures_cannot_pass_as_acl_denials (test_matrix.MatrixControlTests.test_network_and_tls_failures_cannot_pass_as_acl_denials) ... ok
+test_private_anonymous_api_hides_repository_before_authentication_challenge (test_matrix.MatrixControlTests.test_private_anonymous_api_hides_repository_before_authentication_challenge) ... ok
+test_public_ssh_requires_an_authenticated_key (test_matrix.MatrixControlTests.test_public_ssh_requires_an_authenticated_key) ... ok
+test_reader_and_writer_do_not_inherit_admin_authority (test_matrix.MatrixControlTests.test_reader_and_writer_do_not_inherit_admin_authority) ... ok
+test_success_and_unclassified_errors_cannot_pass_as_acl_denials (test_matrix.MatrixControlTests.test_success_and_unclassified_errors_cannot_pass_as_acl_denials) ... ok
+
+======================================================================
+ERROR: test_gitea_private_ssh_write_denial_is_a_recognized_acl_result (test_matrix.MatrixControlTests.test_gitea_private_ssh_write_denial_is_a_recognized_acl_result)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/Luojia_open_source/tests/integration/permissions/test_matrix.py", line 50, in test_gitea_private_ssh_write_denial_is_a_recognized_acl_result
+    outcome = matrix.assert_git_outcome(CompletedProcess(['git'], 128, '', message), False)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zhang/hermes-workspace/Luojia_open_source/tests/integration/permissions/matrix.py", line 58, in assert_git_outcome
+    b03.require_git_rejection(result, 'D02_GIT_DENIED')
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/platform/verify_collaboration.py", line 680, in require_git_rejection
+    raise manage.Refused(step + ' lacks an authorization/policy rejection; diagnostic=' + diagnostic)
+manage.Refused: D02_GIT_DENIED lacks an authorization/policy rejection; diagnostic=gitea: user key 2:td02-nonmember has no "write" permission for private fixture
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.002s
+
+FAILED (errors=1)
