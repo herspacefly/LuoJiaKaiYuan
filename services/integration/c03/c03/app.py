@@ -15,7 +15,8 @@ from cryptography.fernet import Fernet, InvalidToken
 from flask import Flask, abort, current_app, g, jsonify, request, session
 from flask_session import Session
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, select, update, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.exceptions import HTTPException
 
@@ -167,6 +168,13 @@ def create_app(config=None):
     if not (uri.startswith('postgresql+psycopg://') or
             (app.config.get('TESTING') and uri.startswith('sqlite:'))):
         raise ValueError('Independent PostgreSQL database required (SQLite is test-only)')
+    if uri.startswith('postgresql+psycopg://'):
+        parsed = make_url(uri)
+        if (not parsed.username or not parsed.password or
+                not (parsed.username == 'integration' or parsed.username.startswith('luojia_c03')) or
+                not (parsed.database == 'integration' or (parsed.database or '').startswith('luojia_c03'))):
+            raise ValueError('Dedicated integration database and role required')
+        app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {'pool_pre_ping': True, 'connect_args': {'connect_timeout': 5}}
     app.extensions['c03_cipher'] = Fernet(app.config['C03_TOKEN_KEY'])
     app.config['TRUSTED_HOSTS'] = [urlsplit(app.config['C03_PUBLIC_ORIGIN']).hostname]
     db.init_app(app)
@@ -199,7 +207,13 @@ def create_app(config=None):
                for k in request.headers.keys()):
             raise BoundaryError('UNTRUSTED_IDENTITY_HEADER', 400)
         if request.method not in ('GET', 'HEAD', 'OPTIONS'):
-            identity()
+            if request.path == PREFIX + '/auth/logout':
+                # Revocation must remain available during an identity-provider outage.
+                grant = db.session.get(Grant, session.get('grant_id', ''))
+                if grant is None:
+                    raise BoundaryError('UNAUTHENTICATED', 401)
+            else:
+                identity()
             expected = session.get('csrf')
             supplied = request.headers.get('X-CSRF-Token', '')
             if (request.headers.get('Origin') != app.config['C03_PUBLIC_ORIGIN'] or
@@ -291,27 +305,33 @@ def create_app(config=None):
         db.session.commit()
         if consumed.rowcount != 1 or request.args.get('error') or not request.args.get('code'):
             raise BoundaryError('AUTHORIZATION_REJECTED', 400)
+        stage = 'exchange'
         try:
             verifier = app.extensions['c03_cipher'].decrypt(attempt.verifier).decode()
             with oauth(state) as client:
                 token = client.fetch_token(app.config['C03_GITEA_ORIGIN'] + '/login/oauth/access_token',
                     authorization_response=request.url, code_verifier=verifier,
                     timeout=(3, 8), allow_redirects=False)
+            stage = 'token-format'
             access = token['access_token']
             if not isinstance(access, str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,4096}', access):
                 raise ValueError()
             if token.get('token_type', '').lower() != 'bearer':
                 raise ValueError()
             # Exact narrow scopes; Gitea's legacy OIDC/default scopes can grant broad access.
+            stage = 'token-scope'
             if set(token.get('scope', '').split()) != set(SCOPES.split()):
                 raise ValueError()
+            stage = 'principal'
             user = upstream(access).get('/user')
             if type(user.get('id')) is not int or user['id'] <= 0:
                 raise ValueError()
+            stage = 'expiry'
             ttl = min(1800, int(token['expires_in']))
             if ttl <= 0:
                 raise ValueError()
-        except Exception:
+        except Exception as exc:
+            app.logger.warning('C03 OAuth rejected: stage=%s type=%s', stage, type(exc).__name__)
             session.clear()
             raise BoundaryError('OAUTH_FAILED', 401) from None
         session.clear()
@@ -342,7 +362,13 @@ def create_app(config=None):
     @app.cli.command('init-db')
     def init_db():
         """Idempotent v1 bootstrap in an EMPTY, independent integration database."""
+        if db.engine.dialect.name == 'postgresql':
+            role = db.session.execute(text('SELECT rolsuper, rolcreatedb, rolcreaterole, rolreplication FROM pg_roles WHERE rolname=current_user')).one()
+            if any(role):
+                raise ValueError('Integration role must not have elevated PostgreSQL privileges')
         db.create_all()
+        if any(row.id != 1 for row in db.session.scalars(select(Revision))):
+            raise ValueError('Unsupported C03 schema revision; refuse implicit downgrade')
         if db.session.get(Revision, 1) is None:
             db.session.add(Revision(id=1))
             db.session.commit()

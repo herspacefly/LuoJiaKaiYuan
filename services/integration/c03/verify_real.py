@@ -17,10 +17,12 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 from urllib.parse import urlencode, urlsplit, parse_qs
 
 from cryptography.fernet import Fernet
 import requests
+import psycopg
 from sqlalchemy import text
 
 from c03.app import create_app, db, Grant, PREFIX
@@ -74,10 +76,10 @@ def verify():
         # Scoped deviations from C02: enable OAuth/login on this disposable instance,
         # and expose its independent integration DB solely on random loopback port.
         ini=(folder/'app.ini').read_text().replace('[oauth2]\nENABLED = false','[oauth2]\nENABLED = true')
-        manage.private_file(folder/'app.ini',ini)
+        (folder/'app.ini').write_text(ini)
         caddy=(folder/'Caddyfile').read_text().replace('@api path /api/v1/* /swagger.v1.json',
             '@api path /api/v1/* /swagger.v1.json /user/login /login/oauth/* /user/settings/applications*')
-        manage.private_file(folder/'Caddyfile',caddy); (folder/'Caddyfile').chmod(0o644)
+        (folder/'Caddyfile').write_text(caddy); (folder/'Caddyfile').chmod(0o644)
         profile['services']['postgres']['ports']=[{'host_ip':'127.0.0.1','published':str(pgport),'target':5432,'protocol':'tcp'}]
         for service in profile['services'].values():
             check('bounded-service-'+service['image'].split('@')[0].split('/')[-1],
@@ -112,6 +114,13 @@ def verify():
         with app.app_context():
             row=db.session.execute(text('SELECT current_user, rolsuper, rolcreatedb, rolcreaterole FROM pg_roles WHERE rolname=current_user')).one()
             check('independent-least-privilege-db',row[0]=='integration' and not any(row[1:]))
+        denied=False
+        try:
+            with psycopg.connect(host='127.0.0.1',port=pgport,user='integration',password=password,dbname='gitea',connect_timeout=5):
+                pass
+        except psycopg.OperationalError as exc:
+            denied=exc.sqlstate in (None,'42501') and 'permission denied' in str(exc).lower()
+        check('integration-cannot-connect-gitea-db',denied)
         def get(client,path,**kwargs): return client.get(PREFIX+path,base_url=public,**kwargs)
         def login(name):
             client=app.test_client()
@@ -161,6 +170,7 @@ def verify():
     except Exception as exc:
         # Never serialize arbitrary exception strings containing credential-bearing URLs.
         report['error_type']=type(exc).__name__
+        report['error_trace']=[{'file':Path(t.filename).name,'line':t.lineno,'function':t.name} for t in traceback.extract_tb(exc.__traceback__)]
         if isinstance(exc,RuntimeError): report['error_case']=str(exc)
     finally:
         if attempted:

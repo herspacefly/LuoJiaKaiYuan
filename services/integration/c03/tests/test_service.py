@@ -267,6 +267,30 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(self.post('/auth/logout',csrf).status_code,204)
         self.assertEqual(self.get('/session').status_code,401)
 
+    def test_logout_remains_available_during_provider_outage(self):
+        self.login(); csrf=self.get('/session').json['csrf_token']
+        self.provider.user_status=503
+        self.assertEqual(self.post('/auth/logout',csrf).status_code,204)
+        self.assertEqual(self.get('/session').status_code,401)
+
+    def test_consumed_state_cannot_be_reused_with_restored_session(self):
+        state,code=self.start()
+        with self.app.app_context():
+            attempt=db.session.scalar(select(Attempt)); attempt.used=True; db.session.commit()
+        self.assertEqual(self.get('/auth/callback?'+urlencode(dict(state=state,code=code))).status_code,400)
+        self.assertEqual(self.provider.calls,[])
+
+    def test_global_attempt_limit(self):
+        with self.app.app_context():
+            for i in range(120):
+                db.session.add(Attempt(id=str(i),binding='fixture',verifier=b'fixture',expires=2**40,used=False))
+            db.session.commit()
+        self.assertEqual(self.get('/auth/login').status_code,429)
+
+    def test_bad_repository_shape_rejected(self):
+        self.login(); self.provider.permissions={'pull':'true'}
+        self.assertEqual(self.get('/repositories/11/access').status_code,404)
+
     def test_logged_out_cookie_cannot_restore_grant(self):
         self.login(); old=self.client.get_cookie('__Host-c03',domain='integration.example').value
         csrf=self.get('/session').json['csrf_token']; self.assertEqual(self.post('/auth/logout',csrf).status_code,204)
@@ -297,6 +321,10 @@ class SessionTests(unittest.TestCase):
 
     def test_http_rejected(self):
         self.assertEqual(self.client.get(PREFIX+'/health',base_url='http://integration.example').status_code,400)
+
+    def test_gitea_database_credentials_rejected(self):
+        with self.assertRaises(ValueError):
+            create_app({**self.config,'TESTING':False,'SQLALCHEMY_DATABASE_URI':'postgresql+psycopg://gitea:fixture@localhost/gitea'})
 
     def test_production_sqlite_rejected(self):
         with self.assertRaises(ValueError): create_app({**self.config,'TESTING':False})

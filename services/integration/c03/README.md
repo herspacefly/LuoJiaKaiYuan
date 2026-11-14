@@ -29,7 +29,7 @@ B 配置专属 TLS origin 转发至 loopback8093，保留真实 Host；服务自
 
 见 [接口契约](../../../docs/contracts/c03-session.md)。`require_repository(repository_id, write=False)` 供后续 C04 在每次任务/历史报告访问时调用；不缓存跨请求 ACL，不把演示样例许可当其他用户授权。现有服务只提供会话和访问判定，不建立假任务/报告入口。
 
-每次受保护请求都用当前会话的原 OAuth token 调用 `/user` 校验固定主体，再调用 `/repositories/{id}` 取得当前权限。无登录/原 token 撤销401；无权、跨库、不存在或缺权限404；Gitea/权限依赖不可用503；state错误400；CSRF403；存储故障503。退出原子删除授权行并清浏览器 session，重放旧 Cookie 不能复活授权；退出只撤销本服务会话，用户可在 Gitea 撤销整个应用授权。
+每次受保护请求都用当前会话的原 OAuth token 调用 `/user` 校验固定主体，再调用 `/repositories/{id}` 取得当前权限。无登录/原 token 撤销401；无权、跨库、不存在或缺权限404；Gitea/权限依赖不可用503；state错误400；CSRF403；存储故障503。退出在 Gitea 故障期间仍可凭本地会话与CSRF执行，原子删除授权行并清浏览器 session，重放旧 Cookie 不能复活授权；退出只撤销本服务会话，用户可在 Gitea 撤销整个应用授权。
 
 ## 检查与真实实验
 
@@ -42,3 +42,5 @@ PYTHONPATH=services/integration/c03:services/integration services/integration/.l
 本地测试中的 HTTPS 身份提供方是明确替身，真实 Authlib/PKCE/数据库/会话组件仍实际执行。真实实验另运行 B02 锁定 Gitea/PostgreSQL/Caddy，只通过原生 OAuth登录/同意和正式 API 访问，无害固定仓库，无构建/扫描/模型。临时 profile 复用已审 C02 初始化，资源名因此保留 luojia-c02 随机前缀；C03 专属改动只开启临时实例 OAuth/login 和 loopback 集成库端口。原平台保持不变。
 
 依据：[Gitea OAuth2](https://docs.gitea.com/development/oauth2-provider/)、[Flask-Session 安全配置](https://flask-session.readthedocs.io/en/latest/security.html)。版本实际行为以真实报告为准，不从文档推导验收通过。
+
+部署模板位于 deploy/luojia-c03.service 与 purge.service/timer。B 将其按实际安装路径审查后部署；专属 luojia-c03 用户、0700数据目录、0600环境文件/私钥须先创建。模板不自动安装、不修改平台代理或现有服务。

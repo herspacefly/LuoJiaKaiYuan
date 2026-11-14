@@ -1,0 +1,26 @@
+[Unit]
+Description=Luojia C03 OAuth session boundary (reviewed single-server demo)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=luojia-c03
+Group=luojia-c03
+WorkingDirectory=/srv/luojia
+EnvironmentFile=/etc/luojia-c03/service.env
+Environment=PYTHONPATH=/srv/luojia/services/integration/c03:/srv/luojia/services/integration
+ExecStartPre=/srv/luojia/services/integration/.local/c03-venv/bin/flask --app c03:create_app init-db
+ExecStart=/srv/luojia/services/integration/.local/c03-venv/bin/gunicorn --bind 127.0.0.1:8093 --workers 2 --timeout 30 --certfile /etc/luojia-c03/tls.crt --keyfile /etc/luojia-c03/tls.key --access-logfile /dev/null c03:create_app()
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/luojia-c03
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target
