@@ -204,6 +204,6 @@ test_plugin_namespace_requires_explicit_supported_cli_option (test_runtime.Mount
 test_shared_containerd_or_namespace_is_refused (test_runtime.MountOwnershipTests.test_shared_containerd_or_namespace_is_refused) ... ok
 
 ----------------------------------------------------------------------
-Ran 204 tests in 16.098s
+Ran 204 tests in 16.583s
 
 OK
