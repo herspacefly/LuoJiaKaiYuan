@@ -3,15 +3,14 @@
   "repository": "herspacefly/LuoJiaKaiYuan",
   "branch": "codex/T-D08-JJLR7-controlled-secrets",
   "base": "ZhiXieYunShu(Zhang)",
-  "base_commit": "9e0d0819e98bf2b8bce151d2a332c1178ab8870e",
-  "source_commit": "1abf0ef828690bd2c5d25e010bb20d7a50562ef9",
+  "source_commit": "18051ca5d9d92ff7c1575f6db294951c025167d7",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/21",
-  "pr_mode": "draft",
+  "pr_mode": "review",
   "remote_state": "OPEN",
-  "author": "JJLR7",
   "normal_branch_push": "PASS",
   "default_branch_write": false,
   "merge": "NOT_PERFORMED",
-  "review": "PENDING",
-  "real_scan": "NOT_RUN"
+  "review_mode": "user_accepted_author_self_check_not_independent",
+  "real_scan": "PASS",
+  "scope": "fixed harmless single-server D08 demo only"
 }

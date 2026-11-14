@@ -1,6 +1,6 @@
 {
   "version": "d08-author-self-check-v1",
-  "source_commit": "c77bf9f19afc09c822869fb95a206b8585ecacbb",
+  "source_commit": "18051ca5d9d92ff7c1575f6db294951c025167d7",
   "review_mode": "author_self_check_user_authorized",
   "reviewer": "D角色作者AI（本会话）",
   "authorization_record": "docs/acceptance/evidence/T-D08/configuration-authorization.md",
@@ -11,12 +11,13 @@
     "B04_shared_lock_pause_and_precise_recovery": "PASS",
     "readonly_no_socket_no_install_no_hooks": "PASS",
     "report_redaction_bindings_freshness_failure_closed": "PASS",
-    "local_tests": "31+38+3+118 PASS"
+    "local_tests": "31+42+3+118 PASS"
   },
   "fixed_findings": [
     "nonroot inaccessible path check must handle EACCES without claiming absence",
     "failed report metadata constrained and succeeded tool version required",
-    "single-object byte limit distinguished from aggregate byte limit"
+    "single-object byte limit distinguished from aggregate byte limit",
+    "Actual 10s cross-ref timeout fixed by one dir process over separate OID files; no budget/coverage relaxation"
   ],
   "limits": "Pre-run source self-check only; actual scanner/isolation/cleanup acceptance recorded separately. No independent human approval claimed."
 }

@@ -4,25 +4,25 @@
   "result": "PASS",
   "profile_digest": "b49c5f3bb74bb02360c1d2d60e51fa7bac766cdf7d6107f2f1c59c1185b83645",
   "source_sha256": {
-    "services/scanner/check.py": "27662c4535dad34ffc61ddb381eb7c383a6b1b3c81695e4c5940b70370d35d2b",
+    "services/scanner/check.py": "f57dd5f67ae1e9ddfc9ea44face5fd6f9324276ce80aa98fff7909dd696a62d0",
     "services/scanner/luojia_scanner/__init__.py": "c31975fadd844e6304f4b39dd37559b7a86e4d2a2fda3654f3bee4c23ef838b0",
-    "services/scanner/luojia_scanner/engine.py": "0e92f8c280d87db131463172425fbac8e7da83ff42cdac89f33a607816d957cd",
-    "services/scanner/luojia_scanner/objects.py": "bf7ac3eb706f3ef83232214e7eb67abc52552869c253bea6d252e85c5b585e63",
+    "services/scanner/luojia_scanner/engine.py": "dee598cd4bedcbadb2eaba22c6e11e3cf42a7f0807488bb8c6618a5ede4be359",
+    "services/scanner/luojia_scanner/objects.py": "3f6bc4985bdda922469d1800e398c442e87459170893e6388cd2d969e178de37",
     "services/scanner/luojia_scanner/profiles/GITLEAKS-LICENSE": "e3884b252b3bfc045e55be43a34d1e80da070bc6f804ac95bf4660e97d62ebc6",
     "services/scanner/luojia_scanner/profiles/profile.lock.json": "2df8b347f5eede301cab518513e86637a7159626dbd5bf2e88cf0fa6eed55054",
     "services/scanner/luojia_scanner/profiles/secret-v1.toml": "b49c5f3bb74bb02360c1d2d60e51fa7bac766cdf7d6107f2f1c59c1185b83645",
     "services/scanner/luojia_scanner/protocol.schema.json": "c57252c0b8230ae15e881858425164412bc66da929ba72a963834d43453e2d19",
     "services/scanner/luojia_scanner/report.py": "7c4a3d8e9bc83889b54266fc382e50a96e253d9b36a0350bd294729e69d2f87f",
-    "services/scanner/luojia_scanner/service.py": "d4182395981177dbfac2ec8a8ae43d612293eac9cb0ec2689be3dbca080a6ab6",
+    "services/scanner/luojia_scanner/service.py": "6533679ba1c1b103e9f38ae7a37685d3ef10cb91330a08ada17ffaa25f81efda",
     "services/scanner/prepare_tool.py": "efaf0671c9a52f9d60bb905d323a18b49a1d057afa214bfcde252cab6afebfb3",
     "services/scanner/tests/test_adapter.py": "2615f5acee93dd8f48f7613e48b6b4ae6e6f4290ef1019ba8f488f90924f690a",
-    "services/scanner/tests/test_engine.py": "21b2379d219c8f001492c58c53709db0c139d70f30ef833ffe820cac2f217b59",
+    "services/scanner/tests/test_engine.py": "1ec5bdbbf8fa1158217af4fcc7f35cbfc2e4949f26ea65c1e478c18e3548a243",
     "services/scanner/tests/test_prepare_tool.py": "a5ab27bf4f80782f15923800a543c73f90f42601713731d09f2369076cddab23",
     "services/scanner/tests/test_report.py": "48b112ed36527ef8dbca50d0084bf8f29969c461cb0db8278bc23775873e82c0",
     "tests/regression/secret_scanning/test_d03_protocol.py": "09e27ed49d863228074ea08bbcae926c2c4c7ed4b3ab52d936c00ba645925286"
   },
   "handoff_schema": "PASS",
   "dependencies": "SOURCE_RECORD_MATCH",
-  "real_scan": "NOT_RUN",
-  "independent_review": "NOT_RUN"
+  "real_scan": "PASS",
+  "independent_review": "USER_ACCEPTED_AUTHOR_SELF_CHECK"
 }

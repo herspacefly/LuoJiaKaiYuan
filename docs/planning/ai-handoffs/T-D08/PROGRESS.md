@@ -51,3 +51,14 @@
 - c77bf9f首次试跑在22条记录后的`native-cross-ref`触发10秒墙钟；状态timed_out，cleanup=clean/residue=false，suite exit1，原始脱敏证据保留real-first-run-timeout.json，不记本次验收通过。
 - 分析为逐对象启动Gitleaks带来重复初始化开销。改为私有临时目录中的独立OID文本文件，一次Gitleaks dir扫描并按File精确映射；不同对象不拼接、仓库文件名/ignore不能影响目录。8/10秒预算未提高，历史范围未缩减。
 - 新增4项batch回归覆盖单进程/对象独立/精确报告映射/超时killgroup/总发现预算；31+42+3+118共194项通过。追加独立新ref和新tag实际样例，封存case由70增至72。
+
+## 本轮完成（受限演示）
+
+- 修订受验运行源码 `18051ca5d9d92ff7c1575f6db294951c025167d7`；当前镜像 `sha256:a9816b61fbfcb3176e9c0fd8e2085b4d9f01698c30e28d1b8677eefce272b5ae`，包摘要cc3cf922...；作者自查记录按明确用户例外更新，非独立签署。
+- Workbench真实suite exit0/ok=true：72固定case，74条执行记录=72次worker返回（包含7个预期failed/partial/unknown故障）、1timed_out、1cancelled；50原生native样例20正阻断/30负无对应发现，ignore样例仍命中。
+- 原失败的跨ref以及新branch/tag/多ref/中间删除/重命名/增量/rules/reconcile全部符合预期；独立demo规则更新确实发现D03历史marker，正式七规则不加测试规则。
+- 实际job只读输入/root、UID65532、四类网络拒绝/无宿主挂载或凭据、fresh tmpfs；实际inspect预算/security配置逐轮记录。所有运行环境均销毁，真实取消/超时后无残留。
+- 清理失败为真实停止容器+仅rm返回失败的有界控制面注入，持久化共享paused并拒绝新job；恢复精确回收。另由新原B04控制器实例回收真实D08孤儿，随后重跑扫描通过，不冒称宿主/daemon重启实测。
+- 完成后专用作业容器0、paused=false、平台三服务身份/image/健康不变。清理旧c77镜像/旧部署和两份传输包；当前镜像/封存来源/固定输入/activation、B04审计与正式证据必要保留；本地旧context与传输临时包亦已精确清理。
+- handoff三层ready=true、status=done（仅本轮固定无害D08演示），BLOCKED无；B08/C08/生产/任意上传及完整AC-ISO不在完成声明，不把其当本轮阻塞。
+- 本次文档/交接只整理真实结果，不改受验运行源码；静态Schema/输入源记录/AST/链接及暂存敏感形状与git差异检查通过。PR21更新为待审，未自批、自合或修改远端管理设置。

@@ -3,10 +3,10 @@
   "stage": "W3",
   "branch": "codex/T-D08-JJLR7-controlled-secrets",
   "base_commit": "9e0d0819e98bf2b8bce151d2a332c1178ab8870e",
-  "source_commit": "1abf0ef828690bd2c5d25e010bb20d7a50562ef9",
+  "source_commit": "18051ca5d9d92ff7c1575f6db294951c025167d7",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/21",
-  "pr_mode": "draft",
-  "status": "draft",
+  "pr_mode": "review",
+  "status": "done",
   "artifacts": [
     {
       "path": "services/scanner/README.md",
@@ -47,6 +47,11 @@
       "path": "docs/planning/ai-handoffs/T-D08/",
       "purpose": "D08受控secret适配/测试/本任务证据与交接（具体接口见README）",
       "version": "d08-secret-v1"
+    },
+    {
+      "path": "infra/scanner/",
+      "purpose": "受限扫描镜像、固定输入打包、worker/报告通路、共享B04生命周期、真实演示suite及测试",
+      "version": "d08-fixed-secret-v1"
     }
   ],
   "dependencies": [
@@ -110,8 +115,8 @@
   ],
   "readiness": {
     "implementation_ready": true,
-    "integration_ready": false,
-    "acceptance_ready": false
+    "integration_ready": true,
+    "acceptance_ready": true
   },
   "checks": [
     {
@@ -143,58 +148,76 @@
       "evidence_path": "docs/acceptance/evidence/T-D08/tool-preparation.json"
     },
     {
+      "kind": "unit",
+      "command_or_step": "python3 -m unittest discover -s infra/scanner/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/container-unit-tests.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "python3 -m unittest discover -s infra/runner/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/b04-regression-tests.txt"
+    },
+    {
       "kind": "real_integration",
-      "command_or_step": "B专用扫描profile中运行D03固定原生正负/ignore/历史与规则重扫、故障/预算",
-      "exit_code": null,
-      "result": "NOT_RUN",
-      "evidence_path": null
+      "command_or_step": "Workbench: /home/herspacefly/luojia-venv/bin/python infra/scanner/demo.py suite --report infra/scanner/.local/real-suite.json（/opt/luojia/d08-18051ca）",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/real-suite.json"
     },
     {
       "kind": "deployment",
-      "command_or_step": "B专用扫描容器只读/网络/身份/资源/销毁及无残留",
-      "exit_code": null,
-      "result": "NOT_RUN",
-      "evidence_path": null
+      "command_or_step": "Workbench: demo.py prepare（专用daemon离线镜像）；逐次readonly/身份/网络/配置及销毁检查",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/runtime-preparation.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "核对并清理旧D08镜像/旧部署和两份传输包，保留当前不可变交付及B04/平台；作业容器0、暂停清除、平台健康",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/server-cleanup.json"
     },
     {
       "kind": "manual",
-      "command_or_step": "非作者在明确源码SHA上审查profile/对象/结果信任与实际证据",
+      "command_or_step": "用户明确接受作者严格技术自查，审查源码18051ca；记录发现/修复/194项本地及本轮真实证据，不冒签独立审查",
       "exit_code": null,
-      "result": "NOT_RUN",
-      "evidence_path": null
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/technical-self-check.md"
     }
   ],
   "reviews": [
     {
-      "reviewer": "非作者评审待指派（B/C及安全领域）",
-      "role": "固定规则/执行边界/对象及结果契约独立评审",
-      "source_commit": "1abf0ef828690bd2c5d25e010bb20d7a50562ef9",
-      "record": null,
-      "decision": "pending"
+      "reviewer": "D角色作者AI（当前会话）",
+      "role": "作者技术自查；用户本轮明确接受此例外，非独立评审或B/C人类签署",
+      "source_commit": "18051ca5d9d92ff7c1575f6db294951c025167d7",
+      "record": "docs/acceptance/evidence/T-D08/technical-self-check.md",
+      "decision": "approved"
     }
   ],
-  "blockers": [
+  "blockers": [],
+  "collaboration": [
     {
-      "scope": "integrate",
-      "reason": "B04只准入固定probe；scanner专用profile/镜像/只读输入及报告通路未激活。已交具体方案并提出跨目录授权问题。",
-      "owner": "B维护；D AI实施；C审接口",
-      "unblock_action": "确认bc-configuration-proposal.md所列infra/scanner文件范围，B/C及非作者审查精确源码/fixture/规则/镜像后激活并实测。",
-      "independent_work": "本地适配、41项合成/协议替身与文档可独立提交推送。"
-    },
-    {
-      "scope": "accept",
-      "reason": "本任务真实扫描/隔离检查NOT_RUN，独立评审pending，不能Done。",
-      "owner": "D实施实测；B/C领域与非作者评审",
-      "unblock_action": "准入后由D AI运行并修复原生七规则及历史/故障/清理真实分项；非作者留下明确SHA评审记录。",
-      "independent_work": "以Draft共享已通过的本地源码/证据及接口方案，不冒签。"
+      "paths": [
+        "infra/scanner/",
+        "services/scanner/",
+        "tests/regression/secret_scanning/"
+      ],
+      "reason_and_interface_impact": "完成D08专用固定样例受限环境、只读输入/脱敏报告和B04共享生命周期；未实现B08/C08，未修改原B04源配置/探针API。",
+      "maintainer": "D扫描；B执行边界/C报告对接（本轮无需等待其另行实施或批准）",
+      "implementer": "D角色AI，JJLR7任务分支",
+      "reviewer": "D作者AI严格自查，用户当前指令接受本轮例外；未冒称独立评审",
+      "authorization_record": "docs/acceptance/evidence/T-D08/configuration-authorization.md"
     }
   ],
-  "collaboration": [],
   "next": [
-    "B/C读取bc-configuration-proposal.md确认具体infra/scanner文件与对象/结果接口；授权内由D AI完成，无需成员补代码。",
-    "D在受审专用扫描容器中运行D03原生七规则50样例及native历史、故障/限额/清理正反例；原测试marker不作为原生规则通过。",
-    "C由可信控制器提供完整refs/对象闭包与认证任务；检查绑定/规则/时效/覆盖/来源及外置清理，report不是许可。",
-    "B08按C07正式委托接线，不用本地报告冒充正式refs原子拒绝；D08不顺手实现B08/C08。",
-    "独立评审与本轮真实证据齐备后才可Done，禁止作者自批自合。"
+    "D08仅本轮固定D03无害单服务器演示Done；当前镜像/封存来源/报告与操作命令见infra/scanner/README.md和runtime-preparation.json。",
+    "C后续按d08-objects-v1/worker-envelope验证任务身份、输入/候选/规则/覆盖/时效及外置清理；报告不是许可，job无平台写凭据。",
+    "B08/C08正式接收/最终ref及合并许可不在此实现，不从此Done推断生产或任意上传安全；平台入口未开放。",
+    "PR21按最新结果更新供人工合并者处理，作者未自批自合；复跑仅使用清单固定case与专用运行时，不放行未知输入。"
   ]
 }
