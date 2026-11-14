@@ -1,12 +1,25 @@
 """Policy and negative-control regressions; Git results here are explicit doubles."""
 from subprocess import CompletedProcess
 import unittest
+from unittest.mock import patch
 
 import run  # sets the paths for the unchanged B03/C02 modules
 import matrix
 
 
 class MatrixControlTests(unittest.TestCase):
+    def test_merge_readiness_waits_on_get_without_replaying_a_mutation(self):
+        pending = {'head': {'sha': 'a' * 40}, 'merged': False, 'state': 'open', 'mergeable': False}
+        ready = {**pending, 'mergeable': True}
+        with patch.object(matrix, 'request', side_effect=[(200, pending, {}), (200, ready, {})]) as request, \
+             patch.object(matrix.time, 'sleep'):
+            self.assertEqual(matrix.wait_for_pull_ready(None, '/owned/pr', 'a' * 40), 2)
+        self.assertTrue(all(call.args[1] == 'GET' for call in request.call_args_list))
+        with patch.object(matrix, 'request', return_value=(200, pending, {})), self.assertRaises(run.b03.manage.Refused):
+            matrix.wait_for_pull_ready(None, '/owned/pr', 'a' * 40, timeout=0)
+        with patch.object(matrix, 'request', return_value=(200, ready, {})), self.assertRaises(run.b03.manage.Refused):
+            matrix.wait_for_pull_ready(None, '/owned/pr', 'b' * 40)
+
     def test_merge_acl_uses_native_405_while_private_objects_stay_hidden(self):
         self.assertEqual(matrix.expected_merge_status('nonmember', 'public'), 405)
         self.assertEqual(matrix.expected_merge_status('read', 'private'), 405)

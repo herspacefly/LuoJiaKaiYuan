@@ -21,6 +21,8 @@ python3 tests/integration/permissions/check_delivery.py \
 
 证据记录源 SHA、输入 hash、版本/镜像、角色、请求类型、HTTP 状态/Git 退出码、ref 与清理结果，不记录 Token、密码、私钥或私库正文。拒绝必须是权限拒绝；TLS/网络错误不能当负例成功。启动前将旧报告置 FAIL，执行失败或残留不产生通过结论。
 
+write/admin 账号通过 Gitea 原生挑战证明 SSH 私钥所有权，保护分支候选还须在提交 API 显示 `verified=true`。PR 创建后以有时间上限的 GET 等待异步合并检查，并锁定原 head SHA；未就绪直接失败，不重放合并 POST。无权合并的 405 必须精确匹配原生权限原因，并由管理角色成功合并同一个已审 PR 作正控制。
+
 结束后只删除本次随机项目的容器/卷/网络及私有临时工作区。清理失败保留工作区并将报告标 FAIL；按报告中的精确 project/workspace 恢复，不使用全局 prune。权限成功与资源清理分别记录。
 
 核心 ACL 与扩展权限分开：C03 会话、C06 历史报告、D09 跨服务授权需要对应服务实现后接续。本套件不证明 CI 隔离、可信合并、扫描/模型连接、生产部署或完整 AC-AUTH 通过。正式受控演示以 [T-D02 证据](../../../docs/acceptance/evidence/T-D02/README.md)和三份交接为准。

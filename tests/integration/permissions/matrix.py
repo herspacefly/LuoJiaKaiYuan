@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 import re
 import ssl
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -118,6 +119,21 @@ def request(ctx, method, path, *, role='bootstrap', body=None, statuses=(200,)):
     response = ctx.api.request(method, path, token=token(ctx, role), body=body, expected=tuple(range(100, 600)))
     if hasattr(ctx, '_d02_report'):
         ctx._d02_report['active_request']['http_status'] = response[0]
+        if path.endswith('/merge') and response[0] >= 400 and isinstance(response[1], dict):
+            known_errors = {'User not allowed to merge PR': 'merge_permission',
+                            'Please try again later': 'merge_check_pending',
+                            'The PR is already merged': 'already_merged',
+                            'Work in progress PRs cannot be merged': 'work_in_progress'}
+            ctx._d02_report['active_request']['merge_error'] = known_errors.get(response[1].get('message'), 'unclassified')
+            reasons = {'Does not have enough approvals': 'approvals_missing',
+                       'The head branch is behind the base branch': 'outdated_branch',
+                       'Not all required status checks successful': 'status_checks',
+                       'There are requested changes': 'changes_requested',
+                       'There are official review requests': 'review_requests'}
+            for suffix, category in reasons.items():
+                message = response[1].get('message')
+                if isinstance(message, str) and message.endswith(suffix):
+                    ctx._d02_report['active_request']['merge_error'] = category
     b03.require(response[0] in statuses, 'D02_UNEXPECTED_HTTP_STATUS')
     return response
 
@@ -126,6 +142,21 @@ def branch(ctx, visibility, name):
     status, data, _ = request(ctx, 'GET', api_path(ctx, visibility) + '/branches/' + name,
                               statuses=(200, 404))
     return data['commit']['id'] if status == 200 else None
+
+
+def wait_for_pull_ready(ctx, path, head, timeout=10):
+    """Wait on bounded GETs for Gitea's asynchronous merge check; never retry POST."""
+    deadline = time.monotonic() + timeout
+    polls = 0
+    while True:
+        _, current, _ = request(ctx, 'GET', path, role='admin')
+        polls += 1
+        b03.require(current.get('head', {}).get('sha') == head and current.get('merged') is False
+                    and current.get('state') == 'open', 'D02_PR_CANDIDATE_CHANGED')
+        if current.get('mergeable') is True:
+            return polls
+        b03.require(time.monotonic() < deadline, 'D02_PR_CHECK_NOT_READY')
+        time.sleep(.2)
 
 
 def check_fixture_read(ctx, data, visibility):
@@ -585,6 +616,7 @@ def protection_and_merge(ctx, report, unregistered):
             _, pr, _ = request(ctx, 'POST', base + '/pulls', role='write',
                 body={'head': name, 'base': 'main', 'title': 'D02 merge ACL ' + role}, statuses=(201,))
             index = pr['number']
+            ready_polls = wait_for_pull_ready(ctx, base + f'/pulls/{index}', pr['head']['sha'])
             request(ctx, 'POST', base + f'/pulls/{index}/reviews', role='admin',
                 body={'event': 'APPROVED', 'body': 'D02 independent fixture reviewer',
                       'commit_id': pr['head']['sha']}, statuses=(200,))
@@ -614,6 +646,7 @@ def protection_and_merge(ctx, report, unregistered):
                 operation='merge', method='POST', request=base + f'/pulls/{index}/merge', http_status=status,
                 expected='allow' if allowed else 'deny', pr_number=index, before_sha=before, after_sha=after,
                 independent_fixture_review=True, merged=actual.get('merged'),
+                readiness_get_polls=ready_polls,
                 denial_reason='repository_merge_permission' if status == 405 else None, **control)
 
 
