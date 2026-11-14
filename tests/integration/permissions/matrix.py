@@ -51,6 +51,17 @@ def permission_bits(role):
             'pull': role in ('read', 'write', 'admin')}
 
 
+def team_authority(team):
+    fields = ('permission', 'units', 'units_map', 'includes_all_repositories', 'can_create_org_repo')
+    authority = {key: team.get(key) for key in fields}
+    b03.require(isinstance(authority['units'], list)
+                and all(isinstance(unit, str) for unit in authority['units']), 'D02_TEAM_UNITS_SHAPE')
+    # REST serializes units without a stable order. Sorting changes no authority
+    # or multiplicity; permission values and every unit capability stay exact.
+    authority['units'] = sorted(authority['units'])
+    return authority
+
+
 def assert_git_outcome(result, allowed):
     if allowed:
         b03.require_git_success(result, 'D02_GIT_ALLOWED')
@@ -381,9 +392,9 @@ def administration_boundaries(ctx, report):
     # B03 uses unit-level team permissions. Its top-level mode can be "none"
     # while repo.code is writable; compare the real baseline, then independently
     # assert repository capability bits rather than inventing a top-level mode.
-    authority_fields = ('permission', 'units', 'units_map', 'includes_all_repositories', 'can_create_org_repo')
-    before_authority = {key: before_team.get(key) for key in authority_fields}
-    after_authority = {key: actual.get(key) for key in authority_fields}
+    before_authority = team_authority(before_team)
+    after_authority = team_authority(actual)
+    report['active_case'].update(team_authority_before=before_authority, team_authority_after=after_authority)
     b03.require(after_authority == before_authority, 'D02_WRITER_ESCALATION_APPLIED')
     _, capabilities, _ = request(ctx, 'GET', api_path(ctx, 'private'), role='write')
     b03.require(capabilities.get('permissions') == permission_bits('write'), 'D02_WRITER_ESCALATION_CAPABILITIES')
@@ -432,8 +443,9 @@ def revoke_roles(ctx, report, sessions, unregistered):
                         b03.require(branch(ctx, visibility, rejected_ref) is None, 'D02_REVOKED_GIT_WRITE_APPLIED')
                         outcome.update(revoked_push_exit_code=push_outcome['exit_code'],
                                        revoked_push_ref=rejected_ref, ref_before=None, ref_after=None)
+                    outcome['expected'] = 'allow' if allowed else 'deny'
                     record(report, f'revoke-{role}-{visibility}-{transport}', role=role, transport=transport,
-                           visibility=visibility, operation='revoke-read', expected='allow' if allowed else 'deny',
+                           visibility=visibility, operation='revoke-read',
                            same_original_credential=True, **outcome)
                 ref = f'd02-revoked-{role}-{visibility}'
                 begin(report, f'revoke-{role}-{visibility}-write', role, 'api', visibility, 'revoke-write')

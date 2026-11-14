@@ -7,6 +7,15 @@ import matrix
 
 
 class MatrixControlTests(unittest.TestCase):
+    def test_team_unit_order_is_irrelevant_but_permission_change_is_rejected(self):
+        before = {'permission': 'none', 'units': ['repo.issues', 'repo.code'],
+                  'units_map': {'repo.issues': 'write', 'repo.code': 'write'},
+                  'includes_all_repositories': False, 'can_create_org_repo': False}
+        reordered = {**before, 'units': ['repo.code', 'repo.issues']}
+        self.assertEqual(matrix.team_authority(before), matrix.team_authority(reordered))
+        escalated = {**reordered, 'units_map': {'repo.issues': 'write', 'repo.code': 'admin'}}
+        self.assertNotEqual(matrix.team_authority(before), matrix.team_authority(escalated))
+
     def test_cookie_principal_comes_from_protected_profile_input(self):
         profile = b'<a href="/b03-admin">public profile</a><input id="username" name="name" value="b03-reader">'
         self.assertEqual(matrix.web_principal(profile), 'b03-reader')
