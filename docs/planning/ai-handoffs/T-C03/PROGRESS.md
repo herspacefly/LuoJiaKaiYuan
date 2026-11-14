@@ -8,3 +8,13 @@
 6. 首轮：32 测试中 31 个初始化错误，定位 Flask-Session 动态 SQLAlchemy 模型重复注册；换成熟 CacheLib 后端后 32/32 PASS。
 7. 正在准备独立临时 Gitea/PostgreSQL/Caddy 真实 OAuth/ACL 与失败关闭验证。
 8. 独立评审尚未取得，当前不标 Done，不自批自合。
+
+## 2026-11-15 本轮交付
+
+- 被测源码：e58e02554a8dab45a6e542143066d1255aef567a；本地39项检查、C02的44项回归通过。
+- ECS真实独立实例：50项检查PASS，含原生登录/同意、PKCE、真实HTTPS会话、只读scope写拒绝、权限/原应用授权撤销、跨库和故障拒绝；报告与配置/镜像/源文件摘要见 real-integration.json。
+- Workbench普通exec一度超时/连接关闭，新建会话s-28guvqgtd18jd83pb后恢复。SSH备用hostkey变化未绕过；全部后续操作仍经认证Workbench。
+- 首次启动失败由root/UID1000私有文件权限导致，迁移连接失败由internal网络端口发布导致，原生授权表单路径/按钮值修正；历史证据保留，最终源码全部复验。
+- 原三个B02容器收尾读取均healthy：luojia-b02-28e4378a-caddy-1、gitea-1、postgres-1；最终临时项目luojia-c02-de51a64da59b的容器/网络/卷标签查询均为空。
+- 本轮不安装长期系统服务，不开启原平台用户写入口；部署模板由B审查、C04消费逐次授权接口。
+- 只缺非作者身份/权限与部署领域评审，acceptance_ready=false；推送任务分支与Draft PR，不直推默认分支、不自批自合。

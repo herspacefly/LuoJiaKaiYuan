@@ -1,0 +1,7 @@
+{
+  "result": "PASS",
+  "local_tests": 39,
+  "real_integration": "PASS",
+  "acceptance": "PENDING_NON_AUTHOR_REVIEW",
+  "artifacts": 27
+}

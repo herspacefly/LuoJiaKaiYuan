@@ -3,74 +3,144 @@
   "stage": "W2",
   "branch": "codex/T-C03-PYbCu-session-acl",
   "base_commit": "9e0d0819e98bf2b8bce151d2a332c1178ab8870e",
-  "source_commit": null,
+  "source_commit": "e58e02554a8dab45a6e542143066d1255aef567a",
   "pr_url": null,
   "pr_mode": "none",
-  "status": "in_progress",
+  "status": "draft",
   "artifacts": [
     {
-      "path": "services/integration/c03/README.md",
-      "purpose": "C03 session/ACL implementation, contract or evidence",
+      "path": "docs/acceptance/evidence/T-C03/README.md",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
       "version": "c03-session.1"
     },
     {
-      "path": "services/integration/c03/c03/__init__.py",
-      "purpose": "C03 session/ACL implementation, contract or evidence",
-      "version": "c03-session.1"
-    },
-    {
-      "path": "services/integration/c03/c03/app.py",
-      "purpose": "C03 session/ACL implementation, contract or evidence",
-      "version": "c03-session.1"
-    },
-    {
-      "path": "services/integration/c03/config.env.example",
-      "purpose": "C03 session/ACL implementation, contract or evidence",
-      "version": "c03-session.1"
-    },
-    {
-      "path": "services/integration/c03/requirements.in",
-      "purpose": "C03 session/ACL implementation, contract or evidence",
-      "version": "c03-session.1"
-    },
-    {
-      "path": "services/integration/c03/requirements.lock",
-      "purpose": "C03 session/ACL implementation, contract or evidence",
-      "version": "c03-session.1"
-    },
-    {
-      "path": "services/integration/c03/tests/test_service.py",
-      "purpose": "C03 session/ACL implementation, contract or evidence",
-      "version": "c03-session.1"
-    },
-    {
-      "path": "services/integration/c03/verify_real.py",
-      "purpose": "C03 session/ACL implementation, contract or evidence",
-      "version": "c03-session.1"
-    },
-    {
-      "path": "docs/planning/ai-handoffs/T-C03/BLOCKED.md",
-      "purpose": "C03 session/ACL implementation, contract or evidence",
-      "version": "c03-session.1"
-    },
-    {
-      "path": "docs/planning/ai-handoffs/T-C03/PROGRESS.md",
-      "purpose": "C03 session/ACL implementation, contract or evidence",
+      "path": "docs/acceptance/evidence/T-C03/c02-regression.txt",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
       "version": "c03-session.1"
     },
     {
       "path": "docs/acceptance/evidence/T-C03/development-failures.json",
-      "purpose": "C03 session/ACL implementation, contract or evidence",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/history/real-v1.json",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/history/real-v2.json",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/history/real-v3.json",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/history/real-v4.json",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/history/real-v5.json",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
       "version": "c03-session.1"
     },
     {
       "path": "docs/acceptance/evidence/T-C03/local-tests.txt",
-      "purpose": "C03 session/ACL implementation, contract or evidence",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/real-integration.json",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
       "version": "c03-session.1"
     },
     {
       "path": "docs/contracts/c03-session.md",
-      "purpose": "C03 HTTP and downstream authorization contract",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-C03/BLOCKED.md",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-C03/PROGRESS.md",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-C03/handoff.json",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/README.md",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/c03/__init__.py",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/c03/app.py",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/check_delivery.py",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/config.env.example",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/deploy/luojia-c03-purge.service",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/deploy/luojia-c03-purge.timer",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/deploy/luojia-c03.service",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/requirements.in",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/requirements.lock",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/tests/test_service.py",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/verify_real.py",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/delivery-check.json",
+      "purpose": "C03只读交付/源码绑定复核",
       "version": "c03-session.1"
     }
   ],
@@ -117,7 +187,7 @@
   ],
   "readiness": {
     "implementation_ready": true,
-    "integration_ready": false,
+    "integration_ready": true,
     "acceptance_ready": false
   },
   "checks": [
@@ -127,16 +197,52 @@
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C03/local-tests.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONPATH=services/integration python3 -m unittest discover -s services/integration/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C03/c02-regression.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Workbench new session; source e58e025; PYTHONPATH=services/integration/c03:services/integration /tmp/luojia-c03-py312-20261114/bin/python services/integration/c03/verify_real.py --allow-disposable-write --report /tmp/luojia-c03-real-v6.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C03/real-integration.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 services/integration/c03/check_delivery.py; handoff JSON Schema validation; git diff --check",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C03/delivery-check.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "Non-author identity/permissions/deployment review of source e58e025; not obtained",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
     }
   ],
-  "reviews": [],
+  "reviews": [
+    {
+      "reviewer": "Pending non-author B/D domain reviewer coordinated by A",
+      "role": "identity/permissions/deployment",
+      "source_commit": "e58e02554a8dab45a6e542143066d1255aef567a",
+      "record": null,
+      "decision": "pending"
+    }
+  ],
   "blockers": [
     {
       "scope": "accept",
       "reason": "Non-author identity/permissions/deployment review pending",
       "owner": "A coordinating B/D",
       "unblock_action": "Review actual C03 source SHA and evidence on task PR",
-      "independent_work": "Continue real disposable OAuth/ACL verification and fix review findings"
+      "independent_work": "Implementation and real disposable checks are complete; author will fix concrete review findings on the same task PR."
     }
   ],
   "collaboration": [],
