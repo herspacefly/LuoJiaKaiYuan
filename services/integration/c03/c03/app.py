@@ -31,6 +31,7 @@ class Grant(db.Model):
     __tablename__ = 'c03_grants'
     id = db.Column(db.String(64), primary_key=True)
     user_id = db.Column(db.BigInteger, nullable=False)
+    instance_digest = db.Column(db.String(64), nullable=False)
     token = db.Column(db.LargeBinary, nullable=False)
     expires = db.Column(db.BigInteger, nullable=False, index=True)
 
@@ -90,7 +91,8 @@ def identity():
     if hasattr(g, 'c03_identity'):
         return g.c03_identity
     grant = db.session.get(Grant, session.get('grant_id', ''))
-    if grant is None or grant.expires <= now():
+    expected_instance = digest(current_app.config['C03_GITEA_ORIGIN'] + '|' + current_app.config['C03_CLIENT_ID'])
+    if grant is None or grant.expires <= now() or grant.instance_digest != expected_instance:
         invalidate()
         raise BoundaryError('UNAUTHENTICATED', 401)
     try:
@@ -338,6 +340,7 @@ def create_app(config=None):
         session['authenticated'] = True
         app.session_interface.regenerate(session)
         grant = Grant(id=secrets.token_urlsafe(32), user_id=user['id'],
+                      instance_digest=digest(app.config['C03_GITEA_ORIGIN'] + '|' + app.config['C03_CLIENT_ID']),
                       token=app.extensions['c03_cipher'].encrypt(access.encode()), expires=now() + ttl)
         db.session.add(grant)
         db.session.commit()

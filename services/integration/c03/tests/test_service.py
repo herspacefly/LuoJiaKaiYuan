@@ -326,6 +326,12 @@ class SessionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             create_app({**self.config,'TESTING':False,'SQLALCHEMY_DATABASE_URI':'postgresql+psycopg://gitea:fixture@localhost/gitea'})
 
+    def test_instance_reconfiguration_invalidates_old_grants(self):
+        self.login(); before=len(self.provider.calls)
+        self.app.config['C03_CLIENT_ID']='other-client'
+        self.assertEqual(self.get('/session').status_code,401)
+        self.assertEqual(len(self.provider.calls),before)
+
     def test_production_sqlite_rejected(self):
         with self.assertRaises(ValueError): create_app({**self.config,'TESTING':False})
 

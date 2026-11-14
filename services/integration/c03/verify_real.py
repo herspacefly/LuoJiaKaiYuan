@@ -3,6 +3,8 @@
 No target URL or credential is accepted. Never operates on the maintenance stack.
 """
 import argparse
+from datetime import datetime, timezone
+import platform
 import hashlib
 import html
 from html.parser import HTMLParser
@@ -58,6 +60,7 @@ def verify():
     initial=successful(manage.run(['docker','ps','-q']),'ENGINE_REQUIRED').split()
     report={'task_id':'T-C03','result':'FAIL','scope':'Real disposable Gitea OAuth and PostgreSQL; C03 WSGI browser driver; no production deployment',
             'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+            'checked_at_utc':datetime.now(timezone.utc).isoformat(),'python':platform.python_version(),
             'cases':[],'images':manage.image_refs(manage.load_lock()),'project':project}
     tracked=subprocess.check_output(['git','ls-files','services/integration/c03'],cwd=ROOT,text=True).splitlines()
     report['source_sha256']={name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in tracked}
@@ -102,6 +105,16 @@ def verify():
             report['startup_errors']=[line[:400] for line in logs.stdout.splitlines() if any(term in line.lower() for term in ['permission denied','read-only file','fatal:','no such file'])]
         successful(started,'C03_STACK_START_FAILED')
         successful(compose(['cp','caddy:/data/caddy/pki/authorities/local/root.crt',str(folder/'ca.crt')]),'CA_EXPORT')
+        report['profile_sha256']=hashlib.sha256(json.dumps(profile,sort_keys=True).encode()).hexdigest()
+        report['gitea_config_sha256']=hashlib.sha256((folder/'app.ini').read_bytes()).hexdigest()
+        ids=successful(compose(['ps','--all','--quiet']),'INSPECT_RUNTIME').split()
+        runtime=json.loads(successful(manage.run(['docker','inspect',*ids]),'INSPECT_RUNTIME'))
+        check('three-owned-services',len(runtime)==3 and all(c['Config']['Labels']['com.docker.compose.project']==project for c in runtime))
+        report['runtime']=[]
+        for container in runtime:
+            h=container['HostConfig']
+            check('runtime-'+container['Config']['Labels']['com.docker.compose.service'],h['ReadonlyRootfs'] and not h['Privileged'] and h['CapDrop']==['ALL'] and h['Memory']>0 and h['PidsLimit']>0)
+            report['runtime'].append({'image':container['Config']['Image'],'readonly_root':h['ReadonlyRootfs'],'privileged':h['Privileged'],'cap_drop':h['CapDrop'],'memory':h['Memory'],'pids':h['PidsLimit']})
         api=FixtureAPI(origin+'/api/v1',str(folder/'ca.crt'))
         check('gitea-version',api.call('GET','/version')['version']=='28.3.0')
         passwords={}; tokens={}
@@ -121,6 +134,12 @@ def verify():
             C03_CLIENT_ID=registered['client_id'],C03_CLIENT_SECRET=registered['client_secret'],C03_CA_FILE=str(folder/'ca.crt'),
             SQLALCHEMY_DATABASE_URI=f'postgresql+psycopg://integration:{password}@127.0.0.1:{pgport}/integration'))
         initialized=app.test_cli_runner().invoke(args=['init-db'])
+        if initialized.exit_code:
+            failure=initialized.exception
+            cause=getattr(failure,'orig',failure)
+            report['migration_error']={'type':type(failure).__name__,'cause_type':type(cause).__name__,'sqlstate':getattr(cause,'sqlstate',None),
+                'categories':[word for word in ['connection refused','timeout','permission denied','schema','unrecognized','does not exist'] if word in str(cause).lower()],
+                'trace':[{'file':Path(t.filename).name,'line':t.lineno,'function':t.name} for t in traceback.extract_tb(failure.__traceback__)]}
         check('postgres-migrate',initialized.exit_code==0)
         check('postgres-migrate-idempotent',app.test_cli_runner().invoke(args=['init-db']).exit_code==0)
         with app.app_context():
