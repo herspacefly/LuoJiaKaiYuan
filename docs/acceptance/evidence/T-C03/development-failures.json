@@ -18,6 +18,14 @@
       "layer": "server locked dependency installation",
       "root_cause": "Server glibc2.32 selects cryptography manylinux2.28 wheel instead of local Ubuntu newer glibc wheel",
       "fix": "Exact versions unchanged; include official PyPI JSON sha256 for all published wheels, continue require-hashes and only-binary"
+    },
+    {
+      "result": "FAIL",
+      "layer": "real integration v1 setup",
+      "root_cause": "C02 private_file deliberately uses exclusive creation; C03 tried to rewrite its already-created disposable template",
+      "fix": "Rewrite only owned existing temporary app.ini/Caddyfile, preserve private modes",
+      "resources_started": false,
+      "original_containers_preserved": true
     }
   ]
 }

@@ -80,6 +80,14 @@ def verify():
         caddy=(folder/'Caddyfile').read_text().replace('@api path /api/v1/* /swagger.v1.json',
             '@api path /api/v1/* /swagger.v1.json /user/login /login/oauth/* /user/settings/applications*')
         (folder/'Caddyfile').write_text(caddy); (folder/'Caddyfile').chmod(0o644)
+        # B02 service processes use UID1000; the controller may be root on ECS.
+        # Keep parent directory0700; expose only exact bind-mounted files to that UID.
+        if os.geteuid() == 0:
+            for path in [folder/'app.ini', *(folder/'secrets').iterdir()]:
+                os.chown(path, 1000, 1000)
+            (manage.ROOT/'postgres-init.sh').chmod(0o755)
+        elif os.geteuid() != 1000:
+            raise RuntimeError('CONTROLLER_UID_MUST_MATCH_B02_UID1000')
         profile['services']['postgres']['ports']=[{'host_ip':'127.0.0.1','published':str(pgport),'target':5432,'protocol':'tcp'}]
         for service in profile['services'].values():
             check('bounded-service-'+service['image'].split('@')[0].split('/')[-1],
@@ -88,7 +96,11 @@ def verify():
         manage.private_file(config_path,json.dumps(profile))
         check('no-preexisting-project',not successful(manage.run(['docker','ps','-aq','--filter','label=com.docker.compose.project='+project]),'INSPECT').strip())
         attempted=True
-        successful(compose(['up','-d','--wait','--wait-timeout','180'],240),'C03_STACK_START_FAILED')
+        started=compose(['up','-d','--wait','--wait-timeout','180'],240)
+        if started.returncode:
+            logs=compose(['logs','--no-color','--tail','20','postgres','gitea','caddy'])
+            report['startup_errors']=[line[:400] for line in logs.stdout.splitlines() if any(term in line.lower() for term in ['permission denied','read-only file','fatal:','no such file'])]
+        successful(started,'C03_STACK_START_FAILED')
         successful(compose(['cp','caddy:/data/caddy/pki/authorities/local/root.crt',str(folder/'ca.crt')]),'CA_EXPORT')
         api=FixtureAPI(origin+'/api/v1',str(folder/'ca.crt'))
         check('gitea-version',api.call('GET','/version')['version']=='28.3.0')
@@ -170,6 +182,7 @@ def verify():
     except Exception as exc:
         # Never serialize arbitrary exception strings containing credential-bearing URLs.
         report['error_type']=type(exc).__name__
+        if hasattr(exc,'code'): report['error_code']=exc.code
         report['error_trace']=[{'file':Path(t.filename).name,'line':t.lineno,'function':t.name} for t in traceback.extract_tb(exc.__traceback__)]
         if isinstance(exc,RuntimeError): report['error_case']=str(exc)
     finally:
