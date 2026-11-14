@@ -10,6 +10,8 @@
 
 Runner 身份、仓库注册 Token、Gitea 原生任务 Token 和桥接身份全部留在可信控制面。任务回复自带的 `GITHUB_TOKEN`、`GITEA_TOKEN` 只有同时等于服务端 `context.token` 才允许进入原生 Runner，其他 secret、vars、needs 一律拒绝；这些 Token 不传入 B04 容器。`permissions:` 不能提供这里的安全保证。
 
+上游语义逐版核对：[Gitea 任务生成与 workflow 改写](https://github.com/go-gitea/gitea/blob/v28.3.0/services/actions/task.go)、[原生任务 Token 注入](https://github.com/go-gitea/gitea/blob/v28.3.0/models/secret/secret.go)、[Runner 6.0.0 发布说明](https://blog.gitea.com/release-of-runner-6.0.0/)。
+
 每次使用 repo-scoped ephemeral Runner，并在会话结束显式确认服务端已删除身份。锁定 Gitea 版本运行期间实施单任务锁，完成状态更新触发身份删除；不是进程退出就代表撤销。旧 UUID/Token 的真实 RPC 必须得到明确 `unregistered runner`。该版本的 grpc/Connect 适配可能返回 HTTP 500/unknown；只有精确认证失败文本匹配才计为撤销，普通 500 不通过。
 
 ## 本地验证

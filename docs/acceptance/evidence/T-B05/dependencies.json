@@ -1,0 +1,37 @@
+{
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B04",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+      "record_path": "docs/planning/ai-handoffs/T-B04/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B03",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "eb4fac9d89a5c31fabd1b2302c872dff98958e0d",
+      "record_path": "docs/planning/ai-handoffs/T-B03/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "B04_independent_review": "docs/acceptance/evidence/T-B04/shared-demo/review.md",
+  "B04_merge": "80970084118130150f50580d9293869d29450960",
+  "B03_merge": "4fcb0a544f7a42fdff200fbfa97e2a44c63c6ffa",
+  "scope": "Current merged prerequisites verified; no old independent-node result used"
+}

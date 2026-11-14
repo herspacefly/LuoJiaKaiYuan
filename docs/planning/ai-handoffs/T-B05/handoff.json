@@ -1,0 +1,172 @@
+{
+  "task_id": "T-B05",
+  "stage": "W2",
+  "branch": "codex/T-B05-qwqwq397-actions-demo",
+  "base_commit": "9e0d0819e98bf2b8bce151d2a332c1178ab8870e",
+  "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "in_review",
+  "artifacts": [
+    {
+      "path": "infra/runner/actions_demo.py",
+      "purpose": "固定工作流、任务准入与可信桥接",
+      "version": "tb05-fixed-actions-v1"
+    },
+    {
+      "path": "infra/runner/actions_rpc.py",
+      "purpose": "原生 Runner RPC 领取前过滤及报告身份绑定",
+      "version": "tb05-fixed-actions-v1"
+    },
+    {
+      "path": "infra/runner/actions_policy.py",
+      "purpose": "严格候选策略与分离状态报告",
+      "version": "tb05-fixed-actions-v1"
+    },
+    {
+      "path": "infra/runner/actions_samples.py",
+      "purpose": "复用 B04 生命周期的无凭据固定样例",
+      "version": "tb05-fixed-actions-v1"
+    },
+    {
+      "path": "infra/runner/actions_suite.py",
+      "purpose": "真实临时 Gitea/Runner 演练与撤销",
+      "version": "tb05-fixed-actions-v1"
+    },
+    {
+      "path": "infra/runner/fixtures",
+      "purpose": "受审 push/PR 固定工作流",
+      "version": "tb05-fixed-actions-v1"
+    },
+    {
+      "path": "infra/runner/actions.md",
+      "purpose": "部署、安装锁和对接说明",
+      "version": "tb05-fixed-actions-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B05/real-results.json",
+      "purpose": "6个真实场景和2个执行前拒绝",
+      "version": "tb05-fixed-actions-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B05/server-after.json",
+      "purpose": "现场残留与原平台健康",
+      "version": "tb05-fixed-actions-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B05/provenance.json",
+      "purpose": "运行字节与源码/平台身份比较",
+      "version": "tb05-fixed-actions-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B05/review.md",
+      "purpose": "非作者AI技术复核；非人类D批准",
+      "version": "tb05-fixed-actions-v1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B04",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+      "record_path": "docs/planning/ai-handoffs/T-B04/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B03",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "eb4fac9d89a5c31fabd1b2302c872dff98958e0d",
+      "record_path": "docs/planning/ai-handoffs/T-B03/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": true,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "protocol_double",
+      "command_or_step": "infra/runner/.local/venv/bin/python -m unittest discover -s infra/runner/tests -p 'test_*.py' -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B05/unit-tests.txt"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "py_compile; source/credential/staged diff checks",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B05/verification.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "actions_suite.py --report /opt/luojia/b05-demo/real-results.json via Workbench",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B05/real-results.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "collect_server.py; compare 13 runtime file hashes to git source and original platform IDs to B04",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B05/provenance.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "D 人类执行权限领域评审及 GitHub PR 审批",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "非作者 AI final_audit",
+      "role": "固定演示执行隔离/控制面源码与材料技术复核，非人类D或GitHub Approve",
+      "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+      "record": "docs/acceptance/evidence/T-B05/review.md",
+      "decision": "approved"
+    },
+    {
+      "reviewer": "D 执行权限领域评审（待处理）",
+      "role": "team.md 要求的工作流执行权限领域评审；没有冒签",
+      "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+      "record": null,
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "accept",
+      "reason": "任务 PR 仍需 D 执行权限领域评审及获授权者合并；当前 AI 未获自批自合授权",
+      "owner": "D 领域评审者与仓库获授权合并者",
+      "unblock_action": "审核本任务精确源码及真实证据，通过后按 workflow 合并；不要求成员补代码",
+      "independent_work": "源码、204项本地检查、6项真实执行、2项真实准入反例、现场清理和三份交接已交付"
+    }
+  ],
+  "collaboration": [],
+  "next": [
+    "D04 从 actions.md 与 real-results.json 接续完整作业身份/fork/网络/超时/残留复验，不重复开发执行后端。",
+    "C04/C08 消费可信控制面报告中的仓库、精确SHA、workflow/payload/工具镜像摘要和执行/清理状态；trusted_luojia_ci=NOT_ISSUED，不把原生绿勾作为可信合并许可。",
+    "临时测试 Gitea 已销毁；复现运行服务器任务私有 venv 下 actions_suite.py，原平台 Actions/写入口仍关闭。",
+    "本轮仅固定无害单机演示，无数据库迁移、生产改动、模型外发或额外部署路线；完整 AC-CI/扫描按后续任务真实验收。"
+  ]
+}

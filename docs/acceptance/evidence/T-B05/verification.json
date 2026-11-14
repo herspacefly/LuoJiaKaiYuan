@@ -1,0 +1,37 @@
+{
+  "task_id": "T-B05",
+  "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+  "local": {
+    "command": "infra/runner/.local/venv/bin/python -m unittest discover -s infra/runner/tests -p 'test_*.py' -v",
+    "result": "PASS",
+    "exit_code": 0,
+    "tests": 204,
+    "python": "3.11.15",
+    "evidence": "unit-tests.txt"
+  },
+  "compile": {
+    "result": "PASS",
+    "exit_code": 0
+  },
+  "real_integration": {
+    "result": "PASS",
+    "exit_code": 0,
+    "execution_cases": 6,
+    "real_admission_negatives": 2,
+    "environment": "project server; temporary loopback Gitea fixture; B04 private runtime",
+    "python": "3.12.16",
+    "report_sha256": "e66b70ba8cbdb677732046860659081e597c1a9f9b316e0fcd1453767a7b7e90"
+  },
+  "post_run": {
+    "result": "PASS",
+    "exit_code": 0,
+    "evidence": "server-after.json"
+  },
+  "document_checks": {
+    "result": "PASS",
+    "command": "python3 docs/acceptance/evidence/T-A05/check.py; full Draft202012Validator handoff Schema and artifact checks",
+    "evidence": "document-check.json"
+  },
+  "pr_review": "PENDING_D_DOMAIN",
+  "scope": "fixed harmless single-server demonstration; no trusted luojia/ci or complete AC-CI claim"
+}

@@ -1,0 +1,15 @@
+{
+  "version": "tb05-real-actions-suite-v1",
+  "scope": "single-server fixed harmless samples",
+  "cases": [],
+  "result": "FAIL",
+  "error": {
+    "class": "Refused",
+    "reason": "trusted command failed: docker"
+  },
+  "fixture_cleanup": {
+    "container_removed": false,
+    "residue": false
+  },
+  "finished_at_utc": "2026-11-14T12:42:26Z"
+}

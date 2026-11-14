@@ -1,0 +1,20 @@
+{
+  "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+  "result": "PASS",
+  "runtime_source_matches_git": true,
+  "runtime_source_files": 13,
+  "platform_container_ids_match_B04": true,
+  "platform_health": "healthy",
+  "actual_gitea_version": "28.3.0",
+  "real_report_sha256": "e66b70ba8cbdb677732046860659081e597c1a9f9b316e0fcd1453767a7b7e90",
+  "server_after_sha256": "06d7a6268dab83c7a077b37a5f2796ed3bd572d7b7dbb532dce6011e87aa2b91",
+  "container_environments": [
+    "67494a7045aee2326483997e5e4d3235",
+    "ab0f41a5a29b57a64cc8a098d2e92721",
+    "46c2d6d71bce5629fd53c2f55ac41b7c",
+    "4a1cca9255844374dc09788edb5de859",
+    "6448ee1eb427a392878d9cb719818160",
+    "5f992abdeff667b2c402e677ba869850"
+  ],
+  "unique_environments": true
+}
