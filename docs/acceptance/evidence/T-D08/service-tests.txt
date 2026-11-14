@@ -1,0 +1,43 @@
+test_commit_and_tag_messages_and_tree_names_scanned (test_adapter.AdapterTests.test_commit_and_tag_messages_and_tree_names_scanned) ... ok
+test_deletion_does_not_try_to_resolve_zero (test_adapter.AdapterTests.test_deletion_does_not_try_to_resolve_zero) ... ok
+test_failed_graph_does_not_start_tool (test_adapter.AdapterTests.test_failed_graph_does_not_start_tool) ... ok
+test_failures_timeout_oom_and_malformed_reports_never_pass (test_adapter.AdapterTests.test_failures_timeout_oom_and_malformed_reports_never_pass) ... ok
+test_first_incremental_rules_and_reconcile (test_adapter.AdapterTests.test_first_incremental_rules_and_reconcile) ... ok
+test_intermediate_deleted_secret_is_still_blocked (test_adapter.AdapterTests.test_intermediate_deleted_secret_is_still_blocked) ... ok
+test_invalid_refs_and_extra_fields (test_adapter.AdapterTests.test_invalid_refs_and_extra_fields) ... ok
+test_lightweight_and_annotated_tags_nested_tag_blob_and_tree (test_adapter.AdapterTests.test_lightweight_and_annotated_tags_nested_tag_blob_and_tree) ... ok
+test_missing_rules_fail_before_tool (test_adapter.AdapterTests.test_missing_rules_fail_before_tool) ... ok
+test_multi_ref_evaluates_entire_batch (test_adapter.AdapterTests.test_multi_ref_evaluates_entire_batch) ... ok
+test_new_branch_scans_old_history_from_another_ref (test_adapter.AdapterTests.test_new_branch_scans_old_history_from_another_ref) ... ok
+test_object_total_ref_graph_and_wire_budgets (test_adapter.AdapterTests.test_object_total_ref_graph_and_wire_budgets) ... ok
+test_positive_and_negative_execution_separate_from_verdict (test_adapter.AdapterTests.test_positive_and_negative_execution_separate_from_verdict) ... ok
+test_raw_report_allowlist_and_exit_consistency (test_adapter.AdapterTests.test_raw_report_allowlist_and_exit_consistency) ... ok
+test_redaction_does_not_copy_any_tool_or_path_text (test_adapter.AdapterTests.test_redaction_does_not_copy_any_tool_or_path_text) ... ok
+test_rename_ignore_baseline_and_allow_comments_are_data (test_adapter.AdapterTests.test_rename_ignore_baseline_and_allow_comments_are_data) ... ok
+test_rule_config_and_digest_no_repository_overrides (test_adapter.AdapterTests.test_rule_config_and_digest_no_repository_overrides) ... ok
+test_rule_update_invalidates_result_binding (test_adapter.AdapterTests.test_rule_update_invalidates_result_binding) ... ok
+test_stale_old_duplicate_ref_zero_zero_and_empty_batch (test_adapter.AdapterTests.test_stale_old_duplicate_ref_zero_zero_and_empty_batch) ... ok
+test_total_deadline_and_finding_limit (test_adapter.AdapterTests.test_total_deadline_and_finding_limit) ... ok
+test_unsupported_modes_paths_encodings_archives_fail_closed (test_adapter.AdapterTests.test_unsupported_modes_paths_encodings_archives_fail_closed) ... ok
+test_wrong_object_hash_and_type (test_adapter.AdapterTests.test_wrong_object_hash_and_type) ... ok
+test_binary_integrity_and_absent_lock (test_engine.EngineTests.test_binary_integrity_and_absent_lock) ... ok
+test_empty_and_missing_reports (test_engine.EngineTests.test_empty_and_missing_reports) ... ok
+test_failure_and_start_error (test_engine.EngineTests.test_failure_and_start_error) ... ok
+test_fixed_args_empty_environment_and_discarded_logs (test_engine.EngineTests.test_fixed_args_empty_environment_and_discarded_logs) ... ok
+test_profile_missing_or_changed_fails (test_engine.EngineTests.test_profile_missing_or_changed_fails) ... ok
+test_timeout_kills_group_and_removes_raw_files (test_engine.EngineTests.test_timeout_kills_group_and_removes_raw_files) ... ok
+test_download_limits (test_prepare_tool.PrepareTests.test_download_limits) ... ok
+test_existing_bad_artifact_is_not_overwritten_or_executed (test_prepare_tool.PrepareTests.test_existing_bad_artifact_is_not_overwritten_or_executed) ... ok
+test_reads_only_named_binary_without_extracting_paths (test_prepare_tool.PrepareTests.test_reads_only_named_binary_without_extracting_paths) ... ok
+test_rejects_missing_duplicate_and_symlink_binary (test_prepare_tool.PrepareTests.test_rejects_missing_duplicate_and_symlink_binary) ... ok
+test_complete_bound_fresh_result_with_external_checks (test_report.ReportTests.test_complete_bound_fresh_result_with_external_checks) ... ok
+test_default_and_explicit_untrusted_or_unclean_never_usable (test_report.ReportTests.test_default_and_explicit_untrusted_or_unclean_never_usable) ... ok
+test_expiry_exact_boundary_future_and_excessive_validity (test_report.ReportTests.test_expiry_exact_boundary_future_and_excessive_validity) ... ok
+test_missing_assignment_digests_never_match_missing_report_values (test_report.ReportTests.test_missing_assignment_digests_never_match_missing_report_values) ... ok
+test_missing_failed_partial_stale_wrong_profile_binding_or_coverage (test_report.ReportTests.test_missing_failed_partial_stale_wrong_profile_binding_or_coverage) ... ok
+test_tamper_and_timezone_unknown_rejected (test_report.ReportTests.test_tamper_and_timezone_unknown_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 0.044s
+
+OK

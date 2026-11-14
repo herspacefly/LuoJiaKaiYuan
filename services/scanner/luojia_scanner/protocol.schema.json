@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "D08 immutable object snapshot v1 (trusted controller channel only)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "instance_id", "repository_id", "refs", "objects"],
+  "properties": {
+    "version": {"const": "d08-objects-v1"},
+    "instance_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$"},
+    "repository_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$"},
+    "refs": {
+      "type": "object", "maxProperties": 128,
+      "propertyNames": {"pattern": "^refs/(heads|tags)/.+$"},
+      "additionalProperties": {"$ref": "#/$defs/oid"}
+    },
+    "objects": {
+      "type": "object", "maxProperties": 5000,
+      "propertyNames": {"$ref": "#/$defs/oid"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["type", "data"],
+        "properties": {
+          "type": {"enum": ["blob", "tree", "commit", "tag"]},
+          "data": {"type": "string", "maxLength": 1398104, "contentEncoding": "base64"}
+        }
+      }
+    }
+  },
+  "$defs": {"oid": {"type": "string", "pattern": "^(?!0{40}$)[a-f0-9]{40}$"}}
+}

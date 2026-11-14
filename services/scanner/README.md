@@ -1,8 +1,34 @@
-# 扫描服务 W1 设计（D，T-D01）
+# 扫描服务（D）
 
-版本 `d01-design-v0.1-draft`，2026-11-07，**用户已确认 W1 评审通过并标 Done；A03 核心采用与后续领域签核另行确认**。当前只有设计、Schema/样例和静态检查，无扫描器安装、服务、生产规则或真实报告。完整产品目标仍是全面复刻 GitHub；本稿只交付 P0 secret/SAST/SCA 与独立恶意包情报的支持设计。AI 不能代替任一确定性检查。
+版本 `d01-design-v0.1-draft`，2026-11-07，**用户已确认 W1 评审通过并标 Done；A03 核心采用与后续领域签核另行确认**。D01 当时只交付设计、Schema/样例和静态检查。当前新增 T-D08 的本地适配源码、固定七规则 profile 和合成/协议替身测试；真实扫描、专用容器部署与平台接线尚未运行，不能作为生产规则或真实报告。完整产品目标仍是全面复刻 GitHub；本稿只交付 P0 secret/SAST/SCA 与独立恶意包情报的支持设计。AI 不能代替任一确定性检查。
 
 本轮来源、不可变源码 SHA/许可文件摘要见 [sources.json](../../docs/acceptance/evidence/T-D01/sources.json)，版本化输入见 [设计示例](../../docs/acceptance/evidence/T-D01/design.example.json) / [Schema](../../docs/acceptance/evidence/T-D01/design.schema.json)。只核验元数据和文档，没有核验二进制/镜像摘要、兼容性或性能。后续采用前需重新检查安全公告、二进制签名/摘要、上游依赖许可和目标平台兼容，不能从“最新版本”推导安全。
+
+## T-D08 当前可用实现（2026-11-14）
+
+版本 `d08-secret-v1`。`luojia_scanner/objects.py` 验证只读对象快照并遍历可达历史，`engine.py` 提供固定 Gitleaks stdin 进程适配，`service.py` 输出脱敏的单能力报告。没有公网端点、Git/hook 安装、平台写权限或调度器；B/C 配置方案见 [具体文件与接口](../../docs/acceptance/evidence/T-D08/bc-configuration-proposal.md)，真实状态见 [D08 交接](../../docs/planning/ai-handoffs/T-D08/handoff.json)。后文 D01 中的“本轮”指原 W1 设计，不能沿用其 NOT_RUN 覆盖新的实测，也不能把新替身测试当作真实扫描。
+
+运行时仅需 Python 3.11+ 标准库，**无需在输入仓库安装任何依赖**。profile 与工具候选锁见 [profile.lock.json](luojia_scanner/profiles/profile.lock.json)，保留上游 [MIT 通知](luojia_scanner/profiles/GITLEAKS-LICENSE)。本地检查从项目根运行：
+
+```sh
+PYTHONPATH=services/scanner python3 -m unittest discover -s services/scanner/tests -v
+python3 -m unittest discover -s tests/regression/secret_scanning -v
+python3 services/scanner/check.py
+```
+
+前两项只运行本项目可信测试及显式进程替身，不执行 Gitleaks、Git 仓库内容或外部服务。D03 50条原生形状仅核对输入原字节到达工具通路，实际正负命中保持 NOT_RUN；原 D03 `LJ-SECRET-MARKER` 历史只验证遍历，不混入正式七规则。
+
+输入 `d08-objects-v1` 由可信控制器提供，形状见 [Schema](luojia_scanner/protocol.schema.json)；运行验证还检查 ref 语法、Git OID、base64、类型/可达闭包与预算，不以 JSON Schema 代替语义验证。控制器需先验证任务/用户授权、Git原生完整性、权威 refs 完整性、固定样例准入和包体大小（8MiB）；解析wire必须用 `objects.load_wire` 拒绝重复字段。不得接受用户自报的 refs、对象来源或已清洁缓存。当前只支持 SHA-1 Git 对象；SHA-256 仓库不适用且不得隐式转换。
+
+内部调用形状（只能在受审扫描容器内接入真实工具）：`service.scan(snapshot, updates, mode, engine, budget=Budget())`。`updates` 为整组 `{ref,old_oid,new_oid}`，全零表示新建/删除；拒绝重复 ref 与 stale old。`mode=initial/rules/reconcile` 扫描更新后全部 refs；`push/incremental` 扫更新后 refs 的**完整祖先**，不使用 `--not --all` 或仅末次工作树，允许 tag 指向 commit/tree/blob/嵌套 tag。逐对象去重但不复用跨任务清洁缓存。删除-only 输出明确空覆盖，仍非删除权限许可。规则变化使用 `rules`，C 的调度器/定时 refs 对账负责触发；D08 不创建持久任务或代替 C04。
+
+固定七规则从 D01 指定上游配置导出 regex/entropy/keywords，移除全局和规则内 allowlist，不扩展上游默认集。不 checkout，不让仓库路径进入文件系统；blob/commit/tag文字与tree条目名称均作为有界stdin文本扫描。固定 `--config`、隔离HOME/工作目录、空ignore、`--ignore-gitleaks-allow`、无baseline；仓库规则/ignore/filter/submodule/install脚本只作对象数据。每对象独立调用工具，吞吐不足即10秒总超时拒绝，不减少历史覆盖。大于1MiB对象、4MiB总对象、5000对象/128refs/20000边、1000发现、二进制/未知编码、归档、symlink/gitlink及本profile不支持的路径均failed/partial/unknown；这些更严限制不改变 B08 的100MiB大小关。
+
+报告版本 `d08-secret-report-v1` 绑定输入/更新/mode、profile、工具版本、root和全部covered OIDs，记录UTC生成和24小时到期。C仍须核对当下profile/策略/输入变更使旧结果立即失效。发现仅含固定rule/行/OID/类型/路径摘要/fingerprint；不复制原始密钥、Match/Line/File/作者或工具日志。路径摘要 `SHA256(tree_oid + NUL + entry_name)` 可由C授权视图映射路径，避免文件名自身含秘密泄漏。缺规则/缺对象/损坏/工具故障/超时/超限都不得放行。
+
+`status=succeeded` 与 `verdict=pass/block` 分开；pass只表示所声明refs的七规则文本扫描无发现，不能说明SAST/SCA/恶意包/AI通过或不可达历史清洁。报告明确 `authorization=NOT_A_PERMIT`、`cleanup=NOT_VERIFIED_BY_ADAPTER`；摘要不是生产者认证。`report.usable` 提供单个secret子检查的数据验证：默认拒绝，只有C从可信台账提供当前绑定/profile/完整对象集合并独立确认producer与cleanup后，才核对摘要、执行/覆盖/发现和严格24h时效；它不消费nonce或签发合并许可。C必须从作业外确认worker身份/分配/nonce、输入/候选/策略/profile与时效及B可信清理回执，缺失/过期/来源不可信拒绝。B08接收正式refs的整组拒绝需另行真实接线验证。
+
+当前不提供宿主真实扫描CLI。现有B04仅准入固定探针，`infra/scanner`仍为未激活边界；真实工具只允许在B审查的专用受限容器内消费D03固定样例。官方linux-amd64发布包已按发布校验和核对，并锁定包/二进制SHA256；`python3 services/scanner/prepare_tool.py` 只准备被忽略的0400工具字节，不执行。发布者签名未核验，镜像digest仍为null，状态PREPARED_NOT_ACTIVATED，不能用标签或替身摘要冒充真实镜像。激活还需只读输入/有界报告通路、网络/资源/销毁实际检查及非作者评审。配置方案可审查，未修改B目录或服务器。
 
 ## 工具、规则许可与能力分离
 

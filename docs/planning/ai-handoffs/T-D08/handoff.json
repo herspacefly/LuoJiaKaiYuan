@@ -1,0 +1,200 @@
+{
+  "task_id": "T-D08",
+  "stage": "W3",
+  "branch": "codex/T-D08-JJLR7-controlled-secrets",
+  "base_commit": "9e0d0819e98bf2b8bce151d2a332c1178ab8870e",
+  "source_commit": null,
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "in_progress",
+  "artifacts": [
+    {
+      "path": "services/scanner/README.md",
+      "purpose": "D08受控secret适配/测试/本任务证据与交接（具体接口见README）",
+      "version": "d08-secret-v1"
+    },
+    {
+      "path": "services/scanner/check.py",
+      "purpose": "D08受控secret适配/测试/本任务证据与交接（具体接口见README）",
+      "version": "d08-secret-v1"
+    },
+    {
+      "path": "services/scanner/prepare_tool.py",
+      "purpose": "D08受控secret适配/测试/本任务证据与交接（具体接口见README）",
+      "version": "d08-secret-v1"
+    },
+    {
+      "path": "services/scanner/luojia_scanner/",
+      "purpose": "D08受控secret适配/测试/本任务证据与交接（具体接口见README）",
+      "version": "d08-secret-v1"
+    },
+    {
+      "path": "services/scanner/tests/",
+      "purpose": "D08受控secret适配/测试/本任务证据与交接（具体接口见README）",
+      "version": "d08-secret-v1"
+    },
+    {
+      "path": "tests/regression/secret_scanning/",
+      "purpose": "D08受控secret适配/测试/本任务证据与交接（具体接口见README）",
+      "version": "d08-secret-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D08/",
+      "purpose": "D08受控secret适配/测试/本任务证据与交接（具体接口见README）",
+      "version": "d08-secret-v1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-D08/",
+      "purpose": "D08受控secret适配/测试/本任务证据与交接（具体接口见README）",
+      "version": "d08-secret-v1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D01",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "3cae4012d8ef2bca3a15982b75a64cf9b1272937",
+      "record_path": "docs/planning/ai-handoffs/T-D01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D03",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "0cb9437f0c496c7a72b97f57de32e90766cec02e",
+      "record_path": "docs/planning/ai-handoffs/T-D03/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B04",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+      "record_path": "docs/planning/ai-handoffs/T-B04/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C07",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "a72990945b9311238037a76e199edf5561ff6b7a",
+      "record_path": "docs/planning/ai-handoffs/T-C07/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONPATH=services/scanner python3 -m unittest discover -s services/scanner/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/service-tests.txt"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "python3 -m unittest discover -s tests/regression/secret_scanning -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/d03-protocol-tests.txt"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 services/scanner/check.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/static-report.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 services/scanner/prepare_tool.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/tool-preparation.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "B专用扫描profile中运行D03固定原生正负/ignore/历史与规则重扫、故障/预算",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "B专用扫描容器只读/网络/身份/资源/销毁及无残留",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "非作者在明确源码SHA上审查profile/对象/结果信任与实际证据",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "非作者评审待指派（B/C及安全领域）",
+      "role": "固定规则/执行边界/对象及结果契约独立评审",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "integrate",
+      "reason": "B04只准入固定probe；scanner专用profile/镜像/只读输入及报告通路未激活。已交具体方案并提出跨目录授权问题。",
+      "owner": "B维护；D AI实施；C审接口",
+      "unblock_action": "确认bc-configuration-proposal.md所列infra/scanner文件范围，B/C及非作者审查精确源码/fixture/规则/镜像后激活并实测。",
+      "independent_work": "本地适配、41项合成/协议替身与文档可独立提交推送。"
+    },
+    {
+      "scope": "accept",
+      "reason": "本任务真实扫描/隔离检查NOT_RUN，独立评审pending，不能Done。",
+      "owner": "D实施实测；B/C领域与非作者评审",
+      "unblock_action": "准入后由D AI运行并修复原生七规则及历史/故障/清理真实分项；非作者留下明确SHA评审记录。",
+      "independent_work": "以Draft共享已通过的本地源码/证据及接口方案，不冒签。"
+    }
+  ],
+  "collaboration": [],
+  "next": [
+    "B/C读取bc-configuration-proposal.md确认具体infra/scanner文件与对象/结果接口；授权内由D AI完成，无需成员补代码。",
+    "D在受审专用扫描容器中运行D03原生七规则50样例及native历史、故障/限额/清理正反例；原测试marker不作为原生规则通过。",
+    "C由可信控制器提供完整refs/对象闭包与认证任务；检查绑定/规则/时效/覆盖/来源及外置清理，report不是许可。",
+    "B08按C07正式委托接线，不用本地报告冒充正式refs原子拒绝；D08不顺手实现B08/C08。",
+    "独立评审与本轮真实证据齐备后才可Done，禁止作者自批自合。"
+  ]
+}

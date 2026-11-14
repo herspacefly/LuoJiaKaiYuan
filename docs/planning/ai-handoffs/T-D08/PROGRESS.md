@@ -1,0 +1,22 @@
+# T-D08 进度
+
+1. 目标：固定 Gitleaks profile、只读对象协议、全可达历史与受限演示交付。
+2. 范围：scanner/服务内测试、D08 证据和三份交接；不实施 B08/C08。
+3. 开工：工作区干净；origin fetch/push 均为 herspacefly/LuoJiaKaiYuan。
+4. 基线：fetch 发现远端历史改写；保留原本地默认分支，从 9e0d081 创建本任务分支，不重写历史。
+5. 当前已完成索引为16项（新增D02），不重做已交模块；未发现本任务已有PR。
+6. A05/D01/C01开发前置及D03/B04/C07已有产物；W1草稿不等于正式worker接口冻结。
+7. 顺序：固定规则/输入/范围→脱敏与故障替身回归→B/C配置方案→有准入后真实检查→独立评审。
+8. 风险：B04仅准入probe.py；scanner专用镜像/只读输入/结果通路尚未激活，不在宿主补跑。
+9. 验证：可信合成Git对象与显式工具替身；真实扫描、接收及清理分别记实际状态。
+10. Done须本轮真实正反例与非作者评审；作者不冒签。
+
+## 2026-11-14 本地交付
+
+- 固定上游七规则，仅保留regex/entropy/keywords，移除全部allowlists；保留MIT并锁定source/profile/发布包/二进制摘要。`prepare_tool.py`实跑返回ALREADY_PREPARED_NOT_EXECUTED，工具0400，无真实执行。
+- objects实现SHA-1闭包验证，初扫/规则重扫/reconcile与更新refs完整祖先保守增量；tag/中间提交/跨ref不按最终树省略。无checkout、仓库路径落盘、hook/依赖执行或网络。
+- engine提供固定stdin进程适配、空ignore/独立环境、脱敏与总超时；report.usable默认拒绝缺来源/清理、过期/错绑定/规则/覆盖的结果，不签发许可。
+- 实跑38项服务内检查（显式工具/进程替身）和3项D03协议回归通过；D03的50原生样例按原字节送达工具双，不代表原生命中。日志见evidence/T-D08。
+- `python3 services/scanner/check.py`通过profile/完整handoff Schema、依赖source记录、文件与源码摘要；Python AST解析和修改README本地链接检查通过；`git diff --check`通过。
+- B/C具体文件方案已交，跨目录授权问题已提出并等待答复；没有改infra或服务器。真实扫描/隔离检查与非作者评审NOT_RUN，只交Draft，不标Done。
+- 所有TemporaryDirectory已自行清理；保留后续有用的被忽略工具字节与正式证据。没有创建远程测试refs、账号或容器。
