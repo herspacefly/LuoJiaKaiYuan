@@ -1,0 +1,75 @@
+{
+  "date": "2026-11-14",
+  "pr": 21,
+  "reviewed_pr_head": "66fa6b68eff68d2a8d50bd6c36ab832f905cbd8d",
+  "fix_source_commit": "31d691fcd2a1ab291eca2358128ad89be015a7a0",
+  "clean_checkout_tool_absent": true,
+  "before_fix": {
+    "container_tests_started": 8,
+    "errors": 3,
+    "cause": "FileNotFoundError: ignored local Gitleaks download required by test setup"
+  },
+  "local_checks": [
+    {
+      "command": "PYTHONPATH=services/scanner python3 -m unittest discover -s services/scanner/tests -v",
+      "tests": 42,
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -m unittest discover -s infra/scanner/tests -v",
+      "tests": 33,
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -m unittest discover -s tests/regression/secret_scanning -v",
+      "tests": 3,
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -m unittest discover -s infra/runner/tests -v",
+      "tests": 118,
+      "exit_code": 0
+    }
+  ],
+  "total_local_tests": 196,
+  "local_kind": "explicit tool/process/Docker doubles; no native tool executed",
+  "runtime_source_commit": "18051ca5d9d92ff7c1575f6db294951c025167d7",
+  "runtime_files_compared": 14,
+  "changed_runtime_files": [],
+  "ast_parsed_files": 20,
+  "unresolved_findings": [],
+  "review_kind": "user-authorized AI PR review and own-fix regression; no named B/C human approval",
+  "remote_run": {
+    "command": "Workbench: demo.py suite --report infra/scanner/.local/review-real-suite.json",
+    "workbench_timeout_seconds": 300,
+    "client_exit_code": 1,
+    "client_result": "COMMAND_EXECUTION_TIMED_OUT",
+    "server_suite_result": "PASS_AFTER_ARTIFACT_AND_LIVE_POSTFLIGHT_VERIFICATION",
+    "started_at": "2026-11-14T13:02:08.112926+00:00",
+    "finished_at": "2026-11-14T13:07:19.730189+00:00",
+    "runs": 74,
+    "execution": {
+      "succeeded": 72,
+      "timed_out": 1,
+      "cancelled": 1
+    },
+    "policy_status": {
+      "pass": 34,
+      "block": 31,
+      "unknown": 7,
+      "deny": 2
+    },
+    "report_sha256": "4451789ca7fabdd18306cf474cf81fe3ac0c808a1a41c265a75186da4c3a2816",
+    "all_run_cleanup": "clean",
+    "cleanup_failure_recovered": 1,
+    "orphan_recovered": 1,
+    "postflight": {
+      "exit_code": 0,
+      "owned_jobs": 0,
+      "paused": false,
+      "suite_processes": 0,
+      "platform_unchanged_healthy": true
+    },
+    "evidence": "docs/acceptance/evidence/T-D08/review-real-suite.json"
+  }
+}

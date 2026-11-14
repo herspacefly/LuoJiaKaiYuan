@@ -1,6 +1,6 @@
 # 系统架构与边界
 
-状态：**B02 受控本机基线和 B04 共机固定无害执行基础已实测；完整产品/用户写入/CI与扫描架构尚未验收**，见 [ADR-0003](../decisions/0003-b02-controlled-baseline.md)。Gitea 作为当前任务要求分析的底座；PostgreSQL、Docker Compose、FastAPI、反向代理及模型/扫描器实现见 [ADR-0001](../decisions/0001-platform-baseline.md)。下文 T-B01 保留历史设计输入，当前部署和验收边界以各任务交接为准；B04 当前事实见 [交接](../planning/ai-handoffs/T-B04/handoff.json)。
+状态：**B02受控本机基线、B04共机固定无害执行基础及D08固定样例密钥扫描已实测；完整产品/用户写入/CI与其他扫描能力尚未验收**，见 [ADR-0003](../decisions/0003-b02-controlled-baseline.md)。Gitea 作为当前任务要求分析的底座；PostgreSQL、Docker Compose、FastAPI、反向代理及模型/扫描器实现见 [ADR-0001](../decisions/0001-platform-baseline.md)。下文 T-B01 保留历史设计输入，当前部署和验收边界以各任务交接为准；B04当前事实见[交接](../planning/ai-handoffs/T-B04/handoff.json)，D08见[扫描运行手册](../../infra/scanner/README.md)与[验收范围](../acceptance/evidence/T-D08/README.md)。
 
 安全要求按 [ADR-0002](../decisions/0002-code-security-baseline.md) 升级：接收前策略、三类基础扫描、可信合并门禁与最小处置属于 P0。详见 [24 项与分层安全图](../security/code-security-plan.md)。Gitea 正式扩展点能否覆盖全部写入口/最终 ref 及可信合并，须先实验；以下箭头不是可行性已验证的证据。
 
@@ -15,7 +15,7 @@
 | 代理 | Caddy `2.11.9`；`docker.io/library/caddy:2.11.9` | Apache-2.0；最新复核补丁含安全/回归修复，选无第三方插件的 TLS/反向代理。Nginx 保留替代，未做等深度版本确认；账号级限流还需 C 协调层，不能假定 Caddy 内置满足 |
 | 编排 | Linux Docker Engine `29.9.3` + Compose 插件 `5.7.0` | 上游顶层 Apache-2.0，发行包依赖另核；Engine 29.9.3 含安全修复。Desktop 采用独立订阅条款，教育用途条款需按实际使用确认；目标 Linux 部署不依赖 Desktop |
 | 执行控制 | Gitea Runner `5.0.0`；官方 `gitea/runner:5.0.0` 命名方案 | MIT，已核对官方 `v5.0.0` 源码 LICENSE；后续 B04/B05 候选，替代旧 act_runner 调研称谓。需 Git ≥2.34.1、有效 `runs-on` 与变量转义；镜像摘要、镜像内依赖许可及 Gitea 配对未验证 |
-| 宿主/扩展 | Ubuntu `24.04 LTS` amd64 候选；C/D 的运行时与扫描器待其任务选定 | 当前本机 24.04.4 可读不等于目标服务器可用。FastAPI/模型/扫描器版本不由 B 擅冻，资源按假设先估 |
+| 宿主/扩展 | Ubuntu `24.04 LTS` amd64 候选；D08固定Gitleaks工具与Python基础镜像见扫描运行手册；其他C/D运行时按各任务确认 | 当前本机 24.04.4 可读不等于目标服务器可用。FastAPI/模型/扫描器版本不由 B 擅冻，资源按假设先估 |
 
 镜像标签是候选，**所有 manifest 摘要、镜像内 Git/库版本、SBOM/签名与供应链扫描均未锁定/NOT_RUN**；示例用 null 而非假摘要。B02 通过官方 registry 只读查明 tag 和目标 CPU 架构的 manifest，记录 index/平台 digest 与来源、校验发布材料，再显式拉取该摘要；缺镜像或公告无法核对保持受阻。不使用 latest/nightly，也不自动切到不明镜像站。若网络受限，B 提出校内只读缓存方案：校验上游来源、同步 digest/SBOM、禁止静默换层；不自建公共匿名代理、不关闭 TLS。第三方依赖许可需随最终 SBOM 另查，顶层许可不是整个镜像的法律结论。
 

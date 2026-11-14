@@ -1,0 +1,29 @@
+{
+  "version": "d08-secret-v1",
+  "tool": {
+    "name": "gitleaks",
+    "version": "8.30.1",
+    "source_commit": "83d9cd684c87d95d656c1458ef04895a7f1cbd8e",
+    "binary_sha256": "88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509",
+    "image_digest": null,
+    "status": "PREPARED_NOT_ACTIVATED",
+    "archive_sha256": "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb",
+    "archive_url": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz",
+    "checksums_url": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_checksums.txt",
+    "checksums_sha256": "061476c21adaf5441516f96f185c1a4706a83cd6329b9b38762271b3d4a52fae"
+  },
+  "source_url": "https://raw.githubusercontent.com/gitleaks/gitleaks/83d9cd684c87d95d656c1458ef04895a7f1cbd8e/config/gitleaks.toml",
+  "source_sha256": "e163e53b9e7e8a8511e77271e2b323ed057759542a6d988258afe3a1fa329caf",
+  "profile_sha256": "b49c5f3bb74bb02360c1d2d60e51fa7bac766cdf7d6107f2f1c59c1185b83645",
+  "rule_ids": [
+    "anthropic-api-key",
+    "aws-access-token",
+    "github-fine-grained-pat",
+    "github-pat",
+    "gitlab-pat",
+    "openai-api-key",
+    "private-key"
+  ],
+  "allowlists": false,
+  "license_sha256": "e3884b252b3bfc045e55be43a34d1e80da070bc6f804ac95bf4660e97d62ebc6"
+}

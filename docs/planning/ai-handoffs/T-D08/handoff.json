@@ -1,0 +1,244 @@
+{
+  "task_id": "T-D08",
+  "stage": "W3",
+  "branch": "codex/T-D08-JJLR7-controlled-secrets",
+  "base_commit": "9e0d0819e98bf2b8bce151d2a332c1178ab8870e",
+  "source_commit": "31d691fcd2a1ab291eca2358128ad89be015a7a0",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/21",
+  "pr_mode": "review",
+  "status": "done",
+  "artifacts": [
+    {
+      "path": "services/scanner/README.md",
+      "purpose": "D08受控secret适配/测试/本任务证据与交接（具体接口见README）",
+      "version": "d08-secret-v1"
+    },
+    {
+      "path": "services/scanner/check.py",
+      "purpose": "D08受控secret适配/测试/本任务证据与交接（具体接口见README）",
+      "version": "d08-secret-v1"
+    },
+    {
+      "path": "services/scanner/prepare_tool.py",
+      "purpose": "D08受控secret适配/测试/本任务证据与交接（具体接口见README）",
+      "version": "d08-secret-v1"
+    },
+    {
+      "path": "services/scanner/luojia_scanner/",
+      "purpose": "D08受控secret适配/测试/本任务证据与交接（具体接口见README）",
+      "version": "d08-secret-v1"
+    },
+    {
+      "path": "services/scanner/tests/",
+      "purpose": "D08受控secret适配/测试/本任务证据与交接（具体接口见README）",
+      "version": "d08-secret-v1"
+    },
+    {
+      "path": "tests/regression/secret_scanning/",
+      "purpose": "D08受控secret适配/测试/本任务证据与交接（具体接口见README）",
+      "version": "d08-secret-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D08/",
+      "purpose": "D08受控secret适配/测试/本任务证据与交接（具体接口见README）",
+      "version": "d08-secret-v1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-D08/",
+      "purpose": "D08受控secret适配/测试/本任务证据与交接（具体接口见README）",
+      "version": "d08-secret-v1"
+    },
+    {
+      "path": "infra/scanner/",
+      "purpose": "受限扫描镜像、固定输入打包、worker/报告通路、共享B04生命周期、真实演示suite及测试",
+      "version": "d08-fixed-secret-v1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D01",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "3cae4012d8ef2bca3a15982b75a64cf9b1272937",
+      "record_path": "docs/planning/ai-handoffs/T-D01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D03",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "0cb9437f0c496c7a72b97f57de32e90766cec02e",
+      "record_path": "docs/planning/ai-handoffs/T-D03/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B04",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+      "record_path": "docs/planning/ai-handoffs/T-B04/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C07",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "a72990945b9311238037a76e199edf5561ff6b7a",
+      "record_path": "docs/planning/ai-handoffs/T-C07/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": true,
+    "acceptance_ready": true
+  },
+  "checks": [
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONPATH=services/scanner python3 -m unittest discover -s services/scanner/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/service-tests.txt"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "python3 -m unittest discover -s tests/regression/secret_scanning -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/d03-protocol-tests.txt"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 services/scanner/check.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/static-report.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 services/scanner/prepare_tool.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/tool-preparation.json"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "python3 -m unittest discover -s infra/scanner/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/container-unit-tests.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "python3 -m unittest discover -s infra/runner/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/b04-regression-tests.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Workbench: /home/herspacefly/luojia-venv/bin/python infra/scanner/demo.py suite --report infra/scanner/.local/real-suite.json（/opt/luojia/d08-18051ca）",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/real-suite.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "Workbench: demo.py prepare（专用daemon离线镜像）；逐次readonly/身份/网络/配置及销毁检查",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/runtime-preparation.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "核对并清理旧D08镜像/旧部署和两份传输包，保留当前不可变交付及B04/平台；作业容器0、暂停清除、平台健康",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/server-cleanup.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "用户明确接受作者严格技术自查，审查源码18051ca；记录发现/修复/194项本地及本轮真实证据，不冒签独立审查",
+      "exit_code": null,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/technical-self-check.md"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "干净副本无Gitleaks下载物：python3 -m unittest discover -s infra/scanner/tests -v（33项）",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/review-container-tests.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Workbench整套命令300秒客户端超时exit1；服务器完成74条执行ok=true，下载核对摘要并独立实时后检exit0；保留两层状态",
+      "exit_code": null,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D08/review-verification.json"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "D角色作者AI（当前会话）",
+      "role": "作者技术自查；用户本轮明确接受此例外，非独立评审或B/C人类签署",
+      "source_commit": "18051ca5d9d92ff7c1575f6db294951c025167d7",
+      "record": "docs/acceptance/evidence/T-D08/technical-self-check.md",
+      "decision": "approved"
+    },
+    {
+      "reviewer": "本次PR审查会话AI",
+      "role": "用户授权技术审查与修复复验；非B/C具名人工签署",
+      "source_commit": "31d691fcd2a1ab291eca2358128ad89be015a7a0",
+      "record": "docs/acceptance/evidence/T-D08/review.md",
+      "decision": "approved"
+    }
+  ],
+  "blockers": [],
+  "collaboration": [
+    {
+      "paths": [
+        "infra/scanner/",
+        "services/scanner/",
+        "tests/regression/secret_scanning/"
+      ],
+      "reason_and_interface_impact": "完成D08专用固定样例受限环境、只读输入/脱敏报告和B04共享生命周期；未实现B08/C08，未修改原B04源配置/探针API。",
+      "maintainer": "D扫描；B执行边界/C报告对接（本轮无需等待其另行实施或批准）",
+      "implementer": "D角色AI，JJLR7任务分支",
+      "reviewer": "D作者AI严格自查，用户当前指令接受本轮例外；未冒称独立评审",
+      "authorization_record": "docs/acceptance/evidence/T-D08/configuration-authorization.md"
+    }
+  ],
+  "next": [
+    "D08仅本轮固定D03无害单服务器演示Done；当前镜像/封存来源/报告与操作命令见infra/scanner/README.md和runtime-preparation.json。",
+    "C后续按d08-objects-v1/worker-envelope验证任务身份、输入/候选/规则/覆盖/时效及外置清理；报告不是许可，job无平台写凭据。",
+    "B08/C08正式接收/最终ref及合并许可不在此实现，不从此Done推断生产或任意上传安全；平台入口未开放。",
+    "PR #21已按用户明确授权Squash合并为83ee87a，D08任务分支已精确清理；当前发布状态见publication.json。服务器仍运行18051ca封存镜像，扫描/控制器代码与修复提交逐字节相同；未来重建需重新绑定并激活。"
+  ]
+}

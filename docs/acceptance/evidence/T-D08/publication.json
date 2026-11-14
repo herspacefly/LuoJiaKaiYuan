@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-14",
+  "repository": "herspacefly/LuoJiaKaiYuan",
+  "branch": "codex/T-D08-JJLR7-controlled-secrets",
+  "base": "ZhiXieYunShu(Zhang)",
+  "source_commit": "31d691fcd2a1ab291eca2358128ad89be015a7a0",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/21",
+  "pr_mode": "review",
+  "remote_state": "MERGED",
+  "normal_branch_push": "PASS",
+  "default_branch_write": false,
+  "merge": "SQUASH_USER_AUTHORIZED",
+  "review_mode": "user_authorized_AI_review_and_fix_regression_no_named_BC_human_approval",
+  "real_scan": "PASS",
+  "scope": "fixed harmless single-server D08 demo only",
+  "runtime_source_commit": "18051ca5d9d92ff7c1575f6db294951c025167d7",
+  "merge_commit": "83ee87a96cd8fd9efdddcfee43f690e5c6212e70",
+  "merged_at": "2026-11-14T13:09:35Z",
+  "reviewed_pr_head": "d2510e3c5f100c23ee8df62d62523b082903b466",
+  "cleanup": {
+    "remote_branch": "DELETED_WITH_EXACT_HEAD_LEASE",
+    "local_branch": "DELETED_WITH_EXACT_HEAD",
+    "remote_tracking_ref": "DELETED_AFTER_CONFIRMING_OLD_66fa6b6_ANCESTOR",
+    "squash_tree_equivalence": "PASS",
+    "recoverable_pr_head": "refs/pull/21/head",
+    "retained": [
+      "B05 branch and ongoing workspace changes",
+      "historical MVP",
+      "current D08 server deployment/image/activation and formal evidence",
+      "platform/B04 state, data and credentials"
+    ]
+  }
+}

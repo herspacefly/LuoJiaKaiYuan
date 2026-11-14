@@ -1,0 +1,3 @@
+# Runtime dependencies: Python 3.11+ standard library only.
+# No pip installation is needed; invoke with PYTHONPATH=services/scanner.
+# Gitleaks is a separately pinned container tool; see profiles/profile.lock.json.
