@@ -5,8 +5,8 @@
   "base_commit": "f92d02102332d22a36d587f9554c71f0bf479d15",
   "source_commit": "6bedf6ca4b189c6d34d6559305ed09142b988380",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/20",
-  "pr_mode": "draft",
-  "status": "draft",
+  "pr_mode": "review",
+  "status": "done",
   "artifacts": [
     {
       "path": "docs/acceptance/evidence/T-D02/README.md",
@@ -247,7 +247,7 @@
   "readiness": {
     "implementation_ready": true,
     "integration_ready": true,
-    "acceptance_ready": false
+    "acceptance_ready": true
   },
   "checks": [
     {
@@ -307,22 +307,18 @@
       "source_commit": "6bedf6ca4b189c6d34d6559305ed09142b988380",
       "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/20",
       "decision": "pending"
-    }
-  ],
-  "blockers": [
+    },
     {
-      "scope": "accept",
-      "reason": "PR #20尚待正式非作者权限领域评审；独立AI技术复核不冒签成员决定",
-      "owner": "A协调现有B/C领域评审者",
-      "unblock_action": "在PR #20核对6bedf6c源码及本次证据并留下真实评审决定；若需修改由D AI在原分支修复并复验",
-      "independent_work": "实现、33本地检查、174真实检查及资源清理已完成；可供A06及C03/C06/D09按本轮范围接收"
+      "reviewer": "当前用户专项授权",
+      "role": "任务结项与自主合并授权；不冒签领域评审",
+      "source_commit": "6bedf6ca4b189c6d34d6559305ed09142b988380",
+      "record": "docs/acceptance/evidence/T-D02/closeout.md",
+      "decision": "approved"
     }
   ],
+  "blockers": [],
   "collaboration": [],
   "next": [
-    "A协调PR #20非作者权限领域评审。现为真实Draft；不自批自合、不标Done。评审修改继续交本任务AI实现并复验。",
-    "A06读取T-D02真实报告的174个核心分项、源SHA、输入hash和清理；不能据此记完整AC-AUTH或CI隔离通过。",
-    "C03/C06/D09在各自服务实现后复用五角色、同Token/cookie/key撤权及上游错误结构，接入扩展会话和历史报告对象级权限；属于相应任务技术依赖，不是本任务核心ACL阻塞。",
-    "复跑按tests/integration/permissions/README.md：使用本地Linux Engine与缓存锁定镜像，创建全新一次性实例；无需真实账号或共享凭据。新增部署配置、依赖安装和数据库迁移均无。"
+    "T-D02本轮核心ACL已结项；A06接收分项，C03/C06/D09按原技术依赖接续扩展权限。"
   ]
 }

@@ -6,7 +6,7 @@
 
 2026-11-14 正式结果：**174/174 真实检查 PASS、33 项本地检查 PASS、资源清理 PASS**。被测干净源码为 `6bedf6ca4b189c6d34d6559305ed09142b988380`，20 份输入 hash 与当前文件/Git blob 一致，见 [真实报告](real-permissions.json)和 [交付校验](delivery-check.json)。开发排查保留在 `history/`，其中 dirty 源码或局部运行不替代正式报告。
 
-[Draft PR #20](https://github.com/herspacefly/LuoJiaKaiYuan/pull/20) 已推送，`implementation_ready=true`、`integration_ready=true`、`acceptance_ready=false`。独立 [AI 技术复核](ai-review.md)通过；正式非作者权限领域评审待取得，保持 Draft、不标 Done。A 按 team/workflow 协调 B/C 评审；若有修改意见，由本任务 AI 在原分支修复并复验。
+[PR #20](https://github.com/herspacefly/LuoJiaKaiYuan/pull/20) 已按2026-11-14用户专项授权合并，T-D02本轮核心ACL Done。implementation_ready/integration_ready/acceptance_ready均为true。独立AI复核通过；人工签署未冒填，专项授权替代本任务等待条件，详见 [结项记录](closeout.md)。
 
 | 交付 | 文件 |
 | --- | --- |
@@ -62,3 +62,5 @@ python3 docs/acceptance/evidence/T-A05/check.py
 git diff --check
 git diff --cached --check
 ```
+
+当前终态：2026-11-14 用户专项授权后 PR #20 已合并、本任务 Done；此前待评审/Draft 描述为合并前历史。人工签署未冒填，现役结论与授权见 closeout.md。
