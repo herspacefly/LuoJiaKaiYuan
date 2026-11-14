@@ -26,6 +26,24 @@
       "fix": "Rewrite only owned existing temporary app.ini/Caddyfile, preserve private modes",
       "resources_started": false,
       "original_containers_preserved": true
+    },
+    {
+      "result": "FAIL",
+      "layer": "real v2 startup",
+      "root_cause": "root controller with umask077 produced root-only bind files; container UID1000 could not read initialization/credentials",
+      "fix": "Map only owned temporary credential/config files to service UID1000 and retain private parent; executable bootstrap mode corrected"
+    },
+    {
+      "result": "FAIL",
+      "layer": "real v3/v4 database",
+      "root_cause": "Publishing a port on Docker internal-only network did not produce a reachable host endpoint; psycopg connection refused",
+      "fix": "Use the exact owned internal bridge address; no PostgreSQL port publishing; real v5 migrations/role checks passed"
+    },
+    {
+      "result": "FAIL",
+      "layer": "real v5 OAuth consent",
+      "root_cause": "Synthetic browser driver posted to authorize endpoint with wrong consent field",
+      "fix": "Read native grant form and post granted=true to fixed /login/oauth/grant, preserve PKCE/state binding"
     }
   ]
 }

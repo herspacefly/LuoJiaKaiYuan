@@ -38,10 +38,14 @@ LOCAL = ROOT/'services/integration/.local'
 
 class Form(HTMLParser):
     def __init__(self, markup):
-        super().__init__(); self.values = {}; self.feed(markup)
+        super().__init__(); self.values = {}; self.action = None; self.feed(markup)
 
     def handle_starttag(self, tag, attrs):
         attrs=dict(attrs)
+        if tag=='form' and '/login/oauth/grant' in attrs.get('action',''):
+            self.action=attrs['action']
+        if tag=='meta' and attrs.get('name')=='_csrf':
+            self.values['_csrf']=attrs.get('content','')
         if tag=='input' and attrs.get('name') and attrs.get('type') not in ('submit','password'):
             self.values[attrs['name']]=attrs.get('value','')
 
@@ -65,6 +69,7 @@ def verify():
             'checked_at_utc':datetime.now(timezone.utc).isoformat(),'python':platform.python_version(),
             'cases':[],'images':manage.image_refs(manage.load_lock()),'project':project}
     tracked=subprocess.check_output(['git','ls-files','services/integration/c03'],cwd=ROOT,text=True).splitlines()
+    tracked=[p for p in tracked if not p.endswith('/README.md') and not p.endswith('/check_delivery.py')]
     report['source_sha256']={name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in tracked}
     config_path=folder/'compose.json'
     attempted=False
@@ -186,8 +191,10 @@ def verify():
                 check('native-user-login-'+name,response.status_code in (302,303))
                 consent=browser.get(start.headers['Location'],timeout=10,allow_redirects=False)
                 if consent.status_code==200:
-                    fields=Form(consent.text).values; fields['authorized']='yes'
-                    consent=browser.post(start.headers['Location'],data=fields,timeout=10,allow_redirects=False)
+                    grant_form=Form(consent.text)
+                    check('native-grant-form-'+name,grant_form.action=='/login/oauth/grant')
+                    fields=grant_form.values; fields['granted']='true'
+                    consent=browser.post(origin+'/login/oauth/grant',data=fields,timeout=10,allow_redirects=False)
                 check('native-oauth-consent-'+name,consent.status_code in (302,303) and consent.headers.get('Location','').startswith(callback+'?'))
                 target=urlsplit(consent.headers['Location'])
                 response=get(client,'/auth/callback?'+target.query)
@@ -197,6 +204,13 @@ def verify():
             return client
         reader=login('c03-reader'); outsider=login('c03-outsider')
         path='/repositories/'+str(repo['id'])+'/access'
+        with app.app_context():
+            grant=db.session.scalar(db.select(Grant).where(Grant.user_id==api.call('GET','/user',token=tokens['c03-reader'])['id']))
+            read_token=app.extensions['c03_cipher'].decrypt(grant.token).decode()
+        scope_probe=requests.Session(); scope_probe.trust_env=False; scope_probe.verify=str(folder/'ca.crt')
+        scope_result=scope_probe.post(origin+'/api/v1/user/repos',json={'name':'c03-oauth-scope-denied','private':True},headers={'Authorization':'Bearer '+read_token},timeout=10,allow_redirects=False)
+        check('oauth-read-scope-cannot-write',scope_result.status_code==403)
+        scope_probe.close()
         check('reader-access',get(reader,path).status_code==200)
         check('reader-no-write',get(reader,path).json()['permissions']['push'] is False)
         check('cross-user-private-hidden',get(outsider,path).status_code==404)

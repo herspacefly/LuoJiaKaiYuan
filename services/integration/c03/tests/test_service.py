@@ -29,6 +29,7 @@ class Provider:
         self.codes, self.tokens = {}, {}
         self.user_status, self.repo_status, self.token_status = 200, 200, 200
         self.user_id, self.repo_id, self.scope = 7, 11, SCOPES
+        self.include_scope = True
         self.permissions = {'pull': True, 'push': False, 'admin': False}
         self.calls = []
         provider = self
@@ -60,8 +61,9 @@ class Provider:
                     return
                 token = secrets.token_hex(32)
                 provider.tokens[token] = True
-                self.reply(200, {'access_token': token, 'token_type': 'bearer', 'expires_in': 3600,
-                                 'scope': provider.scope, 'refresh_token': 'never-stored'})
+                payload={'access_token':token,'token_type':'bearer','expires_in':3600,'refresh_token':'never-stored'}
+                if provider.include_scope: payload['scope']=provider.scope
+                self.reply(200,payload)
 
             def do_GET(self):
                 provider.calls.append(('GET', self.path))
@@ -208,6 +210,11 @@ class SessionTests(unittest.TestCase):
     def test_oauth_denial(self):
         state,_=self.start()
         self.assertEqual(self.get('/auth/callback?'+urlencode(dict(state=state,error='access_denied'))).status_code,400)
+
+    def test_omitted_scope_means_original_requested_scope(self):
+        self.provider.include_scope=False
+        self.login()
+        self.assertEqual(self.get('/session').status_code,200)
 
     def test_broad_scope_rejected(self):
         self.provider.scope='all'; state,code=self.start()

@@ -322,7 +322,8 @@ def create_app(config=None):
                 raise ValueError()
             # Exact narrow scopes; Gitea's legacy OIDC/default scopes can grant broad access.
             stage = 'token-scope'
-            if set(token.get('scope', '').split()) != set(SCOPES.split()):
+            # RFC6749 section5.1: omitted scope means identical to the requested scope.
+            if set(token.get('scope', SCOPES).split()) != set(SCOPES.split()):
                 raise ValueError()
             stage = 'principal'
             user = upstream(access).get('/user')

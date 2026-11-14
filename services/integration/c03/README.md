@@ -39,7 +39,7 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c03:services/integrati
 PYTHONPATH=services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python services/integration/c03/verify_real.py --allow-disposable-write --report /tmp/c03-real.json
 ```
 
-本地测试中的 HTTPS 身份提供方是明确替身，真实 Authlib/PKCE/数据库/会话组件仍实际执行。真实实验另运行 B02 锁定 Gitea/PostgreSQL/Caddy，只通过原生 OAuth登录/同意和正式 API 访问，无害固定仓库，无构建/扫描/模型。临时 profile 复用已审 C02 初始化，资源名因此保留 luojia-c02 随机前缀；C03 专属改动只开启临时实例 OAuth/login 和 loopback 集成库端口。原平台保持不变。
+本地测试中的 HTTPS 身份提供方是明确替身，真实 Authlib/PKCE/数据库/会话组件仍实际执行。真实实验另运行 B02 锁定 Gitea/PostgreSQL/Caddy，只通过原生 OAuth登录/同意和正式 API 访问，无害固定仓库，无构建/扫描/模型。临时 profile 复用已审 C02 初始化，资源名因此保留 luojia-c02 随机前缀；C03 专属改动只开启临时实例 OAuth/login，操作者通过该实例专属 internal bridge 访问集成库，不发布数据库端口。原平台保持不变。
 
 依据：[Gitea OAuth2](https://docs.gitea.com/development/oauth2-provider/)、[Flask-Session 安全配置](https://flask-session.readthedocs.io/en/latest/security.html)。版本实际行为以真实报告为准，不从文档推导验收通过。
 
