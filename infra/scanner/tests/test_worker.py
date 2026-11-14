@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parents[1]
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(ROOT / 'services/scanner')]
 import prepare
+from context_double import prepare_context
 import worker
 from luojia_scanner.objects import Rejected
 
@@ -52,7 +53,7 @@ class WorkerTests(unittest.TestCase):
         cls.fixture = tempfile.TemporaryDirectory(prefix='d08-worker-tests-')
         cls.addClassCleanup(cls.fixture.cleanup)
         cls.context = Path(cls.fixture.name) / 'context'
-        cls.manifest = prepare.prepare(cls.context, '1' * 40, require_committed=False)
+        cls.manifest = prepare_context(cls.context, '1' * 40)
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='d08-worker-case-')

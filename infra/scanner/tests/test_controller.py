@@ -17,6 +17,7 @@ ROOT=HERE.parents[1]
 sys.path[:0]=[str(HERE),str(ROOT/'services/scanner')]
 import controller as mod
 import prepare
+from context_double import prepare_context
 from luojia_scanner import service
 from luojia_scanner.objects import digest
 
@@ -83,7 +84,7 @@ class ControllerTests(unittest.TestCase):
     def setUpClass(cls):
         cls.fixture=tempfile.TemporaryDirectory();cls.addClassCleanup(cls.fixture.cleanup)
         cls.context=Path(cls.fixture.name)/'context'
-        cls.manifest=prepare.prepare(cls.context,'1'*40,require_committed=False)
+        cls.manifest=prepare_context(cls.context,'1'*40)
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         self.root=Path(self.temp.name)

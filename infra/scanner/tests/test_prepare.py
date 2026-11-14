@@ -11,6 +11,7 @@ HERE = Path(__file__).resolve().parents[1]
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(ROOT / 'services/scanner')]
 import prepare
+from context_double import INERT_TOOL, prepare_context
 from luojia_scanner.objects import Rejected, plan
 
 
@@ -107,10 +108,11 @@ class PrepareTests(unittest.TestCase):
             second = Path(root) / 'second'
             for destination in (first, second):
                 with patch.object(prepare, 'fixed_packets', return_value=(copy.deepcopy(self.packets), copy.deepcopy(self.expectations))):
-                    prepare.prepare(destination, '1' * 40, require_committed=False)
+                    prepare_context(destination, '1' * 40)
             one = (first / 'manifest.json').read_bytes()
             self.assertEqual(one, (second / 'manifest.json').read_bytes())
             manifest = json.loads(one)
+            self.assertEqual((first / 'tool/gitleaks').read_bytes(), INERT_TOOL)
             actual = {str(p.relative_to(first)) for p in first.rglob('*') if p.is_file()}
             self.assertEqual(actual, set(manifest['files']) | {'manifest.json'})
             for name, expected in manifest['files'].items():
@@ -123,6 +125,32 @@ class PrepareTests(unittest.TestCase):
             self.assertEqual(manifest['activation'], 'AUTHOR_SELF_CHECK_REQUIRED')
             self.assertEqual(manifest['cases']['marker-after-rule-update']['operation'], 'rules_v2')
             self.assertFalse(any('__pycache__' in name or name.endswith(('.tar', '.tgz')) for name in actual))
+
+    def test_real_tool_reader_rejects_missing_and_corrupt_bytes(self):
+        lock_path = ROOT / 'services/scanner/luojia_scanner/profiles/profile.lock.json'
+        lock_raw = lock_path.read_bytes()
+        for error in (FileNotFoundError('missing tool'), None):
+            def read(path):
+                if path == lock_path:
+                    return lock_raw
+                if error is not None:
+                    raise error
+                return INERT_TOOL
+            with self.subTest(missing=error is not None), patch.object(Path, 'read_bytes', read):
+                with self.assertRaises(FileNotFoundError if error else ValueError):
+                    prepare.verified_tool_bytes()
+
+    def test_real_preparation_refuses_corrupt_tool_before_creating_context(self):
+        original_read = Path.read_bytes
+        binary = ROOT / 'services/scanner/.local/tools/gitleaks-8.30.1-linux-amd64'
+        def read(path):
+            return INERT_TOOL if path == binary else original_read(path)
+        with tempfile.TemporaryDirectory() as root, patch.object(Path, 'read_bytes', read), \
+             patch.object(prepare, 'fixed_packets', return_value=(self.packets, self.expectations)):
+            destination = Path(root) / 'must-not-exist'
+            with self.assertRaisesRegex(ValueError, 'TOOL_INTEGRITY'):
+                prepare.prepare(destination, '1' * 40, require_committed=False)
+            self.assertFalse(destination.exists())
 
 
 if __name__ == '__main__':

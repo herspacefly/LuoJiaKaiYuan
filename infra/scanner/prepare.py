@@ -34,6 +34,16 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def verified_tool_bytes():
+    """Read the pinned tool without executing it; tests replace this boundary."""
+    lock = json.loads((ROOT/'services/scanner/luojia_scanner/profiles/profile.lock.json').read_bytes())
+    binary = ROOT/'services/scanner/.local/tools/gitleaks-8.30.1-linux-amd64'
+    raw = binary.read_bytes()
+    if sha(raw) != lock['tool']['binary_sha256']:
+        raise ValueError('TOOL_INTEGRITY')
+    return raw
+
+
 def encoded(value):
     return (json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=True)+'\n').encode()
 
@@ -156,10 +166,9 @@ def prepare(destination, source_commit, *, require_committed=True):
             if sha(committed)!=expected:raise ValueError('UNCOMMITTED_SOURCE')
     packets, expected=fixed_packets()
     tool_lock=json.loads((ROOT/'services/scanner/luojia_scanner/profiles/profile.lock.json').read_bytes())
-    binary=ROOT/'services/scanner/.local/tools/gitleaks-8.30.1-linux-amd64'
-    if sha(binary.read_bytes())!=tool_lock['tool']['binary_sha256']:raise ValueError('TOOL_INTEGRITY')
+    binary_bytes=verified_tool_bytes()
     destination.mkdir(mode=0o700,parents=False)
-    (destination/'tool').mkdir();shutil.copyfile(binary,destination/'tool/gitleaks')
+    (destination/'tool').mkdir();(destination/'tool/gitleaks').write_bytes(binary_bytes)
     (destination/'luojia_scanner').mkdir()
     for p in sorted((ROOT/'services/scanner/luojia_scanner').rglob('*')):
         if p.is_file() and '__pycache__' not in p.parts:

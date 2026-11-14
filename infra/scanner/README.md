@@ -24,7 +24,7 @@ B04配置文件、探针准入及原API不修改。D08复用B04的固定运行�
 
 ## 检查、准备与服务器运行
 
-本地可信测试（显式工具/Docker替身）：
+本地可信测试（显式工具/Docker替身），干净副本可直接运行，无需下载Gitleaks或准备`.local/tools`。打包测试仅在`verified_tool_bytes()`边界注入明确不可执行的字节替身，实际源码、固定输入、清单摘要和控制器检查照常运行；另测真实读取边界对缺失/损坏工具的拒绝。真实部署准备仍必须核对锁定二进制摘要：
 
 ```sh
 python3 -m unittest discover -s infra/scanner/tests -v
