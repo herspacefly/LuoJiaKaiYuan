@@ -20,3 +20,10 @@
 - `python3 services/scanner/check.py`通过profile/完整handoff Schema、依赖source记录、文件与源码摘要；Python AST解析和修改README本地链接检查通过；`git diff --check`通过。
 - B/C具体文件方案已交，跨目录授权问题已提出并等待答复；没有改infra或服务器。真实扫描/隔离检查与非作者评审NOT_RUN，只交Draft，不标Done。
 - 所有TemporaryDirectory已自行清理；保留后续有用的被忽略工具字节与正式证据。没有创建远程测试refs、账号或容器。
+
+## 推送与PR
+
+- `git diff --cached --check`、暂存27文件范围与敏感凭据形状检查通过；首个源码提交 `1abf0ef`（完整SHA见handoff）。作者使用已核对JJLR7账号的GitHub noreply身份，无用户真实邮箱/凭据写入。
+- 推送前再次fetch，远端默认仍为9e0d081；全部待推仅T-D08首提交，origin fetch/push正确。正常`git push -u origin HEAD:refs/heads/codex/T-D08-JJLR7-controlled-secrets`成功。
+- 创建并只读核实 https://github.com/herspacefly/LuoJiaKaiYuan/pull/21 ：OPEN、isDraft=true、作者JJLR7、base=ZhiXieYunShu(Zhang)、head为本任务分支。未使用WIP降级，未合并/改保护/改权限。
+- handoff回填实际source SHA/PR与draft模式，非作者review保持pending；本轮只更新交接记录，不改变已测源码，不为包含自身无限提交。

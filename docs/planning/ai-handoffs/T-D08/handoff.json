@@ -3,10 +3,10 @@
   "stage": "W3",
   "branch": "codex/T-D08-JJLR7-controlled-secrets",
   "base_commit": "9e0d0819e98bf2b8bce151d2a332c1178ab8870e",
-  "source_commit": null,
-  "pr_url": null,
-  "pr_mode": "none",
-  "status": "in_progress",
+  "source_commit": "1abf0ef828690bd2c5d25e010bb20d7a50562ef9",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/21",
+  "pr_mode": "draft",
+  "status": "draft",
   "artifacts": [
     {
       "path": "services/scanner/README.md",
@@ -168,7 +168,7 @@
     {
       "reviewer": "非作者评审待指派（B/C及安全领域）",
       "role": "固定规则/执行边界/对象及结果契约独立评审",
-      "source_commit": null,
+      "source_commit": "1abf0ef828690bd2c5d25e010bb20d7a50562ef9",
       "record": null,
       "decision": "pending"
     }
