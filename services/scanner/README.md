@@ -16,7 +16,7 @@ python3 -m unittest discover -s tests/regression/secret_scanning -v
 python3 services/scanner/check.py
 ```
 
-前两项只运行本项目可信测试及显式进程替身，不执行 Gitleaks、Git 仓库内容或外部服务。这些本地命令只证明协议逻辑；另有本轮服务器真实Gitleaks结果：50条原生形状的20正例阻断、30负例无对应发现，ignore正例仍命中。D03 `LJ-SECRET-MARKER`只在独立demo规则更新配置中验证“更新后历史重扫发现”，不混入正式七规则。
+真实扫描镜像自带固定Gitleaks；本地测试替身与真实打包的区别见[运行手册](../../infra/scanner/README.md#真实工具与测试替身)。前两项只运行本项目可信测试及显式进程替身，不执行 Gitleaks、Git 仓库内容或外部服务。这些本地命令只证明协议逻辑；另有本轮服务器真实Gitleaks结果：50条原生形状的20正例阻断、30负例无对应发现，ignore正例仍命中。D03 `LJ-SECRET-MARKER`只在独立demo规则更新配置中验证“更新后历史重扫发现”，不混入正式七规则。
 
 输入 `d08-objects-v1` 由可信控制器提供，形状见 [Schema](luojia_scanner/protocol.schema.json)；运行验证还检查 ref 语法、Git OID、base64、类型/可达闭包与预算，不以 JSON Schema 代替语义验证。控制器需先验证任务/用户授权、Git原生完整性、权威 refs 完整性、固定样例准入和包体大小（8MiB）；解析wire必须用 `objects.load_wire` 拒绝重复字段。不得接受用户自报的 refs、对象来源或已清洁缓存。当前只支持 SHA-1 Git 对象；SHA-256 仓库不适用且不得隐式转换。
 
