@@ -1,0 +1,8 @@
+test_all_50_native_cases_reach_the_tool_unchanged (test_d03_protocol.D03ProtocolTests.test_all_50_native_cases_reach_the_tool_unchanged) ... ok
+test_d03_path_and_hook_objects_fail_without_execution (test_d03_protocol.D03ProtocolTests.test_d03_path_and_hook_objects_fail_without_execution) ... ok
+test_original_marker_history_not_confused_with_native_profile (test_d03_protocol.D03ProtocolTests.test_original_marker_history_not_confused_with_native_profile) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.299s
+
+OK

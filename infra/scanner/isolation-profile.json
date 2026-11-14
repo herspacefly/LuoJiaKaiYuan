@@ -1,19 +1,24 @@
 {
-  "version": "tb04-scanner-boundary-v2",
-  "status": "contract_only_not_executable",
+  "version": "d08-fixed-secret-v1",
+  "status": "implemented_activation_requires_bound_self_check",
   "execution_backend": {
     "policy": "../runner/isolation-policy.json",
-    "required_profile": "planned_job",
+    "required_profile": "d08-fixed-secret-v1",
     "dedicated_runtime_required": true,
     "shared_host_fixed_harmless_demo_only": true,
-    "arbitrary_untrusted_execution_enabled": false
+    "arbitrary_untrusted_execution_enabled": false,
+    "shared_b04_lock_state_owner_and_recovery": true
   },
   "input": {
     "immutable_snapshot_required": true,
     "read_only_to_scanner": true,
     "repository_scripts_forbidden": true,
     "install_hooks_forbidden": true,
-    "submodule_network_fetch_forbidden": true
+    "submodule_network_fetch_forbidden": true,
+    "transport": "immutable_image_fixed_D03_packets",
+    "owner": "0:0",
+    "mode": "0444",
+    "arbitrary_uploads": false
   },
   "network": {
     "default": "deny_all",
@@ -25,17 +30,33 @@
     "database": false,
     "docker_socket": false,
     "model_api": false,
-    "report_writer": "not_defined_in_T-B04"
+    "report_writer": "job_stdout_only_no_platform_credential"
   },
   "output": {
-    "report_schema": "not_defined_in_T-B04",
+    "report_schema": "d08-worker-envelope-v1",
     "trusted_status_write": false,
-    "copy_out_only_after_process_exit": true
+    "copy_out_only_after_process_exit": true,
+    "transport": "bounded_redacted_stdout",
+    "max_bytes": 196608
   },
   "activation_gates": [
-    "T-B04 cohost fixed probe PASS",
-    "Actual independent technical review accepted under task authorization; no fabricated human D approval",
-    "scanner-specific profile and immutable tool digest reviewed",
-    "report transport and least-privilege identity separately implemented"
-  ]
+    "Actual B04 dedicated runtime identity and config revalidation",
+    "Bound immutable source/context/tool/profile/image",
+    "User-authorized author self-check on exact source SHA; no independent approval claimed",
+    "Actual D08 scan/isolation/cleanup evidence required for acceptance"
+  ],
+  "resources": {
+    "cpus": 0.5,
+    "memory_bytes": 268435456,
+    "pids": 64,
+    "wall_seconds": 120,
+    "receive_wall_seconds": 10,
+    "timeout_probe_wall_seconds": 2,
+    "tmpfs": {
+      "/job": 8388608,
+      "/tmp": 16777216
+    },
+    "nofile": 256,
+    "concurrency": 1
+  }
 }
