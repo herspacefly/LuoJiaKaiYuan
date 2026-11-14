@@ -1,0 +1,17 @@
+{
+  "runs": [
+    {
+      "command": "unittest discover services/integration/c03/tests",
+      "result": "FAIL",
+      "tests": 32,
+      "errors": 31,
+      "root_cause": "Flask-Session 0.8.0 dynamically redefines SQLAlchemy sessions model on repeated application factory calls",
+      "fix": "Use mature Flask-Session CacheLib backend with private bounded filesystem store; grants/state remain in independent SQLAlchemy DB"
+    },
+    {
+      "command": "same 32 tests after root cause fix",
+      "result": "PASS",
+      "tests": 32
+    }
+  ]
+}

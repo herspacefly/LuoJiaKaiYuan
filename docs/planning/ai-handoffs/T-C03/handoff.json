@@ -1,0 +1,147 @@
+{
+  "task_id": "T-C03",
+  "stage": "W2",
+  "branch": "codex/T-C03-PYbCu-session-acl",
+  "base_commit": "9e0d0819e98bf2b8bce151d2a332c1178ab8870e",
+  "source_commit": null,
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "in_progress",
+  "artifacts": [
+    {
+      "path": "services/integration/c03/README.md",
+      "purpose": "C03 session/ACL implementation, contract or evidence",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/c03/__init__.py",
+      "purpose": "C03 session/ACL implementation, contract or evidence",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/c03/app.py",
+      "purpose": "C03 session/ACL implementation, contract or evidence",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/config.env.example",
+      "purpose": "C03 session/ACL implementation, contract or evidence",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/requirements.in",
+      "purpose": "C03 session/ACL implementation, contract or evidence",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/requirements.lock",
+      "purpose": "C03 session/ACL implementation, contract or evidence",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/tests/test_service.py",
+      "purpose": "C03 session/ACL implementation, contract or evidence",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/verify_real.py",
+      "purpose": "C03 session/ACL implementation, contract or evidence",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-C03/BLOCKED.md",
+      "purpose": "C03 session/ACL implementation, contract or evidence",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-C03/PROGRESS.md",
+      "purpose": "C03 session/ACL implementation, contract or evidence",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/development-failures.json",
+      "purpose": "C03 session/ACL implementation, contract or evidence",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/local-tests.txt",
+      "purpose": "C03 session/ACL implementation, contract or evidence",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/contracts/c03-session.md",
+      "purpose": "C03 HTTP and downstream authorization contract",
+      "version": "c03-session.1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop",
+        "accept"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C02",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "9229a63ad59867062eb97bb3b3e7660e73ef77e1",
+      "record_path": "docs/planning/ai-handoffs/T-C02/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C07",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "a72990945b9311238037a76e199edf5561ff6b7a",
+      "record_path": "docs/planning/ai-handoffs/T-C07/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "protocol_double",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c03/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C03/local-tests.txt"
+    }
+  ],
+  "reviews": [],
+  "blockers": [
+    {
+      "scope": "accept",
+      "reason": "Non-author identity/permissions/deployment review pending",
+      "owner": "A coordinating B/D",
+      "unblock_action": "Review actual C03 source SHA and evidence on task PR",
+      "independent_work": "Continue real disposable OAuth/ACL verification and fix review findings"
+    }
+  ],
+  "collaboration": [],
+  "next": [
+    "B/D review C03 identity, PostgreSQL role/network and TLS callback against source SHA.",
+    "C04 consumes require_repository on every object read/write; C07 NO_GO remains for final-ref controls."
+  ]
+}

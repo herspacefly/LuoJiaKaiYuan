@@ -1,0 +1,187 @@
+"""Operator-only C03 OAuth/ACL checks on a NEW disposable B02-pinned stack.
+
+No target URL or credential is accepted. Never operates on the maintenance stack.
+"""
+import argparse
+import hashlib
+import html
+from html.parser import HTMLParser
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.parse import urlencode, urlsplit, parse_qs
+
+from cryptography.fernet import Fernet
+import requests
+from sqlalchemy import text
+
+from c03.app import create_app, db, Grant, PREFIX
+from luojia_gitea.verify_real import make_profile, FixtureAPI, manage, successful
+
+ROOT = Path(__file__).resolve().parents[3]
+LOCAL = ROOT/'services/integration/.local'
+
+
+class Form(HTMLParser):
+    def __init__(self, markup):
+        super().__init__(); self.values = {}; self.feed(markup)
+
+    def handle_starttag(self, tag, attrs):
+        attrs=dict(attrs)
+        if tag=='input' and attrs.get('name') and attrs.get('type') not in ('submit','password'):
+            self.values[attrs['name']]=attrs.get('value','')
+
+
+def free_port():
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1',0)); return sock.getsockname()[1]
+
+
+def verify():
+    LOCAL.mkdir(mode=0o700,exist_ok=True)
+    folder=Path(tempfile.mkdtemp(prefix='c02-c03-',dir=LOCAL))
+    project='luojia-c02-'+secrets.token_hex(6)
+    port,pgport=free_port(),free_port()
+    origin=f'https://localhost:{port}'
+    initial=successful(manage.run(['docker','ps','-q']),'ENGINE_REQUIRED').split()
+    report={'task_id':'T-C03','result':'FAIL','scope':'Real disposable Gitea OAuth and PostgreSQL; C03 WSGI browser driver; no production deployment',
+            'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+            'cases':[],'images':manage.image_refs(manage.load_lock()),'project':project}
+    tracked=subprocess.check_output(['git','ls-files','services/integration/c03'],cwd=ROOT,text=True).splitlines()
+    report['source_sha256']={name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in tracked}
+    config_path=folder/'compose.json'
+    attempted=False
+    def check(name,condition):
+        report['cases'].append({'case':name,'result':'PASS' if condition else 'FAIL'})
+        if not condition: raise RuntimeError(name)
+
+    def compose(args,timeout=120):
+        return manage.run(['docker','compose','--env-file','/dev/null','--project-name',project,
+                           '-f',str(config_path),*args],timeout=timeout)
+
+    try:
+        profile=make_profile(folder,project,port)
+        # Scoped deviations from C02: enable OAuth/login on this disposable instance,
+        # and expose its independent integration DB solely on random loopback port.
+        ini=(folder/'app.ini').read_text().replace('[oauth2]\nENABLED = false','[oauth2]\nENABLED = true')
+        manage.private_file(folder/'app.ini',ini)
+        caddy=(folder/'Caddyfile').read_text().replace('@api path /api/v1/* /swagger.v1.json',
+            '@api path /api/v1/* /swagger.v1.json /user/login /login/oauth/* /user/settings/applications*')
+        manage.private_file(folder/'Caddyfile',caddy); (folder/'Caddyfile').chmod(0o644)
+        profile['services']['postgres']['ports']=[{'host_ip':'127.0.0.1','published':str(pgport),'target':5432,'protocol':'tcp'}]
+        for service in profile['services'].values():
+            check('bounded-service-'+service['image'].split('@')[0].split('/')[-1],
+                  service['read_only'] and service['cap_drop']==['ALL'] and not service.get('privileged') and
+                  all(p['host_ip']=='127.0.0.1' for p in service.get('ports',[])))
+        manage.private_file(config_path,json.dumps(profile))
+        check('no-preexisting-project',not successful(manage.run(['docker','ps','-aq','--filter','label=com.docker.compose.project='+project]),'INSPECT').strip())
+        attempted=True
+        successful(compose(['up','-d','--wait','--wait-timeout','180'],240),'C03_STACK_START_FAILED')
+        successful(compose(['cp','caddy:/data/caddy/pki/authorities/local/root.crt',str(folder/'ca.crt')]),'CA_EXPORT')
+        api=FixtureAPI(origin+'/api/v1',str(folder/'ca.crt'))
+        check('gitea-version',api.call('GET','/version')['version']=='28.3.0')
+        passwords={}; tokens={}
+        for name in ['c03-owner','c03-reader','c03-outsider']:
+            output=successful(compose(['exec','-T','gitea','/usr/local/bin/gitea','-c','/etc/gitea/app.ini','admin','user','create',
+                '--username',name,'--email',name+'@example.invalid','--random-password','--random-password-length','40','--must-change-password=false']),'CREATE_USER')
+            passwords[name]=re.search(r"generated random password is '(.*)'",output)[1]
+            result=api.call('POST','/users/'+name+'/tokens',{'name':'c03-setup','scopes':['write:user','write:repository']},basic=(name,passwords[name]))
+            tokens[name]=result.get('sha1') or result.get('token')
+        repo=api.call('POST','/user/repos',{'name':'c03-private','private':True,'auto_init':True},token=tokens['c03-owner'])
+        api.call('PUT','/repos/c03-owner/c03-private/collaborators/c03-reader',{'permission':'read'},token=tokens['c03-owner'],expected=(204,))
+        public='https://integration.example'; callback=public+PREFIX+'/auth/callback'
+        registered=api.call('POST','/user/applications/oauth2',{'name':'C03 disposable','redirect_uris':[callback],'confidential_client':True},token=tokens['c03-owner'])
+        password=(folder/'secrets/integration_db_password').read_text().strip()
+        app=create_app(dict(SECRET_KEY=secrets.token_hex(32),C03_TOKEN_KEY=Fernet.generate_key(),
+            C03_SESSION_DIR=str(folder/'sessions'),C03_PUBLIC_ORIGIN=public,C03_GITEA_ORIGIN=origin,
+            C03_CLIENT_ID=registered['client_id'],C03_CLIENT_SECRET=registered['client_secret'],C03_CA_FILE=str(folder/'ca.crt'),
+            SQLALCHEMY_DATABASE_URI=f'postgresql+psycopg://integration:{password}@127.0.0.1:{pgport}/integration'))
+        initialized=app.test_cli_runner().invoke(args=['init-db'])
+        check('postgres-migrate',initialized.exit_code==0)
+        check('postgres-migrate-idempotent',app.test_cli_runner().invoke(args=['init-db']).exit_code==0)
+        with app.app_context():
+            row=db.session.execute(text('SELECT current_user, rolsuper, rolcreatedb, rolcreaterole FROM pg_roles WHERE rolname=current_user')).one()
+            check('independent-least-privilege-db',row[0]=='integration' and not any(row[1:]))
+        def get(client,path,**kwargs): return client.get(PREFIX+path,base_url=public,**kwargs)
+        def login(name):
+            client=app.test_client()
+            start=get(client,'/auth/login'); check('login-start-'+name,start.status_code==302)
+            with requests.Session() as browser:
+                browser.trust_env=False; browser.verify=str(folder/'ca.crt')
+                page=browser.get(origin+'/user/login',timeout=10)
+                form=Form(page.text).values
+                form.update(user_name=name,password=passwords[name])
+                response=browser.post(origin+'/user/login',data=form,timeout=10,allow_redirects=False)
+                check('native-user-login-'+name,response.status_code in (302,303))
+                consent=browser.get(start.location,timeout=10,allow_redirects=False)
+                if consent.status_code==200:
+                    fields=Form(consent.text).values; fields['authorized']='yes'
+                    consent=browser.post(start.location,data=fields,timeout=10,allow_redirects=False)
+                check('native-oauth-consent-'+name,consent.status_code in (302,303) and consent.headers.get('Location','').startswith(callback+'?'))
+                target=urlsplit(consent.headers['Location'])
+                response=get(client,'/auth/callback?'+target.query)
+                check('real-code-exchange-'+name,response.status_code==302)
+                check('callback-replay-'+name,get(client,'/auth/callback?'+target.query).status_code==400)
+            check('session-identity-'+name,get(client,'/session').status_code==200)
+            return client
+        reader=login('c03-reader'); outsider=login('c03-outsider')
+        path='/repositories/'+str(repo['id'])+'/access'
+        check('reader-access',get(reader,path).status_code==200)
+        check('reader-no-write',get(reader,path).json['permissions']['push'] is False)
+        check('cross-user-private-hidden',get(outsider,path).status_code==404)
+        check('anonymous-rejected',get(app.test_client(),path).status_code==401)
+        check('forged-identity',get(outsider,path,headers={'X-User-ID':'1'}).status_code==400)
+        api.call('DELETE','/repos/c03-owner/c03-private/collaborators/c03-reader',token=tokens['c03-owner'],expected=(204,))
+        check('same-session-acl-revocation',get(reader,path).status_code==404)
+        csrf=get(reader,'/session').json['csrf_token']
+        check('csrf-missing-denied',reader.post(PREFIX+'/auth/logout',base_url=public).status_code==403)
+        check('csrf-cross-origin-denied',reader.post(PREFIX+'/auth/logout',base_url=public,headers={'X-CSRF-Token':csrf,'Origin':'https://other.example'}).status_code==403)
+        check('logout',reader.post(PREFIX+'/auth/logout',base_url=public,headers={'X-CSRF-Token':csrf,'Origin':public}).status_code==204)
+        check('logged-out-rejected',get(reader,'/session').status_code==401)
+        # Native user revokes the actual grant, not a substituted invalid token.
+        revoked=api.call('DELETE','/user/applications/oauth2/'+str(registered['id']),token=tokens['c03-owner'],expected=(204,))
+        check('same-oauth-grant-revoked',get(outsider,'/session').status_code==401)
+        owner_app=api.call('POST','/user/applications/oauth2',{'name':'C03 outage','redirect_uris':[callback],'confidential_client':True},token=tokens['c03-owner'])
+        app.config['C03_CLIENT_ID']=owner_app['client_id']; app.config['C03_CLIENT_SECRET']=owner_app['client_secret']
+        live=login('c03-owner')
+        successful(compose(['stop','gitea']),'STOP_DISPOSABLE_GITEA')
+        check('gitea-offline-fails-closed',get(live,'/session').status_code==503)
+        successful(compose(['start','gitea']),'RESTART_DISPOSABLE_GITEA')
+        report['result']='PASS'
+    except Exception as exc:
+        # Never serialize arbitrary exception strings containing credential-bearing URLs.
+        report['error_type']=type(exc).__name__
+        if isinstance(exc,RuntimeError): report['error_case']=str(exc)
+    finally:
+        if attempted:
+            stopped=compose(['down','--volumes','--remove-orphans'],120)
+            leftovers=[]
+            for kind in ['container','network','volume']:
+                args=['docker',kind,'ls','-q','--filter','label=com.docker.compose.project='+project]
+                if kind=='container': args.insert(3,'--all')
+                found=manage.run(args)
+                if found.returncode or found.stdout.strip(): leftovers.append(kind)
+            report['cleanup']='PASS' if stopped.returncode==0 and not leftovers else 'FAIL'
+        else: report['cleanup']='NOT_STARTED'
+        current=successful(manage.run(['docker','ps','-q']),'ENGINE_INSPECT').split()
+        report['original_containers_preserved']=set(initial).issubset(current)
+        if report['cleanup']!='PASS' or not report['original_containers_preserved']: report['result']='FAIL'
+        shutil.rmtree(folder)
+    return report
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(); parser.add_argument('--allow-disposable-write',action='store_true'); parser.add_argument('--report',type=Path,required=True)
+    args=parser.parse_args()
+    if not args.allow_disposable_write: parser.error('Explicit disposable fixture write required')
+    result=verify(); args.report.write_text(json.dumps(result,indent=2)+'\n')
+    print(json.dumps({k:result[k] for k in ['result','cleanup','original_containers_preserved']},sort_keys=True))
+    sys.exit(0 if result['result']=='PASS' else 1)
