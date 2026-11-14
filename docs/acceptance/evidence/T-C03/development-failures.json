@@ -12,6 +12,12 @@
       "command": "same 32 tests after root cause fix",
       "result": "PASS",
       "tests": 32
+    },
+    {
+      "result": "FAIL",
+      "layer": "server locked dependency installation",
+      "root_cause": "Server glibc2.32 selects cryptography manylinux2.28 wheel instead of local Ubuntu newer glibc wheel",
+      "fix": "Exact versions unchanged; include official PyPI JSON sha256 for all published wheels, continue require-hashes and only-binary"
     }
   ]
 }

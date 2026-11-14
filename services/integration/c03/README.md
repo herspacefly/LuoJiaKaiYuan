@@ -17,7 +17,7 @@ services/integration/.local/c03-venv/bin/gunicorn --bind 127.0.0.1:8093 --worker
 
 B 配置专属 TLS origin 转发至 loopback8093，保留真实 Host；服务自行校验 Host/HTTPS，不启用 ProxyFix。反向代理终止 TLS 时，应使用 TLS 连接服务或经评审改为独立可信代理适配，不能直接禁用 HTTPS 检查；此时 gunicorn 应配置服务证书 `--certfile`/`--keyfile`，代理校验证书。关闭 OAuth 回调 query 的访问日志（含代理），限制请求8192字节、超时与连接速率；不开放跨域 CORS。不与任务容器共享 session目录、集成库或密钥，不开放未知作业。
 
-会话使用 Flask-Session CacheLib 文件后端（单服务器共享私有目录），目录必须服务用户所有0700，文件0600，阈值1000；容量淘汰会话时重新登录，不降级为客户端会话。独立 PostgreSQL 存 state 和 Fernet 密文访问令牌，无 refresh_token、账号密码或 Gitea 内部表访问。SQLite 仅用于 TESTING；服务模式要求 postgresql+psycopg URI。依赖锁针对 Linux amd64/CPython3.12 的实际解析制品；其他平台须重新解析、校验和评审。
+会话使用 Flask-Session CacheLib 文件后端（单服务器共享私有目录），目录必须服务用户所有0700，文件0600，阈值1000；容量淘汰会话时重新登录，不降级为客户端会话。独立 PostgreSQL 存 state 和 Fernet 密文访问令牌，无 refresh_token、账号密码或 Gitea 内部表访问。SQLite 仅用于 TESTING；服务模式要求 postgresql+psycopg URI。依赖闭包在 Linux amd64/CPython3.12 解析，锁入各精确版本的官方 PyPI wheel 哈希以兼容服务器不同 glibc，不允许源码包临时构建。其他 Python 版本须重新解析并评审。
 
 ## 数据迁移、清理与恢复
 

@@ -46,6 +46,8 @@ def free_port():
 
 
 def verify():
+    if subprocess.run(['git','diff','--quiet','HEAD','--','services/integration/c03','services/integration/luojia_gitea','infra/platform'],cwd=ROOT).returncode:
+        raise RuntimeError('SOURCE_TREE_DIRTY')
     LOCAL.mkdir(mode=0o700,exist_ok=True)
     folder=Path(tempfile.mkdtemp(prefix='c02-c03-',dir=LOCAL))
     project='luojia-c02-'+secrets.token_hex(6)
