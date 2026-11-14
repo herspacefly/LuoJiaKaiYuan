@@ -1,0 +1,16 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+
+ARG POLICY_SHA256
+ARG SAMPLE_SHA256
+LABEL org.luojia.policy-sha256=${POLICY_SHA256} \
+      org.luojia.probe-sha256=${SAMPLE_SHA256}
+
+RUN addgroup -S -g 65532 sample \
+    && adduser -S -D -H -u 65532 -G sample sample
+COPY --chown=65532:65532 actions_samples.py /opt/luojia/probe.py
+RUN chmod 0555 /opt/luojia/probe.py
+USER 65532:65532
+WORKDIR /job
+ENTRYPOINT ["python3", "/opt/luojia/probe.py"]
+CMD ["--container", "success"]
