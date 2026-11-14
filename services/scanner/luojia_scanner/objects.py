@@ -133,7 +133,9 @@ def plan(snapshot, updates=(), mode='initial', budget=Budget()):
         except ValueError:
             raise Rejected('INVALID_OBJECT') from None
         total += len(body)
-        if len(body) > budget.object_bytes or total > budget.total_bytes:
+        if len(body) > budget.object_bytes:
+            raise Rejected('OBJECT_LIMIT')
+        if total > budget.total_bytes:
             raise Rejected('BYTE_LIMIT')
         if oid_for(kind, body) != oid:
             raise Rejected('OBJECT_HASH')

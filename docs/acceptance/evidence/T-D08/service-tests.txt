@@ -38,6 +38,6 @@ test_missing_failed_partial_stale_wrong_profile_binding_or_coverage (test_report
 test_tamper_and_timezone_unknown_rejected (test_report.ReportTests.test_tamper_and_timezone_unknown_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 38 tests in 0.044s
+Ran 38 tests in 0.046s
 
 OK

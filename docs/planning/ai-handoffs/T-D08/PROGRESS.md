@@ -27,3 +27,14 @@
 - 推送前再次fetch，远端默认仍为9e0d081；全部待推仅T-D08首提交，origin fetch/push正确。正常`git push -u origin HEAD:refs/heads/codex/T-D08-JJLR7-controlled-secrets`成功。
 - 创建并只读核实 https://github.com/herspacefly/LuoJiaKaiYuan/pull/21 ：OPEN、isDraft=true、作者JJLR7、base=ZhiXieYunShu(Zhang)、head为本任务分支。未使用WIP降级，未合并/改保护/改权限。
 - handoff回填实际source SHA/PR与draft模式，非作者review保持pending；本轮只更新交接记录，不改变已测源码，不为包含自身无限提交。
+
+## 恢复执行理解（2026-11-14，当前授权替换）
+
+1. 继续原分支/PR21；中断时仅新增本任务授权记录、Dockerfile及prepare.py，保留继续。
+2. 当前用户已授权D08所需跨目录/生命周期配套、服务器专用环境及真实扫描，不再等待B/C实施或批准。
+3. 本轮用作者严格自查形成真实技术结论；不伪造独立评审，用户例外见configuration-authorization.md。
+4. 先核实现有服务器与专用daemon，再完成worker/controller/固定输入与报告通路、测试和实际运行。
+5. 输入仅D03固定无害数据；原生七规则与历史/ignore/故障/预算/清理都要本次实际证据。
+6. 不执行仓库脚本/依赖/hook，不提供宿主挂载/socket/特权/平台密钥，不实现B08/C08。
+7. 先封存被验源码SHA与自查，再准备固定镜像；逐次执行/销毁/残留分别记录。
+8. 风险：readonly输入及tmpfs输出需修正原提案，缺规则/故障/限额不能降级放行。

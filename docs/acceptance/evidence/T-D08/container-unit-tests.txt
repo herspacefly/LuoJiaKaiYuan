@@ -1,0 +1,36 @@
+test_activation_drift_and_missing_self_check_refused (test_controller.ControllerTests.test_activation_drift_and_missing_self_check_refused) ... ok
+test_clean_execution_report_and_separate_cleanup (test_controller.ControllerTests.test_clean_execution_report_and_separate_cleanup) ... ok
+test_cleanup_failure_pauses_shared_pool_and_recovers (test_controller.ControllerTests.test_cleanup_failure_pauses_shared_pool_and_recovers) ... ok
+test_expired_report_rejected_even_with_recomputed_digest (test_controller.ControllerTests.test_expired_report_rejected_even_with_recomputed_digest) ... ok
+test_fixed_packet_coverage (test_controller.ControllerTests.test_fixed_packet_coverage) ... ok
+test_image_and_readonly_drift (test_controller.ControllerTests.test_image_and_readonly_drift) ... ok
+test_ownership_mismatch_is_not_removed (test_controller.ControllerTests.test_ownership_mismatch_is_not_removed) ... ok
+test_shared_lock_refuses_concurrent_jobs (test_controller.ControllerTests.test_shared_lock_refuses_concurrent_jobs) ... ok
+test_timeout_cancel_and_failing_exit_are_destroyed (test_controller.ControllerTests.test_timeout_cancel_and_failing_exit_are_destroyed) ... ok
+test_unknown_case_and_source_drift_contact_no_runtime (test_controller.ControllerTests.test_unknown_case_and_source_drift_contact_no_runtime) ... ok
+test_wrong_binding_bad_digest_and_missing_reports_are_denied (test_controller.ControllerTests.test_wrong_binding_bad_digest_and_missing_reports_are_denied) ... ok
+test_clean_final_tree_cannot_remove_native_history_coverage (test_prepare.PrepareTests.test_clean_final_tree_cannot_remove_native_history_coverage) ... ok
+test_context_manifest_and_update_profile_are_deterministic_and_data_only (test_prepare.PrepareTests.test_context_manifest_and_update_profile_are_deterministic_and_data_only) ... ok
+test_default_preparation_rejects_wrong_source_before_fixture_generation (test_prepare.PrepareTests.test_default_preparation_rejects_wrong_source_before_fixture_generation) ... ok
+test_exact_reviewed_native_case_set_and_original_object_bytes (test_prepare.PrepareTests.test_exact_reviewed_native_case_set_and_original_object_bytes) ... ok
+test_existing_destination_is_not_overwritten (test_prepare.PrepareTests.test_existing_destination_is_not_overwritten) ... ok
+test_missing_and_oversized_object_packets_are_true_invalid_inputs (test_prepare.PrepareTests.test_missing_and_oversized_object_packets_are_true_invalid_inputs) ... ok
+test_uncommitted_sources_are_not_packaged (test_prepare.PrepareTests.test_uncommitted_sources_are_not_packaged) ... ok
+test_valid_cases_recompute_exact_expected_scope (test_prepare.PrepareTests.test_valid_cases_recompute_exact_expected_scope) ... ok
+test_changed_packet_fails_before_tool_and_isolation (test_worker.WorkerTests.test_changed_packet_fails_before_tool_and_isolation) ... ok
+test_clean_packet_is_bound_and_marked_as_a_test_observation (test_worker.WorkerTests.test_clean_packet_is_bound_and_marked_as_a_test_observation) ... ok
+test_exception_text_and_invalid_argument_are_not_reported (test_worker.WorkerTests.test_exception_text_and_invalid_argument_are_not_reported) ... ok
+test_incomplete_object_and_size_budget_fail_without_scanning (test_worker.WorkerTests.test_incomplete_object_and_size_budget_fail_without_scanning) ... ok
+test_isolation_counts_permission_denial_as_inaccessibility (test_worker.WorkerTests.test_isolation_counts_permission_denial_as_inaccessibility) ... ok
+test_isolation_wrong_uid_stops_before_any_filesystem_or_network_access (test_worker.WorkerTests.test_isolation_wrong_uid_stops_before_any_filesystem_or_network_access) ... ok
+test_missing_rule_and_tool_fault_report_unknown_and_restore_profile (test_worker.WorkerTests.test_missing_rule_and_tool_fault_report_unknown_and_restore_profile) ... ok
+test_output_cap_refuses_instead_of_truncating_to_success (test_worker.WorkerTests.test_output_cap_refuses_instead_of_truncating_to_success) ... ok
+test_rule_update_is_separate_and_does_not_modify_native_profile (test_worker.WorkerTests.test_rule_update_is_separate_and_does_not_modify_native_profile) ... ok
+test_scan_budget_timeout_never_becomes_a_clean_report (test_worker.WorkerTests.test_scan_budget_timeout_never_becomes_a_clean_report) ... ok
+test_tampered_rule_update_fails_before_tool (test_worker.WorkerTests.test_tampered_rule_update_fails_before_tool) ... ok
+test_unknown_and_path_cases_never_construct_a_tool (test_worker.WorkerTests.test_unknown_and_path_cases_never_construct_a_tool) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 4.343s
+
+OK
