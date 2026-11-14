@@ -30,4 +30,4 @@ Workbench整套命令设置300秒，客户端返回exit1超时；服务器实际
 
 本轮D08完成后，B08消费只读对象/扫描决策，C08验证可信生产者、任务/候选/规则/时效与外置清理并接合并门禁；这些是后续任务，无需用户手动补D08代码。用户只需协调后续负责人按各自前置接入和实测。
 
-合并后仅清理`codex/T-D08-JJLR7-controlled-secrets`远程/本地/tracking分支、本次`/tmp/luojia-d08-review`工作区及本次临时日志。先核对PR merged、精确head、默认分支合并树等价、PR head可恢复及工作区归属；保留B05分支与未提交文件、历史MVP、平台数据/凭据、当前D08部署/镜像/activation及正式证据。实际合并/清理结果以GitHub和最终交付为准，本文不预写已执行。
+PR #21 已于2026-11-14T13:09:35Z Squash合并为`83ee87a96cd8fd9efdddcfee43f690e5c6212e70`。核对PR merged、精确head `d2510e3`、合并树完全等价、远端PR head可恢复及工作区归属后，已精确删除`codex/T-D08-JJLR7-controlled-secrets`远程/本地/tracking分支。本次临时清理范围仅为`/tmp/luojia-d08-review`及本次临时日志；保留B05分支与未提交文件、历史MVP、平台数据/凭据、当前D08部署/镜像/activation及正式证据。发布/分支清理结果见publication.json；临时工作区在本记录发布后移除，最终动作以交付核对为准。

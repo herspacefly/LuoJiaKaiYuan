@@ -1,6 +1,6 @@
 # T-D08 本轮受限演示验收证据
 
-2026-11-14（Asia/Shanghai），D角色AI协助JJLR7。**本轮固定无害单服务器D08演示通过**。受验运行源码 `18051ca5d9d92ff7c1575f6db294951c025167d7`，原分支 `codex/T-D08-JJLR7-controlled-secrets` / [PR #21](https://github.com/herspacefly/LuoJiaKaiYuan/pull/21)。用户明确接受作者严格技术自查，见 [授权](configuration-authorization.md) 与 [自查](technical-self-check.md)；保留原作者自查记录。后续用户已另行授权本次PR审查、修复、合并与精确清理，见 [本次review](review.md)。
+2026-11-14（Asia/Shanghai），D角色AI协助JJLR7。**本轮固定无害单服务器D08演示通过**。受验运行源码 `18051ca5d9d92ff7c1575f6db294951c025167d7`，原分支 `codex/T-D08-JJLR7-controlled-secrets` / [PR #21](https://github.com/herspacefly/LuoJiaKaiYuan/pull/21)。用户明确接受作者严格技术自查，见 [授权](configuration-authorization.md) 与 [自查](technical-self-check.md)；保留原作者自查记录。后续用户已另行授权本次PR审查、修复、合并与精确清理，见 [本次review](review.md)。PR #21 已Squash合并为`83ee87a`，D08任务分支已精确删除；[发布/清理记录](publication.json)。
 
 完整产品、生产、任意上传、正式接收/最终ref/合并许可不在此完成声明。未实现B08/C08，平台维护入口未开放。secret/SAST/SCA/恶意包/AI分别独立；此处仅验secret及对应执行分项。
 
