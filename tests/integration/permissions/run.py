@@ -157,11 +157,30 @@ def main(argv=None):
         frames = traceback.extract_tb(error.__traceback__)
         if frames:
             report['error_location'] = {'function': frames[-1].name, 'line': frames[-1].lineno}
+        import urllib.error
+        if isinstance(error, urllib.error.URLError):
+            report['transport_error_type'] = type(error.reason).__name__
+            number = getattr(error.reason, 'errno', None)
+            if type(number) is int:
+                report['transport_errno'] = number
         if isinstance(error, b03.manage.Refused):
             # Fixed identifiers only, never arbitrary helper diagnostic text.
             import re
             if re.fullmatch(r'D02_[A-Z0-9_]+', str(error)):
                 report['error_code'] = str(error)
+            if report.get('phase') == 'startup':
+                category = re.search(r'^disposable collaboration stack startup failed; category=([a-z-]{1,50});', str(error))
+                if category:
+                    report['startup_category'] = category[1]
+                states = re.search(r'; service states=(\[.*?\]); diagnostic=', str(error))
+                if states:
+                    entries = json.loads(states[1])
+                    report['startup_service_states'] = [
+                        {key: value for key, value in entry.items()
+                         if key in ('Service', 'State', 'Health', 'ExitCode')
+                         and (type(value) is int or isinstance(value, str)
+                              and re.fullmatch(r'[A-Za-z0-9_-]{1,40}', value))}
+                        for entry in entries if isinstance(entry, dict)]
     finally:
         report['finished_at'] = datetime.now(timezone.utc).isoformat()
         b03.write_report(args.report, report)

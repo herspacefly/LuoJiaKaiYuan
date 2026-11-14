@@ -44,6 +44,14 @@ def expected_api_denial(role, visibility):
     return 401 if role == 'anonymous' else 403
 
 
+def expected_merge_status(role, visibility):
+    if expected_write(role):
+        return 200
+    if visibility == 'private' and role in ('anonymous', 'nonmember'):
+        return 404
+    return 401 if role == 'anonymous' else 405
+
+
 def permission_bits(role):
     if role not in ROLES:
         raise ValueError('INVALID_ROLE')
@@ -547,6 +555,12 @@ def protection_and_merge(ctx, report, unregistered):
                     b03.require(branch(ctx, visibility, control_ref) == candidate, 'D02_SIGNED_CANDIDATE_CONTROL_FAILED')
                     _, commit, _ = request(ctx, 'GET', base + '/git/commits/' + candidate)
                     verification = (commit.get('commit') or {}).get('verification') or commit.get('verification') or {}
+                    reason = verification.get('reason')
+                    report['active_case']['signature_verification'] = {
+                        'verified': verification.get('verified'),
+                        'reason': reason if isinstance(reason, str) and re.fullmatch(r'[A-Za-z0-9_. -]{1,120}', reason) else 'unclassified',
+                        'signature_present': bool(verification.get('signature')),
+                    }
                     b03.require(verification.get('verified') is True, 'D02_SIGNED_CANDIDATE_NOT_VERIFIED')
                     result = b03.git_run(['-C', str(ctx.seed), 'push', *options,
                         remote(ctx, role, visibility, transport), candidate + ':refs/heads/main'],
@@ -575,19 +589,32 @@ def protection_and_merge(ctx, report, unregistered):
                 body={'event': 'APPROVED', 'body': 'D02 independent fixture reviewer',
                       'commit_id': pr['head']['sha']}, statuses=(200,))
             before = branch(ctx, visibility, 'main')
-            status, _, _ = request(ctx, 'POST', base + f'/pulls/{index}/merge', role=role,
+            status, response, _ = request(ctx, 'POST', base + f'/pulls/{index}/merge', role=role,
                 body={'do': 'squash', 'head_commit_id': pr['head']['sha']}, statuses=(200, 401, 403, 404, 405))
             allowed = expected_write(role)
-            b03.require(status == (200 if allowed else expected_api_denial(role, visibility)), 'D02_MERGE_STATUS')
+            b03.require(status == expected_merge_status(role, visibility), 'D02_MERGE_STATUS')
+            if status == 405:
+                b03.require(isinstance(response, dict) and response.get('message') == 'User not allowed to merge PR',
+                            'D02_MERGE_DENIAL_NOT_ACL')
             after = branch(ctx, visibility, 'main')
             _, actual, _ = request(ctx, 'GET', base + f'/pulls/{index}')
             b03.require(actual.get('merged') is allowed and (after != before) is allowed, 'D02_MERGE_STATE')
+            control = {}
             if not allowed:
-                request(ctx, 'PATCH', base + f'/issues/{index}', role='write', body={'state': 'closed'}, statuses=(201,))
+                # The same already-approved PR and payload must merge for an
+                # authorized actor, ruling out conflicts/signature/policy 405s.
+                control_status, _, _ = request(ctx, 'POST', base + f'/pulls/{index}/merge', role='admin',
+                    body={'do': 'squash', 'head_commit_id': pr['head']['sha']}, statuses=(200,))
+                control_sha = branch(ctx, visibility, 'main')
+                _, control_pr, _ = request(ctx, 'GET', base + f'/pulls/{index}')
+                b03.require(control_pr.get('merged') is True and control_sha != before, 'D02_MERGE_AUTHORIZED_CONTROL')
+                control = {'same_pr_authorized_control_status': control_status,
+                           'authorized_control_sha': control_sha}
             record(report, f'merge-{visibility}-{role}', role=role, transport='api', visibility=visibility,
                 operation='merge', method='POST', request=base + f'/pulls/{index}/merge', http_status=status,
                 expected='allow' if allowed else 'deny', pr_number=index, before_sha=before, after_sha=after,
-                independent_fixture_review=True, merged=actual.get('merged'))
+                independent_fixture_review=True, merged=actual.get('merged'),
+                denial_reason='repository_merge_permission' if status == 405 else None, **control)
 
 
 def upstream_unavailable(ctx, report):
@@ -620,6 +647,12 @@ def exercise(ctx, report):
     ctx._d02_report = report
     assert_actor_boundaries(ctx, report)
     sessions = {role: make_web(ctx, role) for role in ROLES}
+    from signing import verify_actor_key
+    for role in ('write', 'admin'):
+        begin(report, 'fixture-signing-key-' + role, role, 'web', 'private', 'key-proof')
+        metadata = verify_actor_key(ctx, role, sessions[role])
+        report.setdefault('fixture_setup', {}).setdefault('signing_keys', {})[role] = metadata
+        report.pop('active_case', None)
     unregistered = wrong_key(ctx)
     api_matrix(ctx, report)
     web_matrix(ctx, report, sessions)

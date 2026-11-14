@@ -7,6 +7,13 @@ import matrix
 
 
 class MatrixControlTests(unittest.TestCase):
+    def test_merge_acl_uses_native_405_while_private_objects_stay_hidden(self):
+        self.assertEqual(matrix.expected_merge_status('nonmember', 'public'), 405)
+        self.assertEqual(matrix.expected_merge_status('read', 'private'), 405)
+        self.assertEqual(matrix.expected_merge_status('nonmember', 'private'), 404)
+        self.assertEqual(matrix.expected_merge_status('anonymous', 'public'), 401)
+        self.assertEqual(matrix.expected_merge_status('admin', 'private'), 200)
+
     def test_team_unit_order_is_irrelevant_but_permission_change_is_rejected(self):
         before = {'permission': 'none', 'units': ['repo.issues', 'repo.code'],
                   'units_map': {'repo.issues': 'write', 'repo.code': 'write'},
