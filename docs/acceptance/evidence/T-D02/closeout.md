@@ -7,3 +7,5 @@ PR #20 已 squash 合并：`5b05738c4b30787527c6ac5396ae6e73ba839432`。被测�
 事实面：代码 verified-current；运行态 verified-current（已保存一次性本地实测，实例已销毁）；文档 changed-and-verified；规则 verified-current（专项授权不修改默认规范）；记忆 generated-read-only；工作区待最终清理审计。生产部署 out-of-scope。
 
 Squash后原source_commit不是默认分支祖先，旧check_delivery.py的祖先检查会拒绝默认分支；这不改变20份源码blob一致性和真实报告。本次另以原PR head祖先关系及逐文件SHA-256核验，保留该工具限制，不降低源码检查要求。
+
+合并后现役核验命令：`python3 docs/acceptance/evidence/T-D02/check_merged.py`。它先核对原PR head与Squash合并树完全一致、合并提交为当前HEAD祖先，再执行原20份源码/174格/交接检查；原始检查器供原开发历史复验。

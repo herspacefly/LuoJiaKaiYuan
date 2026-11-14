@@ -64,3 +64,5 @@ git diff --cached --check
 ```
 
 当前终态：2026-11-14 用户专项授权后 PR #20 已合并、本任务 Done；此前待评审/Draft 描述为合并前历史。人工签署未冒填，现役结论与授权见 closeout.md。
+
+合并后现役核验命令：`python3 docs/acceptance/evidence/T-D02/check_merged.py`。它先核对原PR head与Squash合并树完全一致、合并提交为当前HEAD祖先，再执行原20份源码/174格/交接检查；原始检查器供原开发历史复验。
