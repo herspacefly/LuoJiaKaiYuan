@@ -5,8 +5,8 @@
   "base_commit": "ef56f016d5b703853f68bc083c337d14c36f767b",
   "source_commit": "db366a072ea1f1995aaca79d64e5ca1ba702deb4",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/25",
-  "pr_mode": "draft",
-  "status": "draft",
+  "pr_mode": "review",
+  "status": "in_review",
   "artifacts": [
     {
       "path": "services/integration/c04/README.md",
@@ -257,6 +257,11 @@
       "path": "docs/planning/ai-handoffs/T-C04/BLOCKED.md",
       "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
       "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/independent-review-status.json",
+      "purpose": "Actual non-author review state; no author approval",
+      "version": "c04-ledger-v1"
     }
   ],
   "dependencies": [
@@ -378,7 +383,7 @@
       "command_or_step": "Independent non-author review of PR25/current source",
       "exit_code": null,
       "result": "NOT_RUN",
-      "evidence_path": "docs/planning/ai-handoffs/T-C04/BLOCKED.md"
+      "evidence_path": "docs/acceptance/evidence/T-C04/independent-review-status.json"
     }
   ],
   "reviews": [],

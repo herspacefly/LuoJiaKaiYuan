@@ -69,5 +69,11 @@
     "docs/acceptance/evidence/T-C04/checks-manifest.json",
     "docs/acceptance/evidence/T-C04/provenance-check.json",
     "docs/acceptance/evidence/T-C04/final-environment.txt"
-  ]
+  ],
+  "remote_temporary_tool_cleanup": "PASS_VERIFIED_ABSENT",
+  "workbench_recovery": {
+    "result": "PASS",
+    "method": "Closed only own BROKEN unattached sessions and restarted local daemon; Workbench reconnected and verified own temporary paths absent",
+    "ssh_host_verification": "ENFORCED_NO_BYPASS"
+  }
 }
