@@ -1,0 +1,46 @@
+{
+  "version": "tb05-real-actions-suite-v1",
+  "scope": "single-server fixed harmless samples",
+  "cases": [],
+  "result": "FAIL",
+  "tool_lock": {
+    "version": "tb05-tool-lock-v1",
+    "runner": {
+      "version": "6.0.0",
+      "sha256": "62ecab223535968ba3fa46cf32f8f50279f0664ba14c6d3848c2f02210f9828e",
+      "url": "https://dl.gitea.com/gitea-runner/6.0.0/gitea-runner-6.0.0-linux-amd64"
+    },
+    "gitea": "28.3.0",
+    "sample_image": "sha256:95fd84bc73345f0b8db4ea7b113e24a4bc8fe9b7bb8e2041abadc352aa968442",
+    "files": {
+      "actions_demo.py": "36a311b410b7400be7f635ac8272d1ae22fc03ba76ebfdcee2dfa4be12ab3aac",
+      "actions_suite.py": "d09b61b8e0e1a49162ea37542bd029917ed454e147d6663d2316717829ebd9f3",
+      "actions_policy.py": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
+      "actions_rpc.py": "55bfe6faabcbb58056b93a4a4b2e2504fc01b1881fa03be03a6245310352af76",
+      "actions_samples.py": "a4f2d14fabc522977cf3a914f856431ac96cd74b83189d119f8a7e69221c5305",
+      "Dockerfile.actions-sample": "f7aa83c28720bb25dc6b1a801ffeaa79ce63a72550f333f7d214fd97c733fac9",
+      "requirements-actions.lock": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95",
+      "lifecycle.py": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+      "isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+      "admission.py": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
+      "manage.py": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061"
+    },
+    "yaml_version": "6.0.3",
+    "third_party_actions": []
+  },
+  "fixture": {
+    "url": "http://127.0.0.1:56741",
+    "repository_id": 1,
+    "repository": "b05-owner/reviewed-fixed",
+    "image": "docker.gitea.com/gitea:28.3.0-rootless@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24"
+  },
+  "error": {
+    "class": "Refused",
+    "reason": "fixture API unexpected status 404 GET /repos/b05-owner/reviewed-fixed/actions/runners/registration-token"
+  },
+  "fixture_cleanup": {
+    "container_removed": true,
+    "residue": false
+  },
+  "finished_at_utc": "2026-11-14T12:44:52Z"
+}
