@@ -4,8 +4,8 @@
   "branch": "codex/T-A06-herspacefly-controlled-demo",
   "base_commit": "ef56f016d5b703853f68bc083c337d14c36f767b",
   "source_commit": "58f40fa71228beaed116fff6d4c1cb6f79a1a832",
-  "pr_url": null,
-  "pr_mode": "none",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/24",
+  "pr_mode": "draft",
   "status": "draft",
   "artifacts": [
     {
@@ -191,6 +191,11 @@
     {
       "path": "docs/acceptance/evidence/T-A06/unit-tests.txt",
       "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
+      "version": "ta06-demo-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A06/publication.json",
+      "purpose": "实际Draft PR创建与推送来源回执，非验收完成",
       "version": "ta06-demo-v1"
     }
   ],
@@ -381,6 +386,7 @@
   ],
   "collaboration": [],
   "next": [
+    "继续原Draft PR #24，创建时head d79d5ce已包含9份受审源码；core真实被测58f40fa、CI复用B05源78068bc；源码与记录提交分开，禁止自批自合。",
     "继续T-A06，读PROGRESS/BLOCKED；不启动后续任务。",
     "CI跨目录补丁仅准备在证据目录，未修改或部署B文件；用户授权请求已发出，未回复不视作授权。",
     "C07完整可信合并NO_GO保持；B08/C08按各自前置接续，不由T-A06代实现。",

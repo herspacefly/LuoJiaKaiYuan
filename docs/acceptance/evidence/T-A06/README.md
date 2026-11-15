@@ -1,6 +1,6 @@
 # T-A06 核心与固定 CI 演示
 
-本任务只汇总并复跑受审无害输入的分项检查，不重建 B/C/D 模块。当前处于实施与缺陷交接阶段，**不是 Done**；本次 CI 已发现真实失败，不能用 B05 历史 PASS 替代。公共基线为 `ef56f016d5b703853f68bc083c337d14c36f767b`，演示驱动首次被测提交为 `58f40fa71228beaed116fff6d4c1cb6f79a1a832`。
+本任务只汇总并复跑受审无害输入的分项检查，不重建 B/C/D 模块。交付于真实 Draft [PR #24](https://github.com/herspacefly/LuoJiaKaiYuan/pull/24)，分支 `codex/T-A06-herspacefly-controlled-demo`，创建时源码提交 `d79d5ce`。当前处于实施与缺陷交接阶段，**不是 Done**；本次 CI 已发现真实失败，不能用 B05 历史 PASS 替代。公共基线为 `ef56f016d5b703853f68bc083c337d14c36f767b`，演示驱动首次被测提交为 `58f40fa71228beaed116fff6d4c1cb6f79a1a832`。
 
 ## 演示与证据顺序
 

@@ -1,1 +1,1 @@
-{"result": "PASS", "kind": "document", "files": 40, "local_links": 34, "reviewed_source_bindings": 9, "real_integration": "FAIL_SEE_RUN_REPORTS", "note": "Checks delivery consistency only; does not pass CI, D02 or overall acceptance"}
+{"result": "PASS", "kind": "document", "files": 41, "local_links": 34, "reviewed_source_bindings": 9, "real_integration": "FAIL_SEE_RUN_REPORTS", "note": "Checks delivery consistency only; does not pass CI, D02 or overall acceptance"}
