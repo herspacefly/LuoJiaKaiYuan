@@ -7,6 +7,7 @@ suite by the trusted Workbench operator. A receipt is an audit record, not a
 signature or an authorization token. Do not accept arbitrary uploaded reports.
 """
 import argparse
+import copy
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -81,11 +82,65 @@ def repository_file(root, relative):
     return resolved
 
 
-def check_prerequisites(root, manifest):
-    require(manifest.get("version") == "ta06-ci-fixtures-v1", "unknown fixture manifest")
+def revision_sources(manifest):
+    if manifest.get('version') == 'ta06-ci-fixtures-v2':
+        return manifest['current_revision']['sources']
+    return manifest['sources']
+
+
+def expected_tool_lock(manifest, current=False):
+    if current and manifest.get('version') == 'ta06-ci-fixtures-v2':
+        return manifest['current_revision']['tool_lock']
+    return manifest['tool_lock']
+
+
+def revision_review_sources(root, manifest):
+    result = dict(revision_sources(manifest))
+    for relative in ('docs/acceptance/evidence/T-A06/ci_demo.py',
+                     'docs/acceptance/evidence/T-A06/collect_ci.py'):
+        result[relative] = digest(repository_file(root, relative))
+    return result
+
+
+def check_revision_review(root, manifest):
+    if manifest.get('version') != 'ta06-ci-fixtures-v2':
+        return
+    revision = manifest['current_revision']
+    review = read_json(repository_file(root, revision['review_path']))
+    require(review.get('version') == 'ta06-ci-revision-review-v1' and
+            review.get('decision') == 'approved' and review.get('non_author') is True and
+            isinstance(review.get('reviewer'), str) and bool(review['reviewer']) and
+            review.get('revision') == revision['version'] and
+            review.get('manifest_sha256') == digest(repository_file(root, str(MANIFEST.relative_to(ROOT)))) and
+            review.get('source_sha256') == revision_review_sources(root, manifest),
+            'missing matching non-author review for current CI revision')
+
+
+def check_prerequisites(root, manifest, *, current=True):
+    require(manifest.get("version") in {"ta06-ci-fixtures-v1", "ta06-ci-fixtures-v2"}, "unknown fixture manifest")
+    if manifest['version'] == 'ta06-ci-fixtures-v2':
+        historical_path = repository_file(root, manifest['historical_manifest']['path'])
+        require(digest(historical_path) == manifest['historical_manifest']['sha256'], 'historical fixture manifest changed')
+        historical = read_json(historical_path)
+        require(historical.get('version') == 'ta06-ci-fixtures-v1' and
+                all(manifest.get(key) == value for key, value in historical.items() if key != 'version'),
+                'historical fixture fields changed')
+        revision = manifest['current_revision']
+        require(revision.get('version') == 'ta06-ci-queue-fix-v1' and
+                set(revision['sources']) == set(manifest['sources']) and
+                set(revision['source_deltas']) == {'infra/runner/actions_suite.py'},
+                'unrecognized current CI revision scope')
+        for relative, previous in manifest['sources'].items():
+            delta = revision['source_deltas'].get(relative)
+            require(revision['sources'][relative] == (delta['after_sha256'] if delta else previous) and
+                    (delta is None or delta['before_sha256'] == previous), 'current source delta mismatch')
+        lock = copy.deepcopy(manifest['tool_lock'])
+        lock['files']['actions_suite.py'] = revision['sources']['infra/runner/actions_suite.py']
+        require(revision['tool_lock'] == lock, 'unrecognized current tool lock changes')
     for category in ("sources", "evidence"):
         require(manifest.get(category), "empty fixture manifest")
-        for relative, sha in manifest[category].items():
+        values = revision_sources(manifest) if category == 'sources' else manifest[category]
+        for relative, sha in values.items():
             require(HEX64.fullmatch(sha) and digest(repository_file(root, relative)) == sha,
                     "reviewed " + category + " bytes changed: " + relative)
     for task, path in (("T-B04", B04), ("T-B05", B05)):
@@ -113,14 +168,17 @@ def check_prerequisites(root, manifest):
             all(run.get("cleanup", {}).get("status") == "clean" and
                 run["cleanup"].get("residue") is False for run in basic["runs"]),
             "B04 cleanup not complete")
+    if current:
+        check_revision_review(root, manifest)
 
 
 def verify_suite(suite, after, manifest, *, current=False):
     require(suite.get("version") == "tb05-real-actions-suite-v1" and suite.get("result") == "PASS",
             "suite incomplete or failed")
     require(suite.get("scope") == "single-server fixed harmless samples", "scope drift")
-    require(suite.get("tool_lock") == manifest["tool_lock"], "reviewed tool/source lock changed")
-    require(after.get("source_files") == manifest["tool_lock"]["files"] and
+    tool_lock = expected_tool_lock(manifest, current)
+    require(suite.get("tool_lock") == tool_lock, "reviewed tool/source lock changed")
+    require(after.get("source_files") == tool_lock["files"] and
             after.get("matches_real_suite_source") is True, "runtime source mismatch")
     require(after.get("ok") is True and after.get("b04_paused") is False and
             after.get("private_containers") == [] and after.get("private_volumes") == [] and
@@ -135,7 +193,7 @@ def verify_suite(suite, after, manifest, *, current=False):
     fixture = suite["fixture"]
     require(fixture.get("repository") == "b05-owner/reviewed-fixed" and
             fixture.get("repository_id") == 1 and fixture.get("actual_version") == "28.3.0" and
-            fixture.get("image") == manifest["tool_lock"]["gitea_image"] and
+            fixture.get("image") == tool_lock["gitea_image"] and
             re.fullmatch(r"http://127\.0\.0\.1:[0-9]{1,5}", fixture.get("url", "")),
             "unexpected disposable fixture identity")
     cases = suite.get("cases", [])
@@ -207,7 +265,7 @@ def verify_suite(suite, after, manifest, *, current=False):
         require(case.get("scanners") == dict.fromkeys(("secret", "sast", "sca", "malicious_package"), "NOT_RUN") and
                 case.get("ai") == "NOT_RUN" and case.get("trusted_luojia_ci") == "NOT_ISSUED",
                 "unreviewed scan/model/gate assertion")
-        require(case.get("sample_source_sha256") == manifest["tool_lock"]["files"]["actions_samples.py"] and
+        require(case.get("sample_source_sha256") == tool_lock["files"]["actions_samples.py"] and
                 HEX64.fullmatch(case.get("payload_sha256", "")), "sample/payload source mismatch")
         require(case.get("environment_id") and case["environment_id"] not in environments and head not in heads,
                 "container environment or candidate reused")
@@ -238,8 +296,12 @@ def check_current_receipt(receipt, suite_path, after_path, suite, after, manifes
             receipt.get("suite_exit_code") == 0 and receipt.get("after_exit_code") == 0 and
             receipt.get("suite_report_sha256") == digest(suite_path) and
             receipt.get("after_report_sha256") == digest(after_path) and
-            receipt.get("runtime_source_files") == manifest["tool_lock"]["files"],
+            receipt.get("runtime_source_files") == expected_tool_lock(manifest, True)["files"],
             "collection source, result or bytes mismatch")
+    if manifest.get('version') == 'ta06-ci-fixtures-v2':
+        require(receipt.get('source_revision') == manifest['current_revision']['version'] and
+                receipt.get('source_manifest_sha256') == digest(MANIFEST),
+                'current revision manifest not bound to collection')
     command = receipt.get("command_or_step", "")
     require("actions_suite.py --report " in command and "collect_server.py --suite-report " in command and
             " --output " in command, "unrecorded suite/collector operation")
@@ -253,10 +315,10 @@ def check_current_receipt(receipt, suite_path, after_path, suite, after, manifes
 
 def audit(root=ROOT, *, suite_path=None, after_path=None, receipt_path=None):
     manifest = read_json(root / MANIFEST.relative_to(ROOT))
-    check_prerequisites(root, manifest)
     supplied = [suite_path is not None, after_path is not None, receipt_path is not None]
     require(not any(supplied) or all(supplied), "all current report/receipt inputs required")
     current = all(supplied)
+    check_prerequisites(root, manifest, current=current)
     suite_path = Path(suite_path) if current else root / (PREFIX + "real-results.json")
     after_path = Path(after_path) if current else root / (PREFIX + "server-after.json")
     suite, after = read_json(suite_path), read_json(after_path)
@@ -272,6 +334,8 @@ def audit(root=ROOT, *, suite_path=None, after_path=None, receipt_path=None):
             "full_ac_ci": "NOT_RUN", "trusted_merge": "NOT_RUN; C08 unavailable",
             "scanners": dict.fromkeys(("secret", "sast", "sca", "malicious_package"), "NOT_RUN"),
             "ai": "NOT_RUN", "source_commit": manifest["dependency_sources"]["T-B05"],
+            "source_role": "upstream_base; current revision separately bound" if current else "historical B05 source",
+            "source_revision": manifest.get('current_revision', {}).get('version') if current else None,
             "suite_report_sha256": digest(suite_path), "after_report_sha256": digest(after_path),
             "cases": rows, "cleanup": "PASS; fault case recovered and fixture removed",
             "origin_limit": "operator-collected trusted control-plane evidence; receipt is not a signature"}

@@ -13,6 +13,7 @@ import re
 import secrets
 import shlex
 import subprocess
+import time
 
 ROOT = Path(__file__).resolve().parents[4]
 BASE = Path('/opt/luojia/b05-demo')
@@ -91,8 +92,9 @@ print(json.dumps({'source_files':files,'collector_sha256':hashlib.sha256((b/'doc
 
 
 def validate_observation(facts):
-    historical = json.loads((ROOT / 'docs/acceptance/evidence/T-B05/real-results.json').read_text())
-    expected = historical['tool_lock']['files']
+    import ci_demo
+    manifest = ci_demo.read_json(ci_demo.MANIFEST)
+    expected = ci_demo.expected_tool_lock(manifest, True)['files']
     if facts['source_files'] != expected or any(
             digest(ROOT / 'infra/runner' / name) != value for name, value in expected.items()):
         raise RuntimeError('REVIEWED_SOURCE_DRIFT')
@@ -127,6 +129,53 @@ def validate_observation(facts):
             or facts['b04_paused'] or facts['units'] != ['active'] * 3
             or any(x['health'] != 'healthy' for x in facts['platform'].values())):
         raise RuntimeError('RUNTIME_NOT_ADMISSIBLE')
+
+
+def run_remote_suite(folder, deadline_seconds=900):
+    """Start once with detached I/O, then use short read-only status requests.
+
+    A lost transport completion never restarts the operation. The exact folder
+    is already in the durable local receipt for operator reconciliation.
+    """
+    suite = [PYTHON, str(BASE / 'infra/runner/actions_suite.py'), '--report', str(folder / 'suite.json')]
+    after = [PYTHON, str(BASE / 'docs/acceptance/evidence/T-B05/collect_server.py'),
+             '--suite-report', str(folder / 'suite.json'), '--output', str(folder / 'after.json')]
+    payload = '''import json,pathlib,subprocess,time,os
+os.umask(0o077)
+p=pathlib.Path(FOLDER)
+result={'version':'ta06-background-ci-status-v1','suite_exit_code':None,'after_exit_code':None}
+try:
+ with (p/'stdout').open('wb') as out,(p/'stderr').open('wb') as err:
+  result['suite_exit_code']=subprocess.run(SUITE,stdout=out,stderr=err).returncode
+  result['after_exit_code']=subprocess.run(AFTER,stdout=out,stderr=err).returncode
+finally:
+ result['finished_at_utc']=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())
+ temp=p/'status.partial';temp.write_text(json.dumps(result));temp.replace(p/'status.json')
+'''.replace('FOLDER', repr(str(folder))).replace('SUITE', repr(suite)).replace('AFTER', repr(after))
+    launch = '''import json,pathlib,subprocess,os
+os.umask(0o077)
+p=pathlib.Path(FOLDER);p.mkdir(mode=0o700)
+with (p/'launcher.stdout').open('wb') as out,(p/'launcher.stderr').open('wb') as err:
+ child=subprocess.Popen([PYTHON,'-c',PAYLOAD],start_new_session=True,stdin=subprocess.DEVNULL,stdout=out,stderr=err)
+record={'version':'ta06-background-ci-launch-v1','pid':child.pid}
+(p/'launch.json').write_text(json.dumps(record));print(json.dumps(record))
+'''.replace('FOLDER', repr(str(folder))).replace('PYTHON', repr(PYTHON)).replace('PAYLOAD', repr(payload))
+    launched = remote_json(launch)
+    if launched.get('version') != 'ta06-background-ci-launch-v1' or type(launched.get('pid')) is not int or launched['pid'] <= 0:
+        raise RemoteExecutionUnknown('REMOTE_LAUNCH_UNCONFIRMED')
+    deadline = time.monotonic() + deadline_seconds
+    status_read = ('import pathlib,json;p=pathlib.Path(' + repr(str(folder / 'status.json')) + ');'
+                   'print(p.read_text() if p.exists() else json.dumps({"running":True}))')
+    while time.monotonic() < deadline:
+        status = remote_json(status_read)
+        if status.get('version') == 'ta06-background-ci-status-v1':
+            if any(type(status.get(key)) is not int for key in ('suite_exit_code', 'after_exit_code')):
+                raise RemoteExecutionUnknown('REMOTE_EXECUTION_RESULT_INCOMPLETE')
+            return status, launched
+        if status != {'running': True}:
+            raise RemoteExecutionUnknown('REMOTE_STATUS_INVALID')
+        time.sleep(5)
+    raise RemoteExecutionUnknown('REMOTE_EXECUTION_MAY_STILL_RUN')
 
 
 def collect(output):
@@ -173,15 +222,13 @@ def collect_inner(output, initial):
     (output / 'ci-before.json').write_text(json.dumps(before, indent=2) + '\n')
     folder = BASE / '.local' / ('ta06-' + secrets.token_hex(6))
     started = utc()
-    command = ('umask 077; mkdir ' + shlex.quote(str(folder)) + ' && ' +
-               shlex.join([PYTHON, str(BASE / 'infra/runner/actions_suite.py'), '--report', str(folder / 'suite.json')]) +
-               ' >' + shlex.quote(str(folder / 'stdout')) + ' 2>' + shlex.quote(str(folder / 'stderr')))
+    command = shlex.join([PYTHON, str(BASE / 'infra/runner/actions_suite.py'), '--report', str(folder / 'suite.json')])
     initial.update(remote_output_directory=str(folder), command_or_step=command)
     (output / 'ci-collection.json').write_text(json.dumps(initial, indent=2) + '\n')
-    suite_code, _ = remote(command, timeout=900)
     after_command = shlex.join([PYTHON, str(BASE / 'docs/acceptance/evidence/T-B05/collect_server.py'),
                                '--suite-report', str(folder / 'suite.json'), '--output', str(folder / 'after.json')])
-    after_code, _ = remote(after_command)
+    status, launch = run_remote_suite(folder)
+    suite_code, after_code = status['suite_exit_code'], status['after_exit_code']
     # Only B05's deliberately sanitized public reports are transferred.
     reports = remote_json('import json,pathlib; p=pathlib.Path(' + repr(str(folder)) + '); '
                           'print(json.dumps({n:json.loads((p/n).read_text()) for n in ["suite.json","after.json"]}))')
@@ -191,6 +238,11 @@ def collect_inner(output, initial):
     (output / 'ci-observation-after.json').write_text(json.dumps(after, indent=2) + '\n')
     receipt = {'version': 'ta06-ci-collection-v1', 'transport': 'workbench', 'instance_id': INSTANCE,
                'source_commit': UPSTREAM, 'command_or_step': command + '; ' + after_command,
+               'source_role': 'upstream_base; current source revision separately bound',
+               'source_revision': manifest.get('current_revision', {}).get('version'),
+               'source_manifest_sha256': digest(ci_demo.MANIFEST),
+               'execution_mode': 'start once detached; short read-only status polling',
+               'remote_launch': launch, 'remote_status': status,
                'suite_exit_code': suite_code, 'after_exit_code': after_code,
                'suite_report_sha256': digest(output / 'ci-suite.json'),
                'after_report_sha256': digest(output / 'ci-after.json'),

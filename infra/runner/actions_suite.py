@@ -267,6 +267,49 @@ def runner_config(path, registration, bridge_port, workdir, bridge_nonce):
     path.chmod(0o600)
 
 
+class QueueRefused(demo.Refused):
+    """Fixed queue failure plus allowlisted control-plane observations."""
+    def __init__(self, reason, observation):
+        super().__init__(reason)
+        self.queue_observation = copy.deepcopy(observation)
+
+
+def wait_candidate_queued(fixture, candidate, event, timeout=60):
+    """Wait for this exact asynchronous run before starting its offline runner.
+
+    Old runs cannot satisfy readiness. Duplicate candidates or a run that has
+    already started/completed are refused, rather than guessed or replayed.
+    """
+    observation = {'head_sha': candidate['head'], 'event': event, 'polls': 0,
+                   'total_runs': 0, 'matching_count': 0, 'matching_runs': []}
+    statuses = {'queued', 'waiting', 'in_progress', 'completed', 'unknown', 'blocked'}
+    conclusions = {None, 'success', 'failure', 'cancelled', 'skipped', 'stale', 'timed_out'}
+    def poll():
+        runs = fixture.api.call('GET', fixture.base + '/actions/runs')['workflow_runs']
+        matching = [run for run in runs
+                    if run.get('head_sha') == candidate['head'] and run.get('event') == event]
+        observation.update(polls=observation['polls'] + 1, total_runs=len(runs),
+                           matching_count=len(matching), matching_runs=[{
+                               'id': r.get('id') if type(r.get('id')) is int else None,
+                               'status': r.get('status') if r.get('status') in statuses else 'unrecognized',
+                               'conclusion': r.get('conclusion') if r.get('conclusion') in conclusions else 'unrecognized',
+                           } for r in matching[:20]])
+        if len(matching) > 1:
+            raise QueueRefused('duplicate native runs for exact candidate/event', observation)
+        if not matching:
+            return None
+        if matching[0].get('status') not in {'queued', 'waiting'} or matching[0].get('conclusion') is not None:
+            raise QueueRefused('native candidate already started/completed or unrecognized queue state', observation)
+        candidate['queue_observation'] = copy.deepcopy(observation)
+        return matching
+    try:
+        return wait_for(poll, timeout=timeout)
+    except QueueRefused:
+        raise
+    except demo.Refused:
+        raise QueueRefused('exact native candidate queue wait expired', observation) from None
+
+
 def run_candidate(fixture, candidate, event, config, lock, local, runner, *, cancel=False, cleanup_fault=False,
                   expect_refusal=False, unknown_sha=False):
     mode = candidate['mode']
@@ -319,9 +362,7 @@ def run_candidate(fixture, candidate, event, config, lock, local, runner, *, can
         demo.command([str(runner), '--config', str(cfg), 'register', '--no-interactive', '--instance', proxy.url,
                       '--token', token, '--name', registration.stem, '--labels', demo.LABEL + ':host', '--ephemeral'])
         registration_data = json.loads(registration.read_text())
-        queued = fixture.api.call('GET', fixture.base + '/actions/runs')['workflow_runs']
-        queued = [r for r in queued if r.get('head_sha') == candidate['head'] and r.get('event') == event]
-        demo.require(len(queued) == 1 and queued[0].get('status') in {'queued', 'waiting'}, 'native job not queued before runner start')
+        queued = wait_candidate_queued(fixture, candidate, event)
         offline_runners = fixture.api.call('GET', fixture.base + '/actions/runners').get('runners', [])
         offline = [{k: r.get(k) for k in ('id', 'name', 'version', 'status', 'busy', 'ephemeral')}
                    for r in offline_runners if r.get('name') == registration.stem]
@@ -369,6 +410,7 @@ def run_candidate(fixture, candidate, event, config, lock, local, runner, *, can
         from actions_samples import validate_sample_log
         validate_sample_log(report['sample_log'], mode)
         report['queue_before_start'] = {k: queued[0].get(k) for k in ('id', 'head_sha', 'event', 'status', 'conclusion')}
+        report['queue_observation'] = candidate['queue_observation']
         report['runner_before_start'] = offline
         runs = fixture.api.call('GET', fixture.base + '/actions/runs')['workflow_runs']
         run = next(r for r in runs if str(r['id']) == report['run_id'])
@@ -528,6 +570,8 @@ def suite(report_path):
         result['result'] = 'PASS'
     except Exception as exc:
         result['error'] = {'class': type(exc).__name__, 'reason': str(exc) if isinstance(exc, demo.Refused) else 'private diagnostic retained'}
+        if isinstance(exc, QueueRefused):
+            result['queue_observation'] = exc.queue_observation
         raise
     finally:
         result['fixture_cleanup'] = fixture.close()

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 HERE = Path(__file__).resolve().parent
@@ -104,6 +105,8 @@ class EvidenceTests(unittest.TestCase):
         stamp = lambda minutes: (now - timedelta(minutes=minutes)).isoformat().replace("+00:00", "Z")
         self.suite["finished_at_utc"] = stamp(2)
         self.after["recorded_at_utc"] = stamp(1)
+        self.suite['tool_lock'] = deepcopy(ci.expected_tool_lock(self.manifest, True))
+        self.after['source_files'] = deepcopy(self.suite['tool_lock']['files'])
         suite_path, after_path = folder / "suite.json", folder / "after.json"
         suite_path.write_text(json.dumps(self.suite))
         after_path.write_text(json.dumps(self.after))
@@ -112,7 +115,9 @@ class EvidenceTests(unittest.TestCase):
                    "command_or_step": "actions_suite.py --report /tmp/suite; collect_server.py --suite-report /tmp/suite --output /tmp/after",
                    "suite_exit_code": 0, "after_exit_code": 0,
                    "suite_report_sha256": ci.digest(suite_path), "after_report_sha256": ci.digest(after_path),
-                   "runtime_source_files": self.manifest["tool_lock"]["files"],
+                   "runtime_source_files": self.suite['tool_lock']['files'],
+                   'source_revision': self.manifest['current_revision']['version'],
+                   'source_manifest_sha256': ci.digest(ci.MANIFEST),
                    "started_at_utc": stamp(3), "collected_at_utc": stamp(.5)}
         receipt_path = folder / "receipt.json"
         receipt_path.write_text(json.dumps(receipt))
@@ -122,7 +127,8 @@ class EvidenceTests(unittest.TestCase):
         # Synthetic trusted-collector protocol test, not real this-run execution.
         with tempfile.TemporaryDirectory() as folder:
             _, suite, after, receipt = self.receipt_fixture(Path(folder))
-            result = ci.audit(suite_path=suite, after_path=after, receipt_path=receipt)
+            with patch.object(ci, 'check_revision_review'):
+                result = ci.audit(suite_path=suite, after_path=after, receipt_path=receipt)
             self.assertEqual(result["mode"], "this_run_control_plane_report_audit")
             self.assertEqual(result["current_ci_execution"], "PASS")
             self.assertEqual(result["full_ac_ci"], "NOT_RUN")
@@ -156,6 +162,9 @@ class EvidenceTests(unittest.TestCase):
                     destination = root / relative
                     destination.parent.mkdir(parents=True, exist_ok=True)
                     destination.write_bytes((ci.ROOT / relative).read_bytes())
+            historical = root / self.manifest['historical_manifest']['path']
+            historical.parent.mkdir(parents=True, exist_ok=True)
+            historical.write_bytes((ci.ROOT / self.manifest['historical_manifest']['path']).read_bytes())
             (root / "infra/runner/actions_suite.py").write_text("changed")
             with self.assertRaisesRegex(ci.Refused, "bytes changed"):
                 ci.check_prerequisites(root, self.manifest)
@@ -168,13 +177,58 @@ class EvidenceTests(unittest.TestCase):
                     destination = root / relative
                     destination.parent.mkdir(parents=True, exist_ok=True)
                     destination.write_bytes((ci.ROOT / relative).read_bytes())
+            historical = root / self.manifest['historical_manifest']['path']
+            historical.parent.mkdir(parents=True, exist_ok=True)
+            historical.write_bytes((ci.ROOT / self.manifest['historical_manifest']['path']).read_bytes())
             handoff_path = root / ci.B04
             handoff = ci.read_json(handoff_path)
             handoff["reviews"] = []
             handoff_path.write_text(json.dumps(handoff))
             self.manifest["evidence"][ci.B04] = ci.digest(handoff_path)
-            with self.assertRaisesRegex(ci.Refused, "non-author"):
+            # V2 also binds the complete immutable historical manifest: replacing
+            # a dependency approval cannot be legitimized by changing one hash.
+            with self.assertRaisesRegex(ci.Refused, "historical fixture fields changed|non-author"):
                 ci.check_prerequisites(root, self.manifest)
+
+    def test_historical_manifest_is_preserved_with_exact_original_lock(self):
+        old = ci.read_json(ci.ROOT / self.manifest['historical_manifest']['path'])
+        self.assertEqual(ci.digest(ci.ROOT / self.manifest['historical_manifest']['path']),
+                         self.manifest['historical_manifest']['sha256'])
+        self.assertEqual(old['tool_lock'], self.manifest['tool_lock'])
+        self.assertNotEqual(ci.expected_tool_lock(self.manifest, True)['files']['actions_suite.py'],
+                            old['tool_lock']['files']['actions_suite.py'])
+
+    def test_current_revision_needs_non_author_manifest_and_source_bound_review(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            relatives = set(ci.revision_sources(self.manifest)) | {
+                'docs/acceptance/evidence/T-A06/ci_demo.py', 'docs/acceptance/evidence/T-A06/collect_ci.py',
+                str(ci.MANIFEST.relative_to(ci.ROOT))}
+            for relative in relatives:
+                destination = root / relative
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes((ci.ROOT / relative).read_bytes())
+            record = root / self.manifest['current_revision']['review_path']
+            record.write_text(json.dumps({'decision': 'pending'}))
+            with self.assertRaisesRegex(ci.Refused, 'non-author review'):
+                ci.check_revision_review(root, self.manifest)
+            review = {'version': 'ta06-ci-revision-review-v1', 'revision': self.manifest['current_revision']['version'],
+                      'decision': 'approved', 'non_author': True, 'reviewer': 'synthetic protocol reviewer',
+                      'manifest_sha256': ci.digest(root / ci.MANIFEST.relative_to(ci.ROOT)),
+                      'source_sha256': ci.revision_review_sources(root, self.manifest)}
+            record.write_text(json.dumps(review))
+            ci.check_revision_review(root, self.manifest)
+            for change in [{'non_author': False}, {'manifest_sha256': '0' * 64}, {'source_sha256': {}}]:
+                record.write_text(json.dumps({**review, **change}))
+                with self.assertRaisesRegex(ci.Refused, 'non-author review'):
+                    ci.check_revision_review(root, self.manifest)
+
+    def test_extra_unreviewed_source_delta_is_refused(self):
+        changed = deepcopy(self.manifest)
+        changed['current_revision']['source_deltas']['infra/runner/actions_demo.py'] = {
+            'before_sha256': changed['sources']['infra/runner/actions_demo.py'], 'after_sha256': '0' * 64}
+        with self.assertRaisesRegex(ci.Refused, 'revision scope'):
+            ci.check_prerequisites(ci.ROOT, changed, current=False)
 
     def test_duplicate_json_keys_rejected(self):
         with tempfile.TemporaryDirectory() as folder:

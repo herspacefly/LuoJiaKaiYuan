@@ -1,5 +1,6 @@
 """Synthetic collector regressions; no Workbench or service calls."""
 import json
+import ast
 import unittest
 from pathlib import Path
 import tempfile
@@ -10,11 +11,18 @@ import ci_demo
 
 
 class CollectorTests(unittest.TestCase):
+    def setUp(self):
+        # All process calls in this file are synthetic. Real review-gate rejection
+        # is tested explicitly below and in test_ci_demo; no approved record is created.
+        self.review = patch.object(ci_demo, 'check_revision_review')
+        self.review.start()
+        self.addCleanup(self.review.stop)
+
     def facts(self):
-        historical = json.loads((c.ROOT / 'docs/acceptance/evidence/T-B05/real-results.json').read_text())
+        manifest = ci_demo.read_json(ci_demo.MANIFEST)
         runtime = json.loads((c.ROOT / 'docs/acceptance/evidence/T-B04/shared-demo/runtime-receipt.json').read_text())
         platform = json.loads((c.ROOT / 'docs/acceptance/evidence/T-B04/shared-demo/platform-receipt.json').read_text())
-        return {'source_files': historical['tool_lock']['files'],
+        return {'source_files': ci_demo.expected_tool_lock(manifest, True)['files'],
                 'collector_sha256': c.digest(c.ROOT / 'docs/acceptance/evidence/T-B05/collect_server.py'),
                 'private_containers': [], 'private_volumes': [], 'fixture_containers': [],
                 'b04_paused': False, 'units': ['active'] * 3,
@@ -78,7 +86,8 @@ class CollectorTests(unittest.TestCase):
         facts = self.facts()
         with tempfile.TemporaryDirectory() as folder:
             output = Path(folder) / 'run'
-            with patch.object(c, 'observe', return_value=facts), patch.object(c, 'remote', return_value=(0, '')), \
+            with patch.object(c, 'observe', return_value=facts), \
+                 patch.object(c, 'run_remote_suite', return_value=({'suite_exit_code': 0, 'after_exit_code': 0}, {'pid': 123})), \
                  patch.object(c, 'remote_json', return_value={'suite.json': {'result': 'FAIL'}, 'after.json': {'ok': False}}):
                 with self.assertRaisesRegex(RuntimeError, 'CI_REPORT_NOT_PASS'):
                     c.collect(output)
@@ -89,7 +98,7 @@ class CollectorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             output = Path(folder) / 'run'
             with patch.object(c, 'observe', return_value=facts) as observation, \
-                 patch.object(c, 'remote', side_effect=c.subprocess.TimeoutExpired('private', 900)):
+                 patch.object(c, 'run_remote_suite', side_effect=c.subprocess.TimeoutExpired('private', 900)):
                 with self.assertRaises(c.subprocess.TimeoutExpired):
                     c.collect(output)
             result = json.loads((output / 'ci-collection.json').read_text())
@@ -103,13 +112,51 @@ class CollectorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             output = Path(folder) / 'run'
             with patch.object(c, 'observe', return_value=facts) as observation, \
-                 patch.object(c, 'remote', side_effect=c.RemoteExecutionUnknown('REMOTE_EXECUTION_MAY_STILL_RUN')) as remote:
+                 patch.object(c, 'run_remote_suite', side_effect=c.RemoteExecutionUnknown('REMOTE_EXECUTION_MAY_STILL_RUN')) as remote:
                 with self.assertRaises(c.RemoteExecutionUnknown):
                     c.collect(output)
             self.assertEqual(remote.call_count, 1)
             self.assertEqual(observation.call_count, 1)
             self.assertEqual(json.loads((output / 'ci-collection.json').read_text())['post_observation'],
                              'NOT_RUN_REMOTE_EXECUTION_MAY_STILL_RUN')
+
+    def test_background_execution_starts_once_then_only_reads_status(self):
+        launch = {'version': 'ta06-background-ci-launch-v1', 'pid': 123}
+        status = {'version': 'ta06-background-ci-status-v1', 'suite_exit_code': 0, 'after_exit_code': 0}
+        with patch.object(c, 'remote_json', side_effect=[launch, {'running': True}, status]) as remote, \
+             patch.object(c.time, 'sleep'):
+            self.assertEqual(c.run_remote_suite(Path('/controlled/fixed')), (status, launch))
+        self.assertEqual(remote.call_count, 3)
+        self.assertIn('subprocess.Popen', remote.call_args_list[0].args[0])
+        self.assertNotIn('subprocess.Popen', remote.call_args_list[1].args[0])
+        self.assertNotIn('subprocess.Popen', remote.call_args_list[2].args[0])
+
+    def test_lost_launch_transport_never_restarts(self):
+        with patch.object(c, 'remote_json', side_effect=c.RemoteExecutionUnknown('REMOTE_EXECUTION_MAY_STILL_RUN')) as remote:
+            with self.assertRaises(c.RemoteExecutionUnknown):
+                c.run_remote_suite(Path('/controlled/fixed'))
+        self.assertEqual(remote.call_count, 1)
+
+    def test_incomplete_background_status_is_unknown(self):
+        launch = {'version': 'ta06-background-ci-launch-v1', 'pid': 123}
+        with patch.object(c, 'remote_json', side_effect=[launch, {'version': 'ta06-background-ci-status-v1',
+                                                               'suite_exit_code': None, 'after_exit_code': 0}]):
+            with self.assertRaisesRegex(c.RemoteExecutionUnknown, 'INCOMPLETE'):
+                c.run_remote_suite(Path('/controlled/fixed'))
+
+    def test_generated_detached_worker_is_valid_python_and_has_private_io(self):
+        launch = {'version': 'ta06-background-ci-launch-v1', 'pid': 123}
+        status = {'version': 'ta06-background-ci-status-v1', 'suite_exit_code': 0, 'after_exit_code': 0}
+        with patch.object(c, 'remote_json', side_effect=[launch, status]) as remote:
+            c.run_remote_suite(Path('/controlled/fixed'))
+        parsed = ast.parse(remote.call_args_list[0].args[0])
+        call = next(n for n in ast.walk(parsed) if isinstance(n, ast.Call) and
+                    isinstance(n.func, ast.Attribute) and n.func.attr == 'Popen')
+        worker_source = call.args[0].elts[2].value
+        ast.parse(worker_source)
+        self.assertIn('os.umask(0o077)', worker_source)
+        self.assertIn("temp.replace(p/'status.json')", worker_source)
+        self.assertEqual({k.arg for k in call.keywords}, {'start_new_session', 'stdin', 'stdout', 'stderr'})
 
 
 if __name__ == '__main__':

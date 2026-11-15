@@ -1,9 +1,10 @@
-"""Reproduce the queue-read race and check the unapplied B-owned patch.
+"""Reproduce the historical queue-read race and check the repaired source.
 
 Only trusted synthetic API data is used. The patch is applied inside a temporary
 copy, never to infra/. These checks do not run Gitea, a Runner or any container.
 """
 import ast
+import copy
 from pathlib import Path
 import subprocess
 from types import SimpleNamespace
@@ -63,17 +64,19 @@ class QueueRaceTests(unittest.TestCase):
         cls.root = Path(cls.workspace.name)
         source = cls.root / "infra/runner/actions_suite.py"
         source.parent.mkdir(parents=True)
-        source.write_bytes(SOURCE.read_bytes())
+        original = subprocess.check_output(['git', 'show', '58f40fa71228beaed116fff6d4c1cb6f79a1a832:infra/runner/actions_suite.py'], cwd=ROOT)
+        source.write_bytes(original)
+        cls.original_source = original.decode()
         # A temporary source copy is the only mutation performed by git apply.
         subprocess.run(["git", "apply", "--check", str(PATCH)], cwd=cls.root, check=True,
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         subprocess.run(["git", "apply", str(PATCH)], cwd=cls.root, check=True,
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        parsed = ast.parse(source.read_text())
-        helper = next(node for node in parsed.body if isinstance(node, ast.FunctionDef)
-                      and node.name == "wait_candidate_queued")
-        namespace = {"demo": SimpleNamespace(require=require), "wait_for": bounded_wait}
-        exec(compile(ast.Module(body=[helper], type_ignores=[]), str(source), "exec"), namespace)
+        parsed = ast.parse(SOURCE.read_text())
+        helpers = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
+                   and node.name in {'wait_candidate_queued', 'QueueRefused'}]
+        namespace = {"demo": SimpleNamespace(require=require, Refused=Refused), "wait_for": bounded_wait, 'copy': copy}
+        exec(compile(ast.Module(body=helpers, type_ignores=[]), str(SOURCE), "exec"), namespace)
         cls.helper = staticmethod(namespace["wait_candidate_queued"])
 
     @classmethod
@@ -81,7 +84,7 @@ class QueueRaceTests(unittest.TestCase):
         cls.workspace.cleanup()
 
     def test_original_single_read_refuses_delayed_exact_candidate(self):
-        parsed = ast.parse(SOURCE.read_text())
+        parsed = ast.parse(self.original_source)
         function = next(node for node in parsed.body if isinstance(node, ast.FunctionDef)
                         and node.name == "run_candidate")
         attempt = next(node for node in function.body if isinstance(node, ast.Try))
@@ -108,7 +111,7 @@ class QueueRaceTests(unittest.TestCase):
 
     def test_timeout_is_bounded_and_refused(self):
         fixture = Fixture([[], [], [], []])
-        with self.assertRaisesRegex(Refused, "bounded wait"):
+        with self.assertRaisesRegex(Refused, "wait expired"):
             self.helper(fixture, {"head": HEAD}, "pull_request")
         self.assertEqual(fixture.reads, 4)
 
