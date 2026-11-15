@@ -1,5 +1,8 @@
 """Policy and negative-control regressions; Git results here are explicit doubles."""
 from subprocess import CompletedProcess
+from types import SimpleNamespace
+import hashlib
+import json
 import unittest
 from unittest.mock import patch
 
@@ -8,6 +11,24 @@ import matrix
 
 
 class MatrixControlTests(unittest.TestCase):
+    def test_api_500_is_still_refused_and_only_fixed_category_and_hash_are_recorded(self):
+        payload = {'message': 'permission denied: SYNTHETIC_SECRET_MUST_NOT_BE_EXPORTED'}
+        report = {}
+        ctx = SimpleNamespace(_d02_report=report)
+        ctx.api = SimpleNamespace(request=lambda *args, **kwargs: (500, payload, {}))
+        with self.assertRaisesRegex(run.b03.manage.Refused, 'D02_UNEXPECTED_HTTP_STATUS'):
+            matrix.request(ctx, 'GET', '/api/v1/repos/synthetic/public/contents/README.md', role='anonymous')
+        result = report['active_request']
+        self.assertEqual(result['http_status'], 500)
+        self.assertEqual(result['server_error_category'], 'filesystem_permission')
+        self.assertEqual(result['error_body_sha256'], hashlib.sha256(
+            json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest())
+        self.assertNotIn('SYNTHETIC_SECRET', json.dumps(report))
+
+    def test_unrecognized_500_body_is_not_guessed_or_exported(self):
+        self.assertEqual(matrix.server_error_category({'message': {'untrusted': 'SYNTHETIC_SECRET'}}), 'unclassified')
+        self.assertEqual(matrix.server_error_category('SYNTHETIC_SECRET'), 'unclassified')
+
     def test_merge_readiness_waits_on_get_without_replaying_a_mutation(self):
         pending = {'head': {'sha': 'a' * 40}, 'merged': False, 'state': 'open', 'mergeable': False}
         ready = {**pending, 'mergeable': True}

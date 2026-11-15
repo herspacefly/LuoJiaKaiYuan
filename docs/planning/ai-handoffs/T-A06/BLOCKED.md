@@ -2,7 +2,7 @@
 
 开发：无资源阻塞；驱动、检查清单、复现补丁、64项本地测试和限定源码非作者复核已交付。
 
-- **验收 / CI**：本次五执行场景和两准入反例之后，PR场景的精确候选排队断言失败。B维护 `infra/runner/actions_suite.py`；已交 `docs/acceptance/evidence/T-A06/coordination.patch` 与7项合成复现。现场未记录匹配数量/状态，不能断言全部根因。解除：A/B确认跨目录修改授权后由AI应用、补实际诊断并重跑六场景+两反例。当前授权问题待答，未应用/部署补丁，不把未回复当同意。
+- **验收 / CI**：历史复跑在五执行场景和两准入反例之后，PR场景的精确候选排队断言失败。跨目录修改权限已由当前用户明确授予，见 `docs/acceptance/evidence/T-A06/user-authorization.md`。本任务AI正在修复 `infra/runner/actions_suite.py`、补实际诊断与源码准入绑定，完成独立源码审核后重跑完整六场景+两反例；不以合成复现代替现场结论。
 - **联调 / D02**：本机 `api-public-anonymous-read` 的公开README contents GET=500；服务器root首次运行临时PostgreSQL在启动阶段退出1，未运行权限格。B03临时fixture生成文件为操作者0600、容器UID1000，root场景有所有权差异；无原服务错误日志不能将推断当完整根因。D对接 `tests/integration/permissions/{run.py,matrix.py}`、B对接 `infra/platform/verify_collaboration.py`。解除：用受控诊断查明错误与所有权准备要求，授权范围内修复后复验174项，不放宽预期HTTP状态或减少覆盖。
 - **验收 / 领域评审**：非作者agent已批准精确字节的T-A06驱动/采集器源码，但未独立复跑真实平台，未冒签B/C/D人类或GitHub Approve。真实失败解决并给相关角色评审后才能结项。
 

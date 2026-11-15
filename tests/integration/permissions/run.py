@@ -69,11 +69,13 @@ def execute(report):
         b03.validate_rendered_settings(app, caddy, (folder / 'secrets/gitea_signing_key.pub').read_text().strip())
         model = b03.build_profile(folder, project, https_port, ssh_port)
         b03.guard_profile(model, folder, project, https_port, ssh_port)
+        private_mounts = provision.prepare_private_mounts(folder)
         report['configuration'] = {
             'generated_app_ini_sha256': hashlib.sha256(app.encode()).hexdigest(),
             'generated_caddyfile_sha256': hashlib.sha256(caddy.encode()).hexdigest(),
             'loopback_only': True, 'actions_enabled': False,
             'hooks_enabled': False, 'external_code_execution': False,
+            'private_mounts': private_mounts,
         }
         stack = b03.DisposableStack(folder, project, model, https_port, ssh_port)
         if hasattr(os, 'sync'):
