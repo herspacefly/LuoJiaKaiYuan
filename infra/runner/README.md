@@ -1,5 +1,7 @@
 # T-B04 单服务器受限容器演示
 
+T-B05 的固定工作流、官方 Runner 过滤控制面和受限样例适配器见 [Actions 操作说明](actions.md)。下文描述 B04 基础接口及默认关闭边界；B05 的实际就绪状态和结果独立记录，不由 B04 PASS 推导。
+
 当前路线为 `tb04-shared-demo-v2`：受控 Gitea/PostgreSQL/Caddy 与专用 CI Docker daemon 共机。只执行本目录固定受审的 `probe.py`，无仓库 checkout、任意 workflow、上传代码、扫描器或 B05 Actions 执行入口。容器共享宿主内核，本次结论只覆盖固定无害输入的演示，不扩大为生产或任意不可信代码安全。
 
 PR #18 保留原独立节点历史证据；新版证据放在 [shared-demo](../../docs/acceptance/evidence/T-B04/shared-demo/)。PR #16 的 KVM 方案由当前路线替代，不引入第二后端。A05/B02 是已合并依赖；B02 的旧本机结果不能代替本轮服务器共机结果。

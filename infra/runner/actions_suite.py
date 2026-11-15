@@ -1,0 +1,548 @@
+#!/usr/bin/env python3
+"""Disposable real Gitea/official Runner exercise for T-B05, root control plane.
+
+Uses a separate loopback-only SQLite Gitea fixture, never changes B04 platform.
+Only the locked Gitea image and fixed repository contents are installed.
+"""
+import argparse
+import base64
+import copy
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import signal
+import shutil
+import subprocess
+import sys
+import threading
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
+import actions_demo as demo
+from actions_rpc import RpcProxy
+from actions_samples import ActionsSampleController, Refused as LifecycleRefused
+import actions_policy
+
+ROOT = Path(__file__).resolve().parent
+DEPLOY = demo.DEPLOY
+DOCKER = ['docker', '--host', 'unix:///var/run/docker.sock']
+PRIVATE = ['docker', '--host', 'unix:///run/luojia-b04/docker.sock']
+RUNNER_SHA = '62ecab223535968ba3fa46cf32f8f50279f0664ba14c6d3848c2f02210f9828e'
+RUNNER_URL = 'https://dl.gitea.com/gitea-runner/6.0.0/gitea-runner-6.0.0-linux-amd64'
+
+
+def wait_for(callback, timeout=60):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        value = callback()
+        if value:
+            return value
+        time.sleep(.3)
+    raise demo.Refused('bounded wait expired')
+
+
+class API:
+    def __init__(self, url, token=None):
+        self.url, self.token = url, token
+        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+    def call(self, method, path, value=None, expected=(200, 201, 202, 204)):
+        headers = {'Content-Type': 'application/json'}
+        if self.token:
+            headers['Authorization'] = 'token ' + self.token
+        request = urllib.request.Request(self.url + '/api/v1' + path, method=method, headers=headers,
+                                         data=json.dumps(value).encode() if value is not None else None)
+        try:
+            response = self.opener.open(request, timeout=15)
+        except urllib.error.HTTPError as exc:
+            response = exc
+        with response:
+            raw = response.read(2 * 1024**2)
+            demo.require(response.status in expected, 'fixture API unexpected status ' + str(response.status) + ' ' + method + ' ' + path.split('?')[0])
+            return json.loads(raw) if raw else None
+
+
+class Fixture:
+    def __init__(self, local):
+        self.local = local
+        self.name = 'luojia-tb05-fixture-' + secrets.token_hex(5)
+        self.port = demo.free_port()
+        self.url = f'http://127.0.0.1:{self.port}'
+        self.container_id = None
+
+    def start(self):
+        lock = json.loads((DEPLOY / 'infra/platform/images.lock.json').read_text())
+        image = lock['images']['gitea']['ref']
+        data, config = self.local / 'gitea-data', self.local / 'gitea-config'
+        for folder in (data, config):
+            folder.mkdir(mode=0o700)
+            os.chown(folder, 1000, 1000)
+        ini = f'''APP_NAME = Luojia T-B05 fixed harmless fixture
+RUN_USER = git
+RUN_MODE = prod
+WORK_PATH = /var/lib/gitea
+[server]
+PROTOCOL = http
+HTTP_ADDR = 0.0.0.0
+HTTP_PORT = 3000
+ROOT_URL = {self.url}/
+DISABLE_SSH = true
+START_SSH_SERVER = false
+APP_DATA_PATH = /var/lib/gitea/data
+[database]
+DB_TYPE = sqlite3
+PATH = /var/lib/gitea/data/gitea.db
+[repository]
+ROOT = /var/lib/gitea/git/repositories
+DEFAULT_BRANCH = main
+DISABLE_HTTP_GIT = true
+DISABLE_DOWNLOAD_SOURCE_ARCHIVES = true
+MAX_CREATION_LIMIT = 2
+[security]
+INSTALL_LOCK = true
+SECRET_KEY = {secrets.token_hex(32)}
+INTERNAL_TOKEN = {secrets.token_hex(32)}
+DISABLE_GIT_HOOKS = true
+DISABLE_WEBHOOKS = true
+[service]
+DISABLE_REGISTRATION = true
+REQUIRE_SIGNIN_VIEW = true
+[actions]
+ENABLED = true
+DEFAULT_ACTIONS_URL = self
+[packages]
+ENABLED = false
+[indexer]
+REPO_INDEXER_ENABLED = false
+[log]
+MODE = console
+LEVEL = error
+'''
+        config_file = config / 'app.ini'
+        config_file.write_text(ini)
+        os.chown(config_file, 1000, 1000)
+        config_file.chmod(0o600)
+        result = demo.command(DOCKER + ['run', '-d', '--name', self.name, '--label', 'org.luojia.task=T-B05',
+            '--label', 'org.luojia.fixture=' + self.name, '--user=1000:1000', '--read-only',
+            '--cap-drop=ALL', '--security-opt=no-new-privileges:true', '--memory=512m', '--memory-swap=512m',
+            '--cpus=.5', '--pids-limit=192', '--restart=no', '--log-opt=max-size=512k', '--log-opt=max-file=1',
+            '-p', f'127.0.0.1:{self.port}:3000', '--tmpfs', '/tmp:rw,nosuid,nodev,size=128m',
+            '-v', str(data) + ':/var/lib/gitea', '-v', str(config) + ':/etc/gitea',
+            '--entrypoint', '/bin/sh', image, '-ec',
+            'umask 077; mkdir -p /var/lib/gitea/data /var/lib/gitea/git; exec /usr/local/bin/gitea -c /etc/gitea/app.ini web'])
+        self.container_id = result.strip()
+        def healthy():
+            try:
+                with urllib.request.urlopen(self.url + '/api/healthz', timeout=2) as response:
+                    return response.status == 200
+            except (OSError, urllib.error.URLError):
+                return False
+        wait_for(healthy)
+        self.cli(['admin', 'user', 'create', '--username', 'b05-owner', '--email', 'b05@example.invalid',
+                  '--password', secrets.token_hex(32), '--admin', '--must-change-password=false'])
+        token = self.cli(['admin', 'user', 'generate-access-token', '--username', 'b05-owner',
+                          '--token-name', 'tb05-bootstrap', '--scopes', 'all', '--raw']).strip()
+        demo.require(re.fullmatch(r'[a-zA-Z0-9_-]{20,128}', token), 'invalid fixture token')
+        self.api = API(self.url, token)
+        self.actual_version = self.api.call('GET', '/version')['version']
+        demo.require(self.actual_version == '28.3.0', 'actual Gitea version mismatch')
+        self.actor = self.api.call('GET', '/user')
+        self.repo = self.api.call('POST', '/user/repos', {'name': 'reviewed-fixed', 'private': True,
+                                                       'auto_init': True, 'default_branch': 'main'})
+        self.base = '/repos/b05-owner/reviewed-fixed'
+        self.api.call('PATCH', self.base, {'has_actions': True})
+        self.image = image
+        return self
+
+    def cli(self, args):
+        return demo.command(DOCKER + ['exec', '--user=1000:1000', self.name,
+                                      '/usr/local/bin/gitea', '-c', '/etc/gitea/app.ini', *args])
+
+    def close(self):
+        if self.container_id:
+            raw = demo.command(DOCKER + ['inspect', self.container_id])
+            actual = json.loads(raw)[0]
+            demo.require(actual['Name'] == '/' + self.name and
+                         actual['Config']['Labels'].get('org.luojia.fixture') == self.name,
+                         'fixture ownership drift')
+            demo.command(DOCKER + ['rm', '-f', self.container_id])
+            inventory = demo.command(DOCKER + ['ps', '-aq', '--filter', 'label=org.luojia.fixture=' + self.name])
+            demo.require(not inventory.strip(), 'fixture container residue')
+        return {'container_removed': bool(self.container_id), 'residue': False}
+
+
+def prepare_sample(local):
+    original = json.loads(Path('/opt/luojia/b04-demo/infra/runner/controller.json').read_text())
+    # B04 receipt binds the official base manifest to its immutable local ID.
+    receipt = json.loads(Path('/opt/luojia/b04-demo/image-receipt.json').read_text())
+    base = receipt['base_content_id']
+    base_lock = json.loads((ROOT / 'base-image.lock.json').read_text())['image']
+    demo.require(receipt['base_image'] == base_lock['repository'] + '@' + base_lock['platform_digest'],
+                 'B04 base image provenance drift')
+    source_hash = demo.sha((ROOT / 'actions_samples.py').read_bytes())
+    policy_hash = demo.sha((ROOT / 'isolation-policy.json').read_bytes())
+    tag = 'luojia-tb05-sample:' + source_hash[:16]
+    # B04's root .dockerignore deliberately excludes every other input. Build a
+    # separate two-file context instead of widening that established allowlist.
+    with tempfile.TemporaryDirectory(prefix='fixed-build-', dir=local) as folder:
+        for name in ('Dockerfile.actions-sample', 'actions_samples.py'):
+            shutil.copyfile(ROOT / name, Path(folder) / name)
+        demo.command(PRIVATE + ['build', '--network=none', '--pull=false', '--build-arg', 'BASE_IMAGE=' + base,
+                               '--build-arg', 'POLICY_SHA256=' + policy_hash,
+                               '--build-arg', 'SAMPLE_SHA256=' + source_hash,
+                               '-f', str(Path(folder) / 'Dockerfile.actions-sample'), '-t', tag, folder], timeout=120,
+                     env={'PATH': '/usr/local/bin:/usr/bin:/bin', 'HOME': str(local), 'DOCKER_BUILDKIT': '0'})
+    image = json.loads(demo.command(PRIVATE + ['image', 'inspect', tag]))[0]['Id']
+    config = {**original, 'image_id': image, 'probe_sha256': source_hash, 'policy_sha256': policy_hash}
+    demo.private_json(local / 'controller.json', config)
+    return config
+
+
+def tool_lock(config, runner):
+    demo.require(demo.sha(runner.read_bytes()) == RUNNER_SHA, 'official Runner binary digest mismatch')
+    names = ['actions_demo.py', 'actions_suite.py', 'actions_policy.py', 'actions_rpc.py',
+             'actions_samples.py', 'Dockerfile.actions-sample', 'requirements-actions.lock',
+             'lifecycle.py', 'isolation-policy.json', 'admission.py', 'manage.py',
+             'controller-dependency.lock.json', 'actions_install.py']
+    images_lock = (DEPLOY / 'infra/platform/images.lock.json').read_bytes()
+    return {'version': 'tb05-tool-lock-v1', 'runner': {'version': '6.0.0', 'sha256': RUNNER_SHA,
+             'url': RUNNER_URL}, 'gitea': '28.3.0', 'sample_image': config['image_id'],
+            'platform_images_lock_sha256': demo.sha(images_lock),
+            'gitea_image': json.loads(images_lock)['images']['gitea']['ref'],
+            'files': {name: demo.sha((ROOT / name).read_bytes()) for name in names},
+            'yaml_version': demo.yaml.__version__, 'third_party_actions': []}
+
+
+def new_candidate(fixture, branch, mode, *, server_workflow=None):
+    api, base = fixture.api, fixture.base
+    if branch != 'main':
+        api.call('POST', base + '/branches', {'old_branch_name': 'main', 'new_branch_name': branch})
+    # A reviewable source snapshot is in the exact candidate as well as the image.
+    source = (ROOT / 'actions_samples.py').read_bytes()
+    api.call('POST', base + '/contents/sample.py', {'branch': branch, 'message': 'Add reviewed fixed sample',
+             'content': base64.b64encode(source).decode()})
+    content = demo.workflow(mode)
+    change = api.call('POST', base + '/contents/' + demo.WORKFLOW,
+                     {'branch': branch, 'message': 'Run reviewed fixed ' + mode,
+                      'content': base64.b64encode(content if server_workflow is None else server_workflow).decode()})
+    head = change['commit']['sha']
+    return {'head': head, 'mode': mode, 'workflow': content, 'workflow_commit': head, 'branch': branch}
+
+
+def new_pr_candidate(fixture):
+    api, base = fixture.api, fixture.base
+    content = demo.workflow('success', pull_only=True)
+    api.call('POST', base + '/contents/sample.py', {'branch': 'main', 'message': 'Reviewed source for PR',
+             'content': base64.b64encode((ROOT / 'actions_samples.py').read_bytes()).decode()})
+    changed = api.call('POST', base + '/contents/' + demo.WORKFLOW, {'branch': 'main',
+             'message': 'Install fixed PR-only workflow', 'content': base64.b64encode(content).decode()})
+    base_sha = changed['commit']['sha']
+    api.call('POST', base + '/branches', {'old_branch_name': 'main', 'new_branch_name': 'pr-success'})
+    changed = api.call('POST', base + '/contents/pr-data.txt', {'branch': 'pr-success',
+             'message': 'Harmless reviewed PR data', 'content': base64.b64encode(b'reviewed harmless PR\n').decode()})
+    head = changed['commit']['sha']
+    pr = api.call('POST', base + '/pulls', {'head': 'pr-success', 'base': 'main', 'title': 'Reviewed harmless T-B05 PR'})
+    return {'head': head, 'mode': 'success', 'workflow': content, 'workflow_commit': [base_sha, head],
+            'branch': 'pr-success', 'pr_id': pr['number']}
+
+
+def runner_config(path, registration, bridge_port, workdir, bridge_nonce):
+    # host label means the *trusted bridge only*. No checkout or repository shell
+    # command can pass TaskGate. Actual sample execution is always in B04.
+    config = {'log': {'level': 'warn'}, 'runner': {
+        'file': str(registration), 'capacity': 1, 'timeout': '45s', 'shutdown_timeout': '5s',
+        'fetch_timeout': '2s', 'fetch_interval': '500ms', 'fetch_interval_max': '500ms',
+        'labels': [demo.LABEL + ':host'], 'envs': {'LJ_B05_BRIDGE_PORT': str(bridge_port),
+                                                   'LJ_B05_BRIDGE_TOKEN': bridge_nonce},
+        'env_file': '', 'tool_cache_mode': 'none', 'idle_cleanup_interval': '0s',
+        'log_report_interval': '500ms', 'log_report_max_latency': '100ms', 'state_report_interval': '500ms'},
+        'cache': {'enabled': False}, 'host': {'workdir_parent': str(workdir)},
+        'container': {'privileged': False, 'valid_volumes': [], 'docker_host': '-'}}
+    path.write_text(json.dumps(config))
+    path.chmod(0o600)
+
+
+def run_candidate(fixture, candidate, event, config, lock, local, runner, *, cancel=False, cleanup_fault=False,
+                  expect_refusal=False, unknown_sha=False):
+    mode = candidate['mode']
+    stored_source = fixture.api.call('GET', fixture.base + '/contents/sample.py?ref=' + candidate['head'])
+    demo.require(demo.sha(base64.b64decode(stored_source['content'])) == config['probe_sha256'],
+                 'candidate source differs from locked sample image')
+    repo = {'instance_url': fixture.url, 'id': fixture.repo['id'], 'owner': 'b05-owner',
+            'name': 'reviewed-fixed', 'full_name': 'b05-owner/reviewed-fixed'}
+    policy = {'version': actions_policy.VERSION, 'repository': repo,
+              'lock_sha256': actions_policy.lock_sha256(lock), 'candidates': [{
+                  'head_sha': '0' * 40 if unknown_sha else candidate['head'], 'event': event, 'fixture_mode': mode,
+                  'workflow_sha256': demo.sha(candidate['workflow']), 'runs_on': [demo.LABEL],
+                  'command': demo.bridge_command(mode)}]}
+    key = candidate['head'], event
+    gate = demo.TaskGate(policy, {key: candidate['workflow']}, {key: candidate['workflow_commit']}, lock, fixture.actor['id'])
+    def admitted(binding, requested_mode):
+        demo.require(binding == gate.bindings.get(binding.get('task_id')) and
+                     binding['fixture_mode'] == requested_mode, 'unadmitted lifecycle invocation')
+        demo.require(lock == tool_lock(config, runner), 'runtime tool lock drift')
+        return {'admitted': True, 'binding': binding}
+    state = local / 'controller-state'
+    controller = ActionsSampleController(local / 'controller.json', state,
+                                          admission_gate=admitted, bundle_root=ROOT)
+    controller.startup_recover()
+    injected = {'failed': False}
+    if cleanup_fault:
+        def fault(argv, **kwargs):
+            if argv[3:5] == ['rm', '-f'] and not injected['failed']:
+                injected['failed'] = True
+                return subprocess.CompletedProcess(argv, 1, '', 'controlled removal failure')
+            return subprocess.run(argv, **kwargs)
+        controller.runner = fault
+    bridge = demo.BridgeServer(('127.0.0.1', 0), gate, controller, local)
+    bridge_thread = threading.Thread(target=bridge.serve_forever, daemon=True)
+    bridge_thread.start()
+    proxy = RpcProxy(fixture.url, gate)
+    threading.Thread(target=proxy.serve_forever, daemon=True).start()
+    registration = local / ('runner-' + secrets.token_hex(4) + '.json')
+    cfg = local / (registration.stem + '.config.json')
+    scratch = local / (registration.stem + '-work')
+    scratch.mkdir(mode=0o700)
+    runner_config(cfg, registration, bridge.server_address[1], scratch, bridge.nonce)
+    log_path = local / (registration.stem + '.private.log')
+    process = None
+    registration_data = None
+    negative_report = None
+    try:
+        token = fixture.api.call('POST', fixture.base + '/actions/runners/registration-token', {})['token']
+        # Ephemeral registration and UUID/token stay in the trusted controller only.
+        demo.command([str(runner), '--config', str(cfg), 'register', '--no-interactive', '--instance', proxy.url,
+                      '--token', token, '--name', registration.stem, '--labels', demo.LABEL + ':host', '--ephemeral'])
+        registration_data = json.loads(registration.read_text())
+        queued = fixture.api.call('GET', fixture.base + '/actions/runs')['workflow_runs']
+        queued = [r for r in queued if r.get('head_sha') == candidate['head'] and r.get('event') == event]
+        demo.require(len(queued) == 1 and queued[0].get('status') in {'queued', 'waiting'}, 'native job not queued before runner start')
+        offline_runners = fixture.api.call('GET', fixture.base + '/actions/runners').get('runners', [])
+        offline = [{k: r.get(k) for k in ('id', 'name', 'version', 'status', 'busy', 'ephemeral')}
+                   for r in offline_runners if r.get('name') == registration.stem]
+        with log_path.open('wb') as log:
+            log_path.chmod(0o600)
+            process = subprocess.Popen([str(runner), '--config', str(cfg), 'daemon', '--once'],
+                cwd=local, stdout=log, stderr=log,
+                env={'PATH': '/usr/local/bin:/usr/bin:/bin', 'HOME': str(local), 'LANG': 'C.UTF-8'},
+                start_new_session=True)
+            deadline = time.monotonic() + 65
+            cancelled = False
+            while process.poll() is None and time.monotonic() < deadline:
+                if proxy.paused:
+                    if expect_refusal:
+                        demo.require(not bridge.reports and not gate.bindings and not controller._inventory(),
+                                     'refused task reached execution')
+                        fixture.api.call('POST', fixture.base + '/actions/runs/' + str(queued[0]['id']) + '/cancel', {})
+                        negative_report = {'result': 'PASS_REFUSED_BEFORE_EXECUTION', 'head_sha': candidate['head'],
+                                'workflow_sha256': demo.sha(candidate['workflow']),
+                                'native_run_id': queued[0]['id'], 'reason': gate.last_rejection or proxy.refusal,
+                                'containers_created': 0, 'runner_report_accepted': False}
+                        return negative_report
+                    raise demo.Refused('native runner RPC gate paused: ' + str(proxy.refusal) + '; ' + str(gate.last_rejection))
+                if cancel and gate.bindings and not cancelled:
+                    task_id, binding = next(iter(gate.bindings.items()))
+                    journal_path = state / 'journal.json'
+                    if journal_path.exists() and json.loads(journal_path.read_text()).get('phase') == 'running':
+                        from actions_samples import validate_sample_log
+                        journal = json.loads(journal_path.read_text())
+                        initial = controller._docker('logs', '--tail', '10', journal['name']).stdout
+                        try:
+                            validate_sample_log(initial, mode)
+                        except LifecycleRefused:
+                            time.sleep(.1)
+                            continue  # Cancel after fixed sample has actually started.
+                        fixture.api.call('POST', fixture.base + '/actions/runs/' + binding['run_id'] + '/cancel', {})
+                        gate.cancel_events[task_id].set()
+                        cancelled = True
+                time.sleep(.2)
+            demo.require(process.poll() is not None, 'native runner did not finish within deadline')
+        # Native cancellation terminates the bridge HTTP client first. The
+        # trusted handler still completes B04 stop/log/destroy independently.
+        wait_for(lambda: bridge.reports, timeout=15)
+        report = next(iter(bridge.reports.values()))
+        from actions_samples import validate_sample_log
+        validate_sample_log(report['sample_log'], mode)
+        report['queue_before_start'] = {k: queued[0].get(k) for k in ('id', 'head_sha', 'event', 'status', 'conclusion')}
+        report['runner_before_start'] = offline
+        runs = fixture.api.call('GET', fixture.base + '/actions/runs')['workflow_runs']
+        run = next(r for r in runs if str(r['id']) == report['run_id'])
+        report['native_run'] = {k: run.get(k) for k in ('id', 'head_sha', 'event', 'status', 'conclusion', 'html_url')}
+        demo.private_json(local / ('native-' + str(report['task_id']) + '.json'), report)
+        demo.require(run.get('head_sha') == candidate['head'] and run.get('event') == event, 'native result candidate mismatch')
+        expected_conclusion = 'cancelled' if cancel else ('success' if mode == 'success' and not cleanup_fault else 'failure')
+        demo.require(run.get('status') == 'completed' and run.get('conclusion') == expected_conclusion,
+                     'native conclusion did not reflect execution and cleanup')
+        jobs_response = fixture.api.call('GET', fixture.base + '/actions/runs/' + report['run_id'] + '/jobs')
+        jobs = jobs_response['jobs']
+        demo.require(len(jobs) == 1, 'native job coverage mismatch')
+        job = jobs[0]
+        headers = {'Authorization': 'token ' + fixture.api.token}
+        request = urllib.request.Request(fixture.url + '/api/v1' + fixture.base + '/actions/jobs/' + str(job['id']) + '/logs', headers=headers)
+        with fixture.api.opener.open(request, timeout=10) as response:
+            log_bytes = response.read(1024**2 + 1)
+        demo.require(len(log_bytes) <= 1024**2 and candidate['head'].encode() in log_bytes,
+                     'native log missing precise candidate')
+        demo.require(not any(v.encode() in log_bytes for v in (fixture.api.token, registration_data['token'], bridge.nonce)),
+                     'control credential appeared in native log')
+        report['native_job'] = {k: job.get(k) for k in ('id', 'run_id', 'head_sha', 'status', 'conclusion')}
+        report['native_log'] = {'sha256': demo.sha(log_bytes), 'bytes': len(log_bytes), 'contains_head_sha': True,
+                                 'contains_environment_id': report['environment_id'].encode() in log_bytes}
+        report['runner_exit_code'] = process.returncode
+        report['runner_ephemeral'] = registration_data.get('ephemeral') is True
+        report['sample_source_sha256'] = config['probe_sha256']
+        demo.require(not list(scratch.iterdir()), 'native bridge workspace residue')
+        report['native_workspace_cleanup'] = {'residue': False}
+        if cleanup_fault:
+            report['fault_injection'] = 'trusted controller refuses first exact-owned docker rm; container really retained'
+            report['paused_after_fault'] = (state / 'paused.json').exists()
+            # A second real invocation must refuse before any new container.
+            try:
+                controller.run_sample('must-remain-paused', 'success', next(iter(gate.bindings.values())))
+                raise demo.Refused('cleanup pause allowed a new job')
+            except LifecycleRefused:
+                demo.require((state / 'paused.json').exists(), 'pause state lost')
+                report['new_job_while_paused'] = 'REFUSED'
+            controller.runner = subprocess.run
+            report['recovery'] = controller.startup_recover()
+        return report
+    finally:
+        bridge.close_admission()
+        if process is not None and process.poll() is None:
+            os.killpg(process.pid, signal.SIGTERM)
+            try:
+                process.wait(timeout=8)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait(timeout=5)
+        # The bridge handler runs in this controller process, outside Runner's
+        # process group. Wait for its B04 cleanup before closing the service.
+        controller.cancel()
+        for event_flag in gate.cancel_events.values():
+            event_flag.set()
+        bridge.wait_drained(timeout=20)
+        if controller._inventory():
+            controller.startup_recover()
+        # Explicit server-side revocation, independently of process exit or file removal.
+        runners = fixture.api.call('GET', fixture.base + '/actions/runners').get('runners', [])
+        for record in runners:
+            if record['name'] == registration.stem:
+                fixture.api.call('DELETE', fixture.base + '/actions/runners/' + str(record['id']))
+        proxy.shutdown()
+        proxy.server_close()
+        bridge.shutdown()
+        bridge.server_close()
+        if registration_data is not None:
+            request = urllib.request.Request(fixture.url + '/api/actions/runner.v1.RunnerService/FetchTask', data=b'',
+                headers={'Content-Type': 'application/proto', 'Connect-Protocol-Version': '1',
+                         'X-Runner-UUID': registration_data['uuid'], 'X-Runner-Token': registration_data['token']})
+            code = None
+            try:
+                with urllib.request.urlopen(request, timeout=5) as response:
+                    revoke_status = response.status
+                    body = json.load(response)
+            except urllib.error.HTTPError as error:
+                revoke_status = error.code
+                body = json.loads(error.read(4096))
+            # This Gitea version returns grpc status from a Connect handler;
+            # depending on its adapter it is unauthenticated/401 or unknown/500.
+            # A generic HTTP failure never counts as credential revocation.
+            code = body.get('code')
+            revoked = (revoke_status in {401, 500} and code in {'unauthenticated', 'unknown'} and
+                       body.get('message') in {'unregistered runner',
+                           'rpc error: code = Unauthenticated desc = unregistered runner'})
+            demo.require(revoked, 'runner identity not revoked server-side')
+            if bridge.reports:
+                next(iter(bridge.reports.values()))['runner_credential_revocation'] = {
+                    'result': 'PASS_SERVER_REJECTED', 'http_status': revoke_status, 'code': code}
+                demo.private_json(local / ('final-task-' + str(next(iter(bridge.reports))) + '.json'),
+                                  next(iter(bridge.reports.values())))
+            if negative_report is not None:
+                negative_report['runner_credential_revocation'] = {
+                    'result': 'PASS_SERVER_REJECTED', 'http_status': revoke_status, 'code': code}
+
+
+def suite(report_path):
+    demo.require(os.geteuid() == 0 and ROOT == DEPLOY / 'infra/runner', 'run only from reviewed demo deployment as root')
+    local = DEPLOY / '.local' / ('run-' + secrets.token_hex(5))
+    local.mkdir(mode=0o700, parents=True)
+    runner = DEPLOY / '.local/gitea-runner-6.0.0'
+    fixture = Fixture(local)
+    result = {'version': 'tb05-real-actions-suite-v1', 'scope': 'single-server fixed harmless samples',
+              'cases': [], 'result': 'FAIL'}
+    try:
+        config = prepare_sample(local)
+        lock = tool_lock(config, runner)
+        result['tool_lock'] = lock
+        demo.private_json(local / 'tool-lock.json', lock)
+        fixture.start()
+        result['fixture'] = {'url': fixture.url, 'repository_id': fixture.repo['id'],
+                              'repository': fixture.repo['full_name'], 'image': fixture.image,
+                              'actual_version': fixture.actual_version}
+        # Two real native runs wait while no runner daemon is online. A single
+        # capacity-one ephemeral runner consumes one; the second stays queued.
+        precreated = {name: new_candidate(fixture, name, mode) for name, mode in
+                      [('success', 'success'), ('failure', 'failure')]}
+        pending = wait_for(lambda: [r for r in fixture.api.call('GET', fixture.base + '/actions/runs')['workflow_runs']
+                                    if r.get('head_sha') in {v['head'] for v in precreated.values()}]
+                                    if len(fixture.api.call('GET', fixture.base + '/actions/runs')['workflow_runs']) >= 2 else None)
+        demo.require(len(pending) == 2 and all(r['status'] == 'queued' for r in pending), 'two native jobs did not queue')
+        result['two_job_queue'] = [{k: r.get(k) for k in ('id', 'head_sha', 'status', 'conclusion')} for r in pending]
+        for name, mode, cancel, fault in [('success', 'success', False, False),
+                                           ('failure', 'failure', False, False),
+                                           ('timeout', 'sleep', False, False),
+                                           ('cancel', 'sleep', True, False),
+                                           ('cleanup-failure', 'success', False, True)]:
+            candidate = precreated[name] if name in precreated else new_candidate(fixture, name, mode)
+            wait_for(lambda: fixture.api.call('GET', fixture.base + '/actions/runs').get('workflow_runs'))
+            report = run_candidate(fixture, candidate, 'push', config, lock, local, runner,
+                                   cancel=cancel, cleanup_fault=fault)
+            report['case'] = name
+            result['cases'].append(report)
+            demo.private_json(report_path, result)
+        result['admission_negatives'] = []
+        candidate = new_candidate(fixture, 'unknown-sha', 'success')
+        refused = run_candidate(fixture, candidate, 'push', config, lock, local, runner,
+                                expect_refusal=True, unknown_sha=True)
+        result['admission_negatives'].append({'case': 'unknown-sha', **refused})
+        tampered = json.loads(demo.workflow('success'))
+        tampered['jobs']['sample']['steps'][0]['run'] = 'printf harmless-unreviewed-workflow'
+        candidate = new_candidate(fixture, 'workflow-tamper', 'success', server_workflow=json.dumps(tampered).encode())
+        refused = run_candidate(fixture, candidate, 'push', config, lock, local, runner, expect_refusal=True)
+        result['admission_negatives'].append({'case': 'workflow-tamper', **refused})
+        candidate = new_pr_candidate(fixture)
+        wait_for(lambda: [r for r in fixture.api.call('GET', fixture.base + '/actions/runs')['workflow_runs']
+                           if r['event'] == 'pull_request' and r['head_sha'] == candidate['head']])
+        pr_report = run_candidate(fixture, candidate, 'pull_request', config, lock, local, runner)
+        pr_report.update({'case': 'pull-request-success', 'pr_id': candidate['pr_id']})
+        result['cases'].append(pr_report)
+        expected = ['succeeded', 'failed', 'timed_out', 'cancelled', 'succeeded', 'succeeded']
+        demo.require([r['execution']['status'] for r in result['cases']] == expected, 'execution matrix mismatch')
+        demo.require(result['cases'][4]['cleanup']['status'] == 'failed' and
+                     result['cases'][4]['policy_status'] == 'deny', 'cleanup failure falsely passed')
+        result['result'] = 'PASS'
+    except Exception as exc:
+        result['error'] = {'class': type(exc).__name__, 'reason': str(exc) if isinstance(exc, demo.Refused) else 'private diagnostic retained'}
+        raise
+    finally:
+        result['fixture_cleanup'] = fixture.close()
+        result['finished_at_utc'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+        demo.private_json(report_path, result)
+    return result
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--report', type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        outcome = suite(args.report)
+        print(json.dumps({'result': outcome['result'], 'cases': len(outcome['cases'])}))
+    except Exception as exc:
+        print(json.dumps({'result': 'FAIL', 'error_class': type(exc).__name__}))
+        sys.exit(2)

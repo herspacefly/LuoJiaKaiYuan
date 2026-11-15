@@ -1,0 +1,20 @@
+{
+  "repository": "herspacefly/LuoJiaKaiYuan",
+  "base_branch": "ZhiXieYunShu(Zhang)",
+  "base_commit": "9e712e148254594fdafdabe5e05f735079386b69",
+  "branch": "codex/T-B05-qwqwq397-actions-demo",
+  "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+  "initial_published_head": "eb84e6da7f725730cd1ee9056241fd171de42be1",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/22",
+  "pr_mode": "review",
+  "pr_state": "open",
+  "merged": false,
+  "author_login": "herspacefly",
+  "implementation_ready": true,
+  "integration_ready": true,
+  "acceptance_ready": false,
+  "scope": "single-server reviewed harmless fixed samples",
+  "human_D_review": "PENDING",
+  "trusted_luojia_ci": "NOT_ISSUED",
+  "note": "This publication record is committed after the initial push; latest record commit is the PR head. No self-approval or merge performed."
+}
