@@ -58,7 +58,7 @@ def run(report_path):
         raise RuntimeError('DISPOSABLE_ROOT_CHECKOUT_REQUIRED')
     subprocess.run(['git','diff','--exit-code','HEAD','--','services/integration','infra/runner','infra/scanner'],cwd=ROOT,check=True,stdout=subprocess.DEVNULL)
     source=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
-    tracked=subprocess.check_output(['git','ls-files','services/integration/c04','services/integration/c03/c03','infra/runner','infra/scanner','services/scanner/luojia_scanner'],cwd=ROOT,text=True).splitlines()
+    tracked=subprocess.check_output(['git','ls-files','-z','services/integration/c04','services/integration/c03/c03','infra/runner','infra/scanner','services/scanner/luojia_scanner'],cwd=ROOT,text=True).split('\0')[:-1]
     hashes={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in tracked if not p.endswith('README.md') and not p.endswith('check_delivery.py')}
     local=Path(tempfile.mkdtemp(prefix='c04-fixed-',dir='/tmp'));local.chmod(0o700)
     result={'task_id':'T-C04','version':'c04-real-workers-v1','source_commit':source,'source_sha256':hashes,
@@ -206,7 +206,6 @@ def run(report_path):
             b05.demo.command(b05.DOCKER+['exec','--user=1000:1000',fixture.name,'git','--git-dir=/var/lib/gitea/git/repositories/b05-owner/scan-fixed.git','update-ref','refs/heads/'+case,head])
             scanctl=ctl.Controller(copied/'activation.json',context,state_dir=local/'scan-state',bundle_root=ctl.B04_BUNDLE)
             scanctl._admit_scan(case) # Checks manifest/activation/source/tool/image contract.
-            expected_profile=ctl.profile().digest
             # Controller's envelope validator is the authority for profile digest;
             # the manifest/profile lock provide the independent expected value.
             profile_value=ctl.profile()
