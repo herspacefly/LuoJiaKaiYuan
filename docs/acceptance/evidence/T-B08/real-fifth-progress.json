@@ -1,0 +1,25 @@
+{
+  "source_commit": "0cbe57c",
+  "server_report": "/opt/luojia/tb08-0cbe57c/real-results.json",
+  "result": "FAIL_AT_EXPECTATION",
+  "failure": "Refused:CLEAN_DELETE_FAILED",
+  "cleanup": "PASS",
+  "passed": {
+    "http_fixed_clean_first_write": true,
+    "ssh_fixed_clean_first_write": true,
+    "native_negative_first_write": true,
+    "secret_new_ref_rejected": true,
+    "repository_ignore_attempt_rejected": true,
+    "removed_intermediate_secret_rejected": true,
+    "renamed_secret_rejected": true,
+    "tag_secret_rejected": true,
+    "cross_ref_secret_rejected": true,
+    "multi_ref_batch_rejected": true,
+    "incremental_secret_rejected": true,
+    "missing_rules_rejected": true,
+    "scan_timeout_rejected": true,
+    "object_limit_rejected": true,
+    "tool_failure_rejected": true
+  },
+  "analysis": "The D08 clean-delete case is scanner-pass, but Gitea rejects deletion of the default branch. The harness incorrectly required deletion success; SC-06 requires the stricter final rejection and unchanged ref."
+}

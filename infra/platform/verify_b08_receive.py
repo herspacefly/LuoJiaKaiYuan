@@ -523,9 +523,12 @@ class Demo:
             after = self.refs(repo)
             require(result.returncode != 0 and after == before and b"LJ-B08" in result.stderr, "NEGATIVE_PUSH_BYPASS:" + repo)
             self.add(check, before=before, after=after, scanner_case=case, batch_rejected=True)
+        before = self.refs("b08-delete")
         result = self.push("b08-delete", "clean-delete")
-        require(result.returncode == 0 and self.refs("b08-delete") == {}, "CLEAN_DELETE_FAILED")
-        self.add("clean-delete", scanner_case="clean-delete", refs={})
+        after = self.refs("b08-delete")
+        require(result.returncode != 0 and after == before, "DEFAULT_BRANCH_DELETE_BYPASS")
+        self.add("SC-06-default-branch-delete", scanner_case="clean-delete",
+                 refs_unchanged=True, final_decision="native-reference-protection-rejected")
 
     def size_and_integrity(self):
         equal = self.size_commit(104857600)
