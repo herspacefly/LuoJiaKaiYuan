@@ -22,7 +22,7 @@ Gitea 原生 `pre-receive` 委托及内部 hook 不被覆盖；同步器只维�
 1. 核对 `b08-policy.json`、D08 activation/context/controller 摘要和 B04 daemon 身份。
 2. 生成 root:0600 registry；每行只登记固定仓库 ID、owner/name、固定操作者 ID/name、D08 case 与权威起始 refs。未知仓库不登记。
 3. 启动 `b08_admission.py serve`，只创建 root:gid1000、0660 的专用 Unix socket，不监听 TCP，不向 Gitea 挂载 Docker socket、平台数据卷或凭据。
-4. Gitea 新库创建后、授予写权限或开启入口前，在服务端仓库根运行同步和验证：
+4. Gitea 新库创建后、授予写权限或开启入口前，在服务端仓库根运行同步和验证。同步器同时冻结并核对 `receive.fsckObjects=true`、`receive.maxInputSize=536870912` 与 `transfer.fsckObjects=true`：
 
    ```sh
    python3 infra/platform/b08_hooks.py sync --repository-root /var/lib/gitea/git/repositories

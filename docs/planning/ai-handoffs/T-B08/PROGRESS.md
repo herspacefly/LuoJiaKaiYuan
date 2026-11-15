@@ -9,6 +9,7 @@
 - 第三次真实演练：绑定 `0412e8a`；SSH client/account/known-host 准备 PASS，HTTP 首写经真实 D08 扫描后发布精确 main；SSH push 失败且 refs 未变，全部临时资源清理 PASS。证据见 `real-third-run.json`。
 - 第四次真实演练：绑定 `c085517`；HTTP 再次 PASS，SSH 退出128且仅 `ssh_missing=true`，确认镜像无SSH client；其他认证/host-key/连接/hook类别均 false，清理 PASS。脱敏证据见 `ssh-diagnostic.json`。
 - 第五次真实演练：绑定 `0cbe57c`；HTTP/SSH/原生负例首写，历史/重命名/tag/跨ref/多ref/增量密钥，ignore、规则缺失、超时、对象限额和工具故障均 PASS；默认分支删除被Gitea原生拒绝，harness误要求删除成功而停止，清理 PASS。摘要见 `real-fifth-progress.json`。
-- 正在进行：把 clean-delete 改为验证最终默认分支删除拒绝且ref不变，保留D08 case仅作为扫描层结果，不弱化原生引用保护。
+- 第六次真实演练：绑定 `5a336ea`；默认分支删除拒绝及 `=100MiB`、`>100MiB`、tip删除后仍可达、多ref大小场景 PASS；随后仓库级fsck断言发现app.ini配置未持久化而停止，清理 PASS。摘要见 `real-sixth-progress.json`。
+- 正在进行：由全库同步器显式写入并验证三项Git接收完整性配置，使新库、恢复和重同步对账均可独立证明。
 - 风险：D08 仅支持固定 case；未知输入必须拒绝。C07 不提供完整最终 ref 原子授权，不能由 B08 冒称补齐。
 - 下一步：真实演练、修复、全量回归、敏感信息检查、推分支/PR、非作者评审。

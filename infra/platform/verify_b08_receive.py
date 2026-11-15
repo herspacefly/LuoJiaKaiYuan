@@ -387,6 +387,9 @@ class Demo:
             directory = REPO_ROOT + name + ".git/hooks/pre-receive.d/"
             self.write(directory + b08_hooks.HOOK_NAME, hook, 0o555)
             self.write(directory + b08_hooks.SENTINEL_NAME, sentinel, 0o555)
+            target = REPO_ROOT + name + ".git"
+            for key, value in b08_hooks.GIT_CONFIG.items():
+                self.execute(["git", "--git-dir=" + target, "config", key, value])
             delegate = self.execute(["test", "-x", REPO_ROOT + name + ".git/hooks/pre-receive"], success=False)
             require(delegate.returncode == 0, "GITEA_DELEGATE_MISSING")
         self.hook = hook
@@ -399,6 +402,10 @@ class Demo:
             for filename, raw in ((b08_hooks.HOOK_NAME, self.hook), (b08_hooks.SENTINEL_NAME, self.sentinel)):
                 actual = self.execute(["sha256sum", directory + filename]).stdout.decode().split()[0]
                 require(actual == sha(raw), "HOOK_DRIFT")
+            target = REPO_ROOT + name + ".git"
+            actual_config = {key: self.execute(["git", "--git-dir=" + target, "config", "--get", key]).stdout.decode().strip()
+                             for key in b08_hooks.GIT_CONFIG}
+            require(actual_config == b08_hooks.GIT_CONFIG, "GIT_CONFIG_DRIFT")
         self.add("global-hook-inventory", repository_count=len(self.repos), hook_sha256=sha(self.hook), sentinel_sha256=sha(self.sentinel))
 
     def push(self, repo, case, *, transport="http"):

@@ -12,12 +12,18 @@ import json
 import os
 from pathlib import Path
 import stat
+import subprocess
 import tempfile
 
 
 HOOK_NAME = "50-luojia-b08-receive"
 SENTINEL_NAME = "00-luojia-b08-sentinel"
 PLACEHOLDER = "__B08_HOOK_SHA256__"
+GIT_CONFIG = {
+    "receive.fsckObjects": "true",
+    "receive.maxInputSize": "536870912",
+    "transfer.fsckObjects": "true",
+}
 
 
 class Refused(Exception):
@@ -68,6 +74,20 @@ def _atomic(path: Path, raw: bytes):
         raise
 
 
+def _git_config(repo: Path, key: str, value: str | None = None) -> str:
+    args = ["git", "--git-dir=" + str(repo), "config"]
+    if value is None:
+        args.extend(["--get", key])
+    else:
+        args.extend([key, value])
+    result = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            timeout=10, check=False, env={"PATH": "/usr/bin:/bin", "HOME": "/tmp",
+                            "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null"})
+    if result.returncode != 0:
+        raise Refused("GIT_CONFIG_FAILED:" + key)
+    return result.stdout.decode().strip()
+
+
 def sync_repo(repo: Path, hook: bytes, sentinel: bytes):
     delegate = repo / "hooks/pre-receive"
     directory = repo / "hooks/pre-receive.d"
@@ -76,6 +96,8 @@ def sync_repo(repo: Path, hook: bytes, sentinel: bytes):
         raise Refused("GITEA_DELEGATE_MISSING:" + str(repo))
     _atomic(directory / HOOK_NAME, hook)
     _atomic(directory / SENTINEL_NAME, sentinel)
+    for key, value in GIT_CONFIG.items():
+        _git_config(repo, key, value)
 
 
 def verify_repo(repo: Path, hook: bytes, sentinel: bytes) -> dict:
@@ -88,6 +110,10 @@ def verify_repo(repo: Path, hook: bytes, sentinel: bytes) -> dict:
         if raw != expected:
             raise Refused("HOOK_DRIFT:" + str(repo / name))
         values[name] = sha(raw)
+    config = {key: _git_config(repo, key) for key in GIT_CONFIG}
+    if config != GIT_CONFIG:
+        raise Refused("GIT_CONFIG_DRIFT:" + str(repo))
+    values["git_config"] = config
     return values
 
 

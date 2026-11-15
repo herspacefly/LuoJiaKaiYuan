@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import subprocess
 
 import b08_admission as admission
 import b08_hooks as hooks
@@ -202,8 +203,11 @@ class HookInstallerTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name) / "repositories"
         self.repo = self.root / "owner/demo.git"
+        self.repo.parent.mkdir(parents=True)
+        subprocess.run(["git", "init", "--bare", str(self.repo)], check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         directory = self.repo / "hooks/pre-receive.d"
-        directory.mkdir(parents=True)
+        directory.mkdir(parents=True, exist_ok=True)
         delegate = self.repo / "hooks/pre-receive"
         delegate.write_text("#!/bin/sh\n")
         delegate.chmod(0o755)
@@ -213,7 +217,15 @@ class HookInstallerTests(unittest.TestCase):
         result = hooks.run("sync", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
         self.assertEqual(result["repository_count"], 1)
         self.assertEqual((self.repo / "hooks/pre-receive").read_bytes(), before)
-        self.assertEqual(hooks.run("verify", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")["result"], "PASS")
+        verified = hooks.run("verify", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
+        self.assertEqual(verified["result"], "PASS")
+        self.assertEqual(next(iter(verified["repositories"].values()))["git_config"], hooks.GIT_CONFIG)
+
+    def test_integrity_config_drift_fails_verification(self):
+        hooks.run("sync", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
+        subprocess.run(["git", "--git-dir=" + str(self.repo), "config", "receive.fsckObjects", "false"], check=True)
+        with self.assertRaisesRegex(hooks.Refused, "GIT_CONFIG_DRIFT"):
+            hooks.run("verify", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
 
     def test_missing_or_drifted_hook_fails_verification(self):
         hooks.run("sync", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
