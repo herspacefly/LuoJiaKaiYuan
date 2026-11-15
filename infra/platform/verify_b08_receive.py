@@ -245,10 +245,11 @@ class Demo:
         host = inspect["HostConfig"]
         require(host["NetworkMode"] == "none" and host["ReadonlyRootfs"] and not host["Privileged"], "GITEA_ISOLATION")
         mounts = inspect.get("Mounts", [])
-        require(not host.get("Binds") and len(mounts) == 4, "GITEA_BIND_SCOPE")
+        require(not host.get("Binds") and set((host.get("Tmpfs") or {})) == {"/var/lib/gitea", "/etc/gitea", "/tmp"},
+                "GITEA_TMPFS_SCOPE")
         bind_mounts = [item for item in mounts if item.get("Type") == "bind"]
-        tmpfs_mounts = [item for item in mounts if item.get("Type") == "tmpfs"]
-        require(len(bind_mounts) == 1 and len(tmpfs_mounts) == 3
+        require(all(item.get("Type") in {"bind", "tmpfs"} for item in mounts)
+                and len(bind_mounts) == 1
                 and bind_mounts[0].get("Source") == str(self.socket_dir)
                 and bind_mounts[0].get("Destination") == "/run/luojia-b08"
                 and bind_mounts[0].get("RW") is False, "GITEA_BIND_SCOPE")
