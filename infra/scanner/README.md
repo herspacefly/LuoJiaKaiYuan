@@ -14,6 +14,12 @@
 
 停止后tmpfs内容会消失，故不采用停止后copy-out该文件的方案；脱敏报告通过有界stdout，退出后控制器读取并校验。根/输入只读，不提供宿主卷/socket。参考Docker官方[tmpfs](https://docs.docker.com/engine/storage/tmpfs/)与[logs](https://docs.docker.com/reference/cli/docker/container/logs/)。
 
+## 真实工具与测试替身
+
+真实扫描依赖Gitleaks，工具已经封入镜像：`prepare_tool.py`准备固定版本字节，`prepare.py`验证锁定SHA256并写入构建上下文，`Dockerfile.secret`将其复制为`/usr/local/bin/gitleaks`。Python运行时来自固定基础镜像，scanner代码与规则也随镜像交付；容器扫描时无需临时下载工具或安装仓库依赖。
+
+本地单元测试在`verified_tool_bytes()`边界使用明确不可执行的字节替身，只验证打包、协议和控制逻辑，不构建可用于真实扫描的镜像。真实打包不使用该测试入口，缺失或摘要错误的Gitleaks会拒绝；原生规则能力依靠专用容器中的真实扫描验证，不能由替身测试证明。当前已部署镜像与新合入打包修复的关系见[D08审查](../../docs/acceptance/evidence/T-D08/review.md#运行源码与修复的关系)。
+
 ## 共用生命周期与限额
 
 B04配置文件、探针准入及原API不修改。D08复用B04的固定运行时、`/run/luojia-b04/controller.lock`、`/var/lib/luojia-b04-controller`的journal/audit/paused及精确owner/name/environment/job回收。`org.luojia.task=T-B04`表示既有执行池生命周期归属，`org.luojia.scan-task=T-D08`表示实际作业能力；同一owner/prefix使原B04启动恢复服务可清理D08孤儿，清理失败也能阻止原B04新作业，不另造互不协调的暂停目录。

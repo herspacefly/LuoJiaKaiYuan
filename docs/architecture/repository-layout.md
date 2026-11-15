@@ -1,8 +1,10 @@
 # 项目目录设计
 
-采用单仓库，先按职责隔离，不复制 Gitea 源码。现有根目录 `AGENTS.md` 保留。当前为 W1 文档/设计；`apps/`、`infra/`、`scripts/`、`tests/` 和三个服务目录各只有职责 README，没有应用、Compose、依赖锁或业务测试入口。业务代码、容器配置与工作流待后续任务创建。
+采用单仓库，先按职责隔离，不复制 Gitea 源码。现有根目录 `AGENTS.md` 保留。当前已有`infra/platform/`的Compose与验收入口、`infra/runner/`的受限执行基础、`services/integration/`的已交付适配/能力实验，以及`services/scanner/`和`infra/scanner/`的D08固定样例扫描实现。各项可用范围以[任务交接](../planning/ai-handoffs/)为准，不能从目录存在推导完整产品通过。
 
 目录所有权以 [team](../governance/team.md) 为准：A 维护根入口和目录设计，B 维护平台/运维，C 维护界面/集成，D 维护 AI/扫描与共享测试。目录存在不表示组件已选型、服务已部署或测试已通过。
+
+以下为初始化时的职责布局（历史设计，不代表当前文件清单）；实际文件以仓库为准，D08现役入口见[扫描服务](../../services/scanner/README.md)及[运行手册](../../infra/scanner/README.md)。
 
 ```text
 <repository-root>/
@@ -49,7 +51,7 @@
 | 项目独立扩展页面 | `apps/portal/` | C 确认原生界面不能满足当前任务后再建；不重写 Gitea 页面 |
 | 服务代码及其单元测试 | 各服务内 `src/`、`tests/` | W2/W3 已认领任务和运行时决策 |
 | 平台开发部署 | `infra/platform/` | B 完成版本与持久化设计，文件包含启动/停止/恢复说明 |
-| 隔离 Runner | `infra/runner/` | B/D 完成单独虚拟机或执行节点方案，不能并入平台数据网络 |
+| 隔离 Runner | `infra/runner/` | 本轮采用B04共机专用受限运行时；只执行固定受审无害输入，保持平台数据网络隔离 |
 | 不可信扫描执行环境 | `infra/scanner/` | D 验证只读输入、资源限制、网络隔离和销毁 |
 | 接收适配/可信门禁 | `infra/platform/`、`services/integration/`、受审 `scripts/` | B/C 证明正式扩展点/全入口/最终 ref 可控；D 验证规则/伪造/竞态；不开放仓库用户 hook |
 | 对接契约 | `docs/contracts/` | C/D 冻结请求、错误、权限与兼容策略，之后提交 OpenAPI/JSON Schema |
