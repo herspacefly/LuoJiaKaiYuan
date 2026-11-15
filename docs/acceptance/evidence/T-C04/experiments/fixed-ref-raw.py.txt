@@ -1,0 +1,31 @@
+import sys,json,pathlib,tempfile,subprocess,base64,zlib,os,shutil,urllib.request,urllib.error
+sys.path.insert(0,'/tmp/luojia-c04-workers-20261115/infra/runner')
+import actions_suite as b
+local=pathlib.Path(tempfile.mkdtemp(prefix='c04-debug-'));f=b.Fixture(local);network=f.name+'-debug';cmd=b.demo.command
+try:
+ cmd(b.DOCKER+['network','create','--label','org.luojia.fixture='+f.name,network])
+ def command(argv,**kwargs):
+  if argv[:len(b.DOCKER)+1]==b.DOCKER+['run'] and f.name in argv:
+   argv=list(argv);i=argv.index('--entrypoint');argv[i:i]=['--network',network]
+  return cmd(argv,**kwargs)
+ b.demo.command=command
+ try:f.start()
+ finally:b.demo.command=cmd
+ ro=f.cli(['admin','user','generate-access-token','--username','b05-owner','--token-name','debug-readonly','--scopes','read:user,read:repository','--raw']).strip()
+ repo=f.api.call('POST','/user/repos',{'name':'scan-fixed','private':True,'auto_init':True,'default_branch':'main'})
+ packet=json.loads(pathlib.Path('/opt/luojia/d08-18051ca/infra/scanner/.local/context/packets/clean-first-scan.json').read_text());head=next(iter(packet['snapshot']['refs'].values()))
+ path=local/'gitea-data/git/repositories/b05-owner/scan-fixed.git'
+ for oid,obj in packet['snapshot']['objects'].items():
+  raw=base64.b64decode(obj['data']);wire=(obj['type']+' '+str(len(raw))).encode()+b'\0'+raw
+  folder=path/'objects'/oid[:2];folder.mkdir(exist_ok=True);os.chown(folder,1000,1000);target=folder/oid[2:];target.write_bytes(zlib.compress(wire));target.chmod(0o444);os.chown(target,1000,1000)
+ argv=b.DOCKER+['exec','--user=1000:1000',f.name,'git','--git-dir=/var/lib/gitea/git/repositories/b05-owner/scan-fixed.git']
+ cmd(argv+['update-ref','refs/heads/clean-first-scan',head]);print('git',cmd(argv+['show-ref','--verify','refs/heads/clean-first-scan']).strip(),cmd(argv+['cat-file','-t',head]).strip())
+ for stage,route in [('repo','/repositories/'+str(repo['id'])),('branch','/repos/b05-owner/scan-fixed/branches/clean-first-scan'),('commit','/repos/b05-owner/scan-fixed/git/commits/'+head)]:
+  for auth,token in [('readonly',ro),('setup',f.api.token)]:
+   req=urllib.request.Request(f.url+'/api/v1'+route,headers={'Authorization':'Bearer '+token})
+   try:res=f.api.opener.open(req,timeout=10)
+   except urllib.error.HTTPError as e:res=e
+   with res:
+    value=json.loads(res.read());print(stage,auth,res.status,sorted(value.keys()),value.get('message') if res.status!=200 else '')
+finally:
+ f.close();cmd(b.DOCKER+['network','rm',network]);shutil.rmtree(local)

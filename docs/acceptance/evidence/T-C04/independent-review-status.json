@@ -1,0 +1,19 @@
+{
+  "task_id": "T-C04",
+  "source_commit": "a5eeb51aab93a76afb83024c03fc7d646f4ee542",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/25",
+  "checked_at_utc": "2026-11-15T14:36:04.126879+00:00",
+  "independent_review": "APPROVED_ORIGINAL_HEAD",
+  "reviews": [
+    {
+      "reviewer": "herspacefly",
+      "state": "APPROVED",
+      "source_commit": "d76410b7e1c0a1dab8a477982eec8e30e2a8fab4",
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/25#pullrequestreview-5910915587"
+    }
+  ],
+  "current_fix_review": "Codex review, reproduction and regression under owner authorization",
+  "fresh_human_approval_for_fix": "NOT_RUN",
+  "merge_authorization": "Current user explicitly authorized original PR fixes, merge after validation and scoped cleanup",
+  "author_approval": false
+}
