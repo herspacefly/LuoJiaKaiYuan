@@ -100,7 +100,7 @@ def run(report_path):
         # all credentials/data belong to this one disposable integration run.
         credentials={name:secrets.token_hex(32) for name in ['postgres_admin_password','integration_db_password','gitea_db_password']}
         pgport=b05.demo.free_port()
-        pgargs=b05.DOCKER+['run','-d','--name',pg_name,'--label','org.luojia.fixture='+fixture.name,
+        pgargs=b05.DOCKER+['run','-d','--name',pg_name,'--label','org.luojia.fixture='+pg_name,
             '--network',network_name,'--user=1000:1000','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges:true',
             '--memory=512m','--memory-swap=512m','--cpus=.5','--pids-limit=96','--restart=no',
             '-p','127.0.0.1:'+str(pgport)+':5432','--tmpfs','/tmp:rw,nosuid,nodev,size=32m',
@@ -176,6 +176,11 @@ def run(report_path):
             return response.json()['report_id']
         def observers(parent,proof,scan=False):
             class Observed(parent):
+                def _recover_locked(self):
+                    for identifier in self._inventory():
+                        owned=self._owned(self._inspect(identifier))
+                        if proof.observed is None or owned!=proof.observed:raise b05.LifecycleRefused('foreign pool residue; C04 cannot recover it')
+                    return super()._recover_locked()
                 def _ready(self,record,profile):
                     actual=super()._ready(record,profile)
                     with app.app_context():proof.bind(self,record,actual)
@@ -291,6 +296,7 @@ def run(report_path):
             result['fixture_log_categories']=[term for term in ['permission denied','address already in use','database is locked','fatal','error','failed'] if term in logs.lower()]
         result['error']={'type':type(exc).__name__,'code':getattr(exc,'code',None),
                          'trace':[{'file':Path(t.filename).name,'line':t.lineno,'function':t.name} for t in traceback.extract_tb(exc.__traceback__)]}
+        save()
     finally:
         gate.set() if 'gate' in locals() else None
         if worker:worker.close()
@@ -305,7 +311,7 @@ def run(report_path):
         pgfound=subprocess.run(b05.DOCKER+['inspect',pg_name],capture_output=True,text=True)
         if pgfound.returncode==0:
             pgowned=json.loads(pgfound.stdout)[0]
-            if pgowned['Config']['Labels'].get('org.luojia.fixture')!=fixture.name:raise RuntimeError('POSTGRES_OWNERSHIP_CHANGED')
+            if pgowned['Config']['Labels'].get('org.luojia.fixture')!=pg_name:raise RuntimeError('POSTGRES_OWNERSHIP_CHANGED')
             b05.demo.command(b05.DOCKER+['rm','-f','-v',pgowned['Id']])
         result['postgres_cleanup']='PASS'
         found=subprocess.run(b05.DOCKER+['network','inspect',network_name],capture_output=True,text=True)

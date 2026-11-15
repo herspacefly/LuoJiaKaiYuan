@@ -130,3 +130,14 @@ class ProofTests(Fixture):
     def test_worker_cannot_change_control_plane_verdict(self):
         task,lease,runtime=self.running()
         self.rejected('BINDING_MISMATCH',self.ledger.result,PEER,task.id,lease,self.report(task,runtime)|{'verdict':'block'})
+
+    def test_additive_completion_migration_preserves_queued_task(self):
+        from sqlalchemy import text
+        from c04.ledger import Completion
+        task=self.submit();task_id=task.id
+        db.session.execute(text('DROP TABLE c04_control_completions'));db.session.commit()
+        migrated=self.app.test_cli_runner().invoke(args=['init-c04-db'])
+        self.assertEqual(migrated.exit_code,0)
+        self.assertEqual(db.session.get(Task,task_id).status,'queued')
+        self.assertIsNone(db.session.get(Completion,task_id))
+        self.assertEqual(self.app.test_cli_runner().invoke(args=['init-c04-db']).exit_code,0)
