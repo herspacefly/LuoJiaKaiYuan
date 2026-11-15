@@ -53,7 +53,7 @@ class Fixture(unittest.TestCase):
         elif path=='/api/v1/repositories/11':
             status=200 if self.allow else 404;data={'id':11,'owner':{'login':'fixture'},'name':'repo','permissions':{'pull':True}}
         elif path.endswith('/branches/main'): data={'commit':{'id':self.head}}
-        elif '/git/commits/' in path: data={'tree':{'sha':B}}
+        elif '/git/commits/' in path: data={'sha':self.head,'commit':{'tree':{'sha':B}}}
         else: status=404;data={}
         return Response(status,{'Content-Type':'application/json'},json.dumps(data).encode())
 

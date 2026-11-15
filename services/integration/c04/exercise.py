@@ -8,6 +8,7 @@ import threading
 import time
 import uuid
 import traceback
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import requests
 from c03.app import db, PREFIX
@@ -51,7 +52,13 @@ def exercise(app,reader,outsider,api,tokens,repo,head,folder,certs,hook_key,chec
         check('c04-idempotency-same-task',response.status_code==202 and response.json()['id']==taskid and response.json()['duplicate'])
         conflict=http(reader,'/scan/tasks','POST',data|{'kind':'sast'},headers);check('c04-same-key-other-body',conflict.status_code==409)
         check('c04-outsider-task-hidden',http(outsider,'/tasks/'+taskid).status_code==404)
-        assigned=worker_post(worker,'/claim',{});check('c04-verified-worker-claim',assigned.status_code==200)
+        def claim_once(_):
+            with requests.Session() as contender:
+                contender.trust_env=False;contender.verify=certs['ca'];contender.cert=(certs['worker']['cert'],certs['worker']['key'])
+                return worker_post(contender,'/claim',{})
+        with ThreadPoolExecutor(max_workers=2) as pool:claims=list(pool.map(claim_once,range(2)))
+        check('c04-postgres-concurrent-single-assignment',sorted(r.status_code for r in claims)==[200,503])
+        assigned=next(r for r in claims if r.status_code==200);check('c04-verified-worker-claim',assigned.status_code==200)
         lease=assigned.json()['lease']
         inputs=worker_post(worker,'/'+taskid+'/inputs',{'lease':lease});check('c04-bound-input-download',inputs.status_code==200 and sha(inputs.content)==ledger.registry['profiles']['platform-default']['input_digest'])
         with app.app_context():

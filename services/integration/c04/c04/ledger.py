@@ -232,7 +232,7 @@ class Ledger:
             require(head in cfg['approved_commits'],'INPUT_NOT_ADMITTED',409)
             if requested is not None: require(requested==head,'STATE_CONFLICT',409)
             commit=client.get(f'/repos/{owner}/{name}/git/commits/{head}')
-            tree=oid(commit['tree']['sha'])
+            tree=oid(commit['commit']['tree']['sha'])
             return {'instance_id':self.registry['instance_id'],'repository_id':repo,'pr_number':None,
                     'head_sha':head,'base_sha':None,'candidate_tree_oid':tree,
                     'policy_digest':'sha256:'+sha(self.registry['profiles'])}
