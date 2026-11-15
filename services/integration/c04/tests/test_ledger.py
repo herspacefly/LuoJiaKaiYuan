@@ -302,7 +302,7 @@ class LedgerTests(Fixture):
         self.profile.update(input_file=str(link),input_digest=sha(b'fixed'))
         task,lease,_=self.running();self.rejected('NOT_CONFIGURED',self.ledger.inputs,PEER,task.id,lease)
 
-    def test_b05_d08_adapter_keeps_missing_intelligence_unknown(self):
+    def test_legacy_combined_adapter_requires_separate_proofs(self):
         from c04.adapters import from_b05_d08,native_digest
         from datetime import datetime,timezone
         binding={'repository':{'id':11},'head_sha':A,'fork':False,'workflow_sha256':D,'lock_sha256':D}

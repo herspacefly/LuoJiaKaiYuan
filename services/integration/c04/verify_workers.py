@@ -127,7 +127,7 @@ def run(report_path):
         result['d08_source_commit']=activation['source_commit'];result['d08_manifest_sha256']=activation['manifest_sha256']
         result['d08_image_id']=activation['image_id']
         result['d08_deployed_source_sha256']=json.loads((context/'manifest.json').read_text())['source_files']
-        result['b05_tool_lock_sha256']=actions_policy.lock_sha256(lock)
+        result['b05_tool_lock_sha256']=actions_policy.lock_sha256(lock);result['b05_image_id']=config['image_id']
         # Private activation copy points network probes solely at this disposable Gitea.
         copied=local/'d08';copied.mkdir(mode=0o700)
         for row in activation['denial_targets']:row.update(host=gateway,port=fixture.port)
@@ -171,8 +171,16 @@ def run(report_path):
             return response.json()
         def publish(task_id,lease,body):
             # Actual mTLS callback, same persisted fencing/ACL checks as a worker.
+            forged=copy.deepcopy(body);forged['cleanup']='confirmed' if body['cleanup']!='confirmed' else 'failed'
+            rejected=worker.post(wurl+'/'+task_id+'/results',json={'lease':lease,'report':forged},timeout=15)
+            check('worker-cannot-replace-controller-completion-'+str(len(result['jobs'])),rejected.status_code==409)
+            wrong_lease=copy.deepcopy(lease);wrong_lease['fence']+=1
+            rejected=worker.post(wurl+'/'+task_id+'/results',json={'lease':wrong_lease,'report':body},timeout=15)
+            check('old-fence-rejected-'+str(len(result['jobs'])),rejected.status_code==409)
             response=worker.post(wurl+'/'+task_id+'/results',json={'lease':lease,'report':body},timeout=15)
             check('persist-real-result-'+str(len(result['jobs'])),response.status_code==200)
+            again=worker.post(wurl+'/'+task_id+'/results',json={'lease':lease,'report':body},timeout=15)
+            check('real-result-idempotency-'+str(len(result['jobs'])),again.status_code==200 and again.json()['report_id']==response.json()['report_id'])
             return response.json()['report_id']
         def observers(parent,proof,scan=False):
             class Observed(parent):
@@ -228,9 +236,9 @@ def run(report_path):
                 task=db.session.get(Task,assigned['id']);body=from_b05(task,proof.receipt,ci,proof)
             report_id=publish(assigned['id'],lease,body)
             check('real-b05-execution-and-cleanup-'+case,body['execution']==expected_execution and body['cleanup']==('failed' if fault else 'confirmed'))
-            result['jobs'].append({'kind':'ci','case_id':case,'task_id':assigned['id'],'report_id':report_id,'runtime':proof.receipt,'observed':proof.observed,
+            result['jobs'].append({'kind':'ci','case_id':case,'task_id':assigned['id'],'report_id':report_id,'runtime':proof.receipt,'observed':proof.observed,'binding':body['binding'],'input_digest':body['input_digest'],
                                    'execution':body['execution'],'cleanup':body['cleanup'],'coverage':body['coverage'],'verdict':body['verdict'],
-                                   'native_run':ci['native_run'],'native_job':ci['native_job'],'native_log':ci['native_log'],
+                                   'native_binding':ci['binding'],'native_input_sha256':ci['sample_source_sha256'],'native_run':ci['native_run'],'native_job':ci['native_job'],'native_log':ci['native_log'],
                                    'runner_revocation':ci['runner_credential_revocation']})
             if fault:
                 denied=worker.post(wurl+'/claim',json={},timeout=10)
@@ -252,7 +260,7 @@ def run(report_path):
                 folder=gitdir/'objects'/oid[:2];folder.mkdir(exist_ok=True);os.chown(folder,1000,1000)
                 target=folder/oid[2:]
                 if not target.exists():target.write_bytes(zlib.compress(wire));target.chmod(0o444);os.chown(target,1000,1000)
-            b05.demo.command(b05.DOCKER+['exec','--user=1000:1000',fixture.name,'git','--git-dir=/var/lib/gitea/git/repositories/b05-owner/scan-fixed.git','update-ref','refs/heads/'+case,head])
+            fixture.api.call('POST','/repos/b05-owner/scan-fixed/branches',{'new_branch_name':case,'old_ref_name':head})
             scanctl=ctl.Controller(copied/'activation.json',context,state_dir=local/'scan-state',bundle_root=ctl.B04_BUNDLE)
             scanctl._admit_scan(case) # Checks manifest/activation/source/tool/image contract.
             # Controller's envelope validator is the authority for profile digest;
@@ -282,7 +290,7 @@ def run(report_path):
             report_id=publish(task_id,lease,body)
             expected='block' if case.endswith('positive') else 'unknown'
             check('actual-scan-verdict-'+case,body['execution']=='succeeded' and body['cleanup']=='confirmed' and body['verdict']==expected and body['coverage']=='partial')
-            result['jobs'].append({'kind':'secret','case_id':case,'task_id':task_id,'report_id':report_id,'runtime':proof.receipt,'observed':proof.observed,
+            result['jobs'].append({'kind':'secret','case_id':case,'task_id':task_id,'report_id':report_id,'runtime':proof.receipt,'observed':proof.observed,'binding':body['binding'],'input_digest':body['input_digest'],
                                   'execution':body['execution'],'cleanup':body['cleanup'],'coverage':body['coverage'],'verdict':body['verdict'],
                                   'native_report':outcome['report'],'manifest_sha256':outcome['manifest_sha256']})
         result.update(result='PASS',native_webhook_autodelivery='PASS',ci_execution='PASS_REAL_B05',scanner_execution='PASS_REAL_D08',

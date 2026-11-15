@@ -417,7 +417,7 @@ class Ledger:
         if old is not None and old.lease==lease:
             require(old.report_digest==sha(report),'STATE_CONFLICT',409);return
         if old is not None:db.session.delete(old);db.session.flush()
-        db.session.add(Completion(task_id=task_id,lease=lease,report_digest=sha(report)));db.session.commit()
+        db.session.add(Completion(task_id=task_id,lease=lease,report_digest=sha(report)));self.audit(task,'controller-completion-bound');db.session.commit()
 
     def result(self,fingerprint,task_id,lease,report):
         worker=self.worker(fingerprint);task=db.session.get(Task,task_id);require(task is not None,'NOT_FOUND',404)
