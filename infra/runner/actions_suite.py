@@ -80,15 +80,23 @@ class Fixture:
 
     def containers(self):
         identifiers = demo.command(DOCKER + ['ps', '-aq', '--filter', 'name=^/' + re.escape(self.name) + '$']).split()
-        demo.require(len(identifiers) <= 1, 'ambiguous fixture container identity')
-        return [json.loads(demo.command(DOCKER + ['inspect', identifier]))[0] for identifier in identifiers]
+        if self.container_id is not None:
+            identifiers += demo.command(DOCKER + ['ps', '-aq', '--filter', 'id=' + self.container_id]).split()
+        actual = {item['Id']: item for item in
+                  (json.loads(demo.command(DOCKER + ['inspect', identifier]))[0] for identifier in set(identifiers))}
+        demo.require(len(actual) <= 1, 'ambiguous fixture container identity')
+        return list(actual.values())
 
     def networks(self):
         identifiers = demo.command(DOCKER + ['network', 'ls', '-q', '--filter',
                                              'name=^' + re.escape(self.network_name) + '$']).split()
-        demo.require(len(identifiers) <= 1, 'ambiguous fixture network identity')
-        return [json.loads(demo.command(DOCKER + ['network', 'inspect', identifier]))[0]
-                for identifier in identifiers]
+        if self.network_id is not None:
+            identifiers += demo.command(DOCKER + ['network', 'ls', '-q', '--filter', 'id=' + self.network_id]).split()
+        actual = {item['Id']: item for item in
+                  (json.loads(demo.command(DOCKER + ['network', 'inspect', identifier]))[0]
+                   for identifier in set(identifiers))}
+        demo.require(len(actual) <= 1, 'ambiguous fixture network identity')
+        return list(actual.values())
 
     def checked_container(self, actual):
         labels = actual.get('Config', {}).get('Labels') or {}
@@ -105,10 +113,11 @@ class Fixture:
         demo.require(actual.get('Name') == self.network_name and
                      labels.get('org.luojia.task') == 'T-B05' and
                      labels.get('org.luojia.fixture') == self.name and
-                     actual.get('Driver') == 'bridge' and actual.get('Internal') is True and
+                     actual.get('Driver') == 'bridge' and actual.get('Internal') is False and
+                     (actual.get('Options') or {}).get('com.docker.network.bridge.host_binding_ipv4') == '127.0.0.1' and
                      re.fullmatch(r'[a-f0-9]{64}', actual.get('Id', '')) and
                      (self.network_id is None or actual['Id'] == self.network_id),
-                     'fixture network ownership or isolation drift')
+                     'fixture network ownership or loopback binding drift')
         return actual
 
     def start(self):
@@ -167,7 +176,11 @@ LEVEL = error
         config_file.write_text(ini)
         os.chown(config_file, 1000, 1000)
         config_file.chmod(0o600)
-        created_network = demo.command(DOCKER + ['network', 'create', '--driver', 'bridge', '--internal',
+        # This is the trusted temporary Gitea control plane, not the job network.
+        # A dedicated ingress bridge preserves loopback publishing even when the
+        # platform's default bridge is unavailable. B04 jobs remain network=none.
+        created_network = demo.command(DOCKER + ['network', 'create', '--driver', 'bridge',
+            '--opt', 'com.docker.network.bridge.host_binding_ipv4=127.0.0.1',
             '--label', 'org.luojia.task=T-B05', '--label', 'org.luojia.fixture=' + self.name,
             self.network_name]).strip()
         demo.require(re.fullmatch(r'[a-f0-9]{64}', created_network), 'invalid fixture network identity')
@@ -590,7 +603,9 @@ def suite(report_path):
                               'repository': fixture.repo['full_name'], 'image': fixture.image,
                               'actual_version': fixture.actual_version,
                               'network': {'id': fixture.network_id, 'name': fixture.network_name,
-                                          'driver': 'bridge', 'internal': True}}
+                                          'driver': 'bridge', 'internal': False,
+                                          'role': 'trusted-fixture-control-plane-ingress',
+                                          'host_binding_ipv4': '127.0.0.1'}}
         # Two real native runs wait while no runner daemon is online. A single
         # capacity-one ephemeral runner consumes one; the second stays queued.
         precreated = {name: new_candidate(fixture, name, mode) for name, mode in

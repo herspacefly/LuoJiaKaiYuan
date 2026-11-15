@@ -99,16 +99,16 @@
   "current_revision": {
     "version": "ta06-ci-lifecycle-fix-v1",
     "upstream_base_commit": "78068bc6e74f6305e04330055302fc5534b83478",
-    "purpose": "Exact-candidate queue wait, dedicated internal fixture bridge, create-before-start identity capture, and fail-closed cleanup of partially created containers/networks; fixed job samples/workflows are unchanged",
+    "purpose": "Exact-candidate queue wait; dedicated loopback-published trusted fixture control-plane ingress bridge; ID plus name ownership checks; fail-closed cleanup of partially created containers/networks. B04 job network=none and all fixed samples/workflows remain unchanged.",
     "source_deltas": {
       "infra/runner/actions_suite.py": {
         "before_sha256": "b2cff4e30c80f17b72c8e4ea03fc69025bf168cca3f6ebee1e159788d9299ec5",
-        "after_sha256": "bf17ecc88d01c706ba764715beb1aae4735bc5ad3c37f086b75047c4b22409c4"
+        "after_sha256": "d083113dc7587495151b3768c683d16209c9bb597d58b0df991e18148a6be73c"
       }
     },
     "sources": {
       "infra/runner/actions_demo.py": "4e00000c82bb2b86d72fd67f771d168a625f0e8565c2e466280da0fd35ed4b8c",
-      "infra/runner/actions_suite.py": "bf17ecc88d01c706ba764715beb1aae4735bc5ad3c37f086b75047c4b22409c4",
+      "infra/runner/actions_suite.py": "d083113dc7587495151b3768c683d16209c9bb597d58b0df991e18148a6be73c",
       "infra/runner/actions_policy.py": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
       "infra/runner/actions_rpc.py": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
       "infra/runner/actions_samples.py": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
@@ -139,7 +139,7 @@
       "gitea_image": "docker.gitea.com/gitea:28.3.0-rootless@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
       "files": {
         "actions_demo.py": "4e00000c82bb2b86d72fd67f771d168a625f0e8565c2e466280da0fd35ed4b8c",
-        "actions_suite.py": "bf17ecc88d01c706ba764715beb1aae4735bc5ad3c37f086b75047c4b22409c4",
+        "actions_suite.py": "d083113dc7587495151b3768c683d16209c9bb597d58b0df991e18148a6be73c",
         "actions_policy.py": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
         "actions_rpc.py": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
         "actions_samples.py": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",

@@ -1,6 +1,7 @@
 """Queue gate regressions with synthetic native API replies; no services."""
 from pathlib import Path
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -86,16 +87,18 @@ class FixtureDocker:
         command = argv[len(suite.DOCKER):]
         self.calls.append(command)
         if command[:2] == ['ps', '-aq']:
-            return self.container_id if self.container else ''
+            return self.filtered(self.container, command)
         if command[:3] == ['network', 'ls', '-q']:
-            return self.network_id if self.network else ''
+            return self.filtered(self.network, command)
         if command[0] == 'inspect':
             return json.dumps([self.container])
         if command[:2] == ['network', 'inspect']:
             return json.dumps([self.network])
         if command[:2] == ['network', 'create']:
             self.network = {'Id': self.network_id, 'Name': command[-1], 'Driver': 'bridge',
-                            'Internal': '--internal' in command, 'Labels': self.labels(command), 'Containers': {}}
+                            'Internal': '--internal' in command, 'Labels': self.labels(command), 'Containers': {},
+                            'Options': dict(command[i + 1].split('=', 1)
+                                            for i, part in enumerate(command) if part == '--opt')}
             if self.create_timeout == 'network':
                 raise subprocess.TimeoutExpired('synthetic Docker network create', 60)
             return self.network_id
@@ -120,6 +123,17 @@ class FixtureDocker:
             self.network = None
             return self.network_id
         raise AssertionError('unexpected synthetic Docker command: ' + repr(command))
+
+    @staticmethod
+    def filtered(actual, command):
+        if actual is None:
+            return ''
+        value = command[command.index('--filter') + 1]
+        if value.startswith('name='):
+            return actual['Id'] if re.fullmatch(value[5:], actual['Name']) else ''
+        if value.startswith('id='):
+            return actual['Id'] if actual['Id'] == value[3:] else ''
+        raise AssertionError('unexpected inventory filter')
 
     @staticmethod
     def labels(command):
@@ -153,6 +167,9 @@ class FixtureLifecycleTests(unittest.TestCase):
         self.assertEqual(self.fixture.container_id, self.docker.container_id)
         create = next(command for command in self.docker.calls if command[0] == 'create')
         self.assertEqual(create[create.index('--network') + 1], self.docker.network_id)
+        self.assertEqual(self.docker.network['Options']['com.docker.network.bridge.host_binding_ipv4'], '127.0.0.1')
+        self.assertFalse(self.docker.network['Internal'])
+        self.assertEqual(create[create.index('-p') + 1], f'127.0.0.1:{self.fixture.port}:3000')
         self.assertFalse(any(command[0] == 'run' for command in self.docker.calls))
         self.assertEqual(self.fixture.close(), {'container_removed': True, 'network_removed': True, 'residue': False})
         self.assertIsNone(self.docker.container)
@@ -192,15 +209,17 @@ class FixtureLifecycleTests(unittest.TestCase):
             self.fixture.close()
         self.assertIsNotNone(self.docker.container)
 
-    def test_network_with_foreign_label_or_noninternal_policy_is_not_deleted(self):
+    def test_network_with_foreign_label_or_changed_binding_policy_is_not_deleted(self):
         self.failed_start()
         for mutate, restore in (
                 (lambda: self.docker.network['Labels'].update({'org.luojia.task': 'foreign'}),
                  lambda: self.docker.network['Labels'].update({'org.luojia.task': 'T-B05'})),
-                (lambda: self.docker.network.update(Internal=False),
-                 lambda: self.docker.network.update(Internal=True))):
+                (lambda: self.docker.network.update(Internal=True),
+                 lambda: self.docker.network.update(Internal=False)),
+                (lambda: self.docker.network['Options'].update({'com.docker.network.bridge.host_binding_ipv4': '0.0.0.0'}),
+                 lambda: self.docker.network['Options'].update({'com.docker.network.bridge.host_binding_ipv4': '127.0.0.1'}))):
             mutate()
-            with self.assertRaisesRegex(suite.demo.Refused, 'network ownership or isolation drift'):
+            with self.assertRaisesRegex(suite.demo.Refused, 'network ownership or loopback binding drift'):
                 self.fixture.close()
             self.assertIsNotNone(self.docker.container)
             self.assertIsNotNone(self.docker.network)
@@ -212,6 +231,23 @@ class FixtureLifecycleTests(unittest.TestCase):
         with self.assertRaisesRegex(suite.demo.Refused, 'remaining endpoints'):
             self.fixture.close()
         self.assertIsNone(self.docker.container)
+        self.assertIsNotNone(self.docker.network)
+
+    def test_known_container_id_cannot_hide_behind_a_rename_and_detach(self):
+        self.failed_start()
+        self.docker.container['Name'] = '/renamed-owned-container'
+        self.docker.network['Containers'].clear()
+        with self.assertRaisesRegex(suite.demo.Refused, 'container ownership drift'):
+            self.fixture.close()
+        self.assertIsNotNone(self.docker.container)
+        self.assertIsNotNone(self.docker.network)
+
+    def test_known_network_id_cannot_hide_behind_a_rename(self):
+        self.failed_start()
+        self.docker.network['Name'] = 'renamed-owned-network'
+        with self.assertRaisesRegex(suite.demo.Refused, 'network ownership or loopback binding drift'):
+            self.fixture.close()
+        self.assertIsNotNone(self.docker.container)
         self.assertIsNotNone(self.docker.network)
 
     def test_failed_remove_never_reports_clean(self):

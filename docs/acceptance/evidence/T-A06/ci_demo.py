@@ -198,8 +198,10 @@ def verify_suite(suite, after, manifest, *, current=False):
         name, network = fixture.get('name', ''), fixture.get('network', {})
         require(re.fullmatch(r'luojia-tb05-fixture-[a-f0-9]{10}', name) and
                 network.get('name') == name + '-network' and HEX64.fullmatch(network.get('id', '')) and
-                network.get('driver') == 'bridge' and network.get('internal') is True,
-                'fixture dedicated network identity or isolation missing')
+                network.get('driver') == 'bridge' and network.get('internal') is False and
+                network.get('role') == 'trusted-fixture-control-plane-ingress' and
+                network.get('host_binding_ipv4') == '127.0.0.1',
+                'fixture dedicated network identity or loopback binding missing')
     require(fixture.get("repository") == "b05-owner/reviewed-fixed" and
             fixture.get("repository_id") == 1 and fixture.get("actual_version") == "28.3.0" and
             fixture.get("image") == tool_lock["gitea_image"] and

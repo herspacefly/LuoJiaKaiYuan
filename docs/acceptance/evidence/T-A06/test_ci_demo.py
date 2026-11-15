@@ -110,7 +110,9 @@ class EvidenceTests(unittest.TestCase):
         self.suite['fixture']['name'] = 'luojia-tb05-fixture-' + 'a' * 10
         self.suite['fixture']['network'] = {'id': 'b' * 64,
                                           'name': self.suite['fixture']['name'] + '-network',
-                                          'driver': 'bridge', 'internal': True}
+                                          'driver': 'bridge', 'internal': False,
+                                          'role': 'trusted-fixture-control-plane-ingress',
+                                          'host_binding_ipv4': '127.0.0.1'}
         self.suite['fixture_cleanup']['network_removed'] = True
         suite_path, after_path = folder / "suite.json", folder / "after.json"
         suite_path.write_text(json.dumps(self.suite))
@@ -160,13 +162,14 @@ class EvidenceTests(unittest.TestCase):
             with self.assertRaisesRegex(ci.Refused, "bytes mismatch"):
                 ci.check_current_receipt(receipt, suite, after, self.suite, self.after, self.manifest)
 
-    def test_current_fixture_network_must_be_identified_internal_and_removed(self):
+    def test_current_fixture_network_must_be_identified_loopback_bound_and_removed(self):
         with tempfile.TemporaryDirectory() as folder:
             self.receipt_fixture(Path(folder))
             for mutate in (
                 lambda: self.suite['fixture_cleanup'].update(network_removed=False),
-                lambda: self.suite['fixture']['network'].update(internal=False),
+                lambda: self.suite['fixture']['network'].update(internal=True),
                 lambda: self.suite['fixture']['network'].update(name='bridge'),
+                lambda: self.suite['fixture']['network'].update(host_binding_ipv4='0.0.0.0'),
             ):
                 original = deepcopy(self.suite)
                 mutate()
