@@ -1,0 +1,21 @@
+{
+  "task_id": "T-C03",
+  "result": "PASS",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/23",
+  "merge_commit": "99be61d609424a912bdae9eeb6ac321f95344c2b",
+  "reviewed_pr_head": "c69678216487ec0821e8eab606ba1c514115a4f6",
+  "real_tested_source": "d9b64a89021c082f5f07b4ac2766a711608ae017",
+  "removed_remote_branch": "codex/T-C03-PYbCu-session-acl",
+  "removed_local_branch": "codex/T-C03-PYbCu-session-acl",
+  "removed_task_worktree": "/home/zhang/hermes-workspace/c03-review",
+  "removed_local_temporary_directory": "/home/zhang/hermes-workspace/c03-review/services/integration/.local",
+  "server_cleanup_evidence": "docs/acceptance/evidence/T-C03/server-cleanup.json",
+  "source_history": "docs/acceptance/evidence/T-C03/task-history.bundle.base64",
+  "preserved": [
+    "default branch",
+    "MVP",
+    "other task changes",
+    "formal evidence and failed attempts"
+  ],
+  "limitations": "Restricted single-server C03 session/ACL demonstration only; no permanent deployment, C04/C08 or full platform acceptance"
+}
