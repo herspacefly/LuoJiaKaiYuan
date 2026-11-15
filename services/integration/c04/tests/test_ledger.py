@@ -78,7 +78,7 @@ class Fixture(unittest.TestCase):
         task=self.submit();claimed=self.ledger.claim(PEER);self.assertEqual(task.id,claimed.id)
         lease=self.ledger.lease(claimed)
         receipt={k:claimed.plan[k] for k in ['config_digest','tool_digest','rules_digest','workflow_digest']}
-        receipt.update(job_id='fixture-job',container_id='fixture-container',binding_digest=sha(claimed.binding))
+        receipt.update(job_id='actions-123',container_id='fixture-container',binding_digest=sha(claimed.binding))
         self.ledger.attach_runtime(task.id,lease,receipt)
         return claimed,lease,receipt
 
@@ -304,14 +304,18 @@ class LedgerTests(Fixture):
     def test_b05_d08_adapter_keeps_missing_intelligence_unknown(self):
         from c04.adapters import from_b05_d08,native_digest
         from datetime import datetime,timezone
-        self.profile.update(d08_binding_digest=D,d08_profile_digest=D,d08_snapshot_digest=D)
+        binding={'repository':{'id':11},'head_sha':A,'fork':False,'workflow_sha256':D,'lock_sha256':D}
+        self.profile.update(d08_binding_digest=D,d08_profile_digest=D,d08_snapshot_digest=D,b05_binding_digest=native_digest(binding))
         task,_,receipt=self.running()
-        ci={'version':'tb05-actions-report-v1','binding':{'repository':{'id':11},'head_sha':A,'fork':False,'workflow_sha256':D,'lock_sha256':D},'execution':{'status':'succeeded','exit_code':0},'cleanup':{'status':'clean','residue':False}}
+        ci={'version':'tb05-actions-report-v1','task_id':123,'binding':binding,'execution':{'status':'succeeded','exit_code':0},'cleanup':{'status':'clean','residue':False}}
         secret={'version':'d08-secret-report-v1','binding_digest':D,'profile_digest':D,'snapshot_digest':D,'findings':[],'status':'succeeded',
                 'created_at':datetime.fromtimestamp(self.clock,timezone.utc).isoformat(),'expires_at':datetime.fromtimestamp(self.clock+86400,timezone.utc).isoformat()}
         secret['result_digest']=native_digest(secret)
         result=from_b05_d08(task,receipt,ci,secret,self.clock)
         self.assertEqual((result['coverage'],result['verdict']),('partial','unknown'))
+        ci['task_id']=456
+        self.rejected('BINDING_MISMATCH',from_b05_d08,task,receipt,ci,secret,self.clock)
+        ci['task_id']=123
         ci['binding']['head_sha']=C
         self.rejected('BINDING_MISMATCH',from_b05_d08,task,receipt,ci,secret,self.clock)
 

@@ -11,7 +11,10 @@ def native_digest(value):
 
 def from_b05_d08(task,receipt,ci,secret,stamp):
     require(type(ci) is dict and ci.get('version')=='tb05-actions-report-v1','INVALID_REPORT',422)
+    require(receipt==task.runtime and receipt.get('binding_digest')==sha(task.binding),'BINDING_MISMATCH',409)
+    require(type(ci.get('task_id')) is int and ci['task_id']>0 and receipt['job_id']=='actions-'+str(ci['task_id']),'BINDING_MISMATCH',409)
     binding=ci.get('binding')
+    require(task.plan.get('b05_binding_digest') is not None and native_digest(binding)==task.plan['b05_binding_digest'],'BINDING_MISMATCH',409)
     require(type(binding) is dict and binding.get('repository',{}).get('id')==task.repository_id
             and binding.get('head_sha')==task.binding['head_sha'] and binding.get('fork') is False
             and binding.get('workflow_sha256')==task.plan['workflow_digest']

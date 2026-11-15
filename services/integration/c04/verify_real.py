@@ -148,6 +148,8 @@ def verify():
         registered=api.call('POST','/user/applications/oauth2',{'name':'C03 disposable','redirect_uris':[callback],'confidential_client':True},token=tokens['c03-owner'])
         password=(folder/'secrets/integration_db_password').read_text().strip()
         head=api.call('GET','/repos/c03-owner/c03-private/branches/main',token=tokens['c03-owner'])['commit']['id']
+        commit_shape=api.call('GET','/repos/c03-owner/c03-private/git/commits/'+head,token=tokens['c03-owner'])
+        report['gitea_shapes']={'commit_keys':sorted(commit_shape),'tree_type':type(commit_shape.get('tree')).__name__,'tree_keys':sorted(commit_shape['tree']) if isinstance(commit_shape.get('tree'),dict) else [],'owner_keys':sorted(repo.get('owner',{}))}
         payload=b'C04 reviewed fixed input; no repository code execution.\n'
         input_file=folder/'approved-input.bin';input_file.write_bytes(payload);input_file.chmod(0o600)
         certs=certificates(folder/'worker-tls')
