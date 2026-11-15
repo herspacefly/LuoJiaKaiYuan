@@ -31,7 +31,7 @@
     "docs": "changed-and-verified",
     "rules": "verified-current; root AGENTS authoritative; no duplicate overrides or global rule changes; task authorization overrides former merge restriction only here",
     "memory": "out-of-scope; generated-read-only; no correction input written",
-    "workspace": "changed-and-verified; only authorized obsolete objects removed; concurrent C03 worktree untouched"
+    "workspace": "changed-and-verified; B05 targets absent; final clean checkout and current refs in workspace-final.json; C03 cleaned by its own session"
   },
   "md_inventory_count": 165,
   "merge": {
@@ -95,5 +95,6 @@
     "commit": "99be61d609424a912bdae9eeb6ac321f95344c2b",
     "scope": "C03 merged by its own session, preserved via fast-forward; B05 runtime files unchanged",
     "completed_handoffs_at_snapshot": 19
-  }
+  },
+  "final_workspace_snapshot": "workspace-final.json"
 }

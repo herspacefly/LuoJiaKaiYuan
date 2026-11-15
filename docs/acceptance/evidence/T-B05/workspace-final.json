@@ -1,0 +1,25 @@
+{
+  "recorded_at_utc": "2026-11-15T03:34:13.562225+00:00",
+  "observation_head": "be5ca0e16b272fdfae91547c88dd2974cd2bd7e4",
+  "record_role": "Post-cleanup snapshot taken with clean checkout before adding this receipt; later record commits do not change runtime source.",
+  "checkout_clean_at_observation": true,
+  "branch": "ZhiXieYunShu(Zhang)",
+  "local_refs": [
+    "refs/heads/ZhiXieYunShu(Zhang) be5ca0e16b272fdfae91547c88dd2974cd2bd7e4",
+    "refs/remotes/origin/HEAD be5ca0e16b272fdfae91547c88dd2974cd2bd7e4",
+    "refs/remotes/origin/MVP dcd1dfd4149e0b6bdb3d73ba768dc82d382a0831",
+    "refs/remotes/origin/ZhiXieYunShu(Zhang) be5ca0e16b272fdfae91547c88dd2974cd2bd7e4"
+  ],
+  "remote_heads": [
+    "dcd1dfd4149e0b6bdb3d73ba768dc82d382a0831\trefs/heads/MVP",
+    "be5ca0e16b272fdfae91547c88dd2974cd2bd7e4\trefs/heads/ZhiXieYunShu(Zhang)"
+  ],
+  "worktrees": [
+    "worktree /home/zhang/hermes-workspace/Luojia_open_source",
+    "HEAD be5ca0e16b272fdfae91547c88dd2974cd2bd7e4",
+    "branch refs/heads/ZhiXieYunShu(Zhang)"
+  ],
+  "stale_worktree_registrations": "",
+  "runtime_source_files_match_reviewed_suite": true,
+  "other_C03_cleanup": "Other session completed its own branch/worktree cleanup after our scoped preservation; no C03 deletion was issued by B05."
+}

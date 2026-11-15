@@ -5,6 +5,7 @@
 - [真实原始结果](real-results.json)：Gitea 28.3.0、官方 Runner 6.0.0，6个独立容器环境、2项真实领取后/执行前拒绝，原生日志与精确 SHA 绑定。
 - [现场事后核对](server-after.json)与[源码/平台身份比较](provenance.json)：13个运行文件摘要匹配源码提交，专用容器/卷和临时 Gitea 容器均零，专用单元 active，原平台三个容器 ID 与 B04 原记录一致且 healthy。
 - [204 项本地单元/协议替身输出](unit-tests.txt)、[验证汇总](verification.json)、[非作者技术复核](review.md)、[失败与修复](incident.md)。历史 JSON 在 history/，第07轮 PASS 因源码早于最终故障收尾修复，只作对照。
+- [最终工作区快照](workspace-final.json)记录本任务清理后默认分支与远端状态；并行C03随后由其会话自行清理，本任务未删除其工作区。
 - 2026-11-15已完成[Git清理](cleanup-git.json)、[本地清理](cleanup-local.json)及[服务器清理/事后健康](cleanup-server.json)；现役控制器依赖保留，测试私有工作区已移除。本地测试venv可按手册重新创建。
 - [结项与清理凭证](closeout.json)、[精确清理计划](cleanup-plan.json)与[任务历史归档](task-history.bundle)保留集成/可恢复性证据；归档可用 `git bundle verify` 核对。
 - 操作、安装锁和接口见 [B05 手册](../../../../infra/runner/actions.md)；[三份交接](../../../planning/ai-handoffs/T-B05/handoff.json)给出依赖、就绪层级及后续对接。
