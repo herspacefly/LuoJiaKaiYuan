@@ -10,6 +10,7 @@ Type=notify
 RuntimeDirectory=luojia-b04
 RuntimeDirectoryMode=0700
 RuntimeDirectoryPreserve=yes
+ExecStartPre=/home/herspacefly/luojia-venv/bin/python /opt/luojia/b04-demo/infra/runner/runtime_network.py ensure --receipt /var/lib/luojia-b04-network/bridge.json
 ExecStart=/usr/bin/dockerd --config-file=/opt/luojia/b04-demo/infra/runner/runtime/daemon.json --containerd-plugins-namespace=luojia-b04-plugins
 ExecReload=/bin/kill -s HUP $MAINPID
 Slice=luojia-b04.slice

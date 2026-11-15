@@ -5,11 +5,16 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import time
 
-FILES = ('admission.py', 'lifecycle.py', 'manage.py', 'probe.py', 'restart_probe.py',
-         'isolation-policy.json', 'admission-policy.json', 'Dockerfile.probe', 'base-image.lock.json',
+CORE_FILES = ('admission.py', 'lifecycle.py', 'manage.py', 'probe.py', 'restart_probe.py',
+         'isolation-policy.json', 'admission-policy.json', 'Dockerfile.probe', 'base-image.lock.json')
+B04_FILES = CORE_FILES + ('demo.py', 'setup_runtime.py', 'runtime_network.py', 'runtime/daemon.json',
+    'runtime/luojia-b04-docker.service', 'runtime/containerd.toml', 'runtime/luojia-b04-containerd.service',
+    'runtime/luojia-b04-recover.service', 'runtime/luojia-b04.slice', r'runtime/var-lib-luojia\x2db04.mount')
+B05_FILES = CORE_FILES + (
          'actions_demo.py', 'actions_suite.py', 'actions_policy.py', 'actions_rpc.py', 'actions_samples.py',
          'Dockerfile.actions-sample', 'requirements-actions.lock', 'controller-dependency.lock.json', 'actions_install.py')
 
@@ -27,14 +32,14 @@ def collect():
         raise RuntimeError('designated demo server required')
     hashes = {}
     roots = {}
-    for deployment in ('b04-demo', 'b05-demo'):
+    for deployment, files in (('b04-demo', B04_FILES), ('b05-demo', B05_FILES)):
         source = (Path('/opt/luojia/d04-review-20261115/b05')
-                  if deployment == 'b05-demo' and Path('/opt/luojia/d04-review-20261115/b05').is_dir()
+                  if deployment == 'b05-demo'
                   else Path('/opt/luojia', deployment))
         root = source / 'infra/runner'
         roots[deployment] = str(root)
         hashes[deployment] = {name: hashlib.sha256((root/name).read_bytes()).hexdigest()
-                              for name in FILES if (root/name).is_file()}
+                              for name in files}
     info = {}
     for name, socket in [('platform', 'unix:///var/run/docker.sock'), ('execution', 'unix:///run/luojia-b04/docker.sock')]:
         value = json.loads(command(['docker', '--host', socket, 'info', '--format', '{{json .}}']))
@@ -48,9 +53,12 @@ def collect():
     units = command(['systemctl', 'show', 'luojia-b04.slice', '--property=MemoryMax', '--property=MemoryLimit', '--property=CPUQuotaPerSecUSec',
                      '--property=TasksMax'])
     actual = {}
+    group = command(['systemctl', 'show', 'luojia-b04.slice', '--property=ControlGroup', '--value'])
+    if not re.fullmatch(r'/(?:[A-Za-z0-9_.-]+/)*luojia-b04\.slice', group):
+        raise RuntimeError('unexpected execution slice control group')
     for controller, filename in (('memory', 'memory.limit_in_bytes'), ('cpu', 'cpu.cfs_quota_us'),
                                   ('cpu', 'cpu.cfs_period_us'), ('pids', 'pids.max')):
-        path = Path('/sys/fs/cgroup', controller, 'luojia-b04.slice', filename)
+        path = Path('/sys/fs/cgroup', controller, group.lstrip('/'), filename)
         if path.is_file():
             actual[controller + '/' + filename] = path.read_text().strip()
     meminfo = dict((line.split(':')[0], int(line.split()[1])) for line in Path('/proc/meminfo').read_text().splitlines())
@@ -60,6 +68,7 @@ def collect():
             'observed_at_utc':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),
             'runtime':info, 'source_sha256':hashes, 'source_roots': roots, 'execution_slice':units.splitlines(),
             'execution_slice_cgroup': actual,
+            'execution_slice_control_group': group,
             'memory_available_bytes':meminfo['MemAvailable']*1024,
             'execution_disk':{'total_bytes':disk.f_blocks*disk.f_frsize,'available_bytes':disk.f_bavail*disk.f_frsize},
             'runtime_remaining':remaining,

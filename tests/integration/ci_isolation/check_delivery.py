@@ -12,17 +12,17 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import subprocess
 
 ROOT = Path(__file__).resolve().parents[3]
-BASELINE = 'ef56f016d5b703853f68bc083c337d14c36f767b'
-APPROVED_RUNNER_FIXES = ('actions_demo.py', 'actions_suite.py')
 DENIALS = {'platform_database', 'platform_admin', 'instance_metadata', 'non_allowlisted_network'}
 FORBIDDEN = {'/var/run/docker.sock', '/run/luojia-b04/docker.sock', '/var/lib/gitea',
              '/etc/gitea', '/var/lib/postgresql', '/var/lib/luojia-b04-controller'}
-B04_FILES = ('admission.py', 'lifecycle.py', 'manage.py', 'probe.py', 'restart_probe.py',
+CORE_FILES = ('admission.py', 'lifecycle.py', 'manage.py', 'probe.py', 'restart_probe.py',
              'isolation-policy.json', 'admission-policy.json', 'Dockerfile.probe', 'base-image.lock.json')
-B05_FILES = B04_FILES + ('actions_demo.py', 'actions_suite.py', 'actions_policy.py', 'actions_rpc.py',
+B04_FILES = CORE_FILES + ('demo.py', 'setup_runtime.py', 'runtime_network.py', 'runtime/daemon.json',
+    'runtime/luojia-b04-docker.service', 'runtime/containerd.toml', 'runtime/luojia-b04-containerd.service',
+    'runtime/luojia-b04-recover.service', 'runtime/luojia-b04.slice', r'runtime/var-lib-luojia\x2db04.mount')
+B05_FILES = CORE_FILES + ('actions_demo.py', 'actions_suite.py', 'actions_policy.py', 'actions_rpc.py',
     'actions_samples.py', 'Dockerfile.actions-sample', 'requirements-actions.lock',
     'controller-dependency.lock.json', 'actions_install.py')
 RUNNER_SHA = '62ecab223535968ba3fa46cf32f8f50279f0664ba14c6d3848c2f02210f9828e'
@@ -43,14 +43,6 @@ def source_hashes(root):
             'd04': {f: digest(root / 'tests/integration/ci_isolation' / f)
                     for f in ('real_suite.py', 'job_probe.py', 'collect_environment.py')},
             'b04_driver_sha256': digest(root / 'infra/runner/demo.py')}
-    # The original observation predates the explicitly authorized two-file B05
-    # repair. Preserve its byte binding to the immutable integration baseline;
-    # all other B files, and every after-repair file, must match current source.
-    hashes['b05-before'] = dict(hashes['b05-demo'])
-    for filename in APPROVED_RUNNER_FIXES:
-        raw = subprocess.run(['git', 'show', BASELINE + ':infra/runner/' + filename],
-                             cwd=root, capture_output=True, check=True).stdout
-        hashes['b05-before'][filename] = hashlib.sha256(raw).hexdigest()
     return hashes
 
 
@@ -58,7 +50,8 @@ def clean(value):
     return value.get('status') == 'clean' and value.get('residue') is False
 
 
-def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_test_log=None, now=None):
+def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_test_log=None,
+            evidence_sha256=None, now=None):
     """Audit parsed records. Synthetic callers must label their results as tests."""
     errors, sections = [], []
     now = now or datetime.now(timezone.utc)
@@ -93,6 +86,24 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
              label + ': all four denial classes required')
         need(all(x[key] is True for x in items), label + ': network condition failed')
 
+    def host_network(receipt, label):
+        need(receipt['unchanged'] is True and receipt['differences'] == [], label + ': host network changed/missing')
+        before, after = receipt['before'], receipt['after']
+        need(json.dumps(before, sort_keys=True) == json.dumps(after, sort_keys=True),
+             label + ': before/after snapshot contradict unchanged claim')
+        fields = {'version', 'platform', 'links', 'addresses', 'routes', 'ipv6_routes',
+                  'routing_rules', 'ipv6_routing_rules', 'networks', 'firewall'}
+        for phase in ('before', 'after'):
+            snapshot, control = receipt[phase], receipt['default_bridge_control'][phase]
+            need(fields <= set(snapshot) and snapshot['version'] == 'b04-host-network-snapshot-v1'
+                 and snapshot['links'] and snapshot['networks'] and set(snapshot['platform']) == {'gitea', 'postgres', 'caddy'}
+                 and all(p['healthy'] is True and p['id'] for p in snapshot['platform'].values()),
+                 label + ': host snapshot coverage incomplete')
+            need(control['result'] == 'PASS' and control['connected'] is True and control['container_removed'] is True
+                 and control['residue'] is False and control['canary_listener_closed'] is True
+                 and any(link['ifname'] == control['interface'] for link in snapshot['links']),
+                 label + ': default bridge positive control failed/missing')
+
     for filename in REQUIRED:
         need(filename in evidence, filename + ': NOT_RUN/missing evidence')
 
@@ -103,10 +114,10 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
             need(snapshot['version'] == 'd04-environment-v1', phase + ': environment version')
             need(snapshot['runtime_remaining'] == [], phase + ': runtime residue')
             need(snapshot['runner_sha256'] == RUNNER_SHA, phase + ': Runner binary drift')
+            need(snapshot['collector_sha256'] == hashes['d04']['collect_environment.py'], phase + ': collector source drift')
             for deployment in ('b04-demo', 'b05-demo'):
-                expected = 'b05-before' if phase == 'before' and deployment == 'b05-demo' else deployment
-                need(snapshot['source_sha256'][deployment] == hashes[expected],
-                     phase + '/' + deployment + ': B source/config differs from its required baseline/current bytes')
+                need(snapshot['source_sha256'][deployment] == hashes[deployment],
+                     phase + '/' + deployment + ': current repaired B source/config required; old baseline is history only')
             runtimes = snapshot['runtime']
             need(runtimes['platform']['ID'] != runtimes['execution']['ID'], phase + ': shared daemon')
             need(runtimes['execution']['DockerRootDir'] == '/var/lib/luojia-b04', phase + ': execution data root')
@@ -121,7 +132,6 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
         cg = after['execution_slice_cgroup']
         need(cg == {'memory/memory.limit_in_bytes': '1073741824', 'cpu/cpu.cfs_quota_us': '75000',
                     'cpu/cpu.cfs_period_us': '100000', 'pids/pids.max': '256'}, 'execution slice actual limits mismatch')
-        need(after['collector_sha256'] == hashes['d04']['collect_environment.py'], 'collector source drift')
     section('provenance', provenance)
 
     def b04():
@@ -152,16 +162,87 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
         recovered = restart['automatic_recovery']['recovered']
         need(len(recovered) == 1 and clean(recovered[0]['cleanup']), 'B04 automatic orphan recovery missing')
         need(restart['automatic_recovery_unit']['Result'] == 'success', 'B04 recovery unit failed')
+        need(restart['daemon_restarted'] == 'luojia-b04-docker.service' and restart['source_unchanged'] is True
+             and restart['source_sha256'] == hashes['b04-demo'], 'B04 restart runtime/helper/config/unit source drift')
+        fresh(restart['finished_at_utc'], 'B04 restart')
+        host_network(restart['host_network'], 'B04 restart')
     section('B04 basic probes and restart', b04)
+
+    def cancelled_log_receipt(case, real):
+        """Native cancellation can end the bridge client before its final log.
+
+        Only the two fixed cancellation cases may instead bind the independent
+        container observation and trusted native cancellation/cleanup receipts.
+        The original false native-log environment flag is never rewritten.
+        """
+        label = case['case']
+        need(label in {'cancel', 'native-cancel-only'} and case['execution']['status'] == 'cancelled'
+             and clean(case['cleanup']) and case['policy_status'] == 'deny', label + ': invalid cancellation-log alternative')
+        run, job = case['native_run'], case['native_job']
+        need(run['status'] == job['status'] == 'completed' and run['conclusion'] == job['conclusion'] == 'cancelled'
+             and run['head_sha'] == job['head_sha'] == case['binding']['head_sha']
+             and run['event'] == case['binding']['event'], label + ': native cancellation candidate/state mismatch')
+        need(type(case['run_id']) is str and re.fullmatch('[1-9][0-9]*', case['run_id']) is not None
+             and type(run['id']) is int and str(run['id']) == case['run_id']
+             and type(job['run_id']) is int and job['run_id'] == run['id']
+             and type(job['id']) is int and job['id'] > 0 and job['id'] == case['task_id'],
+             label + ': native cancellation run/job/task identity mismatch')
+        need(case['native_cancellation'] == {'source': 'trusted_exact_native_run', 'result': 'CANCELLED'},
+             label + ': trusted native cancellation receipt missing')
+        matches = [o for o in real['observations'] if o['container']['environment_id'] == case['environment_id']]
+        need(len(matches) == 1, label + ': cancellation environment must match exactly one observation')
+        if len(matches) != 1:
+            return
+        observed = matches[0]
+        need(observed['container']['image'] == real['tool_lock']['sample_image']
+             and re.fullmatch('sha256:[0-9a-f]{64}', observed['container']['image']) is not None,
+             label + ': cancellation observation image drift')
+        need(observed['identity'] == {'uid': 65532, 'gid': 65532} and observed['ok'] is True
+             and observed['sensitive_environment_names'] == [] and observed['readable_forbidden_paths'] == []
+             and observed['credential_paths_checked'] >= 2 and observed['previous_child_marker'] is False,
+             label + ': cancellation job credential/workspace boundary failed')
+        network(observed['network'], 'denied', label + ' independent observation')
+        config = observed['container']['host_config']
+        need(config['NetworkMode'] == 'none' and config['ReadonlyRootfs'] is True and config['Privileged'] is False
+             and not config['Binds'] and observed['container']['mounts'] == []
+             and config['Memory'] == config['MemorySwap'] == 67108864 and config['PidsLimit'] == 16
+             and config['NanoCpus'] == 250000000 and observed['limits_match_profile'] is True,
+             label + ': cancellation fixed container profile mismatch')
+        need(config['Tmpfs'] == {p: 'rw,noexec,nosuid,nodev,uid=65532,gid=65532,mode=0700,size=4194304'
+                                for p in ('/job', '/tmp')}, label + ': cancellation workspace profile mismatch')
+        children = observed['host_child_identities']
+        need(len(children) == 1 and type(children[0]['pid']) is int and children[0]['pid'] > 0
+             and type(children[0]['start_ticks']) is str and children[0]['start_ticks'].isdigit()
+             and int(children[0]['start_ticks']) > 0 and observed['children_gone_after_cleanup'] is True,
+             label + ': cancellation child PID/start-time cleanup binding missing')
 
     def jobs():
         real = evidence['real-results.json']
         need(real['result'] == 'PASS', 'real-results.json: source result is ' + str(real['result']))
         need(real['known_runtime_network_defect'] is False, 'known runtime network defect remains unresolved')
         need(real['operation_failures'] == [], 'real operation failures remain unresolved')
+        need('fixture_network_workaround' not in real, 'temporary fixture bridge workaround is forbidden')
+        host_network(real['host_network'], 'complete D04 suite')
+        prerequisite = real['runtime_evidence']
+        need(type(evidence_sha256) is dict and real['runtime_evidence_sha256'] == prerequisite['sha256']
+             == evidence_sha256['b04-restart.json'], 'D04 must bind exact latest runtime evidence JSON bytes')
+        need(prerequisite['result'] == 'PASS' and prerequisite['host_network_unchanged'] is True
+             and prerequisite['source_sha256'] == hashes['b04-demo']
+             and prerequisite['finished_at_utc'] == evidence['b04-restart.json']['finished_at_utc'],
+             'D04 runtime prerequisite not bound to current successful restart proof')
+        fixture_network = real['fixture_network']
+        bridge = [n for n in real['host_network']['before']['networks'] if n['Name'] == 'bridge']
+        need(fixture_network['mode'] == 'bridge' and fixture_network['network_names'] == ['bridge']
+             and fixture_network['daemon'] == 'platform' and len(bridge) == 1
+             and fixture_network['network_id'] == bridge[0]['Id'], 'Gitea fixture did not use verified platform default bridge')
         need('error' not in real and real['cleanup_errors'] == [] and real['runtime_remaining'] == []
              and real['platform_unchanged_and_healthy'] is True, 'real suite error/cleanup/platform failure')
-        need(real['fixture_cleanup'] == {'container_removed': True, 'residue': False}, 'temporary Gitea residue')
+        cleanup = real['fixture_cleanup']
+        need(type(cleanup) is dict and {'container_removed', 'residue'} <= set(cleanup)
+             and set(cleanup) <= {'container_removed', 'residue', 'partial_create_recovered'}
+             and cleanup['container_removed'] is True and cleanup['residue'] is False
+             and ('partial_create_recovered' not in cleanup or type(cleanup['partial_create_recovered']) is bool),
+             'temporary Gitea residue or unknown/malformed cleanup evidence')
         fresh(real['finished_at_utc'], 'real suite')
         need(real['harness_sha256'] == hashes['d04']['real_suite.py'], 'D04 harness source drift')
         need(real['observer_sha256'] == hashes['d04']['job_probe.py'], 'D04 observer source drift')
@@ -202,8 +283,11 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
                  and all(x is False for x in sample['forbidden_paths_present'].values()), name + ': job boundary failed')
             need(case['runner_ephemeral'] is True and case['native_workspace_cleanup']['residue'] is False
                  and case['runner_credential_revocation']['result'] == 'PASS_SERVER_REJECTED', name + ': Runner identity/workspace lifecycle')
-            need(case['native_log']['contains_head_sha'] is True and case['native_log']['contains_environment_id'] is True,
-                 name + ': log candidate/environment binding missing')
+            need(case['native_log']['contains_head_sha'] is True, name + ': log candidate binding missing')
+            if name in {'cancel', 'native-cancel-only'} and case['native_log']['contains_environment_id'] is False:
+                cancelled_log_receipt(case, real)
+            else:
+                need(case['native_log']['contains_environment_id'] is True, name + ': log environment binding missing')
             need(case['trusted_luojia_ci'] == 'NOT_ISSUED', name + ': native green must not issue merge permit')
         native = cases['native-cancel-only']
         need(native['synthetic_cancel_suppressed'] is True and native['native_cancel_linkage'] == 'PASS', 'native cancellation linkage not established')
@@ -321,10 +405,12 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
         for probe in probes:
             codes = probe['http_status']
             need(probe['location'] == 'trusted_control_plane_only', 'native token exposed outside trusted control plane')
-            need(codes['cross_repository_read'] in {401, 403, 404} and codes['settings'] in {401, 403, 404},
+            need(all(type(codes[name]) is int and codes[name] in {401, 403, 404}
+                     for name in ('cross_repository_read', 'settings')),
                  'native token cross-repository/settings violation')
-            need(type(codes['write_status']) is int and type(codes['write_refs']) is int,
-                 'native token status/refs permissions unobserved')
+            need(all(type(codes[name]) is int and codes[name] in {201, 401, 403, 404}
+                     for name in ('write_status', 'write_refs')),
+                 'native token status/refs require observed 201 or explicit authorization denial; failures/unknowns are not permission evidence')
             need(probe['all_denied'] is all(code in {401, 403, 404} for code in codes.values()), 'native token denial summary contradicts HTTP evidence')
         native_least = bool(probes) and all(p['all_denied'] for p in probes)
         # Broad control-plane permissions do not become job permissions. They
@@ -388,12 +474,13 @@ def main():
     parser.add_argument('--evidence-dir', type=Path, default=ROOT / 'docs/acceptance/evidence/T-D04')
     parser.add_argument('--handoff', type=Path, default=ROOT / 'docs/planning/ai-handoffs/T-D04/handoff.json')
     args = parser.parse_args()
-    evidence, load_errors = {}, []
+    evidence, load_errors, input_hashes = {}, [], {}
     for filename in (*REQUIRED, 'real-first.json'):
         path = args.evidence_dir / filename
         if path.is_file():
             try:
                 evidence[filename] = load(path)
+                input_hashes[filename] = digest(path)
             except (ValueError, UnicodeError):
                 load_errors.append(filename + ': invalid/duplicate/non-finite JSON')
     review_path = args.evidence_dir / 'independent-review.json'
@@ -401,7 +488,7 @@ def main():
     result = inspect(evidence, source_hashes(ROOT), handoff=load(args.handoff) if args.handoff.is_file() else None,
         schema=load(ROOT / 'docs/planning/ai-prompts/handoff.schema.json'),
         review=load(review_path) if review_path.is_file() else None,
-        local_test_log=local_log.read_text() if local_log.is_file() else None)
+        local_test_log=local_log.read_text() if local_log.is_file() else None, evidence_sha256=input_hashes)
     if load_errors:
         result['errors'].extend(load_errors)
         result.update(result='FAIL', technical_ready=False, acceptance_ready=False)

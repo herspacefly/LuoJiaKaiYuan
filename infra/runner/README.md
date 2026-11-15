@@ -11,7 +11,7 @@ PR #18 保留原独立节点历史证据；新版证据放在 [shared-demo](../.
 | 对象 | 本轮限制 |
 | --- | --- |
 | 平台 | 原 B02 锁定镜像及关闭入口配置；原 Docker daemon；HTTPS 仅 `127.0.0.1:8443`，DB 不发布；Actions/仓库写入口保持关闭 |
-| 专用执行运行时 | `unix:///run/luojia-b04/docker.sock`，root 专用目录；数据根 `/var/lib/luojia-b04`；独立 containerd/exec-root，无桥接、iptables 或转发修改 |
+| 专用执行运行时 | `unix:///run/luojia-b04/docker.sock`，root 专用目录；数据根 `/var/lib/luojia-b04`；独立 containerd/exec-root；专属预建桥 `lj-b04-ci`，无 job 端点；不修改 iptables 或开启转发 |
 | 总预算 | 执行池 1 GiB、0.75 CPU、256 tasks；2 GiB ext4 loop 文件系统限制全部镜像/日志/可写层；单作业并发 1；平台另有 1.5 GiB/1 CPU 资源池 |
 | job | 每次随机环境 ID、新容器与匿名 tmpfs；UID/GID 65532；只读根、cap-drop ALL、NNP、默认 seccomp；无宿主挂载/socket/平台凭据；网络为 `none` |
 | 作业空间 | `/job`、`/tmp` 均有容量上限、noexec/nosuid/nodev；CPU/内存/PID/文件描述符/时长分别有界；日志轮换至单份 256 KiB |
@@ -26,7 +26,8 @@ PR #18 保留原独立节点历史证据；新版证据放在 [shared-demo](../.
 
 - `lifecycle.py`：创建→就绪核验→启动→完成/取消/超时→日志→销毁→残留检查；独立持久 journal/audit 和运行时全局锁。
 - `demo.py`：锁定基础镜像导入、离线固定镜像构建、外置准入、共机固定探针 suite。
-- `restart_probe.py`：只杀本任务控制器子进程并重启专用执行 daemon，核验自动回收和平台健康；不重启宿主或平台。
+- `restart_probe.py`：只杀本任务控制器子进程并重启专用执行 daemon；比较宿主接口、地址、全表 IPv4/IPv6 路由和策略规则、平台网络、原容器及可用防火墙导出，运行默认 bridge 正控；不重启宿主或平台。
+- `runtime_network.py`：维护精确归属的预建私有桥及 root 私有回执；启动前检查、冲突/漂移拒绝及精确回滚。修复背景、地址影响和维护步骤见 [运行时网络维护](runtime-network.md)。
 - `runtime/`、`setup_runtime.py`：专用 Docker/containerd 进程、独立 containerd socket/namespace、资源 slice、有界文件系统和自动回收服务。挂载前拒绝非空目录，核对 ext4/loop backing file/安全选项，不遮蔽其他数据。
 - `deploy_platform.py`：复用原 `infra/platform/` 已合并文件，在 `/opt/luojia/b04-platform` 初始化独立演示凭据和预算 override；不修改原模块。UID1000 只初始化私有文件，不获 Docker socket 权限。
 - `Dockerfile.probe`、`base-image.lock.json`、`isolation-policy.json`：固定源码/官方基础镜像摘要/资源不变量。

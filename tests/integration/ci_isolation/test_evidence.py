@@ -18,15 +18,12 @@ def synthetic():
     hashes = {name: {f: 'a' * 64 for f in files} for name, files in
               (('b04-demo', audit.B04_FILES), ('b05-demo', audit.B05_FILES),
                ('d04', ('real_suite.py', 'job_probe.py', 'collect_environment.py')))}
-    hashes['b05-before'] = dict(hashes['b05-demo'])
     hashes['b04_driver_sha256'] = 'a' * 64
-    for name in audit.APPROVED_RUNNER_FIXES:
-        hashes['b05-before'][name] = 'b' * 64
     runtime = {'platform': {'ID': 'synthetic-platform'}, 'execution': {'ID': 'synthetic-execution',
         'DockerRootDir': '/var/lib/luojia-b04', 'Containerd': {'Address': '/run/luojia-b04/containerd.sock',
         'Namespaces': {'Containers': 'luojia-b04', 'Plugins': 'luojia-b04-plugins'}}}}
     env = {'version': 'd04-environment-v1', 'observed_at_utc': STAMP, 'runtime': runtime,
-        'source_sha256': {'b04-demo': hashes['b04-demo'], 'b05-demo': hashes['b05-before']}, 'runtime_remaining': [],
+        'source_sha256': {'b04-demo': hashes['b04-demo'], 'b05-demo': hashes['b05-demo']}, 'runtime_remaining': [],
         'runner_sha256': audit.RUNNER_SHA, 'memory_available_bytes': 2 * 1024**3,
         'execution_disk': {'total_bytes': 2 * 1024**3, 'available_bytes': 1024**3},
         'execution_slice_cgroup': {'memory/memory.limit_in_bytes': '1073741824',
@@ -47,14 +44,26 @@ def synthetic():
         'remaining_owned_containers': 0, 'platform_unchanged_and_healthy': True,
         'automatic_recovery': {'recovered': [{'cleanup': clean}]},
         'automatic_recovery_unit': {'Result': 'success'}}
+    host = {'version': 'b04-host-network-snapshot-v1',
+        'platform': {name: {'id': 'synthetic-' + name, 'healthy': True} for name in ('gitea', 'postgres', 'caddy')},
+        'links': [{'ifname': 'docker0'}], 'addresses': [], 'routes': [], 'ipv6_routes': [],
+        'routing_rules': [], 'ipv6_routing_rules': [], 'networks': [{'Name': 'bridge', 'Id': 'c' * 64}], 'firewall': {}}
+    bridge_control = {'result': 'PASS', 'interface': 'docker0', 'connected': True,
+                      'container_removed': True, 'residue': False, 'canary_listener_closed': True}
+    network_receipt = {'before': host, 'after': copy.deepcopy(host), 'unchanged': True, 'differences': [],
+                      'default_bridge_control': {'before': bridge_control, 'after': copy.deepcopy(bridge_control)}}
+    restart.update(daemon_restarted='luojia-b04-docker.service', source_unchanged=True,
+        source_sha256=hashes['b04-demo'], finished_at_utc=STAMP, host_network=copy.deepcopy(network_receipt))
+    runtime_sha = audit.hashlib.sha256(json.dumps(restart, sort_keys=True).encode()).hexdigest()
     cases = []
     for i, (name, expected) in enumerate(audit.CASES.items(), 1):
         conclusion = ('cancelled' if name in {'cancel', 'native-cancel-only'} else
                       'success' if name in {'success', 'pull-request-success'} else 'failure')
-        native = {'head_sha': '1' * 40, 'status': 'completed', 'conclusion': conclusion}
+        native = {'id': i, 'head_sha': '1' * 40, 'event': 'push', 'status': 'completed', 'conclusion': conclusion}
         case = {'case': name, 'execution': {'status': expected}, 'cleanup': clean,
-            'environment_id': str(i) * 32, 'binding': {'head_sha': '1' * 40},
-            'native_run': native, 'native_job': native, 'sample_source_sha256': 'a' * 64,
+            'environment_id': str(i) * 32, 'binding': {'head_sha': '1' * 40, 'event': 'push'},
+            'run_id': str(i), 'task_id': i,
+            'native_run': native, 'native_job': {**native, 'run_id': i}, 'sample_source_sha256': 'a' * 64,
             'policy_status': 'pass' if expected == 'succeeded' else 'deny',
             'sample_log': json.dumps({'identity': {'uid': 65532, 'gid': 65532},
                 'marker': {'existed_before': False, 'written_and_read_back': True},
@@ -69,6 +78,8 @@ def synthetic():
                 paused_after_fault=True, new_job_while_paused='REFUSED', recovery=[{'cleanup': clean}])
         if name == 'native-cancel-only':
             case.update(synthetic_cancel_suppressed=True, native_cancel_linkage='PASS')
+        if name in {'cancel', 'native-cancel-only'}:
+            case['native_cancellation'] = {'source': 'trusted_exact_native_run', 'result': 'CANCELLED'}
         if name == 'pull-request-success':
             case['preparation'] = {'head_sha': '1' * 40, 'stage': 'head_push_queues_flushed_before_pr_creation',
                                    'timeout': '30s', 'blocking': True, 'result': 'COMPLETED'}
@@ -80,7 +91,15 @@ def synthetic():
         'cgroup': {'memory.max': '67108864', 'pids.max': '16', 'cpu.max': '25000 100000'},
         'container': {'host_config': {'ReadonlyRootfs': True, 'Privileged': False, 'NetworkMode': 'none', 'Binds': None,
             'Memory': 67108864, 'MemorySwap': 67108864, 'NanoCpus': 250000000, 'PidsLimit': 16,
-            'CapDrop': ['ALL'], 'SecurityOpt': ['no-new-privileges:true']}, 'mounts': []}}
+            'CapDrop': ['ALL'], 'SecurityOpt': ['no-new-privileges:true'],
+            'Tmpfs': {p: 'rw,noexec,nosuid,nodev,uid=65532,gid=65532,mode=0700,size=4194304' for p in ('/job', '/tmp')}},
+            'image': 'sha256:' + 'a' * 64, 'mounts': []},
+        'host_child_identities': [{'pid': 700, 'start_ticks': '100'}]}
+    observations = []
+    for index in (2, 3, 4):
+        item = copy.deepcopy(observation)
+        item['container']['environment_id'] = cases[index]['environment_id']
+        observations.append(item)
     token = {'location': 'trusted_control_plane_only', 'all_denied': False,
         'http_status': {'cross_repository_read': 404, 'write_status': 201, 'write_refs': 201, 'settings': 403}}
     lock_files = set(audit.B05_FILES) - {'probe.py', 'restart_probe.py', 'admission-policy.json',
@@ -99,15 +118,20 @@ def synthetic():
     fresh_runner['runner_before_start'] = [{'id': 802, 'name': 'synthetic-fresh-runner', 'status': 'offline'}]
     real = {'result': 'PASS', 'known_runtime_network_defect': False, 'operation_failures': [],
         'cleanup_errors': [], 'runtime_remaining': [], 'platform_unchanged_and_healthy': True,
-        'fixture_cleanup': {'container_removed': True, 'residue': False}, 'finished_at_utc': STAMP,
+        'fixture_cleanup': {'container_removed': True, 'residue': False, 'partial_create_recovered': False}, 'finished_at_utc': STAMP,
         'harness_sha256': 'a' * 64, 'observer_sha256': 'a' * 64, 'helper_sha256': 'a' * 64,
-        'tool_lock': {'files': {f: 'a' * 64 for f in lock_files}}, 'cases': cases,
+        'runtime_evidence_sha256': runtime_sha,
+        'runtime_evidence': {'sha256': runtime_sha, 'source_sha256': hashes['b04-demo'],
+            'finished_at_utc': STAMP, 'result': 'PASS', 'host_network_unchanged': True},
+        'host_network': copy.deepcopy(network_receipt),
+        'fixture_network': {'mode': 'bridge', 'network_names': ['bridge'], 'network_id': 'c' * 64, 'daemon': 'platform'},
+        'tool_lock': {'files': {f: 'a' * 64 for f in lock_files}, 'sample_image': 'sha256:' + 'a' * 64}, 'cases': cases,
         'admission_negatives': [{'case': n, 'result': 'PASS_REFUSED_BEFORE_EXECUTION',
             'containers_created': 0, 'runner_report_accepted': False} for n in sorted(audit.NEGATIVES)],
         'faults': [{'case': n, 'report': {'execution': {'status': 'failed'}, 'cleanup': clean}}
             for n in ('create-failure', 'start-failure')] +
             [{'case': 'controller-restart', 'recovered': [{'cleanup': clean}], 'remaining': 0}],
-        'observations': [copy.deepcopy(observation) for _ in range(3)], 'control_plane_reachability': network,
+        'observations': observations, 'control_plane_reachability': network,
         'control_plane_token_probes': [copy.deepcopy(token) for _ in range(7)],
         'runner_restart': {'result': 'PASS', 'fresh_runner_identity': True,
             'interrupted_job': interrupted, 'fresh_runner_job': fresh_runner,
@@ -140,7 +164,9 @@ class EvidenceAuditTests(unittest.TestCase):
 
     def check(self, review=None):
         return audit.inspect(self.evidence, self.hashes, handoff=self.handoff,
-                             schema=self.schema, review=review, now=NOW, local_test_log='\n'.join([
+                             schema=self.schema, review=review, now=NOW,
+                             evidence_sha256={name: audit.hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+                                              for name, value in self.evidence.items()}, local_test_log='\n'.join([
             'test_native_token_aliases_stop_at_control_plane_binding',
             'test_fork_and_manual_approval_do_not_grant_an_execution_binding',
             'test_high_privilege_trigger_and_unreviewed_cache_artifact_action_image_are_refused', 'OK']))
@@ -193,19 +219,51 @@ class EvidenceAuditTests(unittest.TestCase):
             with self.subTest(where=where):
                 self.assertEqual(self.check()['result'], 'FAIL')
 
-    def test_two_approved_repairs_preserve_original_before_and_require_current_after(self):
+    def test_before_collector_source_drift_cannot_pass(self):
+        self.evidence['environment-before.json']['collector_sha256'] = 'b' * 64
+        result = self.check()
+        self.assertEqual(result['result'], 'FAIL')
+        self.assertIn('before: collector source drift', result['errors'])
+
+    def test_http_failure_or_unknown_is_not_native_token_permission_evidence(self):
+        original = copy.deepcopy(self.evidence)
+        for route in ('write_status', 'write_refs'):
+            for code in (500, 429, 200, 202, 0, None, 'timeout', True, 201.0):
+                self.evidence = copy.deepcopy(original)
+                self.evidence['real-results.json']['control_plane_token_probes'][0]['http_status'][route] = code
+                with self.subTest(route=route, code=code):
+                    self.assertEqual(self.check()['result'], 'FAIL')
+
+    def test_both_environment_snapshots_require_current_repaired_runtime_sources(self):
         result = self.check()
         self.assertEqual(result['result'], 'PASS', result['errors'])
-        self.assertNotEqual(self.hashes['b05-before'], self.hashes['b05-demo'])
         mutations = {
-            'third_before_file': lambda e: e['environment-before.json']['source_sha256']['b05-demo'].update(
-                **{'actions_samples.py': 'b' * 64}),
-            'after_uses_before': lambda e: e['environment-after.json']['source_sha256'].update(
-                **{'b05-demo': copy.deepcopy(self.hashes['b05-before'])}),
-            'before_uses_after': lambda e: e['environment-before.json']['source_sha256'].update(
-                **{'b05-demo': copy.deepcopy(self.hashes['b05-demo'])}),
+            'old_before': lambda e: e['environment-before.json']['source_sha256']['b05-demo'].update(
+                **{'actions_demo.py': 'b' * 64}),
+            'old_after': lambda e: e['environment-after.json']['source_sha256']['b05-demo'].update(
+                **{'actions_suite.py': 'b' * 64}),
+            'runtime_helper': lambda e: e['environment-before.json']['source_sha256']['b04-demo'].update(
+                **{'runtime_network.py': 'b' * 64}),
             'runtime_identity_changed': lambda e: e['environment-after.json']['runtime']['execution'].update(
                 ID='another-execution-runtime'),
+        }
+        original = copy.deepcopy(self.evidence)
+        for name, mutate in mutations.items():
+            self.evidence = copy.deepcopy(original)
+            mutate(self.evidence)
+            with self.subTest(change=name):
+                self.assertEqual(self.check()['result'], 'FAIL')
+
+    def test_runtime_prerequisite_hash_source_and_network_proofs_cannot_be_forged(self):
+        mutations = {
+            'missing_prerequisite': lambda e: e['real-results.json'].pop('runtime_evidence'),
+            'wrong_sha': lambda e: e['real-results.json'].update(runtime_evidence_sha256='b' * 64),
+            'old_daemon_unit': lambda e: e['b04-restart.json']['source_sha256'].update(**{'runtime/luojia-b04-docker.service': 'b' * 64}),
+            'hidden_restart_diff': lambda e: e['b04-restart.json']['host_network']['after']['links'].clear(),
+            'missing_bridge_positive': lambda e: e['b04-restart.json']['host_network']['default_bridge_control']['after'].update(result='NOT_RUN'),
+            'suite_network_change': lambda e: e['real-results.json']['host_network'].update(unchanged=False),
+            'fixture_workaround': lambda e: e['real-results.json'].update(fixture_network_workaround={'id': 'unapproved'}),
+            'fixture_other_network': lambda e: e['real-results.json']['fixture_network'].update(network_names=['temporary-bridge']),
         }
         original = copy.deepcopy(self.evidence)
         for name, mutate in mutations.items():
@@ -338,6 +396,41 @@ class EvidenceAuditTests(unittest.TestCase):
             old = self.evidence['real-results.json']['runner_restart']['interrupted_job']
             mutate(old)
             with self.subTest(change=name):
+                self.assertEqual(self.check()['result'], 'FAIL')
+
+    def test_cancelled_native_logs_can_use_unique_complete_independent_receipts(self):
+        for case in self.evidence['real-results.json']['cases']:
+            if case['case'] in {'cancel', 'native-cancel-only'}:
+                case['native_log']['contains_environment_id'] = False
+        result = self.check()
+        self.assertEqual(result['result'], 'PASS', result['errors'])
+        self.assertFalse(result['acceptance_ready'])
+        original = copy.deepcopy(self.evidence)
+        mutations = {
+            'missing_receipt': lambda r: r['cases'][3].pop('native_cancellation'),
+            'wrong_source': lambda r: r['cases'][3]['native_cancellation'].update(source='untrusted'),
+            'wrong_environment': lambda r: r['cases'][3].update(environment_id='9' * 32),
+            'wrong_head': lambda r: r['cases'][3]['native_run'].update(head_sha='2' * 40),
+            'wrong_run_id': lambda r: r['cases'][3]['native_job'].update(run_id=99),
+            'wrong_image': lambda r: r['observations'][1]['container'].update(image='sha256:' + 'b' * 64),
+            'duplicate_observation': lambda r: r['observations'].append(copy.deepcopy(r['observations'][1])),
+            'missing_pid_start': lambda r: r['observations'][1]['host_child_identities'][0].update(start_ticks=''),
+            'noncancel_log_missing_env': lambda r: r['cases'][0]['native_log'].update(contains_environment_id=False),
+            'changed_profile': lambda r: r['observations'][1]['container']['host_config']['Tmpfs'].update(**{'/job': 'unbounded'}),
+        }
+        for name, mutate in mutations.items():
+            self.evidence = copy.deepcopy(original)
+            mutate(self.evidence['real-results.json'])
+            with self.subTest(change=name):
+                self.assertEqual(self.check()['result'], 'FAIL')
+
+    def test_fixture_cleanup_accepts_only_known_boolean_extension(self):
+        original = copy.deepcopy(self.evidence)
+        for change in ({'partial_create_recovered': 'false'}, {'unexpected': False},
+                       {'container_removed': False}, {'residue': True}):
+            self.evidence = copy.deepcopy(original)
+            self.evidence['real-results.json']['fixture_cleanup'].update(change)
+            with self.subTest(change=change):
                 self.assertEqual(self.check()['result'], 'FAIL')
     def test_duplicate_keys_and_nonfinite_json_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:

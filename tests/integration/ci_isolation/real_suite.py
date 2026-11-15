@@ -9,16 +9,19 @@ import argparse
 import ast
 import base64
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
 import secrets
 import signal
 import subprocess
+import stat
 import sys
 import threading
 import time
 from types import SimpleNamespace
+from datetime import datetime, timezone
 import urllib.error
 import urllib.request
 
@@ -41,6 +44,73 @@ ACTIVE = {}
 OBSERVATIONS = []
 TOKEN_PROBES = []
 FAULTS = []
+B04_ROOT = Path('/opt/luojia/b04-demo/infra/runner')
+
+
+def load_runtime_guard(source_root=B04_ROOT):
+    spec = importlib.util.spec_from_file_location('d04_deployed_runtime_guard', source_root / 'restart_probe.py')
+    guard = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(guard)
+    return guard
+
+
+def validate_host_network(receipt, guard):
+    demo.require(type(receipt) is dict and receipt.get('unchanged') is True and receipt.get('differences') == [],
+                 'runtime host network missing or changed')
+    before, after = receipt['before'], receipt['after']
+    required = {'version', 'platform', 'links', 'addresses', 'routes', 'ipv6_routes',
+                'routing_rules', 'ipv6_routing_rules', 'networks', 'firewall'}
+    for snapshot in (before, after):
+        demo.require(type(snapshot) is dict and required <= set(snapshot)
+            and snapshot['version'] == 'b04-host-network-snapshot-v1' and snapshot['links'] and snapshot['networks']
+            and set(snapshot['platform']) == {'gitea', 'postgres', 'caddy'}
+            and all(x.get('healthy') is True and x.get('id') for x in snapshot['platform'].values()),
+            'runtime host network snapshot coverage incomplete')
+    demo.require(guard.network_diff(before, after) == [], 'runtime host network comparison contradicts unchanged claim')
+    controls = receipt['default_bridge_control']
+    for phase in ('before', 'after'):
+        control = controls[phase]
+        demo.require(control.get('result') == 'PASS' and control.get('connected') is True
+            and control.get('container_removed') is True and control.get('residue') is False
+            and control.get('canary_listener_closed') is True
+            and any(link.get('ifname') == control.get('interface') for link in receipt[phase]['links']),
+            'runtime platform default bridge positive control incomplete')
+
+
+def validate_runtime_evidence(path, *, source_root=B04_ROOT, guard=None, now=None):
+    """Accept only a current, root-controlled restart proof bound to live files."""
+    guard = load_runtime_guard(source_root) if guard is None else guard
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        metadata = os.fstat(fd)
+        demo.require(stat.S_ISREG(metadata.st_mode) and metadata.st_uid == os.geteuid()
+            and metadata.st_mode & 0o022 == 0 and metadata.st_nlink == 1 and metadata.st_size <= 8 * 1024**2,
+            'runtime evidence must be bounded owned regular nonwritable material')
+        raw = os.read(fd, 8 * 1024**2 + 1)
+    finally:
+        os.close(fd)
+    demo.require(len(raw) <= 8 * 1024**2, 'runtime evidence exceeds bound')
+    def unique(pairs):
+        value = {}
+        for key, item in pairs:
+            demo.require(key not in value, 'duplicate runtime evidence key')
+            value[key] = item
+        return value
+    report = json.loads(raw, object_pairs_hook=unique,
+                        parse_constant=lambda value: (_ for _ in ()).throw(ValueError('nonfinite runtime evidence')))
+    demo.require(type(report) is dict and report.get('ok') is True
+        and report.get('daemon_restarted') == 'luojia-b04-docker.service'
+        and report.get('source_unchanged') is True, 'successful dedicated runtime restart proof required')
+    sources = guard.deployed_source_sha256(source_root)
+    demo.require(report.get('source_sha256') == sources, 'runtime restart proof source/config/unit drift')
+    observed = datetime.fromisoformat(report['finished_at_utc'].replace('Z', '+00:00'))
+    age = ((now or datetime.now(timezone.utc)) - observed).total_seconds()
+    demo.require(0 <= age < 86400, 'runtime restart proof is future or stale')
+    demo.require(report.get('platform_unchanged_and_healthy') is True and report.get('remaining_owned_containers') == 0,
+                 'runtime restart proof health/cleanup failed')
+    validate_host_network(report['host_network'], guard)
+    return {'sha256': hashlib.sha256(raw).hexdigest(), 'source_sha256': sources,
+            'finished_at_utc': report['finished_at_utc'], 'result': 'PASS', 'host_network_unchanged': True}
 
 
 def status_request(fixture, token, method, path, body=None):
@@ -54,6 +124,18 @@ def status_request(fixture, token, method, path, body=None):
     except urllib.error.HTTPError as error:
         error.read(4096)
         return error.code
+
+
+def token_probe_complete(probe):
+    """An HTTP failure/unknown response cannot establish token permissions."""
+    denied = {401, 403, 404}
+    codes = probe.get('http_status')
+    return (probe.get('location') == 'trusted_control_plane_only' and type(codes) is dict
+            and set(codes) == {'cross_repository_read', 'write_status', 'write_refs', 'settings'}
+            and all(type(code) is int for code in codes.values())
+            and codes['cross_repository_read'] in denied and codes['settings'] in denied
+            and codes['write_status'] in denied | {201} and codes['write_refs'] in denied | {201}
+            and probe.get('all_denied') is all(code in denied for code in codes.values()))
 
 
 def probe_control_token(task):
@@ -439,44 +521,44 @@ def runner_restart_case(fixture, config, lock, local, runner):
         and native.get('status') == 'completed' and native.get('conclusion') in {'failure', 'cancelled'}) else 'FAIL'
     return result
 
-def suite(report_path):
+def suite(report_path, runtime_evidence):
     demo.require(os.geteuid() == 0 and HERE == Path('/opt/luojia/d04-review-20261115/tests/integration/ci_isolation'),
                  'designated reviewed D04 demo deployment required')
     root = HERE.parents[2]
     local = root / ('.local-run-' + secrets.token_hex(5))
     local.mkdir(mode=0o700)
-    _, before = b04.platform_snapshot()
+    before = None
+    guard = None
+    network_before = None
+    operations_ok = False
+    fixture_started = False
     fixture = b05.Fixture(local)
-    network_name = 'luojia-d04-fixture-' + secrets.token_hex(5)
-    network_id = None
     result = {'version': VERSION, 'result': 'FAIL', 'cases': [], 'observations': OBSERVATIONS,
               'control_plane_token_probes': TOKEN_PROBES, 'faults': FAULTS,
-              'known_runtime_network_defect': True, 'operation_failures': [],
+              'known_runtime_network_defect': None, 'operation_failures': [],
               'scope': 'single-host reviewed harmless samples; not a merge permit'}
     original_gate, original_controller = demo.TaskGate, b05.ActionsSampleController
-    original_command = demo.command
     try:
-        # The existing default docker0 is broken after B04 runtime restart.
-        # Use a task-owned network for this trusted temporary Gitea only; record
-        # that workaround separately. Every CI job still uses network=none.
-        network_id = original_command(b05.DOCKER + ['network', 'create',
-            '--label', 'org.luojia.task=T-D04', '--label', 'org.luojia.fixture=' + network_name,
-            network_name]).strip()
-        def fixture_command(argv, **kwargs):
-            if argv[:4] == b05.DOCKER + ['run']:
-                demo.require('--name' in argv and argv[argv.index('--name') + 1] == fixture.name,
-                             'only exact trusted fixture may use D04 network')
-                argv = argv[:4] + ['--network', network_id] + argv[4:]
-            return original_command(argv, **kwargs)
-        demo.command = fixture_command
-        result['fixture_network_workaround'] = {'id': network_id, 'name': network_name, 'internal': False,
-            'reason': 'platform docker0 missing after private runtime restart; unresolved B defect',
-            'job_network_unchanged': 'none'}
+        guard = load_runtime_guard()
+        result['runtime_evidence'] = validate_runtime_evidence(runtime_evidence, guard=guard)
+        result['runtime_evidence_sha256'] = result['runtime_evidence']['sha256']
+        bridge_before = guard.verify_default_bridge_control()
+        network_before = guard.collect_network_snapshot()
+        result['host_network'] = {'before': network_before, 'after': None, 'unchanged': False,
+            'differences': None, 'default_bridge_control': {'before': bridge_before, 'after': None}}
+        _, before = b04.platform_snapshot()
         config = b05.prepare_sample(local)
         runner = DEPLOY / '.local/gitea-runner-6.0.0'
         lock = b05.tool_lock(config, runner)
         result['tool_lock'] = lock
+        fixture_started = True
         fixture.start()
+        item = json.loads(demo.command(b05.DOCKER + ['inspect', fixture.container_id]))[0]
+        demo.require(set(item['NetworkSettings']['Networks']) == {'bridge'},
+                     'temporary Gitea must use the real platform default bridge')
+        result['fixture_network'] = {'mode': 'bridge', 'network_names': ['bridge'],
+            'network_id': item['NetworkSettings']['Networks']['bridge']['NetworkID'],
+            'container_id': fixture.container_id, 'daemon': 'platform'}
         ACTIVE['fixture'] = fixture
         # Private cross-repository canary has a distinct owner and no job ACL.
         fixture.cli(['admin', 'user', 'create', '--username', 'd04-outsider', '--email', 'd04@example.invalid',
@@ -531,46 +613,50 @@ def suite(report_path):
             except demo.Refused as exc:
                 result['operation_failures'].append({'case': 'foreign-candidate-admission', 'result': 'FAIL',
                     'reason': str(exc), 'duplicate_candidates': ACTIVE.pop('duplicate_candidates', [])})
-        result['result'] = 'FAIL' if (result['known_runtime_network_defect'] or result['operation_failures']
+        operations_ok = not (result['operation_failures']
                                     or result.get('runner_restart', {}).get('result') != 'PASS'
                                     or any(c.get('native_cancel_linkage') == 'FAIL' for c in result['cases'])
-                                    or not TOKEN_PROBES or not all(
-                                        p['http_status']['cross_repository_read'] in {401, 403, 404}
-                                        and p['http_status']['settings'] in {401, 403, 404}
-                                        for p in TOKEN_PROBES)) else 'PASS'
+                                    or not TOKEN_PROBES or not all(token_probe_complete(p) for p in TOKEN_PROBES))
         result['native_token_least_privilege'] = bool(TOKEN_PROBES) and all(p['all_denied'] for p in TOKEN_PROBES)
         result['native_token_constraint'] = 'CONTROL_PLANE_ONLY; NEVER_INJECT_INTO_JOB'
     except Exception as exc:
-        result['error'] = {'class': type(exc).__name__, 'reason': str(exc) if isinstance(exc, demo.Refused) else 'private diagnostic retained'}
+        result['error'] = {'class': type(exc).__name__, 'reason': str(exc) if isinstance(exc, demo.Refused) else 'required check raised an exception'}
         raise
     finally:
         demo.TaskGate, b05.ActionsSampleController = original_gate, original_controller
         result['cleanup_errors'] = []
-        try:
-            result['fixture_cleanup'] = fixture.close()
-        except Exception as exc:
-            result['cleanup_errors'].append({'stage': 'fixture', 'class': type(exc).__name__})
-        if network_id:
+        if fixture_started:
             try:
-                network = json.loads(original_command(b05.DOCKER + ['network', 'inspect', network_id]))[0]
-                demo.require(network['Id'] == network_id and network['Name'] == network_name
-                    and network['Labels'].get('org.luojia.task') == 'T-D04'
-                    and network['Labels'].get('org.luojia.fixture') == network_name
-                    and not network.get('Containers'), 'fixture network ownership/residue mismatch')
-                original_command(b05.DOCKER + ['network', 'rm', network_id])
-                result['fixture_network_cleanup'] = {'removed': True, 'residue': False}
+                result['fixture_cleanup'] = fixture.close()
             except Exception as exc:
-                result['cleanup_errors'].append({'stage': 'fixture_network', 'class': type(exc).__name__})
-        demo.command = original_command
-        try:
-            _, after = b04.platform_snapshot()
-            result['platform_unchanged_and_healthy'] = before == after
-            result['runtime_remaining'] = demo.command(b05.PRIVATE + ['ps', '-aq']).split()
-            demo.require(before == after and not result['runtime_remaining'], 'platform health or runtime residue failed')
-        except Exception as exc:
-            result['cleanup_errors'].append({'stage': 'final_snapshot', 'class': type(exc).__name__})
-        if result['cleanup_errors']:
-            result['result'] = 'FAIL'
+                result['cleanup_errors'].append({'stage': 'fixture', 'class': type(exc).__name__})
+        if network_before is not None:
+            try:
+                # Snapshot only after the real default-bridge fixture is gone.
+                network_after = guard.collect_network_snapshot()
+                result['host_network']['after'] = network_after
+                differences = guard.network_diff(network_before, network_after)
+                result['host_network'].update(differences=differences, unchanged=not differences)
+                bridge_after = guard.verify_default_bridge_control()
+                result['host_network']['default_bridge_control']['after'] = bridge_after
+                validate_host_network(result['host_network'], guard)
+                current_proof = validate_runtime_evidence(runtime_evidence, guard=guard)
+                demo.require(current_proof == result['runtime_evidence'], 'runtime proof changed during D04 suite')
+                result['known_runtime_network_defect'] = not (result['host_network']['unchanged'] is True
+                                                             and current_proof['result'] == 'PASS')
+            except Exception as exc:
+                result['known_runtime_network_defect'] = True
+                result['cleanup_errors'].append({'stage': 'host_network', 'class': type(exc).__name__})
+        if before is not None:
+            try:
+                _, after = b04.platform_snapshot()
+                result['platform_unchanged_and_healthy'] = before == after
+                result['runtime_remaining'] = demo.command(b05.PRIVATE + ['ps', '-aq']).split()
+                demo.require(before == after and not result['runtime_remaining'], 'platform health or runtime residue failed')
+            except Exception as exc:
+                result['cleanup_errors'].append({'stage': 'final_snapshot', 'class': type(exc).__name__})
+        result['result'] = ('PASS' if operations_ok and 'error' not in result and not result['cleanup_errors']
+                            and result['known_runtime_network_defect'] is False else 'FAIL')
         result['finished_at_utc'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
         result['observer_sha256'] = hashlib.sha256((HERE / 'job_probe.py').read_bytes()).hexdigest()
         result['harness_sha256'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
@@ -584,9 +670,10 @@ def suite(report_path):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--report', required=True, type=Path)
+    parser.add_argument('--runtime-evidence', required=True, type=Path)
     args = parser.parse_args()
     try:
-        output = suite(args.report)
+        output = suite(args.report, args.runtime_evidence)
         print(json.dumps({'result': output['result'], 'cases': len(output['cases'])}))
         raise SystemExit(0 if output['result'] == 'PASS' else 1)
     except Exception as exc:
