@@ -21,6 +21,25 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def validate_ci_audit(actual, saved, after, collected_at_utc, now=None):
+    """Compare the saved audit with a fresh revalidation of its raw reports."""
+    # Revalidating the same raw reports necessarily creates a new audit time.
+    # Every other field remains exactly bound to that independent revalidation.
+    semantic = lambda report: {key: value for key, value in report.items() if key != 'checked_at_utc'}
+    assert semantic(actual) == semantic(saved) and actual['result'] == 'PASS' and \
+        actual['current_ci_execution'] == 'PASS', 'CI_NOT_LIVE_PASS'
+    try:
+        stamps = [datetime.fromisoformat(value) for value in (
+            saved['checked_at_utc'], actual['suite_finished_at_utc'], after['recorded_at_utc'], collected_at_utc)]
+    except (KeyError, TypeError, ValueError):
+        raise AssertionError('CI_AUDIT_TIMESTAMP') from None
+    assert all(stamp.tzinfo and stamp.utcoffset().total_seconds() == 0 for stamp in stamps), 'CI_AUDIT_TIMESTAMP'
+    checked, suite_end, after_end, collected = stamps
+    now = datetime.now(timezone.utc) if now is None else now
+    assert max(suite_end, after_end, collected) <= checked <= now and \
+        (now - checked).total_seconds() <= 86400, 'CI_AUDIT_TIMESTAMP'
+
+
 def acceptance_check(index):
     """Require the actual bounded live reports; this is not a security gate."""
     import core_demo
@@ -65,7 +84,8 @@ def acceptance_check(index):
     ci = reports['ci']
     actual = ci_demo.audit(suite_path=ROOT / ci['suite_path'], after_path=ROOT / ci['after_path'],
                            receipt_path=ROOT / ci['receipt_path'])
-    assert actual == loaded['ci'] and actual['result'] == 'PASS' and actual['current_ci_execution'] == 'PASS', 'CI_NOT_LIVE_PASS'
+    validate_ci_audit(actual, loaded['ci'], json.loads((ROOT / ci['after_path']).read_text()),
+                      json.loads((ROOT / ci['receipt_path']).read_text())['collected_at_utc'])
     collect_ci.validate_observation(loaded['environment'])
     cleanup = loaded['cleanup']
     for evidence, key in ((loaded['environment'], 'recorded_at_utc'), (cleanup, 'checked_at_utc')):
