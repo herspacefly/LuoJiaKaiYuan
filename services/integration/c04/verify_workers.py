@@ -24,6 +24,8 @@ import time
 import traceback
 import zlib
 import requests
+import psycopg
+from sqlalchemy import text
 from cryptography.fernet import Fernet
 from werkzeug.serving import make_server
 
@@ -58,12 +60,12 @@ def run(report_path):
         raise RuntimeError('DISPOSABLE_ROOT_CHECKOUT_REQUIRED')
     subprocess.run(['git','diff','--exit-code','HEAD','--','services/integration','infra/runner','infra/scanner'],cwd=ROOT,check=True,stdout=subprocess.DEVNULL)
     source=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
-    tracked=subprocess.check_output(['git','ls-files','-z','services/integration/c04','services/integration/c03/c03','infra/runner','infra/scanner','services/scanner/luojia_scanner'],cwd=ROOT,text=True).split('\0')[:-1]
+    tracked=subprocess.check_output(['git','ls-files','-z','services/integration/c04','services/integration/c03/c03','infra/runner','infra/scanner','services/scanner/luojia_scanner','infra/platform/images.lock.json','infra/platform/postgres-init.sh'],cwd=ROOT,text=True).split('\0')[:-1]
     hashes={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in tracked if not p.endswith('README.md') and not p.endswith('check_delivery.py')}
     local=Path(tempfile.mkdtemp(prefix='c04-fixed-',dir='/tmp'));local.chmod(0o700)
     result={'task_id':'T-C04','version':'c04-real-workers-v1','source_commit':source,'source_sha256':hashes,
             'checked_at_utc':datetime.now(timezone.utc).isoformat(),'result':'FAIL','cases':[],'jobs':[]}
-    fixture=b05.Fixture(local);listeners=[];worker=None;app=None;network_name=fixture.name+'-c04'
+    fixture=b05.Fixture(local);listeners=[];worker=None;app=None;network_name=fixture.name+'-c04';pg_name=fixture.name+'-db'
     initial=set(b05.demo.command(b05.DOCKER+['ps','-q']).split())
     def save():report_path.write_text(json.dumps(result,indent=2)+'\n')
     def check(name,value):
@@ -94,9 +96,37 @@ def run(report_path):
         check('one-off-gitea',fixture.actual_version=='28.3.0')
         ro=fixture.cli(['admin','user','generate-access-token','--username','b05-owner','--token-name','c04-readonly','--scopes','read:user,read:repository','--raw']).strip()
         config=b05.prepare_sample(local);runner=B05/'.local/gitea-runner-6.0.0';lock=b05.tool_lock(config,runner)
+        # Reuse B02's pinned PostgreSQL and exact least-privilege bootstrap;
+        # all credentials/data belong to this one disposable integration run.
+        credentials={name:secrets.token_hex(32) for name in ['postgres_admin_password','integration_db_password','gitea_db_password']}
+        pgport=b05.demo.free_port()
+        pgargs=b05.DOCKER+['run','-d','--name',pg_name,'--label','org.luojia.fixture='+fixture.name,
+            '--network',network_name,'--user=1000:1000','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges:true',
+            '--memory=512m','--memory-swap=512m','--cpus=.5','--pids-limit=96','--restart=no',
+            '-p','127.0.0.1:'+str(pgport)+':5432','--tmpfs','/tmp:rw,nosuid,nodev,size=32m',
+            '--tmpfs','/var/run/postgresql:rw,nosuid,nodev,uid=1000,gid=1000,mode=0755,size=1m',
+            '--tmpfs','/var/lib/postgresql/data:rw,nosuid,nodev,uid=1000,gid=1000,mode=0700,size=128m',
+            '--env','POSTGRES_USER=postgres','--env','POSTGRES_DB=postgres',
+            '--env','POSTGRES_PASSWORD_FILE=/run/secrets/postgres_admin_password',
+            '--env','PGDATA=/var/lib/postgresql/data/pgdata']
+        for name,value in credentials.items():
+            path=local/name;path.write_text(value);path.chmod(0o400);os.chown(path,1000,1000)
+            pgargs+=['-v',str(path)+':/run/secrets/'+name+':ro']
+        init=local/'postgres-init.sh';shutil.copyfile(ROOT/'infra/platform/postgres-init.sh',init);init.chmod(0o555)
+        pgargs+=['-v',str(init)+':/docker-entrypoint-initdb.d/10-roles.sh:ro']
+        pgimage=json.loads((ROOT/'infra/platform/images.lock.json').read_text())['images']['postgres']['ref']
+        b05.demo.command(pgargs+[pgimage])
+        def pgready():
+            try:
+                with psycopg.connect(host='127.0.0.1',port=pgport,user='integration',password=credentials['integration_db_password'],dbname='integration',connect_timeout=2):return True
+            except psycopg.OperationalError:return False
+        b05.wait_for(pgready,45)
+        result['postgres_image']=pgimage
         ctl=load_d08();context=D08/'infra/scanner/.local/context'
         activation=json.loads((D08/'infra/scanner/.local/activation.json').read_text())
         result['d08_source_commit']=activation['source_commit'];result['d08_manifest_sha256']=activation['manifest_sha256']
+        result['d08_image_id']=activation['image_id']
+        result['d08_deployed_source_sha256']=json.loads((context/'manifest.json').read_text())['source_files']
         result['b05_tool_lock_sha256']=actions_policy.lock_sha256(lock)
         # Private activation copy points network probes solely at this disposable Gitea.
         copied=local/'d08';copied.mkdir(mode=0o700)
@@ -106,13 +136,17 @@ def run(report_path):
         registry={'instance_id':'c04-disposable-native','repositories':{},'profiles':{},
                   'hook':{'id':'native-ci','repository_id':fixture.repo['id'],'profile':'ci','kind':'ci'}}
         app=create_app(dict(SECRET_KEY=secrets.token_hex(32),C03_TOKEN_KEY=Fernet.generate_key(),
-            SQLALCHEMY_DATABASE_URI='sqlite:///'+str(local/'c04.sqlite'),C03_SESSION_DIR=str(local/'sessions'),
+            SQLALCHEMY_DATABASE_URI='postgresql+psycopg://integration:'+credentials['integration_db_password']+'@127.0.0.1:'+str(pgport)+'/integration',C03_SESSION_DIR=str(local/'sessions'),
             C03_PUBLIC_ORIGIN='https://127.0.0.1:8443',C03_GITEA_ORIGIN=fixture.url,C03_ALLOW_HTTP_LOOPBACK=True,
             C03_CLIENT_ID='disposable-worker-controller',C03_CLIENT_SECRET=secrets.token_hex(32),
             C04_REGISTRY=registry,C04_EVENT_TOKEN=ro,C04_HOOK_KEYS=[{'key':hook_key,'expires':int(time.time())+3600}]))
         ledger=app.extensions['c04'];fp=certs['worker']['fingerprint']
+        check('real-postgres-migration',app.test_cli_runner().invoke(args=['init-c04-db']).exit_code==0)
+        check('real-postgres-idempotent-migration',app.test_cli_runner().invoke(args=['init-c04-db']).exit_code==0)
         with app.app_context():
-            db.create_all();db.session.add(Revision(id=1));db.session.add(Worker(id='actual-controller',fingerprint=fp,profiles=['ci','scan']));db.session.commit()
+            role=db.session.execute(text('SELECT rolsuper,rolcreatedb,rolcreaterole,rolreplication FROM pg_roles WHERE rolname=current_user')).one()
+            check('integration-role-not-elevated',not any(role))
+            db.session.add(Worker(id='actual-controller',fingerprint=fp,profiles=['ci','scan']));db.session.commit()
         events=channel_app(app,'events')
         @events.before_request
         def admit_fixed_candidate():
@@ -131,26 +165,6 @@ def run(report_path):
         # Gitea's signature secret is the configured UTF-8 value, not hex-decoded bytes.
         app.config['C04_HOOK_KEYS']=[{'key':hook_key.hex().encode(),'expires':int(time.time())+3600}]
         result['native_hook']={'id':hook['id'],'type':hook['type'],'active':hook['active'],'delivery':'GITEA_AUTOMATIC_PUSH_FROM_CONTENTS_API'}
-        candidate=b05.new_candidate(fixture,'success','success')
-        repo={'instance_url':fixture.url,'id':fixture.repo['id'],'owner':'b05-owner','name':'reviewed-fixed','full_name':'b05-owner/reviewed-fixed'}
-        policy={'version':actions_policy.VERSION,'repository':repo,'lock_sha256':actions_policy.lock_sha256(lock),'candidates':[{
-            'head_sha':candidate['head'],'event':'push','fixture_mode':'success','workflow_sha256':sha(candidate['workflow']),
-            'runs_on':[b05.demo.LABEL],'command':b05.demo.bridge_command('success')}]}
-        ctx={'instance_url':fixture.url,'repository_id':repo['id'],'owner':repo['owner'],'name':repo['name'],'full_name':repo['full_name'],
-             'head_sha':candidate['head'],'event':'push','fork':False,'fixture_mode':'success','runs_on':[b05.demo.LABEL],'command':b05.demo.bridge_command('success')}
-        binding=actions_policy.admit(ctx,candidate['workflow'],policy)
-        plan={'kind':'ci','config_digest':actions_policy.lock_sha256(lock),'tool_digest':sha(runner.read_bytes()),
-              'rules_digest':sha((ROOT/'infra/runner/isolation-policy.json').read_bytes()),'workflow_digest':sha(candidate['workflow']),
-              'input_digest':config['probe_sha256'],'b05_binding_digest':native_digest(binding),'full_intelligence_verified':False}
-        registry['profiles']['ci']=plan;registry['repositories'][str(repo['id'])]={'branch':'success','approved_commits':[candidate['head']]}
-        gate.set()
-        def native_task():
-            with app.app_context():
-                return db.session.scalar(db.select(Event).where(Event.disposition=='queued'))
-        delivered=b05.wait_for(native_task,30)
-        check('native-gitea-automatic-webhook',bool(delivered.task_id))
-        with app.app_context():
-            result['native_delivery']={'event_id':delivered.id,'delivery_digest':delivered.delivery,'body_sha256':delivered.body,'task_id':delivered.task_id}
         def claim():
             response=worker.post(wurl+'/claim',json={},timeout=15)
             check('mtls-claim-'+str(len(result['jobs'])),response.status_code==200)
@@ -177,18 +191,47 @@ def run(report_path):
                     except BaseException:
                         proof.failed_cleanup();raise
             return Observed
-        assigned=claim();lease=assigned['lease'];proof=RuntimeProof(ledger,assigned['id'],lease)
-        original_controller=b05.ActionsSampleController;b05.ActionsSampleController=observers(original_controller,proof)
-        try:ci=b05.run_candidate(fixture,candidate,'push',config,lock,local,runner)
-        finally:b05.ActionsSampleController=original_controller
-        with app.app_context():
-            task=db.session.get(Task,assigned['id']);body=from_b05(task,proof.receipt,ci,proof)
-        report_id=publish(assigned['id'],lease,body)
-        check('real-b05-execution-and-cleanup',body['execution']=='succeeded' and body['cleanup']=='confirmed')
-        result['jobs'].append({'kind':'ci','task_id':assigned['id'],'report_id':report_id,'runtime':proof.receipt,'observed':proof.observed,
-                               'execution':body['execution'],'cleanup':body['cleanup'],'coverage':body['coverage'],'verdict':body['verdict'],
-                               'native_run':ci['native_run'],'native_job':ci['native_job'],'native_log':ci['native_log'],
-                               'runner_revocation':ci['runner_credential_revocation']})
+        for case,mode,cancel,fault,expected_execution in [('success','success',False,False,'succeeded'),('failure','failure',False,False,'failed'),('timeout','sleep',False,False,'timed_out'),('cancel','sleep',True,False,'cancelled'),('cleanup-failure','success',False,True,'succeeded')]:
+            gate.clear()
+            candidate=b05.new_candidate(fixture,case,mode)
+            repo={'instance_url':fixture.url,'id':fixture.repo['id'],'owner':'b05-owner','name':'reviewed-fixed','full_name':'b05-owner/reviewed-fixed'}
+            policy={'version':actions_policy.VERSION,'repository':repo,'lock_sha256':actions_policy.lock_sha256(lock),'candidates':[{
+                'head_sha':candidate['head'],'event':'push','fixture_mode':mode,'workflow_sha256':sha(candidate['workflow']),
+                'runs_on':[b05.demo.LABEL],'command':b05.demo.bridge_command(mode)}]}
+            ctx={'instance_url':fixture.url,'repository_id':repo['id'],'owner':repo['owner'],'name':repo['name'],'full_name':repo['full_name'],
+                 'head_sha':candidate['head'],'event':'push','fork':False,'fixture_mode':mode,'runs_on':[b05.demo.LABEL],'command':b05.demo.bridge_command(mode)}
+            binding=actions_policy.admit(ctx,candidate['workflow'],policy)
+            plan={'kind':'ci','config_digest':actions_policy.lock_sha256(lock),'tool_digest':sha(runner.read_bytes()),
+                  'rules_digest':sha((ROOT/'infra/runner/isolation-policy.json').read_bytes()),'workflow_digest':sha(candidate['workflow']),
+                  'input_digest':config['probe_sha256'],'b05_binding_digest':native_digest(binding),'full_intelligence_verified':False}
+            registry['profiles']['ci']=plan;registry['repositories'][str(repo['id'])]={'branch':case,'approved_commits':[candidate['head']]}
+            gate.set()
+            def native_task():
+                with app.app_context():
+                    rows=db.session.scalars(db.select(Task).where(Task.profile=='ci',Task.status=='queued')).all()
+                    matching=[t.id for t in rows if t.binding['head_sha']==candidate['head']]
+                    return db.session.scalar(db.select(Event).where(Event.task_id.in_(matching))) if matching else None
+            delivered=b05.wait_for(native_task,30)
+            check('native-gitea-automatic-webhook-'+case,bool(delivered.task_id))
+            with app.app_context():
+                result.setdefault('native_deliveries',[]).append({'event_id':delivered.id,'delivery_digest':delivered.delivery,'body_sha256':delivered.body,'task_id':delivered.task_id,'case':case})
+            assigned=claim();lease=assigned['lease'];proof=RuntimeProof(ledger,assigned['id'],lease)
+            original_controller=b05.ActionsSampleController;b05.ActionsSampleController=observers(original_controller,proof)
+            try:ci=b05.run_candidate(fixture,candidate,'push',config,lock,local,runner,cancel=cancel,cleanup_fault=fault)
+            finally:b05.ActionsSampleController=original_controller
+            with app.app_context():
+                task=db.session.get(Task,assigned['id']);body=from_b05(task,proof.receipt,ci,proof)
+            report_id=publish(assigned['id'],lease,body)
+            check('real-b05-execution-and-cleanup-'+case,body['execution']==expected_execution and body['cleanup']==('failed' if fault else 'confirmed'))
+            result['jobs'].append({'kind':'ci','case_id':case,'task_id':assigned['id'],'report_id':report_id,'runtime':proof.receipt,'observed':proof.observed,
+                                   'execution':body['execution'],'cleanup':body['cleanup'],'coverage':body['coverage'],'verdict':body['verdict'],
+                                   'native_run':ci['native_run'],'native_job':ci['native_job'],'native_log':ci['native_log'],
+                                   'runner_revocation':ci['runner_credential_revocation']})
+            if fault:
+                denied=worker.post(wurl+'/claim',json={},timeout=10)
+                check('cleanup-failure-pauses-c04',denied.status_code==503)
+                check('actual-b05-recovery-has-no-residue',not proof.controller._inventory())
+                with app.app_context():ledger.confirm_cleanup('actual-controller')
         # D08 fixed packets are installed as exact Git objects in our second private
         # repository. This is a reviewed object import, never an arbitrary checkout.
         scanrepo=fixture.api.call('POST','/user/repos',{'name':'scan-fixed','private':True,'auto_init':True,'default_branch':'main'})
@@ -259,6 +302,12 @@ def run(report_path):
                 if owned['Config']['Labels'].get('org.luojia.fixture')==fixture.name:fixture.container_id=owned['Id']
                 else:raise RuntimeError('FIXTURE_OWNERSHIP_CHANGED')
         result['fixture_cleanup']=fixture.close()
+        pgfound=subprocess.run(b05.DOCKER+['inspect',pg_name],capture_output=True,text=True)
+        if pgfound.returncode==0:
+            pgowned=json.loads(pgfound.stdout)[0]
+            if pgowned['Config']['Labels'].get('org.luojia.fixture')!=fixture.name:raise RuntimeError('POSTGRES_OWNERSHIP_CHANGED')
+            b05.demo.command(b05.DOCKER+['rm','-f','-v',pgowned['Id']])
+        result['postgres_cleanup']='PASS'
         found=subprocess.run(b05.DOCKER+['network','inspect',network_name],capture_output=True,text=True)
         if found.returncode==0:
             owned=json.loads(found.stdout)[0]

@@ -30,6 +30,7 @@ class RuntimeProof:
         receipt.update(job_id=record['job_id'],container_id=actual['Id'],binding_digest=sha(task.binding))
         self.ledger.current_binding(task)
         self.ledger.attach_runtime(self.task_id,self.lease,receipt)
+        self.controller=controller
         self.receipt=copy.deepcopy(receipt)
         self.observed={k:record[k] for k in ('environment_id','job_id','name')}
         return actual
