@@ -6,6 +6,9 @@ test_replay_cannot_create_a_second_bridge_execution (test_admission.AdmissionCom
 test_unknown_repository_actor_sha_and_workflow_identity_never_reach_bridge (test_admission.AdmissionCompositionTests.test_unknown_repository_actor_sha_and_workflow_identity_never_reach_bridge) ... ok
 test_old_suite_signal_is_observed_but_cannot_fake_native_linkage (test_cancel_guard.CancellationGuardTests.test_old_suite_signal_is_observed_but_cannot_fake_native_linkage) ... ok
 test_trusted_native_adapter_can_cancel_without_being_suppressed (test_cancel_guard.CancellationGuardTests.test_trusted_native_adapter_can_cancel_without_being_suppressed) ... ok
+test_detached_exec_runc_init_is_pending_until_sleep_ready (test_cancel_guard.ExtraProcessReadinessTests.test_detached_exec_runc_init_is_pending_until_sleep_ready) ... ok
+test_missing_extra_process_reaches_bounded_failure (test_cancel_guard.ExtraProcessReadinessTests.test_missing_extra_process_reaches_bounded_failure) ... ok
+test_two_sleep_processes_are_refused_immediately (test_cancel_guard.ExtraProcessReadinessTests.test_two_sleep_processes_are_refused_immediately) ... ok
 test_duplicate_keys_and_nonfinite_json_are_rejected (test_evidence.EvidenceAuditTests.test_duplicate_keys_and_nonfinite_json_are_rejected) ... ok
 test_fork_requires_actual_ci_approval_of_exact_run_and_head (test_evidence.EvidenceAuditTests.test_fork_requires_actual_ci_approval_of_exact_run_and_head) ... ok
 test_full_synthetic_coverage_never_invents_human_approval_or_token_denial (test_evidence.EvidenceAuditTests.test_full_synthetic_coverage_never_invents_human_approval_or_token_denial) ... ok
@@ -65,6 +68,6 @@ test_head_push_queue_flush_finishes_before_pr_creation_with_bound_receipt (test_
 test_queue_flush_failure_refuses_before_pr_post (test_runner_fixes.PRPreparationTests.test_queue_flush_failure_refuses_before_pr_post) ... ok
 
 ----------------------------------------------------------------------
-Ran 65 tests in 2.631s
+Ran 68 tests in 2.716s
 
 OK

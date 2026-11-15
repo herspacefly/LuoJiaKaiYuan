@@ -111,6 +111,27 @@ def process_identity(pid):
         return None
 
 
+def wait_extra_process(name, *, run=None, clock=time.monotonic, sleeper=time.sleep):
+    """Observe the detached exec after runc init, within the existing job budget."""
+    run = demo.command if run is None else run
+    started = clock()
+    deadline = started + .75
+    while True:
+        remaining = deadline - clock()
+        demo.require(remaining > 0, 'extra sleep process did not become ready')
+        top = run(b05.PRIVATE + ['top', name, '-eo', 'pid,comm'], timeout=min(.5, remaining))
+        pids = []
+        for line in top.splitlines()[1:]:
+            fields = line.split()
+            if len(fields) == 2 and fields[1] == 'sleep':
+                demo.require(fields[0].isdigit() and int(fields[0]) > 0, 'invalid extra process PID')
+                pids.append(int(fields[0]))
+        demo.require(len(pids) <= 1, 'multiple extra sleep processes found')
+        if pids:
+            return top, pids[0], round(clock() - started, 4)
+        sleeper(min(.025, max(0, deadline - clock())))
+
+
 class ObservedController(ActionsSampleController):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -167,18 +188,13 @@ class ObservedController(ActionsSampleController):
             ACTIVE['observation_phase'] = 'spawn_extra_process'
             demo.command(b05.PRIVATE + ['exec', '-d', name, '/bin/sleep', '20'], timeout=2)
             ACTIVE['observation_phase'] = 'top_extra_process'
-            top = demo.command(b05.PRIVATE + ['top', name, '-eo', 'pid,comm'])
+            top, pid, ready_wait = wait_extra_process(name)
             demo.private_json(local / 'top-diagnostic.json', {'top': top})
-            processes = []
-            for line in top.splitlines()[1:]:
-                fields = line.split()
-                if len(fields) == 2 and fields[1] == 'sleep':
-                    pid = int(fields[0])
-                    identity = process_identity(pid)
-                    demo.require(identity is not None, 'child PID identity missing')
-                    processes.append((pid, identity))
-            demo.require(len(processes) == 1, 'one reviewed sleeping child required')
+            identity = process_identity(pid)
+            demo.require(identity is not None, 'child PID identity missing')
+            processes = [(pid, identity)]
             report['child_spawned'] = True
+            report['extra_process_ready_wait_seconds'] = ready_wait
             self.processes.extend(processes)
             ACTIVE['observation_phase'] = 'inspect'
             item = self._inspect(name)
