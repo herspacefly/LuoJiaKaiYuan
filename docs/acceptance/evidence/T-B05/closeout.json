@@ -31,7 +31,7 @@
     "docs": "changed-and-verified",
     "rules": "verified-current; root AGENTS authoritative; no duplicate overrides or global rule changes; task authorization overrides former merge restriction only here",
     "memory": "out-of-scope; generated-read-only; no correction input written",
-    "workspace": "pending exact authorized cleanup after knowledge publication"
+    "workspace": "changed-and-verified; only authorized obsolete objects removed; concurrent C03 worktree untouched"
   },
   "md_inventory_count": 165,
   "merge": {
@@ -54,7 +54,7 @@
     "implementation": "merged",
     "restricted_demo": "live_verified_2026-11-14; unchanged runtime verified read-only 2026-11-15",
     "knowledge": "changed-and-verified",
-    "cleanup": "pending-authorized-execution",
+    "cleanup": "cleaned; post-cleanup audit PASS",
     "production": "out-of-scope; no user upload or permanent Actions exposure"
   },
   "retained_boundaries": [
@@ -63,5 +63,37 @@
     "no human D signature or GitHub Approve fabricated",
     "C03 active branch and historical MVP not cleanup targets"
   ],
-  "cleanup_plan_sha256": "c1c23c693bb6b85c968bee2b26bfce0ac77f0bbf5af63fb35d85b9df7f80623a"
+  "cleanup_plan_sha256": "c1c23c693bb6b85c968bee2b26bfce0ac77f0bbf5af63fb35d85b9df7f80623a",
+  "cleanup": {
+    "result": "PASS",
+    "git_evidence": "cleanup-git.json",
+    "local_evidence": "cleanup-local.json",
+    "server_evidence": "cleanup-server.json",
+    "remote_task_branches_removed": 1,
+    "local_task_branches_removed": 1,
+    "stale_old_tracking_refs_removed": 2,
+    "local_regenerable_directories_removed": 3,
+    "local_empty_parent_removed": true,
+    "local_temporary_files_removed": 6,
+    "server_paths_removed": 27,
+    "manifest_role": "cleanup-plan.json is the frozen pre-execution preview, not the current execution state",
+    "concurrent_C03_worktree_touched": false,
+    "current_runtime_healthy": true,
+    "original_platform_actions_enabled": false
+  },
+  "warnings": [
+    "Human D and GitHub Approve NOT_RUN under scoped owner acceptance; no fabricated signature."
+  ],
+  "pending_in_T_B05": [],
+  "out_of_scope": [
+    "D04/C08 complete AC-CI and trusted merge gate",
+    "production/untrusted arbitrary code or permanent user Actions exposure",
+    "other tasks and C03 review worktree lifecycle",
+    "generated memory updates"
+  ],
+  "concurrent_baseline": {
+    "commit": "99be61d609424a912bdae9eeb6ac321f95344c2b",
+    "scope": "C03 merged by its own session, preserved via fast-forward; B05 runtime files unchanged",
+    "completed_handoffs_at_snapshot": 19
+  }
 }

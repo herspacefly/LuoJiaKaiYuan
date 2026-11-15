@@ -1,0 +1,44 @@
+{
+  "task": "T-B05",
+  "result": "PASS",
+  "authorization": "user-authorization.md",
+  "expected_branch_head": "00fe6745c791f31c92ab0efb10ee73ca178819d2",
+  "merge": "2b974e89f6dcbdda5ac2888ef45d346ff9f01264",
+  "tree_equivalent": true,
+  "history_bundle_sha256": "189804f602f5bc1f2eeacce361d84ba61f84908c62a588d679b46689a0a443e4",
+  "bundle_verified": true,
+  "remote_deleted": [
+    "codex/T-B05-qwqwq397-actions-demo"
+  ],
+  "local_deleted": [
+    "codex/T-B05-qwqwq397-actions-demo"
+  ],
+  "tracking_refs_removed": [
+    "refs/remotes/origin/codex/T-B05-qwqwq397-actions-demo",
+    "refs/remotes/origin/codex/T-D02-JJLR7-core-permissions",
+    "refs/remotes/origin/codex/ci-plan-a-dual-profile-prompts"
+  ],
+  "remaining_remote_heads": [
+    "dcd1dfd4149e0b6bdb3d73ba768dc82d382a0831\trefs/heads/MVP",
+    "aecb14829042024f1433b7b30be0223a2d1823d6\trefs/heads/ZhiXieYunShu(Zhang)",
+    "c69678216487ec0821e8eab606ba1c514115a4f6\trefs/heads/codex/T-C03-PYbCu-session-acl"
+  ],
+  "remaining_local_refs": [
+    "refs/heads/ZhiXieYunShu(Zhang) aecb14829042024f1433b7b30be0223a2d1823d6",
+    "refs/heads/codex/T-C03-PYbCu-session-acl c69678216487ec0821e8eab606ba1c514115a4f6",
+    "refs/remotes/origin/HEAD aecb14829042024f1433b7b30be0223a2d1823d6",
+    "refs/remotes/origin/MVP dcd1dfd4149e0b6bdb3d73ba768dc82d382a0831",
+    "refs/remotes/origin/ZhiXieYunShu(Zhang) aecb14829042024f1433b7b30be0223a2d1823d6",
+    "refs/remotes/origin/codex/T-C03-PYbCu-session-acl caf4d70bfe5280bea9ac82eb6b26743c46341327"
+  ],
+  "worktrees": [
+    "worktree /home/zhang/hermes-workspace/Luojia_open_source",
+    "HEAD aecb14829042024f1433b7b30be0223a2d1823d6",
+    "branch refs/heads/ZhiXieYunShu(Zhang)",
+    "",
+    "worktree /home/zhang/hermes-workspace/c03-review",
+    "HEAD c69678216487ec0821e8eab606ba1c514115a4f6",
+    "branch refs/heads/codex/T-C03-PYbCu-session-acl"
+  ],
+  "concurrent_work_preserved": "C03 review worktree appeared during cleanup; kept branch and worktree. Original one-local-branch assertion was invalidated by legitimate concurrent work, not by cleanup failure."
+}

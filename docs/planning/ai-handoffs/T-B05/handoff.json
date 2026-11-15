@@ -87,6 +87,31 @@
       "path": "docs/acceptance/evidence/T-B05/task-history.bundle",
       "purpose": "被清理任务分支历史的可恢复归档；前置提交由默认分支保留",
       "version": "tb05-closeout-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B05/cleanup-git.json",
+      "purpose": "任务分支/过期跟踪引用的精确删除与并行工作保留证据",
+      "version": "tb05-closeout-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B05/cleanup-local.json",
+      "purpose": "本地临时依赖/缓存清理结果",
+      "version": "tb05-closeout-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B05/cleanup-server.json",
+      "purpose": "服务器27项临时材料清理及事后现役健康",
+      "version": "tb05-closeout-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B05/closeout-inventory-before.txt",
+      "purpose": "neat-freak全量机械盘点快照",
+      "version": "tb05-closeout-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B05/closeout-inventory-after.txt",
+      "purpose": "清理后盘点快照，含并行工作树元数据",
+      "version": "tb05-closeout-v1"
     }
   ],
   "dependencies": [
@@ -215,7 +240,7 @@
     }
   ],
   "next": [
-    "PR #22按用户专项授权合入2b974e89f6dcbdda5ac2888ef45d346ff9f01264；任务分支仅作历史来源，精确清理结果见closeout.json；后续角色仍按各自前置启动。",
+    "PR #22按用户专项授权合入2b974e89f6dcbdda5ac2888ef45d346ff9f01264；任务分支已清理，仅作为历史来源；task-history.bundle可恢复。精确清理与保留边界见closeout.json，后续角色仍按各自前置启动。",
     "D04 从 actions.md 与 real-results.json 接续完整作业身份/fork/网络/超时/残留复验，不重复开发执行后端。",
     "C04/C08 消费可信控制面报告中的仓库、精确SHA、workflow/payload/工具镜像摘要和执行/清理状态；trusted_luojia_ci=NOT_ISSUED，不把原生绿勾作为可信合并许可。",
     "临时测试 Gitea 已销毁；复现运行服务器任务私有 venv 下 actions_suite.py，原平台 Actions/写入口仍关闭。",

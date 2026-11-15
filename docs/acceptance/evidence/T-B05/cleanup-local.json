@@ -1,0 +1,24 @@
+{
+  "task": "T-B05",
+  "result": "PASS",
+  "removed_directories": [
+    "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/.local/venv",
+    "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/__pycache__",
+    "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/__pycache__"
+  ],
+  "empty_parent_removed": true,
+  "removed_temporary_files": [
+    "/tmp/luojia-b05-closeout-inventory.txt",
+    "/tmp/luojia-b05-closeout-live.json",
+    "/tmp/luojia-b05-closeout-merge.txt",
+    "/tmp/luojia-b05-closeout-tests.txt",
+    "/tmp/luojia-b05-closeout-doc-check.json",
+    "/tmp/luojia-b05-default-ff.txt"
+  ],
+  "active_environment_processes": [],
+  "preserved": [
+    "tracked code/config/locks/tests/formal evidence",
+    "server installed controller/Runner/parser",
+    "all other project and C03 worktree state"
+  ]
+}
