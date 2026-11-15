@@ -53,7 +53,7 @@ hook钥匙文件为数组：key为至少32随机字节的hex编码、expires为�
 
 ## 事务、恢复与清理
 
-同一事务写幂等记录、任务和outbox；数据库唯一约束及Task.version CAS拒绝并发丢更新。PostgreSQL对worker与待领取任务加行锁/skip_locked；SQLite仅合成测试。每次用户访问、领取、输入下载、续租、结果发布都重新通过C03原grant或专用事件凭据检查Gitea当前身份/ACL/ref/commit tree；撤权/换head/换profile不放行，Gitea不可达503。
+同一事务写幂等记录、任务和outbox；数据库唯一约束及Task.version CAS拒绝并发丢更新。PostgreSQL对worker与待领取任务加行锁/skip_locked；SQLite仅合成测试。每次用户访问、领取、输入下载、续租、结果发布都重新通过C03原grant或专用事件凭据检查Gitea当前身份/ACL/ref/commit tree；用户任务还必须保持仓库push写权限，降为只读即拒绝；事件身份仅需专用只读权限。撤权/换head/换profile不放行，Gitea不可达503。
 
 租约60秒、attempt最多300秒、任务总600秒，最多3次尝试，退避5/15秒。续租不越attempt/总截止；worker+task+attempt+fence+lease_id+服务端到期时刻须完整一致。恢复会关闭旧fence并将worker标paused；取消和恢复通知持久写入control outbox，worker通过POST /internal/v1/commands领取、POST /internal/v1/commands/<id>/ack确认收到，确认收到不等于清理通过；清理未确认/失败均停止新领取。完成报告先由受信控制面调用attach_completion封存当前lease和精确report摘要；worker HTTP结果必须与封存摘要相同，缺失503、篡改409。只有操作者对外部残留核验后调用confirm_cleanup，不向worker HTTP开放“自证清理”或绑定runtime接口。attach_runtime仅供受信控制器，从已审B05上下文和实际运行回执绑定job/container/config/tool/rules/workflow及binding_digest；普通用户/worker回传不同回执409。
 
@@ -88,4 +88,4 @@ python services/integration/c04/check_delivery.py --report docs/acceptance/evide
 
 PyYAML仅供B05受信控制器解析固定workflow，精确锁沿用其requirements-actions.lock，无新增job/生产服务运行依赖。驱动自建Gitea、PostgreSQL、账号和只读PAT，继承B02精确bootstrap最小数据库角色；不接受长期实例地址、真实用户或长期令牌。B05执行五条路径，D08执行两条正负例；控制面独立采集容器ID与完成摘要，mTLS回写并测试篡改/旧fence拒绝与幂等。失败时也按精确归属清理；仅本任务的孤儿允许恢复，其他任务残留会拒绝执行。D08沿用实测激活源码/镜像，具体SHA与当前C04源码分别记录，未重写原激活文件或批准。
 
-真实协议驱动基于C03已审一次性Gitea/PG/Caddy夹具复制，在C04目录独立维护，不改变C03证据或脚本。只运行固定控制面请求/回执，不执行上传代码；真实HTTP/mTLS/PG/GiteaACL与控制器生成的签名push/固定结果分别标层。两套报告分别记录协议夹具与实际作业，联合检查器核对同一源码；最终状态以当前证据为准。长期平台配置不在本轮部署范围，独立评审单列。
+真实协议驱动基于C03已审一次性Gitea/PG/Caddy夹具复制，在C04目录独立维护，不改变C03证据或脚本。只运行固定控制面请求/回执，不执行上传代码；真实HTTP/mTLS/PG/GiteaACL与控制器生成的签名push/固定结果分别标层。两套真实脚本必须串行运行，并等待上一套临时资源清理结束；否则后启动套件会把前一套临时容器当作需保持运行的基线，导致保留检查失败。两套报告分别记录协议夹具与实际作业，联合检查器核对同一源码；最终状态以当前证据为准。长期平台配置不在本轮部署范围，独立评审单列。

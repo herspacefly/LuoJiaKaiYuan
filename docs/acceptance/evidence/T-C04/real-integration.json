@@ -2,8 +2,8 @@
   "task_id": "T-C04",
   "result": "PASS",
   "scope": "Real PostgreSQL/Gitea OAuth plus HTTPS task/event and mTLS worker channels; controller-generated fixed reports, no CI/scanner execution",
-  "source_commit": "db366a072ea1f1995aaca79d64e5ca1ba702deb4",
-  "checked_at_utc": "2026-11-15T12:42:09.724702+00:00",
+  "source_commit": "a5eeb51aab93a76afb83024c03fc7d646f4ee542",
+  "checked_at_utc": "2026-11-15T14:31:28.034896+00:00",
   "python": "3.12.16",
   "cases": [
     {
@@ -131,6 +131,10 @@
       "result": "PASS"
     },
     {
+      "case": "c04-read-only-cannot-submit",
+      "result": "PASS"
+    },
+    {
       "case": "c04-real-submit",
       "result": "PASS"
     },
@@ -160,6 +164,14 @@
     },
     {
       "case": "c04-cross-job-result-denied",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-demoted-writer-cannot-cancel",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-demoted-writer-cannot-publish",
       "result": "PASS"
     },
     {
@@ -316,28 +328,28 @@
     "postgres": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
     "caddy": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424"
   },
-  "project": "luojia-c02-36270506fc11",
+  "project": "luojia-c02-5b9c6b7629d4",
   "source_sha256": {
     "services/integration/c03/c03/__init__.py": "44ed173e9baeabdd568adc00432e54782e2bc7b1656130ffc69164cbfc2d1a25",
     "services/integration/c03/c03/app.py": "a319f5fa462dc2b1a9a4e19ecabdb49479aaba22e95ef9823b093db901bd2343",
     "services/integration/c04/c04/__init__.py": "d8f7a9e0015992e3c1b94f15bdb037d09b937c7cde1507cac1cd8dd0057b516e",
     "services/integration/c04/c04/adapters.py": "bdb8403f56f51b834539765528872830071f1f269543ee846b9da09e7bf36b85",
-    "services/integration/c04/c04/app.py": "b7570166cca28f315758d9b43959f0c12dbb4110aeee8f88c2b3a266dbece8ee",
+    "services/integration/c04/c04/app.py": "493bca21bf642ce646ddd44537ec7dfab27cd6fac7c37a6b72198e91a315d1ca",
     "services/integration/c04/c04/controller.py": "df5099e11ff686348124f4e56bf204cf421dc2b95193b6a678ccdf074d0b464e",
-    "services/integration/c04/c04/ledger.py": "9a1fa985f14d04ae1c7b351fbe55bd4f5ddb81fb738a358e06cab81a1da161ad",
-    "services/integration/c04/exercise.py": "b907e5f0342be3b9250ee165f52bb5cf2cecb1ef56221c6572a4daab6042e769",
+    "services/integration/c04/c04/ledger.py": "fab4786f990046e1c3139a48f17b5f47285cd5893d55defac78efb9ea57e6a48",
+    "services/integration/c04/exercise.py": "db635ea35cdf3093d757d9cdb7051b8954ceb489269d7daf6cc35aeb3b8dd3f9",
     "services/integration/c04/requirements.in": "9bc3b79efc6d53c38ffa930981e2c83388fc3cdb9194843e031f37cd6c3f4988",
     "services/integration/c04/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
     "services/integration/c04/serve.py": "b89ec6cdba4bd75ebf6ac0307e718cea9461ce8551d0f2abfbbbeb4228b0b5f0",
     "services/integration/c04/tests/certificates.py": "ba47b2a491a5048c1eb1b4faba00f4b7f900ef12f3efbf656eebe3ea01a8d1d4",
     "services/integration/c04/tests/test_controller.py": "2345eb484d8e2bb37be5b47a567e87e06ff5c2c79a82dc86f869492499aee806",
-    "services/integration/c04/tests/test_ledger.py": "383b515b91e1f6de0c5eb6554e64b3cae29c25b59798d71b977bd63d2cbe802b",
+    "services/integration/c04/tests/test_ledger.py": "c1fd65bd7b5cbaa9a0325953abd74edfc7d48dd475b40f4d6037d0ae81e115a3",
     "services/integration/c04/tests/test_tls.py": "f88e02f0f17e2c71d36679628e48d0416cde3315c373f67dffb89b6454fee328",
     "services/integration/c04/verify_real.py": "32f8bc5c95dfd3483f3131002c72c84a59e83e5e66f58ff58395564345a78da2",
     "services/integration/c04/verify_workers.py": "b2b87aabee31703e195b2a884c68b1cc6e6a6753b4e366413bb1309cec8ce993"
   },
-  "profile_sha256": "4c7621a9a96babe10da3664b1a1aba9b904e71b15aaa3eaa342b2561664f5ec7",
-  "gitea_config_sha256": "c224bf1a4922daaedeb6e429cc2fb1962ee24db66d82b56605788686d9137219",
+  "profile_sha256": "7b4f3c95c88c268d0a591f330ea36a8042e21debf826ced1e68c858cc27a2e06",
+  "gitea_config_sha256": "8b5980b3c9a67901229b4840a1cb033660bd3f664839db9c5c3cef6a857b7423",
   "runtime": [
     {
       "image": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
@@ -414,9 +426,9 @@
   },
   "c04": {
     "result": "PASS",
-    "task_id": "task-0e022e88908a96aafc2f7720faa672f2",
-    "report_id": "report-434dd00ac85e2ed18be1b5426e90df46",
-    "event_id": "event-5673263232170e227487f1401e2cb597",
+    "task_id": "task-8c795952582101ee8d32c64ecdd1627a",
+    "report_id": "report-99599b88c977c20c36f7bb030c0abf8e",
+    "event_id": "event-aa3158c48eec5395e494843abaea9e22",
     "scanner_execution": "NOT_RUN_FIXED_PROTOCOL_REPORT",
     "ci_execution": "NOT_RUN_FIXED_PROTOCOL_RECEIPT",
     "native_webhook_autodelivery": "NOT_RUN_CONTROLLER_GENERATED_SIGNED_PUSH",

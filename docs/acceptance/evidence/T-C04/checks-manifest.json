@@ -1,52 +1,52 @@
 {
   "task_id": "T-C04",
-  "source_commit": "db366a072ea1f1995aaca79d64e5ca1ba702deb4",
-  "checked_at_utc": "2026-11-15T12:47:47.652103+00:00",
+  "source_commit": "a5eeb51aab93a76afb83024c03fc7d646f4ee542",
+  "checked_at_utc": "2026-11-15T14:36:41.520973+00:00",
   "checks": [
     {
       "kind": "protocol_double",
-      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c04/tests -v",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c04-review-venv/bin/python -m unittest discover -s services/integration/c04/tests -v",
       "exit_code": 0,
       "result": "PASS",
-      "detail": "71 PASS; SQLite/ACL/clock/daemon doubles plus actual TLS sockets",
+      "detail": "75 PASS; SQLite/ACL/clock/daemon doubles plus actual TLS sockets",
       "evidence_path": "docs/acceptance/evidence/T-C04/local-tests.txt",
-      "sha256": "9dc8bc8001cfd300a1d4768f4ed5f9044d041b424242317fff55381ec6ae2eff"
+      "sha256": "cbe4ca9b457ddc53df4ff12d9f1ab8fac24847f0379b2ec2b2c2b160addf7b03"
     },
     {
       "kind": "protocol_double",
-      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/tests -v",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration /tmp/luojia-c04-review-venv/bin/python -m unittest discover -s services/integration/tests -v",
       "exit_code": 0,
       "result": "PASS",
       "detail": "44 PASS",
       "evidence_path": "docs/acceptance/evidence/T-C04/c02-regression.txt",
-      "sha256": "f3ca3868699926c2e5dadb9f669b479347c6b896ce4fd7e3fe7078c631639125"
+      "sha256": "82ff152f43bd726a7e67831cbad86e354e5b6d2effaca4b8a517f046661685fd"
     },
     {
       "kind": "protocol_double",
-      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c03/tests -v",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c03:services/integration /tmp/luojia-c04-review-venv/bin/python -m unittest discover -s services/integration/c03/tests -v",
       "exit_code": 0,
       "result": "PASS",
       "detail": "44 PASS",
       "evidence_path": "docs/acceptance/evidence/T-C04/c03-regression.txt",
-      "sha256": "6c0c736088d5a46834e9781165bed37d3bf6973ecc90d619e5f16ec6ed9f185c"
+      "sha256": "9eef73567faf90b5181e9e89cba4c2ec47f3f38478fd21b4725c6b3702a56846"
     },
     {
       "kind": "real_integration",
-      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c04-workers-env-20261115/bin/python services/integration/c04/verify_real.py --allow-disposable-write --report /tmp/luojia-c04-protocol-current.json",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c04-workers-review-py312/bin/python services/integration/c04/verify_real.py --allow-disposable-write --report /tmp/luojia-c04-review-protocol.json",
       "exit_code": 0,
       "result": "PASS",
-      "detail": "76 PASS; real Gitea/PG/OAuth/HTTPS/mTLS, explicitly fixed protocol reports",
+      "detail": "79 PASS; real Gitea/PG/OAuth/HTTPS/mTLS, explicitly fixed protocol reports",
       "evidence_path": "docs/acceptance/evidence/T-C04/real-integration.json",
-      "sha256": "3f129bfadc2b6ba90b8ce7617b7136cf7b0c8e963aa88634bfa558f5f89b7b98"
+      "sha256": "c514e72c27d44aedf2f274f38e4af57d60159b4666ec91cb8d2ad3b1ed22639b"
     },
     {
       "kind": "real_integration",
-      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c04-workers-env-20261115/bin/python services/integration/c04/verify_workers.py --allow-disposable-write --report /tmp/luojia-c04-workers-final.json",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c04-workers-review-py312/bin/python services/integration/c04/verify_workers.py --allow-disposable-write --report /tmp/luojia-c04-review-workers-final.json",
       "exit_code": 0,
       "result": "PASS",
       "detail": "64 PASS; native automatic hooks, five CI outcomes and two real Gitleaks cases",
       "evidence_path": "docs/acceptance/evidence/T-C04/real-workers.json",
-      "sha256": "04029d838abc47321de2444789734fd505f0152a97bc3264e1e70f39dad94bab"
+      "sha256": "c88425a2d0ee462f5062474ab89dfa1714665d3616c9415d748d9020ac3b38bf"
     },
     {
       "kind": "document",
@@ -55,7 +55,20 @@
       "result": "PASS",
       "detail": "PASS; same source; six corrupted evidence inputs rejected",
       "evidence_path": "docs/acceptance/evidence/T-C04/delivery-check.json",
-      "sha256": "aeddd7dacdd22ac826bbe5447ffd6036f6937088dcc19855c710a7a3805d07de"
+      "sha256": "55f6ad632a51e5436bc73dcc4fd9199a73f8c7f98cab29b551afaefe5f0b540d"
     }
-  ]
+  ],
+  "review_red": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c04-review-venv/bin/python -m unittest discover -s services/integration/c04/tests -v",
+    "exit_code": 1,
+    "result": "EXPECTED_FAIL",
+    "detail": "Four new ACL regressions fail on original implementation; red log was captured before fix",
+    "evidence_path": "docs/acceptance/evidence/T-C04/review-acl-red.txt"
+  },
+  "worker_overlap_failure": {
+    "exit_code": 1,
+    "result": "FAIL",
+    "detail": "Protocol suite cleanup overlapped worker suite initial inventory; rerun serially passed; first failure retained",
+    "evidence_path": "docs/acceptance/evidence/T-C04/review-workers-overlap.json"
+  }
 }

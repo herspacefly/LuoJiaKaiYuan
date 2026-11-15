@@ -1,1 +1,1 @@
-{"corruption_checks": 6, "independent_review": "NOT_PROVIDED_BY_AUTHOR_CHECK", "protocol_cases": 76, "real_jobs": 7, "result": "PASS", "source_commit": "db366a072ea1f1995aaca79d64e5ca1ba702deb4", "worker_cases": 64}
+{"corruption_checks": 6, "independent_review": "NOT_PROVIDED_BY_AUTHOR_CHECK", "protocol_cases": 79, "real_jobs": 7, "result": "PASS", "source_commit": "a5eeb51aab93a76afb83024c03fc7d646f4ee542", "worker_cases": 64}

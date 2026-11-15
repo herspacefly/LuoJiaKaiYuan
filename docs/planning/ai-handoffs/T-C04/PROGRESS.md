@@ -1,10 +1,10 @@
 # T-C04 进度
 
-1. 继续原分支codex/T-C04-PYbCu-durable-tasks与PR #25，无重复PR。
-2. 开工fetch：默认分支ef56f01全部包含、本地默认已同步；PR head20f61b8与本地一致、旧证据摘要核对通过。
-3. 用户授权自主复用B04/B05/D08并自行适配；已消除额外交接/批准等待。
-4. 当前受验源码db366a072ea1f1995aaca79d64e5ca1ba702deb4；实现、真实集成、作者自查均PASS，独立评审NOT_RUN。
-5. 原始验签、持久幂等/租约/fence/恢复与ACL保留；新增实际inspect证明和独立封存的精确完成摘要。
-6. 本地71 PASS；C02/C03各44 PASS；真实协议76 PASS；真实桥接64 PASS、五次原生自动Webhook、七个实际作业。
-7. B05成功/失败/超时/取消/清理失败全部符合预期；D08干净unknown、原生正例block，整体partial且不签发许可。
-8. 本轮资源已清理、原服务健康；B/D无技术待办。原PR待非作者评审，作者不代签、不自批自合。
+1. 原PR #25继续完成复核和修复；受验源码a5eeb51aab93a76afb83024c03fc7d646f4ee542。
+2. 修复只读用户可创建/取消任务及降权后任务继续执行/回写的问题；复用C03 write=True和执行期push ACL，事件服务保留只读最小权限。
+3. 4项反例修复前全部失败、修复后75项通过；C02/C03各44项回归通过。
+4. 真实Gitea/PG/OAuth/HTTPS/mTLS协议79项通过；真实B05/D08桥接64项通过，5次原生自动Webhook和7个新容器作业，专用daemon核验全部销毁、原平台3服务健康。
+5. 协议/作业初次重叠导致保留检查失败，保留review-workers-overlap.json；串行重跑通过，不放宽检查。
+6. 原head已有herspacefly批准；修复由Codex复核和回归，本轮负责人明确授权验证后自行合并/清理，不冒签新的人类批准。验收限本轮固定演示，Done按此授权记录。
+7. gate_eligible=false，整体partial/unknown，secret命中为block。C08许可、D05完整情报、生产及任意上传另行验收。
+8. 当前报告、命令、逐文件来源与评审见T-C04证据；原作者记录和review-history保留历史。合并采用merge commit保留受验源码祖先关系，清理只限C04。

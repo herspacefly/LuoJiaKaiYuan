@@ -41,6 +41,8 @@ test_no_cookie_on_worker_channel (test_ledger.LedgerTests.test_no_cookie_on_work
 test_no_second_outstanding_assignment (test_ledger.LedgerTests.test_no_second_outstanding_assignment) ... ok
 test_non_owner_cannot_cancel (test_ledger.LedgerTests.test_non_owner_cannot_cancel) ... ok
 test_queue_deadline (test_ledger.LedgerTests.test_queue_deadline) ... ok
+test_read_only_owner_cannot_cancel_http (test_ledger.LedgerTests.test_read_only_owner_cannot_cancel_http) ... ok
+test_read_only_user_cannot_submit_http (test_ledger.LedgerTests.test_read_only_user_cannot_submit_http) ... ok
 test_reconcile_missed_event_and_policy_rescan (test_ledger.LedgerTests.test_reconcile_missed_event_and_policy_rescan) ... ok
 test_reconcile_new_ref (test_ledger.LedgerTests.test_reconcile_new_ref) ... ok
 test_recovery_requires_external_cleanup (test_ledger.LedgerTests.test_recovery_requires_external_cleanup) ... ok
@@ -64,6 +66,8 @@ test_upstream_offline_cannot_claim (test_ledger.LedgerTests.test_upstream_offlin
 test_user_http_submit_csrf_and_query_acl (test_ledger.LedgerTests.test_user_http_submit_csrf_and_query_acl) ... ok
 test_worker_profile_restricted (test_ledger.LedgerTests.test_worker_profile_restricted) ... ok
 test_worker_unknown_or_revoked (test_ledger.LedgerTests.test_worker_unknown_or_revoked) ... ok
+test_writer_demotion_before_claim (test_ledger.LedgerTests.test_writer_demotion_before_claim) ... ok
+test_writer_demotion_before_result (test_ledger.LedgerTests.test_writer_demotion_before_result) ... ok
 test_wrong_binding_and_runtime (test_ledger.LedgerTests.test_wrong_binding_and_runtime) ... ok
 test_no_certificate_refused_at_tls (test_tls.MTLS.test_no_certificate_refused_at_tls) ... ok
 test_revoked_certificate_refused_after_tls (test_tls.MTLS.test_revoked_certificate_refused_after_tls) ... ok
@@ -71,6 +75,6 @@ test_unknown_valid_certificate_is_not_worker_identity (test_tls.MTLS.test_unknow
 test_verified_certificate_claims_own_assignment (test_tls.MTLS.test_verified_certificate_claims_own_assignment) ... ok
 
 ----------------------------------------------------------------------
-Ran 71 tests in 10.469s
+Ran 75 tests in 9.168s
 
 OK

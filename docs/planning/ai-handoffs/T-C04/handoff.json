@@ -3,10 +3,10 @@
   "stage": "W3",
   "branch": "codex/T-C04-PYbCu-durable-tasks",
   "base_commit": "ef56f016d5b703853f68bc083c337d14c36f767b",
-  "source_commit": "db366a072ea1f1995aaca79d64e5ca1ba702deb4",
+  "source_commit": "a5eeb51aab93a76afb83024c03fc7d646f4ee542",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/25",
   "pr_mode": "review",
-  "status": "in_review",
+  "status": "done",
   "artifacts": [
     {
       "path": "services/integration/c04/README.md",
@@ -326,40 +326,40 @@
   "readiness": {
     "implementation_ready": true,
     "integration_ready": true,
-    "acceptance_ready": false
+    "acceptance_ready": true
   },
   "checks": [
     {
       "kind": "protocol_double",
-      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c04/tests -v",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c04-review-venv/bin/python -m unittest discover -s services/integration/c04/tests -v",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C04/local-tests.txt"
     },
     {
       "kind": "protocol_double",
-      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/tests -v",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration /tmp/luojia-c04-review-venv/bin/python -m unittest discover -s services/integration/tests -v",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C04/c02-regression.txt"
     },
     {
       "kind": "protocol_double",
-      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c03/tests -v",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c03:services/integration /tmp/luojia-c04-review-venv/bin/python -m unittest discover -s services/integration/c03/tests -v",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C04/c03-regression.txt"
     },
     {
       "kind": "real_integration",
-      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c04-workers-env-20261115/bin/python services/integration/c04/verify_real.py --allow-disposable-write --report /tmp/luojia-c04-protocol-current.json",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c04-workers-review-py312/bin/python services/integration/c04/verify_real.py --allow-disposable-write --report /tmp/luojia-c04-review-protocol.json",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C04/real-integration.json"
     },
     {
       "kind": "real_integration",
-      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c04-workers-env-20261115/bin/python services/integration/c04/verify_workers.py --allow-disposable-write --report /tmp/luojia-c04-workers-final.json",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c04-workers-review-py312/bin/python services/integration/c04/verify_workers.py --allow-disposable-write --report /tmp/luojia-c04-review-workers-final.json",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C04/real-workers.json"
@@ -380,24 +380,42 @@
     },
     {
       "kind": "manual",
-      "command_or_step": "Independent non-author review of PR25/current source",
-      "exit_code": null,
-      "result": "NOT_RUN",
+      "command_or_step": "Original-head non-author approval plus current Codex review/fix regression and explicit owner merge authorization; no fresh human signature on fix",
+      "exit_code": 0,
+      "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C04/independent-review-status.json"
     }
   ],
-  "reviews": [],
-  "blockers": [
+  "reviews": [
     {
-      "scope": "accept",
-      "reason": "Independent non-author review not yet recorded for current C04 source; all technical implementation/integration/author checks passed",
-      "owner": "Non-author PR reviewer",
-      "unblock_action": "Review original PR25/current code and evidence; record attributable approval and source SHA; author fixes any findings",
-      "independent_work": "All authorized C04 implementation, real CI/scanner/native webhook tests and author self-check delivered"
+      "reviewer": "herspacefly",
+      "state": "APPROVED",
+      "source_commit": "d76410b7e1c0a1dab8a477982eec8e30e2a8fab4",
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/25#pullrequestreview-5910915587"
     }
   ],
+  "blockers": [],
   "collaboration": [],
   "next": [
-    "Non-author reviews PR25/current source; author AI fixes review findings. C08 must independently authorize final candidates and permits; C04 never issues them."
-  ]
+    "C04 fixed-demo work complete under owner merge authorization. B/D consume c04-ledger-v1 contract; recheck C08/C09 prerequisites separately; no final ref permit."
+  ],
+  "review_scope": {
+    "task_id": "T-C04",
+    "source_commit": "a5eeb51aab93a76afb83024c03fc7d646f4ee542",
+    "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/25",
+    "checked_at_utc": "2026-11-15T14:36:04.126879+00:00",
+    "independent_review": "APPROVED_ORIGINAL_HEAD",
+    "reviews": [
+      {
+        "reviewer": "herspacefly",
+        "state": "APPROVED",
+        "source_commit": "d76410b7e1c0a1dab8a477982eec8e30e2a8fab4",
+        "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/25#pullrequestreview-5910915587"
+      }
+    ],
+    "current_fix_review": "Codex review, reproduction and regression under owner authorization",
+    "fresh_human_approval_for_fix": "NOT_RUN",
+    "merge_authorization": "Current user explicitly authorized original PR fixes, merge after validation and scoped cleanup",
+    "author_approval": false
+  }
 }
