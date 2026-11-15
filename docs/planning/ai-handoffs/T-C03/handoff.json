@@ -192,6 +192,11 @@
       "path": "docs/acceptance/evidence/T-C03/cleanup-plan.json",
       "purpose": "Exact owner-authorized C03 cleanup scope and guards",
       "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/closeout.json",
+      "purpose": "Actual merged PR and completed scoped cleanup receipt",
+      "version": "c03-session.1"
     }
   ],
   "dependencies": [
@@ -303,7 +308,7 @@
   "blockers": [],
   "collaboration": [],
   "next": [
-    "C03 is complete only for the restricted single-server session/ACL demonstration, with scoped owner-authorized review and merge. No production or complete AC-AUTH/PLATFORM acceptance.",
+    "PR #23 merged as 99be61d609424a912bdae9eeb6ac321f95344c2b; original C03 task branch/worktree removed. branch is historical provenance. Completion is limited to the restricted single-server session/ACL demonstration.",
     "C04 consumes require_repository using the repository_id bound to the stored object on every read/write; write=True and CSRF on user changes.",
     "B deploys reviewed TLS/Host, private session directory and dedicated integration DB configuration when the later demonstration environment is assembled; no permanent service was installed by this experiment.",
     "C07 final-ref/status provenance NO_GO remains for B08/C08; C01 worker/task contract freeze is separate.",
