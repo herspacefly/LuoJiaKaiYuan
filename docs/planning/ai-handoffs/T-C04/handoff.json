@@ -4,8 +4,8 @@
   "branch": "codex/T-C04-PYbCu-durable-tasks",
   "base_commit": "ef56f016d5b703853f68bc083c337d14c36f767b",
   "source_commit": "2d75e353814558ee40f3b0d7e535b83fce02f333",
-  "pr_url": null,
-  "pr_mode": "none",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/25",
+  "pr_mode": "draft",
   "status": "draft",
   "artifacts": [
     {
@@ -156,6 +156,11 @@
     {
       "path": "docs/acceptance/evidence/T-C04/delivery-check.json",
       "purpose": "Current source/evidence consistency verification",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/final-environment.txt",
+      "purpose": "Locked dependency consistency and original container health after real tests",
       "version": "c04-ledger-v1"
     }
   ],
