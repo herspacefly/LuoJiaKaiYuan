@@ -472,6 +472,20 @@ class Demo:
             before = self.refs(repo)
             result = self.push(repo, case, transport=transport)
             after = self.refs(repo)
+            flags = {name: marker in result.stderr for name, marker in {
+                "permission_denied": b"Permission denied",
+                "host_key": b"Host key verification failed",
+                "connection_refused": b"Connection refused",
+                "repository_missing": b"does not exist",
+                "gitea_auth": b"Authentication failed",
+                "b08_rejected": b"LJ-B08",
+                "hook_declined": b"pre-receive hook declined",
+                "remote_rejected": b"remote rejected",
+                "ssh_missing": b"ssh: not found",
+            }.items()}
+            self.add("receive-observation-" + transport + "-" + repo,
+                     result="OBSERVATION_ONLY", exit_code=result.returncode,
+                     stdout_sha256=sha(result.stdout), stderr_sha256=sha(result.stderr), safe_error_flags=flags)
             require(result.returncode == 0 and after and after != before, "POSITIVE_PUSH_FAILED:" + repo)
             self.add("receive-allow-" + transport + "-" + repo, before=before, after=after, scanner_case=case)
         negative = (
