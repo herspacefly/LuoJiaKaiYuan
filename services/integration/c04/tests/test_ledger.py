@@ -311,13 +311,7 @@ class LedgerTests(Fixture):
         secret={'version':'d08-secret-report-v1','binding_digest':D,'profile_digest':D,'snapshot_digest':D,'findings':[],'status':'succeeded',
                 'created_at':datetime.fromtimestamp(self.clock,timezone.utc).isoformat(),'expires_at':datetime.fromtimestamp(self.clock+86400,timezone.utc).isoformat()}
         secret['result_digest']=native_digest(secret)
-        result=from_b05_d08(task,receipt,ci,secret,self.clock)
-        self.assertEqual((result['coverage'],result['verdict']),('partial','unknown'))
-        ci['task_id']=456
-        self.rejected('BINDING_MISMATCH',from_b05_d08,task,receipt,ci,secret,self.clock)
-        ci['task_id']=123
-        ci['binding']['head_sha']=C
-        self.rejected('BINDING_MISMATCH',from_b05_d08,task,receipt,ci,secret,self.clock)
+        self.rejected('CONTROL_PLANE_PROOF_REQUIRED',from_b05_d08,task,receipt,ci,secret,self.clock)
 
     def test_cancel_notification_is_durable_and_ack_is_not_cleanup(self):
         task,lease,_=self.running();self.ledger.cancel(task.id,7,'fixture-grant')
