@@ -249,9 +249,9 @@ class Ledger:
     def enqueue(self,repo,binding,profile,kind,grant_id=None,actor_id=None):
         plan=self.profile(profile,kind)
         semantic=sha({'binding':binding,'profile':profile,'kind':kind,'grant':grant_id,'actor':actor_id})
+        require(db.session.scalar(select(Revision).where(Revision.id==1).with_for_update()) is not None,'MIGRATION_REQUIRED',503)
         existing=db.session.scalar(select(Task).where(Task.semantic==semantic))
         if existing: return existing
-        require(db.session.scalar(select(Revision).where(Revision.id==1).with_for_update()) is not None,'MIGRATION_REQUIRED',503)
         require(db.session.scalar(select(func.count()).select_from(Task))<20000,'RATE_LIMITED',429)
         stamp=self.clock()
         task=Task(id='task-'+secrets.token_hex(16),semantic=semantic,repository_id=repo,actor_id=actor_id,
@@ -310,6 +310,7 @@ class Ledger:
         before=oid(payload.get('before'),True);after=oid(payload.get('after'),True)
         require((before,after)!=(ZERO,ZERO))
         scope=sha([self.registry['instance_id'],hook['id'],delivery]);body=sha(raw)
+        require(db.session.scalar(select(Revision).where(Revision.id==1).with_for_update()) is not None,'MIGRATION_REQUIRED',503)
         old=db.session.scalar(select(Event).where(Event.delivery==scope))
         if old:
             require(old.body==body,'IDEMPOTENCY_CONFLICT',409)

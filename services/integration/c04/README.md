@@ -19,6 +19,32 @@ services/integration/.local/c04-venv/bin/flask --app c04.app:create_app recover-
 
 registry为受信操作者私有JSON，字段：instance_id；repositories（数值ID字符串→branch、精确approved_commits）；profiles（kind、config_digest/tool_digest/rules_digest/workflow_digest/input_digest，均64位SHA256、可选精确input_file、full_intelligence_verified=false）；hook（id、repository_id、profile、kind）；workers（id、DER证书fingerprint、profiles）。输入文件应在操作者私有目录，0600、无软链、≤2MiB，内容sha匹配input_digest；不接受用户路径/URL/命令/镜像。profile变更改变policy_digest，旧输入或旧规则的任务不能被复用为当前结论。
 
+私有注入模板（占位符必须由B的受信控制面替换，禁止直接启动或放到浏览器/job环境）：
+
+```text
+C04_REGISTRY_FILE=/etc/luojia-c04/registry.json
+C04_HOOK_KEYS_FILE=/etc/luojia-c04/hook-keys.json
+C04_EVENT_TOKEN=<dedicated-read-user-read-repository-token>
+# C03_DATABASE_URL / C03_TOKEN_KEY / C03_SECRET_KEY / OAuth与CA配置沿用C03，独立集成库。
+# 文件由服务用户所有；目录0700、文件0600；worker证书只交控制代理。
+```
+
+```json
+{
+  "instance_id": "<fixed-instance-id>",
+  "repositories": {"<numeric-repository-id>": {"branch": "main", "approved_commits": ["<reviewed-40-hex-sha>"]}},
+  "profiles": {"platform-default": {
+    "kind": "secret", "input_file": "/var/lib/luojia-c04/private/approved-input.bin",
+    "input_digest": "<sha256>", "config_digest": "<sha256>", "tool_digest": "<sha256>",
+    "rules_digest": "<sha256>", "workflow_digest": "<sha256>", "full_intelligence_verified": false
+  }},
+  "hook": {"id": "<fixed-hook-id>", "repository_id": 0, "profile": "platform-default", "kind": "secret"},
+  "workers": [{"id": "<controller-id>", "fingerprint": "<client-certificate-DER-sha256>", "profiles": ["platform-default"]}]
+}
+```
+
+hook-keys.json形状为`[{"key":"<at-least-64-hex-random-key>","expires":0,"revoked":false}]`；expires必须由操作者设置为明确有效期。上面0和尖括号均故意不可用，不能以测试默认值替换真实配置。B05/D08适配额外要求profile中b05_binding_digest（B05原生规范JSON全binding摘要）、d08_binding_digest/d08_profile_digest/d08_snapshot_digest；ci.task_id必须对应已登记的actions-<id>，B04实际inspect与环境/容器映射由受信控制器先验核对，不接受job自报。
+
 hook钥匙文件为数组：key为至少32随机字节的hex编码、expires为服务端Unix秒、revoked为bool；current/previous固定通道钥匙由操作者明确轮换，过期或撤销即拒绝。事件服务只用read:user/read:repository专用凭据，不能共享job或管理员身份。workers注册进DB后不自动改指纹/profile；轮换与撤销需要操作者单独核对，不能由请求声明worker_id。
 
 独立事件和worker进程使用`channel_app(user_app,'events'|'worker')`及`server(...,client_ca=...)`；事件单向TLS加HMAC，worker必须提供client_ca开启CERT_REQUIRED，绑定loopback。mTLS DER指纹直接来自已验证TLS socket，拒绝HTTP身份头、Cookie、Authorization。B前置代理不得把普通job请求转换为worker身份；worker证书仅给受信控制代理。测试/生产均不提供关闭证书验证的分支。监听器不得合并进浏览器监听或复用其before_request旁路。具体启动程序见serve.py，参数仅是配置文件路径/端口，不含密钥内容。

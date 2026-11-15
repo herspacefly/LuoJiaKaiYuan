@@ -87,7 +87,13 @@ def exercise(app,reader,outsider,api,tokens,repo,head,folder,certs,hook_key,chec
         api.call('PUT','/repos/c03-owner/c03-private/collaborators/c03-reader',{'permission':'read'},token=tokens['c03-owner'],expected=(204,))
         raw=json.dumps({'repository':{'id':rid},'ref':'refs/heads/main','before':'0'*40,'after':head}).encode()
         hookheaders={'Content-Type':'application/json','X-Gitea-Event':'push','X-Gitea-Delivery':str(uuid.uuid4()),'X-Gitea-Signature':hmac.new(hook_key,raw,hashlib.sha256).hexdigest()}
-        event=anonymous.post(eurl,data=raw,headers=hookheaders,timeout=10);check('c04-signed-event-persisted',event.status_code==202)
+        def deliver_once(_):
+            with requests.Session() as sender:
+                sender.trust_env=False;sender.verify=certs['ca']
+                return sender.post(eurl,data=raw,headers=hookheaders,timeout=10)
+        with ThreadPoolExecutor(max_workers=2) as pool:deliveries=list(pool.map(deliver_once,range(2)))
+        check('c04-concurrent-delivery-single-event',all(r.status_code==202 for r in deliveries) and deliveries[0].json()['event_id']==deliveries[1].json()['event_id'])
+        event=deliveries[0];check('c04-signed-event-persisted',event.status_code==202)
         again=anonymous.post(eurl,data=raw,headers=hookheaders,timeout=10);check('c04-delivery-idempotent',again.status_code==202 and again.json()['event_id']==event.json()['event_id'])
         forged=hookheaders|{'X-Gitea-Signature':'0'*64};check('c04-signature-before-dedup',anonymous.post(eurl,data=raw,headers=forged,timeout=10).status_code==401)
         # Explicitly fixed protocol report; no statement that a real B05 job or D08 scan ran here.
