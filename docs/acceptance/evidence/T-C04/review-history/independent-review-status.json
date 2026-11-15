@@ -1,0 +1,11 @@
+{
+  "task_id": "T-C04",
+  "source_commit": "db366a072ea1f1995aaca79d64e5ca1ba702deb4",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/25",
+  "checked_at_utc": "2026-11-15T13:06:16.316328+00:00",
+  "pr_mode": "review",
+  "independent_review": "NOT_RUN",
+  "reviews": [],
+  "author_approval": false,
+  "status_endpoint": "https://api.github.com/repos/herspacefly/LuoJiaKaiYuan/pulls/25/reviews"
+}

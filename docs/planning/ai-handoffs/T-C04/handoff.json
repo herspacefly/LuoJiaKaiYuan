@@ -1,0 +1,421 @@
+{
+  "task_id": "T-C04",
+  "stage": "W3",
+  "branch": "codex/T-C04-PYbCu-durable-tasks",
+  "base_commit": "ef56f016d5b703853f68bc083c337d14c36f767b",
+  "source_commit": "a5eeb51aab93a76afb83024c03fc7d646f4ee542",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/25",
+  "pr_mode": "review",
+  "status": "done",
+  "artifacts": [
+    {
+      "path": "services/integration/c04/README.md",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/c04/__init__.py",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/c04/adapters.py",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/c04/app.py",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/c04/controller.py",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/c04/ledger.py",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/check_delivery.py",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/exercise.py",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/requirements.in",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/requirements.lock",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/serve.py",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/tests/certificates.py",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/tests/test_controller.py",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/tests/test_ledger.py",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/tests/test_tls.py",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/verify_real.py",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/verify_workers.py",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/README.md",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/author-self-check.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/c02-regression.txt",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/c03-regression.txt",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/checks-manifest.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/delivery-check.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/development-failures.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/experiments/fixed-ref-api.py.txt",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/experiments/fixed-ref-raw.py.txt",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/final-environment.txt",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/fixed-ref-api-verification.txt",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/fixed-ref-diagnosis.txt",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/local-tests.txt",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/protocol-before-native.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/provenance-check.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/real-attempt-1.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/real-attempt-2.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/real-attempt-3.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/real-attempt-4.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/real-attempt-5.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/real-integration.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/real-interim-75.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/real-workers.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/workers-attempt-2.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/workers-attempt-3.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/workers-attempt-4.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/workers-attempt-5.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/workers-attempt-6.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/workers-interim-64.json",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/workers-setup-1.txt",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/contracts/c04-durable-tasks.md",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-C04/PROGRESS.md",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-C04/BLOCKED.md",
+      "purpose": "C04 implementation, protocol, operation, verified evidence or handoff",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/independent-review-status.json",
+      "purpose": "Actual non-author review state; no author approval",
+      "version": "c04-ledger-v1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop",
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C03",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "d9b64a89021c082f5f07b4ac2766a711608ae017",
+      "record_path": "docs/planning/ai-handoffs/T-C03/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B04",
+      "used_for": [
+        "integrate"
+      ],
+      "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+      "record_path": "docs/planning/ai-handoffs/T-B04/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B05",
+      "used_for": [
+        "integrate"
+      ],
+      "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+      "record_path": "docs/planning/ai-handoffs/T-B05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D08",
+      "used_for": [
+        "integrate"
+      ],
+      "source_commit": "31d691fcd2a1ab291eca2358128ad89be015a7a0",
+      "record_path": "docs/planning/ai-handoffs/T-D08/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": true,
+    "acceptance_ready": true
+  },
+  "checks": [
+    {
+      "kind": "protocol_double",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c04-review-venv/bin/python -m unittest discover -s services/integration/c04/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C04/local-tests.txt"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration /tmp/luojia-c04-review-venv/bin/python -m unittest discover -s services/integration/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C04/c02-regression.txt"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c03:services/integration /tmp/luojia-c04-review-venv/bin/python -m unittest discover -s services/integration/c03/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C04/c03-regression.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c04-workers-review-py312/bin/python services/integration/c04/verify_real.py --allow-disposable-write --report /tmp/luojia-c04-review-protocol.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C04/real-integration.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c04-workers-review-py312/bin/python services/integration/c04/verify_workers.py --allow-disposable-write --report /tmp/luojia-c04-review-workers-final.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C04/real-workers.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 services/integration/c04/check_delivery.py --report docs/acceptance/evidence/T-C04/real-integration.json --workers docs/acceptance/evidence/T-C04/real-workers.json --self-test",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C04/delivery-check.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "Author self-check requested by current user; no non-author approval",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C04/author-self-check.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "Original-head non-author approval plus current Codex review/fix regression and explicit owner merge authorization; no fresh human signature on fix",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C04/independent-review-status.json"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "herspacefly",
+      "state": "APPROVED",
+      "source_commit": "d76410b7e1c0a1dab8a477982eec8e30e2a8fab4",
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/25#pullrequestreview-5910915587"
+    }
+  ],
+  "blockers": [],
+  "collaboration": [],
+  "next": [
+    "C04 fixed-demo work complete under owner merge authorization. B/D consume c04-ledger-v1 contract; recheck C08/C09 prerequisites separately; no final ref permit."
+  ],
+  "review_scope": {
+    "task_id": "T-C04",
+    "source_commit": "a5eeb51aab93a76afb83024c03fc7d646f4ee542",
+    "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/25",
+    "checked_at_utc": "2026-11-15T14:36:04.126879+00:00",
+    "independent_review": "APPROVED_ORIGINAL_HEAD",
+    "reviews": [
+      {
+        "reviewer": "herspacefly",
+        "state": "APPROVED",
+        "source_commit": "d76410b7e1c0a1dab8a477982eec8e30e2a8fab4",
+        "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/25#pullrequestreview-5910915587"
+      }
+    ],
+    "current_fix_review": "Codex review, reproduction and regression under owner authorization",
+    "fresh_human_approval_for_fix": "NOT_RUN",
+    "merge_authorization": "Current user explicitly authorized original PR fixes, merge after validation and scoped cleanup",
+    "author_approval": false
+  }
+}

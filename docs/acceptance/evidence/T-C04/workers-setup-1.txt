@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/tmp/luojia-c04-workers-20261115/services/integration/c04/verify_workers.py", line 262, in <module>
+    outcome=run(args.report);print(json.dumps({'result':outcome['result'],'cases':len(outcome['cases'])}));sys.exit(0 if outcome['result']=='PASS' else 1)
+            ^^^^^^^^^^^^^^^^
+  File "/tmp/luojia-c04-workers-20261115/services/integration/c04/verify_workers.py", line 62, in run
+    hashes={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in tracked if not p.endswith('README.md') and not p.endswith('check_delivery.py')}
+                             ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/herspacefly/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/home/herspacefly/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/luojia-c04-workers-20261115/"infra/runner/runtime/var-lib-luojia\\\\x2db04.mount"'

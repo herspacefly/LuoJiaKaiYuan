@@ -1,0 +1,122 @@
+{
+  "task_id": "T-C04",
+  "result": "FAIL",
+  "scope": "Real PostgreSQL/Gitea OAuth plus HTTPS task/event and mTLS worker channels; controller-generated fixed reports, no CI/scanner execution",
+  "source_commit": "87af5532ebac1ae78ea4ca03d42f8a0b3dd8c7f1",
+  "checked_at_utc": "2026-11-15T10:36:57.367828+00:00",
+  "python": "3.12.16",
+  "cases": [
+    {
+      "case": "bounded-service-caddy",
+      "result": "PASS"
+    },
+    {
+      "case": "bounded-service-gitea",
+      "result": "PASS"
+    },
+    {
+      "case": "bounded-service-postgres",
+      "result": "PASS"
+    },
+    {
+      "case": "no-preexisting-project",
+      "result": "PASS"
+    },
+    {
+      "case": "three-owned-services",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-caddy",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-gitea",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-postgres",
+      "result": "PASS"
+    },
+    {
+      "case": "owned-internal-database-address",
+      "result": "PASS"
+    },
+    {
+      "case": "gitea-version",
+      "result": "PASS"
+    }
+  ],
+  "images": {
+    "gitea": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+    "postgres": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+    "caddy": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424"
+  },
+  "project": "luojia-c02-135ab72ed1c0",
+  "source_sha256": {
+    "services/integration/c03/c03/__init__.py": "44ed173e9baeabdd568adc00432e54782e2bc7b1656130ffc69164cbfc2d1a25",
+    "services/integration/c03/c03/app.py": "a319f5fa462dc2b1a9a4e19ecabdb49479aaba22e95ef9823b093db901bd2343",
+    "services/integration/c04/c04/__init__.py": "d8f7a9e0015992e3c1b94f15bdb037d09b937c7cde1507cac1cd8dd0057b516e",
+    "services/integration/c04/c04/adapters.py": "50272392b53f51f8c428f58ebf366517a53a7d426672efc6f4200553f8c643bb",
+    "services/integration/c04/c04/app.py": "d290d9e7a6567b2144296dd3f0224f8df7df5baf13717906f2e3617026cc7be4",
+    "services/integration/c04/c04/ledger.py": "74183cb7ea271889788e96c0cc173f1411b96605510e2d13bcbd308aad4c87ec",
+    "services/integration/c04/exercise.py": "3fd0ddc04a6ae1eb959530f6e344766854be29cfbaca18e7c75fdc13b52ea2be",
+    "services/integration/c04/requirements.in": "9bc3b79efc6d53c38ffa930981e2c83388fc3cdb9194843e031f37cd6c3f4988",
+    "services/integration/c04/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+    "services/integration/c04/serve.py": "b89ec6cdba4bd75ebf6ac0307e718cea9461ce8551d0f2abfbbbeb4228b0b5f0",
+    "services/integration/c04/tests/certificates.py": "9c1b6830beefc66e9efc9f238f067c880f4f9dd54112a4afd26be082d65e1183",
+    "services/integration/c04/tests/test_ledger.py": "ebdb906c751eec9bd46d3606d8e9aa1c10671c37d09d48ed31291a25f0338370",
+    "services/integration/c04/tests/test_tls.py": "f88e02f0f17e2c71d36679628e48d0416cde3315c373f67dffb89b6454fee328",
+    "services/integration/c04/verify_real.py": "6002b7f93060e3be6d56be9de67ca2e37e25565fdf5780b23b2e167952bafeee"
+  },
+  "profile_sha256": "730f970191f3598ff275b8a1a77a4d9f1fc09c92237ce5c2fa04f38d0aac1250",
+  "gitea_config_sha256": "f37f63680d7e1c0644c7f9670d7b2c9f0de10b88b4278eeec6b490982a23e06d",
+  "runtime": [
+    {
+      "image": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 268435456,
+      "pids": 64
+    },
+    {
+      "image": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 2147483648,
+      "pids": 256
+    },
+    {
+      "image": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 1073741824,
+      "pids": 128
+    }
+  ],
+  "error_type": "GiteaError",
+  "error_code": "FIXTURE_HTTP_FAILURE",
+  "error_trace": [
+    {
+      "file": "verify_real.py",
+      "line": 150,
+      "function": "verify"
+    },
+    {
+      "file": "verify_real.py",
+      "line": 179,
+      "function": "call"
+    }
+  ],
+  "cleanup": "PASS",
+  "original_containers_preserved": true
+}
