@@ -1,13 +1,13 @@
 # C03 会话与当前仓库权限接口 v1
 
-本轮单服务器演示提案；实现位于 services/integration/c03，待非作者身份/权限与部署领域评审。复用 C01 账号和错误边界、C02 有界 TLS REST 客户端，保留 C07 完整可信合并 NO_GO。本契约不冻结 worker、任务、报告或最终 ref 协议。
+本轮单服务器受限演示实现，技术评审与负责人专项授权结项见[C03证据](../acceptance/evidence/T-C03/README.md)；源码位于 services/integration/c03，未长期部署到现有平台。复用 C01 账号和错误边界、C02 有界 TLS REST 客户端，保留 C07 完整可信合并 NO_GO。本契约不冻结 worker、任务、报告或最终 ref 协议。
 
 | 方法与 /platform/api/v1 下路径 | 行为 | 安全约束 |
 | --- | --- | --- |
 | GET /health | 200 最小存活 JSON | 不创建匿名会话，不泄漏配置 |
-| GET /readiness | schema v1 与 Gitea版本依赖可达200，否则503 | 不复用缓存成功 |
+| GET /readiness | schema v1 与有效Gitea版本响应200，否则503 | 不复用缓存成功 |
 | GET /auth/login | 302至固定 Gitea 授权端点 | 不接受 next/回调等参数；精确scope、S256、300秒绑定state |
-| GET /auth/callback | 消费state与code，302到固定session路径 | 精确 origin/path；state原子单次消费；无代理身份；拒绝重复参数与重放 |
+| GET /auth/callback | 消费state与code，302到固定session路径 | 精确 origin/path；state原子单次消费；无代理身份；非法state400、实际授权失败401、依赖/TLS故障503 |
 | GET /session | 200 user_id/csrf_token | 原token重验/user，错误401/503；不返回OAuth token |
 | POST /auth/logout | 204并删除服务端授权 | 当前会话、精确Origin与X-CSRF-Token；错误401/403 |
 | GET /repositories/{id}/access | 200 repository_id及pull/push/admin布尔值 | 稳定repo ID绑定，每次重验/user和仓库权限；跨库与不存在统一404 |

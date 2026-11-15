@@ -30,6 +30,7 @@
 | B01 已完成的部署与接收安全设计 | [证据及复跑入口](docs/acceptance/evidence/T-B01/README.md)、[交接](docs/planning/ai-handoffs/T-B01/handoff.json)；PR #5 已合并，真实部署与安全实验仍 NOT_RUN |
 | D01 已完成的扫描/AI 设计 | [设计与静态证据](docs/acceptance/evidence/T-D01/README.md)、[W1 评审确认](docs/acceptance/evidence/T-D01/user-confirmation.md)；PR #7已合入；D01当时真实扫描/模型未运行，当前密钥扫描实测见D08，模型仍按后续任务验收 |
 | D08 已完成的密钥历史扫描 | [服务接口](services/scanner/README.md)、[容器与工具打包](infra/scanner/README.md)、[实测与交接](docs/acceptance/evidence/T-D08/README.md)；仅固定无害单服务器演示，B08/C08正式接收与合并门禁另验 |
+| C03 会话与权限 | [部署/迁移与接口](services/integration/c03/README.md)、[证据与评审](docs/acceptance/evidence/T-C03/README.md)；44项本地、44项客户端回归与53项真实检查通过，仅受限演示，未长期部署 |
 | 服务如何对接 | [集成边界草案](docs/contracts/integration-boundaries.md) |
 | 首次初始化的检查记录 | [基础初始化报告（历史快照）](docs/acceptance/foundation-report.md) |
 

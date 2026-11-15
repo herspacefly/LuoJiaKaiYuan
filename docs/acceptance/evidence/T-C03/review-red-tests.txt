@@ -1,0 +1,100 @@
+test_unicode_state_is_rejected_before_exchange (test_service.SessionTests.test_unicode_state_is_rejected_before_exchange) ... FAIL
+test_unicode_csrf_rejected_without_revoking_session (test_service.SessionTests.test_unicode_csrf_rejected_without_revoking_session) ... FAIL
+test_readiness_requires_valid_version_response (test_service.SessionTests.test_readiness_requires_valid_version_response) ...
+  test_readiness_requires_valid_version_response (test_service.SessionTests.test_readiness_requires_valid_version_response) (value=[]) ... FAIL
+  test_readiness_requires_valid_version_response (test_service.SessionTests.test_readiness_requires_valid_version_response) (value={}) ... FAIL
+  test_readiness_requires_valid_version_response (test_service.SessionTests.test_readiness_requires_valid_version_response) (value={'version': None}) ... FAIL
+  test_readiness_requires_valid_version_response (test_service.SessionTests.test_readiness_requires_valid_version_response) (value={'version': 7}) ... FAIL
+  test_readiness_requires_valid_version_response (test_service.SessionTests.test_readiness_requires_valid_version_response) (value={'version': ''}) ... FAIL
+test_oauth_dependency_outage_is_not_bad_credentials (test_service.SessionTests.test_oauth_dependency_outage_is_not_bad_credentials) ... [2026-11-15 11:14:11,237] WARNING in app: C03 OAuth rejected: stage=principal type=GiteaError
+
+  test_oauth_dependency_outage_is_not_bad_credentials (test_service.SessionTests.test_oauth_dependency_outage_is_not_bad_credentials) (error='GiteaError') ... FAIL
+[2026-11-15 11:14:11,265] WARNING in app: C03 OAuth rejected: stage=principal type=ConnectionError
+  test_oauth_dependency_outage_is_not_bad_credentials (test_service.SessionTests.test_oauth_dependency_outage_is_not_bad_credentials) (error='ConnectionError') ... FAIL
+test_invalid_ca_fails_closed (test_service.SessionTests.test_invalid_ca_fails_closed) ... [2026-11-15 11:14:11,855] WARNING in app: C03 OAuth rejected: stage=exchange type=SSLError
+FAIL
+
+======================================================================
+FAIL: test_unicode_state_is_rejected_before_exchange (test_service.SessionTests.test_unicode_state_is_rejected_before_exchange)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/c03-review/services/integration/c03/tests/test_service.py", line 184, in test_unicode_state_is_rejected_before_exchange
+    self.assertEqual(response.status_code,400)
+AssertionError: 500 != 400
+
+======================================================================
+FAIL: test_unicode_csrf_rejected_without_revoking_session (test_service.SessionTests.test_unicode_csrf_rejected_without_revoking_session)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/c03-review/services/integration/c03/tests/test_service.py", line 295, in test_unicode_csrf_rejected_without_revoking_session
+    self.assertEqual(response.status_code,403)
+AssertionError: 500 != 403
+
+======================================================================
+FAIL: test_readiness_requires_valid_version_response (test_service.SessionTests.test_readiness_requires_valid_version_response) (value=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/c03-review/services/integration/c03/tests/test_service.py", line 303, in test_readiness_requires_valid_version_response
+    self.assertEqual(response.status_code,503)
+AssertionError: 200 != 503
+
+======================================================================
+FAIL: test_readiness_requires_valid_version_response (test_service.SessionTests.test_readiness_requires_valid_version_response) (value={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/c03-review/services/integration/c03/tests/test_service.py", line 303, in test_readiness_requires_valid_version_response
+    self.assertEqual(response.status_code,503)
+AssertionError: 200 != 503
+
+======================================================================
+FAIL: test_readiness_requires_valid_version_response (test_service.SessionTests.test_readiness_requires_valid_version_response) (value={'version': None})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/c03-review/services/integration/c03/tests/test_service.py", line 303, in test_readiness_requires_valid_version_response
+    self.assertEqual(response.status_code,503)
+AssertionError: 200 != 503
+
+======================================================================
+FAIL: test_readiness_requires_valid_version_response (test_service.SessionTests.test_readiness_requires_valid_version_response) (value={'version': 7})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/c03-review/services/integration/c03/tests/test_service.py", line 303, in test_readiness_requires_valid_version_response
+    self.assertEqual(response.status_code,503)
+AssertionError: 200 != 503
+
+======================================================================
+FAIL: test_readiness_requires_valid_version_response (test_service.SessionTests.test_readiness_requires_valid_version_response) (value={'version': ''})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/c03-review/services/integration/c03/tests/test_service.py", line 303, in test_readiness_requires_valid_version_response
+    self.assertEqual(response.status_code,503)
+AssertionError: 200 != 503
+
+======================================================================
+FAIL: test_oauth_dependency_outage_is_not_bad_credentials (test_service.SessionTests.test_oauth_dependency_outage_is_not_bad_credentials) (error='GiteaError')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/c03-review/services/integration/c03/tests/test_service.py", line 313, in test_oauth_dependency_outage_is_not_bad_credentials
+    self.assertEqual(response.status_code,503)
+AssertionError: 401 != 503
+
+======================================================================
+FAIL: test_oauth_dependency_outage_is_not_bad_credentials (test_service.SessionTests.test_oauth_dependency_outage_is_not_bad_credentials) (error='ConnectionError')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/c03-review/services/integration/c03/tests/test_service.py", line 313, in test_oauth_dependency_outage_is_not_bad_credentials
+    self.assertEqual(response.status_code,503)
+AssertionError: 401 != 503
+
+======================================================================
+FAIL: test_invalid_ca_fails_closed (test_service.SessionTests.test_invalid_ca_fails_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/c03-review/services/integration/c03/tests/test_service.py", line 353, in test_invalid_ca_fails_closed
+    self.assertEqual(response.status_code,503)
+AssertionError: 401 != 503
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.977s
+
+FAILED (failures=10)

@@ -2,9 +2,9 @@
   "task_id": "T-C03",
   "result": "PASS",
   "scope": "Real disposable Gitea OAuth and PostgreSQL with live C03 loopback HTTPS; no production deployment",
-  "source_commit": "e58e02554a8dab45a6e542143066d1255aef567a",
-  "checked_at_utc": "2026-11-14T16:09:53.687205+00:00",
-  "python": "3.12.16",
+  "source_commit": "d9b64a89021c082f5f07b4ac2766a711608ae017",
+  "checked_at_utc": "2026-11-15T03:20:37.961952+00:00",
+  "python": "3.12.14",
   "cases": [
     {
       "case": "bounded-service-caddy",
@@ -205,6 +205,18 @@
     {
       "case": "gitea-offline-fails-closed",
       "result": "PASS"
+    },
+    {
+      "case": "gitea-offline-readiness",
+      "result": "PASS"
+    },
+    {
+      "case": "gitea-offline-logout",
+      "result": "PASS"
+    },
+    {
+      "case": "gitea-offline-logged-out",
+      "result": "PASS"
     }
   ],
   "images": {
@@ -212,21 +224,21 @@
     "postgres": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
     "caddy": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424"
   },
-  "project": "luojia-c02-de51a64da59b",
+  "project": "luojia-c02-b9bd18ac6687",
   "source_sha256": {
     "services/integration/c03/c03/__init__.py": "44ed173e9baeabdd568adc00432e54782e2bc7b1656130ffc69164cbfc2d1a25",
-    "services/integration/c03/c03/app.py": "6f27a5661178cce7d33b3e50f9459a9a92d8e9257036b539d1d0b6a835d79093",
+    "services/integration/c03/c03/app.py": "a319f5fa462dc2b1a9a4e19ecabdb49479aaba22e95ef9823b093db901bd2343",
     "services/integration/c03/config.env.example": "0b914f680b0697b90022b40ddeee38b2795b78a7cc31d8bb3e2568512c499d0f",
     "services/integration/c03/deploy/luojia-c03-purge.service": "31c01c5b25dd03d599a9207078717760fc364e0fcddadf238576e5becfdaab67",
     "services/integration/c03/deploy/luojia-c03-purge.timer": "d4b02dca823d239e9d36e7b68ec06b4ee04da7074e876c1d2297403b3e245be6",
     "services/integration/c03/deploy/luojia-c03.service": "a23e6cb70ef88cf46e42c01bf0232d7ab0074975aa0d58c6ec1f02e22fcd5813",
     "services/integration/c03/requirements.in": "00e092074333d7339fd03e78e7be674c54afeba04eaf974858ff97620cd3097d",
     "services/integration/c03/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
-    "services/integration/c03/tests/test_service.py": "b839d106ab1cbb0cbea865ce347c38529032319da4067e054791f0f6bedd6faf",
-    "services/integration/c03/verify_real.py": "856fcd3a8df2d977eeda28482698c1c15dc9247b998ede82331a04be3050f1e1"
+    "services/integration/c03/tests/test_service.py": "08f7d985a476f34822ec5184cee4fadde1d7b54aa5d67358afbca6ee92fbd3c7",
+    "services/integration/c03/verify_real.py": "611abe654a299b6e9cd589de83e835ed9134b2893070a64f06971530c023112a"
   },
-  "profile_sha256": "9ad00e00d1b0edba273a59972492b325d3b206c2fe91fb3f884438167da59ae9",
-  "gitea_config_sha256": "38f6bde17e2bb2646a0539ca678cf8bb7ddfdf1ea16f86704f29031050c084c6",
+  "profile_sha256": "4998a46b3f57090463f29f08e89f77e20ba3ffc87d1ae6cdae33ef06cc7a984c",
+  "gitea_config_sha256": "c106876c69fd3cc46bd3a5c91ce8a74da5a8416eb61fea14e2725d5c783b6802",
   "runtime": [
     {
       "image": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",

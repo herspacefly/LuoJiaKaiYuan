@@ -1,0 +1,305 @@
+{
+  "task_id": "T-C03",
+  "result": "FAIL",
+  "scope": "Real disposable Gitea OAuth and PostgreSQL with live C03 loopback HTTPS; no production deployment",
+  "source_commit": "a3c50acac36b539e32bf21ee1961928acdaa5d19",
+  "checked_at_utc": "2026-11-15T03:16:43.981905+00:00",
+  "python": "3.12.3",
+  "cases": [
+    {
+      "case": "bounded-service-caddy",
+      "result": "PASS"
+    },
+    {
+      "case": "bounded-service-gitea",
+      "result": "PASS"
+    },
+    {
+      "case": "bounded-service-postgres",
+      "result": "PASS"
+    },
+    {
+      "case": "no-preexisting-project",
+      "result": "PASS"
+    },
+    {
+      "case": "three-owned-services",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-caddy",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-gitea",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-postgres",
+      "result": "PASS"
+    },
+    {
+      "case": "owned-internal-database-address",
+      "result": "PASS"
+    },
+    {
+      "case": "gitea-version",
+      "result": "PASS"
+    },
+    {
+      "case": "postgres-migrate",
+      "result": "FAIL"
+    }
+  ],
+  "images": {
+    "gitea": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+    "postgres": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+    "caddy": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424"
+  },
+  "project": "luojia-c02-b05b4a7a3b85",
+  "source_sha256": {
+    "services/integration/c03/c03/__init__.py": "44ed173e9baeabdd568adc00432e54782e2bc7b1656130ffc69164cbfc2d1a25",
+    "services/integration/c03/c03/app.py": "a319f5fa462dc2b1a9a4e19ecabdb49479aaba22e95ef9823b093db901bd2343",
+    "services/integration/c03/config.env.example": "0b914f680b0697b90022b40ddeee38b2795b78a7cc31d8bb3e2568512c499d0f",
+    "services/integration/c03/deploy/luojia-c03-purge.service": "31c01c5b25dd03d599a9207078717760fc364e0fcddadf238576e5becfdaab67",
+    "services/integration/c03/deploy/luojia-c03-purge.timer": "d4b02dca823d239e9d36e7b68ec06b4ee04da7074e876c1d2297403b3e245be6",
+    "services/integration/c03/deploy/luojia-c03.service": "a23e6cb70ef88cf46e42c01bf0232d7ab0074975aa0d58c6ec1f02e22fcd5813",
+    "services/integration/c03/requirements.in": "00e092074333d7339fd03e78e7be674c54afeba04eaf974858ff97620cd3097d",
+    "services/integration/c03/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+    "services/integration/c03/tests/test_service.py": "08f7d985a476f34822ec5184cee4fadde1d7b54aa5d67358afbca6ee92fbd3c7",
+    "services/integration/c03/verify_real.py": "611abe654a299b6e9cd589de83e835ed9134b2893070a64f06971530c023112a"
+  },
+  "profile_sha256": "0224296cda30d35d95e7d8c164211adfa98e215fe648f83d32cc1a6a67061f52",
+  "gitea_config_sha256": "b6b4d6607a966508229be684c1d6c97cd73a431859fd36625d47c35c0c368584",
+  "runtime": [
+    {
+      "image": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 268435456,
+      "pids": 64
+    },
+    {
+      "image": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 2147483648,
+      "pids": 256
+    },
+    {
+      "image": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 1073741824,
+      "pids": 128
+    }
+  ],
+  "migration_error": {
+    "type": "OperationalError",
+    "cause_type": "OperationalError",
+    "sqlstate": null,
+    "categories": [],
+    "trace": [
+      {
+        "file": "testing.py",
+        "line": 686,
+        "function": "invoke"
+      },
+      {
+        "file": "core.py",
+        "line": 1560,
+        "function": "main"
+      },
+      {
+        "file": "core.py",
+        "line": 2054,
+        "function": "invoke"
+      },
+      {
+        "file": "core.py",
+        "line": 1414,
+        "function": "invoke"
+      },
+      {
+        "file": "core.py",
+        "line": 911,
+        "function": "invoke"
+      },
+      {
+        "file": "decorators.py",
+        "line": 34,
+        "function": "new_func"
+      },
+      {
+        "file": "cli.py",
+        "line": 400,
+        "function": "decorator"
+      },
+      {
+        "file": "core.py",
+        "line": 911,
+        "function": "invoke"
+      },
+      {
+        "file": "app.py",
+        "line": 376,
+        "function": "init_db"
+      },
+      {
+        "file": "scoping.py",
+        "line": 807,
+        "function": "execute"
+      },
+      {
+        "file": "session.py",
+        "line": 2555,
+        "function": "execute"
+      },
+      {
+        "file": "session.py",
+        "line": 2432,
+        "function": "_execute_internal"
+      },
+      {
+        "file": "session.py",
+        "line": 2255,
+        "function": "_connection_for_bind"
+      },
+      {
+        "file": "<sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction._connection_for_bind>",
+        "line": 2,
+        "function": "_connection_for_bind"
+      },
+      {
+        "file": "state_changes.py",
+        "line": 137,
+        "function": "_go"
+      },
+      {
+        "file": "session.py",
+        "line": 1282,
+        "function": "_connection_for_bind"
+      },
+      {
+        "file": "base.py",
+        "line": 3279,
+        "function": "connect"
+      },
+      {
+        "file": "base.py",
+        "line": 156,
+        "function": "__init__"
+      },
+      {
+        "file": "base.py",
+        "line": 2436,
+        "function": "_handle_dbapi_exception_noconnection"
+      },
+      {
+        "file": "base.py",
+        "line": 154,
+        "function": "__init__"
+      },
+      {
+        "file": "base.py",
+        "line": 3303,
+        "function": "raw_connection"
+      },
+      {
+        "file": "base.py",
+        "line": 445,
+        "function": "connect"
+      },
+      {
+        "file": "base.py",
+        "line": 1340,
+        "function": "_checkout"
+      },
+      {
+        "file": "base.py",
+        "line": 713,
+        "function": "checkout"
+      },
+      {
+        "file": "impl.py",
+        "line": 176,
+        "function": "_do_get"
+      },
+      {
+        "file": "langhelpers.py",
+        "line": 166,
+        "function": "__exit__"
+      },
+      {
+        "file": "impl.py",
+        "line": 174,
+        "function": "_do_get"
+      },
+      {
+        "file": "base.py",
+        "line": 386,
+        "function": "_create_connection"
+      },
+      {
+        "file": "base.py",
+        "line": 675,
+        "function": "__init__"
+      },
+      {
+        "file": "base.py",
+        "line": 932,
+        "function": "__connect"
+      },
+      {
+        "file": "langhelpers.py",
+        "line": 166,
+        "function": "__exit__"
+      },
+      {
+        "file": "base.py",
+        "line": 928,
+        "function": "__connect"
+      },
+      {
+        "file": "create.py",
+        "line": 645,
+        "function": "connect"
+      },
+      {
+        "file": "default.py",
+        "line": 869,
+        "function": "connect"
+      },
+      {
+        "file": "connection.py",
+        "line": 126,
+        "function": "connect"
+      }
+    ]
+  },
+  "error_type": "RuntimeError",
+  "error_trace": [
+    {
+      "file": "verify_real.py",
+      "line": 156,
+      "function": "verify"
+    },
+    {
+      "file": "verify_real.py",
+      "line": 81,
+      "function": "check"
+    }
+  ],
+  "error_case": "postgres-migrate",
+  "cleanup": "PASS",
+  "original_containers_preserved": true
+}
