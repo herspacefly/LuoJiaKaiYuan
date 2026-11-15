@@ -114,6 +114,11 @@ class EvidenceTests(unittest.TestCase):
                                           'role': 'trusted-fixture-control-plane-ingress',
                                           'host_binding_ipv4': '127.0.0.1'}
         self.suite['fixture_cleanup']['network_removed'] = True
+        pr = next(case for case in self.suite['cases'] if case['case'] == 'pull-request-success')
+        pr['pre_pr_queue_flush'] = {'stage': 'head-push-before-pr-create', 'result': 'PASS',
+                                    'timeout_seconds': 30, 'blocking': True,
+                                    'head_sha': pr['binding']['head_sha'],
+                                    'command': ['manager', 'flush-queues', '--timeout', '30s']}
         suite_path, after_path = folder / "suite.json", folder / "after.json"
         suite_path.write_text(json.dumps(self.suite))
         after_path.write_text(json.dumps(self.after))
@@ -183,6 +188,18 @@ class EvidenceTests(unittest.TestCase):
             receipt['fixture_networks_after'] = ['leftover-network']
             with self.assertRaisesRegex(ci.Refused, 'manifest not bound'):
                 ci.check_current_receipt(receipt, suite, after, self.suite, self.after, self.manifest)
+
+    def test_current_pr_requires_the_precise_positive_blocking_preparation_barrier(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.receipt_fixture(Path(folder))
+            pr = next(case for case in self.suite['cases'] if case['case'] == 'pull-request-success')
+            original = deepcopy(pr['pre_pr_queue_flush'])
+            for mutation in ({'blocking': False}, {'timeout_seconds': -1}, {'head_sha': '0' * 40},
+                             {'command': ['manager', 'flush-queues', '--non-blocking']}):
+                with self.subTest(mutation=mutation):
+                    pr['pre_pr_queue_flush'] = {**original, **mutation}
+                    with self.assertRaisesRegex(ci.Refused, 'preparation queue barrier'):
+                        ci.verify_suite(self.suite, self.after, self.manifest, current=True)
 
     def test_source_drift_detected_from_checkout(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -4,11 +4,11 @@
   "decision": "approved",
   "non_author": true,
   "reviewer": "independent agent /root/review_finish",
-  "reviewed_at_utc": "2026-11-15T09:33:26.587585+00:00",
-  "manifest_sha256": "4f0640d3d85fdaec89aaf0c1787d9a1fcaf11f7bacc54c0aea2e7cb29a64dac1",
+  "reviewed_at_utc": "2026-11-15T09:45:38.600991+00:00",
+  "manifest_sha256": "39e214a2c1ce3b74c491af2fb86057a6adaf3350134f8dd58057ed2e506f3774",
   "source_sha256": {
     "infra/runner/actions_demo.py": "4e00000c82bb2b86d72fd67f771d168a625f0e8565c2e466280da0fd35ed4b8c",
-    "infra/runner/actions_suite.py": "d083113dc7587495151b3768c683d16209c9bb597d58b0df991e18148a6be73c",
+    "infra/runner/actions_suite.py": "c05126ec82f88b3338ac4839f1019565880e3bcb8d11af9d8bc181c5f18485dd",
     "infra/runner/actions_policy.py": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
     "infra/runner/actions_rpc.py": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
     "infra/runner/actions_samples.py": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
@@ -25,20 +25,20 @@
     "infra/runner/fixtures/sleep.yaml": "fcfacb8523036e3c2a784a746834e8844989f0ea85ec24efe839d1e685a2655c",
     "infra/runner/fixtures/pull-request.yaml": "9b7237b91d19c839f38ba6bf680d87c70275c5bc09d927b9e1eb0bf78641fab4",
     "infra/platform/images.lock.json": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
-    "docs/acceptance/evidence/T-A06/ci_demo.py": "a8cb5b35e6d9202ea604fb91c246bc42a224d96c6292e34a10640aac6d65a586",
+    "docs/acceptance/evidence/T-A06/ci_demo.py": "3a5f098b51f288a2cd1e5e99a2b0dbd5730d44d7d54642bf199d4e15e8bef1ab",
     "docs/acceptance/evidence/T-A06/collect_ci.py": "624fb7adb1fcf863db73474ac8a14889cfcbfaa392cc2100d370fb374df61b68"
   },
   "checks": [
     {
       "command": "python3 -m unittest discover -s docs/acceptance/evidence/T-A06 -p 'test_*.py' -v",
       "result": "PASS",
-      "tests": 73,
+      "tests": 74,
       "exit_code": 0
     },
     {
       "command": "python3 -m unittest discover -s infra/runner/tests -p 'test_*.py' -v",
       "result": "PASS",
-      "tests": 220,
+      "tests": 223,
       "exit_code": 0
     },
     {
@@ -47,5 +47,5 @@
       "exit_code": 0
     }
   ],
-  "scope": "Exact-byte non-author source review: exact candidate wait, dedicated trusted temporary Gitea control-plane ingress bridge (Internal=false, default host binding127.0.0.1 and explicit127.0.0.1 publish), known-ID plus exact-name ownership lookup, partial-create and cleanup-failure handling. B04 job network=none, token/socket/mount restrictions and reviewed fixed samples remain unchanged. No server access or independent live CI rerun. Not B/C/D human signoff, GitHub Approve, trusted merge or production acceptance."
+  "scope": "Exact-byte non-author source review: pre-PR blocking positive30s official queue flush after head preparation and before POSTPR; flush failure cannot create PR; exact-candidate uniqueness/TaskGate/workflows unchanged. Includes dedicated trusted control-plane ingress bridge with default and explicit127.0.0.1 binding, immutable-ID plus exact-name cleanup and partial-create failure handling. B04 job network=none/token/socket/mount restrictions unchanged. No server connection or independent live CI run; not B/C/D human signoff, GitHubApprove, trusted merge or production acceptance."
 }

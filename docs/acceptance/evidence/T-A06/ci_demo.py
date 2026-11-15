@@ -217,6 +217,12 @@ def verify_suite(suite, after, manifest, *, current=False):
         binding, run, job = case["binding"], case["native_run"], case["native_job"]
         head = binding.get("head_sha", "")
         require(HEX40.fullmatch(head), "missing exact candidate SHA")
+        if current and manifest.get('version') == 'ta06-ci-fixtures-v2' and name == 'pull-request-success':
+            require(case.get('pre_pr_queue_flush') == {
+                'stage': 'head-push-before-pr-create', 'result': 'PASS', 'timeout_seconds': 30,
+                'blocking': True, 'head_sha': head,
+                'command': ['manager', 'flush-queues', '--timeout', '30s']},
+                'pre-PR preparation queue barrier not verified')
         if not current:
             require(head == manifest["historical_candidates"][name], "unknown archived candidate SHA")
         require(binding.get("fixture_mode") == mode and binding.get("event") == event and

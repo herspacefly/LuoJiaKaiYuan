@@ -322,9 +322,17 @@ def new_pr_candidate(fixture):
     changed = api.call('POST', base + '/contents/pr-data.txt', {'branch': 'pr-success',
              'message': 'Harmless reviewed PR data', 'content': base64.b64encode(b'reviewed harmless PR\n').decode()})
     head = changed['commit']['sha']
+    # Gitea processes push actions asynchronously. Drain preparation events while
+    # this PR does not exist, so a delayed head push cannot create an additional
+    # synchronized run after the real opened event. Positive timeout is blocking.
+    flush_command = ['manager', 'flush-queues', '--timeout', '30s']
+    fixture.cli(flush_command)
+    pre_pr_queue_flush = {'stage': 'head-push-before-pr-create', 'result': 'PASS',
+                          'timeout_seconds': 30, 'blocking': True, 'head_sha': head,
+                          'command': flush_command}
     pr = api.call('POST', base + '/pulls', {'head': 'pr-success', 'base': 'main', 'title': 'Reviewed harmless T-B05 PR'})
     return {'head': head, 'mode': 'success', 'workflow': content, 'workflow_commit': [base_sha, head],
-            'branch': 'pr-success', 'pr_id': pr['number']}
+            'branch': 'pr-success', 'pr_id': pr['number'], 'pre_pr_queue_flush': pre_pr_queue_flush}
 
 
 def runner_config(path, registration, bridge_port, workdir, bridge_nonce):
@@ -641,7 +649,8 @@ def suite(report_path):
         wait_for(lambda: [r for r in fixture.api.call('GET', fixture.base + '/actions/runs')['workflow_runs']
                            if r['event'] == 'pull_request' and r['head_sha'] == candidate['head']])
         pr_report = run_candidate(fixture, candidate, 'pull_request', config, lock, local, runner)
-        pr_report.update({'case': 'pull-request-success', 'pr_id': candidate['pr_id']})
+        pr_report.update({'case': 'pull-request-success', 'pr_id': candidate['pr_id'],
+                          'pre_pr_queue_flush': candidate['pre_pr_queue_flush']})
         result['cases'].append(pr_report)
         expected = ['succeeded', 'failed', 'timed_out', 'cancelled', 'succeeded', 'succeeded']
         demo.require([r['execution']['status'] for r in result['cases']] == expected, 'execution matrix mismatch')

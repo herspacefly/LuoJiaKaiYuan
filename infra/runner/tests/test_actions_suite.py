@@ -70,6 +70,85 @@ class QueueGateTests(unittest.TestCase):
         self.assertEqual(raised.exception.queue_observation['matching_runs'][0]['status'], 'unrecognized')
 
 
+class PullRequestFixture:
+    """Synthetic native push queue: pending pushes can discover a later PR."""
+    def __init__(self, flush_failure=False):
+        self.api = self
+        self.base = '/repos/synthetic/reviewed'
+        self.calls = []
+        self.pending = []
+        self.runs = []
+        self.pr_exists = False
+        self.flush_failure = flush_failure
+        self.head = '3' * 40
+
+    def call(self, method, path, body=None, **kwargs):
+        if method != 'POST':
+            raise AssertionError('unexpected synthetic API method')
+        if path.endswith('/contents/pr-data.txt'):
+            self.calls.append('head-push')
+            self.pending.append(self.head)
+            return {'commit': {'sha': self.head}}
+        if path.endswith('/pulls'):
+            self.calls.append('pr-create')
+            self.pr_exists = True
+            self.runs.append({'event': 'pull_request', 'action': 'opened', 'trigger_event': 'pull_request',
+                              'head_sha': self.head})
+            return {'number': 1}
+        if path.endswith('/branches'):
+            return {}
+        if '/contents/' in path:
+            return {'commit': {'sha': '2' * 40}}
+        raise AssertionError('unexpected synthetic API path')
+
+    def process_pending(self):
+        for head in self.pending:
+            if self.pr_exists:
+                self.runs.append({'event': 'pull_request_sync', 'action': 'synchronized',
+                                  'trigger_event': 'pull_request', 'head_sha': head})
+        self.pending.clear()
+
+    def cli(self, args):
+        self.calls.append('flush')
+        if args != ['manager', 'flush-queues', '--timeout', '30s']:
+            raise AssertionError('barrier must use positive blocking official CLI')
+        if self.flush_failure:
+            raise suite.demo.Refused('synthetic queue flush failed')
+        self.process_pending()
+        return ''
+
+
+class PullRequestPreparationTests(unittest.TestCase):
+    def test_head_push_is_processed_before_pr_creation(self):
+        fixture = PullRequestFixture()
+        candidate = suite.new_pr_candidate(fixture)
+        fixture.process_pending()
+        self.assertEqual(fixture.calls, ['head-push', 'flush', 'pr-create'])
+        self.assertEqual([(r['event'], r['action']) for r in fixture.runs], [('pull_request', 'opened')])
+        self.assertEqual(candidate['pre_pr_queue_flush'], {
+            'stage': 'head-push-before-pr-create', 'result': 'PASS', 'timeout_seconds': 30,
+            'blocking': True, 'head_sha': candidate['head'],
+            'command': ['manager', 'flush-queues', '--timeout', '30s']})
+
+    def test_failed_flush_never_creates_a_pull_request(self):
+        fixture = PullRequestFixture(flush_failure=True)
+        with self.assertRaisesRegex(suite.demo.Refused, 'queue flush failed'):
+            suite.new_pr_candidate(fixture)
+        self.assertEqual(fixture.calls, ['head-push', 'flush'])
+        self.assertFalse(fixture.pr_exists)
+        self.assertEqual(fixture.runs, [])
+
+    def test_delayed_head_push_can_create_a_sync_run_if_the_pr_already_exists(self):
+        fixture = PullRequestFixture()
+        fixture.call('POST', fixture.base + '/contents/pr-data.txt')
+        fixture.call('POST', fixture.base + '/pulls')
+        fixture.process_pending()
+        self.assertEqual([(r['event'], r['action']) for r in fixture.runs],
+                         [('pull_request', 'opened'), ('pull_request_sync', 'synchronized')])
+        self.assertTrue(all(r['trigger_event'] == 'pull_request' and r['head_sha'] == fixture.head
+                            for r in fixture.runs))
+
+
 class FixtureDocker:
     """An explicit Docker protocol double, never a daemon or real network."""
     container_id = 'c' * 64
