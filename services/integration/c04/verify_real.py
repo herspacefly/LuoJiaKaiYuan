@@ -142,7 +142,7 @@ def verify():
             passwords[name]=re.search(r"generated random password is '(.*)'",output)[1]
             result=api.call('POST','/users/'+name+'/tokens',{'name':'c03-setup','scopes':['write:user','write:repository']},basic=(name,passwords[name]))
             tokens[name]=result.get('sha1') or result.get('token')
-        repo=api.call('POST','/user/repos',{'name':'c03-private','private':True,'auto_init':True},token=tokens['c03-owner'])
+        repo=api.call('POST','/user/repos',{'name':'c03-private','private':True,'auto_init':True,'default_branch':'main'},token=tokens['c03-owner'])
         api.call('PUT','/repos/c03-owner/c03-private/collaborators/c03-reader',{'permission':'read'},token=tokens['c03-owner'],expected=(204,))
         public=f'https://localhost:{integration_port}'; callback=public+PREFIX+'/auth/callback'
         registered=api.call('POST','/user/applications/oauth2',{'name':'C03 disposable','redirect_uris':[callback],'confidential_client':True},token=tokens['c03-owner'])
