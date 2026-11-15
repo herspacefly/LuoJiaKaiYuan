@@ -1,0 +1,146 @@
+{
+  "task_id": "T-C04",
+  "stage": "W3",
+  "branch": "codex/T-C04-PYbCu-durable-tasks",
+  "base_commit": "ef56f016d5b703853f68bc083c337d14c36f767b",
+  "source_commit": null,
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "in_progress",
+  "artifacts": [
+    {
+      "path": "services/integration/c04/README.md",
+      "purpose": "C04 implementation/config/protocol/tests/evidence",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/c04/__init__.py",
+      "purpose": "C04 implementation/config/protocol/tests/evidence",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/c04/adapters.py",
+      "purpose": "C04 implementation/config/protocol/tests/evidence",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/c04/app.py",
+      "purpose": "C04 implementation/config/protocol/tests/evidence",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/c04/ledger.py",
+      "purpose": "C04 implementation/config/protocol/tests/evidence",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/exercise.py",
+      "purpose": "C04 implementation/config/protocol/tests/evidence",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/requirements.in",
+      "purpose": "C04 implementation/config/protocol/tests/evidence",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/requirements.lock",
+      "purpose": "C04 implementation/config/protocol/tests/evidence",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/serve.py",
+      "purpose": "C04 implementation/config/protocol/tests/evidence",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/tests/certificates.py",
+      "purpose": "C04 implementation/config/protocol/tests/evidence",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/tests/test_ledger.py",
+      "purpose": "C04 implementation/config/protocol/tests/evidence",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/tests/test_tls.py",
+      "purpose": "C04 implementation/config/protocol/tests/evidence",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "services/integration/c04/verify_real.py",
+      "purpose": "C04 implementation/config/protocol/tests/evidence",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-C04/BLOCKED.md",
+      "purpose": "C04 implementation/config/protocol/tests/evidence",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-C04/PROGRESS.md",
+      "purpose": "C04 implementation/config/protocol/tests/evidence",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/development-failures.json",
+      "purpose": "C04 implementation/config/protocol/tests/evidence",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C04/local-tests.txt",
+      "purpose": "C04 implementation/config/protocol/tests/evidence",
+      "version": "c04-ledger-v1"
+    },
+    {
+      "path": "docs/contracts/c04-durable-tasks.md",
+      "purpose": "C04 versioned protocol and B/D integration boundary",
+      "version": "c04-ledger-v1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop",
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C03",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "d9b64a89021c082f5f07b4ac2766a711608ae017",
+      "record_path": "docs/planning/ai-handoffs/T-C03/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": false
+  },
+  "checks": [],
+  "reviews": [],
+  "blockers": [],
+  "collaboration": [],
+  "next": [
+    "B/D review controller job/cleanup/report bindings; C08 consumes stored evidence but must independently verify final candidates and permits."
+  ]
+}

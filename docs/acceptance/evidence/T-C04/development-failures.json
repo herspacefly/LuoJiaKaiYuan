@@ -1,0 +1,16 @@
+{
+  "runs": [
+    {
+      "tests": 46,
+      "result": "FAIL",
+      "failures": 1,
+      "root_cause": "Flask Headers iteration yields tuples; using lower() on the tuple caused wrong503 on forged identity header",
+      "fix": "Iterate headers.keys(); reject401 before certificate lookup; original regression retained"
+    },
+    {
+      "tests": 50,
+      "result": "PASS",
+      "scope": "46 ledger/API protocol tests plus4 actual TLS client-certificate tests; Gitea doubles and SQLite"
+    }
+  ]
+}
