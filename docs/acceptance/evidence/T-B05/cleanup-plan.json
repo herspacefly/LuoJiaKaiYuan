@@ -1,0 +1,179 @@
+{
+  "version": "tb05-scoped-cleanup-v1",
+  "authorization": "docs/acceptance/evidence/T-B05/user-authorization.md",
+  "state": "preview_only",
+  "task": "T-B05",
+  "git": {
+    "remote_delete": {
+      "repository": "herspacefly/LuoJiaKaiYuan",
+      "branch": "codex/T-B05-qwqwq397-actions-demo",
+      "condition": "PR22 merged; remote tip equals final reviewed/pushed head; local bundle saved before deletion"
+    },
+    "local_delete": [
+      "refs/heads/codex/T-B05-qwqwq397-actions-demo"
+    ],
+    "stale_tracking_delete": [
+      {
+        "ref": "refs/remotes/origin/codex/T-D02-JJLR7-core-permissions",
+        "expected_sha": "6bedf6ca4b189c6d34d6559305ed09142b988380",
+        "proof": "remote absent; tip ancestor of PR20 head 54b8df2; PR20 head tree equals merged5b05738, merge is current ancestor; recover via refs/pull/20/head"
+      },
+      {
+        "ref": "refs/remotes/origin/codex/ci-plan-a-dual-profile-prompts",
+        "expected_sha": "c3b75da98588e82449464dca9a99420e60ac9f51",
+        "proof": "remote absent; exact PR19 head tree equals mergedb300773, merge current ancestor; recover via refs/pull/19/head"
+      }
+    ],
+    "preserve": [
+      "MVP",
+      "ZhiXieYunShu(Zhang)",
+      "codex/T-C03-PYbCu-session-acl",
+      "all formal evidence and original default rules"
+    ]
+  },
+  "local_paths": [
+    {
+      "path": "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/.local/venv",
+      "reason": "task-owned regenerated dependency environment or Python bytecode; source/locks/tests retained"
+    },
+    {
+      "path": "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/__pycache__",
+      "reason": "task-owned regenerated dependency environment or Python bytecode; source/locks/tests retained"
+    },
+    {
+      "path": "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/__pycache__",
+      "reason": "task-owned regenerated dependency environment or Python bytecode; source/locks/tests retained"
+    }
+  ],
+  "remove_local_empty_parent_only": "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/.local",
+  "server_paths": [
+    {
+      "path": "/opt/luojia/b05-demo/source-initial.tar.gz",
+      "reason": "superseded transfer archive; extracted active source and immutable locks retained"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/update1.tar.gz",
+      "reason": "superseded transfer archive; extracted active source and immutable locks retained"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/update2.tar.gz",
+      "reason": "superseded transfer archive; extracted active source and immutable locks retained"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/update3.tar.gz",
+      "reason": "superseded transfer archive; extracted active source and immutable locks retained"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/update4.tar.gz",
+      "reason": "superseded transfer archive; extracted active source and immutable locks retained"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/update5.tar.gz",
+      "reason": "superseded transfer archive; extracted active source and immutable locks retained"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/update6.tar.gz",
+      "reason": "superseded transfer archive; extracted active source and immutable locks retained"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/update7.tar.gz",
+      "reason": "superseded transfer archive; extracted active source and immutable locks retained"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/update8.tar.gz",
+      "reason": "superseded transfer archive; extracted active source and immutable locks retained"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/evidence-final.tar.gz",
+      "reason": "superseded transfer archive; extracted active source and immutable locks retained"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/real-attempt-02.json",
+      "reason": "exact duplicate of committed historical JSON; digest must match before deletion"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/real-attempt-03.json",
+      "reason": "exact duplicate of committed historical JSON; digest must match before deletion"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/real-attempt-04.json",
+      "reason": "exact duplicate of committed historical JSON; digest must match before deletion"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/real-attempt-05.json",
+      "reason": "exact duplicate of committed historical JSON; digest must match before deletion"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/real-attempt-06.json",
+      "reason": "exact duplicate of committed historical JSON; digest must match before deletion"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/real-attempt-07.json",
+      "reason": "exact duplicate of committed historical JSON; digest must match before deletion"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/.local/run-340edfa09f",
+      "reason": "completed disposable fixture workspace or empty build diagnostic; no active task; current reports and audit evidence preserved in repository"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/.local/run-3b3496555d",
+      "reason": "completed disposable fixture workspace or empty build diagnostic; no active task; current reports and audit evidence preserved in repository"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/.local/run-47afaf62c3",
+      "reason": "completed disposable fixture workspace or empty build diagnostic; no active task; current reports and audit evidence preserved in repository"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/.local/run-6942eba501",
+      "reason": "completed disposable fixture workspace or empty build diagnostic; no active task; current reports and audit evidence preserved in repository"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/.local/run-79b920dd1f",
+      "reason": "completed disposable fixture workspace or empty build diagnostic; no active task; current reports and audit evidence preserved in repository"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/.local/run-b0092f4bf9",
+      "reason": "completed disposable fixture workspace or empty build diagnostic; no active task; current reports and audit evidence preserved in repository"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/.local/run-bf9ee3f196",
+      "reason": "completed disposable fixture workspace or empty build diagnostic; no active task; current reports and audit evidence preserved in repository"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/.local/run-c2c1555d7b",
+      "reason": "completed disposable fixture workspace or empty build diagnostic; no active task; current reports and audit evidence preserved in repository"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/.local/run-e709cfa0dc",
+      "reason": "completed disposable fixture workspace or empty build diagnostic; no active task; current reports and audit evidence preserved in repository"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/.local/diagnostic",
+      "reason": "completed disposable fixture workspace or empty build diagnostic; no active task; current reports and audit evidence preserved in repository"
+    },
+    {
+      "path": "/opt/luojia/b05-demo/.local/diagnostic2",
+      "reason": "completed disposable fixture workspace or empty build diagnostic; no active task; current reports and audit evidence preserved in repository"
+    }
+  ],
+  "server_preserve": [
+    "/opt/luojia/b05-demo/infra",
+    "/opt/luojia/b05-demo/docs",
+    "/opt/luojia/b05-demo/.local/venv",
+    "/opt/luojia/b05-demo/.local/gitea-runner-6.0.0",
+    "/opt/luojia/b05-demo/.local/PyYAML.whl",
+    "/opt/luojia/b05-demo/real-results.json",
+    "/opt/luojia/b05-demo/server-after.json",
+    "/opt/luojia/b05-demo/closeout-live.json",
+    "/opt/luojia/b04-demo",
+    "/opt/luojia/b04-platform",
+    "all other tasks/platform services/volumes/images"
+  ],
+  "temporary_local_paths": [
+    "/tmp/luojia-b05-closeout-inventory.txt",
+    "/tmp/luojia-b05-closeout-live.json",
+    "/tmp/luojia-b05-closeout-merge.txt",
+    "/tmp/luojia-b05-closeout-tests.txt"
+  ],
+  "memory": "generated-read-only; no memory update requested; no memory files modified"
+}

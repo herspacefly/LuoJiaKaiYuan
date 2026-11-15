@@ -62,6 +62,26 @@
       "path": "docs/acceptance/evidence/T-B05/review.md",
       "purpose": "非作者AI技术复核；非人类D批准",
       "version": "tb05-fixed-actions-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B05/user-authorization.md",
+      "purpose": "本轮专项授权与适用边界",
+      "version": "tb05-closeout-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B05/closeout.json",
+      "purpose": "六个事实面、当次验证与发布状态",
+      "version": "tb05-closeout-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B05/cleanup-plan.json",
+      "purpose": "执行前精确清理预览",
+      "version": "tb05-closeout-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B05/closeout-live.json",
+      "purpose": "2026-11-15现役运行字节和健康只读复核",
+      "version": "tb05-closeout-v1"
     }
   ],
   "dependencies": [
@@ -98,7 +118,7 @@
   "readiness": {
     "implementation_ready": true,
     "integration_ready": true,
-    "acceptance_ready": false
+    "acceptance_ready": true
   },
   "checks": [
     {
@@ -135,6 +155,13 @@
       "exit_code": null,
       "result": "NOT_RUN",
       "evidence_path": null
+    },
+    {
+      "kind": "document",
+      "command_or_step": "2026-11-15 204项本地复验、运行字节/健康只读核对和知识收尾",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B05/closeout.json"
     }
   ],
   "reviews": [
@@ -146,23 +173,42 @@
       "decision": "approved"
     },
     {
-      "reviewer": "D 执行权限领域评审（待处理）",
-      "role": "team.md 要求的工作流执行权限领域评审；没有冒签",
+      "reviewer": "D 人类领域评审（本轮未执行）",
+      "role": "保留NOT_RUN事实；负责人专项授权按现有独立技术复核自行结项合并，不补造D签署",
       "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
-      "record": null,
+      "record": "docs/acceptance/evidence/T-B05/user-authorization.md",
       "decision": "pending"
-    }
-  ],
-  "blockers": [
+    },
     {
-      "scope": "accept",
-      "reason": "任务 PR 仍需 D 执行权限领域评审及获授权者合并；当前 AI 未获自批自合授权",
-      "owner": "D 领域评审者与仓库获授权合并者",
-      "unblock_action": "审核本任务精确源码及真实证据，通过后按 workflow 合并；不要求成员补代码",
-      "independent_work": "源码、204项本地检查、6项真实执行、2项真实准入反例、现场清理和三份交接已交付"
+      "reviewer": "当前用户",
+      "role": "T-B05固定无害受限演示专项接收、自行合并和精确清理授权；非D领域签署",
+      "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+      "record": "docs/acceptance/evidence/T-B05/user-authorization.md",
+      "decision": "approved"
     }
   ],
-  "collaboration": [],
+  "blockers": [],
+  "collaboration": [
+    {
+      "paths": [
+        "README.md",
+        "docs/README.md",
+        "docs/planning/backlog.md",
+        "docs/planning/task-execution.md",
+        "docs/planning/ai-prompts/README.md",
+        "docs/planning/ai-prompts/b.md",
+        "docs/architecture/system.md",
+        "docs/onboarding/development.md",
+        "docs/acceptance/criteria.md",
+        "infra/README.md"
+      ],
+      "reason_and_interface_impact": "仅在合并后同步B05固定受审演示的真实完成事实及操作入口，不改他人模块、后续任务前置或安全门禁",
+      "maintainer": "A协调公共资料；B维护基础设施；D维护证据",
+      "implementer": "当前B角色AI",
+      "reviewer": "已有非作者AI技术复核；用户专项接收；无伪造人类D批准",
+      "authorization_record": "docs/acceptance/evidence/T-B05/user-authorization.md"
+    }
+  ],
   "next": [
     "D04 从 actions.md 与 real-results.json 接续完整作业身份/fork/网络/超时/残留复验，不重复开发执行后端。",
     "C04/C08 消费可信控制面报告中的仓库、精确SHA、workflow/payload/工具镜像摘要和执行/清理状态；trusted_luojia_ci=NOT_ISSUED，不把原生绿勾作为可信合并许可。",

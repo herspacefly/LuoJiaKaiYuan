@@ -1,0 +1,37 @@
+{
+  "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+  "premerge_head": "c850e7a83bb4c3ab50134379267a99aab1271ecd",
+  "local_tests": {
+    "result": "PASS",
+    "count": 204,
+    "command": "infra/runner/.local/venv/bin/python -m unittest discover -s infra/runner/tests -p 'test_*.py' -v",
+    "evidence": "closeout-tests.txt"
+  },
+  "current_runtime": {
+    "result": "PASS_READ_ONLY",
+    "evidence": "closeout-live.json",
+    "real_jobs_rerun_this_closeout": false
+  },
+  "real_job_evidence": {
+    "date": "2026-11-14",
+    "cases": 6,
+    "pre_execution_refusals": 2,
+    "source_bytes_unchanged": true
+  },
+  "github_review": {
+    "code_review_commit": "eb84e6da7f725730cd1ee9056241fd171de42be1",
+    "unresolved_findings": false,
+    "human_approvals": 0,
+    "security_review": "NOT_RUN",
+    "commit_statuses": []
+  },
+  "knowledge_faces": {
+    "code": "verified-current",
+    "runtime": "verified-current",
+    "docs": "pending sync after merge",
+    "rules": "verified-current; task exception recorded; AGENTS unchanged",
+    "memory": "out-of-scope; generated-read-only",
+    "workspace": "pending cleanup after integration proof"
+  },
+  "md_inventory_count": 165
+}

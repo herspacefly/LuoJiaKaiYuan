@@ -32,12 +32,19 @@
     "command": "python3 docs/acceptance/evidence/T-A05/check.py; full Draft202012Validator handoff Schema and artifact checks",
     "evidence": "document-check.json"
   },
-  "pr_review": "PENDING_D_DOMAIN",
+  "pr_review": "OWNER_SCOPED_ACCEPTANCE_AND_SELF_MERGE_AUTHORIZED; HUMAN_D_NOT_RUN",
   "scope": "fixed harmless single-server demonstration; no trusted luojia/ci or complete AC-CI claim",
   "integration_baseline": {
     "remote_default_commit": "9e712e148254594fdafdabe5e05f735079386b69",
     "merge_commit": "91e408e91a4056bf0955b53d59f91c5eaa6c66da",
     "revalidation": "204 tests PASS; document/Schema PASS; runtime source hashes unchanged",
     "scanner_invoked_by_T_B05": false
+  },
+  "closeout_revalidation": {
+    "date": "2026-11-15",
+    "local_tests": 204,
+    "runtime_read_only": "PASS; 13 files unchanged, services healthy, zero task resources",
+    "code_changed": false,
+    "authorization": "user-authorization.md"
   }
 }
