@@ -1,0 +1,195 @@
+"""Synthetic evidence adversaries; these tests do not execute Gitea or CI."""
+from copy import deepcopy
+from datetime import datetime, timedelta, timezone
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+
+HERE = Path(__file__).resolve().parent
+SPEC = importlib.util.spec_from_file_location("ta06_ci_demo", HERE / "ci_demo.py")
+ci = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(ci)
+
+
+class EvidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.manifest = ci.read_json(ci.MANIFEST)
+        self.suite = ci.read_json(ci.ROOT / (ci.PREFIX + "real-results.json"))
+        self.after = ci.read_json(ci.ROOT / (ci.PREFIX + "server-after.json"))
+
+    def rejects(self, mutate, message):
+        mutate(self.suite, self.after)
+        with self.assertRaisesRegex(ci.Refused, message):
+            ci.verify_suite(self.suite, self.after, self.manifest)
+
+    def test_archival_audit_does_not_claim_current_execution(self):
+        result = ci.audit()
+        self.assertEqual(result["result"], "PASS")
+        self.assertEqual(result["mode"], "archived_evidence_audit")
+        self.assertEqual(result["current_ci_execution"], "NOT_RUN")
+        self.assertEqual(result["full_ac_ci"], "NOT_RUN")
+        self.assertEqual(len(result["cases"]), 6)
+
+    def test_unknown_archived_candidate_refused(self):
+        self.rejects(lambda s, a: s["cases"][0]["binding"].update(head_sha="0" * 40),
+                     "unknown archived candidate")
+
+    def test_native_sha_mismatch(self):
+        self.rejects(lambda s, a: s["cases"][0]["native_run"].update(head_sha="1" * 40),
+                     "native/controller")
+
+    def test_missing_coverage(self):
+        self.rejects(lambda s, a: s["cases"].pop(), "coverage")
+
+    def test_duplicate_case(self):
+        self.rejects(lambda s, a: s["cases"].__setitem__(5, deepcopy(s["cases"][0])), "coverage")
+
+    def test_workflow_content_drift(self):
+        self.rejects(lambda s, a: s["cases"][0]["binding"].update(workflow_sha256="0" * 64),
+                     "candidate/workflow")
+
+    def test_tool_source_drift(self):
+        self.rejects(lambda s, a: s["tool_lock"]["files"].update({"actions_suite.py": "0" * 64}),
+                     "tool/source")
+
+    def test_successful_execution_cannot_hide_cleanup_failure(self):
+        self.rejects(lambda s, a: s["cases"][4].update(policy_status="pass"), "execution/cleanup/policy")
+
+    def test_cleanup_fault_must_pause_new_jobs(self):
+        self.rejects(lambda s, a: s["cases"][4].update(new_job_while_paused="ACCEPTED"), "pause/refuse/recover")
+
+    def test_cleanup_fault_must_recover_same_environment(self):
+        self.rejects(lambda s, a: s["cases"][4]["recovery"][0].update(environment_id="different"),
+                     "pause/refuse/recover")
+
+    def test_residual_container_blocks(self):
+        self.rejects(lambda s, a: a.update(private_containers=["container"]), "cleanup or health")
+
+    def test_platform_health_and_identity_required(self):
+        self.rejects(lambda s, a: a["platform"]["gitea"].update(id="replaced"), "platform identity")
+
+    def test_runner_identity_must_be_revoked(self):
+        self.rejects(lambda s, a: s["cases"][0]["runner_credential_revocation"].update(result="PROCESS_EXITED"),
+                     "identity not revoked")
+
+    def test_native_logs_bound_to_exact_sha(self):
+        self.rejects(lambda s, a: s["cases"][0]["native_log"].update(contains_head_sha=False), "log binding")
+
+    def test_scan_cannot_be_marked_green(self):
+        self.rejects(lambda s, a: s["cases"][0]["scanners"].update(secret="PASS"), "scan/model/gate")
+
+    def test_container_cannot_get_forbidden_path(self):
+        self.rejects(lambda s, a: s["cases"][0].update(sample_log=json.dumps({"identity": {"uid": 0, "gid": 0}})),
+                     "sample isolation")
+
+    def test_admission_denial_must_precede_execution(self):
+        self.rejects(lambda s, a: s["admission_negatives"][0].update(containers_created=1), "before execution")
+
+    def test_two_job_queue_required(self):
+        self.rejects(lambda s, a: s.update(two_job_queue=[]), "two-job queue")
+
+    def test_offline_runner_proof_required(self):
+        self.rejects(lambda s, a: s["cases"][0]["runner_before_start"][0].update(status="online"),
+                     "queue/offline")
+
+    def test_partial_this_run_inputs_refused(self):
+        with self.assertRaisesRegex(ci.Refused, "all current"):
+            ci.audit(suite_path=ci.ROOT / (ci.PREFIX + "real-results.json"))
+
+    def receipt_fixture(self, folder):
+        now = datetime.now(timezone.utc)
+        stamp = lambda minutes: (now - timedelta(minutes=minutes)).isoformat().replace("+00:00", "Z")
+        self.suite["finished_at_utc"] = stamp(2)
+        self.after["recorded_at_utc"] = stamp(1)
+        suite_path, after_path = folder / "suite.json", folder / "after.json"
+        suite_path.write_text(json.dumps(self.suite))
+        after_path.write_text(json.dumps(self.after))
+        receipt = {"version": "ta06-ci-collection-v1", "transport": "workbench",
+                   "source_commit": self.manifest["dependency_sources"]["T-B05"],
+                   "command_or_step": "actions_suite.py --report /tmp/suite; collect_server.py --suite-report /tmp/suite --output /tmp/after",
+                   "suite_exit_code": 0, "after_exit_code": 0,
+                   "suite_report_sha256": ci.digest(suite_path), "after_report_sha256": ci.digest(after_path),
+                   "runtime_source_files": self.manifest["tool_lock"]["files"],
+                   "started_at_utc": stamp(3), "collected_at_utc": stamp(.5)}
+        receipt_path = folder / "receipt.json"
+        receipt_path.write_text(json.dumps(receipt))
+        return receipt, suite_path, after_path, receipt_path
+
+    def test_fresh_control_plane_report_accepted_as_evidence(self):
+        # Synthetic trusted-collector protocol test, not real this-run execution.
+        with tempfile.TemporaryDirectory() as folder:
+            _, suite, after, receipt = self.receipt_fixture(Path(folder))
+            result = ci.audit(suite_path=suite, after_path=after, receipt_path=receipt)
+            self.assertEqual(result["mode"], "this_run_control_plane_report_audit")
+            self.assertEqual(result["current_ci_execution"], "PASS")
+            self.assertEqual(result["full_ac_ci"], "NOT_RUN")
+
+    def test_stale_report_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            receipt, suite, after, _ = self.receipt_fixture(Path(folder))
+            receipt["started_at_utc"] = "2020-01-01T00:00:00Z"
+            with self.assertRaisesRegex(ci.Refused, "stale"):
+                ci.check_current_receipt(receipt, suite, after, self.suite, self.after, self.manifest)
+
+    def test_receipt_hash_mismatch_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            receipt, suite, after, _ = self.receipt_fixture(Path(folder))
+            receipt["suite_report_sha256"] = "0" * 64
+            with self.assertRaisesRegex(ci.Refused, "bytes mismatch"):
+                ci.check_current_receipt(receipt, suite, after, self.suite, self.after, self.manifest)
+
+    def test_failed_collector_exit_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            receipt, suite, after, _ = self.receipt_fixture(Path(folder))
+            receipt["after_exit_code"] = 1
+            with self.assertRaisesRegex(ci.Refused, "bytes mismatch"):
+                ci.check_current_receipt(receipt, suite, after, self.suite, self.after, self.manifest)
+
+    def test_source_drift_detected_from_checkout(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for category in ("sources", "evidence"):
+                for relative in self.manifest[category]:
+                    destination = root / relative
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    destination.write_bytes((ci.ROOT / relative).read_bytes())
+            (root / "infra/runner/actions_suite.py").write_text("changed")
+            with self.assertRaisesRegex(ci.Refused, "bytes changed"):
+                ci.check_prerequisites(root, self.manifest)
+
+    def test_missing_non_author_review_blocks(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for category in ("sources", "evidence"):
+                for relative in self.manifest[category]:
+                    destination = root / relative
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    destination.write_bytes((ci.ROOT / relative).read_bytes())
+            handoff_path = root / ci.B04
+            handoff = ci.read_json(handoff_path)
+            handoff["reviews"] = []
+            handoff_path.write_text(json.dumps(handoff))
+            self.manifest["evidence"][ci.B04] = ci.digest(handoff_path)
+            with self.assertRaisesRegex(ci.Refused, "non-author"):
+                ci.check_prerequisites(root, self.manifest)
+
+    def test_duplicate_json_keys_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "duplicate.json"
+            source.write_text('{"result":"PASS","result":"FAIL"}')
+            with self.assertRaisesRegex(ci.Refused, "duplicate"):
+                ci.read_json(source)
+
+    def test_native_page_must_match_repository_and_run(self):
+        self.rejects(lambda s, a: s["cases"][0]["native_run"].update(html_url="http://example.invalid"), "page")
+
+    def test_reused_environment_refused(self):
+        self.rejects(lambda s, a: s["cases"][1].update(environment_id=s["cases"][0]["environment_id"]),
+                     "environment or candidate reused")
+
+
+if __name__ == "__main__":
+    unittest.main()
