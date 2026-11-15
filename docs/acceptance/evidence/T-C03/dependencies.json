@@ -1,0 +1,46 @@
+{
+  "checked_date": "2026-11-15",
+  "base_commit": "2b974e89f6dcbdda5ac2888ef45d346ff9f01264",
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "pr": 11,
+      "state": "MERGED",
+      "merge_commit": "19209673d1e0f3c554798d851fad700737ed652b",
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "source_note": "Source SHA may precede squash; merged task record and merge ancestry verified",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "pr": 6,
+      "state": "MERGED",
+      "merge_commit": "d0c167fc4b4adfd459aef7848723fb41d59c9a25",
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "source_note": "Source SHA may precede squash; merged task record and merge ancestry verified",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C02",
+      "pr": 12,
+      "state": "MERGED",
+      "merge_commit": "926d792bfca00aa582b814caaef80d46e6059e66",
+      "source_commit": "9229a63ad59867062eb97bb3b3e7660e73ef77e1",
+      "record_path": "docs/planning/ai-handoffs/T-C02/handoff.json",
+      "source_note": "Source SHA may precede squash; merged task record and merge ancestry verified",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C07",
+      "pr": 14,
+      "state": "MERGED",
+      "merge_commit": "00473eb517547bca39853814cc88ec64bdd9e5fd",
+      "source_commit": "a72990945b9311238037a76e199edf5561ff6b7a",
+      "record_path": "docs/planning/ai-handoffs/T-C07/handoff.json",
+      "source_note": "Source SHA may precede squash; merged task record and merge ancestry verified",
+      "satisfied": true
+    }
+  ]
+}

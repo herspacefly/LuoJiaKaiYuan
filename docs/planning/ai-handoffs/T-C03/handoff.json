@@ -1,0 +1,312 @@
+{
+  "task_id": "T-C03",
+  "stage": "W2",
+  "branch": "codex/T-C03-PYbCu-session-acl",
+  "base_commit": "9e0d0819e98bf2b8bce151d2a332c1178ab8870e",
+  "source_commit": "d9b64a89021c082f5f07b4ac2766a711608ae017",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/23",
+  "pr_mode": "review",
+  "status": "done",
+  "artifacts": [
+    {
+      "path": "docs/acceptance/evidence/T-C03/README.md",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/c02-regression.txt",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/development-failures.json",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/history/real-v1.json",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/history/real-v2.json",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/history/real-v3.json",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/history/real-v4.json",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/history/real-v5.json",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/local-tests.txt",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/real-integration.json",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/contracts/c03-session.md",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-C03/BLOCKED.md",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-C03/PROGRESS.md",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-C03/handoff.json",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/README.md",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/c03/__init__.py",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/c03/app.py",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/check_delivery.py",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/config.env.example",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/deploy/luojia-c03-purge.service",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/deploy/luojia-c03-purge.timer",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/deploy/luojia-c03.service",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/requirements.in",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/requirements.lock",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/tests/test_service.py",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "services/integration/c03/verify_real.py",
+      "purpose": "C03源码/配置/契约/测试/证据及交接；部署模板未安装",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/delivery-check.json",
+      "purpose": "C03只读交付/源码绑定复核",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/dependencies.json",
+      "purpose": "C03 review, exact-source evidence and recoverable closeout",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/history/real-v6.json",
+      "purpose": "C03 review, exact-source evidence and recoverable closeout",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/history/review-wsl-bridge-failure.json",
+      "purpose": "C03 review, exact-source evidence and recoverable closeout",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/review-red-tests.txt",
+      "purpose": "C03 review, exact-source evidence and recoverable closeout",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/review.md",
+      "purpose": "C03 review, exact-source evidence and recoverable closeout",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/user-authorization.md",
+      "purpose": "C03 review, exact-source evidence and recoverable closeout",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/server-cleanup.json",
+      "purpose": "C03 review, exact-source evidence and recoverable closeout",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/task-history.bundle.base64",
+      "purpose": "C03 review, exact-source evidence and recoverable closeout",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/archive-recovery-check.json",
+      "purpose": "Baseline-only clone verifies archived source without modifying object database or refs",
+      "version": "c03-session.1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C03/cleanup-plan.json",
+      "purpose": "Exact owner-authorized C03 cleanup scope and guards",
+      "version": "c03-session.1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop",
+        "accept"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C02",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "9229a63ad59867062eb97bb3b3e7660e73ef77e1",
+      "record_path": "docs/planning/ai-handoffs/T-C02/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C07",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "a72990945b9311238037a76e199edf5561ff6b7a",
+      "record_path": "docs/planning/ai-handoffs/T-C07/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": true,
+    "acceptance_ready": true
+  },
+  "checks": [
+    {
+      "kind": "protocol_double",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c03:services/integration services/integration/.local/c03-review-venv/bin/python -m unittest discover -s services/integration/c03/tests -v (44 tests)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C03/local-tests.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONPATH=services/integration python3 -m unittest discover -s services/integration/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C03/c02-regression.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Workbench new disposable ECS stack, source d9b64a89021c082f5f07b4ac2766a711608ae017; Python3.12.14 verify_real.py --allow-disposable-write (53 cases, native OAuth/HTTPS/PostgreSQL; cleanup PASS)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C03/real-integration.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 services/integration/c03/check_delivery.py; handoff JSON Schema validation; git diff --check",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C03/delivery-check.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "Current PR reviewer checked original author implementation and corrected findings under explicit owner authorization; no additional independent reviewer of fixes or B/D human signoff claimed",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C03/review.md"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "Exact temporary ECS directory removal; owned project container/network/volume queries empty; original 3 platform containers healthy",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C03/server-cleanup.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "Run check_delivery in baseline-only clone without original task source objects; temporary archive restoration; original objects and refs unchanged",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C03/archive-recovery-check.json"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "Codex PR review session (different from original PYbCu implementation session)",
+      "role": "Identity/ACL/deployment technical review; same session implemented review fixes, with explicit owner merge/closeout authorization; no B/D human signature",
+      "source_commit": "d9b64a89021c082f5f07b4ac2766a711608ae017",
+      "record": "docs/acceptance/evidence/T-C03/review.md",
+      "decision": "approved"
+    }
+  ],
+  "blockers": [],
+  "collaboration": [],
+  "next": [
+    "C03 is complete only for the restricted single-server session/ACL demonstration, with scoped owner-authorized review and merge. No production or complete AC-AUTH/PLATFORM acceptance.",
+    "C04 consumes require_repository using the repository_id bound to the stored object on every read/write; write=True and CSRF on user changes.",
+    "B deploys reviewed TLS/Host, private session directory and dedicated integration DB configuration when the later demonstration environment is assembled; no permanent service was installed by this experiment.",
+    "C07 final-ref/status provenance NO_GO remains for B08/C08; C01 worker/task contract freeze is separate.",
+    "Historical source commits are retained in task-history.bundle.base64. check_delivery.py can inspect them in a temporary bare copy after squash/branch deletion."
+  ]
+}

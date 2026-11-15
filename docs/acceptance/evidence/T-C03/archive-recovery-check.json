@@ -1,0 +1,14 @@
+{
+  "result": "PASS",
+  "source_commit": "d9b64a89021c082f5f07b4ac2766a711608ae017",
+  "source_object_absent_before_and_after": true,
+  "original_refs_unchanged": true,
+  "checker_result": {
+    "result": "PASS",
+    "local_tests": 44,
+    "real_integration": "PASS",
+    "acceptance": "APPROVED_LIMITED_DEMO",
+    "artifacts": 35
+  },
+  "procedure": "Baseline-only Git fetch plus delivered files; check_delivery restores source only in temporary bare clone from committed task bundle"
+}

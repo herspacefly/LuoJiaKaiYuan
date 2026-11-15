@@ -1,8 +1,8 @@
 # 集成服务（C）
 
-T-C02 提供标准库 Gitea REST 客户端、受控 API 探针及可复跑的独立真实测试实例。C01 的 W1 文档已经完成，但基础接口冻结与 worker 待决项不因本客户端出现而自动通过。后续会话/事件/可信合并与处置分别属于 C03/C04/C07/C08/C09，本次不实现；当前没有集成 Web 服务、业务数据库或任务队列。
+T-C02 提供标准库 Gitea REST 客户端、受控 API 探针及可复跑的独立真实测试实例。C01 的 W1 文档已经完成，但基础接口冻结与 worker 待决项不因本客户端出现而自动通过。[T-C03](c03/README.md)已提供Flask/Authlib会话Web服务、独立PostgreSQL授权存储及逐请求仓库ACL，并完成受限演示真实复验；[证据与评审](../../docs/acceptance/evidence/T-C03/README.md)记录范围。C04任务/事件、C08可信合并及C09处置尚按各任务推进，当前无任务队列。
 
-服务边界继续有效：通过Gitea正式API和独立integration数据库角色集成，不读写Gitea内部表，不重写账号/Git服务；输入限用户明确请求或已授权签名事件。后续合并控制身份必须与用户/worker分离，同名status不是可信证据，最终ref不可控即受阻。FastAPI仍是候选，本次无框架采用决定。安全验收沿用[安全方案](../../docs/security/code-security-plan.md)，不因本地客户端测试而放宽。
+服务边界继续有效：通过Gitea正式API和独立integration数据库角色集成，不读写Gitea内部表，不重写账号/Git服务；输入限用户明确请求或已授权签名事件。后续合并控制身份必须与用户/worker分离，同名status不是可信证据，最终ref不可控即受阻。C03会话服务采用Flask/Authlib，未来其他业务框架不由本次自动决定。安全验收沿用[安全方案](../../docs/security/code-security-plan.md)，不因本地客户端测试而放宽。
 
 客户端位于 `luojia_gitea/client.py`，支持 `/api/v1` 下的仓库、PR 分页和错误处理。运行环境 Python ≥3.12；客户端与单元测试只用标准库，`pyproject.toml` 的依赖为空，无需安装或额外依赖锁。TLS 默认使用系统信任库，也可通过 `Client(..., ca_file=公开CA路径)` 或探针 `--ca-file` 显式指定开发 CA，始终验证证书链和主机名。错误 CA 返回 `TLS_VERIFICATION_FAILED`，无自动降级。
 

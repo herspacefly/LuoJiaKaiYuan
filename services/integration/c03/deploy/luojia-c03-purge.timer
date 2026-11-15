@@ -1,0 +1,10 @@
+[Unit]
+Description=Expire Luojia C03 credentials every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+Unit=luojia-c03-purge.service
+
+[Install]
+WantedBy=timers.target

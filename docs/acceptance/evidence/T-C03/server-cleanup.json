@@ -1,0 +1,24 @@
+{
+  "result": "PASS",
+  "removed_path": "/tmp/luojia-c03-review-20261115-0318",
+  "temporary_project": "luojia-c02-b9bd18ac6687",
+  "project_resources_remaining": [],
+  "source_commit": "d9b64a89021c082f5f07b4ac2766a711608ae017",
+  "original_platform": [
+    {
+      "id": "14eb79e42952",
+      "name": "luojia-b02-28e4378a-caddy-1",
+      "healthy": true
+    },
+    {
+      "id": "488bdc011a78",
+      "name": "luojia-b02-28e4378a-gitea-1",
+      "healthy": true
+    },
+    {
+      "id": "a2c5b31477c8",
+      "name": "luojia-b02-28e4378a-postgres-1",
+      "healthy": true
+    }
+  ]
+}

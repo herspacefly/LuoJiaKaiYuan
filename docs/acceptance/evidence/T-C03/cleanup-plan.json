@@ -1,0 +1,67 @@
+{
+  "task_id": "T-C03",
+  "authorization": "docs/acceptance/evidence/T-C03/user-authorization.md",
+  "source_commit": "d9b64a89021c082f5f07b4ac2766a711608ae017",
+  "pr": 23,
+  "repository": "herspacefly/LuoJiaKaiYuan",
+  "planned_cleanup": [
+    {
+      "type": "remote_branch",
+      "name": "codex/T-C03-PYbCu-session-acl",
+      "guards": [
+        "PR23 merged",
+        "remote ref == final reviewed and pushed PR head",
+        "merged tree contains reviewed C03 file hashes"
+      ]
+    },
+    {
+      "type": "local_branch",
+      "name": "codex/T-C03-PYbCu-session-acl",
+      "guards": [
+        "PR23 merged",
+        "recoverable source bundle verified",
+        "no unique unshipped changes"
+      ]
+    },
+    {
+      "type": "worktree",
+      "path": "/home/zhang/hermes-workspace/c03-review",
+      "guards": [
+        "tracked status clean",
+        "formal evidence committed and merged",
+        "only this task ignored .local files removed explicitly"
+      ]
+    },
+    {
+      "type": "server_directory",
+      "path": "/tmp/luojia-c03-review-20261115-0318",
+      "state": "REMOVED",
+      "receipt": "docs/acceptance/evidence/T-C03/server-cleanup.json"
+    }
+  ],
+  "preserve": [
+    "MVP",
+    "default branch",
+    "other branches/worktrees and runtime data",
+    "docs/acceptance/evidence/T-C03/ including failed attempts",
+    "task-history.bundle.base64"
+  ],
+  "local_temporary_root": "/home/zhang/hermes-workspace/c03-review/services/integration/.local",
+  "temporary_contents": [
+    "baseline-only-clone",
+    "baseline-tests.txt",
+    "c03-python.tar.gz",
+    "c03-review-venv",
+    "c03-server.bundle",
+    "c03-task-history.bundle",
+    "diagnostic-api-tu7o4m6u.json",
+    "final-delivery-check.json",
+    "finalize-docs.py",
+    "red-tests.txt",
+    "review-real.json",
+    "review-repro.txt",
+    "review-server-real.json",
+    "server-python",
+    "server-review.sh"
+  ]
+}

@@ -1,0 +1,18 @@
+[Unit]
+Description=Expire only Luojia C03 authorization rows
+
+[Service]
+Type=oneshot
+User=luojia-c03
+Group=luojia-c03
+WorkingDirectory=/srv/luojia
+EnvironmentFile=/etc/luojia-c03/service.env
+Environment=PYTHONPATH=/srv/luojia/services/integration/c03:/srv/luojia/services/integration
+ExecStart=/srv/luojia/services/integration/.local/c03-venv/bin/flask --app c03:create_app purge-expired
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/luojia-c03
+CapabilityBoundingSet=

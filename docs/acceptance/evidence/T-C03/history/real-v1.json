@@ -1,0 +1,26 @@
+{
+  "task_id": "T-C03",
+  "result": "FAIL",
+  "scope": "Real disposable Gitea OAuth and PostgreSQL; C03 WSGI browser driver; no production deployment",
+  "source_commit": "867e88f300da243039f1651d5d0b903a7b95442c",
+  "cases": [],
+  "images": {
+    "gitea": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+    "postgres": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+    "caddy": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424"
+  },
+  "project": "luojia-c02-0d7a6b6cd2fd",
+  "source_sha256": {
+    "services/integration/c03/README.md": "77620bf5d0207cb601d3b2e9befe7ff2746dec7e2430ebf245d89ca67f4db752",
+    "services/integration/c03/c03/__init__.py": "44ed173e9baeabdd568adc00432e54782e2bc7b1656130ffc69164cbfc2d1a25",
+    "services/integration/c03/c03/app.py": "35478775c4a8f3f786f34b26a454cc3fd57e62e2fa8f09dbd297d8c5baccef49",
+    "services/integration/c03/config.env.example": "0b914f680b0697b90022b40ddeee38b2795b78a7cc31d8bb3e2568512c499d0f",
+    "services/integration/c03/requirements.in": "00e092074333d7339fd03e78e7be674c54afeba04eaf974858ff97620cd3097d",
+    "services/integration/c03/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+    "services/integration/c03/tests/test_service.py": "c751f8f9f2059de4e78e3074fc824422c529dbd6b40ade586267b1630558e472",
+    "services/integration/c03/verify_real.py": "0b9afc223bd16e8fd6a295a2aa9aa6b301ed2d3cddf3f1814d37c272c29a63de"
+  },
+  "error_type": "FileExistsError",
+  "cleanup": "NOT_STARTED",
+  "original_containers_preserved": true
+}

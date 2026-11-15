@@ -1,0 +1,161 @@
+{
+  "task_id": "T-C03",
+  "result": "FAIL",
+  "scope": "Real disposable Gitea OAuth and PostgreSQL with live C03 loopback HTTPS; no production deployment",
+  "source_commit": "e2662986bb3c9001f1ec5f6df1b95418fc9d521f",
+  "checked_at_utc": "2026-11-14T16:06:25.545861+00:00",
+  "python": "3.12.16",
+  "cases": [
+    {
+      "case": "bounded-service-caddy",
+      "result": "PASS"
+    },
+    {
+      "case": "bounded-service-gitea",
+      "result": "PASS"
+    },
+    {
+      "case": "bounded-service-postgres",
+      "result": "PASS"
+    },
+    {
+      "case": "no-preexisting-project",
+      "result": "PASS"
+    },
+    {
+      "case": "three-owned-services",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-caddy",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-gitea",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-postgres",
+      "result": "PASS"
+    },
+    {
+      "case": "owned-internal-database-address",
+      "result": "PASS"
+    },
+    {
+      "case": "gitea-version",
+      "result": "PASS"
+    },
+    {
+      "case": "postgres-migrate",
+      "result": "PASS"
+    },
+    {
+      "case": "postgres-migrate-idempotent",
+      "result": "PASS"
+    },
+    {
+      "case": "independent-least-privilege-db",
+      "result": "PASS"
+    },
+    {
+      "case": "integration-cannot-connect-gitea-db",
+      "result": "PASS"
+    },
+    {
+      "case": "real-https-health",
+      "result": "PASS"
+    },
+    {
+      "case": "real-https-readiness",
+      "result": "PASS"
+    },
+    {
+      "case": "login-start-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "native-user-login-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "native-oauth-consent-c03-reader",
+      "result": "FAIL"
+    }
+  ],
+  "images": {
+    "gitea": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+    "postgres": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+    "caddy": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424"
+  },
+  "project": "luojia-c02-4e7b403d39ac",
+  "source_sha256": {
+    "services/integration/c03/README.md": "30ede8a6099fb5f915e1e5e4510a9918af2a3bcb0cabba529bc095f9d156d1b4",
+    "services/integration/c03/c03/__init__.py": "44ed173e9baeabdd568adc00432e54782e2bc7b1656130ffc69164cbfc2d1a25",
+    "services/integration/c03/c03/app.py": "ce7af3b19ab2b92d97affe7e8c9e0063d624ba0a65e74ed36deb5655e23a1c79",
+    "services/integration/c03/check_delivery.py": "901b9fce44b14ee0d90dbaa6ef085edb0433b7cc86681868123861b197029054",
+    "services/integration/c03/config.env.example": "0b914f680b0697b90022b40ddeee38b2795b78a7cc31d8bb3e2568512c499d0f",
+    "services/integration/c03/deploy/luojia-c03-purge.service": "31c01c5b25dd03d599a9207078717760fc364e0fcddadf238576e5becfdaab67",
+    "services/integration/c03/deploy/luojia-c03-purge.timer": "d4b02dca823d239e9d36e7b68ec06b4ee04da7074e876c1d2297403b3e245be6",
+    "services/integration/c03/deploy/luojia-c03.service": "a23e6cb70ef88cf46e42c01bf0232d7ab0074975aa0d58c6ec1f02e22fcd5813",
+    "services/integration/c03/requirements.in": "00e092074333d7339fd03e78e7be674c54afeba04eaf974858ff97620cd3097d",
+    "services/integration/c03/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+    "services/integration/c03/tests/test_service.py": "e95698d4379a7508a807f7dfe3478cfe50c107d1c711dd0bce583030847528e9",
+    "services/integration/c03/verify_real.py": "a4083333c65365b13724937b22e08d53a1637d72a501423604792ecf2dc5b18f"
+  },
+  "profile_sha256": "901e5ac6c006cfc22142fe038616e7465aa17c6f52dfec2e82e9702cc24175b0",
+  "gitea_config_sha256": "6041eb45db32bbf899aabd3c7b9bb6c3512a312862e1fd206c788cbd4fc8d957",
+  "runtime": [
+    {
+      "image": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 268435456,
+      "pids": 64
+    },
+    {
+      "image": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 2147483648,
+      "pids": 256
+    },
+    {
+      "image": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 1073741824,
+      "pids": 128
+    }
+  ],
+  "error_type": "RuntimeError",
+  "error_trace": [
+    {
+      "file": "verify_real.py",
+      "line": 198,
+      "function": "verify"
+    },
+    {
+      "file": "verify_real.py",
+      "line": 191,
+      "function": "login"
+    },
+    {
+      "file": "verify_real.py",
+      "line": 76,
+      "function": "check"
+    }
+  ],
+  "error_case": "native-oauth-consent-c03-reader",
+  "cleanup": "PASS",
+  "original_containers_preserved": true
+}

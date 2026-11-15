@@ -1,0 +1,68 @@
+{
+  "task_id": "T-C03",
+  "result": "FAIL",
+  "scope": "Real disposable Gitea OAuth and PostgreSQL; C03 WSGI browser driver; no production deployment",
+  "source_commit": "7e4635514f526a75fb0981d589f23cc592f7761e",
+  "cases": [
+    {
+      "case": "bounded-service-caddy",
+      "result": "PASS"
+    },
+    {
+      "case": "bounded-service-gitea",
+      "result": "PASS"
+    },
+    {
+      "case": "bounded-service-postgres",
+      "result": "PASS"
+    },
+    {
+      "case": "no-preexisting-project",
+      "result": "PASS"
+    },
+    {
+      "case": "gitea-version",
+      "result": "PASS"
+    },
+    {
+      "case": "postgres-migrate",
+      "result": "FAIL"
+    }
+  ],
+  "images": {
+    "gitea": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+    "postgres": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+    "caddy": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424"
+  },
+  "project": "luojia-c02-7f03cf4177f3",
+  "source_sha256": {
+    "services/integration/c03/README.md": "30ede8a6099fb5f915e1e5e4510a9918af2a3bcb0cabba529bc095f9d156d1b4",
+    "services/integration/c03/c03/__init__.py": "44ed173e9baeabdd568adc00432e54782e2bc7b1656130ffc69164cbfc2d1a25",
+    "services/integration/c03/c03/app.py": "268a7a3b5d08edaf60c4fe02a175526ec4b870b131e67d9ac6b65770d4a49331",
+    "services/integration/c03/check_delivery.py": "901b9fce44b14ee0d90dbaa6ef085edb0433b7cc86681868123861b197029054",
+    "services/integration/c03/config.env.example": "0b914f680b0697b90022b40ddeee38b2795b78a7cc31d8bb3e2568512c499d0f",
+    "services/integration/c03/deploy/luojia-c03-purge.service": "31c01c5b25dd03d599a9207078717760fc364e0fcddadf238576e5becfdaab67",
+    "services/integration/c03/deploy/luojia-c03-purge.timer": "d4b02dca823d239e9d36e7b68ec06b4ee04da7074e876c1d2297403b3e245be6",
+    "services/integration/c03/deploy/luojia-c03.service": "a23e6cb70ef88cf46e42c01bf0232d7ab0074975aa0d58c6ec1f02e22fcd5813",
+    "services/integration/c03/requirements.in": "00e092074333d7339fd03e78e7be674c54afeba04eaf974858ff97620cd3097d",
+    "services/integration/c03/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+    "services/integration/c03/tests/test_service.py": "60bb0fd204ee3d8cba553b663337d46ee4c68e08b3a5734db8ec87f41aff6171",
+    "services/integration/c03/verify_real.py": "9e6089a8621e7aa4b88692ac05312e20f48d17eedbe529e2d78218816169ae56"
+  },
+  "error_type": "RuntimeError",
+  "error_trace": [
+    {
+      "file": "verify_real.py",
+      "line": 124,
+      "function": "verify"
+    },
+    {
+      "file": "verify_real.py",
+      "line": 68,
+      "function": "check"
+    }
+  ],
+  "error_case": "postgres-migrate",
+  "cleanup": "PASS",
+  "original_containers_preserved": true
+}
