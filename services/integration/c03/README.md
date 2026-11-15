@@ -12,7 +12,7 @@ services/integration/.local/c03-venv/bin/pip install --require-hashes -r service
 export PYTHONPATH=services/integration/c03:services/integration
 # 按 config.env.example 从受控服务配置注入 C03_*，不要把真实值放命令行或仓库。
 services/integration/.local/c03-venv/bin/flask --app c03:create_app init-db
-services/integration/.local/c03-venv/bin/gunicorn --bind 127.0.0.1:8093 --workers 2 --access-logfile /dev/null 'c03:create_app()'
+services/integration/.local/c03-venv/bin/gunicorn --bind 127.0.0.1:8093 --workers 2 --certfile /etc/luojia-c03/tls.crt --keyfile /etc/luojia-c03/tls.key --access-logfile /dev/null 'c03:create_app()'
 ```
 
 B 配置专属 TLS origin 转发至 loopback8093，保留真实 Host；服务自行校验 Host/HTTPS，不启用 ProxyFix。反向代理终止 TLS 时，应使用 TLS 连接服务或经评审改为独立可信代理适配，不能直接禁用 HTTPS 检查；此时 gunicorn 应配置服务证书 `--certfile`/`--keyfile`，代理校验证书。关闭 OAuth 回调 query 的访问日志（含代理），限制请求8192字节、超时与连接速率；不开放跨域 CORS。不与任务容器共享 session目录、集成库或密钥，不开放未知作业。

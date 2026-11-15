@@ -8,6 +8,7 @@ import secrets
 import time
 from pathlib import Path
 from cachelib import FileSystemCache
+from requests.exceptions import RequestException
 from urllib.parse import urlsplit
 
 from authlib.integrations.requests_client import OAuth2Session
@@ -219,7 +220,7 @@ def create_app(config=None):
             expected = session.get('csrf')
             supplied = request.headers.get('X-CSRF-Token', '')
             if (request.headers.get('Origin') != app.config['C03_PUBLIC_ORIGIN'] or
-                    not expected or not hmac.compare_digest(expected, supplied)):
+                    not expected or not hmac.compare_digest(expected.encode(), supplied.encode())):
                 raise BoundaryError('CSRF_REJECTED', 403)
 
     @app.after_request
@@ -257,9 +258,11 @@ def create_app(config=None):
             raise BoundaryError('MIGRATION_REQUIRED', 503)
         # Identity dependency must be live; no cached success and no privileged token.
         try:
-            upstream(None).get('/version')
+            version = upstream(None).get('/version')
         except GiteaError:
             raise BoundaryError('IDENTITY_UNAVAILABLE', 503) from None
+        if not isinstance(version, dict) or not isinstance(version.get('version'), str) or not version['version'].strip():
+            raise BoundaryError('IDENTITY_UNAVAILABLE', 503)
         return jsonify(status='ready')
 
     @app.get(PREFIX + '/auth/login')
@@ -296,7 +299,7 @@ def create_app(config=None):
             raise BoundaryError('CALLBACK_REJECTED', 400)
         expected = session.pop('oauth_state', '')
         state = request.args.get('state', '')
-        if not expected or not hmac.compare_digest(state, expected):
+        if not expected or not hmac.compare_digest(state.encode(), expected.encode()):
             raise BoundaryError('STATE_REJECTED', 400)
         attempt = db.session.get(Attempt, digest(state))
         if (attempt is None or attempt.expires <= now() or attempt.used or
@@ -336,6 +339,9 @@ def create_app(config=None):
         except Exception as exc:
             app.logger.warning('C03 OAuth rejected: stage=%s type=%s', stage, type(exc).__name__)
             session.clear()
+            if (isinstance(exc, RequestException) or
+                    (isinstance(exc, GiteaError) and exc.status not in (401, 403))):
+                raise BoundaryError('IDENTITY_UNAVAILABLE', 503) from None
             raise BoundaryError('OAUTH_FAILED', 401) from None
         session.clear()
         session['authenticated'] = True

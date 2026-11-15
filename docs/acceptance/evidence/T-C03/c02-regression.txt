@@ -44,6 +44,6 @@ test_real_write_requires_explicit_flag_before_docker (test_real_safety.SafetyTes
 test_wrong_source_and_dirty_code_block_before_engine (test_real_safety.SafetyTests.test_wrong_source_and_dirty_code_block_before_engine) ... ok
 
 ----------------------------------------------------------------------
-Ran 44 tests in 2.716s
+Ran 44 tests in 2.688s
 
 OK

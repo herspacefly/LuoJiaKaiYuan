@@ -1,13 +1,36 @@
 """Read-only C03 delivery verifier. Does not run Docker or change reports."""
 import ast
+import base64
+from contextlib import contextmanager
 import hashlib
 import json
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 
 ROOT=Path(__file__).resolve().parents[3]
 EVIDENCE=ROOT/'docs/acceptance/evidence/T-C03'
+
+
+@contextmanager
+def source_repository(commit):
+    """Read archived task commits after squash/branch removal without editing .git."""
+    found=subprocess.run(['git','cat-file','-e',commit+'^{commit}'],cwd=ROOT,
+                         stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    if found.returncode==0:
+        yield ROOT
+        return
+    with tempfile.TemporaryDirectory(prefix='c03-source-check-') as folder:
+        folder=Path(folder)
+        bundle=folder/'task.bundle'
+        raw=(EVIDENCE/'task-history.bundle.base64').read_bytes()
+        bundle.write_bytes(base64.b64decode(b''.join(raw.split()),validate=True))
+        repo=folder/'repository.git'
+        subprocess.run(['git','clone','--bare','--shared','--quiet',str(ROOT),str(repo)],check=True)
+        subprocess.run(['git','bundle','verify',str(bundle)],cwd=repo,check=True,capture_output=True)
+        subprocess.run(['git','bundle','unbundle',str(bundle)],cwd=repo,check=True,capture_output=True)
+        yield repo
 
 
 def check():
@@ -34,17 +57,19 @@ def check():
         assert real['result']==real['cleanup']=='PASS'
         assert real['original_containers_preserved'] is True
         assert real['cases'] and all(c['result']=='PASS' for c in real['cases'])
-        for name,value in real['source_sha256'].items():
-            assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==value,'Changed real-tested artifact: '+name
-            raw=subprocess.check_output(['git','show',real['source_commit']+':'+name],cwd=ROOT)
-            assert hashlib.sha256(raw).hexdigest()==value,'Source commit mismatch: '+name
+        with source_repository(real['source_commit']) as repo:
+            for name,value in real['source_sha256'].items():
+                assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==value,'Changed real-tested artifact: '+name
+                raw=subprocess.check_output(['git','show',real['source_commit']+':'+name],cwd=repo)
+                assert hashlib.sha256(raw).hexdigest()==value,'Source commit mismatch: '+name
         assert handoff['source_commit']==real['source_commit']
         real_result='PASS'
     else:
         real_result='NOT_RUN'
         assert not handoff['readiness']['integration_ready']
     return {'result':'PASS','local_tests':count,'real_integration':real_result,
-            'acceptance':'PENDING_NON_AUTHOR_REVIEW','artifacts':len(handoff['artifacts'])}
+            'acceptance':'APPROVED_LIMITED_DEMO' if approved and handoff['readiness']['acceptance_ready'] else 'PENDING_NON_AUTHOR_REVIEW',
+            'artifacts':len(handoff['artifacts'])}
 
 
 if __name__=='__main__': print(json.dumps(check(),indent=2))

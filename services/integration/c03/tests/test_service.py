@@ -12,6 +12,7 @@ import threading
 import unittest
 from urllib.parse import parse_qs, urlencode, urlsplit
 from unittest.mock import patch
+from requests.exceptions import ConnectionError
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
@@ -22,6 +23,7 @@ from cryptography.fernet import Fernet
 from sqlalchemy import select
 
 from c03.app import Attempt, Grant, PREFIX, SCOPES, create_app, db, require_repository
+from luojia_gitea.client import GiteaError
 
 
 class Provider:
@@ -176,6 +178,13 @@ class SessionTests(unittest.TestCase):
     def test_callback_without_browser_session(self):
         self.assertEqual(self.get('/auth/callback?state=x&code=x').status_code,400)
 
+    def test_unicode_state_is_rejected_before_exchange(self):
+        _,code=self.start()
+        response=self.get('/auth/callback?'+urlencode(dict(state='错误状态',code=code)))
+        self.assertEqual(response.status_code,400)
+        self.assertEqual(response.json['error']['code'],'STATE_REJECTED')
+        self.assertEqual(self.provider.calls,[])
+
     def test_code_and_state_replay(self):
         state,code=self.start(); path='/auth/callback?'+urlencode(dict(state=state,code=code))
         self.assertEqual(self.get(path).status_code,302)
@@ -280,6 +289,42 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(self.post('/auth/logout',csrf).status_code,204)
         self.assertEqual(self.get('/session').status_code,401)
 
+    def test_unicode_csrf_rejected_without_revoking_session(self):
+        self.login()
+        response=self.post('/auth/logout','错误令牌')
+        self.assertEqual(response.status_code,403)
+        self.assertEqual(response.json['error']['code'],'CSRF_REJECTED')
+        self.assertEqual(self.get('/session').status_code,200)
+
+    def test_readiness_requires_valid_version_response(self):
+        for value in ([],{}, {'version':None}, {'version':7}, {'version':''}):
+            with self.subTest(value=value), patch('c03.app.Client.get',return_value=value):
+                response=self.get('/readiness')
+                self.assertEqual(response.status_code,503)
+                self.assertEqual(response.json['error']['code'],'IDENTITY_UNAVAILABLE')
+        with patch('c03.app.Client.get',return_value={'version':'28.3.0'}):
+            self.assertEqual(self.get('/readiness').status_code,200)
+
+    def test_oauth_dependency_outage_is_not_bad_credentials(self):
+        for error in (GiteaError('UPSTREAM_FAILURE',503), ConnectionError()):
+            state,code=self.start()
+            with self.subTest(error=type(error).__name__), patch('c03.app.Client.get',side_effect=error):
+                response=self.get('/auth/callback?'+urlencode(dict(state=state,code=code)))
+                self.assertEqual(response.status_code,503)
+                self.assertEqual(response.json['error']['code'],'IDENTITY_UNAVAILABLE')
+            with self.app.app_context():
+                self.assertEqual(db.session.query(Grant).count(),0)
+            self.assertEqual(self.get('/session').status_code,401)
+
+    def test_oauth_exchange_connection_failure_is_unavailable(self):
+        state,code=self.start()
+        with patch('c03.app.OAuth2Session.fetch_token',side_effect=ConnectionError()):
+            response=self.get('/auth/callback?'+urlencode(dict(state=state,code=code)))
+        self.assertEqual(response.status_code,503)
+        self.assertEqual(response.json['error']['code'],'IDENTITY_UNAVAILABLE')
+        self.assertEqual(self.provider.calls,[])
+        self.assertEqual(self.get('/session').status_code,401)
+
     def test_consumed_state_cannot_be_reused_with_restored_session(self):
         state,code=self.start()
         with self.app.app_context():
@@ -313,7 +358,9 @@ class SessionTests(unittest.TestCase):
 
     def test_invalid_ca_fails_closed(self):
         state,code=self.start(); self.app.config['C03_CA_FILE']=None
-        self.assertEqual(self.get('/auth/callback?'+urlencode(dict(state=state,code=code))).status_code,401)
+        response=self.get('/auth/callback?'+urlencode(dict(state=state,code=code)))
+        self.assertEqual(response.status_code,503)
+        self.assertEqual(response.json['error']['code'],'IDENTITY_UNAVAILABLE')
 
     def test_headers_do_not_leak_credentials(self):
         r=self.get('/session'); self.assertEqual(r.headers['Cache-Control'],'no-store')

@@ -229,8 +229,12 @@ def verify():
         owner_app=api.call('POST','/user/applications/oauth2',{'name':'C03 outage','redirect_uris':[callback],'confidential_client':True},token=tokens['c03-owner'])
         app.config['C03_CLIENT_ID']=owner_app['client_id']; app.config['C03_CLIENT_SECRET']=owner_app['client_secret']
         live=login('c03-owner')
+        csrf=get(live,'/session').json()['csrf_token']
         successful(compose(['stop','gitea']),'STOP_DISPOSABLE_GITEA')
         check('gitea-offline-fails-closed',get(live,'/session').status_code==503)
+        check('gitea-offline-readiness',get(live,'/readiness').status_code==503)
+        check('gitea-offline-logout',post(live,'/auth/logout',headers={'X-CSRF-Token':csrf,'Origin':public}).status_code==204)
+        check('gitea-offline-logged-out',get(live,'/session').status_code==401)
         successful(compose(['start','gitea']),'RESTART_DISPOSABLE_GITEA')
         report['result']='PASS'
     except Exception as exc:
