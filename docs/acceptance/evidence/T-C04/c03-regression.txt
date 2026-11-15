@@ -1,6 +1,6 @@
 test_anonymous_and_forged_identity (test_service.SessionTests.test_anonymous_and_forged_identity) ... ok
 test_bad_repository_shape_rejected (test_service.SessionTests.test_bad_repository_shape_rejected) ... ok
-test_broad_scope_rejected (test_service.SessionTests.test_broad_scope_rejected) ... [2026-11-15 18:34:39,173] WARNING in app: C03 OAuth rejected: stage=token-scope type=ValueError
+test_broad_scope_rejected (test_service.SessionTests.test_broad_scope_rejected) ... [2026-11-15 20:35:11,865] WARNING in app: C03 OAuth rejected: stage=token-scope type=ValueError
 ok
 test_callback_without_browser_session (test_service.SessionTests.test_callback_without_browser_session) ... ok
 test_code_and_state_replay (test_service.SessionTests.test_code_and_state_replay) ... ok
@@ -19,7 +19,7 @@ test_global_attempt_limit (test_service.SessionTests.test_global_attempt_limit) 
 test_headers_do_not_leak_credentials (test_service.SessionTests.test_headers_do_not_leak_credentials) ... ok
 test_http_rejected (test_service.SessionTests.test_http_rejected) ... ok
 test_instance_reconfiguration_invalidates_old_grants (test_service.SessionTests.test_instance_reconfiguration_invalidates_old_grants) ... ok
-test_invalid_ca_fails_closed (test_service.SessionTests.test_invalid_ca_fails_closed) ... [2026-11-15 18:34:49,291] WARNING in app: C03 OAuth rejected: stage=exchange type=SSLError
+test_invalid_ca_fails_closed (test_service.SessionTests.test_invalid_ca_fails_closed) ... [2026-11-15 20:35:21,835] WARNING in app: C03 OAuth rejected: stage=exchange type=SSLError
 ok
 test_logged_out_cookie_cannot_restore_grant (test_service.SessionTests.test_logged_out_cookie_cannot_restore_grant) ... ok
 test_logout_remains_available_during_provider_outage (test_service.SessionTests.test_logout_remains_available_during_provider_outage) ... ok
@@ -27,13 +27,13 @@ test_migration_idempotent_and_restart (test_service.SessionTests.test_migration_
 test_missing_permissions_fail_closed (test_service.SessionTests.test_missing_permissions_fail_closed) ... ok
 test_no_open_redirect (test_service.SessionTests.test_no_open_redirect) ... ok
 test_oauth_denial (test_service.SessionTests.test_oauth_denial) ... ok
-test_oauth_dependency_outage_is_not_bad_credentials (test_service.SessionTests.test_oauth_dependency_outage_is_not_bad_credentials) ... [2026-11-15 18:34:53,352] WARNING in app: C03 OAuth rejected: stage=principal type=GiteaError
-[2026-11-15 18:34:53,367] WARNING in app: C03 OAuth rejected: stage=principal type=ConnectionError
+test_oauth_dependency_outage_is_not_bad_credentials (test_service.SessionTests.test_oauth_dependency_outage_is_not_bad_credentials) ... [2026-11-15 20:35:25,821] WARNING in app: C03 OAuth rejected: stage=principal type=GiteaError
+[2026-11-15 20:35:25,836] WARNING in app: C03 OAuth rejected: stage=principal type=ConnectionError
 ok
-test_oauth_exchange_connection_failure_is_unavailable (test_service.SessionTests.test_oauth_exchange_connection_failure_is_unavailable) ... [2026-11-15 18:34:53,956] WARNING in app: C03 OAuth rejected: stage=exchange type=ConnectionError
+test_oauth_exchange_connection_failure_is_unavailable (test_service.SessionTests.test_oauth_exchange_connection_failure_is_unavailable) ... [2026-11-15 20:35:26,438] WARNING in app: C03 OAuth rejected: stage=exchange type=ConnectionError
 ok
 test_omitted_scope_means_original_requested_scope (test_service.SessionTests.test_omitted_scope_means_original_requested_scope) ... ok
-test_pkce_rejects_wrong_verifier (test_service.SessionTests.test_pkce_rejects_wrong_verifier) ... [2026-11-15 18:34:55,091] WARNING in app: C03 OAuth rejected: stage=exchange type=OAuthError
+test_pkce_rejects_wrong_verifier (test_service.SessionTests.test_pkce_rejects_wrong_verifier) ... [2026-11-15 20:35:27,549] WARNING in app: C03 OAuth rejected: stage=exchange type=OAuthError
 ok
 test_production_sqlite_rejected (test_service.SessionTests.test_production_sqlite_rejected) ... ok
 test_read_only_cannot_authorize_write (test_service.SessionTests.test_read_only_cannot_authorize_write) ... ok
@@ -50,6 +50,6 @@ test_wrong_principal_rejected (test_service.SessionTests.test_wrong_principal_re
 test_wrong_state_rejected_before_exchange (test_service.SessionTests.test_wrong_state_rejected_before_exchange) ... ok
 
 ----------------------------------------------------------------------
-Ran 44 tests in 25.273s
+Ran 44 tests in 24.820s
 
 OK

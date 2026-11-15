@@ -12,5 +12,63 @@
       "result": "PASS",
       "scope": "46 ledger/API protocol tests plus4 actual TLS client-certificate tests; Gitea doubles and SQLite"
     }
+  ],
+  "native_resume": [
+    {
+      "attempt": 1,
+      "result": "FAIL_SETUP",
+      "source_commit": "585e2c8316233167be31e639b670ea8c77d667a2",
+      "cause": "Git quoted a literal backslash in a systemd filename; newline parsing treated quotes as path",
+      "fix": "git ls-files -z",
+      "evidence": "workers-setup-1.txt",
+      "jobs_started": 0
+    },
+    {
+      "attempt": 2,
+      "result": "FAIL",
+      "cause": "Default docker0 missing; fixture left in Created before command returned ID",
+      "fix": "Owned fixture bridge and cleanup by exact own label/name even when create/start returns failure",
+      "evidence": "workers-attempt-2.json",
+      "cleanup_followup": "Exact own Created container removed"
+    },
+    {
+      "attempt": 3,
+      "result": "FAIL",
+      "cause": "Internal-only bridge did not provide the required loopback-published fixture HTTP path",
+      "fix": "Own normal B05-style bridge; job containers remain network=none",
+      "evidence": "workers-attempt-3.json"
+    },
+    {
+      "attempt": 4,
+      "result": "FAIL",
+      "cause": "C03 correctly refused SQLite without TESTING; native harness was not a synthetic-only app",
+      "fix": "Disposable B02-pinned PostgreSQL with unchanged least-privilege bootstrap",
+      "evidence": "workers-attempt-4.json"
+    },
+    {
+      "attempt": 5,
+      "result": "FAIL",
+      "cause": "Direct Git ref not registered in Gitea branch model; cleanup used the same container label for Gitea/PG and raised before finishing",
+      "fix": "Distinct PG ownership label, persist diagnostics before cleanup; exact own PG/network/files recovered; separate ref investigation",
+      "evidence": "workers-attempt-5.json"
+    },
+    {
+      "attempt": 6,
+      "result": "FAIL",
+      "cause": "Git object and ref existed, but Gitea branch API returned404 even for setup token; commit API returned200",
+      "fix": "Gitea CreateBranch old_ref_name=approved root SHA; minimal before/after real fixture recorded",
+      "evidence": "workers-attempt-6.json"
+    },
+    {
+      "attempt": 7,
+      "result": "PASS_INTERIM",
+      "detail": "64 checks/seven jobs passed before final cleanup-audit tightening",
+      "evidence": "workers-interim-64.json"
+    },
+    {
+      "result": "FAIL_FORMAT",
+      "cause": "Captured diagnostic output had trailing spaces; initial shell batch continued to commit after diff check failed",
+      "fix": "Whitespace normalized in a separate normal commit; subsequent mutation batches use set -e; final whole diff and staged checks pass"
+    }
   ]
 }

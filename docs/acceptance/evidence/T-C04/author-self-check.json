@@ -1,0 +1,73 @@
+{
+  "version": "c04-author-self-check-v1",
+  "task_id": "T-C04",
+  "source_commit": "db366a072ea1f1995aaca79d64e5ca1ba702deb4",
+  "checked_at_utc": "2026-11-15T12:47:47.652103+00:00",
+  "review_mode": "author_self_check_user_authorized",
+  "conclusion": "PASS_FOR_FIXED_DEMO_IMPLEMENTATION_AND_INTEGRATION",
+  "authorization": "2026-11-15 current user: 自行检查、修改和测试C04，直接使用仓库现有B04/B05/D08；不需要等待B或D另行补交接或批准。真实集成仅固定无害输入和一次性环境，不接长期服务/用户/令牌。",
+  "states": {
+    "implementation": "PASS",
+    "real_integration": "PASS",
+    "author_self_check": "PASS",
+    "independent_review": "NOT_RUN"
+  },
+  "checks": [
+    {
+      "area": "scope",
+      "result": "PASS",
+      "detail": "Only C04 service/tests/docs/contracts and own handoff/evidence; existing branch/PR25; default ef56f01 contained; B/D production files unchanged"
+    },
+    {
+      "area": "authority",
+      "result": "PASS",
+      "detail": "Browser C03 ACL/CSRF; HMAC original bytes; worker verified TLS DER; readonly fixture PAT; independent least-privilege PG; control completion has no HTTP attestation endpoint"
+    },
+    {
+      "area": "binding",
+      "result": "PASS",
+      "detail": "B05 original admitted RPC/native job and exact inspect ID; D08 original controller/envelope/image/packet/source; Git OIDs and Gitea CreateBranch API; native namespace kept with explicit operator mapping"
+    },
+    {
+      "area": "fail_closed",
+      "result": "PASS",
+      "detail": "Missing control completion503; exact report seal/old fence409; current ACL/ref rechecked; physical cleanup failure persists across recovery and pauses C04 until external residual confirmation"
+    },
+    {
+      "area": "coverage",
+      "result": "PASS",
+      "detail": "71 local; C02/C03 each44; real protocol76; real bridge64/seven jobs; five automatic native deliveries; no model/production/untrusted execution claim"
+    },
+    {
+      "area": "source_provenance",
+      "result": "PASS",
+      "detail": "Both final real suites use same source SHA; D08 25 physical source files match Git18051ca; B05 immutable image matches existing reviewed evidence"
+    },
+    {
+      "area": "evidence_integrity",
+      "result": "PASS",
+      "detail": "Current file hashes checked; six corruption negatives; historical failed attempts retained; code/report fixtures distinguished from actual CI/Gitleaks"
+    },
+    {
+      "area": "secrets",
+      "result": "PASS",
+      "detail": "Inspected changed code/evidence plus credential-pattern scan; generated keys/tokens only private temporary runtime; no raw native logs or source secret snippets exported"
+    },
+    {
+      "area": "cleanup",
+      "result": "PASS",
+      "detail": "Seven job IDs absent after cleanup; own Gitea/PG/network/files removed; original containers preserved and healthy; existing shared immutable test images retained"
+    }
+  ],
+  "unresolved_technical_findings": [],
+  "independent_review": {
+    "status": "NOT_RUN",
+    "reason": "GitHub PR25 reviews/comments empty at audit; author cannot provide non-author approval",
+    "not_a_merge_approval": true
+  },
+  "evidence": [
+    "docs/acceptance/evidence/T-C04/checks-manifest.json",
+    "docs/acceptance/evidence/T-C04/provenance-check.json",
+    "docs/acceptance/evidence/T-C04/final-environment.txt"
+  ]
+}

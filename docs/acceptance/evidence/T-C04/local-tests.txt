@@ -1,5 +1,21 @@
+test_additive_completion_migration_preserves_queued_task (test_controller.ProofTests.test_additive_completion_migration_preserves_queued_task) ... ok
+test_b05_wrong_environment_and_job_refused (test_controller.ProofTests.test_b05_wrong_environment_and_job_refused) ... ok
+test_daemon_failed_cleanup_overrules_ci_text (test_controller.ProofTests.test_daemon_failed_cleanup_overrules_ci_text) ... ok
+test_daemon_failure_cannot_confirm_cleanup (test_controller.ProofTests.test_daemon_failure_cannot_confirm_cleanup) ... ok
+test_daemon_read_bound_container (test_controller.ProofTests.test_daemon_read_bound_container) ... ok
+test_recovery_cannot_launder_failed_attempt_cleanup (test_controller.ProofTests.test_recovery_cannot_launder_failed_attempt_cleanup) ... ok
+test_remaining_container_refuses_cleanup (test_controller.ProofTests.test_remaining_container_refuses_cleanup) ... ok
+test_scan_expired_or_wrong_root_rejected (test_controller.ProofTests.test_scan_expired_or_wrong_root_rejected) ... ok
+test_scan_invalid_finding_fingerprint_rejected (test_controller.ProofTests.test_scan_invalid_finding_fingerprint_rejected) ... ok
+test_scan_native_finding_is_block (test_controller.ProofTests.test_scan_native_finding_is_block) ... ok
+test_scan_wrong_input_or_environment_rejected (test_controller.ProofTests.test_scan_wrong_input_or_environment_rejected) ... ok
+test_scanner_cleanup_failure_not_hidden_by_execution_success (test_controller.ProofTests.test_scanner_cleanup_failure_not_hidden_by_execution_success) ... ok
+test_secret_only_complete_is_still_partial_unknown (test_controller.ProofTests.test_secret_only_complete_is_still_partial_unknown) ... ok
+test_unknown_cleanup_refuses_report (test_controller.ProofTests.test_unknown_cleanup_refuses_report) ... ok
+test_worker_cannot_change_control_plane_verdict (test_controller.ProofTests.test_worker_cannot_change_control_plane_verdict) ... ok
+test_worker_cannot_self_certify_unobserved_completion (test_controller.ProofTests.test_worker_cannot_self_certify_unobserved_completion) ... ok
+test_wrong_record_cannot_confirm_cleanup (test_controller.ProofTests.test_wrong_record_cannot_confirm_cleanup) ... ok
 test_acl_before_idempotency_lookup (test_ledger.LedgerTests.test_acl_before_idempotency_lookup) ... ok
-test_b05_d08_adapter_keeps_missing_intelligence_unknown (test_ledger.LedgerTests.test_b05_d08_adapter_keeps_missing_intelligence_unknown) ... ok
 test_cancel_notification_is_durable_and_ack_is_not_cleanup (test_ledger.LedgerTests.test_cancel_notification_is_durable_and_ack_is_not_cleanup) ... ok
 test_cancel_result_race_loser_rejected (test_ledger.LedgerTests.test_cancel_result_race_loser_rejected) ... ok
 test_changed_delivery_not_duplicate_task (test_ledger.LedgerTests.test_changed_delivery_not_duplicate_task) ... ok
@@ -19,6 +35,7 @@ test_idempotency_same_request (test_ledger.LedgerTests.test_idempotency_same_req
 test_incomplete_report_cannot_claim_pass (test_ledger.LedgerTests.test_incomplete_report_cannot_claim_pass) ... ok
 test_input_download_binding_expiry_and_acl (test_ledger.LedgerTests.test_input_download_binding_expiry_and_acl) ... ok
 test_input_symlink_refused (test_ledger.LedgerTests.test_input_symlink_refused) ... ok
+test_legacy_combined_adapter_requires_separate_proofs (test_ledger.LedgerTests.test_legacy_combined_adapter_requires_separate_proofs) ... ok
 test_no_arbitrary_worker_profile_or_url (test_ledger.LedgerTests.test_no_arbitrary_worker_profile_or_url) ... ok
 test_no_cookie_on_worker_channel (test_ledger.LedgerTests.test_no_cookie_on_worker_channel) ... ok
 test_no_second_outstanding_assignment (test_ledger.LedgerTests.test_no_second_outstanding_assignment) ... ok
@@ -54,6 +71,6 @@ test_unknown_valid_certificate_is_not_worker_identity (test_tls.MTLS.test_unknow
 test_verified_certificate_claims_own_assignment (test_tls.MTLS.test_verified_certificate_claims_own_assignment) ... ok
 
 ----------------------------------------------------------------------
-Ran 54 tests in 8.397s
+Ran 71 tests in 10.469s
 
 OK
