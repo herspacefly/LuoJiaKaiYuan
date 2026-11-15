@@ -1,0 +1,21 @@
+{
+  "checks": [
+    {"id": "preflight", "result": "PASS", "source": "committed-policy-and-D08-fixed-pack"},
+    {"bind": "dedicated-admission-socket-directory-only", "id": "platform-isolation", "network": "none", "result": "PASS"},
+    {"id": "identity-and-fixed-objects", "object_count": 22, "result": "PASS", "users": {"b08-admin": 1, "b08-reader": 3, "b08-writer": 2}},
+    {"id": "registry", "repositories": 22, "result": "PASS", "unknown_repository": "deny"},
+    {"id": "admission-service", "public_listener": false, "result": "PASS", "transport": "root-owned-0660-unix-socket"},
+    {"hook_sha256": "2b91fe76cb2c0358846ee7aa0e71c821bbb8007602c161b11c3fb9121197d122", "id": "global-hook-inventory", "repository_count": 22, "result": "PASS", "sentinel_sha256": "a29e4aba05a353f8c05f317c1df3556840bcc7f90939d558b7618d24e04533a3"}
+  ],
+  "cleanup": "PASS",
+  "container": "luojia-b08-cff318af3591",
+  "failure": "Refused:COMMAND_FAILED:docker",
+  "finished_at": "2026-11-15T12:33:36.784701+00:00",
+  "fixture_pack_sha256": "6a26fe354e46ab3a5fdfbed5c2637954de7bf72e8d51f1c7ae7111046e966807",
+  "gitea_image": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76",
+  "policy_sha256": "1befe5bb3aec82657c29b4d610864017b318d22959dc37b50cb02df63b952159",
+  "production_authorization": false,
+  "result": "FAIL",
+  "scope": "single-server-reviewed-fixed-harmless-demo",
+  "version": "tb08-real-receive-v1"
+}

@@ -453,10 +453,15 @@ class Demo:
     def prepare_ssh(self):
         self.execute(["mkdir", "-p", "/tmp/b08-client"])
         self.execute(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "b08-writer@example.invalid", "-f", "/tmp/b08-client/writer"])
+        self.add("ssh-client-key", kind="disposable-ed25519")
         public = self.execute(["cat", "/tmp/b08-client/writer.pub"]).stdout.decode().strip()
         self.api("POST", "/api/v1/user/keys", {"title": "b08-fixed-writer", "key": public}, actor="b08-writer", expected=(201,))
-        host = self.execute(["cat", "/var/lib/gitea/ssh/gitea.ed25519.pub"]).stdout.decode().strip()
+        self.add("ssh-account-key", actor="b08-writer", key_material_recorded=False)
+        # APP_DATA_PATH defaults to WORK_PATH/data; Gitea creates its built-in
+        # server keys below that path when none are supplied explicitly.
+        host = self.execute(["cat", "/var/lib/gitea/data/ssh/gitea.ed25519.pub"]).stdout.decode().strip()
         self.write("/tmp/b08-client/known_hosts", ("[127.0.0.1]:2222 " + host + "\n").encode(), 0o600)
+        self.add("ssh-known-host", host_key_sha256=sha(host.encode()))
 
     def receive_cases(self):
         self.prepare_ssh()

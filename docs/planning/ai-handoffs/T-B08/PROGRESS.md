@@ -5,6 +5,7 @@
 - 已完成：A05/C07/D08/B03/B04 交接核对；独立任务分支；策略、双 hook、同步器、控制器、固定 pack、逻辑测试及真实演练驱动。
 - 本地结果：10 个 B08 单元测试通过；Python 编译、shell 语法、pack/OID/index-pack 与差异检查通过。
 - 第一次真实演练：绑定 `8b3c574`；上传物和 D08 摘要一致，在平台隔离自检因 Docker 将 tmpfs 放在 `HostConfig.Tmpfs` 而非预期的 `Mounts` 结构失败；未进入账号/仓库/扫描，清理 PASS、现役平台健康。证据见 `real-first-run.json`。
-- 正在进行：修正 inspect 解析但继续严格限制三个 tmpfs 和唯一只读 admission socket bind，提交后重跑。
+- 第二次真实演练：绑定 `cf3438d`；隔离、固定对象、22仓库registry、admission Unix socket和全库双hook清单均 PASS，准备 SSH known_hosts 时使用了非默认 host-key 路径而失败；未发生 receive/扫描，清理 PASS。证据见 `real-second-run.json`。
+- 正在进行：按当前 Gitea `APP_DATA_PATH` 的真实默认路径读取已生成 ED25519 公钥，提交后重跑。
 - 风险：D08 仅支持固定 case；未知输入必须拒绝。C07 不提供完整最终 ref 原子授权，不能由 B08 冒称补齐。
 - 下一步：真实演练、修复、全量回归、敏感信息检查、推分支/PR、非作者评审。
