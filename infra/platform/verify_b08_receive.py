@@ -215,6 +215,7 @@ class Demo:
         policy = b08_admission.load_json_strict(policy_raw)
         require(policy["version"] == "tb08-receive-policy-v1", "POLICY_VERSION")
         require(self.fixture["version"] == "tb08-fixed-fixture-v1", "FIXTURE_VERSION")
+        require(Path("/usr/bin/nsenter").is_file() and Path("/usr/bin/ssh").is_file(), "HOST_SSH_TOOLS_MISSING")
         pack = self.fixture_pack.read_bytes()
         require(len(pack) <= 8 * 1024 * 1024 and sha(pack) == self.fixture["pack_sha256"], "FIXTURE_PACK_DRIFT")
         image = json.loads(self.docker(["image", "inspect", IMAGE]).stdout)[0]
@@ -296,6 +297,9 @@ class Demo:
             self.users[name] = user
         self.execute(["git", "init", "--bare", "/tmp/b08-source.git"])
         self.execute(["git", "--git-dir=/tmp/b08-source.git", "index-pack", "--stdin"], data=self.fixture_pack.read_bytes())
+        self.host_source = self.workspace / "source.git"
+        run(["git", "init", "--bare", str(self.host_source)])
+        run(["git", "--git-dir=" + str(self.host_source), "index-pack", "--stdin"], data=self.fixture_pack.read_bytes())
         for oid in self.fixture["cases"]["clean-first-scan"]["expected"]["covered_objects"]:
             self.execute(["git", "--git-dir=/tmp/b08-source.git", "cat-file", "-e", oid + "^{object}"])
         self.add("identity-and-fixed-objects", users={name: row["id"] for name, row in self.users.items()}, object_count=self.fixture["object_count"])
@@ -409,9 +413,17 @@ class Demo:
             remote = f"http://b08-writer:{urllib.parse.quote(self.passwords['b08-writer'], safe='')}@127.0.0.1:3000/b08-admin/{repo}.git"
         else:
             remote = f"ssh://git@127.0.0.1:2222/b08-admin/{repo}.git"
-            command = "ssh -F /dev/null -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes " \
-                      "-o UserKnownHostsFile=/tmp/b08-client/known_hosts -i /tmp/b08-client/writer -p 2222"
-            env.append("GIT_SSH_COMMAND=" + command)
+            inspect = json.loads(self.docker(["inspect", self.name]).stdout)[0]
+            pid = inspect["State"]["Pid"]
+            require(type(pid) is int and pid > 1, "GITEA_NAMESPACE_PID")
+            command = f"/usr/bin/nsenter --target {pid} --net /usr/bin/ssh -F /dev/null -o BatchMode=yes " \
+                      f"-o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile={self.host_known_hosts} " \
+                      f"-i {self.host_writer_key} -p 2222"
+            host_env = {"PATH": "/usr/bin:/bin", "HOME": str(self.workspace), "GIT_CONFIG_NOSYSTEM": "1",
+                        "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_TERMINAL_PROMPT": "0", "GIT_SSH_COMMAND": command}
+            return run(["git", "--git-dir=" + str(self.host_source), "-c", "core.hooksPath=/dev/null",
+                        "-c", "credential.helper=", "push", "--atomic", "--porcelain", remote, *refspecs],
+                       success=False, timeout=35, env=host_env)
         return self.execute([*env, "git", "--git-dir=/tmp/b08-source.git", "-c", "core.hooksPath=/dev/null",
                              "-c", "credential.helper=", "push", "--atomic", "--porcelain", remote, *refspecs],
                             success=False, timeout=35)
@@ -452,15 +464,18 @@ class Demo:
 
     def prepare_ssh(self):
         self.execute(["mkdir", "-p", "/tmp/b08-client"])
-        self.execute(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "b08-writer@example.invalid", "-f", "/tmp/b08-client/writer"])
+        self.host_writer_key = self.workspace / "writer"
+        self.host_known_hosts = self.workspace / "known_hosts"
+        run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "b08-writer@example.invalid", "-f", str(self.host_writer_key)])
         self.add("ssh-client-key", kind="disposable-ed25519")
-        public = self.execute(["cat", "/tmp/b08-client/writer.pub"]).stdout.decode().strip()
+        public = self.host_writer_key.with_suffix(".pub").read_text().strip()
         self.api("POST", "/api/v1/user/keys", {"title": "b08-fixed-writer", "key": public}, actor="b08-writer", expected=(201,))
         self.add("ssh-account-key", actor="b08-writer", key_material_recorded=False)
         # APP_DATA_PATH defaults to WORK_PATH/data; Gitea creates its built-in
         # server keys below that path when none are supplied explicitly.
         host = self.execute(["cat", "/var/lib/gitea/data/ssh/gitea.ed25519.pub"]).stdout.decode().strip()
-        self.write("/tmp/b08-client/known_hosts", ("[127.0.0.1]:2222 " + host + "\n").encode(), 0o600)
+        self.host_known_hosts.write_text("[127.0.0.1]:2222 " + host + "\n")
+        os.chmod(self.host_known_hosts, 0o600)
         self.add("ssh-known-host", host_key_sha256=sha(host.encode()))
 
     def receive_cases(self):

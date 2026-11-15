@@ -7,6 +7,7 @@
 - 第一次真实演练：绑定 `8b3c574`；上传物和 D08 摘要一致，在平台隔离自检因 Docker 将 tmpfs 放在 `HostConfig.Tmpfs` 而非预期的 `Mounts` 结构失败；未进入账号/仓库/扫描，清理 PASS、现役平台健康。证据见 `real-first-run.json`。
 - 第二次真实演练：绑定 `cf3438d`；隔离、固定对象、22仓库registry、admission Unix socket和全库双hook清单均 PASS，准备 SSH known_hosts 时使用了非默认 host-key 路径而失败；未发生 receive/扫描，清理 PASS。证据见 `real-second-run.json`。
 - 第三次真实演练：绑定 `0412e8a`；SSH client/account/known-host 准备 PASS，HTTP 首写经真实 D08 扫描后发布精确 main；SSH push 失败且 refs 未变，全部临时资源清理 PASS。证据见 `real-third-run.json`。
-- 正在进行：为 Git push 增加不含 remote/凭据的退出码、stdout/stderr摘要和固定错误类别，再重跑定位 SSH 失败。
+- 第四次真实演练：绑定 `c085517`；HTTP 再次 PASS，SSH 退出128且仅 `ssh_missing=true`，确认镜像无SSH client；其他认证/host-key/连接/hook类别均 false，清理 PASS。脱敏证据见 `ssh-diagnostic.json`。
+- 正在进行：改用宿主 `ssh` 经 `nsenter --net` 进入临时容器网络命名空间；保持 Gitea `network=none`、不装包、不联网、不发布端口。
 - 风险：D08 仅支持固定 case；未知输入必须拒绝。C07 不提供完整最终 ref 原子授权，不能由 B08 冒称补齐。
 - 下一步：真实演练、修复、全量回归、敏感信息检查、推分支/PR、非作者评审。
