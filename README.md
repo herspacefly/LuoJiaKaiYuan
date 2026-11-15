@@ -2,7 +2,7 @@
 
 面向武汉大学师生的自托管代码协作平台。完整产品目标是全面复刻 GitHub 的功能，优先复用成熟组件，按可部署、可验证、可维护的阶段逐步交付。GitHub Copilot 对应能力由商业大模型 API 分阶段承接；安全防护贯穿全部阶段。
 
-**当前阶段：W1 文档已交付，T-B02 受控本机核心平台及 T-B04 单服务器固定无害执行基础、T-B05 固定样例 Actions 和 T-D08 固定样例密钥历史扫描已完成。** [平台手册](infra/platform/README.md)提供真实 Compose、固定镜像、启停和接入说明；HTTPS、数据库隔离、账号会话、SSH独立实例与持久化均有实测。[B02 基线决定](docs/decisions/0003-b02-controlled-baseline.md)限定本机维护范围，未开放用户仓库写入，不代表完整产品/生产/CI/扫描通过。 C07 已完成[固定输入能力实验](docs/acceptance/evidence/T-C07/shared-demo/README.md)，正式接收点有有限证据，完整可信合并仍 NO_GO，后续按 B08/C08 接续。
+**当前阶段：已有 21 项任务在各自明示范围内完成，T-A06 已交付单服务器固定无害核心与 CI 受限演示。** 逐项验收索引、真实报告和独立复核见 [T-A06 证据入口](docs/acceptance/evidence/T-A06/README.md)。T-B02 受控本机核心平台、T-B04 固定执行基础、T-B05 固定样例 Actions 及 T-D08 密钥历史扫描的既有完成范围分别保留。 [平台手册](infra/platform/README.md)提供真实 Compose、固定镜像、启停和接入说明；HTTPS、数据库隔离、账号会话、SSH独立实例与持久化均有实测。[B02 基线决定](docs/decisions/0003-b02-controlled-baseline.md)限定本机维护范围，未开放用户仓库写入；本次A06受限演示也不代表完整产品、生产或整套安全验收。 C07 已完成[固定输入能力实验](docs/acceptance/evidence/T-C07/shared-demo/README.md)，正式接收点有有限证据，完整可信合并仍 NO_GO，后续按 B08/C08 接续。
 
 ## 新成员从这里开始
 
@@ -29,8 +29,10 @@
 | A03 已完成的候选基线 | [结项与整理记录](docs/acceptance/evidence/T-A03/closeout.md)、[交接](docs/planning/ai-handoffs/T-A03/handoff.json)；PR #9 已合入，A05 文档复核见[本次证据](docs/acceptance/evidence/T-A05/2026-11-08-audit.md) |
 | B01 已完成的部署与接收安全设计 | [证据及复跑入口](docs/acceptance/evidence/T-B01/README.md)、[交接](docs/planning/ai-handoffs/T-B01/handoff.json)；PR #5 已合并，真实部署与安全实验仍 NOT_RUN |
 | D01 已完成的扫描/AI 设计 | [设计与静态证据](docs/acceptance/evidence/T-D01/README.md)、[W1 评审确认](docs/acceptance/evidence/T-D01/user-confirmation.md)；PR #7已合入；D01当时真实扫描/模型未运行，当前密钥扫描实测见D08，模型仍按后续任务验收 |
+| A06 核心与 CI 受限演示 | [演示、验收索引及独立复核](docs/acceptance/evidence/T-A06/README.md)、[三份交接入口](docs/planning/ai-handoffs/T-A06/handoff.json)；核心 B03 15 项、C02 14 项主检查及 6 项明确代理故障、C03 53 项、D02 174 项，CI 六场景与两准入反例有真实证据；完整可信合并仍 NO_GO |
 | B05 已完成的固定样例 Actions | [操作与报告接口](infra/runner/actions.md)、[真实证据与结项](docs/acceptance/evidence/T-B05/README.md)；单机临时实例固定无害演示，可信 `luojia/ci` 和完整 AC-CI 由 D04/C08 后续复验 |
 | D08 已完成的密钥历史扫描 | [服务接口](services/scanner/README.md)、[容器与工具打包](infra/scanner/README.md)、[实测与交接](docs/acceptance/evidence/T-D08/README.md)；仅固定无害单服务器演示，B08/C08正式接收与合并门禁另验 |
+| C04 持久任务与安全事件 | [已合并交接](https://github.com/herspacefly/LuoJiaKaiYuan/blob/57dc102a2841fb3c7848dfb32bbefab601cca1f3/docs/planning/ai-handoffs/T-C04/handoff.json)、[证据与复核](https://github.com/herspacefly/LuoJiaKaiYuan/blob/57dc102a2841fb3c7848dfb32bbefab601cca1f3/docs/acceptance/evidence/T-C04/README.md)；PR #25 已按其受限范围结项，包含原生事件与固定 worker 演练；结果仍 `gate_eligible=false`，本次仅同步其记录，不代称新的验收 |
 | C03 会话与权限 | [部署/迁移与接口](services/integration/c03/README.md)、[证据与评审](docs/acceptance/evidence/T-C03/README.md)；44项本地、44项客户端回归与53项真实检查通过，仅受限演示，未长期部署 |
 | 服务如何对接 | [集成边界草案](docs/contracts/integration-boundaries.md) |
 | 首次初始化的检查记录 | [基础初始化报告（历史快照）](docs/acceptance/foundation-report.md) |
@@ -38,9 +40,10 @@
 ## 范围与当前事实
 
 - 工作目录为当前仓库根目录（`<repository-root>`）；每位成员使用独立工作副本，操作前核对 `origin` 的 fetch/push 均指向指定协作仓库。项目名称为“珞珈开源”。
-- 团队协作仓库为 [herspacefly/LuoJiaKaiYuan](https://github.com/herspacefly/LuoJiaKaiYuan)，与当前 `origin` 一致；当前默认/集成分支为 `ZhiXieYunShu(Zhang)`；`MVP` 保存历史 MVP 实现，不是默认分支且不接收当前开发提交。成员与 AI 可正常推送自己的任务分支并提交 PR，经评审后合入；纯文档检查后自动提交并正常推默认分支，其他改动走 PR；常规限制及本任务专项合并授权分别见协作流程与[B05授权](docs/acceptance/evidence/T-B05/user-authorization.md)。2026-11-01远端记录未显示保护、规则集受套餐限制，不能将流程约定当作硬门禁，详见[协作流程](docs/governance/workflow.md)。
+- 团队协作仓库为 [herspacefly/LuoJiaKaiYuan](https://github.com/herspacefly/LuoJiaKaiYuan)，与当前 `origin` 一致；当前默认/集成分支为 `ZhiXieYunShu(Zhang)`；`MVP` 保存历史 MVP 实现，不是默认分支且不接收当前开发提交。成员与 AI 可正常推送自己的任务分支并提交 PR，经评审后合入；纯文档检查后自动提交并正常推默认分支，其他改动走 PR；常规流程及各任务专项授权分别见协作流程、[B05授权](docs/acceptance/evidence/T-B05/user-authorization.md)和[A06授权](docs/acceptance/evidence/T-A06/user-authorization.md)。2026-11-01远端记录未显示保护、规则集受套餐限制，不能将流程约定当作硬门禁，详见[协作流程](docs/governance/workflow.md)。
 - Gitea/PostgreSQL/Caddy 已按 B02 固定摘要完成受控本机验证；B04 又完成共机专用 Docker/containerd、固定准入、网络/资源/销毁及自动回收实测与独立技术复核，见 [B04 交接](docs/planning/ai-handoffs/T-B04/handoff.json)。B04仅覆盖受审固定无害探针；D08已完成[固定样例密钥历史扫描](docs/acceptance/evidence/T-D08/README.md)，B05已完成[固定受审样例 Actions](docs/acceptance/evidence/T-B05/README.md)，包含提交/日志/执行与清理绑定；其他扫描能力、模型和完整产品分别验收。
-- 已有 `infra/platform/compose.yaml` 与维护/验收入口，按平台手册使用；正式用户仓库、任意 CI、扫描和模型入口仍未开放；B05 的真实 Actions 使用同机临时测试实例，结束后已销毁，不代表原平台 Actions 常驻开放。
+- T-A06 复用六项正式前置完成受限演示，并在 PR #24 修复本轮发现的测试准备、临时资源清理和可复现构建问题。当前 Actions 运行字节与工具锁以 [A06 受审清单](docs/acceptance/evidence/T-A06/approved-fixtures.json)、验收索引及独立复核为准；B05 历史报告保留，不把旧报告当作当前字节的实测。B05 只是 CI 展示条件，不新增为 M2 正式前置。
+- 已有 `infra/platform/compose.yaml` 与维护/验收入口，按平台手册使用；正式用户仓库、任意 CI、扫描和模型入口仍未开放；B05/A06 的真实 Actions 使用同机临时测试实例，原平台 Actions 未常驻开放。本轮 CI 的 secret/SAST/SCA/恶意包/AI 均为 `NOT_RUN`，`trusted_luojia_ci=NOT_ISSUED`；本次完成不代表生产、任意不可信代码安全或完整 AC-CORE/AUTH/CI/GATE 通过。
 - 2026-10-31 的工具检查仅为[环境历史记录](docs/acceptance/environment-review-2026-10-31.md)；2026-11-06 B01 已完成文档设计并合入默认分支，最新工具观察与候选版本区别见[开发指南](docs/onboarding/development.md)。Docker 查询通过只证明工具连接；平台本机证据见 B02；D08密钥扫描已有受限容器实测，B05固定样例CI已有独立实测，其他扫描能力、完整AC-CI、模型和空白恢复以对应任务证据为准，不沿用旧快照作为已运行结果。
 - 30 天优先交付核心协作与 P0 安全基线：接收前保护、基础 secret/SAST/SCA、可信合并、隔离和举报处置；AI（商业大模型 API）和自动更新 PR 为后置增强。版本能力或工时受阻则如实延期，不降低门禁；全面复刻 GitHub 是完整产品目标，不以本阶段基线替代全部目标。
 - 许可协议尚待负责人选择；本次不擅自添加开源许可证或继承历史实现的许可结论。

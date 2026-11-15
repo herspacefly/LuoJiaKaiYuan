@@ -1,0 +1,10 @@
+{
+  "version": "ta06-core-collection-v1",
+  "transport": "workbench",
+  "collected_at_utc": "2026-11-15T04:47:58.015514+00:00",
+  "source_commit": "c7ea24ea4cc48727a32ad5cc8a5ad4f602d3b5be",
+  "files_sha256": {
+    "core-results.json": "f473e2a2aa39dbbd7fff386b9f2c5d490d9c61be04875dd60771e41d7ddfa5cb",
+    "d02.json": "7cc60858cf97d3fbdb8e62475d116b4fd0435a83a542546f4959e2297f445c71"
+  }
+}

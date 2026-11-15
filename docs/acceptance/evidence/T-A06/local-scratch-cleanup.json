@@ -1,0 +1,247 @@
+{
+  "version": "ta06-local-scratch-cleanup-v1",
+  "path": "docs/acceptance/evidence/T-A06/.local/known-id-fix",
+  "reason": "Task-created partial Runner copy for known-ID regression development; final source/tests and independent review now committed elsewhere, no further use; its relative documentation links are invalid outside original tree.",
+  "preview_files": [
+    {
+      "path": "fix.patch",
+      "sha256": "a04d28e86282e5d4647202e441868a3994ebf5460b137894c0bdac4b1a407885"
+    },
+    {
+      "path": "green.txt",
+      "sha256": "5c71957d156f5286c4cb4a78ed88bb37f12fa69b0c8f55e4b1785f186b6feddf"
+    },
+    {
+      "path": "red.txt",
+      "sha256": "1e67c500eb00a14ba0ac3025560d2d7617a15bade9b0e93819f05450cc1682bb"
+    },
+    {
+      "path": "runner/.dockerignore",
+      "sha256": "d8f7a003ae69bdda5bbbc5d5ba3e096270b1d7a48104271eaafca5a281991313"
+    },
+    {
+      "path": "runner/.gitignore",
+      "sha256": "253e5895d2d16b2a922969fa24c27ba1cb62f6311215e44454f2ed43a6771eaa"
+    },
+    {
+      "path": "runner/Dockerfile.actions-sample",
+      "sha256": "f7aa83c28720bb25dc6b1a801ffeaa79ce63a72550f333f7d214fd97c733fac9"
+    },
+    {
+      "path": "runner/Dockerfile.probe",
+      "sha256": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f"
+    },
+    {
+      "path": "runner/README.md",
+      "sha256": "a2e569b1009ccd5e349761f153ba7fbe52443ac34177f872344d5ddbfb6b3352"
+    },
+    {
+      "path": "runner/__pycache__/actions_demo.cpython-312.pyc",
+      "sha256": "01016917ef6c7190d90fa279cbf9df9ba7218625f7848b63535c0a10ed06bf9c"
+    },
+    {
+      "path": "runner/__pycache__/actions_policy.cpython-312.pyc",
+      "sha256": "9db2754a663231ae214e3984cc199bfe4f192657d289bd21c6308aaa4d87b1bf"
+    },
+    {
+      "path": "runner/__pycache__/actions_rpc.cpython-312.pyc",
+      "sha256": "6c375d0b23de584acad1e71f750127b3b35f6f1b5e106c5d07a5f243979eb3d3"
+    },
+    {
+      "path": "runner/__pycache__/actions_samples.cpython-312.pyc",
+      "sha256": "6cf8df735d91ede7098a86de3627be0e3f7a9f3b799863db1ce7f2d34892f3d7"
+    },
+    {
+      "path": "runner/__pycache__/actions_suite.cpython-312.pyc",
+      "sha256": "16d6d2c755845bfb9717d6362afe1c91c69ddb6ebf7aa3b1d3ccb84f076532ad"
+    },
+    {
+      "path": "runner/__pycache__/admission.cpython-312.pyc",
+      "sha256": "f0e36d1e111ef2fc37d0d5f64f0cacf14050d3ec0e4abb4244704de96bc6c04b"
+    },
+    {
+      "path": "runner/__pycache__/lifecycle.cpython-312.pyc",
+      "sha256": "37d9aeaf32555a3f6597caa972b32a3dc38160a09b7f46209e249b98ebab5ab8"
+    },
+    {
+      "path": "runner/__pycache__/manage.cpython-312.pyc",
+      "sha256": "be7568c185232a011769a8f964f5f7582c0df3f4b77c7fbf37a5d568fec1b666"
+    },
+    {
+      "path": "runner/actions.md",
+      "sha256": "cd1a5bd9fa1e94806062f7dd2e494f71bba0da2e0f5125d7025eedffbaa7e59d"
+    },
+    {
+      "path": "runner/actions_demo.py",
+      "sha256": "4e00000c82bb2b86d72fd67f771d168a625f0e8565c2e466280da0fd35ed4b8c"
+    },
+    {
+      "path": "runner/actions_install.py",
+      "sha256": "1f9af88c02dfdf9a9df4cd11d89e07acf1d8d42d5dccc5cfbf810a2a06a04abc"
+    },
+    {
+      "path": "runner/actions_policy.py",
+      "sha256": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f"
+    },
+    {
+      "path": "runner/actions_rpc.py",
+      "sha256": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241"
+    },
+    {
+      "path": "runner/actions_samples.py",
+      "sha256": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77"
+    },
+    {
+      "path": "runner/actions_suite.py",
+      "sha256": "c33bd8109000bd30f618e237aae0c3253683ec6b3528a079769d0e0e6d7f5691"
+    },
+    {
+      "path": "runner/admission-policy.json",
+      "sha256": "4e10d0b887ecffc8d8483cef5cdf9f54d2007085e7affec16b3a31ec190912fd"
+    },
+    {
+      "path": "runner/admission.py",
+      "sha256": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2"
+    },
+    {
+      "path": "runner/base-image.lock.json",
+      "sha256": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e"
+    },
+    {
+      "path": "runner/controller-dependency.lock.json",
+      "sha256": "08e8eefabd52355ea373a5116bfafe59feff0e2201d5f44756452a6fd9907044"
+    },
+    {
+      "path": "runner/demo.py",
+      "sha256": "abfb6aff60a6ed9e6a4056220a11f676ee9c76cc76593517f3ecf65ec4613daf"
+    },
+    {
+      "path": "runner/deploy_platform.py",
+      "sha256": "ef2700977b3491c95274fc4a8e193c202844cd41167dd0b0f506f918657760ca"
+    },
+    {
+      "path": "runner/fixtures/failure.yaml",
+      "sha256": "21a99ed552bae2b38ff30893102039e455fcf89f02b5a40cafe4b14d46d1545d"
+    },
+    {
+      "path": "runner/fixtures/pull-request.yaml",
+      "sha256": "9b7237b91d19c839f38ba6bf680d87c70275c5bc09d927b9e1eb0bf78641fab4"
+    },
+    {
+      "path": "runner/fixtures/sleep.yaml",
+      "sha256": "fcfacb8523036e3c2a784a746834e8844989f0ea85ec24efe839d1e685a2655c"
+    },
+    {
+      "path": "runner/fixtures/success.yaml",
+      "sha256": "7437732721f94d42249966f3aea30c53a7144095d05b96e782edf21396a45f87"
+    },
+    {
+      "path": "runner/isolation-policy.json",
+      "sha256": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9"
+    },
+    {
+      "path": "runner/lifecycle.py",
+      "sha256": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42"
+    },
+    {
+      "path": "runner/manage.py",
+      "sha256": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061"
+    },
+    {
+      "path": "runner/node_preflight.py",
+      "sha256": "ec9062211721f74f296239514ad27d759c0a48eff6077d62dba5655cee2665c5"
+    },
+    {
+      "path": "runner/probe.py",
+      "sha256": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac"
+    },
+    {
+      "path": "runner/requirements-actions.lock",
+      "sha256": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95"
+    },
+    {
+      "path": "runner/restart_probe.py",
+      "sha256": "19c04c9d10800c78254504e99cd8e351ce6eeb9aafe82d11e494db88162b0c78"
+    },
+    {
+      "path": "runner/runtime/containerd.toml",
+      "sha256": "99f84970f9bb8fe7a63b423d3943d905daec7379a40994ce01b15b0234118778"
+    },
+    {
+      "path": "runner/runtime/daemon.json",
+      "sha256": "cf29a086af12b384b5ea2c7240f3307d18c889a1cb701612863ef6703afb681a"
+    },
+    {
+      "path": "runner/runtime/luojia-b04-containerd.service",
+      "sha256": "157044463835bb62ae8dd68a39605180bd7b8835f54098e7a7edb0ce7fb1a734"
+    },
+    {
+      "path": "runner/runtime/luojia-b04-docker.service",
+      "sha256": "963a137bc96825336468c838f7004541695edae0cfd7e1f3b1623fcce66f6e76"
+    },
+    {
+      "path": "runner/runtime/luojia-b04-recover.service",
+      "sha256": "a923abcd3a6fb1f205122196f2fc1859fef70a49faca7e6047ed08baf34cd19e"
+    },
+    {
+      "path": "runner/runtime/luojia-b04.slice",
+      "sha256": "e4cb6a60abe792ed5060b3fb655cfcec9a756611d2b2b3af5d7edfa971378dd5"
+    },
+    {
+      "path": "runner/runtime/var-lib-luojia\\x2db04.mount",
+      "sha256": "a0ef52681889e85e17a0f9f96fdfe96358ea22696bdbf4f568df0db216759aa6"
+    },
+    {
+      "path": "runner/setup_runtime.py",
+      "sha256": "28a2fa13649a75d8ba5d0fc33d4007d811608bd46b3451abedbab7af411d0e66"
+    },
+    {
+      "path": "runner/tests/__pycache__/test_actions_suite.cpython-312.pyc",
+      "sha256": "11ee65c03d294765d4f894cd67de12bfec6a73cf1ef740111dc578ccddc18ffa"
+    },
+    {
+      "path": "runner/tests/test_actions_demo.py",
+      "sha256": "a825825f4ece46dbd55063b4e760ff59e7fb82730e696d51ff0233352a9dfbb1"
+    },
+    {
+      "path": "runner/tests/test_actions_policy.py",
+      "sha256": "c89c483428a4bff311b703bff52260224537a628f5a7ef32897df55d433ac843"
+    },
+    {
+      "path": "runner/tests/test_actions_rpc.py",
+      "sha256": "de115fb33efd2adbec04e4c5b74b23bc5d69b83939c311175dc9892ecfa0b463"
+    },
+    {
+      "path": "runner/tests/test_actions_samples.py",
+      "sha256": "6db37da0ba1809fa1e9e8de5ed0ca7255e36f4ef5fcbc8bd8d657f5f64ed4412"
+    },
+    {
+      "path": "runner/tests/test_actions_suite.py",
+      "sha256": "4709269767904279caf44266bf8630a1169810c50323e8d23c70683e1b2e872a"
+    },
+    {
+      "path": "runner/tests/test_admission.py",
+      "sha256": "ae41600898cab7c0a2ba8b7e7c1cf567da3bab23650743f967eb744952a24383"
+    },
+    {
+      "path": "runner/tests/test_lifecycle.py",
+      "sha256": "5ad1c7c63912a773f2133c8fcbe41262df87191eaf54b5008c59eb88a8df2096"
+    },
+    {
+      "path": "runner/tests/test_manage.py",
+      "sha256": "5433c0e3e7b7c9a64d9f3be6cc788402d81dc81f1b7be52ce9e83352c3587664"
+    },
+    {
+      "path": "runner/tests/test_restart_probe.py",
+      "sha256": "e185ed2f7e55187b6a28657457c9bc81ec1bbb368860e8086d8f6e87e96f4a95"
+    },
+    {
+      "path": "runner/tests/test_runtime.py",
+      "sha256": "b963f2452a45459f89b8ac744d9e8673a666eea1fbda292b96b57be789d30d16"
+    }
+  ],
+  "kind": "local_task_scratch_only",
+  "formal_evidence_removed": false,
+  "checked_at_utc": "2026-11-15T14:50:20.951917Z",
+  "result": "PASS_REMOVED_EXACT_OWN_SCRATCH"
+}

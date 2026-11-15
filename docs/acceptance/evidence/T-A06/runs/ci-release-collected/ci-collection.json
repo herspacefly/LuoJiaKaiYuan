@@ -1,0 +1,80 @@
+{
+  "version": "ta06-ci-collection-v1",
+  "transport": "workbench",
+  "instance_id": "i-bp1cgu6q2xx1uelxxn18",
+  "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+  "source_role": "upstream_base; current source revision separately bound",
+  "source_revision": "ta06-ci-lifecycle-fix-v1",
+  "source_manifest_sha256": "7f0a926956785ff6800e3762b78c0ad343a9f7dcbd713df1da9b5851ea35b6c0",
+  "command_or_step": "/opt/luojia/b05-demo/.local/venv/bin/python /opt/luojia/b05-demo/infra/runner/actions_suite.py --report /opt/luojia/b05-demo/.local/ta06-ccc07043dff7/suite.json; /opt/luojia/b05-demo/.local/venv/bin/python /opt/luojia/b05-demo/docs/acceptance/evidence/T-B05/collect_server.py --suite-report /opt/luojia/b05-demo/.local/ta06-ccc07043dff7/suite.json --output /opt/luojia/b05-demo/.local/ta06-ccc07043dff7/after.json",
+  "execution_mode": "original detached execution, then read-only recovery; no resubmission",
+  "remote_started": true,
+  "remote_output_directory": "/opt/luojia/b05-demo/.local/ta06-ccc07043dff7",
+  "remote_launch": {
+    "version": "ta06-background-ci-launch-v1",
+    "pid": 2497577
+  },
+  "remote_status": {
+    "version": "ta06-background-ci-status-v1",
+    "suite_exit_code": 0,
+    "after_exit_code": 0,
+    "finished_at_utc": "2026-11-15T14:31:00Z"
+  },
+  "suite_exit_code": 0,
+  "after_exit_code": 0,
+  "suite_report_sha256": "ed223fa08279c4be36d3850635585db8781efb251b13524b611114158001fb1a",
+  "after_report_sha256": "41800eff881e49067127f13ed148a58e0796046c10278f671ceec7b6bd95b6a6",
+  "started_at_utc": "2026-11-15T14:29:34.641111Z",
+  "finished_at_utc": "2026-11-15T14:31:00Z",
+  "collected_at_utc": "2026-11-15T14:40:58.744664Z",
+  "runtime_source_files": {
+    "actions_demo.py": "4e00000c82bb2b86d72fd67f771d168a625f0e8565c2e466280da0fd35ed4b8c",
+    "actions_suite.py": "d07a544296b1fadc1ff802569d455136827367cab379cc0663aaef1f49adf0cb",
+    "actions_policy.py": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
+    "actions_rpc.py": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
+    "actions_samples.py": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+    "Dockerfile.actions-sample": "f7aa83c28720bb25dc6b1a801ffeaa79ce63a72550f333f7d214fd97c733fac9",
+    "requirements-actions.lock": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95",
+    "lifecycle.py": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+    "isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+    "admission.py": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
+    "manage.py": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
+    "controller-dependency.lock.json": "08e8eefabd52355ea373a5116bfafe59feff0e2201d5f44756452a6fd9907044",
+    "actions_install.py": "1f9af88c02dfdf9a9df4cd11d89e07acf1d8d42d5dccc5cfbf810a2a06a04abc"
+  },
+  "fixture_networks_after": [],
+  "original_platform_unchanged": true,
+  "new_private_run_directories": [
+    "/opt/luojia/b05-demo/.local/run-3604f6be8e"
+  ],
+  "post_observation": "PASS_EXECUTION_END; later foreign C04 observation separately retained",
+  "transport_recovery": {
+    "original_failure": {
+      "path": "docs/acceptance/evidence/T-A06/runs/ci-release/ci-collection.json",
+      "sha256": "18f213d3478657e0f942614dcf161be47340b195607eddfd89b4b32dd623a11e"
+    },
+    "remote_completion": {
+      "path": "docs/acceptance/evidence/T-A06/runs/ci-release-collected/remote-completion.json",
+      "sha256": "8fda70a76d21f715fb0bd25dc40c0501223d39e1409d3f50dac155bff7bb7e59"
+    },
+    "pre_execution": {
+      "path": "docs/acceptance/evidence/T-A06/runs/ci-release/ci-before.json",
+      "sha256": "1c628041d6c4a232381b3b2454cda797c3d0ac08100a28fb810f82ea7bc85525"
+    },
+    "execution_end": {
+      "path": "docs/acceptance/evidence/T-A06/runs/ci-release-collected/ci-after.json",
+      "sha256": "41800eff881e49067127f13ed148a58e0796046c10278f671ceec7b6bd95b6a6"
+    },
+    "later_shared_host": {
+      "path": "docs/acceptance/evidence/T-A06/final-observation-investigation.json",
+      "sha256": "0150ce23f19ae173da5a5db20e0400e53f547ea48a769ce6ab27950111136070"
+    },
+    "foreign_preserved": {
+      "path": "docs/acceptance/evidence/T-A06/unexpected-fixture-observation.json",
+      "sha256": "d0b62803dbe8f4b67b5ee453c75ffcec7549c75c616929cc8bd63aedd574966e"
+    },
+    "resubmitted": false,
+    "note": "Original transfer failure is preserved. The authoritative after report at14:31:00 shows complete cleanup. Foreign C04 container created14:33:46 is outside this run and remains untouched. No empty current-global-inventory claim."
+  },
+  "result": "PASS"
+}

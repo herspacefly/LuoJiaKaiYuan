@@ -1,0 +1,11 @@
+{
+  "kind": "diagnostic_observation_receipt",
+  "result": "PASS",
+  "source_commit": "e37cd22b0da4a7b3643e9e943e31578775902134",
+  "source_dirty": false,
+  "checks": 174,
+  "cleanup": "PASS",
+  "report_sha256": "7c90330a8a68a2f3fac8f686cf489c1aa313573195c775a13ccb0f1ed7075278",
+  "observer_sha256": "e3bd1248ea48ec966a4d360e9750b58daabf72c418c6f245fbbc65af607b44d5",
+  "observation": "Original D02 implementation rerun with an observer that only captures 5xx body/log diagnostics; no retries, no changed response/assertion. 174 checks passed, so original500 did not reproduce and has no confirmed root cause. This predates root mount ownership adaptation and is not final repaired-source acceptance."
+}

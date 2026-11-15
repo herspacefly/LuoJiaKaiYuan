@@ -1,6 +1,6 @@
 # T-A06 前置接收核验
 
-2026-11-15（Asia/Shanghai），非作者任务 agent `dependency_audit` 只读检查仓库与 GitHub PR 元数据。此处是依赖接收材料；T-A06 当次运行结果另存，不能把历史 PASS 复制为当次实测。机器清单见 [dependencies.json](dependencies.json)：六项正式前置与两项展示输入均已合并，83 份真实运行相关文件与已保存证据摘要相符。没有检查服务器当前运行态，也没有执行真实服务或作业。
+2026-11-15（Asia/Shanghai），非作者任务 agent `dependency_audit` 只读检查仓库与 GitHub PR 元数据。此处是基线 ef56f01 的开工依赖接收快照；之后 T-A06 的 B/D 修复及当前源码以最终 review/acceptance 的精确绑定为准，不能把此处旧任务摘要当作修改后字节证明。T-A06 当次运行结果另存，不能把历史 PASS 复制为当次实测。机器清单见 [dependencies.json](dependencies.json)：六项正式前置与两项展示输入均已合并，83 份真实运行相关文件与已保存证据摘要相符。没有检查服务器当前运行态，也没有执行真实服务或作业。
 
 | 输入 | 被检查源码 / 合并提交 | 已有真实范围与接收结论 |
 | --- | --- | --- |

@@ -1,0 +1,89 @@
+{
+  "version": "ta06-final-cleanup-v1",
+  "kind": "deployment",
+  "result": "PASS",
+  "checked_at_utc": "2026-11-15T14:41:40.294338Z",
+  "projects": [
+    {
+      "project": "luojia-b03-collab-87f5dfcfb75a",
+      "location": "local",
+      "containers": [],
+      "networks": [],
+      "volumes": []
+    },
+    {
+      "project": "luojia-c02-5c44982509aa",
+      "location": "local",
+      "containers": [],
+      "networks": [],
+      "volumes": []
+    },
+    {
+      "project": "luojia-b03-collab-a51cae819240",
+      "location": "local",
+      "containers": [],
+      "networks": [],
+      "volumes": []
+    },
+    {
+      "project": "luojia-c02-0e01a1b85467",
+      "location": "server",
+      "containers": [],
+      "networks": [],
+      "volumes": []
+    },
+    {
+      "project": "luojia-b03-collab-a7937914e104",
+      "location": "server",
+      "containers": [],
+      "networks": [],
+      "volumes": []
+    },
+    {
+      "project": "luojia-b03-collab-2f78e377e25b",
+      "location": "local",
+      "containers": [],
+      "networks": [],
+      "volumes": []
+    },
+    {
+      "project": "luojia-b03-collab-d8fff3d6f75b",
+      "location": "server",
+      "containers": [],
+      "networks": [],
+      "volumes": []
+    },
+    {
+      "project": "luojia-b03-collab-913c0ad4705e",
+      "location": "server",
+      "containers": [],
+      "networks": [],
+      "volumes": []
+    },
+    {
+      "project": "luojia-b03-collab-9fa93928d943",
+      "location": "server",
+      "containers": [],
+      "networks": [],
+      "volumes": []
+    },
+    {
+      "project": "luojia-b03-collab-a4741342e9aa",
+      "location": "local",
+      "containers": [],
+      "networks": [],
+      "volumes": []
+    }
+  ],
+  "ci": {
+    "fixture_name": "luojia-tb05-fixture-04b8cd2edf",
+    "network_name": "luojia-tb05-fixture-04b8cd2edf-network",
+    "containers": [],
+    "networks": [],
+    "execution_end_evidence": "docs/acceptance/evidence/T-A06/runs/ci-release-collected/ci-after.json"
+  },
+  "query": "read-only exact com.docker.compose.project labels and anchored task-owned CI fixture names; no prune/deletion",
+  "foreign_shared_host_observation": "docs/acceptance/evidence/T-A06/unexpected-fixture-observation.json",
+  "foreign_action": "preserved; not owned by T-A06 and not included as our residue",
+  "private_material": "Task-private toolchain/source/report directories retained for reproducibility. No live test identity/container/volume remains in these exact projects."
+}

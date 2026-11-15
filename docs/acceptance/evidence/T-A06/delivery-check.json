@@ -1,1 +1,9 @@
-{"result": "PASS", "kind": "document", "files": 41, "local_links": 34, "reviewed_source_bindings": 9, "real_integration": "FAIL_SEE_RUN_REPORTS", "note": "Checks delivery consistency only; does not pass CI, D02 or overall acceptance"}
+{
+  "result": "PASS",
+  "kind": "document",
+  "files": 138,
+  "local_links": 51,
+  "historical_reviewed_source_bindings": 9,
+  "real_integration": "PASS_RESTRICTED_DEMO",
+  "note": "Restricted demo acceptance never implies complete AC-CORE/AUTH/CI/GATE or production safety"
+}

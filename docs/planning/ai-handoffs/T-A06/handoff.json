@@ -3,200 +3,215 @@
   "stage": "W2",
   "branch": "codex/T-A06-herspacefly-controlled-demo",
   "base_commit": "ef56f016d5b703853f68bc083c337d14c36f767b",
-  "source_commit": "58f40fa71228beaed116fff6d4c1cb6f79a1a832",
+  "source_commit": "652227c6da3987c4b85c230867f48aaeba91b7ca",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/24",
   "pr_mode": "draft",
-  "status": "draft",
+  "status": "done",
   "artifacts": [
     {
       "path": "docs/acceptance/evidence/T-A06/README.md",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "purpose": "最终受限演示结论、复现、源码/配置修复与边界",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A06/approved-fixtures.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "path": "docs/acceptance/evidence/T-A06/acceptance.json",
+      "purpose": "八份必需材料的精确摘要与本轮分项验收索引",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A06/c07-recheck.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "path": "docs/acceptance/evidence/T-A06/acceptance-review.json",
+      "purpose": "非作者最终证据复核与12项拒绝反例",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A06/check_delivery.py",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "path": "docs/acceptance/evidence/T-A06/acceptance-review.md",
+      "purpose": "非作者证据复核结论及适用限制",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A06/ci-archived-audit.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "path": "docs/acceptance/evidence/T-A06/review-final-source.json",
+      "purpose": "非作者38源精确字节及86项独立测试审核",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A06/ci-steps.md",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-A06/ci_demo.py",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-A06/cleanup-observation.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-A06/collect_ci.py",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-A06/coordination.patch",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-A06/core-plan.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "path": "docs/acceptance/evidence/T-A06/review-final-unit-tests.txt",
+      "purpose": "最终非作者86项独立单元测试原始日志",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
       "path": "docs/acceptance/evidence/T-A06/core_demo.py",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "purpose": "复用B03/C02/D02/C03的plan/run驱动，默认只读",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A06/delivery-check.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "path": "docs/acceptance/evidence/T-A06/ci_demo.py",
+      "purpose": "历史与当次报告分别验证、失败即拒的CI阅读器",
+      "version": "ta06-restricted-demo-final-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A06/collect_ci.py",
+      "purpose": "只运行受审固定入口的Workbench一次启动采集器",
+      "version": "ta06-restricted-demo-final-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A06/check_delivery.py",
+      "purpose": "源码/Schema/链接/历史失败/真实覆盖/清理/评审严格校验",
+      "version": "ta06-restricted-demo-final-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A06/approved-fixtures.json",
+      "purpose": "v2当前suite delta及原历史来源绑定",
+      "version": "ta06-restricted-demo-final-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A06/approved-fixtures-v1.json",
+      "purpose": "不改写的原始历史清单",
+      "version": "ta06-restricted-demo-final-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A06/ci-repair-review.json",
+      "purpose": "当前CI20源、manifest和准入的非作者审批",
+      "version": "ta06-restricted-demo-final-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A06/ci-steps.md",
+      "purpose": "六场景/两反例、采集恢复和后续报告接口",
+      "version": "ta06-restricted-demo-final-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A06/core-plan.json",
+      "purpose": "无写入的核心演示计划",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
       "path": "docs/acceptance/evidence/T-A06/dependencies.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "purpose": "六正式前置和展示输入的GitHub/字节接收快照",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
       "path": "docs/acceptance/evidence/T-A06/dependency-notes.md",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "purpose": "各前置PR/SHA、最小权限注入与范围",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A06/document-check.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "path": "docs/acceptance/evidence/T-A06/c07-recheck.json",
+      "purpose": "C07已有能力材料静态复核，完整可信合并仍NO_GO",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A06/environment-current.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "path": "docs/acceptance/evidence/T-A06/environment-verified.json",
+      "purpose": "真实执行前准入现场、原mtime来源和结束/外来现场绑定",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A06/review-findings.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-A06/review.md",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-A06/runs/ci-20261115/ci-after.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-A06/runs/ci-20261115/ci-before.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-A06/runs/ci-20261115/ci-collection.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-A06/runs/ci-20261115/ci-observation-after.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-A06/runs/ci-20261115/ci-suite.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "path": "docs/acceptance/evidence/T-A06/cleanup-verified.json",
+      "purpose": "10个精确Compose项目及最终CI实例/专网只读清理确认",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
       "path": "docs/acceptance/evidence/T-A06/runs/core-local-20261115/b03.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "purpose": "真实B03十五项核心协作及两项明确NOT_RUN",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
       "path": "docs/acceptance/evidence/T-A06/runs/core-local-20261115/c02.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-A06/runs/core-local-20261115/core-results.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
-    },
-    {
-      "path": "docs/acceptance/evidence/T-A06/runs/core-local-20261115/d02.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "purpose": "真实C02主项和明确HTTPS故障代理分项",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
       "path": "docs/acceptance/evidence/T-A06/runs/core-server-20261115/c03.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "purpose": "真实服务器C03五十三项身份与会话检查",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A06/runs/core-server-20261115/collection.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "path": "docs/acceptance/evidence/T-A06/runs/d02-root-final/d02.json",
+      "purpose": "最终服务器root的174项ACL真实报告与清理",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A06/runs/core-server-20261115/core-results.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "path": "docs/acceptance/evidence/T-A06/runs/d02-root-final/collection.json",
+      "purpose": "Workbench root实测源/退出码/传输摘要收据",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A06/runs/core-server-20261115/d02.json",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "path": "docs/acceptance/evidence/T-A06/runs/d02-local-repaired/real.json",
+      "purpose": "UID1000独立环境174项真实回归",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A06/test_b05_queue.py",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "path": "docs/acceptance/evidence/T-A06/runs/ci-release-collected/ci-suite.json",
+      "purpose": "最终精确镜像886、六CI执行及两准入反例原始报告",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A06/test_ci_demo.py",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "path": "docs/acceptance/evidence/T-A06/runs/ci-release-collected/ci-after.json",
+      "purpose": "同次14:31结束源/原平台健康/池和fixture清理",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A06/test_collect_ci.py",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "path": "docs/acceptance/evidence/T-A06/runs/ci-release-collected/ci-collection.json",
+      "purpose": "只读恢复收据，绑定原FAIL及同一PID完成，不重提作业",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A06/test_core_demo.py",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "path": "docs/acceptance/evidence/T-A06/runs/ci-release-collected/ci-audit.json",
+      "purpose": "最终固定CI逐字段核验通过，扫描AI保留NOT_RUN",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
-      "path": "docs/acceptance/evidence/T-A06/unit-tests.txt",
-      "purpose": "T-A06受控演示驱动、复现、依赖接收与当次脱敏证据",
-      "version": "ta06-demo-v1"
+      "path": "docs/acceptance/evidence/T-A06/runs/ci-release/ci-collection.json",
+      "purpose": "不可改绿的原传输未知FAIL收据",
+      "version": "ta06-restricted-demo-final-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A06/unexpected-fixture-observation.json",
+      "purpose": "结束后启动的外来C04实例真实现场，未删除",
+      "version": "ta06-restricted-demo-final-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A06/keygen-toolchain.json",
+      "purpose": "私有现代ssh-keygen/库的锁定镜像来源与摘要",
+      "version": "ta06-restricted-demo-final-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A06/ci-source-install-build.json",
+      "purpose": "最终CI源码3525f3c的原位安装与备份摘要回执",
+      "version": "ta06-restricted-demo-final-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A06/user-authorization.md",
+      "purpose": "用户当前明确授权和本任务交付适用范围",
+      "version": "ta06-restricted-demo-final-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A06/unit-completion.txt",
+      "purpose": "本任务86项最终实际本地单元回归",
+      "version": "ta06-restricted-demo-final-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A06/runner-completion.txt",
+      "purpose": "Runner224项相同受审源码实际单元回归",
+      "version": "ta06-restricted-demo-final-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A06/permissions-repairs-final.txt",
+      "purpose": "D02四十五项实际单元回归",
+      "version": "ta06-restricted-demo-final-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A06/document-check.json",
+      "purpose": "公共文档/任务矩阵/映射/链接实际检查",
+      "version": "ta06-restricted-demo-final-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A06/delivery-check.json",
+      "purpose": "最终交付严格检查实际输出",
+      "version": "ta06-restricted-demo-final-v1"
     },
     {
       "path": "docs/acceptance/evidence/T-A06/publication.json",
-      "purpose": "实际Draft PR创建与推送来源回执，非验收完成",
-      "version": "ta06-demo-v1"
+      "purpose": "初次Draft创建快照，最终发布结果另记",
+      "version": "ta06-restricted-demo-final-v1"
     }
   ],
   "dependencies": [
@@ -263,65 +278,121 @@
   ],
   "readiness": {
     "implementation_ready": true,
-    "integration_ready": false,
-    "acceptance_ready": false
+    "integration_ready": true,
+    "acceptance_ready": true
   },
   "checks": [
     {
       "kind": "unit",
-      "command_or_step": "python3 -m unittest discover -s docs/acceptance/evidence/T-A06 -p 'test_*.py' -v",
+      "command_or_step": "python3 -m unittest discover -s docs/acceptance/evidence/T-A06 -p 'test_*.py' -v; 86 PASS",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-A06/unit-tests.txt"
+      "evidence_path": "docs/acceptance/evidence/T-A06/unit-completion.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "python3 -m unittest discover -s infra/runner/tests -p 'test_*.py' -v; 224 PASS",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A06/runner-completion.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "python3 -m unittest discover -s tests/integration/permissions -p 'test_*.py' -v; 45 PASS",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A06/permissions-repairs-final.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "core_demo.py run --suite b03 --suite c02; source58f40fa; separate local disposable fixtures: B03 15, C02 14+6 explicit proxy checks PASS",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A06/runs/core-local-20261115/b03.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "C02 actual TLS/scopes/pages/revocation plus controlled HTTPS fault proxy; source58f40fa",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A06/runs/core-local-20261115/c02.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Workbench core_demo.py run --suite c03; source58f40fa; Linux disposable DB/Gitea, 53 PASS, preserved original containers",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A06/runs/core-server-20261115/c03.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Workbench root core_demo.py run --suite d02; source602ac91; full174, exit0, clean",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A06/runs/d02-root-final/d02.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "UID1000 local real D02 sourcec7ea24e; full174 PASS and cleanup",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A06/runs/d02-local-repaired/real.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Workbench single detached actions_suite.py D07/image886; same PID status suite0/after0, 6 execution +2 admission negatives; original transport FAIL retained, read-only recovery without resubmit",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A06/runs/ci-release-collected/ci-collection.json"
     },
     {
       "kind": "document",
-      "command_or_step": "六正式前置及B05/D08的GitHub合并状态、祖先关系及83份被测文件摘要现场核验",
+      "command_or_step": "ci_demo.audit(current raw suite/after/recovery receipt); exact SHA/workflow/image/log/revocation and separate execution/cleanup states",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A06/runs/ci-release-collected/ci-audit.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "validate_observation(original pre_execution facts14:29:35); exact daemon/containerd/source/pool/mount/healthy original platform; end14:31 separately bound; foreign C04 created14:33:46 preserved",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A06/environment-verified.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "read-only exact labels for10 owned Compose projects and exact final CI fixture/network: empty; no prune or foreign deletion",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A06/cleanup-verified.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "six formal prerequisites plus B05 display input merged; source/evidence/AI review provenance checked",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-A06/dependencies.json"
     },
     {
       "kind": "document",
-      "command_or_step": "import docs/acceptance/evidence/T-C07/check_static.py; check()，不重写C07证据",
+      "command_or_step": "C07 existing fixed capability static recheck only; full trusted merge remains NO_GO",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-A06/c07-recheck.json"
     },
     {
-      "kind": "real_integration",
-      "command_or_step": "core_demo.py run --suite b03 --suite c02 --suite d02，本地Docker Desktop，源码58f40fa；B03/C02 PASS，D02公开库匿名contents GET=500，清理PASS",
-      "exit_code": 1,
-      "result": "FAIL",
-      "evidence_path": "docs/acceptance/evidence/T-A06/runs/core-local-20261115/core-results.json"
-    },
-    {
-      "kind": "real_integration",
-      "command_or_step": "Workbench B05固定suite首次复跑；五执行场景+两准入反例通过，PR排队断言失败；原平台未变更，临时实例和执行池已清理",
-      "exit_code": 2,
-      "result": "FAIL",
-      "evidence_path": "docs/acceptance/evidence/T-A06/runs/ci-20261115/ci-suite.json"
-    },
-    {
-      "kind": "real_integration",
-      "command_or_step": "Workbench background core_demo.py run --suite d02 --suite c03 on disposable source58f40fa; D02 startup dependency-health-failure, C03 53 PASS, both cleanup PASS",
-      "exit_code": 1,
-      "result": "FAIL",
-      "evidence_path": "docs/acceptance/evidence/T-A06/runs/core-server-20261115/core-results.json"
-    },
-    {
-      "kind": "deployment",
-      "command_or_step": "Workbench read-only exact runtime/platform IDs, containerd namespace, cgroup pool, loop mount/backing/capacity/headroom and clean inventory; validate_observation",
+      "kind": "manual",
+      "command_or_step": "non-author review_finish:38 source hashes and independent86 unit tests; prior Runner224/D0245 reviews retained; no human/GitHub approval imputed",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-A06/environment-current.json"
+      "evidence_path": "docs/acceptance/evidence/T-A06/review-final-source.json"
     },
     {
       "kind": "manual",
-      "command_or_step": "Non-author final_review independently ran64 local tests and checked9 exact source hashes; limited source technical approval only, no B/C/D human signoff or independent live run",
+      "command_or_step": "non-author independent final acceptance index/raw/recovery/cleanup/source audit plus12 fail-closed report mutations",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-A06/review.md"
+      "evidence_path": "docs/acceptance/evidence/T-A06/acceptance-review.json"
     },
     {
       "kind": "document",
@@ -332,64 +403,56 @@
     },
     {
       "kind": "document",
-      "command_or_step": "python3 docs/acceptance/evidence/T-A06/check_delivery.py",
+      "command_or_step": "python3 docs/acceptance/evidence/T-A06/check_delivery.py; PASS_RESTRICTED_DEMO",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-A06/delivery-check.json"
-    },
-    {
-      "kind": "deployment",
-      "command_or_step": "exact compose project labels: five temporary projects container/network/volume inventories empty; no prune/deletion",
-      "exit_code": 0,
-      "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-A06/cleanup-observation.json"
     }
   ],
   "reviews": [
     {
-      "reviewer": "non-author agent dependency_audit",
-      "role": "采集器初审；修订后待复核，不冒签B/C/D",
-      "source_commit": null,
-      "record": "docs/acceptance/evidence/T-A06/review-findings.json",
-      "decision": "changes_requested"
+      "reviewer": "non-author agent /root/review_finish",
+      "role": "B/D必要配套、CI准入/隔离/清理及离线核验器精确源码非作者技术评审；不冒签人类成员",
+      "source_commit": "652227c6da3987c4b85c230867f48aaeba91b7ca",
+      "record": "docs/acceptance/evidence/T-A06/review-final-source.json",
+      "decision": "approved"
     },
     {
-      "reviewer": "independent agent /root/final_review",
-      "role": "限定源码技术复核，64本地测试及9份SHA256绑定；非人类B/C/D或GitHub Approve，新增静态报告/文字不扩大该批准",
-      "source_commit": null,
-      "record": "docs/acceptance/evidence/T-A06/review.md",
+      "reviewer": "non-author agent /root/review_finish",
+      "role": "最终八报告验收索引/恢复来源链/执行时间归属/清理与12项拒绝反例；独立离线复核而非独立现场执行",
+      "source_commit": "652227c6da3987c4b85c230867f48aaeba91b7ca",
+      "record": "docs/acceptance/evidence/T-A06/acceptance-review.json",
       "decision": "approved"
     }
   ],
-  "blockers": [
+  "blockers": [],
+  "collaboration": [
     {
-      "scope": "accept",
-      "reason": "当次CI在PR精确候选排队断言失败，B模块源码尚未授权修改；已有可应用补丁和7项合成复现",
-      "owner": "A协调，B目录维护者",
-      "unblock_action": "审阅coordination.patch，确认跨目录授权后由AI应用并完整复跑六场景+两反例",
-      "independent_work": "继续核心真实复验、静态检查、交接与Draft PR"
-    },
-    {
-      "scope": "integrate",
-      "reason": "本地D02公开contents API=500；Linux/root临时实例在PostgreSQL启动阶段失败；服务器C03的53项真实检查和清理已PASS。D02未完成当次174格，不能以历史结果放行",
-      "owner": "本任务AI排查，D路由模块缺陷",
-      "unblock_action": "D/B核对matrix.py的500诊断及verify_collaboration.py在root操作者下0600 fixture与UID1000准备要求；获具体文件授权后AI修复并复验",
-      "independent_work": "B03/C02/C03已实际通过，继续D02/CI诊断、证据与Draft交接"
-    },
-    {
-      "scope": "accept",
-      "reason": "限定源码非作者技术复核已通过；本次CI/D02真实失败尚未解决，相关B/D领域评审和GitHub合并审批未取得",
-      "owner": "A协调B/C/D非作者评审",
-      "unblock_action": "修复真实失败后审核精确源码与新证据，成员按职责决定；不自行合并",
-      "independent_work": "不冒签审批，完成独立可做工作并保持Draft"
+      "paths": [
+        "infra/runner/actions_suite.py",
+        "infra/runner/tests/test_actions_suite.py",
+        "tests/integration/permissions/provision.py",
+        "tests/integration/permissions/run.py",
+        "tests/integration/permissions/matrix.py",
+        "tests/integration/permissions/test_matrix.py",
+        "tests/integration/permissions/test_fixture_mounts.py",
+        "tests/integration/permissions/README.md",
+        "tests/integration/permissions/check_delivery.py",
+        "tests/integration/permissions/test_delivery.py"
+      ],
+      "reason_and_interface_impact": "修复精确候选有界排队、临时fixture ingress与已知ID清理、PR准备事件排空、build context权限归一，以及D02root私有挂载/5xx诊断/离线依赖导入；无权限预期/镜像阈值降低，无上游核心或生产数据变更",
+      "maintainer": "B维护infra/runner，D维护tests/integration/permissions，A协调T-A06",
+      "implementer": "当前T-A06任务AI及其修复子agent",
+      "reviewer": "非作者独立agent /root/review_finish，源/隔离/失败用例与最终证据技术复核；不冒签人类B/C/D",
+      "authorization_record": "docs/acceptance/evidence/T-A06/user-authorization.md"
     }
   ],
-  "collaboration": [],
   "next": [
-    "继续原Draft PR #24，创建时head d79d5ce已包含9份受审源码；core真实被测58f40fa、CI复用B05源78068bc；源码与记录提交分开，禁止自批自合。",
-    "继续T-A06，读PROGRESS/BLOCKED；不启动后续任务。",
-    "CI跨目录补丁仅准备在证据目录，未修改或部署B文件；用户授权请求已发出，未回复不视作授权。",
-    "C07完整可信合并NO_GO保持；B08/C08按各自前置接续，不由T-A06代实现。",
-    "每个核心套件独立临时实例；临时页面销毁后只作历史定位，不声称同一常驻实例端到端联调。"
+    "本轮受限实现、真实分项验收和非作者复核完成；原PR #24正常推送、转Ready/合并及新默认分支复核由本任务AI继续执行，实际结果另记publication-final.json。",
+    "当前源码以source_commit和review-final-source精确SHA256为准；B03/C02/C03真实来源58f40fa、D02root602ac91、CI3525f3c；merge保留这些Git对象，过24h不能拿旧证据作新准入。",
+    "B维护actions_suite.py当前D07运行时，D维护D02root fixture准备与权限格；后续修改需重新准入和非作者复核，不向job提供平台凭据/宿主socket。",
+    "D04及C08消费精确run/job/log、head/workflow/payload/image/environment及分离execution/cleanup/revocation；C04 PR25已并行合并，A06不代验其任务或自动启动后续功能。",
+    "C07完整可信合并NO_GO、trusted_luojia_ci=NOT_ISSUED；本演示secret/SAST/SCA/恶意包/AI均NOT_RUN。生产/任意不可信代码/危险实验不在本轮阻塞或待办。",
+    "核心分别临时实例，不称同一常驻实例端到端；原始FAIL、原传输unknown、后启动C04现场保留，不能重写为成功或全局空闲。"
   ]
 }
