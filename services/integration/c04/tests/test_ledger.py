@@ -74,12 +74,13 @@ class Fixture(unittest.TestCase):
                  'X-Gitea-Signature':signature if signature is not None else hmac.new(b'fixture-hook-key',raw,hashlib.sha256).hexdigest()}
         return headers,raw
 
-    def running(self):
+    def running(self,cleanup='confirmed',attest=True):
         task=self.submit();claimed=self.ledger.claim(PEER);self.assertEqual(task.id,claimed.id)
         lease=self.ledger.lease(claimed)
         receipt={k:claimed.plan[k] for k in ['config_digest','tool_digest','rules_digest','workflow_digest']}
         receipt.update(job_id='actions-123',container_id='fixture-container',binding_digest=sha(claimed.binding))
         self.ledger.attach_runtime(task.id,lease,receipt)
+        if attest:self.ledger.attach_completion(task.id,lease,self.report(claimed,receipt)|{'cleanup':cleanup})
         return claimed,lease,receipt
 
     def report(self,task,receipt):
@@ -239,7 +240,7 @@ class LedgerTests(Fixture):
         self.rejected('COVERAGE_NOT_CONFIGURED',self.ledger.result,PEER,task.id,lease,report)
 
     def test_cleanup_failure_pauses_controller(self):
-        task,lease,runtime=self.running();report=self.report(task,runtime)|{'cleanup':'failed'}
+        task,lease,runtime=self.running(cleanup='failed');report=self.report(task,runtime)|{'cleanup':'failed'}
         self.ledger.result(PEER,task.id,lease,report);self.assertEqual(task.status,'failed')
         self.rejected('CLEANUP_UNCONFIRMED',self.ledger.claim,PEER)
 

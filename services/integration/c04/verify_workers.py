@@ -63,7 +63,7 @@ def run(report_path):
     local=Path(tempfile.mkdtemp(prefix='c04-fixed-',dir='/tmp'));local.chmod(0o700)
     result={'task_id':'T-C04','version':'c04-real-workers-v1','source_commit':source,'source_sha256':hashes,
             'checked_at_utc':datetime.now(timezone.utc).isoformat(),'result':'FAIL','cases':[],'jobs':[]}
-    fixture=b05.Fixture(local);listeners=[];worker=None;app=None
+    fixture=b05.Fixture(local);listeners=[];worker=None;app=None;network_name=fixture.name+'-c04'
     initial=set(b05.demo.command(b05.DOCKER+['ps','-q']).split())
     def save():report_path.write_text(json.dumps(result,indent=2)+'\n')
     def check(name,value):
@@ -74,18 +74,19 @@ def run(report_path):
         # Verify B05's deployed bridge command bytes before the native runner may use it.
         for name in ['actions_demo.py','actions_samples.py','actions_policy.py','actions_rpc.py','lifecycle.py']:
             check('b05-deployed-'+name,(ROOT/'infra/runner'/name).read_bytes()==(B05/'infra/runner'/name).read_bytes())
-        network=json.loads(b05.demo.command(b05.DOCKER+['network','inspect','bridge']))[0]
+        b05.demo.command(b05.DOCKER+['network','create','--internal','--label','org.luojia.fixture='+fixture.name,network_name])
+        network=json.loads(b05.demo.command(b05.DOCKER+['network','inspect',network_name]))[0]
         gateway=network['IPAM']['Config'][0]['Gateway']
         certs=certificates(local/'tls',server_ips=[gateway]);hook_key=secrets.token_bytes(32);gate=threading.Event()
         original_command=b05.demo.command
         def prepare_fixture(argv,**kwargs):
-            if argv[:3]==b05.DOCKER+['run'] and fixture.name in argv:
+            if argv[:len(b05.DOCKER)+1]==b05.DOCKER+['run'] and fixture.name in argv:
                 ini=local/'gitea-config/app.ini'
                 content=ini.read_text().replace('DISABLE_WEBHOOKS = true','DISABLE_WEBHOOKS = false')
                 content+='\n[webhook]\nALLOWED_HOST_LIST = '+gateway+'\nSKIP_TLS_VERIFY = false\n'
                 ini.write_text(content);os.chown(ini,1000,1000);ini.chmod(0o600)
                 ca=ini.parent/'c04-ca.crt';shutil.copyfile(certs['ca'],ca);ca.chmod(0o644)
-                argv=list(argv);at=argv.index('--entrypoint');argv[at:at]=['--env','SSL_CERT_FILE=/etc/gitea/c04-ca.crt']
+                argv=list(argv);at=argv.index('--entrypoint');argv[at:at]=['--network',network_name,'--env','SSL_CERT_FILE=/etc/gitea/c04-ca.crt']
             return original_command(argv,**kwargs)
         b05.demo.command=prepare_fixture
         try:fixture.start()
@@ -245,7 +246,19 @@ def run(report_path):
         gate.set() if 'gate' in locals() else None
         if worker:worker.close()
         for listener,thread in listeners:listener.shutdown();listener.server_close();thread.join(timeout=10)
+        if fixture.container_id is None:
+            found=subprocess.run(b05.DOCKER+['inspect',fixture.name],capture_output=True,text=True)
+            if found.returncode==0:
+                owned=json.loads(found.stdout)[0]
+                if owned['Config']['Labels'].get('org.luojia.fixture')==fixture.name:fixture.container_id=owned['Id']
+                else:raise RuntimeError('FIXTURE_OWNERSHIP_CHANGED')
         result['fixture_cleanup']=fixture.close()
+        found=subprocess.run(b05.DOCKER+['network','inspect',network_name],capture_output=True,text=True)
+        if found.returncode==0:
+            owned=json.loads(found.stdout)[0]
+            if owned['Labels'].get('org.luojia.fixture')!=fixture.name:raise RuntimeError('NETWORK_OWNERSHIP_CHANGED')
+            b05.demo.command(b05.DOCKER+['network','rm',network_name])
+        result['network_cleanup']='PASS'
         remaining=set(b05.demo.command(b05.DOCKER+['ps','-q']).split())
         result['original_containers_preserved']=initial<=remaining
         if app:

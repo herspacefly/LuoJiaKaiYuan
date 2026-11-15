@@ -36,7 +36,9 @@ def from_b05(task,receipt,ci,proof):
             and binding.get('lock_sha256')==task.plan['config_digest'],'BINDING_MISMATCH',409)
     require(ci.get('environment_id')==proof.observed['environment_id'],'BINDING_MISMATCH',409)
     # CI text cannot override daemon-observed cleanup or the separate D08 job.
-    return _base_report(task,receipt,ci.get('execution',{}),cleanup,[])
+    report=_base_report(task,receipt,ci.get('execution',{}),cleanup,[])
+    proof.ledger.attach_completion(task.id,proof.lease,report)
+    return report
 
 
 def from_d08(task,receipt,outcome,proof,stamp):
@@ -45,7 +47,9 @@ def from_d08(task,receipt,outcome,proof,stamp):
     envelope=outcome.get('report')
     if envelope is None:
         require(outcome.get('execution',{}).get('status') in ['failed','cancelled','timed_out'],'INVALID_REPORT',422)
-        return _base_report(task,receipt,outcome['execution'],cleanup,[])
+        report=_base_report(task,receipt,outcome['execution'],cleanup,[])
+        proof.ledger.attach_completion(task.id,proof.lease,report)
+        return report
     require(type(envelope) is dict and envelope.get('version')=='d08-worker-envelope-v1','INVALID_REPORT',422)
     require(envelope.get('packet_sha256')==task.plan['input_digest'],'BINDING_MISMATCH',409)
     secret=envelope.get('report');require(type(secret) is dict and secret.get('version')=='d08-secret-report-v1','INVALID_REPORT',422)
@@ -67,4 +71,6 @@ def from_d08(task,receipt,outcome,proof,stamp):
         findings.append({'rule_id':row['rule_id'],'path_digest':sha(row['path_sha256']),'fingerprint':row['fingerprint'],'severity':row['severity']})
     execution=outcome.get('execution',{})
     if secret.get('status')!='succeeded':execution={'status':'failed'}
-    return _base_report(task,receipt,execution,cleanup,findings)
+    report=_base_report(task,receipt,execution,cleanup,findings)
+    proof.ledger.attach_completion(task.id,proof.lease,report)
+    return report

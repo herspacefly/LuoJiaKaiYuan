@@ -122,3 +122,11 @@ class ProofTests(Fixture):
         task,proof,outcome=self.scan_report();proof.failed_cleanup()
         report=from_d08(task,proof.receipt,outcome,proof,self.clock)
         self.assertEqual((report['execution'],report['cleanup']),('succeeded','failed'))
+
+    def test_worker_cannot_self_certify_unobserved_completion(self):
+        task,lease,runtime=self.running(attest=False)
+        self.rejected('CONTROL_PLANE_PROOF_REQUIRED',self.ledger.result,PEER,task.id,lease,self.report(task,runtime))
+
+    def test_worker_cannot_change_control_plane_verdict(self):
+        task,lease,runtime=self.running()
+        self.rejected('BINDING_MISMATCH',self.ledger.result,PEER,task.id,lease,self.report(task,runtime)|{'verdict':'block'})

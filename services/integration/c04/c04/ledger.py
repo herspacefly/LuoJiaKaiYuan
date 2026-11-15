@@ -154,6 +154,13 @@ class Report(db.Model):
     retain_until=db.Column(db.BigInteger,nullable=False)
 
 
+class Completion(db.Model):
+    __tablename__='c04_control_completions'
+    task_id=db.Column(db.String(64),primary_key=True)
+    lease=db.Column(db.JSON,nullable=False)
+    report_digest=db.Column(db.String(64),nullable=False)
+
+
 class RefState(db.Model):
     __tablename__='c04_refs'
     key=db.Column(db.String(64),primary_key=True)
@@ -400,6 +407,18 @@ class Ledger:
         require(task.runtime is None,'STATE_CONFLICT',409)
         self.change(task,runtime=receipt);self.audit(task,'controller-runtime-bound');db.session.commit()
 
+    def attach_completion(self,task_id,lease,report):
+        """Trusted controller only, after native output and daemon cleanup verification."""
+        task=db.session.get(Task,task_id);require(task is not None,'NOT_FOUND',404)
+        worker=db.session.get(Worker,task.worker);require(worker is not None and not worker.revoked,'WORKER_UNAUTHENTICATED',401)
+        self.validate_lease(worker,task,lease);self.current_binding(task)
+        require(type(report) is dict and task.runtime is not None and report.get('runtime')==task.runtime,'BINDING_MISMATCH',409)
+        old=db.session.get(Completion,task_id)
+        if old is not None and old.lease==lease:
+            require(old.report_digest==sha(report),'STATE_CONFLICT',409);return
+        if old is not None:db.session.delete(old);db.session.flush()
+        db.session.add(Completion(task_id=task_id,lease=lease,report_digest=sha(report)));db.session.commit()
+
     def result(self,fingerprint,task_id,lease,report):
         worker=self.worker(fingerprint);task=db.session.get(Task,task_id);require(task is not None,'NOT_FOUND',404)
         body=sha(report)
@@ -420,6 +439,9 @@ class Ledger:
                     and not report['findings'] and all(i['status']=='fresh' and self.clock()-i['updated_at']<172800 for i in report['intelligence']),'INVALID_REPORT',422)
             # D05's full-profile proof is not present. C04 never invents that coverage.
             require(task.plan.get('full_intelligence_verified') is True,'COVERAGE_NOT_CONFIGURED',503)
+        completion=db.session.get(Completion,task.id)
+        require(completion is not None,'CONTROL_PLANE_PROOF_REQUIRED',503)
+        require(completion.lease==lease and completion.report_digest==body,'BINDING_MISMATCH',409)
         if report['cleanup']!='confirmed': worker.paused=True
         stored=Report(id='report-'+secrets.token_hex(16),task_id=task.id,repository_id=task.repository_id,
                       worker=worker.id,lease=lease,digest=body,content=report,expires=self.clock()+86400,retain_until=self.clock()+2592000)
@@ -486,6 +508,7 @@ class Ledger:
         db.session.execute(delete(Event).where(Event.received<self.clock()-2592000))
         for task in db.session.scalars(select(Task).where(Task.status.in_(list(TERMINAL)),Task.deadline<self.clock()-2678400)).all():
             db.session.execute(delete(Report).where(Report.task_id==task.id))
+            db.session.execute(delete(Completion).where(Completion.task_id==task.id))
             db.session.execute(delete(Outbox).where(Outbox.task_id==task.id))
             db.session.execute(delete(ControlOutbox).where(ControlOutbox.task_id==task.id))
             db.session.execute(delete(Audit).where(Audit.task_id==task.id))

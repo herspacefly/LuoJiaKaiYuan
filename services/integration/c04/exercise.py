@@ -69,6 +69,7 @@ def exercise(app,reader,outsider,api,tokens,repo,head,folder,certs,hook_key,chec
             report={'binding':task.binding,'runtime':receipt,'execution':'succeeded','cleanup':'confirmed','coverage':'partial',
                     'verdict':'unknown','input_digest':task.plan['input_digest'],'findings':[],
                     'intelligence':[{'kind':k,'status':'unavailable','updated_at':0} for k in ['vulnerability','malicious_package']]}
+            ledger.attach_completion(taskid,lease,report)
         wrong=copy.deepcopy(report);wrong['runtime']['job_id']='forged-job'
         check('c04-cross-job-result-denied',worker_post(worker,'/'+taskid+'/results',{'lease':lease,'report':wrong}).status_code==409)
         result=worker_post(worker,'/'+taskid+'/results',{'lease':lease,'report':report});check('c04-current-result-persisted',result.status_code==200)
