@@ -147,7 +147,7 @@ def verify():
         public=f'https://localhost:{integration_port}'; callback=public+PREFIX+'/auth/callback'
         registered=api.call('POST','/user/applications/oauth2',{'name':'C03 disposable','redirect_uris':[callback],'confidential_client':True},token=tokens['c03-owner'])
         password=(folder/'secrets/integration_db_password').read_text().strip()
-        head=api.call('GET','/repos/c03-owner/c03-private/branches/main')['commit']['id']
+        head=api.call('GET','/repos/c03-owner/c03-private/branches/main',token=tokens['c03-owner'])['commit']['id']
         payload=b'C04 reviewed fixed input; no repository code execution.\n'
         input_file=folder/'approved-input.bin';input_file.write_bytes(payload);input_file.chmod(0o600)
         certs=certificates(folder/'worker-tls')
