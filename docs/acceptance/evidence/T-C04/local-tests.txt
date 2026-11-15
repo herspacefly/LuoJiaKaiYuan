@@ -1,5 +1,6 @@
 test_acl_before_idempotency_lookup (test_ledger.LedgerTests.test_acl_before_idempotency_lookup) ... ok
 test_b05_d08_adapter_keeps_missing_intelligence_unknown (test_ledger.LedgerTests.test_b05_d08_adapter_keeps_missing_intelligence_unknown) ... ok
+test_cancel_notification_is_durable_and_ack_is_not_cleanup (test_ledger.LedgerTests.test_cancel_notification_is_durable_and_ack_is_not_cleanup) ... ok
 test_cancel_result_race_loser_rejected (test_ledger.LedgerTests.test_cancel_result_race_loser_rejected) ... ok
 test_changed_delivery_not_duplicate_task (test_ledger.LedgerTests.test_changed_delivery_not_duplicate_task) ... ok
 test_claim_fence_and_outbox_ack (test_ledger.LedgerTests.test_claim_fence_and_outbox_ack) ... ok
@@ -53,6 +54,6 @@ test_unknown_valid_certificate_is_not_worker_identity (test_tls.MTLS.test_unknow
 test_verified_certificate_claims_own_assignment (test_tls.MTLS.test_verified_certificate_claims_own_assignment) ... ok
 
 ----------------------------------------------------------------------
-Ran 53 tests in 8.320s
+Ran 54 tests in 8.455s
 
 OK

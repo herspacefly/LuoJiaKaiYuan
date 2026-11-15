@@ -121,6 +121,16 @@ class Outbox(db.Model):
     acknowledged=db.Column(db.Boolean,nullable=False,default=False)
 
 
+class ControlOutbox(db.Model):
+    __tablename__='c04_control_outbox'
+    id=db.Column(db.String(64),primary_key=True)
+    task_id=db.Column(db.String(64),nullable=False)
+    worker=db.Column(db.String(64),nullable=False,index=True)
+    action=db.Column(db.String(64),nullable=False)
+    fence=db.Column(db.Integer,nullable=False)
+    acknowledged=db.Column(db.Boolean,nullable=False,default=False)
+
+
 class Worker(db.Model):
     __tablename__='c04_workers'
     id=db.Column(db.String(64),primary_key=True)
@@ -174,6 +184,8 @@ class Ledger:
         require(type(self.registry) is dict and self.registry.get('instance_id'), 'NOT_CONFIGURED',503)
 
     def audit(self,task,action):
+        if task.worker and action in ['cancelled','recovered-cleanup-required']:
+            db.session.add(ControlOutbox(id='command-'+secrets.token_hex(16),task_id=task.id,worker=task.worker,action=action,fence=task.fence,acknowledged=False))
         db.session.add(Audit(id='audit-'+secrets.token_hex(16),task_id=task.id,action=action,fence=task.fence,created=self.clock()))
 
     def repo_config(self,repo):
@@ -239,6 +251,7 @@ class Ledger:
         semantic=sha({'binding':binding,'profile':profile,'kind':kind,'grant':grant_id,'actor':actor_id})
         existing=db.session.scalar(select(Task).where(Task.semantic==semantic))
         if existing: return existing
+        require(db.session.scalar(select(Revision).where(Revision.id==1).with_for_update()) is not None,'MIGRATION_REQUIRED',503)
         require(db.session.scalar(select(func.count()).select_from(Task))<20000,'RATE_LIMITED',429)
         stamp=self.clock()
         task=Task(id='task-'+secrets.token_hex(16),semantic=semantic,repository_id=repo,actor_id=actor_id,
@@ -357,7 +370,7 @@ class Ledger:
                 'worker_id':task.worker,'expires_at':task.lease_expires}
 
     def validate_lease(self,worker,task,lease):
-        require(type(lease) is dict and lease==self.lease(task) and worker.id==task.worker and task.status=='running'
+        require(type(lease) is dict and task.profile in worker.profiles and lease==self.lease(task) and worker.id==task.worker and task.status=='running'
                 and self.clock()<task.lease_expires and self.clock()<task.attempt_deadline and self.clock()<task.deadline,'LEASE_CONFLICT',409)
 
     def inputs(self,fingerprint,task_id,lease):
@@ -437,6 +450,16 @@ class Ledger:
             self.audit(task,'recovered-cleanup-required')
         db.session.commit()
 
+    def commands(self,fingerprint):
+        worker=self.worker(fingerprint)
+        rows=db.session.scalars(select(ControlOutbox).where(ControlOutbox.worker==worker.id,ControlOutbox.acknowledged.is_(False)).limit(20)).all()
+        return [{'id':r.id,'task_id':r.task_id,'action':r.action,'fence':r.fence} for r in rows]
+
+    def acknowledge(self,fingerprint,command_id):
+        worker=self.worker(fingerprint);row=db.session.get(ControlOutbox,command_id)
+        require(row is not None and row.worker==worker.id,'NOT_FOUND',404)
+        row.acknowledged=True;db.session.commit()
+
     def confirm_cleanup(self,worker_id):
         """Trusted controller only, after external residual check; no worker HTTP route."""
         worker=db.session.get(Worker,worker_id);require(worker is not None,'NOT_FOUND',404)
@@ -463,6 +486,7 @@ class Ledger:
         for task in db.session.scalars(select(Task).where(Task.status.in_(list(TERMINAL)),Task.deadline<self.clock()-2678400)).all():
             db.session.execute(delete(Report).where(Report.task_id==task.id))
             db.session.execute(delete(Outbox).where(Outbox.task_id==task.id))
+            db.session.execute(delete(ControlOutbox).where(ControlOutbox.task_id==task.id))
             db.session.execute(delete(Audit).where(Audit.task_id==task.id))
             db.session.delete(task)
         db.session.commit()

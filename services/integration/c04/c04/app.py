@@ -48,7 +48,7 @@ def create_app(config=None):
 
     @app.post(PREFIX+'/scan/tasks')
     def submit():
-        user,_=identity();payload=strict_json(request.get_data())
+        user,_=identity();require(request.mimetype=='application/json','BAD_REQUEST',400);payload=strict_json(request.get_data())
         task,duplicate=ledger.submit(user,session['grant_id'],request.headers.get('Idempotency-Key'),payload)
         return jsonify(task_json(task)|{'duplicate':duplicate}),202
 
@@ -119,6 +119,14 @@ def channel_app(user_app,kind):
                 record,duplicate=ledger.receive(request.headers,request.get_data())
                 return jsonify(event_id=record.id,task_id=record.task_id,disposition=record.disposition,duplicate=duplicate),202
     else:
+        @app.post('/internal/v1/commands')
+        def commands():
+            with user_app.app_context(): return jsonify(commands=ledger.commands(peer()))
+
+        @app.post('/internal/v1/commands/<command_id>/ack')
+        def acknowledge(command_id):
+            with user_app.app_context(): ledger.acknowledge(peer(),command_id);return '',204
+
         @app.post('/internal/v1/tasks/claim')
         def claim():
             require(request.get_data() in (b'',b'{}'),'BAD_REQUEST',400)

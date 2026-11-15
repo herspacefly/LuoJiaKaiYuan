@@ -315,6 +315,13 @@ class LedgerTests(Fixture):
         ci['binding']['head_sha']=C
         self.rejected('BINDING_MISMATCH',from_b05_d08,task,receipt,ci,secret,self.clock)
 
+    def test_cancel_notification_is_durable_and_ack_is_not_cleanup(self):
+        task,lease,_=self.running();self.ledger.cancel(task.id,7,'fixture-grant')
+        commands=self.ledger.commands(PEER);self.assertEqual(len(commands),1)
+        self.assertEqual(commands[0]['task_id'],task.id)
+        self.ledger.acknowledge(PEER,commands[0]['id'])
+        self.assertTrue(db.session.get(Worker,'worker-one').paused)
+
     def test_same_idempotency_wrong_actor_not_reused(self):
         task=self.submit();self.actor=8
         self.rejected('UNAUTHENTICATED',self.submit)
