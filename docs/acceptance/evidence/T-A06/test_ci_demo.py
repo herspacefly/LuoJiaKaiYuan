@@ -107,6 +107,11 @@ class EvidenceTests(unittest.TestCase):
         self.after["recorded_at_utc"] = stamp(1)
         self.suite['tool_lock'] = deepcopy(ci.expected_tool_lock(self.manifest, True))
         self.after['source_files'] = deepcopy(self.suite['tool_lock']['files'])
+        self.suite['fixture']['name'] = 'luojia-tb05-fixture-' + 'a' * 10
+        self.suite['fixture']['network'] = {'id': 'b' * 64,
+                                          'name': self.suite['fixture']['name'] + '-network',
+                                          'driver': 'bridge', 'internal': True}
+        self.suite['fixture_cleanup']['network_removed'] = True
         suite_path, after_path = folder / "suite.json", folder / "after.json"
         suite_path.write_text(json.dumps(self.suite))
         after_path.write_text(json.dumps(self.after))
@@ -118,6 +123,7 @@ class EvidenceTests(unittest.TestCase):
                    "runtime_source_files": self.suite['tool_lock']['files'],
                    'source_revision': self.manifest['current_revision']['version'],
                    'source_manifest_sha256': ci.digest(ci.MANIFEST),
+                   'fixture_networks_after': [],
                    "started_at_utc": stamp(3), "collected_at_utc": stamp(.5)}
         receipt_path = folder / "receipt.json"
         receipt_path.write_text(json.dumps(receipt))
@@ -152,6 +158,27 @@ class EvidenceTests(unittest.TestCase):
             receipt, suite, after, _ = self.receipt_fixture(Path(folder))
             receipt["after_exit_code"] = 1
             with self.assertRaisesRegex(ci.Refused, "bytes mismatch"):
+                ci.check_current_receipt(receipt, suite, after, self.suite, self.after, self.manifest)
+
+    def test_current_fixture_network_must_be_identified_internal_and_removed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.receipt_fixture(Path(folder))
+            for mutate in (
+                lambda: self.suite['fixture_cleanup'].update(network_removed=False),
+                lambda: self.suite['fixture']['network'].update(internal=False),
+                lambda: self.suite['fixture']['network'].update(name='bridge'),
+            ):
+                original = deepcopy(self.suite)
+                mutate()
+                with self.assertRaises(ci.Refused):
+                    ci.verify_suite(self.suite, self.after, self.manifest, current=True)
+                self.suite = original
+
+    def test_current_receipt_cannot_hide_retained_fixture_network(self):
+        with tempfile.TemporaryDirectory() as folder:
+            receipt, suite, after, _ = self.receipt_fixture(Path(folder))
+            receipt['fixture_networks_after'] = ['leftover-network']
+            with self.assertRaisesRegex(ci.Refused, 'manifest not bound'):
                 ci.check_current_receipt(receipt, suite, after, self.suite, self.after, self.manifest)
 
     def test_source_drift_detected_from_checkout(self):

@@ -126,7 +126,7 @@ def check_prerequisites(root, manifest, *, current=True):
                 all(manifest.get(key) == value for key, value in historical.items() if key != 'version'),
                 'historical fixture fields changed')
         revision = manifest['current_revision']
-        require(revision.get('version') == 'ta06-ci-queue-fix-v1' and
+        require(revision.get('version') == 'ta06-ci-lifecycle-fix-v1' and
                 set(revision['sources']) == set(manifest['sources']) and
                 set(revision['source_deltas']) == {'infra/runner/actions_suite.py'},
                 'unrecognized current CI revision scope')
@@ -188,9 +188,18 @@ def verify_suite(suite, after, manifest, *, current=False):
             all(value.get("health") == "healthy" and value.get("id") ==
                 manifest["platform_container_ids"][name]
                 for name, value in after["platform"].items()), "platform identity or health drift")
-    require(suite.get("fixture_cleanup") == {"container_removed": True, "residue": False},
+    expected_fixture_cleanup = {"container_removed": True, "residue": False}
+    if current and manifest.get('version') == 'ta06-ci-fixtures-v2':
+        expected_fixture_cleanup['network_removed'] = True
+    require(suite.get("fixture_cleanup") == expected_fixture_cleanup,
             "temporary Gitea not removed")
     fixture = suite["fixture"]
+    if current and manifest.get('version') == 'ta06-ci-fixtures-v2':
+        name, network = fixture.get('name', ''), fixture.get('network', {})
+        require(re.fullmatch(r'luojia-tb05-fixture-[a-f0-9]{10}', name) and
+                network.get('name') == name + '-network' and HEX64.fullmatch(network.get('id', '')) and
+                network.get('driver') == 'bridge' and network.get('internal') is True,
+                'fixture dedicated network identity or isolation missing')
     require(fixture.get("repository") == "b05-owner/reviewed-fixed" and
             fixture.get("repository_id") == 1 and fixture.get("actual_version") == "28.3.0" and
             fixture.get("image") == tool_lock["gitea_image"] and
@@ -300,7 +309,8 @@ def check_current_receipt(receipt, suite_path, after_path, suite, after, manifes
             "collection source, result or bytes mismatch")
     if manifest.get('version') == 'ta06-ci-fixtures-v2':
         require(receipt.get('source_revision') == manifest['current_revision']['version'] and
-                receipt.get('source_manifest_sha256') == digest(MANIFEST),
+                receipt.get('source_manifest_sha256') == digest(MANIFEST) and
+                receipt.get('fixture_networks_after') == [],
                 'current revision manifest not bound to collection')
     command = receipt.get("command_or_step", "")
     require("actions_suite.py --report " in command and "collect_server.py --suite-report " in command and

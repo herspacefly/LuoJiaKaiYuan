@@ -24,7 +24,7 @@ class CollectorTests(unittest.TestCase):
         platform = json.loads((c.ROOT / 'docs/acceptance/evidence/T-B04/shared-demo/platform-receipt.json').read_text())
         return {'source_files': ci_demo.expected_tool_lock(manifest, True)['files'],
                 'collector_sha256': c.digest(c.ROOT / 'docs/acceptance/evidence/T-B05/collect_server.py'),
-                'private_containers': [], 'private_volumes': [], 'fixture_containers': [],
+                'private_containers': [], 'private_volumes': [], 'fixture_containers': [], 'fixture_networks': [],
                 'b04_paused': False, 'units': ['active'] * 3,
                 'platform': {x['service']: {'id': x['id'], 'health': 'healthy'} for x in platform['containers']},
                 'runtime_identity': {'ID': runtime['daemon_id'], 'DockerRootDir': runtime['data_root'],
@@ -74,7 +74,7 @@ class CollectorTests(unittest.TestCase):
     def test_runtime_or_source_drift_rejected(self):
         facts = self.facts()
         c.validate_observation(facts)
-        for key, value in [('private_containers', ['unknown-container']), ('b04_paused', True),
+        for key, value in [('private_containers', ['unknown-container']), ('fixture_networks', ['leftover-network']), ('b04_paused', True),
                            ('units', ['inactive']), ('source_files', {}), ('runtime_identity', {}),
                            ('platform', {'gitea': {'health': 'healthy'}}), ('pool', {}),
                            ('mount', []), ('disk_available_bytes', 0), ('memory_available_bytes', 0)]:

@@ -74,8 +74,48 @@ class Fixture:
         self.port = demo.free_port()
         self.url = f'http://127.0.0.1:{self.port}'
         self.container_id = None
+        self.network_name = self.name + '-network'
+        self.network_id = None
+        self.ownership_started = False
+
+    def containers(self):
+        identifiers = demo.command(DOCKER + ['ps', '-aq', '--filter', 'name=^/' + re.escape(self.name) + '$']).split()
+        demo.require(len(identifiers) <= 1, 'ambiguous fixture container identity')
+        return [json.loads(demo.command(DOCKER + ['inspect', identifier]))[0] for identifier in identifiers]
+
+    def networks(self):
+        identifiers = demo.command(DOCKER + ['network', 'ls', '-q', '--filter',
+                                             'name=^' + re.escape(self.network_name) + '$']).split()
+        demo.require(len(identifiers) <= 1, 'ambiguous fixture network identity')
+        return [json.loads(demo.command(DOCKER + ['network', 'inspect', identifier]))[0]
+                for identifier in identifiers]
+
+    def checked_container(self, actual):
+        labels = actual.get('Config', {}).get('Labels') or {}
+        demo.require(actual.get('Name') == '/' + self.name and
+                     labels.get('org.luojia.task') == 'T-B05' and
+                     labels.get('org.luojia.fixture') == self.name and
+                     re.fullmatch(r'[a-f0-9]{64}', actual.get('Id', '')) and
+                     (self.container_id is None or actual['Id'] == self.container_id),
+                     'fixture container ownership drift')
+        return actual
+
+    def checked_network(self, actual):
+        labels = actual.get('Labels') or {}
+        demo.require(actual.get('Name') == self.network_name and
+                     labels.get('org.luojia.task') == 'T-B05' and
+                     labels.get('org.luojia.fixture') == self.name and
+                     actual.get('Driver') == 'bridge' and actual.get('Internal') is True and
+                     re.fullmatch(r'[a-f0-9]{64}', actual.get('Id', '')) and
+                     (self.network_id is None or actual['Id'] == self.network_id),
+                     'fixture network ownership or isolation drift')
+        return actual
 
     def start(self):
+        demo.require(not self.containers() and not self.networks(), 'fixture resources already exist')
+        # A failed/unknown create can still leave an owned object. Once the exact
+        # names were proven fresh, close() may recover it by name and both labels.
+        self.ownership_started = True
         lock = json.loads((DEPLOY / 'infra/platform/images.lock.json').read_text())
         image = lock['images']['gitea']['ref']
         data, config = self.local / 'gitea-data', self.local / 'gitea-config'
@@ -127,15 +167,28 @@ LEVEL = error
         config_file.write_text(ini)
         os.chown(config_file, 1000, 1000)
         config_file.chmod(0o600)
-        result = demo.command(DOCKER + ['run', '-d', '--name', self.name, '--label', 'org.luojia.task=T-B05',
+        created_network = demo.command(DOCKER + ['network', 'create', '--driver', 'bridge', '--internal',
+            '--label', 'org.luojia.task=T-B05', '--label', 'org.luojia.fixture=' + self.name,
+            self.network_name]).strip()
+        demo.require(re.fullmatch(r'[a-f0-9]{64}', created_network), 'invalid fixture network identity')
+        self.network_id = created_network
+        networks = self.networks()
+        demo.require(len(networks) == 1, 'created fixture network missing')
+        self.checked_network(networks[0])
+        result = demo.command(DOCKER + ['create', '--name', self.name, '--label', 'org.luojia.task=T-B05',
             '--label', 'org.luojia.fixture=' + self.name, '--user=1000:1000', '--read-only',
             '--cap-drop=ALL', '--security-opt=no-new-privileges:true', '--memory=512m', '--memory-swap=512m',
             '--cpus=.5', '--pids-limit=192', '--restart=no', '--log-opt=max-size=512k', '--log-opt=max-file=1',
-            '-p', f'127.0.0.1:{self.port}:3000', '--tmpfs', '/tmp:rw,nosuid,nodev,size=128m',
+            '--network', self.network_id, '-p', f'127.0.0.1:{self.port}:3000', '--tmpfs', '/tmp:rw,nosuid,nodev,size=128m',
             '-v', str(data) + ':/var/lib/gitea', '-v', str(config) + ':/etc/gitea',
             '--entrypoint', '/bin/sh', image, '-ec',
             'umask 077; mkdir -p /var/lib/gitea/data /var/lib/gitea/git; exec /usr/local/bin/gitea -c /etc/gitea/app.ini web'])
-        self.container_id = result.strip()
+        created_container = result.strip()
+        demo.require(re.fullmatch(r'[a-f0-9]{64}', created_container), 'invalid fixture container identity')
+        self.container_id = created_container
+        # Record the identity before start: a network/start failure must not hide
+        # an already-created container from the cleanup path.
+        demo.command(DOCKER + ['start', self.container_id])
         def healthy():
             try:
                 with urllib.request.urlopen(self.url + '/api/healthz', timeout=2) as response:
@@ -164,16 +217,26 @@ LEVEL = error
                                       '/usr/local/bin/gitea', '-c', '/etc/gitea/app.ini', *args])
 
     def close(self):
-        if self.container_id:
-            raw = demo.command(DOCKER + ['inspect', self.container_id])
-            actual = json.loads(raw)[0]
-            demo.require(actual['Name'] == '/' + self.name and
-                         actual['Config']['Labels'].get('org.luojia.fixture') == self.name,
-                         'fixture ownership drift')
-            demo.command(DOCKER + ['rm', '-f', self.container_id])
-            inventory = demo.command(DOCKER + ['ps', '-aq', '--filter', 'label=org.luojia.fixture=' + self.name])
-            demo.require(not inventory.strip(), 'fixture container residue')
-        return {'container_removed': bool(self.container_id), 'residue': False}
+        containers, networks = self.containers(), self.networks()
+        demo.require(self.ownership_started or not (containers or networks), 'fixture creation ownership unknown')
+        # Validate all identities before the first mutation. The default bridge
+        # and every object with a foreign name/label/ID remain untouched.
+        for actual in containers:
+            self.checked_container(actual)
+        for actual in networks:
+            self.checked_network(actual)
+        for actual in containers:
+            self.container_id = actual['Id']
+            demo.command(DOCKER + ['rm', '-f', '-v', self.container_id])
+        demo.require(not self.containers(), 'fixture container residue')
+        for actual in self.networks():
+            self.checked_network(actual)
+            demo.require(not actual.get('Containers'), 'fixture network has remaining endpoints')
+            self.network_id = actual['Id']
+            demo.command(DOCKER + ['network', 'rm', self.network_id])
+        demo.require(not self.networks(), 'fixture network residue')
+        return {'container_removed': bool(self.container_id), 'network_removed': bool(self.network_id),
+                'residue': False}
 
 
 def prepare_sample(local):
@@ -523,9 +586,11 @@ def suite(report_path):
         result['tool_lock'] = lock
         demo.private_json(local / 'tool-lock.json', lock)
         fixture.start()
-        result['fixture'] = {'url': fixture.url, 'repository_id': fixture.repo['id'],
+        result['fixture'] = {'name': fixture.name, 'url': fixture.url, 'repository_id': fixture.repo['id'],
                               'repository': fixture.repo['full_name'], 'image': fixture.image,
-                              'actual_version': fixture.actual_version}
+                              'actual_version': fixture.actual_version,
+                              'network': {'id': fixture.network_id, 'name': fixture.network_name,
+                                          'driver': 'bridge', 'internal': True}}
         # Two real native runs wait while no runner daemon is online. A single
         # capacity-one ephemeral runner consumes one; the second stays queued.
         precreated = {name: new_candidate(fixture, name, mode) for name, mode in
@@ -574,9 +639,18 @@ def suite(report_path):
             result['queue_observation'] = exc.queue_observation
         raise
     finally:
-        result['fixture_cleanup'] = fixture.close()
+        cleanup_error = None
+        try:
+            result['fixture_cleanup'] = fixture.close()
+        except Exception as exc:
+            cleanup_error = exc
+            result['result'] = 'FAIL'
+            result['fixture_cleanup'] = {'container_removed': None, 'network_removed': None,
+                                         'residue': None, 'status': 'failed', 'error_class': type(exc).__name__}
         result['finished_at_utc'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
         demo.private_json(report_path, result)
+        if cleanup_error is not None:
+            raise cleanup_error
     return result
 
 

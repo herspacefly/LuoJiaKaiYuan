@@ -86,6 +86,7 @@ print(json.dumps({'source_files':files,'collector_sha256':hashlib.sha256((b/'doc
  'platform':platform,'private_containers':run(private+['ps','-aq']).split(),
  'private_volumes':run(private+['volume','ls','-q']).split(),
  'fixture_containers':run(public+['ps','-aq','--filter','label=org.luojia.task=T-B05']).split(),
+ 'fixture_networks':run(public+['network','ls','-q','--filter','label=org.luojia.task=T-B05']).split(),
  'units':run(['systemctl','is-active','luojia-b04-docker.service','luojia-b04-containerd.service','luojia-b04-recover.service']).splitlines(),
  'b04_paused':pathlib.Path('/var/lib/luojia-b04-controller/paused.json').exists(),
  'private_run_directories':sorted(str(p) for p in (b/'.local').glob('run-*'))}))''')
@@ -126,6 +127,7 @@ def validate_observation(facts):
     if facts.get('disk_available_bytes', 0) < 256 * 1024**2 or facts.get('memory_available_bytes', 0) < 512 * 1024**2:
         raise RuntimeError('INSUFFICIENT_DEMO_HEADROOM')
     if (facts['private_containers'] or facts['private_volumes'] or facts['fixture_containers']
+            or facts.get('fixture_networks') != []
             or facts['b04_paused'] or facts['units'] != ['active'] * 3
             or any(x['health'] != 'healthy' for x in facts['platform'].values())):
         raise RuntimeError('RUNTIME_NOT_ADMISSIBLE')
@@ -248,6 +250,7 @@ def collect_inner(output, initial):
                'after_report_sha256': digest(output / 'ci-after.json'),
                'started_at_utc': started, 'collected_at_utc': utc(),
                'runtime_source_files': after['source_files'], 'remote_output_directory': str(folder),
+               'fixture_networks_after': after['fixture_networks'],
                'new_private_run_directories': sorted(set(after['private_run_directories']) - set(before['private_run_directories'])),
                'original_platform_unchanged': before['platform'] == after['platform'],
                'post_observation': 'PASS',
