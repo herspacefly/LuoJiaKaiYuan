@@ -3,10 +3,10 @@
   "stage": "W3",
   "branch": "codex/T-D04-JJLR7-ci-isolation",
   "base_commit": "ef56f016d5b703853f68bc083c337d14c36f767b",
-  "source_commit": null,
+  "source_commit": "fafd871563811d69ecac7f7b11d7358437cd9af1",
   "pr_url": null,
   "pr_mode": "none",
-  "status": "in_progress",
+  "status": "draft",
   "artifacts": [
     {
       "path": "tests/integration/ci_isolation",
@@ -115,16 +115,23 @@
     {
       "reviewer": "non-author AI b04_audit",
       "role": "Restricted execution preflight/source technical review; not human domain approval",
-      "source_commit": null,
+      "source_commit": "fafd871563811d69ecac7f7b11d7358437cd9af1",
       "record": "docs/acceptance/evidence/T-D04/technical-review.md",
       "decision": "pending"
     },
     {
       "reviewer": "Independent human B/D reviewer",
       "role": "Human domain decision, not provided",
-      "source_commit": null,
+      "source_commit": "fafd871563811d69ecac7f7b11d7358437cd9af1",
       "record": null,
       "decision": "pending"
+    },
+    {
+      "reviewer": "non-author AI b04_audit",
+      "role": "B2 exact source/local test technical review only; D04 real evidence and human decision remain pending",
+      "source_commit": "fafd871563811d69ecac7f7b11d7358437cd9af1",
+      "record": "docs/acceptance/evidence/T-D04/technical-review.md",
+      "decision": "approved"
     }
   ],
   "blockers": [

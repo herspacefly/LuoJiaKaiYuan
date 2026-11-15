@@ -28,3 +28,12 @@
 | `real_suite.py` | `404f9d35a446bd4c9015c9e8b7d04cf7f827f8d9e27e6772c948c0c01e260cd9` |
 
 决定仅为继续固定无害取证。最终源码/原始材料技术复核另记；新增提交导致摘要变化后需重新核对。人的意见未取得，不预填 approved。
+
+## 已授权B2修复的独立源码复核
+
+非作者AI b04_audit实际运行38项D04修复回归与86项现行B05回归，均PASS；在ef56f01临时副本应用补丁后，两文件与当前字节完全一致。B2源码技术决定APPROVED：仅异常Runner、精确可信绑定、clean/residue=false/deny时进入状态回收，普通取消先行等待，已完成run不写，原执行与清理结果不改。
+
+- actions_demo.py SHA256：`0a82364457831aef8368fc57c8a0ab42cb266a0fd8f2273faca313d2fde76730`
+- actions_suite.py SHA256：`60107be9ffe62b2ddb3edb236bc9fa373a9ddc8000dce95b38438a6ff78a0e6d`
+
+最终harness已去掉旧partial discovery，直接使用新Fixture.close，避免以赋ID绕过未记录容器的created/Running=false检查。Source commit为fafd871563811d69ecac7f7b11d7358437cd9af1。此记录不宣称评审者已远端复跑，最终真实材料复核及人的决定仍pending。
