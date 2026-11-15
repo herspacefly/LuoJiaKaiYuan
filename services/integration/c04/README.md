@@ -27,7 +27,7 @@ hook钥匙文件为数组：key为至少32随机字节的hex编码、expires为�
 
 同一事务写幂等记录、任务和outbox；数据库唯一约束及Task.version CAS拒绝并发丢更新。PostgreSQL对worker与待领取任务加行锁/skip_locked；SQLite仅合成测试。每次用户访问、领取、输入下载、续租、结果发布都重新通过C03原grant或专用事件凭据检查Gitea当前身份/ACL/ref/commit tree；撤权/换head/换profile不放行，Gitea不可达503。
 
-租约60秒、attempt最多300秒、任务总600秒，最多3次尝试，退避5/15秒。续租不越attempt/总截止；worker+task+attempt+fence+lease_id+服务端到期时刻须完整一致。恢复会关闭旧fence并将worker标paused；取消和恢复通知持久写入control outbox，worker通过GET /internal/v1/commands领取、POST /internal/v1/commands/<id>/ack确认收到，确认收到不等于清理通过；清理未确认/失败均停止新领取。只有操作者对外部残留核验后调用confirm_cleanup，不向worker HTTP开放“自证清理”或绑定runtime接口。attach_runtime仅供受信控制器，从已审B05上下文和实际运行回执绑定job/container/config/tool/rules/workflow及binding_digest；普通用户/worker回传不同回执409。
+租约60秒、attempt最多300秒、任务总600秒，最多3次尝试，退避5/15秒。续租不越attempt/总截止；worker+task+attempt+fence+lease_id+服务端到期时刻须完整一致。恢复会关闭旧fence并将worker标paused；取消和恢复通知持久写入control outbox，worker通过POST /internal/v1/commands领取、POST /internal/v1/commands/<id>/ack确认收到，确认收到不等于清理通过；清理未确认/失败均停止新领取。只有操作者对外部残留核验后调用confirm_cleanup，不向worker HTTP开放“自证清理”或绑定runtime接口。attach_runtime仅供受信控制器，从已审B05上下文和实际运行回执绑定job/container/config/tool/rules/workflow及binding_digest；普通用户/worker回传不同回执409。
 
 `recover-c04`重启及定时执行：处理过期/终态、对权威当前ref和profile摘要补漏/重扫、过期清理。恢复后的活动租约也保持原到期/fence，不能自动延长或把不明执行环境当干净。每种任务执行/覆盖/情报/策略状态单独保留；所有API明确gate_eligible=false，HTTP200不等于策略通过。D05完整情报未到位时不接受pass；D08 secret-only通过B05/D08适配器仍是partial/unknown，发现可为block。
 

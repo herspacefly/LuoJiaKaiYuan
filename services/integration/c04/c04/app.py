@@ -69,7 +69,8 @@ def create_app(config=None):
             if old is None: db.session.add(Worker(**row))
             else: require(old.fingerprint==row['fingerprint'] and old.profiles==row['profiles'],'WORKER_CONFIG_CHANGED',409)
         if db.session.get(Revision,1) is None:
-            db.session.add(Revision(id=1));db.session.commit()
+            db.session.add(Revision(id=1))
+        db.session.commit()
         print('C04 schema v1 ready')
 
     @app.cli.command('recover-c04')

@@ -7,6 +7,8 @@ import secrets
 import threading
 import time
 import uuid
+import traceback
+from pathlib import Path
 import requests
 from c03.app import db, PREFIX
 from c04.app import channel_app,server
@@ -14,7 +16,15 @@ from c04.ledger import Task,Worker,Report,sha
 
 
 def exercise(app,reader,outsider,api,tokens,repo,head,folder,certs,hook_key,check):
-    ledger=app.extensions['c04'];public=app.config['C03_PUBLIC_ORIGIN'];rid=repo['id'];listeners=[];clients=[]
+    ledger=app.extensions['c04'];original_submit=ledger.submit
+    def traced_submit(*args,**kwargs):
+        try:return original_submit(*args,**kwargs)
+        except Exception as exc:
+            cause=getattr(exc,'orig',exc)
+            app.extensions['c04_diagnostic']={'type':type(exc).__name__,'cause':type(cause).__name__,'sqlstate':getattr(cause,'sqlstate',None),'trace':[{'file':Path(t.filename).name,'line':t.lineno,'function':t.name} for t in traceback.extract_tb(exc.__traceback__)]}
+            raise
+    ledger.submit=traced_submit
+    public=app.config['C03_PUBLIC_ORIGIN'];rid=repo['id'];listeners=[];clients=[]
     def http(client,path,method='GET',body=None,extra=None):
         return client.request(method,public+PREFIX+path,json=body,headers=extra or {},timeout=10,allow_redirects=False)
     csrf=http(reader,'/session').json()['csrf_token'];headers={'Origin':public,'X-CSRF-Token':csrf,'Idempotency-Key':'c04-real-key-0000001'}
@@ -32,7 +42,11 @@ def exercise(app,reader,outsider,api,tokens,repo,head,folder,certs,hook_key,chec
         try:worker_post(anonymous,'/claim',{})
         except requests.exceptions.SSLError:rejected=True
         check('c04-mtls-no-cert-refused',rejected)
-        response=http(reader,'/scan/tasks','POST',data,headers);check('c04-real-submit',response.status_code==202)
+        response=http(reader,'/scan/tasks','POST',data,headers);
+        if response.status_code!=202:
+            diagnostic={'status':response.status_code,'error':response.json().get('error',{}),'controller':app.extensions.get('c04_diagnostic')}
+            raise RuntimeError('c04-real-submit:'+json.dumps(diagnostic))
+        check('c04-real-submit',True)
         taskid=response.json()['id'];response=http(reader,'/scan/tasks','POST',data,headers)
         check('c04-idempotency-same-task',response.status_code==202 and response.json()['id']==taskid and response.json()['duplicate'])
         conflict=http(reader,'/scan/tasks','POST',data|{'kind':'sast'},headers);check('c04-same-key-other-body',conflict.status_code==409)
@@ -78,5 +92,6 @@ def exercise(app,reader,outsider,api,tokens,repo,head,folder,certs,hook_key,chec
                 'scanner_execution':'NOT_RUN_FIXED_PROTOCOL_REPORT','ci_execution':'NOT_RUN_FIXED_PROTOCOL_RECEIPT',
                 'native_webhook_autodelivery':'NOT_RUN_CONTROLLER_GENERATED_SIGNED_PUSH','coverage':'partial','verdict':'unknown'}
     finally:
+        ledger.submit=original_submit
         for client in clients:client.close()
         for listener,thread in listeners:listener.shutdown();listener.server_close();thread.join(timeout=10)

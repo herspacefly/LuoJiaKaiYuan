@@ -174,7 +174,7 @@ def verify():
                 'categories':[word for word in ['connection refused','timeout','permission denied','schema','unrecognized','does not exist'] if word in str(cause).lower()],
                 'trace':[{'file':Path(t.filename).name,'line':t.lineno,'function':t.name} for t in traceback.extract_tb(failure.__traceback__)]}
         check('postgres-migrate',initialized.exit_code==0)
-        check('postgres-migrate-idempotent',app.test_cli_runner().invoke(args=['init-db']).exit_code==0)
+        check('postgres-migrate-idempotent',app.test_cli_runner().invoke(args=['init-c04-db']).exit_code==0)
         with app.app_context():
             row=db.session.execute(text('SELECT current_user, rolsuper, rolcreatedb, rolcreaterole FROM pg_roles WHERE rolname=current_user')).one()
             check('independent-least-privilege-db',row[0]=='integration' and not any(row[1:]))

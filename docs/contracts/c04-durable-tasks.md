@@ -9,6 +9,7 @@ C01为未冻结的W1提案；本实现使用版本c04-ledger-v1，时间采用�
 | 用户 POST /platform/api/v1/tasks/{id}/cancel | 当前ACL、提交者、CSRF | 取消与结果CAS只有一个成功；已终态409、非提交者403 |
 | 用户 GET /platform/api/v1/security/reports/{id} | 按报告DB绑定repo逐次授权 | 执行/清理/覆盖/情报/策略分开；内容过保留期410；无权404 |
 | 独立事件 POST /platform/api/v1/webhooks/gitea | TLS、原始body HMAC-SHA256，X-Gitea-Signature64位hex；push与UUID delivery，禁止压缩/重复JSON键 | 先验签后去重、固定hook-repo/ref绑定；事务成功202、签名401、同delivery异body409、存储503 |
+| 独立mTLS POST /internal/v1/commands 与 /commands/{id}/ack | 已验证worker证书 | 持久取消/恢复通知；ack仅确认收到，不解除清理暂停 |
 | 独立mTLS POST /internal/v1/tasks/claim | TLS socket的已验证DER指纹，不能用HTTP头/Cookie声明身份；空JSON | 200分配/204空队列；身份撤销401，清理未证503 |
 | 独立mTLS POST /internal/v1/tasks/{id}/inputs | 当前完整lease、即时ACL/ref | 最大2MiB精确注册input文件；错摘要409、无配置503、无权404 |
 | 独立mTLS POST /internal/v1/tasks/{id}/renew | 当前完整lease | 有界续租；旧attempt/fence/worker/到期409 |
