@@ -74,7 +74,7 @@ def run(report_path):
         # Verify B05's deployed bridge command bytes before the native runner may use it.
         for name in ['actions_demo.py','actions_samples.py','actions_policy.py','actions_rpc.py','lifecycle.py']:
             check('b05-deployed-'+name,(ROOT/'infra/runner'/name).read_bytes()==(B05/'infra/runner'/name).read_bytes())
-        b05.demo.command(b05.DOCKER+['network','create','--internal','--label','org.luojia.fixture='+fixture.name,network_name])
+        b05.demo.command(b05.DOCKER+['network','create','--label','org.luojia.fixture='+fixture.name,network_name])
         network=json.loads(b05.demo.command(b05.DOCKER+['network','inspect',network_name]))[0]
         gateway=network['IPAM']['Config'][0]['Gateway']
         certs=certificates(local/'tls',server_ips=[gateway]);hook_key=secrets.token_bytes(32);gate=threading.Event()
@@ -240,6 +240,12 @@ def run(report_path):
         result.update(result='PASS',native_webhook_autodelivery='PASS',ci_execution='PASS_REAL_B05',scanner_execution='PASS_REAL_D08',
                       gate_eligible=False,coverage='partial',verdict='unknown')
     except Exception as exc:
+        if fixture.container_id:
+            inspected=json.loads(b05.demo.command(b05.DOCKER+['inspect',fixture.container_id]))[0]
+            result['fixture_state']={k:inspected['State'].get(k) for k in ['Status','Running','ExitCode','OOMKilled']}
+            logs=b05.demo.command(b05.DOCKER+['logs','--tail','40',fixture.container_id])
+            result['fixture_log_sha256']=sha(logs.encode())
+            result['fixture_log_categories']=[term for term in ['permission denied','address already in use','database is locked','fatal','error','failed'] if term in logs.lower()]
         result['error']={'type':type(exc).__name__,'code':getattr(exc,'code',None),
                          'trace':[{'file':Path(t.filename).name,'line':t.lineno,'function':t.name} for t in traceback.extract_tb(exc.__traceback__)]}
     finally:
