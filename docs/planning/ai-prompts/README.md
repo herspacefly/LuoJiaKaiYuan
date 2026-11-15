@@ -4,7 +4,9 @@
 
 ## 当前共同起点与三类前置
 
-当前已完成 20 项：T-A01、T-A02、T-A04、T-A10、T-B01、T-C01、T-D01、T-A03、T-A05、T-D03、T-B02、T-C02、T-B03、T-B04、T-C07、T-D02、T-D08、T-B05、T-C03、T-A06。
+当前已完成 21 项：T-A01、T-A02、T-A04、T-A10、T-B01、T-C01、T-D01、T-A03、T-A05、T-D03、T-B02、T-C02、T-B03、T-B04、T-C07、T-D02、T-D08、T-B05、T-C03、T-C04、T-A06。
+
+C04已由PR #25合并为57dc102，受限持久任务/事件及worker结果见[C04交接](../ai-handoffs/T-C04/handoff.json)；其结果仍gate_eligible=false，本次只同步既有范围。
 
 T-A06于2026-11-15交付固定无害单服务器核心/CI受限演示，见[A06证据与最终验收索引入口](../../acceptance/evidence/T-A06/README.md)及[A06交接](../ai-handoffs/T-A06/handoff.json)，逐项完成结论以实际验收索引和独立复核记录为准；B05仅作CI展示条件，未增加M2正式前置。本演示链路扫描/AI仍NOT_RUN，可信luojia/ci未签发，C07完整可信合并仍NO_GO。
 

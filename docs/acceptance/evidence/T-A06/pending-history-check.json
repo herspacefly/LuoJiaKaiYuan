@@ -1,0 +1,25 @@
+{
+  "version": "ta06-pending-history-review-v1",
+  "result": "PASS",
+  "checked_at_utc": "2026-11-15T14:52:15.907887Z",
+  "origin": "git@github.com:herspacefly/LuoJiaKaiYuan.git",
+  "from_public_task_head": "e37cd22b0da4a7b3643e9e943e31578775902134",
+  "baseline": "57dc102a2841fb3c7848dfb32bbefab601cca1f3",
+  "head": "a93963424cf267361b97c5d1a997b0cfd1639084",
+  "commits": [
+    "a93963424cf267361b97c5d1a997b0cfd1639084",
+    "fa010b3c683b7741923a122c8f85026f02ff5069",
+    "652227c6da3987c4b85c230867f48aaeba91b7ca",
+    "3525f3c3c0e264028f1a44db586fcd2b20fc628c",
+    "222946ef69bf452a66945a7d2aa28743b4a30b91",
+    "fb5f351f20109823d627b15f142295be0c7dce7a",
+    "6d92ddc6b9fc0977cd4cc9fbd6e110ca2240bf60",
+    "602ac91892bdf2418a2b64b4ccefb20ad21e97c6",
+    "6200f4f3bc0b1b68a6d30ee48d00902e74e3932f",
+    "c7ea24ea4cc48727a32ad5cc8a5ad4f602d3b5be"
+  ],
+  "changed_file_versions_checked": 160,
+  "scope": "All unpushed T-A06 commit changed-file versions, including intermediates; C04 already-merged history excluded.",
+  "credential_pattern_findings": 0,
+  "limitations": "Manual scope and literal-pattern check, not scanner/security acceptance. Current staged bytes separately reviewed."
+}
