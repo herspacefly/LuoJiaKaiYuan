@@ -25,7 +25,7 @@ python3 tests/integration/ci_isolation/check_delivery.py --report docs/acceptanc
 先读[服务器约定](../../../docs/governance/server-access.md)。在已核验资源余量、运行字节、平台身份和非作者技术复核后，运行既有 B04 `demo.py suite` / `restart_probe.py`，再运行 D04 的 `real_suite.py`。只在专用演示路径以可信控制面执行：
 
 ```bash
-/opt/luojia/b05-demo/.local/venv/bin/python /opt/luojia/d04-review-20261115/tests/integration/ci_isolation/real_suite.py --report /opt/luojia/d04-review-20261115/real-results.json
+/opt/luojia/d04-review-20261115/b05/.local/venv/bin/python /opt/luojia/d04-review-20261115/tests/integration/ci_isolation/real_suite.py --report /opt/luojia/d04-review-20261115/real-results.json
 ```
 
 源码需从当前已审提交导出本目录的 `job_probe.py`、`real_suite.py`、`collect_environment.py`；不能打包 `.local/`、成员凭据或其他任务。先核对服务器 B04/B05 与当前基线摘要和官方 Runner 二进制 SHA256，再运行。根目录受控 `collect_environment.py --report <新文件>` 只采集白名单源码摘要、运行时、资源与残留，不读取秘密。
@@ -34,7 +34,7 @@ python3 tests/integration/ci_isolation/check_delivery.py --report docs/acceptanc
 
 Gitea 原生 task Token 留在可信控制面。实测自身 status/refs 可写，必须记录 `native_token_least_privilege=false`；job 的有效权限是“无 Token、无网络、无 socket/平台卷”。该结论不得用于将原生 Token 注入 job 的配置。API 正控防止把不存在的端点当权限拒绝。
 
-`native-cancel-only` 抑制旧 B05 测试中的手动 Event.set，保留真实 API 取消，以揭示控制面联动缺口；不删除反例。`runner-fixes.patch` 在 B 授权前仅是可应用提案。
+`native-cancel-only` 抑制旧 B05 测试中的手动 Event.set，保留真实 API 取消，以揭示控制面联动缺口；不删除反例。`runner-fixes.patch` 已按当前用户明确授权应用于两个B文件，并在D04私有源码副本复验；共享B05目录有并行改动，未覆盖。
 
 ## 真实缺陷与清理
 

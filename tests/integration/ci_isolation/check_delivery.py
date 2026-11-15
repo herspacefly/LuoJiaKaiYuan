@@ -12,8 +12,11 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[3]
+BASELINE = 'ef56f016d5b703853f68bc083c337d14c36f767b'
+APPROVED_RUNNER_FIXES = ('actions_demo.py', 'actions_suite.py')
 DENIALS = {'platform_database', 'platform_admin', 'instance_metadata', 'non_allowlisted_network'}
 FORBIDDEN = {'/var/run/docker.sock', '/run/luojia-b04/docker.sock', '/var/lib/gitea',
              '/etc/gitea', '/var/lib/postgresql', '/var/lib/luojia-b04-controller'}
@@ -35,10 +38,20 @@ def digest(path):
 
 
 def source_hashes(root):
-    return {**{name: {f: digest(root / 'infra/runner' / f) for f in files}
+    hashes = {**{name: {f: digest(root / 'infra/runner' / f) for f in files}
                for name, files in (('b04-demo', B04_FILES), ('b05-demo', B05_FILES))},
             'd04': {f: digest(root / 'tests/integration/ci_isolation' / f)
-                    for f in ('real_suite.py', 'job_probe.py', 'collect_environment.py')}}
+                    for f in ('real_suite.py', 'job_probe.py', 'collect_environment.py')},
+            'b04_driver_sha256': digest(root / 'infra/runner/demo.py')}
+    # The original observation predates the explicitly authorized two-file B05
+    # repair. Preserve its byte binding to the immutable integration baseline;
+    # all other B files, and every after-repair file, must match current source.
+    hashes['b05-before'] = dict(hashes['b05-demo'])
+    for filename in APPROVED_RUNNER_FIXES:
+        raw = subprocess.run(['git', 'show', BASELINE + ':infra/runner/' + filename],
+                             cwd=root, capture_output=True, check=True).stdout
+        hashes['b05-before'][filename] = hashlib.sha256(raw).hexdigest()
+    return hashes
 
 
 def clean(value):
@@ -91,8 +104,9 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
             need(snapshot['runtime_remaining'] == [], phase + ': runtime residue')
             need(snapshot['runner_sha256'] == RUNNER_SHA, phase + ': Runner binary drift')
             for deployment in ('b04-demo', 'b05-demo'):
-                need(snapshot['source_sha256'][deployment] == hashes[deployment],
-                     phase + '/' + deployment + ': B source/config differs from current repository')
+                expected = 'b05-before' if phase == 'before' and deployment == 'b05-demo' else deployment
+                need(snapshot['source_sha256'][deployment] == hashes[expected],
+                     phase + '/' + deployment + ': B source/config differs from its required baseline/current bytes')
             runtimes = snapshot['runtime']
             need(runtimes['platform']['ID'] != runtimes['execution']['ID'], phase + ': shared daemon')
             need(runtimes['execution']['DockerRootDir'] == '/var/lib/luojia-b04', phase + ': execution data root')
@@ -102,6 +116,8 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
             need(snapshot['execution_disk']['total_bytes'] <= 2147483648
                  and snapshot['execution_disk']['available_bytes'] > 0, phase + ': execution disk boundary')
         need(before['runtime'] == after['runtime'], 'runtime identity/config changed during D04')
+        need(after['source_roots']['b05-demo'] == '/opt/luojia/d04-review-20261115/b05/infra/runner',
+             'after B05 source root must identify the reviewed D04 private export')
         cg = after['execution_slice_cgroup']
         need(cg == {'memory/memory.limit_in_bytes': '1073741824', 'cpu/cpu.cfs_quota_us': '75000',
                     'cpu/cpu.cfs_period_us': '100000', 'pids/pids.max': '256'}, 'execution slice actual limits mismatch')
@@ -149,6 +165,7 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
         fresh(real['finished_at_utc'], 'real suite')
         need(real['harness_sha256'] == hashes['d04']['real_suite.py'], 'D04 harness source drift')
         need(real['observer_sha256'] == hashes['d04']['job_probe.py'], 'D04 observer source drift')
+        need(real['helper_sha256'] == hashes['b04_driver_sha256'], 'B04 canary/platform helper source drift')
         lock_files = set(B05_FILES) - {'probe.py', 'restart_probe.py', 'admission-policy.json',
                                      'Dockerfile.probe', 'base-image.lock.json'}
         need(set(real['tool_lock']['files']) == lock_files and all(hashes['b05-demo'].get(f) == sha
@@ -190,10 +207,28 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
             need(case['trusted_luojia_ci'] == 'NOT_ISSUED', name + ': native green must not issue merge permit')
         native = cases['native-cancel-only']
         need(native['synthetic_cancel_suppressed'] is True and native['native_cancel_linkage'] == 'PASS', 'native cancellation linkage not established')
+        pr = cases['pull-request-success']
+        need(pr['preparation'] == {'head_sha': pr['binding']['head_sha'],
+             'stage': 'head_push_queues_flushed_before_pr_creation', 'timeout': '30s',
+             'blocking': True, 'result': 'COMPLETED'}, 'PR head push queues were not demonstrably flushed before PR creation')
         negatives = named(real['admission_negatives'], NEGATIVES, 'B05 admission negatives')
         for name, case in negatives.items():
             need(case['result'] == 'PASS_REFUSED_BEFORE_EXECUTION' and case['containers_created'] == 0
                  and case['runner_report_accepted'] is False, name + ': unapproved task reached execution/report')
+        fork = negatives['fork-after-human-style-review']
+        before, approval = fork['before_native_approval'], fork['native_approval']
+        need(type(fork['native_run_id']) is int and type(before['id']) is int and type(approval['run_id']) is int
+             and fork['native_run_id'] > 0 and re.fullmatch('[0-9a-f]{40}', fork['head_sha']) is not None
+             and before['id'] == approval['run_id'] == fork['native_run_id']
+             and before['head_sha'] == approval['head_sha'] == fork['head_sha'],
+             'fork Actions approval not bound to exact native run and head')
+        need(before['event'] == 'pull_request' and before['status'] in {'waiting', 'queued'}
+             and before['conclusion'] is None and approval['status'] in {'waiting', 'queued'}
+             and approval['result'] == 'API_APPROVED_NOT_PRIVILEGE_GRANT',
+             'fork Actions approval missing/nonpending/terminal or mistaken for privilege grant')
+        need(fork['approval_is_not_task_review'] is True
+             and fork['review_type'] == 'temporary non-author fixture account',
+             'temporary fork Actions approval must not count as human D04 task approval')
         faults = named(real['faults'], {'create-failure', 'start-failure', 'controller-restart'}, 'startup/controller faults')
         for name in ('create-failure', 'start-failure'):
             need(faults[name]['report']['execution']['status'] == 'failed'
@@ -224,6 +259,29 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
         native = restart['interrupted_native_run']
         need(native['status'] == 'completed' and native['conclusion'] in {'failure', 'cancelled'}
              and native['head_sha'] == old['binding']['head_sha'], 'interrupted native run not terminal failed/cancelled for exact candidate')
+        recovery = old['runner_native_recovery']
+        need(recovery['version'] == 'tb05-interrupted-native-recovery-v1'
+             and recovery['result'] in {'PASS', 'NOT_MODIFIED_COMPLETED'}, 'interrupted native recovery receipt missing or failed')
+        need(type(recovery['run_id']) is str and re.fullmatch('[1-9][0-9]*', recovery['run_id']) is not None
+             and recovery['run_id'] == old['run_id'] and recovery['head_sha'] == old['binding']['head_sha']
+             and recovery['event'] == old['binding']['event'], 'interrupted native recovery receipt candidate/run mismatch')
+        for phase in ('before', 'after'):
+            snapshot = recovery[phase]
+            need(type(snapshot['id']) is int and str(snapshot['id']) == recovery['run_id']
+                 and snapshot['head_sha'] == recovery['head_sha'] and snapshot['event'] == recovery['event'],
+                 'interrupted native recovery ' + phase + ' identity mismatch')
+        need(recovery['after'] == native and recovery['after']['status'] == 'completed'
+             and recovery['after']['conclusion'] in {'failure', 'cancelled'}, 'interrupted native recovery not terminal failed/cancelled')
+        need(recovery['cancel_wait_seconds'] == 2 and recovery['force_wait_seconds'] == 2
+             and recovery['api_timeout_seconds'] == .5, 'native recovery cancel/force/API budgets changed')
+        need(type(recovery['runner_exit_code']) is int and recovery['runner_exit_code'] != 0
+             and old['execution']['status'] == 'timed_out'
+             and (recovery['original_error_class'] is None or type(recovery['original_error_class']) is str),
+             'native recovery changed original abnormal exit/timed-out execution evidence')
+        method, before = recovery['method'], recovery['before']
+        need((method == 'already_completed' and before == recovery['after'])
+             or (method in {'cancel', 'force-cancel'} and before['status'] in {'queued', 'waiting', 'in_progress'}
+                 and before['conclusion'] in {None, ''}), 'native recovery method contradicts its before/after states')
     section('native Runner restart identity cleanup and recovery', runner_restart)
 
     def observation():

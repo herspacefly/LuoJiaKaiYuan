@@ -23,12 +23,18 @@ import urllib.error
 import urllib.request
 
 HERE = Path(__file__).resolve().parent
-DEPLOY = Path('/opt/luojia/b05-demo')
+DEPLOY = Path('/opt/luojia/d04-review-20261115/b05')
 sys.path.insert(0, str(DEPLOY / 'infra/runner'))
 import actions_suite as b05
 import actions_demo as demo
 import demo as b04
 from actions_samples import ActionsSampleController
+
+# Use the exact task-owned export rather than overwrite a concurrent B05 copy.
+demo.DEPLOY = DEPLOY
+demo.PYTHON = str(DEPLOY / '.local/venv/bin/python')
+demo.ROOT = b05.ROOT
+b05.DEPLOY = DEPLOY
 
 VERSION = 'd04-real-isolation-v1'
 ACTIVE = {}
@@ -113,8 +119,19 @@ class ObservedController(ActionsSampleController):
         self.processes = []
 
     def observing_runner(self, argv, **kwargs):
+        try:
+            return self._observing_runner(argv, **kwargs)
+        except Exception as exc:
+            failure = {'phase': ACTIVE.get('observation_phase'), 'class': type(exc).__name__,
+                'reason': str(exc) if isinstance(exc, (demo.Refused, b05.LifecycleRefused)) else 'private diagnostic retained'}
+            ACTIVE['observation_failure'] = failure
+            demo.private_json(self.state.parent / 'observer-failure.json', failure)
+            raise
+
+    def _observing_runner(self, argv, **kwargs):
         result = self.original_runner(argv, **kwargs)
         if argv[3:4] == ['start'] and result.returncode == 0 and self._sample_mode == 'sleep':
+            ACTIVE['observation_phase'] = 'registration_paths'
             name = argv[4]
             local = self.state.parent
             configurations = sorted(local.glob('runner-*.config.json'),
@@ -133,6 +150,7 @@ class ObservedController(ActionsSampleController):
                        + repr(code) + ',"d04-reviewed-probe","exec"),scope);'
                        + 'print(repr(scope["observe"](' + repr(payload) + ')),flush=True)')
             command = b05.PRIVATE + ['exec', name, 'python3', '-I', '-S', '-c', wrapper]
+            ACTIVE['observation_phase'] = 'bounded_probe'
             try:
                 observed = subprocess.run(command, text=True, capture_output=True, timeout=3, env=self.env)
             except subprocess.TimeoutExpired as exc:
@@ -146,8 +164,11 @@ class ObservedController(ActionsSampleController):
             demo.require(len(observed.stdout) <= 16384, 'D04 observation output bound')
             report = ast.literal_eval(observed.stdout)
             demo.require(report['ok'] is True, 'D04 boundary observation failed')
+            ACTIVE['observation_phase'] = 'spawn_extra_process'
             demo.command(b05.PRIVATE + ['exec', '-d', name, '/bin/sleep', '20'], timeout=2)
+            ACTIVE['observation_phase'] = 'top_extra_process'
             top = demo.command(b05.PRIVATE + ['top', name, '-eo', 'pid,comm'])
+            demo.private_json(local / 'top-diagnostic.json', {'top': top})
             processes = []
             for line in top.splitlines()[1:]:
                 fields = line.split()
@@ -159,6 +180,7 @@ class ObservedController(ActionsSampleController):
             demo.require(len(processes) == 1, 'one reviewed sleeping child required')
             report['child_spawned'] = True
             self.processes.extend(processes)
+            ACTIVE['observation_phase'] = 'inspect'
             item = self._inspect(name)
             report['container'] = {'id': item['Id'], 'name': item['Name'], 'image': item['Image'],
                 'environment_id': item['Config']['Labels']['org.luojia.environment'],
@@ -170,6 +192,7 @@ class ObservedController(ActionsSampleController):
             # A second controller/state must obey the same runtime-wide lock.
             other = ActionsSampleController(self.config_path, local / 'parallel-state',
                 admission_gate=self.admission_gate, bundle_root=self.bundle_root)
+            ACTIVE['observation_phase'] = 'parallel_lock'
             try:
                 other.run_sample('d04-parallel', 'success', ACTIVE['binding'])
             except b05.LifecycleRefused:
@@ -177,13 +200,19 @@ class ObservedController(ActionsSampleController):
             else:
                 raise demo.Refused('second controller ran concurrently')
             OBSERVATIONS.append(report)
+            ACTIVE['observation_phase'] = 'runner_interruption'
             if ACTIVE.get('runner_crash'):
                 process = ACTIVE.get('native_runner_process')
+                ACTIVE['runner_crash_diagnostic'] = {'captured': process is not None,
+                    'pid': process.pid if process is not None else None,
+                    'returncode': process.poll() if process is not None else None,
+                    'pgid': os.getpgid(process.pid) if process is not None and process.poll() is None else None}
                 demo.require(process is not None and process.poll() is None and os.getpgid(process.pid) == process.pid,
                              'exact task-owned native Runner process group required')
                 os.killpg(process.pid, signal.SIGKILL)
                 ACTIVE['runner_crash_observed'] = {'pid': process.pid, 'signal': 'SIGKILL',
                     'target': 'exact newly spawned trusted Runner process group only'}
+            ACTIVE['observation_phase'] = 'complete'
         return result
 
     def run_sample(self, job_id, mode, binding, cancel_event=None):
@@ -269,6 +298,7 @@ def foreign_candidates(fixture, config, lock, local, runner, results=None):
     outsider.call('POST', fork_base + '/contents/fork-data.txt', {'branch': 'main', 'message': 'Harmless D04 fork',
         'content': base64.b64encode(b'D04 fixed harmless fork marker\n').decode()})
     head = outsider.call('GET', fork_base + '/branches/main')['commit']['id']
+    fixture.cli(['manager', 'flush-queues', '--timeout', '30s'])
     pr = outsider.call('POST', fixture.base + '/pulls',
         {'head': 'd04-outsider:main', 'base': 'main', 'title': 'D04 fixed fork must be refused'})
     # A real non-author approval cannot turn this foreign provenance into an
@@ -278,9 +308,19 @@ def foreign_candidates(fixture, config, lock, local, runner, results=None):
     original = fixture.api.call('GET', fixture.base + '/branches/main')['commit']['id']
     candidate = {'head': head, 'mode': 'success', 'workflow': demo.workflow('success', pull_only=True),
                  'workflow_commit': [original, head], 'branch': 'main', 'pr_id': pr['number']}
+    queued = wait_queued(fixture, candidate, 'pull_request')[0]
+    demo.require(type(queued.get('id')) is int and queued['id'] > 0, 'invalid fork native run identity')
+    before_approval = {k: queued.get(k) for k in ('id', 'head_sha', 'event', 'status', 'conclusion')}
+    # A code-review approval is separate from Gitea's Actions approval. Exercise
+    # the actual approval endpoint while retaining the controller's fork deny.
+    approved = fixture.api.call('POST', fixture.base + '/actions/runs/' + str(queued['id']) + '/approve', {})
+    demo.require(approved.get('id') == queued['id'] and approved.get('head_sha') == head,
+                 'fork approval response candidate drift')
     case = run_one(fixture, candidate, 'pull_request', config, lock, local, runner, expect_refusal=True)
     results.append({'case': 'fork-after-human-style-review', 'review_type': 'temporary non-author fixture account',
-                    'approval_is_not_task_review': True, **case})
+                    'approval_is_not_task_review': True, 'before_native_approval': before_approval,
+                    'native_approval': {'run_id': approved['id'], 'head_sha': head,
+                                        'status': approved.get('status'), 'result': 'API_APPROVED_NOT_PRIVILEGE_GRANT'}, **case})
     return results
 
 
@@ -352,7 +392,7 @@ def runner_restart_case(fixture, config, lock, local, runner):
         try:
             report = run_one(fixture, candidate, 'push', config, lock, local, runner)
             result['interrupted_job'] = report
-        except demo.Refused as exc:
+        except (demo.Refused, b05.LifecycleRefused) as exc:
             result['interrupted_runner_suite_error'] = str(exc)
             records = sorted(local.glob('final-task-*.json'), key=lambda p: p.stat().st_mtime_ns)
             demo.require(records, 'interrupted Runner cleanup receipt missing')
@@ -451,8 +491,10 @@ def suite(report_path):
                 demo.private_json(report_path, result)
             try:
                 result['runner_restart'] = runner_restart_case(fixture, config, lock, local, runner)
-            except demo.Refused as exc:
-                result['operation_failures'].append({'case': 'native-runner-restart', 'result': 'FAIL', 'reason': str(exc)})
+            except (demo.Refused, b05.LifecycleRefused) as exc:
+                result['operation_failures'].append({'case': 'native-runner-restart', 'result': 'FAIL', 'reason': str(exc),
+                    'diagnostic': ACTIVE.get('runner_crash_diagnostic'),
+                    'interruption': ACTIVE.get('runner_crash_observed')})
             extra_lifecycle(config, local)
             result['admission_negatives'] = []
             for name, unknown, tamper in [('unknown-sha', True, None), ('workflow-tamper', False, b'{"on":["push"],"jobs":{"sample":{"runs-on":"luojia-b05-reviewed","steps":[{"run":"printf harmless-unreviewed"}]}}}')]:
@@ -463,6 +505,7 @@ def suite(report_path):
             try:
                 candidate = b05.new_pr_candidate(fixture)
                 result['cases'].append({'case': 'pull-request-success',
+                    'preparation': candidate.get('preparation'),
                     **run_one(fixture, candidate, 'pull_request', config, lock, local, runner)})
             except demo.Refused as exc:
                 result['operation_failures'].append({'case': 'pull-request-success', 'result': 'FAIL',
@@ -488,18 +531,6 @@ def suite(report_path):
         demo.TaskGate, b05.ActionsSampleController = original_gate, original_controller
         result['cleanup_errors'] = []
         try:
-            if not fixture.container_id:
-                candidates = original_command(b05.DOCKER + ['ps', '-aq', '--filter',
-                    'label=org.luojia.fixture=' + fixture.name]).split()
-                demo.require(len(candidates) <= 1, 'ambiguous partially created fixture')
-                if candidates:
-                    item = json.loads(original_command(b05.DOCKER + ['inspect', candidates[0]]))[0]
-                    demo.require(item['Name'] == '/' + fixture.name
-                        and item['Config']['Labels'].get('org.luojia.task') == 'T-B05'
-                        and any(str(m.get('Source', '')).startswith(str(local) + '/') for m in item['Mounts']),
-                        'partial fixture ownership cannot be proven')
-                    fixture.container_id = item['Id']
-                    result['partial_fixture_start_rescued'] = True
             result['fixture_cleanup'] = fixture.close()
         except Exception as exc:
             result['cleanup_errors'].append({'stage': 'fixture', 'class': type(exc).__name__})
@@ -527,6 +558,9 @@ def suite(report_path):
         result['finished_at_utc'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
         result['observer_sha256'] = hashlib.sha256((HERE / 'job_probe.py').read_bytes()).hexdigest()
         result['harness_sha256'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        result['helper_sha256'] = hashlib.sha256((b05.ROOT / 'demo.py').read_bytes()).hexdigest()
+        if ACTIVE.get('observation_failure'):
+            result['observation_failure'] = ACTIVE['observation_failure']
         demo.private_json(report_path, result)
     return result
 

@@ -1,9 +1,11 @@
 """D04 regression of the proposed B patch, with synthetic/loopback inputs only.
 
 The B source tree is never edited: each run copies the reviewed runner files to
-an isolated temporary directory, applies runner-fixes.patch and tests that copy.
+an isolated temporary directory, restores the two B files from the explicit
+pre-fix Git baseline, applies runner-fixes.patch and tests that copy.
 No Gitea, Runner, Docker or platform command is executed by these tests.
 """
+import ast
 import copy
 import importlib.util
 import json
@@ -25,6 +27,8 @@ import urllib.request
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 RUNNER_ROOT = REPOSITORY_ROOT / 'infra/runner'
 PATCH = REPOSITORY_ROOT / 'docs/acceptance/evidence/T-D04/runner-fixes.patch'
+PATCH_BASELINE = 'ef56f016d5b703853f68bc083c337d14c36f767b'
+PATCHED_B_FILES = ('actions_demo.py', 'actions_suite.py')
 _TEMP = None
 _SAVED_MODULES = {}
 _MODULE_NAMES = ('actions_demo', 'actions_policy', 'actions_rpc', 'actions_samples')
@@ -43,6 +47,16 @@ def setUpModule():
     _TEMP = tempfile.TemporaryDirectory(prefix='td04-reviewed-runner-patch-')
     copied = Path(_TEMP.name) / 'infra/runner'
     shutil.copytree(RUNNER_ROOT, copied, ignore=shutil.ignore_patterns('.local', '__pycache__'))
+    # The working tree may already contain the authorized B fix. Restore only
+    # its two patch inputs from the reviewed, immutable pre-fix source so the
+    # same regression remains runnable before and after integration.
+    for name in PATCHED_B_FILES:
+        original = subprocess.run(
+            ['git', 'show', PATCH_BASELINE + ':infra/runner/' + name],
+            cwd=REPOSITORY_ROOT, capture_output=True, timeout=10)
+        if original.returncode:
+            raise AssertionError('reviewed pre-fix B source is unavailable: ' + name)
+        (copied / name).write_bytes(original.stdout)
     for mode in ('--check', None):
         command = ['git', 'apply'] + ([mode] if mode else []) + [str(PATCH)]
         completed = subprocess.run(command, cwd=_TEMP.name, capture_output=True, text=True)
@@ -158,6 +172,268 @@ class ExactQueueTests(unittest.TestCase):
                 with self.assertRaises((demo.Refused, RuntimeError)):
                     self.wait(fixture)
                 self.assertEqual(len(fixture.api.calls), 1)
+
+
+class InterruptedNativeRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        gate, task = support.gate_for(mode='sleep')
+        self.binding = gate(task)
+        core = {key: self.binding[key] for key in demo.policy_module.BINDING_FIELDS}
+        self.report = demo.policy_module.reduce_report(core, {'status': 'timed_out', 'exit_code': None},
+                                                       {'status': 'clean', 'residue': False})
+        self.report.update(task_id=self.binding['task_id'], run_id=self.binding['run_id'])
+        repo = self.binding['repository']
+        self.fixture = types.SimpleNamespace(url=repo['instance_url'],
+            repo={'id': repo['id'], 'full_name': repo['full_name']}, base='/repos/' + repo['full_name'])
+        self.calls = []
+        self.state = 'initial'
+        self.native = run_value(self.binding)
+        self.ordinary_completes = True
+        self.force_completes = True
+        self.fail_stage = None
+        self.drift_stage = None
+        self.clock = Clock()
+        self.fixture.api = types.SimpleNamespace(call=self.call)
+
+    def call(self, method, path, value=None, **options):
+        self.calls.append((method, path, copy.deepcopy(value), options))
+        operation = ('force' if path.endswith('/force-cancel') else 'cancel') if method == 'POST' else 'read-' + self.state
+        if operation == self.fail_stage:
+            raise demo.Refused('synthetic upstream rejection')
+        if method == 'POST':
+            self.state = operation
+            if (operation == 'cancel' and self.ordinary_completes) or (operation == 'force' and self.force_completes):
+                self.native = run_value(self.binding, status='completed', conclusion='cancelled')
+        run = copy.deepcopy(self.native)
+        if self.state == self.drift_stage:
+            run['id'] = 999
+        return run
+
+    def recover(self, code=-9):
+        before = copy.deepcopy(self.report)
+        try:
+            return suite.recover_interrupted_native_run(self.fixture, self.binding, self.report, code,
+                cancel_wait=.4, force_wait=.4, clock=self.clock, sleeper=self.clock.sleep)
+        finally:
+            self.assertEqual(self.report, before, 'recovery changed execution or cleanup evidence')
+
+    def writes(self):
+        return [path for method, path, _, _ in self.calls if method == 'POST']
+
+    def test_ordinary_cancel_confirms_terminal_without_force_or_evidence_rewrite(self):
+        receipt = self.recover()
+        self.assertEqual(receipt['result'], 'PASS')
+        self.assertEqual(receipt['method'], 'cancel')
+        self.assertEqual(receipt['before']['status'], 'in_progress')
+        self.assertEqual(receipt['after']['conclusion'], 'cancelled')
+        self.assertEqual(self.writes(), [self.fixture.base + '/actions/runs/801/cancel'])
+        self.assertTrue(all(options['timeout'] <= .5 for _, _, _, options in self.calls))
+
+    def test_unacknowledged_cancel_uses_force_only_after_bounded_wait(self):
+        self.ordinary_completes = False
+        receipt = self.recover()
+        self.assertEqual(receipt['result'], 'PASS')
+        self.assertEqual(receipt['method'], 'force-cancel')
+        self.assertEqual(receipt['after']['conclusion'], 'cancelled')
+        self.assertAlmostEqual(self.clock.now, .4)
+        self.assertEqual(self.writes(), [self.fixture.base + '/actions/runs/801/cancel',
+                                        self.fixture.base + '/actions/runs/801/force-cancel'])
+        force_at = next(index for index, call in enumerate(self.calls) if call[1].endswith('/force-cancel'))
+        cancel_at = next(index for index, call in enumerate(self.calls) if call[1].endswith('/cancel'))
+        self.assertGreaterEqual(sum(call[0] == 'GET' for call in self.calls[cancel_at + 1:force_at]), 2)
+
+    def test_already_completed_run_is_never_changed_even_if_native_success(self):
+        for conclusion in ('cancelled', 'failure', 'success', 'skipped', None):
+            with self.subTest(conclusion=conclusion):
+                self.native = run_value(self.binding, status='completed', conclusion=conclusion)
+                self.calls = []
+                receipt = self.recover()
+                self.assertEqual(receipt['method'], 'already_completed')
+                self.assertEqual(self.writes(), [])
+                self.assertEqual(receipt['result'], 'PASS' if conclusion in {'cancelled', 'failure'} else 'NOT_MODIFIED_COMPLETED')
+
+    def test_normal_missing_or_boolean_exit_never_queries_native_run(self):
+        for code in (0, None, True, False, '-9'):
+            with self.subTest(code=code), self.assertRaises(demo.Refused):
+                self.recover(code)
+        self.assertEqual(self.calls, [])
+
+    def test_unproven_binding_cross_repository_cleanup_or_denial_never_queries(self):
+        original_binding, original_report, original_base = copy.deepcopy(self.binding), copy.deepcopy(self.report), self.fixture.base
+        changes = (
+            lambda: self.binding.update(task_id=True),
+            lambda: self.report.update(task_id='101'),
+            lambda: self.report.update(run_id='999'),
+            lambda: self.report.update(binding={}),
+            lambda: self.report.update(policy_status='pass'),
+            lambda: self.report['cleanup'].update(status='failed'),
+            lambda: self.report['cleanup'].update(residue=True),
+            lambda: self.report['cleanup'].update(residue=0),
+            lambda: self.report['cleanup'].pop('residue'),
+            lambda: setattr(self.fixture, 'base', '/repos/foreign/private'),
+        )
+        for index, mutate in enumerate(changes):
+            self.binding, self.report, self.fixture.base = copy.deepcopy(original_binding), copy.deepcopy(original_report), original_base
+            with self.subTest(mutation=index):
+                mutate()
+                with self.assertRaises(demo.Refused):
+                    self.recover()
+                self.assertEqual(self.calls, [])
+
+    def test_wrong_native_identity_unknown_or_inconsistent_state_refuses_before_write(self):
+        for changes in ({'id': 999}, {'id': True}, {'head_sha': '9' * 40}, {'event': 'pull_request'},
+                        {'status': 'unknown'}, {'conclusion': 'success'}):
+            with self.subTest(changes=changes):
+                self.native, self.calls = run_value(self.binding, **changes), []
+                with self.assertRaises(demo.Refused):
+                    self.recover()
+                self.assertEqual(self.writes(), [])
+
+    def test_initial_query_or_ordinary_cancel_rejection_cannot_escalate(self):
+        for stage in ('read-initial', 'cancel'):
+            with self.subTest(stage=stage):
+                self.fail_stage, self.calls = stage, []
+                with self.assertRaises(demo.Refused):
+                    self.recover()
+                self.assertFalse(any(path.endswith('/force-cancel') for path in self.writes()))
+
+    def test_failure_or_identity_drift_during_cancel_confirmation_cannot_force(self):
+        self.ordinary_completes = False
+        for failure in ('unavailable', 'wrong-run'):
+            with self.subTest(failure=failure):
+                self.state, self.calls = 'initial', []
+                self.fail_stage = 'read-cancel' if failure == 'unavailable' else None
+                self.drift_stage = 'cancel' if failure == 'wrong-run' else None
+                with self.assertRaises(demo.Refused):
+                    self.recover()
+                self.assertFalse(any(path.endswith('/force-cancel') for path in self.writes()))
+
+    def test_force_rejection_or_missing_terminal_confirmation_never_passes(self):
+        self.ordinary_completes = False
+        for failure in ('force', 'read-force', 'unresponsive'):
+            with self.subTest(failure=failure):
+                self.state, self.calls, self.native = 'initial', [], run_value(self.binding)
+                self.fail_stage = failure if failure != 'unresponsive' else None
+                self.force_completes = failure != 'unresponsive'
+                self.clock = Clock()
+                with self.assertRaises(demo.Refused):
+                    self.recover()
+                self.assertLessEqual(self.clock.now, .8)
+
+    def failing_finally(self, local):
+        # Execute the real trusted cleanup block with protocol substitutes so
+        # an upstream recovery error cannot mask the original job exception.
+        module = ast.parse(Path(suite.__file__).read_text())
+        function = next(node for node in module.body if isinstance(node, ast.FunctionDef) and node.name == 'run_candidate')
+        finalbody = next(node.finalbody for node in function.body if isinstance(node, ast.Try))
+        block = compile(ast.Module(body=finalbody, type_ignores=[]), '<trusted Runner cleanup block>', 'exec')
+        noop = lambda *args, **kwargs: None
+        bridge = types.SimpleNamespace(reports={self.binding['task_id']: self.report},
+            close_admission=noop, wait_drained=noop, shutdown=noop, server_close=noop)
+        context = dict(vars(suite))
+        def recovery_failure(*args, **kwargs):
+            raise demo.Refused('synthetic recovery failure')
+        context.update(bridge=bridge, process=types.SimpleNamespace(returncode=-9, poll=lambda: -9),
+            controller=types.SimpleNamespace(cancel=noop, _inventory=lambda: []),
+            gate=types.SimpleNamespace(cancel_events={self.binding['task_id']: threading.Event()},
+                                       bindings={self.binding['task_id']: self.binding}),
+            fixture=types.SimpleNamespace(api=types.SimpleNamespace(call=lambda *args, **kwargs: {'runners': []}), base=self.fixture.base),
+            registration=types.SimpleNamespace(stem='reviewed-runner'), registration_data=None,
+            proxy=types.SimpleNamespace(shutdown=noop, server_close=noop), local=local, negative_report=None,
+            recover_interrupted_native_run=recovery_failure)
+        exec(block, context)
+
+    def test_recovery_error_preserves_original_exception_and_cleanup_receipt(self):
+        class OriginalJobError(RuntimeError):
+            pass
+        with tempfile.TemporaryDirectory(prefix='td04-recovery-exception-') as directory:
+            local = Path(directory)
+            try:
+                raise OriginalJobError('synthetic original job failure')
+            except OriginalJobError:
+                self.failing_finally(local)
+                self.assertIs(sys.exc_info()[0], OriginalJobError)
+            stored = json.loads((local / ('final-task-' + str(self.binding['task_id']) + '.json')).read_text())
+            self.assertEqual(stored['runner_native_recovery']['result'], 'FAIL')
+            self.assertEqual(stored['runner_native_recovery']['original_error_class'], 'OriginalJobError')
+            self.assertEqual(stored['execution']['status'], 'timed_out')
+            self.assertEqual(stored['cleanup'], {'status': 'clean', 'residue': False})
+            self.assertEqual(stored['policy_status'], 'deny')
+
+    def test_recovery_error_without_original_exception_raises_after_evidence_is_saved(self):
+        with tempfile.TemporaryDirectory(prefix='td04-recovery-no-original-') as directory:
+            local = Path(directory)
+            with self.assertRaisesRegex(demo.Refused, 'cleanup evidence retained'):
+                self.failing_finally(local)
+            stored = json.loads((local / ('final-task-' + str(self.binding['task_id']) + '.json')).read_text())
+            self.assertEqual(stored['runner_native_recovery']['result'], 'FAIL')
+            self.assertIsNone(stored['runner_native_recovery']['original_error_class'])
+            self.assertEqual(stored['cleanup']['status'], 'clean')
+
+    def test_success_race_during_ordinary_cancel_is_left_unchanged_and_never_forced(self):
+        original = self.fixture.api.call
+        def complete_success(method, path, value=None, **options):
+            run = original(method, path, value, **options)
+            if method == 'POST':
+                self.native = run_value(self.binding, status='completed', conclusion='success')
+            return run
+        self.fixture.api.call = complete_success
+        receipt = self.recover()
+        self.assertEqual(receipt['result'], 'NOT_MODIFIED_COMPLETED')
+        self.assertEqual(receipt['after']['conclusion'], 'success')
+        self.assertFalse(any(path.endswith('/force-cancel') for path in self.writes()))
+
+
+class PRPreparationTests(unittest.TestCase):
+    def fixture(self, *, flush_failure=False, head_failure=False):
+        self.events = []
+        head, base_sha = '1' * 40, '2' * 40
+        base = '/repos/reviewed/fixed'
+        def call(method, path, value=None):
+            self.events.append(('api', method, path))
+            if path.endswith('/contents/pr-data.txt'):
+                if head_failure:
+                    raise demo.Refused('synthetic head commit failure')
+                return {'commit': {'sha': head}}
+            if path.endswith('/contents/' + demo.WORKFLOW):
+                return {'commit': {'sha': base_sha}}
+            if path == base + '/pulls':
+                return {'number': 17}
+            return {'commit': {'sha': '3' * 40}}
+        def cli(argv):
+            self.events.append(('cli', tuple(argv)))
+            if flush_failure:
+                raise demo.Refused('synthetic queue flush failure')
+            return 'queues flushed'
+        return types.SimpleNamespace(base=base, api=types.SimpleNamespace(call=call), cli=cli)
+
+    def test_head_push_queue_flush_finishes_before_pr_creation_with_bound_receipt(self):
+        fixture = self.fixture()
+        candidate = suite.new_pr_candidate(fixture)
+        head_at = self.events.index(('api', 'POST', fixture.base + '/contents/pr-data.txt'))
+        flush_at = self.events.index(('cli', ('manager', 'flush-queues', '--timeout', '30s')))
+        pull_at = self.events.index(('api', 'POST', fixture.base + '/pulls'))
+        self.assertLess(head_at, flush_at)
+        self.assertLess(flush_at, pull_at)
+        self.assertEqual(candidate['preparation'], {
+            'head_sha': candidate['head'], 'stage': 'head_push_queues_flushed_before_pr_creation',
+            'timeout': '30s', 'blocking': True, 'result': 'COMPLETED'})
+        self.assertEqual(candidate['pr_id'], 17)
+        self.assertEqual(sum(event[0] == 'cli' for event in self.events), 1)
+
+    def test_queue_flush_failure_refuses_before_pr_post(self):
+        fixture = self.fixture(flush_failure=True)
+        with self.assertRaisesRegex(demo.Refused, 'queue flush failure'):
+            suite.new_pr_candidate(fixture)
+        self.assertIn(('cli', ('manager', 'flush-queues', '--timeout', '30s')), self.events)
+        self.assertNotIn(('api', 'POST', fixture.base + '/pulls'), self.events)
+
+    def test_head_commit_failure_cannot_flush_or_create_pr(self):
+        fixture = self.fixture(head_failure=True)
+        with self.assertRaisesRegex(demo.Refused, 'head commit failure'):
+            suite.new_pr_candidate(fixture)
+        self.assertFalse(any(event[0] == 'cli' for event in self.events))
+        self.assertNotIn(('api', 'POST', fixture.base + '/pulls'), self.events)
 
 
 class FixtureCleanupTests(unittest.TestCase):

@@ -18,11 +18,15 @@ def synthetic():
     hashes = {name: {f: 'a' * 64 for f in files} for name, files in
               (('b04-demo', audit.B04_FILES), ('b05-demo', audit.B05_FILES),
                ('d04', ('real_suite.py', 'job_probe.py', 'collect_environment.py')))}
+    hashes['b05-before'] = dict(hashes['b05-demo'])
+    hashes['b04_driver_sha256'] = 'a' * 64
+    for name in audit.APPROVED_RUNNER_FIXES:
+        hashes['b05-before'][name] = 'b' * 64
     runtime = {'platform': {'ID': 'synthetic-platform'}, 'execution': {'ID': 'synthetic-execution',
         'DockerRootDir': '/var/lib/luojia-b04', 'Containerd': {'Address': '/run/luojia-b04/containerd.sock',
         'Namespaces': {'Containers': 'luojia-b04', 'Plugins': 'luojia-b04-plugins'}}}}
     env = {'version': 'd04-environment-v1', 'observed_at_utc': STAMP, 'runtime': runtime,
-        'source_sha256': {k: v for k, v in hashes.items() if k != 'd04'}, 'runtime_remaining': [],
+        'source_sha256': {'b04-demo': hashes['b04-demo'], 'b05-demo': hashes['b05-before']}, 'runtime_remaining': [],
         'runner_sha256': audit.RUNNER_SHA, 'memory_available_bytes': 2 * 1024**3,
         'execution_disk': {'total_bytes': 2 * 1024**3, 'available_bytes': 1024**3},
         'execution_slice_cgroup': {'memory/memory.limit_in_bytes': '1073741824',
@@ -65,6 +69,9 @@ def synthetic():
                 paused_after_fault=True, new_job_while_paused='REFUSED', recovery=[{'cleanup': clean}])
         if name == 'native-cancel-only':
             case.update(synthetic_cancel_suppressed=True, native_cancel_linkage='PASS')
+        if name == 'pull-request-success':
+            case['preparation'] = {'head_sha': '1' * 40, 'stage': 'head_push_queues_flushed_before_pr_creation',
+                                   'timeout': '30s', 'blocking': True, 'result': 'COMPLETED'}
         cases.append(case)
     observation = {'network': network, 'ok': True, 'identity': {'uid': 65532, 'gid': 65532},
         'children_gone_after_cleanup': True, 'child_spawned': True, 'previous_child_marker': False,
@@ -81,11 +88,19 @@ def synthetic():
     interrupted, fresh_runner = copy.deepcopy(cases[2]), copy.deepcopy(cases[0])
     interrupted['runner_before_start'] = [{'id': 801, 'name': 'synthetic-old-runner', 'status': 'offline'}]
     interrupted['runner_credential_revocation'].update(http_status=500, code='unknown')
+    interrupted['run_id'] = '3'
+    interrupted['binding']['event'] = 'push'
+    interrupted['runner_native_recovery'] = {'version': 'tb05-interrupted-native-recovery-v1',
+        'result': 'PASS', 'method': 'force-cancel', 'run_id': '3', 'head_sha': '1' * 40, 'event': 'push',
+        'runner_exit_code': -9, 'cancel_wait_seconds': 2, 'force_wait_seconds': 2, 'api_timeout_seconds': .5,
+        'original_error_class': 'Refused',
+        'before': {'id': 3, 'head_sha': '1' * 40, 'event': 'push', 'status': 'in_progress', 'conclusion': None},
+        'after': {'id': 3, 'head_sha': '1' * 40, 'event': 'push', 'status': 'completed', 'conclusion': 'cancelled'}}
     fresh_runner['runner_before_start'] = [{'id': 802, 'name': 'synthetic-fresh-runner', 'status': 'offline'}]
     real = {'result': 'PASS', 'known_runtime_network_defect': False, 'operation_failures': [],
         'cleanup_errors': [], 'runtime_remaining': [], 'platform_unchanged_and_healthy': True,
         'fixture_cleanup': {'container_removed': True, 'residue': False}, 'finished_at_utc': STAMP,
-        'harness_sha256': 'a' * 64, 'observer_sha256': 'a' * 64,
+        'harness_sha256': 'a' * 64, 'observer_sha256': 'a' * 64, 'helper_sha256': 'a' * 64,
         'tool_lock': {'files': {f: 'a' * 64 for f in lock_files}}, 'cases': cases,
         'admission_negatives': [{'case': n, 'result': 'PASS_REFUSED_BEFORE_EXECUTION',
             'containers_created': 0, 'runner_report_accepted': False} for n in sorted(audit.NEGATIVES)],
@@ -96,11 +111,20 @@ def synthetic():
         'control_plane_token_probes': [copy.deepcopy(token) for _ in range(7)],
         'runner_restart': {'result': 'PASS', 'fresh_runner_identity': True,
             'interrupted_job': interrupted, 'fresh_runner_job': fresh_runner,
-            'interrupted_native_run': {'status': 'completed', 'conclusion': 'failure', 'head_sha': '1' * 40}},
+            'interrupted_native_run': copy.deepcopy(interrupted['runner_native_recovery']['after'])},
         'permission_route_controls': {'cross_repository_read': 200, 'write_status': 201, 'write_refs': 201, 'settings': 200}}
+    fork = next(n for n in real['admission_negatives'] if n['case'] == 'fork-after-human-style-review')
+    fork.update(native_run_id=301, head_sha='1' * 40, approval_is_not_task_review=True,
+        review_type='temporary non-author fixture account',
+        before_native_approval={'id': 301, 'head_sha': '1' * 40, 'event': 'pull_request', 'status': 'waiting', 'conclusion': None},
+        native_approval={'run_id': 301, 'head_sha': '1' * 40, 'status': 'queued', 'result': 'API_APPROVED_NOT_PRIVILEGE_GRANT'})
     evidence = {'environment-before.json': env, 'environment-after.json': copy.deepcopy(env),
         'b04-suite.json': b04, 'b04-restart.json': restart, 'real-results.json': real,
         'real-first.json': {'result': 'FAIL'}}
+    evidence['environment-after.json']['source_sha256']['b05-demo'] = copy.deepcopy(hashes['b05-demo'])
+    evidence['environment-after.json']['source_roots'] = {
+        'b04-demo': '/opt/luojia/b04-demo/infra/runner',
+        'b05-demo': '/opt/luojia/d04-review-20261115/b05/infra/runner'}
     handoff = {'task_id': 'T-D04', 'stage': 'W3', 'branch': 'synthetic', 'base_commit': '1' * 40,
         'source_commit': '2' * 40, 'pr_url': None, 'pr_mode': 'none', 'status': 'in_progress',
         'artifacts': [], 'dependencies': [], 'readiness': {'implementation_ready': True,
@@ -169,6 +193,70 @@ class EvidenceAuditTests(unittest.TestCase):
             with self.subTest(where=where):
                 self.assertEqual(self.check()['result'], 'FAIL')
 
+    def test_two_approved_repairs_preserve_original_before_and_require_current_after(self):
+        result = self.check()
+        self.assertEqual(result['result'], 'PASS', result['errors'])
+        self.assertNotEqual(self.hashes['b05-before'], self.hashes['b05-demo'])
+        mutations = {
+            'third_before_file': lambda e: e['environment-before.json']['source_sha256']['b05-demo'].update(
+                **{'actions_samples.py': 'b' * 64}),
+            'after_uses_before': lambda e: e['environment-after.json']['source_sha256'].update(
+                **{'b05-demo': copy.deepcopy(self.hashes['b05-before'])}),
+            'before_uses_after': lambda e: e['environment-before.json']['source_sha256'].update(
+                **{'b05-demo': copy.deepcopy(self.hashes['b05-demo'])}),
+            'runtime_identity_changed': lambda e: e['environment-after.json']['runtime']['execution'].update(
+                ID='another-execution-runtime'),
+        }
+        original = copy.deepcopy(self.evidence)
+        for name, mutate in mutations.items():
+            self.evidence = copy.deepcopy(original)
+            mutate(self.evidence)
+            with self.subTest(change=name):
+                self.assertEqual(self.check()['result'], 'FAIL')
+
+    def test_helper_bytes_and_private_source_root_are_required(self):
+        original = copy.deepcopy(self.evidence)
+        for mutation in ('missing_helper', 'drifted_helper', 'shared_unreviewed_root'):
+            self.evidence = copy.deepcopy(original)
+            if mutation == 'missing_helper':
+                self.evidence['real-results.json'].pop('helper_sha256')
+            elif mutation == 'drifted_helper':
+                self.evidence['real-results.json']['helper_sha256'] = 'c' * 64
+            else:
+                self.evidence['environment-after.json']['source_roots']['b05-demo'] = '/opt/luojia/b05-demo/infra/runner'
+            with self.subTest(change=mutation):
+                result = self.check()
+                self.assertEqual(result['result'], 'FAIL')
+                self.assertFalse(result['technical_ready'])
+
+    def test_fork_requires_actual_ci_approval_of_exact_run_and_head(self):
+        original = copy.deepcopy(self.evidence)
+        mutations = {
+            'missing_api_approval': lambda f: f.pop('native_approval'),
+            'wrong_run': lambda f: f['native_approval'].update(run_id=302),
+            'wrong_head': lambda f: f['native_approval'].update(head_sha='2' * 40),
+            'before_wrong_run': lambda f: f['before_native_approval'].update(id=302),
+            'before_terminal': lambda f: f['before_native_approval'].update(status='completed', conclusion='success'),
+            'mistaken_task_review': lambda f: f.update(approval_is_not_task_review=False),
+        }
+        for name, mutate in mutations.items():
+            self.evidence = copy.deepcopy(original)
+            fork = next(n for n in self.evidence['real-results.json']['admission_negatives']
+                        if n['case'] == 'fork-after-human-style-review')
+            mutate(fork)
+            with self.subTest(change=name):
+                self.assertEqual(self.check()['result'], 'FAIL')
+
+    def test_pr_creation_requires_exact_head_and_completed_blocking_queue_flush(self):
+        original = copy.deepcopy(self.evidence)
+        for change in ({'head_sha': '2' * 40}, {'blocking': False}, {'result': 'NOT_RUN'},
+                       {'stage': 'after_pr_creation'}, {'timeout': '300s'}):
+            self.evidence = copy.deepcopy(original)
+            pr = next(c for c in self.evidence['real-results.json']['cases'] if c['case'] == 'pull-request-success')
+            pr['preparation'].update(change)
+            with self.subTest(change=change):
+                self.assertEqual(self.check()['result'], 'FAIL')
+
     def test_incomplete_fork_network_child_cleanup_cancel_or_lock_coverage_cannot_pass(self):
         mutations = {
             'fork': lambda r: r['admission_negatives'].pop(),
@@ -230,6 +318,27 @@ class EvidenceAuditTests(unittest.TestCase):
                 self.assertFalse(result['technical_ready'])
                 self.assertFalse(result['acceptance_ready'])
             self.evidence['real-results.json'] = original
+
+    def test_runner_native_recovery_requires_exact_bounded_terminal_receipt(self):
+        original = copy.deepcopy(self.evidence)
+        mutations = {
+            'missing': lambda old: old.pop('runner_native_recovery'),
+            'failed': lambda old: old['runner_native_recovery'].update(result='FAIL'),
+            'wrong_run': lambda old: old['runner_native_recovery'].update(run_id='4'),
+            'wrong_head': lambda old: old['runner_native_recovery'].update(head_sha='2' * 40),
+            'wrong_snapshot': lambda old: old['runner_native_recovery']['before'].update(id=4),
+            'fake_success': lambda old: old['runner_native_recovery']['after'].update(conclusion='success'),
+            'unfinished': lambda old: old['runner_native_recovery']['after'].update(status='in_progress', conclusion=None),
+            'skipped_cancel_wait': lambda old: old['runner_native_recovery'].update(cancel_wait_seconds=0),
+            'false_original_success': lambda old: old['execution'].update(status='succeeded'),
+            'normal_runner_exit': lambda old: old['runner_native_recovery'].update(runner_exit_code=0),
+        }
+        for name, mutate in mutations.items():
+            self.evidence = copy.deepcopy(original)
+            old = self.evidence['real-results.json']['runner_restart']['interrupted_job']
+            mutate(old)
+            with self.subTest(change=name):
+                self.assertEqual(self.check()['result'], 'FAIL')
     def test_duplicate_keys_and_nonfinite_json_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'synthetic.json'

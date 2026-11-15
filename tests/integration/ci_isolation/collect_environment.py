@@ -26,8 +26,13 @@ def collect():
     if os.geteuid() != 0 or not Path('/opt/luojia/b04-platform/b04-platform-receipt.json').is_file():
         raise RuntimeError('designated demo server required')
     hashes = {}
+    roots = {}
     for deployment in ('b04-demo', 'b05-demo'):
-        root = Path('/opt/luojia', deployment, 'infra/runner')
+        source = (Path('/opt/luojia/d04-review-20261115/b05')
+                  if deployment == 'b05-demo' and Path('/opt/luojia/d04-review-20261115/b05').is_dir()
+                  else Path('/opt/luojia', deployment))
+        root = source / 'infra/runner'
+        roots[deployment] = str(root)
         hashes[deployment] = {name: hashlib.sha256((root/name).read_bytes()).hexdigest()
                               for name in FILES if (root/name).is_file()}
     info = {}
@@ -53,12 +58,12 @@ def collect():
     disk = os.statvfs('/var/lib/luojia-b04')
     return {'version': 'd04-environment-v1', 'collector_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             'observed_at_utc':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),
-            'runtime':info, 'source_sha256':hashes, 'execution_slice':units.splitlines(),
+            'runtime':info, 'source_sha256':hashes, 'source_roots': roots, 'execution_slice':units.splitlines(),
             'execution_slice_cgroup': actual,
             'memory_available_bytes':meminfo['MemAvailable']*1024,
             'execution_disk':{'total_bytes':disk.f_blocks*disk.f_frsize,'available_bytes':disk.f_bavail*disk.f_frsize},
             'runtime_remaining':remaining,
-            'runner_sha256':hashlib.sha256(Path('/opt/luojia/b05-demo/.local/gitea-runner-6.0.0').read_bytes()).hexdigest()}
+            'runner_sha256':hashlib.sha256((Path(roots['b05-demo']).parents[1]/'.local/gitea-runner-6.0.0').read_bytes()).hexdigest()}
 
 
 if __name__ == '__main__':

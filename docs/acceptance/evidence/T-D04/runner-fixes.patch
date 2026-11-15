@@ -95,7 +95,7 @@
                               'payload_sha256': binding['payload_sha256'],
 --- a/infra/runner/actions_suite.py
 +++ b/infra/runner/actions_suite.py
-@@ -51,20 +51,56 @@
+@@ -51,20 +51,125 @@
          self.url, self.token = url, token
          self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -151,10 +151,79 @@
 +                 and type(binding['run_id']) is str
 +                 and re.fullmatch(r'[1-9][0-9]*', binding['run_id']), 'native cancellation repository mismatch')
 +    return fixture.api.call('GET', fixture.base + '/actions/runs/' + binding['run_id'], timeout=.5)
++
++
++def recover_interrupted_native_run(fixture, binding, report, runner_exit_code, *,
++                                   cancel_wait=2, force_wait=2, clock=time.monotonic, sleeper=time.sleep):
++    """Reconcile only a proved-clean, denied task after its Runner exits badly.
++
++    This control-plane operation never changes execution/cleanup evidence. A
++    finished native run is never cancelled; force-cancel is used only after a
++    bounded ordinary cancel failed to obtain acknowledgement from the old job.
++    """
++    demo.require(type(runner_exit_code) is int and runner_exit_code != 0,
++                 'native recovery requires abnormal Runner exit')
++    demo.require(type(binding) is dict and type(report) is dict, 'native recovery binding missing')
++    core = {key: binding[key] for key in actions_policy.BINDING_FIELDS if key in binding}
++    demo.require(actions_policy._valid_binding(core) and type(binding.get('task_id')) is int
++                 and binding['task_id'] > 0 and type(report.get('task_id')) is int
++                 and report['task_id'] == binding['task_id'] and report.get('run_id') == binding.get('run_id')
++                 and report.get('binding') == core and fixture.base == '/repos/' + core['repository']['full_name'],
++                 'native recovery task provenance mismatch')
++    cleanup = report.get('cleanup')
++    demo.require(type(cleanup) is dict and cleanup.get('status') == 'clean' and cleanup.get('residue') is False
++                 and report.get('policy_status') == 'deny', 'native recovery cleanup or denial unproven')
++    demo.require(all(type(value) in {int, float} and 0 < value <= 2 for value in (cancel_wait, force_wait)),
++                 'native recovery wait budget invalid')
++
++    def checked():
++        run = read_native_run(fixture, binding)
++        demo.require(type(run) is dict and type(run.get('id')) is int
++                     and str(run['id']) == binding['run_id'] and run.get('head_sha') == binding['head_sha']
++                     and run.get('event') == binding['event'], 'native recovery run identity mismatch')
++        demo.require(run.get('status') in {'queued', 'waiting', 'in_progress', 'completed'},
++                     'native recovery state unknown')
++        if run['status'] != 'completed':
++            demo.require(run.get('conclusion') in {None, ''}, 'native recovery state inconsistent')
++        return run
++
++    def summary(run):
++        return {key: run.get(key) for key in ('id', 'head_sha', 'event', 'status', 'conclusion')}
++
++    def wait_terminal(budget):
++        deadline = clock() + budget
++        while True:
++            run = checked()
++            remaining = deadline - clock()
++            if run['status'] == 'completed' or remaining <= 0:
++                return run
++            sleeper(min(.2, remaining))
++
++    run = checked()
++    receipt = {'version': 'tb05-interrupted-native-recovery-v1', 'run_id': binding['run_id'],
++               'head_sha': binding['head_sha'], 'event': binding['event'],
++               'runner_exit_code': runner_exit_code, 'before': summary(run), 'method': 'already_completed',
++               'cancel_wait_seconds': cancel_wait, 'force_wait_seconds': force_wait, 'api_timeout_seconds': .5}
++    if run['status'] != 'completed':
++        path = fixture.base + '/actions/runs/' + binding['run_id']
++        # A 409 can mean the run finished between GET and POST. Confirm by GET;
++        # it never authorizes selecting or changing a different native run.
++        fixture.api.call('POST', path + '/cancel', {}, expected=(200, 409), timeout=.5)
++        receipt['method'] = 'cancel'
++        run = wait_terminal(cancel_wait)
++        if run['status'] != 'completed':
++            fixture.api.call('POST', path + '/force-cancel', {}, expected=(200, 409), timeout=.5)
++            receipt['method'] = 'force-cancel'
++            run = wait_terminal(force_wait)
++        demo.require(run['status'] == 'completed', 'native recovery did not reach terminal state')
++    receipt['after'] = summary(run)
++    receipt['result'] = ('PASS' if run.get('conclusion') in {'cancelled', 'failure'}
++                         else 'NOT_MODIFIED_COMPLETED')
++    return receipt
 
 
  class Fixture:
-@@ -164,17 +200,46 @@
+@@ -164,17 +269,46 @@
                                        '/usr/local/bin/gitea', '-c', '/etc/gitea/app.ini', *args])
 
      def close(self):
@@ -212,7 +281,24 @@
 
  def prepare_sample(local):
      original = json.loads(Path('/opt/luojia/b04-demo/infra/runner/controller.json').read_text())
-@@ -299,7 +364,8 @@
+@@ -246,9 +380,15 @@
+     changed = api.call('POST', base + '/contents/pr-data.txt', {'branch': 'pr-success',
+              'message': 'Harmless reviewed PR data', 'content': base64.b64encode(b'reviewed harmless PR\n').decode()})
+     head = changed['commit']['sha']
++    # Finish this head's asynchronous push bookkeeping before the PR exists;
++    # otherwise both the queued push event and PR creation can schedule it.
++    # Gitea 28.3.0 waits unless --non-blocking is explicitly supplied.
++    fixture.cli(['manager', 'flush-queues', '--timeout', '30s'])
++    preparation = {'head_sha': head, 'stage': 'head_push_queues_flushed_before_pr_creation',
++                   'timeout': '30s', 'blocking': True, 'result': 'COMPLETED'}
+     pr = api.call('POST', base + '/pulls', {'head': 'pr-success', 'base': 'main', 'title': 'Reviewed harmless T-B05 PR'})
+     return {'head': head, 'mode': 'success', 'workflow': content, 'workflow_commit': [base_sha, head],
+-            'branch': 'pr-success', 'pr_id': pr['number']}
++            'branch': 'pr-success', 'pr_id': pr['number'], 'preparation': preparation}
+
+
+ def runner_config(path, registration, bridge_port, workdir, bridge_nonce):
+@@ -299,7 +439,8 @@
                  return subprocess.CompletedProcess(argv, 1, '', 'controlled removal failure')
              return subprocess.run(argv, **kwargs)
          controller.runner = fault
@@ -222,7 +308,7 @@
      bridge_thread = threading.Thread(target=bridge.serve_forever, daemon=True)
      bridge_thread.start()
      proxy = RpcProxy(fixture.url, gate)
-@@ -319,9 +385,7 @@
+@@ -319,9 +460,7 @@
          demo.command([str(runner), '--config', str(cfg), 'register', '--no-interactive', '--instance', proxy.url,
                        '--token', token, '--name', registration.stem, '--labels', demo.LABEL + ':host', '--ephemeral'])
          registration_data = json.loads(registration.read_text())
@@ -233,7 +319,7 @@
          offline_runners = fixture.api.call('GET', fixture.base + '/actions/runners').get('runners', [])
          offline = [{k: r.get(k) for k in ('id', 'name', 'version', 'status', 'busy', 'ephemeral')}
                     for r in offline_runners if r.get('name') == registration.stem]
-@@ -358,7 +422,7 @@
+@@ -358,7 +497,7 @@
                              time.sleep(.1)
                              continue  # Cancel after fixed sample has actually started.
                          fixture.api.call('POST', fixture.base + '/actions/runs/' + binding['run_id'] + '/cancel', {})
@@ -242,3 +328,47 @@
                          cancelled = True
                  time.sleep(.2)
              demo.require(process.poll() is not None, 'native runner did not finish within deadline')
+@@ -412,6 +551,8 @@
+             report['recovery'] = controller.startup_recover()
+         return report
+     finally:
++        pending_error = sys.exc_info()[0]
++        native_recovery_failed = False
+         bridge.close_admission()
+         if process is not None and process.poll() is None:
+             os.killpg(process.pid, signal.SIGTERM)
+@@ -437,6 +578,25 @@
+         proxy.server_close()
+         bridge.shutdown()
+         bridge.server_close()
++        # Native Runner death can leave Gitea waiting forever for its ack even
++        # after the independent controller really reclaimed the job namespace.
++        # Only trusted, matched bridge evidence permits this narrow operation.
++        if process is not None and type(process.returncode) is int and process.returncode != 0:
++            for task_id, report in bridge.reports.items():
++                cleanup = report.get('cleanup')
++                binding = gate.bindings.get(task_id)
++                if (type(binding) is dict and type(cleanup) is dict and cleanup.get('status') == 'clean'
++                        and cleanup.get('residue') is False and report.get('policy_status') == 'deny'):
++                    try:
++                        recovery = recover_interrupted_native_run(fixture, binding, report, process.returncode)
++                        native_recovery_failed = native_recovery_failed or recovery['result'] != 'PASS'
++                    except Exception as error:
++                        recovery = {'version': 'tb05-interrupted-native-recovery-v1', 'result': 'FAIL',
++                                    'error_class': type(error).__name__}
++                        native_recovery_failed = True
++                    recovery['original_error_class'] = pending_error.__name__ if pending_error is not None else None
++                    report['runner_native_recovery'] = recovery
++                    demo.private_json(local / ('final-task-' + str(task_id) + '.json'), report)
+         if registration_data is not None:
+             request = urllib.request.Request(fixture.url + '/api/actions/runner.v1.RunnerService/FetchTask', data=b'',
+                 headers={'Content-Type': 'application/proto', 'Connect-Protocol-Version': '1',
+@@ -465,6 +625,8 @@
+             if negative_report is not None:
+                 negative_report['runner_credential_revocation'] = {
+                     'result': 'PASS_SERVER_REJECTED', 'http_status': revoke_status, 'code': code}
++        if native_recovery_failed and pending_error is None:
++            raise demo.Refused('interrupted native run recovery failed; cleanup evidence retained')
+
+
+ def suite(report_path):

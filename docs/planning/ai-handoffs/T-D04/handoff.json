@@ -130,13 +130,6 @@
   "blockers": [
     {
       "scope": "integrate",
-      "reason": "B05 native cancellation linkage and partial-create cleanup fixes are prepared as a two-file patch; direct B-directory application not authorized yet.",
-      "owner": "B / current user",
-      "unblock_action": "Review runner-fixes.patch and authorize task AI to apply the two B files, then re-run real checks.",
-      "independent_work": "Complete D04 probes, remaining real failure cases, evidence and handoff without modifying B source."
-    },
-    {
-      "scope": "integrate",
       "reason": "Private runtime restart removes platform docker0; trusted fixture workaround does not repair that shared-host defect.",
       "owner": "B / A",
       "unblock_action": "Confirm mature runtime network option and concrete host change scope, implement in B task, authorize scoped recovery and revalidate host/network preservation.",
@@ -158,13 +151,13 @@
       ],
       "reason_and_interface_impact": "Unapplied patch for exact native-run cancellation callback, bounded precise queue wait and partial-created fixture cleanup; no B source edited.",
       "maintainer": "B",
-      "implementer": "D role AI prepares patch; application awaiting explicit authorization",
+      "implementer": "D role AI; two B files applied after current-user authorization",
       "reviewer": "B/D independent reviewer",
-      "authorization_record": "Current user T-D04 write boundary permits applicable patches only; docs/governance/team.md cross-directory rule"
+      "authorization_record": "docs/acceptance/evidence/T-D04/configuration-authorization.md"
     }
   ],
   "next": [
-    "B receives runner-fixes.patch plus runtime-network-finding.md; the AI implements authorized fixes, members do not need to write code.",
+    "B receives the authorized two-file changes and runtime-network-finding.md; current-user permission applies to those two files and restricted retest, not platform network recovery.",
     "C/A must not issue luojia/ci permits from native green; retain execution, cleanup, identity and policy as separate facts.",
     "No additional execution node, production or malicious/escape experiment is in this round."
   ]
