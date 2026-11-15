@@ -1,0 +1,244 @@
+--- a/infra/runner/actions_demo.py
++++ b/infra/runner/actions_demo.py
+@@ -196,10 +196,63 @@
+         return binding
+
+
++class NativeCancellation:
++    """Bind cancellation to a bounded, trusted lookup of this exact native run.
++
++    The lookup remains in the control plane and must use a short HTTP timeout.
++    Missing, failed or inconsistent native state stops execution and denies the
++    report; a client disconnect alone never supplies a cancellation decision.
++    """
++    def __init__(self, binding, event, source, *, clock=time.monotonic):
++        require(callable(source), 'trusted native cancellation source required')
++        self.binding, self.event, self.source, self.clock = binding, event, source, clock
++        self.next_poll = 0
++        self.failed = False
++        self.cancelled = False
++        self._refresh()
++        require(not self.failed and not self.event.is_set(), 'native run not active')
++
++    def _refresh(self):
++        if self.failed or self.cancelled:
++            return
++        self.next_poll = self.clock() + .2
++        try:
++            run = self.source(self.binding)
++            require(type(run) is dict and type(run.get('id')) is int
++                    and str(run['id']) == self.binding['run_id']
++                    and run.get('head_sha') == self.binding['head_sha']
++                    and run.get('event') == self.binding['event'], 'native cancellation identity mismatch')
++            status, conclusion = run.get('status'), run.get('conclusion')
++            require(status in {'queued', 'waiting', 'in_progress', 'completed'}, 'native cancellation state unknown')
++            if status == 'completed':
++                require(conclusion == 'cancelled', 'native run completed before bridge result')
++                self.cancelled = True
++                self.event.set()
++            else:
++                require(conclusion in {None, ''}, 'native cancellation conclusion inconsistent')
++        except Exception:
++            # Exceptions may contain upstream material: retain a fixed reason.
++            self.failed = True
++            self.event.set()
++
++    def is_set(self):
++        if self.clock() >= self.next_poll:
++            self._refresh()
++        return self.event.is_set()
++
++    def finish(self):
++        self._refresh()
++        return {'source': 'trusted_exact_native_run', 'result': (
++            'FAILED_CLOSED' if self.failed else 'CANCELLED' if self.cancelled else 'CHECKED_ACTIVE')}
++
++
+ class BridgeServer(ThreadingHTTPServer):
+     """Trusted local control endpoint; it never accepts a command or source."""
+-    def __init__(self, address, gate, controller, report_dir):
++    def __init__(self, address, gate, controller, report_dir, *, cancellation_source=None):
+         self.gate, self.controller, self.report_dir = gate, controller, Path(report_dir)
++        require(cancellation_source is None or callable(cancellation_source),
++                'trusted native cancellation source required')
++        self.cancellation_source = cancellation_source
+         self.reports = {}
+         self.used = set()
+         self.nonce = secrets.token_urlsafe(32)
+@@ -270,10 +323,15 @@
+                 self.server.active_calls += 1
+                 active = True
+             task_id = binding['task_id']
++            cancel_event = self.server.gate.cancel_events[task_id]
++            native_cancel = None
++            if self.server.cancellation_source is not None:
++                native_cancel = NativeCancellation(binding, cancel_event, self.server.cancellation_source)
++                cancel_event = native_cancel
+             try:
+                 outcome = self.server.controller.run_sample(
+                     'actions-' + str(task_id), value['mode'], binding,
+-                    cancel_event=self.server.gate.cancel_events[task_id])
++                    cancel_event=cancel_event)
+             except Exception:
+                 # B04 journals keep the separate execution result on cleanup failure.
+                 journal = json.loads((self.server.controller.state / 'journal.json').read_text())
+@@ -284,6 +342,10 @@
+             if type(cleanup) is dict and cleanup.get('status') == 'failed' and cleanup.get('residue') == 'unknown':
+                 cleanup = {**cleanup, 'residue': None}
+             response = policy_module.reduce_report(core, outcome.get('execution'), cleanup)
++            if native_cancel is not None:
++                response['native_cancellation'] = native_cancel.finish()
++                if native_cancel.failed or native_cancel.cancelled:
++                    response['policy_status'] = 'deny'
+             response.update({'task_id': task_id, 'run_id': binding['run_id'],
+                              'environment_id': outcome.get('environment_id'),
+                              'payload_sha256': binding['payload_sha256'],
+--- a/infra/runner/actions_suite.py
++++ b/infra/runner/actions_suite.py
+@@ -51,20 +51,56 @@
+         self.url, self.token = url, token
+         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+-    def call(self, method, path, value=None, expected=(200, 201, 202, 204)):
++    def call(self, method, path, value=None, expected=(200, 201, 202, 204), *, timeout=15):
+         headers = {'Content-Type': 'application/json'}
+         if self.token:
+             headers['Authorization'] = 'token ' + self.token
+         request = urllib.request.Request(self.url + '/api/v1' + path, method=method, headers=headers,
+                                          data=json.dumps(value).encode() if value is not None else None)
+         try:
+-            response = self.opener.open(request, timeout=15)
++            response = self.opener.open(request, timeout=timeout)
+         except urllib.error.HTTPError as exc:
+             response = exc
+         with response:
+             raw = response.read(2 * 1024**2)
+             demo.require(response.status in expected, 'fixture API unexpected status ' + str(response.status) + ' ' + method + ' ' + path.split('?')[0])
+             return json.loads(raw) if raw else None
++
++
++def wait_queued_run(fixture, candidate, event, *, timeout=60, clock=time.monotonic, sleeper=time.sleep):
++    """Wait within the existing queue budget for one exact, still-pending run."""
++    demo.require(type(timeout) in {int, float} and 0 < timeout <= 60, 'native queue wait budget invalid')
++    deadline = clock() + timeout
++    while clock() < deadline:
++        response = fixture.api.call('GET', fixture.base + '/actions/runs',
++                                    timeout=min(15, deadline - clock()))
++        demo.require(type(response) is dict and type(response.get('workflow_runs')) is list,
++                     'native run inventory missing')
++        runs = response['workflow_runs']
++        demo.require(all(type(run) is dict for run in runs), 'native run inventory invalid')
++        matching = [run for run in runs if run.get('head_sha') == candidate['head'] and run.get('event') == event]
++        demo.require(len(matching) <= 1, 'ambiguous native candidate runs')
++        if matching:
++            run = matching[0]
++            demo.require(type(run.get('id')) is int and run['id'] > 0
++                         and run.get('status') in {'queued', 'waiting'}
++                         and run.get('conclusion') in {None, ''}, 'native job not queued before runner start')
++            return run
++        remaining = deadline - clock()
++        if remaining > 0:
++            sleeper(min(.3, remaining))
++    raise demo.Refused('exact native job did not queue within budget')
++
++
++def read_native_run(fixture, binding):
++    """Only the trusted API client supplies state for the bound fixture/run."""
++    repository = binding['repository']
++    demo.require(repository['instance_url'] == fixture.url
++                 and repository['id'] == fixture.repo['id']
++                 and repository['full_name'] == fixture.repo['full_name']
++                 and type(binding['run_id']) is str
++                 and re.fullmatch(r'[1-9][0-9]*', binding['run_id']), 'native cancellation repository mismatch')
++    return fixture.api.call('GET', fixture.base + '/actions/runs/' + binding['run_id'], timeout=.5)
+
+
+ class Fixture:
+@@ -164,17 +200,46 @@
+                                       '/usr/local/bin/gitea', '-c', '/etc/gitea/app.ini', *args])
+
+     def close(self):
+-        if self.container_id:
+-            raw = demo.command(DOCKER + ['inspect', self.container_id])
+-            actual = json.loads(raw)[0]
+-            demo.require(actual['Name'] == '/' + self.name and
+-                         actual['Config']['Labels'].get('org.luojia.fixture') == self.name,
+-                         'fixture ownership drift')
+-            demo.command(DOCKER + ['rm', '-f', self.container_id])
+-            inventory = demo.command(DOCKER + ['ps', '-aq', '--filter', 'label=org.luojia.fixture=' + self.name])
+-            demo.require(not inventory.strip(), 'fixture container residue')
+-        return {'container_removed': bool(self.container_id), 'residue': False}
+-
++        # docker run can create a container and then fail before returning its
++        # ID (for example when the default bridge device is missing). Discover
++        # only our exact generated name; never prune or remove by prefix.
++        partial = self.container_id is None
++        identifiers = ([self.container_id] if not partial else demo.command(DOCKER + [
++            'ps', '-aq', '--no-trunc', '--filter', 'name=^/' + re.escape(self.name) + '$']).split())
++        demo.require(len(identifiers) <= 1 and all(re.fullmatch(r'[a-f0-9]{64}', item)
++                                                for item in identifiers), 'fixture identity ambiguous')
++        removed = False
++        if identifiers:
++            identifier = identifiers[0]
++            raw = demo.command(DOCKER + ['inspect', identifier])
++            records = json.loads(raw)
++            demo.require(type(records) is list and len(records) == 1, 'fixture inspect unavailable')
++            actual = records[0]
++            labels = actual.get('Config', {}).get('Labels') or {}
++            expected_binds = {(str(self.local / 'gitea-data'), '/var/lib/gitea'),
++                              (str(self.local / 'gitea-config'), '/etc/gitea')}
++            mounts = actual.get('Mounts')
++            demo.require(type(mounts) is list and all(type(mount) is dict for mount in mounts),
++                         'fixture mounts unavailable')
++            binds = [(mount.get('Source'), mount.get('Destination')) for mount in mounts if mount.get('Type') == 'bind']
++            demo.require(actual.get('Id') == identifier and actual.get('Name') == '/' + self.name
++                         and labels.get('org.luojia.task') == 'T-B05'
++                         and labels.get('org.luojia.fixture') == self.name
++                         and len(binds) == 2 and set(binds) == expected_binds
++                         and all(mount.get('Type') == 'bind' or
++                                 (mount.get('Type') == 'tmpfs' and mount.get('Destination') == '/tmp')
++                                 for mount in mounts), 'fixture ownership drift')
++            if partial:
++                state = actual.get('State', {})
++                demo.require(state.get('Status') == 'created' and state.get('Running') is False,
++                             'unrecorded fixture is not a partial create')
++            demo.command(DOCKER + ['rm', '-f', identifier])
++            self.container_id = identifier
++            removed = True
++        inventory = demo.command(DOCKER + ['ps', '-aq', '--filter', 'label=org.luojia.fixture=' + self.name])
++        demo.require(not inventory.strip(), 'fixture container residue')
++        return {'container_removed': removed, 'residue': False,
++                'partial_create_recovered': partial and removed}
+
+ def prepare_sample(local):
+     original = json.loads(Path('/opt/luojia/b04-demo/infra/runner/controller.json').read_text())
+@@ -299,7 +364,8 @@
+                 return subprocess.CompletedProcess(argv, 1, '', 'controlled removal failure')
+             return subprocess.run(argv, **kwargs)
+         controller.runner = fault
+-    bridge = demo.BridgeServer(('127.0.0.1', 0), gate, controller, local)
++    bridge = demo.BridgeServer(('127.0.0.1', 0), gate, controller, local,
++                               cancellation_source=lambda binding: read_native_run(fixture, binding))
+     bridge_thread = threading.Thread(target=bridge.serve_forever, daemon=True)
+     bridge_thread.start()
+     proxy = RpcProxy(fixture.url, gate)
+@@ -319,9 +385,7 @@
+         demo.command([str(runner), '--config', str(cfg), 'register', '--no-interactive', '--instance', proxy.url,
+                       '--token', token, '--name', registration.stem, '--labels', demo.LABEL + ':host', '--ephemeral'])
+         registration_data = json.loads(registration.read_text())
+-        queued = fixture.api.call('GET', fixture.base + '/actions/runs')['workflow_runs']
+-        queued = [r for r in queued if r.get('head_sha') == candidate['head'] and r.get('event') == event]
+-        demo.require(len(queued) == 1 and queued[0].get('status') in {'queued', 'waiting'}, 'native job not queued before runner start')
++        queued = [wait_queued_run(fixture, candidate, event)]
+         offline_runners = fixture.api.call('GET', fixture.base + '/actions/runners').get('runners', [])
+         offline = [{k: r.get(k) for k in ('id', 'name', 'version', 'status', 'busy', 'ephemeral')}
+                    for r in offline_runners if r.get('name') == registration.stem]
+@@ -358,7 +422,7 @@
+                             time.sleep(.1)
+                             continue  # Cancel after fixed sample has actually started.
+                         fixture.api.call('POST', fixture.base + '/actions/runs/' + binding['run_id'] + '/cancel', {})
+-                        gate.cancel_events[task_id].set()
++                        # Bridge observes the exact native run; do not inject a second cancellation signal.
+                         cancelled = True
+                 time.sleep(.2)
+             demo.require(process.poll() is not None, 'native runner did not finish within deadline')

@@ -1,0 +1,171 @@
+{
+  "task_id": "T-D04",
+  "stage": "W3",
+  "branch": "codex/T-D04-JJLR7-ci-isolation",
+  "base_commit": "ef56f016d5b703853f68bc083c337d14c36f767b",
+  "source_commit": null,
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "in_progress",
+  "artifacts": [
+    {
+      "path": "tests/integration/ci_isolation",
+      "purpose": "D04 trusted regressions, reviewed bounded probes and usage",
+      "version": "d04-isolation-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D04",
+      "purpose": "Actual sanitized evidence and unapplied B patch/defect proposals",
+      "version": "d04-isolation-v1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-D04/PROGRESS.md",
+      "purpose": "Task progress and source/command trail",
+      "version": "d04-isolation-v1"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-D04/BLOCKED.md",
+      "purpose": "Precise remaining integration and acceptance requirements",
+      "version": "d04-isolation-v1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D01",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "3cae4012d8ef2bca3a15982b75a64cf9b1272937",
+      "record_path": "docs/planning/ai-handoffs/T-D01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B04",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+      "record_path": "docs/planning/ai-handoffs/T-B04/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B05",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+      "record_path": "docs/planning/ai-handoffs/T-B05/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "protocol_double",
+      "command_or_step": "PYTHONPATH=tests/integration/ci_isolation/.local/controller python3 -m unittest discover -s tests/integration/ci_isolation -p 'test_*.py' -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D04/local-tests.txt"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "task-private Python with locked PyYAML6.0.3 -m unittest discover -s infra/runner/tests -p 'test_*.py' -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D04/baseline-runner-tests.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Workbench: existing B04 demo.py suite on reviewed demo server",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D04/b04-suite.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "D04 complete real suite and native Runner restart: latest execution pending; known cancellation and runtime network failures retained",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "B/D independent human decision on exact source/config/evidence",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "non-author AI b04_audit",
+      "role": "Restricted execution preflight/source technical review; not human domain approval",
+      "source_commit": null,
+      "record": "docs/acceptance/evidence/T-D04/technical-review.md",
+      "decision": "pending"
+    },
+    {
+      "reviewer": "Independent human B/D reviewer",
+      "role": "Human domain decision, not provided",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "integrate",
+      "reason": "B05 native cancellation linkage and partial-create cleanup fixes are prepared as a two-file patch; direct B-directory application not authorized yet.",
+      "owner": "B / current user",
+      "unblock_action": "Review runner-fixes.patch and authorize task AI to apply the two B files, then re-run real checks.",
+      "independent_work": "Complete D04 probes, remaining real failure cases, evidence and handoff without modifying B source."
+    },
+    {
+      "scope": "integrate",
+      "reason": "Private runtime restart removes platform docker0; trusted fixture workaround does not repair that shared-host defect.",
+      "owner": "B / A",
+      "unblock_action": "Confirm mature runtime network option and concrete host change scope, implement in B task, authorize scoped recovery and revalidate host/network preservation.",
+      "independent_work": "Use exact-owned temporary fixture network for fixed harmless checks; keep overall FAIL."
+    },
+    {
+      "scope": "accept",
+      "reason": "Independent human domain decision not obtained; author AI cannot sign it.",
+      "owner": "B/D reviewer and A acceptance",
+      "unblock_action": "Review exact source/config digests and actual positive/negative evidence; record real decision.",
+      "independent_work": "Publish WIP PR and keep technical review separate from human approval."
+    }
+  ],
+  "collaboration": [
+    {
+      "paths": [
+        "infra/runner/actions_demo.py",
+        "infra/runner/actions_suite.py"
+      ],
+      "reason_and_interface_impact": "Unapplied patch for exact native-run cancellation callback, bounded precise queue wait and partial-created fixture cleanup; no B source edited.",
+      "maintainer": "B",
+      "implementer": "D role AI prepares patch; application awaiting explicit authorization",
+      "reviewer": "B/D independent reviewer",
+      "authorization_record": "Current user T-D04 write boundary permits applicable patches only; docs/governance/team.md cross-directory rule"
+    }
+  ],
+  "next": [
+    "B receives runner-fixes.patch plus runtime-network-finding.md; the AI implements authorized fixes, members do not need to write code.",
+    "C/A must not issue luojia/ci permits from native green; retain execution, cleanup, identity and policy as separate facts.",
+    "No additional execution node, production or malicious/escape experiment is in this round."
+  ]
+}

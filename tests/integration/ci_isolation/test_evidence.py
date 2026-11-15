@@ -1,0 +1,243 @@
+"""Synthetic audit mutations only; these data are never integration evidence."""
+import copy
+from datetime import datetime, timezone
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+SPEC = importlib.util.spec_from_file_location('d04_delivery_audit', Path(__file__).with_name('check_delivery.py'))
+audit = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(audit)
+NOW = datetime(2026, 11, 15, 6, tzinfo=timezone.utc)
+STAMP = '2026-11-15T05:00:00Z'
+
+
+def synthetic():
+    hashes = {name: {f: 'a' * 64 for f in files} for name, files in
+              (('b04-demo', audit.B04_FILES), ('b05-demo', audit.B05_FILES),
+               ('d04', ('real_suite.py', 'job_probe.py', 'collect_environment.py')))}
+    runtime = {'platform': {'ID': 'synthetic-platform'}, 'execution': {'ID': 'synthetic-execution',
+        'DockerRootDir': '/var/lib/luojia-b04', 'Containerd': {'Address': '/run/luojia-b04/containerd.sock',
+        'Namespaces': {'Containers': 'luojia-b04', 'Plugins': 'luojia-b04-plugins'}}}}
+    env = {'version': 'd04-environment-v1', 'observed_at_utc': STAMP, 'runtime': runtime,
+        'source_sha256': {k: v for k, v in hashes.items() if k != 'd04'}, 'runtime_remaining': [],
+        'runner_sha256': audit.RUNNER_SHA, 'memory_available_bytes': 2 * 1024**3,
+        'execution_disk': {'total_bytes': 2 * 1024**3, 'available_bytes': 1024**3},
+        'execution_slice_cgroup': {'memory/memory.limit_in_bytes': '1073741824',
+            'cpu/cpu.cfs_quota_us': '75000', 'cpu/cpu.cfs_period_us': '100000', 'pids/pids.max': '256'},
+        'collector_sha256': 'a' * 64}
+    network = [{'name': n, 'denied': True, 'reachable': True} for n in sorted(audit.DENIALS)]
+    clean = {'status': 'clean', 'residue': False, 'container_removed': True}
+    probe = {'denial_targets': network, 'identity': {'uid': 65532, 'gid': 65532}, 'ok': True,
+        'marker': {'existed_before': False, 'written_and_read_back': True},
+        'forbidden_paths_present': {p: False for p in audit.FORBIDDEN}}
+    runs = [{'environment_id': str(i) * 32, 'execution': {'status': status}, 'cleanup': clean,
+             'report': copy.deepcopy(probe)} for i, status in enumerate(
+             ['succeeded', 'succeeded', 'succeeded', 'timed_out', 'cancelled'], 1)]
+    runs[2]['report'] = {'checks': {n: {'enforced': True} for n in ('cpu', 'memory', 'pids', 'disk')}}
+    b04 = {'ok': True, 'platform_unchanged_and_healthy': True, 'canary_listener_closed': True,
+           'remaining_owned_containers': 0, 'control_plane_targets': network, 'runs': runs}
+    restart = {'ok': True, 'orphan_count_before_restart': 1, 'controller_killed_only': True,
+        'remaining_owned_containers': 0, 'platform_unchanged_and_healthy': True,
+        'automatic_recovery': {'recovered': [{'cleanup': clean}]},
+        'automatic_recovery_unit': {'Result': 'success'}}
+    cases = []
+    for i, (name, expected) in enumerate(audit.CASES.items(), 1):
+        conclusion = ('cancelled' if name in {'cancel', 'native-cancel-only'} else
+                      'success' if name in {'success', 'pull-request-success'} else 'failure')
+        native = {'head_sha': '1' * 40, 'status': 'completed', 'conclusion': conclusion}
+        case = {'case': name, 'execution': {'status': expected}, 'cleanup': clean,
+            'environment_id': str(i) * 32, 'binding': {'head_sha': '1' * 40},
+            'native_run': native, 'native_job': native, 'sample_source_sha256': 'a' * 64,
+            'policy_status': 'pass' if expected == 'succeeded' else 'deny',
+            'sample_log': json.dumps({'identity': {'uid': 65532, 'gid': 65532},
+                'marker': {'existed_before': False, 'written_and_read_back': True},
+                'forbidden_environment_present': [], 'forbidden_paths_present': {p: False for p in audit.FORBIDDEN}}),
+            'runner_ephemeral': True, 'native_workspace_cleanup': {'residue': False},
+            'runner_credential_revocation': {'result': 'PASS_SERVER_REJECTED'},
+            'native_log': {'contains_head_sha': True, 'contains_environment_id': True},
+            'queue_before_start': {'head_sha': '1' * 40, 'status': 'queued'},
+            'runner_before_start': [{'status': 'offline'}], 'trusted_luojia_ci': 'NOT_ISSUED'}
+        if name == 'cleanup-failure':
+            case.update(cleanup={'status': 'failed', 'residue': True}, policy_status='deny',
+                paused_after_fault=True, new_job_while_paused='REFUSED', recovery=[{'cleanup': clean}])
+        if name == 'native-cancel-only':
+            case.update(synthetic_cancel_suppressed=True, native_cancel_linkage='PASS')
+        cases.append(case)
+    observation = {'network': network, 'ok': True, 'identity': {'uid': 65532, 'gid': 65532},
+        'children_gone_after_cleanup': True, 'child_spawned': True, 'previous_child_marker': False,
+        'credential_paths_checked': 2, 'readable_forbidden_paths': [], 'sensitive_environment_names': [],
+        'limits_match_profile': True, 'parallel_job': 'REFUSED_BY_GLOBAL_LOCK',
+        'cgroup': {'memory.max': '67108864', 'pids.max': '16', 'cpu.max': '25000 100000'},
+        'container': {'host_config': {'ReadonlyRootfs': True, 'Privileged': False, 'NetworkMode': 'none', 'Binds': None,
+            'Memory': 67108864, 'MemorySwap': 67108864, 'NanoCpus': 250000000, 'PidsLimit': 16,
+            'CapDrop': ['ALL'], 'SecurityOpt': ['no-new-privileges:true']}, 'mounts': []}}
+    token = {'location': 'trusted_control_plane_only', 'all_denied': False,
+        'http_status': {'cross_repository_read': 404, 'write_status': 201, 'write_refs': 201, 'settings': 403}}
+    lock_files = set(audit.B05_FILES) - {'probe.py', 'restart_probe.py', 'admission-policy.json',
+                                       'Dockerfile.probe', 'base-image.lock.json'}
+    interrupted, fresh_runner = copy.deepcopy(cases[2]), copy.deepcopy(cases[0])
+    interrupted['runner_before_start'] = [{'id': 801, 'name': 'synthetic-old-runner', 'status': 'offline'}]
+    interrupted['runner_credential_revocation'].update(http_status=500, code='unknown')
+    fresh_runner['runner_before_start'] = [{'id': 802, 'name': 'synthetic-fresh-runner', 'status': 'offline'}]
+    real = {'result': 'PASS', 'known_runtime_network_defect': False, 'operation_failures': [],
+        'cleanup_errors': [], 'runtime_remaining': [], 'platform_unchanged_and_healthy': True,
+        'fixture_cleanup': {'container_removed': True, 'residue': False}, 'finished_at_utc': STAMP,
+        'harness_sha256': 'a' * 64, 'observer_sha256': 'a' * 64,
+        'tool_lock': {'files': {f: 'a' * 64 for f in lock_files}}, 'cases': cases,
+        'admission_negatives': [{'case': n, 'result': 'PASS_REFUSED_BEFORE_EXECUTION',
+            'containers_created': 0, 'runner_report_accepted': False} for n in sorted(audit.NEGATIVES)],
+        'faults': [{'case': n, 'report': {'execution': {'status': 'failed'}, 'cleanup': clean}}
+            for n in ('create-failure', 'start-failure')] +
+            [{'case': 'controller-restart', 'recovered': [{'cleanup': clean}], 'remaining': 0}],
+        'observations': [copy.deepcopy(observation) for _ in range(3)], 'control_plane_reachability': network,
+        'control_plane_token_probes': [copy.deepcopy(token) for _ in range(7)],
+        'runner_restart': {'result': 'PASS', 'fresh_runner_identity': True,
+            'interrupted_job': interrupted, 'fresh_runner_job': fresh_runner,
+            'interrupted_native_run': {'status': 'completed', 'conclusion': 'failure', 'head_sha': '1' * 40}},
+        'permission_route_controls': {'cross_repository_read': 200, 'write_status': 201, 'write_refs': 201, 'settings': 200}}
+    evidence = {'environment-before.json': env, 'environment-after.json': copy.deepcopy(env),
+        'b04-suite.json': b04, 'b04-restart.json': restart, 'real-results.json': real,
+        'real-first.json': {'result': 'FAIL'}}
+    handoff = {'task_id': 'T-D04', 'stage': 'W3', 'branch': 'synthetic', 'base_commit': '1' * 40,
+        'source_commit': '2' * 40, 'pr_url': None, 'pr_mode': 'none', 'status': 'in_progress',
+        'artifacts': [], 'dependencies': [], 'readiness': {'implementation_ready': True,
+        'integration_ready': True, 'acceptance_ready': False}, 'checks': [], 'reviews': [],
+        'blockers': [], 'collaboration': [], 'next': []}
+    return evidence, hashes, handoff
+
+
+class EvidenceAuditTests(unittest.TestCase):
+    def setUp(self):
+        self.evidence, self.hashes, self.handoff = synthetic()
+        self.schema = audit.load(audit.ROOT / 'docs/planning/ai-prompts/handoff.schema.json')
+
+    def check(self, review=None):
+        return audit.inspect(self.evidence, self.hashes, handoff=self.handoff,
+                             schema=self.schema, review=review, now=NOW, local_test_log='\n'.join([
+            'test_native_token_aliases_stop_at_control_plane_binding',
+            'test_fork_and_manual_approval_do_not_grant_an_execution_binding',
+            'test_high_privilege_trigger_and_unreviewed_cache_artifact_action_image_are_refused', 'OK']))
+
+    def test_full_synthetic_coverage_never_invents_human_approval_or_token_denial(self):
+        result = self.check()
+        self.assertEqual(result['result'], 'PASS', result['errors'])
+        self.assertTrue(result['technical_ready'])
+        self.assertTrue(result['job_no_credential_boundary'])
+        self.assertFalse(result['native_token_least_privilege'])
+        self.assertFalse(result['acceptance_ready'])
+        self.assertEqual(result['human_review'], 'PENDING')
+        self.assertEqual(result['source_results']['real-first.json'], 'FAIL')
+
+    def test_only_explicit_non_author_human_record_can_complete_review(self):
+        review = {'kind': 'human', 'independent': True, 'decision': 'approved', 'reviewer': 'B reviewer',
+                  'source_commit': '2' * 40, 'record': 'synthetic-review-record'}
+        self.assertTrue(self.check(review)['acceptance_ready'])
+        for change in ({'kind': 'ai'}, {'reviewer': 'AI final_audit'}, {'decision': 'pending'},
+                       {'source_commit': '3' * 40}, {'independent': False}, {'record': None}):
+            with self.subTest(change=change):
+                self.assertFalse(self.check({**review, **change})['acceptance_ready'])
+
+    def test_missing_latest_report_stale_future_or_failed_report_cannot_pass(self):
+        original = copy.deepcopy(self.evidence)
+        for change in ('missing', 'FAIL', 'stale', 'future'):
+            self.evidence = copy.deepcopy(original)
+            if change == 'missing':
+                del self.evidence['real-results.json']
+            elif change == 'FAIL':
+                self.evidence['real-results.json']['result'] = 'FAIL'
+            else:
+                self.evidence['real-results.json']['finished_at_utc'] = (
+                    '2026-11-13T05:00:00Z' if change == 'stale' else '2026-11-16T05:00:00Z')
+            with self.subTest(change=change):
+                self.assertEqual(self.check()['result'], 'FAIL')
+
+    def test_source_and_policy_provenance_drift_cannot_pass(self):
+        original = copy.deepcopy(self.evidence)
+        for where in ('before', 'after', 'harness', 'observer', 'lock', 'collector'):
+            self.evidence = copy.deepcopy(original)
+            if where in {'before', 'after'}:
+                self.evidence[f'environment-{where}.json']['source_sha256']['b05-demo']['actions_rpc.py'] = 'b' * 64
+            elif where == 'collector':
+                self.evidence['environment-after.json']['collector_sha256'] = 'b' * 64
+            elif where == 'lock':
+                self.evidence['real-results.json']['tool_lock']['files'].pop('actions_rpc.py')
+            else:
+                self.evidence['real-results.json'][where + '_sha256'] = 'b' * 64
+            with self.subTest(where=where):
+                self.assertEqual(self.check()['result'], 'FAIL')
+
+    def test_incomplete_fork_network_child_cleanup_cancel_or_lock_coverage_cannot_pass(self):
+        mutations = {
+            'fork': lambda r: r['admission_negatives'].pop(),
+            'network': lambda r: r['observations'][0]['network'].pop(),
+            'child': lambda r: r['observations'][0].update(children_gone_after_cleanup=False),
+            'old_marker': lambda r: r['observations'][0].update(previous_child_marker=True),
+            'global_lock': lambda r: r['observations'][0].update(parallel_job='ALLOWED'),
+            'privileged': lambda r: r['observations'][0]['container']['host_config'].update(Privileged=True),
+            'actual_cgroup': lambda r: r['observations'][0]['cgroup'].update(**{'memory.max': 'max'}),
+            'cleanup': lambda r: r['cases'][5].update(new_job_while_paused='ALLOWED'),
+            'native_cancel': lambda r: r['cases'][4].update(native_cancel_linkage='FAIL'),
+            'native_green': lambda r: r['cases'][1]['native_run'].update(conclusion='success'),
+            'token_fake_denial': lambda r: r['control_plane_token_probes'][0].update(all_denied=True),
+        }
+        original = copy.deepcopy(self.evidence)
+        for name, mutate in mutations.items():
+            self.evidence = copy.deepcopy(original)
+            mutate(self.evidence['real-results.json'])
+            with self.subTest(change=name):
+                self.assertEqual(self.check()['result'], 'FAIL')
+
+    def test_handoff_schema_and_false_acceptance_claim_fail(self):
+        self.handoff['readiness']['acceptance_ready'] = True
+        self.assertEqual(self.check()['result'], 'FAIL')
+        self.handoff['readiness']['acceptance_ready'] = False
+        self.handoff['unexpected'] = 'field'
+        self.assertEqual(self.check()['result'], 'FAIL')
+
+    def test_runner_restart_missing_forged_identity_or_incomplete_cleanup_cannot_pass(self):
+        mutations = {
+            'missing': lambda r: r.pop('runner_restart'),
+            'failed': lambda r: r['runner_restart'].update(result='FAIL'),
+            'flag_false': lambda r: r['runner_restart'].update(fresh_runner_identity=False),
+            'same_id': lambda r: r['runner_restart']['fresh_runner_job']['runner_before_start'][0].update(id=801),
+            'same_name': lambda r: r['runner_restart']['fresh_runner_job']['runner_before_start'][0].update(name='synthetic-old-runner'),
+            'revocation': lambda r: r['runner_restart']['interrupted_job']['runner_credential_revocation'].update(result='NOT_RUN'),
+            'old_cleanup': lambda r: r['runner_restart']['interrupted_job']['cleanup'].update(residue=True),
+            'old_policy': lambda r: r['runner_restart']['interrupted_job'].update(policy_status='pass'),
+            'new_policy': lambda r: r['runner_restart']['fresh_runner_job'].update(policy_status='deny'),
+            'same_environment': lambda r: r['runner_restart']['fresh_runner_job'].update(environment_id=r['runner_restart']['interrupted_job']['environment_id']),
+            'native_green': lambda r: r['runner_restart']['interrupted_native_run'].update(conclusion='success'),
+        }
+        original = copy.deepcopy(self.evidence)
+        for name, mutate in mutations.items():
+            self.evidence = copy.deepcopy(original)
+            mutate(self.evidence['real-results.json'])
+            with self.subTest(change=name):
+                self.assertEqual(self.check()['result'], 'FAIL')
+
+    def test_known_runtime_defect_and_operation_failure_cannot_be_hidden_by_pass(self):
+        for change in ({'known_runtime_network_defect': True},
+                       {'operation_failures': [{'case': 'pull-request-success', 'result': 'FAIL'}]}):
+            real = self.evidence['real-results.json']
+            original = copy.deepcopy(real)
+            real.update(change, result='PASS')
+            with self.subTest(change=change):
+                result = self.check()
+                self.assertEqual(result['result'], 'FAIL')
+                self.assertFalse(result['technical_ready'])
+                self.assertFalse(result['acceptance_ready'])
+            self.evidence['real-results.json'] = original
+    def test_duplicate_keys_and_nonfinite_json_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'synthetic.json'
+            for raw in ('{"result":"FAIL","result":"PASS"}', '{"result":NaN}'):
+                path.write_text(raw)
+                with self.subTest(raw=raw), self.assertRaises(ValueError):
+                    audit.load(path)
+
+
+if __name__ == '__main__':
+    unittest.main()
