@@ -230,7 +230,8 @@ class Ledger:
         client=self.actor_client(grant_id,repo)
         try:
             obj=client.get('/repositories/'+str(repo))
-            require(type(obj) is dict and obj.get('id')==repo and obj.get('permissions',{}).get('pull') is True,'NOT_FOUND',404)
+            require(type(obj) is dict and obj.get('id')==repo and obj.get('permissions',{}).get('pull') is True
+                    and (not grant_id or obj.get('permissions',{}).get('push') is True),'NOT_FOUND',404)
             owner=segment(obj['owner']['login']); name=repository_segment(obj['name'])
             # Ref names and candidates come only from the operator-owned registry.
             branch=segment(cfg['branch'])

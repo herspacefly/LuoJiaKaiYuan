@@ -49,12 +49,16 @@ def create_app(config=None):
     @app.post(PREFIX+'/scan/tasks')
     def submit():
         user,_=identity();require(request.mimetype=='application/json','BAD_REQUEST',400);payload=strict_json(request.get_data())
+        require(type(payload) is dict,'BAD_REQUEST',400)
+        require_repository(payload.get('repository_id'),write=True)
         task,duplicate=ledger.submit(user,session['grant_id'],request.headers.get('Idempotency-Key'),payload)
         return jsonify(task_json(task)|{'duplicate':duplicate}),202
 
     @app.post(PREFIX+'/tasks/<task_id>/cancel')
     def cancel(task_id):
         user,_=identity();require(request.get_data() in (b'',b'{}'),'BAD_REQUEST',400)
+        task=db.session.get(Task,task_id);require(task is not None,'NOT_FOUND',404)
+        require_repository(task.repository_id,write=True)
         return jsonify(task_json(ledger.cancel(task_id,user,session['grant_id'])))
 
     @app.cli.command('init-c04-db')

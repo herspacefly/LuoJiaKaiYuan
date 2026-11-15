@@ -43,6 +43,8 @@ def exercise(app,reader,outsider,api,tokens,repo,head,folder,certs,hook_key,chec
         try:worker_post(anonymous,'/claim',{})
         except requests.exceptions.SSLError:rejected=True
         check('c04-mtls-no-cert-refused',rejected)
+        check('c04-read-only-cannot-submit',http(reader,'/scan/tasks','POST',data,headers).status_code==404)
+        api.call('PUT','/repos/c03-owner/c03-private/collaborators/c03-reader',{'permission':'write'},token=tokens['c03-owner'],expected=(204,))
         response=http(reader,'/scan/tasks','POST',data,headers);
         if response.status_code!=202:
             diagnostic={'status':response.status_code,'error':response.json().get('error',{}),'controller':app.extensions.get('c04_diagnostic')}
@@ -72,6 +74,10 @@ def exercise(app,reader,outsider,api,tokens,repo,head,folder,certs,hook_key,chec
             ledger.attach_completion(taskid,lease,report)
         wrong=copy.deepcopy(report);wrong['runtime']['job_id']='forged-job'
         check('c04-cross-job-result-denied',worker_post(worker,'/'+taskid+'/results',{'lease':lease,'report':wrong}).status_code==409)
+        api.call('PUT','/repos/c03-owner/c03-private/collaborators/c03-reader',{'permission':'read'},token=tokens['c03-owner'],expected=(204,))
+        check('c04-demoted-writer-cannot-cancel',http(reader,'/tasks/'+taskid+'/cancel','POST',{},headers).status_code==404)
+        check('c04-demoted-writer-cannot-publish',worker_post(worker,'/'+taskid+'/results',{'lease':lease,'report':report}).status_code==404)
+        api.call('PUT','/repos/c03-owner/c03-private/collaborators/c03-reader',{'permission':'write'},token=tokens['c03-owner'],expected=(204,))
         result=worker_post(worker,'/'+taskid+'/results',{'lease':lease,'report':report});check('c04-current-result-persisted',result.status_code==200)
         reportid=result.json()['report_id'];check('c04-duplicate-result-idempotent',worker_post(worker,'/'+taskid+'/results',{'lease':lease,'report':report}).json()['duplicate'])
         check('c04-report-current-acl',http(reader,'/security/reports/'+reportid).status_code==200)

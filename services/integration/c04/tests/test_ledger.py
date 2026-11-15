@@ -23,7 +23,7 @@ A='a'*40; B='b'*40; C='c'*40; D='d'*64; PEER='e'*64
 
 class Fixture(unittest.TestCase):
     def setUp(self):
-        self.tmp=tempfile.TemporaryDirectory();self.clock=1000;self.head=A;self.allow=True;self.online=True;self.actor=7
+        self.tmp=tempfile.TemporaryDirectory();self.clock=1000;self.head=A;self.allow=True;self.online=True;self.actor=7;self.write=True
         self.profile=dict(kind='secret',config_digest=D,tool_digest=D,rules_digest=D,workflow_digest=D,input_digest=D,full_intelligence_verified=False)
         self.registry={'instance_id':'gitea-test','repositories':{'11':{'branch':'main','approved_commits':[A,C]}},
                        'profiles':{'platform-default':self.profile},'hook':{'id':'hook-one','repository_id':11,'profile':'platform-default','kind':'secret'}}
@@ -51,7 +51,7 @@ class Fixture(unittest.TestCase):
         path=urlsplit(url).path;status=200
         if path=='/api/v1/user': data={'id':self.actor}
         elif path=='/api/v1/repositories/11':
-            status=200 if self.allow else 404;data={'id':11,'owner':{'login':'fixture'},'name':'repo','permissions':{'pull':True}}
+            status=200 if self.allow else 404;data={'id':11,'owner':{'login':'fixture'},'name':'repo','permissions':{'pull':True,'push':self.write}}
         elif path.endswith('/branches/main'): data={'commit':{'id':self.head}}
         elif '/git/commits/' in path: data={'sha':self.head,'commit':{'tree':{'sha':B}}}
         else: status=404;data={}
@@ -111,6 +111,26 @@ class LedgerTests(Fixture):
 
     def test_acl_before_idempotency_lookup(self):
         self.submit();self.allow=False;self.rejected('NOT_FOUND',self.submit)
+
+    def test_read_only_user_cannot_submit_http(self):
+        self.write=False
+        response=self.http('/scan/tasks','POST',self.payload(),{'Idempotency-Key':'fixture-key-123456'})
+        self.assertEqual(response.status_code,404)
+        self.assertEqual(db.session.query(Task).count(),0)
+
+    def test_read_only_owner_cannot_cancel_http(self):
+        task=self.submit();self.write=False
+        self.assertEqual(self.http('/tasks/'+task.id+'/cancel','POST',{}).status_code,404)
+        self.assertEqual(task.status,'queued')
+
+    def test_writer_demotion_before_claim(self):
+        task=self.submit();self.write=False
+        self.assertIsNone(self.ledger.claim(PEER))
+        self.assertEqual(task.status,'cancelled')
+
+    def test_writer_demotion_before_result(self):
+        task,lease,runtime=self.running();self.write=False
+        self.rejected('NOT_FOUND',self.ledger.result,PEER,task.id,lease,self.report(task,runtime))
 
     def test_unknown_commit(self):
         self.rejected('STATE_CONFLICT',self.submit,'fixture-key-123456',self.payload()|{'commit_sha':C})
