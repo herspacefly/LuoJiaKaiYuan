@@ -2,6 +2,8 @@
 
 2026-11-09：B02 的 [Gitea/PG/Caddy 受控核心平台](../../infra/platform/README.md)已在本机 Engine29.9.2 / Compose5.6.1 运行。HTTPS、数据库隔离、停止/重建持久化、原生登录/退出、本机 C/D 只读身份以及临时实例 SSH 鉴权均有真实证据。B02受控本机范围已通过实际回归与非作者AI技术复核，采用决定见[ADR-0003](../decisions/0003-b02-controlled-baseline.md)。主实例SSH/仓库写入口继续关闭；完整OCI发布者链、生产审核与跨机联调仍未通过，不扩大结论。
 
+2026-11-15：B05已完成单机固定受审样例Actions实测并合入PR #22；[操作手册](../../infra/runner/actions.md)提供锁定Runner/解析器、控制面准入、临时实例和结果消费步骤。真实样例发生于2026-11-14，现役文件与平台健康于2026-11-15只读复核；演练实例已销毁，原平台Actions仍关闭。D04/C04/C08接续仍须满足各自前置，不把本任务结项当成完整CI或可信门禁通过。
+
 ## 第一次加入
 
 1. 安装 [Git](https://git-scm.com/downloads/) 和 [VS Code](https://code.visualstudio.com/docs/setup/windows) 或熟悉的编辑器。WSL 用户在 WSL 窗口打开仓库，终端、Git 和文件指向同一 Linux 副本，参考 [Microsoft 文件系统建议](https://learn.microsoft.com/en-us/windows/wsl/filesystems)。读写文档不依赖 Docker。

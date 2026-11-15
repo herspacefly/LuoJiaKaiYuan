@@ -28,10 +28,40 @@
   "knowledge_faces": {
     "code": "verified-current",
     "runtime": "verified-current",
-    "docs": "pending sync after merge",
-    "rules": "verified-current; task exception recorded; AGENTS unchanged",
-    "memory": "out-of-scope; generated-read-only",
-    "workspace": "pending cleanup after integration proof"
+    "docs": "changed-and-verified",
+    "rules": "verified-current; root AGENTS authoritative; no duplicate overrides or global rule changes; task authorization overrides former merge restriction only here",
+    "memory": "out-of-scope; generated-read-only; no correction input written",
+    "workspace": "pending exact authorized cleanup after knowledge publication"
   },
-  "md_inventory_count": 165
+  "md_inventory_count": 165,
+  "merge": {
+    "result": "MERGED",
+    "pr": 22,
+    "method": "squash",
+    "expected_head": "00fe6745c791f31c92ab0efb10ee73ca178819d2",
+    "merge_commit": "2b974e89f6dcbdda5ac2888ef45d346ff9f01264",
+    "squash_tree_equals_task_head": true,
+    "authorization": "user-authorization.md"
+  },
+  "history_archive": {
+    "path": "task-history.bundle",
+    "sha256": "189804f602f5bc1f2eeacce361d84ba61f84908c62a588d679b46689a0a443e4",
+    "head": "00fe6745c791f31c92ab0efb10ee73ca178819d2",
+    "bundle_verify": "PASS",
+    "prerequisites_on_default": true
+  },
+  "publication_states": {
+    "implementation": "merged",
+    "restricted_demo": "live_verified_2026-11-14; unchanged runtime verified read-only 2026-11-15",
+    "knowledge": "changed-and-verified",
+    "cleanup": "pending-authorized-execution",
+    "production": "out-of-scope; no user upload or permanent Actions exposure"
+  },
+  "retained_boundaries": [
+    "full AC-CI and trusted luojia/ci are downstream D04/C08",
+    "scanner/AI NOT_RUN for B05 even though D08 implemented elsewhere",
+    "no human D signature or GitHub Approve fabricated",
+    "C03 active branch and historical MVP not cleanup targets"
+  ],
+  "cleanup_plan_sha256": "c1c23c693bb6b85c968bee2b26bfce0ac77f0bbf5af63fb35d85b9df7f80623a"
 }

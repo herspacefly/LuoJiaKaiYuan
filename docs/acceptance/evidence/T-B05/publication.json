@@ -7,14 +7,16 @@
   "initial_published_head": "eb84e6da7f725730cd1ee9056241fd171de42be1",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/22",
   "pr_mode": "review",
-  "pr_state": "open",
-  "merged": false,
+  "pr_state": "closed",
+  "merged": true,
   "author_login": "herspacefly",
   "implementation_ready": true,
   "integration_ready": true,
-  "acceptance_ready": false,
+  "acceptance_ready": true,
   "scope": "single-server reviewed harmless fixed samples",
-  "human_D_review": "PENDING",
+  "human_D_review": "NOT_RUN_OWNER_SCOPED_ACCEPTANCE",
   "trusted_luojia_ci": "NOT_ISSUED",
-  "note": "This publication record is committed after the initial push; latest record commit is the PR head. No self-approval or merge performed."
+  "note": "Merged under current task-specific user authorization; source branch is historical provenance. No human D or GitHub Approve fabricated.",
+  "merge_commit": "2b974e89f6dcbdda5ac2888ef45d346ff9f01264",
+  "merged_head": "00fe6745c791f31c92ab0efb10ee73ca178819d2"
 }

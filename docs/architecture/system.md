@@ -1,6 +1,6 @@
 # 系统架构与边界
 
-状态：**B02受控本机基线、B04共机固定无害执行基础及D08固定样例密钥扫描已实测；完整产品/用户写入/CI与其他扫描能力尚未验收**，见 [ADR-0003](../decisions/0003-b02-controlled-baseline.md)。Gitea 作为当前任务要求分析的底座；PostgreSQL、Docker Compose、FastAPI、反向代理及模型/扫描器实现见 [ADR-0001](../decisions/0001-platform-baseline.md)。下文 T-B01 保留历史设计输入，当前部署和验收边界以各任务交接为准；B04当前事实见[交接](../planning/ai-handoffs/T-B04/handoff.json)，D08见[扫描运行手册](../../infra/scanner/README.md)与[验收范围](../acceptance/evidence/T-D08/README.md)。
+状态：**B02受控本机基线、B04共机执行基础、B05固定样例Actions及D08固定样例密钥扫描已实测；完整产品/用户写入/完整AC-CI与其他扫描能力尚未验收**，见 [ADR-0003](../decisions/0003-b02-controlled-baseline.md)。Gitea 作为当前任务要求分析的底座；PostgreSQL、Docker Compose、FastAPI、反向代理及模型/扫描器实现见 [ADR-0001](../decisions/0001-platform-baseline.md)。下文 T-B01 保留历史设计输入，当前部署和验收边界以各任务交接为准；B04当前事实见[交接](../planning/ai-handoffs/T-B04/handoff.json)，D08见[扫描运行手册](../../infra/scanner/README.md)与[验收范围](../acceptance/evidence/T-D08/README.md)。
 
 安全要求按 [ADR-0002](../decisions/0002-code-security-baseline.md) 升级：接收前策略、三类基础扫描、可信合并门禁与最小处置属于 P0。详见 [24 项与分层安全图](../security/code-security-plan.md)。Gitea 正式扩展点能否覆盖全部写入口/最终 ref 及可信合并，须先实验；以下箭头不是可行性已验证的证据。
 
@@ -105,7 +105,7 @@ Gitea 的内置账号是建议身份起点，扩展服务通过 Gitea OAuth2 授
 ## 隔离与部署要求
 
 - 本轮按用户 2026-11-12 明确范围采用单服务器演示：平台和专用执行 Docker daemon 共机，仅执行固定受审无害输入；独立 socket、数据根、资源池和匿名工作区，job 断网、无宿主挂载/凭据并逐次销毁。运行与真实证据见 [B04 手册](../../infra/runner/README.md)；此范围不证明任意不可信代码安全。上图的独立节点/VM 属完整产品目标设计，不要求本轮再交第二后端或额外节点。
-- 本轮受信控制器只在作业外持有专用运行时权限；job 不挂平台或执行 daemon 的 socket。必要 Gitea 健康读取在控制器完成，job 不取得平台 Token；B05 源码/日志/结果链路另按受审路径实现。基础实现由 `T-B04` 实测并技术复核，完整 job/扫描回归仍归 `T-D04`/`T-D05`。
+- 本轮受信控制器只在作业外持有专用运行时权限；job 不挂平台或执行 daemon 的 socket。必要 Gitea 健康读取在控制器完成，job 不取得平台 Token。B05实际锁定官方Runner6.0.0，在FetchTask回复进入Runner前核对仓库、精确SHA和完整固定workflow，仅执行受审桥接命令；样例源码以摘要绑定B04镜像，job继续断网且无Token/宿主挂载。原生run/job/log与执行/清理报告见[B05手册](../../infra/runner/actions.md)和[证据](../acceptance/evidence/T-B05/README.md)。基础实现由 `T-B04` 实测并技术复核，完整 job/扫描回归仍归 `T-D04`/`T-D05`。
 - 平台对外仅公布代理 HTTPS 和明确的 Git SSH；数据库和内部服务只在受限网络。建议开发端口为代理 `8443`、Git SSH `2222`，最终端口以未来配置为准，当前无服务监听承诺。
 - 用户发布的 Pages/预览站点如后续启用，使用与平台不同的站点域名与 cookie 边界；当前不部署。
 - 持久化覆盖 Git、数据库、附件、LFS、包、配置和必要密钥；Runner 工作区不持久化为平台数据。备份须有一致性策略及隔离恢复记录，不能仅证明压缩包生成。

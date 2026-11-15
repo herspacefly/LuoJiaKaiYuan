@@ -45,7 +45,7 @@
 
 | ID / 复选 | 角色/估计 | 验收前置 | 文件/交付物 | 完成与验收条件 | 当前状态 |
 | --- | --- | --- | --- | --- | --- |
-| [ ] T-B05 Runner 与可信示例工作流（P0） | B / 1.5 | T-B04、T-B03 | infra/runner、平台对应 workflow | ACT-01/02/04/07/09，基础隔离通过后仅运行固定 SHA 受审样例；状态对应、限额/敏感配置隔离；完整 AC-CI 依赖 D04/C08 | Planned · [AI 提示词](ai-prompts/b.md#t-b05) |
+| [x] T-B05 Runner 与可信示例工作流（P0） | B / 1.5 | T-B04、T-B03 | infra/runner、平台对应 workflow | ACT-01/02/04/07/09，基础隔离通过后仅运行固定 SHA 受审样例；状态对应、限额/敏感配置隔离；完整 AC-CI 依赖 D04/C08 | Done：2026-11-15，PR #22专项授权合并；仅固定受审无害单机演示，204项本地、6项真实执行与2项真实拒绝，完整AC-CI另验 · [证据](../acceptance/evidence/T-B05/README.md) · [交接](ai-handoffs/T-B05/handoff.json) · [AI 提示词](ai-prompts/b.md#t-b05) |
 | [ ] T-D04 CI 权限/销毁回归（P0） | D / 1.5 | T-B05 | tests/integration、隔离证据 | SEC-12、ACT-02；AC-ISO，越界/超时/残留/外网限制验证 | Planned · [AI 提示词](ai-prompts/d.md#t-d04) |
 | [ ] T-C04 持久任务与安全事件（P0） | C / 2 | T-C03、T-C01 | integration 队列/验签/结果查询、tests/contract | API-02/06，AC-JOB/PLATFORM：幂等、重启、refs 对账、规则重扫、可信 worker/报告 ACL | Planned，安全基线必需 · [AI 提示词](ai-prompts/c.md#t-c04) |
 | [x] T-D08 推送密钥/历史扫描适配（P0） | D / 2 | T-D03、T-B04、T-C07 | scanner 受控 Gitleaks profile、测试/证据 | SEC-04/05，固定规则不信仓库 ignore；中间提交/跨 ref/全历史及超时失败；AC-PUSH/SCAN/ISO | Done：2026-11-14，仅固定无害单服务器演示；PR #21已合并，196项本地复验与74条真实执行符合预期，正式接收/合并门禁另验 · [证据](../acceptance/evidence/T-D08/README.md) · [交接](ai-handoffs/T-D08/handoff.json) · [AI 提示词](ai-prompts/d.md#t-d08) |

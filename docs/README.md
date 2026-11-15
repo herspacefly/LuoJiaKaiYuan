@@ -1,6 +1,6 @@
 # 文档索引
 
-阅读顺序：[项目入口](../README.md) → [项目规则](../AGENTS.md) → [开发指南](onboarding/development.md) → [分工](governance/team.md) → [任务](planning/backlog.md) → [验收](acceptance/criteria.md)。当前已有受控平台、固定执行基础及D08密钥扫描实现；部署与可运行入口见[项目当前事实](../README.md#范围与当前事实)，各能力状态以实际交接和证据为准。
+阅读顺序：[项目入口](../README.md) → [项目规则](../AGENTS.md) → [开发指南](onboarding/development.md) → [分工](governance/team.md) → [任务](planning/backlog.md) → [验收](acceptance/criteria.md)。当前已有受控平台、固定执行基础、B05固定样例Actions及D08密钥扫描实现；部署与可运行入口见[项目当前事实](../README.md#范围与当前事实)，各能力状态以实际交接和证据为准。
 
 负责人带读与任务布置：[成员带读与任务布置指南](governance/member-onboarding-guide.md)。 成员执行入口：[37 项 AI 提示词与附件](planning/ai-prompts/README.md)（按 A/B/C/D 和阶段组织），开工按[开发/联调/验收矩阵](planning/task-execution.md)，交接按[固定模板](planning/ai-prompts/handoff-template.md)。
 
@@ -24,6 +24,7 @@
 | [AI 开工入口](planning/ai-prompts/README.md) | 按角色选择一个阶段的完整消息 | A |
 | [交接模板](planning/ai-prompts/handoff-template.md)、[JSON Schema](planning/ai-prompts/handoff.schema.json) | PROGRESS/BLOCKED/handoff.json 字段和状态约束 | A 协调，各任务 AI 填写 |
 | [W1 已完成交接](planning/ai-handoffs/) | T-A01 直推默认分支；T-A02、T-A04、T-A10 的 PR #2–#4 已于 2026-11-01 合入；T-B01 的 PR #5 已于 2026-11-06 合入；T-C01 的 PR #6 已于 2026-11-07 合入，W1 文档交付经用户确认 Done；T-D01 的 PR #7 已于 2026-11-07 合入，用户确认 W1 Done（见其确认记录）。T-A03 W1候选文档已于2026-11-08获负责人接受并合入PR #9（318c3cc），见[A03结项与整理](acceptance/evidence/T-A03/closeout.md)。完成范围及后续未运行项以各交接和负责人确认记录为准，合并不等于平台、UI 或安全验收。 | 各任务所有者 |
+| [T-B05 Actions 与受审工作流](acceptance/evidence/T-B05/README.md) | 官方Runner、固定提交准入、原生日志/状态与每作业销毁；[操作手册](../infra/runner/actions.md)，完整AC-CI另验 | B供证，D/C接续 |
 | [T-A01 静态检查](acceptance/evidence/T-A01/2026-11-01-static-checks.md) | 可复跑命令、实际结果和未运行项 | A 供证，非作者复核 |
 | [T-B01 设计与静态证据](acceptance/evidence/T-B01/README.md) | 精确候选、平台/执行区预算、存储/隔离/恢复、Schema/示例、全入口实验设计及 Docker 只读复查 | B 供证，后续核心决策/真实实验另验 |
 | [T-D01 设计与静态证据](acceptance/evidence/T-D01/README.md) | 工具/规则/生态/情报、商业API数据范围、Schema/无害样例设计；[W1 评审确认](acceptance/evidence/T-D01/user-confirmation.md)，后续运行另验 | D供证，A/B/C收敛后续领域决定 |

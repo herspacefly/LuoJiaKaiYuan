@@ -1,10 +1,11 @@
 # T-B05 原生 Actions 受限演示证据
 
-源码提交 `78068bc6e74f6305e04330055302fc5534b83478`；公共基线 `9e0d0819e98bf2b8bce151d2a332c1178ab8870e`。只覆盖同服务器、固定受审无害仓库/提交/工作流。实现和真实检查已交付，[PR #22](https://github.com/herspacefly/LuoJiaKaiYuan/pull/22) 处于评审阶段，未自批自合。
+源码提交 `78068bc6e74f6305e04330055302fc5534b83478`；公共基线 `9e0d0819e98bf2b8bce151d2a332c1178ab8870e`。只覆盖同服务器、固定受审无害仓库/提交/工作流。实现和真实检查已交付，[PR #22](https://github.com/herspacefly/LuoJiaKaiYuan/pull/22) 已按[专项授权](user-authorization.md)合并并完成本轮受限范围接收；完整产品/生产/可信门禁未由此通过。
 
 - [真实原始结果](real-results.json)：Gitea 28.3.0、官方 Runner 6.0.0，6个独立容器环境、2项真实领取后/执行前拒绝，原生日志与精确 SHA 绑定。
 - [现场事后核对](server-after.json)与[源码/平台身份比较](provenance.json)：13个运行文件摘要匹配源码提交，专用容器/卷和临时 Gitea 容器均零，专用单元 active，原平台三个容器 ID 与 B04 原记录一致且 healthy。
 - [204 项本地单元/协议替身输出](unit-tests.txt)、[验证汇总](verification.json)、[非作者技术复核](review.md)、[失败与修复](incident.md)。历史 JSON 在 history/，第07轮 PASS 因源码早于最终故障收尾修复，只作对照。
+- [结项与清理凭证](closeout.json)、[精确清理计划](cleanup-plan.json)与[任务历史归档](task-history.bundle)保留集成/可恢复性证据；归档可用 `git bundle verify` 核对。
 - 操作、安装锁和接口见 [B05 手册](../../../../infra/runner/actions.md)；[三份交接](../../../planning/ai-handoffs/T-B05/handoff.json)给出依赖、就绪层级及后续对接。
 
 ## 真实状态链路
@@ -30,7 +31,7 @@
 
 每个 job 的敏感环境变量和禁止路径检查实际通过，容器无注册/管理/任务 Token、平台卷和宿主 socket。原生 Runner 的固定 host step 只调用受审桥接器，测试代码在 B04 容器内执行；没有允许仓库任意 host 命令。全库/生产/任意上传代码安全不属于本结论。
 
-secret/SAST/SCA/恶意包及模型均为 NOT_RUN；`trusted_luojia_ci=NOT_ISSUED`。本次未实现 C08 合并控制，不开放原平台 Actions/写入口；完整 AC-CI 及 D04/C08 后续复验尚未执行。本任务 PR 的 D 执行权限领域评审与获授权者合并仍待处理，不冒签人类或 GitHub Approve。
+secret/SAST/SCA/恶意包及模型均为 NOT_RUN；`trusted_luojia_ci=NOT_ISSUED`。本次未实现 C08 合并控制，不开放原平台 Actions/写入口；完整 AC-CI 及 D04/C08 后续复验尚未执行。本任务已依据真实非作者AI技术复核及负责人专项授权自行合并，人类D领域签署与GitHub Approve仍未执行，不补造批准。
 
 ## 本次实际命令
 
