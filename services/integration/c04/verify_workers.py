@@ -333,7 +333,10 @@ def run(report_path):
         if app:
             with app.app_context():db.session.remove();db.engine.dispose()
         shutil.rmtree(local)
-        result['temporary_files_removed']=not local.exists();save()
+        result['temporary_files_removed']=not local.exists()
+        if not result['original_containers_preserved'] or not result['temporary_files_removed'] or result['fixture_cleanup']['residue']:
+            result['result']='FAIL'
+        save()
     return result
 
 

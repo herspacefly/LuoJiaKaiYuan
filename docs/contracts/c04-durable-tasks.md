@@ -1,4 +1,4 @@
-# C04 持久任务协议 v1（待B/D领域评审）
+# C04 持久任务协议 v1（固定演示集成）
 
 C01为未冻结的W1提案；本实现使用版本c04-ledger-v1，时间采用服务端Unix秒以避免客户端延长租约。仅固定已审push ref/commit/profile；PR候选计算留给C08，不接受未证明的最终ref授权。复用C03用户及仓库ACL和C02有界TLS客户端。
 
@@ -17,6 +17,6 @@ C01为未冻结的W1提案；本实现使用版本c04-ledger-v1，时间采用�
 
 lease包含task_id/attempt/fence/lease_id/worker_id/expires_at六字段，等于服务端台账才有效。report仅接受binding/runtime/execution/cleanup/coverage/intelligence/verdict/input_digest/findings九字段，大小128KiB；不存原日志/秘密/源码片段，findings仅规则ID、路径摘要、fingerprint与severity。安全时间由服务端记录，情报不得来自未来。用户/内部/事件错误只给常量code，不回显上游原文或凭据。
 
-binding采用C01固定instance/repository/head/base/tree/policy形状，只有服务端Gitea返回的稳定repo/commit tree进入台账。plan的config/tool/rules/workflow/input摘要来自私有操作者配置。`attach_runtime`与`confirm_cleanup`只供受信控制器Python调用，不存在公开HTTP对应接口。B05 tb05-actions-report-v1的绑定、执行和清理分别匹配；D08 d08-secret-report-v1必须核对其原生规范JSON result_digest、固定binding/profile/snapshot摘要和时效，secret-only不能补造SAST/SCA/恶意包通过。
+binding采用C01固定instance/repository/head/base/tree/policy形状，只有服务端Gitea返回的稳定repo/commit tree进入台账。plan的config/tool/rules/workflow/input摘要来自私有操作者配置。`attach_runtime`与`confirm_cleanup`只供受信控制器Python调用，不存在公开HTTP对应接口。新增`c04_control_completions`为受信控制面封存当前lease与精确report摘要；worker自报执行/清理不能替代它，缺证明503、异体409。迁移使用init-c04-db的增表bootstrap，不改Gitea表，既有队列保留。B05通过独立from_b05适配，其tb05-actions-report-v1的绑定、执行和清理分别匹配；D08通过from_d08使用自己的RuntimeProof，旧组合入口已拒绝服务；D08 d08-secret-report-v1必须核对其原生规范JSON result_digest、固定binding/profile/snapshot摘要和时效，secret-only不能补造SAST/SCA/恶意包通过。
 
-所有对外结果gate_eligible=false。完整CI/扫描联调、未实现的D05及C08最终策略/引用提交不能由本服务HTTP成功推导。事件before/after仅提示；当前ref不同记stale，删除ref不扫描全零OID；定时reconcile按权威当前refs与profiles补漏/重扫。
+所有对外结果gate_eligible=false。固定CI/扫描真实联调范围见T-C04证据；D05完整情报及C08最终策略/引用提交不能由本服务HTTP成功推导。事件before/after仅提示；当前ref不同记stale，删除ref不扫描全零OID；定时reconcile按权威当前refs与profiles补漏/重扫。
