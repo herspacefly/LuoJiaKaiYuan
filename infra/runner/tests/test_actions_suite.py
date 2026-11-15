@@ -1,6 +1,7 @@
 """Queue gate regressions with synthetic native API replies; no services."""
 from pathlib import Path
 import json
+import os
 import re
 import subprocess
 import sys
@@ -147,6 +148,60 @@ class PullRequestPreparationTests(unittest.TestCase):
                          [('pull_request', 'opened'), ('pull_request_sync', 'synchronized')])
         self.assertTrue(all(r['trigger_event'] == 'pull_request' and r['head_sha'] == fixture.head
                             for r in fixture.runs))
+
+
+class FixedBuildContextTests(unittest.TestCase):
+    def test_fixed_context_modes_and_bytes_are_stable_under_private_operator_umask(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            contents = {'Dockerfile.actions-sample': b'FROM synthetic-fixed-base\n',
+                        'actions_samples.py': b'print("reviewed fixed harmless sample")\n'}
+            for name, value in contents.items():
+                (root / name).write_bytes(value)
+            (root / 'isolation-policy.json').write_text('{}\n')
+            base_ref = 'synthetic-fixed-base@sha256:' + '1' * 64
+            (root / 'base-image.lock.json').write_text(json.dumps({
+                'image': {'repository': 'synthetic-fixed-base', 'platform_digest': 'sha256:' + '1' * 64}}))
+            original_read = Path.read_text
+            records = []
+
+            def read_text(path, *args, **kwargs):
+                if str(path) == '/opt/luojia/b04-demo/infra/runner/controller.json':
+                    return json.dumps({'owner': 'synthetic-controller'})
+                if str(path) == '/opt/luojia/b04-demo/image-receipt.json':
+                    return json.dumps({'base_content_id': 'sha256:' + '2' * 64, 'base_image': base_ref})
+                return original_read(path, *args, **kwargs)
+
+            def command(argv, **kwargs):
+                args = argv[len(suite.PRIVATE):]
+                if args[0] == 'build':
+                    context = Path(args[-1])
+                    self.assertEqual(context.stat().st_mode & 0o777, 0o700)
+                    self.assertEqual({p.name for p in context.iterdir()}, set(contents))
+                    actual = {}
+                    for name, expected in contents.items():
+                        path = context / name
+                        self.assertEqual(path.stat().st_mode & 0o777, 0o644)
+                        self.assertEqual(path.read_bytes(), expected)
+                        actual[name] = (path.stat().st_mode & 0o777, path.read_bytes())
+                    records.append(actual)
+                    return ''
+                if args[:2] == ['image', 'inspect']:
+                    return json.dumps([{'Id': 'sha256:' + '3' * 64}])
+                raise AssertionError('unexpected synthetic Docker build command')
+
+            for mask in (0o022, 0o077):
+                local = root / ('private-' + str(mask))
+                local.mkdir(mode=0o700)
+                previous_mask = os.umask(mask)
+                try:
+                    with patch.object(suite, 'ROOT', root), patch.object(Path, 'read_text', read_text), \
+                         patch.object(suite.demo, 'command', command):
+                        suite.prepare_sample(local)
+                finally:
+                    os.umask(previous_mask)
+                self.assertEqual((local / 'controller.json').stat().st_mode & 0o777, 0o600)
+            self.assertEqual(records[0], records[1])
 
 
 class FixtureDocker:

@@ -3,12 +3,12 @@
   "decision": "approved",
   "non_author": true,
   "reviewer": "independent agent /root/review_finish",
-  "reviewed_at_utc": "2026-11-15T09:45:38.600991+00:00",
-  "head_at_review": "fb5f351f20109823d627b15f142295be0c7dce7a",
+  "reviewed_at_utc": "2026-11-15T14:28:53.744304+00:00",
+  "head_at_review": "222946ef69bf452a66945a7d2aa28743b4a30b91",
   "source_commit_note": "The current HEAD may precede uncommitted final lifecycle/guard bytes. This approval binds exact SHA256 below, not a claim that HEAD already contains every byte.",
   "source_sha256": {
     "docs/acceptance/evidence/T-A06/approved-fixtures-v1.json": "e2a31974e7316c55ab7391132f263e2757bdbbe7a3067a2decb87a7c795c219c",
-    "docs/acceptance/evidence/T-A06/approved-fixtures.json": "39e214a2c1ce3b74c491af2fb86057a6adaf3350134f8dd58057ed2e506f3774",
+    "docs/acceptance/evidence/T-A06/approved-fixtures.json": "7f0a926956785ff6800e3762b78c0ad343a9f7dcbd713df1da9b5851ea35b6c0",
     "docs/acceptance/evidence/T-A06/check_delivery.py": "d564376438b98392976d3cf85bbc1d947655e6e0b84a2970f98ff90c458a2cc5",
     "docs/acceptance/evidence/T-A06/ci_demo.py": "3a5f098b51f288a2cd1e5e99a2b0dbd5730d44d7d54642bf199d4e15e8bef1ab",
     "docs/acceptance/evidence/T-A06/collect_ci.py": "624fb7adb1fcf863db73474ac8a14889cfcbfaa392cc2100d370fb374df61b68",
@@ -24,7 +24,7 @@
     "infra/runner/actions_policy.py": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
     "infra/runner/actions_rpc.py": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
     "infra/runner/actions_samples.py": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
-    "infra/runner/actions_suite.py": "c05126ec82f88b3338ac4839f1019565880e3bcb8d11af9d8bc181c5f18485dd",
+    "infra/runner/actions_suite.py": "d07a544296b1fadc1ff802569d455136827367cab379cc0663aaef1f49adf0cb",
     "infra/runner/admission.py": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
     "infra/runner/controller-dependency.lock.json": "08e8eefabd52355ea373a5116bfafe59feff0e2201d5f44756452a6fd9907044",
     "infra/runner/fixtures/failure.yaml": "21a99ed552bae2b38ff30893102039e455fcf89f02b5a40cafe4b14d46d1545d",
@@ -35,7 +35,7 @@
     "infra/runner/lifecycle.py": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
     "infra/runner/manage.py": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
     "infra/runner/requirements-actions.lock": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95",
-    "infra/runner/tests/test_actions_suite.py": "d9bbb13f37cbaebc121e5b7ba8ff025ec791b2b684cac06d370912dfc32700cc",
+    "infra/runner/tests/test_actions_suite.py": "773f57636297b171f0688ec17a171266d22fce399259ea8694f381f4787c025d",
     "tests/integration/permissions/README.md": "c0ff1ff9d1bdc60aac82fb65f4e2925222e64f500569b4f31f0f8817ffe9fee2",
     "tests/integration/permissions/check_delivery.py": "225dfc5ac12400421459e73b025fd7e3fe613dc8f53334de19618be1ed43ccf1",
     "tests/integration/permissions/matrix.py": "b3d5828c69344c353fa9e542fa5e6c46ea3e64f4afcd319c2a31efd60a324deb",
@@ -61,7 +61,7 @@
     {
       "command": "python3 -m unittest discover -s infra/runner/tests -p 'test_*.py' -v",
       "result": "PASS",
-      "tests": 223,
+      "tests": 224,
       "exit_code": 0
     },
     {
@@ -78,7 +78,7 @@
       "command": "python3 docs/acceptance/evidence/T-A06/check_delivery.py",
       "result": "PASS",
       "exit_code": 0,
-      "scope": "Current incomplete evidence only; no final PASS index yet."
+      "scope": "Current incomplete evidence only; final real acceptance index remains pending."
     },
     {
       "command": "Independent offline D02 root-final validate_report and collection SHA checks",
@@ -99,7 +99,8 @@
     "Acceptance index requires exact SHA40 before Git, directly binds six legacy B03 input hashes, enforces UTC freshness for environment/cleanup, full actual-project cleanup coverage and complete required current source review coverage.",
     "Temporary trusted Gitea control plane now uses a dedicated double-labelled ingress bridge with Internal=false, default host_binding_ipv4=127.0.0.1, explicit127.0.0.1 port publication and exact runtime checks. Internal-network loopback suppression is documented from real diagnostics, not papered over as a pass; jobs still use the separate B04 daemon with network=none.",
     "Known container/network immutable IDs are queried in addition to exact names; true absence is idempotently clean, while rename/replacement or ownership drift refuses before deletion. Both rename-and-detach container and renamed-network regressions pass, resolving review-followup-known-id.json.",
-    "Actual duplicate PR runs are preserved as opened and synchronized events on the same native workflow/head. The fixture now synchronously drains positive30s preparation queues before PR creation; failed flush prevents PR creation. It never cancels an extra run or weakens uniqueness to obtain a pass. The current PR report verifier requires exact barrier metadata, including phase, head, positive timeout, blocking=true and fixed official CLI command."
+    "Actual duplicate PR runs are preserved as opened and synchronized events on the same native workflow/head. The fixture now synchronously drains positive30s preparation queues before PR creation; failed flush prevents PR creation. It never cancels an extra run or weakens uniqueness to obtain a pass. The current PR report verifier requires exact barrier metadata, including phase, head, positive timeout, blocking=true and fixed official CLI command.",
+    "Build context COPY metadata is explicitly0644 for only Dockerfile.actions-sample and actions_samples.py, independently verified under both022/077 umasks. Private context0700/controller0600 remain unchanged. The expected immutable image886 and strict image mismatch rejection are preserved; earlier source-C051 raw6+2 success with image0982 remains a rejected collection, not relabelled acceptance."
   ],
   "evidence_inspected": {
     "docs/acceptance/evidence/T-A06/runs/d02-root-final/collection.json": "19f18950ff7ee5c0d8fe9ff16ac25b246ddb542634d261a62e6f9a5059c1f0ef",
@@ -109,12 +110,13 @@
     "docs/acceptance/evidence/T-A06/keygen-toolchain.json": "18d1c58a0a5c3cb3fc1776832a752343792dbc3460f68127b1e7925994cde0d6",
     "docs/acceptance/evidence/T-A06/ci-internal-network-diagnostic.json": "366c37f9529b5a60dfdd172817ea82801ac8105465c4f1fdb88dc72f6a1c993a",
     "docs/acceptance/evidence/T-A06/ci-duplicate-event-diagnostic.json": "d5683f818a1c8151ff44d21e0e6ae94c24cb4baf6d8418f2637f29af5774cb43",
-    "docs/acceptance/evidence/T-A06/gitea-queue-command.json": "51419a4028a8bd814d3c40e0c7e3fcc7c67ea501188e0d90f4de1dc76aa02b05"
+    "docs/acceptance/evidence/T-A06/gitea-queue-command.json": "51419a4028a8bd814d3c40e0c7e3fcc7c67ea501188e0d90f4de1dc76aa02b05",
+    "docs/acceptance/evidence/T-A06/ci-image-mode-diagnostic.json": "d041ec43ff8707e3405f3743b11f25bf4a160157f65bdbb7341af1436edfa627"
   },
   "limits": [
     "This approval is limited to reviewed source and independently executed local unit/protocol tests. No server connection or independent real Gitea/Runner execution by this reviewer.",
     "D02 root-final report is an operator-run real 174-cell PASS with exact offline source/collection validation; the historical API500 root cause is not claimed fixed and all earlier failures remain retained.",
-    "Fresh operator execution of the final c051 source, all six CI scenarios/two admission negatives and final combined acceptance evidence remain required. Earlier BF17/internal-network and d083 duplicate-run reports remain history, not substitutes. No B/C/D human signoff, GitHubApprove, full AC-CI/GATE or production approval is asserted.",
+    "Fresh operator execution of final d07 source must produce all six CI scenarios/two admission negatives AND the exact locked image886/receipt validation together, followed by final combined acceptance evidence review. Earlier source-C051 raw success with mismatching image0982 remains rejected history. No B/C/D human signoff, GitHubApprove, full AC-CI/GATE or production approval is asserted.",
     "Unchanged components remain bound to prior reviewed locks; this review focused on changed implementation, controls, tests and acceptance logic."
   ],
   "resolved_followups": {

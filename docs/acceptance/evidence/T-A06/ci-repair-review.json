@@ -4,11 +4,11 @@
   "decision": "approved",
   "non_author": true,
   "reviewer": "independent agent /root/review_finish",
-  "reviewed_at_utc": "2026-11-15T09:45:38.600991+00:00",
-  "manifest_sha256": "39e214a2c1ce3b74c491af2fb86057a6adaf3350134f8dd58057ed2e506f3774",
+  "reviewed_at_utc": "2026-11-15T14:28:53.744304+00:00",
+  "manifest_sha256": "7f0a926956785ff6800e3762b78c0ad343a9f7dcbd713df1da9b5851ea35b6c0",
   "source_sha256": {
     "infra/runner/actions_demo.py": "4e00000c82bb2b86d72fd67f771d168a625f0e8565c2e466280da0fd35ed4b8c",
-    "infra/runner/actions_suite.py": "c05126ec82f88b3338ac4839f1019565880e3bcb8d11af9d8bc181c5f18485dd",
+    "infra/runner/actions_suite.py": "d07a544296b1fadc1ff802569d455136827367cab379cc0663aaef1f49adf0cb",
     "infra/runner/actions_policy.py": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
     "infra/runner/actions_rpc.py": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
     "infra/runner/actions_samples.py": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
@@ -38,7 +38,7 @@
     {
       "command": "python3 -m unittest discover -s infra/runner/tests -p 'test_*.py' -v",
       "result": "PASS",
-      "tests": 223,
+      "tests": 224,
       "exit_code": 0
     },
     {
@@ -47,5 +47,5 @@
       "exit_code": 0
     }
   ],
-  "scope": "Exact-byte non-author source review: pre-PR blocking positive30s official queue flush after head preparation and before POSTPR; flush failure cannot create PR; exact-candidate uniqueness/TaskGate/workflows unchanged. Includes dedicated trusted control-plane ingress bridge with default and explicit127.0.0.1 binding, immutable-ID plus exact-name cleanup and partial-create failure handling. B04 job network=none/token/socket/mount restrictions unchanged. No server connection or independent live CI run; not B/C/D human signoff, GitHubApprove, trusted merge or production acceptance."
+  "scope": "Exact-byte non-author source review: normalize only two reviewed non-secret build inputs to0644 in their private0700 context (controller0600 unchanged), preserve exact locked image886; positive30s blocking pre-PR event barrier; exact-candidate uniqueness/TaskGate/workflows unchanged; trusted temporary control-plane ingress bridge bound127.0.0.1; immutable-ID/name ownership and fail-closed partial-create cleanup. B04 jobs remain network=none with unchanged token/socket/mount restrictions. No server connection or independent live execution, human B/C/D signature, GitHubApprove, full trusted merge or production acceptance."
 }

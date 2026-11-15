@@ -267,7 +267,11 @@ def prepare_sample(local):
     # separate two-file context instead of widening that established allowlist.
     with tempfile.TemporaryDirectory(prefix='fixed-build-', dir=local) as folder:
         for name in ('Dockerfile.actions-sample', 'actions_samples.py'):
-            shutil.copyfile(ROOT / name, Path(folder) / name)
+            target = Path(folder) / name
+            shutil.copyfile(ROOT / name, target)
+            # Fixed non-secret source only: normalize COPY metadata independently of
+            # the operator's umask. The context directory remains private 0700.
+            target.chmod(0o644)
         demo.command(PRIVATE + ['build', '--network=none', '--pull=false', '--build-arg', 'BASE_IMAGE=' + base,
                                '--build-arg', 'POLICY_SHA256=' + policy_hash,
                                '--build-arg', 'SAMPLE_SHA256=' + source_hash,
