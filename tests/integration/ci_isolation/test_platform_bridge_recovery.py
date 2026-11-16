@@ -153,6 +153,59 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(kernel.commands[-1], ['ip', 'link', 'delete', 'dev', 'docker0', 'type', 'bridge'])
         self.assertEqual(kernel.state, self.before)
 
+    def predecessor_receipt(self):
+        recovery.save(self.path, self.receipt)
+        kernel = KernelDouble(self.before, self.receipt, self.after())
+        receipt = recovery.apply(self.path, kernel.observe, kernel.run)
+        receipt['source_sha256'] = recovery.RESTORED_PREDECESSOR
+        receipt['creation'] = recovery.seal_creation(receipt['creation']['snapshot'], receipt,
+            accepted_source=recovery.RESTORED_PREDECESSOR)
+        kernel.state['ipv6_routes'] = [{'dev': 'docker0', 'type': 'multicast', 'dst': 'ff00::/8',
+            'table': 'local', 'protocol': 'kernel', 'metric': 256, 'flags': ['linkdown'], 'pref': 'medium'}]
+        recovery.save(self.path, receipt)
+        return kernel, receipt
+
+    def test_exact_restored_predecessor_can_be_rolled_back_without_resigning_origin(self):
+        kernel, receipt = self.predecessor_receipt()
+        kernel.commands.clear()
+        result = recovery.rollback(self.path, kernel.observe, kernel.run)
+        self.assertEqual(result['source_sha256'], recovery.RESTORED_PREDECESSOR)
+        self.assertEqual(result['creation'], receipt['creation'])
+        self.assertEqual(result['rollback_operator_source_sha256'], recovery.SOURCE_SHA256)
+        self.assertEqual(result['rollback_result'], 'PASS')
+        self.assertEqual(kernel.commands, [['ip', 'link', 'delete', 'dev', 'docker0', 'type', 'bridge']])
+
+    def test_predecessor_partial_other_source_tamper_and_unknown_ipv6_never_deleted(self):
+        for mutation in ('partial', 'unknown-source', 'proof', 'alias', 'mac', 'route', 'flags'):
+            kernel, receipt = self.predecessor_receipt()
+            if mutation == 'partial':
+                receipt['stage'], receipt['result'] = 'marking_alias', 'FAIL'
+            elif mutation == 'unknown-source':
+                receipt['source_sha256'] = 'c' * 64
+            elif mutation == 'proof':
+                receipt['creation']['binding_sha256'] = 'c' * 64
+            elif mutation == 'alias':
+                kernel.state['links'][-1]['ifalias'] = None
+            elif mutation == 'mac':
+                kernel.state['links'][-1]['address'] = receipt['creation']['identity']['address']
+            elif mutation == 'route':
+                kernel.state['ipv6_routes'][0]['dst'] = '::/0'
+            else:
+                kernel.state['ipv6_routes'][0]['flags'] = ['onlink']
+            recovery.save(self.path, receipt)
+            kernel.commands.clear()
+            with self.subTest(mutation=mutation), self.assertRaises(RuntimeError):
+                recovery.rollback(self.path, kernel.observe, kernel.run)
+            self.assertEqual(kernel.commands, [])
+
+    def test_apply_cannot_consume_pinned_predecessor_plan(self):
+        receipt = {**self.receipt, 'source_sha256': recovery.RESTORED_PREDECESSOR}
+        recovery.save(self.path, receipt)
+        commands = []
+        with self.assertRaisesRegex(RuntimeError, 'source changed'):
+            recovery.apply(self.path, lambda: self.before, lambda argv: commands.append(argv))
+        self.assertEqual(commands, [])
+
     def test_rollback_foreign_identity_or_attached_port_refused(self):
         kernel = KernelDouble(self.before, self.receipt, self.after())
         recovery.apply(self.path, kernel.observe, kernel.run)

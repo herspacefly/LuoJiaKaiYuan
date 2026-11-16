@@ -28,6 +28,9 @@ NETWORK = '2fcb00061ae7369c990722e66e9fddfa970e75e32bd0c18fb898b13c89d93d3f'
 NAME = 'docker0'
 VERSION = 'd04-platform-bridge-recovery-v1'
 SOURCE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+# This exact reviewed predecessor created the live restored bridge before the
+# address-family/idle multicast observation fix. New apply never accepts it.
+RESTORED_PREDECESSOR = '2e8df2519ea73d44c313c0afb9a556fbf86d484a37f6664a9895db86b8681510'
 
 
 def require(condition, message):
@@ -250,7 +253,7 @@ def owned_link(snapshot, receipt, complete=True):
         # prefix, gateway or default route is allowed or erased from evidence.
         require(route.get('type') == 'multicast' and route.get('dst') == 'ff00::/8'
                 and route.get('table') == 'local' and route.get('protocol') == 'kernel'
-                and route.get('metric') == 256 and route.get('flags') == []
+                and route.get('metric') == 256 and route.get('flags') in ([], ['linkdown'])
                 and route.get('pref') == 'medium' and set(route) <= {
                     'type', 'dst', 'dev', 'table', 'protocol', 'metric', 'flags', 'pref'},
                 'unexpected restored IPv6 route')
@@ -287,9 +290,9 @@ def creation_identity(snapshot, receipt):
     return {key: link[key] for key in ('ifindex', 'address', 'mtu', 'kind', 'operstate', 'flags')}
 
 
-def seal_creation(snapshot, receipt):
+def seal_creation(snapshot, receipt, *, accepted_source=SOURCE_SHA256):
     require(receipt.get('create_acknowledged') is True, 'successful plain bridge create acknowledgement required')
-    require(receipt.get('source_sha256') == SOURCE_SHA256 and validate_missing(receipt['before']) == receipt['target'],
+    require(receipt.get('source_sha256') == accepted_source and validate_missing(receipt['before']) == receipt['target'],
             'creation proof plan/source binding invalid')
     require(type(receipt.get('alias')) is str and re.fullmatch(r'luojia:d04:restore:[0-9a-f]{32}', receipt['alias'])
             and type(receipt.get('mac')) is str and re.fullmatch(r'02:(?:[0-9a-f]{2}:){4}[0-9a-f]{2}', receipt['mac']),
@@ -302,10 +305,10 @@ def seal_creation(snapshot, receipt):
     return proof
 
 
-def partial_owned_link(snapshot, receipt):
+def partial_owned_link(snapshot, receipt, *, accepted_source=SOURCE_SHA256):
     """A creation proof is required even when alias/MAC assignment failed."""
     proof = receipt.get('creation')
-    require(type(proof) is dict and proof == seal_creation(proof['snapshot'], receipt),
+    require(type(proof) is dict and proof == seal_creation(proof['snapshot'], receipt, accepted_source=accepted_source),
             'trusted bridge creation proof missing or changed')
     initial = proof['identity']
     links = [link for link in snapshot['links'] if link.get('ifname') == NAME]
@@ -402,13 +405,27 @@ def apply(path, observe_fn=observe, run=command):
     return receipt
 
 
+def rollback_source(receipt):
+    source = receipt.get('source_sha256')
+    if source == SOURCE_SHA256:
+        return source
+    require(source == RESTORED_PREDECESSOR and receipt.get('stage') == 'restored'
+            and receipt.get('result') == 'PASS' and receipt.get('alias_verified') is True
+            and receipt.get('mac_verified') is True and type(receipt.get('link')) is dict,
+            'recovery source changed; only the pinned successfully restored predecessor may be rolled back')
+    return source
+
+
 def rollback(path, observe_fn=observe, run=command):
     private_path(path)
     receipt = json.loads(path.read_text())
     require(receipt['version'] == VERSION and receipt.get('creation'), 'owned bridge creation proof required')
-    require(receipt.get('source_sha256') == SOURCE_SHA256, 'recovery source changed since plan')
+    source = rollback_source(receipt)
     before = observe_fn()
-    partial_owned_link(before, receipt)
+    if source == RESTORED_PREDECESSOR:
+        owned_link(before, receipt)  # A legacy restored object must still be complete.
+    partial_owned_link(before, receipt, accepted_source=source)
+    receipt['rollback_operator_source_sha256'] = SOURCE_SHA256
     receipt['rollback_before'] = before
     receipt['stage'] = 'rolling_back'
     save(path, receipt)

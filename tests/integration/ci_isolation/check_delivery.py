@@ -9,6 +9,8 @@ are reported independently from the credential-free job boundary.
 import argparse
 from datetime import datetime, timezone
 import hashlib
+import ipaddress
+import math
 import json
 from pathlib import Path
 import re
@@ -86,6 +88,94 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
              label + ': all four denial classes required')
         need(all(x[key] is True for x in items), label + ': network condition failed')
 
+    def bridge_idle(idle, snapshot, interface, label):
+        need(type(idle) is dict and idle.get('result') == 'PASS'
+             and type(idle.get('timeout_seconds')) in {int, float} and idle['timeout_seconds'] == 5,
+             label + ': bounded successful idle receipt missing')
+        expected_network, expected_link = idle['expected_network'], idle['expected_link']
+        identifier = idle['network_id']
+        need(type(identifier) is str and re.fullmatch('[0-9a-f]{64}', identifier) is not None
+             and expected_network['Id'] == identifier and expected_network['Name'] == 'bridge'
+             and expected_network['Driver'] == 'bridge' and expected_network['Containers'] == {}
+             and [n for n in snapshot['networks'] if n.get('Id') == identifier] == [expected_network],
+             label + ': idle network/endpoints not bound to exact host network')
+        fields = ('ifindex', 'ifname', 'address', 'mtu', 'ifalias', 'master')
+        identity = {key: expected_link.get(key) for key in fields}
+        need(type(identity['ifindex']) is int and identity['ifindex'] > 0 and identity['ifname'] == interface
+             and type(identity['address']) is str and re.fullmatch(r'(?:[0-9a-f]{2}:){5}[0-9a-f]{2}', identity['address']) is not None
+             and type(identity['mtu']) is int and identity['mtu'] > 0 and identity['master'] is None
+             and [{key: item.get(key) for key in fields} for item in snapshot['links']
+                  if item.get('ifname') == interface] == [identity], label + ': idle interface identity/configuration drift')
+        config = expected_network['IPAM']['Config']
+        need(type(config) is list and len(config) == 1 and set(config[0]) == {'Subnet', 'Gateway'},
+             label + ': idle exact IPv4 IPAM missing')
+        subnet, gateway = ipaddress.ip_network(config[0]['Subnet']), ipaddress.ip_address(config[0]['Gateway'])
+        need(subnet.version == 4 and gateway in subnet, label + ': idle subnet/gateway invalid')
+        roles = {str(subnet): ('unicast', 'main', 'link'),
+                 str(subnet.network_address): ('broadcast', 'local', 'link'),
+                 str(gateway): ('local', 'local', 'host'),
+                 str(subnet.broadcast_address): ('broadcast', 'local', 'link')}
+        need(len(roles) == 4, label + ': idle route roles must be distinct')
+        elapsed = idle['elapsed_seconds']
+        need(type(elapsed) in {int, float} and math.isfinite(elapsed) and 0 <= elapsed <= 5,
+             label + ': idle wait timed out or malformed')
+        observations = idle['observations']
+        need(type(observations) is list and observations, label + ': idle observations missing')
+        previous = 0
+        for observed in observations:
+            seconds = observed['elapsed_seconds']
+            need(type(seconds) in {int, float} and math.isfinite(seconds) and previous <= seconds <= elapsed,
+                 label + ': idle observation time invalid or out of order')
+            previous = seconds
+            need(observed['network'] == [expected_network] and observed['ports'] == [],
+                 label + ': idle foreign endpoint/port or network drift')
+            links = observed['link']
+            need(type(links) is list and len(links) == 1, label + ': idle exact interface missing')
+            link = links[0]
+            flags = link['flags']
+            need({key: link.get(key) for key in fields} == identity and type(flags) is list and 'UP' in flags,
+                 label + ': idle interface identity/admin state changed')
+            ready = link.get('operstate') == 'DOWN' and 'LOWER_UP' not in flags
+            routes4, routes6 = observed['ipv4_routes'], observed['ipv6_routes']
+            raw4, raw6 = observed['ipv4_routes_all'], observed['ipv6_routes_all']
+            need(type(raw4) is list and type(raw6) is list
+                 and routes4 == [r for r in raw4 if r.get('dev') == interface]
+                 and routes6 == [r for r in raw6 if r.get('dev') == interface],
+                 label + ': idle raw route coverage/extraction differs')
+            need(not any(any(hop.get('dev') == interface or hop.get('oif') == identity['ifindex']
+                             for hop in row.get('multipath', []))
+                         or row.get('dev') != interface and row.get('oif') == identity['ifindex']
+                         for row in raw4 + raw6), label + ': idle hidden route reference')
+            need(type(routes4) is list and len(routes4) == 4 and {r['dst'] for r in routes4} == set(roles),
+                 label + ': idle IPv4 route coverage incomplete')
+            for route in routes4:
+                role = roles.get(route['dst'])
+                need(role is not None, label + ': idle unknown IPv4 route')
+                if role is None:
+                    continue
+                kind, table, scope = role
+                need(route.get('dev') == interface and route.get('type', 'unicast') == kind
+                     and route.get('table', 'main') == table and route.get('scope') == scope
+                     and route.get('protocol') == 'kernel' and route.get('prefsrc') == str(gateway)
+                     and route.get('flags') in ([], ['linkdown'])
+                     and set(route) <= {'type', 'dst', 'dev', 'table', 'protocol', 'scope', 'prefsrc', 'flags'},
+                     label + ': idle IPv4 route configuration drift')
+                if scope == 'link':
+                    ready = ready and route.get('flags') == ['linkdown']
+                else:
+                    need(route.get('flags') == [], label + ': idle local host route flags changed')
+            need(type(routes6) is list and len(routes6) <= 1, label + ': idle IPv6 route coverage changed')
+            for route in routes6:
+                need(route.get('dev') == interface and route.get('dst') == 'ff00::/8'
+                     and route.get('type') == 'multicast' and route.get('table') == 'local'
+                     and route.get('protocol') == 'kernel' and type(route.get('metric')) is int and route['metric'] == 256
+                     and route.get('pref') == 'medium' and route.get('flags') in ([], ['linkdown'])
+                     and set(route) <= {'type', 'dst', 'dev', 'table', 'protocol', 'metric', 'flags', 'pref'},
+                     label + ': idle unknown IPv6 route')
+                ready = ready and route.get('flags') == ['linkdown']
+            need(observed['idle'] is ready, label + ': idle claim contradicts observed carrier/routes')
+        need(observations[-1]['idle'] is True, label + ': final bridge observation is not idle')
+
     def host_network(receipt, label):
         need(receipt['unchanged'] is True and receipt['differences'] == [], label + ': host network changed/missing')
         before, after = receipt['before'], receipt['after']
@@ -103,6 +193,8 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
                  and control['residue'] is False and control['canary_listener_closed'] is True
                  and any(link['ifname'] == control['interface'] for link in snapshot['links']),
                  label + ': default bridge positive control failed/missing')
+            for position in ('idle_before', 'idle_after'):
+                bridge_idle(control[position], snapshot, control['interface'], label + '/' + phase + '/' + position)
 
     for filename in REQUIRED:
         need(filename in evidence, filename + ': NOT_RUN/missing evidence')

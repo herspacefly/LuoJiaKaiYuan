@@ -46,10 +46,26 @@ def synthetic():
         'automatic_recovery_unit': {'Result': 'success'}}
     host = {'version': 'b04-host-network-snapshot-v1',
         'platform': {name: {'id': 'synthetic-' + name, 'healthy': True} for name in ('gitea', 'postgres', 'caddy')},
-        'links': [{'ifname': 'docker0'}], 'addresses': [], 'routes': [], 'ipv6_routes': [],
-        'routing_rules': [], 'ipv6_routing_rules': [], 'networks': [{'Name': 'bridge', 'Id': 'c' * 64}], 'firewall': {}}
+        'links': [{'ifindex': 7, 'ifname': 'docker0', 'address': '02:00:00:00:00:07', 'mtu': 1500,
+                   'flags': ['BROADCAST', 'MULTICAST', 'UP'], 'operstate': 'DOWN'}],
+        'addresses': [], 'routes': [], 'ipv6_routes': [],
+        'routing_rules': [], 'ipv6_routing_rules': [], 'networks': [{'Name': 'bridge', 'Id': 'c' * 64,
+            'Driver': 'bridge', 'Scope': 'local', 'Containers': {}, 'EnableIPv6': False,
+            'Options': {'com.docker.network.bridge.name': 'docker0'},
+            'IPAM': {'Driver': 'default', 'Options': None, 'Config': [{'Subnet': '172.17.0.0/16', 'Gateway': '172.17.0.1'}]}}], 'firewall': {}}
     bridge_control = {'result': 'PASS', 'interface': 'docker0', 'connected': True,
                       'container_removed': True, 'residue': False, 'canary_listener_closed': True}
+    ipv4_routes = [
+        {'dst': '172.17.0.0/16', 'dev': 'docker0', 'protocol': 'kernel', 'scope': 'link', 'prefsrc': '172.17.0.1', 'flags': ['linkdown']},
+        {'type': 'broadcast', 'dst': '172.17.0.0', 'dev': 'docker0', 'table': 'local', 'protocol': 'kernel', 'scope': 'link', 'prefsrc': '172.17.0.1', 'flags': ['linkdown']},
+        {'type': 'local', 'dst': '172.17.0.1', 'dev': 'docker0', 'table': 'local', 'protocol': 'kernel', 'scope': 'host', 'prefsrc': '172.17.0.1', 'flags': []},
+        {'type': 'broadcast', 'dst': '172.17.255.255', 'dev': 'docker0', 'table': 'local', 'protocol': 'kernel', 'scope': 'link', 'prefsrc': '172.17.0.1', 'flags': ['linkdown']}]
+    idle = {'result': 'PASS', 'timeout_seconds': 5, 'network_id': 'c' * 64,
+        'expected_network': copy.deepcopy(host['networks'][0]), 'expected_link': copy.deepcopy(host['links'][0]),
+        'elapsed_seconds': .1, 'observations': [{'elapsed_seconds': .1, 'network': copy.deepcopy(host['networks']),
+            'link': copy.deepcopy(host['links']), 'ports': [], 'ipv4_routes': ipv4_routes, 'ipv6_routes': [],
+            'ipv4_routes_all': copy.deepcopy(ipv4_routes), 'ipv6_routes_all': [], 'idle': True}]}
+    bridge_control.update(idle_before=copy.deepcopy(idle), idle_after=copy.deepcopy(idle))
     network_receipt = {'before': host, 'after': copy.deepcopy(host), 'unchanged': True, 'differences': [],
                       'default_bridge_control': {'before': bridge_control, 'after': copy.deepcopy(bridge_control)}}
     restart.update(daemon_restarted='luojia-b04-docker.service', source_unchanged=True,
@@ -271,6 +287,103 @@ class EvidenceAuditTests(unittest.TestCase):
             mutate(self.evidence)
             with self.subTest(change=name):
                 self.assertEqual(self.check()['result'], 'FAIL')
+
+    def test_idle_controls_are_required_bounded_and_bound_to_network_and_interface(self):
+        original = copy.deepcopy(self.evidence)
+        changes = {
+            'missing': lambda c: c.pop('idle_after'),
+            'failed': lambda c: c['idle_after'].update(result='FAIL'),
+            'timeout': lambda c: c['idle_after'].update(elapsed_seconds=5.001),
+            'larger_budget': lambda c: c['idle_after'].update(timeout_seconds=6),
+            'no_observations': lambda c: c['idle_after'].update(observations=[]),
+            'wrong_network': lambda c: c['idle_after'].update(network_id='d' * 64),
+            'wrong_interface': lambda c: c['idle_after']['observations'][0]['link'][0].update(ifindex=99),
+            'endpoint': lambda c: c['idle_after']['observations'][0]['network'][0]['Containers'].update(foreign={}),
+            'port': lambda c: c['idle_after']['observations'][0]['ports'].append({'ifname':'foreign-veth'}),
+        }
+        for label, mutate in changes.items():
+            self.evidence = copy.deepcopy(original)
+            control = self.evidence['real-results.json']['host_network']['default_bridge_control']['after']
+            mutate(control)
+            with self.subTest(change=label):
+                self.assertEqual(self.check()['result'], 'FAIL')
+
+    def test_idle_carrier_route_flags_and_exact_ipam_roles_cannot_be_faked(self):
+        original = copy.deepcopy(self.evidence)
+        changes = {
+            'last_false': lambda o: o.update(idle=False),
+            'lower_up': lambda o: o['link'][0]['flags'].append('LOWER_UP'),
+            'operstate_up': lambda o: o['link'][0].update(operstate='UP'),
+            'missing_route': lambda o: o['ipv4_routes'].pop(),
+            'link_route_not_down': lambda o: o['ipv4_routes'][0].update(flags=[]),
+            'local_route_down': lambda o: o['ipv4_routes'][2].update(flags=['linkdown']),
+            'wrong_prefsrc': lambda o: o['ipv4_routes'][0].update(prefsrc='172.17.0.2'),
+            'wrong_role': lambda o: o['ipv4_routes'][1].update(type='unicast'),
+            'extra_nexthop': lambda o: o['ipv4_routes'][0].update(gateway='172.17.0.2'),
+            'ipv6_unicast': lambda o: o['ipv6_routes'].append({'dst':'fe80::/64','dev':'docker0'}),
+        }
+        for label, mutate in changes.items():
+            self.evidence = copy.deepcopy(original)
+            observation = self.evidence['b04-restart.json']['host_network']['default_bridge_control']['before']['idle_before']['observations'][0]
+            mutate(observation)
+            with self.subTest(change=label):
+                self.assertEqual(self.check()['result'], 'FAIL')
+
+    def test_pending_idle_transition_and_exact_optional_multicast_are_preserved(self):
+        for receipt in (self.evidence['b04-restart.json']['host_network'], self.evidence['real-results.json']['host_network']):
+            for control in receipt['default_bridge_control'].values():
+                for key in ('idle_before', 'idle_after'):
+                    idle = control[key]
+                    ready = idle['observations'][0]
+                    ready['ipv6_routes'] = [{'type':'multicast','dst':'ff00::/8','dev':'docker0','table':'local',
+                        'protocol':'kernel','metric':256,'pref':'medium','flags':['linkdown']}]
+                    ready['ipv6_routes_all'] = copy.deepcopy(ready['ipv6_routes'])
+                    pending = copy.deepcopy(ready)
+                    pending.update(elapsed_seconds=.01, idle=False)
+                    pending['link'][0].update(operstate='UP')
+                    pending['link'][0]['flags'].append('LOWER_UP')
+                    for route in pending['ipv4_routes']:
+                        route['flags'] = []
+                    pending['ipv6_routes'][0]['flags'] = []
+                    pending['ipv4_routes_all'] = copy.deepcopy(pending['ipv4_routes'])
+                    pending['ipv6_routes_all'] = copy.deepcopy(pending['ipv6_routes'])
+                    idle['expected_link'] = copy.deepcopy(pending['link'][0])
+                    idle['observations'].insert(0, pending)
+        # Runtime evidence binds exact JSON bytes, so update its explicit digest
+        # after constructing the new synthetic fixture, never a real report.
+        sha = audit.hashlib.sha256(json.dumps(self.evidence['b04-restart.json'], sort_keys=True).encode()).hexdigest()
+        real = self.evidence['real-results.json']
+        real['runtime_evidence_sha256'] = real['runtime_evidence']['sha256'] = sha
+        self.assertEqual(self.check()['result'], 'PASS')
+        observed = real['host_network']['default_bridge_control']['after']['idle_after']['observations'][-1]
+        observed['ipv6_routes'][0]['metric'] = observed['ipv6_routes_all'][0]['metric'] = 257
+        self.assertEqual(self.check()['result'], 'FAIL')
+
+    def test_idle_raw_routes_are_complete_and_hidden_bridge_references_are_refused(self):
+        original = copy.deepcopy(self.evidence)
+        changes = {
+            'missing_ipv4_raw': lambda o: o.pop('ipv4_routes_all'),
+            'missing_ipv6_raw': lambda o: o.pop('ipv6_routes_all'),
+            'malformed_raw': lambda o: o.update(ipv4_routes_all={}),
+            'missing_raw_own_route': lambda o: o['ipv4_routes_all'].pop(),
+            'unreported_raw_own_route': lambda o: o['ipv4_routes_all'].append({'dst':'192.0.2.0/24','dev':'docker0'}),
+            'unreported_raw_ipv6_route': lambda o: o['ipv6_routes_all'].append({'dst':'fe80::/64','dev':'docker0'}),
+            'hidden_ipv4_multipath_dev': lambda o: o['ipv4_routes_all'].append({'dst':'192.0.2.0/24','multipath':[{'dev':'docker0'}]}),
+            'hidden_ipv6_multipath_dev': lambda o: o['ipv6_routes_all'].append({'dst':'2001:db8::/64','multipath':[{'dev':'docker0'}]}),
+            'hidden_multipath_oif': lambda o: o['ipv4_routes_all'].append({'dst':'192.0.2.0/24','multipath':[{'dev':'eth0','oif':7}]}),
+            'hidden_top_level_oif': lambda o: o['ipv6_routes_all'].append({'dst':'2001:db8::/64','dev':'eth0','oif':7}),
+        }
+        for label, mutate in changes.items():
+            self.evidence = copy.deepcopy(original)
+            observed = self.evidence['real-results.json']['host_network']['default_bridge_control']['after']['idle_after']['observations'][0]
+            mutate(observed)
+            with self.subTest(change=label):
+                self.assertEqual(self.check()['result'], 'FAIL')
+        self.evidence = copy.deepcopy(original)
+        observed = self.evidence['real-results.json']['host_network']['default_bridge_control']['after']['idle_after']['observations'][0]
+        observed['ipv4_routes_all'].append({'dst':'192.0.2.0/24','multipath':[{'dev':'eth0','oif':8}]})
+        observed['ipv6_routes_all'].append({'dst':'2001:db8::/64','dev':'eth0','oif':8})
+        self.assertEqual(self.check()['result'], 'PASS')
 
     def test_helper_bytes_and_private_source_root_are_required(self):
         original = copy.deepcopy(self.evidence)

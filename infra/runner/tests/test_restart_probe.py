@@ -181,7 +181,7 @@ class SnapshotRun:
                 return json.dumps(self.networks)
         options = {('ip', '-j', 'link', 'show'): self.links,
                    ('ip', '-j', 'address', 'show'): self.addresses,
-                   ('ip', '-j', 'route', 'show', 'table', 'all'): self.routes,
+                   ('ip', '-j', '-4', 'route', 'show', 'table', 'all'): self.routes,
                    ('ip', '-j', '-6', 'route', 'show', 'table', 'all'): [],
                    ('ip', '-j', 'rule', 'show'): self.routing_rules,
                    ('ip', '-j', '-6', 'rule', 'show'): []}
@@ -238,6 +238,14 @@ class NetworkSnapshotTests(unittest.TestCase):
             after['platform']['gitea'] = change
             self.assertTrue(restart_probe.network_diff(before, after))
 
+    def test_ipv4_and_ipv6_routes_are_collected_in_explicit_separate_families(self):
+        runner = SnapshotRun()
+        self.snapshot(runner)
+        calls = [argv for argv, _ in runner.calls]
+        self.assertIn(['ip', '-j', '-4', 'route', 'show', 'table', 'all'], calls)
+        self.assertIn(['ip', '-j', '-6', 'route', 'show', 'table', 'all'], calls)
+        self.assertNotIn(['ip', '-j', 'route', 'show', 'table', 'all'], calls)
+
     def test_unavailable_exporter_is_explicit_and_installed_failure_is_not_empty_rules(self):
         runner = SnapshotRun()
         value = restart_probe.collect_network_snapshot(run=runner, which=lambda name, path: None,
@@ -256,16 +264,51 @@ class BridgeControlRun:
     def __init__(self):
         self.calls, self.owner, self.name = [], None, None
         self.present, self.fail_after_create, self.foreign, self.missing_link = False, False, False, False
+        self.removed, self.delay_polls, self.pending_polls, self.active_poll = False, 0, 0, False
+        self.never_idle, self.external_endpoint, self.external_port = False, False, False
+        self.identity_drift = None
+
+    def network(self):
+        return {'Id': 'a' * 64, 'Name': 'bridge', 'Driver': 'bridge', 'Options': {},
+            'IPAM': {'Config': [{'Subnet': '172.17.0.0/16', 'Gateway': '172.17.0.1'}]},
+            'Containers': {'foreign': {'Name': 'foreign'}} if self.removed and self.external_endpoint else {}}
+
+    def link(self):
+        value = {'ifindex': 3, 'ifname': 'docker0', 'address': '02:cb:ff:c7:2c:c9', 'mtu': 1500,
+            'flags': ['NO-CARRIER', 'BROADCAST', 'MULTICAST', 'UP'], 'operstate': 'DOWN'}
+        self.active_poll = self.removed and (self.never_idle or self.pending_polls > 0)
+        if self.active_poll:
+            value.update(flags=['BROADCAST', 'MULTICAST', 'UP', 'LOWER_UP'], operstate='UP')
+            self.pending_polls = max(0, self.pending_polls - 1)
+        if self.removed and self.identity_drift:
+            value.update(self.identity_drift)
+        return value
+
+    def routes(self, ipv6=False):
+        flags = [] if self.active_poll else ['linkdown']
+        if ipv6:
+            return [{'dev': 'docker0', 'type': 'multicast', 'dst': 'ff00::/8', 'table': 'local',
+                'protocol': 'kernel', 'metric': 256, 'flags': flags, 'pref': 'medium'}]
+        return [{'dev': 'docker0', 'dst': destination, 'protocol': 'kernel', 'prefsrc': '172.17.0.1',
+                 'flags': [] if properties['scope'] == 'host' else flags, **properties}
+                for destination, properties in [('172.17.0.0/16', {'scope': 'link'}),
+                    ('172.17.0.0', {'scope': 'link', 'type': 'broadcast', 'table': 'local'}),
+                    ('172.17.0.1', {'scope': 'host', 'type': 'local', 'table': 'local'}),
+                    ('172.17.255.255', {'scope': 'link', 'type': 'broadcast', 'table': 'local'})]]
 
     def __call__(self, argv, timeout):
         self.calls.append(argv)
         if argv[:3] == ['ip', '-j', 'link']:
-            return json.dumps([] if self.missing_link else [{'ifname': 'docker0'}])
+            if 'master' in argv:
+                return json.dumps([{'ifname': 'foreign-port'}] if self.removed and self.external_port else [])
+            return json.dumps([] if self.missing_link else [self.link()])
+        if argv in (['ip', '-j', '-4', 'route', 'show', 'table', 'all'], ['ip', '-j', '-6', 'route', 'show', 'table', 'all']):
+            return json.dumps(self.routes(ipv6='-6' in argv))
         if argv[:3] != ['docker', '--host', 'unix:///var/run/docker.sock']:
             raise AssertionError('unexpected control command')
         command = argv[3:]
         if command == ['network', 'inspect', 'bridge']:
-            return json.dumps([{'Name': 'bridge', 'Driver': 'bridge', 'Options': {}}])
+            return json.dumps([self.network()])
         if command[:2] == ['image', 'inspect']:
             return 'sha256:' + 'a' * 64
         if command[0] == 'create':
@@ -284,6 +327,8 @@ class BridgeControlRun:
                 'org.luojia.task': 'FOREIGN' if self.foreign else 'T-B04', 'org.luojia.network-control': self.owner}}}])
         if command[:2] == ['rm', '-f']:
             self.present = False
+            self.removed = True
+            self.pending_polls = self.delay_polls
             return 'c' * 64
         raise AssertionError('unexpected platform control: ' + repr(command))
 
@@ -325,6 +370,84 @@ class DefaultBridgeControlTests(unittest.TestCase):
             restart_probe.verify_default_bridge_control(run=runner, canary=self.canary)
         self.assertFalse(any(a[3:4] == ['create'] for a in runner.calls))
 
+    def test_kernel_carrier_and_route_flags_settle_without_a_second_control_job(self):
+        runner, clock = BridgeControlRun(), Clock()
+        runner.delay_polls = 12
+        result = restart_probe.verify_default_bridge_control(run=runner, canary=self.canary,
+                                                             clock=clock, sleeper=clock.sleep)
+        settled = result['idle_after']
+        self.assertEqual(settled['result'], 'PASS')
+        self.assertGreaterEqual(settled['elapsed_seconds'], 1)
+        self.assertLessEqual(settled['elapsed_seconds'], 5)
+        self.assertFalse(settled['observations'][0]['idle'])
+        self.assertIn('LOWER_UP', settled['observations'][0]['link'][0]['flags'])
+        self.assertTrue(settled['observations'][-1]['idle'])
+        self.assertEqual(settled['observations'][-1]['link'][0]['operstate'], 'DOWN')
+        self.assertNotIn('LOWER_UP', settled['observations'][-1]['link'][0]['flags'])
+        for route in settled['observations'][-1]['ipv4_routes']:
+            self.assertEqual(route['flags'], [] if route['scope'] == 'host' else ['linkdown'])
+        self.assertEqual(settled['observations'][-1]['ipv6_routes'][0]['flags'], ['linkdown'])
+        self.assertEqual(sum(a[3:4] == ['create'] for a in runner.calls), 1)
+        self.assertEqual(sum(a[3:5] == ['start', '--attach'] for a in runner.calls), 1)
+        self.assertFalse(runner.present)
+
+    def test_idle_timeout_retains_actual_pending_state_and_never_retries_job(self):
+        runner, clock = BridgeControlRun(), Clock()
+        runner.never_idle = True
+        with self.assertRaisesRegex(restart_probe.DefaultBridgeIdleFailed, 'timed out') as caught:
+            restart_probe.verify_default_bridge_control(run=runner, canary=self.canary,
+                                                       clock=clock, sleeper=clock.sleep)
+        self.assertLessEqual(clock.now, 5)
+        self.assertEqual(caught.exception.evidence['result'], 'FAIL')
+        self.assertTrue(caught.exception.evidence['observations'])
+        self.assertIn('LOWER_UP', caught.exception.evidence['observations'][-1]['link'][0]['flags'])
+        self.assertFalse(caught.exception.evidence['observations'][-1]['idle'])
+        self.assertEqual(sum(a[3:4] == ['create'] for a in runner.calls), 1)
+        self.assertFalse(runner.present)
+
+    def test_settle_refuses_foreign_endpoint_port_or_interface_identity_immediately(self):
+        for change in ({'external_endpoint': True}, {'external_port': True},
+                       {'identity_drift': {'ifindex': 99}}, {'identity_drift': {'address': '02:99:99:99:99:99'}},
+                       {'identity_drift': {'mtu': 9000}}):
+            runner, clock = BridgeControlRun(), Clock()
+            for name, value in change.items():
+                setattr(runner, name, value)
+            with self.subTest(change=change), self.assertRaises(restart_probe.DefaultBridgeIdleFailed):
+                restart_probe.verify_default_bridge_control(run=runner, canary=self.canary,
+                                                           clock=clock, sleeper=clock.sleep)
+            self.assertEqual(clock.now, 0)
+            self.assertFalse(runner.present)
+            self.assertFalse(any(a[0] == 'ip' and ('set' in a or 'delete' in a or 'add' in a) for a in runner.calls))
+
+    def test_foreign_endpoint_precondition_stops_before_any_control_create(self):
+        runner = BridgeControlRun()
+        original = runner.network
+        runner.network = lambda: {**original(), 'Containers': {'foreign': {'Name': 'foreign'}}}
+        with self.assertRaises(restart_probe.DefaultBridgeIdleFailed):
+            restart_probe.verify_default_bridge_control(run=runner, canary=self.canary)
+        self.assertFalse(any(a[3:4] == ['create'] for a in runner.calls))
+
+    def test_settle_rejects_ipv4_and_ipv6_hidden_multipath_or_oif_references(self):
+        for family in ('-4', '-6'):
+            for hidden in ({'multipath': [{'dev': 'docker0'}]}, {'multipath': [{'oif': 3}]}, {'oif': 3}):
+                runner, clock = BridgeControlRun(), Clock()
+                original = runner.routes
+                def routes(ipv6=False):
+                    value = original(ipv6)
+                    if runner.removed and ipv6 == (family == '-6'):
+                        value.append({'dst': '2001:db8::/64' if ipv6 else '192.0.2.0/24', **hidden})
+                    return value
+                runner.routes = routes
+                with self.subTest(family=family, reference=hidden), \
+                        self.assertRaisesRegex(restart_probe.DefaultBridgeIdleFailed, 'hidden route reference') as caught:
+                    restart_probe.verify_default_bridge_control(run=runner, canary=self.canary,
+                                                               clock=clock, sleeper=clock.sleep)
+                key = 'ipv6_routes_all' if family == '-6' else 'ipv4_routes_all'
+                self.assertEqual(caught.exception.evidence['observations'][-1][key][-1],
+                                 {'dst': '2001:db8::/64' if family == '-6' else '192.0.2.0/24', **hidden})
+                self.assertEqual(clock.now, 0)
+                self.assertFalse(runner.present)
+
 
 class RestartReportTests(unittest.TestCase):
     def test_network_change_writes_failed_evidence_with_original_diff(self):
@@ -343,6 +466,21 @@ class RestartReportTests(unittest.TestCase):
             self.assertEqual(value['host_network']['after'], after)
             self.assertEqual(value['host_network']['differences'], difference)
             self.assertNotIn('remaining_owned_containers', value)  # Never invent cleanup evidence on a failure.
+
+    def test_idle_timeout_writes_failed_report_with_unmodified_settle_observations(self):
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / 'idle-failure.json'
+            evidence = {'timeout_seconds': 5, 'observations': [{'idle': False,
+                'link': [{'flags': ['UP', 'LOWER_UP'], 'operstate': 'UP'}]}]}
+            error = restart_probe.DefaultBridgeIdleFailed('default bridge idle wait timed out', evidence)
+            with mock.patch.object(restart_probe, 'exercise', side_effect=error), \
+                    mock.patch.object(sys, 'argv', ['restart_probe.py', '--report', str(report)]), \
+                    mock.patch('builtins.print'):
+                self.assertEqual(restart_probe.main(), 1)
+            value = json.loads(report.read_text())
+            self.assertIs(value['ok'], False)
+            self.assertEqual(value['error'], 'default_bridge_idle_failed')
+            self.assertEqual(value['default_bridge_idle']['observations'], evidence['observations'])
 
 
 if __name__ == '__main__':
