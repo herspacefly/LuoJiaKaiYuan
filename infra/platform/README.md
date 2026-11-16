@@ -4,6 +4,8 @@
 
 T-B03 另提供[一次性核心协作验收 profile](collaboration.md)：在随机项目、随机回环端口和一次性账号/仓库中验证五类角色、HTTPS/SSH clone/push、分支/tag、Issue/PR/组织、保护分支、Squash 与服务端 SSH 签名，结束后删除本次容器、网络、卷和凭据工作区。它不修改上面的 B02 主实例，也不开放主实例写入口；可信状态来源、候选绑定、最终 ref 和所有写入口的统一接收门禁仍留给 T-C08/T-C07/T-B08。
 
+T-B08 另提供[固定无害接收保护演示](receive-protection.md)：全局双 hook、D08 扫描绑定及默认拒绝的 Caddy 入口。未覆盖的新库初始化、fork、模板、tag/Release 等写入保持关闭；原 B02 主实例仍为维护状态。实测与评审见 [B08 证据](../../docs/acceptance/evidence/T-B08/README.md)。
+
 ## 文件与工具
 
 | 文件 | 用途 |
@@ -20,7 +22,9 @@ T-B03 另提供[一次性核心协作验收 profile](collaboration.md)：在随�
 | [collaboration-policy.json](collaboration-policy.json) / [verify_collaboration.py](verify_collaboration.py) | T-B03 五角色、仓库协作、保护分支、Squash 签名的策略与一次性真实探针 |
 | [collaboration.md](collaboration.md) | T-B03 设置、运行、证据和安全边界 |
 | [collect_supply_chain.py](collect_supply_chain.py) / [verify_caddy_release.py](verify_caddy_release.py) | 只读收集依赖/许可/SBOM 与验证 Caddy 发布归档签名；不执行仓库代码 |
-| `test_*.py` | 101 项单元/协议替身测试，不联系服务或启动容器 |
+| `test_*.py` | 平台单元/协议替身测试，当前 135 项；不联系服务或启动容器 |
+| [b08.Caddyfile](b08.Caddyfile) / [b08_hooks.py](b08_hooks.py) / [b08_admission.py](b08_admission.py) | B08 固定演示入口、完整 hook 调用链核验及整批扫描准入 |
+| [verify_b08_receive.py](verify_b08_receive.py) / [receive-protection.md](receive-protection.md) | B08 独立临时实例的真实正反例、维护恢复与操作边界 |
 | [check_proxy.py](check_proxy.py) / [tools.lock.json](tools.lock.json) | 锁定原生 Caddy、Cosign、Go 元数据与静态 Compose 工具；真实 Caddy/TLS 使用合成上游，均独立于 Docker Engine |
 
 脚本只依赖 Python 标准库，无需 `pip install`。真实部署要求 Python 3.12、Linux/amd64 Docker Engine 和 Compose 插件。候选补丁推荐仍为 Engine 29.9.3 / Compose 5.7.0；用户明确要求使用现有 29.9.2，本轮已验证 Engine 29.9.2 / API 1.56 / Compose 5.6.1 的受控维护部署。`pull/up` 接受稳定 Engine ≥29.9.2，并检查 Linux/amd64、API ≥1.44、CPU/内存/PID 限制、seccomp 和 Swarm 未启用；拒绝缺能力、未知/预发布版本和旧版本。版本适用性及授权边界见[复核](../../docs/acceptance/evidence/T-B02/docker-version-assessment.md)，不扩大为生产、用户构建或 CI 的安全认可；本任务没有升级 Desktop 或安装第二套 Engine。
@@ -35,7 +39,7 @@ T-B03 另提供[一次性核心协作验收 profile](collaboration.md)：在随�
 
 启动使用 [锁文件](images.lock.json)的 `linux/amd64` digest。[本次查询](../../docs/acceptance/evidence/T-B02/images.json)仅证明官方 tag/index/amd64 描述符匹配，不能证明签名可信、SBOM/完整依赖许可已审或无漏洞；本机三组件采用范围见 ADR-0003，其他组件与生产采用未冻结。配置依据：[Gitea rootless](https://docs.gitea.com/installation/install-with-docker-rootless/)、[Gitea 配置](https://docs.gitea.com/administration/config-cheat-sheet/)、[PostgreSQL 官方镜像](https://hub.docker.com/_/postgres)、[Caddy 匹配规则](https://caddyserver.com/docs/caddyfile/matchers)。
 
-Compose 限制 Gitea 2 CPU/2 GiB、PG 1 CPU/1 GiB、Caddy 0.5 CPU/256 MiB，另有限进程数、临时目录和日志轮转；这是维护测试配置，未压测。完整平台预算仍为 [B01 的 4 vCPU/8 GiB/160 GiB](../../docs/architecture/system.md)，执行节点另算。本目录不部署 Runner、扫描或集成服务，不证明磁盘硬配额和独立执行隔离。启动前核实 Docker 数据盘真实余量及端口归属。
+Compose 限制 Gitea 2 CPU/2 GiB、PG 1 CPU/1 GiB、Caddy 0.5 CPU/256 MiB，另有限进程数、临时目录和日志轮转；这是维护测试配置，未压测。完整平台预算仍为 [B01 的 4 vCPU/8 GiB/160 GiB](../../docs/architecture/system.md)，执行节点另算。B02 Compose 不部署 Runner、扫描或集成服务；B08 独立演示由可信控制器消费现有 D08 扫描，不证明磁盘硬配额和独立执行隔离。启动前核实 Docker 数据盘真实余量及端口归属。
 
 唯一发布地址为 `127.0.0.1:8443`，外部 URL 固定 `https://localhost:8443/`。Gitea `3000`、PG `5432` 不发布宿主端口；`edge`/`data` 均为内部网络，代理不接 `data`。只有代理加入非内部 `ingress` bridge，以支持回环端口发布；Gitea/PG 不加入该网。代理因此具备普通 bridge 的出口能力，本配置未提供独立出站防火墙，不能宣称代理出站已强制封锁。实际网络归属和唯一发布端口已核对，见[部署清单](../../docs/acceptance/evidence/T-B02/deployment.json)。SSH `2222` 未发布，Gitea SSH 服务停用。没有宿主 Docker socket、特权容器或管理 Token 便利通道。
 

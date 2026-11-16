@@ -1,0 +1,9 @@
+{
+  "version": "tb08-fixture-evidence-v1",
+  "object_format": "sha1",
+  "object_count": 22,
+  "fixture_pack_sha256": "6a26fe354e46ab3a5fdfbed5c2637954de7bf72e8d51f1c7ae7111046e966807",
+  "d08_source_commit": "18051ca5d9d92ff7c1575f6db294951c025167d7",
+  "d08_manifest_sha256": "cc3cf9225372b95d878a8cab8b0e6c3b7c61595d49ff844089ab87ce80cd0873",
+  "content": "fixed reviewed harmless Git objects; no credentials"
+}

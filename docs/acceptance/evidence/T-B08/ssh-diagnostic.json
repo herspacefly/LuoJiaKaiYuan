@@ -1,0 +1,28 @@
+{
+  "source_commit": "c085517",
+  "server_report": "/opt/luojia/tb08-c085517/real-results.json",
+  "cleanup": "PASS",
+  "failure": "Refused:POSITIVE_PUSH_FAILED:b08-ssh-clean",
+  "http_observation": {
+    "exit_code": 0,
+    "stderr_sha256": "c833ccac262ffef32b673eb7a663a3a119d659e0a456157aca5e06554cd56c6c",
+    "stdout_sha256": "59248decbed40653e76faea02d99efc9f2db106ffa853a3725ba391265a4029f"
+  },
+  "ssh_observation": {
+    "exit_code": 128,
+    "stderr_sha256": "1ab1393623218fdf93cdb5ec65eff65752e89fc4626f07513acef5c045893882",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "safe_error_flags": {
+      "ssh_missing": true,
+      "permission_denied": false,
+      "host_key": false,
+      "connection_refused": false,
+      "gitea_auth": false,
+      "b08_rejected": false,
+      "hook_declined": false,
+      "remote_rejected": false,
+      "repository_missing": false
+    }
+  },
+  "method_change": "Use host ssh through nsenter --net into the disposable network namespace; do not install packages, add a network, or publish a port."
+}

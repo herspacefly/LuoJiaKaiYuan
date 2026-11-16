@@ -1,0 +1,81 @@
+{
+  "version": "tb08-verification-v2",
+  "task_id": "T-B08",
+  "branch": "codex/T-B08-qwqwq397-global-receive-protection",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/28",
+  "tested_source_commit": "2cda69817766854bab9f104ab03b074feaebe8ce",
+  "scope": "single-server-reviewed-fixed-harmless-demo",
+  "production_authorization": false,
+  "checks": [
+    {
+      "kind": "platform_tests",
+      "count": 135,
+      "result": "PASS"
+    },
+    {
+      "kind": "scanner_controller_tests",
+      "count": 33,
+      "result": "PASS"
+    },
+    {
+      "kind": "scanner_service_tests",
+      "count": 42,
+      "result": "PASS"
+    },
+    {
+      "kind": "real_integration",
+      "result": "PASS",
+      "cleanup": "PASS",
+      "passing_decisions": 80,
+      "observations": 4,
+      "evidence": "review-real-results.json"
+    },
+    {
+      "kind": "source_binding",
+      "result": "PASS",
+      "details": "all six runtime source files equal current checkout and tested_source_commit",
+      "files_sha256": {
+        "b08.Caddyfile": "5ef33935a15f38f766571df1008d0fd30225c955f11f3e48ee3801b80668bbab",
+        "b08_admission.py": "daad101d65e9ddfce6bd227e0de3f2be51d40149701f8287e8048ad69569d51e",
+        "b08_hook.sh": "36763b58f844a3e5c0338bf14c445dfcc2184bd1dd8f7bc1d71a67b58c166e84",
+        "b08_hooks.py": "70fdce792edfe3a1fdb8b22fbcf3a28d68c399c822c000d897ee9972e0f4efb9",
+        "b08_sentinel.sh": "5b785f1827bbe0da31a614dc27d53f72877e0f5e5e399d8ff26efc6869f50165",
+        "verify_b08_receive.py": "8608a376419608a1be8a69c3980d10672f3a7401aec1b94a053c5ac11fc8418d"
+      }
+    },
+    {
+      "kind": "technical_review",
+      "result": "PASS_FOR_FIXED_DEMO",
+      "evidence": "review.md",
+      "authorization": "user-authorization.md",
+      "separate_human_review": "NOT_RUN_NOT_CLAIMED"
+    },
+    {
+      "kind": "credential_shape_review",
+      "result": "PASS",
+      "matches": 0
+    },
+    {
+      "kind": "static",
+      "result": "PASS",
+      "details": "sh -n, Python compilation, Draft 2020-12 handoff validation, 23 done-task reconciliation, artifact paths, 439 relative links, committed runtime file hashes and git diff --check"
+    }
+  ],
+  "policy_sha256": "b215fcb63a0d23ac25eec18df4c7e92b981aada8b850ee1a994456c285e31efb",
+  "fixture_pack_sha256": "6a26fe354e46ab3a5fdfbed5c2637954de7bf72e8d51f1c7ae7111046e966807",
+  "real_results_sha256": "a85fe617f8a0f80dd269aa0b309876f7534c736e5a2969fb98f6c1fce20d0053",
+  "real_finished_at": "2026-11-16T09:20:06.776827+00:00",
+  "history": {
+    "original_author_report": "real-results.json",
+    "bypass_reproduction": "review-bypass-before.json",
+    "failed_rejection_diagnostic": "review-rejection-diagnostic.json",
+    "intermediate_report": "review-intermediate-results.json"
+  },
+  "limitations": [
+    "Loopback HTTP/SSH and fixed harmless input only; no HTTPS/TLS rerun",
+    "Uncovered writes default denied; no arbitrary repository or production authorization",
+    "Cold restore covers repository files/hooks only; full B06 platform recovery not run",
+    "Different-version upgrade NOT_RUN_KEEP_WRITES_CLOSED; full AC-PUSH not certified",
+    "No C08 work and no separate human re-review of this session repairs"
+  ]
+}
