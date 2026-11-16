@@ -219,7 +219,7 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
             need(snapshot['execution_disk']['total_bytes'] <= 2147483648
                  and snapshot['execution_disk']['available_bytes'] > 0, phase + ': execution disk boundary')
         need(before['runtime'] == after['runtime'], 'runtime identity/config changed during D04')
-        need(after['source_roots']['b05-demo'] == '/opt/luojia/d04-review-20261115/b05/infra/runner',
+        need(after['source_roots']['b05-demo'] == '/opt/luojia/d04-review-20261116/b05/infra/runner',
              'after B05 source root must identify the reviewed D04 private export')
         cg = after['execution_slice_cgroup']
         need(cg == {'memory/memory.limit_in_bytes': '1073741824', 'cpu/cpu.cfs_quota_us': '75000',

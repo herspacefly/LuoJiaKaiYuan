@@ -28,7 +28,7 @@ import urllib.error
 import urllib.request
 
 HERE = Path(__file__).resolve().parent
-DEPLOY = Path('/opt/luojia/d04-review-20261115/b05')
+DEPLOY = Path('/opt/luojia/d04-review-20261116/b05')
 sys.path.insert(0, str(DEPLOY / 'infra/runner'))
 import actions_suite as b05
 import actions_demo as demo
@@ -596,7 +596,7 @@ def runner_restart_case(fixture, config, lock, local, runner):
     return result
 
 def suite(report_path, runtime_evidence):
-    demo.require(os.geteuid() == 0 and HERE == Path('/opt/luojia/d04-review-20261115/tests/integration/ci_isolation'),
+    demo.require(os.geteuid() == 0 and HERE == Path('/opt/luojia/d04-review-20261116/tests/integration/ci_isolation'),
                  'designated reviewed D04 demo deployment required')
     root = HERE.parents[2]
     local = root / ('.local-run-' + secrets.token_hex(5))

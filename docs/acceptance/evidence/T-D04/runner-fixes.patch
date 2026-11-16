@@ -281,7 +281,20 @@
 
  def prepare_sample(local):
      original = json.loads(Path('/opt/luojia/b04-demo/infra/runner/controller.json').read_text())
-@@ -246,9 +380,15 @@
+@@ -191,7 +325,11 @@
+     # separate two-file context instead of widening that established allowlist.
+     with tempfile.TemporaryDirectory(prefix='fixed-build-', dir=local) as folder:
+         for name in ('Dockerfile.actions-sample', 'actions_samples.py'):
+-            shutil.copyfile(ROOT / name, Path(folder) / name)
++            target = Path(folder) / name
++            shutil.copyfile(ROOT / name, target)
++            # Only reviewed non-secret source enters this root-private context.
++            # COPY preserves its mode even under the operator's umask 0077.
++            target.chmod(0o644)
+         demo.command(PRIVATE + ['build', '--network=none', '--pull=false', '--build-arg', 'BASE_IMAGE=' + base,
+                                '--build-arg', 'POLICY_SHA256=' + policy_hash,
+                                '--build-arg', 'SAMPLE_SHA256=' + source_hash,
+@@ -246,9 +384,15 @@
      changed = api.call('POST', base + '/contents/pr-data.txt', {'branch': 'pr-success',
               'message': 'Harmless reviewed PR data', 'content': base64.b64encode(b'reviewed harmless PR\n').decode()})
      head = changed['commit']['sha']
@@ -298,7 +311,7 @@
 
 
  def runner_config(path, registration, bridge_port, workdir, bridge_nonce):
-@@ -299,7 +439,8 @@
+@@ -299,7 +443,8 @@
                  return subprocess.CompletedProcess(argv, 1, '', 'controlled removal failure')
              return subprocess.run(argv, **kwargs)
          controller.runner = fault
@@ -308,7 +321,7 @@
      bridge_thread = threading.Thread(target=bridge.serve_forever, daemon=True)
      bridge_thread.start()
      proxy = RpcProxy(fixture.url, gate)
-@@ -319,9 +460,7 @@
+@@ -319,9 +464,7 @@
          demo.command([str(runner), '--config', str(cfg), 'register', '--no-interactive', '--instance', proxy.url,
                        '--token', token, '--name', registration.stem, '--labels', demo.LABEL + ':host', '--ephemeral'])
          registration_data = json.loads(registration.read_text())
@@ -319,7 +332,7 @@
          offline_runners = fixture.api.call('GET', fixture.base + '/actions/runners').get('runners', [])
          offline = [{k: r.get(k) for k in ('id', 'name', 'version', 'status', 'busy', 'ephemeral')}
                     for r in offline_runners if r.get('name') == registration.stem]
-@@ -358,7 +497,7 @@
+@@ -358,7 +501,7 @@
                              time.sleep(.1)
                              continue  # Cancel after fixed sample has actually started.
                          fixture.api.call('POST', fixture.base + '/actions/runs/' + binding['run_id'] + '/cancel', {})
@@ -328,7 +341,7 @@
                          cancelled = True
                  time.sleep(.2)
              demo.require(process.poll() is not None, 'native runner did not finish within deadline')
-@@ -412,6 +551,8 @@
+@@ -412,6 +555,8 @@
              report['recovery'] = controller.startup_recover()
          return report
      finally:
@@ -337,7 +350,7 @@
          bridge.close_admission()
          if process is not None and process.poll() is None:
              os.killpg(process.pid, signal.SIGTERM)
-@@ -437,6 +578,25 @@
+@@ -437,6 +582,25 @@
          proxy.server_close()
          bridge.shutdown()
          bridge.server_close()
@@ -363,7 +376,7 @@
          if registration_data is not None:
              request = urllib.request.Request(fixture.url + '/api/actions/runner.v1.RunnerService/FetchTask', data=b'',
                  headers={'Content-Type': 'application/proto', 'Connect-Protocol-Version': '1',
-@@ -465,6 +625,8 @@
+@@ -465,6 +629,8 @@
              if negative_report is not None:
                  negative_report['runner_credential_revocation'] = {
                      'result': 'PASS_SERVER_REJECTED', 'http_status': revoke_status, 'code': code}

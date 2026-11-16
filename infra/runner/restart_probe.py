@@ -135,11 +135,39 @@ def collect_network_snapshot(run=None, which=None, platform_snapshot=None):
             'addresses': _ip_snapshot(run(['ip', '-j', 'address', 'show'], timeout=5), addresses=True),
             'routes': _ip_snapshot(run(['ip', '-j', '-4', 'route', 'show', 'table', 'all'], timeout=5)),
             'ipv6_routes': _ip_snapshot(run(['ip', '-j', '-6', 'route', 'show', 'table', 'all'], timeout=5)),
-            'routing_rules': _ip_snapshot(run(['ip', '-j', 'rule', 'show'], timeout=5)),
+            'routing_rules': _ip_snapshot(run(['ip', '-j', '-4', 'rule', 'show'], timeout=5)),
             'ipv6_routing_rules': _ip_snapshot(run(['ip', '-j', '-6', 'rule', 'show'], timeout=5)),
             'networks': sorted(networks, key=lambda item: item['Id']), 'firewall': firewall,
             'normalization': ['Positive finite IP address valid/preferred lifetime countdowns', 'iptables chain packet/byte counters',
                               'iptables export wall-clock comments', 'nft counter packets/bytes']}
+
+
+# Preserve the existing same-task server observer API (source 166ce7ca).
+def collect_settled_network_snapshot(*, collect=None, clock=None, sleeper=None,
+                                     timeout=5, interval=.1, stable_for=.5):
+    """Wait for identical complete snapshots; never discard a changed field.
+
+    Removing a temporary veth can asynchronously change carrier and kernel
+    routes. Compare only after those observations stop changing. A persistent
+    change still appears in the returned snapshot and fails before/after checks.
+    """
+    if not 0 < interval <= stable_for < timeout <= 5:
+        raise ValueError('network settling budget invalid')
+    collect = collect_network_snapshot if collect is None else collect
+    clock = time.monotonic if clock is None else clock
+    sleeper = time.sleep if sleeper is None else sleeper
+    deadline = clock() + timeout
+    previous = collect()
+    unchanged_since = clock()
+    while clock() < deadline:
+        sleeper(min(interval, deadline - clock()))
+        current = collect()
+        observed = clock()
+        if current != previous:
+            previous, unchanged_since = current, observed
+        elif observed - unchanged_since >= stable_for and observed <= deadline:
+            return current
+    raise RuntimeError('host network did not settle within budget')
 
 
 def network_diff(before, after, path=''):

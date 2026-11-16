@@ -164,7 +164,7 @@ def synthetic():
     evidence['environment-after.json']['source_sha256']['b05-demo'] = copy.deepcopy(hashes['b05-demo'])
     evidence['environment-after.json']['source_roots'] = {
         'b04-demo': '/opt/luojia/b04-demo/infra/runner',
-        'b05-demo': '/opt/luojia/d04-review-20261115/b05/infra/runner'}
+        'b05-demo': '/opt/luojia/d04-review-20261116/b05/infra/runner'}
     handoff = {'task_id': 'T-D04', 'stage': 'W3', 'branch': 'synthetic', 'base_commit': '1' * 40,
         'source_commit': '2' * 40, 'pr_url': None, 'pr_mode': 'none', 'status': 'in_progress',
         'artifacts': [], 'dependencies': [], 'readiness': {'implementation_ready': True,

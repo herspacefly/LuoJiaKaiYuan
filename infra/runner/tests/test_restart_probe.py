@@ -183,7 +183,7 @@ class SnapshotRun:
                    ('ip', '-j', 'address', 'show'): self.addresses,
                    ('ip', '-j', '-4', 'route', 'show', 'table', 'all'): self.routes,
                    ('ip', '-j', '-6', 'route', 'show', 'table', 'all'): [],
-                   ('ip', '-j', 'rule', 'show'): self.routing_rules,
+                   ('ip', '-j', '-4', 'rule', 'show'): self.routing_rules,
                    ('ip', '-j', '-6', 'rule', 'show'): []}
         if tuple(argv) in options:
             return json.dumps(options[tuple(argv)])
@@ -245,6 +245,8 @@ class NetworkSnapshotTests(unittest.TestCase):
         self.assertIn(['ip', '-j', '-4', 'route', 'show', 'table', 'all'], calls)
         self.assertIn(['ip', '-j', '-6', 'route', 'show', 'table', 'all'], calls)
         self.assertNotIn(['ip', '-j', 'route', 'show', 'table', 'all'], calls)
+        self.assertIn(['ip', '-j', '-4', 'rule', 'show'], calls)
+        self.assertIn(['ip', '-j', '-6', 'rule', 'show'], calls)
 
     def test_unavailable_exporter_is_explicit_and_installed_failure_is_not_empty_rules(self):
         runner = SnapshotRun()
@@ -481,6 +483,29 @@ class RestartReportTests(unittest.TestCase):
             self.assertIs(value['ok'], False)
             self.assertEqual(value['error'], 'default_bridge_idle_failed')
             self.assertEqual(value['default_bridge_idle']['observations'], evidence['observations'])
+
+
+class ExistingObserverCompatibilityTests(unittest.TestCase):
+    def test_stable_result_keeps_persistent_route_changes_for_later_diff(self):
+        clock = Clock()
+        initial = {'routes': [{'dst': 'known'}], 'links': [{'ifname': 'known'}]}
+        changed = {'routes': [{'dst': 'unknown'}], 'links': [{'ifname': 'known'}]}
+        values = iter([initial, changed])
+        def collect():
+            return copy.deepcopy(next(values, changed))
+        result = restart_probe.collect_settled_network_snapshot(collect=collect,
+            clock=clock, sleeper=clock.sleep)
+        self.assertEqual(result, changed)
+        self.assertNotEqual(restart_probe.network_diff(initial, result), [])
+        self.assertEqual(initial['routes'], [{'dst': 'known'}])
+
+    def test_slow_collection_cannot_return_a_false_success(self):
+        clock = Clock()
+        def collect():
+            clock.sleep(6)
+            return {'links': []}
+        with self.assertRaisesRegex(RuntimeError, 'did not settle'):
+            restart_probe.collect_settled_network_snapshot(collect=collect, clock=clock, sleeper=clock.sleep)
 
 
 if __name__ == '__main__':
