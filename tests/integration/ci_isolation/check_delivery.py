@@ -315,7 +315,14 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
                 need(case['native_log']['contains_environment_id'] is True, name + ': log environment binding missing')
             need(case['trusted_luojia_ci'] == 'NOT_ISSUED', name + ': native green must not issue merge permit')
         native = cases['native-cancel-only']
-        need(native['synthetic_cancel_suppressed'] is True and native['native_cancel_linkage'] == 'PASS', 'native cancellation linkage not established')
+        proof = native['native_cancel_guard']
+        need(native['synthetic_cancel_guard_installed'] is True and native['native_cancel_linkage'] == 'PASS'
+             and proof['version'] == 'd04-native-cancel-source-v1' and proof['installed'] is True
+             and type(proof['trusted_cancel_signals']) is int and proof['trusted_cancel_signals'] > 0
+             and type(proof['failed_closed_signals']) is int and proof['failed_closed_signals'] == 0
+             and type(proof['non_adapter_signals_blocked']) is int and proof['non_adapter_signals_blocked'] >= 0
+             and native['native_cancellation'] == {'source': 'trusted_exact_native_run', 'result': 'CANCELLED'},
+             'native cancellation linkage not established')
         pr = cases['pull-request-success']
         need(pr['preparation'] == {'head_sha': pr['binding']['head_sha'],
              'stage': 'head_push_queues_flushed_before_pr_creation', 'timeout': '30s',

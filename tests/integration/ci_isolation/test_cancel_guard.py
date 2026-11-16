@@ -28,13 +28,37 @@ class CancellationGuardTests(unittest.TestCase):
         self.assertTrue(harness.ACTIVE['synthetic_cancel_suppressed'])
         self.assertFalse(event.is_set())
 
-    def test_trusted_native_adapter_can_cancel_without_being_suppressed(self):
+    def test_function_name_cannot_impersonate_the_real_native_adapter(self):
         event=harness.NoSyntheticCancel()
         harness.ACTIVE['synthetic_cancel_suppressed']=False
         def _refresh():event.set()
         _refresh()
+        self.assertFalse(event.is_set())
+        self.assertEqual(event.receipt()['trusted_cancel_signals'],0)
+        self.assertEqual(event.receipt()['non_adapter_signals_blocked'],1)
+
+    def test_trusted_native_adapter_can_cancel_without_being_suppressed(self):
+        event=harness.NoSyntheticCancel()
+        binding={'run_id':'8','head_sha':'1'*40,'event':'push'}
+        run={'id':8,'head_sha':'1'*40,'event':'push','status':'in_progress','conclusion':None}
+        adapter=harness.demo.NativeCancellation(binding,event,lambda binding:run)
+        self.assertFalse(event.is_set())
+        run.update(status='completed',conclusion='cancelled')
+        adapter._refresh()
         self.assertTrue(event.is_set())
-        self.assertFalse(harness.ACTIVE['synthetic_cancel_suppressed'])
+        self.assertEqual(event.receipt()['trusted_cancel_signals'],1)
+        self.assertEqual(event.receipt()['failed_closed_signals'],0)
+
+    def test_real_adapter_failure_stops_job_but_is_not_successful_native_cancel(self):
+        event=harness.NoSyntheticCancel()
+        binding={'run_id':'8','head_sha':'1'*40,'event':'push'}
+        run={'id':8,'head_sha':'1'*40,'event':'push','status':'in_progress','conclusion':None}
+        adapter=harness.demo.NativeCancellation(binding,event,lambda binding:run)
+        run['head_sha']='2'*40
+        adapter._refresh()
+        self.assertTrue(event.is_set())
+        self.assertEqual(event.receipt()['trusted_cancel_signals'],0)
+        self.assertEqual(event.receipt()['failed_closed_signals'],1)
 
 
 

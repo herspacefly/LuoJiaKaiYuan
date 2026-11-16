@@ -160,13 +160,29 @@ def probe_control_token(task):
 
 
 class NoSyntheticCancel(threading.Event):
+    def __init__(self):
+        super().__init__()
+        self.trusted_cancel_signals = self.failed_closed_signals = self.non_adapter_signals_blocked = 0
+
     def set(self):
-        # Instrument the old test only. Native API cancellation still really runs.
-        if sys._getframe(1).f_code.co_name == 'run_candidate':
+        caller = sys._getframe(1)
+        adapter = caller.f_locals.get('self')
+        if (caller.f_code is demo.NativeCancellation._refresh.__code__
+                and isinstance(adapter, demo.NativeCancellation) and adapter.event is self):
+            if adapter.cancelled:
+                self.trusted_cancel_signals += 1
+            if adapter.failed:
+                self.failed_closed_signals += 1
+            return super().set()
+        self.non_adapter_signals_blocked += 1
+        if caller.f_code.co_name == 'run_candidate':
             ACTIVE['synthetic_cancel_suppressed'] = True
-            return
-        # A future reviewed native cancellation adapter must still work.
-        return super().set()
+
+    def receipt(self):
+        return {'version': 'd04-native-cancel-source-v1', 'installed': True,
+                'trusted_cancel_signals': self.trusted_cancel_signals,
+                'failed_closed_signals': self.failed_closed_signals,
+                'non_adapter_signals_blocked': self.non_adapter_signals_blocked}
 
 
 class ObservedGate(demo.TaskGate):
@@ -181,7 +197,7 @@ class ObservedGate(demo.TaskGate):
             probe_control_token(task)
             ACTIVE['token_observed'] = True
         if ACTIVE.get('native_cancel_only'):
-            self.cancel_events[task['id']] = NoSyntheticCancel()
+            self.cancel_events[task['id']] = ACTIVE['native_cancel_event'] = NoSyntheticCancel()
         return binding
 
 
@@ -341,6 +357,7 @@ def wait_queued(fixture, candidate, event):
 
 def run_one(fixture, candidate, event, config, lock, local, runner, **options):
     ACTIVE.pop('session_cleanup_receipt', None)
+    ACTIVE.pop('native_cancel_event', None)
     wait_queued(fixture, candidate, event)
     ACTIVE.update(token_observed=False, native_cancel_only=options.pop('native_cancel_only', False),
                   synthetic_cancel_suppressed=False)
@@ -355,7 +372,11 @@ def run_one(fixture, candidate, event, config, lock, local, runner, **options):
     if ACTIVE['native_cancel_only']:
         result['synthetic_cancel_suppressed'] = ACTIVE['synthetic_cancel_suppressed']
         result['synthetic_cancel_guard_installed'] = True
-        result['native_cancel_linkage'] = 'PASS' if result['execution']['status'] == 'cancelled' else 'FAIL'
+        result['native_cancel_guard'] = ACTIVE['native_cancel_event'].receipt()
+        proof = result['native_cancel_guard']
+        result['native_cancel_linkage'] = 'PASS' if (result['execution']['status'] == 'cancelled'
+            and proof['trusted_cancel_signals'] > 0 and proof['failed_closed_signals'] == 0
+            and result.get('native_cancellation') == {'source': 'trusted_exact_native_run', 'result': 'CANCELLED'}) else 'FAIL'
     return result
 
 

@@ -78,7 +78,10 @@ def synthetic():
             case.update(cleanup={'status': 'failed', 'residue': True}, policy_status='deny',
                 paused_after_fault=True, new_job_while_paused='REFUSED', recovery=[{'cleanup': clean}])
         if name == 'native-cancel-only':
-            case.update(synthetic_cancel_suppressed=True, native_cancel_linkage='PASS')
+            case.update(synthetic_cancel_suppressed=False, synthetic_cancel_guard_installed=True,
+                        native_cancel_linkage='PASS', native_cancel_guard={'version':'d04-native-cancel-source-v1',
+                        'installed':True, 'trusted_cancel_signals':1, 'failed_closed_signals':0,
+                        'non_adapter_signals_blocked':1})
         if name in {'cancel', 'native-cancel-only'}:
             case['native_cancellation'] = {'source': 'trusted_exact_native_run', 'result': 'CANCELLED'}
         if name == 'pull-request-success':
@@ -251,6 +254,16 @@ class EvidenceAuditTests(unittest.TestCase):
         result = self.check()
         self.assertEqual(result['result'], 'FAIL')
         self.assertIn('before: collector source drift', result['errors'])
+
+    def test_native_cancel_requires_actual_adapter_signal_and_no_state_lookup_failure(self):
+        original = copy.deepcopy(self.evidence)
+        for change in ({'trusted_cancel_signals':0}, {'trusted_cancel_signals':True},
+                       {'failed_closed_signals':1}, {'installed':False}, {'version':'old'}):
+            self.evidence = copy.deepcopy(original)
+            case = next(c for c in self.evidence['real-results.json']['cases'] if c['case']=='native-cancel-only')
+            case['native_cancel_guard'].update(change)
+            with self.subTest(change=change):
+                self.assertFalse(self.check()['technical_ready'])
 
     def test_final_session_failure_stale_missing_or_mismatched_receipt_cannot_pass(self):
         original = copy.deepcopy(self.evidence)
