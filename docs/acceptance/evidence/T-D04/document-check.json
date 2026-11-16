@@ -1,10 +1,10 @@
 {
-  "kind": "actual_current_index_export_document_check",
-  "tree": "2af75f7041ba8cba9d63d83eeb803b94d138d261",
+  "kind": "current_index_export_document_check_after_evidence_curation",
+  "tree": "9f558196d3bc277c86506463231486c5c8632fd4",
   "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
-  "command": "python3 docs/acceptance/evidence/T-A05/check.py (all current staged tracked files exported, ignored third-party caches excluded)",
+  "command": "python3 docs/acceptance/evidence/T-A05/check.py (current index exported; ignored caches excluded)",
   "exit_code": 0,
   "result": "PASS",
-  "stdout": "{\n  \"result\": \"PASS\",\n  \"tasks\": 37,\n  \"matrix\": 123,\n  \"relative_file_links\": 1634,\n  \"security_mappings\": 24,\n  \"person_days\": {\n    \"A\": 6.5,\n    \"B\": 12.5,\n    \"C\": 14.5,\n    \"D\": 16.5\n  },\n  \"p1_days\": {\n    \"D\": 2.5,\n    \"C\": 1.0\n  },\n  \"negative_cases_rejected\": 4,\n  \"limitations\": \"File targets only; anchors/rendering/UI and runtime behavior are not verified.\"\n}\n",
+  "stdout": "{\n  \"result\": \"PASS\",\n  \"tasks\": 37,\n  \"matrix\": 123,\n  \"relative_file_links\": 1638,\n  \"security_mappings\": 24,\n  \"person_days\": {\n    \"A\": 6.5,\n    \"B\": 12.5,\n    \"C\": 14.5,\n    \"D\": 16.5\n  },\n  \"p1_days\": {\n    \"D\": 2.5,\n    \"C\": 1.0\n  },\n  \"negative_cases_rejected\": 4,\n  \"limitations\": \"File targets only; anchors/rendering/UI and runtime behavior are not verified.\"\n}\n",
   "stderr": ""
 }

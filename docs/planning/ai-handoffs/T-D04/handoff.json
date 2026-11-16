@@ -179,7 +179,7 @@
   "blockers": [
     {
       "scope": "accept",
-      "reason": "Current final consumer and current-source real evidence lack an independent final decision. Existing review applies only to earlier scoped bytes. Delegated subagents exhausted their tool usage quota; author cannot approve own fixes.",
+      "reason": "Current final consumer and current-source real evidence still lack an independent final decision. Prior scoped AI reviews and the later PR27 compatibility/curation audit do not constitute final approval; author cannot self-approve.",
       "owner": "Non-author final reviewer",
       "unblock_action": "Review fc6ac8028e6a8f4eb7b638d325b597742505a450 and exact source manifest / new real receipts, record reviewer identity, scope, SHA and actual decision; request changes if needed.",
       "independent_work": "Implementation, local tests, real deployment/regressions and sanitized evidence completed; publish Draft for concrete review. No B/C code work or extra execution node required."

@@ -1,5 +1,0 @@
-{
-  "result": "FAIL",
-  "scope": "export index metadata only",
-  "cause": "exporter retained b7d93cb label; individual raw manifests, execution, deployment, postflight and actual source all bind fc6ac80. Re-export from live manifest before delivery; no service result changed."
-}

@@ -26,6 +26,18 @@
       "exit_code": 0
     }
   ],
-  "server_commands": "execution.json, deployment.json, runtime-configuration.json and postflight.json; exact operator scripts and read-only rollback plan retained",
-  "scope": "Current immutable fc6ac80 source and all 68 actual deployed bytes; historical reports remain separate."
+  "server_commands": "execution.json, deployment.json, runtime-configuration.json and postflight.json; current deploy/worker/health/audit/rollback scripts retained. Historical one-time transfer and initial deployment scripts are traceable in published commit 25cae5f.",
+  "scope": "Current immutable fc6ac80 source and all 68 actual deployed bytes; historical reports remain separate.",
+  "evidence_curation": {
+    "kind": "docs_only_no_new_runtime_test",
+    "from_commit": "25cae5fee06989257ee1a77340759ba6979e2fc3",
+    "deleted_unused_added_files": 45,
+    "current_records": 14,
+    "historical_records": 26,
+    "retained_raw_digests_verified": 40,
+    "source_files_verified_unchanged": 68,
+    "runtime_configuration_or_test_changes": false,
+    "server_backups_or_services_modified": false,
+    "rules": "AGENTS.md unchanged; memory not applicable; current docs/index changed and verified; PR remains Draft and final review pending"
+  }
 }
