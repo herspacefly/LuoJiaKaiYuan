@@ -678,12 +678,26 @@ class Demo:
                                              "repositories": list(self.repos.values())}, sort_keys=True, separators=(",", ":")))
         os.chmod(self.registry, 0o600)
         before = self.refs(repo)
+        # Gitea's internal merge path does not traverse Git receive hooks.  The
+        # fixed D08 profile cannot authorize a dynamically created merge commit,
+        # so this uncovered write entry stays closed before the ref update.
+        self.api("POST", f"/api/v1/repos/b08-admin/{repo}/branch_protections", {
+            "branch_name": "main", "enable_push": False, "enable_force_push": False,
+            "enable_force_push_allowlist": False, "enable_push_whitelist": False,
+            "enable_merge_whitelist": True, "merge_whitelist_usernames": [], "merge_whitelist_teams": [],
+            "enable_status_check": False, "status_check_contexts": [], "required_approvals": 0,
+            "dismiss_stale_approvals": True, "ignore_stale_approvals": False,
+            "block_on_rejected_reviews": True, "block_on_outdated_branch": True,
+            "block_on_official_review_requests": True, "block_admin_merge_override": True,
+            "require_signed_commits": False,
+        }, expected=(201,))
         _, pr = self.api("POST", f"/api/v1/repos/b08-admin/{repo}/pulls", {
             "title": "T-B08 fixed merge path", "head": "feature", "base": "main"}, actor="b08-admin", expected=(201,))
         status, _ = self.api("POST", f"/api/v1/repos/b08-admin/{repo}/pulls/{pr['number']}/merge",
                              {"do": "merge", "head_commit_id": feature}, actor="b08-admin", expected=tuple(range(400, 600)))
         require(self.refs(repo) == before, "MERGE_CHANGED_REF")
-        self.add("SC-07-pull-request-merge", http_status=status, refs_unchanged=True, candidate=feature)
+        self.add("SC-07-pull-request-merge", http_status=status, refs_unchanged=True, candidate=feature,
+                 receive_hook_coverage=False, entry_status="closed-by-native-branch-protection")
 
     def maintenance(self):
         repo = "b08-secret"
