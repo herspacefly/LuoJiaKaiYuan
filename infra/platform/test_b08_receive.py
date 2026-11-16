@@ -236,14 +236,14 @@ class HookInstallerTests(unittest.TestCase):
 
 
 class WebFormTests(unittest.TestCase):
-    def test_login_form_is_selected_by_fields_when_action_is_empty(self):
+    def test_login_form_is_selected_by_credential_fields_when_action_is_empty(self):
         parser = FormParser()
         parser.feed('''<form action="/search"><input name="q"></form>
-            <form action=""><input name="_csrf" value="fixed-token">
-            <input name="user_name"><input name="password" type="password"></form>''')
-        form = find_form(parser.forms, {"_csrf", "user_name", "password"})
+            <form action=""><input name="user_name">
+            <input name="password" type="password"></form>''')
+        form = find_form(parser.forms, {"user_name", "password"})
         self.assertIsNotNone(form)
-        self.assertEqual(form["fields"]["_csrf"], "fixed-token")
+        self.assertEqual(set(form["fields"]), {"user_name", "password"})
 
     def test_edit_form_requires_root_relative_matching_action(self):
         parser = FormParser()

@@ -631,8 +631,10 @@ class Demo:
         cookie = "/tmp/b08-client/web.cookies"
         login = self.execute(["curl", "-sS", "--max-time", "10", "-c", cookie, "http://127.0.0.1:3000/user/login"]).stdout.decode()
         parser = FormParser(); parser.feed(login)
-        form = find_form(parser.forms, {"_csrf", "user_name", "password"})
-        require(form and form["fields"].get("_csrf"), "WEB_LOGIN_FORM")
+        # Gitea 1.24 deliberately renders the login form without a CSRF field;
+        # select it by its stable credential fields instead of inventing one.
+        form = find_form(parser.forms, {"user_name", "password"})
+        require(form, "WEB_LOGIN_FORM")
         fields = form["fields"] | {"user_name": "b08-writer", "password": self.passwords["b08-writer"]}
         encoded = urllib.parse.urlencode(fields).encode()
         self.execute(["curl", "-sS", "--max-time", "10", "-b", cookie, "-c", cookie,
