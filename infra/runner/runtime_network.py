@@ -149,6 +149,12 @@ class RuntimeNetwork:
                 'private bridge ownership alias invalid')
         require(receipt.get('phase') in {'preparing', 'active', 'failed', 'rollback_pending', 'rollback_failed', 'rolled_back'}
                 and type(receipt.get('history')) is list and len(receipt['history']) <= 32, 'receipt phase/history invalid')
+        if 'creation' in receipt:
+            creation = receipt['creation']
+            require(type(creation) is dict and creation.get('create_acknowledged') is True
+                    and creation.get('snapshot_sha256') == digest(creation.get('snapshot'))
+                    and creation.get('before_sha256') == receipt.get('before_sha256'),
+                    'partial creation snapshot digest mismatch')
         for key in ('before', 'after', 'failure_snapshot', 'rollback_before', 'rollback_after', 'rollback_failure_snapshot'):
             if key in receipt:
                 require(receipt.get(key + '_sha256') == digest(receipt[key]), 'receipt snapshot digest mismatch')
@@ -179,19 +185,59 @@ class RuntimeNetwork:
         require(len(links) <= 1, 'ambiguous private bridge observation')
         return links[0] if links else None
 
-    def _identity(self, link, receipt):
+    def _bare_identity(self, link):
         require(type(link) is dict and type(link.get('ifindex')) is int and link['ifindex'] > 0
-                and link.get('ifname') == BRIDGE and link.get('ifalias') == receipt['alias']
+                and link.get('ifname') == BRIDGE
                 and link.get('linkinfo', {}).get('info_kind') == 'bridge' and not link.get('master')
                 and type(link.get('mtu')) is int and link['mtu'] == POLICY['mtu']
                 and type(link.get('address')) is str
                 and re.fullmatch(r'(?:[0-9a-f]{2}:){5}[0-9a-f]{2}', link['address']),
                 'private bridge ownership/type/MTU/MAC mismatch')
-        identity = {'ifindex': link['ifindex'], 'ifname': BRIDGE, 'ifalias': receipt['alias'],
-                    'mtu': link['mtu'], 'mac': link['address']}
+        return {'ifindex': link['ifindex'], 'ifname': BRIDGE, 'mtu': link['mtu'],
+                'mac': link['address'], 'kind': 'bridge'}
+
+    def _identity(self, link, receipt):
+        bare = self._bare_identity(link)
+        require(link.get('ifalias') == receipt['alias'], 'private bridge alias ownership mismatch')
+        identity = {key: value for key, value in bare.items() if key != 'kind'}
+        identity['ifalias'] = receipt['alias']
         if receipt.get('identity') is not None:
             require(receipt['identity'] == identity, 'private bridge identity drift')
         return identity
+
+    def _unused_new_link(self, snapshot):
+        link = self._link(snapshot)
+        identity = self._bare_identity(link)
+        require('UP' not in link.get('flags', []) and not any(
+            item.get('master') in {BRIDGE, identity['ifindex']} or item.get('master_index') == identity['ifindex']
+            for item in snapshot['links']), 'partial bridge must be down and have no ports')
+        own = [item for item in snapshot['addresses'] if item.get('ifname') == BRIDGE]
+        require(len(own) == 1 and own[0].get('addr_info') == [], 'partial bridge must have no addresses')
+        require(not any(route.get('dev') == BRIDGE for route in snapshot['routes4']),
+                'partial bridge must have no IPv4 routes')
+        self._conflicts(snapshot, owned=True)
+        return identity
+
+    def _creation_proof(self, before, observed):
+        identity = self._unused_new_link(observed)
+        require(self._link(before) is None and all(item.get('ifindex') != identity['ifindex'] for item in before['links'])
+                and self._link(observed).get('ifalias') in {None, ''}, 'new bridge transaction identity not proven')
+        require(self._foreign_digest(before) == self._foreign_digest(observed),
+                'foreign host network changed during create')
+        return {'create_acknowledged': True, 'identity': identity, 'snapshot': observed,
+                'snapshot_sha256': digest(observed), 'before_sha256': digest(before)}
+
+    def _verify_partial_creation(self, snapshot, receipt):
+        proof = receipt.get('creation')
+        require(type(proof) is dict and proof.get('create_acknowledged') is True
+                and proof.get('before_sha256') == receipt['before_sha256']
+                and proof.get('snapshot_sha256') == digest(proof.get('snapshot')),
+                'exact partial creation receipt required')
+        expected = self._creation_proof(receipt['before'], proof['snapshot'])
+        require(proof == expected and self._unused_new_link(snapshot) == proof['identity']
+                and self._link(snapshot).get('ifalias') in {None, '', receipt['alias']},
+                'partial creation identity or alias drift')
+
 
     def _conflicts(self, snapshot, *, owned=False):
         for interface in snapshot['addresses']:
@@ -316,9 +362,18 @@ class RuntimeNetwork:
                        'history': history, 'created_at_utc': timestamp()}
             self._write(receipt)
             try:
-                self._run(['ip', 'link', 'add', 'name', BRIDGE, 'alias', receipt['alias'], 'mtu', str(POLICY['mtu']), 'type', 'bridge'])
+                # Some vendor kernels acknowledge alias-on-create without
+                # setting it. First persist the exact newly created, unused
+                # kernel object, then label it in a separate verified step.
+                self._run(['ip', 'link', 'add', 'name', BRIDGE, 'mtu', str(POLICY['mtu']), 'type', 'bridge'])
                 observed = self.snapshot()
-                receipt['identity'] = self._identity(self._link(observed), receipt)
+                receipt['creation'] = self._creation_proof(before, observed)
+                self._write(receipt)
+                self._run(['ip', 'link', 'set', 'dev', BRIDGE, 'alias', receipt['alias']])
+                labelled = self.snapshot()
+                require(self._bare_identity(self._link(labelled)) == receipt['creation']['identity'],
+                        'created bridge changed during alias assignment')
+                receipt['identity'] = self._identity(self._link(labelled), receipt)
                 self._write(receipt)
                 self._run(['ip', 'link', 'set', 'dev', BRIDGE, 'addrgenmode', 'none'])
                 self._run(['ip', 'address', 'add', CIDR, 'dev', BRIDGE])
@@ -355,7 +410,10 @@ class RuntimeNetwork:
             removed = self._link(before) is not None
             previous_phase = receipt.get('rollback_previous_phase', receipt['phase'])
             if removed:
-                self._verify(before, receipt, complete=previous_phase == 'active')
+                if receipt.get('identity') is None:
+                    self._verify_partial_creation(before, receipt)
+                else:
+                    self._verify(before, receipt, complete=previous_phase == 'active')
             receipt.update(phase='rollback_pending', rollback_previous_phase=previous_phase,
                            rollback_before=before, rollback_before_sha256=digest(before),
                            rollback_delete_acknowledged=False)

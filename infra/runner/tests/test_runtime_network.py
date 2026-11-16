@@ -45,6 +45,8 @@ class KernelDouble:
         self.fail = None
         self.after_up = None
         self.addrgenmode = None
+        self.ignore_alias = False
+        self.on_alias = None
         self.next_index = 40
 
     def private(self):
@@ -67,16 +69,22 @@ class KernelDouble:
         else:
             self.mutations.append(copy.deepcopy(argv))
             stage = 'add' if argv[:3] == ['ip', 'link', 'add'] else ('address' if argv[:3] == ['ip', 'address', 'add']
-                    else 'delete' if argv[:3] == ['ip', 'link', 'delete'] else argv[-1])
+                    else 'delete' if argv[:3] == ['ip', 'link', 'delete']
+                    else 'alias' if argv[:4] == ['ip', 'link', 'set', 'dev'] and argv[5] == 'alias' else argv[-1])
             if stage == self.fail:
                 return subprocess.CompletedProcess(argv, 1, '', 'synthetic kernel failure')
             if stage == 'add':
                 self.next_index += 1
                 self.facts['links'].append({'ifindex': self.next_index, 'ifname': network.BRIDGE,
-                    'ifalias': argv[argv.index('alias') + 1], 'flags': [], 'mtu': 1500,
+                    'ifalias': '', 'flags': [], 'mtu': 1500,
                     'address': '02:00:00:00:00:' + format(self.next_index, '02x'), 'inet6_addr_gen_mode': 'eui64',
                     'linkinfo': {'info_kind': 'bridge'}})
                 self.facts['addresses'].append({'ifname': network.BRIDGE, 'addr_info': []})
+            elif stage == 'alias':
+                if self.on_alias:
+                    self.on_alias()
+                if not self.ignore_alias:
+                    self.private()['ifalias'] = argv[-1]
             elif stage == 'address':
                 own = next(item for item in self.facts['addresses'] if item['ifname'] == network.BRIDGE)
                 own['addr_info'] = [{'family': 'inet', 'local': str(network.INTERFACE.ip),
@@ -137,6 +145,66 @@ class PrivateBridgeTests(unittest.TestCase):
         self.assertEqual(self.controller._foreign_digest(before), self.controller._foreign_digest(self.kernel.facts))
         self.assertTrue(all('docker0' not in argv for argv in self.kernel.mutations))
         self.assertEqual(self.controller.check()['identity'], receipt['identity'])
+
+    def test_alias_is_set_separately_only_after_exact_new_creation_proof_is_persisted(self):
+        recorded = []
+        def before_alias():
+            receipt = self.receipt()
+            recorded.append(receipt)
+            self.assertEqual(receipt['phase'], 'preparing')
+            self.assertNotIn('identity', receipt)
+            self.assertEqual(receipt['creation']['identity']['ifindex'], self.kernel.private()['ifindex'])
+            self.assertEqual(receipt['creation']['snapshot_sha256'], network.digest(receipt['creation']['snapshot']))
+            self.assertEqual(self.kernel.private()['ifalias'], '')
+        self.kernel.on_alias = before_alias
+        receipt = self.active()
+        self.assertEqual(len(recorded), 1)
+        create = next(argv for argv in self.kernel.mutations if argv[:3] == ['ip', 'link', 'add'])
+        self.assertNotIn('alias', create)
+        self.assertEqual(self.kernel.private()['ifalias'], receipt['alias'])
+        self.assertEqual(receipt['identity']['mac'], receipt['creation']['identity']['mac'])
+
+    def test_alias_error_or_acknowledged_but_ignored_label_is_not_a_pass_and_is_exactly_rollbackable(self):
+        for ignored in (False, True):
+            with self.subTest(ignored=ignored):
+                self.kernel.fail = None if ignored else 'alias'
+                self.kernel.ignore_alias = ignored
+                with self.assertRaises(network.Refused):
+                    self.controller.ensure()
+                receipt = self.receipt()
+                self.assertEqual(receipt['phase'], 'failed')
+                self.assertNotIn('identity', receipt)
+                self.assertTrue(receipt['creation']['create_acknowledged'])
+                self.assertEqual(self.kernel.private()['ifalias'], '')
+                self.kernel.fail = None
+                self.assertTrue(self.controller.rollback()['rollback_removed'])
+                self.assertEqual(self.kernel.facts, baseline())
+
+    def test_partial_creation_identity_ports_address_alias_or_proof_drift_never_adopts_foreign_object(self):
+        self.kernel.fail = 'alias'
+        with self.assertRaises(network.Refused):
+            self.controller.ensure()
+        self.kernel.fail = None
+        original_facts, original_receipt = copy.deepcopy(self.kernel.facts), self.receipt()
+        def changed_index(): self.kernel.private().update(ifindex=999)
+        def changed_mac(): self.kernel.private().update(address='02:00:00:00:00:fe')
+        def changed_mtu(): self.kernel.private().update(mtu=9000)
+        def changed_kind(): self.kernel.private()['linkinfo'].update(info_kind='dummy')
+        def changed_alias(): self.kernel.private().update(ifalias='unrelated-owner')
+        def added_port(): self.kernel.facts['links'].append({'ifname': 'foreign-veth', 'ifindex': 999, 'master': network.BRIDGE})
+        def added_address(): self.kernel.facts['addresses'][-1]['addr_info'].append({'family':'inet','local':'192.0.2.1','prefixlen':24})
+        def changed_proof():
+            receipt = self.receipt()
+            receipt['creation']['snapshot_sha256'] = 'b' * 64
+            self.rewrite(receipt)
+        for mutate in (changed_index, changed_mac, changed_mtu, changed_kind, changed_alias, added_port, added_address, changed_proof):
+            self.kernel.facts = copy.deepcopy(original_facts)
+            self.rewrite(copy.deepcopy(original_receipt))
+            count = len(self.kernel.mutations)
+            mutate()
+            with self.subTest(mutation=mutate.__name__), self.assertRaises(network.Refused):
+                self.controller.rollback()
+            self.assertEqual(len(self.kernel.mutations), count)
 
     def test_existing_owned_bridge_ensure_is_read_only_even_when_daemon_active(self):
         receipt = self.active()
@@ -412,6 +480,16 @@ class PrivateBridgeTests(unittest.TestCase):
         self.path.unlink()
         self.path.write_bytes(original)
         self.path.chmod(0o600)
+
+    def test_active_creation_proof_digest_is_verified_even_after_alias_confirmed(self):
+        self.active()
+        receipt = self.receipt()
+        receipt['creation']['snapshot']['links'].clear()
+        self.rewrite(receipt)
+        count = len(self.kernel.mutations)
+        with self.assertRaisesRegex(network.Refused, 'creation snapshot digest'):
+            self.controller.check()
+        self.assertEqual(len(self.kernel.mutations), count)
 
     def test_nonprivate_or_linked_directory_and_default_cli_root_guard(self):
         self.path.parent.mkdir(mode=0o755)

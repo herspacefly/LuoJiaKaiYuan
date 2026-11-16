@@ -13,6 +13,7 @@ import ipaddress
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import stat
 import subprocess
@@ -32,6 +33,10 @@ SOURCE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 def require(condition, message):
     if not condition:
         raise RuntimeError(message)
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
 def command(argv):
@@ -201,9 +206,16 @@ def owned_link(snapshot, receipt, complete=True):
     link = links[0]
     require(link.get('ifindex') == receipt['link']['ifindex']
             and link.get('address') == receipt['link']['address']
-            and link.get('ifalias') == receipt['alias'] and link.get('mtu') == 1500
+            and link.get('ifalias') == receipt['alias'] and link.get('mtu') == receipt['link'].get('mtu', 1500)
+            and (not complete or link.get('mtu') == receipt.get('target', {}).get('mtu', 1500))
             and link.get('kind') == 'bridge' and not link.get('master'), 'restored bridge ownership drift')
-    require(not any(item.get('master') in (NAME, link['ifindex']) for item in snapshot['links']), 'restored bridge has ports')
+    require(not any(item.get('master') in (NAME, link['ifindex'])
+                    or item.get('master_index') == link['ifindex'] for item in snapshot['links']), 'restored bridge has ports')
+    for route in snapshot['routes'] + snapshot['ipv6_routes']:
+        require(not any(hop.get('dev') == NAME or hop.get('oif') == link['ifindex']
+                        for hop in route.get('multipath', []))
+                and not (route.get('dev') != NAME and route.get('oif') == link['ifindex']),
+                'unknown route references restored bridge')
     parameters(next(network for network in snapshot['networks'] if network['Id'] == NETWORK))
     addresses = [address for item in snapshot['addresses'] if item.get('ifname') == NAME
                  for address in item.get('addr_info', [])]
@@ -254,25 +266,113 @@ def without_created(snapshot):
     return value
 
 
+def creation_identity(snapshot, receipt):
+    """Seal only an absent-before plain bridge, before assigning any attribute."""
+    require(without_created(snapshot) == receipt['before'], 'foreign state changed during bridge creation')
+    links = [link for link in snapshot['links'] if link.get('ifname') == NAME]
+    require(len(links) == 1, 'one newly created bridge required')
+    link = links[0]
+    require(type(link.get('ifindex')) is int and link['ifindex'] > 0
+            and type(link.get('mtu')) is int and 68 <= link['mtu'] <= 65535
+            and type(link.get('address')) is str and re.fullmatch(r'(?:[0-9a-f]{2}:){5}[0-9a-f]{2}', link['address'])
+            and link.get('kind') == 'bridge' and link.get('operstate') == 'DOWN'
+            and 'UP' not in link.get('flags', []) and link.get('ifalias') in {None, ''}
+            and not link.get('master'), 'plain bridge creation identity incomplete/foreign')
+    require(not any(item.get('master') in (NAME, link['ifindex']) or item.get('master_index') == link['ifindex']
+                    for item in snapshot['links']), 'new bridge already has ports')
+    require(not any(item.get('addr_info') for item in snapshot['addresses'] if item.get('ifname') == NAME)
+            and not any(item.get('dev') == NAME or item.get('oif') == link['ifindex']
+                or any(hop.get('dev') == NAME or hop.get('oif') == link['ifindex'] for hop in item.get('multipath', []))
+                for item in snapshot['routes'] + snapshot['ipv6_routes']), 'new bridge already has addresses/routes')
+    return {key: link[key] for key in ('ifindex', 'address', 'mtu', 'kind', 'operstate', 'flags')}
+
+
+def seal_creation(snapshot, receipt):
+    require(receipt.get('create_acknowledged') is True, 'successful plain bridge create acknowledgement required')
+    require(receipt.get('source_sha256') == SOURCE_SHA256 and validate_missing(receipt['before']) == receipt['target'],
+            'creation proof plan/source binding invalid')
+    require(type(receipt.get('alias')) is str and re.fullmatch(r'luojia:d04:restore:[0-9a-f]{32}', receipt['alias'])
+            and type(receipt.get('mac')) is str and re.fullmatch(r'02:(?:[0-9a-f]{2}:){4}[0-9a-f]{2}', receipt['mac']),
+            'creation proof nonce/target MAC invalid')
+    identity = creation_identity(snapshot, receipt)
+    proof = {'identity': identity, 'create_acknowledged': True, 'snapshot': snapshot, 'snapshot_sha256': digest(snapshot),
+             'before_sha256': digest(receipt['before'])}
+    proof['binding_sha256'] = digest({**{k: proof[k] for k in ('identity', 'create_acknowledged', 'snapshot_sha256', 'before_sha256')},
+        'alias': receipt['alias'], 'mac': receipt['mac'], 'source_sha256': receipt['source_sha256']})
+    return proof
+
+
+def partial_owned_link(snapshot, receipt):
+    """A creation proof is required even when alias/MAC assignment failed."""
+    proof = receipt.get('creation')
+    require(type(proof) is dict and proof == seal_creation(proof['snapshot'], receipt),
+            'trusted bridge creation proof missing or changed')
+    initial = proof['identity']
+    links = [link for link in snapshot['links'] if link.get('ifname') == NAME]
+    require(len(links) == 1, 'owned partial bridge missing')
+    link = links[0]
+    formal = receipt.get('link') is not None or receipt.get('stage') in {'identified', 'restored'}
+    alias_confirmed = receipt.get('alias_verified') is True or receipt.get('mac_verified') is True or formal
+    mac_confirmed = receipt.get('mac_verified') is True or formal
+    allowed_aliases = {receipt['alias']} if alias_confirmed else {None, '', receipt['alias']}
+    allowed_addresses = {receipt['mac']} if mac_confirmed else {initial['address'], receipt['mac']}
+    require(link.get('ifindex') == initial['ifindex'] and link.get('kind') == 'bridge'
+            and link.get('address') in allowed_addresses
+            and link.get('mtu') in {initial['mtu'], receipt['target']['mtu']}
+            and link.get('ifalias') in allowed_aliases, 'partial bridge identity/alias/MAC drift')
+    # Reuse the complete address/route/endpoint/port whitelist. Its identity
+    # expectations are limited to the two explicitly reviewed partial states.
+    adapted = {**receipt, 'alias': link.get('ifalias'), 'link': {
+        'ifindex': initial['ifindex'], 'address': link['address'], 'mtu': link['mtu']}}
+    return owned_link(snapshot, adapted, complete=False)
+
+
+def require_unconfigured(snapshot, link):
+    require(link.get('operstate') == 'DOWN' and 'UP' not in link.get('flags', [])
+            and not any(item.get('addr_info') for item in snapshot['addresses'] if item.get('ifname') == NAME)
+            and not any(item.get('dev') == NAME for item in snapshot['routes'] + snapshot['ipv6_routes']),
+            'bridge configured before formal identity verification')
+
+
 def apply(path, observe_fn=observe, run=command):
     private_path(path)
     receipt = json.loads(path.read_text())
     require(receipt['version'] == VERSION and receipt['stage'] == 'planned', 'fresh plan required')
+    require(not receipt.get('creation') and receipt.get('create_acknowledged') in {None, False}, 'fresh unacknowledged creation plan required')
     require(receipt.get('source_sha256') == SOURCE_SHA256, 'recovery source changed since plan')
     before = observe_fn()
     require(before == receipt['before'], 'network drift since plan; inspect and make a new plan')
     target = validate_missing(before)
     require(target == receipt['target'], 'target metadata drift')
     receipt['stage'] = 'creating'
+    receipt['create_acknowledged'] = False
     save(path, receipt)
     try:
-        run(['ip', 'link', 'add', 'name', NAME, 'mtu', '1500', 'address', receipt['mac'],
-             'alias', receipt['alias'], 'type', 'bridge'])
-        link = json.loads(run(['ip', '-j', '-d', 'link', 'show', 'dev', NAME]))[0]
+        run(['ip', 'link', 'add', 'name', NAME, 'type', 'bridge'])
+        receipt['create_acknowledged'] = True  # Only the command runner's confirmed successful return is an acknowledgement.
+        save(path, receipt)
+        receipt['creation'] = seal_creation(observe_fn(), receipt)
+        receipt['stage'] = 'marking_alias'
+        save(path, receipt)  # Persist the DOWN/empty new-link proof before any assignment.
+        require(receipt['creation']['identity']['mtu'] == target['mtu'], 'new bridge MTU differs from reviewed platform target')
+        run(['ip', 'link', 'set', 'dev', NAME, 'alias', receipt['alias']])
+        observed = observe_fn()
+        link = partial_owned_link(observed, receipt)
+        require_unconfigured(observed, link)
         require(link.get('ifalias') == receipt['alias']
-                and link.get('address') == receipt['mac']
-                and link.get('linkinfo', {}).get('info_kind') == 'bridge', 'created bridge ownership missing')
-        receipt['link'] = {'ifindex': link['ifindex'], 'address': link['address']}
+                and link.get('address') == receipt['creation']['identity']['address'], 'bridge alias assignment not observed')
+        receipt['alias_verified'], receipt['alias_snapshot_sha256'] = True, digest(observed)
+        receipt['stage'] = 'marking_mac'
+        save(path, receipt)
+        run(['ip', 'link', 'set', 'dev', NAME, 'address', receipt['mac']])
+        observed = observe_fn()
+        link = partial_owned_link(observed, receipt)
+        require_unconfigured(observed, link)
+        require(link.get('ifalias') == receipt['alias'] and link.get('address') == receipt['mac'],
+                'bridge MAC assignment not observed')
+        receipt['link'] = {'ifindex': link['ifindex'], 'address': link['address'], 'mtu': link['mtu']}
+        receipt['mac_verified'], receipt['identity_snapshot_sha256'] = True, digest(observed)
+        receipt['stage'] = 'identified'
         save(path, receipt)
         run(['ip', 'link', 'set', 'dev', NAME, 'addrgenmode', 'none'])
         run(['ip', 'address', 'add', target['cidr'], 'brd', '+', 'dev', NAME])
@@ -289,16 +389,11 @@ def apply(path, observe_fn=observe, run=command):
         receipt['result'], receipt['error'] = 'FAIL', type(exc).__name__ + ': ' + str(exc)
         try:
             receipt['after_failure'] = observe_fn()
-            if not receipt.get('link'):
-                candidates = [link for link in receipt['after_failure']['links'] if link.get('ifname') == NAME]
-                if len(candidates) == 1:
-                    link = candidates[0]
-                    if (link.get('kind') == 'bridge' and link.get('ifalias') == receipt['alias']
-                            and link.get('address') == receipt['mac'] and type(link.get('ifindex')) is int):
-                        candidate_receipt = {**receipt, 'link': {'ifindex': link['ifindex'], 'address': link['address']}}
-                        owned_link(receipt['after_failure'], candidate_receipt, complete=False)
-                        receipt['link'] = candidate_receipt['link']
-                        receipt['partial_identity_recovered'] = True
+            if not receipt.get('creation') and receipt.get('create_acknowledged') is True:
+                receipt['creation'] = seal_creation(receipt['after_failure'], receipt)
+                receipt['partial_identity_recovered'] = True
+            partial_owned_link(receipt['after_failure'], receipt)
+            receipt['partial_rollback_eligible'] = True
         except Exception:
             pass
         raise
@@ -310,10 +405,10 @@ def apply(path, observe_fn=observe, run=command):
 def rollback(path, observe_fn=observe, run=command):
     private_path(path)
     receipt = json.loads(path.read_text())
-    require(receipt['version'] == VERSION and receipt.get('link'), 'owned created bridge receipt required')
+    require(receipt['version'] == VERSION and receipt.get('creation'), 'owned bridge creation proof required')
     require(receipt.get('source_sha256') == SOURCE_SHA256, 'recovery source changed since plan')
     before = observe_fn()
-    owned_link(before, receipt, complete=False)
+    partial_owned_link(before, receipt)
     receipt['rollback_before'] = before
     receipt['stage'] = 'rolling_back'
     save(path, receipt)
