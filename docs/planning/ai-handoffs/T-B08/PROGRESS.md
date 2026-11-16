@@ -3,7 +3,7 @@
 - 目标：单服务器固定无害演示的全局接收与引用保护；不扩成生产或任意输入。
 - 顺序：前置/扩展点核对 → 薄 hook 与 admission → D08/B04 固定扫描绑定 → 本地测试 → 真实入口/故障/维护演练 → 独立评审。
 - 已完成：A05/C07/D08/B03/B04 交接核对；独立任务分支；策略、双 hook、同步器、控制器、固定 pack、逻辑测试及真实演练驱动。
-- 本地结果：13 个 B08 单元测试通过；`infra/platform` 127/127、`infra/scanner` 33/33（`TMPDIR=/private/tmp`，避免 macOS `/var` 符号链接）、`services/scanner` 42/42；Python 编译、shell 语法、JSON 与差异检查通过。
+- 作者原始本地结果：13 个 B08 单元测试通过；`infra/platform` 127/127、`infra/scanner` 33/33（`TMPDIR=/private/tmp`，避免 macOS `/var` 符号链接）、`services/scanner` 42/42；Python 编译、shell 语法、JSON 与差异检查通过。
 - 第一次真实演练：绑定 `8b3c574`；上传物和 D08 摘要一致，在平台隔离自检因 Docker 将 tmpfs 放在 `HostConfig.Tmpfs` 而非预期的 `Mounts` 结构失败；未进入账号/仓库/扫描，清理 PASS、现役平台健康。证据见 `real-first-run.json`。
 - 第二次真实演练：绑定 `cf3438d`；隔离、固定对象、22仓库registry、admission Unix socket和全库双hook清单均 PASS，准备 SSH known_hosts 时使用了非默认 host-key 路径而失败；未发生 receive/扫描，清理 PASS。证据见 `real-second-run.json`。
 - 第三次真实演练：绑定 `0412e8a`；SSH client/account/known-host 准备 PASS，HTTP 首写经真实 D08 扫描后发布精确 main；SSH push 失败且 refs 未变，全部临时资源清理 PASS。证据见 `real-third-run.json`。
@@ -16,4 +16,8 @@
 - 敏感凭据形状检查：T-B08 源码、说明、交接与证据命中 0。
 - 风险：D08 仅支持固定 case；未知输入必须拒绝。C07 不提供完整最终 ref 原子授权，Gitea 内部 merge 在本轮保持关闭，不能由 B08 冒称补齐。
 - 已发布：任务分支 `codex/T-B08-qwqwq397-global-receive-protection` 已普通推送，且用 merge 同步默认基线 `2c8767171975cd207079c7cb3ce4df886272c4d9` 后 127 项回归复验通过。
-- 下一步：连接可用的 GitHub 客户端后创建 Draft PR；再由非作者完成独立技术评审。当前环境无 `gh`、可用浏览器或已连接 GitHub 插件，因此未伪造 PR URL。
+- 2026-11-16 负责人委托继续原 PR #28 代码审阅/修复、自主合并和清理，并澄清仅 B08。原作者发布时的客户端限制已经解除，PR URL 为 https://github.com/herspacefly/LuoJiaKaiYuan/pull/28。
+- 评审实测自动初始化/tag API 绕过，新增 Caddy 默认拒绝入口；补齐 delegate/native/core.hooksPath/软链接核验、完整对象遍历失败传播、BusyBox 进程组超时和 D08 优雅清理。原负例不再以任意失败/引用不变充当保护证据。
+- 最终修复源码 `2cda69817766854bab9f104ab03b074feaebe8ce`：210 项本地通过；80 项真实判定通过、4 条观测单列，六个运行文件摘要一致，cleanup PASS。含38次普通/管理员入口关闭、实际 BusyBox 超时、重同步/重启和关闭 HTTP/SSH 后仓库文件冷恢复，修复后干净 SSH 首写通过。
+- 本会话为原 PR 非作者技术审阅者并实施修复，按负责人专项授权接受修复自检与合并；没有另一位人类或 AI 复审本会话补丁。最终记录见 evidence/T-B08/review.md、verification.json；服务器临时目录已清，原平台 ID/健康保持。
+- 本轮无待补实现；合并/分支及本地清理最终状态见 evidence/T-B08/cleanup.json。

@@ -2,7 +2,7 @@
 
 面向武汉大学师生的自托管代码协作平台。完整产品目标是全面复刻 GitHub 的功能，优先复用成熟组件，按可部署、可验证、可维护的阶段逐步交付。GitHub Copilot 对应能力由商业大模型 API 分阶段承接；安全防护贯穿全部阶段。
 
-**当前阶段：已有 22 项任务在各自明示范围内完成，T-A06 已交付单服务器固定无害核心与 CI 受限演示，T-D04 已完成固定 CI 身份、隔离与销毁回归。** 逐项验收索引、真实报告和独立复核见 [T-A06 证据入口](docs/acceptance/evidence/T-A06/README.md)。T-B02 受控本机核心平台、T-B04 固定执行基础、T-B05 固定样例 Actions 及 T-D08 密钥历史扫描的既有完成范围分别保留。 [平台手册](infra/platform/README.md)提供真实 Compose、固定镜像、启停和接入说明；HTTPS、数据库隔离、账号会话、SSH独立实例与持久化均有实测。[B02 基线决定](docs/decisions/0003-b02-controlled-baseline.md)限定本机维护范围，未开放用户仓库写入；本次A06受限演示也不代表完整产品、生产或整套安全验收。 C07 已完成[固定输入能力实验](docs/acceptance/evidence/T-C07/shared-demo/README.md)，正式接收点有有限证据，完整可信合并仍 NO_GO，后续按 B08/C08 接续。
+**当前阶段：已有 23 项任务在各自明示范围内完成，T-A06 已交付单服务器固定无害核心与 CI 受限演示，T-D04 已完成固定 CI 身份、隔离与销毁回归。** 逐项验收索引、真实报告和独立复核见 [T-A06 证据入口](docs/acceptance/evidence/T-A06/README.md)。T-B02 受控本机核心平台、T-B04 固定执行基础、T-B05 固定样例 Actions 及 T-D08 密钥历史扫描的既有完成范围分别保留。 [平台手册](infra/platform/README.md)提供真实 Compose、固定镜像、启停和接入说明；HTTPS、数据库隔离、账号会话、SSH独立实例与持久化均有实测。[B02 基线决定](docs/decisions/0003-b02-controlled-baseline.md)限定本机维护范围，未开放用户仓库写入；本次A06受限演示也不代表完整产品、生产或整套安全验收。 C07 已完成[固定输入能力实验](docs/acceptance/evidence/T-C07/shared-demo/README.md)，正式接收点有有限证据，完整可信合并仍 NO_GO，B08 已完成[固定无害接收演示及绕过修复](docs/acceptance/evidence/T-B08/README.md)，生产与完整可信合并仍未通过。
 
 ## 新成员从这里开始
 
@@ -32,6 +32,7 @@
 | A06 核心与 CI 受限演示 | [演示、验收索引及独立复核](docs/acceptance/evidence/T-A06/README.md)、[三份交接入口](docs/planning/ai-handoffs/T-A06/handoff.json)；核心 B03 15 项、C02 14 项主检查及 6 项明确代理故障、C03 53 项、D02 174 项，CI 六场景与两准入反例有真实证据；完整可信合并仍 NO_GO |
 | B05 已完成的固定样例 Actions | [操作与报告接口](infra/runner/actions.md)、[真实证据与结项](docs/acceptance/evidence/T-B05/README.md)；单机临时实例固定无害演示，可信 `luojia/ci` 和完整 AC-CI 由 D04/C08 后续复验 |
 | D04 已完成的 CI 隔离回归 | [真实结果、修复与受限结项](docs/acceptance/evidence/T-D04/README.md)、[交接](docs/planning/ai-handoffs/T-D04/handoff.json)；专用运行时网络、原生取消/重启回收及零残留，原生 Token 权限限制如实保留 |
+| B08 固定无害接收保护 | [入口、hook 与扫描操作](infra/platform/receive-protection.md)、[真实复验与评审](docs/acceptance/evidence/T-B08/README.md)；210项本地、80项真实判定通过，4条观测单列；未覆盖写入口关闭，现役平台保持维护状态 |
 | D08 已完成的密钥历史扫描 | [服务接口](services/scanner/README.md)、[容器与工具打包](infra/scanner/README.md)、[实测与交接](docs/acceptance/evidence/T-D08/README.md)；仅固定无害单服务器演示，B08/C08正式接收与合并门禁另验 |
 | C04 持久任务与安全事件 | [已合并交接](https://github.com/herspacefly/LuoJiaKaiYuan/blob/57dc102a2841fb3c7848dfb32bbefab601cca1f3/docs/planning/ai-handoffs/T-C04/handoff.json)、[证据与复核](https://github.com/herspacefly/LuoJiaKaiYuan/blob/57dc102a2841fb3c7848dfb32bbefab601cca1f3/docs/acceptance/evidence/T-C04/README.md)；PR #25 已按其受限范围结项，包含原生事件与固定 worker 演练；结果仍 `gate_eligible=false`，本次仅同步其记录，不代称新的验收 |
 | C03 会话与权限 | [部署/迁移与接口](services/integration/c03/README.md)、[证据与评审](docs/acceptance/evidence/T-C03/README.md)；44项本地、44项客户端回归与53项真实检查通过，仅受限演示，未长期部署 |

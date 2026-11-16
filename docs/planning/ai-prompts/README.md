@@ -4,7 +4,9 @@
 
 ## 当前共同起点与三类前置
 
-当前已完成 22 项：T-A01、T-A02、T-A04、T-A10、T-B01、T-C01、T-D01、T-A03、T-A05、T-D03、T-B02、T-C02、T-B03、T-B04、T-C07、T-D02、T-D08、T-B05、T-C03、T-C04、T-A06、T-D04。
+当前已完成 23 项：T-A01、T-A02、T-A04、T-A10、T-B01、T-C01、T-D01、T-A03、T-A05、T-D03、T-B02、T-C02、T-B03、T-B04、T-C07、T-D02、T-D08、T-B05、T-C03、T-C04、T-A06、T-D04、T-B08。
+
+T-B08 于2026-11-16在原PR #28经源码审阅、绕过复现和修复后完成固定无害接收演示。210项本地与80项真实判定通过，4条观测单列；见[B08交接](../ai-handoffs/T-B08/handoff.json)及[专项授权/评审](../../acceptance/evidence/T-B08/review.md)。新库自动初始化、fork/模板、tag/Release等未覆盖入口默认关闭，现役平台仍维护；未开展C08。
 
 C04已由PR #25合并为57dc102，受限持久任务/事件及worker结果见[C04交接](../ai-handoffs/T-C04/handoff.json)；其结果仍gate_eligible=false，本次只同步既有范围。
 
@@ -54,7 +56,7 @@ secret/SAST/SCA/恶意包检查各自记录覆盖与结果。扫描或 AI 无发
 | 角色 | 第一项与独立工作 | 接下来打开 | 完整提示词 |
 | --- | --- | --- | --- |
 | A 张宇翔（`herspacefly`） | A01/A02/A03/A04/A05/A10 已完成；先准备单服务器核心/CI 演示与证据计划，按本轮范围核对结论 | [执行矩阵](../task-execution.md)、[里程碑](../milestones.md)、[候选 ADR](../../decisions/0001-platform-baseline.md)、[验收](../../acceptance/criteria.md) | [A06](a.md#t-a06)、[A07](a.md#t-a07) |
-| B 周子哲（`qwqwq397`） | B01/B02/B03 已完成；先核对 PR #18，接续 B04 专用容器环境与准入，再做 B05 原生 Actions | [架构](../../architecture/system.md)、[ADR](../../decisions/0001-platform-baseline.md)、[开发指南](../../onboarding/development.md)、[infra](../../../infra/README.md) | [B04](b.md#t-b04)、[B05](b.md#t-b05) |
+| B 周子哲（`qwqwq397`） | B01/B02/B03/B04/B05/B08 已完成各自明示范围；先读 B08 接收入口/维护交接，再核对 B06/B07 技术前置 | [架构](../../architecture/system.md)、[ADR](../../decisions/0001-platform-baseline.md)、[开发指南](../../onboarding/development.md)、[infra](../../../infra/README.md) | [B08](b.md#t-b08)仅供复核；[B06](b.md#t-b06)、[B07](b.md#t-b07)先核对前置 |
 | C 林钰桐（`PYbCu`） | C03/C04受限演示已完成，先读[C04交接](../ai-handoffs/T-C04/handoff.json)；核对C08/C09前置，C08仍受C07的NO_GO边界约束，其他接口冻结单独核对 | [接口](../../contracts/integration-boundaries.md)、[集成边界](../../../services/integration/README.md)、[安全方案](../../security/code-security-plan.md) | [C08](c.md#t-c08)、[C09](c.md#t-c09)先核对前置；[C04](c.md#t-c04)仅供复核 |
 | D 汪梦琪（`JJLR7`） | D01/D02/D03/D04/D08 已完成各自受限范围；先核对未完成任务前置，消费D04真实身份/清理证据；扫描/模型状态单独核验 | [安全](../../security/code-security-plan.md)、[专项用例](../../acceptance/security-cases.md)、[扫描](../../../services/scanner/README.md)、[AI](../../../services/ai/README.md) | [D02](d.md#t-d02)、[D04](d.md#t-d04) |
 

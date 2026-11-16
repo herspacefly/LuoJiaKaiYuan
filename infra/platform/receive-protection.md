@@ -7,15 +7,25 @@
 所有演示仓库在首写前由平台维护者安装两个独立文件到 Gitea 生成的 `hooks/pre-receive.d/`：
 
 - `00-luojia-b08-sentinel` 先核对主适配文件存在、可执行且摘要正确；主适配漏装或漂移时整批拒收。
-- `50-luojia-b08-receive` 一次读取完整 ref 批次，核对 SHA-1/ref/旧值、Git 对象存在与 `fsck --strict`、新引入普通 blob 大小、对象数量和解压后总量，然后把仓库/操作者、整批更新和完整可达对象元数据发给专用 Unix socket。
+- `50-luojia-b08-receive` 一次读取完整 ref 批次，核对 SHA-1/ref/旧值、Git 对象存在与 `fsck --strict`、新引入普通 blob 大小、对象数量和解压后总量；读取输入最多 1 MiB，完整 hook 受 45 秒 watchdog（额外 2 秒强制退出宽限）约束。对象遍历失败立即终止，不经管道吞掉错误。之后把仓库/操作者、整批更新和完整可达对象元数据发给专用 Unix socket。
 - root 控制器逐次重读 root 拥有、不可组写/全局写的策略与仓库 registry；实际更新必须精确匹配某个 D08 固定 packet，完整可达 OID 必须等于 D08 清单覆盖。
-- D08 仍由已有 B04 专用 daemon 每次新建无网络、无挂载、只读 root 的扫描容器。B08 仅在执行成功、覆盖完整、固定 profile/roots/OID/时效一致、verdict=pass 且 B04 确认容器清理无残留后返回一次接收允许。
+- D08 仍由已有 B04 专用 daemon 每次新建无网络、无挂载、只读 root 的扫描容器。B08 仅在执行成功、覆盖完整、固定 activation source/image/manifest 与 profile/roots/OID/时效一致、verdict=pass 且 B04 确认容器清理无残留后返回一次接收允许。扫描控制器超时先发 SIGTERM，给 D08 的 finally 清理 10 秒机会，再按需强制终止；未知清理结果不放行。Unix HTTP 不完整请求 5 秒超时。
 
 任何规则缺失、工具失败、超时、过期报告、来源/摘要漂移、对象或 ref 覆盖不全、未知仓库/对象、扫描阻断及清理失败都返回拒绝。hook 只输出稳定错误码，不复制密钥、对象正文、用户名密码或 D08 原始日志。仓库内容不会被 checkout、import、安装、构建或作为命令执行，也不会进入未知输入扫描容器。
 
-Gitea 原生 `pre-receive` 委托及内部 hook 不被覆盖；同步器只维护上述两个文件。普通用户 custom hooks 保持关闭。演示开放 HTTP Git、SSH Git、Web 编辑和 REST 文件编辑入口，其中 Web/REST 的非固定写入在 ref 改变前拒绝；导入、镜像、Wiki Git、push-create、用户 hook 保持关闭。
+Gitea 原生 `pre-receive` 委托及内部 hook 不被覆盖；同步器只维护上述两个文件。普通用户 custom hooks 保持关闭。演示仅开放 loopback HTTP Git、SSH Git、固定 Web 编辑和固定 REST 文件编辑入口，其中 Web/REST 的非固定写入在 ref 改变前拒绝。本轮没有对临时实例运行 HTTPS/TLS 验收。
 
 Gitea 28.3 的内部 PR merge 不经过 Git receive hook。本轮真实实验还确认，仅设置 branch protection、关闭仓库 PR 单元或归档已有 PR 的仓库，都不足以阻止管理员 merge API 更新 ref。因此本轮从启动配置中禁用 `repo.pulls`，PR 创建和 merge API 均返回 404 且 refs 不变。这个入口是“关闭”，不是“已扫描通过”；只有未来获得并验证 Gitea 内部 ref 事务的接收前扩展点，才可重新开放。
+
+## 演示入口与管理面
+
+仅装 receive hook 不足以保护全部入口：本次评审实测普通用户可通过自动初始化新库发布尚无 B08 hook 的首个提交，也可通过 tag API 直接创建引用。原失败证据见 [review-bypass-before.json](../../docs/acceptance/evidence/T-B08/review-bypass-before.json)。
+
+`b08.Caddyfile` 使用已锁定 Caddy 镜像，在一次性 Gitea 网络命名空间的 `127.0.0.1:3001` 提供演示入口；后端 `127.0.0.1:3000` 只供受信操作者建空库、安装策略、配置权限。两个端口均不发布到宿主机。原始 URI、方法与固定路径必须匹配，否则返回准确的 `LJ-B08-ENTRY-CLOSED` / 403；普通成员和站点管理员经相同入口均不能绕过。
+
+允许的写路径只有 HTTP receive、固定 `contents/rest.txt`、固定 `_edit/main/readme.txt`；浏览器登录/编辑还校验 Origin。这些写入仍执行完整 hook/admission/扫描，入口名单不充当扫描通过。Git 读取与必要登录/编辑页面走明确读取路径。SSH 使用 Gitea 内置 Git 服务，并在准入安装后才交给演示操作者；没有用户 shell。
+
+自动初始化、fork、模板、导入/镜像、branch/tag/Release API、diffpatch、上传、Wiki、LFS、附件、Packages、未知路径及编码/查询变体均默认关闭。未覆盖路径不能通过“只禁用 PR”来宣布已保护。操作者不得公开后端端口、把管理凭据交给作业，或把此固定演示配置直接替换现役平台配置。
 
 ## 首次安装与新库首写
 
@@ -24,7 +34,7 @@ Gitea 28.3 的内部 PR merge 不经过 Git receive hook。本轮真实实验还
 1. 核对 `b08-policy.json`、D08 activation/context/controller 摘要和 B04 daemon 身份。
 2. 生成 root:0600 registry；每行只登记固定仓库 ID、owner/name、固定操作者 ID/name、D08 case 与权威起始 refs。未知仓库不登记。
 3. 启动 `b08_admission.py serve`，只创建 root:gid1000、0660 的专用 Unix socket，不监听 TCP，不向 Gitea 挂载 Docker socket、平台数据卷或凭据。
-4. Gitea 新库创建后、授予写权限或开启入口前，在服务端仓库根运行同步和验证。同步器同时冻结并核对 `receive.fsckObjects=true`、`receive.maxInputSize=536870912` 与 `transfer.fsckObjects=true`：
+4. Gitea 新库创建后、授予写权限或开启入口前，在服务端仓库根运行同步和验证。同步器核验完整的 Gitea delegate/native 脚本内容、类型与可执行位，拒绝软链接目录/仓库和 `core.hooksPath` 重定向；同时冻结并核对 `receive.fsckObjects=true`、`receive.maxInputSize=536870912` 与 `transfer.fsckObjects=true`：
 
    ```sh
    python3 infra/platform/b08_hooks.py sync --repository-root /var/lib/gitea/git/repositories
@@ -34,7 +44,7 @@ Gitea 28.3 的内部 PR merge 不经过 Git receive hook。本轮真实实验还
 5. 对仓库清单与 Gitea 数据库中的全部可写普通仓库做数量/ID 对账。任一库缺失、重复、软链接、delegate 不可执行或摘要不一致，保持入口关闭。
 6. 用受审正反例验证首写后才打开对应入口。本轮未登记对象仍会拒绝，因此演示结束后恢复全部写入口关闭。
 
-同步器要求运行环境能直接访问仓库根；容器部署时由可信运维控制器使用同样的渲染/摘要逻辑复制文件，不把仓库卷提供给扫描 worker。
+同步器绑定本轮精确 Gitea 28.3 镜像生成的 bash 脚本、`/usr/local/bin/gitea` 和 `/etc/gitea/app.ini`；其他版本或路径先重新审查模板，不自动接受未知脚本。同步器要求运行环境能直接访问仓库根；容器部署时由可信运维控制器使用同样的渲染/摘要逻辑复制文件，不把仓库卷提供给扫描 worker。
 
 ## 重同步、升级与恢复
 
@@ -54,7 +64,9 @@ python3 -m py_compile infra/platform/b08_admission.py infra/platform/b08_hooks.p
 sh -n infra/platform/b08_hook.sh infra/platform/b08_sentinel.sh
 ```
 
-真实演练须在项目服务器 root 控制面执行，使用已核对的 D08 根与项目 Python。先由 `b08_fixture.py` 生成并验证固定 pack，再运行 `verify_b08_receive.py`。程序创建随机命名的 Gitea 临时容器、私有 socket/registry/workspace；无论成功失败都精确清理并检查 owner label 残留。报告路径必须是尚不存在的文件，防止覆盖旧证据。
+真实演练须在项目服务器 root 控制面执行，使用已核对的 D08 根与项目 Python。先由 `b08_fixture.py` 生成并验证固定 pack，再运行 `verify_b08_receive.py`。程序创建随机命名的 Gitea/Caddy 临时容器、私有 socket/registry/workspace；无论成功失败都精确清理并检查 owner label 残留。报告路径必须是尚不存在的文件，防止覆盖旧证据。
+
+冷恢复演练只覆盖临时仓库文件与 hook：先停 HTTP 入口并关闭 SSH，恢复到空路径，故意遗漏两个策略 hook，验证核验失败，重装并核验后才重开入口，再测密钥拒绝和 SSH 干净首写。它不代替 B06 数据库、ACL、PR、RPO/RTO 的整平台恢复。
 
 完整命令和当次 SHA/结果记录在 `docs/acceptance/evidence/T-B08/`。本地 PASS 只证明协议逻辑；服务器 PASS 也仅证明本轮固定输入、实际启用入口和明确关闭的 merge 入口，不能外推任意不可信仓库、生产负载或跨机部署。
 
