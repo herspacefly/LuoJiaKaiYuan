@@ -1,0 +1,136 @@
+{
+  "version": "ta06-baseline-sync-review-v1",
+  "decision": "approved",
+  "non_author": true,
+  "reviewer": "independent agent /root/review_finish",
+  "reviewed_at_utc": "2026-11-15T14:54:20.684302Z",
+  "scope": "Post-merge offline verification of the accepted restricted demonstration; no runtime source changes and no new live execution.",
+  "head_at_review": "a93963424cf267361b97c5d1a997b0cfd1639084",
+  "merge_parents": [
+    "fa010b3c683b7741923a122c8f85026f02ff5069",
+    "57dc102a2841fb3c7848dfb32bbefab601cca1f3"
+  ],
+  "phase_at_review": {
+    "branch": "codex/T-A06-herspacefly-controlled-demo",
+    "task_status": "done",
+    "readiness": {
+      "implementation_ready": true,
+      "integration_ready": true,
+      "acceptance_ready": true
+    },
+    "handoff_pr_mode": "draft",
+    "publication": "Original PR24 not yet pushed/converted/merged by this review; operator will publish actual state separately. Handoff pr_mode is a recorded state, not a remote GitHub query by this reviewer.",
+    "pre_review_worktree_status": [
+      "## codex/T-A06-herspacefly-controlled-demo",
+      " M docs/planning/ai-prompts/README.md",
+      "?? docs/acceptance/evidence/T-A06/pending-history-check.json"
+    ],
+    "uncommitted_document": {
+      "path": "docs/planning/ai-prompts/README.md",
+      "sha256": "ca06399dc3f6f1c89a0fee3b63c7580af7e25d8715771cf0765e19fcf34d89ab",
+      "change": "Completed-task count20 to21 and explicit C04 merged57dc102 scope; reviewed in working tree, not claimed committed."
+    },
+    "concurrent_operator_evidence": "pending-history-check.json was added by the operator during this review; it is not implementation or an independently executed scanner result."
+  },
+  "verified_bindings": {
+    "head": "a93963424cf267361b97c5d1a997b0cfd1639084",
+    "parents": [
+      "fa010b3c683b7741923a122c8f85026f02ff5069",
+      "57dc102a2841fb3c7848dfb32bbefab601cca1f3"
+    ],
+    "source_hashes": 38,
+    "report_hashes": 8,
+    "handoff_schema": "PASS",
+    "done_readiness": {
+      "implementation_ready": true,
+      "integration_ready": true,
+      "acceptance_ready": true
+    },
+    "source_commit": "652227c6da3987c4b85c230867f48aaeba91b7ca",
+    "pr_mode": "draft",
+    "c04_artifacts_byte_preserved": 52,
+    "c04_backlog_row": "PRESERVED",
+    "completed_tasks": 21,
+    "index_sha256": "59553a8bcffee685462a3223e427560afd5d6e8d605f21bd04517f2b6ebd535a"
+  },
+  "bound_evidence_sha256": {
+    "docs/acceptance/evidence/T-A06/acceptance.json": "59553a8bcffee685462a3223e427560afd5d6e8d605f21bd04517f2b6ebd535a",
+    "docs/acceptance/evidence/T-A06/review-final-source.json": "305a0a94f99f19cfcea5363b92039e868ec8df998474479c0377a7d1b38564c0",
+    "docs/acceptance/evidence/T-A06/acceptance-review.json": "5a2de5f78ee0faf110c224c7a85af2a1677ed8dbe0ca62a97d271e686a4b6306",
+    "docs/acceptance/evidence/T-A06/acceptance-review.md": "b293faa4fa020c920634a630944fb40a729293316ea17dd8b89d4e22fae08977",
+    "docs/planning/ai-handoffs/T-A06/PROGRESS.md": "7f9e001d7321e94d83b9bb9df4d907ea02efeeb2de1e34bbdcccec0260dde7f1",
+    "docs/planning/ai-handoffs/T-A06/BLOCKED.md": "80b066dfda3ebafee11d2845178d06a519207e080092b013f6a0dc476a120f3f",
+    "docs/planning/ai-handoffs/T-A06/handoff.json": "c9835a26b33ae42111a9730d732c05c2059ce7b4a1e1c279f34e59a135c149e3",
+    "docs/planning/ai-prompts/README.md": "ca06399dc3f6f1c89a0fee3b63c7580af7e25d8715771cf0765e19fcf34d89ab"
+  },
+  "checks": [
+    {
+      "command": "Independently SHA256-verify all38 source bindings and all8 indexed report files; acceptance index unchanged",
+      "result": "PASS",
+      "exact_source_count": 38,
+      "exact_report_count": 8
+    },
+    {
+      "command": "Draft202012Validator(handoff.schema.json).validate(T-A06/handoff.json); inspect PROGRESS/BLOCKED/readiness/source ancestry",
+      "result": "PASS",
+      "source_commit": "652227c6da3987c4b85c230867f48aaeba91b7ca",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "blockers": "none; BLOCKED.md states 无。"
+    },
+    {
+      "command": "Compare all52 C04 handoff artifacts and handoff files to merge parent57dc102; compare original C04 backlog row",
+      "result": "PASS",
+      "objects": 52,
+      "c04_row": "byte-identical",
+      "completed_task_cards": 21
+    },
+    {
+      "command": "python3 docs/acceptance/evidence/T-A06/check_delivery.py",
+      "result": "PASS",
+      "exit_code": 0,
+      "output": {
+        "files": 139,
+        "local_links": 51,
+        "historical_reviewed_source_bindings": 9,
+        "real_integration": "PASS_RESTRICTED_DEMO"
+      }
+    },
+    {
+      "command": "python3 docs/acceptance/evidence/T-A05/check.py",
+      "result": "PASS",
+      "exit_code": 0,
+      "output": {
+        "tasks": 37,
+        "matrix": 123,
+        "relative_file_links": 1506,
+        "security_mappings": 24,
+        "negative_cases_rejected": 4
+      },
+      "limitation": "File-target/static checks; no anchors/rendering/UI/runtime verification."
+    },
+    {
+      "command": "python3 -m unittest discover -s docs/acceptance/evidence/T-A06 -p 'test_*.py' -v",
+      "result": "PASS",
+      "tests": 86,
+      "exit_code": 0,
+      "fresh_execution_seconds": 0.11,
+      "test_log_sha256": "941dde00965f02fb143132d4ab605cd689fd94ec20cfc9ed27205c4c26d7300d"
+    },
+    {
+      "command": "git diff --check",
+      "result": "PASS",
+      "exit_code": 0
+    }
+  ],
+  "review_findings": [],
+  "limits": [
+    "The exact approved runtime source and reports are unchanged after the baseline merge, so previous operator real-platform results remain the relevant actual evidence; this review did not rerun services or connect to the server.",
+    "Full scope and all NOT_RUN/NO_GO boundaries from acceptance.json and acceptance-review remain unchanged. No B/C/D human signature, GitHubApprove, production or arbitrary-code safety is asserted.",
+    "This approval covers merge a939634 plus the explicitly hashed working-tree prompt README. Any subsequent reviewed-source/report byte change requires fresh review; routine publication-only records should state their later actual phase."
+  ],
+  "remaining_publication_work": "Operator to commit reviewed documentation and this record, push original task branch, publish actual PR phase and perform authorized merge preserving task objects; after integration run offline delivery/hash checks from a fresh default-branch clone. This record does not claim those later actions have happened."
+}

@@ -1,0 +1,30 @@
+{
+  "container": {
+    "id": "fb1fb79fbcf2ac1a295448a20849c3efa14438eeb1154fe785c8593f3099647d",
+    "name": "/luojia-tb05-fixture-1e3ade8aa8",
+    "labels": {
+      "org.luojia.fixture": "luojia-tb05-fixture-1e3ade8aa8",
+      "org.luojia.task": "T-B05"
+    },
+    "state": {
+      "Status": "created",
+      "Running": false,
+      "ExitCode": 128,
+      "Error": "failed to set up container networking: failed to create endpoint luojia-tb05-fixture-1e3ade8aa8 on network bridge: adding interface veth0b62f19 to bridge docker0 failed: Device does not exist"
+    }
+  },
+  "default_bridge": {
+    "id": "2fcb00061ae7369c990722e66e9fddfa970e75e32bd0c18fb898b13c89d93d3f",
+    "name": "bridge",
+    "options": {
+      "com.docker.network.bridge.default_bridge": "true",
+      "com.docker.network.bridge.enable_icc": "true",
+      "com.docker.network.bridge.enable_ip_masquerade": "true",
+      "com.docker.network.bridge.host_binding_ipv4": "0.0.0.0",
+      "com.docker.network.bridge.name": "docker0",
+      "com.docker.network.driver.mtu": "1500"
+    },
+    "docker0_device_exists": false
+  },
+  "platform_default_network_changed": false
+}

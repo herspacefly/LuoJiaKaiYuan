@@ -1,0 +1,37 @@
+{
+  "kind": "fixture-only diagnostic; no runner or job execution",
+  "folder": "/opt/luojia/b05-demo/.local/ta06-health-ba39c132",
+  "startup_error_class": "Refused",
+  "state": {
+    "Status": "running",
+    "Running": true,
+    "ExitCode": 0,
+    "Error": ""
+  },
+  "network": {
+    "id": "6c98591d9fcd5593169b1771a633241ee1859223578c3acb9b468f3f2818abd0",
+    "name": "luojia-tb05-fixture-af9f677ca0-network",
+    "ip": "172.21.0.2"
+  },
+  "ports": {
+    "2222/tcp": null,
+    "3000/tcp": null
+  },
+  "host_loopback": {
+    "error_class": "URLError"
+  },
+  "host_direct_owned_ip": {
+    "status": 200
+  },
+  "inside_health": {
+    "exit_code": 0,
+    "http_status": "200"
+  },
+  "log_sha256": "f1450c8b71787cff283c173757b33c2c86f066491bf81b63df97d3f9b09d228e",
+  "log_markers": [],
+  "cleanup": {
+    "container_removed": true,
+    "network_removed": true,
+    "residue": false
+  }
+}

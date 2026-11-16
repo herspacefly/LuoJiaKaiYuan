@@ -1,0 +1,44 @@
+{
+  "version": "tb05-real-actions-suite-v1",
+  "scope": "single-server fixed harmless samples",
+  "cases": [],
+  "result": "FAIL",
+  "tool_lock": {
+    "version": "tb05-tool-lock-v1",
+    "runner": {
+      "version": "6.0.0",
+      "sha256": "62ecab223535968ba3fa46cf32f8f50279f0664ba14c6d3848c2f02210f9828e",
+      "url": "https://dl.gitea.com/gitea-runner/6.0.0/gitea-runner-6.0.0-linux-amd64"
+    },
+    "gitea": "28.3.0",
+    "sample_image": "sha256:0982e67833c8eec59ceda225a6124e6154a81a84c31405f216d51d4f6aedda36",
+    "platform_images_lock_sha256": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
+    "gitea_image": "docker.gitea.com/gitea:28.3.0-rootless@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+    "files": {
+      "actions_demo.py": "4e00000c82bb2b86d72fd67f771d168a625f0e8565c2e466280da0fd35ed4b8c",
+      "actions_suite.py": "17adea3d4e4fbb6f9359cafba5bf93af07a4f6920e18402c0e4ba1a7bd699dde",
+      "actions_policy.py": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
+      "actions_rpc.py": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
+      "actions_samples.py": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+      "Dockerfile.actions-sample": "f7aa83c28720bb25dc6b1a801ffeaa79ce63a72550f333f7d214fd97c733fac9",
+      "requirements-actions.lock": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95",
+      "lifecycle.py": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+      "isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+      "admission.py": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
+      "manage.py": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
+      "controller-dependency.lock.json": "08e8eefabd52355ea373a5116bfafe59feff0e2201d5f44756452a6fd9907044",
+      "actions_install.py": "1f9af88c02dfdf9a9df4cd11d89e07acf1d8d42d5dccc5cfbf810a2a06a04abc"
+    },
+    "yaml_version": "6.0.3",
+    "third_party_actions": []
+  },
+  "error": {
+    "class": "Refused",
+    "reason": "trusted command failed: docker"
+  },
+  "fixture_cleanup": {
+    "container_removed": false,
+    "residue": false
+  },
+  "finished_at_utc": "2026-11-15T04:54:20Z"
+}

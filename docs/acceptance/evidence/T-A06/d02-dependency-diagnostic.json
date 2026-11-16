@@ -1,0 +1,6 @@
+{
+  "environment": "task-private C03 venv before D02 lazy schema repair",
+  "jsonschema_installed": false,
+  "import_result": "FAIL",
+  "missing_module": "jsonschema"
+}

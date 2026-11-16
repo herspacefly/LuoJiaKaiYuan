@@ -1,0 +1,11 @@
+{
+  "version": "ta06-ci-source-install-v1",
+  "result": "PASS",
+  "task_source_commit": "6d92ddc6b9fc0977cd4cc9fbd6e110ca2240bf60",
+  "path": "/opt/luojia/b05-demo/infra/runner/actions_suite.py",
+  "before_sha256": "17adea3d4e4fbb6f9359cafba5bf93af07a4f6920e18402c0e4ba1a7bd699dde",
+  "after_sha256": "bf17ecc88d01c706ba764715beb1aae4735bc5ad3c37f086b75047c4b22409c4",
+  "backup_directory": "/opt/luojia/b05-demo/.local/ta06-lifecycle-source-ee97e0b5",
+  "platform_configuration_changed": false,
+  "runtime_services_restarted": false
+}

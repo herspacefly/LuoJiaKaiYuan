@@ -1,0 +1,869 @@
+{
+  "task_id": "T-A06",
+  "audited_at_utc": "2026-11-15T03:50:06.972307+00:00",
+  "audit_kind": "current repository/source bytes plus live GitHub metadata; historical run evidence inspected, no live service tests in this audit",
+  "base_commit": "ef56f016d5b703853f68bc083c337d14c36f767b",
+  "scope": "single-server fixed reviewed harmless demonstration only",
+  "formal_prerequisites": [
+    "T-B03",
+    "T-B04",
+    "T-C02",
+    "T-C03",
+    "T-D02",
+    "T-C07"
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-B03",
+      "relationship": "formal_integrate_accept_prerequisite",
+      "source_commit": "eb4fac9d89a5c31fabd1b2302c872dff98958e0d",
+      "merge_commit": "4fcb0a544f7a42fdff200fbfa97e2a44c63c6ffa",
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/17",
+      "remote_checked_merged": true,
+      "remote_verification": "GitHub connector get_pr_info; 2026-11-15; state=closed merged=true merge_commit_sha matches this record",
+      "merge_is_current_head_ancestor": true,
+      "handoff_path": "docs/planning/ai-handoffs/T-B03/handoff.json",
+      "handoff_sha256": "2aa88279e5d36b067f39d022ce9cd6506f11fc901fafbca99f9b1d80204de892",
+      "recorded_status": "done",
+      "recorded_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "artifacts_exist": true,
+      "report_path": "docs/acceptance/evidence/T-B03/collaboration.json",
+      "report_sha256": "04cbb6ae22dc35ed1cdf9cd27b205b26de651056ae9551fca0f382fd0951cc83",
+      "recorded_scope": "15 real core collaboration checks; trusted status/final ref and full receive coverage NOT_RUN",
+      "review_provenance": "task-specific owner waiver of independent human review; technical self-check, no D human approval",
+      "reviews": [
+        {
+          "reviewer": "Codex（本轮修复及技术自检）",
+          "role": "负责人专项授权下的 B03 本机技术自检；非独立人工评审，非 GitHub Approve",
+          "source_commit": "eb4fac9d89a5c31fabd1b2302c872dff98958e0d",
+          "record": "docs/acceptance/evidence/T-B03/review-fixes.md",
+          "decision": "approved"
+        },
+        {
+          "reviewer": "D 具名人工评审（未执行）",
+          "role": "保留未执行事实；负责人已对本轮 B03 结项豁免独立评审条件，见 user-authorization.md",
+          "source_commit": "eb4fac9d89a5c31fabd1b2302c872dff98958e0d",
+          "record": null,
+          "decision": "pending"
+        }
+      ],
+      "current_file_binding": [
+        {
+          "path": "infra/platform/collaboration-policy.json",
+          "expected_sha256": "8406d25cc0a733343b265c3fd0297089904c4e76ccacabd24d112b6a9d10c538",
+          "actual_sha256": "8406d25cc0a733343b265c3fd0297089904c4e76ccacabd24d112b6a9d10c538",
+          "matches": true
+        },
+        {
+          "path": "infra/platform/verify_collaboration.py",
+          "expected_sha256": "c3b7199451cd6b51734a5fd7d9d983b3c1ca55aefacb9731c667c8975b175e20",
+          "actual_sha256": "c3b7199451cd6b51734a5fd7d9d983b3c1ca55aefacb9731c667c8975b175e20",
+          "matches": true
+        },
+        {
+          "path": "infra/platform/manage.py",
+          "expected_sha256": "4157131955d9996998f523abf409fd3f14dfda7346343294d0736c11221c1dfe",
+          "actual_sha256": "4157131955d9996998f523abf409fd3f14dfda7346343294d0736c11221c1dfe",
+          "matches": true
+        },
+        {
+          "path": "infra/platform/compose.yaml",
+          "expected_sha256": "1e3e94a0916c736a2bdcf2179541f301a3c476fca5bb8afafbfc423cbb896c47",
+          "actual_sha256": "1e3e94a0916c736a2bdcf2179541f301a3c476fca5bb8afafbfc423cbb896c47",
+          "matches": true
+        },
+        {
+          "path": "infra/platform/gitea.app.ini",
+          "expected_sha256": "02ce88fa6ef5387d0264f07c33e52da36ca5f4a822f91ea43dd47c734e785640",
+          "actual_sha256": "02ce88fa6ef5387d0264f07c33e52da36ca5f4a822f91ea43dd47c734e785640",
+          "matches": true
+        },
+        {
+          "path": ".gitea/PULL_REQUEST_TEMPLATE.md",
+          "expected_sha256": "cd0b1cdd51401eebb2fcc06f485d39c7ff922f13983f7cdb68f1ae1f3c51f2bd",
+          "actual_sha256": "cd0b1cdd51401eebb2fcc06f485d39c7ff922f13983f7cdb68f1ae1f3c51f2bd",
+          "matches": true
+        },
+        {
+          "path": ".gitea/ISSUE_TEMPLATE/bug_report.md",
+          "expected_sha256": "8887d76c68445de73ac9850617d79c9eafb534c65c82f8f849b4ba9f36db846e",
+          "actual_sha256": "8887d76c68445de73ac9850617d79c9eafb534c65c82f8f849b4ba9f36db846e",
+          "matches": true
+        },
+        {
+          "path": ".gitea/ISSUE_TEMPLATE/feature_request.md",
+          "expected_sha256": "5fe878c4d407454cee4cb248a2256429fc22697b6c142f2cbeaf379fb8c41907",
+          "actual_sha256": "5fe878c4d407454cee4cb248a2256429fc22697b6c142f2cbeaf379fb8c41907",
+          "matches": true
+        },
+        {
+          "path": ".gitea/ISSUE_TEMPLATE/task.md",
+          "expected_sha256": "2fa5ea03caf2bdffe00f88fcfea02978594171d008aedca3ed0bce141bf792c7",
+          "actual_sha256": "2fa5ea03caf2bdffe00f88fcfea02978594171d008aedca3ed0bce141bf792c7",
+          "matches": true
+        }
+      ],
+      "input_ready_for_restricted_scope": true,
+      "live_environment_checked_here": false,
+      "historical_results_rerun_here": false
+    },
+    {
+      "task_id": "T-B04",
+      "relationship": "formal_integrate_accept_prerequisite",
+      "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+      "merge_commit": "80970084118130150f50580d9293869d29450960",
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/18",
+      "remote_checked_merged": true,
+      "remote_verification": "GitHub connector get_pr_info; 2026-11-15; state=closed merged=true merge_commit_sha matches this record",
+      "merge_is_current_head_ancestor": true,
+      "handoff_path": "docs/planning/ai-handoffs/T-B04/handoff.json",
+      "handoff_sha256": "d3e7c3a1c90e46b25b6e54410877d864c9d603bc912b09a917e2c209a30f4ca7",
+      "recorded_status": "done",
+      "recorded_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "artifacts_exist": true,
+      "report_path": "docs/acceptance/evidence/T-B04/shared-demo/after.json",
+      "report_sha256": "533ee085c94833b5e79af4f11f0ccf9aed4214516a2ee7084fa96c10552100ea",
+      "recorded_scope": "same-server dedicated Docker/containerd; fixed harmless probes, limits, cleanup/recovery; not arbitrary jobs",
+      "review_provenance": "real non-author AI requirements_audit/cohost_platform; no human D signature",
+      "reviews": [
+        {
+          "reviewer": "非作者AI requirements_audit",
+          "role": "执行隔离/平台与最终材料技术复核；非D人类签署",
+          "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+          "record": "docs/acceptance/evidence/T-B04/shared-demo/review.md",
+          "decision": "approved"
+        },
+        {
+          "reviewer": "非作者AI cohost_platform",
+          "role": "准入代码与当前实物绑定独立复核；非D人类签署",
+          "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+          "record": "docs/acceptance/evidence/T-B04/shared-demo/review.md",
+          "decision": "approved"
+        }
+      ],
+      "current_file_binding": [
+        {
+          "path": "infra/runner/.dockerignore",
+          "expected_sha256": "d8f7a003ae69bdda5bbbc5d5ba3e096270b1d7a48104271eaafca5a281991313",
+          "actual_sha256": "d8f7a003ae69bdda5bbbc5d5ba3e096270b1d7a48104271eaafca5a281991313",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/Dockerfile.probe",
+          "expected_sha256": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
+          "actual_sha256": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/admission-policy.json",
+          "expected_sha256": "4e10d0b887ecffc8d8483cef5cdf9f54d2007085e7affec16b3a31ec190912fd",
+          "actual_sha256": "4e10d0b887ecffc8d8483cef5cdf9f54d2007085e7affec16b3a31ec190912fd",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/admission.py",
+          "expected_sha256": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
+          "actual_sha256": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/base-image.lock.json",
+          "expected_sha256": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+          "actual_sha256": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/demo.py",
+          "expected_sha256": "abfb6aff60a6ed9e6a4056220a11f676ee9c76cc76593517f3ecf65ec4613daf",
+          "actual_sha256": "abfb6aff60a6ed9e6a4056220a11f676ee9c76cc76593517f3ecf65ec4613daf",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/deploy_platform.py",
+          "expected_sha256": "ef2700977b3491c95274fc4a8e193c202844cd41167dd0b0f506f918657760ca",
+          "actual_sha256": "ef2700977b3491c95274fc4a8e193c202844cd41167dd0b0f506f918657760ca",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/isolation-policy.json",
+          "expected_sha256": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+          "actual_sha256": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/lifecycle.py",
+          "expected_sha256": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+          "actual_sha256": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/manage.py",
+          "expected_sha256": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
+          "actual_sha256": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/node_preflight.py",
+          "expected_sha256": "ec9062211721f74f296239514ad27d759c0a48eff6077d62dba5655cee2665c5",
+          "actual_sha256": "ec9062211721f74f296239514ad27d759c0a48eff6077d62dba5655cee2665c5",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/probe.py",
+          "expected_sha256": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac",
+          "actual_sha256": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/restart_probe.py",
+          "expected_sha256": "19c04c9d10800c78254504e99cd8e351ce6eeb9aafe82d11e494db88162b0c78",
+          "actual_sha256": "19c04c9d10800c78254504e99cd8e351ce6eeb9aafe82d11e494db88162b0c78",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/runtime/containerd.toml",
+          "expected_sha256": "99f84970f9bb8fe7a63b423d3943d905daec7379a40994ce01b15b0234118778",
+          "actual_sha256": "99f84970f9bb8fe7a63b423d3943d905daec7379a40994ce01b15b0234118778",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/runtime/daemon.json",
+          "expected_sha256": "cf29a086af12b384b5ea2c7240f3307d18c889a1cb701612863ef6703afb681a",
+          "actual_sha256": "cf29a086af12b384b5ea2c7240f3307d18c889a1cb701612863ef6703afb681a",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/runtime/luojia-b04-containerd.service",
+          "expected_sha256": "157044463835bb62ae8dd68a39605180bd7b8835f54098e7a7edb0ce7fb1a734",
+          "actual_sha256": "157044463835bb62ae8dd68a39605180bd7b8835f54098e7a7edb0ce7fb1a734",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/runtime/luojia-b04-docker.service",
+          "expected_sha256": "963a137bc96825336468c838f7004541695edae0cfd7e1f3b1623fcce66f6e76",
+          "actual_sha256": "963a137bc96825336468c838f7004541695edae0cfd7e1f3b1623fcce66f6e76",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/runtime/luojia-b04-recover.service",
+          "expected_sha256": "a923abcd3a6fb1f205122196f2fc1859fef70a49faca7e6047ed08baf34cd19e",
+          "actual_sha256": "a923abcd3a6fb1f205122196f2fc1859fef70a49faca7e6047ed08baf34cd19e",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/runtime/luojia-b04.slice",
+          "expected_sha256": "e4cb6a60abe792ed5060b3fb655cfcec9a756611d2b2b3af5d7edfa971378dd5",
+          "actual_sha256": "e4cb6a60abe792ed5060b3fb655cfcec9a756611d2b2b3af5d7edfa971378dd5",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/runtime/var-lib-luojia\\x2db04.mount",
+          "expected_sha256": "a0ef52681889e85e17a0f9f96fdfe96358ea22696bdbf4f568df0db216759aa6",
+          "actual_sha256": "a0ef52681889e85e17a0f9f96fdfe96358ea22696bdbf4f568df0db216759aa6",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/setup_runtime.py",
+          "expected_sha256": "28a2fa13649a75d8ba5d0fc33d4007d811608bd46b3451abedbab7af411d0e66",
+          "actual_sha256": "28a2fa13649a75d8ba5d0fc33d4007d811608bd46b3451abedbab7af411d0e66",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/tests/test_admission.py",
+          "expected_sha256": "ae41600898cab7c0a2ba8b7e7c1cf567da3bab23650743f967eb744952a24383",
+          "actual_sha256": "ae41600898cab7c0a2ba8b7e7c1cf567da3bab23650743f967eb744952a24383",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/tests/test_lifecycle.py",
+          "expected_sha256": "5ad1c7c63912a773f2133c8fcbe41262df87191eaf54b5008c59eb88a8df2096",
+          "actual_sha256": "5ad1c7c63912a773f2133c8fcbe41262df87191eaf54b5008c59eb88a8df2096",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/tests/test_manage.py",
+          "expected_sha256": "5433c0e3e7b7c9a64d9f3be6cc788402d81dc81f1b7be52ce9e83352c3587664",
+          "actual_sha256": "5433c0e3e7b7c9a64d9f3be6cc788402d81dc81f1b7be52ce9e83352c3587664",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/tests/test_restart_probe.py",
+          "expected_sha256": "e185ed2f7e55187b6a28657457c9bc81ec1bbb368860e8086d8f6e87e96f4a95",
+          "actual_sha256": "e185ed2f7e55187b6a28657457c9bc81ec1bbb368860e8086d8f6e87e96f4a95",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/tests/test_runtime.py",
+          "expected_sha256": "b963f2452a45459f89b8ac744d9e8673a666eea1fbda292b96b57be789d30d16",
+          "actual_sha256": "b963f2452a45459f89b8ac744d9e8673a666eea1fbda292b96b57be789d30d16",
+          "matches": true
+        }
+      ],
+      "input_ready_for_restricted_scope": true,
+      "live_environment_checked_here": false,
+      "historical_results_rerun_here": false
+    },
+    {
+      "task_id": "T-C02",
+      "relationship": "formal_integrate_accept_prerequisite",
+      "source_commit": "9229a63ad59867062eb97bb3b3e7660e73ef77e1",
+      "merge_commit": "926d792bfca00aa582b814caaef80d46e6059e66",
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/12",
+      "remote_checked_merged": true,
+      "remote_verification": "GitHub connector get_pr_info; 2026-11-15; state=closed merged=true merge_commit_sha matches this record",
+      "merge_is_current_head_ancestor": true,
+      "handoff_path": "docs/planning/ai-handoffs/T-C02/handoff.json",
+      "handoff_sha256": "881cbc8257321e151c8ef2d1141625d73432eea292adba9184f43c72d1dbbcc5",
+      "recorded_status": "done",
+      "recorded_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "artifacts_exist": true,
+      "report_path": "docs/acceptance/evidence/T-C02/real-integration.json",
+      "report_sha256": "95cd28cd2a0fc008a935e9c68cc2c013bb16c9a4ef90be62f07ebdf632c4d51b",
+      "recorded_scope": "real disposable Gitea API/TLS/pagination/scopes/revocation; fault proxy explicitly identified",
+      "review_provenance": "task-specific owner waiver; author technical self-check, no B/D human approval",
+      "reviews": [
+        {
+          "reviewer": "当前执行 AI（作者技术自检）",
+          "role": "API/凭据/隔离与故障复核；依本轮负责人授权自行合并，不冒签B/D或独立人类审批",
+          "source_commit": "9229a63ad59867062eb97bb3b3e7660e73ef77e1",
+          "record": "docs/acceptance/evidence/T-C02/review.md",
+          "decision": "approved"
+        }
+      ],
+      "current_file_binding": [
+        {
+          "path": "services/integration/luojia_gitea/__init__.py",
+          "expected_sha256": "32c128661c98708fa0cd062561be62d18127234ea2cdc328851e1bd089e3ff5f",
+          "actual_sha256": "32c128661c98708fa0cd062561be62d18127234ea2cdc328851e1bd089e3ff5f",
+          "matches": true
+        },
+        {
+          "path": "services/integration/luojia_gitea/client.py",
+          "expected_sha256": "f2e64ef7b340220c65b0ec5594ecaa91fa76551f4db59ba9c8dca495a429a489",
+          "actual_sha256": "f2e64ef7b340220c65b0ec5594ecaa91fa76551f4db59ba9c8dca495a429a489",
+          "matches": true
+        },
+        {
+          "path": "services/integration/luojia_gitea/probe.py",
+          "expected_sha256": "54d36d9832c5b72166b9d3d622b177bab9338c1dce35032b4f9116fa7672f092",
+          "actual_sha256": "54d36d9832c5b72166b9d3d622b177bab9338c1dce35032b4f9116fa7672f092",
+          "matches": true
+        },
+        {
+          "path": "services/integration/luojia_gitea/verify_real.py",
+          "expected_sha256": "124cc1bb9cd5476c98db95303496c5d8fc72a8d0715e80b6084b9bcfe0b4f915",
+          "actual_sha256": "124cc1bb9cd5476c98db95303496c5d8fc72a8d0715e80b6084b9bcfe0b4f915",
+          "matches": true
+        }
+      ],
+      "input_ready_for_restricted_scope": true,
+      "live_environment_checked_here": false,
+      "historical_results_rerun_here": false
+    },
+    {
+      "task_id": "T-C03",
+      "relationship": "formal_integrate_accept_prerequisite",
+      "source_commit": "d9b64a89021c082f5f07b4ac2766a711608ae017",
+      "merge_commit": "99be61d609424a912bdae9eeb6ac321f95344c2b",
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/23",
+      "remote_checked_merged": true,
+      "remote_verification": "GitHub connector get_pr_info; 2026-11-15; state=closed merged=true merge_commit_sha matches this record",
+      "merge_is_current_head_ancestor": true,
+      "handoff_path": "docs/planning/ai-handoffs/T-C03/handoff.json",
+      "handoff_sha256": "e5166cef785a52a4566e3cc87c1d0a7c5118713486a98b5e064066762443c0b3",
+      "recorded_status": "done",
+      "recorded_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "artifacts_exist": true,
+      "report_path": "docs/acceptance/evidence/T-C03/real-integration.json",
+      "report_sha256": "836ef721d8b1207128dbebbd401cf6b6a5f8dcbe67ce7a3c831b1cea0771de11",
+      "recorded_scope": "53 real OAuth/PKCE/session/ACL checks with independent integration DB and HTTPS; no permanent service",
+      "review_provenance": "PR review session also made fixes; task-specific owner acceptance, no separately invented fix reviewer",
+      "reviews": [
+        {
+          "reviewer": "Codex PR review session (different from original PYbCu implementation session)",
+          "role": "Identity/ACL/deployment technical review; same session implemented review fixes, with explicit owner merge/closeout authorization; no B/D human signature",
+          "source_commit": "d9b64a89021c082f5f07b4ac2766a711608ae017",
+          "record": "docs/acceptance/evidence/T-C03/review.md",
+          "decision": "approved"
+        }
+      ],
+      "current_file_binding": [
+        {
+          "path": "services/integration/c03/c03/__init__.py",
+          "expected_sha256": "44ed173e9baeabdd568adc00432e54782e2bc7b1656130ffc69164cbfc2d1a25",
+          "actual_sha256": "44ed173e9baeabdd568adc00432e54782e2bc7b1656130ffc69164cbfc2d1a25",
+          "matches": true
+        },
+        {
+          "path": "services/integration/c03/c03/app.py",
+          "expected_sha256": "a319f5fa462dc2b1a9a4e19ecabdb49479aaba22e95ef9823b093db901bd2343",
+          "actual_sha256": "a319f5fa462dc2b1a9a4e19ecabdb49479aaba22e95ef9823b093db901bd2343",
+          "matches": true
+        },
+        {
+          "path": "services/integration/c03/config.env.example",
+          "expected_sha256": "0b914f680b0697b90022b40ddeee38b2795b78a7cc31d8bb3e2568512c499d0f",
+          "actual_sha256": "0b914f680b0697b90022b40ddeee38b2795b78a7cc31d8bb3e2568512c499d0f",
+          "matches": true
+        },
+        {
+          "path": "services/integration/c03/deploy/luojia-c03-purge.service",
+          "expected_sha256": "31c01c5b25dd03d599a9207078717760fc364e0fcddadf238576e5becfdaab67",
+          "actual_sha256": "31c01c5b25dd03d599a9207078717760fc364e0fcddadf238576e5becfdaab67",
+          "matches": true
+        },
+        {
+          "path": "services/integration/c03/deploy/luojia-c03-purge.timer",
+          "expected_sha256": "d4b02dca823d239e9d36e7b68ec06b4ee04da7074e876c1d2297403b3e245be6",
+          "actual_sha256": "d4b02dca823d239e9d36e7b68ec06b4ee04da7074e876c1d2297403b3e245be6",
+          "matches": true
+        },
+        {
+          "path": "services/integration/c03/deploy/luojia-c03.service",
+          "expected_sha256": "a23e6cb70ef88cf46e42c01bf0232d7ab0074975aa0d58c6ec1f02e22fcd5813",
+          "actual_sha256": "a23e6cb70ef88cf46e42c01bf0232d7ab0074975aa0d58c6ec1f02e22fcd5813",
+          "matches": true
+        },
+        {
+          "path": "services/integration/c03/requirements.in",
+          "expected_sha256": "00e092074333d7339fd03e78e7be674c54afeba04eaf974858ff97620cd3097d",
+          "actual_sha256": "00e092074333d7339fd03e78e7be674c54afeba04eaf974858ff97620cd3097d",
+          "matches": true
+        },
+        {
+          "path": "services/integration/c03/requirements.lock",
+          "expected_sha256": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+          "actual_sha256": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+          "matches": true
+        },
+        {
+          "path": "services/integration/c03/tests/test_service.py",
+          "expected_sha256": "08f7d985a476f34822ec5184cee4fadde1d7b54aa5d67358afbca6ee92fbd3c7",
+          "actual_sha256": "08f7d985a476f34822ec5184cee4fadde1d7b54aa5d67358afbca6ee92fbd3c7",
+          "matches": true
+        },
+        {
+          "path": "services/integration/c03/verify_real.py",
+          "expected_sha256": "611abe654a299b6e9cd589de83e835ed9134b2893070a64f06971530c023112a",
+          "actual_sha256": "611abe654a299b6e9cd589de83e835ed9134b2893070a64f06971530c023112a",
+          "matches": true
+        }
+      ],
+      "input_ready_for_restricted_scope": true,
+      "live_environment_checked_here": false,
+      "historical_results_rerun_here": false
+    },
+    {
+      "task_id": "T-D02",
+      "relationship": "formal_integrate_accept_prerequisite",
+      "source_commit": "6bedf6ca4b189c6d34d6559305ed09142b988380",
+      "merge_commit": "5b05738c4b30787527c6ac5396ae6e73ba839432",
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/20",
+      "remote_checked_merged": true,
+      "remote_verification": "GitHub connector get_pr_info; 2026-11-15; state=closed merged=true merge_commit_sha matches this record",
+      "merge_is_current_head_ancestor": true,
+      "handoff_path": "docs/planning/ai-handoffs/T-D02/handoff.json",
+      "handoff_sha256": "104baa7d942e7c2b3204b736ba011c063c800b01bd48c816190d3f8edb2aff53",
+      "recorded_status": "done",
+      "recorded_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "artifacts_exist": true,
+      "report_path": "docs/acceptance/evidence/T-D02/real-permissions.json",
+      "report_sha256": "ad7cb9ed4efba5c36c2d5705315431280982767bd1828f5c6346cb418b0cc34d",
+      "recorded_scope": "174 real core five-role ACL checks; extension task/report authorization excluded",
+      "review_provenance": "non-author AI independent_review; owner task-specific closeout waiver of waiting for human domain signature; old PR body stale",
+      "reviews": [
+        {
+          "reviewer": "independent_review agent",
+          "role": "独立AI技术复核；非人类签署或GitHub Approve",
+          "source_commit": "6bedf6ca4b189c6d34d6559305ed09142b988380",
+          "record": "docs/acceptance/evidence/T-D02/ai-review.md",
+          "decision": "approved"
+        },
+        {
+          "reviewer": "按team/workflow协调的非作者评审者",
+          "role": "正式PR及权限领域评审",
+          "source_commit": "6bedf6ca4b189c6d34d6559305ed09142b988380",
+          "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/20",
+          "decision": "pending"
+        },
+        {
+          "reviewer": "当前用户专项授权",
+          "role": "任务结项与自主合并授权；不冒签领域评审",
+          "source_commit": "6bedf6ca4b189c6d34d6559305ed09142b988380",
+          "record": "docs/acceptance/evidence/T-D02/closeout.md",
+          "decision": "approved"
+        }
+      ],
+      "current_file_binding": [
+        {
+          "path": "infra/platform/Caddyfile",
+          "expected_sha256": "95908c789bbb7d6a0326fcfcfd444b99ffa9c78464d6b012b73a108d92bd83cc",
+          "actual_sha256": "95908c789bbb7d6a0326fcfcfd444b99ffa9c78464d6b012b73a108d92bd83cc",
+          "matches": true
+        },
+        {
+          "path": "infra/platform/collaboration-policy.json",
+          "expected_sha256": "8406d25cc0a733343b265c3fd0297089904c4e76ccacabd24d112b6a9d10c538",
+          "actual_sha256": "8406d25cc0a733343b265c3fd0297089904c4e76ccacabd24d112b6a9d10c538",
+          "matches": true
+        },
+        {
+          "path": "infra/platform/compose.yaml",
+          "expected_sha256": "1e3e94a0916c736a2bdcf2179541f301a3c476fca5bb8afafbfc423cbb896c47",
+          "actual_sha256": "1e3e94a0916c736a2bdcf2179541f301a3c476fca5bb8afafbfc423cbb896c47",
+          "matches": true
+        },
+        {
+          "path": "infra/platform/gitea.app.ini",
+          "expected_sha256": "02ce88fa6ef5387d0264f07c33e52da36ca5f4a822f91ea43dd47c734e785640",
+          "actual_sha256": "02ce88fa6ef5387d0264f07c33e52da36ca5f4a822f91ea43dd47c734e785640",
+          "matches": true
+        },
+        {
+          "path": "infra/platform/images.lock.json",
+          "expected_sha256": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
+          "actual_sha256": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
+          "matches": true
+        },
+        {
+          "path": "infra/platform/manage.py",
+          "expected_sha256": "4157131955d9996998f523abf409fd3f14dfda7346343294d0736c11221c1dfe",
+          "actual_sha256": "4157131955d9996998f523abf409fd3f14dfda7346343294d0736c11221c1dfe",
+          "matches": true
+        },
+        {
+          "path": "infra/platform/postgres-init.sh",
+          "expected_sha256": "427500709566210c2856b0d3cbc667d7ec3d4e72d3896c4d993423f2f90e0ba1",
+          "actual_sha256": "427500709566210c2856b0d3cbc667d7ec3d4e72d3896c4d993423f2f90e0ba1",
+          "matches": true
+        },
+        {
+          "path": "infra/platform/verify_collaboration.py",
+          "expected_sha256": "c3b7199451cd6b51734a5fd7d9d983b3c1ca55aefacb9731c667c8975b175e20",
+          "actual_sha256": "c3b7199451cd6b51734a5fd7d9d983b3c1ca55aefacb9731c667c8975b175e20",
+          "matches": true
+        },
+        {
+          "path": "services/integration/luojia_gitea/__init__.py",
+          "expected_sha256": "32c128661c98708fa0cd062561be62d18127234ea2cdc328851e1bd089e3ff5f",
+          "actual_sha256": "32c128661c98708fa0cd062561be62d18127234ea2cdc328851e1bd089e3ff5f",
+          "matches": true
+        },
+        {
+          "path": "services/integration/luojia_gitea/client.py",
+          "expected_sha256": "f2e64ef7b340220c65b0ec5594ecaa91fa76551f4db59ba9c8dca495a429a489",
+          "actual_sha256": "f2e64ef7b340220c65b0ec5594ecaa91fa76551f4db59ba9c8dca495a429a489",
+          "matches": true
+        },
+        {
+          "path": "tests/fixtures/permissions/README.md",
+          "expected_sha256": "99c2fff5f9b4e7811bf807028da86b56f980e3086f34f99f63fc3758eb6b2c15",
+          "actual_sha256": "99c2fff5f9b4e7811bf807028da86b56f980e3086f34f99f63fc3758eb6b2c15",
+          "matches": true
+        },
+        {
+          "path": "tests/integration/permissions/check_delivery.py",
+          "expected_sha256": "9578c8217fef5e3a15fcae707b2a6ae89d4c84a73067c8273c47f3f6ade96f90",
+          "actual_sha256": "9578c8217fef5e3a15fcae707b2a6ae89d4c84a73067c8273c47f3f6ade96f90",
+          "matches": true
+        },
+        {
+          "path": "tests/integration/permissions/matrix.py",
+          "expected_sha256": "358e2bc955218745b992bd88dc60ad09c8607eb4878721b583b2db8e666e3ac4",
+          "actual_sha256": "358e2bc955218745b992bd88dc60ad09c8607eb4878721b583b2db8e666e3ac4",
+          "matches": true
+        },
+        {
+          "path": "tests/integration/permissions/provision.py",
+          "expected_sha256": "6fe25a8181c40401844afde0cf7468c377c3a9168266e3f79ce1768de9b3563c",
+          "actual_sha256": "6fe25a8181c40401844afde0cf7468c377c3a9168266e3f79ce1768de9b3563c",
+          "matches": true
+        },
+        {
+          "path": "tests/integration/permissions/run.py",
+          "expected_sha256": "5b080b6fb06c62e97d0eeef9c92db4d4e9e1938a37be1c82b4c85f81c4e9a8dc",
+          "actual_sha256": "5b080b6fb06c62e97d0eeef9c92db4d4e9e1938a37be1c82b4c85f81c4e9a8dc",
+          "matches": true
+        },
+        {
+          "path": "tests/integration/permissions/signing.py",
+          "expected_sha256": "8ffd0ede20ae857076a9fd4ebdddcae06e78f7ee50e45e745f192baf69910d54",
+          "actual_sha256": "8ffd0ede20ae857076a9fd4ebdddcae06e78f7ee50e45e745f192baf69910d54",
+          "matches": true
+        },
+        {
+          "path": "tests/integration/permissions/test_delivery.py",
+          "expected_sha256": "e73caa7927dda6e5a6ea3fe227eb70ccb2a06a988a9337e096999149a40e6a24",
+          "actual_sha256": "e73caa7927dda6e5a6ea3fe227eb70ccb2a06a988a9337e096999149a40e6a24",
+          "matches": true
+        },
+        {
+          "path": "tests/integration/permissions/test_harness.py",
+          "expected_sha256": "f0b48ca2ff67bb34ee153ba52296cd95799dbfeb1bc5c3beb663d1e1b1965dc8",
+          "actual_sha256": "f0b48ca2ff67bb34ee153ba52296cd95799dbfeb1bc5c3beb663d1e1b1965dc8",
+          "matches": true
+        },
+        {
+          "path": "tests/integration/permissions/test_matrix.py",
+          "expected_sha256": "fc8f396cc7e3646bc252811ba9f7e8339ae68279b920514f83b0d501ab096c9c",
+          "actual_sha256": "fc8f396cc7e3646bc252811ba9f7e8339ae68279b920514f83b0d501ab096c9c",
+          "matches": true
+        },
+        {
+          "path": "tests/integration/permissions/test_signing.py",
+          "expected_sha256": "80dbad2879eb79bdeb880350468de8deced88270e28c5b5f02f0a430f1edf084",
+          "actual_sha256": "80dbad2879eb79bdeb880350468de8deced88270e28c5b5f02f0a430f1edf084",
+          "matches": true
+        }
+      ],
+      "input_ready_for_restricted_scope": true,
+      "live_environment_checked_here": false,
+      "historical_results_rerun_here": false
+    },
+    {
+      "task_id": "T-C07",
+      "relationship": "formal_integrate_accept_prerequisite",
+      "source_commit": "a72990945b9311238037a76e199edf5561ff6b7a",
+      "merge_commit": "00473eb517547bca39853814cc88ec64bdd9e5fd",
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/14",
+      "remote_checked_merged": true,
+      "remote_verification": "GitHub connector get_pr_info; 2026-11-15; state=closed merged=true merge_commit_sha matches this record",
+      "merge_is_current_head_ancestor": true,
+      "handoff_path": "docs/planning/ai-handoffs/T-C07/handoff.json",
+      "handoff_sha256": "a4fac7cadababdfebdbdb4de2e56203c3e3bd6d183a9c0cb17109e407b18b87e",
+      "recorded_status": "done",
+      "recorded_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "artifacts_exist": true,
+      "report_path": "docs/acceptance/evidence/T-C07/shared-demo/experiment.json",
+      "report_sha256": "b18e870e53ffce7646b367c37d93e9d526195037927b175d58886e8acd063d33",
+      "recorded_scope": "fixed-input receive capability experiment; native same-name success spoof and pre-receive ref race demonstrated; full trusted merge NO_GO",
+      "review_provenance": "non-author AI mount_review source/admission/final audit; no human B/D approval",
+      "reviews": [
+        {
+          "reviewer": "非作者AI mount_review",
+          "role": "受控运行前安全/准入及代码复核；非B/D人类签署",
+          "source_commit": "a72990945b9311238037a76e199edf5561ff6b7a",
+          "record": "docs/acceptance/evidence/T-C07/shared-demo/source-review.md",
+          "decision": "approved"
+        },
+        {
+          "reviewer": "非作者AI mount_review",
+          "role": "当前代码/完整真实证据/任务范围最终复核",
+          "source_commit": "a72990945b9311238037a76e199edf5561ff6b7a",
+          "record": "docs/acceptance/evidence/T-C07/shared-demo/review.md",
+          "decision": "approved"
+        }
+      ],
+      "current_file_binding": [
+        {
+          "path": "services/integration/c07/server_experiment.py",
+          "expected_sha256": "9ec078b9441ab8ce417a278734d97ea647c2d5269f6b1dd601def88307f91196",
+          "actual_sha256": "9ec078b9441ab8ce417a278734d97ea647c2d5269f6b1dd601def88307f91196",
+          "matches": true
+        }
+      ],
+      "input_ready_for_restricted_scope": true,
+      "live_environment_checked_here": false,
+      "historical_results_rerun_here": false
+    },
+    {
+      "task_id": "T-B05",
+      "relationship": "display_input_only_not_added_as_M2_prerequisite",
+      "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+      "merge_commit": "2b974e89f6dcbdda5ac2888ef45d346ff9f01264",
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/22",
+      "remote_checked_merged": true,
+      "remote_verification": "GitHub connector get_pr_info; 2026-11-15; state=closed merged=true merge_commit_sha matches this record",
+      "merge_is_current_head_ancestor": true,
+      "handoff_path": "docs/planning/ai-handoffs/T-B05/handoff.json",
+      "handoff_sha256": "21a7ff877164405e21d7ed7580bdb634582965782758a56062260d94e4fa46b0",
+      "recorded_status": "done",
+      "recorded_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "artifacts_exist": true,
+      "report_path": "docs/acceptance/evidence/T-B05/real-results.json",
+      "report_sha256": "e66b70ba8cbdb677732046860659081e597c1a9f9b316e0fcd1453767a7b7e90",
+      "recorded_scope": "6 native Actions fixed executions plus 2 pre-execution rejections; success/fail/timeout/cancel/cleanup failure, queue/offline and revocation; trusted CI NOT_ISSUED",
+      "review_provenance": "non-author AI final_audit plus owner task-specific acceptance; human D/GitHub approval NOT_RUN",
+      "reviews": [
+        {
+          "reviewer": "非作者 AI final_audit",
+          "role": "固定演示执行隔离/控制面源码与材料技术复核，非人类D或GitHub Approve",
+          "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+          "record": "docs/acceptance/evidence/T-B05/review.md",
+          "decision": "approved"
+        },
+        {
+          "reviewer": "D 人类领域评审（本轮未执行）",
+          "role": "保留NOT_RUN事实；负责人专项授权按现有独立技术复核自行结项合并，不补造D签署",
+          "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+          "record": "docs/acceptance/evidence/T-B05/user-authorization.md",
+          "decision": "pending"
+        },
+        {
+          "reviewer": "当前用户",
+          "role": "T-B05固定无害受限演示专项接收、自行合并和精确清理授权；非D领域签署",
+          "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+          "record": "docs/acceptance/evidence/T-B05/user-authorization.md",
+          "decision": "approved"
+        }
+      ],
+      "current_file_binding": [
+        {
+          "path": "infra/runner/actions_demo.py",
+          "expected_sha256": "4e00000c82bb2b86d72fd67f771d168a625f0e8565c2e466280da0fd35ed4b8c",
+          "actual_sha256": "4e00000c82bb2b86d72fd67f771d168a625f0e8565c2e466280da0fd35ed4b8c",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/actions_suite.py",
+          "expected_sha256": "b2cff4e30c80f17b72c8e4ea03fc69025bf168cca3f6ebee1e159788d9299ec5",
+          "actual_sha256": "b2cff4e30c80f17b72c8e4ea03fc69025bf168cca3f6ebee1e159788d9299ec5",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/actions_policy.py",
+          "expected_sha256": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
+          "actual_sha256": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/actions_rpc.py",
+          "expected_sha256": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
+          "actual_sha256": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/actions_samples.py",
+          "expected_sha256": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+          "actual_sha256": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/Dockerfile.actions-sample",
+          "expected_sha256": "f7aa83c28720bb25dc6b1a801ffeaa79ce63a72550f333f7d214fd97c733fac9",
+          "actual_sha256": "f7aa83c28720bb25dc6b1a801ffeaa79ce63a72550f333f7d214fd97c733fac9",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/requirements-actions.lock",
+          "expected_sha256": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95",
+          "actual_sha256": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/lifecycle.py",
+          "expected_sha256": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+          "actual_sha256": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/isolation-policy.json",
+          "expected_sha256": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+          "actual_sha256": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/admission.py",
+          "expected_sha256": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
+          "actual_sha256": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/manage.py",
+          "expected_sha256": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
+          "actual_sha256": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/controller-dependency.lock.json",
+          "expected_sha256": "08e8eefabd52355ea373a5116bfafe59feff0e2201d5f44756452a6fd9907044",
+          "actual_sha256": "08e8eefabd52355ea373a5116bfafe59feff0e2201d5f44756452a6fd9907044",
+          "matches": true
+        },
+        {
+          "path": "infra/runner/actions_install.py",
+          "expected_sha256": "1f9af88c02dfdf9a9df4cd11d89e07acf1d8d42d5dccc5cfbf810a2a06a04abc",
+          "actual_sha256": "1f9af88c02dfdf9a9df4cd11d89e07acf1d8d42d5dccc5cfbf810a2a06a04abc",
+          "matches": true
+        }
+      ],
+      "input_ready_for_restricted_scope": true,
+      "live_environment_checked_here": false,
+      "historical_results_rerun_here": false
+    },
+    {
+      "task_id": "T-D08",
+      "relationship": "display_input_only_not_added_as_M2_prerequisite",
+      "source_commit": "31d691fcd2a1ab291eca2358128ad89be015a7a0",
+      "merge_commit": "83ee87a96cd8fd9efdddcfee43f690e5c6212e70",
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/21",
+      "remote_checked_merged": true,
+      "remote_verification": "GitHub connector get_pr_info; 2026-11-15; state=closed merged=true merge_commit_sha matches this record",
+      "merge_is_current_head_ancestor": true,
+      "handoff_path": "docs/planning/ai-handoffs/T-D08/handoff.json",
+      "handoff_sha256": "b819ffa601151a35916ace20c2f50d4704cad671f9a6fdb7dc61fbd410010ae9",
+      "recorded_status": "done",
+      "recorded_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "artifacts_exist": true,
+      "report_path": "docs/acceptance/evidence/T-D08/review-real-suite.json",
+      "report_sha256": "4451789ca7fabdd18306cf474cf81fe3ac0c808a1a41c265a75186da4c3a2816",
+      "recorded_scope": "fixed harmless secret/history scanner only, 74 real executions; no formal receive/merge connection, SAST/SCA/malicious-package/AI excluded",
+      "review_provenance": "owner-authorized strict author self-check, later separate PR review/fix/regression session; no B/C human approval",
+      "reviews": [
+        {
+          "reviewer": "D角色作者AI（当前会话）",
+          "role": "作者技术自查；用户本轮明确接受此例外，非独立评审或B/C人类签署",
+          "source_commit": "18051ca5d9d92ff7c1575f6db294951c025167d7",
+          "record": "docs/acceptance/evidence/T-D08/technical-self-check.md",
+          "decision": "approved"
+        },
+        {
+          "reviewer": "本次PR审查会话AI",
+          "role": "用户授权技术审查与修复复验；非B/C具名人工签署",
+          "source_commit": "31d691fcd2a1ab291eca2358128ad89be015a7a0",
+          "record": "docs/acceptance/evidence/T-D08/review.md",
+          "decision": "approved"
+        }
+      ],
+      "current_file_binding": [],
+      "input_ready_for_restricted_scope": true,
+      "live_environment_checked_here": false,
+      "historical_results_rerun_here": false
+    }
+  ],
+  "formal_prerequisites_ready": true,
+  "live_run_admission": "NOT_RUN: recheck exact target, current source/config/image/runtime identities, health, available dependencies, fixed inputs and independent run admission; this audit does not authorize jobs or open platform writes",
+  "product_safety_acceptance": false
+}

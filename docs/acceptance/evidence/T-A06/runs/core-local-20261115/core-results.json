@@ -1,0 +1,212 @@
+{
+  "task_id": "T-A06",
+  "kind": "real_disposable_core_probe_collection",
+  "source_commit": "58f40fa71228beaed116fff6d4c1cb6f79a1a832",
+  "checked_at": "2026-11-15T04:17:48.673363+00:00",
+  "finished_at": "2026-11-15T04:19:36.891207+00:00",
+  "result": "FAIL",
+  "source_sha256": {
+    ".gitea/ISSUE_TEMPLATE/bug_report.md": "8887d76c68445de73ac9850617d79c9eafb534c65c82f8f849b4ba9f36db846e",
+    ".gitea/ISSUE_TEMPLATE/feature_request.md": "5fe878c4d407454cee4cb248a2256429fc22697b6c142f2cbeaf379fb8c41907",
+    ".gitea/ISSUE_TEMPLATE/task.md": "2fa5ea03caf2bdffe00f88fcfea02978594171d008aedca3ed0bce141bf792c7",
+    ".gitea/PULL_REQUEST_TEMPLATE.md": "cd0b1cdd51401eebb2fcc06f485d39c7ff922f13983f7cdb68f1ae1f3c51f2bd",
+    "docs/acceptance/evidence/T-A06/core_demo.py": "40c5c10b8b3e1eec984159bf4f71e641eb16fa268ef8ee3b07d638a5f16bc087",
+    "infra/platform/Caddyfile": "95908c789bbb7d6a0326fcfcfd444b99ffa9c78464d6b012b73a108d92bd83cc",
+    "infra/platform/README.md": "ea7aad5c3c29ca3c16f33206d665f6655cb9b86025701a7d368ff312daf83b01",
+    "infra/platform/check_images.py": "d419a07d642b9869b320b867280dd7c5cf4ddc4a71bbacece31a979e4025ec26",
+    "infra/platform/check_proxy.py": "1ab99e5efcf2a92050298eca08ce4bd26a75f5e13505a975ff30e2993991e48b",
+    "infra/platform/collaboration-policy.json": "8406d25cc0a733343b265c3fd0297089904c4e76ccacabd24d112b6a9d10c538",
+    "infra/platform/collaboration.md": "eeb179a35d811404c47105c15afa597bf3225f981ebaac49c0b25c75a8debe94",
+    "infra/platform/collect_supply_chain.py": "8e8ec0450692c8842c7c281e27d4f692cd59bb1861ae973f50832104599b3030",
+    "infra/platform/compose.yaml": "1e3e94a0916c736a2bdcf2179541f301a3c476fca5bb8afafbfc423cbb896c47",
+    "infra/platform/gitea.app.ini": "02ce88fa6ef5387d0264f07c33e52da36ca5f4a822f91ea43dd47c734e785640",
+    "infra/platform/images.lock.json": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
+    "infra/platform/manage.py": "4157131955d9996998f523abf409fd3f14dfda7346343294d0736c11221c1dfe",
+    "infra/platform/onboard.py": "066ce9fad15796a90e81b8df4835b9fe731de81a2b890a546cf1bdbca9354a39",
+    "infra/platform/onboarding.md": "c77855a4fbca0af798e22d47227a9c2f61c4050f641e37365d2b8c15db6031a2",
+    "infra/platform/postgres-init.sh": "427500709566210c2856b0d3cbc667d7ec3d4e72d3896c4d993423f2f90e0ba1",
+    "infra/platform/test_collaboration.py": "82c18c97b48ffe2402e23255910602b3cdc82499ce868a1aab46fc54ac8f24ea",
+    "infra/platform/test_onboarding.py": "f08c78beb9c0c19433c76ac4d3b1e17674cc9fb56fb358e85e532c16e1a3bdb9",
+    "infra/platform/test_platform.py": "d321c88ade2b95dfe963d2f986acc74f78fb0608131401e098319cb743abb8c0",
+    "infra/platform/test_release_signature.py": "fb04d0039931c9d923794740cf9a41044fe2ac9c13ab783f82ac9d78172c5210",
+    "infra/platform/test_session.py": "2ed3b084a76d9ab28e1f1b0fde957785ecfe057a8d2e389e62cc4576f52088b2",
+    "infra/platform/test_ssh_probe.py": "d04d07b83fb578de1bfc98d22226eea7ffa6759c08a04f986c72819d40d57c3b",
+    "infra/platform/test_supply_chain.py": "7cc0ddd47f81cf3dcb52b7b6cdbc8fef6cda6e6e6bbb2324c85d69561a58bfc1",
+    "infra/platform/tools.lock.json": "292b80956b3f326716a3d650bb071c011adfab62a3b341fd58f2a8f540f0eefb",
+    "infra/platform/verify_caddy_release.py": "4061393da751a932ca616b0f979624b53821ce01453005f2ad13d51a5aa5d1ed",
+    "infra/platform/verify_collaboration.py": "c3b7199451cd6b51734a5fd7d9d983b3c1ca55aefacb9731c667c8975b175e20",
+    "infra/platform/verify_runtime.py": "0c7445d05ea4bb2fc5296c63b4b20d30c5d5305d4269f7a4ff0fb0cb7f8449e5",
+    "infra/platform/verify_session.py": "ca1bfebde812266721009e59583dc178b8bb81ac402115c891552c64a82c79d5",
+    "infra/platform/verify_ssh.py": "c40c7fd9572627fbe4978bfd977ba416d11cbfb8a96447846ca95331fbcf1c1c",
+    "services/integration/c03/README.md": "281241d658b248ca2786c6ab6a14d1eece7020730eb741d6ea77ef2dd255be75",
+    "services/integration/c03/c03/__init__.py": "44ed173e9baeabdd568adc00432e54782e2bc7b1656130ffc69164cbfc2d1a25",
+    "services/integration/c03/c03/app.py": "a319f5fa462dc2b1a9a4e19ecabdb49479aaba22e95ef9823b093db901bd2343",
+    "services/integration/c03/check_delivery.py": "887f4ec6cc5cf44205768ce705049e7c8fbf97a3911d9a0e10e64b4f0176a9fe",
+    "services/integration/c03/config.env.example": "0b914f680b0697b90022b40ddeee38b2795b78a7cc31d8bb3e2568512c499d0f",
+    "services/integration/c03/deploy/luojia-c03-purge.service": "31c01c5b25dd03d599a9207078717760fc364e0fcddadf238576e5becfdaab67",
+    "services/integration/c03/deploy/luojia-c03-purge.timer": "d4b02dca823d239e9d36e7b68ec06b4ee04da7074e876c1d2297403b3e245be6",
+    "services/integration/c03/deploy/luojia-c03.service": "a23e6cb70ef88cf46e42c01bf0232d7ab0074975aa0d58c6ec1f02e22fcd5813",
+    "services/integration/c03/requirements.in": "00e092074333d7339fd03e78e7be674c54afeba04eaf974858ff97620cd3097d",
+    "services/integration/c03/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+    "services/integration/c03/tests/test_service.py": "08f7d985a476f34822ec5184cee4fadde1d7b54aa5d67358afbca6ee92fbd3c7",
+    "services/integration/c03/verify_real.py": "611abe654a299b6e9cd589de83e835ed9134b2893070a64f06971530c023112a",
+    "services/integration/luojia_gitea/__init__.py": "32c128661c98708fa0cd062561be62d18127234ea2cdc328851e1bd089e3ff5f",
+    "services/integration/luojia_gitea/client.py": "f2e64ef7b340220c65b0ec5594ecaa91fa76551f4db59ba9c8dca495a429a489",
+    "services/integration/luojia_gitea/probe.py": "54d36d9832c5b72166b9d3d622b177bab9338c1dce35032b4f9116fa7672f092",
+    "services/integration/luojia_gitea/verify_real.py": "124cc1bb9cd5476c98db95303496c5d8fc72a8d0715e80b6084b9bcfe0b4f915",
+    "tests/fixtures/permissions/README.md": "99c2fff5f9b4e7811bf807028da86b56f980e3086f34f99f63fc3758eb6b2c15",
+    "tests/integration/permissions/README.md": "e6534607d1cb092e7d919390a5ba560a4f162e7914e06ef142c29cf3dbbed3f2",
+    "tests/integration/permissions/check_delivery.py": "9578c8217fef5e3a15fcae707b2a6ae89d4c84a73067c8273c47f3f6ade96f90",
+    "tests/integration/permissions/matrix.py": "358e2bc955218745b992bd88dc60ad09c8607eb4878721b583b2db8e666e3ac4",
+    "tests/integration/permissions/provision.py": "6fe25a8181c40401844afde0cf7468c377c3a9168266e3f79ce1768de9b3563c",
+    "tests/integration/permissions/run.py": "5b080b6fb06c62e97d0eeef9c92db4d4e9e1938a37be1c82b4c85f81c4e9a8dc",
+    "tests/integration/permissions/signing.py": "8ffd0ede20ae857076a9fd4ebdddcae06e78f7ee50e45e745f192baf69910d54",
+    "tests/integration/permissions/test_delivery.py": "e73caa7927dda6e5a6ea3fe227eb70ccb2a06a988a9337e096999149a40e6a24",
+    "tests/integration/permissions/test_harness.py": "f0b48ca2ff67bb34ee153ba52296cd95799dbfeb1bc5c3beb663d1e1b1965dc8",
+    "tests/integration/permissions/test_matrix.py": "fc8f396cc7e3646bc252811ba9f7e8339ae68279b920514f83b0d501ab096c9c",
+    "tests/integration/permissions/test_signing.py": "80dbad2879eb79bdeb880350468de8deced88270e28c5b5f02f0a430f1edf084"
+  },
+  "dependencies": [
+    {
+      "task_id": "T-B03",
+      "record_path": "docs/planning/ai-handoffs/T-B03/handoff.json",
+      "source_commit": "eb4fac9d89a5c31fabd1b2302c872dff98958e0d",
+      "record_sha256": {
+        "docs/acceptance/evidence/T-B03/closeout.json": "8be079a370d6413429f1f9b90b353a4fd7d74674494fcf35a0455b7f92e1be30",
+        "docs/acceptance/evidence/T-B03/collaboration.json": "04cbb6ae22dc35ed1cdf9cd27b205b26de651056ae9551fca0f382fd0951cc83",
+        "docs/acceptance/evidence/T-B03/review-fixes.md": "5a6229c14992b67841aae37e86cdd226ae4fa38c650c7529ea9808419e3b8aee",
+        "docs/planning/ai-handoffs/T-B03/handoff.json": "2aa88279e5d36b067f39d022ce9cd6506f11fc901fafbca99f9b1d80204de892"
+      },
+      "scope": "accepted restricted prerequisite; not a current T-A06 execution"
+    },
+    {
+      "task_id": "T-B04",
+      "record_path": "docs/planning/ai-handoffs/T-B04/handoff.json",
+      "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+      "record_sha256": {
+        "docs/acceptance/evidence/T-B04/shared-demo/cohost-suite.json": "d199c0771dee033e1a10221e3823a8ddc82c4f607c6e5ad5e53b7cc147c041ca",
+        "docs/acceptance/evidence/T-B04/shared-demo/failure-closed.json": "056a2c4017d2584bafda50c93d1498efcd12eece726fb6ae850290ae3e67d3af",
+        "docs/acceptance/evidence/T-B04/shared-demo/restart.json": "e99c052c51db4a48af2fe83177d92a779bf7723a2fe5463f0e9fd8952626441a",
+        "docs/acceptance/evidence/T-B04/shared-demo/review.md": "e44f0bde2b7410504b6cec0e8e874cad337717ba3a22ffdcbf52670869990a1e",
+        "docs/planning/ai-handoffs/T-B04/handoff.json": "d3e7c3a1c90e46b25b6e54410877d864c9d603bc912b09a917e2c209a30f4ca7"
+      },
+      "scope": "accepted restricted prerequisite; not a current T-A06 execution"
+    },
+    {
+      "task_id": "T-C02",
+      "record_path": "docs/planning/ai-handoffs/T-C02/handoff.json",
+      "source_commit": "9229a63ad59867062eb97bb3b3e7660e73ef77e1",
+      "record_sha256": {
+        "docs/acceptance/evidence/T-C02/real-integration.json": "95cd28cd2a0fc008a935e9c68cc2c013bb16c9a4ef90be62f07ebdf632c4d51b",
+        "docs/acceptance/evidence/T-C02/review.md": "5d32882ea827728a8e6e7d93d91068a6e39ee0b12eb391730142d764cd1829ad",
+        "docs/planning/ai-handoffs/T-C02/handoff.json": "881cbc8257321e151c8ef2d1141625d73432eea292adba9184f43c72d1dbbcc5"
+      },
+      "scope": "accepted restricted prerequisite; not a current T-A06 execution"
+    },
+    {
+      "task_id": "T-C03",
+      "record_path": "docs/planning/ai-handoffs/T-C03/handoff.json",
+      "source_commit": "d9b64a89021c082f5f07b4ac2766a711608ae017",
+      "record_sha256": {
+        "docs/acceptance/evidence/T-C03/real-integration.json": "836ef721d8b1207128dbebbd401cf6b6a5f8dcbe67ce7a3c831b1cea0771de11",
+        "docs/acceptance/evidence/T-C03/review.md": "301816ec46035236a35cb915ae785692697e4b4f627daabf7137c57e29dd6285",
+        "docs/planning/ai-handoffs/T-C03/handoff.json": "e5166cef785a52a4566e3cc87c1d0a7c5118713486a98b5e064066762443c0b3"
+      },
+      "scope": "accepted restricted prerequisite; not a current T-A06 execution"
+    },
+    {
+      "task_id": "T-D02",
+      "record_path": "docs/planning/ai-handoffs/T-D02/handoff.json",
+      "source_commit": "6bedf6ca4b189c6d34d6559305ed09142b988380",
+      "record_sha256": {
+        "docs/acceptance/evidence/T-D02/ai-review.md": "e86972f4f581a29821c718fba849744ff96645f3b957fc9a8a88304b7404bccd",
+        "docs/acceptance/evidence/T-D02/closeout.md": "1ac52ee869a9cacec7bc80a67fa140d75142582b737d02a02e4b73814548cdff",
+        "docs/acceptance/evidence/T-D02/real-permissions.json": "ad7cb9ed4efba5c36c2d5705315431280982767bd1828f5c6346cb418b0cc34d",
+        "docs/planning/ai-handoffs/T-D02/handoff.json": "104baa7d942e7c2b3204b736ba011c063c800b01bd48c816190d3f8edb2aff53"
+      },
+      "scope": "accepted restricted prerequisite; not a current T-A06 execution"
+    },
+    {
+      "task_id": "T-C07",
+      "record_path": "docs/planning/ai-handoffs/T-C07/handoff.json",
+      "source_commit": "a72990945b9311238037a76e199edf5561ff6b7a",
+      "record_sha256": {
+        "docs/acceptance/evidence/T-C07/shared-demo/experiment.json": "b18e870e53ffce7646b367c37d93e9d526195037927b175d58886e8acd063d33",
+        "docs/acceptance/evidence/T-C07/shared-demo/review.md": "035fa2f1cc412feab8520dd21592aa3ff2dd14f3b42acf00b589687cb64bd69c",
+        "docs/acceptance/evidence/T-C07/shared-demo/source-review.md": "2e1c685703046168a99fd17e5c2fc3d582beb2a087bedc0f5cb69f88c60e7bd9",
+        "docs/planning/ai-handoffs/T-C07/handoff.json": "a4fac7cadababdfebdbdb4de2e56203c3e3bd6d183a9c0cb17109e407b18b87e"
+      },
+      "scope": "accepted restricted prerequisite; not a current T-A06 execution"
+    }
+  ],
+  "topology": "separate fresh local stacks per suite; no shared core/CI instance",
+  "scope": "fixed harmless core/API/ACL demonstration only",
+  "suites": [
+    {
+      "suite": "b03",
+      "result": "PASS",
+      "exit_code": 0,
+      "command": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/docs/acceptance/evidence/T-A06/.local/venv/bin/python",
+        "/home/zhang/hermes-workspace/Luojia_open_source/infra/platform/verify_collaboration.py",
+        "--report",
+        "/home/zhang/hermes-workspace/Luojia_open_source/docs/acceptance/evidence/T-A06/runs/core-local-20261115/b03.json"
+      ],
+      "report_path": "docs/acceptance/evidence/T-A06/runs/core-local-20261115/b03.json",
+      "cleanup": "PASS",
+      "report_sha256": "f78b3c0849bcefdad92ac0d33b3bdbfffdf0abb607dd27ea27348afda8ec5af5",
+      "coverage": {
+        "pass_cases": 15,
+        "not_run": [
+          "AC-GATE-trusted-source-final-ref",
+          "AC-PUSH-global-entry-coverage"
+        ],
+        "verified_merge_sha": "17fb474209911d6778d2e5590a38e6c6bf1b27ca"
+      }
+    },
+    {
+      "suite": "c02",
+      "result": "PASS",
+      "exit_code": 0,
+      "command": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/docs/acceptance/evidence/T-A06/.local/venv/bin/python",
+        "-m",
+        "luojia_gitea.verify_real",
+        "--allow-disposable-write",
+        "--source-commit",
+        "58f40fa71228beaed116fff6d4c1cb6f79a1a832",
+        "--report",
+        "/home/zhang/hermes-workspace/Luojia_open_source/docs/acceptance/evidence/T-A06/runs/core-local-20261115/c02.json"
+      ],
+      "report_path": "docs/acceptance/evidence/T-A06/runs/core-local-20261115/c02.json",
+      "cleanup": "PASS",
+      "report_sha256": "288727b529aabdc0962bdfe94ac6954c1b6b41551ff555f01ad9ae3986657e22",
+      "coverage": {
+        "pass_cases": 14,
+        "controlled_fault_proxy_cases": 6,
+        "fault_proxy_is_platform_rate_limit_acceptance": false
+      }
+    },
+    {
+      "suite": "d02",
+      "result": "FAIL",
+      "exit_code": 1,
+      "command": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/docs/acceptance/evidence/T-A06/.local/venv/bin/python",
+        "/home/zhang/hermes-workspace/Luojia_open_source/tests/integration/permissions/run.py",
+        "--allow-disposable-write",
+        "--report",
+        "/home/zhang/hermes-workspace/Luojia_open_source/docs/acceptance/evidence/T-A06/runs/core-local-20261115/d02.json"
+      ],
+      "report_path": "docs/acceptance/evidence/T-A06/runs/core-local-20261115/d02.json",
+      "cleanup": "PASS",
+      "report_sha256": "1b20d3e9594c2e1917b611ed72927f720b7f4b0f4b5a143f8a5b1fe29f5e3e44",
+      "reason": "CHILD_REPORT_NOT_PASS"
+    }
+  ],
+  "not_claimed": [
+    "complete AC-CORE/AC-AUTH/AC-CI",
+    "trusted merge AC-GATE",
+    "production or arbitrary untrusted-code safety"
+  ]
+}

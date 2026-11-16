@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "kind": "document",
+  "files": 141,
+  "local_links": 51,
+  "historical_reviewed_source_bindings": 9,
+  "real_integration": "PASS_RESTRICTED_DEMO",
+  "note": "Restricted demo acceptance never implies complete AC-CORE/AUTH/CI/GATE or production safety"
+}

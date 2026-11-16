@@ -1,0 +1,35 @@
+{
+  "kind": "real_local_permissions_verification",
+  "result": "PASS",
+  "checked_at_utc": "2026-11-15T04:47:56.270103+00:00",
+  "command_or_step": "DOCKER_CONTEXT=default PYTHONDONTWRITEBYTECODE=1 python3 tests/integration/permissions/run.py --allow-disposable-write --report docs/acceptance/evidence/T-A06/runs/d02-local-repaired/real.json",
+  "exit_code": 0,
+  "source_commit": "c7ea24ea4cc48727a32ad5cc8a5ad4f602d3b5be",
+  "source_dirty": false,
+  "source_and_coverage_validation": {
+    "source_commit": "c7ea24ea4cc48727a32ad5cc8a5ad4f602d3b5be",
+    "source_files": 21,
+    "real_checks": 174,
+    "core_cells": 80,
+    "special_cells": 94,
+    "required_cells": 174,
+    "real_integration": "PASS"
+  },
+  "report_sha256": "406114c0640521056717f50f521ce274b513da045626600192894866b7a391a1",
+  "private_mounts": {
+    "operator_uid": 1000,
+    "service_uid": 1000,
+    "private_files": 9,
+    "file_mode": "0600",
+    "host_directory_mode": "0700",
+    "ownership_changed": false
+  },
+  "cleanup": "PASS",
+  "project": "luojia-b03-collab-2f78e377e25b",
+  "owned_resources_after": {
+    "containers": [],
+    "volumes": [],
+    "networks": []
+  },
+  "historical_500": "First attempt retained; did not recur in this full174 run. No500 retry or status acceptance was added."
+}

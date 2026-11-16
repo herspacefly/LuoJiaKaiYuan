@@ -1,0 +1,40 @@
+--- a/infra/runner/actions_suite.py
++++ b/infra/runner/actions_suite.py
+@@ -267,6 +267,26 @@
+     path.chmod(0o600)
+
+
++def wait_candidate_queued(fixture, candidate, event, timeout=60):
++    """Wait for this exact asynchronous run before starting its offline runner.
++
++    Old runs cannot satisfy readiness. Duplicate candidates or a run that has
++    already started/completed are refused, rather than guessed or replayed.
++    """
++    def poll():
++        runs = fixture.api.call('GET', fixture.base + '/actions/runs')['workflow_runs']
++        matching = [run for run in runs
++                    if run.get('head_sha') == candidate['head'] and run.get('event') == event]
++        demo.require(len(matching) <= 1, 'duplicate native runs for exact candidate/event')
++        if not matching:
++            return None
++        demo.require(matching[0].get('status') in {'queued', 'waiting'} and
++                     matching[0].get('conclusion') is None,
++                     'native candidate already started/completed or unrecognized queue state')
++        return matching
++    return wait_for(poll, timeout=timeout)
++
++
+ def run_candidate(fixture, candidate, event, config, lock, local, runner, *, cancel=False, cleanup_fault=False,
+                   expect_refusal=False, unknown_sha=False):
+     mode = candidate['mode']
+@@ -319,9 +339,7 @@
+         demo.command([str(runner), '--config', str(cfg), 'register', '--no-interactive', '--instance', proxy.url,
+                       '--token', token, '--name', registration.stem, '--labels', demo.LABEL + ':host', '--ephemeral'])
+         registration_data = json.loads(registration.read_text())
+-        queued = fixture.api.call('GET', fixture.base + '/actions/runs')['workflow_runs']
+-        queued = [r for r in queued if r.get('head_sha') == candidate['head'] and r.get('event') == event]
+-        demo.require(len(queued) == 1 and queued[0].get('status') in {'queued', 'waiting'}, 'native job not queued before runner start')
++        queued = wait_candidate_queued(fixture, candidate, event)
+         offline_runners = fixture.api.call('GET', fixture.base + '/actions/runners').get('runners', [])
+         offline = [{k: r.get(k) for k in ('id', 'name', 'version', 'status', 'busy', 'ephemeral')}
+                    for r in offline_runners if r.get('name') == registration.stem]

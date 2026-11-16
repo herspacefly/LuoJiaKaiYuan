@@ -1,0 +1,34 @@
+{
+  "version": "ta06-ci-collection-v1",
+  "transport": "workbench",
+  "instance_id": "i-bp1cgu6q2xx1uelxxn18",
+  "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+  "command_or_step": "umask 077; mkdir /opt/luojia/b05-demo/.local/ta06-f74e9659d5c8 && /opt/luojia/b05-demo/.local/venv/bin/python /opt/luojia/b05-demo/infra/runner/actions_suite.py --report /opt/luojia/b05-demo/.local/ta06-f74e9659d5c8/suite.json >/opt/luojia/b05-demo/.local/ta06-f74e9659d5c8/stdout 2>/opt/luojia/b05-demo/.local/ta06-f74e9659d5c8/stderr; /opt/luojia/b05-demo/.local/venv/bin/python /opt/luojia/b05-demo/docs/acceptance/evidence/T-B05/collect_server.py --suite-report /opt/luojia/b05-demo/.local/ta06-f74e9659d5c8/suite.json --output /opt/luojia/b05-demo/.local/ta06-f74e9659d5c8/after.json",
+  "suite_exit_code": 2,
+  "after_exit_code": 124,
+  "suite_report_sha256": "ff7f2548027c428fa996236d271ea8aa6f1ad9acb634649aaa1a8580b5c50464",
+  "after_report_sha256": "15d3ff0b75d9b861c5d95ee9f86296697eb1589f0edb7b1095bf7cfc743b5e92",
+  "started_at_utc": "2026-11-15T03:51:08.256008Z",
+  "collected_at_utc": "2026-11-15T03:53:21.967812Z",
+  "runtime_source_files": {
+    "actions_demo.py": "4e00000c82bb2b86d72fd67f771d168a625f0e8565c2e466280da0fd35ed4b8c",
+    "actions_suite.py": "b2cff4e30c80f17b72c8e4ea03fc69025bf168cca3f6ebee1e159788d9299ec5",
+    "actions_policy.py": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
+    "actions_rpc.py": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
+    "actions_samples.py": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+    "Dockerfile.actions-sample": "f7aa83c28720bb25dc6b1a801ffeaa79ce63a72550f333f7d214fd97c733fac9",
+    "requirements-actions.lock": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95",
+    "lifecycle.py": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+    "isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+    "admission.py": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
+    "manage.py": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
+    "controller-dependency.lock.json": "08e8eefabd52355ea373a5116bfafe59feff0e2201d5f44756452a6fd9907044",
+    "actions_install.py": "1f9af88c02dfdf9a9df4cd11d89e07acf1d8d42d5dccc5cfbf810a2a06a04abc"
+  },
+  "remote_output_directory": "/opt/luojia/b05-demo/.local/ta06-f74e9659d5c8",
+  "new_private_run_directories": [
+    "/opt/luojia/b05-demo/.local/run-712d32b62b"
+  ],
+  "original_platform_unchanged": true,
+  "result": "FAIL"
+}

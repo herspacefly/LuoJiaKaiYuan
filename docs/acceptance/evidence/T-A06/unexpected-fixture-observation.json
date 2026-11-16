@@ -1,0 +1,27 @@
+{
+  "id": "98ecc2cb2e8fa15b3e009738668bbcd44114555eb75d7e4ca5b70cf3e54cd496",
+  "name": "/luojia-tb05-fixture-028d133bf6",
+  "created": "2026-11-15T14:33:46.248307956Z",
+  "labels": {
+    "org.luojia.fixture": "luojia-tb05-fixture-028d133bf6",
+    "org.luojia.task": "T-B05"
+  },
+  "state": {
+    "Status": "running",
+    "Running": true,
+    "ExitCode": 0,
+    "Error": ""
+  },
+  "mounts": [
+    {
+      "Type": "bind",
+      "Source": "/tmp/c04-fixed-3709ls7f/gitea-config",
+      "Destination": "/etc/gitea"
+    },
+    {
+      "Type": "bind",
+      "Source": "/tmp/c04-fixed-3709ls7f/gitea-data",
+      "Destination": "/var/lib/gitea"
+    }
+  ]
+}

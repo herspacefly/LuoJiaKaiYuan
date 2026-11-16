@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import base64
 import html
+import hashlib
 import http.cookiejar
 from html.parser import HTMLParser
 import json
@@ -113,12 +114,32 @@ def token(ctx, role):
     return None if role == 'anonymous' else ctx.accounts[role]['token']
 
 
+def server_error_category(payload):
+    """Classify an upstream failure without exporting its arbitrary body."""
+    message = payload.get('message', '') if isinstance(payload, dict) else payload
+    message = message.lower() if isinstance(message, str) else ''
+    for markers, category in (
+            (('permission denied', 'access denied'), 'filesystem_permission'),
+            (('no such file', 'object does not exist', 'branch does not exist', 'repository not found'),
+             'repository_object_unavailable'),
+            (('database', 'connection refused', 'connection reset'), 'dependency_unavailable'),
+            (('no space left', 'disk quota'), 'storage_unavailable'),
+            (('panic', 'nil pointer'), 'server_panic')):
+        if any(marker in message for marker in markers):
+            return category
+    return 'unclassified'
+
+
 def request(ctx, method, path, *, role='bootstrap', body=None, statuses=(200,)):
     if hasattr(ctx, '_d02_report'):
         ctx._d02_report['active_request'] = {'role': role, 'method': method, 'path': path}
     response = ctx.api.request(method, path, token=token(ctx, role), body=body, expected=tuple(range(100, 600)))
     if hasattr(ctx, '_d02_report'):
         ctx._d02_report['active_request']['http_status'] = response[0]
+        if response[0] >= 500:
+            ctx._d02_report['active_request']['server_error_category'] = server_error_category(response[1])
+            encoded = json.dumps(response[1], sort_keys=True, ensure_ascii=False).encode()
+            ctx._d02_report['active_request']['error_body_sha256'] = hashlib.sha256(encoded).hexdigest()
         if path.endswith('/merge') and response[0] >= 400 and isinstance(response[1], dict):
             known_errors = {'User not allowed to merge PR': 'merge_permission',
                             'Please try again later': 'merge_check_pending',

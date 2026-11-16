@@ -1,0 +1,12 @@
+{
+  "action": "docker rm -v only exact owned never-started fixture",
+  "container_id": "fb1fb79fbcf2ac1a295448a20849c3efa14438eeb1154fe785c8593f3099647d",
+  "name": "/luojia-tb05-fixture-1e3ade8aa8",
+  "labels": {
+    "org.luojia.fixture": "luojia-tb05-fixture-1e3ade8aa8",
+    "org.luojia.task": "T-B05"
+  },
+  "status": "created",
+  "preserve_network": "bridge and all platform networks",
+  "authorization_record": "docs/acceptance/evidence/T-A06/user-authorization.md"
+}
