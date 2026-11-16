@@ -1,0 +1,7 @@
+{
+  "result": "PASS",
+  "archive_sha256": "52c3beaee69925db25a0b69ecd0d64ef6ac370e335d5b5d646e6cf9806608b5d",
+  "member_count": 54,
+  "all_raw_file_digests_verified": true,
+  "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450"
+}

@@ -1,0 +1,202 @@
+{
+  "kind": "whitelisted_raw_evidence_export",
+  "source_commit": "b7d93cbf1f908db34f9ef99152b8aa699c67688a",
+  "collected_at_utc": "2026-11-16T12:56:32Z",
+  "records": {
+    "environment-before.json": {
+      "server_path": "/opt/luojia/d04-review-20261116-final/environment-before.json",
+      "size": 5535,
+      "sha256": "39c670920801f8e839d13c3e87aadc29d22077af917891fded07de326da1e179"
+    },
+    "b04-suite.json": {
+      "server_path": "/opt/luojia/d04-review-20261116-final/b04-suite.json",
+      "size": 16850,
+      "sha256": "cca32981ee100433cb2d291e1540eb3c276bc2f84ab79a535c6be7f62cb7b27f"
+    },
+    "b04-restart.json": {
+      "server_path": "/opt/luojia/d04-review-20261116-final/b04-restart.json",
+      "size": 190635,
+      "sha256": "96c430ac21e3049ba5d321d40923cc1795043455264d882c03b40e5b225eac83"
+    },
+    "real-results.json": {
+      "server_path": "/opt/luojia/d04-review-20261116-final/real-results.json",
+      "size": 260647,
+      "sha256": "a18632ac8f513c64cef9c418a65333ea6fb6ad7622bd46a17a22bcc8af1d9736"
+    },
+    "environment-after.json": {
+      "server_path": "/opt/luojia/d04-review-20261116-final/environment-after.json",
+      "size": 5535,
+      "sha256": "c202097d43f644011d15c8147271642303467894d4fa4c418aeee9141b4bfdd9"
+    },
+    "real-exit.json": {
+      "server_path": "/opt/luojia/d04-review-20261116-final/real-exit.json",
+      "size": 96,
+      "sha256": "d3f404266a53d6f6652e1a66a8e695843b6087907843f209dd089e4fd9732f31"
+    },
+    "postflight.json": {
+      "server_path": "/opt/luojia/d04-review-20261116-final/postflight.json",
+      "size": 2556,
+      "sha256": "ba2d6716d6ad588b57d060f8a8befb7fc86a29791207d8eb3433e7902b3937ac"
+    },
+    "deployment.json": {
+      "server_path": "/opt/luojia/d04-review-20261116-final/deployment.json",
+      "size": 188295,
+      "sha256": "89368283cec913d10b1f53c8bc9d5e0cf826de2ac731effe21328e22dcbed194"
+    },
+    "execution.json": {
+      "server_path": "/opt/luojia/d04-review-20261116-final/execution.json",
+      "size": 3474,
+      "sha256": "665bd931bc34073667a2fadd998a179847307d6bcd1b810c6b6f6077dd7a58a6"
+    },
+    "default-bridge-control.json": {
+      "server_path": "/opt/luojia/d04-review-20261116-final/default-bridge-control.json",
+      "size": 2276,
+      "sha256": "0efec58926320cabd2a23457cad3e53e5596d019d0091c2e0b419c4452f4897a"
+    },
+    "runtime-configuration.json": {
+      "server_path": "/opt/luojia/d04-review-20261116-final/runtime-configuration.json",
+      "size": 5130,
+      "sha256": "ec944ecc064541148339201dc171795eaaa049cc1de312a97a8f7a9af3fe0d7c"
+    },
+    "source-manifest.json": {
+      "server_path": "/opt/luojia/d04-review-20261116-final/deploy-manifest.json",
+      "size": 7767,
+      "sha256": "afa2e3279289362eb87abbdd6d2b5185770e24f62848a48463e99ef521e01d0d"
+    },
+    "session-followup/history-python-preflight.json": {
+      "server_path": "/opt/luojia/d04-review-20261116-final/history-python-preflight/deployment.json",
+      "size": 8934,
+      "sha256": "ae51e27c543c1bb49eb48e76110201835d5d5dce52f214ccf1b4f76443aecd7a"
+    },
+    "history/local-95b36ad/environment-before.json": {
+      "server_path": "/opt/luojia/d04-review-20261116/environment-before.json",
+      "size": 5529,
+      "sha256": "345310d90c6760aa196c92635d5b4ae4925c5aa4cc3fe8d9d2efb0145b6fd781"
+    },
+    "history/local-95b36ad/b04-suite.json": {
+      "server_path": "/opt/luojia/d04-review-20261116/b04-suite.json",
+      "size": 16850,
+      "sha256": "0c0e2d48e8242219c807cf014e0092ce6f5fb5a86d49724cc6e627ecabad9903"
+    },
+    "history/local-95b36ad/b04-restart.json": {
+      "server_path": "/opt/luojia/d04-review-20261116/b04-restart.json",
+      "size": 576469,
+      "sha256": "e9ab1babdda7064de3516731bc21216ff80e3b7064b80d53b2381d85b3c5dc08"
+    },
+    "history/local-95b36ad/real-results.json": {
+      "server_path": "/opt/luojia/d04-review-20261116/real-results.json",
+      "size": 796586,
+      "sha256": "7e1e2c1ac1be1ee3e0607212c56d0ed628e6479124750268411a21167c7c93b8"
+    },
+    "history/local-95b36ad/environment-after.json": {
+      "server_path": "/opt/luojia/d04-review-20261116/environment-after.json",
+      "size": 5529,
+      "sha256": "7392bb65a3fd6d5854e1288c627fe370a95bc7d9c089a1ee2cd4a41b7cdc94ee"
+    },
+    "history/local-95b36ad/real-exit.json": {
+      "server_path": "/opt/luojia/d04-review-20261116/real-exit.json",
+      "size": 96,
+      "sha256": "9d07fc7b972643a992ad38dc7a131a577f66e1fe360f96b15dc7bf6bfc1b2cd8"
+    },
+    "history/local-95b36ad/deployment.json": {
+      "server_path": "/opt/luojia/d04-review-20261116/deployment.json",
+      "size": 187113,
+      "sha256": "a2f7428f9bda12acc555bc31be5cbe9ee13e0ce5be9f013c643eb0ebbba239e3"
+    },
+    "history/local-95b36ad/execution.json": {
+      "server_path": "/opt/luojia/d04-review-20261116/execution.json",
+      "size": 3491,
+      "sha256": "0b4e9ad605c175fa8c34a52caf001ac32d41590f6f5553c913b40151ef079a24"
+    },
+    "history/local-95b36ad/deploy-manifest.json": {
+      "server_path": "/opt/luojia/d04-review-20261116/deploy-manifest.json",
+      "size": 7400,
+      "sha256": "09b9a39c287ff84b54d17f319a9073336be2d591ad20a8ca885dbe2dd1f0e663"
+    },
+    "history/local-95b36ad/missing-images-lock/environment-before.json": {
+      "server_path": "/opt/luojia/d04-review-20261116/history-missing-images-lock/environment-before.json",
+      "size": 5529,
+      "sha256": "197361f57244f728d8911aa07aab0a35cc42e204392c9aa496b544fffac5744f"
+    },
+    "history/local-95b36ad/missing-images-lock/real-results.json": {
+      "server_path": "/opt/luojia/d04-review-20261116/history-missing-images-lock/real-results.json",
+      "size": 575819,
+      "sha256": "d17639f2e25212f36c5e696ee93eb32016cbb2f7fb463c8f03322080b3ea53e2"
+    },
+    "history/local-95b36ad/missing-images-lock/execution.json": {
+      "server_path": "/opt/luojia/d04-review-20261116/history-missing-images-lock/execution.json",
+      "size": 2905,
+      "sha256": "5038d2361a0bd4ba7e5f5e7ec6839d488ff0247ba8f2d4ac7eac698bf70a5ce6"
+    },
+    "history/local-95b36ad/missing-images-lock/real-exit.json": {
+      "server_path": "/opt/luojia/d04-review-20261116/history-missing-images-lock/real-exit.json",
+      "size": 96,
+      "sha256": "32e8ebfe7cb1e74d7db54daac2e784f94e445f92876a4d5b0ba5c7c71bc4c1fe"
+    },
+    "history/runtime-operations/runtime-fix-20261116/failed-install-result.json": {
+      "server_path": "/opt/luojia/d04-review-20261115/runtime-fix-20261116/failed-install-result.json",
+      "size": 110175,
+      "sha256": "03feb72616bbbe233cbe5c68f877c7c05893691633238db4516136152fd8420f"
+    },
+    "history/runtime-operations/runtime-fix-20261116/failed-bridge-receipt.json": {
+      "server_path": "/opt/luojia/d04-review-20261115/runtime-fix-20261116/failed-bridge-receipt.json",
+      "size": 81676,
+      "sha256": "ebcc85b5a63be35ac96a85559bfd809a54f071d58e20b2412358303991cca075"
+    },
+    "history/runtime-operations/runtime-fix-20261116/partial-rescue.json": {
+      "server_path": "/opt/luojia/d04-review-20261115/runtime-fix-20261116/partial-rescue.json",
+      "size": 354892,
+      "sha256": "85c4f1b83e5000f9eda806aeeac506153493b3aacf6a8153f9a2c231a25fdb89"
+    },
+    "history/runtime-operations/runtime-fix-20261116/offline-state.json": {
+      "server_path": "/opt/luojia/d04-review-20261115/runtime-fix-20261116/offline-state.json",
+      "size": 6416,
+      "sha256": "0854d15edcedec1020a69cc9d1c3b40d02bb51eda1b2db1af2b4ba49d77ba052"
+    },
+    "history/runtime-operations/runtime-fix-20261116/runtime_install.py": {
+      "server_path": "/opt/luojia/d04-review-20261115/runtime-fix-20261116/runtime_install.py",
+      "size": 11924,
+      "sha256": "2201cbd321f74df52cf0b3c68da888acec33350a17988b8eb8f9d121ffd5b2f8"
+    },
+    "history/runtime-operations/runtime-fix-20261116/install-manifest.json": {
+      "server_path": "/opt/luojia/d04-review-20261115/runtime-fix-20261116/install-manifest.json",
+      "size": 7702,
+      "sha256": "5951462c8fe5a0ad4f46e67847a4f6a97e7828d30ae42c57038b9f2beca8b5fe"
+    },
+    "history/runtime-operations/runtime-fix-20261116-attempt2/install-result.json": {
+      "server_path": "/opt/luojia/d04-review-20261115/runtime-fix-20261116-attempt2/install-result.json",
+      "size": 345582,
+      "sha256": "543f3f21ccd049791d9aca42266a44b3deb48b1ae1a9a87da96559f34db766f1"
+    },
+    "history/runtime-operations/runtime-fix-20261116-attempt2/install-manifest.json": {
+      "server_path": "/opt/luojia/d04-review-20261115/runtime-fix-20261116-attempt2/install-manifest.json",
+      "size": 7868,
+      "sha256": "e2dfc6dd68cf8d7a4ab533235cc4316eab1a4969ba5819fb5e731ae8f92a2439"
+    },
+    "history/runtime-operations/runtime-fix-20261116-attempt2/install-exit.json": {
+      "server_path": "/opt/luojia/d04-review-20261115/runtime-fix-20261116-attempt2/install-exit.json",
+      "size": 59,
+      "sha256": "6fe69d2a96be9191da7a90eddcfbeb669af36bd577d0d564b024df971d5f7180"
+    },
+    "history/runtime-operations/runtime-fix-20261116-attempt2/platform-bridge.json": {
+      "server_path": "/opt/luojia/d04-review-20261115/runtime-fix-20261116-attempt2/platform-bridge.json",
+      "size": 343168,
+      "sha256": "37a3375e4f61742d51af85d0c7945e8592abb3a2af0376991f37205d73cbba82"
+    },
+    "history/runtime-operations/runtime-fix-20261116-attempt2/default-bridge-control.json": {
+      "server_path": "/opt/luojia/d04-review-20261115/runtime-fix-20261116-attempt2/default-bridge-control.json",
+      "size": 95541,
+      "sha256": "b8e856ff1a32a8660b320660a5d87bc6fb000a5729c5d3abf8a8d5a0c00b5538"
+    },
+    "history/runtime-operations/runtime-fix-20261116-attempt2/bridge-idle-observation.json": {
+      "server_path": "/opt/luojia/d04-review-20261115/runtime-fix-20261116-attempt2/bridge-idle-observation.json",
+      "size": 2960,
+      "sha256": "e968e28ab931ada248b00cc8ee552fd849be56b2abcee655763ed811d6be4519"
+    },
+    "history/runtime-operations/runtime-fix-20261116-attempt2/runtime_install.py": {
+      "server_path": "/opt/luojia/d04-review-20261115/runtime-fix-20261116-attempt2/runtime_install.py",
+      "size": 17727,
+      "sha256": "33112cc76353719ee2334b768afb8de44de091f63ad25897ee6e75a92bfce104"
+    }
+  }
+}

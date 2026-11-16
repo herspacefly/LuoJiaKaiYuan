@@ -1,0 +1,132 @@
+{
+  "link": [
+    {
+      "ifindex": 394,
+      "ifname": "docker0",
+      "flags": [
+        "NO-CARRIER",
+        "BROADCAST",
+        "MULTICAST",
+        "UP"
+      ],
+      "mtu": 1500,
+      "qdisc": "noqueue",
+      "operstate": "DOWN",
+      "linkmode": "DEFAULT",
+      "group": "default",
+      "txqlen": 1000,
+      "link_type": "ether",
+      "address": "02:cb:ff:c7:2c:c9",
+      "broadcast": "ff:ff:ff:ff:ff:ff",
+      "ifalias": "luojia:d04:restore:f7f5729292df5d80dba3affd4e0b97d9"
+    }
+  ],
+  "ipv4_routes": [
+    {
+      "dst": "172.17.0.0/16",
+      "dev": "docker0",
+      "protocol": "kernel",
+      "scope": "link",
+      "prefsrc": "172.17.0.1",
+      "flags": [
+        "linkdown"
+      ]
+    },
+    {
+      "type": "broadcast",
+      "dst": "172.17.0.0",
+      "dev": "docker0",
+      "table": "local",
+      "protocol": "kernel",
+      "scope": "link",
+      "prefsrc": "172.17.0.1",
+      "flags": [
+        "linkdown"
+      ]
+    },
+    {
+      "type": "local",
+      "dst": "172.17.0.1",
+      "dev": "docker0",
+      "table": "local",
+      "protocol": "kernel",
+      "scope": "host",
+      "prefsrc": "172.17.0.1",
+      "flags": []
+    },
+    {
+      "type": "broadcast",
+      "dst": "172.17.255.255",
+      "dev": "docker0",
+      "table": "local",
+      "protocol": "kernel",
+      "scope": "link",
+      "prefsrc": "172.17.0.1",
+      "flags": [
+        "linkdown"
+      ]
+    }
+  ],
+  "ipv6_routes": [
+    {
+      "type": "multicast",
+      "dst": "ff00::/8",
+      "dev": "docker0",
+      "table": "local",
+      "protocol": "kernel",
+      "metric": 256,
+      "flags": [
+        "linkdown"
+      ],
+      "pref": "medium"
+    }
+  ],
+  "network": [
+    {
+      "Name": "bridge",
+      "Id": "2fcb00061ae7369c990722e66e9fddfa970e75e32bd0c18fb898b13c89d93d3f",
+      "Created": "2026-11-13T12:21:56.3765938+08:00",
+      "Scope": "local",
+      "Driver": "bridge",
+      "EnableIPv4": true,
+      "EnableIPv6": false,
+      "IPAM": {
+        "Driver": "default",
+        "Options": null,
+        "Config": [
+          {
+            "Subnet": "172.17.0.0/16",
+            "Gateway": "172.17.0.1"
+          }
+        ]
+      },
+      "Internal": false,
+      "Attachable": false,
+      "Ingress": false,
+      "ConfigFrom": {
+        "Network": ""
+      },
+      "ConfigOnly": false,
+      "Options": {
+        "com.docker.network.bridge.default_bridge": "true",
+        "com.docker.network.bridge.enable_icc": "true",
+        "com.docker.network.bridge.enable_ip_masquerade": "true",
+        "com.docker.network.bridge.host_binding_ipv4": "0.0.0.0",
+        "com.docker.network.bridge.name": "docker0",
+        "com.docker.network.driver.mtu": "1500"
+      },
+      "Labels": {},
+      "Containers": {},
+      "Status": {
+        "IPAM": {
+          "Subnets": {
+            "172.17.0.0/16": {
+              "IPsInUse": 3,
+              "DynamicIPsAvailable": 65533
+            }
+          }
+        }
+      }
+    }
+  ]
+}

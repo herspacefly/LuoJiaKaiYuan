@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "kind": "bounded_precommit_review_not_full_secret_scanner",
+  "checked_files": 107,
+  "patterns": "GitHub/AWS credential formats and private-key headers; only whitelisted raw JSON/code exported, token/password/private log/SQLite exports excluded",
+  "raw_export_digests_rechecked": 53,
+  "credential_findings": [],
+  "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450"
+}

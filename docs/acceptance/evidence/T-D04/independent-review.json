@@ -1,11 +1,10 @@
 {
-  "kind": "owner_delegated",
+  "kind": "pending",
   "independent": false,
-  "decision": "approved",
-  "reviewer": "Codex reviewer and follow-up implementer",
-  "source_commit": "a5235e09373e5df42b305f805f1271154e671ee3",
-  "record": "docs/acceptance/evidence/T-D04/review-closeout.md",
-  "authorization_record": "docs/acceptance/evidence/T-D04/user-authorization.md",
-  "scope": "T-D04 single-server reviewed harmless samples only",
-  "human_domain_approval": false
+  "decision": "pending",
+  "reviewer": "Independent final reviewer not yet available",
+  "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+  "record": "docs/acceptance/evidence/T-D04/session-followup/review.md",
+  "human_domain_approval": false,
+  "reason": "Author self-tests and prior-version decisions do not approve this follow-up."
 }

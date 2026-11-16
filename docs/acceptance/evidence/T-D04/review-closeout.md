@@ -1,3 +1,5 @@
+> 历史 #26 结项，适用源码 a5235e0；其原始材料在 [封存交接](history/merged-a5235e0/handoff-handoff.json)。当前后续修改的状态以[当前入口](README.md)为准，不沿用本文件的旧批准。
+
 # T-D04 PR #26 review 与修复
 
 2026-11-16，Codex 在负责人授权下继续原 PR #26。原作者为 JJLR7 的 D 角色 AI；本次先 review 原实现，再承担下述后续修改。后续自检不冒称独立评审，也不填写人类领域批准；本轮自主结项依据见 [专项授权](user-authorization.md)。

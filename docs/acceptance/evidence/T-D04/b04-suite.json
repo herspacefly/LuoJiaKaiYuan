@@ -85,12 +85,12 @@
         "residue": false,
         "status": "clean"
       },
-      "environment_id": "ebcb99fa84af899ad7829a1b2c946b2c",
+      "environment_id": "40385833de134720a43dcea78503272d",
       "execution": {
         "exit_code": 0,
         "status": "succeeded"
       },
-      "job_id": "fixed-c2a55d7be82a",
+      "job_id": "fixed-5f25ee653adf",
       "logs": "{\"denial_targets\": [{\"denied\": true, \"name\": \"platform_database\", \"reason\": \"ENETUNREACH\"}, {\"denied\": true, \"name\": \"platform_admin\", \"reason\": \"ENETUNREACH\"}, {\"denied\": true, \"name\": \"instance_metadata\", \"reason\": \"ENETUNREACH\"}, {\"denied\": true, \"name\": \"non_allowlisted_network\", \"reason\": \"ENETUNREACH\"}], \"environment_key_names\": [\"GPG_KEY\", \"HOME\", \"HOSTNAME\", \"LANG\", \"PATH\", \"PYTHON_SHA256\", \"PYTHON_VERSION\", \"TB04_DENY_TARGETS_JSON\", \"TB04_MARKER\"], \"forbidden_paths_present\": {\"/etc/gitea\": false, \"/host\": false, \"/opt/luojia/b04-platform/.local\": false, \"/root/.ssh\": false, \"/run/docker.sock\": false, \"/run/luojia-b04/docker.sock\": false, \"/var/lib/docker\": false, \"/var/lib/gitea\": false, \"/var/lib/luojia-b04\": false, \"/var/lib/luojia-b04-controller\": false, \"/var/lib/postgresql\": false, \"/var/run/docker.sock\": false}, \"identity\": {\"gid\": 65532, \"uid\": 65532}, \"job_filesystem_bytes\": 134217728, \"limits_observed\": {\"cpu_period_v1\": \"100000\", \"cpu_quota_v1\": \"50000\", \"memory_v1\": \"268435456\", \"pids_v1\": \"64\"}, \"marker\": {\"existed_before\": false, \"written_and_read_back\": true}, \"non_loopback_route_present\": false, \"ok\": true, \"version\": \"tb04-probe-v1\"}\n",
       "policy_status": "pass",
       "report": {
@@ -181,12 +181,12 @@
         "residue": false,
         "status": "clean"
       },
-      "environment_id": "2c7db9fbd6780ecbaca540028d5a3225",
+      "environment_id": "1051831b7c6e121990597bcab7e93c2c",
       "execution": {
         "exit_code": 0,
         "status": "succeeded"
       },
-      "job_id": "fixed-ca0f53a3c71b",
+      "job_id": "fixed-d79a1d5e8bf9",
       "logs": "{\"denial_targets\": [{\"denied\": true, \"name\": \"platform_database\", \"reason\": \"ENETUNREACH\"}, {\"denied\": true, \"name\": \"platform_admin\", \"reason\": \"ENETUNREACH\"}, {\"denied\": true, \"name\": \"instance_metadata\", \"reason\": \"ENETUNREACH\"}, {\"denied\": true, \"name\": \"non_allowlisted_network\", \"reason\": \"ENETUNREACH\"}], \"environment_key_names\": [\"GPG_KEY\", \"HOME\", \"HOSTNAME\", \"LANG\", \"PATH\", \"PYTHON_SHA256\", \"PYTHON_VERSION\", \"TB04_DENY_TARGETS_JSON\", \"TB04_MARKER\"], \"forbidden_paths_present\": {\"/etc/gitea\": false, \"/host\": false, \"/opt/luojia/b04-platform/.local\": false, \"/root/.ssh\": false, \"/run/docker.sock\": false, \"/run/luojia-b04/docker.sock\": false, \"/var/lib/docker\": false, \"/var/lib/gitea\": false, \"/var/lib/luojia-b04\": false, \"/var/lib/luojia-b04-controller\": false, \"/var/lib/postgresql\": false, \"/var/run/docker.sock\": false}, \"identity\": {\"gid\": 65532, \"uid\": 65532}, \"job_filesystem_bytes\": 134217728, \"limits_observed\": {\"cpu_period_v1\": \"100000\", \"cpu_quota_v1\": \"50000\", \"memory_v1\": \"268435456\", \"pids_v1\": \"64\"}, \"marker\": {\"existed_before\": false, \"written_and_read_back\": true}, \"non_loopback_route_present\": false, \"ok\": true, \"version\": \"tb04-probe-v1\"}\n",
       "policy_status": "pass",
       "report": {
@@ -277,23 +277,23 @@
         "residue": false,
         "status": "clean"
       },
-      "environment_id": "efef6008e7c50cc4760b4dbdf2dee1a2",
+      "environment_id": "5564d07e1447dab771e02d7cfc7ffdef",
       "execution": {
         "exit_code": 0,
         "status": "succeeded"
       },
-      "job_id": "fixed-010c4d602c9b",
-      "logs": "{\"checks\": {\"cpu\": {\"cpu_milliseconds\": 1000, \"cpu_to_wall_ratio_milli\": 500, \"enforced\": true, \"expected_cpus\": 0.5, \"wall_milliseconds\": 2000, \"work_checksum\": 1861711580}, \"disk\": {\"bytes_before_refusal\": 8388608, \"enforced\": true, \"expected_bytes\": 8388608, \"file_removed\": true, \"filesystem_bytes\": 8388608, \"refusal\": \"ENOSPC\"}, \"memory\": {\"child_exit_code\": -9, \"enforced\": true, \"expected_bytes\": 134217728, \"requested_bytes\": 268435456}, \"pids\": {\"children_reaped\": true, \"enforced\": true, \"expected_pids\": 32, \"refusal\": \"EAGAIN\", \"requested\": 64, \"spawned_before_refusal\": 30}}, \"identity\": {\"gid\": 65532, \"uid\": 65532}, \"limits_observed\": {\"cpu_period_v1\": \"100000\", \"cpu_quota_v1\": \"50000\", \"memory_v1\": \"134217728\", \"pids_v1\": \"32\"}, \"ok\": true, \"version\": \"tb04-resource-probe-v1\"}\n",
+      "job_id": "fixed-55f55c0df286",
+      "logs": "{\"checks\": {\"cpu\": {\"cpu_milliseconds\": 999, \"cpu_to_wall_ratio_milli\": 499, \"enforced\": true, \"expected_cpus\": 0.5, \"wall_milliseconds\": 2000, \"work_checksum\": 1205769096}, \"disk\": {\"bytes_before_refusal\": 8388608, \"enforced\": true, \"expected_bytes\": 8388608, \"file_removed\": true, \"filesystem_bytes\": 8388608, \"refusal\": \"ENOSPC\"}, \"memory\": {\"child_exit_code\": -9, \"enforced\": true, \"expected_bytes\": 134217728, \"requested_bytes\": 268435456}, \"pids\": {\"children_reaped\": true, \"enforced\": true, \"expected_pids\": 32, \"refusal\": \"EAGAIN\", \"requested\": 64, \"spawned_before_refusal\": 30}}, \"identity\": {\"gid\": 65532, \"uid\": 65532}, \"limits_observed\": {\"cpu_period_v1\": \"100000\", \"cpu_quota_v1\": \"50000\", \"memory_v1\": \"134217728\", \"pids_v1\": \"32\"}, \"ok\": true, \"version\": \"tb04-resource-probe-v1\"}\n",
       "policy_status": "pass",
       "report": {
         "checks": {
           "cpu": {
-            "cpu_milliseconds": 1000,
-            "cpu_to_wall_ratio_milli": 500,
+            "cpu_milliseconds": 999,
+            "cpu_to_wall_ratio_milli": 499,
             "enforced": true,
             "expected_cpus": 0.5,
             "wall_milliseconds": 2000,
-            "work_checksum": 1861711580
+            "work_checksum": 1205769096
           },
           "disk": {
             "bytes_before_refusal": 8388608,
@@ -352,11 +352,11 @@
         "residue": false,
         "status": "clean"
       },
-      "environment_id": "4db0b2b8332c0ec2e74359a9f54bf2c9",
+      "environment_id": "f4116d0a2ece1b6d8a568570eaa3ab97",
       "execution": {
         "status": "timed_out"
       },
-      "job_id": "fixed-ac17f4a759b6",
+      "job_id": "fixed-23271aac0cb9",
       "logs": "",
       "policy_status": "deny"
     },
@@ -380,11 +380,11 @@
         "residue": false,
         "status": "clean"
       },
-      "environment_id": "b0cb089e7dd01a2a425561ffaba56477",
+      "environment_id": "74020b8e562db267b77dbbdb6fb529d0",
       "execution": {
         "status": "cancelled"
       },
-      "job_id": "fixed-b5dae27403dc",
+      "job_id": "fixed-9b600f9f8a5a",
       "logs": "",
       "policy_status": "deny"
     }
