@@ -1,6 +1,6 @@
 # 文档索引
 
-阅读顺序：[项目入口](../README.md) → [项目规则](../AGENTS.md) → [开发指南](onboarding/development.md) → [分工](governance/team.md) → [任务](planning/backlog.md) → [验收](acceptance/criteria.md)。当前已有21项任务在各自明示范围内完成，包括受控平台、固定执行基础、B05固定样例Actions、D08密钥扫描、已合并的C04持久任务演示及T-A06固定无害核心/CI受限演示；部署与可运行入口见[项目当前事实](../README.md#范围与当前事实)，各能力状态以实际交接和证据为准。
+阅读顺序：[项目入口](../README.md) → [项目规则](../AGENTS.md) → [开发指南](onboarding/development.md) → [分工](governance/team.md) → [任务](planning/backlog.md) → [验收](acceptance/criteria.md)。当前已有22项任务在各自明示范围内完成，包括受控平台、固定执行基础、B05固定样例Actions、D08密钥扫描、已合并的C04持久任务演示、T-A06固定无害核心/CI受限演示及D04固定CI隔离/销毁回归；部署与可运行入口见[项目当前事实](../README.md#范围与当前事实)，各能力状态以实际交接和证据为准。
 
 负责人带读与任务布置：[成员带读与任务布置指南](governance/member-onboarding-guide.md)。 成员执行入口：[37 项 AI 提示词与附件](planning/ai-prompts/README.md)（按 A/B/C/D 和阶段组织），开工按[开发/联调/验收矩阵](planning/task-execution.md)，交接按[固定模板](planning/ai-prompts/handoff-template.md)。
 
@@ -30,6 +30,7 @@
 | [T-A01 静态检查](acceptance/evidence/T-A01/2026-11-01-static-checks.md) | 可复跑命令、实际结果和未运行项 | A 供证，非作者复核 |
 | [T-B01 设计与静态证据](acceptance/evidence/T-B01/README.md) | 精确候选、平台/执行区预算、存储/隔离/恢复、Schema/示例、全入口实验设计及 Docker 只读复查 | B 供证，后续核心决策/真实实验另验 |
 | [T-D01 设计与静态证据](acceptance/evidence/T-D01/README.md) | 工具/规则/生态/情报、商业API数据范围、Schema/无害样例设计；[W1 评审确认](acceptance/evidence/T-D01/user-confirmation.md)，后续运行另验 | D供证，A/B/C收敛后续领域决定 |
+| [T-D04 CI 身份与销毁](acceptance/evidence/T-D04/README.md) | 279项Runner/101项D04本地检查、完整固定作业/身份/网络/限额/恢复及清理；[当前交接](planning/ai-handoffs/T-D04/handoff.json)，负责人专项委托受限结项，独立人类签署未取得 | D供证，B/C/A按真实边界接续 |
 | [T-D08 密钥历史扫描](acceptance/evidence/T-D08/README.md) | PR #21已合并；固定D03样例、受限容器内真实Gitleaks、脱敏报告与生命周期；[服务接口](../services/scanner/README.md)、[运行手册](../infra/scanner/README.md)、[知识收尾](acceptance/evidence/T-D08/closeout.md)；未接B08/C08正式门禁 | D供证，A协调后续接续 |
 | [初始化计划（历史）](history/2026-10-29-foundation.md) | 已被后续事实替代的首次范围、调查与检查计划 | A |
 | [新成员指南](onboarding/development.md) | 本周文档环境和后续开发准备 | B |

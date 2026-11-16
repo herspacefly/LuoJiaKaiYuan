@@ -105,7 +105,7 @@ Gitea 的内置账号是建议身份起点，扩展服务通过 Gitea OAuth2 授
 ## 隔离与部署要求
 
 - 本轮按用户 2026-11-12 明确范围采用单服务器演示：平台和专用执行 Docker daemon 共机，仅执行固定受审无害输入；独立 socket、数据根、资源池和匿名工作区，job 断网、无宿主挂载/凭据并逐次销毁。运行与真实证据见 [B04 手册](../../infra/runner/README.md)；此范围不证明任意不可信代码安全。上图的独立节点/VM 属完整产品目标设计，不要求本轮再交第二后端或额外节点。
-- 本轮受信控制器只在作业外持有专用运行时权限；job 不挂平台或执行 daemon 的 socket。必要 Gitea 健康读取在控制器完成，job 不取得平台 Token。B05实际锁定官方Runner6.0.0，在FetchTask回复进入Runner前核对仓库、精确SHA和完整固定workflow，仅执行受审桥接命令；样例源码以摘要绑定B04镜像，job继续断网且无Token/宿主挂载。原生run/job/log与执行/清理报告见[B05手册](../../infra/runner/actions.md)和[证据](../acceptance/evidence/T-B05/README.md)。基础实现由 `T-B04` 实测并技术复核，完整 job/扫描回归仍归 `T-D04`/`T-D05`。
+- 本轮受信控制器只在作业外持有专用运行时权限；job 不挂平台或执行 daemon 的 socket。必要 Gitea 健康读取在控制器完成，job 不取得平台 Token。B05实际锁定官方Runner6.0.0，在FetchTask回复进入Runner前核对仓库、精确SHA和完整固定workflow，仅执行受审桥接命令；样例源码以摘要绑定B04镜像，job继续断网且无Token/宿主挂载。原生run/job/log与执行/清理报告见[B05手册](../../infra/runner/actions.md)和[证据](../acceptance/evidence/T-B05/README.md)。基础实现由 `T-B04` 实测并技术复核，D04已完成[固定无害job身份/隔离/销毁回归及共机桥修复](../acceptance/evidence/T-D04/README.md)；扫描仍按`T-D05`/`T-D08`实际范围验证，完整可信合并归C08。
 - 平台对外仅公布代理 HTTPS 和明确的 Git SSH；数据库和内部服务只在受限网络。建议开发端口为代理 `8443`、Git SSH `2222`，最终端口以未来配置为准，当前无服务监听承诺。
 - 用户发布的 Pages/预览站点如后续启用，使用与平台不同的站点域名与 cookie 边界；当前不部署。
 - 持久化覆盖 Git、数据库、附件、LFS、包、配置和必要密钥；Runner 工作区不持久化为平台数据。备份须有一致性策略及隔离恢复记录，不能仅证明压缩包生成。

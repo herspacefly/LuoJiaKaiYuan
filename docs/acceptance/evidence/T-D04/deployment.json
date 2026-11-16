@@ -1,0 +1,125 @@
+{
+  "source_commit": "f5eeb0b20b053c1361f863db532ae6fa5ffdaac9",
+  "archive_sha256": "c2bc4bef2d02b3f4a5b45fd3e736183eebaf8e780cf9d06fcdd02027deae06b6",
+  "started_at_epoch": 1794800848.420948,
+  "files": {
+    "/opt/luojia/b04-demo/infra/runner/restart_probe.py": {
+      "before_sha256": "a978448b0b1107e6e8422643312587a6e0a004c9151639e20070adbc11d500ab",
+      "after_sha256": "166ce7caedf1c4f5fa509d558cd4f95af45f07bea0034538621c6b30a6831847",
+      "source": "infra/runner/restart_probe.py"
+    },
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/admission.py": {
+      "before_sha256": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
+      "after_sha256": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
+      "source": "infra/runner/admission.py"
+    },
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/lifecycle.py": {
+      "before_sha256": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+      "after_sha256": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+      "source": "infra/runner/lifecycle.py"
+    },
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/manage.py": {
+      "before_sha256": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
+      "after_sha256": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
+      "source": "infra/runner/manage.py"
+    },
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/probe.py": {
+      "before_sha256": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac",
+      "after_sha256": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac",
+      "source": "infra/runner/probe.py"
+    },
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/restart_probe.py": {
+      "before_sha256": "19c04c9d10800c78254504e99cd8e351ce6eeb9aafe82d11e494db88162b0c78",
+      "after_sha256": "166ce7caedf1c4f5fa509d558cd4f95af45f07bea0034538621c6b30a6831847",
+      "source": "infra/runner/restart_probe.py"
+    },
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/isolation-policy.json": {
+      "before_sha256": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+      "after_sha256": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+      "source": "infra/runner/isolation-policy.json"
+    },
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/admission-policy.json": {
+      "before_sha256": "4e10d0b887ecffc8d8483cef5cdf9f54d2007085e7affec16b3a31ec190912fd",
+      "after_sha256": "4e10d0b887ecffc8d8483cef5cdf9f54d2007085e7affec16b3a31ec190912fd",
+      "source": "infra/runner/admission-policy.json"
+    },
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/Dockerfile.probe": {
+      "before_sha256": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
+      "after_sha256": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
+      "source": "infra/runner/Dockerfile.probe"
+    },
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/base-image.lock.json": {
+      "before_sha256": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+      "after_sha256": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+      "source": "infra/runner/base-image.lock.json"
+    },
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/actions_demo.py": {
+      "before_sha256": "0a82364457831aef8368fc57c8a0ab42cb266a0fd8f2273faca313d2fde76730",
+      "after_sha256": "0a82364457831aef8368fc57c8a0ab42cb266a0fd8f2273faca313d2fde76730",
+      "source": "infra/runner/actions_demo.py"
+    },
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/actions_suite.py": {
+      "before_sha256": "60107be9ffe62b2ddb3edb236bc9fa373a9ddc8000dce95b38438a6ff78a0e6d",
+      "after_sha256": "3fbda1616c67396843dc2eb645d2230c76a0ed56a94e29e809a2a099a1ee14d3",
+      "source": "infra/runner/actions_suite.py"
+    },
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/actions_policy.py": {
+      "before_sha256": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
+      "after_sha256": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
+      "source": "infra/runner/actions_policy.py"
+    },
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/actions_rpc.py": {
+      "before_sha256": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
+      "after_sha256": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
+      "source": "infra/runner/actions_rpc.py"
+    },
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/actions_samples.py": {
+      "before_sha256": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+      "after_sha256": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+      "source": "infra/runner/actions_samples.py"
+    },
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/Dockerfile.actions-sample": {
+      "before_sha256": "f7aa83c28720bb25dc6b1a801ffeaa79ce63a72550f333f7d214fd97c733fac9",
+      "after_sha256": "f7aa83c28720bb25dc6b1a801ffeaa79ce63a72550f333f7d214fd97c733fac9",
+      "source": "infra/runner/Dockerfile.actions-sample"
+    },
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/requirements-actions.lock": {
+      "before_sha256": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95",
+      "after_sha256": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95",
+      "source": "infra/runner/requirements-actions.lock"
+    },
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/controller-dependency.lock.json": {
+      "before_sha256": "08e8eefabd52355ea373a5116bfafe59feff0e2201d5f44756452a6fd9907044",
+      "after_sha256": "08e8eefabd52355ea373a5116bfafe59feff0e2201d5f44756452a6fd9907044",
+      "source": "infra/runner/controller-dependency.lock.json"
+    },
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/actions_install.py": {
+      "before_sha256": "1f9af88c02dfdf9a9df4cd11d89e07acf1d8d42d5dccc5cfbf810a2a06a04abc",
+      "after_sha256": "1f9af88c02dfdf9a9df4cd11d89e07acf1d8d42d5dccc5cfbf810a2a06a04abc",
+      "source": "infra/runner/actions_install.py"
+    },
+    "/opt/luojia/d04-review-20261115/tests/integration/ci_isolation/real_suite.py": {
+      "before_sha256": "21dde42c9b5103e33bf81ea0d8a3955ef65b923fbb3e35a27f41f34e9e8f6adb",
+      "after_sha256": "7bcab7f4eaf0e8f293b32ebace411566e8387a6b854240df32b19cc9a74a6238",
+      "source": "tests/integration/ci_isolation/real_suite.py"
+    },
+    "/opt/luojia/d04-review-20261115/tests/integration/ci_isolation/job_probe.py": {
+      "before_sha256": "ebc7c61bf2efb255b24309123436882375a0ee5de41de0b48d215e736ef44a4c",
+      "after_sha256": "ebc7c61bf2efb255b24309123436882375a0ee5de41de0b48d215e736ef44a4c",
+      "source": "tests/integration/ci_isolation/job_probe.py"
+    },
+    "/opt/luojia/d04-review-20261115/tests/integration/ci_isolation/collect_environment.py": {
+      "before_sha256": "9d4680c8747ec46088517cd1b0f0e08ac1143722ba3be7d423d6f55844e05224",
+      "after_sha256": "dce3901ec06ba321e3b959ce8e8636372a49789a9f2779504a1e4a681d0d6dc9",
+      "source": "tests/integration/ci_isolation/collect_environment.py"
+    },
+    "/opt/luojia/d04-review-20261115/b05/infra/platform/images.lock.json": {
+      "before_sha256": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
+      "after_sha256": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
+      "source": "infra/platform/images.lock.json"
+    }
+  },
+  "result": "PASS",
+  "platform_services_restarted": false,
+  "finished_at_epoch": 1794800848.5515778
+}

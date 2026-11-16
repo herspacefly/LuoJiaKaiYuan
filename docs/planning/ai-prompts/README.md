@@ -4,9 +4,11 @@
 
 ## 当前共同起点与三类前置
 
-当前已完成 21 项：T-A01、T-A02、T-A04、T-A10、T-B01、T-C01、T-D01、T-A03、T-A05、T-D03、T-B02、T-C02、T-B03、T-B04、T-C07、T-D02、T-D08、T-B05、T-C03、T-C04、T-A06。
+当前已完成 22 项：T-A01、T-A02、T-A04、T-A10、T-B01、T-C01、T-D01、T-A03、T-A05、T-D03、T-B02、T-C02、T-B03、T-B04、T-C07、T-D02、T-D08、T-B05、T-C03、T-C04、T-A06、T-D04。
 
 C04已由PR #25合并为57dc102，受限持久任务/事件及worker结果见[C04交接](../ai-handoffs/T-C04/handoff.json)；其结果仍gate_eligible=false，本次只同步既有范围。
+
+T-D04于2026-11-16完成固定受审无害单服务器CI身份/隔离/销毁回归及必要Runner修复，见[D04证据](../../acceptance/evidence/T-D04/README.md)和[D04交接](../ai-handoffs/T-D04/handoff.json)。按负责人专项委托自主结项；未冒签独立人类意见，完整AC-CI/AC-ISO及C08可信合并仍另验。
 
 T-A06于2026-11-15交付固定无害单服务器核心/CI受限演示，见[A06证据与最终验收索引入口](../../acceptance/evidence/T-A06/README.md)及[A06交接](../ai-handoffs/T-A06/handoff.json)，逐项完成结论以实际验收索引和独立复核记录为准；B05仅作CI展示条件，未增加M2正式前置。本演示链路扫描/AI仍NOT_RUN，可信luojia/ci未签发，C07完整可信合并仍NO_GO。
 
@@ -54,7 +56,7 @@ secret/SAST/SCA/恶意包检查各自记录覆盖与结果。扫描或 AI 无发
 | A 张宇翔（`herspacefly`） | A01/A02/A03/A04/A05/A10 已完成；先准备单服务器核心/CI 演示与证据计划，按本轮范围核对结论 | [执行矩阵](../task-execution.md)、[里程碑](../milestones.md)、[候选 ADR](../../decisions/0001-platform-baseline.md)、[验收](../../acceptance/criteria.md) | [A06](a.md#t-a06)、[A07](a.md#t-a07) |
 | B 周子哲（`qwqwq397`） | B01/B02/B03 已完成；先核对 PR #18，接续 B04 专用容器环境与准入，再做 B05 原生 Actions | [架构](../../architecture/system.md)、[ADR](../../decisions/0001-platform-baseline.md)、[开发指南](../../onboarding/development.md)、[infra](../../../infra/README.md) | [B04](b.md#t-b04)、[B05](b.md#t-b05) |
 | C 林钰桐（`PYbCu`） | C03/C04受限演示已完成，先读[C04交接](../ai-handoffs/T-C04/handoff.json)；核对C08/C09前置，C08仍受C07的NO_GO边界约束，其他接口冻结单独核对 | [接口](../../contracts/integration-boundaries.md)、[集成边界](../../../services/integration/README.md)、[安全方案](../../security/code-security-plan.md) | [C08](c.md#t-c08)、[C09](c.md#t-c09)先核对前置；[C04](c.md#t-c04)仅供复核 |
-| D 汪梦琪（`JJLR7`） | D01/D03 已完成；D02 可接续，按 B04 实际交付做基础复核，并先准备 D04 单机 CI 回归；真实扫描/模型状态单独核验 | [安全](../../security/code-security-plan.md)、[专项用例](../../acceptance/security-cases.md)、[扫描](../../../services/scanner/README.md)、[AI](../../../services/ai/README.md) | [D02](d.md#t-d02)、[D04](d.md#t-d04) |
+| D 汪梦琪（`JJLR7`） | D01/D02/D03/D04/D08 已完成各自受限范围；先核对未完成任务前置，消费D04真实身份/清理证据；扫描/模型状态单独核验 | [安全](../../security/code-security-plan.md)、[专项用例](../../acceptance/security-cases.md)、[扫描](../../../services/scanner/README.md)、[AI](../../../services/ai/README.md) | [D02](d.md#t-d02)、[D04](d.md#t-d04) |
 
 B01 的文档结项及本任务独立 review 豁免见[负责人确认](../../acceptance/evidence/T-B01/user-confirmation.md)；核心采用与 C/D 后续领域意见没有据此自动批准。C/D 起草仍可先列假设，再交叉评审，不把别人最终定稿设为第一版前提。共享 ADR、Schema、规则、锁文件和公共任务表有唯一维护者；并行起草不等于并行覆盖同一文件。
 

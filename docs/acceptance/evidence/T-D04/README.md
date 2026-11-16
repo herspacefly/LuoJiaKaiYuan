@@ -1,40 +1,44 @@
 # T-D04 CI 身份与销毁回归证据
 
-日期：2026-11-15（Asia/Shanghai）。执行者：协助汪梦琪/JJLR7 的 D角色 AI。**当前总体 FAIL，未结项**；不能据局部通过开放用户 workflow、注入原生 Token 或声称完整 AC-ISO/AC-CI/生产安全。仅团队受审固定无害输入、单服务器共机演示。
+2026-11-16（Asia/Shanghai），**本轮单服务器固定受审无害演示已完成**。原 PR [#26](https://github.com/herspacefly/LuoJiaKaiYuan/pull/26)中继续 review、修复和验证；负责人[明确授权自主结项/合并/清理](user-authorization.md)。[材料审计](static-report.json)的技术就绪与受限结项均通过。独立人类B/D领域签署未取得，当前Codex承担后续修改和自检，不冒称最终独立复核。
 
-分支 `codex/T-D04-JJLR7-ci-isolation`，基线 `ef56f016d5b703853f68bc083c337d14c36f767b`。A05/D01 开发前置已满足；B04 #18、B05 #22 已合入，未重做已交模块、未夹带未合并 D08/A06。B04被测来源 `05d7d015f3307299c56012d62d7e90a59d069310`，B05来源 `78068bc6e74f6305e04330055302fc5534b83478`；当下字节以环境摘要和真实报告为准。
+被测源码 `a5235e09373e5df42b305f805f1271154e671ee3`，已合并开发基线 `8a1ac65a09ea0e7ad66e0d411c2f0f91ad7a39cd`。修复与审查见 [review-closeout.md](review-closeout.md)，三层状态及下游操作见 [handoff.json](../../../planning/ai-handoffs/T-D04/handoff.json)。本轮不代表完整 AC-ISO/AC-CI、C08可信合并、任意代码执行或生产安全通过。
 
-## 实际检查
+## 实际执行结果
 
-| 层级 | 命令/操作 | 环境及结果 |
+| 层级 | 本次命令/操作 | 结果与原始材料 |
 | --- | --- | --- |
-| 本地可信单元/协议替身 | `PYTHONPATH=tests/integration/ci_isolation/.local/controller python3 -m unittest discover -s tests/integration/ci_isolation -p 'test_*.py' -v` | 锁定PyYAML6.0.3；[本次输出](local-tests.txt)，不代表真实服务 |
-| B04/B05既有回归 | 任务私有Python+锁定PyYAML6.0.3，`unittest discover -s infra/runner/tests -p 'test_*.py' -v` | [204项PASS](baseline-runner-tests.txt)，单元/替身 |
-| B补丁适用性/回归 | `git apply --check runner-fixes.patch`；临时副本应用后跑新增23项与B05既有86项 | 本地PASS，未应用到B源码/服务器；[补丁与发现](runner-findings.md) |
-| 运行字节与资源 | Workbench，`collect_environment.py --report <新文件>` | [before](environment-before.json)；两个daemon/containerd分离，Runner6.0.0二进制摘要固定；平台三容器初始healthy |
-| B04固定无害共机基础 | 现役 `demo.py suite --report …/b04-suite.json` | [5环境实测PASS](b04-suite.json)：四类网络、标记、CPU/内存/PID/tmpfs、取消/超时、clean/0残留；不是历史冒用 |
-| B04受控组件重启 | 现役 `restart_probe.py --report …/b04-restart.json` | 专用执行组件自动回收检查已运行；当前报告待汇总；平台未重启 |
-| B05完整固定作业/额外进程/故障 | D04 `real_suite.py --report …/real-results.json` | 正在汇总本轮实际结果；缺项不得放行 |
-| 来源/覆盖与交接 | `check_delivery.py --report …/static-report.json` | 只检查材料完整性，不冒充实测；源FAIL、缺项、过期或漂移拒绝 |
-| 独立评审 | [非作者AI技术复核](technical-review.md) | 执行前范围审查已完成；人的独立决定pending，不由作者代签 |
+| 当前D04单元/协议替身 | `PYTHONPATH=tests/integration/ci_isolation/.local/controller python3 -m unittest discover -s tests/integration/ci_isolation -p 'test_*.py' -v` | [101项PASS](local-tests.txt)，直接加载当前最终源码，不以旧补丁替代 |
+| 当前Runner单元/协议替身 | 相同PYTHONPATH，`python3 -m unittest discover -s infra/runner/tests -p 'test_*.py' -v` | [279项PASS](runner-tests.txt)，使用锁定PyYAML6.0.3 |
+| B04固定基础探针 | 服务器Python3.12，`demo.py suite --report <私有目录>/b04-suite.json` | [5场景PASS](b04-suite.json)：四类网络拒绝及正控、标记、CPU/内存/PID/tmpfs、超时/取消、clean/0残留 |
+| B04受控组件重启 | `restart_probe.py --report <私有目录>/b04-restart.json` | [PASS](b04-restart.json)：只中断控制器子进程并重启专用daemon，自动回收1个孤儿，默认桥前后TCP正控通过，完整宿主网络差异0 |
+| D04完整真实作业 | `real_suite.py --report <私有目录>/real-results-final.json --runtime-evidence <私有目录>/b04-restart.json` | [7主场景、4准入反例、3生命周期故障及Runner中断恢复PASS](real-results.json)，[退出码0](real-exit.json) |
+| 部署与前后来源 | Workbench精确旧摘要/归属检查后备份并原子替换，不覆盖共享B05副本 | [23文件安装](deployment.json)、[队列修复更新](deployment-update.json)、[最终执行前](environment-before.json)/[执行后](environment-after.json)；最终源码与运行时身份保持 |
+| 事后健康 | TLS CA校验的HTTPS健康接口、平台容器身份、私有桥/空池/无暂停检查 | [PASS](postflight.json)，原平台三容器healthy、DB/cache pass，零作业残留 |
+| 来源、覆盖与结项依据 | `python3 tests/integration/ci_isolation/check_delivery.py --report docs/acceptance/evidence/T-D04/static-report.json` | [PASS](static-report.json)，`technical_ready=true`、`acceptance_ready=true`；`acceptance_basis=owner_delegated_scoped_closeout`，`human_review=PENDING` |
 
-本地源码/配置/锁未修改 `infra/`。新增代码与使用说明见 [tests/integration/ci_isolation](../../../../tests/integration/ci_isolation/README.md)，[三份交接](../../../planning/ai-handoffs/T-D04/handoff.json)分别记录就绪层级、命令、实际提交与剩余项。
+完整真实报告覆盖成功、故意失败、超时、取消、仅原生API取消、清理失败/暂停拒新/恢复、PR成功。未知SHA、篡改workflow、未知仓库以及真实fork在非作者fixture账号review和原生Actions批准后，仍在执行前拒绝。创建/启动故障、控制器中断和原生Runner中断均保存真实回收证据；新Runner身份和环境与旧作业不同。
 
-## 已确认的缺陷与身份限制
+4份sleep-job观察覆盖四类TCP拒绝、UID/GID65532、实际cgroup、无Token/注册材料/socket/平台卷、全局并发拒绝及额外sleep进程销毁。取消可能先结束原生日志客户端，原始`contains_environment_id=false`不改写；只有绑定同一run/job/head/environment/镜像及独立容器观察、取消和clean回执时接受替代关联。缓存/工件/高权触发器未开放，验证的是准入拒绝，不伪造下载或解包测试。
 
-1. **原生取消联动缺口**：基线suite在调用原生取消后手动设置Event；源码与回环替身已复现，真实单通道检查正在取证。补丁删除测试辅助信号，可信控制面按精确run/SHA/event查询取消，失败关闭。
-2. **精确候选排队竞态**：原suite立即读取一次queued；合成延迟反例真实失败，补丁在原有60秒预算等待精确候选，不接受重复/运行中/终态。
-3. **运行时重启干扰默认桥**：本轮执行专用daemon重启后，原平台3容器仍healthy，但host docker0消失，后续默认bridge新建Gitea失败125。精确Engine29.9.3/70efc0e源码与方案见 [运行时发现](runtime-network-finding.md)。未改平台网络、未重启平台；临时测试网络绕行不能解除此缺陷，总体保持FAIL。
-4. **fixture启动失败残留**：默认桥失败后，B05未保存container_id，close漏掉两个created容器。已按D04私有挂载、双标签、精确ID与created状态救援删除，补丁增加部分创建回收，不能把救援当原实现成功。
+## 现役来源与网络修复
 
-原生task Token实测：跨库404、settings403，本仓库status201/refs201；有200/201路由正控，**native_token_least_privilege=false**。原生Token只留可信控制面，job采用无凭据/断网路径。此限制不能转成最小权限PASS或用于未来Token注入。
+[源码清单](source-manifest.json)记录受审导出文件摘要；[collection.json](collection.json)记录19份JSON的逐文件摘要和服务器来源路径。最终传输归档SHA256为 `f7e4b5f763460f2c21b4a5f26d293fd1be1883f001470cd757ee6e19f8373a21`，下载后逐项重算一致。执行节点实际文件与报告中的工具锁、观察器、harness和B04运行时摘要均被审计，不靠提交标题推定已部署。
 
-## 场景覆盖和真实边界
+B04固定探针内容未变，准入的原探针source SHA保留为`05d7d015f3307299c56012d62d7e90a59d069310`；本轮运行时及D04修复另外绑定上述当前源码和实物摘要。B04现役目录为`/opt/luojia/b04-demo`，D04私有B05导出为`/opt/luojia/d04-review-20261115/b05`；后者是复验依赖，不能当临时目录整树删除。
 
-SC-28：B04及B05 job四类TCP拒绝、无socket/平台卷；SC-29：新容器/标记、额外进程、资源/并发/超时/取消、重启与启动失败；SC-30：真实原生Token权限表与job无Token边界；SC-31：真实fork/临时非作者测试账号review不提权；SC-32/33：完整gate组合拒绝缓存/工件/高权触发器/浮动action和image。未开放缓存/工件功能，只验证不可准入，不伪造工件下载/解包测试。
+专用daemon使用独占预建桥`lj-b04-ci`及空地址池，job仍`network=none`。已恢复平台`docker0`，未重启平台或修改数据库；本轮完整默认桥fixture、组件重启及真实作业前后网络比较均通过。机制见 [R04分析](runtime-network-finding.md)，操作见 [运行时维护](../../../../infra/runner/runtime-network.md)。未来升级或重配后必须复验，禁止以旧`bridge=none`覆盖当前配置后重启。
 
-原生run/job/log与精确SHA和workflow/payload摘要绑定；执行、清理、最终策略分别记录。secret/SAST/SCA/恶意包/AI不属于本任务运行，`trusted_luojia_ci=NOT_ISSUED`，不代替C08最终合并控制。真实实验不用未知上传内容、恶意payload、逃逸或整机破坏；范围外事项不列本轮待办。
+## 必须保留的边界
 
-失败首轮 [real-first.json](real-first.json) 保留：成功/故意失败完成，观察器凭据路径错误导致后续停止，已修复为从确切配置读取注册文件位置。单探针诊断在3秒观察器预算内定位导入/解析路径，改内建IP socket；没有放宽5秒job期限。系统缺ensurepip、缺任务venv内jsonschema的失败也已修复为锁定wheel+项目既有文档检查环境，不删除测试。
+原生task Token实测跨库404、settings403，但本仓库status201/refs201，且对应API正控可用。`native_token_least_privilege=false`保持真实；Token仅在可信控制面，job无Token、断网，不能把本轮结果用于未来Token注入。每次Runner身份均有服务端明确撤销响应；普通HTTP500不算成功。
 
-只导出脱敏JSON/可信本地测试输出；root私有原始日志/SQLite/测试凭据不入库。精确清理结果、剩余受阻及B/C/A下一步以最终报告和交接为准。
+`trusted_luojia_ci=NOT_ISSUED`。secret/SAST/SCA/恶意包/AI本任务均NOT_RUN；D08历史扫描不代填本轮。原平台Actions与用户写入口继续关闭。整机重启、恶意/逃逸实验、额外节点及生产不属于本轮通过范围，也不作为D04当前阻塞；C08及其其他前置仍独立验收。
+
+## 失败与历史
+
+[首次真实失败](real-first.json)、[原始环境](history/environment-before-original.json)、[原基础探针](history/b04-suite-original.json)、[原本地测试](history/local-tests-original.txt)及[历史技术复核](technical-review.md)保留原结果。旧补丁及旧Runner测试只用于历史定位，现役说明见 [Runner发现](runner-findings.md)。
+
+本轮review的[首轮报告失败](history/attempt1-real-results.json)及[字段诊断](history/attempt2-real-exit.json)保留。队列修复后的第一轮suite已PASS，但执行前快照采集早于最终修复，[材料审计如实FAIL](history/audit-before-final-environment.json)；随后重新采集最终源码的执行前快照并完整复跑，才产生上表最终PASS。先前通过报告与快照保留为`history/first-*`，没有修改旧时间或摘要。
+
+[历史维护收据摘要](runtime-repair-history.json)保留原安装/缺桥恢复PASS，以及TCP子项PASS但外层路由校验FAIL；它不是本轮再次安装的声明。原始私有日志、SQLite、凭据和必要归属回执留在root私有服务器目录，不入库；只导出经白名单校验的脱敏JSON。
