@@ -1,0 +1,20 @@
+{
+  "version": "ta06-publication-final-v1",
+  "recorded_at_utc": "2026-11-16T03:27:20.773248+00:00",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/24",
+  "merged": true,
+  "merge_commit": "954cc0af3c16d1a0a47e76bbcfa239dabe418909",
+  "head_commit": "5fee92e56801c6decbf5dd3d0ff2acd2f67e6618",
+  "merge_method": "merge",
+  "default_and_fresh_clone_check": "PASS_RESTRICTED_DEMO",
+  "knowledge_surfaces": {
+    "code": "verified-current",
+    "runtime": "verified execution-window evidence; no persistent demo deployment",
+    "docs": "changed-and-verified",
+    "rules": "verified-current; task-specific user authorization retained",
+    "memory": "generated-read-only",
+    "workspace": "task branch fully integrated; cleanup scoped to A06"
+  },
+  "cleanup_authorization": "2026-11-16 user explicitly permits merge and neat-freak cleanup without confirmation",
+  "scope": "restricted fixed harmless single-server demo only"
+}

@@ -1,0 +1,5 @@
+{
+  "exit_code": 0,
+  "help": "NAME:\n   gitea manager flush-queues - Flush queues in the running process\n\nUSAGE:\n   gitea manager flush-queues [options]\n\nOPTIONS:\n   --timeout duration  Timeout for the flushing process (default: 1m0s)\n   --non-blocking      Set to true to not wait for flush to complete before returning\n   --debug             \n   --help, -h          show help\n\nGLOBAL OPTIONS:\n   --work-path string, -w string    Set Gitea's working path (defaults to the Gitea's binary directory)\n   --config string, -c string       Set custom config file (defaults to '{WorkPath}/custom/conf/app.ini')\n   --custom-path string, -C string  Set custom path (defaults to '{WorkPath}/custom')\n\nDEFAULT CONFIGURATION:\n   AppPath:    /usr/local/bin/gitea\n   WorkPath:   /var/lib/gitea\n   CustomPath: /var/lib/gitea/custom\n   ConfigFile: /etc/gitea/app.ini\n\n",
+  "stderr": ""
+}

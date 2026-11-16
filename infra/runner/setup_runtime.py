@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Install only the task-owned runtime, never touch the platform daemon."""
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,13 @@ ROOT = Path(__file__).resolve().parent
 DATA = Path('/var/lib/luojia-b04')
 DISK = Path('/var/lib/luojia-b04.ext4')
 SOCKET = 'unix:///run/luojia-b04/docker.sock'
+
+NETWORK_SPEC = importlib.util.spec_from_file_location('tb04_runtime_network', ROOT / 'runtime_network.py')
+network = importlib.util.module_from_spec(NETWORK_SPEC)
+NETWORK_SPEC.loader.exec_module(network)
+NETWORK_PRESTART = ('ExecStartPre=/home/herspacefly/luojia-venv/bin/python '
+                    '/opt/luojia/b04-demo/infra/runner/runtime_network.py ensure '
+                    '--receipt /var/lib/luojia-b04-network/bridge.json')
 
 
 def run(args, timeout=120):
@@ -42,9 +50,13 @@ def validate_runtime_configuration(configuration):
                 'containerd': '/run/luojia-b04/containerd.sock',
                 'containerd-namespace': 'luojia-b04',
                 'exec-root': '/run/luojia-b04/exec', 'cgroup-parent': 'luojia-b04.slice',
-                'bridge': 'none', 'iptables': False, 'ip6tables': False,
+                'bridge': network.BRIDGE, 'default-address-pools': [], 'iptables': False, 'ip6tables': False,
                 'ip-forward': False, 'ip-masq': False}
-    if any(configuration.get(key) != value for key, value in expected.items()):
+    if (any(type(configuration.get(key)) is not type(value) or configuration.get(key) != value
+            for key, value in expected.items())
+            or configuration.get('ipv6', False) is not False
+            or any(key in configuration for key in ('bip', 'bip6', 'fixed-cidr', 'fixed-cidr-v6',
+                                                      'default-gateway', 'default-gateway-v6'))):
         raise RuntimeError('private runtime configuration drift')
 
 
@@ -64,8 +76,62 @@ def validate_runtime_service(service):
     required = ('ExecStart=/usr/bin/dockerd --config-file='
                 '/opt/luojia/b04-demo/infra/runner/runtime/daemon.json '
                 '--containerd-plugins-namespace=luojia-b04-plugins')
-    if required not in service.splitlines():
-        raise RuntimeError('private plugin namespace CLI option missing')
+    if [line for line in service.splitlines() if line.startswith('ExecStart=')] != [required]:
+        raise RuntimeError('private plugin namespace CLI option missing or overridden')
+    if [line for line in service.splitlines() if line.startswith('ExecStartPre=')] != [NETWORK_PRESTART]:
+        raise RuntimeError('owned private bridge prestart required')
+
+
+def install_runtime_unit(source, target, *, backup_dir=network.RECEIPT.parent, owner_uid=0):
+    """Permit only the reviewed one-line upgrade, with an owned old-unit backup."""
+    source, target, backup_dir = Path(source), Path(target), Path(backup_dir)
+    if source.name != target.name or source.is_symlink() or target.is_symlink():
+        raise RuntimeError('unit path or link refused')
+    desired = source.read_bytes()
+    if target.exists():
+        metadata = target.lstat()
+        if (not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != owner_uid
+                or metadata.st_mode & 0o022 or metadata.st_nlink != 1):
+            raise RuntimeError('existing unit ownership unsafe')
+        if target.read_bytes() == desired:
+            return
+        legacy = source.read_text().replace(NETWORK_PRESTART + '\n', '').encode()
+        if source.name != 'luojia-b04-docker.service' or target.read_bytes() != legacy:
+            raise RuntimeError('existing unit differs: review before replacement ' + source.name)
+        directory = backup_dir.lstat()
+        if (not stat.S_ISDIR(directory.st_mode) or directory.st_uid != owner_uid
+                or directory.st_mode & 0o077):
+            raise RuntimeError('previous unit backup directory unsafe')
+        backup = backup_dir / 'previous-docker.service'
+        if backup.is_symlink():
+            raise RuntimeError('previous unit backup link refused')
+        if backup.exists():
+            metadata = backup.lstat()
+            if (not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != owner_uid
+                    or metadata.st_mode & 0o077 or metadata.st_nlink != 1
+                    or backup.read_bytes() != target.read_bytes()):
+                raise RuntimeError('previous Docker unit backup differs or unsafe')
+        else:
+            fd = os.open(backup, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, 'wb') as handle:
+                handle.write(target.read_bytes())
+                handle.flush()
+                os.fsync(handle.fileno())
+    temporary = target.with_name('.' + target.name + '.tmp-' + network.secrets.token_hex(8))
+    fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
+    try:
+        with os.fdopen(fd, 'wb') as handle:
+            handle.write(desired)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, target)
+        parent_fd = os.open(target.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            os.fsync(parent_fd)
+        finally:
+            os.close(parent_fd)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def main():
@@ -99,16 +165,13 @@ def main():
             or not stat.S_ISREG(DISK.stat().st_mode) or DISK.stat().st_mode & 0o077
             or DISK.stat().st_nlink != 1):
         raise RuntimeError('unexpected runtime filesystem owner or capacity')
-    # Explicit files, no glob/prune/deletion, no overwrite of foreign services.
-    for source in (ROOT / 'runtime').iterdir():
-        if source.suffix in {'.json', '.toml'}:
-            continue
-        target = Path('/etc/systemd/system') / source.name
-        if target.exists() and target.read_bytes() != source.read_bytes():
-            raise RuntimeError('existing unit differs: review before replacement ' + source.name)
-        if not target.exists():
-            target.write_bytes(source.read_bytes())
-            target.chmod(0o644)
+    # Prepare the precise owned bridge before touching service units. A failed
+    # install leaves its persistent receipt for explicit check/rollback. Never
+    # restore bridge=none automatically: that configuration can delete docker0.
+    network_receipt = network.RuntimeNetwork().ensure()
+    for name in ('luojia-b04-docker.service', 'luojia-b04-containerd.service',
+                 'luojia-b04-recover.service', 'luojia-b04.slice', r'var-lib-luojia\x2db04.mount'):
+        install_runtime_unit(ROOT / 'runtime' / name, Path('/etc/systemd/system') / name)
     run(['systemctl', 'daemon-reload'])
     run(['systemctl', 'enable', r'var-lib-luojia\x2db04.mount',
          'luojia-b04-docker.service', 'luojia-b04-containerd.service', 'luojia-b04-recover.service'])
@@ -126,7 +189,9 @@ def main():
     print(json.dumps({'ready': True, 'daemon_id': info['ID'], 'data_root': info['DockerRootDir'],
                       'docker_version': info['ServerVersion'], 'socket': SOCKET,
                       'cgroup_driver': info['CgroupDriver'], 'containerd': info['Containerd'],
-                      'disk_bytes': DISK.stat().st_size}))
+                      'disk_bytes': DISK.stat().st_size,
+                      'private_bridge': {'name': network.BRIDGE, 'cidr': network.CIDR,
+                          'receipt': str(network.RECEIPT), 'receipt_sha256': network.digest(network_receipt)}}))
 
 
 if __name__ == '__main__':

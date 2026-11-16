@@ -1,0 +1,127 @@
+{
+  "kind": "read-only SQLite forensic on destroyed owned fixture; no writes/production",
+  "database_sha256": "8bf510ab1fd9846463e361bba74604f9aef22727ef0963483800487d7947f08e",
+  "folder": "/opt/luojia/b05-demo/.local/run-6727c0da8e",
+  "columns": [
+    "id",
+    "title",
+    "repo_id",
+    "owner_id",
+    "workflow_id",
+    "index",
+    "trigger_user_id",
+    "schedule_id",
+    "ref",
+    "commit_sha",
+    "is_fork_pull_request",
+    "need_approval",
+    "approved_by",
+    "event",
+    "event_payload",
+    "trigger_event",
+    "status",
+    "version",
+    "raw_concurrency",
+    "workflow_repo_id",
+    "workflow_commit_sha",
+    "is_scoped_run",
+    "started",
+    "stopped",
+    "previous_duration",
+    "latest_attempt_id",
+    "created",
+    "updated"
+  ],
+  "runs": [
+    {
+      "id": 1,
+      "event": "push",
+      "trigger_event": "push",
+      "workflow_id": "reviewed.yaml",
+      "ref": "refs/heads/success",
+      "payload_action": null,
+      "pr_number": null
+    },
+    {
+      "id": 2,
+      "event": "push",
+      "trigger_event": "push",
+      "workflow_id": "reviewed.yaml",
+      "ref": "refs/heads/failure",
+      "payload_action": null,
+      "pr_number": null
+    },
+    {
+      "id": 3,
+      "event": "push",
+      "trigger_event": "push",
+      "workflow_id": "reviewed.yaml",
+      "ref": "refs/heads/timeout",
+      "payload_action": null,
+      "pr_number": null
+    },
+    {
+      "id": 4,
+      "event": "push",
+      "trigger_event": "push",
+      "workflow_id": "reviewed.yaml",
+      "ref": "refs/heads/cancel",
+      "payload_action": null,
+      "pr_number": null
+    },
+    {
+      "id": 5,
+      "event": "push",
+      "trigger_event": "push",
+      "workflow_id": "reviewed.yaml",
+      "ref": "refs/heads/cleanup-failure",
+      "payload_action": null,
+      "pr_number": null
+    },
+    {
+      "id": 6,
+      "event": "push",
+      "trigger_event": "push",
+      "workflow_id": "reviewed.yaml",
+      "ref": "refs/heads/unknown-sha",
+      "payload_action": null,
+      "pr_number": null
+    },
+    {
+      "id": 7,
+      "event": "push",
+      "trigger_event": "push",
+      "workflow_id": "reviewed.yaml",
+      "ref": "refs/heads/workflow-tamper",
+      "payload_action": null,
+      "pr_number": null
+    },
+    {
+      "id": 8,
+      "event": "pull_request",
+      "trigger_event": "pull_request",
+      "workflow_id": "reviewed.yaml",
+      "ref": "refs/pull/1/head",
+      "payload_action": "opened",
+      "pr_number": 1
+    },
+    {
+      "id": 9,
+      "event": "pull_request_sync",
+      "trigger_event": "pull_request",
+      "workflow_id": "reviewed.yaml",
+      "ref": "refs/pull/1/head",
+      "payload_action": "synchronized",
+      "pr_number": 1
+    }
+  ],
+  "correlation": {
+    "native_run_ids": [
+      8,
+      9
+    ],
+    "api_exact_head_sha": "5fac7fbad9ba196a25526c4b56898c4f5ca9bd9d",
+    "matching_count": 2,
+    "source": "ci-complete/ci-suite.json queue_observation correlated by native ID"
+  }
+}

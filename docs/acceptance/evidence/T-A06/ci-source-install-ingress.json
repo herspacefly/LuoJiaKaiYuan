@@ -1,0 +1,11 @@
+{
+  "version": "ta06-ci-source-install-v1",
+  "result": "PASS",
+  "task_source_commit": "fb5f351f20109823d627b15f142295be0c7dce7a",
+  "path": "/opt/luojia/b05-demo/infra/runner/actions_suite.py",
+  "before_sha256": "bf17ecc88d01c706ba764715beb1aae4735bc5ad3c37f086b75047c4b22409c4",
+  "after_sha256": "d083113dc7587495151b3768c683d16209c9bb597d58b0df991e18148a6be73c",
+  "backup_directory": "/opt/luojia/b05-demo/.local/ta06-ingress-source-0e9ba4e4",
+  "platform_configuration_changed": false,
+  "runtime_services_restarted": false
+}

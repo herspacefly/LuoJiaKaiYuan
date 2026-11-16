@@ -196,10 +196,63 @@ class TaskGate:
         return binding
 
 
+class NativeCancellation:
+    """Bind cancellation to a bounded, trusted lookup of this exact native run.
+
+    The lookup remains in the control plane and must use a short HTTP timeout.
+    Missing, failed or inconsistent native state stops execution and denies the
+    report; a client disconnect alone never supplies a cancellation decision.
+    """
+    def __init__(self, binding, event, source, *, clock=time.monotonic):
+        require(callable(source), 'trusted native cancellation source required')
+        self.binding, self.event, self.source, self.clock = binding, event, source, clock
+        self.next_poll = 0
+        self.failed = False
+        self.cancelled = False
+        self._refresh()
+        require(not self.failed and not self.event.is_set(), 'native run not active')
+
+    def _refresh(self):
+        if self.failed or self.cancelled:
+            return
+        self.next_poll = self.clock() + .2
+        try:
+            run = self.source(self.binding)
+            require(type(run) is dict and type(run.get('id')) is int
+                    and str(run['id']) == self.binding['run_id']
+                    and run.get('head_sha') == self.binding['head_sha']
+                    and run.get('event') == self.binding['event'], 'native cancellation identity mismatch')
+            status, conclusion = run.get('status'), run.get('conclusion')
+            require(status in {'queued', 'waiting', 'in_progress', 'completed'}, 'native cancellation state unknown')
+            if status == 'completed':
+                require(conclusion == 'cancelled', 'native run completed before bridge result')
+                self.cancelled = True
+                self.event.set()
+            else:
+                require(conclusion in {None, ''}, 'native cancellation conclusion inconsistent')
+        except Exception:
+            # Exceptions may contain upstream material: retain a fixed reason.
+            self.failed = True
+            self.event.set()
+
+    def is_set(self):
+        if self.clock() >= self.next_poll:
+            self._refresh()
+        return self.event.is_set()
+
+    def finish(self):
+        self._refresh()
+        return {'source': 'trusted_exact_native_run', 'result': (
+            'FAILED_CLOSED' if self.failed else 'CANCELLED' if self.cancelled else 'CHECKED_ACTIVE')}
+
+
 class BridgeServer(ThreadingHTTPServer):
     """Trusted local control endpoint; it never accepts a command or source."""
-    def __init__(self, address, gate, controller, report_dir):
+    def __init__(self, address, gate, controller, report_dir, *, cancellation_source=None):
         self.gate, self.controller, self.report_dir = gate, controller, Path(report_dir)
+        require(cancellation_source is None or callable(cancellation_source),
+                'trusted native cancellation source required')
+        self.cancellation_source = cancellation_source
         self.reports = {}
         self.used = set()
         self.nonce = secrets.token_urlsafe(32)
@@ -270,10 +323,15 @@ class BridgeHandler(BaseHTTPRequestHandler):
                 self.server.active_calls += 1
                 active = True
             task_id = binding['task_id']
+            cancel_event = self.server.gate.cancel_events[task_id]
+            native_cancel = None
+            if self.server.cancellation_source is not None:
+                native_cancel = NativeCancellation(binding, cancel_event, self.server.cancellation_source)
+                cancel_event = native_cancel
             try:
                 outcome = self.server.controller.run_sample(
                     'actions-' + str(task_id), value['mode'], binding,
-                    cancel_event=self.server.gate.cancel_events[task_id])
+                    cancel_event=cancel_event)
             except Exception:
                 # B04 journals keep the separate execution result on cleanup failure.
                 journal = json.loads((self.server.controller.state / 'journal.json').read_text())
@@ -284,6 +342,10 @@ class BridgeHandler(BaseHTTPRequestHandler):
             if type(cleanup) is dict and cleanup.get('status') == 'failed' and cleanup.get('residue') == 'unknown':
                 cleanup = {**cleanup, 'residue': None}
             response = policy_module.reduce_report(core, outcome.get('execution'), cleanup)
+            if native_cancel is not None:
+                response['native_cancellation'] = native_cancel.finish()
+                if native_cancel.failed or native_cancel.cancelled:
+                    response['policy_status'] = 'deny'
             response.update({'task_id': task_id, 'run_id': binding['run_id'],
                              'environment_id': outcome.get('environment_id'),
                              'payload_sha256': binding['payload_sha256'],

@@ -1,0 +1,29 @@
+{
+  "started_at_epoch": 1794801040.2738028,
+  "returncode": 2,
+  "error_class": "KeyError",
+  "frames": [
+    {
+      "file": "<string>",
+      "function": "<module>",
+      "line": 6
+    },
+    {
+      "file": "real_suite.py",
+      "function": "suite",
+      "line": 587
+    },
+    {
+      "file": "real_suite.py",
+      "function": "run_one",
+      "line": 345
+    },
+    {
+      "file": "actions_suite.py",
+      "function": "run_candidate",
+      "line": 635
+    }
+  ],
+  "missing_field": "queue_observation",
+  "finished_at_epoch": 1794801075.1959207
+}

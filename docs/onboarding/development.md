@@ -2,7 +2,7 @@
 
 2026-11-09：B02 的 [Gitea/PG/Caddy 受控核心平台](../../infra/platform/README.md)已在本机 Engine29.9.2 / Compose5.6.1 运行。HTTPS、数据库隔离、停止/重建持久化、原生登录/退出、本机 C/D 只读身份以及临时实例 SSH 鉴权均有真实证据。B02受控本机范围已通过实际回归与非作者AI技术复核，采用决定见[ADR-0003](../decisions/0003-b02-controlled-baseline.md)。主实例SSH/仓库写入口继续关闭；完整OCI发布者链、生产审核与跨机联调仍未通过，不扩大结论。
 
-2026-11-15：B05已完成单机固定受审样例Actions实测并合入PR #22；[操作手册](../../infra/runner/actions.md)提供锁定Runner/解析器、控制面准入、临时实例和结果消费步骤。真实样例发生于2026-11-14，现役文件与平台健康于2026-11-15只读复核；演练实例已销毁，原平台Actions仍关闭。D04/C04/C08接续仍须满足各自前置，不把本任务结项当成完整CI或可信门禁通过。
+2026-11-16：B05固定样例Actions与D04身份/隔离/销毁回归已在各自受限范围交付，见[操作手册](../../infra/runner/actions.md)、[D04真实证据](../acceptance/evidence/T-D04/README.md)和[D04交接](../planning/ai-handoffs/T-D04/handoff.json)。专用daemon采用独占预建桥与空地址池，平台docker0已恢复；不要用旧`bridge=none`配置覆盖后重启。固定演练实例已销毁，原平台Actions仍关闭。后续C08等任务仍须满足各自全部前置，不把本轮结项当作完整CI或可信门禁通过。
 
 ## 第一次加入
 

@@ -1,0 +1,8 @@
+{
+  "kind": "trusted fixed image rebuild probe only; no job execution",
+  "umask": "022",
+  "image_id": "sha256:886e0076b335d3489cd190b445ee2d80490390e6c0df1dbd249f4446596ed73d",
+  "source_sha256": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+  "policy_sha256": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+  "folder": "/opt/luojia/b05-demo/.local/ta06-mode-probe-3d050739"
+}

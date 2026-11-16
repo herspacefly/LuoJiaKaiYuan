@@ -1,0 +1,13 @@
+{
+  "started_at_epoch": 1794800949.8079062,
+  "command": [
+    "/opt/luojia/d04-review-20261115/b05/.local/venv/bin/python",
+    "/opt/luojia/d04-review-20261115/tests/integration/ci_isolation/real_suite.py",
+    "--report",
+    "/opt/luojia/d04-review-20261115/review-closeout-20261116/real-results.json",
+    "--runtime-evidence",
+    "/opt/luojia/d04-review-20261115/review-closeout-20261116/b04-restart.json"
+  ],
+  "returncode": 2,
+  "finished_at_epoch": 1794800984.8457904
+}

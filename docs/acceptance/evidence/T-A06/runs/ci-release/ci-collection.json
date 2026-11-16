@@ -1,0 +1,15 @@
+{
+  "version": "ta06-ci-collection-v1",
+  "transport": "workbench",
+  "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+  "started_at_utc": "2026-11-15T14:29:34.641111Z",
+  "result": "FAIL",
+  "suite_exit_code": null,
+  "after_exit_code": null,
+  "post_observation": "NOT_RUN_REMOTE_EXECUTION_MAY_STILL_RUN",
+  "remote_started": true,
+  "remote_output_directory": "/opt/luojia/b05-demo/.local/ta06-ccc07043dff7",
+  "command_or_step": "/opt/luojia/b05-demo/.local/venv/bin/python /opt/luojia/b05-demo/infra/runner/actions_suite.py --report /opt/luojia/b05-demo/.local/ta06-ccc07043dff7/suite.json",
+  "error_type": "RemoteExecutionUnknown",
+  "collected_at_utc": "2026-11-15T14:30:23.112424Z"
+}

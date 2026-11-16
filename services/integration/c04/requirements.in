@@ -1,0 +1,2 @@
+# C04 adds no runtime packages. Use the reviewed C03 closure verbatim.
+-r ../c03/requirements.in

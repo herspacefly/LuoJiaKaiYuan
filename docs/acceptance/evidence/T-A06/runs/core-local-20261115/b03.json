@@ -1,0 +1,142 @@
+{
+  "task_id": "T-B03",
+  "kind": "real_disposable_core_collaboration",
+  "checked_at": "2026-11-15T04:17:48.781748+00:00",
+  "result": "PASS",
+  "checks": [
+    {
+      "id": "TB03-CONFIG",
+      "category": "deployment",
+      "result": "PASS",
+      "actual": "pinned linux/amd64 images, owned volumes/secrets, loopback HTTPS/SSH, no DB port/socket/privilege; Actions/packages/webhooks/custom hooks disabled"
+    },
+    {
+      "id": "OPS-02-profile",
+      "category": "deployment",
+      "result": "PASS",
+      "actual": "Gitea 28.3.0 healthy behind verified local TLS; default trust rejected private CA"
+    },
+    {
+      "id": "SEC-signing-key-preflight",
+      "category": "deployment",
+      "result": "PASS",
+      "actual": "staged 0600 private key derived the configured public key; Gitea signing-key API returned the same key"
+    },
+    {
+      "id": "ORG-01/02",
+      "category": "real_integration",
+      "result": "PASS",
+      "actual": "public fixture organization and explicit read/write/admin teams created; fixed members and both repositories attached"
+    },
+    {
+      "id": "AC-AUTH-api",
+      "category": "real_integration",
+      "result": "PASS",
+      "actual": "anonymous/nonmember private API returned 404; role-scoped pull/push/admin capability bits matched; writer settings change returned 403"
+    },
+    {
+      "id": "ORG-02-admin-boundary",
+      "category": "real_integration",
+      "result": "PASS",
+      "actual": "non-site-admin and non-owner actor changed assigned repository settings; unassigned private repository denied; removal denied access; membership restore plus explicit read-to-admin role reconciliation restored admin capability"
+    },
+    {
+      "id": "REP-02/06 AC-AUTH-git",
+      "category": "real_integration",
+      "result": "PASS",
+      "actual": "verified-TLS HTTPS and pinned-host SSH clone/push; anonymous/nonmember/read-only negatives were policy/auth rejections; branch/tag refs present"
+    },
+    {
+      "id": "REP-03/05",
+      "category": "real_integration",
+      "result": "PASS",
+      "actual": "reader browsed directory and rendered README, two-commit history, added-file diff and line blame with expected author/content/SHA; API file/history/comparison matched local Git"
+    },
+    {
+      "id": "REP-07",
+      "category": "real_integration",
+      "result": "PASS",
+      "actual": "writer created a personal fork of the generated public repository"
+    },
+    {
+      "id": "ISS-03/PR-06",
+      "category": "real_integration",
+      "result": "PASS",
+      "actual": "Gitea parsed three default-branch issue templates and native issue/PR forms rendered their actual prefilled content"
+    },
+    {
+      "id": "ISS-01/02",
+      "category": "real_integration",
+      "result": "PASS",
+      "actual": "writer created labeled/assigned/milestoned issue, reader commented, writer closed and reopened with metadata retained"
+    },
+    {
+      "id": "REP-16/SEC-01/02",
+      "category": "real_integration",
+      "result": "PASS",
+      "actual": "main protection requires one approval and signed commits, blocks stale/rejected/outdated/requested review and admin merge override; no status contexts configured"
+    },
+    {
+      "id": "SC-06-core",
+      "category": "real_integration",
+      "result": "PASS",
+      "actual": "writer direct push and signed non-fast-forward history rewrite were rejected and main SHA remained unchanged"
+    },
+    {
+      "id": "PR-01/02/03/04 SEC-02",
+      "category": "real_integration",
+      "result": "PASS",
+      "actual": "author self-approval rejected; admin inline request-changes blocked merge; independent approval recorded; merge method rejected; Squash content/tree/one-parent commit and server SSH signature verified"
+    },
+    {
+      "id": "ORG-01/AC-AUTH-revoke",
+      "category": "real_integration",
+      "result": "PASS",
+      "actual": "removing reader team membership immediately hid private repository; re-adding restored read access"
+    },
+    {
+      "id": "AC-GATE-trusted-source-final-ref",
+      "category": "real_integration",
+      "result": "NOT_RUN",
+      "actual": "T-C08 not implemented: native statuses/verified badge do not prove trusted producer, candidate binding, anti-replay, or final-ref authorization"
+    },
+    {
+      "id": "AC-PUSH-global-entry-coverage",
+      "category": "real_integration",
+      "result": "NOT_RUN",
+      "actual": "T-C07/T-B08 not implemented: this task did not claim Web/API/import/mirror/new-repo global receive protection"
+    }
+  ],
+  "cleanup": "PASS: random task containers/networks/volumes and credential workspace removed",
+  "environment": {
+    "engine_version": "29.9.2",
+    "engine_api": "1.56",
+    "engine_arch": "amd64",
+    "container_platform": "linux/amd64",
+    "emulated_container_platform": false
+  },
+  "profile_version": "tb03-collaboration-v1",
+  "limits": [
+    "trusted status producer or candidate binding",
+    "final-ref atomic authorization and anti-replay",
+    "global receive policy for every write path",
+    "production or cross-machine readiness",
+    "complete AC-CORE, AC-AUTH, AC-GATE, or AC-PUSH acceptance"
+  ],
+  "input_sha256": {
+    "policy": "8406d25cc0a733343b265c3fd0297089904c4e76ccacabd24d112b6a9d10c538",
+    "script": "c3b7199451cd6b51734a5fd7d9d983b3c1ca55aefacb9731c667c8975b175e20",
+    "base_manage": "4157131955d9996998f523abf409fd3f14dfda7346343294d0736c11221c1dfe",
+    "base_compose": "1e3e94a0916c736a2bdcf2179541f301a3c476fca5bb8afafbfc423cbb896c47",
+    "base_app_ini": "02ce88fa6ef5387d0264f07c33e52da36ca5f4a822f91ea43dd47c734e785640",
+    "gitea_issue_templates": {
+      "bug_report.md": "8887d76c68445de73ac9850617d79c9eafb534c65c82f8f849b4ba9f36db846e",
+      "feature_request.md": "5fe878c4d407454cee4cb248a2256429fc22697b6c142f2cbeaf379fb8c41907",
+      "task.md": "2fa5ea03caf2bdffe00f88fcfea02978594171d008aedca3ed0bce141bf792c7"
+    },
+    "gitea_pr_template": "cd0b1cdd51401eebb2fcc06f485d39c7ff922f13983f7cdb68f1ae1f3c51f2bd"
+  },
+  "project": "luojia-b03-collab-87f5dfcfb75a",
+  "ssh_host_key_fingerprint": "256 SHA256:hkJHmyNW7a1Tb+wGrARNefGQVp0q6psO0bcovQB4dnY [127.0.0.1]:54461 (ED25519)",
+  "verified_merge_sha": "17fb474209911d6778d2e5590a38e6c6bf1b27ca"
+}

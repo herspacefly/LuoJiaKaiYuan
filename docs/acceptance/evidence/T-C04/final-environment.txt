@@ -1,0 +1,6 @@
+ALL_SEVEN_C04_JOB_CONTAINERS_ABSENT_ON_VERIFIED_DEDICATED_DAEMON
+luojia-b02-28e4378a-caddy-1 Up 2 days (healthy)
+luojia-b02-28e4378a-gitea-1 Up 2 days (healthy)
+luojia-b02-28e4378a-postgres-1 Up 2 days (healthy)
+
+No broken requirements found.

@@ -8,7 +8,7 @@
   "containerd": "/run/luojia-b04/containerd.sock",
   "containerd-namespace": "luojia-b04",
   "group": "root",
-  "bridge": "none",
+  "bridge": "lj-b04-ci",
   "iptables": false,
   "ip6tables": false,
   "ip-forward": false,
@@ -23,5 +23,6 @@
     "max-file": "2"
   },
   "live-restore": false,
-  "storage-driver": "overlay2"
+  "storage-driver": "overlay2",
+  "default-address-pools": []
 }

@@ -1,0 +1,10 @@
+{
+  "version": "ta06-ci-source-install-v1",
+  "result": "PASS",
+  "task_source_commit": "3525f3c3c0e264028f1a44db586fcd2b20fc628c",
+  "before_sha256": "c05126ec82f88b3338ac4839f1019565880e3bcb8d11af9d8bc181c5f18485dd",
+  "after_sha256": "d07a544296b1fadc1ff802569d455136827367cab379cc0663aaef1f49adf0cb",
+  "backup_directory": "/opt/luojia/b05-demo/.local/ta06-build-source-aca85bc2",
+  "platform_configuration_changed": false,
+  "runtime_services_restarted": false
+}

@@ -1,0 +1,55 @@
+{
+  "version": "ta06-review-followup-v1",
+  "reviewer": "independent agent /root/review_finish",
+  "result": "CHANGES_REQUESTED_FOR_FINAL_ACCEPTANCE",
+  "source_sha256": "bf17ecc88d01c706ba764715beb1aae4735bc5ad3c37f086b75047c4b22409c4",
+  "finding": "Known container/network IDs can be absent from name-filter inventory after rename; close reports removed=true/residue=false without checking those IDs.",
+  "synthetic_reproduction": {
+    "captured_container_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "captured_network_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "name_filtered_inventory": [],
+    "observed_cleanup_return": {
+      "container_removed": true,
+      "network_removed": true,
+      "residue": false
+    },
+    "docker_calls": [
+      [
+        "ps",
+        "-aq",
+        "--filter",
+        "name=^/luojia\\-tb05\\-fixture\\-e0ac0aa582$"
+      ],
+      [
+        "network",
+        "ls",
+        "-q",
+        "--filter",
+        "name=^luojia\\-tb05\\-fixture\\-e0ac0aa582\\-network$"
+      ],
+      [
+        "ps",
+        "-aq",
+        "--filter",
+        "name=^/luojia\\-tb05\\-fixture\\-e0ac0aa582$"
+      ],
+      [
+        "network",
+        "ls",
+        "-q",
+        "--filter",
+        "name=^luojia\\-tb05\\-fixture\\-e0ac0aa582\\-network$"
+      ],
+      [
+        "network",
+        "ls",
+        "-q",
+        "--filter",
+        "name=^luojia\\-tb05\\-fixture\\-e0ac0aa582\\-network$"
+      ]
+    ],
+    "known_ids_inspected_or_removed": false
+  },
+  "required_fix": "Also query immutable captured IDs, combine with exact-name inventory, require unique identity and checked ownership; absent objects may be clean, renamed/replaced objects refuse. Add both container/network rename regressions.",
+  "scope": "Pure local protocol double; no Docker/server calls, no actual resource mutation. BF17 fixed-profile real run may complete as a historical experiment; this is not final acceptance of the follow-up source."
+}

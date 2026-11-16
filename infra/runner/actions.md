@@ -1,6 +1,14 @@
 # T-B05 固定样例 Actions 操作说明
 
-本任务复用 Gitea 28.3.0 原生 Actions 与官方 Runner 6.0.0。执行范围只有本目录受审的 `actions_samples.py`、固定工作流和明确提交；不开放任意仓库、fork 或未知工作流，也不向受保护分支发布可信 `luojia/ci`。本轮源码与实测状态见 [T-B05 证据](../../docs/acceptance/evidence/T-B05/README.md)。
+本实现最初由 T-B05 交付，复用 Gitea 28.3.0 原生 Actions 与官方 Runner 6.0.0；[B05 证据](../../docs/acceptance/evidence/T-B05/README.md)保留原任务的历史源码与结果。T-A06 的受控演示修复已合入；D04 后续又补全原生取消、精确排队回执、异常 Runner 状态回收和精确 fixture 清理，当前运行字节与复验入口见 [D04 证据](../../docs/acceptance/evidence/T-D04/README.md)。A06 当轮的 source delta、严格工具/镜像锁、真实复跑及独立复核以 [A06 受审清单](../../docs/acceptance/evidence/T-A06/approved-fixtures.json)和[A06 验收索引入口](../../docs/acceptance/evidence/T-A06/README.md)为准。执行范围仍只有受审的 `actions_samples.py`、固定工作流和明确提交；不开放任意仓库、fork 或未知工作流，也不向受保护分支发布可信 `luojia/ci`。
+
+## T-A06 修订历史与 D04 接续
+
+T-A06 保留 B05 的原始清单、报告和交接，另以当轮清单绑定新增源码及非作者技术复核。修复包括精确候选的有界排队等待、创建 PR 前对准备 push 事件执行正超时同步队列屏障、临时资源先创建并保存身份再启动、按精确名称及已知 ID 共同查找清理，以及规范两份固定构建输入的0644权限；构建临时父目录仍0700，含凭据配置仍0600。固定样例、工作流和原镜像ID锁保持，不能改用新镜像ID掩盖不可复现构建。
+
+临时 Gitea 使用本次专属控制面 ingress bridge，默认绑定选项及显式发布端口均为 `127.0.0.1`。该 bridge 的 `Internal=false`，用于可信控制面的回环访问，不描述为断网环境；真正的样例 job 仍运行在 B04 专用 daemon，保持 `network=none`、无Token/socket/宿主挂载。该修订不修改平台默认 bridge、原平台数据网络或服务配置。
+
+A06 当轮受限演示真实覆盖成功、故意失败、超时、取消、清理失败/拒绝新作业/恢复、PR成功六场景及未知SHA、篡改工作流两项执行前拒绝；最终通过以A06逐项验收索引和独立复核记录为准。完整AC-CI、扫描、可信合并和生产安全仍按后续任务验收。
 
 ## 控制面和作业边界
 
@@ -29,15 +37,22 @@ infra/runner/.local/venv/bin/python -m py_compile infra/runner/actions*.py
 
 ## 同机真实演练
 
-前置为 A05/B03、B04 共机基础探针与其非作者复核；核对当前专用 daemon/containerd 身份、原平台健康与资源余量。按 [服务器约定](../../docs/governance/server-access.md) 使用 Workbench，同一个远端会话内顺序执行，长任务不复用活跃会话。
+B05演练前置为A05/B03、B04共机基础探针与其非作者复核；A06另外核对本任务的六项正式前置，B05仅作CI展示条件。运行前核对专用daemon/containerd身份、原平台健康、资源余量及受审字节。按[服务器约定](../../docs/governance/server-access.md)使用Workbench；A06采集器只启动一次后台任务，之后短时只读查询状态，传输未知时不重放启动命令、不复用未知仍活跃的前台会话。
 
-部署路径为 `/opt/luojia/b05-demo`。仅导出本任务受审源码与 B04 所用文件、`infra/platform/images.lock.json`；不复制开发机 `.local` 或凭据。官方 Runner 二进制放 `.local/gitea-runner-6.0.0`，下载 URL 和 SHA256 常量在 `actions_suite.py`。解析器使用 `controller-dependency.lock.json` 指定的 CPython 3.12/amd64 wheel，校验后放 `.local/PyYAML.whl`。服务器现有 Python 不含 pip；创建任务私有的无 pip venv 后运行受审离线安装器：
+部署路径为 `/opt/luojia/b05-demo`。仅导出本任务受审源码与 B04 所用文件、`infra/platform/images.lock.json`；不复制开发机 `.local` 或凭据。官方 Runner 二进制放 `.local/gitea-runner-6.0.0`，下载 URL 和 SHA256 常量在 `actions_suite.py`。解析器使用 `controller-dependency.lock.json` 指定的 CPython 3.12/amd64 wheel，校验后放 `.local/PyYAML.whl`。服务器系统Python不含pip；首次安装时，仅在目标私有venv尚不存在的情况下创建无pip环境并运行受审离线安装器，现有可用venv不重建：
 
 ```bash
 /home/herspacefly/luojia-venv/bin/python -m venv --without-pip /opt/luojia/b05-demo/.local/venv
 /opt/luojia/b05-demo/.local/venv/bin/python /opt/luojia/b05-demo/infra/runner/actions_install.py
-/opt/luojia/b05-demo/.local/venv/bin/python /opt/luojia/b05-demo/infra/runner/actions_suite.py --report /opt/luojia/b05-demo/real-results.json
 ```
+
+当前复跑在本机仓库根目录使用 A06 采集器；输出目录须为本任务内一个新目录，禁止覆盖旧 B05 或 A06 报告：
+
+```bash
+python3 docs/acceptance/evidence/T-A06/collect_ci.py --allow-disposable-write --output-dir docs/acceptance/evidence/T-A06/runs/new-ci
+```
+
+采集器先核对当前清单、独立源码复核及服务器实物，再运行已部署的精确版本。远端已完成而传输失败时，保留原失败收据，先确认本任务的启动身份、完成状态、源码和报告字节，再恢复采集并单列来源；不能把CLI失败静默改成成功或重复启动suite。
 
 安装器只解包摘要锁定的 wheel，不执行构建钩子、不联网、不修改系统或共享 Python。镜像构建复用 B04 receipt 中与官方 manifest 绑定的本地基础镜像 ID；沿用经典 builder、禁网构建和两个固定文件的临时 context，不放宽 B04 `.dockerignore`。
 
@@ -49,4 +64,4 @@ infra/runner/.local/venv/bin/python -m py_compile infra/runner/actions*.py
 
 报告附原生 run/job ID、精确 SHA、workflow 与传输 payload 摘要、镜像与工具锁、原生日志摘要、执行/清理状态和身份撤销证据。secret/SAST/SCA/恶意包与 AI 分别显示 NOT_RUN，`trusted_luojia_ci=NOT_ISSUED`。C04/C08/D04 从报告接入，不能把 Actions 绿勾直接转成可信状态或最终合并许可；完整 AC-CI 由 D04/C08 后续复验。
 
-临时 Gitea 容器按名称、ID 和双标签核对后删除；工作空间、原平台健康和专用 runtime 残留另查。`.local/run-*` 含私有测试配置、Token 与日志，只留服务器 root 控制目录，不上传仓库；正式脱敏证据保存于任务证据目录。没有广泛 prune 或未知容器清理入口。
+临时Gitea容器及专属控制面网络按精确名称、已保存ID和双标签共同核对；重命名、所有权漂移或外来端点必须拒绝假清理，删除后分别确认无残留。工作空间、原平台健康和专用runtime残留另查，只归属本任务的对象才可清理，其他任务后续创建的资源保留。`.local/run-*` 含私有测试配置、Token 与日志，只留服务器 root 控制目录，不上传仓库；正式脱敏证据保存于任务证据目录。没有广泛 prune 或未知容器清理入口。

@@ -16,8 +16,6 @@ import re
 import subprocess
 import sys
 
-import jsonschema
-
 ROOT = Path(__file__).resolve().parents[3]
 ROLES = ('anonymous', 'nonmember', 'read', 'write', 'admin')
 TRANSPORTS = ('api', 'web', 'https', 'ssh')
@@ -150,6 +148,10 @@ def validate_report(report, root=ROOT, required_sources=None):
 
 
 def validate_handoff(handoff, root=ROOT, real_report=None, real_path=None):
+    # Real ACL execution uses validate_coverage, which needs only the standard
+    # library. Require the schema dependency only for this offline handoff check.
+    import jsonschema
+
     schema = json.loads((root / 'docs/planning/ai-prompts/handoff.schema.json').read_text())
     try:
         jsonschema.Draft202012Validator(schema).validate(handoff)

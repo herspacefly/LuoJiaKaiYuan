@@ -1,0 +1,102 @@
+{
+  "version": "ta06-final-source-review-v1",
+  "decision": "approved",
+  "non_author": true,
+  "reviewer": "independent agent /root/review_finish",
+  "reviewed_at_utc": "2026-11-15T14:44:34.971566Z",
+  "head_at_review": "3525f3c3c0e264028f1a44db586fcd2b20fc628c",
+  "scope": "Exact final D07 restricted demonstration runtime and offline acceptance checker source; final combined evidence review is separate.",
+  "source_commit_note": "Exact source_sha256 bytes are authoritative; HEAD may precede uncommitted checker and evidence metadata. This is an AI non-author source review, not a GitHub approval or B/C/D human signoff.",
+  "source_sha256": {
+    "docs/acceptance/evidence/T-A06/approved-fixtures-v1.json": "e2a31974e7316c55ab7391132f263e2757bdbbe7a3067a2decb87a7c795c219c",
+    "docs/acceptance/evidence/T-A06/approved-fixtures.json": "7f0a926956785ff6800e3762b78c0ad343a9f7dcbd713df1da9b5851ea35b6c0",
+    "docs/acceptance/evidence/T-A06/check_delivery.py": "d3691d047646f5765f9849883f58e65edf6c0627432f24b00c4f912ec2fa08c1",
+    "docs/acceptance/evidence/T-A06/ci_demo.py": "3a5f098b51f288a2cd1e5e99a2b0dbd5730d44d7d54642bf199d4e15e8bef1ab",
+    "docs/acceptance/evidence/T-A06/collect_ci.py": "624fb7adb1fcf863db73474ac8a14889cfcbfaa392cc2100d370fb374df61b68",
+    "docs/acceptance/evidence/T-A06/core_demo.py": "40c5c10b8b3e1eec984159bf4f71e641eb16fa268ef8ee3b07d638a5f16bc087",
+    "docs/acceptance/evidence/T-A06/test_b05_queue.py": "84b2e602573e50971d539250a4fd81c2a2e55979c707fca5dffe8a1c16ae6b23",
+    "docs/acceptance/evidence/T-A06/test_ci_demo.py": "780034879d58d8fc83a6780b16af6f11fcafdb995cd80e128d47f3af9e424f1d",
+    "docs/acceptance/evidence/T-A06/test_collect_ci.py": "d27e97b731a41a69e6c96b9b49fc257cc20582a0d20ccba68bbcd35a48b2110b",
+    "docs/acceptance/evidence/T-A06/test_core_demo.py": "cad4ec96ba90a58b4f2b4fd8719e012342410df33c2ef930b480fb3f636215ac",
+    "docs/acceptance/evidence/T-A06/test_delivery.py": "a7b6a5667529f4536f2a1b15a62f6bd93ac8ee803f639c8da68421ad2f06e062",
+    "infra/platform/images.lock.json": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
+    "infra/runner/Dockerfile.actions-sample": "f7aa83c28720bb25dc6b1a801ffeaa79ce63a72550f333f7d214fd97c733fac9",
+    "infra/runner/actions_demo.py": "4e00000c82bb2b86d72fd67f771d168a625f0e8565c2e466280da0fd35ed4b8c",
+    "infra/runner/actions_install.py": "1f9af88c02dfdf9a9df4cd11d89e07acf1d8d42d5dccc5cfbf810a2a06a04abc",
+    "infra/runner/actions_policy.py": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
+    "infra/runner/actions_rpc.py": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
+    "infra/runner/actions_samples.py": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+    "infra/runner/actions_suite.py": "d07a544296b1fadc1ff802569d455136827367cab379cc0663aaef1f49adf0cb",
+    "infra/runner/admission.py": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
+    "infra/runner/controller-dependency.lock.json": "08e8eefabd52355ea373a5116bfafe59feff0e2201d5f44756452a6fd9907044",
+    "infra/runner/fixtures/failure.yaml": "21a99ed552bae2b38ff30893102039e455fcf89f02b5a40cafe4b14d46d1545d",
+    "infra/runner/fixtures/pull-request.yaml": "9b7237b91d19c839f38ba6bf680d87c70275c5bc09d927b9e1eb0bf78641fab4",
+    "infra/runner/fixtures/sleep.yaml": "fcfacb8523036e3c2a784a746834e8844989f0ea85ec24efe839d1e685a2655c",
+    "infra/runner/fixtures/success.yaml": "7437732721f94d42249966f3aea30c53a7144095d05b96e782edf21396a45f87",
+    "infra/runner/isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+    "infra/runner/lifecycle.py": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+    "infra/runner/manage.py": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
+    "infra/runner/requirements-actions.lock": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95",
+    "infra/runner/tests/test_actions_suite.py": "773f57636297b171f0688ec17a171266d22fce399259ea8694f381f4787c025d",
+    "tests/integration/permissions/README.md": "c0ff1ff9d1bdc60aac82fb65f4e2925222e64f500569b4f31f0f8817ffe9fee2",
+    "tests/integration/permissions/check_delivery.py": "225dfc5ac12400421459e73b025fd7e3fe613dc8f53334de19618be1ed43ccf1",
+    "tests/integration/permissions/matrix.py": "b3d5828c69344c353fa9e542fa5e6c46ea3e64f4afcd319c2a31efd60a324deb",
+    "tests/integration/permissions/provision.py": "f56bb737dbbe04a0c27466a71ea23876193a5fa4ff86b15c2dbf070f35e4c3f5",
+    "tests/integration/permissions/run.py": "6e342e7c893a9ea69cbc6b0f8519de9ab1720a315626700db6405a6ab9965ff6",
+    "tests/integration/permissions/test_delivery.py": "fc610dc02ed8366f35f7cdf4de9fe6cbb73ed4a0790b448918a31ef72484b5ea",
+    "tests/integration/permissions/test_fixture_mounts.py": "abdfd49d99b4d4b40023132036c658edebf05132ac84fad2ca8cd86609585f4e",
+    "tests/integration/permissions/test_matrix.py": "ed2600efc1befa71aa9120548cbfc71eb1787e513ef79168b5e17fe59ad63b23"
+  },
+  "prior_review": {
+    "path": "docs/acceptance/evidence/T-A06/review-repairs.json",
+    "sha256": "f7b9d6d049867f2e234c7de3f65d6a8959f9fdc9266d270221e5c7599f6eeba2",
+    "source_count": 37,
+    "status": "preserved unchanged; all 36 unchanged source bindings reverified, checker replaced and its new test added"
+  },
+  "ci_revision": {
+    "suite_sha256": "d07a544296b1fadc1ff802569d455136827367cab379cc0663aaef1f49adf0cb",
+    "manifest_sha256": "7f0a926956785ff6800e3762b78c0ad343a9f7dcbd713df1da9b5851ea35b6c0",
+    "ci_runtime_sources_unchanged_since_previous_review": true
+  },
+  "checks": [
+    {
+      "command": "python3 -m unittest discover -s docs/acceptance/evidence/T-A06 -p 'test_*.py' -v",
+      "result": "PASS",
+      "tests": 86,
+      "exit_code": 0,
+      "execution": "independently executed for current exact source",
+      "log": "/tmp/ta06-review-final-clock-tests.txt"
+    },
+    {
+      "command": "ci_demo.check_prerequisites(ROOT, manifest)",
+      "result": "PASS",
+      "execution": "independently executed for current exact source"
+    },
+    {
+      "command": "ci_demo.audit(final raw suite, after, recovery receipt); check_delivery.validate_ci_audit(actual, saved, after, collected_at_utc)",
+      "result": "PASS",
+      "execution": "independent offline revalidation of operator-collected reports"
+    },
+    {
+      "command": "SHA256 comparison of all 37 previous reviewed source files plus current new test",
+      "result": "PASS",
+      "changed_existing_sources": [
+        "docs/acceptance/evidence/T-A06/check_delivery.py"
+      ],
+      "new_sources": [
+        "docs/acceptance/evidence/T-A06/test_delivery.py"
+      ]
+    }
+  ],
+  "source_findings": [
+    "The checker compares all audit key/value content exactly except its top-level dynamically generated checked_at_utc; missing or extra semantic keys and changed nested evidence remain rejected.",
+    "The saved checked_at_utc remains mandatory, valid UTC, no more than24h old, not future, and at or after suite finish, execution-end observation and the recovery collection time.",
+    "The new12 tests cover unchanged evidence with different timestamps, exact boundaries, semantic mutations/missing fields, nonPASS, absent/malformed/naive/nonUTC/future/stale and chronology-invalid timestamps. Independent current A06 suite86/86 passes.",
+    "The complete runtime20-source gate and strict expected image886 remain unchanged; current raw six scenarios and two admission negatives revalidate, with all runtime/manifest/source bindings unchanged."
+  ],
+  "limits": [
+    "No implementation edits or server access by this reviewer. Runtime real reports were executed and collected by the operator and independently checked offline.",
+    "This exact-source decision does not itself finalize the combined acceptance index or attest current global host idleness. The subsequent acceptance-review record must bind those exact reports and the execution-window recovery chain.",
+    "C08 trusted merge, scanners, model API, full AC-CORE/AUTH/API/CI and production or arbitrary-untrusted-code safety are not approved by this limited review."
+  ]
+}
