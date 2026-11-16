@@ -1,5 +1,7 @@
 # T-D04 CI 身份与销毁回归证据
 
+2026-11-16功能代码复查另发现退出清理异常链及进程退出竞态，后续修复与实际验证见[cleanup-followup](cleanup-followup/README.md)。下文真实PASS和原交接仅绑定原封存源码，不代表后续修复已部署或已完成新版真实复验。
+
 2026-11-16（Asia/Shanghai），**本轮单服务器固定受审无害演示已完成**。原 PR [#26](https://github.com/herspacefly/LuoJiaKaiYuan/pull/26)中继续 review、修复和验证；负责人[明确授权自主结项/合并/清理](user-authorization.md)。[材料审计](static-report.json)的技术就绪与受限结项均通过。独立人类B/D领域签署未取得，当前Codex承担后续修改和自检，不冒称最终独立复核。
 
 被测源码 `a5235e09373e5df42b305f805f1271154e671ee3`，已合并开发基线 `8a1ac65a09ea0e7ad66e0d411c2f0f91ad7a39cd`。修复与审查见 [review-closeout.md](review-closeout.md)，三层状态及下游操作见 [handoff.json](../../../planning/ai-handoffs/T-D04/handoff.json)。本轮不代表完整 AC-ISO/AC-CI、C08可信合并、任意代码执行或生产安全通过。

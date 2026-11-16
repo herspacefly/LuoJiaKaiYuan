@@ -1,0 +1,155 @@
+EEEEEEEEEEE
+======================================================================
+ERROR: test_each_failure_still_attempts_other_cleanup_and_denies_pass (test_cleanup_failures.CleanupFailures.test_each_failure_still_attempts_other_cleanup_and_denies_pass) (failure='admission')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 53, in test_each_failure_still_attempts_other_cleanup_and_denies_pass
+    calls, report = self.execute({failure})
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 46, in execute
+    exec(code, context)
+  File "<real cleanup>", line 663, in <module>
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 21, in call
+    raise RuntimeError('private-sentinel')
+RuntimeError: private-sentinel
+
+======================================================================
+ERROR: test_each_failure_still_attempts_other_cleanup_and_denies_pass (test_cleanup_failures.CleanupFailures.test_each_failure_still_attempts_other_cleanup_and_denies_pass) (failure='cancel')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 53, in test_each_failure_still_attempts_other_cleanup_and_denies_pass
+    calls, report = self.execute({failure})
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 46, in execute
+    exec(code, context)
+  File "<real cleanup>", line 673, in <module>
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 21, in call
+    raise RuntimeError('private-sentinel')
+RuntimeError: private-sentinel
+
+======================================================================
+ERROR: test_each_failure_still_attempts_other_cleanup_and_denies_pass (test_cleanup_failures.CleanupFailures.test_each_failure_still_attempts_other_cleanup_and_denies_pass) (failure='drain')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 53, in test_each_failure_still_attempts_other_cleanup_and_denies_pass
+    calls, report = self.execute({failure})
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 46, in execute
+    exec(code, context)
+  File "<real cleanup>", line 676, in <module>
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 21, in call
+    raise RuntimeError('private-sentinel')
+RuntimeError: private-sentinel
+
+======================================================================
+ERROR: test_each_failure_still_attempts_other_cleanup_and_denies_pass (test_cleanup_failures.CleanupFailures.test_each_failure_still_attempts_other_cleanup_and_denies_pass) (failure='inventory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 53, in test_each_failure_still_attempts_other_cleanup_and_denies_pass
+    calls, report = self.execute({failure})
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 46, in execute
+    exec(code, context)
+  File "<real cleanup>", line 677, in <module>
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 21, in call
+    raise RuntimeError('private-sentinel')
+RuntimeError: private-sentinel
+
+======================================================================
+ERROR: test_each_failure_still_attempts_other_cleanup_and_denies_pass (test_cleanup_failures.CleanupFailures.test_each_failure_still_attempts_other_cleanup_and_denies_pass) (failure='revoke')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 53, in test_each_failure_still_attempts_other_cleanup_and_denies_pass
+    calls, report = self.execute({failure})
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 46, in execute
+    exec(code, context)
+  File "<real cleanup>", line 680, in <module>
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 21, in call
+    raise RuntimeError('private-sentinel')
+RuntimeError: private-sentinel
+
+======================================================================
+ERROR: test_each_failure_still_attempts_other_cleanup_and_denies_pass (test_cleanup_failures.CleanupFailures.test_each_failure_still_attempts_other_cleanup_and_denies_pass) (failure='proxy_shutdown')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 53, in test_each_failure_still_attempts_other_cleanup_and_denies_pass
+    calls, report = self.execute({failure})
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 46, in execute
+    exec(code, context)
+  File "<real cleanup>", line 684, in <module>
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 21, in call
+    raise RuntimeError('private-sentinel')
+RuntimeError: private-sentinel
+
+======================================================================
+ERROR: test_each_failure_still_attempts_other_cleanup_and_denies_pass (test_cleanup_failures.CleanupFailures.test_each_failure_still_attempts_other_cleanup_and_denies_pass) (failure='proxy_close')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 53, in test_each_failure_still_attempts_other_cleanup_and_denies_pass
+    calls, report = self.execute({failure})
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 46, in execute
+    exec(code, context)
+  File "<real cleanup>", line 685, in <module>
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 21, in call
+    raise RuntimeError('private-sentinel')
+RuntimeError: private-sentinel
+
+======================================================================
+ERROR: test_each_failure_still_attempts_other_cleanup_and_denies_pass (test_cleanup_failures.CleanupFailures.test_each_failure_still_attempts_other_cleanup_and_denies_pass) (failure='bridge_shutdown')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 53, in test_each_failure_still_attempts_other_cleanup_and_denies_pass
+    calls, report = self.execute({failure})
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 46, in execute
+    exec(code, context)
+  File "<real cleanup>", line 686, in <module>
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 21, in call
+    raise RuntimeError('private-sentinel')
+RuntimeError: private-sentinel
+
+======================================================================
+ERROR: test_kill_race_after_term_timeout_still_reaps_process (test_cleanup_failures.CleanupFailures.test_kill_race_after_term_timeout_still_reaps_process)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 75, in test_kill_race_after_term_timeout_still_reaps_process
+    suite.terminate_runner(process)
+    ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'actions_suite' has no attribute 'terminate_runner'
+
+======================================================================
+ERROR: test_multiple_cleanup_failures_preserve_original_job_exception (test_cleanup_failures.CleanupFailures.test_multiple_cleanup_failures_preserve_original_job_exception)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 40, in execute
+    raise ValueError('original job error')
+ValueError: original job error
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 61, in test_multiple_cleanup_failures_preserve_original_job_exception
+    self.execute({'drain', 'revoke', 'proxy_shutdown'}, original=True)
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 42, in execute
+    exec(code, context)
+  File "<real cleanup>", line 676, in <module>
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 21, in call
+    raise RuntimeError('private-sentinel')
+RuntimeError: private-sentinel
+
+======================================================================
+ERROR: test_runner_exit_race_is_not_a_cleanup_failure (test_cleanup_failures.CleanupFailures.test_runner_exit_race_is_not_a_cleanup_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/test_cleanup_failures.py", line 67, in test_runner_exit_race_is_not_a_cleanup_failure
+    suite.terminate_runner(process)
+    ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'actions_suite' has no attribute 'terminate_runner'
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.086s
+
+FAILED (errors=11)

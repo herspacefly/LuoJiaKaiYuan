@@ -513,6 +513,25 @@ def wait_candidate_queued(fixture, candidate, event, timeout=60, *, clock=time.m
     return [wait_queued_run(fixture, candidate, event, timeout=timeout, clock=clock, sleeper=sleeper)]
 
 
+def terminate_runner(process):
+    """Stop only the owned process group and reap it, including exit races."""
+    if process is None:
+        return
+    if process.poll() is None:
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass  # Exited after poll; wait must still reap the child.
+        try:
+            process.wait(timeout=8)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait(timeout=5)
+
+
 def run_candidate(fixture, candidate, event, config, lock, local, runner, *, cancel=False, cleanup_fault=False,
                   expect_refusal=False, unknown_sha=False):
     mode = candidate['mode']
@@ -659,56 +678,65 @@ def run_candidate(fixture, candidate, event, config, lock, local, runner, *, can
         return report
     finally:
         pending_error = sys.exc_info()[0]
-        native_recovery_failed = False
-        bridge.close_admission()
-        if process is not None and process.poll() is None:
-            os.killpg(process.pid, signal.SIGTERM)
+        failures = []
+
+        def attempt(stage, operation):
             try:
-                process.wait(timeout=8)
-            except subprocess.TimeoutExpired:
-                os.killpg(process.pid, signal.SIGKILL)
-                process.wait(timeout=5)
-        # The bridge handler runs in this controller process, outside Runner's
-        # process group. Wait for its B04 cleanup before closing the service.
-        controller.cancel()
-        for event_flag in gate.cancel_events.values():
-            event_flag.set()
-        bridge.wait_drained(timeout=20)
-        if controller._inventory():
-            controller.startup_recover()
-        # Explicit server-side revocation, independently of process exit or file removal.
-        runners = fixture.api.call('GET', fixture.base + '/actions/runners').get('runners', [])
-        for record in runners:
-            if record['name'] == registration.stem:
-                fixture.api.call('DELETE', fixture.base + '/actions/runners/' + str(record['id']))
-        proxy.shutdown()
-        proxy.server_close()
-        bridge.shutdown()
-        bridge.server_close()
-        # Native Runner death can leave Gitea waiting forever for its ack even
-        # after the independent controller really reclaimed the job namespace.
-        # Only trusted, matched bridge evidence permits this narrow operation.
-        if process is not None and type(process.returncode) is int and process.returncode != 0:
-            for task_id, report in bridge.reports.items():
+                operation()
+                return True
+            except Exception as error:
+                # Upstream errors can contain credentials. Keep only fixed
+                # stage names and exception classes, never exception messages.
+                failures.append({'stage': stage, 'error_class': type(error).__name__})
+                return False
+
+        attempt('close_admission', bridge.close_admission)
+        attempt('terminate_runner', lambda: terminate_runner(process))
+        attempt('cancel_controller', controller.cancel)
+        for event_flag in tuple(gate.cancel_events.values()):
+            attempt('cancel_task', event_flag.set)
+        # Recovery must not race an undrained lifecycle handler. Independent
+        # revocation and socket closure are still attempted if draining fails.
+        drained = attempt('drain_bridge', lambda: bridge.wait_drained(timeout=20))
+        def reclaim():
+            if controller._inventory():
+                controller.startup_recover()
+        if drained:
+            attempt('recover_containers', reclaim)
+
+        def revoke_runners():
+            runners = fixture.api.call('GET', fixture.base + '/actions/runners').get('runners', [])
+            for record in runners:
+                if record['name'] == registration.stem:
+                    attempt('revoke_runner', lambda record=record: fixture.api.call(
+                        'DELETE', fixture.base + '/actions/runners/' + str(record['id'])))
+        attempt('list_runners', revoke_runners)
+        attempt('shutdown_proxy', proxy.shutdown)
+        attempt('close_proxy', proxy.server_close)
+        attempt('shutdown_bridge', bridge.shutdown)
+        attempt('close_bridge', bridge.server_close)
+
+        if drained and process is not None and type(process.returncode) is int and process.returncode != 0:
+            for task_id, report in tuple(bridge.reports.items()):
                 cleanup = report.get('cleanup')
                 binding = gate.bindings.get(task_id)
                 if (type(binding) is dict and type(cleanup) is dict and cleanup.get('status') == 'clean'
                         and cleanup.get('residue') is False and report.get('policy_status') == 'deny'):
                     try:
                         recovery = recover_interrupted_native_run(fixture, binding, report, process.returncode)
-                        native_recovery_failed = native_recovery_failed or recovery['result'] != 'PASS'
+                        if recovery['result'] != 'PASS':
+                            failures.append({'stage': 'recover_native_run', 'error_class': 'UnconfirmedRecovery'})
                     except Exception as error:
                         recovery = {'version': 'tb05-interrupted-native-recovery-v1', 'result': 'FAIL',
                                     'error_class': type(error).__name__}
-                        native_recovery_failed = True
+                        failures.append({'stage': 'recover_native_run', 'error_class': type(error).__name__})
                     recovery['original_error_class'] = pending_error.__name__ if pending_error is not None else None
                     report['runner_native_recovery'] = recovery
-                    demo.private_json(local / ('final-task-' + str(task_id) + '.json'), report)
-        if registration_data is not None:
+
+        def verify_revocation():
             request = urllib.request.Request(fixture.url + '/api/actions/runner.v1.RunnerService/FetchTask', data=b'',
                 headers={'Content-Type': 'application/proto', 'Connect-Protocol-Version': '1',
                          'X-Runner-UUID': registration_data['uuid'], 'X-Runner-Token': registration_data['token']})
-            code = None
             try:
                 with urllib.request.urlopen(request, timeout=5) as response:
                     revoke_status = response.status
@@ -716,24 +744,43 @@ def run_candidate(fixture, candidate, event, config, lock, local, runner, *, can
             except urllib.error.HTTPError as error:
                 revoke_status = error.code
                 body = json.loads(error.read(4096))
-            # This Gitea version returns grpc status from a Connect handler;
-            # depending on its adapter it is unauthenticated/401 or unknown/500.
-            # A generic HTTP failure never counts as credential revocation.
             code = body.get('code')
             revoked = (revoke_status in {401, 500} and code in {'unauthenticated', 'unknown'} and
                        body.get('message') in {'unregistered runner',
                            'rpc error: code = Unauthenticated desc = unregistered runner'})
             demo.require(revoked, 'runner identity not revoked server-side')
-            if bridge.reports:
-                next(iter(bridge.reports.values()))['runner_credential_revocation'] = {
-                    'result': 'PASS_SERVER_REJECTED', 'http_status': revoke_status, 'code': code}
-                demo.private_json(local / ('final-task-' + str(next(iter(bridge.reports))) + '.json'),
-                                  next(iter(bridge.reports.values())))
+            receipt = {'result': 'PASS_SERVER_REJECTED', 'http_status': revoke_status, 'code': code}
+            for report in tuple(bridge.reports.values()):
+                report['runner_credential_revocation'] = dict(receipt)
             if negative_report is not None:
-                negative_report['runner_credential_revocation'] = {
-                    'result': 'PASS_SERVER_REJECTED', 'http_status': revoke_status, 'code': code}
-        if native_recovery_failed and pending_error is None:
-            raise demo.Refused('interrupted native run recovery failed; cleanup evidence retained')
+                negative_report['runner_credential_revocation'] = dict(receipt)
+        if registration_data is not None:
+            attempt('verify_revocation', verify_revocation)
+
+        summary = {'version': 'tb05-session-cleanup-v1',
+                   'original_error_class': pending_error.__name__ if pending_error is not None else None,
+                   'errors': failures, 'result': 'FAIL' if failures else 'PASS'}
+        for task_id, report in tuple(bridge.reports.items()):
+            report['session_cleanup'] = summary
+            if failures:
+                report['policy_status'] = 'deny'
+            attempt('write_task_receipt', lambda task_id=task_id, report=report: demo.private_json(
+                local / ('final-task-' + str(task_id) + '.json'), report))
+        if negative_report is not None:
+            negative_report['session_cleanup'] = summary
+        summary['result'] = 'FAIL' if failures else 'PASS'
+        # Receipt-write failures must also deny the in-memory report returned
+        # by the try body. Execution/container cleanup facts are not rewritten.
+        if failures:
+            for report in tuple(bridge.reports.values()):
+                report['policy_status'] = 'deny'
+        attempt('write_cleanup_receipt', lambda: demo.private_json(local / 'session-cleanup.json', summary))
+        summary['result'] = 'FAIL' if failures else 'PASS'
+        if failures:
+            for report in tuple(bridge.reports.values()):
+                report['policy_status'] = 'deny'
+        if failures and pending_error is None:
+            raise demo.Refused('session cleanup failed; cleanup evidence retained')
 
 
 def suite(report_path):
