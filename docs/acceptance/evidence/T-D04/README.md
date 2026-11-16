@@ -2,7 +2,7 @@
 
 当前后续源码为 `fc6ac8028e6a8f4eb7b638d325b597742505a450`。287 项 Runner、115 项 D04 本地可信检查、当前源码完整真实复验和材料审计均 PASS。`technical_ready=true`，`acceptance_ready=false`；独立最终评审尚未取得。最终独立决定 **pending**，作者不自批、不自合。当前授权和历史授权的区别见[授权记录](user-authorization.md)。
 
-原 PR [#26](https://github.com/herspacefly/LuoJiaKaiYuan/pull/26) 和 [#27](https://github.com/herspacefly/LuoJiaKaiYuan/pull/27) 已合并，不能继续修改已关闭 PR 的交付范围。沿用 `codex/T-D04-JJLR7-ci-isolation`，merge 同步默认基线 `e2c6638`，提交两处新发现的必要清理缺陷及其验证。旧合并不代表当前修改已获评审。
+原 PR [#26](https://github.com/herspacefly/LuoJiaKaiYuan/pull/26) 和 [#27](https://github.com/herspacefly/LuoJiaKaiYuan/pull/27) 已合并，不能继续修改已关闭 PR 的交付范围。沿用 `codex/T-D04-JJLR7-ci-isolation`，merge 同步默认基线 `e2c6638`，提交两处新发现的必要清理缺陷及其验证。后续修复已推送并建立 [Draft PR #29](https://github.com/herspacefly/LuoJiaKaiYuan/pull/29)。旧合并不代表当前修改已获评审。
 
 ## 本次修复及运行时方案
 
