@@ -631,7 +631,7 @@ class Demo:
         cookie = "/tmp/b08-client/web.cookies"
         login = self.execute(["curl", "-sS", "--max-time", "10", "-c", cookie, "http://127.0.0.1:3000/user/login"]).stdout.decode()
         parser = FormParser(); parser.feed(login)
-        # Gitea 1.24 deliberately renders the login form without a CSRF field;
+        # Gitea 28.3 renders the login form without a CSRF field;
         # select it by its stable credential fields instead of inventing one.
         form = find_form(parser.forms, {"user_name", "password"})
         require(form, "WEB_LOGIN_FORM")
@@ -643,8 +643,10 @@ class Demo:
         page = self.execute(["curl", "-sS", "--max-time", "10", "-b", cookie,
                              f"http://127.0.0.1:3000/b08-admin/{repo}/_edit/main/readme.txt"]).stdout.decode()
         parser = FormParser(); parser.feed(page)
-        form = find_form(parser.forms, {"_csrf", "content"}, action_contains="/_edit/")
-        require(form and form["fields"].get("_csrf"), "WEB_EDIT_FORM")
+        # Its editor form follows the same contract: require stable content and
+        # a same-origin edit action, not a hidden field the template omits.
+        form = find_form(parser.forms, {"content"}, action_contains="/_edit/")
+        require(form, "WEB_EDIT_FORM")
         fields = form["fields"]
         fields.update({"content": "fixed Web edit\n", "commit_summary": "test: fixed Web edit",
                        "commit_message": "", "commit_choice": "direct"})

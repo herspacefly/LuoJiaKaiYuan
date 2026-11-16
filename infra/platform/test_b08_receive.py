@@ -248,11 +248,11 @@ class WebFormTests(unittest.TestCase):
     def test_edit_form_requires_root_relative_matching_action(self):
         parser = FormParser()
         parser.feed('''<form action="https://example.invalid/_edit/main/a">
-            <input name="_csrf" value="bad"><textarea name="content"></textarea></form>
-            <form action="/owner/repo/_edit/main/a"><input name="_csrf" value="good">
+            <textarea name="content">bad</textarea></form>
+            <form action="/owner/repo/_edit/main/a">
             <textarea name="content">fixed</textarea></form>''')
-        form = find_form(parser.forms, {"_csrf", "content"}, action_contains="/_edit/")
-        self.assertEqual(form["fields"]["_csrf"], "good")
+        form = find_form(parser.forms, {"content"}, action_contains="/_edit/")
+        self.assertEqual(form["fields"]["content"], "fixed")
 
 
 if __name__ == "__main__":
