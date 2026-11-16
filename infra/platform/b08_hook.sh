@@ -17,7 +17,19 @@ deny() {
 
 # Bound the entire hook, including stdin, fsck and object walks, not only curl.
 if [ "${1-}" != --b08-bounded ]; then
-  if timeout -k 2 45 sh "$0" --b08-bounded; then exit 0; else
+  # BusyBox timeout signals only its direct child. Keep a waiting supervisor
+  # outside a separate worker process group so timeout also kills Git children.
+  if timeout -k 2 45 sh -c '
+    exec 3<&0
+    setsid sh "$@" <&3 &
+    worker=$!
+    exec 3<&-
+    trap '\''kill -TERM "-$worker" 2>/dev/null || :
+      sleep 1
+      kill -KILL "-$worker" 2>/dev/null || :
+      exit 124'\'' TERM HUP INT
+    wait "$worker"
+  ' b08-watchdog "$0" --b08-bounded; then exit 0; else
     status=$?
     case "$status" in 124|137) deny HOOK_TIMEOUT ;; *) exit "$status" ;; esac
   fi

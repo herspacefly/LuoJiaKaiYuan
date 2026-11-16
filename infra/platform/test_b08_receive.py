@@ -301,6 +301,48 @@ class HookInstallerTests(unittest.TestCase):
 
 
 class HookExecutionTests(unittest.TestCase):
+    def test_busybox_style_timeout_terminates_git_process_group(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            (folder / "git").write_text('''#!/bin/sh
+case "$1" in
+  check-ref-format|cat-file) exit 0 ;;
+  fsck) echo $$ > "$B08_TEST_PID"; exec sleep 10 ;;
+esac
+exit 2
+''')
+            # Reproduce target BusyBox timeout semantics on a GNU local host.
+            (folder / "timeout").write_text('''#!/usr/bin/python3
+import subprocess, sys
+p = subprocess.Popen(sys.argv[4:])
+try:
+    code = p.wait(timeout=.2)
+except subprocess.TimeoutExpired:
+    p.terminate()
+    try:
+        p.wait(timeout=2)
+    except subprocess.TimeoutExpired:
+        p.kill(); p.wait()
+    code = 124
+sys.exit(code)
+''')
+            for name in ("git", "timeout"):
+                (folder / name).chmod(0o755)
+            env = dict(os.environ, PATH=str(folder) + ":" + os.environ["PATH"],
+                       B08_TEST_PID=str(folder / "pid"), GITEA_REPO_ID="7", GITEA_REPO_USER_NAME="owner",
+                       GITEA_REPO_NAME="demo", GITEA_PUSHER_ID="8", GITEA_PUSHER_NAME="writer")
+            result = subprocess.run(["sh", str(ROOT / "b08_hook.sh")],
+                input=("0" * 40 + " " + "1" * 40 + " refs/heads/main\n").encode(),
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=5)
+            pid = int((folder / "pid").read_text())
+            state = Path(f"/proc/{pid}/stat")
+            try:
+                self.assertTrue(not state.exists() or state.read_text().split()[2] == "Z", "Git child survived timeout")
+                self.assertIn(b"HOOK_TIMEOUT", result.stderr)
+            finally:
+                if state.exists() and state.read_text().split()[2] != "Z":
+                    os.kill(pid, 9)
+
     def test_failed_object_walk_keeps_its_failure(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
