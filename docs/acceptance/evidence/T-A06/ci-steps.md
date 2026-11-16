@@ -1,6 +1,6 @@
 # T-A06 CI 演示与证据步骤
 
-只复用 B04/B05 已受审的固定无害演练，不向原平台开放 Actions 或用户写入口。代码、工具、工作流与原始材料的允许摘要见 [approved-fixtures.json](approved-fixtures.json)。v1历史清单保持不变；v2的 `current_revision` 仅接受本任务独审的 suite 差异，当前源码审核见 [review-final-source.json](review-final-source.json)。本清单不改变 M2 的正式六项前置，B05 是 CI 展示的技术条件。
+只复用 B04/B05 已受审的固定无害演练，不向原平台开放 Actions 或用户写入口。代码、工具、工作流与原始材料的允许摘要见 [approved-fixtures.json](approved-fixtures.json)。v1历史清单保持不变；v2的 `current_revision` 仅接受本任务独审的 suite 差异，A06当轮源码审核见 [review-final-source.json](review-final-source.json)。本清单不改变 M2 的正式六项前置，B05 是 CI 展示的技术条件。
 
 ## 开始条件和两个模式
 
