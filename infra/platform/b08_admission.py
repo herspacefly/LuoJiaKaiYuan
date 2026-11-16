@@ -167,33 +167,51 @@ def parse_request(raw: bytes, limit: int) -> Request:
 
 
 class D08Runner:
-    def __init__(self, python: Path, controller: Path, expected_sha256: str, timeout: int = 25):
+    def __init__(self, python: Path, controller: Path, expected_sha256: str, timeout: int = 25,
+                 expected_activation: dict | None = None):
         self.python = python
         self.controller = controller
         self.expected_sha256 = expected_sha256
         self.timeout = timeout
+        self.expected_activation = expected_activation
 
     def __call__(self, case: str) -> dict:
         if hashlib.sha256(secure_bytes(self.controller)).hexdigest() != self.expected_sha256:
             raise Refused("D08_CONTROLLER_DRIFT")
+        if self.expected_activation is not None:
+            activation = load_json_strict(secure_bytes(self.controller.parent / ".local/activation.json"))
+            if not isinstance(activation, dict) or any(
+                    activation.get(key) != self.expected_activation[key]
+                    for key in ("source_commit", "image_id", "manifest_sha256")):
+                raise Refused("D08_ACTIVATION_DRIFT")
         if not self.python.is_file() or self.python.is_symlink():
             raise Refused("D08_PYTHON_MISSING")
         env = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8"}
         try:
-            result = subprocess.run(
+            process = subprocess.Popen(
                 [str(self.python), str(self.controller), "run", "--case", case],
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
-                timeout=self.timeout,
-                check=False,
                 env=env,
             )
-        except (OSError, subprocess.TimeoutExpired):
+        except OSError:
             raise Refused("D08_UNAVAILABLE_OR_TIMEOUT") from None
-        if result.returncode != 0 or result.stderr or not result.stdout or len(result.stdout) > MAX_RESPONSE:
+        try:
+            stdout, stderr = process.communicate(timeout=self.timeout)
+        except subprocess.TimeoutExpired:
+            # D08 handles SIGTERM and destroys its owned container in finally.
+            # subprocess.run(timeout=...) used SIGKILL and skipped that cleanup.
+            process.terminate()
+            try:
+                process.communicate(timeout=10)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.communicate()
+            raise Refused("D08_UNAVAILABLE_OR_TIMEOUT") from None
+        if process.returncode != 0 or stderr or not stdout or len(stdout) > MAX_RESPONSE:
             raise Refused("D08_EXECUTION_FAILED")
-        value = load_json_strict(result.stdout)
+        value = load_json_strict(stdout)
         if not isinstance(value, dict):
             raise Refused("D08_RESPONSE_TYPE")
         return value
@@ -318,11 +336,11 @@ class Admission:
         required = self.policy["required_report"]
         if not isinstance(report, dict):
             raise Refused("D08_REPORT_TYPE")
+        if (report.get("status"), report.get("verdict"), outcome.get("policy_status")) != ("succeeded", "pass", "pass"):
+            raise Refused("D08_NOT_PASS")
         for key in ("version", "kind", "coverage", "authorization", "cleanup", "tool_version"):
             if report.get(key) != required[key]:
                 raise Refused("D08_REPORT_SEMANTICS")
-        if (report.get("status"), report.get("verdict"), outcome.get("policy_status")) != ("succeeded", "pass", "pass"):
-            raise Refused("D08_NOT_PASS")
         if report.get("profile_digest") != self.policy["d08"]["profile_digest"]:
             raise Refused("D08_PROFILE_DRIFT")
         if report.get("covered_objects") != expected["covered_objects"] or report.get("roots") != expected["roots"]:
@@ -367,6 +385,11 @@ class UnixHTTPServer(HTTPServer):
 class Handler(BaseHTTPRequestHandler):
     server_version = "luojia-b08/1"
     sys_version = ""
+
+    def setup(self):
+        super().setup()
+        # An incomplete HTTP request must not monopolize the serial controller.
+        self.connection.settimeout(5)
 
     def log_message(self, _format, *args):
         return
@@ -435,7 +458,7 @@ def main():
     controller = args.d08_root / "infra/scanner/controller.py"
     context = args.d08_root / "infra/scanner/.local/context"
     policy = load_json_strict(secure_bytes(args.policy))
-    runner = D08Runner(args.python, controller, policy["d08"]["controller_sha256"])
+    runner = D08Runner(args.python, controller, policy["d08"]["controller_sha256"], expected_activation=policy["d08"])
     admission = Admission(args.policy, args.registry, context, runner)
     try:
         serve(admission, args.socket)

@@ -7,6 +7,8 @@ from pathlib import Path
 import tempfile
 import unittest
 import subprocess
+import os
+from unittest.mock import patch
 
 import b08_admission as admission
 import b08_hooks as hooks
@@ -197,6 +199,37 @@ class AdmissionTests(unittest.TestCase):
         with self.assertRaises(admission.Refused):
             admission.parse_request(b"not-a-protocol\n", 1048576)
 
+    def test_runner_rejects_a_different_activated_scanner_image_before_execution(self):
+        controller = Path(self.temp.name) / "controller.py"
+        controller.write_text("# trusted test controller\n")
+        local = controller.parent / ".local"
+        local.mkdir()
+        identity = {key: self.fixture.policy["d08"][key] for key in ("source_commit", "image_id", "manifest_sha256")}
+        (local / "activation.json").write_bytes(encoded(identity | {"image_id": "sha256:" + "0" * 64}))
+        runner = admission.D08Runner(Path(__import__('sys').executable).resolve(), controller,
+            hashlib.sha256(controller.read_bytes()).hexdigest(), expected_activation=identity)
+        with patch.object(admission.subprocess, "Popen") as run:
+            with self.assertRaisesRegex(admission.Refused, "D08_ACTIVATION_DRIFT"):
+                runner("clean-first-scan")
+            run.assert_not_called()
+
+    def test_runner_timeout_allows_controller_finally_cleanup(self):
+        controller = Path(self.temp.name) / "controller.py"
+        marker = Path(self.temp.name) / "cleaned"
+        controller.write_text('''import signal, time
+from pathlib import Path
+signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
+try:
+    time.sleep(10)
+finally:
+    Path(__file__).with_name("cleaned").write_text("clean")
+''')
+        runner = admission.D08Runner(Path(__import__('sys').executable).resolve(), controller,
+            hashlib.sha256(controller.read_bytes()).hexdigest(), timeout=.5)
+        with self.assertRaisesRegex(admission.Refused, "D08_UNAVAILABLE_OR_TIMEOUT"):
+            runner("clean-first-scan")
+        self.assertEqual(marker.read_text(), "clean")
+
 
 class HookInstallerTests(unittest.TestCase):
     def setUp(self):
@@ -210,8 +243,10 @@ class HookInstallerTests(unittest.TestCase):
         directory = self.repo / "hooks/pre-receive.d"
         directory.mkdir(parents=True, exist_ok=True)
         delegate = self.repo / "hooks/pre-receive"
-        delegate.write_text("#!/bin/sh\n")
+        delegate.write_bytes(hooks.DELEGATE)
         delegate.chmod(0o755)
+        (directory / "gitea").write_bytes(hooks.NATIVE)
+        (directory / "gitea").chmod(0o755)
 
     def test_sync_preserves_delegate_and_verifies_two_owned_hooks(self):
         before = (self.repo / "hooks/pre-receive").read_bytes()
@@ -233,6 +268,58 @@ class HookInstallerTests(unittest.TestCase):
         (self.repo / "hooks/pre-receive.d" / hooks.HOOK_NAME).unlink()
         with self.assertRaises(hooks.Refused):
             hooks.run("verify", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
+
+    def test_missing_delegate_must_not_verify(self):
+        hooks.run("sync", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
+        (self.repo / "hooks/pre-receive").unlink()
+        with self.assertRaises(hooks.Refused):
+            hooks.run("verify", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
+
+    def test_noop_delegate_or_missing_native_hook_must_not_verify(self):
+        hooks.run("sync", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
+        delegate = self.repo / "hooks/pre-receive"
+        delegate.write_text("#!/bin/sh\nexit 0\n")
+        with self.assertRaises(hooks.Refused):
+            hooks.run("verify", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
+        delegate.write_bytes(hooks.DELEGATE)
+        (self.repo / "hooks/pre-receive.d/gitea").unlink()
+        with self.assertRaises(hooks.Refused):
+            hooks.run("verify", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
+
+    def test_redirected_hooks_path_must_not_verify(self):
+        hooks.run("sync", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
+        subprocess.run(["git", "--git-dir=" + str(self.repo), "config", "core.hooksPath", "/dev/null"], check=True)
+        with self.assertRaises(hooks.Refused):
+            hooks.run("verify", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
+
+    def test_symlink_repository_must_not_disappear_from_inventory(self):
+        hooks.run("sync", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
+        (self.repo.parent / "omitted.git").symlink_to(self.repo, target_is_directory=True)
+        with self.assertRaises(hooks.Refused):
+            hooks.run("verify", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
+
+
+class HookExecutionTests(unittest.TestCase):
+    def test_failed_object_walk_keeps_its_failure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            fake = folder / "git"
+            fake.write_text('''#!/bin/sh
+case "$1" in
+  check-ref-format|cat-file|fsck) exit 0 ;;
+  rev-list) exit 1 ;;
+esac
+exit 2
+''')
+            fake.chmod(0o755)
+            env = dict(os.environ, PATH=str(folder) + ":" + os.environ["PATH"],
+                       GITEA_REPO_ID="7", GITEA_REPO_USER_NAME="owner", GITEA_REPO_NAME="demo",
+                       GITEA_PUSHER_ID="8", GITEA_PUSHER_NAME="writer", LJ_B08_SOCKET=str(folder / "missing.sock"))
+            result = subprocess.run(["sh", str(ROOT / "b08_hook.sh")],
+                input=("0" * 40 + " " + "1" * 40 + " refs/heads/main\n").encode(),
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=5)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stderr, b"LJ-B08: receive rejected (OBJECT_WALK)\n")
 
 
 class WebFormTests(unittest.TestCase):

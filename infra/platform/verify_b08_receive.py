@@ -36,6 +36,7 @@ import b08_hooks
 
 
 IMAGE = "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76"
+CADDY_IMAGE = "sha256:5813f7eb9b94fac4970f9f576695fe1ed1d53d41586fd3eaa350caf7c4627d9c"
 REPO_ROOT = "/var/lib/gitea/git/repositories/b08-admin/"
 OWNER_LABEL = "org.luojia.b08.owner"
 OWNER_VALUE = "t-b08-fixed-demo"
@@ -76,7 +77,7 @@ PATH = /var/lib/gitea/b08.db
 [server]
 HTTP_ADDR = 127.0.0.1
 HTTP_PORT = 3000
-ROOT_URL = http://127.0.0.1:3000/
+ROOT_URL = http://127.0.0.1:3001/
 DISABLE_SSH = false
 START_SSH_SERVER = true
 SSH_DOMAIN = 127.0.0.1
@@ -199,6 +200,7 @@ class Demo:
         self.controller_stderr = self.workspace / "controller.stderr"
         self.controller = None
         self.created = False
+        self.gateway_created = False
         self.checks = []
         self.passwords = {name: secrets.token_urlsafe(24) + "aA1!" for name in ("b08-admin", "b08-writer", "b08-reader")}
         self.users = {}
@@ -216,7 +218,8 @@ class Demo:
         self.checks.append({"id": case, "result": result, **actual})
 
     def docker(self, args, **kwargs):
-        return run(["docker", *args], **kwargs)
+        return run(["docker", "--host", "unix:///var/run/docker.sock", *args],
+                   env={"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "HOME": "/root"}, **kwargs)
 
     def execute(self, args, **kwargs):
         return self.docker(["exec", "-i", self.name, *args], **kwargs)
@@ -239,7 +242,11 @@ class Demo:
         require(len(pack) <= 8 * 1024 * 1024 and sha(pack) == self.fixture["pack_sha256"], "FIXTURE_PACK_DRIFT")
         image = json.loads(self.docker(["image", "inspect", IMAGE]).stdout)[0]
         require(image["Id"] == IMAGE and image["Architecture"] == "amd64", "GITEA_IMAGE_DRIFT")
+        gateway = json.loads(self.docker(["image", "inspect", CADDY_IMAGE]).stdout)[0]
+        require(gateway["Id"] == CADDY_IMAGE and gateway["Architecture"] == "amd64", "CADDY_IMAGE_DRIFT")
         self.report.update(policy_sha256=sha(policy_raw), fixture_pack_sha256=sha(pack), gitea_image=IMAGE)
+        self.report["source_files_sha256"] = {name: sha((HERE / name).read_bytes()) for name in (
+            "b08.Caddyfile", "b08_admission.py", "b08_hooks.py", "b08_hook.sh", "b08_sentinel.sh", "verify_b08_receive.py")}
         self.add("preflight", source="committed-policy-and-D08-fixed-pack")
 
     def start(self):
@@ -276,6 +283,30 @@ class Demo:
         require(host["Memory"] == 768 * 1024 * 1024 and host["PidsLimit"] == 192, "GITEA_LIMITS")
         self.add("platform-isolation", bind="dedicated-admission-socket-directory-only", network="none")
 
+    def start_gateway(self):
+        config = self.workspace / "Caddyfile"
+        raw = (HERE / "b08.Caddyfile").read_bytes()
+        config.write_bytes(raw)
+        config.chmod(0o444)
+        self.docker(["create", "--name", self.name + "-gateway", "--label", f"{OWNER_LABEL}={OWNER_VALUE}",
+                     "--network", "container:" + self.name, "--read-only", "--user", "1000:1000",
+                     "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--memory", "128m",
+                     "--cpus", "0.5", "--pids-limit", "64", "--pull=never",
+                     "--mount", f"type=bind,src={config},dst=/etc/caddy/Caddyfile,readonly",
+                     "--tmpfs", "/data:rw,noexec,nosuid,nodev,size=4194304,uid=1000,gid=1000",
+                     "--tmpfs", "/config:rw,noexec,nosuid,nodev,size=4194304,uid=1000,gid=1000",
+                     "--entrypoint", "caddy", CADDY_IMAGE, "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"])
+        self.gateway_created = True
+        self.docker(["start", self.name + "-gateway"])
+        for _ in range(50):
+            result = self.execute(["curl", "-fsS", "--max-time", "2", "http://127.0.0.1:3001/api/healthz"], success=False)
+            if result.returncode == 0:
+                self.add("entry-gateway", policy_sha256=sha(raw), image=CADDY_IMAGE,
+                         bind="loopback-3001-only", backend="operator-only-loopback-3000", default="deny")
+                return
+            time.sleep(.1)
+        raise Refused("GATEWAY_HEALTH_TIMEOUT")
+
     def wait_ready(self):
         for _ in range(160):
             result = self.execute(["curl", "-fsS", "--max-time", "2", "http://127.0.0.1:3000/api/healthz"], success=False)
@@ -284,9 +315,10 @@ class Demo:
             time.sleep(0.25)
         raise Refused("GITEA_HEALTH_TIMEOUT")
 
-    def api(self, method, path, payload=None, actor="b08-admin", expected=None):
+    def api(self, method, path, payload=None, actor="b08-admin", expected=None, ingress=False):
+        port = 3001 if ingress else 3000
         values = ["silent", "show-error", "noproxy = \"*\"", "max-time = \"20\"",
-                  "url = " + json.dumps("http://127.0.0.1:3000" + path),
+                  "url = " + json.dumps(f"http://127.0.0.1:{port}" + path),
                   "request = " + json.dumps(method),
                   "user = " + json.dumps(actor + ":" + self.passwords[actor]),
                   "write-out = \"\\n%{http_code}\""]
@@ -298,7 +330,10 @@ class Demo:
         try:
             raw, status_raw = result.stdout.rsplit(b"\n", 1)
             status = int(status_raw)
-            body = json.loads(raw) if raw else None
+            try:
+                body = json.loads(raw) if raw else None
+            except json.JSONDecodeError:
+                body = raw.decode("utf-8", "replace")
         except (ValueError, json.JSONDecodeError):
             raise Refused("API_RESPONSE") from None
         if expected is not None:
@@ -363,6 +398,7 @@ class Demo:
             "b08-size-over": "clean-first-scan",
             "b08-size-removed": "clean-first-scan",
             "b08-size-multi": "clean-first-scan",
+            "b08-after-maintenance": "clean-first-scan",
         }
         for name, case in scenarios.items():
             self.create_repo(name, case)
@@ -419,6 +455,14 @@ class Demo:
 
     def verify_hooks(self):
         for name in self.repos:
+            target = REPO_ROOT + name + ".git"
+            for relative, expected in (("hooks/pre-receive", b08_hooks.DELEGATE),
+                                       ("hooks/pre-receive.d/gitea", b08_hooks.NATIVE)):
+                path = target + "/" + relative
+                require(self.execute(["test", "-x", path], success=False).returncode == 0
+                        and self.execute(["cat", path]).stdout == expected, "GITEA_HOOK_CHAIN_DRIFT")
+            override = self.execute(["git", "--git-dir=" + target, "config", "--get", "core.hooksPath"], success=False)
+            require(override.returncode == 1 and not override.stdout, "HOOKS_PATH_OVERRIDE")
             directory = REPO_ROOT + name + ".git/hooks/pre-receive.d/"
             for filename, raw in ((b08_hooks.HOOK_NAME, self.hook), (b08_hooks.SENTINEL_NAME, self.sentinel)):
                 actual = self.execute(["sha256sum", directory + filename]).stdout.decode().split()[0]
@@ -429,7 +473,7 @@ class Demo:
             require(actual_config == b08_hooks.GIT_CONFIG, "GIT_CONFIG_DRIFT")
         self.add("global-hook-inventory", repository_count=len(self.repos), hook_sha256=sha(self.hook), sentinel_sha256=sha(self.sentinel))
 
-    def push(self, repo, case, *, transport="http"):
+    def push(self, repo, case, *, transport="http", atomic=True):
         packet = self.fixture["cases"][case]["packet"]
         updates = packet["updates"]
         if updates:
@@ -438,7 +482,7 @@ class Demo:
             refspecs = [oid + ":" + ref for ref, oid in sorted(packet["snapshot"]["refs"].items())]
         env = ["env", "HOME=/tmp/b08-client", "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=/dev/null", "GIT_TERMINAL_PROMPT=0"]
         if transport == "http":
-            remote = f"http://b08-writer:{urllib.parse.quote(self.passwords['b08-writer'], safe='')}@127.0.0.1:3000/b08-admin/{repo}.git"
+            remote = f"http://b08-writer:{urllib.parse.quote(self.passwords['b08-writer'], safe='')}@127.0.0.1:3001/b08-admin/{repo}.git"
         else:
             remote = f"ssh://git@127.0.0.1:2222/b08-admin/{repo}.git"
             inspect = json.loads(self.docker(["inspect", self.name]).stdout)[0]
@@ -453,11 +497,11 @@ class Demo:
                         "-c", "credential.helper=", "push", "--atomic", "--porcelain", remote, *refspecs],
                        success=False, timeout=35, env=host_env)
         return self.execute([*env, "git", "--git-dir=/tmp/b08-source.git", "-c", "core.hooksPath=/dev/null",
-                             "-c", "credential.helper=", "push", "--atomic", "--porcelain", remote, *refspecs],
+                             "-c", "credential.helper=", "push", *(["--atomic"] if atomic else []), "--porcelain", remote, *refspecs],
                             success=False, timeout=35)
 
     def raw_push(self, repo, refspecs, *, force=False):
-        remote = f"http://b08-writer:{urllib.parse.quote(self.passwords['b08-writer'], safe='')}@127.0.0.1:3000/b08-admin/{repo}.git"
+        remote = f"http://b08-writer:{urllib.parse.quote(self.passwords['b08-writer'], safe='')}@127.0.0.1:3001/b08-admin/{repo}.git"
         args = ["env", "HOME=/tmp/b08-client", "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=/dev/null",
                 "GIT_TERMINAL_PROMPT=0", "git", "--git-dir=/tmp/b08-source.git", "-c", "core.hooksPath=/dev/null",
                 "-c", "credential.helper=", "push", "--atomic", "--porcelain"]
@@ -547,10 +591,13 @@ class Demo:
         )
         for repo, case, check in negative:
             before = self.refs(repo)
-            result = self.push(repo, case)
+            result = self.push(repo, case, atomic=case != "native-multi-ref")
             after = self.refs(repo)
-            require(result.returncode != 0 and after == before and b"LJ-B08" in result.stderr, "NEGATIVE_PUSH_BYPASS:" + repo)
-            self.add(check, before=before, after=after, scanner_case=case, batch_rejected=True)
+            code = "D08_NOT_PASS"
+            marker = ("ADMISSION_" + code).encode()
+            require(result.returncode != 0 and after == before and marker in result.stderr, "NEGATIVE_PUSH_BYPASS:" + repo)
+            self.add(check, before=before, after=after, scanner_case=case, batch_rejected=True,
+                     admission_error=code, scanner_invocation_verified=True)
         before = self.refs("b08-delete")
         result = self.push("b08-delete", "clean-delete")
         after = self.refs("b08-delete")
@@ -563,7 +610,7 @@ class Demo:
         over = self.size_commit(104857601)
         removed = self.size_commit(104857601, removed=True)
         cases = (
-            ("b08-size-equal", [equal + ":refs/heads/main"], b"ADMISSION_DENIED", "equal-boundary-passed-size-gate"),
+            ("b08-size-equal", [equal + ":refs/heads/main"], b"ADMISSION_SNAPSHOT_CASE_BINDING", "equal-boundary-passed-size-gate"),
             ("b08-size-over", [over + ":refs/heads/main"], b"BLOB_TOO_LARGE", "over-limit"),
             ("b08-size-removed", [removed + ":refs/heads/main"], b"BLOB_TOO_LARGE", "removed-in-tip-still-reachable"),
             ("b08-size-multi", [self.fixture["cases"]["clean-first-scan"]["expected"]["roots"][0] + ":refs/heads/clean",
@@ -626,12 +673,15 @@ class Demo:
         before = self.refs(repo)
         payload = {"branch": "main", "content": base64.b64encode(b"fixed REST edit\n").decode(), "message": "test: fixed REST edit"}
         status, body = self.api("POST", f"/api/v1/repos/b08-admin/{repo}/contents/rest.txt", payload,
-                                actor="b08-writer", expected=tuple(range(400, 600)))
-        require(self.refs(repo) == before, "REST_EDIT_CHANGED_REF")
-        self.add("SC-07-rest-edit", http_status=status, refs_unchanged=True, response_sha256=sha(json.dumps(body, sort_keys=True).encode()))
+                                actor="b08-writer", expected=tuple(range(400, 600)), ingress=True)
+        raw_body = json.dumps(body, sort_keys=True).encode()
+        require(self.refs(repo) == before and b"LJ-B08" in raw_body
+                and b"ADMISSION_SNAPSHOT_CASE_BINDING" in raw_body, "REST_EDIT_REJECTION_UNPROVEN")
+        self.add("SC-07-rest-edit", http_status=status, refs_unchanged=True,
+                 admission_error="SNAPSHOT_CASE_BINDING", response_sha256=sha(raw_body))
 
         cookie = "/tmp/b08-client/web.cookies"
-        login = self.execute(["curl", "-sS", "--max-time", "10", "-c", cookie, "http://127.0.0.1:3000/user/login"]).stdout.decode()
+        login = self.execute(["curl", "-sS", "--max-time", "10", "-c", cookie, "http://127.0.0.1:3001/user/login"]).stdout.decode()
         parser = FormParser(); parser.feed(login)
         # Gitea 28.3 renders the login form without a CSRF field;
         # select it by its stable credential fields instead of inventing one.
@@ -640,10 +690,10 @@ class Demo:
         fields = form["fields"] | {"user_name": "b08-writer", "password": self.passwords["b08-writer"]}
         encoded = urllib.parse.urlencode(fields).encode()
         self.execute(["curl", "-sS", "--max-time", "10", "-b", cookie, "-c", cookie,
-                      "-H", "Content-Type: application/x-www-form-urlencoded", "--data-binary", "@-",
-                      "http://127.0.0.1:3000/user/login"], data=encoded)
+                      "-H", "Origin: http://127.0.0.1:3001", "-H", "Content-Type: application/x-www-form-urlencoded", "--data-binary", "@-",
+                      "http://127.0.0.1:3001/user/login"], data=encoded)
         page = self.execute(["curl", "-sS", "--max-time", "10", "-b", cookie,
-                             f"http://127.0.0.1:3000/b08-admin/{repo}/_edit/main/readme.txt"]).stdout.decode()
+                             f"http://127.0.0.1:3001/b08-admin/{repo}/_edit/main/readme.txt"]).stdout.decode()
         parser = FormParser(); parser.feed(page)
         # Its editor form follows the same contract: require stable content and
         # a same-origin edit action, not a hidden field the template omits.
@@ -653,11 +703,13 @@ class Demo:
         fields.update({"content": "fixed Web edit\n", "commit_summary": "test: fixed Web edit",
                        "commit_message": "", "commit_choice": "direct"})
         response = self.execute(["curl", "-sS", "--max-time", "20", "-b", cookie, "-c", cookie,
-                                 "-H", "Content-Type: application/x-www-form-urlencoded", "--data-binary", "@-",
-                                 "http://127.0.0.1:3000" + form["action"]],
+                                 "-H", "Origin: http://127.0.0.1:3001", "-H", "Content-Type: application/x-www-form-urlencoded", "--data-binary", "@-",
+                                 "http://127.0.0.1:3001" + form["action"]],
                                 data=urllib.parse.urlencode(fields).encode(), success=False)
-        require(self.refs(repo) == before, "WEB_EDIT_CHANGED_REF")
-        self.add("SC-07-web-edit", refs_unchanged=True, response_sha256=sha(response.stdout), exit_code=response.returncode)
+        require(response.returncode == 0 and self.refs(repo) == before and b"LJ-B08" in response.stdout
+                and b"ADMISSION_SNAPSHOT_CASE_BINDING" in response.stdout, "WEB_EDIT_REJECTION_UNPROVEN")
+        self.add("SC-07-web-edit", refs_unchanged=True, admission_error="SNAPSHOT_CASE_BINDING",
+                 response_sha256=sha(response.stdout), exit_code=response.returncode)
 
     def merge_path(self):
         repo = "b08-merge"
@@ -673,14 +725,50 @@ class Demo:
         before = self.refs(repo)
         create_status, _ = self.api("POST", f"/api/v1/repos/b08-admin/{repo}/pulls", {
             "title": "T-B08 fixed merge path", "head": "feature", "base": "main"},
-            actor="b08-admin", expected=tuple(range(400, 600)))
+            actor="b08-admin", expected=(404,))
         merge_status, _ = self.api("POST", f"/api/v1/repos/b08-admin/{repo}/pulls/1/merge",
                                    {"do": "merge", "head_commit_id": feature}, actor="b08-admin",
-                                   expected=tuple(range(400, 600)))
+                                   expected=(404,))
         require(self.refs(repo) == before, "MERGE_CHANGED_REF")
         self.add("SC-07-pull-request-merge", create_http_status=create_status, merge_http_status=merge_status,
                  refs_unchanged=True, candidate=feature, receive_hook_coverage=False,
                  entry_status="closed-by-disabled-repo-pulls-unit")
+
+    def closed_entries(self):
+        repo = "b08-http-clean"
+        before = self.refs(repo)
+        clean = before["refs/heads/main"]
+        base = "/api/v1/repos/b08-admin/" + repo
+        cases = (
+            ("auto-init", "POST", "/api/v1/user/repos", {"name": "b08-unregistered-seed", "private": True, "auto_init": True}),
+            ("fork", "POST", base + "/forks", {"name": "b08-unregistered-fork"}),
+            ("template", "POST", base + "/generate", {"owner": "b08-writer", "name": "b08-unregistered-template", "git_content": True}),
+            ("import", "POST", "/api/v1/repos/migrate", {"clone_addr": "http://127.0.0.1:3000/b08-admin/" + repo, "repo_name": "b08-unregistered-import"}),
+            ("mirror-sync", "POST", base + "/mirror-sync", {}),
+            ("tag-create", "POST", base + "/tags", {"tag_name": "unscanned-review-tag", "target": clean, "message": "fixed harmless tag"}),
+            ("branch-create", "POST", base + "/branches", {"new_branch_name": "unchecked", "old_ref_name": "main"}),
+            ("branch-delete", "DELETE", base + "/branches/main", None),
+            ("release", "POST", base + "/releases", {"tag_name": "unchecked-release", "target_commitish": "main", "name": "fixed harmless release"}),
+            ("diffpatch", "POST", base + "/diffpatch", {}),
+            ("wiki", "POST", base + "/wiki/new", {}),
+            ("web-upload", "POST", "/b08-admin/" + repo + "/_upload/main", {}),
+            ("web-tag", "POST", "/b08-admin/" + repo + "/tags/new", {}),
+            ("web-create", "POST", "/repo/create", {}),
+            ("lfs", "POST", "/b08-admin/" + repo + ".git/info/lfs/objects/batch", {}),
+            ("attachment", "POST", base + "/issues/1/assets", {}),
+            ("packages", "PUT", "/api/packages/b08-writer/generic/b08/1/fixed.txt", {}),
+            ("encoded-alias", "POST", "/api/v1/repos/b08-admin/" + repo + "/contents/rest.txt%2f..%2f..%2ftags", {}),
+            ("query-alias", "POST", base + "/contents/rest.txt?redirect=/tags", {}),
+        )
+        for actor in ("b08-writer", "b08-admin"):
+            for label, method, path, payload in cases:
+                status, body = self.api(method, path, payload, actor=actor, ingress=True)
+                require(status == 403 and body == "LJ-B08-ENTRY-CLOSED: unverified write entry", "UNCOVERED_ENTRY_OPEN:" + label)
+                require(self.refs(repo) == before, "CLOSED_ENTRY_CHANGED_REF:" + label)
+                self.add("SC-07-closed-" + label + "-" + actor, http_status=status, policy_marker=True, refs_unchanged=True)
+            for name in ("b08-unregistered-seed", "b08-unregistered-fork", "b08-unregistered-template", "b08-unregistered-import"):
+                self.api("GET", f"/api/v1/repos/{actor}/{name}", expected=(404,))
+        self.add("SC-07-no-unregistered-repositories", checked_actors=["b08-writer", "b08-admin"], count=8)
 
     def maintenance(self):
         repo = "b08-secret"
@@ -693,20 +781,64 @@ class Demo:
         self.execute(["/usr/local/bin/gitea", "--config", "/etc/gitea/app.ini", "admin", "regenerate", "hooks"])
         self.verify_hooks()
         result = self.push(repo, "native-new-ref")
-        require(result.returncode != 0 and self.refs(repo) == before, "RESYNC_BYPASS")
+        require(result.returncode != 0 and self.refs(repo) == before
+                and b"ADMISSION_D08_NOT_PASS" in result.stderr, "RESYNC_BYPASS")
         self.execute(["sh", "-c", "killall gitea"], success=False)
         self.wait_ready()
         result = self.push(repo, "native-new-ref")
-        require(result.returncode != 0 and self.refs(repo) == before, "RESTART_BYPASS")
+        require(result.returncode != 0 and self.refs(repo) == before
+                and b"ADMISSION_D08_NOT_PASS" in result.stderr, "RESTART_BYPASS")
         self.add("SC-09-maintenance", missing_hook="blocked-by-sentinel", resync="PASS", restart="PASS",
                  different_version_upgrade="NOT_RUN_KEEP_WRITES_CLOSED")
+
+        # Repository-level cold restore only, not B06 database/platform recovery.
+        repo = "b08-incremental"
+        target = REPO_ROOT + repo + ".git"
+        before = self.refs(repo)
+        self.docker(["stop", self.name + "-gateway"])
+        self.execute(["sed", "-i", "s/DISABLE_SSH = false/DISABLE_SSH = true/", "/etc/gitea/app.ini"])
+        self.execute(["sh", "-c", "killall gitea"], success=False)
+        self.wait_ready()
+        ssh_closed = self.execute(["curl", "-sS", "--max-time", "1", "telnet://127.0.0.1:2222"], success=False)
+        require(ssh_closed.returncode == 7, "RESTORE_SSH_NOT_CLOSED")
+        unavailable = self.execute(["curl", "-fsS", "--max-time", "2", "http://127.0.0.1:3001/api/healthz"], success=False)
+        require(unavailable.returncode != 0, "RESTORE_ENTRY_NOT_CLOSED")
+        self.execute(["cp", "-a", target, "/tmp/b08-cold-backup.git"])
+        self.execute(["rm", "-rf", target])
+        self.execute(["cp", "-a", "/tmp/b08-cold-backup.git", target])
+        directory = target + "/hooks/pre-receive.d/"
+        self.execute(["rm", directory + b08_hooks.HOOK_NAME, directory + b08_hooks.SENTINEL_NAME])
+        try:
+            self.verify_hooks()
+        except Refused as error:
+            require(str(error).startswith("COMMAND_FAILED"), "RESTORE_UNEXPECTED_FAILURE")
+        else:
+            raise Refused("RESTORE_MISSING_HOOK_NOT_DETECTED")
+        self.install_hooks()
+        self.execute(["sed", "-i", "s/DISABLE_SSH = true/DISABLE_SSH = false/", "/etc/gitea/app.ini"])
+        self.execute(["sh", "-c", "killall gitea"], success=False)
+        self.wait_ready()
+        self.docker(["start", self.name + "-gateway"])
+        for _ in range(50):
+            if self.execute(["curl", "-fsS", "--max-time", "2", "http://127.0.0.1:3001/api/healthz"], success=False).returncode == 0:
+                break
+            time.sleep(.1)
+        result = self.push(repo, "native-incremental")
+        require(result.returncode != 0 and self.refs(repo) == before and b"ADMISSION_D08_NOT_PASS" in result.stderr, "RESTORE_BYPASS")
+        positive = self.push("b08-after-maintenance", "clean-first-scan", transport="ssh")
+        require(positive.returncode == 0 and self.refs("b08-after-maintenance") == {
+            "refs/heads/main": self.fixture["cases"]["clean-first-scan"]["expected"]["roots"][0]}, "RESTORE_CLEAN_POSITIVE_FAILED")
+        self.add("SC-09-repository-cold-restore", missing_both_hooks="detected-while-ingress-stopped",
+                 reinstall="PASS", secret="rejected-by-scanner", clean_first_write="PASS", refs_unchanged=True,
+                 ssh="closed-during-restore-positive-after-reinstall",
+                 scope="repository-files-only-not-full-platform-B06-recovery")
 
     def acl_negatives(self):
         repo = "b08-http-clean"
         before = self.refs(repo)
         root = self.fixture["cases"]["clean-first-scan"]["expected"]["roots"][0]
         for label, password in (("wrong-password", "definitely-wrong"), ("reader", self.passwords["b08-reader"])):
-            remote = f"http://b08-reader:{urllib.parse.quote(password, safe='')}@127.0.0.1:3000/b08-admin/{repo}.git"
+            remote = f"http://b08-reader:{urllib.parse.quote(password, safe='')}@127.0.0.1:3001/b08-admin/{repo}.git"
             result = self.execute(["env", "GIT_TERMINAL_PROMPT=0", "git", "--git-dir=/tmp/b08-source.git",
                                    "push", remote, root + ":refs/heads/acl-denied"], success=False)
             require(result.returncode != 0 and self.refs(repo) == before, "ACL_BYPASS:" + label)
@@ -720,6 +852,10 @@ class Demo:
                 self.controller.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 self.controller.kill(); self.controller.wait(timeout=5)
+        if self.gateway_created:
+            result = self.docker(["rm", "-f", self.name + "-gateway"], success=False)
+            if result.returncode != 0:
+                errors.append("gateway")
         if self.created:
             result = self.docker(["rm", "-f", self.name], success=False)
             if result.returncode != 0:
@@ -743,8 +879,8 @@ class Demo:
         failure = None
         try:
             self.preflight(); self.start(); self.bootstrap(); self.create_scenarios()
-            self.start_controller(); self.install_hooks(); self.receive_cases(); self.size_and_integrity()
-            self.api_and_web(); self.merge_path(); self.ref_protection(); self.acl_negatives(); self.maintenance()
+            self.start_controller(); self.install_hooks(); self.start_gateway(); self.receive_cases(); self.size_and_integrity()
+            self.api_and_web(); self.merge_path(); self.closed_entries(); self.ref_protection(); self.acl_negatives(); self.maintenance()
             self.report["result"] = "PASS"
         except BaseException as error:
             failure = type(error).__name__ + ":" + str(error)

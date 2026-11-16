@@ -15,9 +15,18 @@ deny() {
   exit 1
 }
 
+# Bound the entire hook, including stdin, fsck and object walks, not only curl.
+if [ "${1-}" != --b08-bounded ]; then
+  if timeout -k 2 45 sh "$0" --b08-bounded; then exit 0; else
+    status=$?
+    case "$status" in 124|137) deny HOOK_TIMEOUT ;; *) exit "$status" ;; esac
+  fi
+fi
+
 work=$(mktemp -d /tmp/luojia-b08-hook.XXXXXX) || deny TEMP_UNAVAILABLE
 trap 'rm -rf "$work"' EXIT HUP INT TERM
-cat >"$work/updates" || deny INPUT_READ
+head -c 1048577 >"$work/updates" || deny INPUT_READ
+[ "$(wc -c <"$work/updates")" -le 1048576 ] || deny INPUT_LIMIT
 [ -s "$work/updates" ] || deny EMPTY_BATCH
 
 count=$(wc -l <"$work/updates" | tr -d ' ')
@@ -51,9 +60,11 @@ done <"$work/updates"
 : >"$work/new-objects"
 if [ -s "$work/new-roots" ]; then
   while IFS= read -r root; do
-    git rev-list --objects "$root" --not --all 2>/dev/null || deny OBJECT_WALK
-    printf '%s\n' "$root"
-  done <"$work/new-roots" | awk '{print $1}' | sort -u >"$work/new-objects"
+    git rev-list --objects "$root" --not --all >>"$work/new-objects" 2>/dev/null || deny OBJECT_WALK
+    printf '%s\n' "$root" >>"$work/new-objects"
+  done <"$work/new-roots"
+  awk '{print $1}' "$work/new-objects" | sort -u >"$work/sorted-objects"
+  mv "$work/sorted-objects" "$work/new-objects"
 fi
 
 new_count=$(wc -l <"$work/new-objects" | tr -d ' ')
@@ -77,9 +88,11 @@ done <"$work/new-manifest"
 : >"$work/reachable-ids"
 if [ -s "$work/new-roots" ]; then
   while IFS= read -r root; do
-    git rev-list --objects "$root" 2>/dev/null || deny REACHABILITY_WALK
-    printf '%s\n' "$root"
-  done <"$work/new-roots" | awk '{print $1}' | sort -u >"$work/reachable-ids"
+    git rev-list --objects "$root" >>"$work/reachable-ids" 2>/dev/null || deny REACHABILITY_WALK
+    printf '%s\n' "$root" >>"$work/reachable-ids"
+  done <"$work/new-roots"
+  awk '{print $1}' "$work/reachable-ids" | sort -u >"$work/sorted-ids"
+  mv "$work/sorted-ids" "$work/reachable-ids"
 fi
 : >"$work/reachable"
 if [ -s "$work/reachable-ids" ]; then
@@ -101,9 +114,17 @@ fi
 } >"$work/request"
 
 [ -S "$SOCKET" ] || deny ADMISSION_UNAVAILABLE
-response=$(curl --silent --show-error --fail-with-body --max-time 20 \
+if response=$(curl --silent --show-error --fail-with-body --max-time 20 \
   --unix-socket "$SOCKET" -H 'Content-Type: text/plain' \
-  --data-binary @"$work/request" http://localhost/v1/admit 2>/dev/null) || deny ADMISSION_DENIED
+  --data-binary @"$work/request" http://localhost/v1/admit 2>/dev/null); then :; else
+  case "$response" in
+    DENY\ *)
+      code=${response#DENY }
+      case "$code" in ''|*[!A-Z0-9_]*) deny ADMISSION_DENIED ;; esac
+      deny "ADMISSION_$code" ;;
+    *) deny ADMISSION_DENIED ;;
+  esac
+fi
 case "$response" in
   ALLOW\ [0-9a-f][0-9a-f]*)
     digest=${response#ALLOW }

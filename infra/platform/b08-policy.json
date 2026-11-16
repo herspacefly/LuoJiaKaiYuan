@@ -50,7 +50,28 @@
     "max_age_seconds": 86400
   },
   "entries": {
-    "enabled_for_demo": ["https_git", "ssh_git", "web_edit", "rest_edit"],
-    "kept_closed": ["pull_request_merge", "repository_import", "repository_mirror", "wiki_git", "push_create", "user_custom_hooks"]
+    "enabled_for_demo": [
+      "http_git_loopback",
+      "ssh_git",
+      "web_edit",
+      "rest_edit"
+    ],
+    "kept_closed": [
+      "pull_request_merge",
+      "repository_auto_init",
+      "repository_fork",
+      "repository_template",
+      "repository_import",
+      "repository_mirror",
+      "branch_api",
+      "tag_release_write",
+      "web_upload",
+      "wiki_git",
+      "lfs",
+      "attachments",
+      "packages",
+      "push_create",
+      "user_custom_hooks"
+    ]
   }
 }
