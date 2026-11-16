@@ -15,4 +15,5 @@
 - 第十六次最终演练：绑定源码 `71cccbe`；策略将 merge 明确列为 kept closed。40 项真实检查 PASS、cleanup PASS，PR 创建/merge API 均 404 且 refs 不变；原平台三容器保持健康。最终报告为 `real-results.json`，SHA-256 `bd9e3548477829741dbd9a8c45ffc6252205544c6a7216f24bdceea0ea39d866`。
 - 敏感凭据形状检查：T-B08 源码、说明、交接与证据命中 0。
 - 风险：D08 仅支持固定 case；未知输入必须拒绝。C07 不提供完整最终 ref 原子授权，Gitea 内部 merge 在本轮保持关闭，不能由 B08 冒称补齐。
-- 下一步：提交证据与交接、推送原任务分支、创建 Draft PR、由非作者完成独立技术评审。
+- 已发布：任务分支 `codex/T-B08-qwqwq397-global-receive-protection` 已普通推送，且用 merge 同步默认基线 `2c8767171975cd207079c7cb3ce4df886272c4d9` 后 127 项回归复验通过。
+- 下一步：连接可用的 GitHub 客户端后创建 Draft PR；再由非作者完成独立技术评审。当前环境无 `gh`、可用浏览器或已连接 GitHub 插件，因此未伪造 PR URL。

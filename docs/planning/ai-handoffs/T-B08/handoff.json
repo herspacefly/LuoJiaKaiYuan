@@ -2,7 +2,7 @@
   "task_id": "T-B08",
   "stage": "W2",
   "branch": "codex/T-B08-qwqwq397-global-receive-protection",
-  "base_commit": "ef56f016d5b703853f68bc083c337d14c36f767b",
+  "base_commit": "2c8767171975cd207079c7cb3ce4df886272c4d9",
   "source_commit": "71cccbef2c9bd6170bc7e9238df458c70e982c9b",
   "pr_url": null,
   "pr_mode": "draft",
@@ -37,7 +37,14 @@
       "reason": "Non-author independent technical review is NOT_RUN; the author AI cannot approve its own security implementation.",
       "owner": "A coordinates a non-author reviewer; D reviews security/isolation and C reviews the Gitea integration boundary as applicable.",
       "unblock_action": "Review source_commit and real-results.json, record findings and decision in review.md/PR, then update readiness without self-merging.",
-      "independent_work": "Implementation, local tests, real integration, cleanup, evidence and Draft PR publication are complete or independently publishable."
+      "independent_work": "Implementation, local tests, real integration, cleanup, evidence and task-branch publication are complete; review may inspect the pushed branch while PR creation is pending."
+    },
+    {
+      "scope": "remote",
+      "reason": "The task branch is pushed, but this environment has no gh binary, available browser, or connected GitHub plugin to create the Draft PR.",
+      "owner": "qwqwq397 or any authorized operator after connecting the GitHub integration",
+      "unblock_action": "Create a Draft PR from codex/T-B08-qwqwq397-global-receive-protection to ZhiXieYunShu(Zhang), then record its URL without merging.",
+      "independent_work": "All implementation, verification, evidence, branch publication and cleanup are complete; independent review can inspect the pushed branch."
     }
   ],
   "collaboration": [
