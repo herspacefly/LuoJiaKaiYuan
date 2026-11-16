@@ -133,7 +133,7 @@ class RuntimePrerequisiteTests(unittest.TestCase):
     def test_rejected_prerequisite_never_prepares_or_starts_fixture(self):
         fixture, guard = mock.Mock(), mock.Mock()
         with mock.patch.object(harness.os, 'geteuid', return_value=0), \
-                mock.patch.object(harness, 'HERE', Path('/opt/luojia/d04-review-20261115/tests/integration/ci_isolation')), \
+                mock.patch.object(harness, 'HERE', Path('/opt/luojia/d04-review-20261116-final/tests/integration/ci_isolation')), \
                 mock.patch.object(Path, 'mkdir'), mock.patch.object(Path, 'read_bytes', return_value=b'trusted synthetic bytes'), \
                 mock.patch.object(harness.b05, 'Fixture', return_value=fixture), \
                 mock.patch.object(harness.b05, 'prepare_sample') as prepare, \

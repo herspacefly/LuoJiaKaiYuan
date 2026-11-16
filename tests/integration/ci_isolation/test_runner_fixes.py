@@ -327,6 +327,7 @@ class InterruptedNativeRecoveryTests(unittest.TestCase):
         def recovery_failure(*args, **kwargs):
             raise demo.Refused('synthetic recovery failure')
         context.update(bridge=bridge, process=types.SimpleNamespace(returncode=-9, poll=lambda: -9),
+            bridge_started=True, proxy_started=True,
             controller=types.SimpleNamespace(cancel=noop, _inventory=lambda: []),
             gate=types.SimpleNamespace(cancel_events={self.binding['task_id']: threading.Event()},
                                        bindings={self.binding['task_id']: self.binding}),
@@ -433,7 +434,7 @@ class FixtureCleanupTests(unittest.TestCase):
     def setUp(self):
         self.fixture = object.__new__(suite.Fixture)
         self.fixture.name = 'luojia-tb05-fixture-reviewed-canary'
-        self.fixture.local = Path('/opt/luojia/d04-review-20261115/.local-synthetic')
+        self.fixture.local = Path('/opt/luojia/d04-review-20261116-final/.local-synthetic')
         self.fixture.container_id = None
         self.fixture.network_id = None
         self.fixture.network_name = self.fixture.name + '-network'

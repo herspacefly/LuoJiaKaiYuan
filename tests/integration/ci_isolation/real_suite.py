@@ -22,11 +22,12 @@ import threading
 import time
 from types import SimpleNamespace
 from datetime import datetime, timezone
+from session_receipt import SessionReceipt, bind_receipt
 import urllib.error
 import urllib.request
 
 HERE = Path(__file__).resolve().parent
-DEPLOY = Path('/opt/luojia/d04-review-20261115/b05')
+DEPLOY = Path('/opt/luojia/d04-review-20261116-final/b05')
 sys.path.insert(0, str(DEPLOY / 'infra/runner'))
 import actions_suite as b05
 import actions_demo as demo
@@ -339,10 +340,18 @@ def wait_queued(fixture, candidate, event):
 
 
 def run_one(fixture, candidate, event, config, lock, local, runner, **options):
+    ACTIVE.pop('session_cleanup_receipt', None)
     wait_queued(fixture, candidate, event)
     ACTIVE.update(token_observed=False, native_cancel_only=options.pop('native_cancel_only', False),
                   synthetic_cancel_suppressed=False)
-    result = b05.run_candidate(fixture, candidate, event, config, lock, local, runner, **options)
+    with SessionReceipt(local / 'session-cleanup.json') as receipt:
+        try:
+            result = b05.run_candidate(fixture, candidate, event, config, lock, local, runner, **options)
+        finally:
+            # Run even after the expected native Runner interruption. Missing,
+            # stale or failed final cleanup cannot become that expected exit.
+            ACTIVE['session_cleanup_receipt'] = receipt.collect()
+    bind_receipt(result, ACTIVE['session_cleanup_receipt'])
     if ACTIVE['native_cancel_only']:
         result['synthetic_cancel_suppressed'] = ACTIVE['synthetic_cancel_suppressed']
         result['synthetic_cancel_guard_installed'] = True
@@ -496,6 +505,7 @@ def runner_restart_case(fixture, config, lock, local, runner):
             demo.require(records, 'interrupted Runner cleanup receipt missing')
             report = json.loads(records[-1].read_text())
             demo.require(report['binding']['head_sha'] == candidate['head'], 'interrupted receipt candidate mismatch')
+            bind_receipt(report, ACTIVE.get('session_cleanup_receipt', {}))
             result['interrupted_job'] = report
         result['interruption'] = ACTIVE.get('runner_crash_observed')
         demo.require(result['interruption'] is not None, 'Runner crash did not occur')
@@ -522,7 +532,7 @@ def runner_restart_case(fixture, config, lock, local, runner):
     return result
 
 def suite(report_path, runtime_evidence):
-    demo.require(os.geteuid() == 0 and HERE == Path('/opt/luojia/d04-review-20261115/tests/integration/ci_isolation'),
+    demo.require(os.geteuid() == 0 and HERE == Path('/opt/luojia/d04-review-20261116-final/tests/integration/ci_isolation'),
                  'designated reviewed D04 demo deployment required')
     root = HERE.parents[2]
     local = root / ('.local-run-' + secrets.token_hex(5))
@@ -660,6 +670,7 @@ def suite(report_path, runtime_evidence):
         result['finished_at_utc'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
         result['observer_sha256'] = hashlib.sha256((HERE / 'job_probe.py').read_bytes()).hexdigest()
         result['harness_sha256'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        result['session_receipt_sha256'] = hashlib.sha256((HERE / 'session_receipt.py').read_bytes()).hexdigest()
         result['helper_sha256'] = hashlib.sha256((b05.ROOT / 'demo.py').read_bytes()).hexdigest()
         if ACTIVE.get('observation_failure'):
             result['observation_failure'] = ACTIVE['observation_failure']

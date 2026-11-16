@@ -19,13 +19,15 @@ python3 tests/integration/ci_isolation/check_delivery.py --report docs/acceptanc
 - `test_runner_fixes.py`：隔离临时副本直接加载**当前最终 Runner 源码**，验证取消、排队、状态回收、部分创建和严格清理。历史 `runner-fixes.patch` 不参与现役测试。
 - `test_cancel_guard.py` / `test_observation.py`：当前重启证据准入、四类 IP/TCP、观察输入和宿主执行拒绝。
 - `test_platform_bridge_recovery.py`：维护对象的精确归属、冲突/漂移拒绝、部分失败和回滚；不操作宿主网络。
+- `test_session_receipt.py`：持有上次回执文件描述符，要求本次原子替换、私有普通文件、成功摘要及任务回执一致；预期 Runner 异常不得掩盖最终写回失败。
 - `test_evidence.py`：漏覆盖、伪造绿灯、旧摘要、错误取消/重启/清理回执及缺失验收依据均拒绝。
+- `test_session_receipt.py`：本次调用原子替换的独立收尾回执；旧 PASS、写入失败和预期 Runner 中断同时发生时仍拒绝。
 
 `check_delivery.py` 是材料完整性与字节绑定审计，不执行服务，也不认证评审者身份。独立人类批准与负责人专项委托结项分别记录，专项委托不能代替失败或缺失的技术证据。
 
 ## 服务器复验顺序
 
-先读[服务器约定](../../../docs/governance/server-access.md)，使用 Workbench。核对平台身份/健康、资源余量、源码与锁定工具、当前授权和零作业；不覆盖共享 B05 的其他任务改动。D04 现役私有源码导出在 `/opt/luojia/d04-review-20261115/b05`，报告写新的 root 私有目录。
+先读[服务器约定](../../../docs/governance/server-access.md)，使用 Workbench。核对平台身份/健康、资源余量、源码与锁定工具、当前授权和零作业；不覆盖共享 B05 的其他任务改动。D04 现役私有源码导出在 `/opt/luojia/d04-review-20261116-final/b05`，报告写新的 root 私有目录。
 
 1. 运行 `collect_environment.py --report <before.json>`，记录两套 daemon/containerd、实际 cgroup、资源与逐文件摘要。
 2. 在 B04 现役目录运行 `demo.py suite --report <b04-suite.json>`。
@@ -33,7 +35,7 @@ python3 tests/integration/ci_isolation/check_delivery.py --report docs/acceptanc
 4. 用该份新证据启动完整 D04 suite：
 
 ```bash
-/opt/luojia/d04-review-20261115/b05/.local/venv/bin/python /opt/luojia/d04-review-20261115/tests/integration/ci_isolation/real_suite.py --report <新的root私有目录>/real-results.json --runtime-evidence <同目录>/b04-restart.json
+/opt/luojia/d04-review-20261116-final/b05/.local/venv/bin/python /opt/luojia/d04-review-20261116-final/tests/integration/ci_isolation/real_suite.py --report <新的root私有目录>/real-results.json --runtime-evidence <同目录>/b04-restart.json
 ```
 
 5. 采集 `<after.json>`，核对真实执行/清理、零残留、平台身份/网络保持、退出码及当前源码摘要，再导出脱敏 JSON 做材料审计。源码变化须按影响重测，不复用旧 PASS。
