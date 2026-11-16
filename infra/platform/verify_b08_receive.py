@@ -605,6 +605,29 @@ class Demo:
         self.add("SC-06-default-branch-delete", scanner_case="clean-delete",
                  refs_unchanged=True, final_decision="native-reference-protection-rejected")
 
+    def watchdog(self):
+        self.execute(["mkdir", "/tmp/b08-watchdog-bin"])
+        # Shorten only this disposable probe's deadline. Installed policy stays 45s.
+        self.write("/tmp/b08-watchdog-hook", self.hook.replace(b" 45 sh -c", b" 1 sh -c"), 0o555)
+        self.write("/tmp/b08-watchdog-bin/git", b'''#!/bin/sh
+case "$1" in
+  check-ref-format|cat-file) exit 0 ;;
+  fsck) echo $$ > /tmp/b08-watchdog-pid; exec sleep 60 ;;
+esac
+exit 2
+''', 0o555)
+        result = self.execute(["env", "PATH=/tmp/b08-watchdog-bin:/usr/local/bin:/usr/bin:/bin",
+            "GITEA_REPO_ID=1", "GITEA_REPO_USER_NAME=b08-admin", "GITEA_REPO_NAME=b08-watchdog",
+            "GITEA_PUSHER_ID=2", "GITEA_PUSHER_NAME=b08-writer", "sh", "/tmp/b08-watchdog-hook"],
+            data=("0" * 40 + " " + "1" * 40 + " refs/heads/main\n").encode(), timeout=8, success=False)
+        require(result.returncode != 0 and b"HOOK_TIMEOUT" in result.stderr, "WATCHDOG_NOT_ENFORCED")
+        pid = self.execute(["cat", "/tmp/b08-watchdog-pid"]).stdout.decode().strip()
+        require(pid.isdigit(), "WATCHDOG_PID")
+        state = self.execute(["cat", "/proc/" + pid + "/stat"], success=False)
+        require(state.returncode != 0 or state.stdout.decode().split()[2] == "Z", "WATCHDOG_GIT_CHILD_SURVIVED")
+        self.add("SC-08-watchdog-process-group", target="actual-Gitea-image-BusyBox", probe_deadline_seconds=1,
+                 installed_deadline_seconds=45, live_git_children=False, policy_ref_write=False)
+
     def size_and_integrity(self):
         equal = self.size_commit(104857600)
         over = self.size_commit(104857601)
@@ -882,7 +905,7 @@ class Demo:
         failure = None
         try:
             self.preflight(); self.start(); self.bootstrap(); self.create_scenarios()
-            self.start_controller(); self.install_hooks(); self.start_gateway(); self.receive_cases(); self.size_and_integrity()
+            self.start_controller(); self.install_hooks(); self.start_gateway(); self.watchdog(); self.receive_cases(); self.size_and_integrity()
             self.api_and_web(); self.merge_path(); self.closed_entries(); self.ref_protection(); self.acl_negatives(); self.maintenance()
             self.report["result"] = "PASS"
         except BaseException as error:
