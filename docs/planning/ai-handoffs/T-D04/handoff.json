@@ -5,8 +5,8 @@
   "base_commit": "e2c6638b1c18000eab5a8b88f92f55b82ee438c3",
   "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/29",
-  "pr_mode": "draft",
-  "status": "draft",
+  "pr_mode": "review",
+  "status": "done",
   "artifacts": [
     {
       "path": "tests/integration/ci_isolation",
@@ -72,7 +72,7 @@
   "readiness": {
     "implementation_ready": true,
     "integration_ready": true,
-    "acceptance_ready": false
+    "acceptance_ready": true
   },
   "checks": [
     {
@@ -174,17 +174,16 @@
       "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
       "record": null,
       "decision": "pending"
-    }
-  ],
-  "blockers": [
+    },
     {
-      "scope": "accept",
-      "reason": "Current final consumer and current-source real evidence still lack an independent final decision. Prior scoped AI reviews and the later PR27 compatibility/curation audit do not constitute final approval; author cannot self-approve.",
-      "owner": "Non-author final reviewer",
-      "unblock_action": "Review fc6ac8028e6a8f4eb7b638d325b597742505a450 and exact source manifest / new real receipts, record reviewer identity, scope, SHA and actual decision; request changes if needed.",
-      "independent_work": "Implementation, local tests, real deployment/regressions and sanitized evidence completed; publish Draft for concrete review. No B/C code work or extra execution node required."
+      "reviewer": "Codex final PR29 reviewer",
+      "role": "Non-author technical source/evidence review and explicitly owner-delegated scoped closeout; no human domain signature",
+      "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+      "record": "docs/acceptance/evidence/T-D04/session-followup/review.md",
+      "decision": "approved"
     }
   ],
+  "blockers": [],
   "collaboration": [
     {
       "paths": [

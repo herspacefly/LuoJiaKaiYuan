@@ -1,8 +1,8 @@
 # T-D04：PR29 当前评审入口
 
-[Draft PR #29](https://github.com/herspacefly/LuoJiaKaiYuan/pull/29)在已合并的 #26/#27 上补齐初始化失败清理及最终回执消费。实际被测源码为 `fc6ac8028e6a8f4eb7b638d325b597742505a450`；本次精简只调整证据和文档，Runner 源码、测试及部署版本均未改变，没有重新执行服务器作业。
+[PR #29](https://github.com/herspacefly/LuoJiaKaiYuan/pull/29)在已合并的 #26/#27 上补齐初始化失败清理及最终回执消费。实际被测源码为 `fc6ac8028e6a8f4eb7b638d325b597742505a450`；本次精简只调整证据和文档，Runner 源码、测试及部署版本均未改变，没有重新执行服务器作业。
 
-`implementation_ready=true`、`integration_ready=true`、`acceptance_ready=false`。非作者最终评审和独立人类 B/D 意见仍 pending，作者不自批自合。
+`implementation_ready=true`、`integration_ready=true`、`acceptance_ready=true`。非作者最终源码/材料评审已通过，按负责人本轮专项委托结项；独立人类B/D意见未取得，不冒签。
 
 ## 先审这些代码
 
@@ -20,7 +20,7 @@ PR29 没有重新实现默认分支已有的 docker0 修复。专用 daemon 仍�
 | B04 固定基础与受控重启 | [五场景 PASS](b04-suite.json)；[专用组件重启 PASS](b04-restart.json)，自动回收 1 个孤儿，默认 docker0 前后 TCP 正控和完整宿主网络比较通过 |
 | 当前完整真实 D04 | [7 主场景、4 准入反例、3 生命周期故障及 Runner 中断/新身份恢复 PASS](real-results.json)，[退出 0](real-exit.json)；新 session 回执均 PASS、空错误，预期 Refused 保留 |
 | 部署、配置与最终健康 | [精确更新](deployment.json)、[5 个安装/已加载单元与实际进程核对](runtime-configuration.json)、[TLS CA 验证健康 200](postflight.json) PASS；网络差异 0、平台容器 healthy、作业残留 0 |
-| 当前材料与文档 | [材料审计](static-report.json)、[文档检查](document-check.json) PASS；技术就绪 true，验收就绪 false |
+| 当前材料与文档 | [材料审计](static-report.json)、[文档检查](document-check.json) PASS；技术就绪 true，受限验收就绪 true |
 | 回滚 | [方案](session-followup/commands/rollback-source.py)及[两项只读 plan PASS](source-rollback-plan.json)保留；`--apply=NOT_RUN`，未回退正常配置 |
 
 [源码清单](source-manifest.json)绑定 68 个实际输入文件；[执行记录](execution.json)保存服务器逐条命令、预算和退出码。本地命令见[源码与检查](session-followup/source-and-checks.json)，其余现役命令在 `session-followup/commands/`。部署路径为 `/opt/luojia/d04-review-20261116-final`，其中 B05 为私有导出；共享并行目录未覆盖，平台服务未重启。
@@ -33,7 +33,7 @@ SC-28/29、AC-ISO/ACT-02 仅对固定受审无害单服务器样例作分项判�
 
 原生 task Token 实测跨库 404、settings 403、status/refs 201，`native_token_least_privilege=false`，不能称完整 SC-30 最小权限通过。job 不接收该 Token；无注册材料/socket/平台卷、断网、并发锁及前次标记不可见由独立容器观察印证。`trusted_luojia_ci=NOT_ISSUED`，不把原生绿勾作为可信合并许可。
 
-下一步只需[非作者最终评审](session-followup/review.md)检查当前源码和实际证据，记录真实决定；无需 B/C 补代码或新增服务器权限。完整 AC-CI/AC-ISO、扫描/AI、任意代码和生产安全均不在本次通过范围。三份交接见 [handoff.json](../../../planning/ai-handoffs/T-D04/handoff.json)。
+[非作者最终评审](session-followup/review.md)已完成，D04本轮无剩余阻塞；B/C/A按交接消费当前证据，不需要补代码或新增服务器权限。完整 AC-CI/AC-ISO、扫描/AI、任意代码和生产安全均不在本次通过范围。三份交接见 [handoff.json](../../../planning/ai-handoffs/T-D04/handoff.json)。
 
 ## 必要历史原件
 
