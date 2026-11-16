@@ -1,7 +1,7 @@
 {
   "version": "tb08-cleanup-v1",
   "authorization": "docs/acceptance/evidence/T-B08/user-authorization.md",
-  "status": "planned-after-verified-merge",
+  "status": "complete",
   "branch": "codex/T-B08-qwqwq397-global-receive-protection",
   "pull_request": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/28",
   "local_paths": [
@@ -26,5 +26,25 @@
     "default branch and historical MVP",
     "active B02 containers, volumes and credentials",
     "B04/D08 and all other task environments and files"
-  ]
+  ],
+  "merge_commit": "aff3b8150fd4140842fdf81cdda39528b7ad8826",
+  "reviewed_pr_head": "cc20769022e854cd4ef72549b63c1e974a2fb709",
+  "merged_tree_equal": true,
+  "merged_tree": "a0a61317c1cccbe2a664cdfd41f2c7e83fac46eb",
+  "remote_branch_deleted": true,
+  "local_branch_deleted": true,
+  "local_tracking_ref_deleted": true,
+  "tracking_ref_removed_sha": "23d77210c935449ab58c79f0b88402eb1594fa90",
+  "recovery_ref": {
+    "ref": "refs/pull/28/head",
+    "sha": "cc20769022e854cd4ef72549b63c1e974a2fb709"
+  },
+  "local_removed": [
+    ".local/b08-review-20261116/",
+    "/tmp/b08-source-review-4mju0vp1/",
+    "/tmp/b08-platform-checks.txt"
+  ],
+  "local_already_absent": [],
+  "server_receipt": "docs/acceptance/evidence/T-B08/server-closeout.json",
+  "finished_at": "2026-11-16T09:26:39.564580+00:00"
 }
