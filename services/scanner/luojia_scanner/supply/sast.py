@@ -9,7 +9,7 @@ import signal
 import subprocess
 import tempfile
 import time
-from .common import MAX_REPORT, digest, exact, loads, require, sha
+from .common import MAX_REPORT, digest, exact, loads, require, sha, sha_file
 
 HERE = Path(__file__).resolve().parent
 RULES = HERE / 'profiles/sast-v1.json'
@@ -92,8 +92,18 @@ class Semgrep:
                 require(file.parent == self.root / 'bin' and file.name.startswith('python'), 'TOOL_INTEGRITY')
                 actual[str(file.relative_to(self.root))] = 'link:' + os.readlink(file)
             else:
-                actual[str(file.relative_to(self.root))] = sha(file.read_bytes())
+                actual[str(file.relative_to(self.root))] = sha_file(file)
         require(actual == manifest.get('files'), 'TOOL_INTEGRITY')
+
+    def command(self, selected):
+        return [str(self.root / 'bin/python'), '-I',
+            str(self.root / 'lib/python3.12/site-packages/semgrep/console_scripts/entrypoint.py'),
+            'scan', '--experimental',
+            '--config', str(RULES), '--metrics', 'off', '--disable-version-check',
+            '--disable-nosem', '--no-git-ignore', '--no-rewrite-rule-ids',
+            '--strict', '--json', '--oss-only', '--jobs', '1', '--timeout', '5',
+            '--max-target-bytes', '1048576', '--max-memory', '192',
+            '--no-exclude-minified-files', '--no-exclude-binary-files'] + sorted(selected)
 
     def run(self, selected, *, timeout=100):
         lock, _ = profile()
@@ -110,12 +120,7 @@ class Semgrep:
                    'SEMGREP_ENABLE_VERSION_CHECK': '0', 'PYTHONDONTWRITEBYTECODE': '1',
                    'LANG': 'C.UTF-8', 'TMPDIR': str(cwd)}
             (cwd / 'home').mkdir()
-            args = [str(self.root / 'bin/python'), '-I', '-m', 'semgrep', 'scan',
-                    '--config', str(RULES), '--metrics', 'off', '--disable-version-check',
-                    '--disable-nosem', '--no-git-ignore', '--no-rewrite-rule-ids',
-                    '--strict', '--json', '--oss-only', '--jobs', '1', '--timeout', '5',
-                    '--max-target-bytes', '1048576', '--max-memory', '192',
-                    '--no-exclude-minified-files', '--no-exclude-binary-files'] + sorted(selected)
+            args = self.command(selected)
             with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
                 begin = time.monotonic()
                 process = subprocess.Popen(args, cwd=cwd, env=env, stdin=subprocess.DEVNULL,

@@ -62,3 +62,26 @@ class SastTests(unittest.TestCase):
             tool = Semgrep(root, manifest_pin='0' * 64)
             with patch('subprocess.Popen', side_effect=AssertionError('must not run')):
                 with self.assertRaisesRegex(Rejected, 'TOOL_INTEGRITY'): tool.verify()
+
+    def test_tool_manifest_hash_streams_large_binary(self):
+        from luojia_scanner.supply.common import sha_file
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); binary = root / 'binary'
+            binary.write_bytes(b'x' * (2 * 1024 * 1024))
+            manifest = {'semgrep_version': '1.184.0', 'files': {'binary': sha_file(binary)}}
+            import json
+            raw = json.dumps(manifest).encode(); (root / 'installed-files.json').write_bytes(raw)
+            original = Path.read_bytes
+            def bounded(path):
+                if path == binary: raise AssertionError('must stream large tool bytes')
+                return original(path)
+            with patch.object(Path, 'read_bytes', bounded):
+                Semgrep(root, manifest_pin=sha(raw)).verify()
+
+    def test_pinned_supported_entrypoint_native_without_module_fallback(self):
+        args = Semgrep('/opt/tools', manifest_pin='0' * 64).command({'0000.py': None})
+        self.assertEqual(args[:2], ['/opt/tools/bin/python', '-I'])
+        self.assertTrue(args[2].endswith('semgrep/console_scripts/entrypoint.py'))
+        self.assertIn('--experimental', args)
+        self.assertNotIn('-m', args)
+        self.assertEqual(args[-1], '0000.py')

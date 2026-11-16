@@ -11,7 +11,13 @@ def create(root):
     for file in root.rglob('*'):
         if file.is_dir() or '__pycache__' in file.parts or file.suffix == '.pyc' or file.name == 'installed-files.json': continue
         key = str(file.relative_to(root))
-        files[key] = 'link:' + os.readlink(file) if file.is_symlink() else hashlib.sha256(file.read_bytes()).hexdigest()
+        if file.is_symlink():
+            files[key] = 'link:' + os.readlink(file)
+        else:
+            result = hashlib.sha256()
+            with file.open('rb') as handle:
+                for chunk in iter(lambda: handle.read(1024 * 1024), b''):result.update(chunk)
+            files[key] = result.hexdigest()
     value = {'semgrep_version': '1.184.0', 'files': files}
     raw = (json.dumps(value, sort_keys=True, separators=(',', ':')) + '\n').encode()
     (root / 'installed-files.json').write_bytes(raw)

@@ -69,8 +69,10 @@ test_withdrawn_records_do_not_match (test_d05_intelligence.IntelligenceTests.tes
 test_empty_applicability_does_not_call_real_tool (test_d05_sast.SastTests.test_empty_applicability_does_not_call_real_tool) ... ok
 test_language_rule_mismatch_rejected (test_d05_sast.SastTests.test_language_rule_mismatch_rejected) ... ok
 test_missing_skipped_error_unknown_rule_path_line_fail_closed (test_d05_sast.SastTests.test_missing_skipped_error_unknown_rule_path_line_fail_closed) ... ok
+test_pinned_supported_entrypoint_native_without_module_fallback (test_d05_sast.SastTests.test_pinned_supported_entrypoint_native_without_module_fallback) ... ok
 test_repo_ignore_and_config_are_never_tool_inputs (test_d05_sast.SastTests.test_repo_ignore_and_config_are_never_tool_inputs) ... ok
 test_seven_normalized_rules_no_raw_source_or_messages (test_d05_sast.SastTests.test_seven_normalized_rules_no_raw_source_or_messages) ... ok
+test_tool_manifest_hash_streams_large_binary (test_d05_sast.SastTests.test_tool_manifest_hash_streams_large_binary) ... ok
 test_unsupported_language_not_clean (test_d05_sast.SastTests.test_unsupported_language_not_clean) ... ok
 test_wrong_tool_manifest_cannot_run (test_d05_sast.SastTests.test_wrong_tool_manifest_cannot_run) ... ok
 test_added_high_existing_malicious_removed_and_candidate_divergence (test_d05_service.ServiceTests.test_added_high_existing_malicious_removed_and_candidate_divergence) ... ok
@@ -105,6 +107,6 @@ test_missing_failed_partial_stale_wrong_profile_binding_or_coverage (test_report
 test_tamper_and_timezone_unknown_rejected (test_report.ReportTests.test_tamper_and_timezone_unknown_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 105 tests in 4.654s
+Ran 107 tests in 4.770s
 
 OK

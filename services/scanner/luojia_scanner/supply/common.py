@@ -28,6 +28,14 @@ def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
+def sha_file(path):
+    result = hashlib.sha256()
+    with path.open('rb') as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b''):
+            result.update(chunk)
+    return result.hexdigest()
+
+
 def unique(pairs):
     value = {}
     for key, item in pairs:
