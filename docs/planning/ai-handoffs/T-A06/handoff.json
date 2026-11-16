@@ -5,7 +5,7 @@
   "base_commit": "ef56f016d5b703853f68bc083c337d14c36f767b",
   "source_commit": "652227c6da3987c4b85c230867f48aaeba91b7ca",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/24",
-  "pr_mode": "draft",
+  "pr_mode": "review",
   "status": "done",
   "artifacts": [
     {
@@ -448,7 +448,7 @@
     }
   ],
   "next": [
-    "本轮受限实现、真实分项验收和非作者复核完成；原PR #24正常推送、转Ready/合并及新默认分支复核由本任务AI继续执行，实际结果另记publication-final.json。",
+    "本轮受限任务Done；PR #24已merge为954cc0af3c16d1a0a47e76bbcfa239dabe418909，默认分支和fresh clone严格交付检查均PASS。",
     "当前源码以source_commit和review-final-source精确SHA256为准；B03/C02/C03真实来源58f40fa、D02root602ac91、CI3525f3c；merge保留这些Git对象，过24h不能拿旧证据作新准入。",
     "B维护actions_suite.py当前D07运行时，D维护D02root fixture准备与权限格；后续修改需重新准入和非作者复核，不向job提供平台凭据/宿主socket。",
     "D04及C08消费精确run/job/log、head/workflow/payload/image/environment及分离execution/cleanup/revocation；C04 PR25已并行合并，A06不代验其任务或自动启动后续功能。",
