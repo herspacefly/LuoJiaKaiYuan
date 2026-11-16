@@ -20,21 +20,15 @@ HEAD = '1' * 40
 class QueueGateTests(unittest.TestCase):
     def fixture(self, rows):
         snapshots = iter(rows)
-        api = SimpleNamespace(call=lambda *args: {'workflow_runs': next(snapshots)})
+        api = SimpleNamespace(call=lambda *args, **kwargs: {'workflow_runs': next(snapshots)})
         return SimpleNamespace(api=api, base='/repos/fixed/reviewed')
-
-    def wait(self, callback, timeout=60):
-        self.assertEqual(timeout, 60)
-        for _ in range(4):
-            value = callback()
-            if value:
-                return value
-        raise suite.demo.Refused('bounded wait expired')
 
     def run_gate(self, rows, candidate=None):
         candidate = candidate if candidate is not None else {'head': HEAD}
-        with patch.object(suite, 'wait_for', self.wait):
-            return suite.wait_candidate_queued(self.fixture(rows), candidate, 'pull_request')
+        clock = [0.0]
+        def sleep(delay): clock[0] += delay
+        return suite.wait_candidate_queued(self.fixture(rows), candidate, 'pull_request', timeout=1,
+                                          clock=lambda: clock[0], sleeper=sleep)
 
     def row(self, **changes):
         return {'id': 8, 'head_sha': HEAD, 'event': 'pull_request', 'status': 'queued', 'conclusion': None, **changes}

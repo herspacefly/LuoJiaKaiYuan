@@ -120,6 +120,14 @@ class ExactQueueTests(unittest.TestCase):
         self.assertEqual(len(fixture.api.calls), 3)
         self.assertTrue(all(0 < options['timeout'] <= 1 for _, _, options in fixture.api.calls))
 
+    def test_final_queue_wait_supplies_the_report_observation_without_private_fields(self):
+        row = {**self.queued, 'token': 'synthetic-private-token', 'description': 'synthetic-private-token'}
+        self.wait(self.fixture({'workflow_runs': [row]}))
+        observed = self.candidate['queue_observation']
+        self.assertEqual(observed['matching_count'], 1)
+        self.assertEqual(observed['head_sha'], self.candidate['head'])
+        self.assertNotIn('synthetic-private-token', json.dumps(observed))
+
     def test_missing_exact_candidate_times_out_without_substituting_another_run(self):
         fixture = self.fixture({'workflow_runs': [{**self.queued, 'head_sha': '2' * 40}]})
         with self.assertRaisesRegex(demo.Refused, 'within budget'):

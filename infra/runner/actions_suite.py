@@ -70,6 +70,10 @@ class API:
 def wait_queued_run(fixture, candidate, event, *, timeout=60, clock=time.monotonic, sleeper=time.sleep):
     """Wait within the existing queue budget for one exact, still-pending run."""
     demo.require(type(timeout) in {int, float} and 0 < timeout <= 60, 'native queue wait budget invalid')
+    observation = {'head_sha': candidate['head'], 'event': event, 'polls': 0,
+                   'total_runs': 0, 'matching_count': 0, 'matching_runs': []}
+    statuses = {'queued', 'waiting', 'in_progress', 'completed', 'unknown', 'blocked'}
+    conclusions = {None, '', 'success', 'failure', 'cancelled', 'skipped', 'stale', 'timed_out'}
     deadline = clock() + timeout
     while clock() < deadline:
         response = fixture.api.call('GET', fixture.base + '/actions/runs',
@@ -79,17 +83,26 @@ def wait_queued_run(fixture, candidate, event, *, timeout=60, clock=time.monoton
         runs = response['workflow_runs']
         demo.require(all(type(run) is dict for run in runs), 'native run inventory invalid')
         matching = [run for run in runs if run.get('head_sha') == candidate['head'] and run.get('event') == event]
-        demo.require(len(matching) <= 1, 'ambiguous native candidate runs')
+        observation.update(polls=observation['polls'] + 1, total_runs=len(runs),
+            matching_count=len(matching), matching_runs=[{
+                'id': r.get('id') if type(r.get('id')) is int else None,
+                'status': r.get('status') if type(r.get('status')) is str and r['status'] in statuses else 'unrecognized',
+                'conclusion': r.get('conclusion') if (r.get('conclusion') is None or
+                    type(r.get('conclusion')) is str and r['conclusion'] in conclusions) else 'unrecognized',
+            } for r in matching[:20]])
+        candidate['queue_observation'] = copy.deepcopy(observation)
+        if len(matching) > 1:
+            raise QueueRefused('ambiguous native candidate runs', observation)
         if matching:
             run = matching[0]
-            demo.require(type(run.get('id')) is int and run['id'] > 0
-                         and run.get('status') in {'queued', 'waiting'}
-                         and run.get('conclusion') in {None, ''}, 'native job not queued before runner start')
+            if not (type(run.get('id')) is int and run['id'] > 0
+                    and run.get('status') in {'queued', 'waiting'} and run.get('conclusion') in {None, ''}):
+                raise QueueRefused('native job not queued before runner start', observation)
             return run
         remaining = deadline - clock()
         if remaining > 0:
             sleeper(min(.3, remaining))
-    raise demo.Refused('exact native job did not queue within budget')
+    raise QueueRefused('exact native job did not queue within budget', observation)
 
 
 def read_native_run(fixture, binding):
@@ -495,40 +508,9 @@ class QueueRefused(demo.Refused):
         self.queue_observation = copy.deepcopy(observation)
 
 
-def wait_candidate_queued(fixture, candidate, event, timeout=60):
-    """Wait for this exact asynchronous run before starting its offline runner.
-
-    Old runs cannot satisfy readiness. Duplicate candidates or a run that has
-    already started/completed are refused, rather than guessed or replayed.
-    """
-    observation = {'head_sha': candidate['head'], 'event': event, 'polls': 0,
-                   'total_runs': 0, 'matching_count': 0, 'matching_runs': []}
-    statuses = {'queued', 'waiting', 'in_progress', 'completed', 'unknown', 'blocked'}
-    conclusions = {None, 'success', 'failure', 'cancelled', 'skipped', 'stale', 'timed_out'}
-    def poll():
-        runs = fixture.api.call('GET', fixture.base + '/actions/runs')['workflow_runs']
-        matching = [run for run in runs
-                    if run.get('head_sha') == candidate['head'] and run.get('event') == event]
-        observation.update(polls=observation['polls'] + 1, total_runs=len(runs),
-                           matching_count=len(matching), matching_runs=[{
-                               'id': r.get('id') if type(r.get('id')) is int else None,
-                               'status': r.get('status') if r.get('status') in statuses else 'unrecognized',
-                               'conclusion': r.get('conclusion') if r.get('conclusion') in conclusions else 'unrecognized',
-                           } for r in matching[:20]])
-        if len(matching) > 1:
-            raise QueueRefused('duplicate native runs for exact candidate/event', observation)
-        if not matching:
-            return None
-        if matching[0].get('status') not in {'queued', 'waiting'} or matching[0].get('conclusion') is not None:
-            raise QueueRefused('native candidate already started/completed or unrecognized queue state', observation)
-        candidate['queue_observation'] = copy.deepcopy(observation)
-        return matching
-    try:
-        return wait_for(poll, timeout=timeout)
-    except QueueRefused:
-        raise
-    except demo.Refused:
-        raise QueueRefused('exact native candidate queue wait expired', observation) from None
+def wait_candidate_queued(fixture, candidate, event, timeout=60, *, clock=time.monotonic, sleeper=time.sleep):
+    """Compatibility list interface backed by the single strict queue wait."""
+    return [wait_queued_run(fixture, candidate, event, timeout=timeout, clock=clock, sleeper=sleeper)]
 
 
 def run_candidate(fixture, candidate, event, config, lock, local, runner, *, cancel=False, cleanup_fault=False,
