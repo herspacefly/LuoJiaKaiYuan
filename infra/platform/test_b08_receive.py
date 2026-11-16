@@ -10,6 +10,7 @@ import subprocess
 
 import b08_admission as admission
 import b08_hooks as hooks
+from verify_b08_receive import FormParser, find_form
 
 
 ROOT = Path(__file__).resolve().parent
@@ -232,6 +233,26 @@ class HookInstallerTests(unittest.TestCase):
         (self.repo / "hooks/pre-receive.d" / hooks.HOOK_NAME).unlink()
         with self.assertRaises(hooks.Refused):
             hooks.run("verify", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
+
+
+class WebFormTests(unittest.TestCase):
+    def test_login_form_is_selected_by_fields_when_action_is_empty(self):
+        parser = FormParser()
+        parser.feed('''<form action="/search"><input name="q"></form>
+            <form action=""><input name="_csrf" value="fixed-token">
+            <input name="user_name"><input name="password" type="password"></form>''')
+        form = find_form(parser.forms, {"_csrf", "user_name", "password"})
+        self.assertIsNotNone(form)
+        self.assertEqual(form["fields"]["_csrf"], "fixed-token")
+
+    def test_edit_form_requires_root_relative_matching_action(self):
+        parser = FormParser()
+        parser.feed('''<form action="https://example.invalid/_edit/main/a">
+            <input name="_csrf" value="bad"><textarea name="content"></textarea></form>
+            <form action="/owner/repo/_edit/main/a"><input name="_csrf" value="good">
+            <textarea name="content">fixed</textarea></form>''')
+        form = find_form(parser.forms, {"_csrf", "content"}, action_contains="/_edit/")
+        self.assertEqual(form["fields"]["_csrf"], "good")
 
 
 if __name__ == "__main__":

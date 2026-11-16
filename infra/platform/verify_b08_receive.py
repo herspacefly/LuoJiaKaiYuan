@@ -161,6 +161,25 @@ class FormParser(HTMLParser):
             self.current = None
 
 
+def find_form(forms, required_fields, action_contains=None):
+    """Select a same-origin HTML form by its semantic fields.
+
+    Gitea versions differ on whether the login form repeats the current path in
+    ``action`` or leaves it empty.  Field names are the stable contract; callers
+    that submit to a parsed action can additionally require a root-relative path.
+    """
+    required = set(required_fields)
+    for form in forms:
+        action = form["action"]
+        if not required.issubset(form["fields"]):
+            continue
+        if action_contains is None:
+            return form
+        if action.startswith("/") and action_contains in action:
+            return form
+    return None
+
+
 class Demo:
     def __init__(self, policy: Path, fixture_pack: Path, fixture_manifest: Path,
                  d08_root: Path, python: Path, report: Path):
@@ -612,7 +631,7 @@ class Demo:
         cookie = "/tmp/b08-client/web.cookies"
         login = self.execute(["curl", "-sS", "--max-time", "10", "-c", cookie, "http://127.0.0.1:3000/user/login"]).stdout.decode()
         parser = FormParser(); parser.feed(login)
-        form = next((x for x in parser.forms if x["action"].endswith("/user/login")), None)
+        form = find_form(parser.forms, {"_csrf", "user_name", "password"})
         require(form and form["fields"].get("_csrf"), "WEB_LOGIN_FORM")
         fields = form["fields"] | {"user_name": "b08-writer", "password": self.passwords["b08-writer"]}
         encoded = urllib.parse.urlencode(fields).encode()
@@ -622,7 +641,7 @@ class Demo:
         page = self.execute(["curl", "-sS", "--max-time", "10", "-b", cookie,
                              f"http://127.0.0.1:3000/b08-admin/{repo}/_edit/main/readme.txt"]).stdout.decode()
         parser = FormParser(); parser.feed(page)
-        form = next((x for x in parser.forms if "/_edit/" in x["action"]), None)
+        form = find_form(parser.forms, {"_csrf", "content"}, action_contains="/_edit/")
         require(form and form["fields"].get("_csrf"), "WEB_EDIT_FORM")
         fields = form["fields"]
         fields.update({"content": "fixed Web edit\n", "commit_summary": "test: fixed Web edit",
