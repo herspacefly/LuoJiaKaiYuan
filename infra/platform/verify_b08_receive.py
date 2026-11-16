@@ -90,7 +90,7 @@ DISABLE_HTTP_GIT = false
 DISABLE_MIGRATIONS = true
 ENABLE_PUSH_CREATE_USER = false
 ENABLE_PUSH_CREATE_ORG = false
-DISABLED_REPO_UNITS = repo.wiki,repo.packages,repo.actions
+DISABLED_REPO_UNITS = repo.wiki,repo.packages,repo.actions,repo.pulls
 [repository.upload]
 ENABLED = false
 [security]
@@ -670,31 +670,17 @@ class Demo:
                       "GIT_COMMITTER_NAME=T-B08", "GIT_COMMITTER_EMAIL=b08@example.invalid", "GIT_COMMITTER_DATE=@1 +0000"]
         feature = self.execute([*commit_env, "git", "--git-dir=" + target, "commit-tree", tree, "-p", clean, "-m", "fixed harmless merge candidate"]).stdout.decode().strip()
         self.execute(["git", "--git-dir=" + target, "update-ref", "refs/heads/feature", feature, "0" * 40])
-        row = self.repos[repo]
-        row["pusher_id"] = self.users["b08-admin"]["id"]
-        row["pusher_name"] = "b08-admin"
-        row["starting_refs"] = {"refs/heads/main": clean, "refs/heads/feature": feature}
-        self.registry.write_text(json.dumps({"version": "tb08-registry-v1", "policy_sha256": sha(self.policy.read_bytes()),
-                                             "repositories": list(self.repos.values())}, sort_keys=True, separators=(",", ":")))
-        os.chmod(self.registry, 0o600)
         before = self.refs(repo)
-        _, pr = self.api("POST", f"/api/v1/repos/b08-admin/{repo}/pulls", {
-            "title": "T-B08 fixed merge path", "head": "feature", "base": "main"}, actor="b08-admin", expected=(201,))
-        # Gitea's internal merge path does not traverse Git receive hooks.  The
-        # fixed D08 profile cannot authorize a dynamically created merge commit,
-        # so make this dedicated repository read-only before asking the merge
-        # endpoint to write. Disabling the PR unit alone does not close an
-        # already-created PR's merge API.
-        _, edited = self.api("PATCH", f"/api/v1/repos/b08-admin/{repo}", {
-            "has_pull_requests": False, "archived": True,
-        }, actor="b08-admin", expected=(200,))
-        require(edited.get("has_pull_requests") is False and edited.get("archived") is True,
-                "MERGE_REPOSITORY_NOT_READ_ONLY")
-        status, _ = self.api("POST", f"/api/v1/repos/b08-admin/{repo}/pulls/{pr['number']}/merge",
-                             {"do": "merge", "head_commit_id": feature}, actor="b08-admin", expected=tuple(range(400, 600)))
+        create_status, _ = self.api("POST", f"/api/v1/repos/b08-admin/{repo}/pulls", {
+            "title": "T-B08 fixed merge path", "head": "feature", "base": "main"},
+            actor="b08-admin", expected=tuple(range(400, 600)))
+        merge_status, _ = self.api("POST", f"/api/v1/repos/b08-admin/{repo}/pulls/1/merge",
+                                   {"do": "merge", "head_commit_id": feature}, actor="b08-admin",
+                                   expected=tuple(range(400, 600)))
         require(self.refs(repo) == before, "MERGE_CHANGED_REF")
-        self.add("SC-07-pull-request-merge", http_status=status, refs_unchanged=True, candidate=feature,
-                 receive_hook_coverage=False, entry_status="closed-by-archived-read-only-repository")
+        self.add("SC-07-pull-request-merge", create_http_status=create_status, merge_http_status=merge_status,
+                 refs_unchanged=True, candidate=feature, receive_hook_coverage=False,
+                 entry_status="closed-by-disabled-repo-pulls-unit")
 
     def maintenance(self):
         repo = "b08-secret"
