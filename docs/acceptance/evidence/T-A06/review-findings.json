@@ -1,0 +1,11 @@
+{
+  "result": "CHANGES_REQUESTED",
+  "reviewer": "non-author agent dependency_audit",
+  "scope": "initial collect_ci.py, four synthetic tests independently run",
+  "findings": [
+    "Preflight lacked explicit daemon ID/data-root/containerd, full three platform identities and resource pool/headroom checks",
+    "Zero command exits could incorrectly accept suite FAIL and after.ok=false (synthetic reproduced)",
+    "Transport failures lacked durable failure receipt and post-observation distinction"
+  ],
+  "author_response": "All three fixed in T-A06 collector; six synthetic tests now PASS. Final independent re-review pending; initial review is not approval."
+}

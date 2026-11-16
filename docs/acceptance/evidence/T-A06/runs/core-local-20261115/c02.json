@@ -1,0 +1,354 @@
+{
+  "kind": "real_integration",
+  "task_id": "T-C02",
+  "acceptance_id": "AC-API",
+  "result": "PASS",
+  "source_commit": "58f40fa71228beaed116fff6d4c1cb6f79a1a832",
+  "b02_source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+  "checked_at_utc": "2026-11-15T04:18:31.812099+00:00",
+  "project": "luojia-c02-5c44982509aa",
+  "scope": "Disposable B02-pinned Gitea/PostgreSQL/Caddy; reviewed text fixtures only; no builds or repository code execution",
+  "checks": [
+    {
+      "case": "legal_repository_names",
+      "result": "PASS",
+      "names": [
+        ".github",
+        ".gitea",
+        "-demo"
+      ]
+    },
+    {
+      "case": "untrusted_ca_rejected",
+      "result": "PASS",
+      "code": "TLS_VERIFICATION_FAILED"
+    }
+  ],
+  "images": {
+    "gitea": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+    "postgres": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+    "caddy": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424"
+  },
+  "tested_file_sha256": {
+    "services/integration/luojia_gitea/__init__.py": "32c128661c98708fa0cd062561be62d18127234ea2cdc328851e1bd089e3ff5f",
+    "services/integration/luojia_gitea/client.py": "f2e64ef7b340220c65b0ec5594ecaa91fa76551f4db59ba9c8dca495a429a489",
+    "services/integration/luojia_gitea/probe.py": "54d36d9832c5b72166b9d3d622b177bab9338c1dce35032b4f9116fa7672f092",
+    "services/integration/luojia_gitea/verify_real.py": "124cc1bb9cd5476c98db95303496c5d8fc72a8d0715e80b6084b9bcfe0b4f915"
+  },
+  "runtime": [
+    {
+      "service": "caddy",
+      "image": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "health": "healthy",
+      "read_only": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "networks": [
+        "luojia-c02-5c44982509aa_edge",
+        "luojia-c02-5c44982509aa_ingress"
+      ]
+    },
+    {
+      "service": "gitea",
+      "image": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "health": "healthy",
+      "read_only": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "networks": [
+        "luojia-c02-5c44982509aa_data",
+        "luojia-c02-5c44982509aa_edge"
+      ]
+    },
+    {
+      "service": "postgres",
+      "image": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "health": "healthy",
+      "read_only": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "networks": [
+        "luojia-c02-5c44982509aa_data"
+      ]
+    }
+  ],
+  "actual_version": "28.3.0",
+  "ca_sha256_der": "c0d6b6dfcc8dc321ef467501055e67f874cb316ab5210ef858f943ee85e79e84",
+  "token_scopes": {
+    "reader": [
+      "read:user",
+      "read:repository",
+      "read:issue"
+    ],
+    "writer": [
+      "read:user",
+      "write:repository",
+      "read:issue"
+    ],
+    "outsider": [
+      "read:user",
+      "read:repository"
+    ],
+    "revocable": [
+      "read:user"
+    ]
+  },
+  "fixture_setup_identity": "non-admin owner with write:user/write:repository/write:issue; setup token revoked before probe",
+  "baseline": {
+    "task_id": "T-C02",
+    "acceptance_id": "AC-API",
+    "phase": "baseline",
+    "kind": "real_integration",
+    "fixture_label": "luojia-c02-5c44982509aa",
+    "instance_digest": "90c4eb1bfb311fbe7e335167871bb50b70515cc23bcdb4621c11a54ad35d9768",
+    "b02_source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+    "source_commit": "58f40fa71228beaed116fff6d4c1cb6f79a1a832",
+    "expected_version": "28.3.0",
+    "actual_version": "28.3.0",
+    "checked_at_utc": "2026-11-15T04:18:58.451665+00:00",
+    "result": "PASS",
+    "cases": [
+      {
+        "case": "reader_identity",
+        "result": "PASS",
+        "code": "RESPONSE_RECEIVED",
+        "http_statuses": []
+      },
+      {
+        "case": "writer_same_principal",
+        "result": "PASS",
+        "code": "RESPONSE_RECEIVED",
+        "http_statuses": [
+          200
+        ]
+      },
+      {
+        "case": "reader_repository",
+        "result": "PASS",
+        "code": "RESPONSE_RECEIVED",
+        "http_statuses": [
+          200
+        ]
+      },
+      {
+        "case": "repositories_all_pages",
+        "result": "PASS",
+        "code": "RESPONSE_RECEIVED",
+        "http_statuses": [
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      {
+        "case": "pulls_all_pages",
+        "result": "PASS",
+        "code": "RESPONSE_RECEIVED",
+        "http_statuses": [
+          200,
+          200
+        ]
+      },
+      {
+        "case": "reader_write_denied",
+        "result": "PASS",
+        "code": "FORBIDDEN",
+        "http_status": 403,
+        "http_statuses": [
+          403
+        ]
+      },
+      {
+        "case": "writer_write_allowed",
+        "result": "PASS",
+        "code": "RESPONSE_RECEIVED",
+        "http_statuses": [
+          201
+        ]
+      },
+      {
+        "case": "private_visibility_control",
+        "result": "PASS",
+        "code": "RESPONSE_RECEIVED",
+        "http_statuses": [
+          200
+        ]
+      },
+      {
+        "case": "outsider_private_hidden",
+        "result": "PASS",
+        "code": "NOT_FOUND",
+        "http_status": 404,
+        "http_statuses": [
+          404
+        ]
+      },
+      {
+        "case": "anonymous_private_hidden",
+        "result": "PASS",
+        "code": "NOT_FOUND",
+        "http_status": 404,
+        "http_statuses": [
+          404
+        ]
+      },
+      {
+        "case": "revocable_before",
+        "result": "PASS",
+        "code": "RESPONSE_RECEIVED",
+        "http_statuses": [
+          200
+        ]
+      }
+    ],
+    "preflight_http_statuses": [
+      200,
+      200
+    ]
+  },
+  "revocation": {
+    "operator": "disposable account owner via official API",
+    "token_id": 4,
+    "same_original_token_used": true,
+    "revoked_at_utc": "2026-11-15T04:18:58.797821+00:00"
+  },
+  "revoked": {
+    "task_id": "T-C02",
+    "acceptance_id": "AC-API",
+    "phase": "revoked",
+    "kind": "real_integration",
+    "fixture_label": "luojia-c02-5c44982509aa",
+    "instance_digest": "90c4eb1bfb311fbe7e335167871bb50b70515cc23bcdb4621c11a54ad35d9768",
+    "b02_source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+    "source_commit": "58f40fa71228beaed116fff6d4c1cb6f79a1a832",
+    "expected_version": "28.3.0",
+    "actual_version": null,
+    "checked_at_utc": "2026-11-15T04:18:58.850126+00:00",
+    "result": "PASS",
+    "cases": [
+      {
+        "case": "revoked_after",
+        "result": "PASS",
+        "code": "UNAUTHENTICATED",
+        "http_status": 401,
+        "http_statuses": [
+          401
+        ]
+      }
+    ]
+  },
+  "faults": {
+    "kind": "real_gitea_with_controlled_https_fault_proxy",
+    "result": "PASS",
+    "rate_policy": "GET self-identity: deny for first 1s with 429 and Retry-After:1, then forward to Gitea",
+    "limit": "Test-only proxy policy; no claim that maintenance or native Gitea rate limiting is deployed",
+    "cases": [
+      {
+        "case": "rate",
+        "result": "PASS",
+        "code": null,
+        "http_statuses": [
+          429,
+          200
+        ],
+        "attempts": 2,
+        "wait_seconds": [
+          1.0
+        ]
+      },
+      {
+        "case": "recover503",
+        "result": "PASS",
+        "code": null,
+        "http_statuses": [
+          503,
+          200
+        ],
+        "attempts": 2,
+        "wait_seconds": [
+          0.0
+        ]
+      },
+      {
+        "case": "unavailable",
+        "result": "PASS",
+        "code": "UPSTREAM_FAILURE",
+        "http_statuses": [
+          503,
+          503,
+          503
+        ],
+        "attempts": 3,
+        "wait_seconds": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "case": "disconnect",
+        "result": "PASS",
+        "code": "UPSTREAM_UNAVAILABLE",
+        "http_statuses": [
+          null,
+          null,
+          null
+        ],
+        "attempts": 3,
+        "wait_seconds": [
+          0.25,
+          0.5
+        ]
+      },
+      {
+        "case": "timeout",
+        "result": "PASS",
+        "code": "UPSTREAM_TIMEOUT",
+        "http_statuses": [
+          null,
+          null,
+          null
+        ],
+        "attempts": 3,
+        "wait_seconds": [
+          0.25,
+          0.5
+        ]
+      },
+      {
+        "case": "post_not_retried",
+        "result": "PASS",
+        "http_statuses": [
+          503
+        ],
+        "attempts": 1
+      }
+    ]
+  },
+  "fixture": {
+    "repository_ids_from_create_receipts": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "pull_ids_from_create_receipts": [
+      1,
+      2
+    ],
+    "target_sha": "63c7ac49b8cf1d85dae2b00965ffb9b2ed7c913b",
+    "ids_not_derived_from_tested_pagination": true,
+    "frozen_during_pagination": true
+  },
+  "credentials_redaction_check": "PASS: no generated credential value in report",
+  "cleanup": {
+    "result": "PASS",
+    "removed": "only own disposable containers/networks/volumes/credentials"
+  }
+}

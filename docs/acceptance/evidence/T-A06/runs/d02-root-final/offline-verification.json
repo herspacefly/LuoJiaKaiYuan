@@ -1,0 +1,14 @@
+{
+  "result": "PASS",
+  "kind": "document",
+  "command_or_step": "D02 check_delivery.validate_report(server root report); source blobs/hashes and full 174 coverage",
+  "details": {
+    "source_commit": "602ac91892bdf2418a2b64b4ccefb20ad21e97c6",
+    "source_files": 21,
+    "real_checks": 174,
+    "core_cells": 80,
+    "special_cells": 94,
+    "required_cells": 174,
+    "real_integration": "PASS"
+  }
+}

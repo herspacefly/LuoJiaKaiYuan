@@ -1,8 +1,8 @@
-"""D04 regression of the proposed B patch, with synthetic/loopback inputs only.
+"""D04 regression of the shipped Runner source, with synthetic/loopback inputs only.
 
 The B source tree is never edited: each run copies the reviewed runner files to
-an isolated temporary directory, restores the two B files from the explicit
-pre-fix Git baseline, applies runner-fixes.patch and tests that copy.
+an isolated temporary directory, tests that exact current copy. Historical patch evidence is not substituted
+for the source that will be deployed.
 No Gitea, Runner, Docker or platform command is executed by these tests.
 """
 import ast
@@ -47,21 +47,6 @@ def setUpModule():
     _TEMP = tempfile.TemporaryDirectory(prefix='td04-reviewed-runner-patch-')
     copied = Path(_TEMP.name) / 'infra/runner'
     shutil.copytree(RUNNER_ROOT, copied, ignore=shutil.ignore_patterns('.local', '__pycache__'))
-    # The working tree may already contain the authorized B fix. Restore only
-    # its two patch inputs from the reviewed, immutable pre-fix source so the
-    # same regression remains runnable before and after integration.
-    for name in PATCHED_B_FILES:
-        original = subprocess.run(
-            ['git', 'show', PATCH_BASELINE + ':infra/runner/' + name],
-            cwd=REPOSITORY_ROOT, capture_output=True, timeout=10)
-        if original.returncode:
-            raise AssertionError('reviewed pre-fix B source is unavailable: ' + name)
-        (copied / name).write_bytes(original.stdout)
-    for mode in ('--check', None):
-        command = ['git', 'apply'] + ([mode] if mode else []) + [str(PATCH)]
-        completed = subprocess.run(command, cwd=_TEMP.name, capture_output=True, text=True)
-        if completed.returncode:
-            raise AssertionError('reviewed B patch does not apply: ' + completed.stderr)
     for name in _MODULE_NAMES:
         _SAVED_MODULES[name] = sys.modules.pop(name, None)
     sys.path.insert(0, str(copied))
@@ -134,6 +119,14 @@ class ExactQueueTests(unittest.TestCase):
         self.assertAlmostEqual(self.clock.now, .6)
         self.assertEqual(len(fixture.api.calls), 3)
         self.assertTrue(all(0 < options['timeout'] <= 1 for _, _, options in fixture.api.calls))
+
+    def test_final_queue_wait_supplies_the_report_observation_without_private_fields(self):
+        row = {**self.queued, 'token': 'synthetic-private-token', 'description': 'synthetic-private-token'}
+        self.wait(self.fixture({'workflow_runs': [row]}))
+        observed = self.candidate['queue_observation']
+        self.assertEqual(observed['matching_count'], 1)
+        self.assertEqual(observed['head_sha'], self.candidate['head'])
+        self.assertNotIn('synthetic-private-token', json.dumps(observed))
 
     def test_missing_exact_candidate_times_out_without_substituting_another_run(self):
         fixture = self.fixture({'workflow_runs': [{**self.queued, 'head_sha': '2' * 40}]})
@@ -442,6 +435,9 @@ class FixtureCleanupTests(unittest.TestCase):
         self.fixture.name = 'luojia-tb05-fixture-reviewed-canary'
         self.fixture.local = Path('/opt/luojia/d04-review-20261115/.local-synthetic')
         self.fixture.container_id = None
+        self.fixture.network_id = None
+        self.fixture.network_name = self.fixture.name + '-network'
+        self.fixture.ownership_started = True
         self.identifier = 'a' * 64
         self.record = {'Id': self.identifier, 'Name': '/' + self.fixture.name,
             'Config': {'Labels': {'org.luojia.task': 'T-B05', 'org.luojia.fixture': self.fixture.name}},
@@ -456,6 +452,8 @@ class FixtureCleanupTests(unittest.TestCase):
     def command(self, argv, **kwargs):
         self.calls.append(argv)
         verb = argv[3]
+        if verb == 'network' and argv[4:6] == ['ls', '-q']:
+            return ''
         if verb == 'ps':
             return '' if self.removed else '\n'.join(self.ids)
         if verb == 'inspect':
@@ -474,24 +472,24 @@ class FixtureCleanupTests(unittest.TestCase):
 
     def test_partial_created_container_is_found_and_removed_by_exact_id(self):
         outcome = self.close()
-        self.assertEqual(outcome, {'container_removed': True, 'residue': False, 'partial_create_recovered': True})
+        self.assertEqual(outcome, {'container_removed': True, 'network_removed': False, 'residue': False, 'partial_create_recovered': True})
         self.assertEqual(self.fixture.container_id, self.identifier)
         name_filter = next(value for value in self.calls[0] if value.startswith('name='))[5:]
         self.assertIsNotNone(re.fullmatch(name_filter, '/' + self.fixture.name))
         self.assertIsNone(re.fullmatch(name_filter, '/' + self.fixture.name + '-foreign'))
-        self.assertEqual([argv[4:] for argv in self.calls if argv[3] == 'rm'], [['-f', self.identifier]])
+        self.assertEqual([argv[4:] for argv in self.calls if argv[3] == 'rm'], [['-f', '-v', self.identifier]])
 
     def test_known_running_fixture_requires_same_ownership_then_cleans(self):
         self.fixture.container_id = self.identifier
         self.record['State'] = {'Status': 'running', 'Running': True}
         outcome = self.close()
         self.assertTrue(outcome['container_removed'])
-        self.assertFalse(outcome['partial_create_recovered'])
-        self.assertEqual(self.calls[0][3:], ['inspect', self.identifier])
+        self.assertFalse(outcome.get('partial_create_recovered', False))
+        self.assertIn(['inspect', self.identifier], [argv[3:] for argv in self.calls])
 
     def test_no_partial_container_reports_no_removal(self):
         self.ids = []
-        self.assertEqual(self.close(), {'container_removed': False, 'residue': False, 'partial_create_recovered': False})
+        self.assertEqual(self.close(), {'container_removed': False, 'network_removed': False, 'residue': False})
         self.assert_no_remove()
 
     def test_unknown_or_duplicate_partial_identifiers_refused_without_removal(self):

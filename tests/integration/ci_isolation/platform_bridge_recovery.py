@@ -28,9 +28,6 @@ NETWORK = '2fcb00061ae7369c990722e66e9fddfa970e75e32bd0c18fb898b13c89d93d3f'
 NAME = 'docker0'
 VERSION = 'd04-platform-bridge-recovery-v1'
 SOURCE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
-# This exact reviewed predecessor created the live restored bridge before the
-# address-family/idle multicast observation fix. New apply never accepts it.
-RESTORED_PREDECESSOR = '2e8df2519ea73d44c313c0afb9a556fbf86d484a37f6664a9895db86b8681510'
 
 
 def require(condition, message):
@@ -290,9 +287,9 @@ def creation_identity(snapshot, receipt):
     return {key: link[key] for key in ('ifindex', 'address', 'mtu', 'kind', 'operstate', 'flags')}
 
 
-def seal_creation(snapshot, receipt, *, accepted_source=SOURCE_SHA256):
+def seal_creation(snapshot, receipt):
     require(receipt.get('create_acknowledged') is True, 'successful plain bridge create acknowledgement required')
-    require(receipt.get('source_sha256') == accepted_source and validate_missing(receipt['before']) == receipt['target'],
+    require(receipt.get('source_sha256') == SOURCE_SHA256 and validate_missing(receipt['before']) == receipt['target'],
             'creation proof plan/source binding invalid')
     require(type(receipt.get('alias')) is str and re.fullmatch(r'luojia:d04:restore:[0-9a-f]{32}', receipt['alias'])
             and type(receipt.get('mac')) is str and re.fullmatch(r'02:(?:[0-9a-f]{2}:){4}[0-9a-f]{2}', receipt['mac']),
@@ -305,10 +302,10 @@ def seal_creation(snapshot, receipt, *, accepted_source=SOURCE_SHA256):
     return proof
 
 
-def partial_owned_link(snapshot, receipt, *, accepted_source=SOURCE_SHA256):
+def partial_owned_link(snapshot, receipt):
     """A creation proof is required even when alias/MAC assignment failed."""
     proof = receipt.get('creation')
-    require(type(proof) is dict and proof == seal_creation(proof['snapshot'], receipt, accepted_source=accepted_source),
+    require(type(proof) is dict and proof == seal_creation(proof['snapshot'], receipt),
             'trusted bridge creation proof missing or changed')
     initial = proof['identity']
     links = [link for link in snapshot['links'] if link.get('ifname') == NAME]
@@ -405,27 +402,13 @@ def apply(path, observe_fn=observe, run=command):
     return receipt
 
 
-def rollback_source(receipt):
-    source = receipt.get('source_sha256')
-    if source == SOURCE_SHA256:
-        return source
-    require(source == RESTORED_PREDECESSOR and receipt.get('stage') == 'restored'
-            and receipt.get('result') == 'PASS' and receipt.get('alias_verified') is True
-            and receipt.get('mac_verified') is True and type(receipt.get('link')) is dict,
-            'recovery source changed; only the pinned successfully restored predecessor may be rolled back')
-    return source
-
-
 def rollback(path, observe_fn=observe, run=command):
     private_path(path)
     receipt = json.loads(path.read_text())
     require(receipt['version'] == VERSION and receipt.get('creation'), 'owned bridge creation proof required')
-    source = rollback_source(receipt)
+    require(receipt.get('source_sha256') == SOURCE_SHA256, 'recovery source changed since plan')
     before = observe_fn()
-    if source == RESTORED_PREDECESSOR:
-        owned_link(before, receipt)  # A legacy restored object must still be complete.
-    partial_owned_link(before, receipt, accepted_source=source)
-    receipt['rollback_operator_source_sha256'] = SOURCE_SHA256
+    partial_owned_link(before, receipt)
     receipt['rollback_before'] = before
     receipt['stage'] = 'rolling_back'
     save(path, receipt)

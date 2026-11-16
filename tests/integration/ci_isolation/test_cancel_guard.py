@@ -77,23 +77,10 @@ class RuntimePrerequisiteTests(unittest.TestCase):
                                      network_diff=lambda a, b: [] if a == b else [{'change': 'synthetic'}])
         snapshot = {'version': 'b04-host-network-snapshot-v1',
             'platform': {name: {'id': 'synthetic-' + name, 'healthy': True} for name in ('gitea', 'postgres', 'caddy')},
-            'links': [{'ifname': 'docker0', 'ifindex': 10, 'address': '02:01:02:03:04:05', 'mtu': 1500,
-                       'flags': ['UP'], 'operstate': 'DOWN'}], 'addresses': [], 'routes': [], 'ipv6_routes': [],
-            'routing_rules': [], 'ipv6_routing_rules': [], 'networks': [{'Name': 'bridge', 'Driver': 'bridge', 'Id': 'c' * 64,
-                'Containers': {}, 'IPAM': {'Config': [{'Subnet': '172.17.0.0/16', 'Gateway': '172.17.0.1'}]}}], 'firewall': {}}
+            'links': [{'ifname': 'docker0'}], 'addresses': [], 'routes': [], 'ipv6_routes': [],
+            'routing_rules': [], 'ipv6_routing_rules': [], 'networks': [{'Name': 'bridge'}], 'firewall': {}}
         control = {'result': 'PASS', 'interface': 'docker0', 'connected': True, 'container_removed': True,
                    'residue': False, 'canary_listener_closed': True}
-        routes = [{'dev': 'docker0', 'dst': destination, 'protocol': 'kernel', 'prefsrc': '172.17.0.1', **fields}
-                  for destination, fields in [('172.17.0.0/16', {'scope': 'link', 'flags': ['linkdown']}),
-                    ('172.17.0.0', {'scope': 'link', 'type': 'broadcast', 'table': 'local', 'flags': ['linkdown']}),
-                    ('172.17.0.1', {'scope': 'host', 'type': 'local', 'table': 'local', 'flags': []}),
-                    ('172.17.255.255', {'scope': 'link', 'type': 'broadcast', 'table': 'local', 'flags': ['linkdown']})]]
-        idle = {'result': 'PASS', 'timeout_seconds': 5, 'elapsed_seconds': .1, 'network_id': 'c' * 64,
-            'expected_network': copy.deepcopy(snapshot['networks'][0]), 'expected_link': copy.deepcopy(snapshot['links'][0]),
-            'observations': [{'elapsed_seconds': .1, 'network': copy.deepcopy(snapshot['networks']),
-                'link': copy.deepcopy(snapshot['links']), 'ports': [], 'ipv4_routes': routes,
-                'ipv6_routes': [], 'ipv4_routes_all': copy.deepcopy(routes), 'ipv6_routes_all': [], 'idle': True}]}
-        control.update(idle_before=copy.deepcopy(idle), idle_after=copy.deepcopy(idle))
         self.receipt = {'ok': True, 'daemon_restarted': 'luojia-b04-docker.service', 'source_unchanged': True,
             'source_sha256': dict(self.sources), 'finished_at_utc': '2026-11-16T05:00:00Z',
             'platform_unchanged_and_healthy': True, 'remaining_owned_containers': 0,
@@ -120,11 +107,6 @@ class RuntimePrerequisiteTests(unittest.TestCase):
             'hidden_interface_loss': lambda r: r['host_network']['after']['links'].clear(),
             'missing_bridge_control': lambda r: r['host_network']['default_bridge_control']['after'].update(result='NOT_RUN'),
             'bridge_residue': lambda r: r['host_network']['default_bridge_control']['after'].update(residue=True),
-            'idle_missing': lambda r: r['host_network']['default_bridge_control']['after'].pop('idle_after'),
-            'idle_false': lambda r: r['host_network']['default_bridge_control']['after']['idle_after']['observations'][-1].update(idle=False),
-            'idle_timeout': lambda r: r['host_network']['default_bridge_control']['after']['idle_after'].update(elapsed_seconds=6),
-            'idle_negative_observation': lambda r: r['host_network']['default_bridge_control']['after']['idle_after']['observations'][0].update(elapsed_seconds=-.5),
-            'foreign_idle_port': lambda r: r['host_network']['default_bridge_control']['after']['idle_after']['observations'][-1]['ports'].append({'ifname': 'foreign'}),
             'unhealthy_platform': lambda r: r['host_network']['after']['platform']['gitea'].update(healthy=False),
         }
         original = copy.deepcopy(self.receipt)
@@ -151,7 +133,7 @@ class RuntimePrerequisiteTests(unittest.TestCase):
     def test_rejected_prerequisite_never_prepares_or_starts_fixture(self):
         fixture, guard = mock.Mock(), mock.Mock()
         with mock.patch.object(harness.os, 'geteuid', return_value=0), \
-                mock.patch.object(harness, 'HERE', Path('/opt/luojia/d04-review-20261116/tests/integration/ci_isolation')), \
+                mock.patch.object(harness, 'HERE', Path('/opt/luojia/d04-review-20261115/tests/integration/ci_isolation')), \
                 mock.patch.object(Path, 'mkdir'), mock.patch.object(Path, 'read_bytes', return_value=b'trusted synthetic bytes'), \
                 mock.patch.object(harness.b05, 'Fixture', return_value=fixture), \
                 mock.patch.object(harness.b05, 'prepare_sample') as prepare, \
@@ -178,33 +160,6 @@ class RuntimePrerequisiteTests(unittest.TestCase):
         self.assertIn(r'runtime/var-lib-luojia\x2db04.mount', manifest)
         for name in manifest:
             self.assertTrue((ROOT/'infra/runner'/name).is_file(), name)
-
-    def test_failed_idle_keeps_raw_observations_and_never_starts_fixture(self):
-        class SyntheticIdleFailed(RuntimeError):
-            def __init__(self):
-                super().__init__('synthetic idle timeout')
-                self.evidence = {'result': 'FAIL', 'observations': [
-                    {'idle': False, 'link': [{'flags': ['UP', 'LOWER_UP']}]}]}
-        error = SyntheticIdleFailed()
-        fixture = mock.Mock()
-        guard = SimpleNamespace(DefaultBridgeIdleFailed=SyntheticIdleFailed,
-            verify_default_bridge_control=mock.Mock(side_effect=error))
-        with mock.patch.object(harness.os, 'geteuid', return_value=0), \
-                mock.patch.object(harness, 'HERE', Path('/opt/luojia/d04-review-20261116/tests/integration/ci_isolation')), \
-                mock.patch.object(Path, 'mkdir'), mock.patch.object(Path, 'read_bytes', return_value=b'trusted synthetic bytes'), \
-                mock.patch.object(harness.b05, 'Fixture', return_value=fixture), \
-                mock.patch.object(harness.b05, 'prepare_sample') as prepare, \
-                mock.patch.object(harness, 'load_runtime_guard', return_value=guard), \
-                mock.patch.object(harness, 'validate_runtime_evidence', return_value={'sha256': 'a' * 64}), \
-                mock.patch.object(harness.demo, 'private_json') as output, \
-                self.assertRaises(SyntheticIdleFailed):
-            harness.suite(Path('/synthetic/report'), Path('/synthetic/runtime'))
-        result = output.call_args.args[1]
-        self.assertEqual(result['result'], 'FAIL')
-        self.assertEqual(result['failed_control_observation'], error.evidence)
-        prepare.assert_not_called()
-        fixture.start.assert_not_called()
-        fixture.close.assert_not_called()
 
 
 class NativePermissionObservationTests(unittest.TestCase):

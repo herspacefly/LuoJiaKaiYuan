@@ -1,0 +1,12 @@
+{
+  "launch": {
+    "version": "ta06-background-ci-launch-v1",
+    "pid": 2497577
+  },
+  "status": {
+    "version": "ta06-background-ci-status-v1",
+    "suite_exit_code": 0,
+    "after_exit_code": 0,
+    "finished_at_utc": "2026-11-15T14:31:00Z"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "source_files": {
+    "actions_demo.py": "4e00000c82bb2b86d72fd67f771d168a625f0e8565c2e466280da0fd35ed4b8c",
+    "actions_suite.py": "b2cff4e30c80f17b72c8e4ea03fc69025bf168cca3f6ebee1e159788d9299ec5",
+    "actions_policy.py": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
+    "actions_rpc.py": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
+    "actions_samples.py": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+    "Dockerfile.actions-sample": "f7aa83c28720bb25dc6b1a801ffeaa79ce63a72550f333f7d214fd97c733fac9",
+    "requirements-actions.lock": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95",
+    "lifecycle.py": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+    "isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+    "admission.py": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
+    "manage.py": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
+    "controller-dependency.lock.json": "08e8eefabd52355ea373a5116bfafe59feff0e2201d5f44756452a6fd9907044",
+    "actions_install.py": "1f9af88c02dfdf9a9df4cd11d89e07acf1d8d42d5dccc5cfbf810a2a06a04abc"
+  },
+  "collector_sha256": "cce636a25746ce724e0c6f3558605cf9327edbe389a865dba72b1e18eab2f878",
+  "platform": {
+    "gitea": {
+      "id": "488bdc011a784defcd6d66fc9c0c87bb73e5f2f902254e34ee3c087fd2a5f1f0",
+      "started_at": "2026-11-13T07:09:31.041969918Z",
+      "health": "healthy"
+    },
+    "postgres": {
+      "id": "a2c5b31477c8b6e4a123b022da6c99cb5e2d085a1afebc387b81c23fef80e6b0",
+      "started_at": "2026-11-13T07:09:30.728008169Z",
+      "health": "healthy"
+    },
+    "caddy": {
+      "id": "14eb79e42952d1068586d22ba62bfa662a25d7b8d5e598956750ca671cf0e63e",
+      "started_at": "2026-11-13T07:09:31.376057407Z",
+      "health": "healthy"
+    }
+  },
+  "private_containers": [],
+  "private_volumes": [],
+  "fixture_containers": [],
+  "units": [
+    "active",
+    "active",
+    "active"
+  ],
+  "b04_paused": false,
+  "private_run_directories": [
+    "/opt/luojia/b05-demo/.local/run-712d32b62b"
+  ]
+}

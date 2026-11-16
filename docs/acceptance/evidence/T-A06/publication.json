@@ -1,0 +1,17 @@
+{
+  "record_type": "PR creation receipt; later documentation commits may advance head",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/24",
+  "pr_number": 24,
+  "draft": true,
+  "merged": false,
+  "created_at_utc": "2026-11-15T04:31:51Z",
+  "base_branch": "ZhiXieYunShu(Zhang)",
+  "base_commit": "ef56f016d5b703853f68bc083c337d14c36f767b",
+  "head_branch": "codex/T-A06-herspacefly-controlled-demo",
+  "creation_head_commit": "d79d5ce16032409a31e491612a24ae3486d68bb5",
+  "creation_commits": 2,
+  "creation_changed_files": 42,
+  "origin_fetch_push_verified": "git@github.com:herspacefly/LuoJiaKaiYuan.git",
+  "authenticated_login": "herspacefly",
+  "acceptance": "NOT_PASSED; current CI/D02 failures retained"
+}

@@ -1,0 +1,151 @@
+{
+  "task_id": "T-C04",
+  "version": "c04-real-workers-v1",
+  "source_commit": "20b3c35e89464ac998edeee69301730b4216c667",
+  "source_sha256": {
+    "infra/runner/.dockerignore": "d8f7a003ae69bdda5bbbc5d5ba3e096270b1d7a48104271eaafca5a281991313",
+    "infra/runner/.gitignore": "253e5895d2d16b2a922969fa24c27ba1cb62f6311215e44454f2ed43a6771eaa",
+    "infra/runner/Dockerfile.actions-sample": "f7aa83c28720bb25dc6b1a801ffeaa79ce63a72550f333f7d214fd97c733fac9",
+    "infra/runner/Dockerfile.probe": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
+    "infra/runner/actions.md": "cd1a5bd9fa1e94806062f7dd2e494f71bba0da2e0f5125d7025eedffbaa7e59d",
+    "infra/runner/actions_demo.py": "4e00000c82bb2b86d72fd67f771d168a625f0e8565c2e466280da0fd35ed4b8c",
+    "infra/runner/actions_install.py": "1f9af88c02dfdf9a9df4cd11d89e07acf1d8d42d5dccc5cfbf810a2a06a04abc",
+    "infra/runner/actions_policy.py": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
+    "infra/runner/actions_rpc.py": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
+    "infra/runner/actions_samples.py": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+    "infra/runner/actions_suite.py": "b2cff4e30c80f17b72c8e4ea03fc69025bf168cca3f6ebee1e159788d9299ec5",
+    "infra/runner/admission-policy.json": "4e10d0b887ecffc8d8483cef5cdf9f54d2007085e7affec16b3a31ec190912fd",
+    "infra/runner/admission.py": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
+    "infra/runner/base-image.lock.json": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+    "infra/runner/controller-dependency.lock.json": "08e8eefabd52355ea373a5116bfafe59feff0e2201d5f44756452a6fd9907044",
+    "infra/runner/demo.py": "abfb6aff60a6ed9e6a4056220a11f676ee9c76cc76593517f3ecf65ec4613daf",
+    "infra/runner/deploy_platform.py": "ef2700977b3491c95274fc4a8e193c202844cd41167dd0b0f506f918657760ca",
+    "infra/runner/fixtures/failure.yaml": "21a99ed552bae2b38ff30893102039e455fcf89f02b5a40cafe4b14d46d1545d",
+    "infra/runner/fixtures/pull-request.yaml": "9b7237b91d19c839f38ba6bf680d87c70275c5bc09d927b9e1eb0bf78641fab4",
+    "infra/runner/fixtures/sleep.yaml": "fcfacb8523036e3c2a784a746834e8844989f0ea85ec24efe839d1e685a2655c",
+    "infra/runner/fixtures/success.yaml": "7437732721f94d42249966f3aea30c53a7144095d05b96e782edf21396a45f87",
+    "infra/runner/isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+    "infra/runner/lifecycle.py": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+    "infra/runner/manage.py": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
+    "infra/runner/node_preflight.py": "ec9062211721f74f296239514ad27d759c0a48eff6077d62dba5655cee2665c5",
+    "infra/runner/probe.py": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac",
+    "infra/runner/requirements-actions.lock": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95",
+    "infra/runner/restart_probe.py": "19c04c9d10800c78254504e99cd8e351ce6eeb9aafe82d11e494db88162b0c78",
+    "infra/runner/runtime/containerd.toml": "99f84970f9bb8fe7a63b423d3943d905daec7379a40994ce01b15b0234118778",
+    "infra/runner/runtime/daemon.json": "cf29a086af12b384b5ea2c7240f3307d18c889a1cb701612863ef6703afb681a",
+    "infra/runner/runtime/luojia-b04-containerd.service": "157044463835bb62ae8dd68a39605180bd7b8835f54098e7a7edb0ce7fb1a734",
+    "infra/runner/runtime/luojia-b04-docker.service": "963a137bc96825336468c838f7004541695edae0cfd7e1f3b1623fcce66f6e76",
+    "infra/runner/runtime/luojia-b04-recover.service": "a923abcd3a6fb1f205122196f2fc1859fef70a49faca7e6047ed08baf34cd19e",
+    "infra/runner/runtime/luojia-b04.slice": "e4cb6a60abe792ed5060b3fb655cfcec9a756611d2b2b3af5d7edfa971378dd5",
+    "infra/runner/runtime/var-lib-luojia\\x2db04.mount": "a0ef52681889e85e17a0f9f96fdfe96358ea22696bdbf4f568df0db216759aa6",
+    "infra/runner/setup_runtime.py": "28a2fa13649a75d8ba5d0fc33d4007d811608bd46b3451abedbab7af411d0e66",
+    "infra/runner/tests/test_actions_demo.py": "a825825f4ece46dbd55063b4e760ff59e7fb82730e696d51ff0233352a9dfbb1",
+    "infra/runner/tests/test_actions_policy.py": "c89c483428a4bff311b703bff52260224537a628f5a7ef32897df55d433ac843",
+    "infra/runner/tests/test_actions_rpc.py": "de115fb33efd2adbec04e4c5b74b23bc5d69b83939c311175dc9892ecfa0b463",
+    "infra/runner/tests/test_actions_samples.py": "6db37da0ba1809fa1e9e8de5ed0ca7255e36f4ef5fcbc8bd8d657f5f64ed4412",
+    "infra/runner/tests/test_admission.py": "ae41600898cab7c0a2ba8b7e7c1cf567da3bab23650743f967eb744952a24383",
+    "infra/runner/tests/test_lifecycle.py": "5ad1c7c63912a773f2133c8fcbe41262df87191eaf54b5008c59eb88a8df2096",
+    "infra/runner/tests/test_manage.py": "5433c0e3e7b7c9a64d9f3be6cc788402d81dc81f1b7be52ce9e83352c3587664",
+    "infra/runner/tests/test_restart_probe.py": "e185ed2f7e55187b6a28657457c9bc81ec1bbb368860e8086d8f6e87e96f4a95",
+    "infra/runner/tests/test_runtime.py": "b963f2452a45459f89b8ac744d9e8673a666eea1fbda292b96b57be789d30d16",
+    "infra/scanner/Dockerfile.secret": "98214d11877c807f3a59e55248c3c14d3c3df60a509dbcb2581deef0784e3e8c",
+    "infra/scanner/controller.py": "3b08463a31ef03bbf85a297804af5df80fa6cfc160a3683c3d7fa32d5e74a729",
+    "infra/scanner/demo.py": "a4f7479242edbf21c885b0af3d6f8cb75382b64852ce418c0bcc279a36ff13f6",
+    "infra/scanner/isolation-profile.json": "c89cb6ee94b1f37f7561b7bd7c46b09492f502d402fcc33f9f016bf2a5da3ea7",
+    "infra/scanner/prepare.py": "1aafb0c7ea4b6259c7e5f748a2912f85441c2dee67d69cb9c09f90f65d52820b",
+    "infra/scanner/tests/context_double.py": "e3ec5ec32de02f59ce05ac64aec1b22b9e6c9ae4c951851da182ebb4504a0f8c",
+    "infra/scanner/tests/test_controller.py": "6f72193f8d76558b56a7017a66e2fd8197a1b7eb6c6d2ed4e37d29b4fe4209a2",
+    "infra/scanner/tests/test_prepare.py": "75af4b58dc057e3e279cded07ce969cbab514721a83023fa7b1462fc93af1016",
+    "infra/scanner/tests/test_worker.py": "35dda5387a3b0ace632c763eb669c8677103730c17ab00a13eb49f57760079b9",
+    "infra/scanner/worker.py": "e12cc381ca4838d9f60ad3aba24910110fc0d6ced1add55c769ceb949ce4bd68",
+    "services/integration/c03/c03/__init__.py": "44ed173e9baeabdd568adc00432e54782e2bc7b1656130ffc69164cbfc2d1a25",
+    "services/integration/c03/c03/app.py": "a319f5fa462dc2b1a9a4e19ecabdb49479aaba22e95ef9823b093db901bd2343",
+    "services/integration/c04/c04/__init__.py": "d8f7a9e0015992e3c1b94f15bdb037d09b937c7cde1507cac1cd8dd0057b516e",
+    "services/integration/c04/c04/adapters.py": "b06c457b92f9ef9fdcc169a0203ea005084a8f715d1dd88e07d2f77cb16341a2",
+    "services/integration/c04/c04/app.py": "b7570166cca28f315758d9b43959f0c12dbb4110aeee8f88c2b3a266dbece8ee",
+    "services/integration/c04/c04/controller.py": "bd556835130e42bc298c35906747f5106e577336d0386491d2ece1a0973b18a7",
+    "services/integration/c04/c04/ledger.py": "c9ffe5b0ea195f748ac1e654046e8f29429368f782b9b9207891fcc86e2174c2",
+    "services/integration/c04/exercise.py": "6294cda5f5e11fb20a173059b33f1670fa966486d4b6de3bf555f7ae700d8fa3",
+    "services/integration/c04/requirements.in": "9bc3b79efc6d53c38ffa930981e2c83388fc3cdb9194843e031f37cd6c3f4988",
+    "services/integration/c04/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+    "services/integration/c04/serve.py": "b89ec6cdba4bd75ebf6ac0307e718cea9461ce8551d0f2abfbbbeb4228b0b5f0",
+    "services/integration/c04/tests/certificates.py": "ba47b2a491a5048c1eb1b4faba00f4b7f900ef12f3efbf656eebe3ea01a8d1d4",
+    "services/integration/c04/tests/test_controller.py": "b9628f8537bbb1a8f82ce1ae68f86a584d768552e02c15605eb337253525e023",
+    "services/integration/c04/tests/test_ledger.py": "f89e242f20f7cf0a75f5bf9e6995af4bb9b76ff81003ba12ab88a8eae8fb1ab9",
+    "services/integration/c04/tests/test_tls.py": "f88e02f0f17e2c71d36679628e48d0416cde3315c373f67dffb89b6454fee328",
+    "services/integration/c04/verify_real.py": "32f8bc5c95dfd3483f3131002c72c84a59e83e5e66f58ff58395564345a78da2",
+    "services/integration/c04/verify_workers.py": "7f7a011bcb2442b47c34c911525976b9f95b440c919f1dc7398e279b44a45a92",
+    "services/scanner/luojia_scanner/__init__.py": "c31975fadd844e6304f4b39dd37559b7a86e4d2a2fda3654f3bee4c23ef838b0",
+    "services/scanner/luojia_scanner/engine.py": "dee598cd4bedcbadb2eaba22c6e11e3cf42a7f0807488bb8c6618a5ede4be359",
+    "services/scanner/luojia_scanner/objects.py": "3f6bc4985bdda922469d1800e398c442e87459170893e6388cd2d969e178de37",
+    "services/scanner/luojia_scanner/profiles/GITLEAKS-LICENSE": "e3884b252b3bfc045e55be43a34d1e80da070bc6f804ac95bf4660e97d62ebc6",
+    "services/scanner/luojia_scanner/profiles/profile.lock.json": "2df8b347f5eede301cab518513e86637a7159626dbd5bf2e88cf0fa6eed55054",
+    "services/scanner/luojia_scanner/profiles/secret-v1.toml": "b49c5f3bb74bb02360c1d2d60e51fa7bac766cdf7d6107f2f1c59c1185b83645",
+    "services/scanner/luojia_scanner/protocol.schema.json": "c57252c0b8230ae15e881858425164412bc66da929ba72a963834d43453e2d19",
+    "services/scanner/luojia_scanner/report.py": "7c4a3d8e9bc83889b54266fc382e50a96e253d9b36a0350bd294729e69d2f87f",
+    "services/scanner/luojia_scanner/requirements.txt": "9bca3b151a4d76365686ae9b79e92fcd18616bd82c3cd214a01e30549f9caf98",
+    "services/scanner/luojia_scanner/service.py": "6533679ba1c1b103e9f38ae7a37685d3ef10cb91330a08ada17ffaa25f81efda"
+  },
+  "checked_at_utc": "2026-11-15T12:06:06.157259+00:00",
+  "result": "FAIL",
+  "cases": [
+    {
+      "case": "b05-deployed-actions_demo.py",
+      "result": "PASS"
+    },
+    {
+      "case": "b05-deployed-actions_samples.py",
+      "result": "PASS"
+    },
+    {
+      "case": "b05-deployed-actions_policy.py",
+      "result": "PASS"
+    },
+    {
+      "case": "b05-deployed-actions_rpc.py",
+      "result": "PASS"
+    },
+    {
+      "case": "b05-deployed-lifecycle.py",
+      "result": "PASS"
+    }
+  ],
+  "jobs": [],
+  "error": {
+    "type": "Refused",
+    "code": null,
+    "trace": [
+      {
+        "file": "verify_workers.py",
+        "line": 91,
+        "function": "run"
+      },
+      {
+        "file": "actions_suite.py",
+        "line": 130,
+        "function": "start"
+      },
+      {
+        "file": "verify_workers.py",
+        "line": 89,
+        "function": "prepare_fixture"
+      },
+      {
+        "file": "actions_demo.py",
+        "line": 65,
+        "function": "command"
+      },
+      {
+        "file": "actions_demo.py",
+        "line": 42,
+        "function": "require"
+      }
+    ]
+  },
+  "fixture_cleanup": {
+    "container_removed": false,
+    "residue": false
+  },
+  "original_containers_preserved": true,
+  "temporary_files_removed": true
+}

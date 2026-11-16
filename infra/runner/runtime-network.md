@@ -28,11 +28,13 @@
 
 ## D04 既有缺桥恢复与复验
 
+2026-11-16当前配置已部署，平台缺桥已恢复，默认桥正控、B04基础/专用组件重启和完整D04固定作业回归已通过；精确来源和实际报告见[D04证据](../../docs/acceptance/evidence/T-D04/README.md)。下列一次性恢复步骤是维护参考，不是正常开发的重复启动步骤。
+
 一次性工具 [platform_bridge_recovery.py](../../tests/integration/ci_isolation/platform_bridge_recovery.py) 只接受该服务器精确 platform daemon ID、builtin network ID、单一明确 IPv4 IPAM、MTU1500、IPv6关闭及零端点。它先要求新私有配置已经实际启动、独占桥归属和 daemon 运行参数匹配，再 plan/apply；未知同名接口或地址/路由冲突停止。plan/apply/rollback 共用控制器维护锁，源码摘要漂移拒绝。
 
 操作仅新增缺失的 `docker0`、其元数据规定的 `172.17.0.1/16` 地址和对应内核路由；不重启平台 daemon、不修改已有 Compose 网络、iptables、默认路由或数据库。固定本地管理 MAC 防止接入正控 veth 时桥 MAC 自动漂移；关闭该接口 IPv6自动地址生成，仅允许已知内核 local multicast route。变更前后快照和精确回滚保存在 root 私有 receipt。已有 endpoint/port 或未知地址/路由时拒绝删除；部分创建失败也须保留可审计归属。
 
-命令只在指定演示服务器、当前源码已核对时使用。receipt 必须是新的 root 私有路径，不能覆盖其他任务文件：
+命令只在指定演示服务器、当前源码已核对时使用；需要再次维护时，先从同一受审提交将一次性工具导出到下例路径，不覆盖历史工具或恢复回执。receipt 必须是新的 root 私有路径，不能覆盖其他任务文件：
 
 ```bash
 /home/herspacefly/luojia-venv/bin/python /opt/luojia/d04-review-20261115/tests/integration/ci_isolation/platform_bridge_recovery.py plan --receipt <新的私有receipt>

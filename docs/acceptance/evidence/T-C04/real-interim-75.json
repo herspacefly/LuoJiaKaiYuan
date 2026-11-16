@@ -1,0 +1,421 @@
+{
+  "task_id": "T-C04",
+  "result": "PASS",
+  "scope": "Real PostgreSQL/Gitea OAuth plus HTTPS task/event and mTLS worker channels; controller-generated fixed reports, no CI/scanner execution",
+  "source_commit": "e396e1d319440b8b6dc5b9ba5d56d7431ba8ef36",
+  "checked_at_utc": "2026-11-15T10:43:51.677954+00:00",
+  "python": "3.12.16",
+  "cases": [
+    {
+      "case": "bounded-service-caddy",
+      "result": "PASS"
+    },
+    {
+      "case": "bounded-service-gitea",
+      "result": "PASS"
+    },
+    {
+      "case": "bounded-service-postgres",
+      "result": "PASS"
+    },
+    {
+      "case": "no-preexisting-project",
+      "result": "PASS"
+    },
+    {
+      "case": "three-owned-services",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-caddy",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-gitea",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-postgres",
+      "result": "PASS"
+    },
+    {
+      "case": "owned-internal-database-address",
+      "result": "PASS"
+    },
+    {
+      "case": "gitea-version",
+      "result": "PASS"
+    },
+    {
+      "case": "postgres-migrate",
+      "result": "PASS"
+    },
+    {
+      "case": "postgres-migrate-idempotent",
+      "result": "PASS"
+    },
+    {
+      "case": "independent-least-privilege-db",
+      "result": "PASS"
+    },
+    {
+      "case": "integration-cannot-connect-gitea-db",
+      "result": "PASS"
+    },
+    {
+      "case": "real-https-health",
+      "result": "PASS"
+    },
+    {
+      "case": "real-https-readiness",
+      "result": "PASS"
+    },
+    {
+      "case": "login-start-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "native-user-login-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "native-grant-form-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "native-oauth-consent-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "real-code-exchange-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "callback-replay-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "session-identity-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "login-start-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "native-user-login-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "native-grant-form-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "native-oauth-consent-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "real-code-exchange-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "callback-replay-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "session-identity-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-mtls-no-cert-refused",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-real-submit",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-idempotency-same-task",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-same-key-other-body",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-outsider-task-hidden",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-postgres-concurrent-single-assignment",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-verified-worker-claim",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-bound-input-download",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-cross-job-result-denied",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-current-result-persisted",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-duplicate-result-idempotent",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-report-current-acl",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-report-never-gate-permit",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-report-cross-user-hidden",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-postgres-restart-persistence",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-old-task-revoked",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-history-report-revoked",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-signed-event-persisted",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-delivery-idempotent",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-signature-before-dedup",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-authoritative-ref-reconcile",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-worker-revocation",
+      "result": "PASS"
+    },
+    {
+      "case": "oauth-read-scope-cannot-write",
+      "result": "PASS"
+    },
+    {
+      "case": "reader-access",
+      "result": "PASS"
+    },
+    {
+      "case": "reader-no-write",
+      "result": "PASS"
+    },
+    {
+      "case": "cross-user-private-hidden",
+      "result": "PASS"
+    },
+    {
+      "case": "anonymous-rejected",
+      "result": "PASS"
+    },
+    {
+      "case": "forged-identity",
+      "result": "PASS"
+    },
+    {
+      "case": "same-session-acl-revocation",
+      "result": "PASS"
+    },
+    {
+      "case": "csrf-missing-denied",
+      "result": "PASS"
+    },
+    {
+      "case": "csrf-cross-origin-denied",
+      "result": "PASS"
+    },
+    {
+      "case": "logout",
+      "result": "PASS"
+    },
+    {
+      "case": "logged-out-rejected",
+      "result": "PASS"
+    },
+    {
+      "case": "same-oauth-grant-revoked",
+      "result": "PASS"
+    },
+    {
+      "case": "login-start-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "native-user-login-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "native-grant-form-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "native-oauth-consent-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "real-code-exchange-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "callback-replay-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "session-identity-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "gitea-offline-fails-closed",
+      "result": "PASS"
+    },
+    {
+      "case": "gitea-offline-readiness",
+      "result": "PASS"
+    },
+    {
+      "case": "gitea-offline-logout",
+      "result": "PASS"
+    },
+    {
+      "case": "gitea-offline-logged-out",
+      "result": "PASS"
+    }
+  ],
+  "images": {
+    "gitea": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+    "postgres": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+    "caddy": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424"
+  },
+  "project": "luojia-c02-3b2cbb0c8759",
+  "source_sha256": {
+    "services/integration/c03/c03/__init__.py": "44ed173e9baeabdd568adc00432e54782e2bc7b1656130ffc69164cbfc2d1a25",
+    "services/integration/c03/c03/app.py": "a319f5fa462dc2b1a9a4e19ecabdb49479aaba22e95ef9823b093db901bd2343",
+    "services/integration/c04/c04/__init__.py": "d8f7a9e0015992e3c1b94f15bdb037d09b937c7cde1507cac1cd8dd0057b516e",
+    "services/integration/c04/c04/adapters.py": "0e70265f7923fa2cb637472ee8beb5880750bd20040a94adaaa279c9dda4c2d1",
+    "services/integration/c04/c04/app.py": "b7570166cca28f315758d9b43959f0c12dbb4110aeee8f88c2b3a266dbece8ee",
+    "services/integration/c04/c04/ledger.py": "5d3c0ccf850241912e9604c0fbe79b195b8878e90f8e60759d8dda2997e76247",
+    "services/integration/c04/exercise.py": "d455bbacec18d97741edef7124280edb69451331ab81900173a73d8e17ec394f",
+    "services/integration/c04/requirements.in": "9bc3b79efc6d53c38ffa930981e2c83388fc3cdb9194843e031f37cd6c3f4988",
+    "services/integration/c04/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+    "services/integration/c04/serve.py": "b89ec6cdba4bd75ebf6ac0307e718cea9461ce8551d0f2abfbbbeb4228b0b5f0",
+    "services/integration/c04/tests/certificates.py": "9c1b6830beefc66e9efc9f238f067c880f4f9dd54112a4afd26be082d65e1183",
+    "services/integration/c04/tests/test_ledger.py": "e4cc5d7df5770ea10ff9bdb2207f93a4086b4968a079f481d220ef345864b02c",
+    "services/integration/c04/tests/test_tls.py": "f88e02f0f17e2c71d36679628e48d0416cde3315c373f67dffb89b6454fee328",
+    "services/integration/c04/verify_real.py": "32f8bc5c95dfd3483f3131002c72c84a59e83e5e66f58ff58395564345a78da2"
+  },
+  "profile_sha256": "2ebc3a63df1cf4566ceed52c4d775823399d279e97b243c848ef3f336bc3aa26",
+  "gitea_config_sha256": "bed4f2bf091ae87d17957ea38fe354f330d30e9491a0180523d165416e5a700a",
+  "runtime": [
+    {
+      "image": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 268435456,
+      "pids": 64
+    },
+    {
+      "image": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 2147483648,
+      "pids": 256
+    },
+    {
+      "image": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 1073741824,
+      "pids": 128
+    }
+  ],
+  "gitea_shapes": {
+    "commit_keys": [
+      "author",
+      "commit",
+      "committer",
+      "created",
+      "files",
+      "html_url",
+      "parents",
+      "sha",
+      "stats",
+      "url"
+    ],
+    "tree_type": "NoneType",
+    "tree_keys": [],
+    "owner_keys": [
+      "active",
+      "avatar_url",
+      "created",
+      "description",
+      "email",
+      "followers_count",
+      "following_count",
+      "full_name",
+      "html_url",
+      "id",
+      "is_admin",
+      "language",
+      "last_login",
+      "location",
+      "login",
+      "login_name",
+      "prohibit_login",
+      "restricted",
+      "source_id",
+      "starred_repos_count",
+      "type",
+      "username",
+      "visibility",
+      "website"
+    ]
+  },
+  "c04": {
+    "result": "PASS",
+    "task_id": "task-a682fe12e7b7d17b0bd97a74d75cacd6",
+    "report_id": "report-0403664c16ca27f01937a4a9a90c03ca",
+    "event_id": "event-2bf93bc3d1f00e51f1ae2a62963d13e2",
+    "scanner_execution": "NOT_RUN_FIXED_PROTOCOL_REPORT",
+    "ci_execution": "NOT_RUN_FIXED_PROTOCOL_RECEIPT",
+    "native_webhook_autodelivery": "NOT_RUN_CONTROLLER_GENERATED_SIGNED_PUSH",
+    "coverage": "partial",
+    "verdict": "unknown"
+  },
+  "cleanup": "PASS",
+  "original_containers_preserved": true
+}

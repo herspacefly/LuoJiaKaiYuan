@@ -46,12 +46,6 @@ class HostNetworkChanged(RuntimeError):
         self.evidence = {'before': before, 'after': after, 'differences': differences, 'unchanged': False}
 
 
-class DefaultBridgeIdleFailed(RuntimeError):
-    def __init__(self, reason, evidence):
-        super().__init__(reason)
-        self.evidence = {**evidence, 'result': 'FAIL', 'reason': reason}
-
-
 def _ip_snapshot(raw, addresses=False):
     value = json.loads(raw)
     if type(value) is not list or any(type(row) is not dict for row in value):
@@ -142,7 +136,6 @@ def collect_network_snapshot(run=None, which=None, platform_snapshot=None):
                               'iptables export wall-clock comments', 'nft counter packets/bytes']}
 
 
-# Preserve the existing same-task server observer API (source 166ce7ca).
 def collect_settled_network_snapshot(*, collect=None, clock=None, sleeper=None,
                                      timeout=5, interval=.1, stable_for=.5):
     """Wait for identical complete snapshots; never discard a changed field.
@@ -197,109 +190,7 @@ def network_diff(before, after, path=''):
     return differences
 
 
-def wait_default_bridge_idle(network, link, *, run=None, clock=None, sleeper=None, timeout=5, interval=.1):
-    """Wait read-only for carrier/linkdown flags after an exact control is gone.
-
-    No interface, address, route or firewall rule is changed or filtered from
-    later snapshots. A foreign endpoint/port or identity/configuration change
-    is an immediate failure; only the observed carrier convergence is pending.
-    """
-    run = demo.run if run is None else run
-    clock = time.monotonic if clock is None else clock
-    sleeper = time.sleep if sleeper is None else sleeper
-    if not 0 < timeout <= 5 or not 0 < interval <= .5:
-        raise ValueError('default bridge settle wait must be bounded to five seconds')
-    started, observations = clock(), []
-    deadline = started + timeout
-    evidence = {'timeout_seconds': timeout, 'network_id': network.get('Id'), 'expected_network': network,
-                'expected_link': link, 'observations': observations}
-    interface = link['ifname']
-    identity = {key: link.get(key) for key in ('ifindex', 'ifname', 'address', 'mtu', 'ifalias', 'master')}
-    config = network.get('IPAM', {}).get('Config')
-    if (type(network.get('Id')) is not str or re.fullmatch('[0-9a-f]{64}', network['Id']) is None
-            or type(link.get('ifindex')) is not int or link['ifindex'] <= 0
-            or type(link.get('address')) is not str or re.fullmatch(r'(?:[0-9a-f]{2}:){5}[0-9a-f]{2}', link['address']) is None
-            or type(link.get('mtu')) is not int or link['mtu'] <= 0
-            or network.get('Containers') != {} or type(config) is not list or len(config) != 1
-            or set(config[0]) != {'Subnet', 'Gateway'}):
-        raise DefaultBridgeIdleFailed('default bridge endpoints/IPAM precondition failed', evidence)
-    subnet, gateway = ipaddress.ip_network(config[0]['Subnet']), ipaddress.ip_address(config[0]['Gateway'])
-    if subnet.version != 4 or gateway not in subnet:
-        raise DefaultBridgeIdleFailed('default bridge IPv4 subnet invalid', evidence)
-    expected_routes = {str(subnet): ('unicast', 'main', 'link'),
-        str(subnet.network_address): ('broadcast', 'local', 'link'),
-        str(gateway): ('local', 'local', 'host'), str(subnet.broadcast_address): ('broadcast', 'local', 'link')}
-    def read(argv):
-        remaining = deadline - clock()
-        if remaining <= 0:
-            raise DefaultBridgeIdleFailed('default bridge idle wait timed out', evidence)
-        try:
-            return json.loads(run(argv, timeout=min(1, remaining)))
-        except Exception as error:
-            evidence['elapsed_seconds'] = round(clock() - started, 3)
-            raise DefaultBridgeIdleFailed('default bridge idle observation failed: ' + type(error).__name__, evidence) from error
-    while True:
-        current_network = read(['docker', '--host', 'unix:///var/run/docker.sock', 'network', 'inspect', 'bridge'])
-        current_link = read(['ip', '-j', 'link', 'show', 'dev', interface])
-        ports = read(['ip', '-j', 'link', 'show', 'master', interface])
-        raw_routes4 = read(['ip', '-j', '-4', 'route', 'show', 'table', 'all'])
-        raw_routes6 = read(['ip', '-j', '-6', 'route', 'show', 'table', 'all'])
-        item = {'elapsed_seconds': round(clock() - started, 3), 'network': current_network,
-                'link': current_link, 'ports': ports,
-                'ipv4_routes_all': raw_routes4, 'ipv6_routes_all': raw_routes6}
-        observations.append(item)
-        for route in raw_routes4 + raw_routes6:
-            if (any(hop.get('dev') == interface or hop.get('oif') == identity['ifindex']
-                    for hop in route.get('multipath', []))
-                    or (route.get('dev') != interface and route.get('oif') == identity['ifindex'])):
-                raise DefaultBridgeIdleFailed('default bridge hidden route reference refused', evidence)
-        routes4 = [r for r in raw_routes4 if r.get('dev') == interface]
-        routes6 = [r for r in raw_routes6 if r.get('dev') == interface]
-        item.update(ipv4_routes=routes4, ipv6_routes=routes6)
-        if current_network != [network] or len(current_link) != 1 or ports:
-            raise DefaultBridgeIdleFailed('default bridge foreign endpoint/port or metadata drift', evidence)
-        actual = current_link[0]
-        if ({key: actual.get(key) for key in identity} != identity or 'UP' not in actual.get('flags', [])):
-            raise DefaultBridgeIdleFailed('default bridge interface identity/admin state drift', evidence)
-        ready = 'LOWER_UP' not in actual.get('flags', []) and actual.get('operstate') == 'DOWN'
-        destinations = []
-        for route in routes4:
-            expected = expected_routes.get(route.get('dst'))
-            if expected is None:
-                raise DefaultBridgeIdleFailed('default bridge unknown IPv4 route', evidence)
-            kind, table, scope = expected
-            if (route.get('type', 'unicast') != kind or route.get('table', 'main') != table
-                    or route.get('scope') != scope or route.get('protocol') != 'kernel'
-                    or route.get('prefsrc') != str(gateway) or route.get('flags') not in ([], ['linkdown'])
-                    or not set(route) <= {'type', 'dst', 'dev', 'table', 'protocol', 'scope', 'prefsrc', 'flags'}):
-                raise DefaultBridgeIdleFailed('default bridge IPv4 route configuration drift', evidence)
-            if scope == 'link':
-                ready = ready and route['flags'] == ['linkdown']
-            elif route['flags'] != []:
-                raise DefaultBridgeIdleFailed('default bridge local host route flag drift', evidence)
-            destinations.append(route['dst'])
-        if len(destinations) != 4 or set(destinations) != set(expected_routes):
-            raise DefaultBridgeIdleFailed('default bridge IPv4 route coverage drift', evidence)
-        if len(routes6) > 1:
-            raise DefaultBridgeIdleFailed('default bridge IPv6 route coverage drift', evidence)
-        for route in routes6:
-            if (route.get('type') != 'multicast' or route.get('dst') != 'ff00::/8'
-                    or route.get('table') != 'local' or route.get('protocol') != 'kernel'
-                    or route.get('metric') != 256 or route.get('pref') != 'medium'
-                    or route.get('flags') not in ([], ['linkdown']) or not set(route) <= {
-                        'type', 'dst', 'dev', 'table', 'protocol', 'metric', 'flags', 'pref'}):
-                raise DefaultBridgeIdleFailed('default bridge unknown IPv6 route', evidence)
-            ready = ready and route['flags'] == ['linkdown']
-        item['idle'] = ready
-        if ready and clock() <= deadline:
-            return {**evidence, 'result': 'PASS', 'elapsed_seconds': round(clock() - started, 3)}
-        remaining = deadline - clock()
-        if remaining <= 0:
-            raise DefaultBridgeIdleFailed('default bridge idle wait timed out', evidence)
-        sleeper(min(interval, remaining))
-
-
-def verify_default_bridge_control(run=None, canary=None, *, clock=None, sleeper=None):
+def verify_default_bridge_control(run=None, canary=None):
     """Create one exact-owned harmless container on the platform default bridge.
 
     The pinned existing Python base image only sends one byte to a temporary
@@ -318,7 +209,6 @@ def verify_default_bridge_control(run=None, canary=None, *, clock=None, sleeper=
     links = json.loads(run(['ip', '-j', 'link', 'show', 'dev', interface], timeout=5))
     if len(links) != 1 or links[0].get('ifname') != interface:
         raise RuntimeError('platform default bridge interface missing')
-    idle_before = wait_default_bridge_idle(bridge[0], links[0], run=run, clock=clock, sleeper=sleeper)
     base = demo.manage.base_image_ref(demo.manage.load_json(demo.manage.LOCK_PATH))
     image = run(docker + ['image', 'inspect', '--format', '{{.Id}}', base], timeout=5).strip()
     if not re.fullmatch('sha256:[0-9a-f]{64}', image):
@@ -358,10 +248,8 @@ def verify_default_bridge_control(run=None, canary=None, *, clock=None, sleeper=
             run(docker + ['rm', '-f', identifier], timeout=5)
         if run(docker + ['ps', '-aq', '--no-trunc', '--filter', 'name=^/' + name + '$'], timeout=5).strip():
             raise RuntimeError('default bridge control container residue')
-        idle_after = wait_default_bridge_idle(bridge[0], links[0], run=run, clock=clock, sleeper=sleeper)
     return {'result': 'PASS', 'interface': interface, 'image': image, 'container_id': created,
-            'connected': True, 'canary_listener_closed': True, 'container_removed': True, 'residue': False,
-            'idle_before': idle_before, 'idle_after': idle_after}
+            'connected': True, 'canary_listener_closed': True, 'container_removed': True, 'residue': False}
 
 
 def wait_for_automatic_recovery(run=None, clock=None, sleeper=None, timeout=20, interval=.2):
@@ -412,7 +300,7 @@ def exercise():
     admitted, policy = demo.current_admission()
     source_before = deployed_source_sha256()
     bridge_before = verify_default_bridge_control()
-    network_before = collect_network_snapshot()
+    network_before = collect_settled_network_snapshot()
     _, before = demo.platform_snapshot()
     controller = lifecycle.Controller(demo.ROOT / 'controller.json', demo.STATE)
     controller.startup_recover()
@@ -463,11 +351,11 @@ def exercise():
         _, after = demo.platform_snapshot()
         if before != after:
             raise RuntimeError('platform identity/health changed during execution component restart')
-        network_after = collect_network_snapshot()
+        bridge_after = verify_default_bridge_control()
+        network_after = collect_settled_network_snapshot()
         differences = network_diff(network_before, network_after)
         if differences:
             raise HostNetworkChanged(network_before, network_after, differences)
-        bridge_after = verify_default_bridge_control()
         if source_before != deployed_source_sha256():
             raise RuntimeError('runtime source/config changed during restart verification')
         return {'version': 'b04-controlled-component-restart-v1', 'ok': True,
@@ -503,9 +391,6 @@ def main():
     except HostNetworkChanged as error:
         result = {'version': 'b04-controlled-component-restart-v1', 'ok': False,
                   'error': 'host_network_changed', 'host_network': error.evidence}
-    except DefaultBridgeIdleFailed as error:
-        result = {'version': 'b04-controlled-component-restart-v1', 'ok': False,
-                  'error': 'default_bridge_idle_failed', 'default_bridge_idle': error.evidence}
     args.report.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
     print(json.dumps({'ok': result['ok']}))
     return 0 if result['ok'] else 1

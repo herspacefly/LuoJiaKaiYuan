@@ -10,11 +10,9 @@ import ast
 import base64
 import hashlib
 import importlib.util
-import ipaddress
 import json
 import os
 from pathlib import Path
-import re
 import secrets
 import signal
 import subprocess
@@ -28,7 +26,7 @@ import urllib.error
 import urllib.request
 
 HERE = Path(__file__).resolve().parent
-DEPLOY = Path('/opt/luojia/d04-review-20261116/b05')
+DEPLOY = Path('/opt/luojia/d04-review-20261115/b05')
 sys.path.insert(0, str(DEPLOY / 'infra/runner'))
 import actions_suite as b05
 import actions_demo as demo
@@ -77,78 +75,6 @@ def validate_host_network(receipt, guard):
             and control.get('canary_listener_closed') is True
             and any(link.get('ifname') == control.get('interface') for link in receipt[phase]['links']),
             'runtime platform default bridge positive control incomplete')
-        for idle_phase in ('idle_before', 'idle_after'):
-            validate_idle_receipt(control.get(idle_phase), control['interface'], receipt[phase])
-
-
-def validate_idle_receipt(idle, interface, snapshot):
-    """Check recorded carrier convergence; never rewrite flags or query a host."""
-    demo.require(type(idle) is dict, 'default bridge idle proof missing')
-    demo.require(idle.get('result') == 'PASS' and idle.get('timeout_seconds') == 5
-        and type(idle.get('elapsed_seconds')) in (int, float) and 0 <= idle['elapsed_seconds'] <= 5,
-        'default bridge idle proof failed or exceeded its budget')
-    expected, link = idle['expected_network'], idle['expected_link']
-    demo.require(expected in snapshot['networks'] and expected.get('Containers') == {}
-        and expected.get('Id') == idle['network_id'] and expected.get('Name') == 'bridge'
-        and expected.get('Driver') == 'bridge' and type(idle['network_id']) is str
-        and re.fullmatch('[0-9a-f]{64}', idle['network_id']) is not None
-        and link.get('ifname') == interface, 'default bridge idle provenance missing')
-    identity_fields = ('ifindex', 'ifname', 'address', 'mtu', 'ifalias', 'master')
-    identity = {key: link.get(key) for key in identity_fields}
-    demo.require(type(identity['ifindex']) is int and identity['ifindex'] > 0
-        and type(identity['mtu']) is int and identity['mtu'] > 0 and identity['master'] is None
-        and type(identity['address']) is str and re.fullmatch(r'(?:[0-9a-f]{2}:){5}[0-9a-f]{2}', identity['address']) is not None,
-        'default bridge idle identity incomplete')
-    demo.require(any({key: row.get(key) for key in identity_fields} == identity for row in snapshot['links']),
-                 'default bridge idle interface differs from host snapshot')
-    config = expected['IPAM']['Config']
-    demo.require(len(config) == 1, 'default bridge idle IPAM missing')
-    subnet, gateway = ipaddress.ip_network(config[0]['Subnet']), ipaddress.ip_address(config[0]['Gateway'])
-    demo.require(subnet.version == 4 and gateway in subnet, 'default bridge idle IPAM invalid')
-    destinations = {str(subnet): ('unicast', 'main', 'link'), str(subnet.network_address): ('broadcast', 'local', 'link'),
-        str(gateway): ('local', 'local', 'host'), str(subnet.broadcast_address): ('broadcast', 'local', 'link')}
-    observations = idle['observations']
-    demo.require(type(observations) is list and observations and observations[-1].get('idle') is True,
-                 'default bridge idle observation missing')
-    previous = 0
-    for item in observations:
-        elapsed = item['elapsed_seconds']
-        demo.require(type(elapsed) in (int, float) and previous <= elapsed <= idle['elapsed_seconds']
-            and item['network'] == [expected] and item['ports'] == [] and len(item['link']) == 1,
-            'default bridge idle timing, endpoint or port mismatch')
-        previous = elapsed
-        current = item['link'][0]
-        demo.require({key: current.get(key) for key in identity_fields} == identity and 'UP' in current['flags'],
-                     'default bridge idle identity drift')
-        ready = 'LOWER_UP' not in current['flags'] and current['operstate'] == 'DOWN'
-        routes4, routes6 = item['ipv4_routes'], item['ipv6_routes']
-        raw4, raw6 = item['ipv4_routes_all'], item['ipv6_routes_all']
-        demo.require(routes4 == [r for r in raw4 if r.get('dev') == interface]
-            and routes6 == [r for r in raw6 if r.get('dev') == interface], 'default bridge idle route extraction differs')
-        demo.require(not any(any(hop.get('dev') == interface or hop.get('oif') == identity['ifindex']
-            for hop in row.get('multipath', [])) or row.get('dev') != interface and row.get('oif') == identity['ifindex']
-            for row in raw4 + raw6), 'default bridge idle hidden route reference')
-        demo.require(len(routes4) == 4 and {r['dst'] for r in routes4} == set(destinations) and len(routes6) <= 1,
-                     'default bridge idle route coverage incomplete')
-        for route in routes4:
-            kind, table, scope = destinations[route['dst']]
-            demo.require(route.get('dev') == interface and route.get('type', 'unicast') == kind
-                and route.get('table', 'main') == table and route.get('scope') == scope
-                and route.get('protocol') == 'kernel' and route.get('prefsrc') == str(gateway)
-                and route.get('flags') in ([], ['linkdown']) and set(route) <= {
-                    'type', 'dst', 'dev', 'table', 'protocol', 'scope', 'prefsrc', 'flags'}, 'default bridge idle IPv4 drift')
-            if scope == 'link':
-                ready = ready and route['flags'] == ['linkdown']
-            else:
-                demo.require(route['flags'] == [], 'default bridge local route flags changed')
-        for route in routes6:
-            demo.require(route.get('dev') == interface and route.get('type') == 'multicast' and route.get('dst') == 'ff00::/8'
-                and route.get('table') == 'local' and route.get('protocol') == 'kernel' and route.get('metric') == 256
-                and route.get('pref') == 'medium' and route.get('flags') in ([], ['linkdown'])
-                and set(route) <= {'type', 'dst', 'dev', 'table', 'protocol', 'metric', 'flags', 'pref'},
-                'default bridge idle IPv6 drift')
-            ready = ready and route['flags'] == ['linkdown']
-        demo.require(item.get('idle') is ready, 'default bridge idle summary contradicts its raw observation')
 
 
 def validate_runtime_evidence(path, *, source_root=B04_ROOT, guard=None, now=None):
@@ -596,7 +522,7 @@ def runner_restart_case(fixture, config, lock, local, runner):
     return result
 
 def suite(report_path, runtime_evidence):
-    demo.require(os.geteuid() == 0 and HERE == Path('/opt/luojia/d04-review-20261116/tests/integration/ci_isolation'),
+    demo.require(os.geteuid() == 0 and HERE == Path('/opt/luojia/d04-review-20261115/tests/integration/ci_isolation'),
                  'designated reviewed D04 demo deployment required')
     root = HERE.parents[2]
     local = root / ('.local-run-' + secrets.token_hex(5))
@@ -606,7 +532,7 @@ def suite(report_path, runtime_evidence):
     network_before = None
     operations_ok = False
     fixture_started = False
-    fixture = b05.Fixture(local)
+    fixture = b05.Fixture(local, network_mode='bridge')
     result = {'version': VERSION, 'result': 'FAIL', 'cases': [], 'observations': OBSERVATIONS,
               'control_plane_token_probes': TOKEN_PROBES, 'faults': FAULTS,
               'known_runtime_network_defect': None, 'operation_failures': [],
@@ -617,7 +543,7 @@ def suite(report_path, runtime_evidence):
         result['runtime_evidence'] = validate_runtime_evidence(runtime_evidence, guard=guard)
         result['runtime_evidence_sha256'] = result['runtime_evidence']['sha256']
         bridge_before = guard.verify_default_bridge_control()
-        network_before = guard.collect_network_snapshot()
+        network_before = guard.collect_settled_network_snapshot()
         result['host_network'] = {'before': network_before, 'after': None, 'unchanged': False,
             'differences': None, 'default_bridge_control': {'before': bridge_before, 'after': None}}
         _, before = b04.platform_snapshot()
@@ -695,9 +621,6 @@ def suite(report_path, runtime_evidence):
         result['native_token_constraint'] = 'CONTROL_PLANE_ONLY; NEVER_INJECT_INTO_JOB'
     except Exception as exc:
         result['error'] = {'class': type(exc).__name__, 'reason': str(exc) if isinstance(exc, demo.Refused) else 'required check raised an exception'}
-        idle_error = getattr(guard, 'DefaultBridgeIdleFailed', None)
-        if isinstance(idle_error, type) and isinstance(exc, idle_error):
-            result['failed_control_observation'] = exc.evidence
         raise
     finally:
         demo.TaskGate, b05.ActionsSampleController = original_gate, original_controller
@@ -711,7 +634,7 @@ def suite(report_path, runtime_evidence):
             try:
                 # Snapshot only after the real default-bridge fixture is gone.
                 bridge_after = guard.verify_default_bridge_control()
-                network_after = guard.collect_network_snapshot()
+                network_after = guard.collect_settled_network_snapshot()
                 result['host_network']['after'] = network_after
                 differences = guard.network_diff(network_before, network_after)
                 result['host_network'].update(differences=differences, unchanged=not differences)
@@ -723,9 +646,6 @@ def suite(report_path, runtime_evidence):
                                                              and current_proof['result'] == 'PASS')
             except Exception as exc:
                 result['known_runtime_network_defect'] = True
-                idle_error = getattr(guard, 'DefaultBridgeIdleFailed', None)
-                if isinstance(idle_error, type) and isinstance(exc, idle_error):
-                    result['failed_control_observation'] = exc.evidence
                 result['cleanup_errors'].append({'stage': 'host_network', 'class': type(exc).__name__})
         if before is not None:
             try:

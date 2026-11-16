@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -161,6 +162,44 @@ class EvidenceTests(unittest.TestCase):
                 'used_for': ['develop'] if task in ('T-A05', 'T-C01') else ['integrate', 'accept']})
         with self.assertRaisesRegex(delivery.DeliveryError, 'source differs'):
             delivery.validate_handoff(handoff, self.root, self.report)
+
+
+class RuntimeDependencyTests(unittest.TestCase):
+    def isolated(self, body):
+        # -I -S removes user/site packages, including jsonschema. The ACL runtime
+        # must retain every coverage assertion with only the standard library.
+        script = ('import sys; sys.path.insert(0, ' + repr(str(Path(delivery.__file__).parent)) + ')\n'
+                  'import check_delivery as delivery\n' + body)
+        result = subprocess.run([sys.executable, '-I', '-S', '-c', script], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout.strip()
+
+    def test_runtime_import_and_complete_coverage_need_only_standard_library(self):
+        self.assertEqual(self.isolated('''
+assert 'jsonschema' not in sys.modules
+checks = [dict(id='cell-'+str(i), category='real_integration', result='PASS',
+               role=r, transport=t, visibility=v, operation=o)
+          for i, (r,t,v,o) in enumerate(sorted(delivery.REQUIRED_CELLS))]
+result = delivery.validate_coverage(checks)
+assert result['required_cells'] == 174 and result['core_cells'] == 80
+try:
+    delivery.validate_coverage(checks[:-1])
+except delivery.DeliveryError:
+    print('COMPLETE_PASS_MISSING_REFUSED')
+else:
+    raise AssertionError('missing coverage accepted')
+'''), 'COMPLETE_PASS_MISSING_REFUSED')
+
+    def test_actual_schema_check_still_requires_jsonschema(self):
+        self.assertEqual(self.isolated('''
+try:
+    delivery.validate_handoff({})
+except ModuleNotFoundError as error:
+    assert error.name == 'jsonschema'
+    print('JSONSCHEMA_REQUIRED')
+else:
+    raise AssertionError('schema validation silently skipped')
+'''), 'JSONSCHEMA_REQUIRED')
 
 
 if __name__ == '__main__':

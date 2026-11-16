@@ -1,43 +1,53 @@
 # T-D04：受限 CI 隔离回归
 
-仅验证单服务器、团队受审固定无害源码/精确提交/工作流；job 使用现有 B04 专用 Docker/containerd。不是生产、任意上传代码或完整 AC-ISO/AC-CI 通过。完整结果与未完成项见 [D04 证据](../../../docs/acceptance/evidence/T-D04/README.md)。
+只验证单服务器、团队受审固定无害源码/精确提交/工作流。job 使用 B04 专用 Docker/containerd，仍无 Token、网络、宿主挂载和 socket。任务结果见 [D04 证据](../../../docs/acceptance/evidence/T-D04/README.md)；本目录不提供任意上传代码执行入口。
 
 ## 本地可信检查
 
-复用 B05 的 `controller-dependency.lock.json` / `requirements-actions.lock`，没有新增依赖或修改 B 锁文件。CPython3.12/amd64 环境可不依赖 pip：
+从仓库根执行，CPython3.12/amd64 使用 B05 已锁定的 PyYAML6.0.3 wheel；`jsonschema` 使用项目已有文档检查环境：
 
 ```bash
 python3 tests/integration/ci_isolation/prepare_local.py
 PYTHONPATH=tests/integration/ci_isolation/.local/controller python3 -m unittest discover -s tests/integration/ci_isolation -p 'test_*.py' -v
+PYTHONPATH=tests/integration/ci_isolation/.local/controller python3 -m unittest discover -s infra/runner/tests -p 'test_*.py' -v
 python3 tests/integration/ci_isolation/check_delivery.py --report docs/acceptance/evidence/T-D04/static-report.json
 ```
 
-`jsonschema` 使用项目已有文档检查环境；本次系统已安装。`prepare_local.py` 只下载现有摘要锁定的 PyYAML6.0.3 wheel，验证大小、摘要与解包路径，不执行安装脚本，内容留在被忽略的 `.local/`。第一次 `venv` 因系统缺 ensurepip 失败，已采用此标准库路径，不改系统 Python。
+`prepare_local.py` 校验现有锁定 wheel 的大小、摘要与路径后解包到被忽略的 `.local/`，不执行安装脚本或改系统 Python。替身测试不访问 Docker/Gitea；回环 HTTP 测试只连接本次创建的本机测试端口。
 
-- `test_admission.py`：真实 protobuf 解码 → TaskGate → 回环 HTTP bridge；执行控制器明确替身。固定仓库、SHA、actor、fork/审批、高权触发器、浮动 action/image、cache/artifact/额外 secret、重放拒绝；原生 Token 不进入生命周期 binding。
-- `test_runner_fixes.py`：在临时副本应用 B 补丁，再验证取消、精确排队和失败关闭；不改 `infra/`，不执行 Docker。
-- `test_observation.py`：输入有界、IP字面量、凭据路径、宿主运行拒绝。
-- `test_evidence.py`：伪造绿灯、漏覆盖、摘要漂移和评审缺失等合成记录审计。
-- `check_delivery.py`：核对实测覆盖、当前运行字节与交接；真实缺项或 FAIL 不放行。人的独立决定缺失，始终 `acceptance_ready=false`。其 PASS 仅指材料完整性，不是又一次服务实测或评审身份认证。
+- `test_admission.py`：真实 protobuf 解码、TaskGate 和回环 bridge 的组合；固定仓库/SHA/actor/workflow，拒绝 fork、重放、高权触发器、浮动 action/image、cache/artifact 和额外 secret。
+- `test_runner_fixes.py`：隔离临时副本直接加载**当前最终 Runner 源码**，验证取消、排队、状态回收、部分创建和严格清理。历史 `runner-fixes.patch` 不参与现役测试。
+- `test_cancel_guard.py` / `test_observation.py`：当前重启证据准入、四类 IP/TCP、观察输入和宿主执行拒绝。
+- `test_platform_bridge_recovery.py`：维护对象的精确归属、冲突/漂移拒绝、部分失败和回滚；不操作宿主网络。
+- `test_evidence.py`：漏覆盖、伪造绿灯、旧摘要、错误取消/重启/清理回执及缺失验收依据均拒绝。
 
-## 真实检查与身份含义
+`check_delivery.py` 是材料完整性与字节绑定审计，不执行服务，也不认证评审者身份。独立人类批准与负责人专项委托结项分别记录，专项委托不能代替失败或缺失的技术证据。
 
-先读[服务器约定](../../../docs/governance/server-access.md)。在已核验资源余量、运行字节、平台身份和非作者技术复核后，运行既有 B04 `demo.py suite` / `restart_probe.py`，再运行 D04 的 `real_suite.py`。只在专用演示路径以可信控制面执行：
+## 服务器复验顺序
+
+先读[服务器约定](../../../docs/governance/server-access.md)，使用 Workbench。核对平台身份/健康、资源余量、源码与锁定工具、当前授权和零作业；不覆盖共享 B05 的其他任务改动。D04 现役私有源码导出在 `/opt/luojia/d04-review-20261115/b05`，报告写新的 root 私有目录。
+
+1. 运行 `collect_environment.py --report <before.json>`，记录两套 daemon/containerd、实际 cgroup、资源与逐文件摘要。
+2. 在 B04 现役目录运行 `demo.py suite --report <b04-suite.json>`。
+3. 运行 `restart_probe.py --report <b04-restart.json>`。它只重启专用执行组件；平台默认桥正控、完整网络快照和自动孤儿回收必须通过。
+4. 用该份新证据启动完整 D04 suite：
 
 ```bash
-/opt/luojia/d04-review-20261115/b05/.local/venv/bin/python /opt/luojia/d04-review-20261115/tests/integration/ci_isolation/real_suite.py --report /opt/luojia/d04-review-20261115/real-results.json
+/opt/luojia/d04-review-20261115/b05/.local/venv/bin/python /opt/luojia/d04-review-20261115/tests/integration/ci_isolation/real_suite.py --report <新的root私有目录>/real-results.json --runtime-evidence <同目录>/b04-restart.json
 ```
 
-源码需从当前已审提交导出本目录的 `job_probe.py`、`real_suite.py`、`collect_environment.py`；不能打包 `.local/`、成员凭据或其他任务。先核对服务器 B04/B05 与当前基线摘要和官方 Runner 二进制 SHA256，再运行。根目录受控 `collect_environment.py --report <新文件>` 只采集白名单源码摘要、运行时、资源与残留，不读取秘密。
+5. 采集 `<after.json>`，核对真实执行/清理、零残留、平台身份/网络保持、退出码及当前源码摘要，再导出脱敏 JSON 做材料审计。源码变化须按影响重测，不复用旧 PASS。
 
-`job_probe.py` 仅由受审控制器在现有 B05 固定 sleep job 中执行；UID65532，最多四个 IP/TCP 连接×0.15秒，不请求元数据 HTTP，只尝试打开/立即关闭实际注册配置路径，不读取凭据字节。采用内建 `_socket` 直接对 IP 连接，避免名称解析；使用 `-I -S`，不加载 site 或提交代码。结果以有界 Python 字面量返回，由控制面 `ast.literal_eval` 解析。额外固定 `/bin/sleep 20` 由控制器 `exec -d` 创建，用宿主 PID+启动 ticks 在移除后复查；这是容器额外进程/PID命名空间回收，不伪称 sample Python 父子关系。没有延长5秒作业预算。
+完整 suite 显式让临时 Gitea 使用平台默认 `bridge`；B05通用 fixture 默认仍使用任务专用桥，两条路径都有精确归属清理。默认桥缺失、重启前后网络变化或基础证明过期时，D04 必须失败，不能用临时自建网络绕过。
 
-Gitea 原生 task Token 留在可信控制面。实测自身 status/refs 可写，必须记录 `native_token_least_privilege=false`；job 的有效权限是“无 Token、无网络、无 socket/平台卷”。该结论不得用于将原生 Token 注入 job 的配置。API 正控防止把不存在的端点当权限拒绝。
+`job_probe.py` 仅在已有固定 sleep job 中执行：UID65532、四个 IP/TCP 连接各0.15秒、无 DNS/元数据HTTP，不读取凭据字节。受信控制器另创建固定 `sleep20`，以宿主 PID+启动 ticks 证明超时/取消后进程被回收；没有延长5秒作业预算。只运行控制器内嵌的固定探针，不运行提交代码。
 
-`native-cancel-only` 抑制旧 B05 测试中的手动 Event.set，保留真实 API 取消，以揭示控制面联动缺口；不删除反例。`runner-fixes.patch` 已按当前用户明确授权应用于两个B文件，并在D04私有源码副本复验；共享B05目录有并行改动，未覆盖。
+## 身份、故障与维护边界
 
-## 真实缺陷与清理
+原生 Gitea task Token 留在可信控制面。status/refs 若实测201，必须保持 `native_token_least_privilege=false`；job 的有效边界来自无 Token、断网、无平台卷/socket，不能推广到未来 Token 注入配置。
 
-本轮已发现专用 daemon 重启后平台默认 docker0 消失，现有平台容器健康不能证明新建容器功能正常。D04 用独立随机名、双标签的独立普通 bridge 测试网络（`internal:false`，仅可信 Gitea）仅承载可信临时 Gitea，job 继续 `network=none`；该绕行标 `known_runtime_network_defect=true`，总体保持 FAIL，不冒充修复。
+原生取消只由精确 run/SHA/event 的可信状态观察触发生命周期取消；`native-cancel-only` 排除旧测试辅助信号。Runner异常退出后，仅对已证明 clean/residue=false/deny 的同一绑定作有界原生状态回收，执行、清理和原生终态分别保留。
 
-清理限精确 fixture/container/network ID、名称、标签及 D04 私有挂载路径。partial create、清理失败均保留真实证据；未知归属不删。禁止 prune、平台重启/网络修复、共享 socket 或危险 payload。临时 root 私有目录含测试凭据/原始日志，不下载入库；只导出已审脱敏 JSON。服务器路径及原有平台/运行时必须保留，后续由授权任务处理缺陷与复验。
+平台缺桥恢复属于一次性明确授权维护，工具拒绝未知对象、地址冲突和非空端点；正常运行中不反复 apply/rollback。现役桥维护和升级约束见 [runtime-network.md](../../../infra/runner/runtime-network.md)。不要恢复 `bridge=none` 后重启，也不要 prune、重启平台或删除真实数据。
+
+临时实例、容器和网络按精确 ID/名称/标签/挂载清理。root 私有原始日志、SQLite 和测试凭据不入库；保留实际失败材料与必要回执。所有输出仅是本轮固定无害演示分项，不签发 `luojia/ci`，不代替 C08、扫描/AI 或生产安全验收。

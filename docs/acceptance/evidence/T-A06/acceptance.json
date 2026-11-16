@@ -1,0 +1,63 @@
+{
+  "version": "ta06-acceptance-v1",
+  "scope": "single-server fixed harmless demonstration",
+  "status": "PASS",
+  "checked_at_utc": "2026-11-15T14:45:21.842991Z",
+  "runtime_source_commit": "3525f3c3c0e264028f1a44db586fcd2b20fc628c",
+  "reports": {
+    "b03": {
+      "path": "docs/acceptance/evidence/T-A06/runs/core-local-20261115/b03.json",
+      "sha256": "f78b3c0849bcefdad92ac0d33b3bdbfffdf0abb607dd27ea27348afda8ec5af5",
+      "source_commit": "58f40fa71228beaed116fff6d4c1cb6f79a1a832"
+    },
+    "c02": {
+      "path": "docs/acceptance/evidence/T-A06/runs/core-local-20261115/c02.json",
+      "sha256": "288727b529aabdc0962bdfe94ac6954c1b6b41551ff555f01ad9ae3986657e22",
+      "source_commit": "58f40fa71228beaed116fff6d4c1cb6f79a1a832"
+    },
+    "d02": {
+      "path": "docs/acceptance/evidence/T-A06/runs/d02-root-final/d02.json",
+      "sha256": "557cef3a52c560f54d2239bc8b734085e18371d75d9d434cf5f2c87c3982ed00",
+      "source_commit": "602ac91892bdf2418a2b64b4ccefb20ad21e97c6"
+    },
+    "c03": {
+      "path": "docs/acceptance/evidence/T-A06/runs/core-server-20261115/c03.json",
+      "sha256": "5b1d7222bfcd4652294b59d25c70d3d3f9180ebff3617f6f2311a787f6db6df1",
+      "source_commit": "58f40fa71228beaed116fff6d4c1cb6f79a1a832"
+    },
+    "ci": {
+      "path": "docs/acceptance/evidence/T-A06/runs/ci-release-collected/ci-audit.json",
+      "sha256": "5b6d301dedaf4acefb0c3d9f9245173f3d6752250566d8a4687b335620476ca8",
+      "suite_path": "docs/acceptance/evidence/T-A06/runs/ci-release-collected/ci-suite.json",
+      "after_path": "docs/acceptance/evidence/T-A06/runs/ci-release-collected/ci-after.json",
+      "receipt_path": "docs/acceptance/evidence/T-A06/runs/ci-release-collected/ci-collection.json"
+    },
+    "environment": {
+      "path": "docs/acceptance/evidence/T-A06/environment-verified.json",
+      "sha256": "b252b746cda14d1d9ee859674e6b936cf274ffd0d00fb1351cd216487a49dee9"
+    },
+    "cleanup": {
+      "path": "docs/acceptance/evidence/T-A06/cleanup-verified.json",
+      "sha256": "151cb12b51da49768598402f8b1c8ecbf3722d823e55695a17a18df643a1384a"
+    },
+    "review": {
+      "path": "docs/acceptance/evidence/T-A06/review-final-source.json",
+      "sha256": "305a0a94f99f19cfcea5363b92039e868ec8df998474479c0377a7d1b38564c0"
+    }
+  },
+  "boundaries": {
+    "core_instances": "separate disposable fixtures, not one persistent instance end-to-end",
+    "ci_evidence_window": "preflight14:29:35 to execution end14:31:00Z; later foreign C04 preserved separately",
+    "scanners": {
+      "secret": "NOT_RUN",
+      "sast": "NOT_RUN",
+      "sca": "NOT_RUN",
+      "malicious_package": "NOT_RUN"
+    },
+    "ai": "NOT_RUN",
+    "trusted_luojia_ci": "NOT_ISSUED",
+    "full_trusted_merge": "NO_GO; C08 not completed",
+    "full_security_or_production_acceptance": false
+  },
+  "historical_failures": "Original FAIL bytes retained; final reports selected individually, not relabelled whole historical collections."
+}

@@ -1,0 +1,19 @@
+{
+  "source_commit": "a5235e09373e5df42b305f805f1271154e671ee3",
+  "files": {
+    "deployment.json": "8c48268087453c1906c02d50e1390b951b5f0d727d7a3128cf0e37427ca272d9",
+    "deployment-update.json": "2504417cb879d8cab0109a4d266d04a295350f55528c060cb957ab4350a444b3",
+    "environment-before.json": "5b25e9bef8a92c481be166f7eb84f7f0a650cbb777dc160712930f8bec4b9ea7",
+    "environment-after.json": "bd32224810fb6c01fa3762591e5f87f96949dbb22ac0582e41086dd1f2cc21e6",
+    "b04-suite.json": "c109c1f744130ef7967557a7cf2a48eafcee87dcee13602c9760b2e029ba5ade",
+    "b04-restart.json": "a3fd6ad0eefb7327757312e2a7315d2deb76d101096cb122cb99d9e130b8e320",
+    "real-results.json": "1d4e45deefd70bd0181c82b1dc08426118ad82b96789ea8cbed5b66177b6a55f",
+    "real-exit.json": "d8405ac2ce08dacd03279f0113e142d35557a607b150db1346d0fd89b18bcdcb",
+    "postflight.json": "3752893d2bd937d7a848c76333f4d8a5f0ddf0ee81de032daa872378c71507ad",
+    "runtime-repair-history.json": "8ad449276e50173582d66f268ffde7af3923417a2e81a8dc3cc9bb15782bbf0f",
+    "attempt1-real-results.json": "67798af2c2b2a2f941d2fcf6de0011c537e1dc46bf87f8bad1a777ace5374ae1",
+    "attempt1-real-exit.json": "ef8ca6ae2f8f54b1f09e0c6af10d90c10b991df17133f275e95be08d9e31e118",
+    "attempt2-real-exit.json": "fd530a66d03691d4c522b804c92f385d47652c290e63f594545bb645cce0e9c7"
+  },
+  "scope": "whitelisted sanitized JSON only; private logs, SQLite and credentials excluded"
+}
