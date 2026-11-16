@@ -2,7 +2,7 @@
 
 本轮交付单服务器、固定受审无害样例的核心与 CI 分项演示，沿用 [PR #24](https://github.com/herspacefly/LuoJiaKaiYuan/pull/24) 与分支 `codex/T-A06-herspacefly-controlled-demo`。最终入口是 [acceptance.json](acceptance.json)：它绑定本次真实报告、执行前环境、逐项目清理及非作者源码复核；独立证据复核见 [acceptance-review.json](acceptance-review.json)。本轮通过不代表完整 AC-CORE/AUTH/API/CI、安全门禁或生产验收通过。
 
-六项正式前置及依赖 PR/SHA 见 [dependencies.json](dependencies.json) 和 [dependency-notes.md](dependency-notes.md)。B05 仅为 CI 展示技术条件，不新增为 M2 正式前置。公共开工基线为 `ef56f016d5b703853f68bc083c337d14c36f767b`；B03/C02/C03 的实际源码为 `58f40fa71228beaed116fff6d4c1cb6f79a1a832`，D02 最终服务器源码为 `602ac91892bdf2418a2b64b4ccefb20ad21e97c6`，修复后的 CI 源码提交为 `3525f3c3c0e264028f1a44db586fcd2b20fc628c`。验收器核对这些提交之后的相关运行字节未改变。
+六项正式前置及依赖 PR/SHA 见 [dependencies.json](dependencies.json) 和 [dependency-notes.md](dependency-notes.md)。B05 仅为 CI 展示技术条件，不新增为 M2 正式前置。公共开工基线为 `ef56f016d5b703853f68bc083c337d14c36f767b`；B03/C02/C03 的实际源码为 `58f40fa71228beaed116fff6d4c1cb6f79a1a832`，D02 最终服务器源码为 `602ac91892bdf2418a2b64b4ccefb20ad21e97c6`，修复后的 CI 源码提交为 `3525f3c3c0e264028f1a44db586fcd2b20fc628c`。A06当轮验收器核对这些提交的相关运行字节；后续D04修订和现役复验以[D04证据](../T-D04/README.md)为准，不改写本页历史验收材料。
 
 ## 本次真实结果
 

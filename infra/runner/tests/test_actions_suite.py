@@ -20,21 +20,15 @@ HEAD = '1' * 40
 class QueueGateTests(unittest.TestCase):
     def fixture(self, rows):
         snapshots = iter(rows)
-        api = SimpleNamespace(call=lambda *args: {'workflow_runs': next(snapshots)})
+        api = SimpleNamespace(call=lambda *args, **kwargs: {'workflow_runs': next(snapshots)})
         return SimpleNamespace(api=api, base='/repos/fixed/reviewed')
-
-    def wait(self, callback, timeout=60):
-        self.assertEqual(timeout, 60)
-        for _ in range(4):
-            value = callback()
-            if value:
-                return value
-        raise suite.demo.Refused('bounded wait expired')
 
     def run_gate(self, rows, candidate=None):
         candidate = candidate if candidate is not None else {'head': HEAD}
-        with patch.object(suite, 'wait_for', self.wait):
-            return suite.wait_candidate_queued(self.fixture(rows), candidate, 'pull_request')
+        clock = [0.0]
+        def sleep(delay): clock[0] += delay
+        return suite.wait_candidate_queued(self.fixture(rows), candidate, 'pull_request', timeout=1,
+                                          clock=lambda: clock[0], sleeper=sleep)
 
     def row(self, **changes):
         return {'id': 8, 'head_sha': HEAD, 'event': 'pull_request', 'status': 'queued', 'conclusion': None, **changes}
@@ -238,8 +232,13 @@ class FixtureDocker:
             return self.network_id
         if command[0] == 'create':
             self.container = {'Id': self.container_id, 'Name': '/' + command[command.index('--name') + 1],
-                              'Config': {'Labels': self.labels(command)}}
-            self.network['Containers'][self.container_id] = {}
+                              'Config': {'Labels': self.labels(command)},
+                              'State': {'Status': 'created', 'Running': False},
+                              'Mounts': [{'Type': 'bind', 'Source': command[i + 1].split(':')[0],
+                                          'Destination': command[i + 1].split(':')[1]}
+                                         for i, value in enumerate(command) if value == '-v']}
+            if self.network is not None:
+                self.network['Containers'][self.container_id] = {}
             if self.create_timeout == 'container':
                 raise subprocess.TimeoutExpired('synthetic Docker container create', 60)
             return self.container_id
@@ -251,7 +250,8 @@ class FixtureDocker:
             if self.remove_failure:
                 raise suite.demo.Refused('synthetic Docker removal failed')
             self.container = None
-            self.network['Containers'].pop(self.container_id, None)
+            if self.network is not None:
+                self.network['Containers'].pop(self.container_id, None)
             return self.container_id
         if command[:2] == ['network', 'rm']:
             self.network = None
@@ -295,6 +295,20 @@ class FixtureLifecycleTests(unittest.TestCase):
     def failed_start(self):
         with self.assertRaises((suite.demo.Refused, subprocess.TimeoutExpired)):
             self.fixture.start()
+
+    def test_explicit_default_bridge_control_never_creates_or_removes_a_network(self):
+        self.fixture = suite.Fixture(self.fixture.local, network_mode='bridge')
+        self.failed_start()
+        create = next(command for command in self.docker.calls if command[0] == 'create')
+        self.assertEqual(create[create.index('--network') + 1], 'bridge')
+        self.assertTrue(self.fixture.close()['container_removed'])
+        self.assertFalse(any(command[:2] in (['network', 'create'], ['network', 'rm'])
+                             for command in self.docker.calls))
+
+    def test_unknown_fixture_network_mode_is_refused(self):
+        for mode in ('host', 'none', 'foreign-network'):
+            with self.subTest(mode=mode), self.assertRaises(suite.demo.Refused):
+                suite.Fixture(self.fixture.local, network_mode=mode)
 
     def test_start_failure_after_create_is_cleaned_with_its_dedicated_network(self):
         self.failed_start()

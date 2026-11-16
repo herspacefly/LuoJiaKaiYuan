@@ -1,0 +1,47 @@
+{
+  "kind": "historical_private_receipt_summary_not_a_new_installation",
+  "summarized_at_utc": "2026-11-16T03:58:28Z",
+  "receipts": {
+    "install-result.json": {
+      "sha256": "543f3f21ccd049791d9aca42266a44b3deb48b1ae1a9a87da96559f34db766f1",
+      "result": "PASS",
+      "source_commit": "b676d237248c8013660ad95b407225a0d7dd71c9",
+      "stage": null,
+      "phase": "private_runtime_installed",
+      "unexpected_network_differences": []
+    },
+    "platform-bridge.json": {
+      "sha256": "37a3375e4f61742d51af85d0c7945e8592abb3a2af0376991f37205d73cbba82",
+      "result": "PASS",
+      "source_commit": null,
+      "stage": "restored",
+      "phase": null,
+      "target": {
+        "cidr": "172.17.0.1/16",
+        "daemon_id": "3cfffb26-4dac-4ead-a194-f1f7d8f6297e",
+        "mtu": 1500,
+        "name": "docker0",
+        "network_id": "2fcb00061ae7369c990722e66e9fddfa970e75e32bd0c18fb898b13c89d93d3f",
+        "subnet": "172.17.0.0/16"
+      }
+    },
+    "default-bridge-control.json": {
+      "sha256": "b8e856ff1a32a8660b320660a5d87bc6fb000a5729c5d3abf8a8d5a0c00b5538",
+      "result": "FAIL",
+      "source_commit": null,
+      "stage": null,
+      "phase": null,
+      "control": {
+        "result": "PASS",
+        "interface": "docker0",
+        "image": "sha256:4076016aea5420e5c87eb52280edfc527ace1ce31dc1c9288b1cc4ef9a0e8905",
+        "container_id": "038061ece6c2b39a7f13e4eacc26fd3fc9eda65ad52d7c659e1b52283bdb7149",
+        "connected": true,
+        "canary_listener_closed": true,
+        "container_removed": true,
+        "residue": false
+      },
+      "error": "RuntimeError: unexpected restored IPv4 route"
+    }
+  }
+}

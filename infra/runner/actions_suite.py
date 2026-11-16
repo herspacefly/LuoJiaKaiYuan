@@ -51,14 +51,14 @@ class API:
         self.url, self.token = url, token
         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
-    def call(self, method, path, value=None, expected=(200, 201, 202, 204)):
+    def call(self, method, path, value=None, expected=(200, 201, 202, 204), *, timeout=15):
         headers = {'Content-Type': 'application/json'}
         if self.token:
             headers['Authorization'] = 'token ' + self.token
         request = urllib.request.Request(self.url + '/api/v1' + path, method=method, headers=headers,
                                          data=json.dumps(value).encode() if value is not None else None)
         try:
-            response = self.opener.open(request, timeout=15)
+            response = self.opener.open(request, timeout=timeout)
         except urllib.error.HTTPError as exc:
             response = exc
         with response:
@@ -67,8 +67,128 @@ class API:
             return json.loads(raw) if raw else None
 
 
+def wait_queued_run(fixture, candidate, event, *, timeout=60, clock=time.monotonic, sleeper=time.sleep):
+    """Wait within the existing queue budget for one exact, still-pending run."""
+    demo.require(type(timeout) in {int, float} and 0 < timeout <= 60, 'native queue wait budget invalid')
+    observation = {'head_sha': candidate['head'], 'event': event, 'polls': 0,
+                   'total_runs': 0, 'matching_count': 0, 'matching_runs': []}
+    statuses = {'queued', 'waiting', 'in_progress', 'completed', 'unknown', 'blocked'}
+    conclusions = {None, '', 'success', 'failure', 'cancelled', 'skipped', 'stale', 'timed_out'}
+    deadline = clock() + timeout
+    while clock() < deadline:
+        response = fixture.api.call('GET', fixture.base + '/actions/runs',
+                                    timeout=min(15, deadline - clock()))
+        demo.require(type(response) is dict and type(response.get('workflow_runs')) is list,
+                     'native run inventory missing')
+        runs = response['workflow_runs']
+        demo.require(all(type(run) is dict for run in runs), 'native run inventory invalid')
+        matching = [run for run in runs if run.get('head_sha') == candidate['head'] and run.get('event') == event]
+        observation.update(polls=observation['polls'] + 1, total_runs=len(runs),
+            matching_count=len(matching), matching_runs=[{
+                'id': r.get('id') if type(r.get('id')) is int else None,
+                'status': r.get('status') if type(r.get('status')) is str and r['status'] in statuses else 'unrecognized',
+                'conclusion': r.get('conclusion') if (r.get('conclusion') is None or
+                    type(r.get('conclusion')) is str and r['conclusion'] in conclusions) else 'unrecognized',
+            } for r in matching[:20]])
+        candidate['queue_observation'] = copy.deepcopy(observation)
+        if len(matching) > 1:
+            raise QueueRefused('ambiguous native candidate runs', observation)
+        if matching:
+            run = matching[0]
+            if not (type(run.get('id')) is int and run['id'] > 0
+                    and run.get('status') in {'queued', 'waiting'} and run.get('conclusion') in {None, ''}):
+                raise QueueRefused('native job not queued before runner start', observation)
+            return run
+        remaining = deadline - clock()
+        if remaining > 0:
+            sleeper(min(.3, remaining))
+    raise QueueRefused('exact native job did not queue within budget', observation)
+
+
+def read_native_run(fixture, binding):
+    """Only the trusted API client supplies state for the bound fixture/run."""
+    repository = binding['repository']
+    demo.require(repository['instance_url'] == fixture.url
+                 and repository['id'] == fixture.repo['id']
+                 and repository['full_name'] == fixture.repo['full_name']
+                 and type(binding['run_id']) is str
+                 and re.fullmatch(r'[1-9][0-9]*', binding['run_id']), 'native cancellation repository mismatch')
+    return fixture.api.call('GET', fixture.base + '/actions/runs/' + binding['run_id'], timeout=.5)
+
+
+def recover_interrupted_native_run(fixture, binding, report, runner_exit_code, *,
+                                   cancel_wait=2, force_wait=2, clock=time.monotonic, sleeper=time.sleep):
+    """Reconcile only a proved-clean, denied task after its Runner exits badly.
+
+    This control-plane operation never changes execution/cleanup evidence. A
+    finished native run is never cancelled; force-cancel is used only after a
+    bounded ordinary cancel failed to obtain acknowledgement from the old job.
+    """
+    demo.require(type(runner_exit_code) is int and runner_exit_code != 0,
+                 'native recovery requires abnormal Runner exit')
+    demo.require(type(binding) is dict and type(report) is dict, 'native recovery binding missing')
+    core = {key: binding[key] for key in actions_policy.BINDING_FIELDS if key in binding}
+    demo.require(actions_policy._valid_binding(core) and type(binding.get('task_id')) is int
+                 and binding['task_id'] > 0 and type(report.get('task_id')) is int
+                 and report['task_id'] == binding['task_id'] and report.get('run_id') == binding.get('run_id')
+                 and report.get('binding') == core and fixture.base == '/repos/' + core['repository']['full_name'],
+                 'native recovery task provenance mismatch')
+    cleanup = report.get('cleanup')
+    demo.require(type(cleanup) is dict and cleanup.get('status') == 'clean' and cleanup.get('residue') is False
+                 and report.get('policy_status') == 'deny', 'native recovery cleanup or denial unproven')
+    demo.require(all(type(value) in {int, float} and 0 < value <= 2 for value in (cancel_wait, force_wait)),
+                 'native recovery wait budget invalid')
+
+    def checked():
+        run = read_native_run(fixture, binding)
+        demo.require(type(run) is dict and type(run.get('id')) is int
+                     and str(run['id']) == binding['run_id'] and run.get('head_sha') == binding['head_sha']
+                     and run.get('event') == binding['event'], 'native recovery run identity mismatch')
+        demo.require(run.get('status') in {'queued', 'waiting', 'in_progress', 'completed'},
+                     'native recovery state unknown')
+        if run['status'] != 'completed':
+            demo.require(run.get('conclusion') in {None, ''}, 'native recovery state inconsistent')
+        return run
+
+    def summary(run):
+        return {key: run.get(key) for key in ('id', 'head_sha', 'event', 'status', 'conclusion')}
+
+    def wait_terminal(budget):
+        deadline = clock() + budget
+        while True:
+            run = checked()
+            remaining = deadline - clock()
+            if run['status'] == 'completed' or remaining <= 0:
+                return run
+            sleeper(min(.2, remaining))
+
+    run = checked()
+    receipt = {'version': 'tb05-interrupted-native-recovery-v1', 'run_id': binding['run_id'],
+               'head_sha': binding['head_sha'], 'event': binding['event'],
+               'runner_exit_code': runner_exit_code, 'before': summary(run), 'method': 'already_completed',
+               'cancel_wait_seconds': cancel_wait, 'force_wait_seconds': force_wait, 'api_timeout_seconds': .5}
+    if run['status'] != 'completed':
+        path = fixture.base + '/actions/runs/' + binding['run_id']
+        # A 409 can mean the run finished between GET and POST. Confirm by GET;
+        # it never authorizes selecting or changing a different native run.
+        fixture.api.call('POST', path + '/cancel', {}, expected=(200, 409), timeout=.5)
+        receipt['method'] = 'cancel'
+        run = wait_terminal(cancel_wait)
+        if run['status'] != 'completed':
+            fixture.api.call('POST', path + '/force-cancel', {}, expected=(200, 409), timeout=.5)
+            receipt['method'] = 'force-cancel'
+            run = wait_terminal(force_wait)
+        demo.require(run['status'] == 'completed', 'native recovery did not reach terminal state')
+    receipt['after'] = summary(run)
+    receipt['result'] = ('PASS' if run.get('conclusion') in {'cancelled', 'failure'}
+                         else 'NOT_MODIFIED_COMPLETED')
+    return receipt
+
+
 class Fixture:
-    def __init__(self, local):
+    def __init__(self, local, *, network_mode='dedicated'):
+        demo.require(network_mode in {'dedicated', 'bridge'}, 'unreviewed fixture network mode')
+        self.network_mode = network_mode
         self.local = local
         self.name = 'luojia-tb05-fixture-' + secrets.token_hex(5)
         self.port = demo.free_port()
@@ -79,13 +199,19 @@ class Fixture:
         self.ownership_started = False
 
     def containers(self):
-        identifiers = demo.command(DOCKER + ['ps', '-aq', '--filter', 'name=^/' + re.escape(self.name) + '$']).split()
+        identifiers = demo.command(DOCKER + ['ps', '-aq', '--no-trunc', '--filter', 'name=^/' + re.escape(self.name) + '$']).split()
         if self.container_id is not None:
-            identifiers += demo.command(DOCKER + ['ps', '-aq', '--filter', 'id=' + self.container_id]).split()
-        actual = {item['Id']: item for item in
-                  (json.loads(demo.command(DOCKER + ['inspect', identifier]))[0] for identifier in set(identifiers))}
-        demo.require(len(actual) <= 1, 'ambiguous fixture container identity')
-        return list(actual.values())
+            identifiers += demo.command(DOCKER + ['ps', '-aq', '--no-trunc', '--filter', 'id=' + self.container_id]).split()
+        identifiers = set(identifiers)
+        demo.require(len(identifiers) <= 1 and all(re.fullmatch(r'[a-f0-9]{64}', identifier)
+                     for identifier in identifiers), 'ambiguous fixture container identity')
+        actual = []
+        for identifier in identifiers:
+            records = json.loads(demo.command(DOCKER + ['inspect', identifier]))
+            demo.require(type(records) is list and len(records) == 1 and type(records[0]) is dict
+                         and records[0].get('Id') == identifier, 'fixture inspect identity drift')
+            actual.append(records[0])
+        return actual
 
     def networks(self):
         identifiers = demo.command(DOCKER + ['network', 'ls', '-q', '--filter',
@@ -106,6 +232,19 @@ class Fixture:
                      re.fullmatch(r'[a-f0-9]{64}', actual.get('Id', '')) and
                      (self.container_id is None or actual['Id'] == self.container_id),
                      'fixture container ownership drift')
+        mounts = actual.get('Mounts')
+        demo.require(type(mounts) is list and all(type(mount) is dict for mount in mounts),
+                     'fixture mounts unavailable')
+        expected = {(str(self.local / 'gitea-data'), '/var/lib/gitea'),
+                    (str(self.local / 'gitea-config'), '/etc/gitea')}
+        binds = [(mount.get('Source'), mount.get('Destination')) for mount in mounts if mount.get('Type') == 'bind']
+        demo.require(len(binds) == 2 and set(binds) == expected
+                     and all(mount.get('Type') == 'bind' or (mount.get('Type') == 'tmpfs'
+                         and mount.get('Destination') == '/tmp') for mount in mounts), 'fixture ownership drift')
+        if self.container_id is None:
+            state = actual.get('State', {})
+            demo.require(state.get('Status') == 'created' and state.get('Running') is False,
+                         'unrecorded fixture is not a partial create')
         return actual
 
     def checked_network(self, actual):
@@ -179,20 +318,21 @@ LEVEL = error
         # This is the trusted temporary Gitea control plane, not the job network.
         # A dedicated ingress bridge preserves loopback publishing even when the
         # platform's default bridge is unavailable. B04 jobs remain network=none.
-        created_network = demo.command(DOCKER + ['network', 'create', '--driver', 'bridge',
-            '--opt', 'com.docker.network.bridge.host_binding_ipv4=127.0.0.1',
-            '--label', 'org.luojia.task=T-B05', '--label', 'org.luojia.fixture=' + self.name,
-            self.network_name]).strip()
-        demo.require(re.fullmatch(r'[a-f0-9]{64}', created_network), 'invalid fixture network identity')
-        self.network_id = created_network
-        networks = self.networks()
-        demo.require(len(networks) == 1, 'created fixture network missing')
-        self.checked_network(networks[0])
+        if self.network_mode == 'dedicated':
+            created_network = demo.command(DOCKER + ['network', 'create', '--driver', 'bridge',
+                '--opt', 'com.docker.network.bridge.host_binding_ipv4=127.0.0.1',
+                '--label', 'org.luojia.task=T-B05', '--label', 'org.luojia.fixture=' + self.name,
+                self.network_name]).strip()
+            demo.require(re.fullmatch(r'[a-f0-9]{64}', created_network), 'invalid fixture network identity')
+            self.network_id = created_network
+            networks = self.networks()
+            demo.require(len(networks) == 1, 'created fixture network missing')
+            self.checked_network(networks[0])
         result = demo.command(DOCKER + ['create', '--name', self.name, '--label', 'org.luojia.task=T-B05',
             '--label', 'org.luojia.fixture=' + self.name, '--user=1000:1000', '--read-only',
             '--cap-drop=ALL', '--security-opt=no-new-privileges:true', '--memory=512m', '--memory-swap=512m',
             '--cpus=.5', '--pids-limit=192', '--restart=no', '--log-opt=max-size=512k', '--log-opt=max-file=1',
-            '--network', self.network_id, '-p', f'127.0.0.1:{self.port}:3000', '--tmpfs', '/tmp:rw,nosuid,nodev,size=128m',
+            '--network', self.network_id or 'bridge', '-p', f'127.0.0.1:{self.port}:3000', '--tmpfs', '/tmp:rw,nosuid,nodev,size=128m',
             '-v', str(data) + ':/var/lib/gitea', '-v', str(config) + ':/etc/gitea',
             '--entrypoint', '/bin/sh', image, '-ec',
             'umask 077; mkdir -p /var/lib/gitea/data /var/lib/gitea/git; exec /usr/local/bin/gitea -c /etc/gitea/app.ini web'])
@@ -230,6 +370,7 @@ LEVEL = error
                                       '/usr/local/bin/gitea', '-c', '/etc/gitea/app.ini', *args])
 
     def close(self):
+        partial = self.container_id is None
         containers, networks = self.containers(), self.networks()
         demo.require(self.ownership_started or not (containers or networks), 'fixture creation ownership unknown')
         # Validate all identities before the first mutation. The default bridge
@@ -248,8 +389,11 @@ LEVEL = error
             self.network_id = actual['Id']
             demo.command(DOCKER + ['network', 'rm', self.network_id])
         demo.require(not self.networks(), 'fixture network residue')
-        return {'container_removed': bool(self.container_id), 'network_removed': bool(self.network_id),
-                'residue': False}
+        result = {'container_removed': bool(self.container_id), 'network_removed': bool(self.network_id),
+                  'residue': False}
+        if partial and self.container_id:
+            result['partial_create_recovered'] = True
+        return result
 
 
 def prepare_sample(local):
@@ -336,7 +480,9 @@ def new_pr_candidate(fixture):
                           'command': flush_command}
     pr = api.call('POST', base + '/pulls', {'head': 'pr-success', 'base': 'main', 'title': 'Reviewed harmless T-B05 PR'})
     return {'head': head, 'mode': 'success', 'workflow': content, 'workflow_commit': [base_sha, head],
-            'branch': 'pr-success', 'pr_id': pr['number'], 'pre_pr_queue_flush': pre_pr_queue_flush}
+            'branch': 'pr-success', 'pr_id': pr['number'], 'pre_pr_queue_flush': pre_pr_queue_flush,
+            'preparation': {'head_sha': head, 'stage': 'head_push_queues_flushed_before_pr_creation',
+                            'timeout': '30s', 'blocking': True, 'result': 'COMPLETED'}}
 
 
 def runner_config(path, registration, bridge_port, workdir, bridge_nonce):
@@ -362,40 +508,9 @@ class QueueRefused(demo.Refused):
         self.queue_observation = copy.deepcopy(observation)
 
 
-def wait_candidate_queued(fixture, candidate, event, timeout=60):
-    """Wait for this exact asynchronous run before starting its offline runner.
-
-    Old runs cannot satisfy readiness. Duplicate candidates or a run that has
-    already started/completed are refused, rather than guessed or replayed.
-    """
-    observation = {'head_sha': candidate['head'], 'event': event, 'polls': 0,
-                   'total_runs': 0, 'matching_count': 0, 'matching_runs': []}
-    statuses = {'queued', 'waiting', 'in_progress', 'completed', 'unknown', 'blocked'}
-    conclusions = {None, 'success', 'failure', 'cancelled', 'skipped', 'stale', 'timed_out'}
-    def poll():
-        runs = fixture.api.call('GET', fixture.base + '/actions/runs')['workflow_runs']
-        matching = [run for run in runs
-                    if run.get('head_sha') == candidate['head'] and run.get('event') == event]
-        observation.update(polls=observation['polls'] + 1, total_runs=len(runs),
-                           matching_count=len(matching), matching_runs=[{
-                               'id': r.get('id') if type(r.get('id')) is int else None,
-                               'status': r.get('status') if r.get('status') in statuses else 'unrecognized',
-                               'conclusion': r.get('conclusion') if r.get('conclusion') in conclusions else 'unrecognized',
-                           } for r in matching[:20]])
-        if len(matching) > 1:
-            raise QueueRefused('duplicate native runs for exact candidate/event', observation)
-        if not matching:
-            return None
-        if matching[0].get('status') not in {'queued', 'waiting'} or matching[0].get('conclusion') is not None:
-            raise QueueRefused('native candidate already started/completed or unrecognized queue state', observation)
-        candidate['queue_observation'] = copy.deepcopy(observation)
-        return matching
-    try:
-        return wait_for(poll, timeout=timeout)
-    except QueueRefused:
-        raise
-    except demo.Refused:
-        raise QueueRefused('exact native candidate queue wait expired', observation) from None
+def wait_candidate_queued(fixture, candidate, event, timeout=60, *, clock=time.monotonic, sleeper=time.sleep):
+    """Compatibility list interface backed by the single strict queue wait."""
+    return [wait_queued_run(fixture, candidate, event, timeout=timeout, clock=clock, sleeper=sleeper)]
 
 
 def run_candidate(fixture, candidate, event, config, lock, local, runner, *, cancel=False, cleanup_fault=False,
@@ -430,7 +545,8 @@ def run_candidate(fixture, candidate, event, config, lock, local, runner, *, can
                 return subprocess.CompletedProcess(argv, 1, '', 'controlled removal failure')
             return subprocess.run(argv, **kwargs)
         controller.runner = fault
-    bridge = demo.BridgeServer(('127.0.0.1', 0), gate, controller, local)
+    bridge = demo.BridgeServer(('127.0.0.1', 0), gate, controller, local,
+                               cancellation_source=lambda binding: read_native_run(fixture, binding))
     bridge_thread = threading.Thread(target=bridge.serve_forever, daemon=True)
     bridge_thread.start()
     proxy = RpcProxy(fixture.url, gate)
@@ -450,7 +566,7 @@ def run_candidate(fixture, candidate, event, config, lock, local, runner, *, can
         demo.command([str(runner), '--config', str(cfg), 'register', '--no-interactive', '--instance', proxy.url,
                       '--token', token, '--name', registration.stem, '--labels', demo.LABEL + ':host', '--ephemeral'])
         registration_data = json.loads(registration.read_text())
-        queued = wait_candidate_queued(fixture, candidate, event)
+        queued = [wait_queued_run(fixture, candidate, event)]
         offline_runners = fixture.api.call('GET', fixture.base + '/actions/runners').get('runners', [])
         offline = [{k: r.get(k) for k in ('id', 'name', 'version', 'status', 'busy', 'ephemeral')}
                    for r in offline_runners if r.get('name') == registration.stem]
@@ -487,7 +603,7 @@ def run_candidate(fixture, candidate, event, config, lock, local, runner, *, can
                             time.sleep(.1)
                             continue  # Cancel after fixed sample has actually started.
                         fixture.api.call('POST', fixture.base + '/actions/runs/' + binding['run_id'] + '/cancel', {})
-                        gate.cancel_events[task_id].set()
+                        # Bridge observes the exact native run; do not inject a second cancellation signal.
                         cancelled = True
                 time.sleep(.2)
             demo.require(process.poll() is not None, 'native runner did not finish within deadline')
@@ -542,6 +658,8 @@ def run_candidate(fixture, candidate, event, config, lock, local, runner, *, can
             report['recovery'] = controller.startup_recover()
         return report
     finally:
+        pending_error = sys.exc_info()[0]
+        native_recovery_failed = False
         bridge.close_admission()
         if process is not None and process.poll() is None:
             os.killpg(process.pid, signal.SIGTERM)
@@ -567,6 +685,25 @@ def run_candidate(fixture, candidate, event, config, lock, local, runner, *, can
         proxy.server_close()
         bridge.shutdown()
         bridge.server_close()
+        # Native Runner death can leave Gitea waiting forever for its ack even
+        # after the independent controller really reclaimed the job namespace.
+        # Only trusted, matched bridge evidence permits this narrow operation.
+        if process is not None and type(process.returncode) is int and process.returncode != 0:
+            for task_id, report in bridge.reports.items():
+                cleanup = report.get('cleanup')
+                binding = gate.bindings.get(task_id)
+                if (type(binding) is dict and type(cleanup) is dict and cleanup.get('status') == 'clean'
+                        and cleanup.get('residue') is False and report.get('policy_status') == 'deny'):
+                    try:
+                        recovery = recover_interrupted_native_run(fixture, binding, report, process.returncode)
+                        native_recovery_failed = native_recovery_failed or recovery['result'] != 'PASS'
+                    except Exception as error:
+                        recovery = {'version': 'tb05-interrupted-native-recovery-v1', 'result': 'FAIL',
+                                    'error_class': type(error).__name__}
+                        native_recovery_failed = True
+                    recovery['original_error_class'] = pending_error.__name__ if pending_error is not None else None
+                    report['runner_native_recovery'] = recovery
+                    demo.private_json(local / ('final-task-' + str(task_id) + '.json'), report)
         if registration_data is not None:
             request = urllib.request.Request(fixture.url + '/api/actions/runner.v1.RunnerService/FetchTask', data=b'',
                 headers={'Content-Type': 'application/proto', 'Connect-Protocol-Version': '1',
@@ -595,6 +732,8 @@ def run_candidate(fixture, candidate, event, config, lock, local, runner, *, can
             if negative_report is not None:
                 negative_report['runner_credential_revocation'] = {
                     'result': 'PASS_SERVER_REJECTED', 'http_status': revoke_status, 'code': code}
+        if native_recovery_failed and pending_error is None:
+            raise demo.Refused('interrupted native run recovery failed; cleanup evidence retained')
 
 
 def suite(report_path):
