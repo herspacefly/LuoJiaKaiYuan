@@ -239,7 +239,8 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
              and real['platform_unchanged_and_healthy'] is True, 'real suite error/cleanup/platform failure')
         cleanup = real['fixture_cleanup']
         need(type(cleanup) is dict and {'container_removed', 'residue'} <= set(cleanup)
-             and set(cleanup) <= {'container_removed', 'residue', 'partial_create_recovered'}
+             and set(cleanup) <= {'container_removed', 'network_removed', 'residue', 'partial_create_recovered'}
+             and cleanup.get('network_removed', False) is False
              and cleanup['container_removed'] is True and cleanup['residue'] is False
              and ('partial_create_recovered' not in cleanup or type(cleanup['partial_create_recovered']) is bool),
              'temporary Gitea residue or unknown/malformed cleanup evidence')
@@ -441,15 +442,25 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
         and not re.search(r'(?i)\b(ai|codex|agent|gpt)\b', review['reviewer'])
         and handoff and review.get('source_commit') == handoff.get('source_commit')
         and re.fullmatch('[0-9a-f]{40}', review.get('source_commit', '')))
-    acceptance = technical and human
+    delegated = bool(type(review) is dict and review.get('kind') == 'owner_delegated'
+        and review.get('decision') == 'approved' and review.get('reviewer')
+        and review.get('authorization_record') == 'docs/acceptance/evidence/T-D04/user-authorization.md'
+        and review.get('scope') == 'T-D04 single-server reviewed harmless samples only'
+        and review.get('human_domain_approval') is False
+        and review.get('independent') is False and review.get('record')
+        and handoff and review.get('source_commit') == handoff.get('source_commit')
+        and re.fullmatch('[0-9a-f]{40}', review.get('source_commit', '')))
+    acceptance = technical and (human or delegated)
     if handoff and handoff.get('readiness', {}).get('acceptance_ready') is True and not acceptance:
-        errors.append('handoff falsely claims acceptance_ready without complete real checks and independent human approval')
+        errors.append('handoff falsely claims acceptance_ready without complete real checks and an applicable acceptance decision')
         technical = False
     return {'version': 'd04-evidence-audit-v1', 'result': 'FAIL' if errors else 'PASS',
             'technical_ready': technical, 'acceptance_ready': acceptance,
             'job_no_credential_boundary': job_boundary, 'native_token_least_privilege': native_least,
             'native_token_limitation': 'Status/refs grants, if observed, remain control-plane-only; never approve token injection into a job.',
             'human_review': 'APPROVED_RECORD_PRESENT' if human else 'PENDING',
+            'acceptance_basis': ('independent_human' if human else 'owner_delegated_scoped_closeout'
+                                 if delegated else 'PENDING'),
             'source_results': {f: v.get('result', v.get('ok')) for f, v in evidence.items() if type(v) is dict},
             'audited_source_sha256': hashes,
             'checks': sections, 'errors': errors,

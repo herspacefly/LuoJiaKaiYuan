@@ -181,6 +181,24 @@ class EvidenceAuditTests(unittest.TestCase):
         self.assertEqual(result['human_review'], 'PENDING')
         self.assertEqual(result['source_results']['real-first.json'], 'FAIL')
 
+    def test_owner_delegation_is_scoped_and_never_claims_a_human_signature(self):
+        review = {'kind': 'owner_delegated', 'independent': False, 'decision': 'approved',
+            'reviewer': 'Codex follow-up reviewer and implementer', 'source_commit': '2' * 40,
+            'record': 'synthetic-closeout', 'human_domain_approval': False,
+            'scope': 'T-D04 single-server reviewed harmless samples only',
+            'authorization_record': 'docs/acceptance/evidence/T-D04/user-authorization.md'}
+        result = self.check(review)
+        self.assertTrue(result['acceptance_ready'])
+        self.assertEqual(result['human_review'], 'PENDING')
+        self.assertEqual(result['acceptance_basis'], 'owner_delegated_scoped_closeout')
+        for change in ({'scope': 'all workflows'}, {'authorization_record': None},
+                       {'human_domain_approval': True}, {'source_commit': '3' * 40},
+                       {'decision': 'pending'}, {'independent': True}):
+            with self.subTest(change=change):
+                self.assertFalse(self.check({**review, **change})['acceptance_ready'])
+        self.evidence['real-results.json']['result'] = 'FAIL'
+        self.assertFalse(self.check(review)['acceptance_ready'])
+
     def test_only_explicit_non_author_human_record_can_complete_review(self):
         review = {'kind': 'human', 'independent': True, 'decision': 'approved', 'reviewer': 'B reviewer',
                   'source_commit': '2' * 40, 'record': 'synthetic-review-record'}

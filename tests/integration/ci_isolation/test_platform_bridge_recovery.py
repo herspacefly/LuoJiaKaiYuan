@@ -134,6 +134,18 @@ class RecoveryTests(unittest.TestCase):
             ('172.17.255.255', {'scope': 'link', 'type': 'broadcast', 'table': 'local'})]]
         return value
 
+    def test_idle_ipv6_multicast_route_is_retained_and_accepted(self):
+        current = self.after()
+        self.receipt['link'] = {'ifindex': 20, 'address': self.receipt['mac'], 'mtu': 1500}
+        current['ipv6_routes'] = [{'type': 'multicast', 'dst': 'ff00::/8', 'dev': 'docker0',
+            'table': 'local', 'protocol': 'kernel', 'metric': 256, 'flags': ['linkdown'], 'pref': 'medium'}]
+        self.assertEqual(recovery.owned_link(current, self.receipt)['ifname'], 'docker0')
+        for field, bad in [('dst', '::/0'), ('flags', ['foreign']), ('gateway', 'fe80::1')]:
+            changed = copy.deepcopy(current)
+            changed['ipv6_routes'][0][field] = bad
+            with self.subTest(field=field), self.assertRaises(RuntimeError):
+                recovery.owned_link(changed, self.receipt)
+
     def test_apply_only_exact_bridge_commands_and_rollback(self):
         kernel = KernelDouble(self.before, self.receipt, self.after())
         result = recovery.apply(self.path, kernel.observe, kernel.run)

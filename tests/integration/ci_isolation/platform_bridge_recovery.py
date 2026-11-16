@@ -250,7 +250,7 @@ def owned_link(snapshot, receipt, complete=True):
         # prefix, gateway or default route is allowed or erased from evidence.
         require(route.get('type') == 'multicast' and route.get('dst') == 'ff00::/8'
                 and route.get('table') == 'local' and route.get('protocol') == 'kernel'
-                and route.get('metric') == 256 and route.get('flags') == []
+                and route.get('metric') == 256 and route.get('flags') in ([], ['linkdown'])
                 and route.get('pref') == 'medium' and set(route) <= {
                     'type', 'dst', 'dev', 'table', 'protocol', 'metric', 'flags', 'pref'},
                 'unexpected restored IPv6 route')

@@ -88,7 +88,7 @@ class AutomaticRecoveryTests(unittest.TestCase):
             mock.patch.object(restart_probe.subprocess, 'Popen', return_value=child),
             mock.patch.object(restart_probe.demo, 'run', return_value=''),
             mock.patch.object(restart_probe, 'verify_default_bridge_control', return_value={'result': 'PASS'}),
-            mock.patch.object(restart_probe, 'collect_network_snapshot', return_value={'links': [{'ifname': 'docker0'}]}),
+            mock.patch.object(restart_probe, 'collect_settled_network_snapshot', return_value={'links': [{'ifname': 'docker0'}]}),
             mock.patch.object(restart_probe, 'wait_for_automatic_recovery', side_effect=waiter),
         ]
         return state, controller, contexts
@@ -143,7 +143,7 @@ class AutomaticRecoveryTests(unittest.TestCase):
             (state / 'journal.json').write_text(json.dumps(recovered))
             return {'ActiveState': 'active', 'SubState': 'exited', 'Result': 'success'}
         contexts[-1] = mock.patch.object(restart_probe, 'wait_for_automatic_recovery', side_effect=completed)
-        contexts[-2] = mock.patch.object(restart_probe, 'collect_network_snapshot', side_effect=[
+        contexts[-2] = mock.patch.object(restart_probe, 'collect_settled_network_snapshot', side_effect=[
             {'links': [{'ifname': 'docker0'}]}, {'links': []}])
         from contextlib import ExitStack
         with ExitStack() as stack:
@@ -181,9 +181,9 @@ class SnapshotRun:
                 return json.dumps(self.networks)
         options = {('ip', '-j', 'link', 'show'): self.links,
                    ('ip', '-j', 'address', 'show'): self.addresses,
-                   ('ip', '-j', 'route', 'show', 'table', 'all'): self.routes,
+                   ('ip', '-j', '-4', 'route', 'show', 'table', 'all'): self.routes,
                    ('ip', '-j', '-6', 'route', 'show', 'table', 'all'): [],
-                   ('ip', '-j', 'rule', 'show'): self.routing_rules,
+                   ('ip', '-j', '-4', 'rule', 'show'): self.routing_rules,
                    ('ip', '-j', '-6', 'rule', 'show'): []}
         if tuple(argv) in options:
             return json.dumps(options[tuple(argv)])
@@ -199,6 +199,32 @@ class NetworkSnapshotTests(unittest.TestCase):
         return restart_probe.collect_network_snapshot(run=runner,
             which=lambda name, path: '/usr/sbin/' + name,
             platform_snapshot=lambda: ('reviewed-project', {'gitea': {'id': 'same', 'healthy': True}}))
+
+    def test_ipv4_routes_and_rules_use_an_explicit_family(self):
+        runner = SnapshotRun()
+        self.snapshot(runner)
+        calls = [argv for argv, _ in runner.calls]
+        self.assertIn(['ip', '-j', '-4', 'route', 'show', 'table', 'all'], calls)
+        self.assertIn(['ip', '-j', '-4', 'rule', 'show'], calls)
+
+    def test_settling_waits_for_kernel_state_without_erasing_changes(self):
+        clock = Clock()
+        readings = iter([{'links': ['carrier']}, {'links': ['idle']}, {'links': ['idle']},
+                         {'links': ['idle']}, {'links': ['idle']}, {'links': ['idle']}])
+        result = restart_probe.collect_settled_network_snapshot(
+            collect=lambda: next(readings), clock=clock, sleeper=clock.sleep,
+            timeout=1, interval=.1, stable_for=.3)
+        self.assertEqual(result, {'links': ['idle']})
+        self.assertGreaterEqual(clock.now, .4)
+        self.assertTrue(restart_probe.network_diff({'links': ['original']}, result))
+
+    def test_unsettled_network_fails_within_the_budget(self):
+        clock = Clock()
+        with self.assertRaisesRegex(RuntimeError, 'settle'):
+            restart_probe.collect_settled_network_snapshot(
+                collect=lambda: {'changing': clock.now}, clock=clock, sleeper=clock.sleep,
+                timeout=1, interval=.1, stable_for=.3)
+        self.assertLessEqual(clock.now, 1)
 
     def test_traffic_counters_export_time_and_address_lifetimes_are_the_only_normalizations(self):
         runner = SnapshotRun()

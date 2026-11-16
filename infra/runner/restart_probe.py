@@ -127,13 +127,40 @@ def collect_network_snapshot(run=None, which=None, platform_snapshot=None):
     return {'version': 'b04-host-network-snapshot-v1', 'platform_project': project, 'platform': platform,
             'links': _ip_snapshot(run(['ip', '-j', 'link', 'show'], timeout=5)),
             'addresses': _ip_snapshot(run(['ip', '-j', 'address', 'show'], timeout=5), addresses=True),
-            'routes': _ip_snapshot(run(['ip', '-j', 'route', 'show', 'table', 'all'], timeout=5)),
+            'routes': _ip_snapshot(run(['ip', '-j', '-4', 'route', 'show', 'table', 'all'], timeout=5)),
             'ipv6_routes': _ip_snapshot(run(['ip', '-j', '-6', 'route', 'show', 'table', 'all'], timeout=5)),
-            'routing_rules': _ip_snapshot(run(['ip', '-j', 'rule', 'show'], timeout=5)),
+            'routing_rules': _ip_snapshot(run(['ip', '-j', '-4', 'rule', 'show'], timeout=5)),
             'ipv6_routing_rules': _ip_snapshot(run(['ip', '-j', '-6', 'rule', 'show'], timeout=5)),
             'networks': sorted(networks, key=lambda item: item['Id']), 'firewall': firewall,
             'normalization': ['Positive finite IP address valid/preferred lifetime countdowns', 'iptables chain packet/byte counters',
                               'iptables export wall-clock comments', 'nft counter packets/bytes']}
+
+
+def collect_settled_network_snapshot(*, collect=None, clock=None, sleeper=None,
+                                     timeout=5, interval=.1, stable_for=.5):
+    """Wait for identical complete snapshots; never discard a changed field.
+
+    Removing a temporary veth can asynchronously change carrier and kernel
+    routes. Compare only after those observations stop changing. A persistent
+    change still appears in the returned snapshot and fails before/after checks.
+    """
+    if not 0 < interval <= stable_for < timeout <= 5:
+        raise ValueError('network settling budget invalid')
+    collect = collect_network_snapshot if collect is None else collect
+    clock = time.monotonic if clock is None else clock
+    sleeper = time.sleep if sleeper is None else sleeper
+    deadline = clock() + timeout
+    previous = collect()
+    unchanged_since = clock()
+    while clock() < deadline:
+        sleeper(min(interval, deadline - clock()))
+        current = collect()
+        observed = clock()
+        if current != previous:
+            previous, unchanged_since = current, observed
+        elif observed - unchanged_since >= stable_for and observed <= deadline:
+            return current
+    raise RuntimeError('host network did not settle within budget')
 
 
 def network_diff(before, after, path=''):
@@ -273,7 +300,7 @@ def exercise():
     admitted, policy = demo.current_admission()
     source_before = deployed_source_sha256()
     bridge_before = verify_default_bridge_control()
-    network_before = collect_network_snapshot()
+    network_before = collect_settled_network_snapshot()
     _, before = demo.platform_snapshot()
     controller = lifecycle.Controller(demo.ROOT / 'controller.json', demo.STATE)
     controller.startup_recover()
@@ -324,11 +351,11 @@ def exercise():
         _, after = demo.platform_snapshot()
         if before != after:
             raise RuntimeError('platform identity/health changed during execution component restart')
-        network_after = collect_network_snapshot()
+        bridge_after = verify_default_bridge_control()
+        network_after = collect_settled_network_snapshot()
         differences = network_diff(network_before, network_after)
         if differences:
             raise HostNetworkChanged(network_before, network_after, differences)
-        bridge_after = verify_default_bridge_control()
         if source_before != deployed_source_sha256():
             raise RuntimeError('runtime source/config changed during restart verification')
         return {'version': 'b04-controlled-component-restart-v1', 'ok': True,

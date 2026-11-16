@@ -173,7 +173,9 @@ def recover_interrupted_native_run(fixture, binding, report, runner_exit_code, *
 
 
 class Fixture:
-    def __init__(self, local):
+    def __init__(self, local, *, network_mode='dedicated'):
+        demo.require(network_mode in {'dedicated', 'bridge'}, 'unreviewed fixture network mode')
+        self.network_mode = network_mode
         self.local = local
         self.name = 'luojia-tb05-fixture-' + secrets.token_hex(5)
         self.port = demo.free_port()
@@ -184,13 +186,19 @@ class Fixture:
         self.ownership_started = False
 
     def containers(self):
-        identifiers = demo.command(DOCKER + ['ps', '-aq', '--filter', 'name=^/' + re.escape(self.name) + '$']).split()
+        identifiers = demo.command(DOCKER + ['ps', '-aq', '--no-trunc', '--filter', 'name=^/' + re.escape(self.name) + '$']).split()
         if self.container_id is not None:
-            identifiers += demo.command(DOCKER + ['ps', '-aq', '--filter', 'id=' + self.container_id]).split()
-        actual = {item['Id']: item for item in
-                  (json.loads(demo.command(DOCKER + ['inspect', identifier]))[0] for identifier in set(identifiers))}
-        demo.require(len(actual) <= 1, 'ambiguous fixture container identity')
-        return list(actual.values())
+            identifiers += demo.command(DOCKER + ['ps', '-aq', '--no-trunc', '--filter', 'id=' + self.container_id]).split()
+        identifiers = set(identifiers)
+        demo.require(len(identifiers) <= 1 and all(re.fullmatch(r'[a-f0-9]{64}', identifier)
+                     for identifier in identifiers), 'ambiguous fixture container identity')
+        actual = []
+        for identifier in identifiers:
+            records = json.loads(demo.command(DOCKER + ['inspect', identifier]))
+            demo.require(type(records) is list and len(records) == 1 and type(records[0]) is dict
+                         and records[0].get('Id') == identifier, 'fixture inspect identity drift')
+            actual.append(records[0])
+        return actual
 
     def networks(self):
         identifiers = demo.command(DOCKER + ['network', 'ls', '-q', '--filter',
@@ -211,6 +219,19 @@ class Fixture:
                      re.fullmatch(r'[a-f0-9]{64}', actual.get('Id', '')) and
                      (self.container_id is None or actual['Id'] == self.container_id),
                      'fixture container ownership drift')
+        mounts = actual.get('Mounts')
+        demo.require(type(mounts) is list and all(type(mount) is dict for mount in mounts),
+                     'fixture mounts unavailable')
+        expected = {(str(self.local / 'gitea-data'), '/var/lib/gitea'),
+                    (str(self.local / 'gitea-config'), '/etc/gitea')}
+        binds = [(mount.get('Source'), mount.get('Destination')) for mount in mounts if mount.get('Type') == 'bind']
+        demo.require(len(binds) == 2 and set(binds) == expected
+                     and all(mount.get('Type') == 'bind' or (mount.get('Type') == 'tmpfs'
+                         and mount.get('Destination') == '/tmp') for mount in mounts), 'fixture ownership drift')
+        if self.container_id is None:
+            state = actual.get('State', {})
+            demo.require(state.get('Status') == 'created' and state.get('Running') is False,
+                         'unrecorded fixture is not a partial create')
         return actual
 
     def checked_network(self, actual):
@@ -284,20 +305,21 @@ LEVEL = error
         # This is the trusted temporary Gitea control plane, not the job network.
         # A dedicated ingress bridge preserves loopback publishing even when the
         # platform's default bridge is unavailable. B04 jobs remain network=none.
-        created_network = demo.command(DOCKER + ['network', 'create', '--driver', 'bridge',
-            '--opt', 'com.docker.network.bridge.host_binding_ipv4=127.0.0.1',
-            '--label', 'org.luojia.task=T-B05', '--label', 'org.luojia.fixture=' + self.name,
-            self.network_name]).strip()
-        demo.require(re.fullmatch(r'[a-f0-9]{64}', created_network), 'invalid fixture network identity')
-        self.network_id = created_network
-        networks = self.networks()
-        demo.require(len(networks) == 1, 'created fixture network missing')
-        self.checked_network(networks[0])
+        if self.network_mode == 'dedicated':
+            created_network = demo.command(DOCKER + ['network', 'create', '--driver', 'bridge',
+                '--opt', 'com.docker.network.bridge.host_binding_ipv4=127.0.0.1',
+                '--label', 'org.luojia.task=T-B05', '--label', 'org.luojia.fixture=' + self.name,
+                self.network_name]).strip()
+            demo.require(re.fullmatch(r'[a-f0-9]{64}', created_network), 'invalid fixture network identity')
+            self.network_id = created_network
+            networks = self.networks()
+            demo.require(len(networks) == 1, 'created fixture network missing')
+            self.checked_network(networks[0])
         result = demo.command(DOCKER + ['create', '--name', self.name, '--label', 'org.luojia.task=T-B05',
             '--label', 'org.luojia.fixture=' + self.name, '--user=1000:1000', '--read-only',
             '--cap-drop=ALL', '--security-opt=no-new-privileges:true', '--memory=512m', '--memory-swap=512m',
             '--cpus=.5', '--pids-limit=192', '--restart=no', '--log-opt=max-size=512k', '--log-opt=max-file=1',
-            '--network', self.network_id, '-p', f'127.0.0.1:{self.port}:3000', '--tmpfs', '/tmp:rw,nosuid,nodev,size=128m',
+            '--network', self.network_id or 'bridge', '-p', f'127.0.0.1:{self.port}:3000', '--tmpfs', '/tmp:rw,nosuid,nodev,size=128m',
             '-v', str(data) + ':/var/lib/gitea', '-v', str(config) + ':/etc/gitea',
             '--entrypoint', '/bin/sh', image, '-ec',
             'umask 077; mkdir -p /var/lib/gitea/data /var/lib/gitea/git; exec /usr/local/bin/gitea -c /etc/gitea/app.ini web'])
@@ -335,6 +357,7 @@ LEVEL = error
                                       '/usr/local/bin/gitea', '-c', '/etc/gitea/app.ini', *args])
 
     def close(self):
+        partial = self.container_id is None
         containers, networks = self.containers(), self.networks()
         demo.require(self.ownership_started or not (containers or networks), 'fixture creation ownership unknown')
         # Validate all identities before the first mutation. The default bridge
@@ -353,8 +376,11 @@ LEVEL = error
             self.network_id = actual['Id']
             demo.command(DOCKER + ['network', 'rm', self.network_id])
         demo.require(not self.networks(), 'fixture network residue')
-        return {'container_removed': bool(self.container_id), 'network_removed': bool(self.network_id),
-                'residue': False}
+        result = {'container_removed': bool(self.container_id), 'network_removed': bool(self.network_id),
+                  'residue': False}
+        if partial and self.container_id:
+            result['partial_create_recovered'] = True
+        return result
 
 
 def prepare_sample(local):

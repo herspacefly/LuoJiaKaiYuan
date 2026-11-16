@@ -532,7 +532,7 @@ def suite(report_path, runtime_evidence):
     network_before = None
     operations_ok = False
     fixture_started = False
-    fixture = b05.Fixture(local)
+    fixture = b05.Fixture(local, network_mode='bridge')
     result = {'version': VERSION, 'result': 'FAIL', 'cases': [], 'observations': OBSERVATIONS,
               'control_plane_token_probes': TOKEN_PROBES, 'faults': FAULTS,
               'known_runtime_network_defect': None, 'operation_failures': [],
@@ -543,7 +543,7 @@ def suite(report_path, runtime_evidence):
         result['runtime_evidence'] = validate_runtime_evidence(runtime_evidence, guard=guard)
         result['runtime_evidence_sha256'] = result['runtime_evidence']['sha256']
         bridge_before = guard.verify_default_bridge_control()
-        network_before = guard.collect_network_snapshot()
+        network_before = guard.collect_settled_network_snapshot()
         result['host_network'] = {'before': network_before, 'after': None, 'unchanged': False,
             'differences': None, 'default_bridge_control': {'before': bridge_before, 'after': None}}
         _, before = b04.platform_snapshot()
@@ -633,11 +633,11 @@ def suite(report_path, runtime_evidence):
         if network_before is not None:
             try:
                 # Snapshot only after the real default-bridge fixture is gone.
-                network_after = guard.collect_network_snapshot()
+                bridge_after = guard.verify_default_bridge_control()
+                network_after = guard.collect_settled_network_snapshot()
                 result['host_network']['after'] = network_after
                 differences = guard.network_diff(network_before, network_after)
                 result['host_network'].update(differences=differences, unchanged=not differences)
-                bridge_after = guard.verify_default_bridge_control()
                 result['host_network']['default_bridge_control']['after'] = bridge_after
                 validate_host_network(result['host_network'], guard)
                 current_proof = validate_runtime_evidence(runtime_evidence, guard=guard)
