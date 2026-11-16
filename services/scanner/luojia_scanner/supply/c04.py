@@ -19,7 +19,12 @@ def from_d05(task, receipt, outcome, proof, *, value, snapshots, pins, engine,
     native = envelope.get('report')
     require(type(native) is dict and native.get('input_digest') == digest(value)
             and native.get('profile_digest') == task.plan['rules_digest']
-            and digest(value['binding']) == digest(task.binding), 'BINDING_MISMATCH')
+            and native.get('binding_digest') == task.plan.get('d05_binding_digest') == digest(value['binding']), 'BINDING_MISMATCH')
+    # C04 policy_digest hashes the entire registry, which includes the input pin.
+    # Native profile/input pins are separate to avoid a circular self-hash.
+    require(all(value['binding'][k] == task.binding[k] for k in
+                ('instance_id', 'repository_id', 'pr_number', 'head_sha', 'base_sha', 'candidate_tree_oid')), 'BINDING_MISMATCH')
+    require(outcome.get('manifest_sha256') == task.plan['config_digest'], 'BINDING_MISMATCH')
     require(pins == task.plan.get('d05_intelligence_pins'), 'BINDING_MISMATCH')
     verdict = validate(native, value=value, snapshots=snapshots, pins=pins, engine=engine,
                        sources_verified=sources_verified, profile_approved=profile_approved,

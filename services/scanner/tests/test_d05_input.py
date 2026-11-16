@@ -55,3 +55,9 @@ class InputTests(unittest.TestCase):
     def test_incomplete_declared_paths(self):
         value = make_tree(); value['declarations']['not-in-tree'] = {}
         with self.assertRaisesRegex(Rejected, 'INVALID_DECLARATION'): tree(value)
+
+    def test_c04_initial_scan_has_no_base_and_cannot_fabricate_pr_comparison(self):
+        value = fixture(); value['binding'].update(base_sha=None, pr_number=None); value['reason'] = 'initial'
+        self.assertEqual(packet(value)['base'], ())
+        value['base'] = make_tree({'a.txt': 'inert'})
+        with self.assertRaisesRegex(Rejected, 'INVALID_BINDING'): packet(value)

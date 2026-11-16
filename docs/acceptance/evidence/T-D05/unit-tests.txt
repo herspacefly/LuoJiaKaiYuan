@@ -49,6 +49,7 @@ test_pypi_declaration_missing_mismatch_private (test_d05_dependencies.Dependency
 test_pypi_normalized_exact_version_and_direct (test_d05_dependencies.DependencyTests.test_pypi_normalized_exact_version_and_direct) ... ok
 test_pypi_ranges_extras_markers_include_url_duplicates (test_d05_dependencies.DependencyTests.test_pypi_ranges_extras_markers_include_url_duplicates) ... ok
 test_binding_candidate_and_protocol (test_d05_input.InputTests.test_binding_candidate_and_protocol) ... ok
+test_c04_initial_scan_has_no_base_and_cannot_fabricate_pr_comparison (test_d05_input.InputTests.test_c04_initial_scan_has_no_base_and_cannot_fabricate_pr_comparison) ... ok
 test_content_and_tree_integrity (test_d05_input.InputTests.test_content_and_tree_integrity) ... ok
 test_duplicate_json_nan_and_bounded_wire (test_d05_input.InputTests.test_duplicate_json_nan_and_bounded_wire) ... ok
 test_incomplete_declared_paths (test_d05_input.InputTests.test_incomplete_declared_paths) ... ok
@@ -107,6 +108,6 @@ test_missing_failed_partial_stale_wrong_profile_binding_or_coverage (test_report
 test_tamper_and_timezone_unknown_rejected (test_report.ReportTests.test_tamper_and_timezone_unknown_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 107 tests in 4.770s
+Ran 108 tests in 4.578s
 
 OK

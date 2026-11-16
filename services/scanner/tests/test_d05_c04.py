@@ -28,10 +28,11 @@ class C04Tests(unittest.TestCase):
         intel = snapshots(value, {'vulnerability': [advisory()]}); pins = {k: digest(v) for k, v in intel.items()}
         native = scan(value, intel, pins=pins, engine=SastDouble(), now=NOW, test_mode=True)
         receipt = {'job_id': 'test-only'}
-        task = SimpleNamespace(id='test-only-task', binding=value['binding'], plan={
-            'input_digest': 'b' * 64, 'rules_digest': profile()[1], 'd05_intelligence_pins': pins})
+        task = SimpleNamespace(id='test-only-task', binding=dict(value['binding'], policy_digest='sha256:' + 'f' * 64), plan={
+            'input_digest': 'b' * 64, 'rules_digest': profile()[1], 'd05_intelligence_pins': pins,
+            'd05_binding_digest': digest(value['binding']), 'config_digest': 'c' * 64})
         proof = ProofDouble(task, receipt)
-        outcome = {'environment_id': 'test-env', 'report': {'version': 'd05-worker-envelope-v1',
+        outcome = {'environment_id': 'test-env', 'manifest_sha256': 'c' * 64, 'report': {'version': 'd05-worker-envelope-v1',
             'packet_sha256': 'b' * 64, 'report': native}}
         kw = dict(value=value, snapshots=intel, pins=pins, engine=SastDouble(), stamp=NOW)
         return task, receipt, outcome, proof, kw

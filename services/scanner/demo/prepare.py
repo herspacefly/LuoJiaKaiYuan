@@ -54,7 +54,6 @@ def fixed_packets():
         manifest = mod.generate(dest)
         if manifest != json.loads((ROOT / 'tests/fixtures/luojia_safe/expected-manifest.json').read_bytes()):
             raise ValueError('D03_MANIFEST_DRIFT')
-        base_commit = next(c['commit_sha'] for c in manifest['cases'] if c['id'] == 'size-above-removed')
         selected = [c for c in manifest['cases'] if c['category'] in ('sast', 'sca', 'path_probe')]
         for case in selected:
             files, declarations = [], {}
@@ -69,7 +68,7 @@ def fixed_packets():
                         'direct': [] if case['id'] == 'LJ-SCA-MALWARE-negative' else ['luojia-wrapper'] if case['id'] == 'sca-npm-v2-transitive' else ['luojia-fixture']}
             candidate = {'tree_oid': case['tree_oid'], 'files': files, 'declarations': declarations}
             value = {'version': 'd05-input-v1', 'binding': {'instance_id': 'd05-fixed-demo', 'repository_id': 1,
-                'pr_number': None, 'head_sha': case['commit_sha'], 'base_sha': base_commit,
+                'pr_number': None, 'head_sha': case['commit_sha'], 'base_sha': None,
                 'candidate_tree_oid': case['tree_oid'], 'policy_digest': profile()[1]},
                 'base': empty, 'head': candidate, 'candidate': candidate, 'reason': 'initial'}
             snaps = synthetic()

@@ -28,8 +28,9 @@ def valid_binding(value):
     require(type(value['instance_id']) is str and 0 < len(value['instance_id']) <= 80
             and type(value['repository_id']) is int and value['repository_id'] > 0
             and (value['pr_number'] is None or type(value['pr_number']) is int and value['pr_number'] > 0), 'INVALID_BINDING')
-    for k in ('head_sha', 'base_sha', 'candidate_tree_oid'):
+    for k in ('head_sha', 'candidate_tree_oid'):
         require(type(value[k]) is str and OID.fullmatch(value[k]) and value[k] != '0' * 40, 'INVALID_BINDING')
+    require(value['base_sha'] is None or type(value['base_sha']) is str and OID.fullmatch(value['base_sha']) and value['base_sha'] != '0' * 40, 'INVALID_BINDING')
     require(type(value['policy_digest']) is str and len(value['policy_digest']) == 64
             and all(c in '0123456789abcdef' for c in value['policy_digest']), 'INVALID_BINDING')
 
@@ -88,5 +89,8 @@ def packet(value):
     require(value['reason'] in ('initial', 'push', 'pull_request', 'rules', 'intelligence', 'reconcile'), 'INVALID_REASON')
     valid_binding(value['binding'])
     result = {key: tree(value[key]) for key in ('base', 'head', 'candidate')}
+    if value['binding']['base_sha'] is None:
+        require(value['binding']['pr_number'] is None and value['reason'] != 'pull_request'
+                and value['base']['tree_oid'] == oid_for('tree', b'') and not value['base']['files'], 'INVALID_BINDING')
     require(value['candidate']['tree_oid'] == value['binding']['candidate_tree_oid'], 'INVALID_BINDING')
     return result
