@@ -2,9 +2,9 @@
 
 本目录记录 T-B08 单服务器固定无害演示的当次证据。实现和操作边界见 [`infra/platform/receive-protection.md`](../../../../infra/platform/receive-protection.md)。
 
-当前阶段：本地实现与逻辑测试已完成，真实服务器演练、待审提交绑定和独立评审尚未写入；缺失项目保持 `NOT_RUN`，不得用前序任务历史 PASS 代替。
+当前阶段：源码 `71cccbe` 的本地回归与第十六次真实服务器演练已完成；待审分支正在发布，非作者独立评审保持 `NOT_RUN`。结论只限单服务器、固定无害对象、实际启用入口和明确关闭的 PR/merge 入口。
 
-计划证据：
+证据：
 
 - `unit-tests.txt`：B08 admission/hook 同步逻辑测试。
 - `fixture.json`：固定对象 pack 的 case/OID/摘要；不含凭据。
@@ -12,4 +12,4 @@
 - `verification.json`：源码 SHA、命令、结果和证据摘要汇总。
 - `review.md`：非作者独立技术评审；作者不能自行补签。
 
-真实结果生成前，不创建内容伪绿的占位 JSON。
+最终 `real-results.json` SHA-256 为 `bd9e3548477829741dbd9a8c45ffc6252205544c6a7216f24bdceea0ea39d866`。其中 `different_version_upgrade=NOT_RUN_KEEP_WRITES_CLOSED`，不得写成跨版本升级通过。

@@ -1,0 +1,12 @@
+T-B08 local verification summary (2026-11-16, Asia/Shanghai)
+
+PASS  python3 -m unittest discover -s infra/platform -p 'test_*.py' -v
+      Ran 127 tests; includes 13 T-B08 admission/hook/Web-form tests.
+PASS  TMPDIR=/private/tmp python3 -m unittest discover -s infra/scanner/tests -v
+      Ran 33 tests. The explicit real path preserves B04's no-symlink-root invariant on macOS.
+PASS  PYTHONPATH=services/scanner python3 -m unittest discover -s services/scanner/tests -v
+      Ran 42 tests.
+PASS  Python compile, shell syntax, JSON parse, full handoff JSON Schema and git diff --check.
+PASS  Credential-shaped content review; matches=0.
+
+These are local unit/protocol checks. The separate server result is real-results.json.

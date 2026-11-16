@@ -3,9 +3,9 @@
   "stage": "W2",
   "branch": "codex/T-B08-qwqwq397-global-receive-protection",
   "base_commit": "ef56f016d5b703853f68bc083c337d14c36f767b",
-  "source_commit": null,
+  "source_commit": "71cccbef2c9bd6170bc7e9238df458c70e982c9b",
   "pr_url": null,
-  "pr_mode": "draft_required_until_real_checks_and_review",
+  "pr_mode": "draft",
   "status": "in_progress",
   "artifacts": [
     {"path": "infra/platform/b08-policy.json", "purpose": "固定范围、资源与D08身份策略", "version": "tb08-receive-policy-v1"},
@@ -15,23 +15,60 @@
     {"path": "infra/platform/verify_b08_receive.py", "purpose": "单服务器固定无害真实入口与故障演练", "version": "tb08-real-receive-v1"}
   ],
   "dependencies": [
-    {"task_id": "T-A05", "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b", "satisfied": true},
-    {"task_id": "T-C07", "source_commit": "a72990945b9311238037a76e199edf5561ff6b7a", "satisfied": true},
-    {"task_id": "T-D08", "source_commit": "31d691fcd2a1ab291eca2358128ad89be015a7a0", "satisfied": true},
-    {"task_id": "T-B03", "source_commit": "eb4fac9d89a5c31fabd1b2302c872dff98958e0d", "satisfied": true},
-    {"task_id": "T-B04", "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310", "satisfied": true}
+    {"task_id": "T-A05", "used_for": ["develop"], "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b", "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json", "satisfied": true},
+    {"task_id": "T-C07", "used_for": ["develop", "integrate", "accept"], "source_commit": "a72990945b9311238037a76e199edf5561ff6b7a", "record_path": "docs/planning/ai-handoffs/T-C07/handoff.json", "satisfied": true},
+    {"task_id": "T-D08", "used_for": ["integrate", "accept"], "source_commit": "31d691fcd2a1ab291eca2358128ad89be015a7a0", "record_path": "docs/planning/ai-handoffs/T-D08/handoff.json", "satisfied": true},
+    {"task_id": "T-B03", "used_for": ["integrate", "accept"], "source_commit": "eb4fac9d89a5c31fabd1b2302c872dff98958e0d", "record_path": "docs/planning/ai-handoffs/T-B03/handoff.json", "satisfied": true},
+    {"task_id": "T-B04", "used_for": ["integrate"], "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310", "record_path": "docs/planning/ai-handoffs/T-B04/handoff.json", "satisfied": true}
   ],
   "readiness": {"implementation_ready": true, "integration_ready": true, "acceptance_ready": false},
   "checks": [
-    {"kind": "unit", "command_or_step": "python3 -m unittest discover -s infra/platform -p 'test_b08*.py' -v", "exit_code": 0, "result": "PASS", "evidence_path": null},
-    {"kind": "real_integration", "command_or_step": "verify_b08_receive.py on project server", "exit_code": null, "result": "NOT_RUN", "evidence_path": null},
-    {"kind": "review", "command_or_step": "non-author independent technical review", "exit_code": null, "result": "NOT_RUN", "evidence_path": null}
+    {"kind": "unit", "command_or_step": "python3 -m unittest discover -s infra/platform -p 'test_*.py' -v (127 tests)", "exit_code": 0, "result": "PASS", "evidence_path": "docs/acceptance/evidence/T-B08/unit-tests.txt"},
+    {"kind": "unit", "command_or_step": "TMPDIR=/private/tmp python3 -m unittest discover -s infra/scanner/tests -v (33 tests)", "exit_code": 0, "result": "PASS", "evidence_path": "docs/acceptance/evidence/T-B08/unit-tests.txt"},
+    {"kind": "unit", "command_or_step": "PYTHONPATH=services/scanner python3 -m unittest discover -s services/scanner/tests -v (42 tests)", "exit_code": 0, "result": "PASS", "evidence_path": "docs/acceptance/evidence/T-B08/unit-tests.txt"},
+    {"kind": "real_integration", "command_or_step": "verify_b08_receive.py on project server for 71cccbef2c9bd6170bc7e9238df458c70e982c9b (40 checks; cleanup PASS)", "exit_code": 0, "result": "PASS", "evidence_path": "docs/acceptance/evidence/T-B08/real-results.json"},
+    {"kind": "document", "command_or_step": "scoped credential-shaped content review (matches=0)", "exit_code": 0, "result": "PASS", "evidence_path": "docs/acceptance/evidence/T-B08/verification.json"},
+    {"kind": "manual", "command_or_step": "non-author independent technical review", "exit_code": null, "result": "NOT_RUN", "evidence_path": "docs/acceptance/evidence/T-B08/review.md"}
   ],
   "reviews": [],
-  "blockers": [],
+  "blockers": [
+    {
+      "scope": "accept",
+      "reason": "Non-author independent technical review is NOT_RUN; the author AI cannot approve its own security implementation.",
+      "owner": "A coordinates a non-author reviewer; D reviews security/isolation and C reviews the Gitea integration boundary as applicable.",
+      "unblock_action": "Review source_commit and real-results.json, record findings and decision in review.md/PR, then update readiness without self-merging.",
+      "independent_work": "Implementation, local tests, real integration, cleanup, evidence and Draft PR publication are complete or independently publishable."
+    }
+  ],
+  "collaboration": [
+    {
+      "paths": ["infra/platform/"],
+      "reason_and_interface_impact": "B-owned receive hooks, policy, admission and operations; C07/D08/B04 interfaces are consumed without changing their protocols.",
+      "maintainer": "B 周子哲 / qwqwq397",
+      "implementer": "B task AI assisting qwqwq397",
+      "reviewer": "D 汪梦琪 / JJLR7 for isolation and C 林钰桐 / PYbCu for integration boundary",
+      "authorization_record": "docs/governance/team.md directory ownership plus the user's T-B08 task instruction"
+    },
+    {
+      "paths": ["docs/acceptance/evidence/T-B08/"],
+      "reason_and_interface_impact": "B supplies reproducible evidence; D maintains acceptance evidence and A signs the conclusion.",
+      "maintainer": "D 汪梦琪 / JJLR7",
+      "implementer": "B task AI assisting qwqwq397",
+      "reviewer": "A 张宇翔 / herspacefly and a non-author security reviewer",
+      "authorization_record": "User explicitly authorized T-B08 evidence output; docs/governance/team.md requires B to supply evidence"
+    },
+    {
+      "paths": ["docs/planning/ai-handoffs/T-B08/"],
+      "reason_and_interface_impact": "Task progress, blockers and machine-readable handoff only; no other task ownership is changed.",
+      "maintainer": "A 张宇翔 / herspacefly",
+      "implementer": "B task AI assisting qwqwq397",
+      "reviewer": "A 张宇翔 / herspacefly",
+      "authorization_record": "User explicitly authorized the T-B08 handoff paths and the shared handoff template requires these records"
+    }
+  ],
   "next": [
-    "Commit the implementation-only checkpoint and bind the real server exercise to that SHA.",
-    "Run SC-01–09 fixed harmless scenarios, cleanup and original-platform health checks; fix and rerun as needed.",
-    "Publish the task branch as Draft until the real checks and independent review are recorded."
+    "Publish or update the task Draft PR without merging it.",
+    "Have a non-author reviewer inspect the tested source and real evidence, then record the review.",
+    "Only after independent review may the limited-scope task status and acceptance_ready be changed to done/true."
   ]
 }

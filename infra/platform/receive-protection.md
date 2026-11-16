@@ -13,7 +13,9 @@
 
 任何规则缺失、工具失败、超时、过期报告、来源/摘要漂移、对象或 ref 覆盖不全、未知仓库/对象、扫描阻断及清理失败都返回拒绝。hook 只输出稳定错误码，不复制密钥、对象正文、用户名密码或 D08 原始日志。仓库内容不会被 checkout、import、安装、构建或作为命令执行，也不会进入未知输入扫描容器。
 
-Gitea 原生 `pre-receive` 委托及内部 hook 不被覆盖；同步器只维护上述两个文件。普通用户 custom hooks 保持关闭。演示开放 HTTP Git、SSH Git、Web 编辑、REST 文件编辑和 PR merge；导入、镜像、Wiki Git、push-create、用户 hook 保持关闭。
+Gitea 原生 `pre-receive` 委托及内部 hook 不被覆盖；同步器只维护上述两个文件。普通用户 custom hooks 保持关闭。演示开放 HTTP Git、SSH Git、Web 编辑和 REST 文件编辑入口，其中 Web/REST 的非固定写入在 ref 改变前拒绝；导入、镜像、Wiki Git、push-create、用户 hook 保持关闭。
+
+Gitea 28.3 的内部 PR merge 不经过 Git receive hook。本轮真实实验还确认，仅设置 branch protection、关闭仓库 PR 单元或归档已有 PR 的仓库，都不足以阻止管理员 merge API 更新 ref。因此本轮从启动配置中禁用 `repo.pulls`，PR 创建和 merge API 均返回 404 且 refs 不变。这个入口是“关闭”，不是“已扫描通过”；只有未来获得并验证 Gitea 内部 ref 事务的接收前扩展点，才可重新开放。
 
 ## 首次安装与新库首写
 
@@ -54,7 +56,7 @@ sh -n infra/platform/b08_hook.sh infra/platform/b08_sentinel.sh
 
 真实演练须在项目服务器 root 控制面执行，使用已核对的 D08 根与项目 Python。先由 `b08_fixture.py` 生成并验证固定 pack，再运行 `verify_b08_receive.py`。程序创建随机命名的 Gitea 临时容器、私有 socket/registry/workspace；无论成功失败都精确清理并检查 owner label 残留。报告路径必须是尚不存在的文件，防止覆盖旧证据。
 
-完整命令和当次 SHA/结果记录在 `docs/acceptance/evidence/T-B08/`。本地 PASS 只证明协议逻辑；服务器 PASS 也仅证明本轮固定输入与实际启用入口，不能外推任意不可信仓库、生产负载或跨机部署。
+完整命令和当次 SHA/结果记录在 `docs/acceptance/evidence/T-B08/`。本地 PASS 只证明协议逻辑；服务器 PASS 也仅证明本轮固定输入、实际启用入口和明确关闭的 merge 入口，不能外推任意不可信仓库、生产负载或跨机部署。
 
 ## 接口与后续角色
 
