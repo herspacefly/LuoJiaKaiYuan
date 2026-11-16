@@ -1,0 +1,66 @@
+"""C04 shape/binding doubles; not a real C04 API/ACL test."""
+from copy import deepcopy
+from types import SimpleNamespace
+import unittest
+from luojia_scanner.objects import Rejected
+from luojia_scanner.supply.common import digest
+from luojia_scanner.supply.c04 import from_d05
+from luojia_scanner.supply.service import scan
+from luojia_scanner.supply.sast import profile
+from supply_helpers import NOW, pypi, packet, snapshots, SastDouble, advisory
+
+
+class ProofDouble:
+    def __init__(self, task, receipt):
+        self.task = task; self.receipt = receipt
+        self.observed = {'environment_id': 'test-env'}
+        self.lease = {'task_id': task.id, 'attempt': 1, 'fence': 1, 'lease_id': 'test-only', 'worker_id': 'test-worker', 'expires_at': 0}
+        self.ledger = self; self.completions = []
+    def verify(self, task, receipt):
+        if receipt != self.receipt or task is not self.task: raise Rejected('BINDING_MISMATCH')
+        return {'status': 'clean', 'residue': False}
+    def attach_completion(self, *args): self.completions.append(args)
+
+
+class C04Tests(unittest.TestCase):
+    def fixture(self):
+        value = packet(head=pypi())
+        intel = snapshots(value, {'vulnerability': [advisory()]}); pins = {k: digest(v) for k, v in intel.items()}
+        native = scan(value, intel, pins=pins, engine=SastDouble(), now=NOW, test_mode=True)
+        receipt = {'job_id': 'test-only'}
+        task = SimpleNamespace(id='test-only-task', binding=value['binding'], plan={
+            'input_digest': 'b' * 64, 'rules_digest': profile()[1], 'd05_intelligence_pins': pins})
+        proof = ProofDouble(task, receipt)
+        outcome = {'environment_id': 'test-env', 'report': {'version': 'd05-worker-envelope-v1',
+            'packet_sha256': 'b' * 64, 'report': native}}
+        kw = dict(value=value, snapshots=intel, pins=pins, engine=SastDouble(), stamp=NOW)
+        return task, receipt, outcome, proof, kw
+
+    def test_c04_exact_shape_no_fabricated_full_gate(self):
+        task, receipt, outcome, proof, kw = self.fixture()
+        result = from_d05(task, receipt, outcome, proof, **kw)
+        self.assertEqual(set(result), {'binding', 'runtime', 'execution', 'cleanup', 'coverage', 'intelligence', 'verdict', 'input_digest', 'findings'})
+        self.assertEqual(result['coverage'], 'partial'); self.assertEqual(result['verdict'], 'block')
+        self.assertEqual(result['input_digest'], task.plan['input_digest'])
+        self.assertEqual(len(proof.completions), 1)
+        self.assertEqual(result['intelligence'][0]['status'], 'unavailable')
+        self.assertEqual(set(result['findings'][0]), {'rule_id', 'path_digest', 'fingerprint', 'severity'})
+
+    def test_wrong_environment_packet_profile_snapshot_refused_before_completion(self):
+        for mutate in (lambda t,r,o,k:o.update(environment_id='foreign'),
+                       lambda t,r,o,k:o['report'].update(packet_sha256='f' * 64),
+                       lambda t,r,o,k:t.plan.update(rules_digest='f' * 64),
+                       lambda t,r,o,k:t.plan.update(d05_intelligence_pins={})):
+            task, receipt, outcome, proof, kw = self.fixture(); mutate(task, receipt, outcome, kw)
+            with self.assertRaises(Rejected): from_d05(task, receipt, outcome, proof, **kw)
+            self.assertEqual(proof.completions, [])
+
+    def test_cleanup_unknown_refused_and_no_claimed_binding_from_job(self):
+        task, receipt, outcome, proof, kw = self.fixture()
+        proof.verify = lambda *args: {'status': 'unknown', 'residue': None}
+        with self.assertRaises(Rejected): from_d05(task, receipt, outcome, proof, **kw)
+        self.assertEqual(proof.completions, [])
+        task, receipt, outcome, proof, kw = self.fixture()
+        task.binding = dict(task.binding, repository_id=999)
+        with self.assertRaises(Rejected): from_d05(task, receipt, outcome, proof, **kw)
+        self.assertEqual(proof.completions, [])

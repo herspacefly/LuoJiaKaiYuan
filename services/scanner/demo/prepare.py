@@ -1,0 +1,146 @@
+"""Package only committed scanner code and the fixed reviewed D03 data.
+
+No Docker/tool execution here. SCA intelligence is a labelled synthetic test
+projection; its dates use a fixed simulation clock, never claim upstream freshness.
+"""
+import argparse
+import base64
+from datetime import datetime, timedelta, timezone
+import importlib.util
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import zlib
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / 'services/scanner'))
+from luojia_scanner.objects import oid_for
+from luojia_scanner.supply.common import digest, sha
+from luojia_scanner.supply.input import tree
+from luojia_scanner.supply.dependencies import inventory, PYPI, NPM, Dependency
+from luojia_scanner.supply.intelligence import ORIGINS
+from luojia_scanner.supply.sast import profile
+
+FIXED_CLOCK = '2026-11-08T00:00:00+00:00'
+
+
+def encoded(value):
+    return (json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=True) + '\n').encode()
+
+
+def source_files():
+    names = ['infra/scanner/worker.py', 'infra/runner/lifecycle.py', 'infra/runner/admission.py', 'infra/runner/manage.py',
+             'infra/runner/probe.py', 'infra/runner/isolation-policy.json', 'infra/runner/base-image.lock.json',
+             'infra/runner/admission-policy.json', 'tests/fixtures/luojia_safe/generate.py',
+             'tests/fixtures/luojia_safe/expected-manifest.json', 'docs/acceptance/evidence/T-D01/fixtures.json',
+             'tests/fixtures/luojia_safe/native-rule-shapes.json',
+             'services/scanner/requirements-supply-musl.lock']
+    names += [str(p.relative_to(ROOT)) for parent in (HERE, ROOT / 'services/scanner/luojia_scanner')
+              for p in parent.rglob('*') if p.is_file() and '.local' not in p.parts and '__pycache__' not in p.parts]
+    return {n: sha((ROOT / n).read_bytes()) for n in sorted(set(names))}
+
+
+def fixed_packets():
+    spec = importlib.util.spec_from_file_location('d05_fixed_d03', ROOT / 'tests/fixtures/luojia_safe/generate.py')
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    values, expected = {}, {}
+    empty = {'tree_oid': oid_for('tree', b''), 'files': [], 'declarations': {}}
+    with tempfile.TemporaryDirectory(prefix='luojia-d05-d03-') as folder:
+        dest = Path(folder) / 'fixtures'
+        manifest = mod.generate(dest)
+        if manifest != json.loads((ROOT / 'tests/fixtures/luojia_safe/expected-manifest.json').read_bytes()):
+            raise ValueError('D03_MANIFEST_DRIFT')
+        base_commit = next(c['commit_sha'] for c in manifest['cases'] if c['id'] == 'size-above-removed')
+        selected = [c for c in manifest['cases'] if c['category'] in ('sast', 'sca', 'path_probe')]
+        for case in selected:
+            files, declarations = [], {}
+            for name, metadata in case['files'].items():
+                oid = metadata['blob_oid']
+                raw = zlib.decompress((dest / 'fixtures.git/objects' / oid[:2] / oid[2:]).read_bytes()).split(b'\0', 1)[1]
+                if oid_for('commit' if metadata['mode'] == '160000' else 'blob', raw) != oid: raise ValueError('D03_BLOB_DRIFT')
+                files.append({'path': name, 'mode': metadata['mode'], 'oid': oid, 'data': base64.b64encode(raw).decode()})
+                if name in ('requirements.txt', 'package-lock.json'):
+                    declarations[name] = {'complete': True, 'source': PYPI if name == 'requirements.txt' else NPM,
+                        'environment': 'D03 fixed synthetic complete inventory', 'manifest_sha256': sha(raw),
+                        'direct': [] if case['id'] == 'LJ-SCA-MALWARE-negative' else ['luojia-wrapper'] if case['id'] == 'sca-npm-v2-transitive' else ['luojia-fixture']}
+            candidate = {'tree_oid': case['tree_oid'], 'files': files, 'declarations': declarations}
+            value = {'version': 'd05-input-v1', 'binding': {'instance_id': 'd05-fixed-demo', 'repository_id': 1,
+                'pr_number': None, 'head_sha': case['commit_sha'], 'base_sha': base_commit,
+                'candidate_tree_oid': case['tree_oid'], 'policy_digest': profile()[1]},
+                'base': empty, 'head': candidate, 'candidate': candidate, 'reason': 'initial'}
+            snaps = synthetic()
+            key = case['id'].lower()
+            values[key] = {'version': 'd05-fixed-packet-v1', 'value': value, 'snapshots': snaps,
+                           'pins': {k: digest(v) for k, v in snaps.items()}, 'test_clock': FIXED_CLOCK}
+            error = {'unsupported-language': 'UNSUPPORTED_LANGUAGE', 'path-and-hook-probes': 'UNSUPPORTED_MODE',
+                     'sca-range': 'UNSUPPORTED_DEPENDENCY', 'sca-remote-include': 'UNSUPPORTED_DEPENDENCY',
+                     'sca-npm-private-source': 'UNSUPPORTED_SOURCE', 'sca-npm-missing-source': 'UNSUPPORTED_SOURCE',
+                     'sca-npm-unsupported-v1': 'UNSUPPORTED_LOCKFILE'}.get(case['id'])
+            expected[key] = {'source_case_id': case['id'], 'source_commit': case['commit_sha'],
+                'tree_oid': case['tree_oid'], 'rule_id': case.get('rule_id'), 'error_code': error,
+                'positive': case.get('polarity') == 'positive' or case['id'] in ('sca-npm-v2-transitive', 'sca-normalized-name'),
+                'category': case['category'], 'input_digest': digest(value), 'operation': 'scan', 'mode': 'initial'}
+    return values, expected
+
+
+def synthetic():
+    now = datetime.fromisoformat(FIXED_CLOCK)
+    # Coverage includes known fixed comparison versions; not an upstream mirror.
+    all_deps = {}
+    for eco, source in [('PyPI', PYPI), ('npm', NPM)]:
+        for name, v in [('luojia-fixture', '1.0.0'), ('luojia-fixture', '1.0.1')] + ([('luojia-wrapper', '1.0.0')] if eco == 'npm' else []):
+            dep = Dependency(eco, name, v, source).as_dict()
+            all_deps[digest(dep)] = dep
+    out = {}
+    for kind, eco, source in (('vulnerability', 'PyPI', PYPI), ('malicious_package', 'npm', NPM)):
+        out[kind] = {'version': 'd05-intelligence-v1', 'kind': kind, 'data_class': 'SYNTHETIC_TEST_DOUBLE',
+            'origin': ORIGINS[kind], 'revision': 'D03-artificial-records-NOT-OFFICIAL',
+            'source_modified_at': now.isoformat(), 'source_checked_at': now.isoformat(), 'fetched_at': now.isoformat(),
+            'expires_at': (now + timedelta(hours=48)).isoformat(), 'coverage': list(all_deps.values()),
+            'records': [{'id': 'LJ-TEST-VULN-0001' if kind == 'vulnerability' else 'LJ-TEST-MAL-0001',
+                'ecosystem': eco, 'name': 'luojia-fixture', 'source': source, 'versions': ['1.0.0'], 'withdrawn': False,
+                'classification': 'vulnerability' if kind == 'vulnerability' else 'malicious',
+                'severity': [{'type': 'CVSS_V3', 'vector': 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H',
+                              'source': 'https://example.invalid/D03-SYNTHETIC'}] if kind == 'vulnerability' else [],
+                'raw_digest': sha((ROOT / 'docs/acceptance/evidence/T-D01/fixtures.json').read_bytes())}]}
+    return out
+
+
+def prepare(destination, source_commit, *, require_committed=True, wheels=None):
+    destination = Path(destination)
+    if destination.exists(): raise ValueError('DESTINATION_EXISTS')
+    sources = source_files()
+    if require_committed:
+        for name, expected in sources.items():
+            raw = subprocess.check_output(['git', 'show', source_commit + ':' + name], cwd=ROOT)
+            if sha(raw) != expected: raise ValueError('UNCOMMITTED_SOURCE')
+    packets, expected = fixed_packets()
+    destination.mkdir(mode=0o700)
+    for relative in ('luojia_scanner', 'packets', 'wheels'): (destination / relative).mkdir()
+    for file in (ROOT / 'services/scanner/luojia_scanner').rglob('*'):
+        if file.is_file() and '__pycache__' not in file.parts:
+            target = destination / 'luojia_scanner' / file.relative_to(ROOT / 'services/scanner/luojia_scanner')
+            target.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(file, target)
+    for name in ('worker.py', 'Dockerfile', 'installed_manifest.py'):
+        shutil.copyfile(HERE / name, destination / name)
+    shutil.copyfile(ROOT / 'infra/scanner/worker.py', destination / 'd08_isolation.py')
+    shutil.copyfile(ROOT / 'services/scanner/requirements-supply-musl.lock', destination / 'requirements.lock')
+    for key, value in packets.items(): (destination / 'packets' / (key + '.json')).write_bytes(encoded(value))
+    for wheel in Path(wheels or ROOT / 'services/scanner/.local/musl-wheels').glob('*.whl'):
+        shutil.copyfile(wheel, destination / 'wheels' / wheel.name)
+    files = {str(p.relative_to(destination)): sha(p.read_bytes()) for p in destination.rglob('*') if p.is_file()}
+    manifest = {'version': 'd05-fixed-bundle-v1', 'source_commit': source_commit, 'source_files': sources,
+                'files': files, 'cases': expected, 'profile_digest': profile()[1],
+                'intelligence_class': 'SYNTHETIC_TEST_DOUBLE', 'profile_approved': False,
+                'clock_semantics': 'fixed simulation clock for test intelligence; real wall clock in report'}
+    (destination / 'manifest.json').write_bytes(encoded(manifest))
+    return manifest
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(); p.add_argument('destination'); p.add_argument('--source-commit', required=True)
+    args = p.parse_args(); prepare(args.destination, args.source_commit)

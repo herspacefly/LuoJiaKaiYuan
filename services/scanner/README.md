@@ -4,6 +4,10 @@
 
 D01 W1来源、不可变源码 SHA/许可文件摘要见 [sources.json](../../docs/acceptance/evidence/T-D01/sources.json)，版本化输入见 [设计示例](../../docs/acceptance/evidence/T-D01/design.example.json) / [Schema](../../docs/acceptance/evidence/T-D01/design.schema.json)。只核验元数据和文档，没有核验二进制/镜像摘要、兼容性或性能。后续采用前需重新检查安全公告、二进制签名/摘要、上游依赖许可和目标平台兼容，不能从“最新版本”推导安全。
 
+## T-D05 候选实现
+
+SAST、依赖解析/增量、双情报及C04候选适配见 [SUPPLY.md](SUPPLY.md)。当前受控profile尚待领域/独立评审；真实状态与未完成项见 [T-D05交接](../../docs/planning/ai-handoffs/T-D05/handoff.json)，不沿用D08或W1结果作为D05通过。
+
 ## T-D08 当前可用实现（2026-11-14）
 
 版本 `d08-secret-v1`。`luojia_scanner/objects.py` 验证只读对象快照并遍历可达历史，`engine.py` 提供固定 Gitleaks 进程适配，`service.py` 输出脱敏的单能力报告。没有公网端点、Git/hook 安装、平台写权限或调度器；B/C 配置方案见 [具体文件与接口](../../docs/acceptance/evidence/T-D08/bc-configuration-proposal.md)，真实状态见 [D08 交接](../../docs/planning/ai-handoffs/T-D08/handoff.json)。后文 D01 中的“本轮”指原 W1 设计，不能沿用其 NOT_RUN 覆盖新的实测，也不能把新替身测试当作真实扫描。
