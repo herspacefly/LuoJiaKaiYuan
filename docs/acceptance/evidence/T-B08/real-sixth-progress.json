@@ -1,0 +1,15 @@
+{
+  "source_commit": "5a336ea",
+  "server_report": "/opt/luojia/tb08-5a336ea/real-results.json",
+  "result": "FAIL_AT_INTEGRITY_CONFIG_ASSERTION",
+  "failure": "Refused:COMMAND_FAILED:docker",
+  "cleanup": "PASS",
+  "new_passed_after_previous_run": {
+    "default_branch_delete_rejected": true,
+    "blob_equal_100_mib_passed_size_gate_then_unknown_scan_rejected": true,
+    "blob_over_100_mib_rejected": true,
+    "blob_over_100_mib_removed_in_tip_still_rejected": true,
+    "multi_ref_with_over_limit_blob_rejected_as_batch": true
+  },
+  "analysis": "The app.ini [git.config] values are process environment for Gitea Git commands, not persistent repository config. The out-of-process assertion returned 1. The fix makes the platform sync/verify lifecycle explicitly set and verify the three receive integrity keys per repository."
+}

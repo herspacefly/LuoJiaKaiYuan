@@ -1,0 +1,30 @@
+{
+  "version": "tb08-cleanup-v1",
+  "authorization": "docs/acceptance/evidence/T-B08/user-authorization.md",
+  "status": "planned-after-verified-merge",
+  "branch": "codex/T-B08-qwqwq397-global-receive-protection",
+  "pull_request": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/28",
+  "local_paths": [
+    ".local/b08-review-20261116/",
+    "/tmp/b08-source-review-4mju0vp1/",
+    "/tmp/b08-platform-checks.txt"
+  ],
+  "server_paths": [
+    "/tmp/luojia-b08-review-20261116-7c92/",
+    "/tmp/luojia-b08-review-v3-7c92/",
+    "/tmp/luojia-b08-review-v4-7c92/",
+    "/tmp/luojia-b08-review-v5-7c92/",
+    "/tmp/luojia-b08-review-20261116-7c92.tar.gz",
+    "/tmp/luojia-b08-review-20261116-v2-7c92.tar.gz",
+    "/tmp/luojia-b08-review-v3-7c92.tar.gz",
+    "/tmp/luojia-b08-review-v4-7c92.tar.gz",
+    "/tmp/luojia-b08-review-v5-7c92.tar.gz"
+  ],
+  "preserve": [
+    "all tracked T-B08 evidence and source",
+    "GitHub PR #28 history and refs/pull/28/head",
+    "default branch and historical MVP",
+    "active B02 containers, volumes and credentials",
+    "B04/D08 and all other task environments and files"
+  ]
+}

@@ -1,0 +1,364 @@
+{
+  "checks": [
+    {
+      "id": "preflight",
+      "result": "PASS",
+      "source": "committed-policy-and-D08-fixed-pack"
+    },
+    {
+      "bind": "dedicated-admission-socket-directory-only",
+      "id": "platform-isolation",
+      "network": "none",
+      "result": "PASS"
+    },
+    {
+      "id": "identity-and-fixed-objects",
+      "object_count": 22,
+      "result": "PASS",
+      "users": {
+        "b08-admin": 1,
+        "b08-reader": 3,
+        "b08-writer": 2
+      }
+    },
+    {
+      "id": "registry",
+      "repositories": 22,
+      "result": "PASS",
+      "unknown_repository": "deny"
+    },
+    {
+      "id": "admission-service",
+      "public_listener": false,
+      "result": "PASS",
+      "transport": "root-owned-0660-unix-socket"
+    },
+    {
+      "hook_sha256": "2b91fe76cb2c0358846ee7aa0e71c821bbb8007602c161b11c3fb9121197d122",
+      "id": "global-hook-inventory",
+      "repository_count": 22,
+      "result": "PASS",
+      "sentinel_sha256": "a29e4aba05a353f8c05f317c1df3556840bcc7f90939d558b7618d24e04533a3"
+    },
+    {
+      "id": "ssh-client-key",
+      "kind": "disposable-ed25519",
+      "result": "PASS"
+    },
+    {
+      "actor": "b08-writer",
+      "id": "ssh-account-key",
+      "key_material_recorded": false,
+      "result": "PASS"
+    },
+    {
+      "host_key_sha256": "73bc877c3f979493a2b1008fe81d06fa3ab818581bc7a6464373ec695f5ca34b",
+      "id": "ssh-known-host",
+      "result": "PASS"
+    },
+    {
+      "exit_code": 0,
+      "id": "receive-observation-http-b08-http-clean",
+      "result": "OBSERVATION_ONLY",
+      "safe_error_flags": {
+        "b08_rejected": false,
+        "connection_refused": false,
+        "gitea_auth": false,
+        "hook_declined": false,
+        "host_key": false,
+        "permission_denied": false,
+        "remote_rejected": false,
+        "repository_missing": false,
+        "ssh_missing": false
+      },
+      "stderr_sha256": "c833ccac262ffef32b673eb7a663a3a119d659e0a456157aca5e06554cd56c6c",
+      "stdout_sha256": "59248decbed40653e76faea02d99efc9f2db106ffa853a3725ba391265a4029f"
+    },
+    {
+      "after": {
+        "refs/heads/main": "1487f83bb2bc58cc4800114952c195c048b82821"
+      },
+      "before": {},
+      "id": "receive-allow-http-b08-http-clean",
+      "result": "PASS",
+      "scanner_case": "clean-first-scan"
+    },
+    {
+      "exit_code": 0,
+      "id": "receive-observation-ssh-b08-ssh-clean",
+      "result": "OBSERVATION_ONLY",
+      "safe_error_flags": {
+        "b08_rejected": false,
+        "connection_refused": false,
+        "gitea_auth": false,
+        "hook_declined": false,
+        "host_key": false,
+        "permission_denied": false,
+        "remote_rejected": false,
+        "repository_missing": false,
+        "ssh_missing": false
+      },
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "9a7e6f2b02279c38fe7e2e799914ac70f20f30c6cbb666b93ec5de07d5251271"
+    },
+    {
+      "after": {
+        "refs/heads/main": "1487f83bb2bc58cc4800114952c195c048b82821"
+      },
+      "before": {},
+      "id": "receive-allow-ssh-b08-ssh-clean",
+      "result": "PASS",
+      "scanner_case": "clean-first-scan"
+    },
+    {
+      "exit_code": 0,
+      "id": "receive-observation-http-b08-native-negative",
+      "result": "OBSERVATION_ONLY",
+      "safe_error_flags": {
+        "b08_rejected": false,
+        "connection_refused": false,
+        "gitea_auth": false,
+        "hook_declined": false,
+        "host_key": false,
+        "permission_denied": false,
+        "remote_rejected": false,
+        "repository_missing": false,
+        "ssh_missing": false
+      },
+      "stderr_sha256": "a3e1347d391621a3b16e497b85903ad7be1a8633f7ec36ce1a30193b4caf6575",
+      "stdout_sha256": "048cde4c628909947f44c72165985d098a3d3d5452a55473c802aff571d9e481"
+    },
+    {
+      "after": {
+        "refs/heads/native-github-pat-negative": "0f4e1241fcf255d41084c0b1c5afa78f9d745830"
+      },
+      "before": {},
+      "id": "receive-allow-http-b08-native-negative",
+      "result": "PASS",
+      "scanner_case": "native-github-pat-negative"
+    },
+    {
+      "after": {},
+      "batch_rejected": true,
+      "before": {},
+      "id": "SC-04-new-ref",
+      "result": "PASS",
+      "scanner_case": "native-new-ref"
+    },
+    {
+      "after": {},
+      "batch_rejected": true,
+      "before": {},
+      "id": "SC-05-ignore",
+      "result": "PASS",
+      "scanner_case": "native-github-pat-ignore-attempt"
+    },
+    {
+      "after": {},
+      "batch_rejected": true,
+      "before": {},
+      "id": "SC-04-history-removed",
+      "result": "PASS",
+      "scanner_case": "native-history-removed"
+    },
+    {
+      "after": {},
+      "batch_rejected": true,
+      "before": {},
+      "id": "SC-04-renamed",
+      "result": "PASS",
+      "scanner_case": "native-history-renamed"
+    },
+    {
+      "after": {},
+      "batch_rejected": true,
+      "before": {},
+      "id": "SC-04-tag",
+      "result": "PASS",
+      "scanner_case": "native-new-tag"
+    },
+    {
+      "after": {
+        "refs/heads/old": "5a17ef2ef961fe2730692f413af5df97175075f6"
+      },
+      "batch_rejected": true,
+      "before": {
+        "refs/heads/old": "5a17ef2ef961fe2730692f413af5df97175075f6"
+      },
+      "id": "SC-04-cross-ref",
+      "result": "PASS",
+      "scanner_case": "native-cross-ref"
+    },
+    {
+      "after": {},
+      "batch_rejected": true,
+      "before": {},
+      "id": "SC-08-multi-ref",
+      "result": "PASS",
+      "scanner_case": "native-multi-ref"
+    },
+    {
+      "after": {
+        "refs/heads/main": "1487f83bb2bc58cc4800114952c195c048b82821"
+      },
+      "batch_rejected": true,
+      "before": {
+        "refs/heads/main": "1487f83bb2bc58cc4800114952c195c048b82821"
+      },
+      "id": "SC-04-incremental",
+      "result": "PASS",
+      "scanner_case": "native-incremental"
+    },
+    {
+      "after": {},
+      "batch_rejected": true,
+      "before": {},
+      "id": "SC-08-rules",
+      "result": "PASS",
+      "scanner_case": "fault-missing-rules"
+    },
+    {
+      "after": {},
+      "batch_rejected": true,
+      "before": {},
+      "id": "SC-08-timeout",
+      "result": "PASS",
+      "scanner_case": "fault-scan-timeout"
+    },
+    {
+      "after": {},
+      "batch_rejected": true,
+      "before": {},
+      "id": "SC-08-object-limit",
+      "result": "PASS",
+      "scanner_case": "fault-object-limit"
+    },
+    {
+      "after": {},
+      "batch_rejected": true,
+      "before": {},
+      "id": "SC-08-tool",
+      "result": "PASS",
+      "scanner_case": "fault-tool"
+    },
+    {
+      "final_decision": "native-reference-protection-rejected",
+      "id": "SC-06-default-branch-delete",
+      "refs_unchanged": true,
+      "result": "PASS",
+      "scanner_case": "clean-delete"
+    },
+    {
+      "id": "SC-03-equal-boundary-passed-size-gate",
+      "marker": "ADMISSION_DENIED",
+      "refs_unchanged": true,
+      "result": "PASS",
+      "root_oids": [
+        "153143c8e3658b1b5b9b7f28d614d66c49a52fa7"
+      ]
+    },
+    {
+      "id": "SC-03-over-limit",
+      "marker": "BLOB_TOO_LARGE",
+      "refs_unchanged": true,
+      "result": "PASS",
+      "root_oids": [
+        "ac8f70ed6e10d03ce8a832be5369948ce513ffb9"
+      ]
+    },
+    {
+      "id": "SC-03-removed-in-tip-still-reachable",
+      "marker": "BLOB_TOO_LARGE",
+      "refs_unchanged": true,
+      "result": "PASS",
+      "root_oids": [
+        "0ab357828deee6a1c534ec2470992b78a6838a96"
+      ]
+    },
+    {
+      "id": "SC-03-multi-ref-batch",
+      "marker": "BLOB_TOO_LARGE",
+      "refs_unchanged": true,
+      "result": "PASS",
+      "root_oids": [
+        "1487f83bb2bc58cc4800114952c195c048b82821",
+        "ac8f70ed6e10d03ce8a832be5369948ce513ffb9"
+      ]
+    },
+    {
+      "id": "SC-02-object-and-ref-integrity",
+      "missing_object": "rejected",
+      "receive_fsck_objects": true,
+      "refs_unchanged": true,
+      "result": "PASS"
+    },
+    {
+      "http_status": 403,
+      "id": "SC-07-rest-edit",
+      "refs_unchanged": true,
+      "response_sha256": "85479824392a9f68ed28f0264a0d0f7e1e918eb03b48582ebd6e1c1d2f8ca742",
+      "result": "PASS"
+    },
+    {
+      "exit_code": 0,
+      "id": "SC-07-web-edit",
+      "refs_unchanged": true,
+      "response_sha256": "8e92564b906debcd36e8f784ec379e65922588b9e678185a15795f9a4cb7252c",
+      "result": "PASS"
+    },
+    {
+      "candidate": "66c3dbda93e2744298c3aeee98c2a11343ce0d3e",
+      "create_http_status": 404,
+      "entry_status": "closed-by-disabled-repo-pulls-unit",
+      "id": "SC-07-pull-request-merge",
+      "merge_http_status": 404,
+      "receive_hook_coverage": false,
+      "refs_unchanged": true,
+      "result": "PASS"
+    },
+    {
+      "attempts": [
+        "direct",
+        "force",
+        "delete-branch",
+        "delete-tag"
+      ],
+      "id": "SC-06-protected-refs",
+      "refs_unchanged": true,
+      "result": "PASS",
+      "signature_and_author_evidence": "T-B03 prerequisite evidence; not re-claimed by this check"
+    },
+    {
+      "authorized_writes": "covered-by-positive-cases",
+      "id": "SC-01-auth-and-acl",
+      "non_collaborator": "rejected",
+      "result": "PASS",
+      "wrong_password": "rejected"
+    },
+    {
+      "hook_sha256": "2b91fe76cb2c0358846ee7aa0e71c821bbb8007602c161b11c3fb9121197d122",
+      "id": "global-hook-inventory",
+      "repository_count": 22,
+      "result": "PASS",
+      "sentinel_sha256": "a29e4aba05a353f8c05f317c1df3556840bcc7f90939d558b7618d24e04533a3"
+    },
+    {
+      "different_version_upgrade": "NOT_RUN_KEEP_WRITES_CLOSED",
+      "id": "SC-09-maintenance",
+      "missing_hook": "blocked-by-sentinel",
+      "restart": "PASS",
+      "result": "PASS",
+      "resync": "PASS"
+    }
+  ],
+  "cleanup": "PASS",
+  "container": "luojia-b08-8135e473d13b",
+  "finished_at": "2026-11-16T06:37:23.148860+00:00",
+  "fixture_pack_sha256": "6a26fe354e46ab3a5fdfbed5c2637954de7bf72e8d51f1c7ae7111046e966807",
+  "gitea_image": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76",
+  "policy_sha256": "1df38a01f434a8722a4069a4e48a09d18fca32a10a5dff55fde128efd5a47f20",
+  "production_authorization": false,
+  "result": "PASS",
+  "scope": "single-server-reviewed-fixed-harmless-demo",
+  "version": "tb08-real-receive-v1"
+}

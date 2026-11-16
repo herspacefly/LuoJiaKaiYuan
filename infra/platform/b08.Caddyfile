@@ -1,0 +1,46 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+# Fixed loopback-only B08 demo ingress. Gitea :3000 is operator-only.
+# Preserve original URI checks: decoded/cleaned aliases must not widen the list.
+http://127.0.0.1:3001 {
+	request_body {
+		max_size 512MB
+	}
+	@reviewed expression <<CEL
+		(
+			method('GET', 'HEAD') && (
+				{http.request.orig_uri} in ['/api/healthz', '/api/v1/version', '/user/login']
+				|| ({http.request.orig_uri}.matches('^/assets/[A-Za-z0-9_./@-]+([?][A-Za-z0-9_.=&-]*)?$') && !{http.request.orig_uri}.contains('..') && !{http.request.orig_uri}.contains('//'))
+				|| {http.request.orig_uri}.matches('^/b08-admin/b08-[a-z0-9-]+([.]git/info/refs[?]service=git-(upload|receive)-pack|/_edit/main/readme[.]txt)?$')
+			)
+		)
+		|| (
+			method('POST') && (
+				{http.request.orig_uri}.matches('^/b08-admin/b08-[a-z0-9-]+[.]git/git-(upload|receive)-pack$')
+				|| {http.request.orig_uri}.matches('^/api/v1/repos/b08-admin/b08-[a-z0-9-]+/contents/rest[.]txt$')
+				|| (
+					({http.request.orig_uri} == '/user/login' || {http.request.orig_uri}.matches('^/b08-admin/b08-[a-z0-9-]+/_edit/main/readme[.]txt$'))
+					&& header({'Origin': 'http://127.0.0.1:3001'})
+					&& !header({'Sec-Fetch-Site': 'cross-site'})
+				)
+			)
+		)
+		CEL
+	handle @reviewed {
+		reverse_proxy 127.0.0.1:3000 {
+			header_up -X-WEBAUTH-USER
+			header_up -X-WEBAUTH-EMAIL
+			header_up -X-WEBAUTH-FULLNAME
+			header_up -X-Forwarded-User
+			header_up -X-Original-URL
+			header_up -X-Rewrite-URL
+		}
+	}
+	handle {
+		respond "LJ-B08-ENTRY-CLOSED: unverified write entry" 403
+	}
+}

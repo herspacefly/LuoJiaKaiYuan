@@ -1,0 +1,20 @@
+{
+  "checks": [
+    {
+      "id": "preflight",
+      "result": "PASS",
+      "source": "committed-policy-and-D08-fixed-pack"
+    }
+  ],
+  "cleanup": "PASS",
+  "container": "luojia-b08-4c7b61a1bc88",
+  "failure": "Refused:GITEA_BIND_SCOPE",
+  "finished_at": "2026-11-15T12:30:31.231594+00:00",
+  "fixture_pack_sha256": "6a26fe354e46ab3a5fdfbed5c2637954de7bf72e8d51f1c7ae7111046e966807",
+  "gitea_image": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76",
+  "policy_sha256": "1befe5bb3aec82657c29b4d610864017b318d22959dc37b50cb02df63b952159",
+  "production_authorization": false,
+  "result": "FAIL",
+  "scope": "single-server-reviewed-fixed-harmless-demo",
+  "version": "tb08-real-receive-v1"
+}

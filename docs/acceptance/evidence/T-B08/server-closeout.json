@@ -1,0 +1,38 @@
+{
+  "already_absent": [
+    "/tmp/luojia-b08-review-20261116-v2-7c92.tar.gz"
+  ],
+  "deleted": [
+    "/tmp/luojia-b08-review-20261116-7c92/",
+    "/tmp/luojia-b08-review-v3-7c92/",
+    "/tmp/luojia-b08-review-v4-7c92/",
+    "/tmp/luojia-b08-review-v5-7c92/",
+    "/tmp/luojia-b08-review-20261116-7c92.tar.gz",
+    "/tmp/luojia-b08-review-v3-7c92.tar.gz",
+    "/tmp/luojia-b08-review-v4-7c92.tar.gz",
+    "/tmp/luojia-b08-review-v5-7c92.tar.gz"
+  ],
+  "execution_pool_running_count": 0,
+  "finished_at": "2026-11-16T09:21:35.314371+00:00",
+  "no_owned_test_containers": true,
+  "preserved_platform": {
+    "luojia-b02-28e4378a-caddy-1": {
+      "health": "healthy",
+      "id": "14eb79e42952d1068586d22ba62bfa662a25d7b8d5e598956750ca671cf0e63e",
+      "image": "sha256:5813f7eb9b94fac4970f9f576695fe1ed1d53d41586fd3eaa350caf7c4627d9c"
+    },
+    "luojia-b02-28e4378a-gitea-1": {
+      "health": "healthy",
+      "id": "488bdc011a784defcd6d66fc9c0c87bb73e5f2f902254e34ee3c087fd2a5f1f0",
+      "image": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76"
+    },
+    "luojia-b02-28e4378a-postgres-1": {
+      "health": "healthy",
+      "id": "a2c5b31477c8b6e4a123b022da6c99cb5e2d085a1afebc387b81c23fef80e6b0",
+      "image": "sha256:018dbecf6a31cfed1f83c218b5e428a52ac389ad46e495f72831641db49d85a9"
+    }
+  },
+  "real_report_sha256": "a85fe617f8a0f80dd269aa0b309876f7534c736e5a2969fb98f6c1fce20d0053",
+  "run_exit_code": 0,
+  "version": "tb08-server-closeout-v1"
+}
