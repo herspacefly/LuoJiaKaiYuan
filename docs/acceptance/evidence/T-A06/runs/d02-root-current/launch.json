@@ -1,0 +1,17 @@
+{
+  "pid": 1929768,
+  "source_commit": "c7ea24ea4cc48727a32ad5cc8a5ad4f602d3b5be",
+  "command": [
+    "/tmp/luojia-a06-58f40fa/venv/bin/python",
+    "/tmp/luojia-a06-c7ea24e/repo/docs/acceptance/evidence/T-A06/core_demo.py",
+    "run",
+    "--allow-disposable-write",
+    "--source-commit",
+    "c7ea24ea4cc48727a32ad5cc8a5ad4f602d3b5be",
+    "--output-dir",
+    "/tmp/luojia-a06-c7ea24e/repo/docs/acceptance/evidence/T-A06/runs/d02-root-current",
+    "--suite",
+    "d02"
+  ],
+  "keygen_path_prefix": "/tmp/luojia-a06-keygen-9758287f/bin"
+}

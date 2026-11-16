@@ -1,0 +1,1036 @@
+{
+  "task_id": "T-C04",
+  "version": "c04-real-workers-v1",
+  "source_commit": "a5eeb51aab93a76afb83024c03fc7d646f4ee542",
+  "source_sha256": {
+    "infra/platform/images.lock.json": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
+    "infra/platform/postgres-init.sh": "427500709566210c2856b0d3cbc667d7ec3d4e72d3896c4d993423f2f90e0ba1",
+    "infra/runner/.dockerignore": "d8f7a003ae69bdda5bbbc5d5ba3e096270b1d7a48104271eaafca5a281991313",
+    "infra/runner/.gitignore": "253e5895d2d16b2a922969fa24c27ba1cb62f6311215e44454f2ed43a6771eaa",
+    "infra/runner/Dockerfile.actions-sample": "f7aa83c28720bb25dc6b1a801ffeaa79ce63a72550f333f7d214fd97c733fac9",
+    "infra/runner/Dockerfile.probe": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
+    "infra/runner/actions.md": "cd1a5bd9fa1e94806062f7dd2e494f71bba0da2e0f5125d7025eedffbaa7e59d",
+    "infra/runner/actions_demo.py": "4e00000c82bb2b86d72fd67f771d168a625f0e8565c2e466280da0fd35ed4b8c",
+    "infra/runner/actions_install.py": "1f9af88c02dfdf9a9df4cd11d89e07acf1d8d42d5dccc5cfbf810a2a06a04abc",
+    "infra/runner/actions_policy.py": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
+    "infra/runner/actions_rpc.py": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
+    "infra/runner/actions_samples.py": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+    "infra/runner/actions_suite.py": "b2cff4e30c80f17b72c8e4ea03fc69025bf168cca3f6ebee1e159788d9299ec5",
+    "infra/runner/admission-policy.json": "4e10d0b887ecffc8d8483cef5cdf9f54d2007085e7affec16b3a31ec190912fd",
+    "infra/runner/admission.py": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
+    "infra/runner/base-image.lock.json": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+    "infra/runner/controller-dependency.lock.json": "08e8eefabd52355ea373a5116bfafe59feff0e2201d5f44756452a6fd9907044",
+    "infra/runner/demo.py": "abfb6aff60a6ed9e6a4056220a11f676ee9c76cc76593517f3ecf65ec4613daf",
+    "infra/runner/deploy_platform.py": "ef2700977b3491c95274fc4a8e193c202844cd41167dd0b0f506f918657760ca",
+    "infra/runner/fixtures/failure.yaml": "21a99ed552bae2b38ff30893102039e455fcf89f02b5a40cafe4b14d46d1545d",
+    "infra/runner/fixtures/pull-request.yaml": "9b7237b91d19c839f38ba6bf680d87c70275c5bc09d927b9e1eb0bf78641fab4",
+    "infra/runner/fixtures/sleep.yaml": "fcfacb8523036e3c2a784a746834e8844989f0ea85ec24efe839d1e685a2655c",
+    "infra/runner/fixtures/success.yaml": "7437732721f94d42249966f3aea30c53a7144095d05b96e782edf21396a45f87",
+    "infra/runner/isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+    "infra/runner/lifecycle.py": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+    "infra/runner/manage.py": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
+    "infra/runner/node_preflight.py": "ec9062211721f74f296239514ad27d759c0a48eff6077d62dba5655cee2665c5",
+    "infra/runner/probe.py": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac",
+    "infra/runner/requirements-actions.lock": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95",
+    "infra/runner/restart_probe.py": "19c04c9d10800c78254504e99cd8e351ce6eeb9aafe82d11e494db88162b0c78",
+    "infra/runner/runtime/containerd.toml": "99f84970f9bb8fe7a63b423d3943d905daec7379a40994ce01b15b0234118778",
+    "infra/runner/runtime/daemon.json": "cf29a086af12b384b5ea2c7240f3307d18c889a1cb701612863ef6703afb681a",
+    "infra/runner/runtime/luojia-b04-containerd.service": "157044463835bb62ae8dd68a39605180bd7b8835f54098e7a7edb0ce7fb1a734",
+    "infra/runner/runtime/luojia-b04-docker.service": "963a137bc96825336468c838f7004541695edae0cfd7e1f3b1623fcce66f6e76",
+    "infra/runner/runtime/luojia-b04-recover.service": "a923abcd3a6fb1f205122196f2fc1859fef70a49faca7e6047ed08baf34cd19e",
+    "infra/runner/runtime/luojia-b04.slice": "e4cb6a60abe792ed5060b3fb655cfcec9a756611d2b2b3af5d7edfa971378dd5",
+    "infra/runner/runtime/var-lib-luojia\\x2db04.mount": "a0ef52681889e85e17a0f9f96fdfe96358ea22696bdbf4f568df0db216759aa6",
+    "infra/runner/setup_runtime.py": "28a2fa13649a75d8ba5d0fc33d4007d811608bd46b3451abedbab7af411d0e66",
+    "infra/runner/tests/test_actions_demo.py": "a825825f4ece46dbd55063b4e760ff59e7fb82730e696d51ff0233352a9dfbb1",
+    "infra/runner/tests/test_actions_policy.py": "c89c483428a4bff311b703bff52260224537a628f5a7ef32897df55d433ac843",
+    "infra/runner/tests/test_actions_rpc.py": "de115fb33efd2adbec04e4c5b74b23bc5d69b83939c311175dc9892ecfa0b463",
+    "infra/runner/tests/test_actions_samples.py": "6db37da0ba1809fa1e9e8de5ed0ca7255e36f4ef5fcbc8bd8d657f5f64ed4412",
+    "infra/runner/tests/test_admission.py": "ae41600898cab7c0a2ba8b7e7c1cf567da3bab23650743f967eb744952a24383",
+    "infra/runner/tests/test_lifecycle.py": "5ad1c7c63912a773f2133c8fcbe41262df87191eaf54b5008c59eb88a8df2096",
+    "infra/runner/tests/test_manage.py": "5433c0e3e7b7c9a64d9f3be6cc788402d81dc81f1b7be52ce9e83352c3587664",
+    "infra/runner/tests/test_restart_probe.py": "e185ed2f7e55187b6a28657457c9bc81ec1bbb368860e8086d8f6e87e96f4a95",
+    "infra/runner/tests/test_runtime.py": "b963f2452a45459f89b8ac744d9e8673a666eea1fbda292b96b57be789d30d16",
+    "infra/scanner/Dockerfile.secret": "98214d11877c807f3a59e55248c3c14d3c3df60a509dbcb2581deef0784e3e8c",
+    "infra/scanner/controller.py": "3b08463a31ef03bbf85a297804af5df80fa6cfc160a3683c3d7fa32d5e74a729",
+    "infra/scanner/demo.py": "a4f7479242edbf21c885b0af3d6f8cb75382b64852ce418c0bcc279a36ff13f6",
+    "infra/scanner/isolation-profile.json": "c89cb6ee94b1f37f7561b7bd7c46b09492f502d402fcc33f9f016bf2a5da3ea7",
+    "infra/scanner/prepare.py": "1aafb0c7ea4b6259c7e5f748a2912f85441c2dee67d69cb9c09f90f65d52820b",
+    "infra/scanner/tests/context_double.py": "e3ec5ec32de02f59ce05ac64aec1b22b9e6c9ae4c951851da182ebb4504a0f8c",
+    "infra/scanner/tests/test_controller.py": "6f72193f8d76558b56a7017a66e2fd8197a1b7eb6c6d2ed4e37d29b4fe4209a2",
+    "infra/scanner/tests/test_prepare.py": "75af4b58dc057e3e279cded07ce969cbab514721a83023fa7b1462fc93af1016",
+    "infra/scanner/tests/test_worker.py": "35dda5387a3b0ace632c763eb669c8677103730c17ab00a13eb49f57760079b9",
+    "infra/scanner/worker.py": "e12cc381ca4838d9f60ad3aba24910110fc0d6ced1add55c769ceb949ce4bd68",
+    "services/integration/c03/c03/__init__.py": "44ed173e9baeabdd568adc00432e54782e2bc7b1656130ffc69164cbfc2d1a25",
+    "services/integration/c03/c03/app.py": "a319f5fa462dc2b1a9a4e19ecabdb49479aaba22e95ef9823b093db901bd2343",
+    "services/integration/c04/c04/__init__.py": "d8f7a9e0015992e3c1b94f15bdb037d09b937c7cde1507cac1cd8dd0057b516e",
+    "services/integration/c04/c04/adapters.py": "bdb8403f56f51b834539765528872830071f1f269543ee846b9da09e7bf36b85",
+    "services/integration/c04/c04/app.py": "493bca21bf642ce646ddd44537ec7dfab27cd6fac7c37a6b72198e91a315d1ca",
+    "services/integration/c04/c04/controller.py": "df5099e11ff686348124f4e56bf204cf421dc2b95193b6a678ccdf074d0b464e",
+    "services/integration/c04/c04/ledger.py": "fab4786f990046e1c3139a48f17b5f47285cd5893d55defac78efb9ea57e6a48",
+    "services/integration/c04/exercise.py": "db635ea35cdf3093d757d9cdb7051b8954ceb489269d7daf6cc35aeb3b8dd3f9",
+    "services/integration/c04/requirements.in": "9bc3b79efc6d53c38ffa930981e2c83388fc3cdb9194843e031f37cd6c3f4988",
+    "services/integration/c04/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+    "services/integration/c04/serve.py": "b89ec6cdba4bd75ebf6ac0307e718cea9461ce8551d0f2abfbbbeb4228b0b5f0",
+    "services/integration/c04/tests/certificates.py": "ba47b2a491a5048c1eb1b4faba00f4b7f900ef12f3efbf656eebe3ea01a8d1d4",
+    "services/integration/c04/tests/test_controller.py": "2345eb484d8e2bb37be5b47a567e87e06ff5c2c79a82dc86f869492499aee806",
+    "services/integration/c04/tests/test_ledger.py": "c1fd65bd7b5cbaa9a0325953abd74edfc7d48dd475b40f4d6037d0ae81e115a3",
+    "services/integration/c04/tests/test_tls.py": "f88e02f0f17e2c71d36679628e48d0416cde3315c373f67dffb89b6454fee328",
+    "services/integration/c04/verify_real.py": "32f8bc5c95dfd3483f3131002c72c84a59e83e5e66f58ff58395564345a78da2",
+    "services/integration/c04/verify_workers.py": "b2b87aabee31703e195b2a884c68b1cc6e6a6753b4e366413bb1309cec8ce993",
+    "services/scanner/luojia_scanner/__init__.py": "c31975fadd844e6304f4b39dd37559b7a86e4d2a2fda3654f3bee4c23ef838b0",
+    "services/scanner/luojia_scanner/engine.py": "dee598cd4bedcbadb2eaba22c6e11e3cf42a7f0807488bb8c6618a5ede4be359",
+    "services/scanner/luojia_scanner/objects.py": "3f6bc4985bdda922469d1800e398c442e87459170893e6388cd2d969e178de37",
+    "services/scanner/luojia_scanner/profiles/GITLEAKS-LICENSE": "e3884b252b3bfc045e55be43a34d1e80da070bc6f804ac95bf4660e97d62ebc6",
+    "services/scanner/luojia_scanner/profiles/profile.lock.json": "2df8b347f5eede301cab518513e86637a7159626dbd5bf2e88cf0fa6eed55054",
+    "services/scanner/luojia_scanner/profiles/secret-v1.toml": "b49c5f3bb74bb02360c1d2d60e51fa7bac766cdf7d6107f2f1c59c1185b83645",
+    "services/scanner/luojia_scanner/protocol.schema.json": "c57252c0b8230ae15e881858425164412bc66da929ba72a963834d43453e2d19",
+    "services/scanner/luojia_scanner/report.py": "7c4a3d8e9bc83889b54266fc382e50a96e253d9b36a0350bd294729e69d2f87f",
+    "services/scanner/luojia_scanner/requirements.txt": "9bca3b151a4d76365686ae9b79e92fcd18616bd82c3cd214a01e30549f9caf98",
+    "services/scanner/luojia_scanner/service.py": "6533679ba1c1b103e9f38ae7a37685d3ef10cb91330a08ada17ffaa25f81efda"
+  },
+  "checked_at_utc": "2026-11-15T14:31:56.386343+00:00",
+  "result": "FAIL",
+  "cases": [
+    {
+      "case": "b05-deployed-actions_demo.py",
+      "result": "PASS"
+    },
+    {
+      "case": "b05-deployed-actions_samples.py",
+      "result": "PASS"
+    },
+    {
+      "case": "b05-deployed-actions_policy.py",
+      "result": "PASS"
+    },
+    {
+      "case": "b05-deployed-actions_rpc.py",
+      "result": "PASS"
+    },
+    {
+      "case": "b05-deployed-lifecycle.py",
+      "result": "PASS"
+    },
+    {
+      "case": "one-off-gitea",
+      "result": "PASS"
+    },
+    {
+      "case": "real-postgres-migration",
+      "result": "PASS"
+    },
+    {
+      "case": "real-postgres-idempotent-migration",
+      "result": "PASS"
+    },
+    {
+      "case": "integration-role-not-elevated",
+      "result": "PASS"
+    },
+    {
+      "case": "native-gitea-automatic-webhook-success",
+      "result": "PASS"
+    },
+    {
+      "case": "mtls-claim-0",
+      "result": "PASS"
+    },
+    {
+      "case": "worker-cannot-replace-controller-completion-0",
+      "result": "PASS"
+    },
+    {
+      "case": "old-fence-rejected-0",
+      "result": "PASS"
+    },
+    {
+      "case": "persist-real-result-0",
+      "result": "PASS"
+    },
+    {
+      "case": "real-result-idempotency-0",
+      "result": "PASS"
+    },
+    {
+      "case": "real-b05-execution-and-cleanup-success",
+      "result": "PASS"
+    },
+    {
+      "case": "native-gitea-automatic-webhook-failure",
+      "result": "PASS"
+    },
+    {
+      "case": "mtls-claim-1",
+      "result": "PASS"
+    },
+    {
+      "case": "worker-cannot-replace-controller-completion-1",
+      "result": "PASS"
+    },
+    {
+      "case": "old-fence-rejected-1",
+      "result": "PASS"
+    },
+    {
+      "case": "persist-real-result-1",
+      "result": "PASS"
+    },
+    {
+      "case": "real-result-idempotency-1",
+      "result": "PASS"
+    },
+    {
+      "case": "real-b05-execution-and-cleanup-failure",
+      "result": "PASS"
+    },
+    {
+      "case": "native-gitea-automatic-webhook-timeout",
+      "result": "PASS"
+    },
+    {
+      "case": "mtls-claim-2",
+      "result": "PASS"
+    },
+    {
+      "case": "worker-cannot-replace-controller-completion-2",
+      "result": "PASS"
+    },
+    {
+      "case": "old-fence-rejected-2",
+      "result": "PASS"
+    },
+    {
+      "case": "persist-real-result-2",
+      "result": "PASS"
+    },
+    {
+      "case": "real-result-idempotency-2",
+      "result": "PASS"
+    },
+    {
+      "case": "real-b05-execution-and-cleanup-timeout",
+      "result": "PASS"
+    },
+    {
+      "case": "native-gitea-automatic-webhook-cancel",
+      "result": "PASS"
+    },
+    {
+      "case": "mtls-claim-3",
+      "result": "PASS"
+    },
+    {
+      "case": "worker-cannot-replace-controller-completion-3",
+      "result": "PASS"
+    },
+    {
+      "case": "old-fence-rejected-3",
+      "result": "PASS"
+    },
+    {
+      "case": "persist-real-result-3",
+      "result": "PASS"
+    },
+    {
+      "case": "real-result-idempotency-3",
+      "result": "PASS"
+    },
+    {
+      "case": "real-b05-execution-and-cleanup-cancel",
+      "result": "PASS"
+    },
+    {
+      "case": "native-gitea-automatic-webhook-cleanup-failure",
+      "result": "PASS"
+    },
+    {
+      "case": "mtls-claim-4",
+      "result": "PASS"
+    },
+    {
+      "case": "worker-cannot-replace-controller-completion-4",
+      "result": "PASS"
+    },
+    {
+      "case": "old-fence-rejected-4",
+      "result": "PASS"
+    },
+    {
+      "case": "persist-real-result-4",
+      "result": "PASS"
+    },
+    {
+      "case": "real-result-idempotency-4",
+      "result": "PASS"
+    },
+    {
+      "case": "real-b05-execution-and-cleanup-cleanup-failure",
+      "result": "PASS"
+    },
+    {
+      "case": "cleanup-failure-pauses-c04",
+      "result": "PASS"
+    },
+    {
+      "case": "actual-b05-recovery-has-no-residue",
+      "result": "PASS"
+    },
+    {
+      "case": "packet-hash-clean-first-scan",
+      "result": "PASS"
+    },
+    {
+      "case": "mtls-claim-5",
+      "result": "PASS"
+    },
+    {
+      "case": "exact-scan-task-clean-first-scan",
+      "result": "PASS"
+    },
+    {
+      "case": "cross-environment-rejected-clean-first-scan",
+      "result": "PASS"
+    },
+    {
+      "case": "worker-cannot-replace-controller-completion-5",
+      "result": "PASS"
+    },
+    {
+      "case": "old-fence-rejected-5",
+      "result": "PASS"
+    },
+    {
+      "case": "persist-real-result-5",
+      "result": "PASS"
+    },
+    {
+      "case": "real-result-idempotency-5",
+      "result": "PASS"
+    },
+    {
+      "case": "actual-scan-verdict-clean-first-scan",
+      "result": "PASS"
+    },
+    {
+      "case": "packet-hash-native-github-pat-positive",
+      "result": "PASS"
+    },
+    {
+      "case": "mtls-claim-6",
+      "result": "PASS"
+    },
+    {
+      "case": "exact-scan-task-native-github-pat-positive",
+      "result": "PASS"
+    },
+    {
+      "case": "cross-environment-rejected-native-github-pat-positive",
+      "result": "PASS"
+    },
+    {
+      "case": "worker-cannot-replace-controller-completion-6",
+      "result": "PASS"
+    },
+    {
+      "case": "old-fence-rejected-6",
+      "result": "PASS"
+    },
+    {
+      "case": "persist-real-result-6",
+      "result": "PASS"
+    },
+    {
+      "case": "real-result-idempotency-6",
+      "result": "PASS"
+    },
+    {
+      "case": "actual-scan-verdict-native-github-pat-positive",
+      "result": "PASS"
+    }
+  ],
+  "jobs": [
+    {
+      "kind": "ci",
+      "case_id": "success",
+      "task_id": "task-1fbbdfb8db59e6770495f076f343ccb4",
+      "report_id": "report-2d6689b3dc27ca223eb59c5a642d9d94",
+      "runtime": {
+        "config_digest": "abd357efd64030588ebc17994117f09e61b672c26e62f7db3a2321b9a7aced5b",
+        "tool_digest": "62ecab223535968ba3fa46cf32f8f50279f0664ba14c6d3848c2f02210f9828e",
+        "rules_digest": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+        "workflow_digest": "7437732721f94d42249966f3aea30c53a7144095d05b96e782edf21396a45f87",
+        "job_id": "actions-1",
+        "container_id": "4d321eaba889944d5b3e5b2d64030e739bb8f311a31958f2b85411ddbaabf6df",
+        "binding_digest": "47d2e87dcf532b1355679186b41dd06a5b6a533da03a29195736f0e30958f6bb"
+      },
+      "observed": {
+        "environment_id": "60a902f137c4f22c71b16a9e103f788e",
+        "job_id": "actions-1",
+        "name": "luojia-b04-08c30c05-60a902f137c4f22c71b16a9e103f788e"
+      },
+      "binding": {
+        "instance_id": "c04-disposable-native",
+        "repository_id": 1,
+        "pr_number": null,
+        "head_sha": "c31d23abd41e69aa6b2d5753bc1aa41efd5ca7d2",
+        "base_sha": null,
+        "candidate_tree_oid": "dd6ff4d09f38016737c39f46776478993e63b9a2",
+        "policy_digest": "sha256:ad1ba73cdcd630aaac8d50379e17612e2961dc8c2523ff80b10046526a65f7c4"
+      },
+      "input_digest": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+      "execution": "succeeded",
+      "cleanup": "confirmed",
+      "coverage": "partial",
+      "verdict": "unknown",
+      "native_binding": {
+        "command": "/opt/luojia/b05-demo/.local/venv/bin/python /opt/luojia/b05-demo/infra/runner/actions_demo.py bridge success",
+        "event": "push",
+        "fixture_mode": "success",
+        "fork": false,
+        "head_sha": "c31d23abd41e69aa6b2d5753bc1aa41efd5ca7d2",
+        "lock_sha256": "abd357efd64030588ebc17994117f09e61b672c26e62f7db3a2321b9a7aced5b",
+        "policy_sha256": "eb3a52baebc3259fbec8d1950a519828765e39581f147ae9c9232ccafe00ceec",
+        "repository": {
+          "full_name": "b05-owner/reviewed-fixed",
+          "id": 1,
+          "instance_url": "http://127.0.0.1:43605",
+          "name": "reviewed-fixed",
+          "owner": "b05-owner"
+        },
+        "runs_on": [
+          "luojia-b05-reviewed"
+        ],
+        "version": "tb05-fixed-actions-v1",
+        "workflow_sha256": "7437732721f94d42249966f3aea30c53a7144095d05b96e782edf21396a45f87"
+      },
+      "native_input_sha256": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+      "native_run": {
+        "id": 1,
+        "head_sha": "c31d23abd41e69aa6b2d5753bc1aa41efd5ca7d2",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "http://127.0.0.1:43605/b05-owner/reviewed-fixed/actions/runs/1"
+      },
+      "native_job": {
+        "id": 1,
+        "run_id": 1,
+        "head_sha": "c31d23abd41e69aa6b2d5753bc1aa41efd5ca7d2",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "native_log": {
+        "sha256": "8467d09368f5009c6343e45d6c753686f1d944a8d3fbcded86c6c7a6575d8acb",
+        "bytes": 3124,
+        "contains_head_sha": true,
+        "contains_environment_id": true
+      },
+      "runner_revocation": {
+        "result": "PASS_SERVER_REJECTED",
+        "http_status": 500,
+        "code": "unknown"
+      }
+    },
+    {
+      "kind": "ci",
+      "case_id": "failure",
+      "task_id": "task-c51f44538414937c94a28222193052a0",
+      "report_id": "report-94de0a73f06b94fc20607323392152dc",
+      "runtime": {
+        "config_digest": "abd357efd64030588ebc17994117f09e61b672c26e62f7db3a2321b9a7aced5b",
+        "tool_digest": "62ecab223535968ba3fa46cf32f8f50279f0664ba14c6d3848c2f02210f9828e",
+        "rules_digest": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+        "workflow_digest": "21a99ed552bae2b38ff30893102039e455fcf89f02b5a40cafe4b14d46d1545d",
+        "job_id": "actions-2",
+        "container_id": "06ebdfc90d6d8ed06f1d9d5ebf031c1e8285c563b58fdb5a0d7ec6e77bf94f09",
+        "binding_digest": "3a19673127bc21768c3b788b9bc1b6de1e2f76be3a1ac0d534f8506f0d0990e4"
+      },
+      "observed": {
+        "environment_id": "dac5d0273ec347016f18808442fc8e51",
+        "job_id": "actions-2",
+        "name": "luojia-b04-08c30c05-dac5d0273ec347016f18808442fc8e51"
+      },
+      "binding": {
+        "instance_id": "c04-disposable-native",
+        "repository_id": 1,
+        "pr_number": null,
+        "head_sha": "73c9d68c33124779753e60e755384ea15b3f8dd7",
+        "base_sha": null,
+        "candidate_tree_oid": "5fa0012403e0e9b83a57cd86d51fa7222cfd2ae1",
+        "policy_digest": "sha256:5b8ad7e7ec434f948e0173a71a78a2dbc1d8272e576529b9e6121d5101b24b2d"
+      },
+      "input_digest": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+      "execution": "failed",
+      "cleanup": "confirmed",
+      "coverage": "partial",
+      "verdict": "unknown",
+      "native_binding": {
+        "command": "/opt/luojia/b05-demo/.local/venv/bin/python /opt/luojia/b05-demo/infra/runner/actions_demo.py bridge failure",
+        "event": "push",
+        "fixture_mode": "failure",
+        "fork": false,
+        "head_sha": "73c9d68c33124779753e60e755384ea15b3f8dd7",
+        "lock_sha256": "abd357efd64030588ebc17994117f09e61b672c26e62f7db3a2321b9a7aced5b",
+        "policy_sha256": "5389bb5a3434785e01072c7a13970eb502be66bf347dfcfc8d31a7ea5129469d",
+        "repository": {
+          "full_name": "b05-owner/reviewed-fixed",
+          "id": 1,
+          "instance_url": "http://127.0.0.1:43605",
+          "name": "reviewed-fixed",
+          "owner": "b05-owner"
+        },
+        "runs_on": [
+          "luojia-b05-reviewed"
+        ],
+        "version": "tb05-fixed-actions-v1",
+        "workflow_sha256": "21a99ed552bae2b38ff30893102039e455fcf89f02b5a40cafe4b14d46d1545d"
+      },
+      "native_input_sha256": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+      "native_run": {
+        "id": 2,
+        "head_sha": "73c9d68c33124779753e60e755384ea15b3f8dd7",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "http://127.0.0.1:43605/b05-owner/reviewed-fixed/actions/runs/2"
+      },
+      "native_job": {
+        "id": 2,
+        "run_id": 2,
+        "head_sha": "73c9d68c33124779753e60e755384ea15b3f8dd7",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      "native_log": {
+        "sha256": "b512ab200da2900e539f78bb143c174e3705e4f0644d1e74aa825ae8b858bf69",
+        "bytes": 3245,
+        "contains_head_sha": true,
+        "contains_environment_id": true
+      },
+      "runner_revocation": {
+        "result": "PASS_SERVER_REJECTED",
+        "http_status": 500,
+        "code": "unknown"
+      }
+    },
+    {
+      "kind": "ci",
+      "case_id": "timeout",
+      "task_id": "task-4d519c7937fcf9791498538ebb2b7d42",
+      "report_id": "report-77a89ce30f0aeca72552dcdd56e821f2",
+      "runtime": {
+        "config_digest": "abd357efd64030588ebc17994117f09e61b672c26e62f7db3a2321b9a7aced5b",
+        "tool_digest": "62ecab223535968ba3fa46cf32f8f50279f0664ba14c6d3848c2f02210f9828e",
+        "rules_digest": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+        "workflow_digest": "fcfacb8523036e3c2a784a746834e8844989f0ea85ec24efe839d1e685a2655c",
+        "job_id": "actions-3",
+        "container_id": "fc8597b49132b7a72f3d7b65cb7857b5c4b1a5b8f6de7251de1db0a744a08d60",
+        "binding_digest": "63aa6c813fa6fcf5358c03ac2986f3b0452a612c8ceb56b1a59274f5313766fa"
+      },
+      "observed": {
+        "environment_id": "19529c8bfa9aa0815fe7c58d79e328ec",
+        "job_id": "actions-3",
+        "name": "luojia-b04-08c30c05-19529c8bfa9aa0815fe7c58d79e328ec"
+      },
+      "binding": {
+        "instance_id": "c04-disposable-native",
+        "repository_id": 1,
+        "pr_number": null,
+        "head_sha": "7e6513877c236a53dca49df693d6f2f5b67c14f4",
+        "base_sha": null,
+        "candidate_tree_oid": "0f08c578d9e950fe0615aedec24a878a2af3701e",
+        "policy_digest": "sha256:7c798c47f40b834395a71660854ba0f8a344f6b1c49a9e3aa0953c341e55d2b1"
+      },
+      "input_digest": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+      "execution": "timed_out",
+      "cleanup": "confirmed",
+      "coverage": "partial",
+      "verdict": "unknown",
+      "native_binding": {
+        "command": "/opt/luojia/b05-demo/.local/venv/bin/python /opt/luojia/b05-demo/infra/runner/actions_demo.py bridge sleep",
+        "event": "push",
+        "fixture_mode": "sleep",
+        "fork": false,
+        "head_sha": "7e6513877c236a53dca49df693d6f2f5b67c14f4",
+        "lock_sha256": "abd357efd64030588ebc17994117f09e61b672c26e62f7db3a2321b9a7aced5b",
+        "policy_sha256": "315ac7325c76708e561c3c1f3501e2462eacfb7738babf83c62469dd95c72137",
+        "repository": {
+          "full_name": "b05-owner/reviewed-fixed",
+          "id": 1,
+          "instance_url": "http://127.0.0.1:43605",
+          "name": "reviewed-fixed",
+          "owner": "b05-owner"
+        },
+        "runs_on": [
+          "luojia-b05-reviewed"
+        ],
+        "version": "tb05-fixed-actions-v1",
+        "workflow_sha256": "fcfacb8523036e3c2a784a746834e8844989f0ea85ec24efe839d1e685a2655c"
+      },
+      "native_input_sha256": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+      "native_run": {
+        "id": 3,
+        "head_sha": "7e6513877c236a53dca49df693d6f2f5b67c14f4",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "http://127.0.0.1:43605/b05-owner/reviewed-fixed/actions/runs/3"
+      },
+      "native_job": {
+        "id": 3,
+        "run_id": 3,
+        "head_sha": "7e6513877c236a53dca49df693d6f2f5b67c14f4",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      "native_log": {
+        "sha256": "3e2e14cb7e53b28e0b9d945d8501fd9011796a596a69e29568e2150ab49efd17",
+        "bytes": 3238,
+        "contains_head_sha": true,
+        "contains_environment_id": true
+      },
+      "runner_revocation": {
+        "result": "PASS_SERVER_REJECTED",
+        "http_status": 500,
+        "code": "unknown"
+      }
+    },
+    {
+      "kind": "ci",
+      "case_id": "cancel",
+      "task_id": "task-188f27f312cb99d2599614afd6062953",
+      "report_id": "report-e4b6ba4d2b4d60a254ce70704a6f453a",
+      "runtime": {
+        "config_digest": "abd357efd64030588ebc17994117f09e61b672c26e62f7db3a2321b9a7aced5b",
+        "tool_digest": "62ecab223535968ba3fa46cf32f8f50279f0664ba14c6d3848c2f02210f9828e",
+        "rules_digest": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+        "workflow_digest": "fcfacb8523036e3c2a784a746834e8844989f0ea85ec24efe839d1e685a2655c",
+        "job_id": "actions-4",
+        "container_id": "3f7953982920f92f1f938ce47c0d3080f6bf84f16e439db7430f22e5abbb658d",
+        "binding_digest": "7161efc02e3fae5d2834b2ddd0f6b2f71fbef1fdb08f69cb0ea481aeb3acab58"
+      },
+      "observed": {
+        "environment_id": "84962bfd41c9267422ff4026eb3b51c0",
+        "job_id": "actions-4",
+        "name": "luojia-b04-08c30c05-84962bfd41c9267422ff4026eb3b51c0"
+      },
+      "binding": {
+        "instance_id": "c04-disposable-native",
+        "repository_id": 1,
+        "pr_number": null,
+        "head_sha": "61b1eec059bc45faa8c90e6b914939273da3cb9c",
+        "base_sha": null,
+        "candidate_tree_oid": "0f08c578d9e950fe0615aedec24a878a2af3701e",
+        "policy_digest": "sha256:6442d3ee9e72dd14237342d12825a96a370463777d041b974db4ef79d454052c"
+      },
+      "input_digest": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+      "execution": "cancelled",
+      "cleanup": "confirmed",
+      "coverage": "partial",
+      "verdict": "unknown",
+      "native_binding": {
+        "command": "/opt/luojia/b05-demo/.local/venv/bin/python /opt/luojia/b05-demo/infra/runner/actions_demo.py bridge sleep",
+        "event": "push",
+        "fixture_mode": "sleep",
+        "fork": false,
+        "head_sha": "61b1eec059bc45faa8c90e6b914939273da3cb9c",
+        "lock_sha256": "abd357efd64030588ebc17994117f09e61b672c26e62f7db3a2321b9a7aced5b",
+        "policy_sha256": "f96b2989dc6a60e3492ff713e8867285a65436335dfbeb8e26f6f72a5ff2dd35",
+        "repository": {
+          "full_name": "b05-owner/reviewed-fixed",
+          "id": 1,
+          "instance_url": "http://127.0.0.1:43605",
+          "name": "reviewed-fixed",
+          "owner": "b05-owner"
+        },
+        "runs_on": [
+          "luojia-b05-reviewed"
+        ],
+        "version": "tb05-fixed-actions-v1",
+        "workflow_sha256": "fcfacb8523036e3c2a784a746834e8844989f0ea85ec24efe839d1e685a2655c"
+      },
+      "native_input_sha256": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+      "native_run": {
+        "id": 4,
+        "head_sha": "61b1eec059bc45faa8c90e6b914939273da3cb9c",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "html_url": "http://127.0.0.1:43605/b05-owner/reviewed-fixed/actions/runs/4"
+      },
+      "native_job": {
+        "id": 4,
+        "run_id": 4,
+        "head_sha": "61b1eec059bc45faa8c90e6b914939273da3cb9c",
+        "status": "completed",
+        "conclusion": "cancelled"
+      },
+      "native_log": {
+        "sha256": "1cc02973005b65f46af2fe2fe8bd2dda214ff66b0e1b44119a26017ad0980eee",
+        "bytes": 3238,
+        "contains_head_sha": true,
+        "contains_environment_id": true
+      },
+      "runner_revocation": {
+        "result": "PASS_SERVER_REJECTED",
+        "http_status": 500,
+        "code": "unknown"
+      }
+    },
+    {
+      "kind": "ci",
+      "case_id": "cleanup-failure",
+      "task_id": "task-069645069e26d00dd9de6cfd7252e7fc",
+      "report_id": "report-550f198bd96d2bb29bd6990579cdc1eb",
+      "runtime": {
+        "config_digest": "abd357efd64030588ebc17994117f09e61b672c26e62f7db3a2321b9a7aced5b",
+        "tool_digest": "62ecab223535968ba3fa46cf32f8f50279f0664ba14c6d3848c2f02210f9828e",
+        "rules_digest": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+        "workflow_digest": "7437732721f94d42249966f3aea30c53a7144095d05b96e782edf21396a45f87",
+        "job_id": "actions-5",
+        "container_id": "6eb93837839bbcdc3d6d4c5cafbb27d72ad4e6c94ed5e3ca8408ce3a22402fa7",
+        "binding_digest": "295f987563a8ad9c48b6799edd2fd4726044f53f7df747b79e942550c520a8f2"
+      },
+      "observed": {
+        "environment_id": "ff3981e0d9962ef91aabf1ac6b179346",
+        "job_id": "actions-5",
+        "name": "luojia-b04-08c30c05-ff3981e0d9962ef91aabf1ac6b179346"
+      },
+      "binding": {
+        "instance_id": "c04-disposable-native",
+        "repository_id": 1,
+        "pr_number": null,
+        "head_sha": "9acec41a374004509eed7a3d82d923073c802eec",
+        "base_sha": null,
+        "candidate_tree_oid": "dd6ff4d09f38016737c39f46776478993e63b9a2",
+        "policy_digest": "sha256:540e1e19da5f90a9f5dfb84f8de0254c66d79d8688a7c6e4a43392fc1bfa2ce0"
+      },
+      "input_digest": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+      "execution": "succeeded",
+      "cleanup": "failed",
+      "coverage": "partial",
+      "verdict": "unknown",
+      "native_binding": {
+        "command": "/opt/luojia/b05-demo/.local/venv/bin/python /opt/luojia/b05-demo/infra/runner/actions_demo.py bridge success",
+        "event": "push",
+        "fixture_mode": "success",
+        "fork": false,
+        "head_sha": "9acec41a374004509eed7a3d82d923073c802eec",
+        "lock_sha256": "abd357efd64030588ebc17994117f09e61b672c26e62f7db3a2321b9a7aced5b",
+        "policy_sha256": "aedc3e2e0bbd2a301a415fa087ef4ba7270b4f76352cb396fbe77eb32464e1b2",
+        "repository": {
+          "full_name": "b05-owner/reviewed-fixed",
+          "id": 1,
+          "instance_url": "http://127.0.0.1:43605",
+          "name": "reviewed-fixed",
+          "owner": "b05-owner"
+        },
+        "runs_on": [
+          "luojia-b05-reviewed"
+        ],
+        "version": "tb05-fixed-actions-v1",
+        "workflow_sha256": "7437732721f94d42249966f3aea30c53a7144095d05b96e782edf21396a45f87"
+      },
+      "native_input_sha256": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+      "native_run": {
+        "id": 5,
+        "head_sha": "9acec41a374004509eed7a3d82d923073c802eec",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "http://127.0.0.1:43605/b05-owner/reviewed-fixed/actions/runs/5"
+      },
+      "native_job": {
+        "id": 5,
+        "run_id": 5,
+        "head_sha": "9acec41a374004509eed7a3d82d923073c802eec",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      "native_log": {
+        "sha256": "5fd3bbac3c2d755296f3c352b45bbe01a44ac51060ef07b4a83000d9ed005b3c",
+        "bytes": 3247,
+        "contains_head_sha": true,
+        "contains_environment_id": true
+      },
+      "runner_revocation": {
+        "result": "PASS_SERVER_REJECTED",
+        "http_status": 500,
+        "code": "unknown"
+      }
+    },
+    {
+      "kind": "secret",
+      "case_id": "clean-first-scan",
+      "task_id": "task-74e6cfc32b093c9c36c44c5a03573c31",
+      "report_id": "report-0739bec4a5a1fde62155b2c8ac217d83",
+      "runtime": {
+        "config_digest": "a97c500095540613c25e817d8983cf196135a12b2fda4036b5d0ebc043d3b886",
+        "tool_digest": "88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509",
+        "rules_digest": "b49c5f3bb74bb02360c1d2d60e51fa7bac766cdf7d6107f2f1c59c1185b83645",
+        "workflow_digest": "e12cc381ca4838d9f60ad3aba24910110fc0d6ced1add55c769ceb949ce4bd68",
+        "job_id": "d08-5b96e50095f9",
+        "container_id": "1142fe27040edcce90dc0222c8a4073ef5498c6fecc68ecc64277a4f404f9383",
+        "binding_digest": "0e1838f70f4951f8be1157c7f8ce4af5fcf30558d094af389c689df9ca04a1b4"
+      },
+      "observed": {
+        "environment_id": "f8b426845233edf127d3d8e691628e19",
+        "job_id": "d08-5b96e50095f9",
+        "name": "luojia-b04-08c30c05-f8b426845233edf127d3d8e691628e19"
+      },
+      "binding": {
+        "instance_id": "c04-disposable-native",
+        "repository_id": 2,
+        "pr_number": null,
+        "head_sha": "1487f83bb2bc58cc4800114952c195c048b82821",
+        "base_sha": null,
+        "candidate_tree_oid": "70552826d3f7e6ebd3e33b70a2945c8ff4cb46ff",
+        "policy_digest": "sha256:adb3aff6da7b56127242cdecf6f5a4dd906d24bba8ff5d8de901765a488dee92"
+      },
+      "input_digest": "3709be795b5c6ec362f319113b3ae2ccc2e71ea26f36d3a98d6c64f594ad6f3c",
+      "execution": "succeeded",
+      "cleanup": "confirmed",
+      "coverage": "partial",
+      "verdict": "unknown",
+      "native_report": {
+        "case_id": "clean-first-scan",
+        "isolation": {
+          "credential_env_absent": true,
+          "forbidden_paths_inaccessible": true,
+          "fresh_workspace": true,
+          "gid": 65532,
+          "input_readonly": true,
+          "marker_written": true,
+          "network_denied": [
+            "platform_database",
+            "platform_admin",
+            "instance_metadata",
+            "non_allowlisted_network"
+          ],
+          "root_readonly": true,
+          "uid": 65532
+        },
+        "packet_sha256": "3709be795b5c6ec362f319113b3ae2ccc2e71ea26f36d3a98d6c64f594ad6f3c",
+        "report": {
+          "authorization": "NOT_A_PERMIT",
+          "binding_digest": "4bdff2e637f45152b945c48b63bb2101caeb68b59d1e9482a401baa1c9763844",
+          "cleanup": "NOT_VERIFIED_BY_ADAPTER",
+          "coverage": "complete",
+          "covered_objects": [
+            "1487f83bb2bc58cc4800114952c195c048b82821",
+            "1aba6ad26e0c9cbcddd2b43b48780f5e0fd746f6",
+            "70552826d3f7e6ebd3e33b70a2945c8ff4cb46ff"
+          ],
+          "created_at": "2026-11-15T14:33:12.069700+00:00",
+          "error_code": null,
+          "expires_at": "2026-11-16T14:33:12.069700+00:00",
+          "findings": [],
+          "kind": "secret",
+          "mode": "initial",
+          "profile_digest": "b49c5f3bb74bb02360c1d2d60e51fa7bac766cdf7d6107f2f1c59c1185b83645",
+          "result_digest": "b0a271c23ff4a981fb493cc16c04d9312b95c35793cbad76a6bee1816d5731b3",
+          "roots": [
+            "1487f83bb2bc58cc4800114952c195c048b82821"
+          ],
+          "scope": "specified_refs_reachable_history_only",
+          "snapshot_digest": "52c3715fb91e960b3e2b5f28f5889a7548b53cfe9c00a973d24d62ebf346fa60",
+          "status": "succeeded",
+          "tool_version": "8.30.1",
+          "updates_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "verdict": "pass",
+          "version": "d08-secret-report-v1"
+        },
+        "version": "d08-worker-envelope-v1"
+      },
+      "manifest_sha256": "cc3cf9225372b95d878a8cab8b0e6c3b7c61595d49ff844089ab87ce80cd0873"
+    },
+    {
+      "kind": "secret",
+      "case_id": "native-github-pat-positive",
+      "task_id": "task-c90d1feba9ed85666ecd6229685a937a",
+      "report_id": "report-2cf3dbc7210ff04be3d1dfd20b39670d",
+      "runtime": {
+        "config_digest": "a97c500095540613c25e817d8983cf196135a12b2fda4036b5d0ebc043d3b886",
+        "tool_digest": "88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509",
+        "rules_digest": "b49c5f3bb74bb02360c1d2d60e51fa7bac766cdf7d6107f2f1c59c1185b83645",
+        "workflow_digest": "e12cc381ca4838d9f60ad3aba24910110fc0d6ced1add55c769ceb949ce4bd68",
+        "job_id": "d08-ed4a4a1b1766",
+        "container_id": "451892dca3d15ce6095bda89a6a34e5252bfb4cb24bf2c9f8d412ecac23c1099",
+        "binding_digest": "9da053014c4e7c0a4c50c012c3eda15392ac9a8617f7553ae3266c7553c0cfe1"
+      },
+      "observed": {
+        "environment_id": "f43dfdb9dae3a24c1379a0c63adcabdf",
+        "job_id": "d08-ed4a4a1b1766",
+        "name": "luojia-b04-08c30c05-f43dfdb9dae3a24c1379a0c63adcabdf"
+      },
+      "binding": {
+        "instance_id": "c04-disposable-native",
+        "repository_id": 2,
+        "pr_number": null,
+        "head_sha": "3a9bb36da5c765049de3f44e9a9900969a9fc045",
+        "base_sha": null,
+        "candidate_tree_oid": "8856a8370ed096dc974c03101af1481d067d59fb",
+        "policy_digest": "sha256:75975b64b78f1dc5047411d90a89b21f7cbfc40c986d9ce485a208d526a180ce"
+      },
+      "input_digest": "5930e598e834b7bc9c6c354246da8400eb9b53c3c37fb6cca95784d13661d3b3",
+      "execution": "succeeded",
+      "cleanup": "confirmed",
+      "coverage": "partial",
+      "verdict": "block",
+      "native_report": {
+        "case_id": "native-github-pat-positive",
+        "isolation": {
+          "credential_env_absent": true,
+          "forbidden_paths_inaccessible": true,
+          "fresh_workspace": true,
+          "gid": 65532,
+          "input_readonly": true,
+          "marker_written": true,
+          "network_denied": [
+            "platform_database",
+            "platform_admin",
+            "instance_metadata",
+            "non_allowlisted_network"
+          ],
+          "root_readonly": true,
+          "uid": 65532
+        },
+        "packet_sha256": "5930e598e834b7bc9c6c354246da8400eb9b53c3c37fb6cca95784d13661d3b3",
+        "report": {
+          "authorization": "NOT_A_PERMIT",
+          "binding_digest": "64fb36c4fa96fe5fc3a5b0f31da6ad25589612238729a477927dcf943cb73352",
+          "cleanup": "NOT_VERIFIED_BY_ADAPTER",
+          "coverage": "complete",
+          "covered_objects": [
+            "3a9bb36da5c765049de3f44e9a9900969a9fc045",
+            "748ea33d0a2b199a01b16d8a269fb05a9617fb2e",
+            "8856a8370ed096dc974c03101af1481d067d59fb"
+          ],
+          "created_at": "2026-11-15T14:33:18.646266+00:00",
+          "error_code": null,
+          "expires_at": "2026-11-16T14:33:18.646266+00:00",
+          "findings": [
+            {
+              "end_line": 1,
+              "fingerprint": "5ca52b69d393b3cb89f70e7383da3211603a692aaf869c3edfb1012fa032e900",
+              "object_oid": "748ea33d0a2b199a01b16d8a269fb05a9617fb2e",
+              "object_type": "blob",
+              "path_sha256": [
+                "f2809542065c590c08b969209160d05bfc09087902749f991aae9119104b243e"
+              ],
+              "rule_id": "github-pat",
+              "severity": "high",
+              "start_line": 1
+            }
+          ],
+          "kind": "secret",
+          "mode": "initial",
+          "profile_digest": "b49c5f3bb74bb02360c1d2d60e51fa7bac766cdf7d6107f2f1c59c1185b83645",
+          "result_digest": "0e25f6396e1036ee2e29d31043694ffeb72c632acbf2c16fe67cadc4a32a52b0",
+          "roots": [
+            "3a9bb36da5c765049de3f44e9a9900969a9fc045"
+          ],
+          "scope": "specified_refs_reachable_history_only",
+          "snapshot_digest": "dba219a52d4dfd9338cc3fe6341344f771bcb7999886fbcb3521c29c6b4c0655",
+          "status": "succeeded",
+          "tool_version": "8.30.1",
+          "updates_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "verdict": "block",
+          "version": "d08-secret-report-v1"
+        },
+        "version": "d08-worker-envelope-v1"
+      },
+      "manifest_sha256": "cc3cf9225372b95d878a8cab8b0e6c3b7c61595d49ff844089ab87ce80cd0873"
+    }
+  ],
+  "postgres_image": "docker.io/library/postgres:17.11-bookworm@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+  "d08_source_commit": "18051ca5d9d92ff7c1575f6db294951c025167d7",
+  "d08_manifest_sha256": "cc3cf9225372b95d878a8cab8b0e6c3b7c61595d49ff844089ab87ce80cd0873",
+  "d08_image_id": "sha256:a9816b61fbfcb3176e9c0fd8e2085b4d9f01698c30e28d1b8677eefce272b5ae",
+  "d08_deployed_source_sha256": {
+    "infra/runner/admission-policy.json": "4e10d0b887ecffc8d8483cef5cdf9f54d2007085e7affec16b3a31ec190912fd",
+    "infra/runner/admission.py": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
+    "infra/runner/base-image.lock.json": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+    "infra/runner/isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+    "infra/runner/lifecycle.py": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+    "infra/runner/manage.py": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
+    "infra/runner/probe.py": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac",
+    "infra/scanner/Dockerfile.secret": "98214d11877c807f3a59e55248c3c14d3c3df60a509dbcb2581deef0784e3e8c",
+    "infra/scanner/controller.py": "3b08463a31ef03bbf85a297804af5df80fa6cfc160a3683c3d7fa32d5e74a729",
+    "infra/scanner/demo.py": "a4f7479242edbf21c885b0af3d6f8cb75382b64852ce418c0bcc279a36ff13f6",
+    "infra/scanner/isolation-profile.json": "c89cb6ee94b1f37f7561b7bd7c46b09492f502d402fcc33f9f016bf2a5da3ea7",
+    "infra/scanner/prepare.py": "e8d4e0aabc79294bd64a10fed34a4ac61bd958aaad7a2ab7458afaef64d6a92f",
+    "infra/scanner/worker.py": "e12cc381ca4838d9f60ad3aba24910110fc0d6ced1add55c769ceb949ce4bd68",
+    "services/scanner/luojia_scanner/__init__.py": "c31975fadd844e6304f4b39dd37559b7a86e4d2a2fda3654f3bee4c23ef838b0",
+    "services/scanner/luojia_scanner/engine.py": "dee598cd4bedcbadb2eaba22c6e11e3cf42a7f0807488bb8c6618a5ede4be359",
+    "services/scanner/luojia_scanner/objects.py": "3f6bc4985bdda922469d1800e398c442e87459170893e6388cd2d969e178de37",
+    "services/scanner/luojia_scanner/profiles/GITLEAKS-LICENSE": "e3884b252b3bfc045e55be43a34d1e80da070bc6f804ac95bf4660e97d62ebc6",
+    "services/scanner/luojia_scanner/profiles/profile.lock.json": "2df8b347f5eede301cab518513e86637a7159626dbd5bf2e88cf0fa6eed55054",
+    "services/scanner/luojia_scanner/profiles/secret-v1.toml": "b49c5f3bb74bb02360c1d2d60e51fa7bac766cdf7d6107f2f1c59c1185b83645",
+    "services/scanner/luojia_scanner/protocol.schema.json": "c57252c0b8230ae15e881858425164412bc66da929ba72a963834d43453e2d19",
+    "services/scanner/luojia_scanner/report.py": "7c4a3d8e9bc83889b54266fc382e50a96e253d9b36a0350bd294729e69d2f87f",
+    "services/scanner/luojia_scanner/requirements.txt": "9bca3b151a4d76365686ae9b79e92fcd18616bd82c3cd214a01e30549f9caf98",
+    "services/scanner/luojia_scanner/service.py": "6533679ba1c1b103e9f38ae7a37685d3ef10cb91330a08ada17ffaa25f81efda",
+    "tests/fixtures/luojia_safe/expected-manifest.json": "1c6852074e0cdbf3dc974535cc479546263437e0d44237a205d13fed6373d88d",
+    "tests/fixtures/luojia_safe/generate.py": "11a10cc63304fe42c61094bad242db7a012c5b0d46204a25448aa77de5f96446"
+  },
+  "b05_tool_lock_sha256": "abd357efd64030588ebc17994117f09e61b672c26e62f7db3a2321b9a7aced5b",
+  "b05_image_id": "sha256:0982e67833c8eec59ceda225a6124e6154a81a84c31405f216d51d4f6aedda36",
+  "native_hook": {
+    "id": 1,
+    "type": "gitea",
+    "active": true,
+    "delivery": "GITEA_AUTOMATIC_PUSH_FROM_CONTENTS_API"
+  },
+  "native_deliveries": [
+    {
+      "event_id": "event-c939ca24c9bd4cc8aff096136e8b1d09",
+      "delivery_digest": "8d4040fecd598da46f017fb2e6111619c552e989de850a1ec6a6a28912ba7cfd",
+      "body_sha256": "8fa34bed68dc21311c7ae235b5aa22ac733b76886ed701de10824b5dbd5a8953",
+      "task_id": "task-1fbbdfb8db59e6770495f076f343ccb4",
+      "case": "success"
+    },
+    {
+      "event_id": "event-c76e96b66fd9166700dced39604e9f5b",
+      "delivery_digest": "516cb7035128f283b74c40da38303a66c24872eabc3b3b306ffa1ecd21da0076",
+      "body_sha256": "5dcd569f493172764f93f3a8e64027af559c2945a38b56e4ca5d8782c6fd5e57",
+      "task_id": "task-c51f44538414937c94a28222193052a0",
+      "case": "failure"
+    },
+    {
+      "event_id": "event-89502c47e36dbb4bec92b5c7c80ab5c2",
+      "delivery_digest": "d2ef4b717e98df457974427848db9d85168145978f3738eaebf33575fb3c6f5d",
+      "body_sha256": "1f4b844676ce418f30542aa66545c39c3b3e03187922851320889176f7e906ec",
+      "task_id": "task-4d519c7937fcf9791498538ebb2b7d42",
+      "case": "timeout"
+    },
+    {
+      "event_id": "event-fba707b794af439df353984d9746faf4",
+      "delivery_digest": "6fd83d9f94e82457dae69af8cc6d0f392b678805eac089946ef29c0a212236f6",
+      "body_sha256": "c9d8cd3c0d98ff26b4c234511486ab21ee5fbd7052b46d31c1f90cefa7ad546e",
+      "task_id": "task-188f27f312cb99d2599614afd6062953",
+      "case": "cancel"
+    },
+    {
+      "event_id": "event-129c48cc3b6b50870b7b4bd82f3cbfc0",
+      "delivery_digest": "33151727873fc69a79e9eb2d23cfbd5e768d201b89c482c775cc9ba6692ca128",
+      "body_sha256": "6d6b6b83cc0a36badc87f27a77873b3113f121c7c895839175c909ae95d6f8b6",
+      "task_id": "task-069645069e26d00dd9de6cfd7252e7fc",
+      "case": "cleanup-failure"
+    }
+  ],
+  "native_webhook_autodelivery": "PASS",
+  "ci_execution": "PASS_REAL_B05",
+  "scanner_execution": "PASS_REAL_D08",
+  "gate_eligible": false,
+  "coverage": "partial",
+  "verdict": "unknown",
+  "fixture_cleanup": {
+    "container_removed": true,
+    "residue": false
+  },
+  "postgres_cleanup": "PASS",
+  "network_cleanup": "PASS",
+  "original_containers_preserved": false,
+  "temporary_files_removed": true
+}

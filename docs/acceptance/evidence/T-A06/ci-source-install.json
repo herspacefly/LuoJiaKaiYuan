@@ -1,0 +1,12 @@
+{
+  "version": "ta06-ci-source-install-v1",
+  "result": "PASS",
+  "path": "/opt/luojia/b05-demo/infra/runner/actions_suite.py",
+  "upstream_base": "78068bc6e74f6305e04330055302fc5534b83478",
+  "revision": "ta06-ci-queue-fix-v1",
+  "before_sha256": "b2cff4e30c80f17b72c8e4ea03fc69025bf168cca3f6ebee1e159788d9299ec5",
+  "after_sha256": "17adea3d4e4fbb6f9359cafba5bf93af07a4f6920e18402c0e4ba1a7bd699dde",
+  "backup_directory": "/opt/luojia/b05-demo/.local/ta06-repair-source-3455e133",
+  "runtime_services_restarted": false,
+  "platform_configuration_changed": false
+}

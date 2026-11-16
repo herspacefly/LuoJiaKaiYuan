@@ -1,0 +1,31 @@
+{
+  "version": "ta06-core-collection-v1",
+  "transport": "workbench",
+  "collected_at_utc": "2026-11-15T04:23:32.255474+00:00",
+  "launch": {
+    "pid": 1899292,
+    "source_commit": "58f40fa71228beaed116fff6d4c1cb6f79a1a832",
+    "command": [
+      "/tmp/luojia-a06-58f40fa/venv/bin/python",
+      "/tmp/luojia-a06-58f40fa/repo/docs/acceptance/evidence/T-A06/core_demo.py",
+      "run",
+      "--allow-disposable-write",
+      "--source-commit",
+      "58f40fa71228beaed116fff6d4c1cb6f79a1a832",
+      "--output-dir",
+      "/tmp/luojia-a06-58f40fa/repo/docs/acceptance/evidence/T-A06/runs/core-server-20261115",
+      "--suite",
+      "d02",
+      "--suite",
+      "c03"
+    ],
+    "dependency_archive_sha256": "d4e11283d8ee6f416a2c62e4cba93e59a818bdf98c1679f12b565948d406591f",
+    "dependency_source": "uv --require-hashes C03 lock; CPython3.12 manylinux2_28; transferred via Workbench",
+    "task_directory": "/tmp/luojia-a06-58f40fa"
+  },
+  "files_sha256": {
+    "d02.json": "8aef129975747257e28a35a77fc5d9695e583e85a5419767134b99146940af24",
+    "core-results.json": "f174d0490774d15111898e55fab8c7e23ffefcdf032049900f843e15a1223a5d",
+    "c03.json": "5b1d7222bfcd4652294b59d25c70d3d3f9180ebff3617f6f2311a787f6db6df1"
+  }
+}

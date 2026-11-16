@@ -1,0 +1,17 @@
+{
+  "version": "ta06-private-keygen-v1",
+  "result": "PASS",
+  "source_image": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+  "directory": "/tmp/luojia-a06-keygen-9758287f",
+  "path_prefix": "/tmp/luojia-a06-keygen-9758287f/bin",
+  "files_sha256": {
+    "libexec/ssh-keygen": "d519356e2f6a73cd507015946296e599d53707ee81e4d86f2c23f0f4ab9ff064",
+    "lib/ld-musl-x86_64.so.1": "095b047c631447e4fa50401fa7ffce01f678587040d65ba18c574981dc630de5",
+    "lib/libcrypto.so.3": "bb2d86be6845456696f90f0948b6de6369f66612b7cf3ffa755e664436fdbc88",
+    "bin/ssh-keygen": "ddaf730b50040f6266cf4e78d5e626e5a01380bba6528dbf06ab8a54dcd43a5d"
+  },
+  "capability": "ephemeral ed25519 generation and SSHSIG -Y sign; private probe keys removed",
+  "system_packages_changed": false,
+  "runtime_socket_exposed_to_job": false,
+  "extraction_container_removed": true
+}

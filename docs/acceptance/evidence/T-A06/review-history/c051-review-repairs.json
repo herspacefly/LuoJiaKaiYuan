@@ -1,0 +1,132 @@
+{
+  "version": "ta06-repair-review-v1",
+  "decision": "approved",
+  "non_author": true,
+  "reviewer": "independent agent /root/review_finish",
+  "reviewed_at_utc": "2026-11-15T09:45:38.600991+00:00",
+  "head_at_review": "fb5f351f20109823d627b15f142295be0c7dce7a",
+  "source_commit_note": "The current HEAD may precede uncommitted final lifecycle/guard bytes. This approval binds exact SHA256 below, not a claim that HEAD already contains every byte.",
+  "source_sha256": {
+    "docs/acceptance/evidence/T-A06/approved-fixtures-v1.json": "e2a31974e7316c55ab7391132f263e2757bdbbe7a3067a2decb87a7c795c219c",
+    "docs/acceptance/evidence/T-A06/approved-fixtures.json": "39e214a2c1ce3b74c491af2fb86057a6adaf3350134f8dd58057ed2e506f3774",
+    "docs/acceptance/evidence/T-A06/check_delivery.py": "d564376438b98392976d3cf85bbc1d947655e6e0b84a2970f98ff90c458a2cc5",
+    "docs/acceptance/evidence/T-A06/ci_demo.py": "3a5f098b51f288a2cd1e5e99a2b0dbd5730d44d7d54642bf199d4e15e8bef1ab",
+    "docs/acceptance/evidence/T-A06/collect_ci.py": "624fb7adb1fcf863db73474ac8a14889cfcbfaa392cc2100d370fb374df61b68",
+    "docs/acceptance/evidence/T-A06/core_demo.py": "40c5c10b8b3e1eec984159bf4f71e641eb16fa268ef8ee3b07d638a5f16bc087",
+    "docs/acceptance/evidence/T-A06/test_b05_queue.py": "84b2e602573e50971d539250a4fd81c2a2e55979c707fca5dffe8a1c16ae6b23",
+    "docs/acceptance/evidence/T-A06/test_ci_demo.py": "780034879d58d8fc83a6780b16af6f11fcafdb995cd80e128d47f3af9e424f1d",
+    "docs/acceptance/evidence/T-A06/test_collect_ci.py": "d27e97b731a41a69e6c96b9b49fc257cc20582a0d20ccba68bbcd35a48b2110b",
+    "docs/acceptance/evidence/T-A06/test_core_demo.py": "cad4ec96ba90a58b4f2b4fd8719e012342410df33c2ef930b480fb3f636215ac",
+    "infra/platform/images.lock.json": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
+    "infra/runner/Dockerfile.actions-sample": "f7aa83c28720bb25dc6b1a801ffeaa79ce63a72550f333f7d214fd97c733fac9",
+    "infra/runner/actions_demo.py": "4e00000c82bb2b86d72fd67f771d168a625f0e8565c2e466280da0fd35ed4b8c",
+    "infra/runner/actions_install.py": "1f9af88c02dfdf9a9df4cd11d89e07acf1d8d42d5dccc5cfbf810a2a06a04abc",
+    "infra/runner/actions_policy.py": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
+    "infra/runner/actions_rpc.py": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
+    "infra/runner/actions_samples.py": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+    "infra/runner/actions_suite.py": "c05126ec82f88b3338ac4839f1019565880e3bcb8d11af9d8bc181c5f18485dd",
+    "infra/runner/admission.py": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
+    "infra/runner/controller-dependency.lock.json": "08e8eefabd52355ea373a5116bfafe59feff0e2201d5f44756452a6fd9907044",
+    "infra/runner/fixtures/failure.yaml": "21a99ed552bae2b38ff30893102039e455fcf89f02b5a40cafe4b14d46d1545d",
+    "infra/runner/fixtures/pull-request.yaml": "9b7237b91d19c839f38ba6bf680d87c70275c5bc09d927b9e1eb0bf78641fab4",
+    "infra/runner/fixtures/sleep.yaml": "fcfacb8523036e3c2a784a746834e8844989f0ea85ec24efe839d1e685a2655c",
+    "infra/runner/fixtures/success.yaml": "7437732721f94d42249966f3aea30c53a7144095d05b96e782edf21396a45f87",
+    "infra/runner/isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+    "infra/runner/lifecycle.py": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+    "infra/runner/manage.py": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
+    "infra/runner/requirements-actions.lock": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95",
+    "infra/runner/tests/test_actions_suite.py": "d9bbb13f37cbaebc121e5b7ba8ff025ec791b2b684cac06d370912dfc32700cc",
+    "tests/integration/permissions/README.md": "c0ff1ff9d1bdc60aac82fb65f4e2925222e64f500569b4f31f0f8817ffe9fee2",
+    "tests/integration/permissions/check_delivery.py": "225dfc5ac12400421459e73b025fd7e3fe613dc8f53334de19618be1ed43ccf1",
+    "tests/integration/permissions/matrix.py": "b3d5828c69344c353fa9e542fa5e6c46ea3e64f4afcd319c2a31efd60a324deb",
+    "tests/integration/permissions/provision.py": "f56bb737dbbe04a0c27466a71ea23876193a5fa4ff86b15c2dbf070f35e4c3f5",
+    "tests/integration/permissions/run.py": "6e342e7c893a9ea69cbc6b0f8519de9ab1720a315626700db6405a6ab9965ff6",
+    "tests/integration/permissions/test_delivery.py": "fc610dc02ed8366f35f7cdf4de9fe6cbb73ed4a0790b448918a31ef72484b5ea",
+    "tests/integration/permissions/test_fixture_mounts.py": "abdfd49d99b4d4b40023132036c658edebf05132ac84fad2ca8cd86609585f4e",
+    "tests/integration/permissions/test_matrix.py": "ed2600efc1befa71aa9120548cbfc71eb1787e513ef79168b5e17fe59ad63b23"
+  },
+  "checks": [
+    {
+      "command": "python3 -m unittest discover -s tests/integration/permissions -p 'test_*.py' -v",
+      "result": "PASS",
+      "tests": 45,
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -m unittest discover -s docs/acceptance/evidence/T-A06 -p 'test_*.py' -v",
+      "result": "PASS",
+      "tests": 74,
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -m unittest discover -s infra/runner/tests -p 'test_*.py' -v",
+      "result": "PASS",
+      "tests": 223,
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check",
+      "result": "PASS",
+      "exit_code": 0
+    },
+    {
+      "command": "ci_demo.check_prerequisites(ROOT, manifest)",
+      "result": "PASS",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 docs/acceptance/evidence/T-A06/check_delivery.py",
+      "result": "PASS",
+      "exit_code": 0,
+      "scope": "Current incomplete evidence only; no final PASS index yet."
+    },
+    {
+      "command": "Independent offline D02 root-final validate_report and collection SHA checks",
+      "result": "PASS",
+      "exit_code": 0,
+      "scope": "602ac91892bdf2418a2b64b4ccefb20ad21e97c6;21sources;174 real cells;cleanup PASS;not independent live execution."
+    }
+  ],
+  "findings_resolved": [
+    "D02 root fixture: exact fresh private paths and fixed file list, all validation before fchown, no symlink/hardlink/FIFO/wide-mode permission expansion; UID1000 requires no ownership mutation.",
+    "D02 API>=500 still immediately fails, without retry or accepting it as ACL denial; only fixed category and response hash are exported.",
+    "CI exact head/event queue wait is bounded; duplicates and already-started/completed candidates refuse; allowlisted queue observation is retained.",
+    "Current CI manifest retains the byte-identical v1 historical lock; only the reviewed suite delta is permitted. New manifest/runtime/guard sources require this independent exact-byte review before execution.",
+    "Remote CI starts exactly once with detached I/O, then only short status reads; uncertain CLI/transport completion is not a remote exit and does not cause restart or unsafe follow-up.",
+    "Acceptance checker now requires cleanup coverage of every project named by b03/c02/d02/c03 actual reports, and review source coverage of the complete CI runtime/guards plus manifest/core/checker/D02 repair files; singleton unrelated evidence can no longer satisfy these checks.",
+    "jsonschema is imported only in actual offline handoff schema validation; isolated Python -I -S still performs complete 174-cell coverage and rejects missing coverage, while actual schema use still requires its dependency.",
+    "Controller observation and current report validation require zero fixture networks as well as containers; old archived report shapes remain verified separately.",
+    "Acceptance index requires exact SHA40 before Git, directly binds six legacy B03 input hashes, enforces UTC freshness for environment/cleanup, full actual-project cleanup coverage and complete required current source review coverage.",
+    "Temporary trusted Gitea control plane now uses a dedicated double-labelled ingress bridge with Internal=false, default host_binding_ipv4=127.0.0.1, explicit127.0.0.1 port publication and exact runtime checks. Internal-network loopback suppression is documented from real diagnostics, not papered over as a pass; jobs still use the separate B04 daemon with network=none.",
+    "Known container/network immutable IDs are queried in addition to exact names; true absence is idempotently clean, while rename/replacement or ownership drift refuses before deletion. Both rename-and-detach container and renamed-network regressions pass, resolving review-followup-known-id.json.",
+    "Actual duplicate PR runs are preserved as opened and synchronized events on the same native workflow/head. The fixture now synchronously drains positive30s preparation queues before PR creation; failed flush prevents PR creation. It never cancels an extra run or weakens uniqueness to obtain a pass. The current PR report verifier requires exact barrier metadata, including phase, head, positive timeout, blocking=true and fixed official CLI command."
+  ],
+  "evidence_inspected": {
+    "docs/acceptance/evidence/T-A06/runs/d02-root-final/collection.json": "19f18950ff7ee5c0d8fe9ff16ac25b246ddb542634d261a62e6f9a5059c1f0ef",
+    "docs/acceptance/evidence/T-A06/runs/d02-root-final/d02.json": "557cef3a52c560f54d2239bc8b734085e18371d75d9d434cf5f2c87c3982ed00",
+    "docs/acceptance/evidence/T-A06/ci-startup-diagnostic.json": "15350ba680ebff44f7ecc8f082a2fd184fe38bf55a901ad99951d79206141f5f",
+    "docs/acceptance/evidence/T-A06/ci-partial-cleanup.json": "71937051b898e74876a25879e606f5439c61b1b33933ce9eb8d167b44c7dec17",
+    "docs/acceptance/evidence/T-A06/keygen-toolchain.json": "18d1c58a0a5c3cb3fc1776832a752343792dbc3460f68127b1e7925994cde0d6",
+    "docs/acceptance/evidence/T-A06/ci-internal-network-diagnostic.json": "366c37f9529b5a60dfdd172817ea82801ac8105465c4f1fdb88dc72f6a1c993a",
+    "docs/acceptance/evidence/T-A06/ci-duplicate-event-diagnostic.json": "d5683f818a1c8151ff44d21e0e6ae94c24cb4baf6d8418f2637f29af5774cb43",
+    "docs/acceptance/evidence/T-A06/gitea-queue-command.json": "51419a4028a8bd814d3c40e0c7e3fcc7c67ea501188e0d90f4de1dc76aa02b05"
+  },
+  "limits": [
+    "This approval is limited to reviewed source and independently executed local unit/protocol tests. No server connection or independent real Gitea/Runner execution by this reviewer.",
+    "D02 root-final report is an operator-run real 174-cell PASS with exact offline source/collection validation; the historical API500 root cause is not claimed fixed and all earlier failures remain retained.",
+    "Fresh operator execution of the final c051 source, all six CI scenarios/two admission negatives and final combined acceptance evidence remain required. Earlier BF17/internal-network and d083 duplicate-run reports remain history, not substitutes. No B/C/D human signoff, GitHubApprove, full AC-CI/GATE or production approval is asserted.",
+    "Unchanged components remain bound to prior reviewed locks; this review focused on changed implementation, controls, tests and acceptance logic."
+  ],
+  "resolved_followups": {
+    "docs/acceptance/evidence/T-A06/review-followup-known-id.json": {
+      "sha256": "3939c6594a9d86965ac769adf4010e31d873cf7bae6ba18f08cc7786a4fd1c9c",
+      "resolution_source_sha256": "d083113dc7587495151b3768c683d16209c9bb597d58b0df991e18148a6be73c",
+      "regressions": "test_known_container_id_cannot_hide_behind_a_rename_and_detach;test_known_network_id_cannot_hide_behind_a_rename"
+    }
+  },
+  "upstream_sources": [
+    "https://github.com/go-gitea/gitea/blob/v28.3.0/cmd/manager.go",
+    "https://raw.githubusercontent.com/go-gitea/gitea/v28.3.0/routers/private/manager.go",
+    "https://raw.githubusercontent.com/go-gitea/gitea/v28.3.0/modules/queue/manager.go"
+  ]
+}

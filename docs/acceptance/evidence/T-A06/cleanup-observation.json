@@ -1,0 +1,47 @@
+{
+  "result": "PASS",
+  "checked_at_utc": "2026-11-15T04:29:35.079745Z",
+  "kind": "deployment",
+  "local_owned_projects": [
+    {
+      "project": "luojia-b03-collab-87f5dfcfb75a",
+      "containers": [],
+      "volumes": [],
+      "networks": []
+    },
+    {
+      "project": "luojia-c02-5c44982509aa",
+      "containers": [],
+      "volumes": [],
+      "networks": []
+    },
+    {
+      "project": "luojia-b03-collab-a51cae819240",
+      "containers": [],
+      "volumes": [],
+      "networks": []
+    }
+  ],
+  "server_owned_projects": [
+    {
+      "project": "luojia-b03-collab-a7937914e104",
+      "containers": [],
+      "volumes": [],
+      "networks": []
+    },
+    {
+      "project": "luojia-c02-0e01a1b85467",
+      "containers": [],
+      "volumes": [],
+      "networks": []
+    }
+  ],
+  "query": "docker exact com.docker.compose.project labels; no removal or global prune",
+  "retained_for_defect_review": [
+    "/tmp/luojia-a06-58f40fa",
+    "/tmp/luojia-a06-source-58f40fa.bundle",
+    "/opt/luojia/b05-demo/.local/ta06-f74e9659d5c8",
+    "/opt/luojia/b05-demo/.local/run-712d32b62b"
+  ],
+  "private_material": "Retained operator-only diagnostics; no live temporary identities/services, never uploaded or committed"
+}

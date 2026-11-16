@@ -1,0 +1,67 @@
+{
+  "task_id": "T-A06",
+  "kind": "execution_plan",
+  "result": "NOT_RUN",
+  "source_commit": "58f40fa71228beaed116fff6d4c1cb6f79a1a832",
+  "services_started": false,
+  "topology": "separate fresh local stacks per suite; no shared core/CI instance",
+  "required_dependencies": [
+    "T-B03",
+    "T-B04",
+    "T-C02",
+    "T-C03",
+    "T-D02",
+    "T-C07"
+  ],
+  "suites": [
+    {
+      "suite": "b03",
+      "result": "NOT_RUN",
+      "command": [
+        "/tmp/luojia-a06-58f40fa/.venv/bin/python",
+        "/home/zhang/hermes-workspace/Luojia_open_source/infra/platform/verify_collaboration.py",
+        "--report",
+        "docs/acceptance/evidence/T-A06/runs/core-20261115/b03.json"
+      ]
+    },
+    {
+      "suite": "c02",
+      "result": "NOT_RUN",
+      "command": [
+        "/tmp/luojia-a06-58f40fa/.venv/bin/python",
+        "-m",
+        "luojia_gitea.verify_real",
+        "--allow-disposable-write",
+        "--source-commit",
+        "58f40fa71228beaed116fff6d4c1cb6f79a1a832",
+        "--report",
+        "docs/acceptance/evidence/T-A06/runs/core-20261115/c02.json"
+      ]
+    },
+    {
+      "suite": "d02",
+      "result": "NOT_RUN",
+      "command": [
+        "/tmp/luojia-a06-58f40fa/.venv/bin/python",
+        "/home/zhang/hermes-workspace/Luojia_open_source/tests/integration/permissions/run.py",
+        "--allow-disposable-write",
+        "--report",
+        "docs/acceptance/evidence/T-A06/runs/core-20261115/d02.json"
+      ]
+    },
+    {
+      "suite": "c03",
+      "result": "NOT_RUN",
+      "command": [
+        "/tmp/luojia-a06-58f40fa/.venv/bin/python",
+        "/home/zhang/hermes-workspace/Luojia_open_source/services/integration/c03/verify_real.py",
+        "--allow-disposable-write",
+        "--report",
+        "docs/acceptance/evidence/T-A06/runs/core-20261115/c03.json"
+      ]
+    }
+  ],
+  "run_gate": "six accepted prerequisite receipts, exact clean HEAD, local Docker and explicit disposable write",
+  "ci": "NOT_RUN: use B04/B05 admitted CI procedure separately",
+  "scan_and_ai": "NOT_RUN unless separately connected and actually exercised"
+}

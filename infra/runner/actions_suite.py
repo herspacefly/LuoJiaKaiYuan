@@ -179,8 +179,57 @@ class Fixture:
         self.port = demo.free_port()
         self.url = f'http://127.0.0.1:{self.port}'
         self.container_id = None
+        self.network_name = self.name + '-network'
+        self.network_id = None
+        self.ownership_started = False
+
+    def containers(self):
+        identifiers = demo.command(DOCKER + ['ps', '-aq', '--filter', 'name=^/' + re.escape(self.name) + '$']).split()
+        if self.container_id is not None:
+            identifiers += demo.command(DOCKER + ['ps', '-aq', '--filter', 'id=' + self.container_id]).split()
+        actual = {item['Id']: item for item in
+                  (json.loads(demo.command(DOCKER + ['inspect', identifier]))[0] for identifier in set(identifiers))}
+        demo.require(len(actual) <= 1, 'ambiguous fixture container identity')
+        return list(actual.values())
+
+    def networks(self):
+        identifiers = demo.command(DOCKER + ['network', 'ls', '-q', '--filter',
+                                             'name=^' + re.escape(self.network_name) + '$']).split()
+        if self.network_id is not None:
+            identifiers += demo.command(DOCKER + ['network', 'ls', '-q', '--filter', 'id=' + self.network_id]).split()
+        actual = {item['Id']: item for item in
+                  (json.loads(demo.command(DOCKER + ['network', 'inspect', identifier]))[0]
+                   for identifier in set(identifiers))}
+        demo.require(len(actual) <= 1, 'ambiguous fixture network identity')
+        return list(actual.values())
+
+    def checked_container(self, actual):
+        labels = actual.get('Config', {}).get('Labels') or {}
+        demo.require(actual.get('Name') == '/' + self.name and
+                     labels.get('org.luojia.task') == 'T-B05' and
+                     labels.get('org.luojia.fixture') == self.name and
+                     re.fullmatch(r'[a-f0-9]{64}', actual.get('Id', '')) and
+                     (self.container_id is None or actual['Id'] == self.container_id),
+                     'fixture container ownership drift')
+        return actual
+
+    def checked_network(self, actual):
+        labels = actual.get('Labels') or {}
+        demo.require(actual.get('Name') == self.network_name and
+                     labels.get('org.luojia.task') == 'T-B05' and
+                     labels.get('org.luojia.fixture') == self.name and
+                     actual.get('Driver') == 'bridge' and actual.get('Internal') is False and
+                     (actual.get('Options') or {}).get('com.docker.network.bridge.host_binding_ipv4') == '127.0.0.1' and
+                     re.fullmatch(r'[a-f0-9]{64}', actual.get('Id', '')) and
+                     (self.network_id is None or actual['Id'] == self.network_id),
+                     'fixture network ownership or loopback binding drift')
+        return actual
 
     def start(self):
+        demo.require(not self.containers() and not self.networks(), 'fixture resources already exist')
+        # A failed/unknown create can still leave an owned object. Once the exact
+        # names were proven fresh, close() may recover it by name and both labels.
+        self.ownership_started = True
         lock = json.loads((DEPLOY / 'infra/platform/images.lock.json').read_text())
         image = lock['images']['gitea']['ref']
         data, config = self.local / 'gitea-data', self.local / 'gitea-config'
@@ -232,15 +281,32 @@ LEVEL = error
         config_file.write_text(ini)
         os.chown(config_file, 1000, 1000)
         config_file.chmod(0o600)
-        result = demo.command(DOCKER + ['run', '-d', '--name', self.name, '--label', 'org.luojia.task=T-B05',
+        # This is the trusted temporary Gitea control plane, not the job network.
+        # A dedicated ingress bridge preserves loopback publishing even when the
+        # platform's default bridge is unavailable. B04 jobs remain network=none.
+        created_network = demo.command(DOCKER + ['network', 'create', '--driver', 'bridge',
+            '--opt', 'com.docker.network.bridge.host_binding_ipv4=127.0.0.1',
+            '--label', 'org.luojia.task=T-B05', '--label', 'org.luojia.fixture=' + self.name,
+            self.network_name]).strip()
+        demo.require(re.fullmatch(r'[a-f0-9]{64}', created_network), 'invalid fixture network identity')
+        self.network_id = created_network
+        networks = self.networks()
+        demo.require(len(networks) == 1, 'created fixture network missing')
+        self.checked_network(networks[0])
+        result = demo.command(DOCKER + ['create', '--name', self.name, '--label', 'org.luojia.task=T-B05',
             '--label', 'org.luojia.fixture=' + self.name, '--user=1000:1000', '--read-only',
             '--cap-drop=ALL', '--security-opt=no-new-privileges:true', '--memory=512m', '--memory-swap=512m',
             '--cpus=.5', '--pids-limit=192', '--restart=no', '--log-opt=max-size=512k', '--log-opt=max-file=1',
-            '-p', f'127.0.0.1:{self.port}:3000', '--tmpfs', '/tmp:rw,nosuid,nodev,size=128m',
+            '--network', self.network_id, '-p', f'127.0.0.1:{self.port}:3000', '--tmpfs', '/tmp:rw,nosuid,nodev,size=128m',
             '-v', str(data) + ':/var/lib/gitea', '-v', str(config) + ':/etc/gitea',
             '--entrypoint', '/bin/sh', image, '-ec',
             'umask 077; mkdir -p /var/lib/gitea/data /var/lib/gitea/git; exec /usr/local/bin/gitea -c /etc/gitea/app.ini web'])
-        self.container_id = result.strip()
+        created_container = result.strip()
+        demo.require(re.fullmatch(r'[a-f0-9]{64}', created_container), 'invalid fixture container identity')
+        self.container_id = created_container
+        # Record the identity before start: a network/start failure must not hide
+        # an already-created container from the cleanup path.
+        demo.command(DOCKER + ['start', self.container_id])
         def healthy():
             try:
                 with urllib.request.urlopen(self.url + '/api/healthz', timeout=2) as response:
@@ -269,46 +335,27 @@ LEVEL = error
                                       '/usr/local/bin/gitea', '-c', '/etc/gitea/app.ini', *args])
 
     def close(self):
-        # docker run can create a container and then fail before returning its
-        # ID (for example when the default bridge device is missing). Discover
-        # only our exact generated name; never prune or remove by prefix.
-        partial = self.container_id is None
-        identifiers = ([self.container_id] if not partial else demo.command(DOCKER + [
-            'ps', '-aq', '--no-trunc', '--filter', 'name=^/' + re.escape(self.name) + '$']).split())
-        demo.require(len(identifiers) <= 1 and all(re.fullmatch(r'[a-f0-9]{64}', item)
-                                                for item in identifiers), 'fixture identity ambiguous')
-        removed = False
-        if identifiers:
-            identifier = identifiers[0]
-            raw = demo.command(DOCKER + ['inspect', identifier])
-            records = json.loads(raw)
-            demo.require(type(records) is list and len(records) == 1, 'fixture inspect unavailable')
-            actual = records[0]
-            labels = actual.get('Config', {}).get('Labels') or {}
-            expected_binds = {(str(self.local / 'gitea-data'), '/var/lib/gitea'),
-                              (str(self.local / 'gitea-config'), '/etc/gitea')}
-            mounts = actual.get('Mounts')
-            demo.require(type(mounts) is list and all(type(mount) is dict for mount in mounts),
-                         'fixture mounts unavailable')
-            binds = [(mount.get('Source'), mount.get('Destination')) for mount in mounts if mount.get('Type') == 'bind']
-            demo.require(actual.get('Id') == identifier and actual.get('Name') == '/' + self.name
-                         and labels.get('org.luojia.task') == 'T-B05'
-                         and labels.get('org.luojia.fixture') == self.name
-                         and len(binds) == 2 and set(binds) == expected_binds
-                         and all(mount.get('Type') == 'bind' or
-                                 (mount.get('Type') == 'tmpfs' and mount.get('Destination') == '/tmp')
-                                 for mount in mounts), 'fixture ownership drift')
-            if partial:
-                state = actual.get('State', {})
-                demo.require(state.get('Status') == 'created' and state.get('Running') is False,
-                             'unrecorded fixture is not a partial create')
-            demo.command(DOCKER + ['rm', '-f', identifier])
-            self.container_id = identifier
-            removed = True
-        inventory = demo.command(DOCKER + ['ps', '-aq', '--filter', 'label=org.luojia.fixture=' + self.name])
-        demo.require(not inventory.strip(), 'fixture container residue')
-        return {'container_removed': removed, 'residue': False,
-                'partial_create_recovered': partial and removed}
+        containers, networks = self.containers(), self.networks()
+        demo.require(self.ownership_started or not (containers or networks), 'fixture creation ownership unknown')
+        # Validate all identities before the first mutation. The default bridge
+        # and every object with a foreign name/label/ID remain untouched.
+        for actual in containers:
+            self.checked_container(actual)
+        for actual in networks:
+            self.checked_network(actual)
+        for actual in containers:
+            self.container_id = actual['Id']
+            demo.command(DOCKER + ['rm', '-f', '-v', self.container_id])
+        demo.require(not self.containers(), 'fixture container residue')
+        for actual in self.networks():
+            self.checked_network(actual)
+            demo.require(not actual.get('Containers'), 'fixture network has remaining endpoints')
+            self.network_id = actual['Id']
+            demo.command(DOCKER + ['network', 'rm', self.network_id])
+        demo.require(not self.networks(), 'fixture network residue')
+        return {'container_removed': bool(self.container_id), 'network_removed': bool(self.network_id),
+                'residue': False}
+
 
 def prepare_sample(local):
     original = json.loads(Path('/opt/luojia/b04-demo/infra/runner/controller.json').read_text())
@@ -325,7 +372,11 @@ def prepare_sample(local):
     # separate two-file context instead of widening that established allowlist.
     with tempfile.TemporaryDirectory(prefix='fixed-build-', dir=local) as folder:
         for name in ('Dockerfile.actions-sample', 'actions_samples.py'):
-            shutil.copyfile(ROOT / name, Path(folder) / name)
+            target = Path(folder) / name
+            shutil.copyfile(ROOT / name, target)
+            # Fixed non-secret source only: normalize COPY metadata independently of
+            # the operator's umask. The context directory remains private 0700.
+            target.chmod(0o644)
         demo.command(PRIVATE + ['build', '--network=none', '--pull=false', '--build-arg', 'BASE_IMAGE=' + base,
                                '--build-arg', 'POLICY_SHA256=' + policy_hash,
                                '--build-arg', 'SAMPLE_SHA256=' + source_hash,
@@ -380,15 +431,19 @@ def new_pr_candidate(fixture):
     changed = api.call('POST', base + '/contents/pr-data.txt', {'branch': 'pr-success',
              'message': 'Harmless reviewed PR data', 'content': base64.b64encode(b'reviewed harmless PR\n').decode()})
     head = changed['commit']['sha']
-    # Finish this head's asynchronous push bookkeeping before the PR exists;
-    # otherwise both the queued push event and PR creation can schedule it.
-    # Gitea 28.3.0 waits unless --non-blocking is explicitly supplied.
-    fixture.cli(['manager', 'flush-queues', '--timeout', '30s'])
-    preparation = {'head_sha': head, 'stage': 'head_push_queues_flushed_before_pr_creation',
-                   'timeout': '30s', 'blocking': True, 'result': 'COMPLETED'}
+    # Gitea processes push actions asynchronously. Drain preparation events while
+    # this PR does not exist, so a delayed head push cannot create an additional
+    # synchronized run after the real opened event. Positive timeout is blocking.
+    flush_command = ['manager', 'flush-queues', '--timeout', '30s']
+    fixture.cli(flush_command)
+    pre_pr_queue_flush = {'stage': 'head-push-before-pr-create', 'result': 'PASS',
+                          'timeout_seconds': 30, 'blocking': True, 'head_sha': head,
+                          'command': flush_command}
     pr = api.call('POST', base + '/pulls', {'head': 'pr-success', 'base': 'main', 'title': 'Reviewed harmless T-B05 PR'})
     return {'head': head, 'mode': 'success', 'workflow': content, 'workflow_commit': [base_sha, head],
-            'branch': 'pr-success', 'pr_id': pr['number'], 'preparation': preparation}
+            'branch': 'pr-success', 'pr_id': pr['number'], 'pre_pr_queue_flush': pre_pr_queue_flush,
+            'preparation': {'head_sha': head, 'stage': 'head_push_queues_flushed_before_pr_creation',
+                            'timeout': '30s', 'blocking': True, 'result': 'COMPLETED'}}
 
 
 def runner_config(path, registration, bridge_port, workdir, bridge_nonce):
@@ -405,6 +460,49 @@ def runner_config(path, registration, bridge_port, workdir, bridge_nonce):
         'container': {'privileged': False, 'valid_volumes': [], 'docker_host': '-'}}
     path.write_text(json.dumps(config))
     path.chmod(0o600)
+
+
+class QueueRefused(demo.Refused):
+    """Fixed queue failure plus allowlisted control-plane observations."""
+    def __init__(self, reason, observation):
+        super().__init__(reason)
+        self.queue_observation = copy.deepcopy(observation)
+
+
+def wait_candidate_queued(fixture, candidate, event, timeout=60):
+    """Wait for this exact asynchronous run before starting its offline runner.
+
+    Old runs cannot satisfy readiness. Duplicate candidates or a run that has
+    already started/completed are refused, rather than guessed or replayed.
+    """
+    observation = {'head_sha': candidate['head'], 'event': event, 'polls': 0,
+                   'total_runs': 0, 'matching_count': 0, 'matching_runs': []}
+    statuses = {'queued', 'waiting', 'in_progress', 'completed', 'unknown', 'blocked'}
+    conclusions = {None, 'success', 'failure', 'cancelled', 'skipped', 'stale', 'timed_out'}
+    def poll():
+        runs = fixture.api.call('GET', fixture.base + '/actions/runs')['workflow_runs']
+        matching = [run for run in runs
+                    if run.get('head_sha') == candidate['head'] and run.get('event') == event]
+        observation.update(polls=observation['polls'] + 1, total_runs=len(runs),
+                           matching_count=len(matching), matching_runs=[{
+                               'id': r.get('id') if type(r.get('id')) is int else None,
+                               'status': r.get('status') if r.get('status') in statuses else 'unrecognized',
+                               'conclusion': r.get('conclusion') if r.get('conclusion') in conclusions else 'unrecognized',
+                           } for r in matching[:20]])
+        if len(matching) > 1:
+            raise QueueRefused('duplicate native runs for exact candidate/event', observation)
+        if not matching:
+            return None
+        if matching[0].get('status') not in {'queued', 'waiting'} or matching[0].get('conclusion') is not None:
+            raise QueueRefused('native candidate already started/completed or unrecognized queue state', observation)
+        candidate['queue_observation'] = copy.deepcopy(observation)
+        return matching
+    try:
+        return wait_for(poll, timeout=timeout)
+    except QueueRefused:
+        raise
+    except demo.Refused:
+        raise QueueRefused('exact native candidate queue wait expired', observation) from None
 
 
 def run_candidate(fixture, candidate, event, config, lock, local, runner, *, cancel=False, cleanup_fault=False,
@@ -508,6 +606,7 @@ def run_candidate(fixture, candidate, event, config, lock, local, runner, *, can
         from actions_samples import validate_sample_log
         validate_sample_log(report['sample_log'], mode)
         report['queue_before_start'] = {k: queued[0].get(k) for k in ('id', 'head_sha', 'event', 'status', 'conclusion')}
+        report['queue_observation'] = candidate['queue_observation']
         report['runner_before_start'] = offline
         runs = fixture.api.call('GET', fixture.base + '/actions/runs')['workflow_runs']
         run = next(r for r in runs if str(r['id']) == report['run_id'])
@@ -643,9 +742,13 @@ def suite(report_path):
         result['tool_lock'] = lock
         demo.private_json(local / 'tool-lock.json', lock)
         fixture.start()
-        result['fixture'] = {'url': fixture.url, 'repository_id': fixture.repo['id'],
+        result['fixture'] = {'name': fixture.name, 'url': fixture.url, 'repository_id': fixture.repo['id'],
                               'repository': fixture.repo['full_name'], 'image': fixture.image,
-                              'actual_version': fixture.actual_version}
+                              'actual_version': fixture.actual_version,
+                              'network': {'id': fixture.network_id, 'name': fixture.network_name,
+                                          'driver': 'bridge', 'internal': False,
+                                          'role': 'trusted-fixture-control-plane-ingress',
+                                          'host_binding_ipv4': '127.0.0.1'}}
         # Two real native runs wait while no runner daemon is online. A single
         # capacity-one ephemeral runner consumes one; the second stays queued.
         precreated = {name: new_candidate(fixture, name, mode) for name, mode in
@@ -681,7 +784,8 @@ def suite(report_path):
         wait_for(lambda: [r for r in fixture.api.call('GET', fixture.base + '/actions/runs')['workflow_runs']
                            if r['event'] == 'pull_request' and r['head_sha'] == candidate['head']])
         pr_report = run_candidate(fixture, candidate, 'pull_request', config, lock, local, runner)
-        pr_report.update({'case': 'pull-request-success', 'pr_id': candidate['pr_id']})
+        pr_report.update({'case': 'pull-request-success', 'pr_id': candidate['pr_id'],
+                          'pre_pr_queue_flush': candidate['pre_pr_queue_flush']})
         result['cases'].append(pr_report)
         expected = ['succeeded', 'failed', 'timed_out', 'cancelled', 'succeeded', 'succeeded']
         demo.require([r['execution']['status'] for r in result['cases']] == expected, 'execution matrix mismatch')
@@ -690,11 +794,22 @@ def suite(report_path):
         result['result'] = 'PASS'
     except Exception as exc:
         result['error'] = {'class': type(exc).__name__, 'reason': str(exc) if isinstance(exc, demo.Refused) else 'private diagnostic retained'}
+        if isinstance(exc, QueueRefused):
+            result['queue_observation'] = exc.queue_observation
         raise
     finally:
-        result['fixture_cleanup'] = fixture.close()
+        cleanup_error = None
+        try:
+            result['fixture_cleanup'] = fixture.close()
+        except Exception as exc:
+            cleanup_error = exc
+            result['result'] = 'FAIL'
+            result['fixture_cleanup'] = {'container_removed': None, 'network_removed': None,
+                                         'residue': None, 'status': 'failed', 'error_class': type(exc).__name__}
         result['finished_at_utc'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
         demo.private_json(report_path, result)
+        if cleanup_error is not None:
+            raise cleanup_error
     return result
 
 
