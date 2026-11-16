@@ -682,16 +682,19 @@ class Demo:
             "title": "T-B08 fixed merge path", "head": "feature", "base": "main"}, actor="b08-admin", expected=(201,))
         # Gitea's internal merge path does not traverse Git receive hooks.  The
         # fixed D08 profile cannot authorize a dynamically created merge commit,
-        # so close the repository unit before asking the merge endpoint to write.
+        # so make this dedicated repository read-only before asking the merge
+        # endpoint to write. Disabling the PR unit alone does not close an
+        # already-created PR's merge API.
         _, edited = self.api("PATCH", f"/api/v1/repos/b08-admin/{repo}", {
-            "has_pull_requests": False,
+            "has_pull_requests": False, "archived": True,
         }, actor="b08-admin", expected=(200,))
-        require(edited.get("has_pull_requests") is False, "MERGE_UNIT_STILL_ENABLED")
+        require(edited.get("has_pull_requests") is False and edited.get("archived") is True,
+                "MERGE_REPOSITORY_NOT_READ_ONLY")
         status, _ = self.api("POST", f"/api/v1/repos/b08-admin/{repo}/pulls/{pr['number']}/merge",
                              {"do": "merge", "head_commit_id": feature}, actor="b08-admin", expected=tuple(range(400, 600)))
         require(self.refs(repo) == before, "MERGE_CHANGED_REF")
         self.add("SC-07-pull-request-merge", http_status=status, refs_unchanged=True, candidate=feature,
-                 receive_hook_coverage=False, entry_status="closed-by-disabled-pull-request-unit")
+                 receive_hook_coverage=False, entry_status="closed-by-archived-read-only-repository")
 
     def maintenance(self):
         repo = "b08-secret"
