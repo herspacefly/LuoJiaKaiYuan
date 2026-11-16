@@ -181,7 +181,7 @@
       "scope": "accept",
       "reason": "Current final consumer and current-source real evidence lack an independent final decision. Existing review applies only to earlier scoped bytes. Delegated subagents exhausted their tool usage quota; author cannot approve own fixes.",
       "owner": "Non-author final reviewer",
-      "unblock_action": "Review b7d93cb and exact source manifest / new real receipts, record reviewer identity, scope, SHA and actual decision; request changes if needed.",
+      "unblock_action": "Review fc6ac8028e6a8f4eb7b638d325b597742505a450 and exact source manifest / new real receipts, record reviewer identity, scope, SHA and actual decision; request changes if needed.",
       "independent_work": "Implementation, local tests, real deployment/regressions and sanitized evidence completed; publish Draft for concrete review. No B/C code work or extra execution node required."
     }
   ],
@@ -201,7 +201,7 @@
     }
   ],
   "next": [
-    "Non-author reviewer evaluates current b7d93cb source and actual receipts; no author self-approval or self-merge.",
+    "Non-author reviewer evaluates current fc6ac8028e6a8f4eb7b638d325b597742505a450 source and actual receipts; no author self-approval or self-merge.",
     "Maintain owned lj-b04-ci bridge and empty pools; jobs remain network=none. Re-run fresh runtime tests after upgrades.",
     "C consumes exact trusted repository/head/workflow/image/run/task/environment plus separate execution, container cleanup, session cleanup and token-revocation evidence. Native status/refs=201 remains a limitation; no trusted luojia/ci issued.",
     "Historical #26/#27 merges and PASS apply only to their original bytes; latest source and evidence require the new follow-up decision."
