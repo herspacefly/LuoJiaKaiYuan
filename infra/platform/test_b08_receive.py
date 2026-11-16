@@ -288,9 +288,10 @@ class HookInstallerTests(unittest.TestCase):
 
     def test_redirected_hooks_path_must_not_verify(self):
         hooks.run("sync", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
-        subprocess.run(["git", "--git-dir=" + str(self.repo), "config", "core.hooksPath", "/dev/null"], check=True)
-        with self.assertRaises(hooks.Refused):
-            hooks.run("verify", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
+        for value in ("/dev/null", ""):
+            subprocess.run(["git", "--git-dir=" + str(self.repo), "config", "core.hooksPath", value], check=True)
+            with self.subTest(value=value), self.assertRaises(hooks.Refused):
+                hooks.run("verify", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
 
     def test_symlink_repository_must_not_disappear_from_inventory(self):
         hooks.run("sync", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")

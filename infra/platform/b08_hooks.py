@@ -100,7 +100,7 @@ def _atomic(path: Path, raw: bytes):
         raise
 
 
-def _git_config(repo: Path, key: str, value: str | None = None, *, optional=False) -> str:
+def _git_config(repo: Path, key: str, value: str | None = None, *, optional=False) -> str | None:
     args = ["git", "--git-dir=" + str(repo), "config"]
     if value is None:
         args.extend(["--get", key])
@@ -110,7 +110,7 @@ def _git_config(repo: Path, key: str, value: str | None = None, *, optional=Fals
                             timeout=10, check=False, env={"PATH": "/usr/bin:/bin", "HOME": "/tmp",
                             "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null"})
     if optional and result.returncode == 1 and not result.stdout:
-        return ""
+        return None
     if result.returncode != 0:
         raise Refused("GIT_CONFIG_FAILED:" + key)
     return result.stdout.decode().strip()
@@ -127,7 +127,7 @@ def verify_gitea_chain(repo: Path) -> dict:
                 or path.stat().st_mode & 0o022 or path.read_bytes() != expected):
             raise Refused("GITEA_HOOK_CHAIN_DRIFT:" + str(path))
         values[relative] = sha(expected)
-    if _git_config(repo, "core.hooksPath", optional=True):
+    if _git_config(repo, "core.hooksPath", optional=True) is not None:
         raise Refused("HOOKS_PATH_OVERRIDE:" + str(repo))
     return values
 

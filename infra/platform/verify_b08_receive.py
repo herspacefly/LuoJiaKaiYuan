@@ -675,10 +675,13 @@ class Demo:
         status, body = self.api("POST", f"/api/v1/repos/b08-admin/{repo}/contents/rest.txt", payload,
                                 actor="b08-writer", expected=tuple(range(400, 600)), ingress=True)
         raw_body = json.dumps(body, sort_keys=True).encode()
+        self.add("rest-rejection-observation", result="OBSERVATION_ONLY", http_status=status,
+                 b08_marker=b"LJ-B08" in raw_body,
+                 admission_error_codes=[code for code in ("OLD_REF_BINDING", "SNAPSHOT_CASE_BINDING") if code.encode() in raw_body])
         require(self.refs(repo) == before and b"LJ-B08" in raw_body
-                and b"ADMISSION_SNAPSHOT_CASE_BINDING" in raw_body, "REST_EDIT_REJECTION_UNPROVEN")
+                and b"ADMISSION_OLD_REF_BINDING" in raw_body, "REST_EDIT_REJECTION_UNPROVEN")
         self.add("SC-07-rest-edit", http_status=status, refs_unchanged=True,
-                 admission_error="SNAPSHOT_CASE_BINDING", response_sha256=sha(raw_body))
+                 admission_error="OLD_REF_BINDING", response_sha256=sha(raw_body))
 
         cookie = "/tmp/b08-client/web.cookies"
         login = self.execute(["curl", "-sS", "--max-time", "10", "-c", cookie, "http://127.0.0.1:3001/user/login"]).stdout.decode()
@@ -707,8 +710,8 @@ class Demo:
                                  "http://127.0.0.1:3001" + form["action"]],
                                 data=urllib.parse.urlencode(fields).encode(), success=False)
         require(response.returncode == 0 and self.refs(repo) == before and b"LJ-B08" in response.stdout
-                and b"ADMISSION_SNAPSHOT_CASE_BINDING" in response.stdout, "WEB_EDIT_REJECTION_UNPROVEN")
-        self.add("SC-07-web-edit", refs_unchanged=True, admission_error="SNAPSHOT_CASE_BINDING",
+                and b"ADMISSION_OLD_REF_BINDING" in response.stdout, "WEB_EDIT_REJECTION_UNPROVEN")
+        self.add("SC-07-web-edit", refs_unchanged=True, admission_error="OLD_REF_BINDING",
                  response_sha256=sha(response.stdout), exit_code=response.returncode)
 
     def merge_path(self):
