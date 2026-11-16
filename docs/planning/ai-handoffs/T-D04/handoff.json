@@ -2,9 +2,9 @@
   "task_id": "T-D04",
   "stage": "W3",
   "branch": "codex/T-D04-JJLR7-ci-isolation",
-  "base_commit": "8a1ac65a09ea0e7ad66e0d411c2f0f91ad7a39cd",
-  "source_commit": "a5235e09373e5df42b305f805f1271154e671ee3",
-  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/26",
+  "base_commit": "e2c6638b1c18000eab5a8b88f92f55b82ee438c3",
+  "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/29",
   "pr_mode": "review",
   "status": "done",
   "artifacts": [
@@ -77,52 +77,66 @@
   "checks": [
     {
       "kind": "protocol_double",
-      "command_or_step": "PYTHONPATH=tests/integration/ci_isolation/.local/controller python3 -m unittest discover -s tests/integration/ci_isolation -p 'test_*.py' -v (101 tests)",
-      "exit_code": 0,
-      "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-D04/local-tests.txt"
-    },
-    {
-      "kind": "protocol_double",
-      "command_or_step": "PYTHONPATH=tests/integration/ci_isolation/.local/controller python3 -m unittest discover -s infra/runner/tests -p 'test_*.py' -v (279 tests)",
+      "command_or_step": "PYTHONPATH=tests/integration/ci_isolation/.local/controller python3 -m unittest discover -s infra/runner/tests -p 'test_*.py' -v (287 tests)",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-D04/runner-tests.txt"
     },
     {
-      "kind": "deployment",
-      "command_or_step": "Workbench: exact-source atomic installation with backups; root-private controlled source, no platform restart",
+      "kind": "protocol_double",
+      "command_or_step": "PYTHONPATH=tests/integration/ci_isolation/.local/controller python3 -m unittest discover -s tests/integration/ci_isolation -p 'test_*.py' -v (115 tests)",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-D04/deployment-update.json"
+      "evidence_path": "docs/acceptance/evidence/T-D04/local-tests.txt"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "Workbench exact-source fresh private deployment; known B04 observer synchronized under controller lock; no network configuration mutation",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-D04/deployment.json"
     },
     {
       "kind": "real_integration",
-      "command_or_step": "Workbench: B04 fixed five-scenario suite",
-      "exit_code": 0,
-      "result": "PASS",
+      "command_or_step": "B04 fixed five-scenario suite",
+      "exit_code": null,
+      "result": "NOT_RUN",
       "evidence_path": "docs/acceptance/evidence/T-D04/b04-suite.json"
     },
     {
       "kind": "real_integration",
-      "command_or_step": "Workbench: dedicated daemon restart, automatic orphan recovery, default-bridge controls and complete host network comparison",
-      "exit_code": 0,
-      "result": "PASS",
+      "command_or_step": "Dedicated runtime restart, automatic orphan recovery, before/after default bridge TCP and complete host network comparison",
+      "exit_code": null,
+      "result": "NOT_RUN",
       "evidence_path": "docs/acceptance/evidence/T-D04/b04-restart.json"
     },
     {
       "kind": "real_integration",
-      "command_or_step": "Workbench: complete fixed harmless D04 suite; 7 main cases, 4 admission negatives, 3 lifecycle faults, native Runner restart",
-      "exit_code": 0,
-      "result": "PASS",
+      "command_or_step": "Complete current-source fixed harmless D04 suite: 7 cases / 4 negatives / 3 lifecycle faults / native Runner restart, fresh per-invocation session receipts",
+      "exit_code": null,
+      "result": "NOT_RUN",
       "evidence_path": "docs/acceptance/evidence/T-D04/real-results.json"
     },
     {
+      "kind": "deployment",
+      "command_or_step": "Fresh installed 5 units, no drop-ins/reload pending, live private daemon/containerd argv, current daemon config and owned bridge check",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-D04/runtime-configuration.json"
+    },
+    {
       "kind": "real_integration",
-      "command_or_step": "Workbench: fresh postflight health/runtime/source/zero-residue verification",
-      "exit_code": 0,
-      "result": "PASS",
+      "command_or_step": "Final CA-verified HTTPS health / service / identity / source / network / zero-residue verification",
+      "exit_code": null,
+      "result": "NOT_RUN",
       "evidence_path": "docs/acceptance/evidence/T-D04/postflight.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 tests/integration/ci_isolation/check_delivery.py --report docs/acceptance/evidence/T-D04/static-report.json",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-D04/static-report.json"
     },
     {
       "kind": "document",
@@ -133,7 +147,7 @@
     },
     {
       "kind": "document",
-      "command_or_step": "python3 docs/acceptance/evidence/T-A05/check.py in a temporary export of all currently tracked files (ignored third-party caches excluded)",
+      "command_or_step": "python3 docs/acceptance/evidence/T-A05/check.py (temporary export of current tracked index)",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-D04/document-check.json"
@@ -141,46 +155,54 @@
   ],
   "reviews": [
     {
-      "reviewer": "Codex (reviewer of original PR; implementer of follow-up fixes)",
-      "role": "Owner-delegated restricted task review and closeout; follow-up verification is not an independent human approval",
-      "source_commit": "a5235e09373e5df42b305f805f1271154e671ee3",
-      "record": "docs/acceptance/evidence/T-D04/review-closeout.md",
+      "reviewer": "b04_audit (independent AI)",
+      "role": "Pre-try Runner setup cleanup only, exact actions_suite.py 1a676920...; does not approve the later session receipt consumer",
+      "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+      "record": "docs/acceptance/evidence/T-D04/session-followup/review.md",
       "decision": "approved"
     },
     {
+      "reviewer": "Independent final reviewer (not the follow-up author)",
+      "role": "Current session receipt consumer and complete current-source real evidence; no review obtained",
+      "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+      "record": "docs/acceptance/evidence/T-D04/independent-review.json",
+      "decision": "pending"
+    },
+    {
       "reviewer": "Independent human B/D reviewer",
-      "role": "No independent human domain signature obtained; not claimed by owner-delegated scoped closeout",
-      "source_commit": "a5235e09373e5df42b305f805f1271154e671ee3",
+      "role": "No human signature obtained; retained pending",
+      "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
       "record": null,
       "decision": "pending"
+    },
+    {
+      "reviewer": "Codex final PR29 reviewer",
+      "role": "Non-author technical source/evidence review and explicitly owner-delegated scoped closeout; no human domain signature",
+      "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+      "record": "docs/acceptance/evidence/T-D04/session-followup/review.md",
+      "decision": "approved"
     }
   ],
   "blockers": [],
   "collaboration": [
     {
       "paths": [
-        "infra/runner/actions_demo.py",
-        "infra/runner/actions_suite.py",
-        "infra/runner/restart_probe.py",
-        "infra/runner/runtime_network.py",
-        "infra/runner/setup_runtime.py",
-        "infra/runner/runtime",
-        "infra/runner/tests",
-        "docs/planning/backlog.md",
-        "docs/planning/task-execution.md",
-        "docs/onboarding/development.md"
+        "infra/runner",
+        "tests/integration/ci_isolation",
+        "docs/acceptance/evidence/T-D04",
+        "docs/planning/ai-handoffs/T-D04"
       ],
-      "reason_and_interface_impact": "T-D04 necessary cross-module fixes, real restricted verification and current documentation; existing B05 shared deployment preserved",
-      "maintainer": "B / D / A according to existing ownership",
-      "implementer": "D04 AI then current Codex reviewer and follow-up implementer",
-      "reviewer": "Current Codex under explicit owner-delegated scope; historical independent AI review kept separate",
+      "reason_and_interface_impact": "Explicit current user authorization covers all T-D04 necessary Runner/runtime fixes and tests. Fresh cleanup receipt is required at D04 consumer; job policy unchanged.",
+      "maintainer": "D / B according to existing ownership",
+      "implementer": "D04 AI",
+      "reviewer": "Pre-try scope reviewed by independent b04_audit AI; final consumer and current real evidence pending non-author reviewer",
       "authorization_record": "docs/acceptance/evidence/T-D04/user-authorization.md"
     }
   ],
   "next": [
-    "B uses the repaired owned bridge and revalidates after runtime upgrades; never restore bridge=none and restart.",
-    "C04/C08 consume exact repository/head/workflow/payload/image/run/task/environment and separate execution, cleanup, cancellation and revocation evidence from the trusted control plane, not uploaded JSON.",
-    "C08 still requires B08/D05/D08 and its own real checks; T-D04 completion does not authorize starting unmet downstream integration.",
-    "Native task tokens remain control-plane-only; native_token_least_privilege=false is not a failed or omitted job-boundary check. No arbitrary workflow, production, model or scanner approval is issued."
+    "Non-author reviewer evaluates current fc6ac8028e6a8f4eb7b638d325b597742505a450 source and actual receipts; no author self-approval or self-merge.",
+    "Maintain owned lj-b04-ci bridge and empty pools; jobs remain network=none. Re-run fresh runtime tests after upgrades.",
+    "C consumes exact trusted repository/head/workflow/image/run/task/environment plus separate execution, container cleanup, session cleanup and token-revocation evidence. Native status/refs=201 remains a limitation; no trusted luojia/ci issued.",
+    "Historical #26/#27 merges and PASS apply only to their original bytes; latest source and evidence require the new follow-up decision."
   ]
 }

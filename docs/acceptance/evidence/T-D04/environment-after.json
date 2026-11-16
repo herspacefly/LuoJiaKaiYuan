@@ -1,7 +1,7 @@
 {
   "version": "d04-environment-v1",
-  "collector_sha256": "dce3901ec06ba321e3b959ce8e8636372a49789a9f2779504a1e4a681d0d6dc9",
-  "observed_at_utc": "2026-11-16T04:04:27Z",
+  "collector_sha256": "f72990cf21e39345333fa4b08f5aa8f97ded8f2c1a9ffbd5aab71ce0c26a88f1",
+  "observed_at_utc": "2026-11-16T13:04:54Z",
   "runtime": {
     "platform": {
       "ID": "3cfffb26-4dac-4ead-a194-f1f7d8f6297e",
@@ -69,7 +69,7 @@
       "Dockerfile.probe": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
       "base-image.lock.json": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
       "actions_demo.py": "0a82364457831aef8368fc57c8a0ab42cb266a0fd8f2273faca313d2fde76730",
-      "actions_suite.py": "6d0186d821a94cd1052cd5c45808468108ff7a81f1f97ebf41c1f820ee4a3337",
+      "actions_suite.py": "1a676920194732065f6f06bed1d942ead4f0ab10182944e5959dd4554633de27",
       "actions_policy.py": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
       "actions_rpc.py": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
       "actions_samples.py": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
@@ -81,7 +81,7 @@
   },
   "source_roots": {
     "b04-demo": "/opt/luojia/b04-demo/infra/runner",
-    "b05-demo": "/opt/luojia/d04-review-20261115/b05/infra/runner"
+    "b05-demo": "/opt/luojia/d04-review-20261116-final/b05/infra/runner"
   },
   "execution_slice": [
     "CPUQuotaPerSecUSec=750ms",
@@ -96,7 +96,7 @@
     "pids/pids.max": "256"
   },
   "execution_slice_control_group": "/luojia.slice/luojia-b04.slice",
-  "memory_available_bytes": 2882342912,
+  "memory_available_bytes": 2872160256,
   "execution_disk": {
     "total_bytes": 2040373248,
     "available_bytes": 1808625664

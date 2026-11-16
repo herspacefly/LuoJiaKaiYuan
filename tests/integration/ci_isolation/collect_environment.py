@@ -33,7 +33,7 @@ def collect():
     hashes = {}
     roots = {}
     for deployment, files in (('b04-demo', B04_FILES), ('b05-demo', B05_FILES)):
-        source = (Path('/opt/luojia/d04-review-20261115/b05')
+        source = (Path('/opt/luojia/d04-review-20261116-final/b05')
                   if deployment == 'b05-demo'
                   else Path('/opt/luojia', deployment))
         root = source / 'infra/runner'

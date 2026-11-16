@@ -1,0 +1,10 @@
+{
+  "result": "PASS",
+  "kind": "bounded_precommit_review_after_evidence_curation_not_full_secret_scanner",
+  "checked_changed_text_files": 12,
+  "credential_findings": [],
+  "retained_raw_digests_rechecked": 40,
+  "current_source_files_unchanged": 68,
+  "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+  "scope": "Only task evidence/handoff edits and removal of 45 task-added obsolete files; no Runner/test/runtime/server changes."
+}

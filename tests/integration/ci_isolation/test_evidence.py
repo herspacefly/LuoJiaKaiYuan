@@ -17,8 +17,9 @@ STAMP = '2026-11-15T05:00:00Z'
 def synthetic():
     hashes = {name: {f: 'a' * 64 for f in files} for name, files in
               (('b04-demo', audit.B04_FILES), ('b05-demo', audit.B05_FILES),
-               ('d04', ('real_suite.py', 'job_probe.py', 'collect_environment.py')))}
+               ('d04', ('real_suite.py', 'job_probe.py', 'collect_environment.py', 'session_receipt.py')))}
     hashes['b04_driver_sha256'] = 'a' * 64
+    hashes['platform_images_lock_sha256'] = 'a' * 64
     runtime = {'platform': {'ID': 'synthetic-platform'}, 'execution': {'ID': 'synthetic-execution',
         'DockerRootDir': '/var/lib/luojia-b04', 'Containerd': {'Address': '/run/luojia-b04/containerd.sock',
         'Namespaces': {'Containers': 'luojia-b04', 'Plugins': 'luojia-b04-plugins'}}}}
@@ -77,7 +78,10 @@ def synthetic():
             case.update(cleanup={'status': 'failed', 'residue': True}, policy_status='deny',
                 paused_after_fault=True, new_job_while_paused='REFUSED', recovery=[{'cleanup': clean}])
         if name == 'native-cancel-only':
-            case.update(synthetic_cancel_suppressed=True, native_cancel_linkage='PASS')
+            case.update(synthetic_cancel_suppressed=False, synthetic_cancel_guard_installed=True,
+                        native_cancel_linkage='PASS', native_cancel_guard={'version':'d04-native-cancel-source-v1',
+                        'installed':True, 'trusted_cancel_signals':1, 'failed_closed_signals':0,
+                        'non_adapter_signals_blocked':1})
         if name in {'cancel', 'native-cancel-only'}:
             case['native_cancellation'] = {'source': 'trusted_exact_native_run', 'result': 'CANCELLED'}
         if name == 'pull-request-success':
@@ -125,7 +129,8 @@ def synthetic():
             'finished_at_utc': STAMP, 'result': 'PASS', 'host_network_unchanged': True},
         'host_network': copy.deepcopy(network_receipt),
         'fixture_network': {'mode': 'bridge', 'network_names': ['bridge'], 'network_id': 'c' * 64, 'daemon': 'platform'},
-        'tool_lock': {'files': {f: 'a' * 64 for f in lock_files}, 'sample_image': 'sha256:' + 'a' * 64}, 'cases': cases,
+        'tool_lock': {'files': {f: 'a' * 64 for f in lock_files}, 'sample_image': 'sha256:' + 'a' * 64,
+                      'platform_images_lock_sha256': 'a' * 64}, 'cases': cases,
         'admission_negatives': [{'case': n, 'result': 'PASS_REFUSED_BEFORE_EXECUTION',
             'containers_created': 0, 'runner_report_accepted': False} for n in sorted(audit.NEGATIVES)],
         'faults': [{'case': n, 'report': {'execution': {'status': 'failed'}, 'cleanup': clean}}
@@ -142,13 +147,20 @@ def synthetic():
         review_type='temporary non-author fixture account',
         before_native_approval={'id': 301, 'head_sha': '1' * 40, 'event': 'pull_request', 'status': 'waiting', 'conclusion': None},
         native_approval={'run_id': 301, 'head_sha': '1' * 40, 'status': 'queued', 'result': 'API_APPROVED_NOT_PRIVILEGE_GRANT'})
+    real['session_receipt_sha256'] = 'a' * 64
+    for index, case in enumerate([*cases, *real['admission_negatives'], interrupted, fresh_runner], 1):
+        summary = {'version': 'tb05-session-cleanup-v1', 'result': 'PASS', 'errors': [], 'original_error_class': None}
+        case['session_cleanup'] = summary
+        case['session_cleanup_receipt'] = {'version': 'd04-session-receipt-v1', 'fresh_for_invocation': True,
+            'previous_identity': None, 'identity': [1, index], 'file_sha256': 'a' * 64, 'summary': summary,
+            'summary_sha256': audit.hashlib.sha256(json.dumps(summary, sort_keys=True, separators=(',', ':')).encode()).hexdigest()}
     evidence = {'environment-before.json': env, 'environment-after.json': copy.deepcopy(env),
         'b04-suite.json': b04, 'b04-restart.json': restart, 'real-results.json': real,
         'real-first.json': {'result': 'FAIL'}}
     evidence['environment-after.json']['source_sha256']['b05-demo'] = copy.deepcopy(hashes['b05-demo'])
     evidence['environment-after.json']['source_roots'] = {
         'b04-demo': '/opt/luojia/b04-demo/infra/runner',
-        'b05-demo': '/opt/luojia/d04-review-20261115/b05/infra/runner'}
+        'b05-demo': '/opt/luojia/d04-review-20261116-final/b05/infra/runner'}
     handoff = {'task_id': 'T-D04', 'stage': 'W3', 'branch': 'synthetic', 'base_commit': '1' * 40,
         'source_commit': '2' * 40, 'pr_url': None, 'pr_mode': 'none', 'status': 'in_progress',
         'artifacts': [], 'dependencies': [], 'readiness': {'implementation_ready': True,
@@ -242,6 +254,46 @@ class EvidenceAuditTests(unittest.TestCase):
         result = self.check()
         self.assertEqual(result['result'], 'FAIL')
         self.assertIn('before: collector source drift', result['errors'])
+
+    def test_native_cancel_requires_actual_adapter_signal_and_no_state_lookup_failure(self):
+        original = copy.deepcopy(self.evidence)
+        for change in ({'trusted_cancel_signals':0}, {'trusted_cancel_signals':True},
+                       {'failed_closed_signals':1}, {'installed':False}, {'version':'old'}):
+            self.evidence = copy.deepcopy(original)
+            case = next(c for c in self.evidence['real-results.json']['cases'] if c['case']=='native-cancel-only')
+            case['native_cancel_guard'].update(change)
+            with self.subTest(change=change):
+                self.assertFalse(self.check()['technical_ready'])
+
+    def test_final_session_failure_stale_missing_or_mismatched_receipt_cannot_pass(self):
+        original = copy.deepcopy(self.evidence)
+        for target in ('main', 'negative', 'interrupted', 'fresh'):
+            for failure in ('FAIL', 'missing', 'stale', 'mismatch', 'errors'):
+                self.evidence = copy.deepcopy(original)
+                real = self.evidence['real-results.json']
+                case = {'main': real['cases'][0], 'negative': real['admission_negatives'][0],
+                        'interrupted': real['runner_restart']['interrupted_job'],
+                        'fresh': real['runner_restart']['fresh_runner_job']}[target]
+                if failure == 'FAIL':
+                    case['session_cleanup']['result'] = 'FAIL'
+                elif failure == 'errors':
+                    case['session_cleanup']['errors'] = [{'step': 'close_proxy'}]
+                elif failure == 'missing':
+                    del case['session_cleanup_receipt']
+                elif failure == 'stale':
+                    receipt = case['session_cleanup_receipt']
+                    receipt['previous_identity'] = receipt['identity']
+                else:
+                    case['session_cleanup_receipt']['summary_sha256'] = 'b' * 64
+                with self.subTest(target=target, failure=failure):
+                    result = self.check()
+                    self.assertEqual(result['result'], 'FAIL')
+                    self.assertFalse(result['technical_ready'])
+
+    def test_platform_fixture_image_lock_is_an_execution_input(self):
+        for replacement in (None, 'b' * 64):
+            self.evidence['real-results.json']['tool_lock']['platform_images_lock_sha256'] = replacement
+            self.assertEqual(self.check()['result'], 'FAIL')
 
     def test_http_failure_or_unknown_is_not_native_token_permission_evidence(self):
         original = copy.deepcopy(self.evidence)

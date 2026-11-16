@@ -22,11 +22,12 @@ import threading
 import time
 from types import SimpleNamespace
 from datetime import datetime, timezone
+from session_receipt import SessionReceipt, bind_receipt
 import urllib.error
 import urllib.request
 
 HERE = Path(__file__).resolve().parent
-DEPLOY = Path('/opt/luojia/d04-review-20261115/b05')
+DEPLOY = Path('/opt/luojia/d04-review-20261116-final/b05')
 sys.path.insert(0, str(DEPLOY / 'infra/runner'))
 import actions_suite as b05
 import actions_demo as demo
@@ -159,13 +160,29 @@ def probe_control_token(task):
 
 
 class NoSyntheticCancel(threading.Event):
+    def __init__(self):
+        super().__init__()
+        self.trusted_cancel_signals = self.failed_closed_signals = self.non_adapter_signals_blocked = 0
+
     def set(self):
-        # Instrument the old test only. Native API cancellation still really runs.
-        if sys._getframe(1).f_code.co_name == 'run_candidate':
+        caller = sys._getframe(1)
+        adapter = caller.f_locals.get('self')
+        if (caller.f_code is demo.NativeCancellation._refresh.__code__
+                and isinstance(adapter, demo.NativeCancellation) and adapter.event is self):
+            if adapter.cancelled:
+                self.trusted_cancel_signals += 1
+            if adapter.failed:
+                self.failed_closed_signals += 1
+            return super().set()
+        self.non_adapter_signals_blocked += 1
+        if caller.f_code.co_name == 'run_candidate':
             ACTIVE['synthetic_cancel_suppressed'] = True
-            return
-        # A future reviewed native cancellation adapter must still work.
-        return super().set()
+
+    def receipt(self):
+        return {'version': 'd04-native-cancel-source-v1', 'installed': True,
+                'trusted_cancel_signals': self.trusted_cancel_signals,
+                'failed_closed_signals': self.failed_closed_signals,
+                'non_adapter_signals_blocked': self.non_adapter_signals_blocked}
 
 
 class ObservedGate(demo.TaskGate):
@@ -180,7 +197,7 @@ class ObservedGate(demo.TaskGate):
             probe_control_token(task)
             ACTIVE['token_observed'] = True
         if ACTIVE.get('native_cancel_only'):
-            self.cancel_events[task['id']] = NoSyntheticCancel()
+            self.cancel_events[task['id']] = ACTIVE['native_cancel_event'] = NoSyntheticCancel()
         return binding
 
 
@@ -339,14 +356,27 @@ def wait_queued(fixture, candidate, event):
 
 
 def run_one(fixture, candidate, event, config, lock, local, runner, **options):
+    ACTIVE.pop('session_cleanup_receipt', None)
+    ACTIVE.pop('native_cancel_event', None)
     wait_queued(fixture, candidate, event)
     ACTIVE.update(token_observed=False, native_cancel_only=options.pop('native_cancel_only', False),
                   synthetic_cancel_suppressed=False)
-    result = b05.run_candidate(fixture, candidate, event, config, lock, local, runner, **options)
+    with SessionReceipt(local / 'session-cleanup.json') as receipt:
+        try:
+            result = b05.run_candidate(fixture, candidate, event, config, lock, local, runner, **options)
+        finally:
+            # Run even after the expected native Runner interruption. Missing,
+            # stale or failed final cleanup cannot become that expected exit.
+            ACTIVE['session_cleanup_receipt'] = receipt.collect()
+    bind_receipt(result, ACTIVE['session_cleanup_receipt'])
     if ACTIVE['native_cancel_only']:
         result['synthetic_cancel_suppressed'] = ACTIVE['synthetic_cancel_suppressed']
         result['synthetic_cancel_guard_installed'] = True
-        result['native_cancel_linkage'] = 'PASS' if result['execution']['status'] == 'cancelled' else 'FAIL'
+        result['native_cancel_guard'] = ACTIVE['native_cancel_event'].receipt()
+        proof = result['native_cancel_guard']
+        result['native_cancel_linkage'] = 'PASS' if (result['execution']['status'] == 'cancelled'
+            and proof['trusted_cancel_signals'] > 0 and proof['failed_closed_signals'] == 0
+            and result.get('native_cancellation') == {'source': 'trusted_exact_native_run', 'result': 'CANCELLED'}) else 'FAIL'
     return result
 
 
@@ -496,6 +526,7 @@ def runner_restart_case(fixture, config, lock, local, runner):
             demo.require(records, 'interrupted Runner cleanup receipt missing')
             report = json.loads(records[-1].read_text())
             demo.require(report['binding']['head_sha'] == candidate['head'], 'interrupted receipt candidate mismatch')
+            bind_receipt(report, ACTIVE.get('session_cleanup_receipt', {}))
             result['interrupted_job'] = report
         result['interruption'] = ACTIVE.get('runner_crash_observed')
         demo.require(result['interruption'] is not None, 'Runner crash did not occur')
@@ -522,7 +553,7 @@ def runner_restart_case(fixture, config, lock, local, runner):
     return result
 
 def suite(report_path, runtime_evidence):
-    demo.require(os.geteuid() == 0 and HERE == Path('/opt/luojia/d04-review-20261115/tests/integration/ci_isolation'),
+    demo.require(os.geteuid() == 0 and HERE == Path('/opt/luojia/d04-review-20261116-final/tests/integration/ci_isolation'),
                  'designated reviewed D04 demo deployment required')
     root = HERE.parents[2]
     local = root / ('.local-run-' + secrets.token_hex(5))
@@ -660,6 +691,7 @@ def suite(report_path, runtime_evidence):
         result['finished_at_utc'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
         result['observer_sha256'] = hashlib.sha256((HERE / 'job_probe.py').read_bytes()).hexdigest()
         result['harness_sha256'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        result['session_receipt_sha256'] = hashlib.sha256((HERE / 'session_receipt.py').read_bytes()).hexdigest()
         result['helper_sha256'] = hashlib.sha256((b05.ROOT / 'demo.py').read_bytes()).hexdigest()
         if ACTIVE.get('observation_failure'):
             result['observation_failure'] = ACTIVE['observation_failure']

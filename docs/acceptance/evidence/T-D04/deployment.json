@@ -1,125 +1,6416 @@
 {
-  "source_commit": "f5eeb0b20b053c1361f863db532ae6fa5ffdaac9",
-  "archive_sha256": "c2bc4bef2d02b3f4a5b45fd3e736183eebaf8e780cf9d06fcdd02027deae06b6",
-  "started_at_epoch": 1794800848.420948,
-  "files": {
-    "/opt/luojia/b04-demo/infra/runner/restart_probe.py": {
-      "before_sha256": "a978448b0b1107e6e8422643312587a6e0a004c9151639e20070adbc11d500ab",
-      "after_sha256": "166ce7caedf1c4f5fa509d558cd4f95af45f07bea0034538621c6b30a6831847",
-      "source": "infra/runner/restart_probe.py"
-    },
-    "/opt/luojia/d04-review-20261115/b05/infra/runner/admission.py": {
-      "before_sha256": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
-      "after_sha256": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
-      "source": "infra/runner/admission.py"
-    },
-    "/opt/luojia/d04-review-20261115/b05/infra/runner/lifecycle.py": {
-      "before_sha256": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
-      "after_sha256": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
-      "source": "infra/runner/lifecycle.py"
-    },
-    "/opt/luojia/d04-review-20261115/b05/infra/runner/manage.py": {
-      "before_sha256": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
-      "after_sha256": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
-      "source": "infra/runner/manage.py"
-    },
-    "/opt/luojia/d04-review-20261115/b05/infra/runner/probe.py": {
-      "before_sha256": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac",
-      "after_sha256": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac",
-      "source": "infra/runner/probe.py"
-    },
-    "/opt/luojia/d04-review-20261115/b05/infra/runner/restart_probe.py": {
-      "before_sha256": "19c04c9d10800c78254504e99cd8e351ce6eeb9aafe82d11e494db88162b0c78",
-      "after_sha256": "166ce7caedf1c4f5fa509d558cd4f95af45f07bea0034538621c6b30a6831847",
-      "source": "infra/runner/restart_probe.py"
-    },
-    "/opt/luojia/d04-review-20261115/b05/infra/runner/isolation-policy.json": {
-      "before_sha256": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
-      "after_sha256": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
-      "source": "infra/runner/isolation-policy.json"
-    },
-    "/opt/luojia/d04-review-20261115/b05/infra/runner/admission-policy.json": {
-      "before_sha256": "4e10d0b887ecffc8d8483cef5cdf9f54d2007085e7affec16b3a31ec190912fd",
-      "after_sha256": "4e10d0b887ecffc8d8483cef5cdf9f54d2007085e7affec16b3a31ec190912fd",
-      "source": "infra/runner/admission-policy.json"
-    },
-    "/opt/luojia/d04-review-20261115/b05/infra/runner/Dockerfile.probe": {
-      "before_sha256": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
-      "after_sha256": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
-      "source": "infra/runner/Dockerfile.probe"
-    },
-    "/opt/luojia/d04-review-20261115/b05/infra/runner/base-image.lock.json": {
-      "before_sha256": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
-      "after_sha256": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
-      "source": "infra/runner/base-image.lock.json"
-    },
-    "/opt/luojia/d04-review-20261115/b05/infra/runner/actions_demo.py": {
-      "before_sha256": "0a82364457831aef8368fc57c8a0ab42cb266a0fd8f2273faca313d2fde76730",
-      "after_sha256": "0a82364457831aef8368fc57c8a0ab42cb266a0fd8f2273faca313d2fde76730",
-      "source": "infra/runner/actions_demo.py"
-    },
-    "/opt/luojia/d04-review-20261115/b05/infra/runner/actions_suite.py": {
-      "before_sha256": "60107be9ffe62b2ddb3edb236bc9fa373a9ddc8000dce95b38438a6ff78a0e6d",
-      "after_sha256": "3fbda1616c67396843dc2eb645d2230c76a0ed56a94e29e809a2a099a1ee14d3",
-      "source": "infra/runner/actions_suite.py"
-    },
-    "/opt/luojia/d04-review-20261115/b05/infra/runner/actions_policy.py": {
-      "before_sha256": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
-      "after_sha256": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
-      "source": "infra/runner/actions_policy.py"
-    },
-    "/opt/luojia/d04-review-20261115/b05/infra/runner/actions_rpc.py": {
-      "before_sha256": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
-      "after_sha256": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
-      "source": "infra/runner/actions_rpc.py"
-    },
-    "/opt/luojia/d04-review-20261115/b05/infra/runner/actions_samples.py": {
-      "before_sha256": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
-      "after_sha256": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
-      "source": "infra/runner/actions_samples.py"
-    },
-    "/opt/luojia/d04-review-20261115/b05/infra/runner/Dockerfile.actions-sample": {
-      "before_sha256": "f7aa83c28720bb25dc6b1a801ffeaa79ce63a72550f333f7d214fd97c733fac9",
-      "after_sha256": "f7aa83c28720bb25dc6b1a801ffeaa79ce63a72550f333f7d214fd97c733fac9",
-      "source": "infra/runner/Dockerfile.actions-sample"
-    },
-    "/opt/luojia/d04-review-20261115/b05/infra/runner/requirements-actions.lock": {
-      "before_sha256": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95",
-      "after_sha256": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95",
-      "source": "infra/runner/requirements-actions.lock"
-    },
-    "/opt/luojia/d04-review-20261115/b05/infra/runner/controller-dependency.lock.json": {
-      "before_sha256": "08e8eefabd52355ea373a5116bfafe59feff0e2201d5f44756452a6fd9907044",
-      "after_sha256": "08e8eefabd52355ea373a5116bfafe59feff0e2201d5f44756452a6fd9907044",
-      "source": "infra/runner/controller-dependency.lock.json"
-    },
-    "/opt/luojia/d04-review-20261115/b05/infra/runner/actions_install.py": {
-      "before_sha256": "1f9af88c02dfdf9a9df4cd11d89e07acf1d8d42d5dccc5cfbf810a2a06a04abc",
-      "after_sha256": "1f9af88c02dfdf9a9df4cd11d89e07acf1d8d42d5dccc5cfbf810a2a06a04abc",
-      "source": "infra/runner/actions_install.py"
-    },
-    "/opt/luojia/d04-review-20261115/tests/integration/ci_isolation/real_suite.py": {
-      "before_sha256": "21dde42c9b5103e33bf81ea0d8a3955ef65b923fbb3e35a27f41f34e9e8f6adb",
-      "after_sha256": "7bcab7f4eaf0e8f293b32ebace411566e8387a6b854240df32b19cc9a74a6238",
-      "source": "tests/integration/ci_isolation/real_suite.py"
-    },
-    "/opt/luojia/d04-review-20261115/tests/integration/ci_isolation/job_probe.py": {
-      "before_sha256": "ebc7c61bf2efb255b24309123436882375a0ee5de41de0b48d215e736ef44a4c",
-      "after_sha256": "ebc7c61bf2efb255b24309123436882375a0ee5de41de0b48d215e736ef44a4c",
-      "source": "tests/integration/ci_isolation/job_probe.py"
-    },
-    "/opt/luojia/d04-review-20261115/tests/integration/ci_isolation/collect_environment.py": {
-      "before_sha256": "9d4680c8747ec46088517cd1b0f0e08ac1143722ba3be7d423d6f55844e05224",
-      "after_sha256": "dce3901ec06ba321e3b959ce8e8636372a49789a9f2779504a1e4a681d0d6dc9",
-      "source": "tests/integration/ci_isolation/collect_environment.py"
-    },
-    "/opt/luojia/d04-review-20261115/b05/infra/platform/images.lock.json": {
-      "before_sha256": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
-      "after_sha256": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
-      "source": "infra/platform/images.lock.json"
-    }
-  },
   "result": "PASS",
-  "platform_services_restarted": false,
-  "finished_at_epoch": 1794800848.5515778
+  "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+  "source_sha256": {
+    "infra/platform/images.lock.json": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
+    "infra/runner/.dockerignore": "d8f7a003ae69bdda5bbbc5d5ba3e096270b1d7a48104271eaafca5a281991313",
+    "infra/runner/.gitignore": "253e5895d2d16b2a922969fa24c27ba1cb62f6311215e44454f2ed43a6771eaa",
+    "infra/runner/Dockerfile.actions-sample": "f7aa83c28720bb25dc6b1a801ffeaa79ce63a72550f333f7d214fd97c733fac9",
+    "infra/runner/Dockerfile.probe": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
+    "infra/runner/README.md": "9d1399c7633f72579d9b70e0dd884a1bf2e3133e020099f71bfb2adb181d292e",
+    "infra/runner/actions.md": "1f5b501ac58bc33827be629edaa2cee57e1c97d2bd0d248e3a1ab59a37ef30d0",
+    "infra/runner/actions_demo.py": "0a82364457831aef8368fc57c8a0ab42cb266a0fd8f2273faca313d2fde76730",
+    "infra/runner/actions_install.py": "1f9af88c02dfdf9a9df4cd11d89e07acf1d8d42d5dccc5cfbf810a2a06a04abc",
+    "infra/runner/actions_policy.py": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
+    "infra/runner/actions_rpc.py": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
+    "infra/runner/actions_samples.py": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+    "infra/runner/actions_suite.py": "1a676920194732065f6f06bed1d942ead4f0ab10182944e5959dd4554633de27",
+    "infra/runner/admission-policy.json": "4e10d0b887ecffc8d8483cef5cdf9f54d2007085e7affec16b3a31ec190912fd",
+    "infra/runner/admission.py": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
+    "infra/runner/base-image.lock.json": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+    "infra/runner/controller-dependency.lock.json": "08e8eefabd52355ea373a5116bfafe59feff0e2201d5f44756452a6fd9907044",
+    "infra/runner/demo.py": "abfb6aff60a6ed9e6a4056220a11f676ee9c76cc76593517f3ecf65ec4613daf",
+    "infra/runner/deploy_platform.py": "ef2700977b3491c95274fc4a8e193c202844cd41167dd0b0f506f918657760ca",
+    "infra/runner/fixtures/failure.yaml": "21a99ed552bae2b38ff30893102039e455fcf89f02b5a40cafe4b14d46d1545d",
+    "infra/runner/fixtures/pull-request.yaml": "9b7237b91d19c839f38ba6bf680d87c70275c5bc09d927b9e1eb0bf78641fab4",
+    "infra/runner/fixtures/sleep.yaml": "fcfacb8523036e3c2a784a746834e8844989f0ea85ec24efe839d1e685a2655c",
+    "infra/runner/fixtures/success.yaml": "7437732721f94d42249966f3aea30c53a7144095d05b96e782edf21396a45f87",
+    "infra/runner/isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+    "infra/runner/lifecycle.py": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+    "infra/runner/manage.py": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
+    "infra/runner/node_preflight.py": "ec9062211721f74f296239514ad27d759c0a48eff6077d62dba5655cee2665c5",
+    "infra/runner/probe.py": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac",
+    "infra/runner/requirements-actions.lock": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95",
+    "infra/runner/restart_probe.py": "166ce7caedf1c4f5fa509d558cd4f95af45f07bea0034538621c6b30a6831847",
+    "infra/runner/runtime-network.md": "d15789087f12a048a726abbf29da3d6cee6c44120ccc21efe0af12ddfbd8bfb0",
+    "infra/runner/runtime/containerd.toml": "99f84970f9bb8fe7a63b423d3943d905daec7379a40994ce01b15b0234118778",
+    "infra/runner/runtime/daemon.json": "c8906e7b1072a9638eaa99572f704de503f7dd401b2ae8092a2119dfa49d1837",
+    "infra/runner/runtime/luojia-b04-containerd.service": "157044463835bb62ae8dd68a39605180bd7b8835f54098e7a7edb0ce7fb1a734",
+    "infra/runner/runtime/luojia-b04-docker.service": "283cf99e92d289d239476eaa8a2b6c05dd47b04df82989e160d845d58c12824a",
+    "infra/runner/runtime/luojia-b04-recover.service": "a923abcd3a6fb1f205122196f2fc1859fef70a49faca7e6047ed08baf34cd19e",
+    "infra/runner/runtime/luojia-b04.slice": "e4cb6a60abe792ed5060b3fb655cfcec9a756611d2b2b3af5d7edfa971378dd5",
+    "infra/runner/runtime/var-lib-luojia\\x2db04.mount": "a0ef52681889e85e17a0f9f96fdfe96358ea22696bdbf4f568df0db216759aa6",
+    "infra/runner/runtime_network.py": "203868ad4db564b699118642271f3a10aeed30474b1b49c554bb3c8a7748de10",
+    "infra/runner/setup_runtime.py": "a59df25be181241de4eb954782c47a758d47944b5b5122119f7bdb9476c0ae87",
+    "infra/runner/tests/test_actions_demo.py": "a825825f4ece46dbd55063b4e760ff59e7fb82730e696d51ff0233352a9dfbb1",
+    "infra/runner/tests/test_actions_policy.py": "c89c483428a4bff311b703bff52260224537a628f5a7ef32897df55d433ac843",
+    "infra/runner/tests/test_actions_rpc.py": "de115fb33efd2adbec04e4c5b74b23bc5d69b83939c311175dc9892ecfa0b463",
+    "infra/runner/tests/test_actions_samples.py": "6db37da0ba1809fa1e9e8de5ed0ca7255e36f4ef5fcbc8bd8d657f5f64ed4412",
+    "infra/runner/tests/test_actions_setup.py": "64c46decf49eed83cc58296c65fce36b16eb60ec7ff9a3dc2b21c5e8729d6299",
+    "infra/runner/tests/test_actions_suite.py": "8a8b54a4cd2921fc62558195aea2169ea2cc4f4444b5b790a0facf4fdee39ab3",
+    "infra/runner/tests/test_admission.py": "ae41600898cab7c0a2ba8b7e7c1cf567da3bab23650743f967eb744952a24383",
+    "infra/runner/tests/test_cleanup_failures.py": "7f55bfd732fef1ba1aecca0db20adf506bf9ee9c4cf321ba327416f7592276c0",
+    "infra/runner/tests/test_lifecycle.py": "5ad1c7c63912a773f2133c8fcbe41262df87191eaf54b5008c59eb88a8df2096",
+    "infra/runner/tests/test_manage.py": "5433c0e3e7b7c9a64d9f3be6cc788402d81dc81f1b7be52ce9e83352c3587664",
+    "infra/runner/tests/test_restart_probe.py": "cebbcce0e73011db9350b19d13f95f5dd4dbeb27f9b75e96d3fa3015c3630319",
+    "infra/runner/tests/test_runtime.py": "a8034c58515718a00519f394b67a78f72b11dca0889a325cf9587ed3630eeb96",
+    "infra/runner/tests/test_runtime_network.py": "1cbaab6359a9be68c047359837b571eafaeeac935d8c35ea5327e2f679d921e8",
+    "tests/integration/ci_isolation/README.md": "20b6fce928618b05dea944530b815b3a220220a30f466a3531c7e1f2606b21cb",
+    "tests/integration/ci_isolation/check_delivery.py": "2b01f080be6a6d0f19e8e9550e9c17e15f7324181faad4cbaba632b390d25184",
+    "tests/integration/ci_isolation/collect_environment.py": "f72990cf21e39345333fa4b08f5aa8f97ded8f2c1a9ffbd5aab71ce0c26a88f1",
+    "tests/integration/ci_isolation/job_probe.py": "ebc7c61bf2efb255b24309123436882375a0ee5de41de0b48d215e736ef44a4c",
+    "tests/integration/ci_isolation/platform_bridge_recovery.py": "7d7dd2f9bee2b818fe83524ddc5ce145dfb2c375ac106887ed755685a921413e",
+    "tests/integration/ci_isolation/prepare_local.py": "6ab36c6973ac0d47ec99351e082f913560e50c3313aceadc69f35fc4ea7fd6e9",
+    "tests/integration/ci_isolation/real_suite.py": "8a9d929c367bab43f668eca77407700874f61c09524d040012d7550b5d35aca0",
+    "tests/integration/ci_isolation/session_receipt.py": "1eb6b255ef3d4b5f76aa539af2fabc2339360f1c4045c2b110cae1a48f76ed79",
+    "tests/integration/ci_isolation/test_admission.py": "6a4c566c6e143b01bdf67001c936fc89277440b5b772f1029961c11fcc1f143e",
+    "tests/integration/ci_isolation/test_cancel_guard.py": "c6aadb934d59e95ff4bf732119d80f9ae53cdd1d0561dce9049fbfe2756ec8dc",
+    "tests/integration/ci_isolation/test_evidence.py": "b68fdb262dcff2511d14163ffc1d50a821f483aecdec6f82e0d69edc812dba52",
+    "tests/integration/ci_isolation/test_observation.py": "c4704da4eccabf7bf3529aa1d61ba74bb01fe908c269057b056fd9c7a05d4c63",
+    "tests/integration/ci_isolation/test_platform_bridge_recovery.py": "b1d21a75f6982a3a277692ef7576c78ea0a002364db9684d01c85511311f837f",
+    "tests/integration/ci_isolation/test_runner_fixes.py": "508ff64ff1cfa181b0d7cd31a1059cf9212b3cc6746990a323bfb7f620eadbd2",
+    "tests/integration/ci_isolation/test_session_receipt.py": "7d537818b55464568b82ed81534742abd639e71e82ecdf1fcc6c456fded4dd0c"
+  },
+  "started_at_epoch": 1794834091.0936134,
+  "operation": "four exact-owned D04 observer/audit files; no runtime configuration change",
+  "commands": [
+    {
+      "argv": [
+        "docker",
+        "--host",
+        "unix:///run/luojia-b04/docker.sock",
+        "ps",
+        "-aq"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "network_before": {
+    "version": "b04-host-network-snapshot-v1",
+    "platform_project": "luojia-b02-28e4378a",
+    "platform": {
+      "caddy": {
+        "id": "14eb79e42952d1068586d22ba62bfa662a25d7b8d5e598956750ca671cf0e63e",
+        "image": "sha256:5813f7eb9b94fac4970f9f576695fe1ed1d53d41586fd3eaa350caf7c4627d9c",
+        "healthy": true,
+        "networks": {
+          "luojia-b02-28e4378a_edge": "172.19.0.3",
+          "luojia-b02-28e4378a_ingress": "172.20.0.2"
+        }
+      },
+      "gitea": {
+        "id": "488bdc011a784defcd6d66fc9c0c87bb73e5f2f902254e34ee3c087fd2a5f1f0",
+        "image": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76",
+        "healthy": true,
+        "networks": {
+          "luojia-b02-28e4378a_data": "172.18.0.3",
+          "luojia-b02-28e4378a_edge": "172.19.0.2"
+        }
+      },
+      "postgres": {
+        "id": "a2c5b31477c8b6e4a123b022da6c99cb5e2d085a1afebc387b81c23fef80e6b0",
+        "image": "sha256:018dbecf6a31cfed1f83c218b5e428a52ac389ad46e495f72831641db49d85a9",
+        "healthy": true,
+        "networks": {
+          "luojia-b02-28e4378a_data": "172.18.0.2"
+        }
+      }
+    },
+    "links": [
+      {
+        "ifindex": 1,
+        "ifname": "lo",
+        "flags": [
+          "LOOPBACK",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 65536,
+        "qdisc": "noqueue",
+        "operstate": "UNKNOWN",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "txqlen": 1000,
+        "link_type": "loopback",
+        "address": "00:00:00:00:00:00",
+        "broadcast": "00:00:00:00:00:00"
+      },
+      {
+        "ifindex": 2,
+        "ifname": "eth0",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "fq_codel",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "txqlen": 1000,
+        "link_type": "ether",
+        "address": "00:16:3e:3e:c4:4f",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "altnames": [
+          "enp0s5",
+          "ens5"
+        ]
+      },
+      {
+        "ifindex": 394,
+        "ifname": "docker0",
+        "flags": [
+          "NO-CARRIER",
+          "BROADCAST",
+          "MULTICAST",
+          "UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "DOWN",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "txqlen": 1000,
+        "link_type": "ether",
+        "address": "02:cb:ff:c7:2c:c9",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "ifalias": "luojia:d04:restore:f7f5729292df5d80dba3affd4e0b97d9"
+      },
+      {
+        "ifindex": 8,
+        "link_index": 2,
+        "ifname": "veth9e396ef",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-c71c6f62b8f9",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "0a:56:83:5b:31:ce",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 1
+      },
+      {
+        "ifindex": 5,
+        "ifname": "br-c0c6253050f4",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "26:1b:16:8e:4e:d9",
+        "broadcast": "ff:ff:ff:ff:ff:ff"
+      },
+      {
+        "ifindex": 393,
+        "ifname": "lj-b04-ci",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UNKNOWN",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "txqlen": 1000,
+        "link_type": "ether",
+        "address": "32:03:9c:fa:cf:14",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "ifalias": "luojia-b04:c3ed6015cc4cfafe836e3886e8f5d063"
+      },
+      {
+        "ifindex": 6,
+        "ifname": "br-c71c6f62b8f9",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "5a:64:aa:a7:ba:aa",
+        "broadcast": "ff:ff:ff:ff:ff:ff"
+      },
+      {
+        "ifindex": 10,
+        "link_index": 2,
+        "ifname": "veth1a904cf",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-c0c6253050f4",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "66:02:97:fe:b5:3b",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 2
+      },
+      {
+        "ifindex": 11,
+        "link_index": 3,
+        "ifname": "veth403de4e",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-c71c6f62b8f9",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "66:f3:15:1d:da:46",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 2
+      },
+      {
+        "ifindex": 9,
+        "link_index": 3,
+        "ifname": "veth9aec772",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-70f656584d5e",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "c2:69:7b:2d:1c:a4",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 1
+      },
+      {
+        "ifindex": 4,
+        "ifname": "br-70f656584d5e",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "e6:9c:db:d7:0d:4b",
+        "broadcast": "ff:ff:ff:ff:ff:ff"
+      },
+      {
+        "ifindex": 7,
+        "link_index": 2,
+        "ifname": "veth5126fe1",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-70f656584d5e",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "ea:59:26:53:e0:57",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 0
+      }
+    ],
+    "addresses": [
+      {
+        "ifindex": 394,
+        "ifname": "docker0",
+        "flags": [
+          "NO-CARRIER",
+          "BROADCAST",
+          "MULTICAST",
+          "UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "DOWN",
+        "group": "default",
+        "txqlen": 1000,
+        "link_type": "ether",
+        "address": "02:cb:ff:c7:2c:c9",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "addr_info": [
+          {
+            "family": "inet",
+            "local": "172.17.0.1",
+            "prefixlen": 16,
+            "broadcast": "172.17.255.255",
+            "scope": "global",
+            "label": "docker0",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 4,
+        "ifname": "br-70f656584d5e",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UP",
+        "group": "default",
+        "link_type": "ether",
+        "address": "e6:9c:db:d7:0d:4b",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "addr_info": [
+          {
+            "family": "inet",
+            "local": "172.18.0.1",
+            "prefixlen": 16,
+            "broadcast": "172.18.255.255",
+            "scope": "global",
+            "label": "br-70f656584d5e",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          },
+          {
+            "family": "inet6",
+            "local": "fe80::e49c:dbff:fed7:d4b",
+            "prefixlen": 64,
+            "scope": "link",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 6,
+        "ifname": "br-c71c6f62b8f9",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UP",
+        "group": "default",
+        "link_type": "ether",
+        "address": "5a:64:aa:a7:ba:aa",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "addr_info": [
+          {
+            "family": "inet",
+            "local": "172.19.0.1",
+            "prefixlen": 16,
+            "broadcast": "172.19.255.255",
+            "scope": "global",
+            "label": "br-c71c6f62b8f9",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          },
+          {
+            "family": "inet6",
+            "local": "fe80::5864:aaff:fea7:baaa",
+            "prefixlen": 64,
+            "scope": "link",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 5,
+        "ifname": "br-c0c6253050f4",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UP",
+        "group": "default",
+        "link_type": "ether",
+        "address": "26:1b:16:8e:4e:d9",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "addr_info": [
+          {
+            "family": "inet",
+            "local": "172.20.0.1",
+            "prefixlen": 16,
+            "broadcast": "172.20.255.255",
+            "scope": "global",
+            "label": "br-c0c6253050f4",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          },
+          {
+            "family": "inet6",
+            "local": "fe80::241b:16ff:fe8e:4ed9",
+            "prefixlen": 64,
+            "scope": "link",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 2,
+        "ifname": "eth0",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "fq_codel",
+        "operstate": "UP",
+        "group": "default",
+        "txqlen": 1000,
+        "link_type": "ether",
+        "address": "00:16:3e:3e:c4:4f",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "altnames": [
+          "enp0s5",
+          "ens5"
+        ],
+        "addr_info": [
+          {
+            "family": "inet",
+            "local": "172.25.87.136",
+            "prefixlen": 20,
+            "broadcast": "172.25.95.255",
+            "scope": "global",
+            "dynamic": true,
+            "noprefixroute": true,
+            "label": "eth0",
+            "valid_life_time": "positive-finite-countdown",
+            "preferred_life_time": "positive-finite-countdown"
+          },
+          {
+            "family": "inet6",
+            "local": "fe80::216:3eff:fe3e:c44f",
+            "prefixlen": 64,
+            "scope": "link",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 393,
+        "ifname": "lj-b04-ci",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UNKNOWN",
+        "group": "default",
+        "txqlen": 1000,
+        "link_type": "ether",
+        "address": "32:03:9c:fa:cf:14",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "addr_info": [
+          {
+            "family": "inet",
+            "local": "198.18.255.253",
+            "prefixlen": 30,
+            "scope": "global",
+            "label": "lj-b04-ci",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 1,
+        "ifname": "lo",
+        "flags": [
+          "LOOPBACK",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 65536,
+        "qdisc": "noqueue",
+        "operstate": "UNKNOWN",
+        "group": "default",
+        "txqlen": 1000,
+        "link_type": "loopback",
+        "address": "00:00:00:00:00:00",
+        "broadcast": "00:00:00:00:00:00",
+        "addr_info": [
+          {
+            "family": "inet",
+            "local": "127.0.0.1",
+            "prefixlen": 8,
+            "scope": "host",
+            "label": "lo",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          },
+          {
+            "family": "inet6",
+            "local": "::1",
+            "prefixlen": 128,
+            "scope": "host",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 10,
+        "link_index": 2,
+        "ifname": "veth1a904cf",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-c0c6253050f4",
+        "operstate": "UP",
+        "group": "default",
+        "link_type": "ether",
+        "address": "66:02:97:fe:b5:3b",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 2,
+        "addr_info": [
+          {
+            "family": "inet6",
+            "local": "fe80::6402:97ff:fefe:b53b",
+            "prefixlen": 64,
+            "scope": "link",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 11,
+        "link_index": 3,
+        "ifname": "veth403de4e",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-c71c6f62b8f9",
+        "operstate": "UP",
+        "group": "default",
+        "link_type": "ether",
+        "address": "66:f3:15:1d:da:46",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 2,
+        "addr_info": [
+          {
+            "family": "inet6",
+            "local": "fe80::64f3:15ff:fe1d:da46",
+            "prefixlen": 64,
+            "scope": "link",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 8,
+        "link_index": 2,
+        "ifname": "veth9e396ef",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-c71c6f62b8f9",
+        "operstate": "UP",
+        "group": "default",
+        "link_type": "ether",
+        "address": "0a:56:83:5b:31:ce",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 1,
+        "addr_info": [
+          {
+            "family": "inet6",
+            "local": "fe80::856:83ff:fe5b:31ce",
+            "prefixlen": 64,
+            "scope": "link",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 9,
+        "link_index": 3,
+        "ifname": "veth9aec772",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-70f656584d5e",
+        "operstate": "UP",
+        "group": "default",
+        "link_type": "ether",
+        "address": "c2:69:7b:2d:1c:a4",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 1,
+        "addr_info": [
+          {
+            "family": "inet6",
+            "local": "fe80::c069:7bff:fe2d:1ca4",
+            "prefixlen": 64,
+            "scope": "link",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 7,
+        "link_index": 2,
+        "ifname": "veth5126fe1",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-70f656584d5e",
+        "operstate": "UP",
+        "group": "default",
+        "link_type": "ether",
+        "address": "ea:59:26:53:e0:57",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 0,
+        "addr_info": [
+          {
+            "family": "inet6",
+            "local": "fe80::e859:26ff:fe53:e057",
+            "prefixlen": 64,
+            "scope": "link",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      }
+    ],
+    "routes": [
+      {
+        "type": "broadcast",
+        "dst": "172.18.0.0",
+        "dev": "br-70f656584d5e",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.18.0.1",
+        "flags": []
+      },
+      {
+        "dst": "172.18.0.0/16",
+        "dev": "br-70f656584d5e",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.18.0.1",
+        "flags": []
+      },
+      {
+        "type": "local",
+        "dst": "172.18.0.1",
+        "dev": "br-70f656584d5e",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "host",
+        "prefsrc": "172.18.0.1",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "172.18.255.255",
+        "dev": "br-70f656584d5e",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.18.0.1",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "172.20.0.0",
+        "dev": "br-c0c6253050f4",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.20.0.1",
+        "flags": []
+      },
+      {
+        "dst": "172.20.0.0/16",
+        "dev": "br-c0c6253050f4",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.20.0.1",
+        "flags": []
+      },
+      {
+        "type": "local",
+        "dst": "172.20.0.1",
+        "dev": "br-c0c6253050f4",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "host",
+        "prefsrc": "172.20.0.1",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "172.20.255.255",
+        "dev": "br-c0c6253050f4",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.20.0.1",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "172.19.0.0",
+        "dev": "br-c71c6f62b8f9",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.19.0.1",
+        "flags": []
+      },
+      {
+        "dst": "172.19.0.0/16",
+        "dev": "br-c71c6f62b8f9",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.19.0.1",
+        "flags": []
+      },
+      {
+        "type": "local",
+        "dst": "172.19.0.1",
+        "dev": "br-c71c6f62b8f9",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "host",
+        "prefsrc": "172.19.0.1",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "172.19.255.255",
+        "dev": "br-c71c6f62b8f9",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.19.0.1",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "172.17.0.0",
+        "dev": "docker0",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.17.0.1",
+        "flags": [
+          "linkdown"
+        ]
+      },
+      {
+        "dst": "172.17.0.0/16",
+        "dev": "docker0",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.17.0.1",
+        "flags": [
+          "linkdown"
+        ]
+      },
+      {
+        "type": "local",
+        "dst": "172.17.0.1",
+        "dev": "docker0",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "host",
+        "prefsrc": "172.17.0.1",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "172.17.255.255",
+        "dev": "docker0",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.17.0.1",
+        "flags": [
+          "linkdown"
+        ]
+      },
+      {
+        "type": "broadcast",
+        "dst": "172.25.80.0",
+        "dev": "eth0",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.25.87.136",
+        "flags": []
+      },
+      {
+        "dst": "172.25.80.0/20",
+        "dev": "eth0",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.25.87.136",
+        "metric": 100,
+        "flags": []
+      },
+      {
+        "type": "local",
+        "dst": "172.25.87.136",
+        "dev": "eth0",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "host",
+        "prefsrc": "172.25.87.136",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "172.25.95.255",
+        "dev": "eth0",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.25.87.136",
+        "flags": []
+      },
+      {
+        "dst": "default",
+        "gateway": "172.25.95.253",
+        "dev": "eth0",
+        "protocol": "dhcp",
+        "prefsrc": "172.25.87.136",
+        "metric": 100,
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "198.18.255.252",
+        "dev": "lj-b04-ci",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "198.18.255.253",
+        "flags": []
+      },
+      {
+        "dst": "198.18.255.252/30",
+        "dev": "lj-b04-ci",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "198.18.255.253",
+        "flags": []
+      },
+      {
+        "type": "local",
+        "dst": "198.18.255.253",
+        "dev": "lj-b04-ci",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "host",
+        "prefsrc": "198.18.255.253",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "198.18.255.255",
+        "dev": "lj-b04-ci",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "198.18.255.253",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "127.0.0.0",
+        "dev": "lo",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "127.0.0.1",
+        "flags": []
+      },
+      {
+        "type": "local",
+        "dst": "127.0.0.0/8",
+        "dev": "lo",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "host",
+        "prefsrc": "127.0.0.1",
+        "flags": []
+      },
+      {
+        "type": "local",
+        "dst": "127.0.0.1",
+        "dev": "lo",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "host",
+        "prefsrc": "127.0.0.1",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "127.255.255.255",
+        "dev": "lo",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "127.0.0.1",
+        "flags": []
+      }
+    ],
+    "ipv6_routes": [
+      {
+        "dst": "fe80::/64",
+        "dev": "br-70f656584d5e",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "fe80::e49c:dbff:fed7:d4b",
+        "dev": "br-70f656584d5e",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "br-70f656584d5e",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "dst": "fe80::/64",
+        "dev": "br-c0c6253050f4",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "fe80::241b:16ff:fe8e:4ed9",
+        "dev": "br-c0c6253050f4",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "br-c0c6253050f4",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "dst": "fe80::/64",
+        "dev": "br-c71c6f62b8f9",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "fe80::5864:aaff:fea7:baaa",
+        "dev": "br-c71c6f62b8f9",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "br-c71c6f62b8f9",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "docker0",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [
+          "linkdown"
+        ],
+        "pref": "medium"
+      },
+      {
+        "dst": "fe80::/64",
+        "dev": "eth0",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "fe80::216:3eff:fe3e:c44f",
+        "dev": "eth0",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "eth0",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "lj-b04-ci",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "::1",
+        "dev": "lo",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "dst": "::1",
+        "dev": "lo",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "dst": "fe80::/64",
+        "dev": "veth1a904cf",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "fe80::6402:97ff:fefe:b53b",
+        "dev": "veth1a904cf",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "veth1a904cf",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "dst": "fe80::/64",
+        "dev": "veth403de4e",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "fe80::64f3:15ff:fe1d:da46",
+        "dev": "veth403de4e",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "veth403de4e",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "dst": "fe80::/64",
+        "dev": "veth5126fe1",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "fe80::e859:26ff:fe53:e057",
+        "dev": "veth5126fe1",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "veth5126fe1",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "dst": "fe80::/64",
+        "dev": "veth9aec772",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "fe80::c069:7bff:fe2d:1ca4",
+        "dev": "veth9aec772",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "veth9aec772",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "dst": "fe80::/64",
+        "dev": "veth9e396ef",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "fe80::856:83ff:fe5b:31ce",
+        "dev": "veth9e396ef",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "veth9e396ef",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      }
+    ],
+    "routing_rules": [
+      {
+        "priority": 0,
+        "src": "all",
+        "table": "local"
+      },
+      {
+        "priority": 32766,
+        "src": "all",
+        "table": "main"
+      },
+      {
+        "priority": 32767,
+        "src": "all",
+        "table": "default"
+      }
+    ],
+    "ipv6_routing_rules": [
+      {
+        "priority": 0,
+        "src": "all",
+        "table": "local"
+      },
+      {
+        "priority": 32766,
+        "src": "all",
+        "table": "main"
+      }
+    ],
+    "networks": [
+      {
+        "Name": "bridge",
+        "Id": "2fcb00061ae7369c990722e66e9fddfa970e75e32bd0c18fb898b13c89d93d3f",
+        "Created": "2026-11-13T12:21:56.3765938+08:00",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+          "Driver": "default",
+          "Options": null,
+          "Config": [
+            {
+              "Subnet": "172.17.0.0/16",
+              "Gateway": "172.17.0.1"
+            }
+          ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+          "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {
+          "com.docker.network.bridge.default_bridge": "true",
+          "com.docker.network.bridge.enable_icc": "true",
+          "com.docker.network.bridge.enable_ip_masquerade": "true",
+          "com.docker.network.bridge.host_binding_ipv4": "0.0.0.0",
+          "com.docker.network.bridge.name": "docker0",
+          "com.docker.network.driver.mtu": "1500"
+        },
+        "Labels": {},
+        "Containers": {},
+        "Status": {
+          "IPAM": {
+            "Subnets": {
+              "172.17.0.0/16": {
+                "IPsInUse": 3,
+                "DynamicIPsAvailable": 65533
+              }
+            }
+          }
+        }
+      },
+      {
+        "Name": "luojia-b02-28e4378a_data",
+        "Id": "70f656584d5ebfd9d19e5db45d93f89d5fdf2da8be2a5803d33607c3531d7302",
+        "Created": "2026-11-12T23:39:28.157034264+08:00",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+          "Driver": "default",
+          "Options": null,
+          "Config": [
+            {
+              "Subnet": "172.18.0.0/16",
+              "Gateway": "172.18.0.1"
+            }
+          ]
+        },
+        "Internal": true,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+          "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {
+          "com.docker.compose.config-hash": "e87c180651ea95bde9946e9061cb88b4b5c8755b9f5c4435e138b6e7fd422d32",
+          "com.docker.compose.network": "data",
+          "com.docker.compose.project": "luojia-b02-28e4378a",
+          "com.docker.compose.version": "5.7.0"
+        },
+        "Containers": {
+          "488bdc011a784defcd6d66fc9c0c87bb73e5f2f902254e34ee3c087fd2a5f1f0": {
+            "Name": "luojia-b02-28e4378a-gitea-1",
+            "EndpointID": "ae80f9dc90b17486414e9e5ad429b330300321e13370d15337b15a87cee43cb7",
+            "MacAddress": "2a:54:93:67:10:5f",
+            "IPv4Address": "172.18.0.3/16",
+            "IPv6Address": ""
+          },
+          "a2c5b31477c8b6e4a123b022da6c99cb5e2d085a1afebc387b81c23fef80e6b0": {
+            "Name": "luojia-b02-28e4378a-postgres-1",
+            "EndpointID": "49d0c75aea3b5811030c09e87ee564f0ce9d5103c7ae5470085450652c366f33",
+            "MacAddress": "9a:3d:ad:7e:21:c7",
+            "IPv4Address": "172.18.0.2/16",
+            "IPv6Address": ""
+          }
+        },
+        "Status": {
+          "IPAM": {
+            "Subnets": {
+              "172.18.0.0/16": {
+                "IPsInUse": 5,
+                "DynamicIPsAvailable": 65531
+              }
+            }
+          }
+        }
+      },
+      {
+        "Name": "none",
+        "Id": "a84962050011f2b0b0372999a0a36b0b25e64e2e5eaf833cb689593f43ab73a9",
+        "Created": "2026-11-10T20:05:16.383670136+08:00",
+        "Scope": "local",
+        "Driver": "null",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+          "Driver": "default",
+          "Options": null,
+          "Config": null
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+          "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {},
+        "Containers": {},
+        "Status": {
+          "IPAM": {}
+        }
+      },
+      {
+        "Name": "luojia-b02-28e4378a_ingress",
+        "Id": "c0c6253050f487643a55de6873f2ebd86482147638d9b8192f0752456753e67c",
+        "Created": "2026-11-12T23:39:28.173259711+08:00",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+          "Driver": "default",
+          "Options": null,
+          "Config": [
+            {
+              "Subnet": "172.20.0.0/16",
+              "Gateway": "172.20.0.1"
+            }
+          ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+          "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {
+          "com.docker.compose.config-hash": "e3f9f9f368a2a0a82ff0aa92ca4660cfde7fe8c5051ea50c01207ea6eb8725ac",
+          "com.docker.compose.network": "ingress",
+          "com.docker.compose.project": "luojia-b02-28e4378a",
+          "com.docker.compose.version": "5.7.0"
+        },
+        "Containers": {
+          "14eb79e42952d1068586d22ba62bfa662a25d7b8d5e598956750ca671cf0e63e": {
+            "Name": "luojia-b02-28e4378a-caddy-1",
+            "EndpointID": "4612d3ec4420554c9feeac20bf78c310ae07bf2f0eef725e1bffa694938f8f63",
+            "MacAddress": "fa:61:a0:b4:dd:35",
+            "IPv4Address": "172.20.0.2/16",
+            "IPv6Address": ""
+          }
+        },
+        "Status": {
+          "IPAM": {
+            "Subnets": {
+              "172.20.0.0/16": {
+                "IPsInUse": 4,
+                "DynamicIPsAvailable": 65532
+              }
+            }
+          }
+        }
+      },
+      {
+        "Name": "luojia-b02-28e4378a_edge",
+        "Id": "c71c6f62b8f9cf02e561ddd36b68a55da9aabd9f050aa05958e25ce2ceb0190f",
+        "Created": "2026-11-12T23:39:28.171799821+08:00",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+          "Driver": "default",
+          "Options": null,
+          "Config": [
+            {
+              "Subnet": "172.19.0.0/16",
+              "Gateway": "172.19.0.1"
+            }
+          ]
+        },
+        "Internal": true,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+          "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {
+          "com.docker.compose.config-hash": "73c34d953c3bd08b55ab70fcbf01d7513464b3a0fa39f6c9ce2c0ad4c9d02041",
+          "com.docker.compose.network": "edge",
+          "com.docker.compose.project": "luojia-b02-28e4378a",
+          "com.docker.compose.version": "5.7.0"
+        },
+        "Containers": {
+          "14eb79e42952d1068586d22ba62bfa662a25d7b8d5e598956750ca671cf0e63e": {
+            "Name": "luojia-b02-28e4378a-caddy-1",
+            "EndpointID": "e1dd0ca81bb4876d6369cfd018b9b456567655bfe706b8aa2b648528693c6c9b",
+            "MacAddress": "ca:55:88:0f:a2:18",
+            "IPv4Address": "172.19.0.3/16",
+            "IPv6Address": ""
+          },
+          "488bdc011a784defcd6d66fc9c0c87bb73e5f2f902254e34ee3c087fd2a5f1f0": {
+            "Name": "luojia-b02-28e4378a-gitea-1",
+            "EndpointID": "8368ce5179e169ac7ea2af4a08ab4569d4ad095943a4c1dcdb806ad59f58b221",
+            "MacAddress": "8e:dd:47:30:9b:78",
+            "IPv4Address": "172.19.0.2/16",
+            "IPv6Address": ""
+          }
+        },
+        "Status": {
+          "IPAM": {
+            "Subnets": {
+              "172.19.0.0/16": {
+                "IPsInUse": 5,
+                "DynamicIPsAvailable": 65531
+              }
+            }
+          }
+        }
+      },
+      {
+        "Name": "host",
+        "Id": "f4ea0c0d09e5c1af60f73fd84294a3cc469df8d83432e91c9435d436795d16bc",
+        "Created": "2026-11-10T20:05:16.407447788+08:00",
+        "Scope": "local",
+        "Driver": "host",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+          "Driver": "default",
+          "Options": null,
+          "Config": null
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+          "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {},
+        "Containers": {},
+        "Status": {
+          "IPAM": {}
+        }
+      }
+    ],
+    "firewall": {
+      "iptables-save": {
+        "available": true,
+        "rules": "*nat\n:PREROUTING ACCEPT [0:0]\n:INPUT ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:DOCKER - [0:0]\n-A PREROUTING -m addrtype --dst-type LOCAL -j DOCKER\n-A POSTROUTING -s 172.17.0.0/16 ! -o docker0 -j MASQUERADE\n-A POSTROUTING -s 172.20.0.0/16 ! -o br-c0c6253050f4 -j MASQUERADE\n-A OUTPUT ! -d 127.0.0.0/8 -m addrtype --dst-type LOCAL -j DOCKER\n-A DOCKER -d 127.0.0.1/32 ! -i br-c0c6253050f4 -p tcp -m tcp --dport 8443 -j DNAT --to-destination 172.20.0.2:8443\nCOMMIT\n*filter\n:INPUT ACCEPT [0:0]\n:FORWARD DROP [0:0]\n:OUTPUT ACCEPT [0:0]\n:DOCKER - [0:0]\n:DOCKER-FORWARD - [0:0]\n:DOCKER-BRIDGE - [0:0]\n:DOCKER-CT - [0:0]\n:DOCKER-INTERNAL - [0:0]\n:DOCKER-USER - [0:0]\n-A FORWARD -j DOCKER-USER\n-A FORWARD -j DOCKER-FORWARD\n-A DOCKER -d 172.20.0.2/32 ! -i br-c0c6253050f4 -o br-c0c6253050f4 -p tcp -m tcp --dport 8443 -j ACCEPT\n-A DOCKER ! -i br-c0c6253050f4 -o br-c0c6253050f4 -j DROP\n-A DOCKER ! -i docker0 -o docker0 -j DROP\n-A DOCKER-FORWARD -j DOCKER-CT\n-A DOCKER-FORWARD -j DOCKER-INTERNAL\n-A DOCKER-FORWARD -j DOCKER-BRIDGE\n-A DOCKER-FORWARD -i br-70f656584d5e -o br-70f656584d5e -j ACCEPT\n-A DOCKER-FORWARD -i br-c0c6253050f4 -j ACCEPT\n-A DOCKER-FORWARD -i br-c71c6f62b8f9 -o br-c71c6f62b8f9 -j ACCEPT\n-A DOCKER-FORWARD -i docker0 -j ACCEPT\n-A DOCKER-BRIDGE -o br-c0c6253050f4 -j DOCKER\n-A DOCKER-BRIDGE -o docker0 -j DOCKER\n-A DOCKER-CT -o br-c0c6253050f4 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A DOCKER-CT -o docker0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A DOCKER-INTERNAL ! -s 172.19.0.0/16 -o br-c71c6f62b8f9 -j DROP\n-A DOCKER-INTERNAL ! -d 172.19.0.0/16 -i br-c71c6f62b8f9 -j DROP\n-A DOCKER-INTERNAL ! -s 172.18.0.0/16 -o br-70f656584d5e -j DROP\n-A DOCKER-INTERNAL ! -d 172.18.0.0/16 -i br-70f656584d5e -j DROP\nCOMMIT\n*raw\n:PREROUTING ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n-A PREROUTING -d 172.20.0.2/32 ! -i br-c0c6253050f4 -j DROP\n-A PREROUTING -d 127.0.0.1/32 ! -i lo -p tcp -m tcp --dport 8443 -j DROP\nCOMMIT"
+      },
+      "ip6tables-save": {
+        "available": true,
+        "rules": "*filter\n:INPUT ACCEPT [0:0]\n:FORWARD ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:DOCKER - [0:0]\n:DOCKER-FORWARD - [0:0]\n:DOCKER-BRIDGE - [0:0]\n:DOCKER-CT - [0:0]\n:DOCKER-INTERNAL - [0:0]\n:DOCKER-USER - [0:0]\n-A FORWARD -j DOCKER-USER\n-A FORWARD -j DOCKER-FORWARD\n-A DOCKER-FORWARD -j DOCKER-CT\n-A DOCKER-FORWARD -j DOCKER-INTERNAL\n-A DOCKER-FORWARD -j DOCKER-BRIDGE\nCOMMIT\n*nat\n:PREROUTING ACCEPT [0:0]\n:INPUT ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:DOCKER - [0:0]\n-A PREROUTING -m addrtype --dst-type LOCAL -j DOCKER\n-A OUTPUT ! -d ::1/128 -m addrtype --dst-type LOCAL -j DOCKER\nCOMMIT"
+      },
+      "nft": {
+        "available": true,
+        "rules": {
+          "nftables": [
+            {
+              "metainfo": {
+                "version": "1.0.4",
+                "release_name": "Lester Gooch #3",
+                "json_schema_version": 1
+              }
+            },
+            {
+              "table": {
+                "family": "ip",
+                "name": "nat",
+                "handle": 2
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "nat",
+                "name": "PREROUTING",
+                "handle": 1,
+                "type": "nat",
+                "hook": "prerouting",
+                "prio": -100,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "nat",
+                "name": "INPUT",
+                "handle": 2,
+                "type": "nat",
+                "hook": "input",
+                "prio": 100,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "nat",
+                "name": "POSTROUTING",
+                "handle": 3,
+                "type": "nat",
+                "hook": "postrouting",
+                "prio": 100,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "nat",
+                "name": "OUTPUT",
+                "handle": 4,
+                "type": "nat",
+                "hook": "output",
+                "prio": -100,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "nat",
+                "name": "DOCKER",
+                "handle": 5
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "nat",
+                "chain": "PREROUTING",
+                "handle": 8,
+                "expr": [
+                  {
+                    "xt": {
+                      "type": "match",
+                      "name": "addrtype"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "nat",
+                "chain": "POSTROUTING",
+                "handle": 12,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "docker0"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "saddr"
+                        }
+                      },
+                      "right": {
+                        "prefix": {
+                          "addr": "172.17.0.0",
+                          "len": 16
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "target",
+                      "name": "MASQUERADE"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "nat",
+                "chain": "POSTROUTING",
+                "handle": 11,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "saddr"
+                        }
+                      },
+                      "right": {
+                        "prefix": {
+                          "addr": "172.20.0.0",
+                          "len": 16
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "target",
+                      "name": "MASQUERADE"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "nat",
+                "chain": "OUTPUT",
+                "handle": 9,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "daddr"
+                        }
+                      },
+                      "right": {
+                        "prefix": {
+                          "addr": "127.0.0.0",
+                          "len": 8
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "match",
+                      "name": "addrtype"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "nat",
+                "chain": "DOCKER",
+                "handle": 13,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "l4proto"
+                        }
+                      },
+                      "right": "tcp"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "daddr"
+                        }
+                      },
+                      "right": "127.0.0.1"
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "match",
+                      "name": "tcp"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "target",
+                      "name": "DNAT"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "table": {
+                "family": "ip",
+                "name": "filter",
+                "handle": 3
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "filter",
+                "name": "INPUT",
+                "handle": 1,
+                "type": "filter",
+                "hook": "input",
+                "prio": 0,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "filter",
+                "name": "FORWARD",
+                "handle": 2,
+                "type": "filter",
+                "hook": "forward",
+                "prio": 0,
+                "policy": "drop"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "filter",
+                "name": "OUTPUT",
+                "handle": 3,
+                "type": "filter",
+                "hook": "output",
+                "prio": 0,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "filter",
+                "name": "DOCKER",
+                "handle": 4
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "filter",
+                "name": "DOCKER-FORWARD",
+                "handle": 5
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "filter",
+                "name": "DOCKER-BRIDGE",
+                "handle": 6
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "filter",
+                "name": "DOCKER-CT",
+                "handle": 7
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "filter",
+                "name": "DOCKER-INTERNAL",
+                "handle": 8
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "filter",
+                "name": "DOCKER-USER",
+                "handle": 27
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "FORWARD",
+                "handle": 28,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-USER"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "FORWARD",
+                "handle": 9,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-FORWARD"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER",
+                "handle": 33,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "l4proto"
+                        }
+                      },
+                      "right": "tcp"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "daddr"
+                        }
+                      },
+                      "right": "172.20.0.2"
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "match",
+                      "name": "tcp"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "accept": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER",
+                "handle": 21,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "drop": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER",
+                "handle": 30,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "docker0"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "docker0"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "drop": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 12,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-CT"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 11,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-INTERNAL"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 10,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-BRIDGE"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 19,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "br-70f656584d5e"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "br-70f656584d5e"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "accept": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 20,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "accept": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 26,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "br-c71c6f62b8f9"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "br-c71c6f62b8f9"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "accept": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 29,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "docker0"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "accept": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-BRIDGE",
+                "handle": 23,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-BRIDGE",
+                "handle": 32,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "docker0"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-CT",
+                "handle": 22,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "match",
+                      "name": "conntrack"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "accept": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-CT",
+                "handle": 31,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "docker0"
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "match",
+                      "name": "conntrack"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "accept": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-INTERNAL",
+                "handle": 25,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "br-c71c6f62b8f9"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "saddr"
+                        }
+                      },
+                      "right": {
+                        "prefix": {
+                          "addr": "172.19.0.0",
+                          "len": 16
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "drop": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-INTERNAL",
+                "handle": 24,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "br-c71c6f62b8f9"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "daddr"
+                        }
+                      },
+                      "right": {
+                        "prefix": {
+                          "addr": "172.19.0.0",
+                          "len": 16
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "drop": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-INTERNAL",
+                "handle": 18,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "br-70f656584d5e"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "saddr"
+                        }
+                      },
+                      "right": {
+                        "prefix": {
+                          "addr": "172.18.0.0",
+                          "len": 16
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "drop": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-INTERNAL",
+                "handle": 17,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "br-70f656584d5e"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "daddr"
+                        }
+                      },
+                      "right": {
+                        "prefix": {
+                          "addr": "172.18.0.0",
+                          "len": 16
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "drop": null
+                  }
+                ]
+              }
+            },
+            {
+              "table": {
+                "family": "ip6",
+                "name": "filter",
+                "handle": 4
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "filter",
+                "name": "INPUT",
+                "handle": 1,
+                "type": "filter",
+                "hook": "input",
+                "prio": 0,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "filter",
+                "name": "FORWARD",
+                "handle": 2,
+                "type": "filter",
+                "hook": "forward",
+                "prio": 0,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "filter",
+                "name": "OUTPUT",
+                "handle": 3,
+                "type": "filter",
+                "hook": "output",
+                "prio": 0,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "filter",
+                "name": "DOCKER",
+                "handle": 4
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "filter",
+                "name": "DOCKER-FORWARD",
+                "handle": 5
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "filter",
+                "name": "DOCKER-BRIDGE",
+                "handle": 6
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "filter",
+                "name": "DOCKER-CT",
+                "handle": 7
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "filter",
+                "name": "DOCKER-INTERNAL",
+                "handle": 8
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "filter",
+                "name": "DOCKER-USER",
+                "handle": 13
+              }
+            },
+            {
+              "rule": {
+                "family": "ip6",
+                "table": "filter",
+                "chain": "FORWARD",
+                "handle": 14,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-USER"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip6",
+                "table": "filter",
+                "chain": "FORWARD",
+                "handle": 9,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-FORWARD"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip6",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 12,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-CT"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip6",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 11,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-INTERNAL"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip6",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 10,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-BRIDGE"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "table": {
+                "family": "ip6",
+                "name": "nat",
+                "handle": 5
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "nat",
+                "name": "PREROUTING",
+                "handle": 1,
+                "type": "nat",
+                "hook": "prerouting",
+                "prio": -100,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "nat",
+                "name": "INPUT",
+                "handle": 2,
+                "type": "nat",
+                "hook": "input",
+                "prio": 100,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "nat",
+                "name": "POSTROUTING",
+                "handle": 3,
+                "type": "nat",
+                "hook": "postrouting",
+                "prio": 100,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "nat",
+                "name": "OUTPUT",
+                "handle": 4,
+                "type": "nat",
+                "hook": "output",
+                "prio": -100,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "nat",
+                "name": "DOCKER",
+                "handle": 5
+              }
+            },
+            {
+              "rule": {
+                "family": "ip6",
+                "table": "nat",
+                "chain": "PREROUTING",
+                "handle": 6,
+                "expr": [
+                  {
+                    "xt": {
+                      "type": "match",
+                      "name": "addrtype"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip6",
+                "table": "nat",
+                "chain": "OUTPUT",
+                "handle": 7,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip6",
+                          "field": "daddr"
+                        }
+                      },
+                      "right": "::1"
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "match",
+                      "name": "addrtype"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "table": {
+                "family": "ip",
+                "name": "raw",
+                "handle": 8
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "raw",
+                "name": "PREROUTING",
+                "handle": 1,
+                "type": "filter",
+                "hook": "prerouting",
+                "prio": -300,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "raw",
+                "name": "OUTPUT",
+                "handle": 2,
+                "type": "filter",
+                "hook": "output",
+                "prio": -300,
+                "policy": "accept"
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "raw",
+                "chain": "PREROUTING",
+                "handle": 3,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "daddr"
+                        }
+                      },
+                      "right": "172.20.0.2"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "drop": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "raw",
+                "chain": "PREROUTING",
+                "handle": 4,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "lo"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "l4proto"
+                        }
+                      },
+                      "right": "tcp"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "daddr"
+                        }
+                      },
+                      "right": "127.0.0.1"
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "match",
+                      "name": "tcp"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "drop": null
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "normalization": [
+      "Positive finite IP address valid/preferred lifetime countdowns",
+      "iptables chain packet/byte counters",
+      "iptables export wall-clock comments",
+      "nft counter packets/bytes"
+    ]
+  },
+  "protected_before": {
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/actions_suite.py": "6d0186d821a94cd1052cd5c45808468108ff7a81f1f97ebf41c1f820ee4a3337",
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/restart_probe.py": "166ce7caedf1c4f5fa509d558cd4f95af45f07bea0034538621c6b30a6831847",
+    "/opt/luojia/d04-review-20261115/tests/integration/ci_isolation/real_suite.py": "7bcab7f4eaf0e8f293b32ebace411566e8387a6b854240df32b19cc9a74a6238",
+    "/opt/luojia/b05-demo/infra/runner/actions_suite.py": "d07a544296b1fadc1ff802569d455136827367cab379cc0663aaef1f49adf0cb",
+    "/opt/luojia/d04-review-20261116/b05/infra/runner/actions_suite.py": "7b4b21be2cf1f08eb3a850c12690b3e28b40b9db5c727993c0e943e28b5970e1",
+    "/opt/luojia/d04-review-20261116/tests/integration/ci_isolation/real_suite.py": "56a31a169bcc4da149448c59741ad3434c770d4a18e3ca0d13caeb3b7fe66d28"
+  },
+  "previous_manifest_sha256": "afa2e3279289362eb87abbdd6d2b5185770e24f62848a48463e99ef521e01d0d",
+  "network_after": {
+    "version": "b04-host-network-snapshot-v1",
+    "platform_project": "luojia-b02-28e4378a",
+    "platform": {
+      "caddy": {
+        "id": "14eb79e42952d1068586d22ba62bfa662a25d7b8d5e598956750ca671cf0e63e",
+        "image": "sha256:5813f7eb9b94fac4970f9f576695fe1ed1d53d41586fd3eaa350caf7c4627d9c",
+        "healthy": true,
+        "networks": {
+          "luojia-b02-28e4378a_edge": "172.19.0.3",
+          "luojia-b02-28e4378a_ingress": "172.20.0.2"
+        }
+      },
+      "gitea": {
+        "id": "488bdc011a784defcd6d66fc9c0c87bb73e5f2f902254e34ee3c087fd2a5f1f0",
+        "image": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76",
+        "healthy": true,
+        "networks": {
+          "luojia-b02-28e4378a_data": "172.18.0.3",
+          "luojia-b02-28e4378a_edge": "172.19.0.2"
+        }
+      },
+      "postgres": {
+        "id": "a2c5b31477c8b6e4a123b022da6c99cb5e2d085a1afebc387b81c23fef80e6b0",
+        "image": "sha256:018dbecf6a31cfed1f83c218b5e428a52ac389ad46e495f72831641db49d85a9",
+        "healthy": true,
+        "networks": {
+          "luojia-b02-28e4378a_data": "172.18.0.2"
+        }
+      }
+    },
+    "links": [
+      {
+        "ifindex": 1,
+        "ifname": "lo",
+        "flags": [
+          "LOOPBACK",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 65536,
+        "qdisc": "noqueue",
+        "operstate": "UNKNOWN",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "txqlen": 1000,
+        "link_type": "loopback",
+        "address": "00:00:00:00:00:00",
+        "broadcast": "00:00:00:00:00:00"
+      },
+      {
+        "ifindex": 2,
+        "ifname": "eth0",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "fq_codel",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "txqlen": 1000,
+        "link_type": "ether",
+        "address": "00:16:3e:3e:c4:4f",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "altnames": [
+          "enp0s5",
+          "ens5"
+        ]
+      },
+      {
+        "ifindex": 394,
+        "ifname": "docker0",
+        "flags": [
+          "NO-CARRIER",
+          "BROADCAST",
+          "MULTICAST",
+          "UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "DOWN",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "txqlen": 1000,
+        "link_type": "ether",
+        "address": "02:cb:ff:c7:2c:c9",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "ifalias": "luojia:d04:restore:f7f5729292df5d80dba3affd4e0b97d9"
+      },
+      {
+        "ifindex": 8,
+        "link_index": 2,
+        "ifname": "veth9e396ef",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-c71c6f62b8f9",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "0a:56:83:5b:31:ce",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 1
+      },
+      {
+        "ifindex": 5,
+        "ifname": "br-c0c6253050f4",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "26:1b:16:8e:4e:d9",
+        "broadcast": "ff:ff:ff:ff:ff:ff"
+      },
+      {
+        "ifindex": 393,
+        "ifname": "lj-b04-ci",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UNKNOWN",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "txqlen": 1000,
+        "link_type": "ether",
+        "address": "32:03:9c:fa:cf:14",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "ifalias": "luojia-b04:c3ed6015cc4cfafe836e3886e8f5d063"
+      },
+      {
+        "ifindex": 6,
+        "ifname": "br-c71c6f62b8f9",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "5a:64:aa:a7:ba:aa",
+        "broadcast": "ff:ff:ff:ff:ff:ff"
+      },
+      {
+        "ifindex": 10,
+        "link_index": 2,
+        "ifname": "veth1a904cf",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-c0c6253050f4",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "66:02:97:fe:b5:3b",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 2
+      },
+      {
+        "ifindex": 11,
+        "link_index": 3,
+        "ifname": "veth403de4e",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-c71c6f62b8f9",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "66:f3:15:1d:da:46",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 2
+      },
+      {
+        "ifindex": 9,
+        "link_index": 3,
+        "ifname": "veth9aec772",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-70f656584d5e",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "c2:69:7b:2d:1c:a4",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 1
+      },
+      {
+        "ifindex": 4,
+        "ifname": "br-70f656584d5e",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "e6:9c:db:d7:0d:4b",
+        "broadcast": "ff:ff:ff:ff:ff:ff"
+      },
+      {
+        "ifindex": 7,
+        "link_index": 2,
+        "ifname": "veth5126fe1",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-70f656584d5e",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "ea:59:26:53:e0:57",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 0
+      }
+    ],
+    "addresses": [
+      {
+        "ifindex": 394,
+        "ifname": "docker0",
+        "flags": [
+          "NO-CARRIER",
+          "BROADCAST",
+          "MULTICAST",
+          "UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "DOWN",
+        "group": "default",
+        "txqlen": 1000,
+        "link_type": "ether",
+        "address": "02:cb:ff:c7:2c:c9",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "addr_info": [
+          {
+            "family": "inet",
+            "local": "172.17.0.1",
+            "prefixlen": 16,
+            "broadcast": "172.17.255.255",
+            "scope": "global",
+            "label": "docker0",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 4,
+        "ifname": "br-70f656584d5e",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UP",
+        "group": "default",
+        "link_type": "ether",
+        "address": "e6:9c:db:d7:0d:4b",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "addr_info": [
+          {
+            "family": "inet",
+            "local": "172.18.0.1",
+            "prefixlen": 16,
+            "broadcast": "172.18.255.255",
+            "scope": "global",
+            "label": "br-70f656584d5e",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          },
+          {
+            "family": "inet6",
+            "local": "fe80::e49c:dbff:fed7:d4b",
+            "prefixlen": 64,
+            "scope": "link",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 6,
+        "ifname": "br-c71c6f62b8f9",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UP",
+        "group": "default",
+        "link_type": "ether",
+        "address": "5a:64:aa:a7:ba:aa",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "addr_info": [
+          {
+            "family": "inet",
+            "local": "172.19.0.1",
+            "prefixlen": 16,
+            "broadcast": "172.19.255.255",
+            "scope": "global",
+            "label": "br-c71c6f62b8f9",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          },
+          {
+            "family": "inet6",
+            "local": "fe80::5864:aaff:fea7:baaa",
+            "prefixlen": 64,
+            "scope": "link",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 5,
+        "ifname": "br-c0c6253050f4",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UP",
+        "group": "default",
+        "link_type": "ether",
+        "address": "26:1b:16:8e:4e:d9",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "addr_info": [
+          {
+            "family": "inet",
+            "local": "172.20.0.1",
+            "prefixlen": 16,
+            "broadcast": "172.20.255.255",
+            "scope": "global",
+            "label": "br-c0c6253050f4",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          },
+          {
+            "family": "inet6",
+            "local": "fe80::241b:16ff:fe8e:4ed9",
+            "prefixlen": 64,
+            "scope": "link",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 2,
+        "ifname": "eth0",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "fq_codel",
+        "operstate": "UP",
+        "group": "default",
+        "txqlen": 1000,
+        "link_type": "ether",
+        "address": "00:16:3e:3e:c4:4f",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "altnames": [
+          "enp0s5",
+          "ens5"
+        ],
+        "addr_info": [
+          {
+            "family": "inet",
+            "local": "172.25.87.136",
+            "prefixlen": 20,
+            "broadcast": "172.25.95.255",
+            "scope": "global",
+            "dynamic": true,
+            "noprefixroute": true,
+            "label": "eth0",
+            "valid_life_time": "positive-finite-countdown",
+            "preferred_life_time": "positive-finite-countdown"
+          },
+          {
+            "family": "inet6",
+            "local": "fe80::216:3eff:fe3e:c44f",
+            "prefixlen": 64,
+            "scope": "link",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 393,
+        "ifname": "lj-b04-ci",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UNKNOWN",
+        "group": "default",
+        "txqlen": 1000,
+        "link_type": "ether",
+        "address": "32:03:9c:fa:cf:14",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "addr_info": [
+          {
+            "family": "inet",
+            "local": "198.18.255.253",
+            "prefixlen": 30,
+            "scope": "global",
+            "label": "lj-b04-ci",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 1,
+        "ifname": "lo",
+        "flags": [
+          "LOOPBACK",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 65536,
+        "qdisc": "noqueue",
+        "operstate": "UNKNOWN",
+        "group": "default",
+        "txqlen": 1000,
+        "link_type": "loopback",
+        "address": "00:00:00:00:00:00",
+        "broadcast": "00:00:00:00:00:00",
+        "addr_info": [
+          {
+            "family": "inet",
+            "local": "127.0.0.1",
+            "prefixlen": 8,
+            "scope": "host",
+            "label": "lo",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          },
+          {
+            "family": "inet6",
+            "local": "::1",
+            "prefixlen": 128,
+            "scope": "host",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 10,
+        "link_index": 2,
+        "ifname": "veth1a904cf",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-c0c6253050f4",
+        "operstate": "UP",
+        "group": "default",
+        "link_type": "ether",
+        "address": "66:02:97:fe:b5:3b",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 2,
+        "addr_info": [
+          {
+            "family": "inet6",
+            "local": "fe80::6402:97ff:fefe:b53b",
+            "prefixlen": 64,
+            "scope": "link",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 11,
+        "link_index": 3,
+        "ifname": "veth403de4e",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-c71c6f62b8f9",
+        "operstate": "UP",
+        "group": "default",
+        "link_type": "ether",
+        "address": "66:f3:15:1d:da:46",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 2,
+        "addr_info": [
+          {
+            "family": "inet6",
+            "local": "fe80::64f3:15ff:fe1d:da46",
+            "prefixlen": 64,
+            "scope": "link",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 8,
+        "link_index": 2,
+        "ifname": "veth9e396ef",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-c71c6f62b8f9",
+        "operstate": "UP",
+        "group": "default",
+        "link_type": "ether",
+        "address": "0a:56:83:5b:31:ce",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 1,
+        "addr_info": [
+          {
+            "family": "inet6",
+            "local": "fe80::856:83ff:fe5b:31ce",
+            "prefixlen": 64,
+            "scope": "link",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 9,
+        "link_index": 3,
+        "ifname": "veth9aec772",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-70f656584d5e",
+        "operstate": "UP",
+        "group": "default",
+        "link_type": "ether",
+        "address": "c2:69:7b:2d:1c:a4",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 1,
+        "addr_info": [
+          {
+            "family": "inet6",
+            "local": "fe80::c069:7bff:fe2d:1ca4",
+            "prefixlen": 64,
+            "scope": "link",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      },
+      {
+        "ifindex": 7,
+        "link_index": 2,
+        "ifname": "veth5126fe1",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "master": "br-70f656584d5e",
+        "operstate": "UP",
+        "group": "default",
+        "link_type": "ether",
+        "address": "ea:59:26:53:e0:57",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 0,
+        "addr_info": [
+          {
+            "family": "inet6",
+            "local": "fe80::e859:26ff:fe53:e057",
+            "prefixlen": 64,
+            "scope": "link",
+            "valid_life_time": 4294967295,
+            "preferred_life_time": 4294967295
+          }
+        ]
+      }
+    ],
+    "routes": [
+      {
+        "type": "broadcast",
+        "dst": "172.18.0.0",
+        "dev": "br-70f656584d5e",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.18.0.1",
+        "flags": []
+      },
+      {
+        "dst": "172.18.0.0/16",
+        "dev": "br-70f656584d5e",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.18.0.1",
+        "flags": []
+      },
+      {
+        "type": "local",
+        "dst": "172.18.0.1",
+        "dev": "br-70f656584d5e",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "host",
+        "prefsrc": "172.18.0.1",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "172.18.255.255",
+        "dev": "br-70f656584d5e",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.18.0.1",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "172.20.0.0",
+        "dev": "br-c0c6253050f4",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.20.0.1",
+        "flags": []
+      },
+      {
+        "dst": "172.20.0.0/16",
+        "dev": "br-c0c6253050f4",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.20.0.1",
+        "flags": []
+      },
+      {
+        "type": "local",
+        "dst": "172.20.0.1",
+        "dev": "br-c0c6253050f4",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "host",
+        "prefsrc": "172.20.0.1",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "172.20.255.255",
+        "dev": "br-c0c6253050f4",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.20.0.1",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "172.19.0.0",
+        "dev": "br-c71c6f62b8f9",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.19.0.1",
+        "flags": []
+      },
+      {
+        "dst": "172.19.0.0/16",
+        "dev": "br-c71c6f62b8f9",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.19.0.1",
+        "flags": []
+      },
+      {
+        "type": "local",
+        "dst": "172.19.0.1",
+        "dev": "br-c71c6f62b8f9",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "host",
+        "prefsrc": "172.19.0.1",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "172.19.255.255",
+        "dev": "br-c71c6f62b8f9",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.19.0.1",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "172.17.0.0",
+        "dev": "docker0",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.17.0.1",
+        "flags": [
+          "linkdown"
+        ]
+      },
+      {
+        "dst": "172.17.0.0/16",
+        "dev": "docker0",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.17.0.1",
+        "flags": [
+          "linkdown"
+        ]
+      },
+      {
+        "type": "local",
+        "dst": "172.17.0.1",
+        "dev": "docker0",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "host",
+        "prefsrc": "172.17.0.1",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "172.17.255.255",
+        "dev": "docker0",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.17.0.1",
+        "flags": [
+          "linkdown"
+        ]
+      },
+      {
+        "type": "broadcast",
+        "dst": "172.25.80.0",
+        "dev": "eth0",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.25.87.136",
+        "flags": []
+      },
+      {
+        "dst": "172.25.80.0/20",
+        "dev": "eth0",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.25.87.136",
+        "metric": 100,
+        "flags": []
+      },
+      {
+        "type": "local",
+        "dst": "172.25.87.136",
+        "dev": "eth0",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "host",
+        "prefsrc": "172.25.87.136",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "172.25.95.255",
+        "dev": "eth0",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "172.25.87.136",
+        "flags": []
+      },
+      {
+        "dst": "default",
+        "gateway": "172.25.95.253",
+        "dev": "eth0",
+        "protocol": "dhcp",
+        "prefsrc": "172.25.87.136",
+        "metric": 100,
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "198.18.255.252",
+        "dev": "lj-b04-ci",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "198.18.255.253",
+        "flags": []
+      },
+      {
+        "dst": "198.18.255.252/30",
+        "dev": "lj-b04-ci",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "198.18.255.253",
+        "flags": []
+      },
+      {
+        "type": "local",
+        "dst": "198.18.255.253",
+        "dev": "lj-b04-ci",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "host",
+        "prefsrc": "198.18.255.253",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "198.18.255.255",
+        "dev": "lj-b04-ci",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "198.18.255.253",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "127.0.0.0",
+        "dev": "lo",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "127.0.0.1",
+        "flags": []
+      },
+      {
+        "type": "local",
+        "dst": "127.0.0.0/8",
+        "dev": "lo",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "host",
+        "prefsrc": "127.0.0.1",
+        "flags": []
+      },
+      {
+        "type": "local",
+        "dst": "127.0.0.1",
+        "dev": "lo",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "host",
+        "prefsrc": "127.0.0.1",
+        "flags": []
+      },
+      {
+        "type": "broadcast",
+        "dst": "127.255.255.255",
+        "dev": "lo",
+        "table": "local",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "127.0.0.1",
+        "flags": []
+      }
+    ],
+    "ipv6_routes": [
+      {
+        "dst": "fe80::/64",
+        "dev": "br-70f656584d5e",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "fe80::e49c:dbff:fed7:d4b",
+        "dev": "br-70f656584d5e",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "br-70f656584d5e",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "dst": "fe80::/64",
+        "dev": "br-c0c6253050f4",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "fe80::241b:16ff:fe8e:4ed9",
+        "dev": "br-c0c6253050f4",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "br-c0c6253050f4",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "dst": "fe80::/64",
+        "dev": "br-c71c6f62b8f9",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "fe80::5864:aaff:fea7:baaa",
+        "dev": "br-c71c6f62b8f9",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "br-c71c6f62b8f9",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "docker0",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [
+          "linkdown"
+        ],
+        "pref": "medium"
+      },
+      {
+        "dst": "fe80::/64",
+        "dev": "eth0",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "fe80::216:3eff:fe3e:c44f",
+        "dev": "eth0",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "eth0",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "lj-b04-ci",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "::1",
+        "dev": "lo",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "dst": "::1",
+        "dev": "lo",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "dst": "fe80::/64",
+        "dev": "veth1a904cf",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "fe80::6402:97ff:fefe:b53b",
+        "dev": "veth1a904cf",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "veth1a904cf",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "dst": "fe80::/64",
+        "dev": "veth403de4e",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "fe80::64f3:15ff:fe1d:da46",
+        "dev": "veth403de4e",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "veth403de4e",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "dst": "fe80::/64",
+        "dev": "veth5126fe1",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "fe80::e859:26ff:fe53:e057",
+        "dev": "veth5126fe1",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "veth5126fe1",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "dst": "fe80::/64",
+        "dev": "veth9aec772",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "fe80::c069:7bff:fe2d:1ca4",
+        "dev": "veth9aec772",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "veth9aec772",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "dst": "fe80::/64",
+        "dev": "veth9e396ef",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "local",
+        "dst": "fe80::856:83ff:fe5b:31ce",
+        "dev": "veth9e396ef",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 0,
+        "flags": [],
+        "pref": "medium"
+      },
+      {
+        "type": "multicast",
+        "dst": "ff00::/8",
+        "dev": "veth9e396ef",
+        "table": "local",
+        "protocol": "kernel",
+        "metric": 256,
+        "flags": [],
+        "pref": "medium"
+      }
+    ],
+    "routing_rules": [
+      {
+        "priority": 0,
+        "src": "all",
+        "table": "local"
+      },
+      {
+        "priority": 32766,
+        "src": "all",
+        "table": "main"
+      },
+      {
+        "priority": 32767,
+        "src": "all",
+        "table": "default"
+      }
+    ],
+    "ipv6_routing_rules": [
+      {
+        "priority": 0,
+        "src": "all",
+        "table": "local"
+      },
+      {
+        "priority": 32766,
+        "src": "all",
+        "table": "main"
+      }
+    ],
+    "networks": [
+      {
+        "Name": "bridge",
+        "Id": "2fcb00061ae7369c990722e66e9fddfa970e75e32bd0c18fb898b13c89d93d3f",
+        "Created": "2026-11-13T12:21:56.3765938+08:00",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+          "Driver": "default",
+          "Options": null,
+          "Config": [
+            {
+              "Subnet": "172.17.0.0/16",
+              "Gateway": "172.17.0.1"
+            }
+          ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+          "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {
+          "com.docker.network.bridge.default_bridge": "true",
+          "com.docker.network.bridge.enable_icc": "true",
+          "com.docker.network.bridge.enable_ip_masquerade": "true",
+          "com.docker.network.bridge.host_binding_ipv4": "0.0.0.0",
+          "com.docker.network.bridge.name": "docker0",
+          "com.docker.network.driver.mtu": "1500"
+        },
+        "Labels": {},
+        "Containers": {},
+        "Status": {
+          "IPAM": {
+            "Subnets": {
+              "172.17.0.0/16": {
+                "IPsInUse": 3,
+                "DynamicIPsAvailable": 65533
+              }
+            }
+          }
+        }
+      },
+      {
+        "Name": "luojia-b02-28e4378a_data",
+        "Id": "70f656584d5ebfd9d19e5db45d93f89d5fdf2da8be2a5803d33607c3531d7302",
+        "Created": "2026-11-12T23:39:28.157034264+08:00",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+          "Driver": "default",
+          "Options": null,
+          "Config": [
+            {
+              "Subnet": "172.18.0.0/16",
+              "Gateway": "172.18.0.1"
+            }
+          ]
+        },
+        "Internal": true,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+          "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {
+          "com.docker.compose.config-hash": "e87c180651ea95bde9946e9061cb88b4b5c8755b9f5c4435e138b6e7fd422d32",
+          "com.docker.compose.network": "data",
+          "com.docker.compose.project": "luojia-b02-28e4378a",
+          "com.docker.compose.version": "5.7.0"
+        },
+        "Containers": {
+          "488bdc011a784defcd6d66fc9c0c87bb73e5f2f902254e34ee3c087fd2a5f1f0": {
+            "Name": "luojia-b02-28e4378a-gitea-1",
+            "EndpointID": "ae80f9dc90b17486414e9e5ad429b330300321e13370d15337b15a87cee43cb7",
+            "MacAddress": "2a:54:93:67:10:5f",
+            "IPv4Address": "172.18.0.3/16",
+            "IPv6Address": ""
+          },
+          "a2c5b31477c8b6e4a123b022da6c99cb5e2d085a1afebc387b81c23fef80e6b0": {
+            "Name": "luojia-b02-28e4378a-postgres-1",
+            "EndpointID": "49d0c75aea3b5811030c09e87ee564f0ce9d5103c7ae5470085450652c366f33",
+            "MacAddress": "9a:3d:ad:7e:21:c7",
+            "IPv4Address": "172.18.0.2/16",
+            "IPv6Address": ""
+          }
+        },
+        "Status": {
+          "IPAM": {
+            "Subnets": {
+              "172.18.0.0/16": {
+                "IPsInUse": 5,
+                "DynamicIPsAvailable": 65531
+              }
+            }
+          }
+        }
+      },
+      {
+        "Name": "none",
+        "Id": "a84962050011f2b0b0372999a0a36b0b25e64e2e5eaf833cb689593f43ab73a9",
+        "Created": "2026-11-10T20:05:16.383670136+08:00",
+        "Scope": "local",
+        "Driver": "null",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+          "Driver": "default",
+          "Options": null,
+          "Config": null
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+          "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {},
+        "Containers": {},
+        "Status": {
+          "IPAM": {}
+        }
+      },
+      {
+        "Name": "luojia-b02-28e4378a_ingress",
+        "Id": "c0c6253050f487643a55de6873f2ebd86482147638d9b8192f0752456753e67c",
+        "Created": "2026-11-12T23:39:28.173259711+08:00",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+          "Driver": "default",
+          "Options": null,
+          "Config": [
+            {
+              "Subnet": "172.20.0.0/16",
+              "Gateway": "172.20.0.1"
+            }
+          ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+          "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {
+          "com.docker.compose.config-hash": "e3f9f9f368a2a0a82ff0aa92ca4660cfde7fe8c5051ea50c01207ea6eb8725ac",
+          "com.docker.compose.network": "ingress",
+          "com.docker.compose.project": "luojia-b02-28e4378a",
+          "com.docker.compose.version": "5.7.0"
+        },
+        "Containers": {
+          "14eb79e42952d1068586d22ba62bfa662a25d7b8d5e598956750ca671cf0e63e": {
+            "Name": "luojia-b02-28e4378a-caddy-1",
+            "EndpointID": "4612d3ec4420554c9feeac20bf78c310ae07bf2f0eef725e1bffa694938f8f63",
+            "MacAddress": "fa:61:a0:b4:dd:35",
+            "IPv4Address": "172.20.0.2/16",
+            "IPv6Address": ""
+          }
+        },
+        "Status": {
+          "IPAM": {
+            "Subnets": {
+              "172.20.0.0/16": {
+                "IPsInUse": 4,
+                "DynamicIPsAvailable": 65532
+              }
+            }
+          }
+        }
+      },
+      {
+        "Name": "luojia-b02-28e4378a_edge",
+        "Id": "c71c6f62b8f9cf02e561ddd36b68a55da9aabd9f050aa05958e25ce2ceb0190f",
+        "Created": "2026-11-12T23:39:28.171799821+08:00",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+          "Driver": "default",
+          "Options": null,
+          "Config": [
+            {
+              "Subnet": "172.19.0.0/16",
+              "Gateway": "172.19.0.1"
+            }
+          ]
+        },
+        "Internal": true,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+          "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {
+          "com.docker.compose.config-hash": "73c34d953c3bd08b55ab70fcbf01d7513464b3a0fa39f6c9ce2c0ad4c9d02041",
+          "com.docker.compose.network": "edge",
+          "com.docker.compose.project": "luojia-b02-28e4378a",
+          "com.docker.compose.version": "5.7.0"
+        },
+        "Containers": {
+          "14eb79e42952d1068586d22ba62bfa662a25d7b8d5e598956750ca671cf0e63e": {
+            "Name": "luojia-b02-28e4378a-caddy-1",
+            "EndpointID": "e1dd0ca81bb4876d6369cfd018b9b456567655bfe706b8aa2b648528693c6c9b",
+            "MacAddress": "ca:55:88:0f:a2:18",
+            "IPv4Address": "172.19.0.3/16",
+            "IPv6Address": ""
+          },
+          "488bdc011a784defcd6d66fc9c0c87bb73e5f2f902254e34ee3c087fd2a5f1f0": {
+            "Name": "luojia-b02-28e4378a-gitea-1",
+            "EndpointID": "8368ce5179e169ac7ea2af4a08ab4569d4ad095943a4c1dcdb806ad59f58b221",
+            "MacAddress": "8e:dd:47:30:9b:78",
+            "IPv4Address": "172.19.0.2/16",
+            "IPv6Address": ""
+          }
+        },
+        "Status": {
+          "IPAM": {
+            "Subnets": {
+              "172.19.0.0/16": {
+                "IPsInUse": 5,
+                "DynamicIPsAvailable": 65531
+              }
+            }
+          }
+        }
+      },
+      {
+        "Name": "host",
+        "Id": "f4ea0c0d09e5c1af60f73fd84294a3cc469df8d83432e91c9435d436795d16bc",
+        "Created": "2026-11-10T20:05:16.407447788+08:00",
+        "Scope": "local",
+        "Driver": "host",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+          "Driver": "default",
+          "Options": null,
+          "Config": null
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+          "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {},
+        "Containers": {},
+        "Status": {
+          "IPAM": {}
+        }
+      }
+    ],
+    "firewall": {
+      "iptables-save": {
+        "available": true,
+        "rules": "*nat\n:PREROUTING ACCEPT [0:0]\n:INPUT ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:DOCKER - [0:0]\n-A PREROUTING -m addrtype --dst-type LOCAL -j DOCKER\n-A POSTROUTING -s 172.17.0.0/16 ! -o docker0 -j MASQUERADE\n-A POSTROUTING -s 172.20.0.0/16 ! -o br-c0c6253050f4 -j MASQUERADE\n-A OUTPUT ! -d 127.0.0.0/8 -m addrtype --dst-type LOCAL -j DOCKER\n-A DOCKER -d 127.0.0.1/32 ! -i br-c0c6253050f4 -p tcp -m tcp --dport 8443 -j DNAT --to-destination 172.20.0.2:8443\nCOMMIT\n*filter\n:INPUT ACCEPT [0:0]\n:FORWARD DROP [0:0]\n:OUTPUT ACCEPT [0:0]\n:DOCKER - [0:0]\n:DOCKER-FORWARD - [0:0]\n:DOCKER-BRIDGE - [0:0]\n:DOCKER-CT - [0:0]\n:DOCKER-INTERNAL - [0:0]\n:DOCKER-USER - [0:0]\n-A FORWARD -j DOCKER-USER\n-A FORWARD -j DOCKER-FORWARD\n-A DOCKER -d 172.20.0.2/32 ! -i br-c0c6253050f4 -o br-c0c6253050f4 -p tcp -m tcp --dport 8443 -j ACCEPT\n-A DOCKER ! -i br-c0c6253050f4 -o br-c0c6253050f4 -j DROP\n-A DOCKER ! -i docker0 -o docker0 -j DROP\n-A DOCKER-FORWARD -j DOCKER-CT\n-A DOCKER-FORWARD -j DOCKER-INTERNAL\n-A DOCKER-FORWARD -j DOCKER-BRIDGE\n-A DOCKER-FORWARD -i br-70f656584d5e -o br-70f656584d5e -j ACCEPT\n-A DOCKER-FORWARD -i br-c0c6253050f4 -j ACCEPT\n-A DOCKER-FORWARD -i br-c71c6f62b8f9 -o br-c71c6f62b8f9 -j ACCEPT\n-A DOCKER-FORWARD -i docker0 -j ACCEPT\n-A DOCKER-BRIDGE -o br-c0c6253050f4 -j DOCKER\n-A DOCKER-BRIDGE -o docker0 -j DOCKER\n-A DOCKER-CT -o br-c0c6253050f4 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A DOCKER-CT -o docker0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A DOCKER-INTERNAL ! -s 172.19.0.0/16 -o br-c71c6f62b8f9 -j DROP\n-A DOCKER-INTERNAL ! -d 172.19.0.0/16 -i br-c71c6f62b8f9 -j DROP\n-A DOCKER-INTERNAL ! -s 172.18.0.0/16 -o br-70f656584d5e -j DROP\n-A DOCKER-INTERNAL ! -d 172.18.0.0/16 -i br-70f656584d5e -j DROP\nCOMMIT\n*raw\n:PREROUTING ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n-A PREROUTING -d 172.20.0.2/32 ! -i br-c0c6253050f4 -j DROP\n-A PREROUTING -d 127.0.0.1/32 ! -i lo -p tcp -m tcp --dport 8443 -j DROP\nCOMMIT"
+      },
+      "ip6tables-save": {
+        "available": true,
+        "rules": "*filter\n:INPUT ACCEPT [0:0]\n:FORWARD ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:DOCKER - [0:0]\n:DOCKER-FORWARD - [0:0]\n:DOCKER-BRIDGE - [0:0]\n:DOCKER-CT - [0:0]\n:DOCKER-INTERNAL - [0:0]\n:DOCKER-USER - [0:0]\n-A FORWARD -j DOCKER-USER\n-A FORWARD -j DOCKER-FORWARD\n-A DOCKER-FORWARD -j DOCKER-CT\n-A DOCKER-FORWARD -j DOCKER-INTERNAL\n-A DOCKER-FORWARD -j DOCKER-BRIDGE\nCOMMIT\n*nat\n:PREROUTING ACCEPT [0:0]\n:INPUT ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:DOCKER - [0:0]\n-A PREROUTING -m addrtype --dst-type LOCAL -j DOCKER\n-A OUTPUT ! -d ::1/128 -m addrtype --dst-type LOCAL -j DOCKER\nCOMMIT"
+      },
+      "nft": {
+        "available": true,
+        "rules": {
+          "nftables": [
+            {
+              "metainfo": {
+                "version": "1.0.4",
+                "release_name": "Lester Gooch #3",
+                "json_schema_version": 1
+              }
+            },
+            {
+              "table": {
+                "family": "ip",
+                "name": "nat",
+                "handle": 2
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "nat",
+                "name": "PREROUTING",
+                "handle": 1,
+                "type": "nat",
+                "hook": "prerouting",
+                "prio": -100,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "nat",
+                "name": "INPUT",
+                "handle": 2,
+                "type": "nat",
+                "hook": "input",
+                "prio": 100,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "nat",
+                "name": "POSTROUTING",
+                "handle": 3,
+                "type": "nat",
+                "hook": "postrouting",
+                "prio": 100,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "nat",
+                "name": "OUTPUT",
+                "handle": 4,
+                "type": "nat",
+                "hook": "output",
+                "prio": -100,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "nat",
+                "name": "DOCKER",
+                "handle": 5
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "nat",
+                "chain": "PREROUTING",
+                "handle": 8,
+                "expr": [
+                  {
+                    "xt": {
+                      "type": "match",
+                      "name": "addrtype"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "nat",
+                "chain": "POSTROUTING",
+                "handle": 12,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "docker0"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "saddr"
+                        }
+                      },
+                      "right": {
+                        "prefix": {
+                          "addr": "172.17.0.0",
+                          "len": 16
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "target",
+                      "name": "MASQUERADE"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "nat",
+                "chain": "POSTROUTING",
+                "handle": 11,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "saddr"
+                        }
+                      },
+                      "right": {
+                        "prefix": {
+                          "addr": "172.20.0.0",
+                          "len": 16
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "target",
+                      "name": "MASQUERADE"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "nat",
+                "chain": "OUTPUT",
+                "handle": 9,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "daddr"
+                        }
+                      },
+                      "right": {
+                        "prefix": {
+                          "addr": "127.0.0.0",
+                          "len": 8
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "match",
+                      "name": "addrtype"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "nat",
+                "chain": "DOCKER",
+                "handle": 13,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "l4proto"
+                        }
+                      },
+                      "right": "tcp"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "daddr"
+                        }
+                      },
+                      "right": "127.0.0.1"
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "match",
+                      "name": "tcp"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "target",
+                      "name": "DNAT"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "table": {
+                "family": "ip",
+                "name": "filter",
+                "handle": 3
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "filter",
+                "name": "INPUT",
+                "handle": 1,
+                "type": "filter",
+                "hook": "input",
+                "prio": 0,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "filter",
+                "name": "FORWARD",
+                "handle": 2,
+                "type": "filter",
+                "hook": "forward",
+                "prio": 0,
+                "policy": "drop"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "filter",
+                "name": "OUTPUT",
+                "handle": 3,
+                "type": "filter",
+                "hook": "output",
+                "prio": 0,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "filter",
+                "name": "DOCKER",
+                "handle": 4
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "filter",
+                "name": "DOCKER-FORWARD",
+                "handle": 5
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "filter",
+                "name": "DOCKER-BRIDGE",
+                "handle": 6
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "filter",
+                "name": "DOCKER-CT",
+                "handle": 7
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "filter",
+                "name": "DOCKER-INTERNAL",
+                "handle": 8
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "filter",
+                "name": "DOCKER-USER",
+                "handle": 27
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "FORWARD",
+                "handle": 28,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-USER"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "FORWARD",
+                "handle": 9,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-FORWARD"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER",
+                "handle": 33,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "l4proto"
+                        }
+                      },
+                      "right": "tcp"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "daddr"
+                        }
+                      },
+                      "right": "172.20.0.2"
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "match",
+                      "name": "tcp"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "accept": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER",
+                "handle": 21,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "drop": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER",
+                "handle": 30,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "docker0"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "docker0"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "drop": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 12,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-CT"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 11,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-INTERNAL"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 10,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-BRIDGE"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 19,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "br-70f656584d5e"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "br-70f656584d5e"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "accept": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 20,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "accept": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 26,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "br-c71c6f62b8f9"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "br-c71c6f62b8f9"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "accept": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 29,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "docker0"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "accept": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-BRIDGE",
+                "handle": 23,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-BRIDGE",
+                "handle": 32,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "docker0"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-CT",
+                "handle": 22,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "match",
+                      "name": "conntrack"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "accept": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-CT",
+                "handle": 31,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "docker0"
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "match",
+                      "name": "conntrack"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "accept": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-INTERNAL",
+                "handle": 25,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "br-c71c6f62b8f9"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "saddr"
+                        }
+                      },
+                      "right": {
+                        "prefix": {
+                          "addr": "172.19.0.0",
+                          "len": 16
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "drop": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-INTERNAL",
+                "handle": 24,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "br-c71c6f62b8f9"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "daddr"
+                        }
+                      },
+                      "right": {
+                        "prefix": {
+                          "addr": "172.19.0.0",
+                          "len": 16
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "drop": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-INTERNAL",
+                "handle": 18,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "oifname"
+                        }
+                      },
+                      "right": "br-70f656584d5e"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "saddr"
+                        }
+                      },
+                      "right": {
+                        "prefix": {
+                          "addr": "172.18.0.0",
+                          "len": 16
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "drop": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "filter",
+                "chain": "DOCKER-INTERNAL",
+                "handle": 17,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "br-70f656584d5e"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "daddr"
+                        }
+                      },
+                      "right": {
+                        "prefix": {
+                          "addr": "172.18.0.0",
+                          "len": 16
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "drop": null
+                  }
+                ]
+              }
+            },
+            {
+              "table": {
+                "family": "ip6",
+                "name": "filter",
+                "handle": 4
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "filter",
+                "name": "INPUT",
+                "handle": 1,
+                "type": "filter",
+                "hook": "input",
+                "prio": 0,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "filter",
+                "name": "FORWARD",
+                "handle": 2,
+                "type": "filter",
+                "hook": "forward",
+                "prio": 0,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "filter",
+                "name": "OUTPUT",
+                "handle": 3,
+                "type": "filter",
+                "hook": "output",
+                "prio": 0,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "filter",
+                "name": "DOCKER",
+                "handle": 4
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "filter",
+                "name": "DOCKER-FORWARD",
+                "handle": 5
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "filter",
+                "name": "DOCKER-BRIDGE",
+                "handle": 6
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "filter",
+                "name": "DOCKER-CT",
+                "handle": 7
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "filter",
+                "name": "DOCKER-INTERNAL",
+                "handle": 8
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "filter",
+                "name": "DOCKER-USER",
+                "handle": 13
+              }
+            },
+            {
+              "rule": {
+                "family": "ip6",
+                "table": "filter",
+                "chain": "FORWARD",
+                "handle": 14,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-USER"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip6",
+                "table": "filter",
+                "chain": "FORWARD",
+                "handle": 9,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-FORWARD"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip6",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 12,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-CT"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip6",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 11,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-INTERNAL"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip6",
+                "table": "filter",
+                "chain": "DOCKER-FORWARD",
+                "handle": 10,
+                "expr": [
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER-BRIDGE"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "table": {
+                "family": "ip6",
+                "name": "nat",
+                "handle": 5
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "nat",
+                "name": "PREROUTING",
+                "handle": 1,
+                "type": "nat",
+                "hook": "prerouting",
+                "prio": -100,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "nat",
+                "name": "INPUT",
+                "handle": 2,
+                "type": "nat",
+                "hook": "input",
+                "prio": 100,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "nat",
+                "name": "POSTROUTING",
+                "handle": 3,
+                "type": "nat",
+                "hook": "postrouting",
+                "prio": 100,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "nat",
+                "name": "OUTPUT",
+                "handle": 4,
+                "type": "nat",
+                "hook": "output",
+                "prio": -100,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip6",
+                "table": "nat",
+                "name": "DOCKER",
+                "handle": 5
+              }
+            },
+            {
+              "rule": {
+                "family": "ip6",
+                "table": "nat",
+                "chain": "PREROUTING",
+                "handle": 6,
+                "expr": [
+                  {
+                    "xt": {
+                      "type": "match",
+                      "name": "addrtype"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip6",
+                "table": "nat",
+                "chain": "OUTPUT",
+                "handle": 7,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip6",
+                          "field": "daddr"
+                        }
+                      },
+                      "right": "::1"
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "match",
+                      "name": "addrtype"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "jump": {
+                      "target": "DOCKER"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "table": {
+                "family": "ip",
+                "name": "raw",
+                "handle": 8
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "raw",
+                "name": "PREROUTING",
+                "handle": 1,
+                "type": "filter",
+                "hook": "prerouting",
+                "prio": -300,
+                "policy": "accept"
+              }
+            },
+            {
+              "chain": {
+                "family": "ip",
+                "table": "raw",
+                "name": "OUTPUT",
+                "handle": 2,
+                "type": "filter",
+                "hook": "output",
+                "prio": -300,
+                "policy": "accept"
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "raw",
+                "chain": "PREROUTING",
+                "handle": 3,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "br-c0c6253050f4"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "daddr"
+                        }
+                      },
+                      "right": "172.20.0.2"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "drop": null
+                  }
+                ]
+              }
+            },
+            {
+              "rule": {
+                "family": "ip",
+                "table": "raw",
+                "chain": "PREROUTING",
+                "handle": 4,
+                "expr": [
+                  {
+                    "match": {
+                      "op": "!=",
+                      "left": {
+                        "meta": {
+                          "key": "iifname"
+                        }
+                      },
+                      "right": "lo"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "meta": {
+                          "key": "l4proto"
+                        }
+                      },
+                      "right": "tcp"
+                    }
+                  },
+                  {
+                    "match": {
+                      "op": "==",
+                      "left": {
+                        "payload": {
+                          "protocol": "ip",
+                          "field": "daddr"
+                        }
+                      },
+                      "right": "127.0.0.1"
+                    }
+                  },
+                  {
+                    "xt": {
+                      "type": "match",
+                      "name": "tcp"
+                    }
+                  },
+                  {
+                    "counter": {
+                      "packets": 0,
+                      "bytes": 0
+                    }
+                  },
+                  {
+                    "drop": null
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "normalization": [
+      "Positive finite IP address valid/preferred lifetime countdowns",
+      "iptables chain packet/byte counters",
+      "iptables export wall-clock comments",
+      "nft counter packets/bytes"
+    ]
+  },
+  "differences": [],
+  "protected_after": {
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/actions_suite.py": "6d0186d821a94cd1052cd5c45808468108ff7a81f1f97ebf41c1f820ee4a3337",
+    "/opt/luojia/d04-review-20261115/b05/infra/runner/restart_probe.py": "166ce7caedf1c4f5fa509d558cd4f95af45f07bea0034538621c6b30a6831847",
+    "/opt/luojia/d04-review-20261115/tests/integration/ci_isolation/real_suite.py": "7bcab7f4eaf0e8f293b32ebace411566e8387a6b854240df32b19cc9a74a6238",
+    "/opt/luojia/b05-demo/infra/runner/actions_suite.py": "d07a544296b1fadc1ff802569d455136827367cab379cc0663aaef1f49adf0cb",
+    "/opt/luojia/d04-review-20261116/b05/infra/runner/actions_suite.py": "7b4b21be2cf1f08eb3a850c12690b3e28b40b9db5c727993c0e943e28b5970e1",
+    "/opt/luojia/d04-review-20261116/tests/integration/ci_isolation/real_suite.py": "56a31a169bcc4da149448c59741ad3434c770d4a18e3ca0d13caeb3b7fe66d28"
+  },
+  "rollback": "Only while idle under controller lock, verify current per-file hashes, atomically restore the four source backups and original manifest from history-b7d93cb. Preserve new evidence separately; do not restart or modify any network.",
+  "finished_at_epoch": 1794834093.1451175
 }

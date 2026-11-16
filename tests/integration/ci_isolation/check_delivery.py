@@ -41,7 +41,8 @@ def source_hashes(root):
     hashes = {**{name: {f: digest(root / 'infra/runner' / f) for f in files}
                for name, files in (('b04-demo', B04_FILES), ('b05-demo', B05_FILES))},
             'd04': {f: digest(root / 'tests/integration/ci_isolation' / f)
-                    for f in ('real_suite.py', 'job_probe.py', 'collect_environment.py')},
+                    for f in ('real_suite.py', 'job_probe.py', 'collect_environment.py', 'session_receipt.py')},
+            'platform_images_lock_sha256': digest(root / 'infra/platform/images.lock.json'),
             'b04_driver_sha256': digest(root / 'infra/runner/demo.py')}
     return hashes
 
@@ -127,7 +128,7 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
             need(snapshot['execution_disk']['total_bytes'] <= 2147483648
                  and snapshot['execution_disk']['available_bytes'] > 0, phase + ': execution disk boundary')
         need(before['runtime'] == after['runtime'], 'runtime identity/config changed during D04')
-        need(after['source_roots']['b05-demo'] == '/opt/luojia/d04-review-20261115/b05/infra/runner',
+        need(after['source_roots']['b05-demo'] == '/opt/luojia/d04-review-20261116-final/b05/infra/runner',
              'after B05 source root must identify the reviewed D04 private export')
         cg = after['execution_slice_cgroup']
         need(cg == {'memory/memory.limit_in_bytes': '1073741824', 'cpu/cpu.cfs_quota_us': '75000',
@@ -216,6 +217,25 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
              and int(children[0]['start_ticks']) > 0 and observed['children_gone_after_cleanup'] is True,
              label + ': cancellation child PID/start-time cleanup binding missing')
 
+    def session_cleanup(case, label):
+        summary = case['session_cleanup']
+        receipt = case['session_cleanup_receipt']
+        need(summary['version'] == 'tb05-session-cleanup-v1' and summary['result'] == 'PASS'
+             and summary['errors'] == [] and 'original_error_class' in summary,
+             label + ': final session cleanup failed/incomplete')
+        identity, previous = receipt['identity'], receipt['previous_identity']
+        need(type(identity) is list and len(identity) == 2
+             and all(type(v) is int and v >= 0 for v in identity)
+             and (previous is None or (type(previous) is list and len(previous) == 2
+                  and all(type(v) is int and v >= 0 for v in previous)))
+             and identity != previous and receipt['fresh_for_invocation'] is True
+             and receipt['version'] == 'd04-session-receipt-v1',
+             label + ': final session receipt missing freshness binding')
+        expected = hashlib.sha256(json.dumps(summary, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+        need(receipt['summary'] == summary and receipt['summary_sha256'] == expected
+             and re.fullmatch('[0-9a-f]{64}', receipt['file_sha256']) is not None,
+             label + ': task/session cleanup receipt mismatch')
+
     def jobs():
         real = evidence['real-results.json']
         need(real['result'] == 'PASS', 'real-results.json: source result is ' + str(real['result']))
@@ -248,6 +268,9 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
         need(real['harness_sha256'] == hashes['d04']['real_suite.py'], 'D04 harness source drift')
         need(real['observer_sha256'] == hashes['d04']['job_probe.py'], 'D04 observer source drift')
         need(real['helper_sha256'] == hashes['b04_driver_sha256'], 'B04 canary/platform helper source drift')
+        need(real['session_receipt_sha256'] == hashes['d04']['session_receipt.py'], 'session receipt consumer source drift')
+        need(real['tool_lock']['platform_images_lock_sha256'] == hashes['platform_images_lock_sha256'],
+             'platform fixture image lock drift')
         lock_files = set(B05_FILES) - {'probe.py', 'restart_probe.py', 'admission-policy.json',
                                      'Dockerfile.probe', 'base-image.lock.json'}
         need(set(real['tool_lock']['files']) == lock_files and all(hashes['b05-demo'].get(f) == sha
@@ -256,6 +279,7 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
         need(len({c['environment_id'] for c in cases.values()}) == 7, 'B05 reused environment')
         for name, expected in CASES.items():
             case = cases[name]
+            session_cleanup(case, name)
             need(case['execution']['status'] == expected, name + ': execution state mismatch')
             if name == 'cleanup-failure':
                 need(case['cleanup']['status'] == 'failed' and case['policy_status'] == 'deny'
@@ -291,13 +315,21 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
                 need(case['native_log']['contains_environment_id'] is True, name + ': log environment binding missing')
             need(case['trusted_luojia_ci'] == 'NOT_ISSUED', name + ': native green must not issue merge permit')
         native = cases['native-cancel-only']
-        need(native['synthetic_cancel_suppressed'] is True and native['native_cancel_linkage'] == 'PASS', 'native cancellation linkage not established')
+        proof = native['native_cancel_guard']
+        need(native['synthetic_cancel_guard_installed'] is True and native['native_cancel_linkage'] == 'PASS'
+             and proof['version'] == 'd04-native-cancel-source-v1' and proof['installed'] is True
+             and type(proof['trusted_cancel_signals']) is int and proof['trusted_cancel_signals'] > 0
+             and type(proof['failed_closed_signals']) is int and proof['failed_closed_signals'] == 0
+             and type(proof['non_adapter_signals_blocked']) is int and proof['non_adapter_signals_blocked'] >= 0
+             and native['native_cancellation'] == {'source': 'trusted_exact_native_run', 'result': 'CANCELLED'},
+             'native cancellation linkage not established')
         pr = cases['pull-request-success']
         need(pr['preparation'] == {'head_sha': pr['binding']['head_sha'],
              'stage': 'head_push_queues_flushed_before_pr_creation', 'timeout': '30s',
              'blocking': True, 'result': 'COMPLETED'}, 'PR head push queues were not demonstrably flushed before PR creation')
         negatives = named(real['admission_negatives'], NEGATIVES, 'B05 admission negatives')
         for name, case in negatives.items():
+            session_cleanup(case, name)
             need(case['result'] == 'PASS_REFUSED_BEFORE_EXECUTION' and case['containers_created'] == 0
                  and case['runner_report_accepted'] is False, name + ': unapproved task reached execution/report')
         fork = negatives['fork-after-human-style-review']
@@ -326,6 +358,8 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
         restart = evidence['real-results.json']['runner_restart']
         need(restart['result'] == 'PASS', 'Runner restart source result is not PASS')
         old, new = restart['interrupted_job'], restart['fresh_runner_job']
+        session_cleanup(old, 'interrupted Runner')
+        session_cleanup(new, 'fresh Runner')
         previous, current = old['runner_before_start'], new['runner_before_start']
         need(len(previous) == len(current) == 1, 'Runner restart requires two single registration receipts')
         old_id, new_id = previous[0]['id'], current[0]['id']

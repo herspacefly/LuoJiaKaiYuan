@@ -1,23 +1,61 @@
 {
-  "version": "d04-postflight-v1",
   "result": "PASS",
-  "observed_at_utc": "2026-11-16T04:04:28Z",
-  "health": {
-    "status": "pass",
-    "description": "\u73de\u73c8\u5f00\u6e90\uff08\u53d7\u63a7\u5f00\u53d1\uff09",
-    "checks": {
-      "database:ping": [
-        {
-          "status": "pass",
-          "time": "2026-11-16T04:04:28Z"
-        }
-      ],
-      "cache:ping": [
-        {
-          "status": "pass",
-          "time": "2026-11-16T04:04:28Z"
-        }
-      ]
+  "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+  "commands": [
+    [
+      "docker",
+      "--host",
+      "unix:///var/run/docker.sock",
+      "exec",
+      "14eb79e42952d1068586d22ba62bfa662a25d7b8d5e598956750ca671cf0e63e",
+      "cat",
+      "/data/caddy/pki/authorities/local/root.crt"
+    ],
+    [
+      "systemctl",
+      "is-active",
+      "docker"
+    ],
+    [
+      "systemctl",
+      "is-active",
+      "luojia-b04-docker"
+    ],
+    [
+      "systemctl",
+      "is-active",
+      "luojia-b04-containerd"
+    ],
+    [
+      "docker",
+      "--host",
+      "unix:///run/luojia-b04/docker.sock",
+      "ps",
+      "-aq"
+    ]
+  ],
+  "network_differences": [],
+  "https_health": {
+    "url": "https://localhost:8443/api/healthz",
+    "status": 200,
+    "ca_sha256": "308cb51ef7016ac870762ad584a5cfe8b04c333d4ab1897bbedda6807baff9fa",
+    "body": {
+      "status": "pass",
+      "description": "\u73de\u73c8\u5f00\u6e90\uff08\u53d7\u63a7\u5f00\u53d1\uff09",
+      "checks": {
+        "database:ping": [
+          {
+            "status": "pass",
+            "time": "2026-11-16T13:05:35Z"
+          }
+        ],
+        "cache:ping": [
+          {
+            "status": "pass",
+            "time": "2026-11-16T13:05:35Z"
+          }
+        ]
+      }
     }
   },
   "platform": {
@@ -53,9 +91,8 @@
     "luojia-b04-docker": "active",
     "luojia-b04-containerd": "active"
   },
-  "private_bridge_phase": "active",
   "runtime_remaining": [],
-  "source_commit": "a5235e09373e5df42b305f805f1271154e671ee3",
   "b04_paused": false,
-  "platform_default_bridge": "docker0"
+  "private_bridge_phase": "active",
+  "finished_at_utc": "2026-11-16T13:05:35Z"
 }

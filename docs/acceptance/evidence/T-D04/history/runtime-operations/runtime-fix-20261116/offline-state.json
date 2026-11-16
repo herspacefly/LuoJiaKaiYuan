@@ -1,0 +1,131 @@
+{
+  "at_epoch": 1794792832.3269947,
+  "private_db": {
+    "path": "/var/lib/luojia-b04/network/files/local-kv.db",
+    "exists": true,
+    "owner_uid": 0,
+    "mode": "0o644",
+    "mtime_epoch": 1794753305.9403012,
+    "ctime_epoch": 1794753305.9403012,
+    "size": 65536,
+    "sha256": "b1168f0e49e8aa311d105bd0442a92fd6dbcc9fc23c6a4fa7ab5cb0daa49eb07"
+  },
+  "last_live": {
+    "id": "8c298ed1-2c1c-4681-80df-0564c5a3e3ad",
+    "socket": "unix:///run/luojia-b04/docker.sock",
+    "networks": [
+      {
+        "Name": "host",
+        "Id": "674098619e0f8ac4f2a6fe41bf110d197a8ae97b2accc392d8d988293cfdd9a2",
+        "Created": "2026-11-12T23:14:28.256874549+08:00",
+        "Scope": "local",
+        "Driver": "host",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+          "Driver": "default",
+          "Options": null,
+          "Config": null
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+          "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {},
+        "Containers": {},
+        "Status": {
+          "IPAM": {}
+        }
+      },
+      {
+        "Name": "none",
+        "Id": "3d45cd08d97dfee45c03321a50a1c83e634b79fadaa946fd2c1e858041f566d6",
+        "Created": "2026-11-12T23:14:28.239863422+08:00",
+        "Scope": "local",
+        "Driver": "null",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+          "Driver": "default",
+          "Options": null,
+          "Config": null
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+          "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {},
+        "Containers": {},
+        "Status": {
+          "IPAM": {}
+        }
+      }
+    ]
+  },
+  "commands": [
+    {
+      "argv": [
+        "systemctl",
+        "show",
+        "luojia-b04-docker.service",
+        "--property=ActiveState,MainPID"
+      ],
+      "returncode": 0,
+      "stdout": "MainPID=0\nActiveState=inactive\n"
+    },
+    {
+      "argv": [
+        "ctr",
+        "--address",
+        "/run/luojia-b04/containerd.sock",
+        "--namespace",
+        "luojia-b04",
+        "containers",
+        "list",
+        "--quiet"
+      ],
+      "returncode": 0,
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "ip",
+        "-j",
+        "link",
+        "show"
+      ],
+      "returncode": 0,
+      "stdout": "[{\"ifindex\":1,\"ifname\":\"lo\",\"flags\":[\"LOOPBACK\",\"UP\",\"LOWER_UP\"],\"mtu\":65536,\"qdisc\":\"noqueue\",\"operstate\":\"UNKNOWN\",\"linkmode\":\"DEFAULT\",\"group\":\"default\",\"txqlen\":1000,\"link_type\":\"loopback\",\"address\":\"00:00:00:00:00:00\",\"broadcast\":\"00:00:00:00:00:00\"},{\"ifindex\":2,\"ifname\":\"eth0\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"fq_codel\",\"operstate\":\"UP\",\"linkmode\":\"DEFAULT\",\"group\":\"default\",\"txqlen\":1000,\"link_type\":\"ether\",\"address\":\"00:16:3e:3e:c4:4f\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\",\"altnames\":[\"enp0s5\",\"ens5\"]},{\"ifindex\":4,\"ifname\":\"br-70f656584d5e\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"noqueue\",\"operstate\":\"UP\",\"linkmode\":\"DEFAULT\",\"group\":\"default\",\"link_type\":\"ether\",\"address\":\"e6:9c:db:d7:0d:4b\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\"},{\"ifindex\":5,\"ifname\":\"br-c0c6253050f4\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"noqueue\",\"operstate\":\"UP\",\"linkmode\":\"DEFAULT\",\"group\":\"default\",\"link_type\":\"ether\",\"address\":\"26:1b:16:8e:4e:d9\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\"},{\"ifindex\":6,\"ifname\":\"br-c71c6f62b8f9\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"noqueue\",\"operstate\":\"UP\",\"linkmode\":\"DEFAULT\",\"group\":\"default\",\"link_type\":\"ether\",\"address\":\"5a:64:aa:a7:ba:aa\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\"},{\"ifindex\":7,\"link_index\":2,\"ifname\":\"veth5126fe1\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"noqueue\",\"master\":\"br-70f656584d5e\",\"operstate\":\"UP\",\"linkmode\":\"DEFAULT\",\"group\":\"default\",\"link_type\":\"ether\",\"address\":\"ea:59:26:53:e0:57\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\",\"link_netnsid\":0},{\"ifindex\":8,\"link_index\":2,\"ifname\":\"veth9e396ef\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"noqueue\",\"master\":\"br-c71c6f62b8f9\",\"operstate\":\"UP\",\"linkmode\":\"DEFAULT\",\"group\":\"default\",\"link_type\":\"ether\",\"address\":\"0a:56:83:5b:31:ce\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\",\"link_netnsid\":1},{\"ifindex\":9,\"link_index\":3,\"ifname\":\"veth9aec772\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"noqueue\",\"master\":\"br-70f656584d5e\",\"operstate\":\"UP\",\"linkmode\":\"DEFAULT\",\"group\":\"default\",\"link_type\":\"ether\",\"address\":\"c2:69:7b:2d:1c:a4\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\",\"link_netnsid\":1},{\"ifindex\":10,\"link_index\":2,\"ifname\":\"veth1a904cf\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"noqueue\",\"master\":\"br-c0c6253050f4\",\"operstate\":\"UP\",\"linkmode\":\"DEFAULT\",\"group\":\"default\",\"link_type\":\"ether\",\"address\":\"66:02:97:fe:b5:3b\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\",\"link_netnsid\":2},{\"ifindex\":11,\"link_index\":3,\"ifname\":\"veth403de4e\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"noqueue\",\"master\":\"br-c71c6f62b8f9\",\"operstate\":\"UP\",\"linkmode\":\"DEFAULT\",\"group\":\"default\",\"link_type\":\"ether\",\"address\":\"66:f3:15:1d:da:46\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\",\"link_netnsid\":2}]\n"
+    }
+  ],
+  "stop_commands": [
+    {
+      "argv": [
+        "systemctl",
+        "stop",
+        "luojia-b04-docker.service"
+      ],
+      "started_at_epoch": 1794762160.273708,
+      "returncode": 0,
+      "finished_at_epoch": 1794762160.3005407
+    },
+    {
+      "argv": [
+        "systemctl",
+        "stop",
+        "luojia-b04-docker.service"
+      ],
+      "started_at_epoch": 1794762160.4319954,
+      "returncode": 0,
+      "finished_at_epoch": 1794762160.4406486
+    }
+  ]
+}

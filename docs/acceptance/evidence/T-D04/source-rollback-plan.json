@@ -1,0 +1,65 @@
+{
+  "result": "PASS",
+  "kind": "read_only_rollback_plan_not_apply",
+  "apply": "NOT_RUN",
+  "script_sha256": "5de358e1975c6d2ba7c4b3a549be5012ff29ba4fdc148b18151f0f0157f9864a",
+  "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+  "commands": [
+    {
+      "argv": [
+        "/home/herspacefly/luojia-venv/bin/python",
+        "/opt/luojia/d04-review-20261116-final/rollback-source-fc6ac80.py",
+        "refresh"
+      ],
+      "exit_code": 0,
+      "receipt": {
+        "mode": "PLAN",
+        "files": [
+          {
+            "path": "/opt/luojia/d04-review-20261116-final/tests/integration/ci_isolation/real_suite.py",
+            "before_sha256": "8a9d929c367bab43f668eca77407700874f61c09524d040012d7550b5d35aca0",
+            "restore_sha256": "34545b392793c8c0cf5fe0664bc8b908682871e908e4dac7705681cbe5ce527b"
+          },
+          {
+            "path": "/opt/luojia/d04-review-20261116-final/tests/integration/ci_isolation/check_delivery.py",
+            "before_sha256": "2b01f080be6a6d0f19e8e9550e9c17e15f7324181faad4cbaba632b390d25184",
+            "restore_sha256": "d8fcedbb0af1c4c6a4667b3a05bba65c9d97b7893bff127b7b76c8dbdd2bed79"
+          },
+          {
+            "path": "/opt/luojia/d04-review-20261116-final/tests/integration/ci_isolation/test_cancel_guard.py",
+            "before_sha256": "c6aadb934d59e95ff4bf732119d80f9ae53cdd1d0561dce9049fbfe2756ec8dc",
+            "restore_sha256": "6d299f5b2067518596e9593b26a48eaa877255b8381064a27c27a8cdb643bc14"
+          },
+          {
+            "path": "/opt/luojia/d04-review-20261116-final/tests/integration/ci_isolation/test_evidence.py",
+            "before_sha256": "b68fdb262dcff2511d14163ffc1d50a821f483aecdec6f82e0d69edc812dba52",
+            "restore_sha256": "88eff56f9101d9b120ecbab8658dc32165d507dc3d1f824893e2f41e48660c2c"
+          },
+          {
+            "path": "/opt/luojia/d04-review-20261116-final/deploy-manifest.json",
+            "before_sha256": "ab5722338428adf1ef53906bce278476f413e11b6a14c09bf7cefe32117574a7",
+            "restore_sha256": "afa2e3279289362eb87abbdd6d2b5185770e24f62848a48463e99ef521e01d0d"
+          }
+        ]
+      }
+    },
+    {
+      "argv": [
+        "/home/herspacefly/luojia-venv/bin/python",
+        "/opt/luojia/d04-review-20261116-final/rollback-source-fc6ac80.py",
+        "observer"
+      ],
+      "exit_code": 0,
+      "receipt": {
+        "mode": "PLAN",
+        "files": [
+          {
+            "path": "/opt/luojia/b04-demo/infra/runner/restart_probe.py",
+            "before_sha256": "166ce7caedf1c4f5fa509d558cd4f95af45f07bea0034538621c6b30a6831847",
+            "restore_sha256": "fa4eaf5868f9710b0b56ae4585e4e18ba166f6e08bfa7f7d9d326b5ea5decc0a"
+          }
+        ]
+      }
+    }
+  ]
+}

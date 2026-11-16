@@ -553,33 +553,38 @@ def run_candidate(fixture, candidate, event, config, lock, local, runner, *, can
         demo.require(lock == tool_lock(config, runner), 'runtime tool lock drift')
         return {'admitted': True, 'binding': binding}
     state = local / 'controller-state'
-    controller = ActionsSampleController(local / 'controller.json', state,
-                                          admission_gate=admitted, bundle_root=ROOT)
-    controller.startup_recover()
-    injected = {'failed': False}
-    if cleanup_fault:
-        def fault(argv, **kwargs):
-            if argv[3:5] == ['rm', '-f'] and not injected['failed']:
-                injected['failed'] = True
-                return subprocess.CompletedProcess(argv, 1, '', 'controlled removal failure')
-            return subprocess.run(argv, **kwargs)
-        controller.runner = fault
-    bridge = demo.BridgeServer(('127.0.0.1', 0), gate, controller, local,
-                               cancellation_source=lambda binding: read_native_run(fixture, binding))
-    bridge_thread = threading.Thread(target=bridge.serve_forever, daemon=True)
-    bridge_thread.start()
-    proxy = RpcProxy(fixture.url, gate)
-    threading.Thread(target=proxy.serve_forever, daemon=True).start()
     registration = local / ('runner-' + secrets.token_hex(4) + '.json')
     cfg = local / (registration.stem + '.config.json')
     scratch = local / (registration.stem + '-work')
-    scratch.mkdir(mode=0o700)
-    runner_config(cfg, registration, bridge.server_address[1], scratch, bridge.nonce)
     log_path = local / (registration.stem + '.private.log')
+    controller = bridge = proxy = None
+    bridge_started = proxy_started = False
     process = None
     registration_data = None
     negative_report = None
     try:
+        controller = ActionsSampleController(local / 'controller.json', state,
+                                              admission_gate=admitted, bundle_root=ROOT)
+        controller.startup_recover()
+        injected = {'failed': False}
+        if cleanup_fault:
+            def fault(argv, **kwargs):
+                if argv[3:5] == ['rm', '-f'] and not injected['failed']:
+                    injected['failed'] = True
+                    return subprocess.CompletedProcess(argv, 1, '', 'controlled removal failure')
+                return subprocess.run(argv, **kwargs)
+            controller.runner = fault
+        bridge = demo.BridgeServer(('127.0.0.1', 0), gate, controller, local,
+                                   cancellation_source=lambda binding: read_native_run(fixture, binding))
+        bridge_thread = threading.Thread(target=bridge.serve_forever, daemon=True)
+        bridge_thread.start()
+        bridge_started = True
+        proxy = RpcProxy(fixture.url, gate)
+        proxy_thread = threading.Thread(target=proxy.serve_forever, daemon=True)
+        proxy_thread.start()
+        proxy_started = True
+        scratch.mkdir(mode=0o700)
+        runner_config(cfg, registration, bridge.server_address[1], scratch, bridge.nonce)
         token = fixture.api.call('POST', fixture.base + '/actions/runners/registration-token', {})['token']
         # Ephemeral registration and UUID/token stay in the trusted controller only.
         demo.command([str(runner), '--config', str(cfg), 'register', '--no-interactive', '--instance', proxy.url,
@@ -690,18 +695,22 @@ def run_candidate(fixture, candidate, event, config, lock, local, runner, *, can
                 failures.append({'stage': stage, 'error_class': type(error).__name__})
                 return False
 
-        attempt('close_admission', bridge.close_admission)
+        if bridge is not None:
+            attempt('close_admission', bridge.close_admission)
         attempt('terminate_runner', lambda: terminate_runner(process))
-        attempt('cancel_controller', controller.cancel)
+        if controller is not None:
+            attempt('cancel_controller', controller.cancel)
         for event_flag in tuple(gate.cancel_events.values()):
             attempt('cancel_task', event_flag.set)
         # Recovery must not race an undrained lifecycle handler. Independent
         # revocation and socket closure are still attempted if draining fails.
-        drained = attempt('drain_bridge', lambda: bridge.wait_drained(timeout=20))
+        drained = not bridge_started
+        if bridge_started:
+            drained = attempt('drain_bridge', lambda: bridge.wait_drained(timeout=20))
         def reclaim():
             if controller._inventory():
                 controller.startup_recover()
-        if drained:
+        if drained and controller is not None:
             attempt('recover_containers', reclaim)
 
         def revoke_runners():
@@ -711,13 +720,21 @@ def run_candidate(fixture, candidate, event, config, lock, local, runner, *, can
                     attempt('revoke_runner', lambda record=record: fixture.api.call(
                         'DELETE', fixture.base + '/actions/runners/' + str(record['id'])))
         attempt('list_runners', revoke_runners)
-        attempt('shutdown_proxy', proxy.shutdown)
-        attempt('close_proxy', proxy.server_close)
-        attempt('shutdown_bridge', bridge.shutdown)
-        attempt('close_bridge', bridge.server_close)
+        # HTTPServer.shutdown waits for serve_forever. An unstarted server
+        # still owns a bound socket, but must only have server_close called.
+        if proxy_started:
+            attempt('shutdown_proxy', proxy.shutdown)
+        if proxy is not None:
+            attempt('close_proxy', proxy.server_close)
+        if bridge_started:
+            attempt('shutdown_bridge', bridge.shutdown)
+        if bridge is not None:
+            attempt('close_bridge', bridge.server_close)
+
+        reports = bridge.reports if bridge is not None else {}
 
         if drained and process is not None and type(process.returncode) is int and process.returncode != 0:
-            for task_id, report in tuple(bridge.reports.items()):
+            for task_id, report in tuple(reports.items()):
                 cleanup = report.get('cleanup')
                 binding = gate.bindings.get(task_id)
                 if (type(binding) is dict and type(cleanup) is dict and cleanup.get('status') == 'clean'
@@ -750,7 +767,7 @@ def run_candidate(fixture, candidate, event, config, lock, local, runner, *, can
                            'rpc error: code = Unauthenticated desc = unregistered runner'})
             demo.require(revoked, 'runner identity not revoked server-side')
             receipt = {'result': 'PASS_SERVER_REJECTED', 'http_status': revoke_status, 'code': code}
-            for report in tuple(bridge.reports.values()):
+            for report in tuple(reports.values()):
                 report['runner_credential_revocation'] = dict(receipt)
             if negative_report is not None:
                 negative_report['runner_credential_revocation'] = dict(receipt)
@@ -760,7 +777,7 @@ def run_candidate(fixture, candidate, event, config, lock, local, runner, *, can
         summary = {'version': 'tb05-session-cleanup-v1',
                    'original_error_class': pending_error.__name__ if pending_error is not None else None,
                    'errors': failures, 'result': 'FAIL' if failures else 'PASS'}
-        for task_id, report in tuple(bridge.reports.items()):
+        for task_id, report in tuple(reports.items()):
             report['session_cleanup'] = summary
             if failures:
                 report['policy_status'] = 'deny'
@@ -772,12 +789,12 @@ def run_candidate(fixture, candidate, event, config, lock, local, runner, *, can
         # Receipt-write failures must also deny the in-memory report returned
         # by the try body. Execution/container cleanup facts are not rewritten.
         if failures:
-            for report in tuple(bridge.reports.values()):
+            for report in tuple(reports.values()):
                 report['policy_status'] = 'deny'
         attempt('write_cleanup_receipt', lambda: demo.private_json(local / 'session-cleanup.json', summary))
         summary['result'] = 'FAIL' if failures else 'PASS'
         if failures:
-            for report in tuple(bridge.reports.values()):
+            for report in tuple(reports.values()):
                 report['policy_status'] = 'deny'
         if failures and pending_error is None:
             raise demo.Refused('session cleanup failed; cleanup evidence retained')
