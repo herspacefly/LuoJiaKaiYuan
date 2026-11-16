@@ -363,11 +363,13 @@ class Demo:
             "b08-size-over": "clean-first-scan",
             "b08-size-removed": "clean-first-scan",
             "b08-size-multi": "clean-first-scan",
-            "b08-protected": "clean-first-scan",
         }
         for name, case in scenarios.items():
             self.create_repo(name, case)
-        self.create_repo("b08-merge", "clean-first-scan", actor="b08-admin", seed=False)
+        # These cases need Gitea's real receive/post-receive path to mark the
+        # repository non-empty before API-level protection and merge checks.
+        self.create_repo("b08-protected", "clean-first-scan", seed=False)
+        self.create_repo("b08-merge", "clean-first-scan", seed=False)
         registry = {
             "version": "tb08-registry-v1",
             "policy_sha256": sha(self.policy.read_bytes()),
@@ -592,8 +594,8 @@ class Demo:
         repo = "b08-protected"
         target = REPO_ROOT + repo + ".git"
         clean = self.fixture["cases"]["clean-first-scan"]["expected"]["roots"][0]
-        self.execute(["git", "--git-dir=" + target, "index-pack", "--stdin"], data=self.fixture_pack.read_bytes())
-        self.execute(["git", "--git-dir=" + target, "update-ref", "refs/heads/main", clean, "0" * 40])
+        initial = self.raw_push(repo, [clean + ":refs/heads/main"])
+        require(initial.returncode == 0, "PROTECTED_REPO_INITIAL_PUSH")
         self.execute(["git", "--git-dir=" + target, "update-ref", "refs/tags/protected", clean, "0" * 40])
         tree = self.execute(["git", "--git-dir=/tmp/b08-source.git", "rev-parse", clean + "^{tree}"]).stdout.decode().strip()
         descendant = self.fixed_commit(tree, clean, "fixed harmless protected-ref candidate")
@@ -661,14 +663,16 @@ class Demo:
         repo = "b08-merge"
         target = REPO_ROOT + repo + ".git"
         clean = self.fixture["cases"]["clean-first-scan"]["expected"]["roots"][0]
-        self.execute(["git", "--git-dir=" + target, "index-pack", "--stdin"], data=self.fixture_pack.read_bytes())
-        self.execute(["git", "--git-dir=" + target, "update-ref", "refs/heads/main", clean, "0" * 40])
+        initial = self.raw_push(repo, [clean + ":refs/heads/main"])
+        require(initial.returncode == 0, "MERGE_REPO_INITIAL_PUSH")
         tree = self.execute(["git", "--git-dir=/tmp/b08-source.git", "rev-parse", clean + "^{tree}"]).stdout.decode().strip()
         commit_env = ["env", "GIT_AUTHOR_NAME=T-B08", "GIT_AUTHOR_EMAIL=b08@example.invalid", "GIT_AUTHOR_DATE=@1 +0000",
                       "GIT_COMMITTER_NAME=T-B08", "GIT_COMMITTER_EMAIL=b08@example.invalid", "GIT_COMMITTER_DATE=@1 +0000"]
         feature = self.execute([*commit_env, "git", "--git-dir=" + target, "commit-tree", tree, "-p", clean, "-m", "fixed harmless merge candidate"]).stdout.decode().strip()
         self.execute(["git", "--git-dir=" + target, "update-ref", "refs/heads/feature", feature, "0" * 40])
         row = self.repos[repo]
+        row["pusher_id"] = self.users["b08-admin"]["id"]
+        row["pusher_name"] = "b08-admin"
         row["starting_refs"] = {"refs/heads/main": clean, "refs/heads/feature": feature}
         self.registry.write_text(json.dumps({"version": "tb08-registry-v1", "policy_sha256": sha(self.policy.read_bytes()),
                                              "repositories": list(self.repos.values())}, sort_keys=True, separators=(",", ":")))
