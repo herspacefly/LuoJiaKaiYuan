@@ -1,0 +1,16 @@
+{
+  "services": {
+    "postgres": {
+      "mem_limit": "256m",
+      "cpus": 0.25
+    },
+    "gitea": {
+      "mem_limit": "640m",
+      "cpus": 0.65
+    },
+    "caddy": {
+      "mem_limit": "64m",
+      "cpus": 0.1
+    }
+  }
+}

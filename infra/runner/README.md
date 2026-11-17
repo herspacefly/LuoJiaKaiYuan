@@ -35,6 +35,8 @@ PR #18 保留原独立节点历史证据；新版证据放在 [shared-demo](../.
 
 控制器拥有专用运行时权限，绝不将其暴露给 job。镜像准备阶段只在平台 daemon 拉取/导出锁定内容；job 和受审镜像构建均使用专用 daemon。`docker save/load` 可能丢失 RepoDigest，准备流程先从官方 manifest 锁定引用解析内容 ID，再比较导入 ID，离线 `FROM` 使用该不可变 ID；报告同时保留官方 manifest 和内容 ID。不能据此声称已验证所有上游发布者签名。
 
+T-B06 维护前可调用 `lifecycle.py ... pause`：它在同一控制器全局锁内先落盘暂停标记，只精确回收 T-B04+owner 标签及名称完全匹配的容器，并复查零残留；失败保持暂停。维护结束后仍只用既有 `recover` 入口恢复，它会重验 daemon、镜像/策略、精确残留后才清除暂停。完整备份顺序见[一致备份与空白恢复](../platform/backup-recovery.md)。
+
 ## 本地检查
 
 ```bash

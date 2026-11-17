@@ -1,0 +1,177 @@
+{
+  "task_id": "T-B06",
+  "stage": "W4",
+  "branch": "codex/T-B06-qwqwq397-consistent-backup-recovery",
+  "base_commit": "e2c6638b1c18000eab5a8b88f92f55b82ee438c3",
+  "source_commit": null,
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "in_progress",
+  "artifacts": [
+    {
+      "path": "scripts/tb06_recovery.py",
+      "purpose": "分离归档、逐对象校验、空白目标与锁定恢复",
+      "version": "tb06-bundle-v1"
+    },
+    {
+      "path": "scripts/tb06_platform_backup.py",
+      "purpose": "单机平台停写后一致采集和 PostgreSQL 逻辑转储",
+      "version": "tb06-compose-collector-v1"
+    },
+    {
+      "path": "scripts/tb06_platform_restore.py",
+      "purpose": "新项目、新端口和新卷的停止态恢复及失败清理",
+      "version": "tb06-applied-locked-v1"
+    },
+    {
+      "path": "scripts/tb06_fixture.py",
+      "purpose": "固定无害恢复样例及脱敏对象摘要",
+      "version": "tb06-fixture-inventory-v1"
+    },
+    {
+      "path": "infra/platform/b06-policy.json",
+      "purpose": "持久对象、排除对象、RPO/RTO 和锁定恢复策略",
+      "version": "tb06-backup-policy-v1"
+    },
+    {
+      "path": "infra/runner/lifecycle.py",
+      "purpose": "维护暂停、精确残留回收与显式恢复入口",
+      "version": "T-B04 controller with T-B06 pause action"
+    },
+    {
+      "path": "infra/platform/backup-recovery.md",
+      "purpose": "对象清单、停写、备份、恢复、验证与回退说明",
+      "version": "T-B06 restricted-demo draft"
+    },
+    {
+      "path": "scripts/test_tb06_recovery.py",
+      "purpose": "归档完整性、维护门禁和空白恢复逻辑测试",
+      "version": "local unit tests"
+    },
+    {
+      "path": "scripts/test_tb06_platform.py",
+      "purpose": "平台适配、失败清理和样例预检测试",
+      "version": "local protocol-double tests"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": ["develop"],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B02",
+      "used_for": ["develop"],
+      "source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+      "record_path": "docs/planning/ai-handoffs/T-B02/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-A06",
+      "used_for": ["integrate", "accept"],
+      "source_commit": "652227c6da3987c4b85c230867f48aaeba91b7ca",
+      "record_path": "docs/planning/ai-handoffs/T-A06/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B08",
+      "used_for": ["integrate", "accept"],
+      "source_commit": "2cda69817766854bab9f104ab03b074feaebe8ce",
+      "record_path": "docs/planning/ai-handoffs/T-B08/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": true,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "unit",
+      "command_or_step": "env TMPDIR=/private/tmp .local/tb06-venv/bin/python -m unittest scripts/test_tb06_recovery.py scripts/test_tb06_platform.py -v (23 tests)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B06/local-tests.json"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "env TMPDIR=/private/tmp python3 -m unittest infra/runner/tests/test_lifecycle.py -v (49 tests)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B06/local-tests.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "py_compile; JSON/backup plan parse; handoff.schema.json validation; git diff --check",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B06/local-tests.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "full blank recovery with login/clone/SHA/tag/ACL/PR/Issue/B08/SC-09/restart and measured RPO/RTO",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "independent non-author review of final source commit and real evidence",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    }
+  ],
+  "reviews": [],
+  "blockers": [
+    {
+      "scope": "accept",
+      "reason": "完整空白恢复后的登录、clone、对象、ACL、B08/SC-09、重启及 RPO/RTO 证据尚未执行和保存",
+      "owner": "B 周子哲 / qwqwq397",
+      "unblock_action": "在获准的空白隔离目标按 backup-recovery.md 执行完整受审演练并保存脱敏证据",
+      "independent_work": "本地实现、单元测试、协议替身测试和维护说明可继续评审"
+    },
+    {
+      "scope": "accept",
+      "reason": "最终源码和真实证据尚无独立非作者评审",
+      "owner": "A/D 指定的非作者评审者",
+      "unblock_action": "对最终 source_commit、实际恢复证据和清理结果记录 approved 或 changes_requested",
+      "independent_work": "可先以 Draft PR 审阅本地实现，不标 Done"
+    }
+  ],
+  "collaboration": [
+    {
+      "paths": ["infra/runner/lifecycle.py", "infra/runner/tests/test_lifecycle.py"],
+      "reason_and_interface_impact": "为 B06 一致备份提供 B04 控制器维护暂停入口；不改变固定作业准入协议",
+      "maintainer": "B 周子哲 / qwqwq397",
+      "implementer": "B task AI assisting qwqwq397",
+      "reviewer": "D 汪梦琪 / JJLR7 for isolation boundary",
+      "authorization_record": "用户 T-B06 指令明确授权队列暂停配套；docs/governance/team.md 记录 B 的 Runner 基础隔离职责"
+    },
+    {
+      "paths": ["docs/acceptance/evidence/T-B06/"],
+      "reason_and_interface_impact": "B 提供可复跑脱敏证据，D 负责后续证据审计",
+      "maintainer": "D 汪梦琪 / JJLR7",
+      "implementer": "B task AI assisting qwqwq397",
+      "reviewer": "A 张宇翔 / herspacefly and a non-author reviewer",
+      "authorization_record": "用户 T-B06 指令明确授权本任务证据路径"
+    },
+    {
+      "paths": ["docs/planning/ai-handoffs/T-B06/"],
+      "reason_and_interface_impact": "记录本任务状态、依赖、检查与验收阻塞，不改变其他任务范围",
+      "maintainer": "A 张宇翔 / herspacefly",
+      "implementer": "B task AI assisting qwqwq397",
+      "reviewer": "A 张宇翔 / herspacefly",
+      "authorization_record": "用户 T-B06 指令和 handoff-template.md 明确要求三份交接记录"
+    }
+  ],
+  "next": [
+    "提交前复跑本地 23+49 项及静态检查，并把 source_commit 更新为实际被检查的任务提交 SHA。",
+    "若创建 PR，在真实验收和独立评审完成前使用 Draft；不要把停止态探索恢复当作 AC-RECOVERY 通过。",
+    "恢复完整验收时，从 backup-recovery.md 的固定无害样例开始，保存 B08/SC-09、重启、RPO/RTO 和精确清理证据。"
+  ]
+}
