@@ -26,15 +26,19 @@ class C04Tests(unittest.TestCase):
     def fixture(self):
         value = packet(head=pypi())
         intel = snapshots(value, {'vulnerability': [advisory()]}); pins = {k: digest(v) for k, v in intel.items()}
-        native = scan(value, intel, pins=pins, engine=SastDouble(), now=NOW, test_mode=True)
+        class TrustedEngineSimulation(SastDouble): test_double = False
+        native = scan(value, intel, pins=pins, engine=TrustedEngineSimulation(), now=NOW, test_mode=True)
         receipt = {'job_id': 'test-only'}
         task = SimpleNamespace(id='test-only-task', binding=dict(value['binding'], policy_digest='sha256:' + 'f' * 64), plan={
             'input_digest': 'b' * 64, 'rules_digest': profile()[1], 'd05_intelligence_pins': pins,
             'd05_binding_digest': digest(value['binding']), 'config_digest': 'c' * 64})
         proof = ProofDouble(task, receipt)
+        proof.d05_result_digest = native['result_digest']
+        task.plan['d05_report_expectation'] = {k:native[k] for k in ('binding_digest','input_digest','profile_digest','intelligence_evaluated_at','snapshots','inventory','dependency_review')}
+        task.plan['d05_report_expectation'].update(files=[],sast_paths=[],advisory_ids=['LJ-TEST-VULN-0001'],dependency_keys=[n['key'] for n in native['inventory']['candidate']['nodes']],supply_findings={k:native['checks'][k]['findings_by_scope'] for k in ('sca','malicious_package')})
         outcome = {'environment_id': 'test-env', 'manifest_sha256': 'c' * 64, 'report': {'version': 'd05-worker-envelope-v1',
             'packet_sha256': 'b' * 64, 'report': native}}
-        kw = dict(value=value, snapshots=intel, pins=pins, engine=SastDouble(), stamp=NOW)
+        kw = dict(value=value, pins=pins, stamp=NOW)
         return task, receipt, outcome, proof, kw
 
     def test_c04_exact_shape_no_fabricated_full_gate(self):
@@ -65,3 +69,12 @@ class C04Tests(unittest.TestCase):
         task.binding = dict(task.binding, repository_id=999)
         with self.assertRaises(Rejected): from_d05(task, receipt, outcome, proof, **kw)
         self.assertEqual(proof.completions, [])
+
+    def test_no_source_parser_on_c04_and_missing_control_seal_refused(self):
+        from unittest.mock import patch
+        task, receipt, outcome, proof, kw = self.fixture()
+        with patch('luojia_scanner.supply.dependencies.inventory', side_effect=AssertionError('input parser on C04')):
+            self.assertEqual(from_d05(task, receipt, outcome, proof, **kw)['verdict'], 'block')
+        del proof.d05_result_digest
+        with self.assertRaisesRegex(Rejected, 'CONTROL_PLANE_PROOF_REQUIRED'):
+            from_d05(task, receipt, outcome, proof, **kw)

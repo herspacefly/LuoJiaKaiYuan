@@ -75,7 +75,8 @@ def exercise(app, reader, outsider, api, tokens, repo, old_head, folder, certs, 
         'tool_digest': sha((ROOT / 'services/scanner/requirements-supply-musl.lock').read_bytes()),
         'rules_digest': profile()[1], 'workflow_digest': sha((D05 / 'services/scanner/demo/worker.py').read_bytes()),
         'full_intelligence_verified': False, 'd05_intelligence_pins': fixed['pins'],
-        'd05_binding_digest': digest(native_binding)}
+        'd05_binding_digest': digest(native_binding),
+        'd05_report_expectation': json.loads((context/'manifest.json').read_text())['cases'][case]['report_expectation']}
     registry['instance_id'] = native_binding['instance_id']
     registry['repositories'][str(repo['id'])] = {'branch': 'd05-candidate', 'approved_commits': [head]}
     registry['profiles']['platform-default'] = plan
@@ -106,6 +107,10 @@ def exercise(app, reader, outsider, api, tokens, repo, old_head, folder, certs, 
         with app.app_context():
             proof = RuntimeProof(ledger, task_id, lease)
         class Observed(ctl.Controller):
+            def _validate_envelope(self, raw, case_id):
+                envelope = super()._validate_envelope(raw, case_id)
+                proof.d05_result_digest = envelope['report']['result_digest']
+                return envelope
             def _ready_scan(self, record, case_id):
                 inspected = super()._ready_scan(record, case_id)
                 with app.app_context(): proof.bind(self, record, inspected)
@@ -120,22 +125,9 @@ def exercise(app, reader, outsider, api, tokens, repo, old_head, folder, certs, 
         outcome = controller.scan_case(case); result['jobs'].append(outcome)
         check('d05-actual-scan-execution', outcome['execution']['status'] == 'succeeded' and outcome['report'] is not None)
         check('d05-actual-daemon-cleanup', outcome['cleanup']['status'] == 'clean' and outcome['cleanup']['residue'] is False)
-        recorded = outcome['report']['sast_proof']
-        class RecordedProof:
-            test_double = False
-            def run(self, selected, *, timeout):
-                if len(recorded) != 1 or recorded[0]['covered'] != sorted(selected): raise RuntimeError('D05_PROOF_GAP')
-                rows = []
-                for row in recorded[0]['findings']:
-                    target = [n for n, f in selected.items() if f.path_digest == row['path_digest'] and f.oid == row['object_oid']]
-                    if len(target) != 1: raise RuntimeError('D05_PROOF_GAP')
-                    rows.append({'check_id': row['rule_id'], 'path': target[0], 'start': {'line': row['start_line']}, 'end': {'line': row['end_line']}})
-                return {'version': profile()[0]['semgrep_version'], 'errors': [], 'paths': {'scanned': sorted(selected)}, 'results': rows}, 0
         with app.app_context():
             task = db.session.get(Task, task_id)
-            report = from_d05(task, proof.receipt, outcome, proof, value=fixed['value'], snapshots=fixed['snapshots'],
-                pins=fixed['pins'], engine=RecordedProof(), stamp=datetime.now(timezone.utc), test_mode=True,
-                intelligence_now=datetime.fromisoformat(fixed['test_clock']))
+            report = from_d05(task, proof.receipt, outcome, proof, value=fixed['value'], pins=fixed['pins'], stamp=datetime.now(timezone.utc))
         forged = deepcopy(report); forged['runtime']['job_id'] = 'forged-job'
         check('d05-cross-job-result-denied', post('/' + task_id + '/results', {'lease': lease, 'report': forged}).status_code == 409)
         old = dict(lease, fence=lease['fence'] + 1)
@@ -166,16 +158,6 @@ def main():
     if not args.allow_disposable_write or os.geteuid() != 0: parser.error('trusted disposable controller required')
     D05 = args.d05_root.resolve()
     if D05.parent != Path('/opt/luojia') or not re.fullmatch('d05-[0-9a-f]{7,40}', D05.name): parser.error('fixed D05 root required')
-    context = D05 / 'services/scanner/demo/.local/context'
-    activation = json.loads((D05 / 'services/scanner/demo/.local/activation.json').read_text())
-    raw_manifest = (context / 'manifest.json').read_bytes()
-    if hashlib.sha256(raw_manifest).hexdigest() != activation['manifest_sha256']: parser.error('D05 manifest drift')
-    manifest = json.loads(raw_manifest)
-    for prefix in ('cvss-', 'packaging-', 'semantic_version-'):
-        wheels = list((context / 'wheels').glob(prefix + '*.whl'))
-        if len(wheels) != 1: parser.error('controller dependency unavailable')
-        if hashlib.sha256(wheels[0].read_bytes()).hexdigest() != manifest['files']['wheels/' + wheels[0].name]: parser.error('controller dependency drift')
-        sys.path.insert(0, str(wheels[0]))
     sys.path[:0] = [str(ROOT / 'services/scanner'), str(ROOT / 'services/integration/c04'), str(ROOT / 'services/integration/c03'), str(ROOT / 'services/integration')]
     real = load('d05_existing_c04_fixture', ROOT / 'services/integration/c04/verify_real.py')
     real.exercise = exercise

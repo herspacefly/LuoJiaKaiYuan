@@ -175,36 +175,19 @@ class Controller(base.Controller):
 
     def _validate_envelope(self,raw,case):
         from datetime import datetime, timezone, timedelta
-        from luojia_scanner.supply.report import validate
-        from luojia_scanner.supply.input import packet
-        from luojia_scanner.supply.sast import targets
+        from luojia_scanner.supply.report import validate_native
         if len(raw.encode())>MAX_REPORT:raise Refused('report capacity exceeded')
         envelope=load_wire(raw.encode())
-        if (set(envelope)!={'version','case_id','packet_sha256','report','sast_proof','isolation','hook_marker_absent','intelligence_class','profile_approved'} or
+        if (set(envelope)!={'version','case_id','packet_sha256','report','isolation','hook_marker_absent','intelligence_class','profile_approved'} or
             envelope['version']!='d05-worker-envelope-v1' or envelope['case_id']!=case or
             envelope['packet_sha256']!=self.manifest['files']['packets/'+case+'.json'] or
             envelope['hook_marker_absent'] is not True or envelope['profile_approved'] is not False or
             envelope['intelligence_class']!='SYNTHETIC_TEST_DOUBLE'):
             raise Refused('report input binding drift')
-        fixed=load_wire(secure_file(self.context/'packets'/(case+'.json')))
-        proof=envelope['sast_proof']
-        class Proof:
-            test_double=False
-            def run(self, selected, *, timeout):
-                if len(proof)!=1 or proof[0]['covered']!=sorted(selected):raise Refused('SAST coverage proof absent')
-                rows=[]
-                for row in proof[0]['findings']:
-                    matches=[n for n,f in selected.items() if f.path_digest==row['path_digest'] and f.oid==row['object_oid']]
-                    if len(matches)!=1:raise Refused('unbound SAST finding')
-                    rows.append({'check_id':row['rule_id'],'path':matches[0],
-                                 'start':{'line':row['start_line']},'end':{'line':row['end_line']}})
-                return {'version':profile()[0]['semgrep_version'],'errors':[],
-                        'paths':{'scanned':sorted(selected)},'results':rows},0
         report=envelope['report']
         try:
-            verdict=validate(report,value=fixed['value'],snapshots=fixed['snapshots'],pins=fixed['pins'],
-                engine=Proof(),producer_verified=True,cleanup_verified=True,
-                now=datetime.now(timezone.utc),test_mode=True,intelligence_now=datetime.fromisoformat(fixed['test_clock']))
+            verdict=validate_native(report, expected=self.manifest['cases'][case]['report_expectation'],
+                producer_verified=True, metadata_only=True, now=datetime.now(timezone.utc))
         except ValueError:raise Refused('D05 native result invalid') from None
         if report['profile_digest']!=self.manifest['profile_digest'] or report['profile_approved'] is not False or report['verdict']=='pass':
             raise Refused('unapproved profile cannot grant pass')
@@ -217,6 +200,10 @@ class Controller(base.Controller):
         elif expected['positive']:
             if native['verdict']!='block' or not native['findings']:raise Refused('risk expectation mismatch')
         elif native['findings'] or native['status']!='succeeded':raise Refused('negative expectation mismatch')
+        if expected['category']=='sast' and expected['positive']:
+            expected_paths=set(expected['report_expectation']['sast_paths'])
+            if {f['path_digest'] for f in native['findings'] if f['rule_id']==expected['rule_id']}!=expected_paths:
+                raise Refused('positive rule did not cover every declared language suffix')
         observed=envelope['isolation']
         if (set(observed)!={'uid','gid','input_readonly','root_readonly','fresh_workspace','marker_written','network_denied',
                             'forbidden_paths_inaccessible','credential_env_absent'} or observed['uid']!=65532 or observed['gid']!=65532 or

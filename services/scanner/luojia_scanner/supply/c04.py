@@ -5,12 +5,11 @@ The C04 content stays partial/unknown unless a finding blocks it; D08 is separat
 """
 from datetime import datetime, timezone
 from .common import digest, require
-from .report import validate
+from .report import validate_native
 
 
-def from_d05(task, receipt, outcome, proof, *, value, snapshots, pins, engine,
-             stamp, sources_verified=False, profile_approved=False,
-             test_mode=False, intelligence_now=None):
+def from_d05(task, receipt, outcome, proof, *, value, pins,
+             stamp):
     cleanup = proof.verify(task, receipt)
     require(outcome.get('environment_id') == proof.observed['environment_id'], 'BINDING_MISMATCH')
     envelope = outcome.get('report')
@@ -26,12 +25,11 @@ def from_d05(task, receipt, outcome, proof, *, value, snapshots, pins, engine,
                 ('instance_id', 'repository_id', 'pr_number', 'head_sha', 'base_sha', 'candidate_tree_oid')), 'BINDING_MISMATCH')
     require(outcome.get('manifest_sha256') == task.plan['config_digest'], 'BINDING_MISMATCH')
     require(pins == task.plan.get('d05_intelligence_pins'), 'BINDING_MISMATCH')
-    verdict = validate(native, value=value, snapshots=snapshots, pins=pins, engine=engine,
-                       sources_verified=sources_verified, profile_approved=profile_approved,
+    require(getattr(proof, 'd05_result_digest', None)==native.get('result_digest'), 'CONTROL_PLANE_PROOF_REQUIRED')
+    verdict = validate_native(native, expected=task.plan['d05_report_expectation'],
                        producer_verified=True,
                        cleanup_verified=cleanup.get('status') == 'clean' and cleanup.get('residue') is False,
-                       now=datetime.fromtimestamp(stamp, timezone.utc) if type(stamp) in (int, float) else stamp,
-                       test_mode=test_mode, intelligence_now=intelligence_now)
+                       now=datetime.fromtimestamp(stamp, timezone.utc) if type(stamp) in (int, float) else stamp)
     findings = []
     for kind in ('sast', 'sca', 'malicious_package'):
         for row in native['checks'][kind]['findings']:

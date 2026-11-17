@@ -22,6 +22,7 @@ test_unsupported_modes_paths_encodings_archives_fail_closed (test_adapter.Adapte
 test_wrong_object_hash_and_type (test_adapter.AdapterTests.test_wrong_object_hash_and_type) ... ok
 test_c04_exact_shape_no_fabricated_full_gate (test_d05_c04.C04Tests.test_c04_exact_shape_no_fabricated_full_gate) ... ok
 test_cleanup_unknown_refused_and_no_claimed_binding_from_job (test_d05_c04.C04Tests.test_cleanup_unknown_refused_and_no_claimed_binding_from_job) ... ok
+test_no_source_parser_on_c04_and_missing_control_seal_refused (test_d05_c04.C04Tests.test_no_source_parser_on_c04_and_missing_control_seal_refused) ... ok
 test_wrong_environment_packet_profile_snapshot_refused_before_completion (test_d05_c04.C04Tests.test_wrong_environment_packet_profile_snapshot_refused_before_completion) ... ok
 test_bad_git_unordered_events_rejected (test_d05_collector.CollectorTests.test_bad_git_unordered_events_rejected) ... ok
 test_exact_versions_not_fuzzy_or_other_ecosystem (test_d05_collector.CollectorTests.test_exact_versions_not_fuzzy_or_other_ecosystem) ... ok
@@ -31,6 +32,7 @@ test_projection_not_malware_substitute_and_no_missing_package (test_d05_collecto
 test_range_boundaries_fixed_last_affected_limit_and_open (test_d05_collector.CollectorTests.test_range_boundaries_fixed_last_affected_limit_and_open) ... ok
 test_actual_wall_clock_not_replaced_by_synthetic_clock (test_d05_controller.ControllerTests.test_actual_wall_clock_not_replaced_by_synthetic_clock) ... ok
 test_bound_proof_simulation_accepted_as_block_only (test_d05_controller.ControllerTests.test_bound_proof_simulation_accepted_as_block_only) ... ok
+test_controller_never_reparses_input_or_runs_scanner (test_d05_controller.ControllerTests.test_controller_never_reparses_input_or_runs_scanner) ... ok
 test_create_fixed_isolation_and_lifecycle_owner (test_d05_controller.ControllerTests.test_create_fixed_isolation_and_lifecycle_owner) ... ok
 test_no_admission_for_arbitrary_case_or_path (test_d05_controller.ControllerTests.test_no_admission_for_arbitrary_case_or_path) ... ok
 test_tampered_rehashed_semantics_and_missing_proof_refused (test_d05_controller.ControllerTests.test_tampered_rehashed_semantics_and_missing_proof_refused) ... ok
@@ -108,6 +110,6 @@ test_missing_failed_partial_stale_wrong_profile_binding_or_coverage (test_report
 test_tamper_and_timezone_unknown_rejected (test_report.ReportTests.test_tamper_and_timezone_unknown_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 108 tests in 4.578s
+Ran 110 tests in 4.565s
 
 OK

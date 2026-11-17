@@ -21,8 +21,8 @@ sys.path.insert(0, str(ROOT / 'services/scanner'))
 from luojia_scanner.objects import oid_for
 from luojia_scanner.supply.common import digest, sha
 from luojia_scanner.supply.input import tree
-from luojia_scanner.supply.dependencies import inventory, PYPI, NPM, Dependency
-from luojia_scanner.supply.intelligence import ORIGINS
+from luojia_scanner.supply.dependencies import Inventory, PYPI, NPM, Dependency
+from luojia_scanner.supply.intelligence import ORIGINS, snapshot, match
 from luojia_scanner.supply.sast import profile
 
 FIXED_CLOCK = '2026-11-08T00:00:00+00:00'
@@ -83,6 +83,55 @@ def fixed_packets():
                 'tree_oid': case['tree_oid'], 'rule_id': case.get('rule_id'), 'error_code': error,
                 'positive': case.get('polarity') == 'positive' or case['id'] in ('sca-npm-v2-transitive', 'sca-normalized-name'),
                 'category': case['category'], 'input_digest': digest(value), 'operation': 'scan', 'mode': 'initial'}
+    for key, fixed in values.items():
+        value=fixed['value']; deps=[]
+        if key in ('lj-sca-vuln-positive','sca-normalized-name'):
+            deps=[Dependency('PyPI','luojia-fixture','1.0.0',PYPI)]
+        elif key=='lj-sca-vuln-negative':deps=[Dependency('PyPI','luojia-fixture','1.0.1',PYPI)]
+        elif key=='lj-sca-malware-positive':deps=[Dependency('npm','luojia-fixture','1.0.0',NPM)]
+        elif key=='sca-npm-fixed':deps=[Dependency('npm','luojia-fixture','1.0.1',NPM)]
+        elif key=='sca-npm-v2-transitive':deps=[Dependency('npm','luojia-fixture','1.0.0',NPM),Dependency('npm','luojia-wrapper','1.0.0',NPM)]
+        nodes=[d.as_dict()|{'key':d.key} for d in sorted(deps)]
+        files=[{'path_digest':sha(f['path'].encode()),'oid':f['oid'],
+                'lines':max(1,len(base64.b64decode(f['data']).splitlines()))} for f in value['candidate']['files']]
+        expected[key]['report_expectation']={
+            'binding_digest':digest(value['binding']),'input_digest':digest(value),'profile_digest':profile()[1],
+            'intelligence_evaluated_at':FIXED_CLOCK,'files':files,
+            'sast_paths':sorted(sha(f['path'].encode()) for f in value['candidate']['files'] if Path(f['path']).suffix in ('.py','.js','.jsx','.ts','.tsx')),
+            'snapshots':{k:{'kind':k,'digest':fixed['pins'][k],'source_checked_at':v['source_checked_at'],
+                           'expires_at':v['expires_at'],'status':'test_double'} for k,v in fixed['snapshots'].items()},
+            'advisory_ids':['LJ-TEST-VULN-0001','LJ-TEST-MAL-0001'],
+            'dependency_keys':[d.key for d in deps],
+            'dependencies':{'base':[],'head':nodes,'candidate':nodes}}
+    for key, fixed in values.items():
+        e=expected[key]['report_expectation']; value=fixed['value']
+        nodes=e['dependencies']['candidate']; dep_objs=[Dependency(d['ecosystem'],d['name'],d['version'],d['source']) for d in nodes]
+        e['supply_findings']={}
+        for kind, check in [('vulnerability','sca'),('malicious_package','malicious_package')]:
+            snap=snapshot(fixed['snapshots'][kind],kind,trusted_pin=fixed['pins'][kind],test_mode=True,
+                          now=datetime.fromisoformat(FIXED_CLOCK))
+            findings=match(Inventory(tuple(dep_objs),(),(),()),snap)
+            e['supply_findings'][check]={'base':[],'head':findings,'candidate':findings}
+        manifests=[]; locations=[]; edges=[]
+        for file in value['candidate']['files']:
+            if file['path'] not in ('requirements.txt','package-lock.json'):continue
+            py=file['path']=='requirements.txt'; prefix=file['path']+':'
+            manifests.append({'path_digest':sha(file['path'].encode()),'oid':file['oid'],
+                'sha256':sha(base64.b64decode(file['data'])),
+                'graph':'flat_inventory_direct_edges_only' if py else 'resolved_locations'})
+            for d in nodes:
+                location=d['name'] if py else 'node_modules/'+d['name']
+                locations.append([prefix+location,d['key']])
+            if py:
+                if nodes:edges.append([prefix+'$root',prefix+'luojia-fixture','direct'])
+            elif key=='sca-npm-v2-transitive':
+                edges += [[prefix+'$root',prefix+'node_modules/luojia-wrapper','dependencies'],
+                          [prefix+'node_modules/luojia-wrapper',prefix+'node_modules/luojia-fixture','dependencies']]
+            elif nodes:edges.append([prefix+'$root',prefix+'node_modules/luojia-fixture','dependencies'])
+        empty_inv={'nodes':[],'locations':[],'edges':[],'manifests':[]}
+        candidate_inv={'nodes':nodes,'locations':sorted(locations),'edges':sorted(edges),'manifests':manifests}
+        e['inventory']={'base':empty_inv,'head':candidate_inv,'candidate':candidate_inv}
+        e['dependency_review']={scope:{'added':sorted(e['dependency_keys']),'removed':[],'retained':[]} for scope in ('head','candidate')}
     return values, expected
 
 

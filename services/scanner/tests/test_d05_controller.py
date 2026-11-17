@@ -93,3 +93,9 @@ class ControllerTests(unittest.TestCase):
         self.assertIn('268435456', argv)
         self.assertNotIn('--privileged', argv)
         self.assertNotIn('--volume', argv)
+
+    def test_controller_never_reparses_input_or_runs_scanner(self):
+        value = self.envelope()
+        with patch('luojia_scanner.supply.dependencies.inventory', side_effect=AssertionError('input parser on control plane')), \
+             patch('luojia_scanner.supply.sast.scan', side_effect=AssertionError('scanner on control plane')):
+            self.assertEqual(self.controller()._validate_envelope(json.dumps(value), 'lj-py-sql-positive')['report']['verdict'], 'block')
