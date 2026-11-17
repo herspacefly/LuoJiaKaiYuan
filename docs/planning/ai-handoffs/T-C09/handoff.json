@@ -178,5 +178,14 @@
   ],
   "previous_tested_source_commit": "85d1ddd44170c37b1efa6b292e8b3927adc8a8d5",
   "integration_evidence": "docs/acceptance/evidence/T-C09/review-real-integration.json",
-  "acceptance_scope": "Single-server fixed harmless disposable private personal repositories; current owner-authorized code review and merge only; no independent human domain sign-off or production activation."
+  "acceptance_scope": "Single-server fixed harmless disposable private personal repositories; current owner-authorized code review and merge only; no independent human domain sign-off or production activation.",
+  "delivery_state": {
+    "pr": "merged",
+    "merge_commit": "ee16177e03337136c7cadd30e21cd69ee2697992",
+    "historical_task_branch": "codex/T-C09-PYbCu-moderation",
+    "task_branch_and_review_worktree": "removed",
+    "deployed_to_existing_platform": false,
+    "knowledge_closeout": "2026-11-17; source/evidence/merge/cleanup checked; Workbench transport incident resolved without incomplete fixes",
+    "independent_human_review": "NOT_RUN"
+  }
 }
