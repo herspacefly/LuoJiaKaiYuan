@@ -99,3 +99,12 @@ class ControllerTests(unittest.TestCase):
         with patch('luojia_scanner.supply.dependencies.inventory', side_effect=AssertionError('input parser on control plane')), \
              patch('luojia_scanner.supply.sast.scan', side_effect=AssertionError('scanner on control plane')):
             self.assertEqual(self.controller()._validate_envelope(json.dumps(value), 'lj-py-sql-positive')['report']['verdict'], 'block')
+
+    def test_all_fixed_case_reports_match_the_frozen_metadata(self):
+        for case, expected in self.manifest['cases'].items():
+            rules = [expected['rule_id']] if expected['category'] == 'sast' and expected['positive'] else []
+            value = self.worker.execute(case, root=self.context, inputs=self.context / 'packets',
+                                        engine=TrustedProofSimulation(rules), observe=False)
+            value['isolation'] = self.envelope()['isolation']
+            with self.subTest(case=case):
+                self.assertEqual(self.controller()._validate_envelope(json.dumps(value), case), value)

@@ -55,7 +55,9 @@ def scan(value, snapshots, *, pins, engine, sources_verified=False, profile_appr
             inv[scope] = inventory(trees[scope], value[scope]['declarations'])
         except Rejected as err:
             inventory_errors[scope] = str(err)
-    result['inventory'] = {scope: i.as_dict() for scope, i in inv.items()}
+    # Never publish a base-only inventory as candidate coverage. Candidate
+    # failure retains the bounded failure shape consumed by the fixed adapter.
+    result['inventory'] = {scope: i.as_dict() for scope, i in inv.items()} if 'candidate' in inv else {}
     if len(inv) == 3:
         result['dependency_review'] = delta(inv['base'], inv['head'], inv['candidate'])
     if 'candidate' not in inv:
