@@ -1,0 +1,9 @@
+{
+  "task_id": "T-C09",
+  "source_commit": "85d1ddd44170c37b1efa6b292e8b3927adc8a8d5",
+  "status": "NOT_RUN",
+  "decision": "pending",
+  "reviewer": null,
+  "record": null,
+  "reason": "作者 AI 不冒签最终独立评审；真实联调中的 A/D 账号仅为合成角色测试。"
+}

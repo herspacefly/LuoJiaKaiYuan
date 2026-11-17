@@ -1,6 +1,6 @@
-# T-C09 阻塞与未完成
+# T-C09 阻塞
 
-- develop：无；A05/A10/C01 已在公共基线，可继续本任务实现。
-- integrate：一次性 Gitea 原生转移/撤权/恢复实验通过且已清理；完整 PostgreSQL/OAuth 与多入口测试正在执行，不将其先记 PASS。
-- accept：尚未取得针对 C09 最终源码 SHA 的非作者独立评审；A10 W1 文档接受记录不等于本任务运行策略评审。
-- remote：尚未推送；核对完整差异、检查及源 SHA 后正常推唯一 C09 分支并创建本任务 PR，不自批自合。
+- develop：无。
+- integrate：无；一次性真实平台闭环及精确源码复验已通过，记录见 `docs/acceptance/evidence/T-C09/real-integration.json`。
+- accept：尚未取得针对源码 `85d1ddd44170c37b1efa6b292e8b3927adc8a8d5` 的非作者独立评审。评审者核对本任务 PR、运行策略和实测证据并记录意见后，才能推进本轮 Done；A10 文档接受和合成 A/D 测试不替代该评审。
+- remote：待本次正常推送、创建唯一任务 PR 后更新；不更改远端保护/权限、不自批自合。

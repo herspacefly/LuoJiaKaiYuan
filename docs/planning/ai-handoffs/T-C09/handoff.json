@@ -3,44 +3,178 @@
   "stage": "W4",
   "branch": "codex/T-C09-PYbCu-moderation",
   "base_commit": "43888881b1428ec114acfd30f5dc956298236fd9",
-  "source_commit": null,
+  "source_commit": "85d1ddd44170c37b1efa6b292e8b3927adc8a8d5",
   "pr_url": null,
   "pr_mode": "none",
   "status": "in_progress",
   "artifacts": [
     {
-      "path": "services/integration/c09/",
-      "purpose": "C03/C04-composed moderation service, native ACL adapter and tests",
+      "path": "services/integration/c09/README.md",
+      "purpose": "Installation, limited demo scope, migration/recovery and operation",
+      "version": "c09-moderation-v1"
+    },
+    {
+      "path": "services/integration/c09/c09/service.py",
+      "purpose": "Reports, decisions, shared object locks, ACL snapshots, restore and audit",
+      "version": "c09-moderation-v1"
+    },
+    {
+      "path": "services/integration/c09/c09/backend.py",
+      "purpose": "Trusted Gitea native custody/ACL adapter",
+      "version": "c09-moderation-v1"
+    },
+    {
+      "path": "services/integration/c09/gateway.Caddyfile.example",
+      "purpose": "Exact-target redirect suppression and closed-entry configuration",
+      "version": "c09-moderation-v1"
+    },
+    {
+      "path": "docs/contracts/c09-moderation-v1.md",
+      "purpose": "A/B/D interface and refusal expectations",
+      "version": "c09-moderation-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C09/README.md",
+      "purpose": "Source-bound command/evidence index and actual states",
       "version": "c09-moderation-v1"
     }
   ],
-  "dependencies": [],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "19209673d1e0f3c554798d851fad700737ed652b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-A10",
+      "used_for": [
+        "develop",
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "d8524b8fd7193336846e12dcdce3d7c0602e75c7",
+      "record_path": "docs/planning/ai-handoffs/T-A10/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C03",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "99be61d609424a912bdae9eeb6ac321f95344c2b",
+      "record_path": "docs/planning/ai-handoffs/T-C03/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C04",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "a5eeb51aab93a76afb83024c03fc7d646f4ee542",
+      "record_path": "docs/planning/ai-handoffs/T-C04/handoff.json",
+      "satisfied": true
+    }
+  ],
   "readiness": {
-    "implementation_ready": false,
-    "integration_ready": false,
+    "implementation_ready": true,
+    "integration_ready": true,
     "acceptance_ready": false
   },
-  "checks": [],
+  "checks": [
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c09/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C09/unit.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c03/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C09/c03-regression.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c04/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C09/c04-regression.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python services/integration/c09/tests/run_c04_composition.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C09/c04-composition-regression.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Workbench: cd /tmp/luojia-c09-final-85d1ddd; PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-4388888/.venv/bin/python services/integration/c09/verify_real.py --allow-disposable-write --report /tmp/luojia-c09-real-r4.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C09/real-integration.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "Author inspection: git diff, auth/ACL/CSRF/roles, trusted cleanup boundary, state/receipt binding, failures, source SHA and configuration hashes",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C09/author-self-check.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "services/integration/.local/c03-venv/bin/python services/integration/c09/check_delivery.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C09/delivery-check.txt"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "Non-author independent review of source 85d1ddd44170c37b1efa6b292e8b3927adc8a8d5",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-C09/independent-review.json"
+    }
+  ],
   "reviews": [
     {
-      "reviewer": null,
+      "reviewer": "待指定的非作者评审者",
       "role": "independent",
-      "source_commit": null,
+      "source_commit": "85d1ddd44170c37b1efa6b292e8b3927adc8a8d5",
       "record": null,
-      "status": "pending"
+      "decision": "pending"
     }
   ],
   "blockers": [
     {
-      "layer": "accept",
-      "object": "C09 independent review",
-      "reason": "No non-author review of final source SHA yet",
-      "owner": "independent reviewer",
-      "resolution": "Review final PR and record an actual decision"
+      "scope": "accept",
+      "reason": "尚无针对本任务源码 SHA 的非作者独立评审；A10 文档接受不替代 C09 运行策略/实现评审。",
+      "owner": "非作者独立评审者",
+      "unblock_action": "评审当前 C09 PR、运行策略和 130 项真实检查证据，并记录真实意见；作者不自批自合。",
+      "independent_work": "作者实现、真实集成、作者自查已通过；保留全部证据和可复现命令。"
     }
   ],
   "collaboration": [],
   "next": [
-    "Finish actual native-entry exercise and author checks; update source-bound evidence and original C09 PR."
+    "A：按 README 的举报/工作人员/申诉界面演示固定临时库；确认自然人角色配置。",
+    "B：消费 C09 网关模板与实例/配置摘要；既有 B08 未被修改，部署需独立核对实际全部入口。",
+    "D：复现私库/他人工单/CSRF/伪角色拒绝，复核原生别名与恢复 ACL 交集；完成针对上述 SHA 的独立评审。"
   ]
 }
