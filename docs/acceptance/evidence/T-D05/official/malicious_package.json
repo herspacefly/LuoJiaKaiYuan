@@ -1,0 +1,52 @@
+{
+  "coverage": [
+    {
+      "ecosystem": "PyPI",
+      "name": "packaging",
+      "source": "https://pypi.org",
+      "version": "25.0"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "flatmap-stream",
+      "source": "https://registry.npmjs.org",
+      "version": "0.1.1"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "minimist",
+      "source": "https://registry.npmjs.org",
+      "version": "0.0.8"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "minimist",
+      "source": "https://registry.npmjs.org",
+      "version": "1.2.8"
+    }
+  ],
+  "data_class": "OFFICIAL_EXACT_PROJECTION",
+  "expires_at": "2026-11-19T02:44:42.867276+00:00",
+  "fetched_at": "2026-11-17T02:44:42.867276+00:00",
+  "kind": "malicious_package",
+  "origin": "https://github.com/ossf/malicious-packages",
+  "records": [
+    {
+      "classification": "malicious",
+      "ecosystem": "npm",
+      "id": "MAL-2025-20690",
+      "name": "flatmap-stream",
+      "raw_digest": "78ae4427136563e9bd60833c7d1add0412186f7a08543ba3317457b25564cabd",
+      "severity": [],
+      "source": "https://registry.npmjs.org",
+      "versions": [
+        "0.1.1"
+      ],
+      "withdrawn": false
+    }
+  ],
+  "revision": "787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+  "source_checked_at": "2026-11-17T02:44:42.867276+00:00",
+  "source_modified_at": "2025-08-14T18:52:04+00:00",
+  "version": "d05-intelligence-v1"
+}

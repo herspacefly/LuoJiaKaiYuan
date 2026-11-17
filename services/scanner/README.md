@@ -4,6 +4,10 @@
 
 D01 W1来源、不可变源码 SHA/许可文件摘要见 [sources.json](../../docs/acceptance/evidence/T-D01/sources.json)，版本化输入见 [设计示例](../../docs/acceptance/evidence/T-D01/design.example.json) / [Schema](../../docs/acceptance/evidence/T-D01/design.schema.json)。只核验元数据和文档，没有核验二进制/镜像摘要、兼容性或性能。后续采用前需重新检查安全公告、二进制签名/摘要、上游依赖许可和目标平台兼容，不能从“最新版本”推导安全。
 
+## T-D05 候选实现
+
+SAST、依赖解析/增量、双情报及C04候选适配见 [SUPPLY.md](SUPPLY.md)。当前受控profile尚待领域/独立评审；真实状态与未完成项见 [T-D05交接](../../docs/planning/ai-handoffs/T-D05/handoff.json)，不沿用D08或W1结果作为D05通过。
+
 ## T-D08 当前可用实现（2026-11-14）
 
 版本 `d08-secret-v1`。`luojia_scanner/objects.py` 验证只读对象快照并遍历可达历史，`engine.py` 提供固定 Gitleaks 进程适配，`service.py` 输出脱敏的单能力报告。没有公网端点、Git/hook 安装、平台写权限或调度器；B/C 配置方案见 [具体文件与接口](../../docs/acceptance/evidence/T-D08/bc-configuration-proposal.md)，真实状态见 [D08 交接](../../docs/planning/ai-handoffs/T-D08/handoff.json)。后文 D01 中的“本轮”指原 W1 设计，不能沿用其 NOT_RUN 覆盖新的实测，也不能把新替身测试当作真实扫描。
@@ -41,7 +45,7 @@ python3 services/scanner/check.py
 | SCA | OSV-Scanner `v2.7.0` / `bfe2f84abd2f09fe0b83ba7f6dad40d296762f40` | Apache-2.0；[发行](https://github.com/google/osv-scanner/releases/tag/v2.7.0)、[支持](https://google.github.io/osv-scanner/supported-languages-and-lockfiles/) | 只解析明确清单和精确版本，对本地可信漏洞快照匹配；不是恶意代码检测 |
 | 已知恶意包情报 | OpenSSF malicious-packages 源码/数据元信息 `e39cb5053ace9f276ccacd176f12cd7e3d1330e3`（2026-11-06 UTC） | 仓库 Apache-2.0；[固定快照](https://github.com/ossf/malicious-packages/tree/e39cb5053ace9f276ccacd176f12cd7e3d1330e3) | npm/PyPI 精确来源、包、版本；报告库不是完整恶意软件识别器，可能含研究/边界记录，需要分类复核 |
 
-Semgrep 维护的公共规则受 **Semgrep Rules License v1.0** 限制，不能由 CE 引擎的开源许可推出托管扫描服务可直接分发/使用全部规则。本设计选择**项目原创规则设计**，不拉取 `auto`、`p/default`、Pro 或公共规则包；后续发布这些原创规则前由 A 确认项目分发许可，保留作者与来源。它们没有在本轮转写为生产规则。若希望使用公共规则，由 A 先确认本项目用途及相应授权，再另行评审；本轮没有进行法律结论签署或联系供应商。
+Semgrep 维护的公共规则受 **Semgrep Rules License v1.0** 限制，不能由 CE 引擎的开源许可推出托管扫描服务可直接分发/使用全部规则。本设计选择**项目原创规则设计**，不拉取 `auto`、`p/default`、Pro 或公共规则包；D01当时尚未发布实际规则。T-D05现已实现七条原创规则，负责人在PR #30明确选择MIT；许可通知和锁定摘要见 `luojia_scanner/supply/profiles/`，仅适用于该规则与profile，不覆盖上游或整个仓库。当前只用于本轮固定无害演示。若希望使用公共规则，由 A 先确认本项目用途及相应授权，再另行评审；本轮没有进行法律结论签署或联系供应商。
 
 Gitleaks 保留 MIT 通知；固定上游配置后由平台导出受审子集，记录生成配置的 SHA-256，不直接继承上游全局 allowlist（例如示例密钥排除），不能让它削弱平台测试或策略。OSV 程序 Apache-2.0 **不等于全部漏洞数据采用同一许可**：[数据来源表](https://google.github.io/osv.dev/data/)列出不同来源及许可，镜像时保留来源/署名/撤回记录；OpenSSF 数据和程序也分开记账。不运行 OpenSSF 的分析脚本，不下载其中提及的包或载荷。
 

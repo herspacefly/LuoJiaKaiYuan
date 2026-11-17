@@ -1,0 +1,6 @@
+[
+  {"ecosystem": "npm", "name": "minimist", "version": "0.0.8", "source": "https://registry.npmjs.org"},
+  {"ecosystem": "npm", "name": "minimist", "version": "1.2.8", "source": "https://registry.npmjs.org"},
+  {"ecosystem": "npm", "name": "flatmap-stream", "version": "0.1.1", "source": "https://registry.npmjs.org"},
+  {"ecosystem": "PyPI", "name": "packaging", "version": "25.0", "source": "https://pypi.org"}
+]
