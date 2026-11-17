@@ -13,12 +13,23 @@ def load(name,path):
     spec=importlib.util.spec_from_file_location(name,path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--mode',choices=['b05-d08','d05'],required=True);parser.add_argument('--report',type=Path,required=True);parser.add_argument('--allow-disposable-write',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--mode',choices=['b05-d08','d05'],required=True);parser.add_argument('--report',type=Path,required=True);parser.add_argument('--allow-disposable-write',action='store_true');parser.add_argument('--owned-b05-export',action='store_true');args=parser.parse_args()
     if not args.allow_disposable_write or os.getuid()!=0 or ROOT.parent!=Path('/tmp') or not ROOT.name.startswith('luojia-c04-workers-c08-'):parser.error('Owned disposable root checkout required')
     if args.report.exists():parser.error('New report required')
     recorder=Recorder(args.report.with_suffix('.observations.json'));summary={'task_id':'T-C08','kind':'real-upstream-not-full-gate','mode':args.mode,'result':'FAIL','records':recorder.records,'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()}
     if args.mode=='b05-d08':
         sys.path.insert(0,str(ROOT/'infra/runner'));module=load('c08_existing_native_workers',ROOT/'services/integration/c04/verify_workers.py');module.create_app=recorder.app;module.RuntimeProof=recorder.proof
+        if args.owned_b05_export:
+            # Execute the exact clean Git export, never patch the long-term B05.
+            # The bridge subprocess uses only its fixed authenticated loopback RPC.
+            binary=Path('/opt/luojia/b05-demo/.local/gitea-runner-6.0.0')
+            raw=binary.read_bytes()
+            if hashlib.sha256(raw).hexdigest()!=module.b05.RUNNER_SHA:raise RuntimeError('RUNNER_PIN_MISMATCH')
+            target=ROOT/'.local/gitea-runner-6.0.0';target.parent.mkdir(mode=0o700,exist_ok=True)
+            fd=os.open(target,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o500)
+            with os.fdopen(fd,'wb') as stream:stream.write(raw)
+            module.B05=ROOT;module.b05.DEPLOY=ROOT;module.b05.demo.DEPLOY=ROOT;module.b05.demo.PYTHON=str(ROOT/'.venv/bin/python')
+            summary['b05_execution_export']={'root':str(ROOT),'source_commit':summary['source_commit'],'runner_sha256':module.b05.RUNNER_SHA,'long_term_deployment_modified':False}
         original=module.b05.demo.command
         def owned_create(argv,**kwargs):
             if argv[:len(module.b05.DOCKER)+1]==module.b05.DOCKER+['create'] and '--name' in argv and argv[argv.index('--name')+1].startswith('luojia-tb05-fixture-'):
