@@ -1,0 +1,294 @@
+"""D05 fixed-case controller on B04's dedicated runtime and shared lifecycle.
+
+The B04 execution-pool labels/owner/prefix and state/lock are intentionally reused
+so its existing recovery service can reclaim D05 orphans and cleanup failure
+pauses ALL new pool jobs. org.luojia.scan-task=T-D05 identifies the capability.
+Adapted from infra/scanner/controller.py (D08); B04 config/probe admission remain authoritative.
+No public execution API is exposed. Candidate experiments are not final acceptance.
+"""
+import argparse
+from datetime import datetime, timedelta, timezone
+import hashlib
+import importlib.util
+import ipaddress
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import signal
+import stat
+import subprocess
+import sys
+import time
+
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parents[2]
+sys.path.insert(0,str(HERE));sys.path.insert(0,str(ROOT/'services/scanner'))
+import prepare
+from luojia_scanner.objects import digest, load_wire
+from luojia_scanner.supply.sast import profile
+
+spec=importlib.util.spec_from_file_location('d05_b04_lifecycle',ROOT/'infra/runner/lifecycle.py')
+base=importlib.util.module_from_spec(spec);spec.loader.exec_module(base)
+Refused=base.Refused
+B04_CONFIG=Path('/opt/luojia/b04-demo/infra/runner/controller.json')
+B04_BUNDLE=B04_CONFIG.parent
+STATE=Path('/var/lib/luojia-b04-controller')
+ENTRY=['python3','-I','/opt/luojia/worker.py']
+MEMORY=268435456
+TMPFS={'/job':8388608,'/tmp':16777216}
+MAX_REPORT=192*1024
+CASE=re.compile(r'[a-z0-9][a-z0-9-]{0,95}\Z')
+
+
+def secure_file(path):
+    info=path.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_uid!=os.getuid() or info.st_mode&0o022:
+        raise Refused('unprotected control-plane file')
+    return path.read_bytes()
+
+
+class Controller(base.Controller):
+    def __init__(self, activation_path, context, *, config_path=B04_CONFIG, state_dir=STATE, **kwargs):
+        self.activation_path=Path(activation_path)
+        self.context=Path(context)
+        self.activation_bytes=secure_file(self.activation_path)
+        self.activation=load_wire(self.activation_bytes)
+        super().__init__(config_path,state_dir,**kwargs)
+
+    def run_probe(self,*args,**kwargs):
+        raise Refused('D05 only accepts fixed scan case identifiers')
+
+    def _admit_scan(self,case):
+        if not isinstance(case,str) or not CASE.fullmatch(case):raise Refused('invalid fixed case')
+        if secure_file(self.activation_path)!=self.activation_bytes:raise Refused('activation drift')
+        a=self.activation
+        if set(a)!={'version','source_commit','manifest_sha256','image_id','base_image_id',
+                    'review_mode','review_record_sha256','denial_targets'}:
+            raise Refused('activation material incomplete')
+        if (a['version']!='d05-activation-v1' or
+            a['review_mode']!='candidate_author_review_not_acceptance' or
+            not re.fullmatch(r'[0-9a-f]{40}',a['source_commit']) or
+            any(not base.SHA.fullmatch(a[k]) for k in ('image_id','base_image_id'))):
+            raise Refused('activation identity invalid')
+        review_raw=secure_file(self.activation_path.parent/'self-review.json')
+        review=load_wire(review_raw)
+        if (prepare.sha(review_raw)!=a['review_record_sha256'] or
+            review.get('source_commit')!=a['source_commit'] or
+            review.get('review_mode')!=a['review_mode'] or review.get('conclusion')!='PASS_FOR_FIXED_CANDIDATE_EXPERIMENT' or
+            review.get('unresolved_findings')!=[]):
+            raise Refused('author self-check record missing or stale')
+        manifest_raw=secure_file(self.context/'manifest.json')
+        if prepare.sha(manifest_raw)!=a['manifest_sha256']:raise Refused('manifest drift')
+        manifest=load_wire(manifest_raw)
+        if manifest['version']!='d05-fixed-bundle-v1' or manifest['source_commit']!=a['source_commit']:
+            raise Refused('source binding drift')
+        if manifest['source_files']!=prepare.source_files():raise Refused('physical source drift')
+        actual=set()
+        for path in self.context.rglob('*'):
+            info=path.lstat()
+            if stat.S_ISDIR(info.st_mode):
+                if info.st_uid!=os.getuid() or info.st_mode&0o022:raise Refused('unprotected context')
+                continue
+            relative=str(path.relative_to(self.context))
+            raw=secure_file(path)
+            actual.add(relative)
+            if relative!='manifest.json' and prepare.sha(raw)!=manifest['files'].get(relative):
+                raise Refused('context content drift')
+        if actual!=set(manifest['files'])|{'manifest.json'}:raise Refused('context coverage drift')
+        if case not in manifest['cases']:raise Refused('unreviewed fixed case')
+        targets=a['denial_targets']
+        if (not isinstance(targets,list) or len(targets)!=4 or
+            {t['name'] for t in targets}!=base.DENIAL_CLASSES):raise Refused('denial coverage incomplete')
+        for t in targets:
+            ipaddress.ip_address(t['host'])
+            if set(t)!={'name','host','port'} or type(t['port']) is not int or not 1<=t['port']<=65535:
+                raise Refused('invalid denial target')
+        self._admit() # Also verify unchanged B04 physical probe/config admission.
+        self.manifest=manifest
+        return manifest['cases'][case]
+
+    def _preflight(self):
+        super()._preflight()
+        a=self.activation
+        image=self._json('image','inspect',a['image_id'])[0]
+        config=image.get('Config',{})
+        labels=config.get('Labels') or {}
+        if (image.get('Id')!=a['image_id'] or config.get('User')!='65532:65532' or
+            config.get('Entrypoint')!=ENTRY or config.get('Volumes') not in (None,{}) or
+            labels.get('org.luojia.d05-manifest')!=a['manifest_sha256'] or
+            labels.get('org.luojia.d05-source')!=a['source_commit']):
+            raise Refused('scanner image drift')
+        base_image=self._json('image','inspect',a['base_image_id'])[0]
+        layers=base_image.get('RootFS',{}).get('Layers',[])
+        if not layers or image.get('RootFS',{}).get('Layers',[])[:len(layers)]!=layers:
+            raise Refused('base image ancestry drift')
+        self.image_env=config.get('Env',[])
+
+    def _create_scan_args(self,record,case):
+        args=['create','--name',record['name'],'--pull=never','--init','--read-only',
+              '--network=none','--user=65532:65532','--cap-drop=ALL',
+              '--security-opt=no-new-privileges:true','--security-opt=seccomp=builtin',
+              '--pids-limit','64','--cpus','0.5','--memory',str(MEMORY),'--memory-swap',str(MEMORY),
+              '--ulimit','nofile=256:256','--ulimit','core=0:0','--restart=no','--stop-timeout','1',
+              '--log-driver=json-file','--log-opt','max-size=256k','--log-opt','max-file=1']
+        for destination,size in TMPFS.items():
+            args+=['--tmpfs',destination+':rw,noexec,nosuid,nodev,uid=65532,gid=65532,mode=0700,size='+str(size)]
+        for key,value in [('task','T-B04'),('owner',self.config['owner']),
+                          ('environment',record['environment_id']),('job',record['job_id']),('scan-task','T-D05')]:
+            args+=['--label','org.luojia.'+key+'='+value]
+        args+=['--env','D05_TARGETS_JSON='+json.dumps(self.activation['denial_targets'],separators=(',',':')),
+               self.activation['image_id'],case]
+        return args
+
+    def _ready_scan(self,record,case):
+        data=self._inspect(record['name'])
+        if self._owned(data)!={k:record[k] for k in ('environment_id','job_id','name')}:raise Refused('job ownership drift')
+        hc,cfg=data.get('HostConfig',{}),data.get('Config',{})
+        expected_env=set(self.image_env)|{'D05_TARGETS_JSON='+json.dumps(self.activation['denial_targets'],separators=(',',':'))}
+        if (cfg.get('Image')!=self.activation['image_id'] or cfg.get('User')!='65532:65532' or
+            cfg.get('Entrypoint')!=ENTRY or cfg.get('Cmd')!=[case] or set(cfg.get('Env',[]))!=expected_env or
+            cfg.get('Labels',{}).get('org.luojia.scan-task')!='T-D05' or
+            hc.get('ReadonlyRootfs') is not True or hc.get('Privileged') is not False or
+            hc.get('NetworkMode')!='none' or hc.get('Memory')!=MEMORY or hc.get('MemorySwap')!=MEMORY or
+            hc.get('NanoCpus')!=500000000 or hc.get('PidsLimit')!=64 or hc.get('CapDrop')!=['ALL'] or
+            hc.get('PidMode') not in ('',None) or hc.get('IpcMode') not in ('private',None,'') or
+            hc.get('RestartPolicy',{}).get('Name') not in ('no',None) or
+            hc.get('LogConfig')!={'Type':'json-file','Config':{'max-size':'256k','max-file':'1'}}):
+            raise Refused('scanner runtime configuration drift')
+        if any(hc.get(k) not in (None,[]) for k in ('Binds','Mounts','VolumesFrom','CapAdd','Devices','DeviceRequests')) or cfg.get('Volumes') not in (None,{}):
+            raise Refused('forbidden scanner attachment')
+        if hc.get('Ulimits') is None or not {'nofile':(256,256),'core':(0,0)}.items()<= {x['Name']:(x['Soft'],x['Hard']) for x in hc['Ulimits']}.items():
+            raise Refused('scanner ulimit drift')
+        security=set(hc.get('SecurityOpt') or [])
+        if (not {'seccomp=builtin'}<=security or not security.intersection({'no-new-privileges','no-new-privileges:true'}) or any('unconfined' in s for s in security)):
+            raise Refused('scanner security drift')
+        tmpfs=hc.get('Tmpfs') or {}
+        if set(tmpfs)!=set(TMPFS):raise Refused('scanner tmpfs missing')
+        for target,size in TMPFS.items():
+            if set(tmpfs[target].split(','))!={'rw','noexec','nosuid','nodev','uid=65532','gid=65532','mode=0700','size='+str(size)}:
+                raise Refused('scanner tmpfs drift')
+        if any(m.get('Type')!='tmpfs' or m.get('Destination') not in TMPFS or m.get('RW') is not True for m in data.get('Mounts',[])):
+            raise Refused('scanner mount drift')
+        return data
+
+    def _validate_envelope(self,raw,case):
+        from datetime import datetime, timezone, timedelta
+        from luojia_scanner.supply.report import validate_native
+        if len(raw.encode())>MAX_REPORT:raise Refused('report capacity exceeded')
+        envelope=load_wire(raw.encode())
+        if (set(envelope)!={'version','case_id','packet_sha256','report','isolation','hook_marker_absent','intelligence_class','profile_approved'} or
+            envelope['version']!='d05-worker-envelope-v1' or envelope['case_id']!=case or
+            envelope['packet_sha256']!=self.manifest['files']['packets/'+case+'.json'] or
+            envelope['hook_marker_absent'] is not True or envelope['profile_approved'] is not False or
+            envelope['intelligence_class']!='SYNTHETIC_TEST_DOUBLE'):
+            raise Refused('report input binding drift')
+        report=envelope['report']
+        try:
+            verdict=validate_native(report, expected=self.manifest['cases'][case]['report_expectation'],
+                producer_verified=True, metadata_only=True, now=datetime.now(timezone.utc))
+        except ValueError:raise Refused('D05 native result invalid') from None
+        if report['profile_digest']!=self.manifest['profile_digest'] or report['profile_approved'] is not False or report['verdict']=='pass':
+            raise Refused('unapproved profile cannot grant pass')
+        expected=self.manifest['cases'][case]
+        check='sast' if expected['category']=='sast' else 'malicious_package' if 'malware' in case or 'transitive' in case else 'sca'
+        if expected['category']=='path_probe':check='sca'
+        native=report['checks'][check]
+        if expected['error_code'] is not None:
+            if native.get('error_code')!=expected['error_code']:raise Refused('fault expectation mismatch')
+        elif expected['positive']:
+            if native['verdict']!='block' or not native['findings']:raise Refused('risk expectation mismatch')
+        elif native['findings'] or native['status']!='succeeded':raise Refused('negative expectation mismatch')
+        if expected['category']=='sast' and expected['positive']:
+            expected_paths=set(expected['report_expectation']['sast_paths'])
+            if {f['path_digest'] for f in native['findings'] if f['rule_id']==expected['rule_id']}!=expected_paths:
+                raise Refused('positive rule did not cover every declared language suffix')
+        observed=envelope['isolation']
+        if (set(observed)!={'uid','gid','input_readonly','root_readonly','fresh_workspace','marker_written','network_denied',
+                            'forbidden_paths_inaccessible','credential_env_absent'} or observed['uid']!=65532 or observed['gid']!=65532 or
+            any(observed[k] is not True for k in ('input_readonly','root_readonly','fresh_workspace','marker_written','forbidden_paths_inaccessible','credential_env_absent')) or
+            set(observed['network_denied'])!=base.DENIAL_CLASSES):raise Refused('isolation proof incomplete')
+        return envelope
+
+    def scan_case(self,case,*,cancel_event=None):
+        with self._lock():
+            self.cancel_event.clear()
+            if (self.state/'paused.json').exists():raise Refused('execution paused; explicit recovery required')
+            expected=self._admit_scan(case)
+            self._preflight()
+            if self._inventory():
+                self._pause('startup_recovery_required');raise Refused('owned orphan requires recovery')
+            environment=secrets.token_hex(16)
+            record={'environment_id':environment,'job_id':'d05-'+secrets.token_hex(6),
+                    'name':self.prefix+environment,'phase':'creating','scan_task':'T-D05'}
+            outcome={'case_id':case,'environment_id':environment,'execution':{'status':'failed'},
+                     'cleanup':{'status':'unknown'},'policy_status':'deny','report':None,
+                     'manifest_sha256':self.activation['manifest_sha256']}
+            self._write('journal.json',record);self._audit('d05_creating',environment_id=environment,case_id=case)
+            try:
+                self._docker(*self._create_scan_args(record,case))
+                created=self._ready_scan(record,case)
+                hc=created['HostConfig']
+                outcome['isolation_config']={k:hc.get(k) for k in ('ReadonlyRootfs','Privileged','NetworkMode','Memory','MemorySwap','NanoCpus','PidsLimit','CapDrop','SecurityOpt','Tmpfs','LogConfig','Ulimits')}
+                self._write('journal.json',dict(record,phase='ready'))
+                wall=2 if case=='lifecycle-timeout' else 10 if expected['mode'] in ('push','incremental') else 120
+                deadline=self.clock()+wall
+                self._docker('start',record['name'])
+                self._write('journal.json',dict(record,phase='running'))
+                while True:
+                    if self.cancel_event.is_set() or (cancel_event and cancel_event.is_set()):
+                        outcome['execution']={'status':'cancelled'};break
+                    if self.clock()>=deadline:outcome['execution']={'status':'timed_out'};break
+                    state=self._inspect(record['name'])['State']
+                    if self.clock()>=deadline:outcome['execution']={'status':'timed_out'};break
+                    if state.get('Running') is False:
+                        code=state.get('ExitCode')
+                        if type(code) is not int:raise Refused('exit status unavailable')
+                        outcome['execution']={'status':'succeeded' if code==0 and not state.get('OOMKilled') else 'failed',
+                                              'exit_code':code,'oom_killed':state.get('OOMKilled',False)}
+                        break
+                    self.sleeper(.1)
+                if outcome['execution']['status'] in ('cancelled','timed_out'):
+                    self._docker('stop','--time','1',record['name'])
+                if outcome['execution']['status']=='succeeded':
+                    logs=self._docker('logs','--tail','2',record['name'])
+                    if logs.stderr:raise Refused('unexpected worker diagnostic output')
+                    outcome['report']=self._validate_envelope(logs.stdout,case)
+                self._audit('d05_execution_finished',environment_id=environment,**outcome['execution'])
+            except (Refused,ValueError,OSError,KeyError,TypeError):
+                outcome['execution']={'status':'failed','error':'D05_EXECUTION_REFUSED'}
+                outcome['report']=None
+                self._audit('d05_execution_failed',environment_id=environment)
+            finally:
+                try:
+                    outcome['cleanup']=self._destroy(record)
+                    self._write('journal.json',dict(record,phase='destroyed',outcome=outcome))
+                except BaseException:
+                    outcome['cleanup']={'status':'failed','residue':'unknown'}
+                    self._pause('cleanup_failed')
+                    self._write('journal.json',dict(record,phase='cleanup_failed',outcome=outcome))
+                    raise Refused('cleanup failed; execution pool paused')
+            if outcome['execution']['status']=='succeeded' and outcome['cleanup']['status']=='clean' and outcome['report']:
+                outcome['policy_status']=outcome['report']['report']['verdict']
+            return outcome
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action',choices=['run','recover'])
+    parser.add_argument('--case')
+    args=parser.parse_args()
+    if os.geteuid()!=0:raise Refused('trusted root controller required')
+    if args.action=='recover':
+        result=base.Controller(B04_CONFIG,STATE,bundle_root=B04_BUNDLE).startup_recover()
+    else:
+        c=Controller(HERE/'.local/activation.json',HERE/'.local/context',bundle_root=B04_BUNDLE)
+        result=c.scan_case(args.case)
+    print(json.dumps(result,sort_keys=True))
+
+
+if __name__=='__main__':
+    signal.signal(signal.SIGTERM,lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
+    try:main()
+    except (Refused,OSError,ValueError):raise SystemExit('D05_CONTROLLER_REFUSED') from None

@@ -1,0 +1,6 @@
+# Scanner runtime tools, not dependencies of any scanned repository.
+# Installed only in a dedicated D05 tool environment/image.
+semgrep==1.184.0
+cvss==3.6
+packaging==25.0
+semantic-version==2.10.0

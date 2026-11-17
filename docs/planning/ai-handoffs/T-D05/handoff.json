@@ -1,0 +1,194 @@
+{
+  "task_id": "T-D05",
+  "stage": "W3",
+  "branch": "codex/T-D05-JJLR7-sast-supply",
+  "base_commit": "43888881b1428ec114acfd30f5dc956298236fd9",
+  "source_commit": "f4ea0921a3b23bee82ef4378e9dff4ea37e2bc4d",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/30",
+  "pr_mode": "review",
+  "status": "done",
+  "artifacts": [
+    {
+      "path": "services/scanner/luojia_scanner/supply/",
+      "purpose": "SAST/供应链候选库",
+      "version": "d05-supply-v1"
+    },
+    {
+      "path": "services/scanner/demo/",
+      "purpose": "B04固定D03候选实验适配",
+      "version": "d05-supply-v1"
+    },
+    {
+      "path": "services/scanner/tests/",
+      "purpose": "服务内合成及明确替身回归",
+      "version": "d05-supply-v1"
+    },
+    {
+      "path": "services/scanner/SUPPLY.md",
+      "purpose": "输入输出/安装/维护/覆盖限制",
+      "version": "d05-supply-v1"
+    },
+    {
+      "path": "services/scanner/requirements-supply.lock",
+      "purpose": "glibc68wheel闭包",
+      "version": "d05-supply-v1"
+    },
+    {
+      "path": "services/scanner/requirements-supply-musl.lock",
+      "purpose": "musl68wheel闭包",
+      "version": "d05-supply-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D05/",
+      "purpose": "本任务真实证据与依赖/工具来源",
+      "version": "d05-supply-v1"
+    },
+    {
+      "path": "services/scanner/update_intelligence.py",
+      "purpose": "仅显式公开坐标的官方情报更新入口",
+      "version": "d05-supply-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D05/review.md",
+      "purpose": "源码审查、修复、专项授权及本轮限定结项",
+      "version": "2026-11-17"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D01",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "3cae4012d8ef2bca3a15982b75a64cf9b1272937",
+      "record_path": "docs/planning/ai-handoffs/T-D01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D03",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "0cb9437f0c496c7a72b97f57de32e90766cec02e",
+      "record_path": "docs/planning/ai-handoffs/T-D03/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B04",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+      "record_path": "docs/planning/ai-handoffs/T-B04/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C04",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "a5eeb51aab93a76afb83024c03fc7d646f4ee542",
+      "record_path": "docs/planning/ai-handoffs/T-C04/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": true,
+    "acceptance_ready": true
+  },
+  "checks": [
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONPATH=services/scanner /tmp/luojia-d05-review-venv/bin/python -m unittest discover -s services/scanner/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D05/unit-tests.txt"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "/tmp/luojia-d05-review-venv/bin/python -m unittest discover -s tests/regression/secret_scanning -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D05/d08-regression.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "/tmp/luojia-d05-review-venv/bin/python -m unittest discover -s tests/fixtures/luojia_safe -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D05/fixture-profile-regression.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Workbench; /opt/luojia/d05-f4ea092/services/scanner/demo/.local/controller-venv/bin/python services/scanner/demo/run.py suite --report services/scanner/demo/.local/real-suite.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D05/runtime-suite.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Workbench; private c04-venv/bin/python tests/integration/supply_scanning/verify_c04.py --d05-root /opt/luojia/d05-f4ea092 --allow-disposable-write --report services/scanner/demo/.local/c04-final.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D05/c04-native.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "PYTHONPATH=services/scanner tool-python services/scanner/update_intelligence.py --public-allowlist services/scanner/demo/public-packages.json --classifications services/scanner/demo/public-classifications.json --allow-public-metadata-egress --use-operator-proxy --output <new-private-directory>; tests/integration/supply_scanning/verify_intelligence.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D05/official/match.json"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "Codex（本轮源码审查、补改与自查）",
+      "role": "负责人专项授权的受限演示结项，不冒称独立人类或B/C领域签署",
+      "source_commit": "f4ea0921a3b23bee82ef4378e9dff4ea37e2bc4d",
+      "record": "docs/acceptance/evidence/T-D05/review.md",
+      "decision": "approved"
+    }
+  ],
+  "blockers": [],
+  "collaboration": [
+    {
+      "paths": [
+        "services/scanner/",
+        "docs/planning/ai-handoffs/T-D05/",
+        "docs/acceptance/evidence/T-D05/"
+      ],
+      "reason_and_interface_impact": "D目录消费B04生命周期与C04 RuntimeProof；未改infra、C服务或共享契约。另经负责人授权同步D05入口/ADR许可事实；不启动C08。",
+      "maintainer": "D；B/C维护被消费接口",
+      "implementer": "原D任务实现与本轮负责人委托的Codex补改",
+      "reviewer": "本轮由负责人专项委托Codex审查与补改；无B/C人类具名签署",
+      "authorization_record": "docs/acceptance/evidence/T-D05/owner-scope-decision.md；PR #30负责人原话及当前会话"
+    }
+  ],
+  "next": [
+    "D05本轮固定受审无害单服务器范围已完成；保留最终D05部署、正式证据与共享运行时。",
+    "C接续C08前重新核对C07完整NO_GO、B08/D08/B05/D04等前置；消费固定输入/绑定、worker与销毁证明及独立双情报，不从本任务推导合并许可。",
+    "需要再次使用官方快照时先按24h刷新/48h失效规则更新并登记作业外pin；当前provenance只覆盖四个公开坐标，不用于私有包或整生态。"
+  ]
+}

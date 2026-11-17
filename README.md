@@ -2,7 +2,9 @@
 
 面向武汉大学师生的自托管代码协作平台。完整产品目标是全面复刻 GitHub 的功能，优先复用成熟组件，按可部署、可验证、可维护的阶段逐步交付。GitHub Copilot 对应能力由商业大模型 API 分阶段承接；安全防护贯穿全部阶段。
 
-**当前阶段：已有 23 项任务在各自明示范围内完成，T-A06 已交付单服务器固定无害核心与 CI 受限演示，T-D04 已完成固定 CI 身份、隔离与销毁回归。** 逐项验收索引、真实报告和独立复核见 [T-A06 证据入口](docs/acceptance/evidence/T-A06/README.md)。T-B02 受控本机核心平台、T-B04 固定执行基础、T-B05 固定样例 Actions 及 T-D08 密钥历史扫描的既有完成范围分别保留。 [平台手册](infra/platform/README.md)提供真实 Compose、固定镜像、启停和接入说明；HTTPS、数据库隔离、账号会话、SSH独立实例与持久化均有实测。[B02 基线决定](docs/decisions/0003-b02-controlled-baseline.md)限定本机维护范围，未开放用户仓库写入；本次A06受限演示也不代表完整产品、生产或整套安全验收。 C07 已完成[固定输入能力实验](docs/acceptance/evidence/T-C07/shared-demo/README.md)，正式接收点有有限证据，完整可信合并仍 NO_GO，B08 已完成[固定无害接收演示及绕过修复](docs/acceptance/evidence/T-B08/README.md)，生产与完整可信合并仍未通过。
+**当前阶段：已有 24 项任务在各自明示范围内完成，T-A06 已交付单服务器固定无害核心与 CI 受限演示，T-D04 已完成固定 CI 身份、隔离与销毁回归。** 逐项验收索引、真实报告和独立复核见 [T-A06 证据入口](docs/acceptance/evidence/T-A06/README.md)。T-B02 受控本机核心平台、T-B04 固定执行基础、T-B05 固定样例 Actions 及 T-D08 密钥历史扫描的既有完成范围分别保留。 [平台手册](infra/platform/README.md)提供真实 Compose、固定镜像、启停和接入说明；HTTPS、数据库隔离、账号会话、SSH独立实例与持久化均有实测。[B02 基线决定](docs/decisions/0003-b02-controlled-baseline.md)限定本机维护范围，未开放用户仓库写入；本次A06受限演示也不代表完整产品、生产或整套安全验收。 C07 已完成[固定输入能力实验](docs/acceptance/evidence/T-C07/shared-demo/README.md)，正式接收点有有限证据，完整可信合并仍 NO_GO，B08 已完成[固定无害接收演示及绕过修复](docs/acceptance/evidence/T-B08/README.md)，生产与完整可信合并仍未通过。
+
+T-D05已完成本轮受限SAST/依赖审查及独立双情报通路，见[源码审查与实际证据](docs/acceptance/evidence/T-D05/review.md)：121项服务内、28个真实容器样例、72项C04通路及四公开坐标官方情报。报告仍不签发合并许可；C08正式门禁单独验收。
 
 ## 新成员从这里开始
 

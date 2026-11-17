@@ -1,0 +1,33 @@
+{
+  "failures": [
+    {
+      "command": "PYTHONPATH=services/scanner python3 -m unittest discover -s services/scanner/tests -p 'test_d05*.py' -v",
+      "result": "FAIL",
+      "tests": 18,
+      "errors": 3,
+      "cause": "system python lacked packaging; task venv not installed yet",
+      "resolution": "official hashed wheel closure installed in private venv; no skipped tests"
+    },
+    {
+      "command": "PYTHONPATH=services/scanner services/scanner/.venv/bin/python -m unittest discover -s services/scanner/tests -p 'test_d05*.py' -v",
+      "result": "FAIL",
+      "tests": 28,
+      "errors": 1,
+      "cause": "withdrawn vulnerability retained original severity but validator required empty array",
+      "resolution": "preserve original withdrawn rating; withdrawn entries are not matched"
+    },
+    {
+      "command": "prepare.fixed_packets()",
+      "result": "FAIL",
+      "cause": "D03 gitlink commit incorrectly checked as blob",
+      "resolution": "check commit hash for gitlink; retain unsupported mode in scan input; move all dependency parsing to container"
+    },
+    {
+      "command": "B04 D05 first real fixed case lj-js-path-negative",
+      "result": "FAIL",
+      "evidence": "runtime-oom-256m.json",
+      "cause": "whole-file hashing loaded the large Semgrep core binary into the 256MiB worker; also static inspection found python -m semgrep explicitly deprecated/exit2",
+      "resolution": "stream tool hashes in 1MiB chunks, use pinned official console entrypoint/native CE; same memory/CPU/time/coverage limits; rerun required"
+    }
+  ]
+}
