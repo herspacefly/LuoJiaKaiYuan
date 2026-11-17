@@ -87,6 +87,9 @@ class Service:
         return row
 
     def case(self,cid):
+        repo=db.session.scalar(select(Case.repository_id).where(Case.id==cid))
+        require(repo is not None,'NOT_FOUND',404)
+        self.target(repo)
         row=db.session.scalar(select(Case).where(Case.id==cid).with_for_update().execution_options(populate_existing=True))
         require(row is not None,'NOT_FOUND',404);return row
 
@@ -127,7 +130,7 @@ class Service:
         require(db.session.scalar(select(func.count()).select_from(RequestKey).where(RequestKey.key.is_not(None),RequestKey.created>self.clock()-3600,RequestKey.report_id.in_(select(Report.id).where(Report.actor==actor))))<5,'RATE_LIMITED',429)
         if old is None:
             require(db.session.scalar(select(func.count()).select_from(Report))<10000,'RATE_LIMITED',429)
-            target=self.target(repo);case=db.session.get(Case,target.case_id) if target.case_id else None
+            target=self.target(repo);case=self.case(target.case_id) if target.case_id else None
             if case is None or case.state in ['restored','closed_no_action']:
                 case=Case(id='case-'+secrets.token_hex(16),repository_id=repo,state='submitted',version=0,created=self.clock())
                 db.session.add(case);target.case_id=case.id;db.session.flush()
@@ -279,7 +282,8 @@ class Service:
     def purge(self):
         """Closed cases only; never removes a live restriction or reopens access."""
         purged={'reports':0,'cases':0}
-        for case in db.session.scalars(select(Case).where(Case.closed.is_not(None)).with_for_update()).all():
+        for cid in db.session.scalars(select(Case.id).where(Case.closed.is_not(None))).all():
+            case=self.case(cid)
             age=self.clock()-case.closed
             if age>=90*86400:
                 ids=select(Report.id).where(Report.case_id==case.id)

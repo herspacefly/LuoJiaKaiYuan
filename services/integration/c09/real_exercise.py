@@ -112,6 +112,13 @@ def exercise(app,clients,native,api,tokens,repo,control,ids,folder,ssh_port,comp
     check('real-private-probe-denied',http('c03-outsider','/abuse/reports','POST',payload,{'Idempotency-Key':'c09-real-private-123456'}).status_code==404)
     with app.app_context():cid=db.session.get(Report,report_id).case_id
     path='/moderation/cases/'+cid
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        concurrent=[pool.submit(http,'c03-reader','/abuse/reports','POST',payload|{'description':'固定无害并发举报 A'}, {'Idempotency-Key':'c09-concurrent-reader-123456'}),
+                    pool.submit(http,'c09-writer','/abuse/reports','POST',payload|{'description':'固定无害并发举报 B'}, {'Idempotency-Key':'c09-concurrent-writer-123456'}),
+                    pool.submit(http,'c09-A',path)]
+        check('real-concurrent-report-and-staff-audit', [f.result().status_code for f in concurrent]==[202,202,200])
+    with app.app_context():app.extensions['c09'].verify_audit(db.session.get(Case,cid))
     check('real-non-staff-case-denied',http('c03-owner',path).status_code==404)
     check('real-scoped-staff-index',http('c09-A','/abuse/ui/cases').status_code==200 and http('c03-reader','/moderation/cases').status_code==404)
     check('real-csrf-denied',http('c09-A',path+'/triage','POST',{'version':0,'classification':'confirmed_abuse'},{'X-CSRF-Token':''}).status_code==403)
