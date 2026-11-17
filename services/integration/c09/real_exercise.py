@@ -17,6 +17,7 @@ def exercise(app,clients,native,api,tokens,repo,control,ids,folder,ssh_port,comp
     # Inventory is a fixture-specific capability declaration, not a platform-wide
     # claim. Only fixed target/control routes are forwarded by the Caddy profile.
     observations=[];credentials={}
+    reviewed_head=api.call('GET','/repos/c03-owner/c03-private/branches/main',token=tokens['c03-owner'])['commit']['id']
     for path in ['/c03-owner/c03-private/fork','/c03-owner/c03-private/wiki','/c03-owner/c03-private/releases','/api/v1/repos/c03-owner/c03-private/forks','/api/v1/repos/c03-owner/c03-private/releases','/api/v1/repos/c03-owner/c03-private/wiki/pages','/api/packages/c03-owner']:
         check('fixture-closed-'+path,native['c03-owner'].get(origin+path,timeout=10,allow_redirects=False).status_code==403)
     askpass=folder/'git-askpass.py';askpass.write_text('#!/usr/bin/env python3\nimport os,sys\nprint(os.environ["C09_GIT_USER"] if "username" in sys.argv[1].lower() else os.environ["C09_GIT_TOKEN"])\n');askpass.chmod(0o700)
@@ -42,7 +43,7 @@ def exercise(app,clients,native,api,tokens,repo,control,ids,folder,ssh_port,comp
             import shlex
             env['GIT_SSH_COMMAND']=shlex.join(credentials[name]);url='ssh://git@127.0.0.1:'+str(ssh_port)+'/'+owner+'/c03-private.git';extra=[]
         done=subprocess.run(['git','-c','credential.helper=',*extra,'ls-remote',url,'HEAD'],capture_output=True,env=env,timeout=20,text=True)
-        success=done.returncode==0 and bool(done.stdout.strip())
+        success=done.returncode==0 and done.stdout.strip()==reviewed_head+'\tHEAD'
         # A network/host-key failure is not evidence of ACL enforcement.
         exact_http_404=transport=='git_http' and re.search(r"^fatal: repository '"+re.escape(url)+r"/?' not found$",done.stderr,re.M) is not None
         denial=done.returncode!=0 and (exact_http_404 or any(term in done.stderr.lower() for term in ['repository not found','does not exist','not exist or','not authorized','repository does not','cannot find repository', 'has no "read" permission for','requested url returned error: 404']))
@@ -64,12 +65,13 @@ def exercise(app,clients,native,api,tokens,repo,control,ids,folder,ssh_port,comp
                     entries[entry]['verified'] &= ok
                     entries[entry]['requests'].append({'actor':name,'namespace':owner,'status':response.status_code,'redirect_header':bool(response.headers.get('Location')),'expected':'allow' if expected else 'deny'})
                 for entry in ['git_http','ssh']:
-                    success,denial,diagnostic=git_probe(name,owner,entry);ok=success if expected else denial
+                    git_expected=allowed and (owner=='c03-owner' or (mode=='restored' and entry=='ssh'))
+                    success,denial,diagnostic=git_probe(name,owner,entry);ok=success if git_expected else denial
                     if entry=='git_http':
                         refs=native[name].get(origin+'/'+owner+'/c03-private.git/info/refs?service=git-upload-pack',headers={'Authorization':'token '+tokens[name]},timeout=15,allow_redirects=False)
                         ok &= refs.status_code==(200 if expected else 404) and not refs.headers.get('Location')
                     entries[entry]['verified'] &= ok
-                    entries[entry]['requests'].append({'actor':name,'namespace':owner,'allowed':success,'acl_denial':denial,'diagnostic':diagnostic,'refs_status':refs.status_code if entry=='git_http' else None,'redirect_header':bool(refs.headers.get('Location')) if entry=='git_http' else False,'expected':'allow' if expected else 'deny'})
+                    entries[entry]['requests'].append({'actor':name,'namespace':owner,'allowed':success,'acl_denial':denial,'diagnostic':diagnostic,'refs_status':refs.status_code if entry=='git_http' else None,'redirect_header':bool(refs.headers.get('Location')) if entry=='git_http' else False,'expected':'allow' if git_expected else 'deny'})
             # Stable ID access is checked in addition to old/new names.
             access=http(name,'/repositories/'+str(rid)+'/access')
             entries['c03_access']['verified'] &= access.status_code==(200 if allowed else 404)
@@ -131,5 +133,5 @@ def exercise(app,clients,native,api,tokens,repo,control,ids,folder,ssh_port,comp
     check('real-independent-D2-approve-restore',vote('c09-D2','approve','restore').status_code==202)
     with app.app_context():
         case=app.extensions['c09'].execute(cid,adapter);check('real-state-restored',case.state=='restored');app.extensions['c09'].verify_audit(case)
-    return {'report_id':report_id,'case_id':cid,'native_observations':observations,'inventory':inventory,'fixture_policy_digest':sha(app.config['C09_POLICY']),
+    return {'report_id':report_id,'case_id':cid,'native_observations':observations,'inventory':inventory,'fixture_policy_digest':sha(app.config['C09_POLICY']),'reviewed_head':reviewed_head,
             'human_roles':'synthetic one-time accounts; not independent acceptance review','c04_report':'synthetic ACL-only record; no scanner execution'}

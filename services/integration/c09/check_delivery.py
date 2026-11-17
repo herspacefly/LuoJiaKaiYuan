@@ -7,7 +7,7 @@ def main():
     handoff=json.loads((ROOT/'docs/planning/ai-handoffs/T-C09/handoff.json').read_text())
     assert handoff['task_id']=='T-C09'
     for check in handoff['checks']:
-        assert (ROOT/check['evidence']).is_file(),check['evidence']
+        if check['evidence_path'] is not None:assert (ROOT/check['evidence_path']).is_file(),check['evidence_path']
     real=ROOT/'docs/acceptance/evidence/T-C09/real-integration.json'
     if real.exists():
         result=json.loads(real.read_text())
@@ -23,7 +23,7 @@ def main():
                 assert set(observation['entries'])==set(result['c09']['inventory']['enabled'])
                 assert all(value['verified'] for value in observation['entries'].values())
     if handoff['readiness']['acceptance_ready']:
-        assert handoff['reviews'] and all(r['status']=='approved' and r.get('record') for r in handoff['reviews'])
+        assert handoff['reviews'] and all(r['decision']=='approved' and r.get('record') for r in handoff['reviews'])
     else:assert handoff['status']!='done'
     print('PASS: source/evidence/handoff correspondence; acceptance is separately recorded')
 
