@@ -2,11 +2,11 @@
   "task_id": "T-B06",
   "stage": "W4",
   "branch": "codex/T-B06-qwqwq397-consistent-backup-recovery",
-  "base_commit": "e2c6638b1c18000eab5a8b88f92f55b82ee438c3",
-  "source_commit": null,
-  "pr_url": null,
-  "pr_mode": "none",
-  "status": "in_progress",
+  "base_commit": "43888881b1428ec114acfd30f5dc956298236fd9",
+  "source_commit": "134011bfefea4a5f40d397b83136571ff024248c",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/32",
+  "pr_mode": "draft",
+  "status": "draft",
   "artifacts": [
     {
       "path": "scripts/tb06_recovery.py",
@@ -170,8 +170,8 @@
     }
   ],
   "next": [
-    "提交前复跑本地 23+49 项及静态检查，并把 source_commit 更新为实际被检查的任务提交 SHA。",
-    "若创建 PR，在真实验收和独立评审完成前使用 Draft；不要把停止态探索恢复当作 AC-RECOVERY 通过。",
+    "Draft PR #32 已创建；在真实验收和独立评审完成前保持 Draft，不把停止态探索恢复当作 AC-RECOVERY 通过。",
+    "若源码继续变更，复跑本地 23+49 项及静态检查，并把 source_commit 更新为实际被检查的任务提交 SHA。",
     "恢复完整验收时，从 backup-recovery.md 的固定无害样例开始，保存 B08/SC-09、重启、RPO/RTO 和精确清理证据。"
   ]
 }
