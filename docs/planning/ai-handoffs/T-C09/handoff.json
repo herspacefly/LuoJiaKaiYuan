@@ -1,0 +1,46 @@
+{
+  "task_id": "T-C09",
+  "stage": "W4",
+  "branch": "codex/T-C09-PYbCu-moderation",
+  "base_commit": "43888881b1428ec114acfd30f5dc956298236fd9",
+  "source_commit": null,
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "in_progress",
+  "artifacts": [
+    {
+      "path": "services/integration/c09/",
+      "purpose": "C03/C04-composed moderation service, native ACL adapter and tests",
+      "version": "c09-moderation-v1"
+    }
+  ],
+  "dependencies": [],
+  "readiness": {
+    "implementation_ready": false,
+    "integration_ready": false,
+    "acceptance_ready": false
+  },
+  "checks": [],
+  "reviews": [
+    {
+      "reviewer": null,
+      "role": "independent",
+      "source_commit": null,
+      "record": null,
+      "status": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "layer": "accept",
+      "object": "C09 independent review",
+      "reason": "No non-author review of final source SHA yet",
+      "owner": "independent reviewer",
+      "resolution": "Review final PR and record an actual decision"
+    }
+  ],
+  "collaboration": [],
+  "next": [
+    "Finish actual native-entry exercise and author checks; update source-bound evidence and original C09 PR."
+  ]
+}
