@@ -1,0 +1,55 @@
+{
+  "task_id": "T-C09",
+  "source_commit": "85d1ddd44170c37b1efa6b292e8b3927adc8a8d5",
+  "checked_at_utc": "2026-11-17T01:56:37.949353+00:00",
+  "kind": "author_self_check",
+  "result": "PASS",
+  "scope": "Single-server disposable private personal repository only",
+  "checks": [
+    {
+      "topic": "scope",
+      "result": "PASS",
+      "detail": "Only C09 service/tests/contracts/handoff/evidence; no foreign module changes or production data."
+    },
+    {
+      "topic": "identity_and_privacy",
+      "result": "PASS",
+      "detail": "C03 live identity, Cookie/CSRF/Origin; scoped staff policy, no frontend management/model key; own minimal report status; private/other case denied."
+    },
+    {
+      "topic": "decisions_and_restore",
+      "result": "PASS",
+      "detail": "Distinct A/D person and conflict checks, snapshot/policy/version/expiry binding; independent appeal D; min(snapshot,current cap), removed reader stays denied."
+    },
+    {
+      "topic": "trusted_cleanup",
+      "result": "PASS",
+      "detail": "Paused/assigned/running C04 work refuses admission; ACK is not cleanup proof. Tests are synthetic; no CI/scanner execution claimed."
+    },
+    {
+      "topic": "concurrency",
+      "result": "PASS",
+      "detail": "Shared target-before-case lock ordering for reporting, moderation and audit. Real PostgreSQL concurrent reporter/staff audit requests pass and hash chain verifies."
+    },
+    {
+      "topic": "native_entries",
+      "result": "PASS",
+      "detail": "130 real checks and 240 per-entry observations over baseline/restricted/restored; HTTP redirects/Location suppressed including .git; SSH restored aliases preserve same ACL and exact reviewed HEAD."
+    },
+    {
+      "topic": "failure_closed",
+      "result": "PASS",
+      "detail": "Probe/ACL mismatch never marks restricted/restored; restore failure compensates; Gitea outage rejects ticket access. Historical FAIL reports retained."
+    },
+    {
+      "topic": "source_binding",
+      "result": "PASS",
+      "detail": "Real report uses this exact repository commit and hashes C09/C03/C04/C02/infrastructure sources and generated configuration."
+    },
+    {
+      "topic": "review_boundary",
+      "result": "PASS",
+      "detail": "Implementation/integration/author checks pass; independent review NOT_RUN, acceptance_ready=false, not Done."
+    }
+  ]
+}

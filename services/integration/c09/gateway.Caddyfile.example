@@ -1,0 +1,19 @@
+# Only for the bounded demo: explicitly close unreviewed extra distribution paths.
+@closed path_regexp ^/(api/v1/repos/[^/]+/[^/]+/(forks|releases|wiki)(/|$)|api/packages(/|$)|[^/]+/[^/]+/(fork|forks|wiki|releases)(/|$))
+handle @closed {
+ respond 403
+}
+
+# Merge these exact-target handles before the platform's ordinary proxy handle.
+# Replace fixed OWNER/CUSTODIAN/REPO using the root-owned C09 registry. Escape
+# literal dots in the REPO expression. This example is not an installed config.
+@moderated path_regexp ^/(api/v1/repos/)?(OWNER|CUSTODIAN)/REPO([.]git)?(/|$)
+handle @moderated {
+ reverse_proxy gitea:3000 {
+  @moved status 301 302 303 307 308
+  handle_response @moved {
+   header -Location
+   respond 404
+  }
+ }
+}

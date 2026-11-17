@@ -17,7 +17,7 @@ def private_json(path):
     return strict_json(private_bytes(path,131072))
 
 
-def create_app(config=None):
+def create_app(config=None, *, ledger_class=Ledger):
     config=dict(config or {})
     if 'C04_REGISTRY' not in config:
         config['C04_REGISTRY']=private_json(os.environ['C04_REGISTRY_FILE'])
@@ -26,7 +26,7 @@ def create_app(config=None):
         config['C04_HOOK_KEYS']=[{**k,'key':bytes.fromhex(k['key'])} for k in keys]
     config.setdefault('C04_EVENT_TOKEN',os.environ.get('C04_EVENT_TOKEN'))
     app=create_c03(config)
-    ledger=app.extensions['c04']=Ledger(app,config.get('C04_CLOCK',lambda:__import__('time').time_ns()//1000000000))
+    ledger=app.extensions['c04']=ledger_class(app,config.get('C04_CLOCK',lambda:__import__('time').time_ns()//1000000000))
 
     @app.get(PREFIX+'/tasks/<task_id>')
     def task_read(task_id):

@@ -1,0 +1,9 @@
+{
+  "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+  "bundle_sha256": "313358f56af5ab8b9230a61cfa9d847a18754edfbf09f85db389eb70567ea56e",
+  "prerequisites": [
+    "14280e640c402c4bf284f7987239d682fe119d59",
+    "43888881b1428ec114acfd30f5dc956298236fd9"
+  ],
+  "purpose": "Retain exact reviewed source after authorized squash merge and task-branch deletion; reconstruct only in a temporary bare repository."
+}

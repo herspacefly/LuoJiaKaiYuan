@@ -1,0 +1,182 @@
+{
+  "task_id": "T-C09",
+  "stage": "W4",
+  "branch": "codex/T-C09-PYbCu-moderation",
+  "base_commit": "43888881b1428ec114acfd30f5dc956298236fd9",
+  "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/31",
+  "pr_mode": "owner_authorized_merge",
+  "status": "done",
+  "artifacts": [
+    {
+      "path": "services/integration/c09/README.md",
+      "purpose": "Installation, limited demo scope, migration/recovery and operation",
+      "version": "c09-moderation-v1"
+    },
+    {
+      "path": "services/integration/c09/c09/service.py",
+      "purpose": "Reports, decisions, shared object locks, ACL snapshots, restore and audit",
+      "version": "c09-moderation-v1"
+    },
+    {
+      "path": "services/integration/c09/c09/backend.py",
+      "purpose": "Trusted Gitea native custody/ACL adapter",
+      "version": "c09-moderation-v1"
+    },
+    {
+      "path": "services/integration/c09/gateway.Caddyfile.example",
+      "purpose": "Exact-target redirect suppression and closed-entry configuration",
+      "version": "c09-moderation-v1"
+    },
+    {
+      "path": "docs/contracts/c09-moderation-v1.md",
+      "purpose": "A/B/D interface and refusal expectations",
+      "version": "c09-moderation-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C09/README.md",
+      "purpose": "Source-bound command/evidence index and actual states",
+      "version": "c09-moderation-v1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "19209673d1e0f3c554798d851fad700737ed652b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-A10",
+      "used_for": [
+        "develop",
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "d8524b8fd7193336846e12dcdce3d7c0602e75c7",
+      "record_path": "docs/planning/ai-handoffs/T-A10/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C03",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "99be61d609424a912bdae9eeb6ac321f95344c2b",
+      "record_path": "docs/planning/ai-handoffs/T-C03/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C04",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "a5eeb51aab93a76afb83024c03fc7d646f4ee542",
+      "record_path": "docs/planning/ai-handoffs/T-C04/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": true,
+    "acceptance_ready": true
+  },
+  "checks": [
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-review-venv/bin/python -m unittest discover -s services/integration/c09/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "count": 49,
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "evidence_path": "docs/acceptance/evidence/T-C09/review-unit.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-review-venv/bin/python -m unittest discover -s services/integration/c03/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "count": 44,
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "evidence_path": "docs/acceptance/evidence/T-C09/review-c03.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-review-venv/bin/python -m unittest discover -s services/integration/c04/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "count": 75,
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "evidence_path": "docs/acceptance/evidence/T-C09/review-c04.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-review-venv/bin/python services/integration/c09/tests/run_c04_composition.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "count": 75,
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "evidence_path": "docs/acceptance/evidence/T-C09/review-c04-composition.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Workbench, /tmp/luojia-c09-review-d128e70: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-a06-58f40fa/venv/bin/python services/integration/c09/verify_real.py --allow-disposable-write --report /tmp/luojia-c09-review-real.json",
+      "exit_code": null,
+      "result": "PASS",
+      "count": 136,
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "evidence_path": "docs/acceptance/evidence/T-C09/review-real-integration.json",
+      "note": "Structured PASS report, successful stdout and absent test process independently verified through a new Workbench interactive session. Workbench exec output collector stalled and was interrupted locally (wrapper exit 130); not recorded as test failure or fabricated exit 0. See review-cleanup.json."
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "Read route closures, C03/C04 call chains, state transitions, native custody, templates and source-bound reports before running regression",
+      "exit_code": 0,
+      "result": "PASS",
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "evidence_path": "docs/acceptance/evidence/T-C09/review.md"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 services/integration/c09/check_delivery.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C09/review-delivery-check.txt"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "Codex, user-requested review session",
+      "role": "owner_authorized_code_review",
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "record": "docs/acceptance/evidence/T-C09/review.md",
+      "decision": "approved",
+      "independent_human": "NOT_RUN"
+    }
+  ],
+  "blockers": [],
+  "collaboration": [],
+  "next": [
+    "No remaining C09 implementation/merge/cleanup actions for the user.",
+    "Future live activation: A verifies natural-person mapping and sanitized reasons; B verifies actual enabled entries and private controller configuration. Not part of this disposable demo acceptance.",
+    "C06/D09 consume the C09 contract; recheck their C08 and other prerequisites before starting.",
+    "Exact reviewed source is retained in source-history.bundle.base64; delivery checker uses a temporary bare repository after squash cleanup."
+  ],
+  "previous_tested_source_commit": "85d1ddd44170c37b1efa6b292e8b3927adc8a8d5",
+  "integration_evidence": "docs/acceptance/evidence/T-C09/review-real-integration.json",
+  "acceptance_scope": "Single-server fixed harmless disposable private personal repositories; current owner-authorized code review and merge only; no independent human domain sign-off or production activation."
+}

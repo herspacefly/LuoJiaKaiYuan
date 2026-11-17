@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>处置工单</title>
+<h1>处置工单</h1><p>{{ case.id }} / {{ case.state }} / 版本 {{ case.version }}</p>
+<p>仓库 {{ case.repository_id }} · 分类 {{ case.classification or '尚未分类' }}</p>
+<p>ACL 快照摘要 {{ case.snapshot_digest or '尚未捕获，须由受信控制器完成' }}</p>
+{% if case.last_error %}<p>执行未完成：{{ case.last_error }}</p>{% endif %}
+{% for report in case.reports %}<section><h2>{{ report.category }}</h2><p>{{ report.description }}</p><p>证据摘要 {{ report.evidence_digest }}</p></section>{% endfor %}
+{% if case.proposal %}<section><h2>待复核决定</h2><dl>
+<dt>动作</dt><dd>{{ case.proposal.action }}</dd>
+<dt>提出者</dt><dd>{{ case.proposal.person }}</dd>
+<dt>脱敏理由</dt><dd>{{ case.proposal.reason }}</dd>
+<dt>证据摘要</dt><dd>{{ case.proposal.evidence_digest }}</dd>
+<dt>到期时间（Unix 秒）</dt><dd>{{ case.proposal.expires }}</dd>
+<dt>策略摘要</dt><dd>{{ case.proposal.policy_digest }}</dd>
+</dl></section>{% endif %}
+{% if case.approval %}<section><h2>复核记录</h2><p>{{ case.approval.person }}：{{ case.approval.reason }}</p><p>证据摘要 {{ case.approval.evidence_digest }}</p></section>{% endif %}
+<form method="post" action="{{ prefix }}/abuse/ui/cases/{{ case.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="version" value="{{ case.version }}"><input type="hidden" name="command" value="triage"><label>人工分类<select name="classification"><option>research</option><option>vulnerability</option><option>suspected_abuse</option><option>confirmed_abuse</option></select></label><button>保存分类</button></form>
+<form method="post" action="{{ prefix }}/abuse/ui/cases/{{ case.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="version" value="{{ case.version }}"><input type="hidden" name="expires" value="{{ expires }}"><label>阶段<select name="phase"><option value="propose">A 提交决定</option><option value="approve">D 独立复核</option></select></label><label>动作<select name="action"><option>restrict</option><option>restore</option><option>close</option></select></label><label>脱敏理由（限制理由会告知原所有者，请勿包含举报人身份或私密证据）<textarea name="reason" maxlength="500" required></textarea></label><label>证据摘要<input name="evidence_digest" minlength="64" maxlength="64" required></label><button>提交</button></form>
+<p>两个账号须对应不同且无涉事关系的自然人。复核前请核对上述决定、证据及快照；执行由受信控制器完成。</p></html>

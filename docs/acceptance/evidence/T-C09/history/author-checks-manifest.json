@@ -1,0 +1,78 @@
+{
+  "task_id": "T-C09",
+  "source_commit": "85d1ddd44170c37b1efa6b292e8b3927adc8a8d5",
+  "checked_at_utc": "2026-11-17T01:56:37.949353+00:00",
+  "checks": [
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c09/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C09/unit.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c03/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C09/c03-regression.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c04/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C09/c04-regression.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python services/integration/c09/tests/run_c04_composition.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C09/c04-composition-regression.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Workbench: cd /tmp/luojia-c09-final-85d1ddd; PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-4388888/.venv/bin/python services/integration/c09/verify_real.py --allow-disposable-write --report /tmp/luojia-c09-real-r4.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C09/real-integration.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "Author inspection: git diff, auth/ACL/CSRF/roles, trusted cleanup boundary, state/receipt binding, failures, source SHA and configuration hashes",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C09/author-self-check.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "services/integration/.local/c03-venv/bin/python services/integration/c09/check_delivery.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C09/delivery-check.txt"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "Non-author independent review of source 85d1ddd44170c37b1efa6b292e8b3927adc8a8d5",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-C09/independent-review.json"
+    }
+  ],
+  "evidence_sha256": {
+    "docs/acceptance/evidence/T-C09/c03-regression.txt": "1cd53dfaeeee59ae1a602ddb17c753674dba221c93757b35920b76271635cdcd",
+    "docs/acceptance/evidence/T-C09/development-failures.json": "c0747201a61a82ea5e2ad2acf719d43e90b52e43b15f2a696a2ee9c9d8d66cd4",
+    "docs/acceptance/evidence/T-C09/c04-composition-regression.txt": "4cb8ee8ffdb63d470951d7ac0c2b8707843221227fb572fd153c918a60632e5e",
+    "docs/acceptance/evidence/T-C09/delivery-check.txt": "5d9ec066672bc045d8a47783fea2070cad06fd95bb6f84fa41ac48f79f7b00e3",
+    "docs/acceptance/evidence/T-C09/unit.txt": "20a2bb4704ff1f6eeb172c00e93b25d0dfd82c9ce0fc79b7ece0250d9630ad9b",
+    "docs/acceptance/evidence/T-C09/cleanup.json": "4fe3ff78881957d3b08328cff957f213c36b904619751b09b96d9884cd4d0d3d",
+    "docs/acceptance/evidence/T-C09/README.md": "f28c83c1eacd750c4bf0ed9434def04e1fa025314eb911335da2cb51f7e39dd0",
+    "docs/acceptance/evidence/T-C09/dependencies-proof.json": "0e9dc95dc16f9b9666a55c0384e2c1a2c5f5c301eacdb595d83d4d6000842c48",
+    "docs/acceptance/evidence/T-C09/author-self-check.json": "bb9684be126214934bd2f1aea4b75aab5b1ba519df7136f6d3c1ebc35a090f13",
+    "docs/acceptance/evidence/T-C09/pre-final-b6dcf05.json": "eda8f12587a839c2c11d442bcc4b808aa50f969025e5e07f8857879134e17597",
+    "docs/acceptance/evidence/T-C09/independent-review.json": "199733e91e5a2a195b32ec2a90afc30f3d3a63fd5b89d44c276f3aad93408bc6",
+    "docs/acceptance/evidence/T-C09/real-integration.json": "ed6353931f685ca8c5dbd5c9949832ef45c5e30987915febc4fa7469eda1a1b5",
+    "docs/acceptance/evidence/T-C09/c04-regression.txt": "1326fc53db33a177281d1ccffd01c3c025df568c5d0368ebd612c92e79a2d7b2"
+  }
+}
