@@ -16,7 +16,7 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('--mode',choices=['b05-d08','d05'],required=True);parser.add_argument('--report',type=Path,required=True);parser.add_argument('--allow-disposable-write',action='store_true');args=parser.parse_args()
     if not args.allow_disposable_write or os.getuid()!=0 or ROOT.parent!=Path('/tmp') or not ROOT.name.startswith('luojia-c04-workers-c08-'):parser.error('Owned disposable root checkout required')
     if args.report.exists():parser.error('New report required')
-    recorder=Recorder();summary={'task_id':'T-C08','kind':'real-upstream-not-full-gate','mode':args.mode,'result':'FAIL','records':recorder.records,'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()}
+    recorder=Recorder(args.report.with_suffix('.observations.json'));summary={'task_id':'T-C08','kind':'real-upstream-not-full-gate','mode':args.mode,'result':'FAIL','records':recorder.records,'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()}
     if args.mode=='b05-d08':
         sys.path.insert(0,str(ROOT/'infra/runner'));module=load('c08_existing_native_workers',ROOT/'services/integration/c04/verify_workers.py');module.create_app=recorder.app;module.RuntimeProof=recorder.proof
         original=module.b05.demo.command
@@ -30,6 +30,7 @@ def main():
             return original(argv,**kwargs)
         module.b05.demo.command=owned_create
         native=args.report.with_suffix('.upstream.json')
+        fd=os.open(native,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600);os.close(fd)
         try:module.run(native)
         finally:module.b05.demo.command=original
         result=json.loads(native.read_text());summary['upstream']=result
@@ -42,11 +43,25 @@ def main():
             real.make_profile=lambda folder,project,port:module.fixed_git_profile(original_profile,folder,project,port)
             result=real.verify();result['scope']='Actual fixed D03 native D05 scan plus PostgreSQL/OAuth/HTTPS/mTLS; synthetic intelligence; C08 unassigned observation, no merge permit';summary['upstream']=result
         finally:c04.controller.RuntimeProof=original
-    paths=subprocess.check_output(['git','ls-files','services/integration/c08','services/integration/c04','services/integration/c03/c03','services/scanner','infra/scanner','infra/runner','infra/platform','tests/integration/supply_scanning'],cwd=ROOT,text=True).splitlines()
+    paths=subprocess.check_output(['git','ls-files','-z','services/integration/c08','services/integration/c04','services/integration/c03/c03','services/scanner','infra/scanner','infra/runner','infra/platform','tests/integration/supply_scanning'],cwd=ROOT,text=True).split('\0')[:-1]
     summary['source_sha256']={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in paths if not p.endswith('README.md') and not p.endswith('check_delivery.py')}
     summary['result']='PASS' if result['result']=='PASS' and recorder.records and all(r['result']=='PASS' for r in recorder.records) else 'FAIL'
     summary['full_candidate_pipeline']='NOT_RUN';summary['platform_atomic_control_verified']=False;summary['merge_permits_issued']=0
-    args.report.write_text(json.dumps(summary,indent=2)+'\n');print(json.dumps({'result':summary['result'],'upstream_result':result['result'],'records':len(recorder.records),'full_gate':'NOT_RUN'}))
+    fd=os.open(args.report,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+    with os.fdopen(fd,'w') as stream:json.dump(summary,stream,indent=2);stream.write('\n')
+    print(json.dumps({'result':summary['result'],'upstream_result':result['result'],'records':len(recorder.records),'full_gate':'NOT_RUN'}))
     return summary['result']!='PASS'
 
-if __name__=='__main__':sys.exit(main())
+if __name__=='__main__':
+    try:sys.exit(main())
+    except Exception as exc:
+        import traceback
+        report=Path(sys.argv[sys.argv.index('--report')+1])
+        value={'task_id':'T-C08','result':'FAIL','kind':'upstream-invocation','error_type':type(exc).__name__,
+               'error_code':getattr(exc,'code',None),'full_candidate_pipeline':'NOT_RUN',
+               'trace':[{'file':Path(t.filename).name,'line':t.lineno,'function':t.name} for t in traceback.extract_tb(exc.__traceback__)]}
+        try:
+            fd=os.open(report,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+            with os.fdopen(fd,'w') as stream:json.dump(value,stream,indent=2);stream.write('\n')
+        except FileExistsError:pass
+        print(json.dumps(value));sys.exit(1)

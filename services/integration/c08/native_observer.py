@@ -3,7 +3,7 @@
 No upstream files change. No synthetic PR, base, candidate or producer is created
 for the real upstream job; missing C08 assignments remain explicitly unassigned.
 """
-import copy,traceback
+import copy,json,os,stat,traceback
 from pathlib import Path
 from c03.app import db
 from c04.controller import RuntimeProof as OriginalProof
@@ -17,7 +17,7 @@ def empty_policy():
     return {'instance_id':'c08-native-observation','repositories':{},'profiles':{kind:{'producer':'unconfigured-'+kind,'config_digest':'0'*64,'tool_digest':'0'*64,'rules_digest':'0'*64,'workflow_digest':'0'*64,'max_age':86400} for kind in ['secret','sast','sca','ci']},'intelligence':{'vulnerability':'0'*64,'malicious_package':'0'*64},'report_max_age':86400,'permit_seconds':60}
 
 class Recorder:
-    def __init__(self):self.apps=[];self.proofs={};self.records=[]
+    def __init__(self,sink=None):self.apps=[];self.proofs={};self.records=[];self.sink=sink
     def proof(self,ledger,task_id,lease):
         value=OriginalProof(ledger,task_id,lease);self.proofs[task_id]=value;return value
     def app(self,config):
@@ -45,3 +45,8 @@ class Recorder:
             db.session.rollback();record['result']='FAIL';record['error_type']=type(exc).__name__;record['error_code']=getattr(exc,'code',None)
             record['error_trace']=[{'file':Path(t.filename).name,'line':t.lineno,'function':t.name} for t in traceback.extract_tb(exc.__traceback__)]
         self.records.append(record)
+        if self.sink:
+            fd=os.open(self.sink,os.O_WRONLY|os.O_CREAT|os.O_NOFOLLOW,0o600)
+            with os.fdopen(fd,'w') as stream:
+                info=os.fstat(stream.fileno());assert stat.S_ISREG(info.st_mode) and info.st_uid==os.getuid() and info.st_mode&0o077==0
+                os.ftruncate(stream.fileno(),0);json.dump(self.records,stream,indent=2);stream.write('\n');stream.flush();os.fsync(stream.fileno())
