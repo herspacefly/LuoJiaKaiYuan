@@ -4,8 +4,8 @@
   "branch": "codex/T-C08-PYbCu-trusted-merge",
   "base_commit": "ab653cb1619571dc6cfa1deea31dedcda10e838a",
   "source_commit": "2b5dbcee147fab555cceb27b0b432f6396154232",
-  "pr_url": null,
-  "pr_mode": "none",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/33",
+  "pr_mode": "draft",
   "status": "draft",
   "artifacts": [
     {
@@ -193,6 +193,13 @@
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C08/delivery-check.txt"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "Owned temporary export, venv, bundles and logs removed only after export/hash verification and Draft push; long-term deployments unchanged",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/cleanup.json"
     }
   ],
   "reviews": [

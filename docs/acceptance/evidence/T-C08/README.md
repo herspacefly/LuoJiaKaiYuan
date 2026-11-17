@@ -1,6 +1,6 @@
 # T-C08 当前证据
 
-当前交付为独立服务实现及真实上游拒绝桥接，**不是最终合并门禁验收通过**。分支 `codex/T-C08-PYbCu-trusted-merge`，基线 `ab653cb1619571dc6cfa1deea31dedcda10e838a`；服务/采集源码 `2b5dbcee147fab555cceb27b0b432f6396154232`，D05 采集源码 `8bc80d7e98ab60e78dd5710cf164a155a9aad189`。报告的 SHA/逐文件摘要绑定各次实际执行版本，后续证据文档提交不替换被测 SHA。
+当前交付为独立服务实现及真实上游拒绝桥接，**不是最终合并门禁验收通过**。[Draft PR #33](https://github.com/herspacefly/LuoJiaKaiYuan/pull/33)，分支 `codex/T-C08-PYbCu-trusted-merge`，基线 `ab653cb1619571dc6cfa1deea31dedcda10e838a`；服务/采集源码 `2b5dbcee147fab555cceb27b0b432f6396154232`，D05 采集源码 `8bc80d7e98ab60e78dd5710cf164a155a9aad189`。报告的 SHA/逐文件摘要绑定各次实际执行版本，后续证据文档提交不替换被测 SHA。
 
 | 层次 | 实际结果 | 证据 |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ B05 第二次调用的 Workbench 流退出 5（connection closed）；服务端�
 
 初次外层采集又遇 Git 路径转义导致 FileNotFoundError，未生成外层汇总；内层失败原件有效。后改用 NUL 文件清单并逐份 checkpoint，后续真实报告保留完整源摘要。D05 使用既有 `/opt/luojia/d05-f4ea092`，D08 使用既有 `/opt/luojia/d08-18051ca`，专用 B04 daemon 只由原控制器对本次作业管理；未恢复/清理外来作业。
 
-原报告确认临时栈/数据库/容器/网络/配置清理与原容器保留；[独立后查](postflight.json)记录本次测试无作业残留和现役平台健康。临时导出/依赖/传输文件在证据核验与推送后清理，不动长期测试部署和其它成员分支。
+原报告确认临时栈/数据库/容器/网络/配置清理与原容器保留；[独立后查](postflight.json)记录本次测试无作业残留和现役平台健康。[清理回执](cleanup.json)确认临时导出/依赖/传输文件已在证据核验与推送后移除，清理前报告字节摘要与入库原件一致；未动长期测试部署和其它成员分支。
 
 ## SC-18–27 本轮覆盖
 

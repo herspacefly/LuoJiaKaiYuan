@@ -37,6 +37,11 @@ def main():
     assert native['upstream']['fixture_cleanup']=={'container_removed':True,'network_removed':True,'residue':False}
     assert any(r['cleanup']=='failed' and r['collection']=='REJECTED' for r in native['records'])
     assert read(EVIDENCE/'b05-old-deployment-failure.json')['result']=='FAIL'
+    cleanup=read(EVIDENCE/'cleanup.json');assert cleanup['result']=='PASS' and cleanup['long_term_deployments_modified'] is False
+    for server,local in [('luojia-c08-b05-d08-r2.json','b05-d08-native.json'),('luojia-c08-d05-r1.json','d05-native.json')]:
+        assert cleanup['retained_report_sha256'][server]==hashlib.sha256((EVIDENCE/local).read_bytes()).hexdigest()
+    postflight=read(EVIDENCE/'postflight.json');assert not postflight['dedicated_job_containers'] and not postflight['own_fixture_containers']
+    assert len(postflight['platform_containers'])==3 and all('(healthy)' in row['status'] for row in postflight['platform_containers'])
     for name,count in [('unit.txt',44),('c04-composition.txt',75),('c03-regression.txt',44)]:
         text=(EVIDENCE/name).read_text();assert f'Ran {count} tests in ' in text and text.rstrip().endswith('OK')
     # The technical prerequisites are delivered; that does not prove this gate.
