@@ -3,10 +3,10 @@
   "stage": "W3",
   "branch": "codex/T-D05-JJLR7-sast-supply",
   "base_commit": "43888881b1428ec114acfd30f5dc956298236fd9",
-  "source_commit": null,
-  "pr_url": null,
-  "pr_mode": "none",
-  "status": "in_progress",
+  "source_commit": "f4ea0921a3b23bee82ef4378e9dff4ea37e2bc4d",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/30",
+  "pr_mode": "review",
+  "status": "done",
   "artifacts": [
     {
       "path": "services/scanner/luojia_scanner/supply/",
@@ -42,6 +42,16 @@
       "path": "docs/acceptance/evidence/T-D05/",
       "purpose": "本任务真实证据与依赖/工具来源",
       "version": "d05-supply-v1"
+    },
+    {
+      "path": "services/scanner/update_intelligence.py",
+      "purpose": "仅显式公开坐标的官方情报更新入口",
+      "version": "d05-supply-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D05/review.md",
+      "purpose": "源码审查、修复、专项授权及本轮限定结项",
+      "version": "2026-11-17"
     }
   ],
   "dependencies": [
@@ -105,35 +115,63 @@
   ],
   "readiness": {
     "implementation_ready": true,
-    "integration_ready": false,
-    "acceptance_ready": false
+    "integration_ready": true,
+    "acceptance_ready": true
   },
   "checks": [
     {
       "kind": "unit",
-      "command_or_step": "PYTHONPATH=services/scanner services/scanner/.venv/bin/python -m unittest discover -s services/scanner/tests -p 'test_d05*.py' -q",
+      "command_or_step": "PYTHONPATH=services/scanner /tmp/luojia-d05-review-venv/bin/python -m unittest discover -s services/scanner/tests -v",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/planning/ai-handoffs/T-D05/PROGRESS.md"
+      "evidence_path": "docs/acceptance/evidence/T-D05/unit-tests.txt"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "/tmp/luojia-d05-review-venv/bin/python -m unittest discover -s tests/regression/secret_scanning -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D05/d08-regression.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "/tmp/luojia-d05-review-venv/bin/python -m unittest discover -s tests/fixtures/luojia_safe -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D05/fixture-profile-regression.txt"
     },
     {
       "kind": "real_integration",
-      "command_or_step": "B04 D05固定容器及C04持久任务/报告ACL，准备中",
-      "exit_code": null,
-      "result": "NOT_RUN",
-      "evidence_path": null
-    }
-  ],
-  "reviews": [],
-  "blockers": [
+      "command_or_step": "Workbench; /opt/luojia/d05-f4ea092/services/scanner/demo/.local/controller-venv/bin/python services/scanner/demo/run.py suite --report services/scanner/demo/.local/real-suite.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D05/runtime-suite.json"
+    },
     {
-      "scope": "accept",
-      "reason": "候选profile/规则许可、B/C领域及非作者独立评审未取得",
-      "owner": "A/B/C及独立评审者",
-      "unblock_action": "对本任务明确SHA和实际证据评审，不由作者冒签",
-      "independent_work": "继续完成真实固定容器验证与协议回归"
+      "kind": "real_integration",
+      "command_or_step": "Workbench; private c04-venv/bin/python tests/integration/supply_scanning/verify_c04.py --d05-root /opt/luojia/d05-f4ea092 --allow-disposable-write --report services/scanner/demo/.local/c04-final.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D05/c04-native.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "PYTHONPATH=services/scanner tool-python services/scanner/update_intelligence.py --public-allowlist services/scanner/demo/public-packages.json --classifications services/scanner/demo/public-classifications.json --allow-public-metadata-egress --use-operator-proxy --output <new-private-directory>; tests/integration/supply_scanning/verify_intelligence.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D05/official/match.json"
     }
   ],
+  "reviews": [
+    {
+      "reviewer": "Codex（本轮源码审查、补改与自查）",
+      "role": "负责人专项授权的受限演示结项，不冒称独立人类或B/C领域签署",
+      "source_commit": "f4ea0921a3b23bee82ef4378e9dff4ea37e2bc4d",
+      "record": "docs/acceptance/evidence/T-D05/review.md",
+      "decision": "approved"
+    }
+  ],
+  "blockers": [],
   "collaboration": [
     {
       "paths": [
@@ -141,15 +179,16 @@
         "docs/planning/ai-handoffs/T-D05/",
         "docs/acceptance/evidence/T-D05/"
       ],
-      "reason_and_interface_impact": "D目录新增B04/C04消费者适配；不改infra、C服务或共享契约；领域复核待取得",
+      "reason_and_interface_impact": "D目录消费B04生命周期与C04 RuntimeProof；未改infra、C服务或共享契约。另经负责人授权同步D05入口/ADR许可事实；不启动C08。",
       "maintainer": "D；B/C维护被消费接口",
-      "implementer": "D角色Codex / JJLR7",
-      "reviewer": "B/C领域及独立评审者 pending",
-      "authorization_record": "本会话T-D05任务二写入范围；docs/governance/team.md"
+      "implementer": "原D任务实现与本轮负责人委托的Codex补改",
+      "reviewer": "本轮由负责人专项委托Codex审查与补改；无B/C人类具名签署",
+      "authorization_record": "docs/acceptance/evidence/T-D05/owner-scope-decision.md；PR #30负责人原话及当前会话"
     }
   ],
   "next": [
-    "完成B04固定容器实际正反例并分别记录执行/清理/风险；C04真实持久任务/ACL单列",
-    "取得候选/许可/领域和独立评审；未齐保持Draft/WIP，不标Done、不合并"
+    "D05本轮固定受审无害单服务器范围已完成；保留最终D05部署、正式证据与共享运行时。",
+    "C接续C08前重新核对C07完整NO_GO、B08/D08/B05/D04等前置；消费固定输入/绑定、worker与销毁证明及独立双情报，不从本任务推导合并许可。",
+    "需要再次使用官方快照时先按24h刷新/48h失效规则更新并登记作业外pin；当前provenance只覆盖四个公开坐标，不用于私有包或整生态。"
   ]
 }

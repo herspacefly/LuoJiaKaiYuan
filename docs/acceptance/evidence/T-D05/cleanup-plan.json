@@ -1,0 +1,112 @@
+{
+  "task_id": "T-D05",
+  "authorization": "current user explicitly authorized PR #30 merge and obsolete D05 branch/file cleanup",
+  "phase": "preview_only_execute_after_merge_and_full_tree_verification",
+  "git_refs": [
+    "refs/heads/codex/T-D05-JJLR7-sast-supply",
+    "refs/remotes/origin/codex/T-D05-JJLR7-sast-supply"
+  ],
+  "git_delete_guards": [
+    "PR #30 merged and reviewed head exact match",
+    "merge tree equals reviewed PR-head tree",
+    "GitHub refs/pull/30/head preserves exact head",
+    "recheck worktree ownership; delete refs using expected old SHA"
+  ],
+  "server_roots": [
+    {
+      "path": "/opt/luojia/d05-83346a2",
+      "source_commit": "83346a25b35d8294abb9a9e11d438bb8e4c0fb43",
+      "obsolete_image_id": "sha256:ec234003d0e4f7e03a775f63aaa8a9bc1b0b26d742265a8a39d86af83ec78765"
+    },
+    {
+      "path": "/opt/luojia/d05-819bfcd",
+      "source_commit": "819bfcd0195968ca2cdedddaaa4729b84bcf28fe",
+      "obsolete_image_id": "sha256:ea810a85e954eed0d26f010a16dce69de325dbb956c4a239ec64aa0046a8f357"
+    },
+    {
+      "path": "/opt/luojia/d05-46b9121",
+      "source_commit": "46b9121c8ea64a9ff5ad02bf653d9fc44584db08",
+      "obsolete_image_id": "sha256:8c50375d3d1038d29114479de249be4214563c6845ef22644246ee1d9f99441c"
+    },
+    {
+      "path": "/opt/luojia/d05-b162bc8",
+      "source_commit": "b162bc829bbc920641293f51d057d7f48b6dfba1",
+      "obsolete_image_id": "sha256:8e00e5cec71e3a563fc41f4c8ef4e935c163d82901fb319e705af460332b1616"
+    },
+    {
+      "path": "/opt/luojia/d05-1baa4d2",
+      "source_commit": "1baa4d275e8f362699fcecf1b6606d7c3bf4ad3b",
+      "obsolete_image_id": null
+    }
+  ],
+  "server_temporary_files": [
+    "/tmp/luojia-d05-b162bc8.bundle",
+    "/tmp/luojia-d05-reviewed-source.bundle",
+    "/tmp/luojia-d05-prepare-reviewed.py",
+    "/tmp/luojia-d05-final-delta.bundle",
+    "/tmp/luojia-d05-finalize-runtime.py",
+    "/tmp/luojia-d05-finalize-runtime.log",
+    "/tmp/luojia-d05-final-evidence.tar.gz",
+    "/tmp/luojia-d05-remote-cleanup.py"
+  ],
+  "local_temporary_paths": [
+    "/tmp/luojia-d05-review-venv",
+    "/tmp/d05-review-tests.txt",
+    "/tmp/luojia-d05-b162bc8.bundle",
+    "/tmp/luojia-d05-c04-b162bc8.json",
+    "/tmp/luojia-d05-doc-update.py",
+    "/tmp/luojia-d05-official-intelligence",
+    "/tmp/luojia-d05-official-final",
+    "/tmp/luojia-d05-official-match.json",
+    "/tmp/luojia-d05-final-unit.txt",
+    "/tmp/luojia-d05-final-d08.txt",
+    "/tmp/luojia-d05-reviewed-source.bundle",
+    "/tmp/luojia-d05-prepare-reviewed.py",
+    "/tmp/luojia-d05-final-source.bundle",
+    "/tmp/luojia-d05-final-delta.bundle",
+    "/tmp/luojia-d05-finalize-runtime.py",
+    "/tmp/luojia-d05-d08-static.json",
+    "/tmp/luojia-d05-fixture-tests.txt",
+    "/tmp/luojia-d05-final-evidence.tar.gz",
+    "/tmp/luojia-d05-closeout-docs.py",
+    "/tmp/luojia-d05-static.json",
+    "/tmp/luojia-d05-archived-official-verification.json",
+    "/tmp/luojia-d05-npm-tree.json",
+    "/tmp/luojia-d05-create-cleanup-plan.py",
+    "/tmp/luojia-d05-remote-cleanup.py",
+    "/tmp/luojia-d05-local-cleanup.py",
+    "/tmp/luojia-d05-pr-final.txt",
+    "/home/zhang/hermes-workspace/Luojia_open_source/services/scanner/luojia_scanner/supply/__pycache__",
+    "/home/zhang/hermes-workspace/Luojia_open_source/services/scanner/demo/__pycache__",
+    "/home/zhang/hermes-workspace/Luojia_open_source/tests/integration/supply_scanning/__pycache__",
+    "/home/zhang/hermes-workspace/Luojia_open_source/services/scanner/tests/__pycache__/test_d05_input.cpython-311.pyc",
+    "/home/zhang/hermes-workspace/Luojia_open_source/services/scanner/tests/__pycache__/test_d05_updater.cpython-311.pyc",
+    "/home/zhang/hermes-workspace/Luojia_open_source/services/scanner/tests/__pycache__/test_d05_service.cpython-311.pyc",
+    "/home/zhang/hermes-workspace/Luojia_open_source/services/scanner/tests/__pycache__/test_d05_c04.cpython-311.pyc",
+    "/home/zhang/hermes-workspace/Luojia_open_source/services/scanner/tests/__pycache__/test_d05_controller.cpython-311.pyc",
+    "/home/zhang/hermes-workspace/Luojia_open_source/services/scanner/tests/__pycache__/test_d05_sast.cpython-311.pyc",
+    "/home/zhang/hermes-workspace/Luojia_open_source/services/scanner/tests/__pycache__/test_d05_collector.cpython-311.pyc",
+    "/home/zhang/hermes-workspace/Luojia_open_source/services/scanner/tests/__pycache__/test_d05_dependencies.cpython-311.pyc",
+    "/home/zhang/hermes-workspace/Luojia_open_source/services/scanner/tests/__pycache__/test_d05_intelligence.cpython-311.pyc",
+    "/home/zhang/hermes-workspace/Luojia_open_source/services/scanner/tests/__pycache__/test_d05_demo.cpython-311.pyc",
+    "/home/zhang/hermes-workspace/Luojia_open_source/services/scanner/tests/__pycache__/supply_helpers.cpython-311.pyc"
+  ],
+  "preserve": [
+    "MVP",
+    "ZhiXieYunShu(Zhang)",
+    "all unrelated branches and worktrees",
+    "docs/acceptance/evidence/T-D05/",
+    "/opt/luojia/d05-f4ea092",
+    "/opt/luojia/b04-demo",
+    "/opt/luojia/b04-platform",
+    "shared B04 daemon/controller state, platform data and credentials"
+  ],
+  "server_guards": [
+    "final source/context/image admission intact, independent Git object store",
+    "B04 global lock held and inventory empty",
+    "all old context source hashes match their sealed manifest",
+    "old images have expected source labels and no containers reference them",
+    "no forced image deletion or broad prune; compare platform before/after"
+  ],
+  "result_record": "PR #30 closeout comment after merge and execution"
+}

@@ -1,4 +1,36 @@
+test_confirmation_must_contain_authorization_source_and_scope (test_check.HandoffStateTests.test_confirmation_must_contain_authorization_source_and_scope) ... ok
+test_confirmation_record_is_required (test_check.HandoffStateTests.test_confirmation_record_is_required) ... ok
+test_failed_local_check_prevents_closure (test_check.HandoffStateTests.test_failed_local_check_prevents_closure) ... ok
+test_missing_owner_cannot_close_task (test_check.HandoffStateTests.test_missing_owner_cannot_close_task) ... ok
+test_owner_confirmation_cannot_claim_real_integration (test_check.HandoffStateTests.test_owner_confirmation_cannot_claim_real_integration) ... ok
+test_owner_confirmation_cannot_impersonate_domain_approval (test_check.HandoffStateTests.test_owner_confirmation_cannot_impersonate_domain_approval) ... ok
+test_owner_source_must_match_accepted_source (test_check.HandoffStateTests.test_owner_source_must_match_accepted_source) ... ok
+test_pending_and_owner_scoped_done_are_valid (test_check.HandoffStateTests.test_pending_and_owner_scoped_done_are_valid) ... ok
+test_pending_state_cannot_claim_acceptance_or_owner_approval (test_check.HandoffStateTests.test_pending_state_cannot_claim_acceptance_or_owner_approval) ... ok
+test_real_execution_must_remain_not_run (test_check.HandoffStateTests.test_real_execution_must_remain_not_run) ... ok
+test_actual_git_objects_and_strict_fsck (test_generate.FixtureTests.test_actual_git_objects_and_strict_fsck) ... ok
+test_cli_success_and_existing_output_failure (test_generate.FixtureTests.test_cli_success_and_existing_output_failure) ... ok
+test_d01_exact_bytes_and_extension_coverage (test_generate.FixtureTests.test_d01_exact_bytes_and_extension_coverage) ... ok
+test_ignores_host_git_environment_and_never_installs_template_hook (test_generate.FixtureTests.test_ignores_host_git_environment_and_never_installs_template_hook) ... ok
+test_native_fixture_bytes_match_pinned_rule_shapes_only (test_generate.FixtureTests.test_native_fixture_bytes_match_pinned_rule_shapes_only) ... ok
+test_native_ignore_positive_exposes_repository_ignore_mutant (test_generate.FixtureTests.test_native_ignore_positive_exposes_repository_ignore_mutant) ... ok
+test_native_shapes_include_near_misses_and_ignored_exact_positive (test_generate.FixtureTests.test_native_shapes_include_near_misses_and_ignored_exact_positive) ... ok
+test_no_real_scan_is_claimed (test_generate.FixtureTests.test_no_real_scan_is_claimed) ... ok
+test_probes_remain_data_and_no_hook_execution (test_generate.FixtureTests.test_probes_remain_data_and_no_hook_execution) ... ok
+test_real_size_boundary_and_deleted_oversize_history (test_generate.FixtureTests.test_real_size_boundary_and_deleted_oversize_history) ... ok
+test_refuses_existing_directory_without_modification (test_generate.FixtureTests.test_refuses_existing_directory_without_modification) ... ok
+test_rejects_filesystem_symlink_without_reading_target (test_generate.FixtureTests.test_rejects_filesystem_symlink_without_reading_target) ... ok
+test_rejects_forged_manifest_and_extra_files (test_generate.FixtureTests.test_rejects_forged_manifest_and_extra_files) ... ok
+test_rejects_special_node_without_opening_it (test_generate.FixtureTests.test_rejects_special_node_without_opening_it) ... ok
+test_rejects_tampered_object_and_ref (test_generate.FixtureTests.test_rejects_tampered_object_and_ref) ... ok
+test_removed_secret_is_still_reachable (test_generate.FixtureTests.test_removed_secret_is_still_reachable) ... ok
+test_report_doubles_cover_forgery_failures_and_expiry (test_generate.FixtureTests.test_report_doubles_cover_forgery_failures_and_expiry) ... ok
+test_reproducibility_and_pinned_manifest (test_generate.FixtureTests.test_reproducibility_and_pinned_manifest) ... ok
+test_sca_and_intelligence_are_explicit_doubles (test_generate.FixtureTests.test_sca_and_intelligence_are_explicit_doubles) ... ok
+test_short_native_negative_exposes_prefix_only_detector (test_generate.FixtureTests.test_short_native_negative_exposes_prefix_only_detector) ... ok
+test_transactions_reference_real_objects_and_zero_semantics (test_generate.FixtureTests.test_transactions_reference_real_objects_and_zero_semantics) ... ok
+
 ----------------------------------------------------------------------
-Ran 5 tests in 4.746s
+Ran 31 tests in 14.822s
 
 OK

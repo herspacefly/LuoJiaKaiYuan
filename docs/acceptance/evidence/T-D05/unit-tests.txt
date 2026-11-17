@@ -27,10 +27,13 @@ test_wrong_environment_packet_profile_snapshot_refused_before_completion (test_d
 test_bad_git_unordered_events_rejected (test_d05_collector.CollectorTests.test_bad_git_unordered_events_rejected) ... ok
 test_exact_versions_not_fuzzy_or_other_ecosystem (test_d05_collector.CollectorTests.test_exact_versions_not_fuzzy_or_other_ecosystem) ... ok
 test_freshness_not_changed_by_copy_and_preserve_withdrawn (test_d05_collector.CollectorTests.test_freshness_not_changed_by_copy_and_preserve_withdrawn) ... ok
+test_multiple_osv_limits_union_does_not_drop_affected_version (test_d05_collector.CollectorTests.test_multiple_osv_limits_union_does_not_drop_affected_version) ... ok
+test_package_severity_and_source_and_ambiguous_defaults (test_d05_collector.CollectorTests.test_package_severity_and_source_and_ambiguous_defaults) ... ok
 test_pagination_complete_no_first_page_clean (test_d05_collector.CollectorTests.test_pagination_complete_no_first_page_clean) ... ok
 test_projection_not_malware_substitute_and_no_missing_package (test_d05_collector.CollectorTests.test_projection_not_malware_substitute_and_no_missing_package) ... ok
 test_range_boundaries_fixed_last_affected_limit_and_open (test_d05_collector.CollectorTests.test_range_boundaries_fixed_last_affected_limit_and_open) ... ok
 test_actual_wall_clock_not_replaced_by_synthetic_clock (test_d05_controller.ControllerTests.test_actual_wall_clock_not_replaced_by_synthetic_clock) ... ok
+test_all_fixed_case_reports_match_the_frozen_metadata (test_d05_controller.ControllerTests.test_all_fixed_case_reports_match_the_frozen_metadata) ... ok
 test_bound_proof_simulation_accepted_as_block_only (test_d05_controller.ControllerTests.test_bound_proof_simulation_accepted_as_block_only) ... ok
 test_controller_never_reparses_input_or_runs_scanner (test_d05_controller.ControllerTests.test_controller_never_reparses_input_or_runs_scanner) ... ok
 test_create_fixed_isolation_and_lifecycle_owner (test_d05_controller.ControllerTests.test_create_fixed_isolation_and_lifecycle_owner) ... ok
@@ -83,12 +86,19 @@ test_added_high_existing_malicious_removed_and_candidate_divergence (test_d05_se
 test_failed_tool_unsupported_and_invalid_packet_do_not_throw (test_d05_service.ServiceTests.test_failed_tool_unsupported_and_invalid_packet_do_not_throw) ... ok
 test_four_classes_and_synthetic_never_pass (test_d05_service.ServiceTests.test_four_classes_and_synthetic_never_pass) ... ok
 test_high_sast_and_missing_malicious_keep_distinct (test_d05_service.ServiceTests.test_high_sast_and_missing_malicious_keep_distinct) ... ok
+test_malformed_lock_emits_failure_without_losing_sast (test_d05_service.ServiceTests.test_malformed_lock_emits_failure_without_losing_sast) ... ok
 test_new_intelligence_blocks_retained_dependency (test_d05_service.ServiceTests.test_new_intelligence_blocks_retained_dependency) ... ok
 test_no_intel_no_pin_private_source_never_clean (test_d05_service.ServiceTests.test_no_intel_no_pin_private_source_never_clean) ... ok
 test_report_expiry_and_snapshot_expiry_on_receipt (test_d05_service.ServiceTests.test_report_expiry_and_snapshot_expiry_on_receipt) ... ok
 test_rule_rescan_recomputes_full_candidate (test_d05_service.ServiceTests.test_rule_rescan_recomputes_full_candidate) ... ok
 test_tamper_rehash_still_rejected_and_trust_defaults_false (test_d05_service.ServiceTests.test_tamper_rehash_still_rejected_and_trust_defaults_false) ... ok
 test_test_engine_cannot_issue_success_with_official_mock (test_d05_service.ServiceTests.test_test_engine_cannot_issue_success_with_official_mock) ... ok
+test_unreadable_base_preserves_candidate_malicious_finding (test_d05_service.ServiceTests.test_unreadable_base_preserves_candidate_malicious_finding) ... ok
+test_unsupported_language_does_not_hide_supported_sast_risk (test_d05_service.ServiceTests.test_unsupported_language_does_not_hide_supported_sast_risk) ... ok
+test_directory_cap_wrong_path_and_blob_integrity_fail_closed (test_d05_updater.UpdaterTests.test_directory_cap_wrong_path_and_blob_integrity_fail_closed) ... ok
+test_independent_sources_and_review_default_and_explicit_policy (test_d05_updater.UpdaterTests.test_independent_sources_and_review_default_and_explicit_policy) ... ok
+test_missing_package_needs_explicit_404_receipt (test_d05_updater.UpdaterTests.test_missing_package_needs_explicit_404_receipt) ... ok
+test_origin_private_identity_and_redirects_not_accepted (test_d05_updater.UpdaterTests.test_origin_private_identity_and_redirects_not_accepted) ... ok
 test_batch_timeout_reaps_group_and_private_files (test_engine.BatchEngineTests.test_batch_timeout_reaps_group_and_private_files) ... ok
 test_global_finding_budget_is_not_per_file (test_engine.BatchEngineTests.test_global_finding_budget_is_not_per_file) ... ok
 test_one_process_exact_oid_files_and_mapping_without_cross_object_join (test_engine.BatchEngineTests.test_one_process_exact_oid_files_and_mapping_without_cross_object_join) ... ok
@@ -111,6 +121,6 @@ test_missing_failed_partial_stale_wrong_profile_binding_or_coverage (test_report
 test_tamper_and_timezone_unknown_rejected (test_report.ReportTests.test_tamper_and_timezone_unknown_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 111 tests in 6.236s
+Ran 121 tests in 4.417s
 
 OK
