@@ -1,0 +1,296 @@
+[
+  {
+    "source_commit": "1da52ecce378641464fe3b1f22af922d6cd5936c",
+    "checked_at_utc": "2026-11-17T01:11:52.248614+00:00",
+    "result": "FAIL",
+    "error_type": "AttributeError",
+    "error_code": null,
+    "error_case": null,
+    "case_states": null,
+    "cleanup": "NOT_STARTED",
+    "original_containers_preserved": true,
+    "attempt": "development-v1",
+    "source_provenance": "temporary development checkout; not public repository commit",
+    "last_checks": []
+  },
+  {
+    "source_commit": "c243066b694cd7cef4a4cc4aeda0bd4571b80a7d",
+    "checked_at_utc": "2026-11-17T01:14:02.851454+00:00",
+    "result": "FAIL",
+    "error_type": "RuntimeError",
+    "error_code": null,
+    "error_case": "fixture-closed-/api/v1/repos/c03-owner/c03-private/wiki/pages",
+    "case_states": null,
+    "cleanup": "PASS",
+    "original_containers_preserved": true,
+    "attempt": "development-v2",
+    "source_provenance": "temporary development checkout; not public repository commit",
+    "last_checks": [
+      {
+        "case": "fixture-closed-/c03-owner/c03-private/fork",
+        "result": "PASS"
+      },
+      {
+        "case": "fixture-closed-/c03-owner/c03-private/wiki",
+        "result": "PASS"
+      },
+      {
+        "case": "fixture-closed-/c03-owner/c03-private/releases",
+        "result": "PASS"
+      },
+      {
+        "case": "fixture-closed-/api/v1/repos/c03-owner/c03-private/forks",
+        "result": "PASS"
+      },
+      {
+        "case": "fixture-closed-/api/v1/repos/c03-owner/c03-private/releases",
+        "result": "PASS"
+      },
+      {
+        "case": "fixture-closed-/api/v1/repos/c03-owner/c03-private/wiki/pages",
+        "result": "FAIL"
+      }
+    ]
+  },
+  {
+    "source_commit": "a35d4aeeec74b97716b169e8ba2e23472b0ebef8",
+    "checked_at_utc": "2026-11-17T01:16:43.890250+00:00",
+    "result": "FAIL",
+    "error_type": "RuntimeError",
+    "error_code": null,
+    "error_case": "native-baseline-api",
+    "case_states": null,
+    "cleanup": "PASS",
+    "original_containers_preserved": true,
+    "attempt": "development-v3",
+    "source_provenance": "temporary development checkout; not public repository commit",
+    "last_checks": [
+      {
+        "case": "fixture-closed-/api/packages/c03-owner",
+        "result": "PASS"
+      },
+      {
+        "case": "unaffected-private-control-baseline",
+        "result": "PASS"
+      },
+      {
+        "case": "native-baseline-web",
+        "result": "PASS"
+      },
+      {
+        "case": "native-baseline-raw",
+        "result": "PASS"
+      },
+      {
+        "case": "native-baseline-archive",
+        "result": "PASS"
+      },
+      {
+        "case": "native-baseline-api",
+        "result": "FAIL"
+      }
+    ]
+  },
+  {
+    "source_commit": "4e99ac890abddb11feacc66b55b0c49a3e70db45",
+    "checked_at_utc": "2026-11-17T01:19:53.062149+00:00",
+    "result": "FAIL",
+    "error_type": "RuntimeError",
+    "error_code": null,
+    "error_case": "native-baseline-ssh",
+    "case_states": null,
+    "cleanup": "PASS",
+    "original_containers_preserved": true,
+    "attempt": "development-v4",
+    "source_provenance": "temporary development checkout; not public repository commit",
+    "last_checks": [
+      {
+        "case": "native-baseline-web",
+        "result": "PASS"
+      },
+      {
+        "case": "native-baseline-raw",
+        "result": "PASS"
+      },
+      {
+        "case": "native-baseline-archive",
+        "result": "PASS"
+      },
+      {
+        "case": "native-baseline-api",
+        "result": "PASS"
+      },
+      {
+        "case": "native-baseline-git_http",
+        "result": "PASS"
+      },
+      {
+        "case": "native-baseline-ssh",
+        "result": "FAIL"
+      }
+    ]
+  },
+  {
+    "source_commit": "403ac166ac23a820868c9a46728221446db56c36",
+    "checked_at_utc": "2026-11-17T01:24:10.314698+00:00",
+    "result": "FAIL",
+    "error_type": "BoundaryError",
+    "error_code": "EXECUTION_INCOMPLETE",
+    "error_case": null,
+    "case_states": null,
+    "cleanup": "PASS",
+    "original_containers_preserved": true,
+    "attempt": "development-v5",
+    "source_provenance": "temporary development checkout; not public repository commit",
+    "last_checks": [
+      {
+        "case": "real-A-triage",
+        "result": "PASS"
+      },
+      {
+        "case": "real-D-cannot-propose",
+        "result": "PASS"
+      },
+      {
+        "case": "real-A-propose-restrict",
+        "result": "PASS"
+      },
+      {
+        "case": "real-D-approve-restrict",
+        "result": "PASS"
+      },
+      {
+        "case": "unaffected-private-control-restricted",
+        "result": "PASS"
+      },
+      {
+        "case": "native-restricted-web",
+        "result": "FAIL"
+      }
+    ]
+  },
+  {
+    "source_commit": "6db28f6c3e4a966f8268069a5fc215898c0eb005",
+    "checked_at_utc": "2026-11-17T01:28:46.466409+00:00",
+    "result": "FAIL",
+    "error_type": "BoundaryError",
+    "error_code": "EXECUTION_INCOMPLETE",
+    "error_case": null,
+    "case_states": null,
+    "cleanup": "PASS",
+    "original_containers_preserved": true,
+    "attempt": "development-v6",
+    "source_provenance": "temporary development checkout; not public repository commit",
+    "last_checks": [
+      {
+        "case": "native-restricted-archive",
+        "result": "PASS"
+      },
+      {
+        "case": "native-restricted-api",
+        "result": "PASS"
+      },
+      {
+        "case": "native-restricted-api_raw",
+        "result": "PASS"
+      },
+      {
+        "case": "native-restricted-api_archive",
+        "result": "PASS"
+      },
+      {
+        "case": "native-restricted-api_contents",
+        "result": "PASS"
+      },
+      {
+        "case": "native-restricted-git_http",
+        "result": "FAIL"
+      }
+    ]
+  },
+  {
+    "source_commit": "d20dba1169ab7e2b1cb9e5803489f17c1a279b13",
+    "checked_at_utc": "2026-11-17T01:34:41.221363+00:00",
+    "result": "FAIL",
+    "error_type": "BoundaryError",
+    "error_code": "EXECUTION_INCOMPLETE",
+    "error_case": null,
+    "case_states": null,
+    "cleanup": "PASS",
+    "original_containers_preserved": true,
+    "attempt": "development-v7",
+    "source_provenance": "temporary development checkout; not public repository commit",
+    "last_checks": [
+      {
+        "case": "native-restricted-archive",
+        "result": "PASS"
+      },
+      {
+        "case": "native-restricted-api",
+        "result": "PASS"
+      },
+      {
+        "case": "native-restricted-api_raw",
+        "result": "PASS"
+      },
+      {
+        "case": "native-restricted-api_archive",
+        "result": "PASS"
+      },
+      {
+        "case": "native-restricted-api_contents",
+        "result": "PASS"
+      },
+      {
+        "case": "native-restricted-git_http",
+        "result": "FAIL"
+      }
+    ]
+  },
+  {
+    "source_commit": "d8a671a974a664d874a5d1a2a70524061b1912be",
+    "checked_at_utc": "2026-11-17T01:38:46.269025+00:00",
+    "result": "FAIL",
+    "error_type": "BoundaryError",
+    "error_code": "EXECUTION_INCOMPLETE",
+    "error_case": null,
+    "case_states": [
+      {
+        "id": "case-fb0be0d4fc7fcd6a93e427961572ad45",
+        "state": "restricting",
+        "last_error": "DEPENDENCY_UNAVAILABLE",
+        "version": 6
+      }
+    ],
+    "cleanup": "PASS",
+    "original_containers_preserved": true,
+    "attempt": "development-v8",
+    "source_provenance": "temporary development checkout; not public repository commit",
+    "last_checks": [
+      {
+        "case": "native-restricted-archive",
+        "result": "PASS"
+      },
+      {
+        "case": "native-restricted-api",
+        "result": "PASS"
+      },
+      {
+        "case": "native-restricted-api_raw",
+        "result": "PASS"
+      },
+      {
+        "case": "native-restricted-api_archive",
+        "result": "PASS"
+      },
+      {
+        "case": "native-restricted-api_contents",
+        "result": "PASS"
+      },
+      {
+        "case": "native-restricted-git_http",
+        "result": "FAIL"
+      }
+    ]
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "repositories": {
+    "11": {
+      "name": "fixed-harmless",
+      "owner_id": 1,
+      "custodian_id": 9,
+      "custodian_login": "demo-custodian",
+      "restore_cap": {"1": "admin", "3": "read"}
+    }
+  },
+  "staff": {
+    "4": {"role": "A", "person": "replace-with-verified-person-A", "repositories": [11]},
+    "5": {"role": "D", "person": "replace-with-verified-person-D", "repositories": [11]},
+    "6": {"role": "D", "person": "replace-with-verified-appeal-reviewer", "repositories": [11]}
+  }
+}

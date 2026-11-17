@@ -1,0 +1,1 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>受限处置工作台</title><h1>获授权的处置案件</h1>{% for case in cases %}<article><a href="{{ prefix }}/abuse/ui/cases/{{ case.id }}">{{ case.id }}</a><p>仓库 {{ case.repository_id }} · {{ case.state }}</p></article>{% endfor %}</html>

@@ -1,0 +1,47 @@
+[
+  {
+    "task_id": "T-A05",
+    "advertised_source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+    "verified_integrated_commit": "19209673d1e0f3c554798d851fad700737ed652b",
+    "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+    "ancestor_check": "PASS",
+    "advertised_commit_present": false,
+    "note": "For squashed/deleted branch commits, use the actual merged dependency commit; do not claim an absent SHA was verified."
+  },
+  {
+    "task_id": "T-A10",
+    "advertised_source_commit": "d8524b8fd7193336846e12dcdce3d7c0602e75c7",
+    "verified_integrated_commit": "d8524b8fd7193336846e12dcdce3d7c0602e75c7",
+    "record_path": "docs/planning/ai-handoffs/T-A10/handoff.json",
+    "ancestor_check": "PASS",
+    "advertised_commit_present": true,
+    "note": "For squashed/deleted branch commits, use the actual merged dependency commit; do not claim an absent SHA was verified."
+  },
+  {
+    "task_id": "T-C01",
+    "advertised_source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+    "verified_integrated_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+    "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+    "ancestor_check": "PASS",
+    "advertised_commit_present": true,
+    "note": "For squashed/deleted branch commits, use the actual merged dependency commit; do not claim an absent SHA was verified."
+  },
+  {
+    "task_id": "T-C03",
+    "advertised_source_commit": "d9b64a89021c082f5f07b4ac2766a711608ae017",
+    "verified_integrated_commit": "99be61d609424a912bdae9eeb6ac321f95344c2b",
+    "record_path": "docs/planning/ai-handoffs/T-C03/handoff.json",
+    "ancestor_check": "PASS",
+    "advertised_commit_present": false,
+    "note": "For squashed/deleted branch commits, use the actual merged dependency commit; do not claim an absent SHA was verified."
+  },
+  {
+    "task_id": "T-C04",
+    "advertised_source_commit": "a5eeb51aab93a76afb83024c03fc7d646f4ee542",
+    "verified_integrated_commit": "a5eeb51aab93a76afb83024c03fc7d646f4ee542",
+    "record_path": "docs/planning/ai-handoffs/T-C04/handoff.json",
+    "ancestor_check": "PASS",
+    "advertised_commit_present": true,
+    "note": "For squashed/deleted branch commits, use the actual merged dependency commit; do not claim an absent SHA was verified."
+  }
+]
