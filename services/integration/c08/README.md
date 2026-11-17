@@ -1,0 +1,51 @@
+# T-C08 可信证据与合并请求
+
+协议 `c08-gate-v1`。本次交付可独立开发的候选/证据台账、人工评审、待解决事项、有限例外、一次性授权状态和最小安全界面。**Gitea 最终合并保持关闭**：C07 现有结论是完整可信合并 NO_GO，B08 接收成功不等于最终 ref 授权；D05 已在 PR #30 集成，但其固定报告仍不等于完整 C08 候选授权。完整真实 B05/D04/D05/D08 绑定、Gitea 全写者原子控制和非作者评审均不能由本地替身代替。
+
+## 身份、数据与状态
+
+复用 C03 的原生 Gitea OAuth/服务端会话/实时 ACL/Origin/CSRF 和 C04 的独立 integration 数据库。浏览器不提供角色、报告、执行结果、job/container 或清理证明，也不持有合并机器人、平台管理员、模型或签名密钥。私有策略按已核实用户 ID、自然人标识和 code/security/governance 职责授权；仓库管理员不自动成为评审者，作者及其同自然人账号不能自批。
+
+受信控制器 `register` 登记精确 instance/repo/PR/head/base/签名候选/tree/父关系/ref/policy/artifact/作者及风险类型；服务自动生成不可回退的 generation。切换后回到同一旧 SHA 仍产生新候选，旧审批、报告和许可不能复活；未解决事项继续携带到新候选，不能靠改提交清除。候选不是前端上传的任意对象或 URL。
+
+secret/sast/sca/ci 四类证据分别绑定候选摘要、生产者、任务、原生 job/container、配置/工具/规则/workflow、输出摘要、执行/清理/覆盖、情报版本和时效。missing/pending/failed/cancelled/timed_out/skipped/unknown、partial/unsupported、未知清理和陈旧情报均拒绝；普通同名 status、作者 workflow 成功或模型意见不在证据入口。SCA 的两个情报摘要必须匹配当前平台策略，不能把“无依赖”当作任意 skipped 的豁免。
+
+评审绑定该候选和策略，最多 24h；消费时重验其原 Gitea 授权、账号及当前 repo ACL，撤权后旧评审失效；至少一名非作者 code 评审，关键候选另需不同自然人的 security 评审。未解决事项阻断；作者不能自行关闭，删评论不影响台账。有限例外必须精确 finding kind/rule/fingerprint、本候选、期限和证据摘要，governance 提出、独立 security 复核，可撤销；已确认真实密钥/恶意包不可豁免。它不能覆盖工具/身份/覆盖/清理或原子控制失败。
+
+短期许可最多 60s，绑定候选代次/版本、证据摘要、old ref/tree/父关系；仅控制器取得随机 nonce，HTTP `merge-requests` 只返回受理状态。执行前先永久烧掉许可，再在候选事务与 Git ref 锁中重验；失败或结果未知不退款重放。跨数据库/Git 崩溃窗口会牺牲可用性，不能重置 nonce 后再试。审计为服务内追加哈希链，普通 API 不可写删；不承诺防御数据库或宿主 root。
+
+## 当前可运行边界
+
+- `c08.app:create_app`：浏览器 API 与 Jinja 最小界面，默认生产实例没有任何激活最终合并的适配器。即使证据齐备，也返回 `ATOMIC_PLATFORM_CONTROL_UNAVAILABLE`。
+- `c08.c04_observer.collect`：仅接受同一 C04 控制器持有的 `RuntimeProof`，对账独立数据库中的 Task/Report/Completion/Worker、摘要、任务/容器和清理。原始 C04 binding 原样保留为 **不可用于 C08 放行的 upstream observation**；不补造它缺少的 PR/base/generation 绑定，不将 partial/unknown 升级。
+- `GitComponentAdapter`：只供明确 `TESTING=True` 的本地固定 bare Git 组件实验。实际验证 SSH 签名、Squash 树/单父、head verify + target update 同一原生 Git 事务、并发和 abort 锁清理。它**不是 Gitea 全写者适配器**，不能通过配置示例或一个布尔量把生产合并打开。
+- 合成 `Observation` 仅在测试应用接受，始终保留 synthetic provenance。真实扫描器/CI 的生产者映射需完成另列的正式协议与实测；没有这一部分不能宣称 T-C08 Done。
+
+## 安装、迁移与回退
+
+Python 3.12，沿用 C04 精确依赖锁，无新增数据库或消息队列。
+
+```bash
+python3.12 -m venv services/integration/.local/c08-venv
+services/integration/.local/c08-venv/bin/pip install --require-hashes -r services/integration/c08/requirements.lock
+export PYTHONPATH=services/integration/c08:services/integration/c04:services/integration/c03:services/integration
+# 沿用 C03 配置以及 C04_REGISTRY_FILE/C04_HOOK_KEYS_FILE；不要开启 TESTING。
+export C08_POLICY_FILE=/run/luojia-c08/policy.json
+services/integration/.local/c08-venv/bin/flask --app c08.app:create_app init-c08-db
+```
+
+私有策略必须为服务身份拥有的 0600 常规文件，路径各层不允许符号链接；示意见 `policy.example.json`，摘要/自然人/角色需替换为受审实际数据，零摘要不证明来源。迁移只在独立 integration 库增建 `c08_*` 表，不读写 Gitea 表；可重复执行。上线前备份独立库与 C03 加密配置。回退时停用 C08 入口并恢复匹配备份，维持 B08 的原生 merge 关闭；不能恢复已烧掉许可供重放，也不能把恢复 DB 当作回滚外部 ref。已发生的引用结果应在维护状态对账，未知保持拒绝。
+
+最小界面：`/platform/api/v1/gate/ui/<repo-id>/<pr-number>`。身份/CSRF 沿用 C03，说明和事项自动转义。界面展示绑定候选、缺失/失败原因和待解决事项，不把 UI 按钮或绿色状态当安全边界。`/merge-requests` 返回 202 受理不等于原生 PR 已合并。
+
+## 复验与后续接口
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c08:services/integration/c04:services/integration/c03:services/integration \
+ services/integration/.local/c08-venv/bin/python -m unittest discover -s services/integration/c08/tests -v
+# 提交受测代码后生成本地 Git 组件证据，报告必须是新文件：
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c08:services/integration/c04:services/integration/c03:services/integration \
+ services/integration/.local/c08-venv/bin/python services/integration/c08/verify_component.py --report /tmp/c08-component.json
+```
+
+实际命令/结果与 SHA 见本任务证据和原三份交接。B/D 所需的具体文件/安装/输入输出与待确认点见 [跨模块方案](../../../docs/contracts/c08-platform-integration-plan.md)。本任务未修改 B/D 文件，不要求成员手写补代码；该方案获准、真实依赖可用后由对应 AI 实施并由 C08 复验。独立评审仍需非作者真实记录。

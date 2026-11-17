@@ -1,0 +1,63 @@
+{
+  "task_id": "T-C08",
+  "stage": "W3",
+  "branch": "codex/T-C08-PYbCu-trusted-merge",
+  "base_commit": "ab653cb1619571dc6cfa1deea31dedcda10e838a",
+  "source_commit": null,
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "in_progress",
+  "artifacts": [
+    {
+      "path": "services/integration/c08/README.md",
+      "purpose": "C08 service, closed platform merge and component scope",
+      "version": "c08-gate-v1"
+    },
+    {
+      "path": "docs/contracts/c08-gate-v1.md",
+      "purpose": "API/control contract",
+      "version": "c08-gate-v1"
+    },
+    {
+      "path": "docs/contracts/c08-platform-integration-plan.md",
+      "purpose": "Concrete B/D file proposal, no fabricated authorization",
+      "version": "c08-gate-v1"
+    }
+  ],
+  "dependencies": [],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": false
+  },
+  "checks": [],
+  "reviews": [
+    {
+      "reviewer": "待指定的非作者评审者",
+      "role": "independent",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "integrate",
+      "reason": "Existing native reports lack a complete C08 assignment and the Gitea all-writer final atomic adapter remains unproved.",
+      "owner": "C with B/D review",
+      "unblock_action": "Review and implement the concrete file/interface plan, then run same-candidate native positive and negative cases.",
+      "independent_work": "Local state, trust/refusal tests and mature Git component implemented; collect real upstream without promoting partial reports."
+    },
+    {
+      "scope": "accept",
+      "reason": "No independent review of this task SHA yet.",
+      "owner": "Non-author reviewer",
+      "unblock_action": "Review exact source and evidence; do not author-self-approve.",
+      "independent_work": "All authorized implementation, checks and evidence continue."
+    }
+  ],
+  "collaboration": [],
+  "next": [
+    "Run source-bound local Git component checks and real fixed upstream observation; preserve NOT_RUN for full platform gate."
+  ]
+}
