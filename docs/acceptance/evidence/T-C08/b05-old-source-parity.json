@@ -1,0 +1,37 @@
+[
+  {
+    "file": "actions_demo.py",
+    "deployed_sha256": "4e00000c82bb2b86d72fd67f771d168a625f0e8565c2e466280da0fd35ed4b8c",
+    "deployed_blob_oid": "5f269da7975955f70d121620db94186b2b600b6d",
+    "checkout_sha256": "0a82364457831aef8368fc57c8a0ab42cb266a0fd8f2273faca313d2fde76730",
+    "equal": false
+  },
+  {
+    "file": "actions_samples.py",
+    "deployed_sha256": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+    "deployed_blob_oid": "46248996c88ac62adfea5400bddfbc2ebab8f13a",
+    "checkout_sha256": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+    "equal": true
+  },
+  {
+    "file": "actions_policy.py",
+    "deployed_sha256": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
+    "deployed_blob_oid": "65e96615fa99cc85282e9a2872c47f7865c76109",
+    "checkout_sha256": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
+    "equal": true
+  },
+  {
+    "file": "actions_rpc.py",
+    "deployed_sha256": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
+    "deployed_blob_oid": "3d55a3c060d451fb3a76344161fbb22a0a6abaf5",
+    "checkout_sha256": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
+    "equal": true
+  },
+  {
+    "file": "lifecycle.py",
+    "deployed_sha256": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+    "deployed_blob_oid": "2b09214980e12350ef0d05a94b24760a7f794b8c",
+    "checkout_sha256": "d2301c5d41c517856e601c972e6ac3bcbaf3a002b8457b9d3c17d8d80c70f8e5",
+    "equal": false
+  }
+]

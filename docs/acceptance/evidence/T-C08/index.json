@@ -1,0 +1,20 @@
+{
+  "task_id": "T-C08",
+  "source_commit": "2b5dbcee147fab555cceb27b0b432f6396154232",
+  "sha256": {
+    "README.md": "efec200025656fc1ff6f0d754d15127b59253201d8ce4e48a076ffc47884b114",
+    "author-review.md": "f22d4e878207e8cfedfa37cfb940d67cd3330cb8e4a6d733a69b50f2b8c46406",
+    "b05-d08-native.json": "133ea4aff0c434753812d6aee9df86f74907671d461220cfae9ed63f722262b9",
+    "b05-old-deployment-failure.json": "03faef679ce4ec07e54c187b68fc3878bf4c8b4f16139eb7179ab92e669ba6e9",
+    "b05-old-source-parity.json": "b2b1c83729dad3db40db369ffd89293438ef90fa52af161007a209b9e41b82d7",
+    "c03-regression.txt": "fe1a4106c33f08809b219f3728fad26a95272a91035112a621a7695bc019a97a",
+    "c04-composition.txt": "be2904ad428ad9f82be76af5903af14f76ea378cb6331cdf3c329b0547179ecc",
+    "d04-source-parity.json": "3142e60112a3017731d3a4738fb4abfb5eb52534aa8fff631985519cfa164699",
+    "d05-native.json": "2baeb9d3f7ada8256efdf902dc6f5b85f23a12d06a5161b0a24dab09aef993cc",
+    "dependencies.json": "35d26cd5056b86eae6a49de7d5f7c00eccff4e856c891111153ff23745abddd1",
+    "git-component.json": "2a9456e5b8549da8ac4a085150f67ea1bdbe8454a7e2528273f0e7ad5e1afbd7",
+    "git-component.txt": "63de2d348c70f0226db2f2b0aca8dd3e14bbb3d9a9d618a0ee1a6fa039958993",
+    "postflight.json": "d4cc8eadd825c69fbb8f9e707d510e4d33692c50d85e51885c285d260c89c153",
+    "unit.txt": "3e2a9cee922a2298bda5939912acee2a0b5ce6f252c5d5053abc5cf7d41c6d68"
+  }
+}

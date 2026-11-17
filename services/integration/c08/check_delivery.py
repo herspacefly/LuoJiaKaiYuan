@@ -1,0 +1,48 @@
+"""Verify retained bytes/source and honest readiness; not an acceptance oracle."""
+import hashlib,json,subprocess
+from pathlib import Path
+import jsonschema
+ROOT=Path(__file__).resolve().parents[3]
+EVIDENCE=ROOT/'docs/acceptance/evidence/T-C08'
+
+def read(path):return json.loads(path.read_text())
+def verify_source(report):
+    commit=report['source_commit']
+    subprocess.run(['git','cat-file','-e',commit+'^{commit}'],cwd=ROOT,check=True)
+    for path,expected in report['source_sha256'].items():
+        assert not Path(path).is_absolute() and '..' not in Path(path).parts
+        data=subprocess.check_output(['git','show',commit+':'+path],cwd=ROOT)
+        assert hashlib.sha256(data).hexdigest()==expected,(commit,path)
+
+def main():
+    handoff=read(ROOT/'docs/planning/ai-handoffs/T-C08/handoff.json')
+    jsonschema.validate(handoff,read(ROOT/'docs/planning/ai-prompts/handoff.schema.json'))
+    index=read(EVIDENCE/'index.json')
+    for path,expected in index['sha256'].items():
+        assert Path(path).name==path
+        assert hashlib.sha256((EVIDENCE/path).read_bytes()).hexdigest()==expected,path
+    for artifact in handoff['artifacts']:assert (ROOT/artifact['path']).is_file()
+    for check in handoff['checks']:
+        if check['evidence_path']:assert (ROOT/check['evidence_path']).is_file()
+    for name in ['git-component.json','d05-native.json','b05-d08-native.json']:
+        report=read(EVIDENCE/name);assert report['result']=='PASS';verify_source(report)
+        assert report['platform_atomic_control_verified'] is False
+    component=read(EVIDENCE/'git-component.json');assert component['tests_run']==10 and component['failures']==component['errors']==0
+    for name,count in [('d05-native.json',1),('b05-d08-native.json',7)]:
+        report=read(EVIDENCE/name);assert len(report['records'])==count
+        assert report['full_candidate_pipeline']=='NOT_RUN' and report['merge_permits_issued']==0
+        assert all(r['result']=='PASS' and r['gate_eligible'] is False for r in report['records'])
+        assert report['upstream']['original_containers_preserved'] is True
+    native=read(EVIDENCE/'b05-d08-native.json');assert native['upstream']['native_webhook_autodelivery']=='PASS'
+    assert native['upstream']['fixture_cleanup']=={'container_removed':True,'network_removed':True,'residue':False}
+    assert any(r['cleanup']=='failed' and r['collection']=='REJECTED' for r in native['records'])
+    assert read(EVIDENCE/'b05-old-deployment-failure.json')['result']=='FAIL'
+    for name,count in [('unit.txt',44),('c04-composition.txt',75),('c03-regression.txt',44)]:
+        text=(EVIDENCE/name).read_text();assert f'Ran {count} tests in ' in text and text.rstrip().endswith('OK')
+    # The technical prerequisites are delivered; that does not prove this gate.
+    assert len(handoff['dependencies'])==9 and all(d['satisfied'] for d in handoff['dependencies'])
+    assert handoff['readiness']=={'implementation_ready':True,'integration_ready':False,'acceptance_ready':False}
+    assert handoff['status'] in ['draft','in_progress'] and handoff['reviews'][0]['decision']=='pending'
+    print(json.dumps({'result':'PASS','kind':'artifact/source consistency only','platform_acceptance':'NOT_RUN','independent_review':'pending'}))
+
+if __name__=='__main__':main()

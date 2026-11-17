@@ -49,3 +49,5 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c08:services/integrati
 ```
 
 实际命令/结果与 SHA 见本任务证据和原三份交接。B/D 所需的具体文件/安装/输入输出与待确认点见 [跨模块方案](../../../docs/contracts/c08-platform-integration-plan.md)。本任务未修改 B/D 文件，不要求成员手写补代码；该方案获准、真实依赖可用后由对应 AI 实施并由 C08 复验。独立评审仍需非作者真实记录。
+
+材料/交接 schema 检查另用 `requirements-check.lock`（Linux amd64 / Python 3.12 工具依赖），不加到运行时服务；安装后执行 `python services/integration/c08/check_delivery.py`。真实固定采集命令、初次失败与部署适配见本任务 evidence README。

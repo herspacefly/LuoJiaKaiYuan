@@ -3,10 +3,10 @@
   "stage": "W3",
   "branch": "codex/T-C08-PYbCu-trusted-merge",
   "base_commit": "ab653cb1619571dc6cfa1deea31dedcda10e838a",
-  "source_commit": null,
+  "source_commit": "2b5dbcee147fab555cceb27b0b432f6396154232",
   "pr_url": null,
   "pr_mode": "none",
-  "status": "in_progress",
+  "status": "draft",
   "artifacts": [
     {
       "path": "services/integration/c08/README.md",
@@ -22,20 +22,184 @@
       "path": "docs/contracts/c08-platform-integration-plan.md",
       "purpose": "Concrete B/D file proposal, no fabricated authorization",
       "version": "c08-gate-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C08/README.md",
+      "purpose": "Real and synthetic evidence boundary, commands and SC coverage",
+      "version": "c08-gate-v1"
     }
   ],
-  "dependencies": [],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C07",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "a72990945b9311238037a76e199edf5561ff6b7a",
+      "record_path": "docs/planning/ai-handoffs/T-C07/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C04",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "a5eeb51aab93a76afb83024c03fc7d646f4ee542",
+      "record_path": "docs/planning/ai-handoffs/T-C04/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B08",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "2cda69817766854bab9f104ab03b074feaebe8ce",
+      "record_path": "docs/planning/ai-handoffs/T-B08/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D05",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "f4ea0921a3b23bee82ef4378e9dff4ea37e2bc4d",
+      "record_path": "docs/planning/ai-handoffs/T-D05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D08",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "31d691fcd2a1ab291eca2358128ad89be015a7a0",
+      "record_path": "docs/planning/ai-handoffs/T-D08/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B05",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+      "record_path": "docs/planning/ai-handoffs/T-B05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D04",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+      "record_path": "docs/planning/ai-handoffs/T-D04/handoff.json",
+      "satisfied": true
+    }
+  ],
   "readiness": {
     "implementation_ready": true,
     "integration_ready": false,
     "acceptance_ready": false
   },
-  "checks": [],
+  "checks": [
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c08:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c08/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/unit.txt"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "Run c08/tests/run_c04_composition.py with C08/C04/C03 PYTHONPATH; 75 tests",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/c04-composition.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "Run unchanged C03 unittest discover -s services/integration/c03/tests -v; 44 tests",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/c03-regression.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "verify_component.py --report /tmp/c08-component-2b5dbce.json: actual local Git/signatures, synthetic service evidence",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/git-component.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "verify_upstream.py --mode d05 --allow-disposable-write --report /tmp/luojia-c08-d05-r1.json; actual fixed upstream, not full gate",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/d05-native.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "verify_upstream.py --mode b05-d08 --allow-disposable-write --report /tmp/luojia-c08-b05-d08-r1.json: initial deployed-source mismatch; 0 jobs",
+      "exit_code": 1,
+      "result": "FAIL",
+      "evidence_path": "docs/acceptance/evidence/T-C08/b05-old-deployment-failure.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "verify_upstream.py --mode b05-d08 --owned-b05-export --allow-disposable-write --report /tmp/luojia-c08-b05-d08-r2.json; server PASS file after Workbench stream exit 5",
+      "exit_code": null,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/b05-d08-native.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "Author scope/security/source/evidence review; no independent approval",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/author-review.md"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Full same-candidate trusted CI/scans and Gitea all-writer atomic final merge",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "document",
+      "command_or_step": "Install pinned requirements-check.lock; python services/integration/c08/check_delivery.py validates handoff schema, source SHA/file hashes, artifacts and closed readiness",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/delivery-check.txt"
+    }
+  ],
   "reviews": [
     {
       "reviewer": "待指定的非作者评审者",
       "role": "independent",
-      "source_commit": null,
+      "source_commit": "2b5dbcee147fab555cceb27b0b432f6396154232",
       "record": null,
       "decision": "pending"
     }
@@ -58,6 +222,8 @@
   ],
   "collaboration": [],
   "next": [
-    "Run source-bound local Git component checks and real fixed upstream observation; preserve NOT_RUN for full platform gate."
+    "Review concrete B/D file plan and core all-writer/official PR-state approach before installation; no long-term changes made.",
+    "Implement reviewed complete candidate assignments and native positive/negative full gate; current same-candidate full pipeline NOT_RUN.",
+    "Obtain independent review of source 2b5dbcee147fab555cceb27b0b432f6396154232 and current evidence; author does not approve."
   ]
 }

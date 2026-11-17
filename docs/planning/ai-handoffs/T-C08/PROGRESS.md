@@ -1,10 +1,10 @@
 # T-C08 进度
-
-1. 唯一现有本地分支 codex/T-C08-PYbCu-trusted-merge；从公共基线ab653cb1619571dc6cfa1deea31dedcda10e838a（网络恢复后fast-forward），无未合入他人实现。
-2. 初期GitHub TLS/EOF已保留；使用验证TLS的IPv4/TLS1.2兼容读取后fetch恢复，仍需核对既有C08 PR。
-3. A05/C01/C07开发材料可用；C07完整原子合并NO_GO、B08原生merge关闭，不能把已有接收许可当合并许可。
-4. D05已由PR #30合入14280e6，正式交接Done；C08不再列缺交接，核对固定输入与完整候选绑定差距。
-5. 先交可信候选/证据、评审与事项/例外、一次性授权台账及本地反例；再独立验证成熟Git的多ref事务和签名。
-6. 复用C03身份/CSRF和C04独立数据库；控制器/worker/用户分离，原C04 partial/unknown报告不升级为合并通过。
-7. 原子适配、来源、覆盖、时效和全部写者保护不齐即拒绝；真实Gitea/CI/扫描另记实际状态。
-8. 仅写C08服务/契约/本任务交接与证据；B/D配套先给文件方案；独立评审不冒签。
+1. 目标：精确候选/可信报告/有效人工评审与必需检查齐全才授权；只做本轮固定受限演示。
+2. 分支 codex/T-C08-PYbCu-trusted-merge；基线 ab653cb；GitHub 已核实无既有 C08 PR，继续该唯一分支。
+3. 服务/原生适配源码 2b5dbcee147fab555cceb27b0b432f6396154232；D05 实测 8bc80d7；完整摘要在本任务 evidence。
+4. 已实现候选代次/绑定、审批/事项/精确例外、撤权、短期一次性许可、审计、安全界面与默认最终合并拒绝。
+5. 本地 44 项 C08 + 75 项 C04 组合 + 44 项 C03 回归 PASS；10 项真实本地 Git/SSH 签名组件 PASS，身份/报告为合成。
+6. 真实 D05 1 份、B05/D08 7 份报告采集 PASS；原生 Webhook 自动投递 PASS、清理失败拒绝，原样 partial/unknown 未升级、许可 0。
+7. A05/C01/C07/C04/B08/D05/D08/B05/D04 均已交付；无缺新交接阻塞，实际缺完整候选 assignment 与 Gitea 全写者原子路径。
+8. 实现可交；真实完整候选/最终合并 NOT_RUN，独立评审 pending；保留 Draft，不标 Done。
+9. 具体 B/D 配套文件方案已交 docs/contracts/c08-platform-integration-plan.md；核心选择/跨模块部署先评审，不改长期服务。
