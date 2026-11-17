@@ -60,7 +60,7 @@
 
 | ID / 复选 | 角色/估计 | 验收前置 | 文件/交付物 | 完成与验收条件 | 当前状态 |
 | --- | --- | --- | --- | --- | --- |
-| [ ] T-B06 一致备份与空白恢复（P0） | B / 2 | T-A06、T-B08 | scripts、infra、恢复手册与证据 | OPS-01，AC-RECOVERY；新隔离目标恢复、SHA/ACL/PR 核对，接收/门禁策略复验；记录 RPO/RTO | Planned · [AI 提示词](ai-prompts/b.md#t-b06) |
+| [x] T-B06 一致备份与空白恢复（P0） | B / 2 | T-A06、T-B08 | scripts、infra、恢复手册与证据 | OPS-01，AC-RECOVERY；新隔离目标恢复、SHA/ACL/PR 核对，接收/门禁策略复验；记录 RPO/RTO | Done（单机固定样例；[恢复证据](../acceptance/evidence/T-B06/README.md)；AI 评审/负责人授权合并） · [AI 提示词](ai-prompts/b.md#t-b06) |
 | [ ] T-B07 可复现部署与维护（P0） | B / 1 | T-B05、T-B06、T-B08 | onboarding、版本/升级/回退/密钥说明 | 新成员可复现部署；升级/恢复后接收/门禁策略必须复验，无策略时不可写 | Planned · [AI 提示词](ai-prompts/b.md#t-b07) |
 | [ ] T-C09 举报与受控处置（P0） | C / 1.5 | T-A10、T-C03、T-C04 | integration；最小报告/举报入口、处置手册、tests | SEC-17，受限工单、人工决定、限制全部分发入口、申诉/恢复/审计；AC-ABUSE/PLATFORM | Planned · [AI 提示词](ai-prompts/c.md#t-c09) |
 | [ ] T-C06 API/故障回归（P0） | C / 1 | T-C02、T-C08、T-C09 | tests、契约与证据 | 核心/扩展 API 错误、撤销、CSRF/SSRF/注入/报告渲染、事件验签、故障拒绝；AC-PLATFORM | Planned · [AI 提示词](ai-prompts/c.md#t-c06) |

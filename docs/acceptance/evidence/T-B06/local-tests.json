@@ -1,41 +1,39 @@
 {
-  "task_id": "T-B06",
-  "run_date": "2026-11-17",
-  "environment": "local macOS workspace",
-  "scope": "local implementation checks only",
+  "version": "tb06-review-local-v1",
+  "environment": "WSL Linux, Python 3.12; 2026-11-17",
+  "source_commit": "a3949014bd94b9f5e25aaf5d941d83b22c9f34a5",
   "checks": [
     {
-      "command": "env TMPDIR=/private/tmp .local/tb06-venv/bin/python -m unittest scripts/test_tb06_recovery.py scripts/test_tb06_platform.py -v",
-      "tests": 23,
-      "result": "PASS"
+      "command": "python3 -m unittest scripts/test_tb06_recovery.py scripts/test_tb06_platform.py infra/runner/tests/test_lifecycle.py",
+      "result": "PASS",
+      "exit_code": 0,
+      "tests": 76,
+      "scope": "unit and protocol doubles; no Docker"
     },
     {
-      "command": "env TMPDIR=/private/tmp python3 -m unittest infra/runner/tests/test_lifecycle.py -v",
-      "tests": 49,
-      "result": "PASS"
+      "command": "CLI prepare-target against relative path and symlink target in TemporaryDirectory",
+      "result": "PASS",
+      "exit_code": 0,
+      "expected_command_exit_code": 2,
+      "target_untouched": true,
+      "cases": 2
     },
     {
-      "command": "python3 -m py_compile scripts/tb06_fixture.py scripts/tb06_platform_backup.py scripts/tb06_platform_restore.py scripts/tb06_recovery.py infra/runner/lifecycle.py",
-      "result": "PASS"
+      "command": "python3 -m py_compile scripts/verify_tb06_recovery.py scripts/tb06_recovery.py scripts/tb06_platform_backup.py scripts/tb06_platform_restore.py",
+      "result": "PASS",
+      "exit_code": 0
     },
     {
-      "command": "python3 -m json.tool infra/platform/b06-policy.json; python3 -m json.tool infra/platform/b06-restore.override.json",
-      "result": "PASS"
+      "command": "git diff --check; git diff --cached --check",
+      "result": "PASS",
+      "exit_code": 0
     },
     {
-      "command": "validate docs/planning/ai-handoffs/T-B06/handoff.json against docs/planning/ai-prompts/handoff.schema.json with repository T-A05 validator",
-      "result": "PASS"
-    },
-    {
-      "command": "git diff --check",
-      "result": "PASS"
+      "command": "handoff.schema.json validation; task document relative links; acceptance source binding (10 SHA-256 comparisons)",
+      "result": "PASS",
+      "exit_code": 0
     }
   ],
-  "not_run": [
-    "full real-entry recovery acceptance",
-    "B08 post-restore resynchronization acceptance",
-    "RPO/RTO acceptance measurement",
-    "independent review"
-  ],
-  "acceptance_conclusion": "NOT_CLAIMED"
+  "historical_author_result": "history/author-local-tests.json",
+  "real_recovery_result": "separately recorded; not inferred from unit results"
 }
