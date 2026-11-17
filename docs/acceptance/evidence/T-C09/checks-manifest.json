@@ -1,78 +1,82 @@
 {
   "task_id": "T-C09",
-  "source_commit": "85d1ddd44170c37b1efa6b292e8b3927adc8a8d5",
-  "checked_at_utc": "2026-11-17T01:56:37.949353+00:00",
+  "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
   "checks": [
     {
       "kind": "unit",
-      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c09/tests -v",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-review-venv/bin/python -m unittest discover -s services/integration/c09/tests -v",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-C09/unit.txt"
+      "count": 49,
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "evidence_path": "docs/acceptance/evidence/T-C09/review-unit.txt"
     },
     {
       "kind": "unit",
-      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c03/tests -v",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-review-venv/bin/python -m unittest discover -s services/integration/c03/tests -v",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-C09/c03-regression.txt"
+      "count": 44,
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "evidence_path": "docs/acceptance/evidence/T-C09/review-c03.txt"
     },
     {
       "kind": "unit",
-      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c04/tests -v",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-review-venv/bin/python -m unittest discover -s services/integration/c04/tests -v",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-C09/c04-regression.txt"
+      "count": 75,
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "evidence_path": "docs/acceptance/evidence/T-C09/review-c04.txt"
     },
     {
       "kind": "unit",
-      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python services/integration/c09/tests/run_c04_composition.py",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-review-venv/bin/python services/integration/c09/tests/run_c04_composition.py",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-C09/c04-composition-regression.txt"
+      "count": 75,
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "evidence_path": "docs/acceptance/evidence/T-C09/review-c04-composition.txt"
     },
     {
       "kind": "real_integration",
-      "command_or_step": "Workbench: cd /tmp/luojia-c09-final-85d1ddd; PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-4388888/.venv/bin/python services/integration/c09/verify_real.py --allow-disposable-write --report /tmp/luojia-c09-real-r4.json",
-      "exit_code": 0,
+      "command_or_step": "Workbench, /tmp/luojia-c09-review-d128e70: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-a06-58f40fa/venv/bin/python services/integration/c09/verify_real.py --allow-disposable-write --report /tmp/luojia-c09-review-real.json",
+      "exit_code": null,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-C09/real-integration.json"
+      "count": 136,
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "evidence_path": "docs/acceptance/evidence/T-C09/review-real-integration.json",
+      "note": "Structured PASS report, successful stdout and absent test process independently verified through a new Workbench interactive session. Workbench exec output collector stalled and was interrupted locally (wrapper exit 130); not recorded as test failure or fabricated exit 0. See review-cleanup.json."
     },
     {
       "kind": "manual",
-      "command_or_step": "Author inspection: git diff, auth/ACL/CSRF/roles, trusted cleanup boundary, state/receipt binding, failures, source SHA and configuration hashes",
+      "command_or_step": "Read route closures, C03/C04 call chains, state transitions, native custody, templates and source-bound reports before running regression",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-C09/author-self-check.json"
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "evidence_path": "docs/acceptance/evidence/T-C09/review.md"
     },
     {
       "kind": "document",
-      "command_or_step": "services/integration/.local/c03-venv/bin/python services/integration/c09/check_delivery.py",
+      "command_or_step": "python3 services/integration/c09/check_delivery.py",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-C09/delivery-check.txt"
-    },
-    {
-      "kind": "manual",
-      "command_or_step": "Non-author independent review of source 85d1ddd44170c37b1efa6b292e8b3927adc8a8d5",
-      "exit_code": null,
-      "result": "NOT_RUN",
-      "evidence_path": "docs/acceptance/evidence/T-C09/independent-review.json"
+      "evidence_path": "docs/acceptance/evidence/T-C09/review-delivery-check.txt"
     }
   ],
+  "historical_manifest": "history/author-checks-manifest.json",
   "evidence_sha256": {
-    "docs/acceptance/evidence/T-C09/c03-regression.txt": "1cd53dfaeeee59ae1a602ddb17c753674dba221c93757b35920b76271635cdcd",
-    "docs/acceptance/evidence/T-C09/development-failures.json": "c0747201a61a82ea5e2ad2acf719d43e90b52e43b15f2a696a2ee9c9d8d66cd4",
-    "docs/acceptance/evidence/T-C09/c04-composition-regression.txt": "4cb8ee8ffdb63d470951d7ac0c2b8707843221227fb572fd153c918a60632e5e",
-    "docs/acceptance/evidence/T-C09/delivery-check.txt": "5d9ec066672bc045d8a47783fea2070cad06fd95bb6f84fa41ac48f79f7b00e3",
-    "docs/acceptance/evidence/T-C09/unit.txt": "20a2bb4704ff1f6eeb172c00e93b25d0dfd82c9ce0fc79b7ece0250d9630ad9b",
-    "docs/acceptance/evidence/T-C09/cleanup.json": "4fe3ff78881957d3b08328cff957f213c36b904619751b09b96d9884cd4d0d3d",
-    "docs/acceptance/evidence/T-C09/README.md": "f28c83c1eacd750c4bf0ed9434def04e1fa025314eb911335da2cb51f7e39dd0",
-    "docs/acceptance/evidence/T-C09/dependencies-proof.json": "0e9dc95dc16f9b9666a55c0384e2c1a2c5f5c301eacdb595d83d4d6000842c48",
-    "docs/acceptance/evidence/T-C09/author-self-check.json": "bb9684be126214934bd2f1aea4b75aab5b1ba519df7136f6d3c1ebc35a090f13",
-    "docs/acceptance/evidence/T-C09/pre-final-b6dcf05.json": "eda8f12587a839c2c11d442bcc4b808aa50f969025e5e07f8857879134e17597",
-    "docs/acceptance/evidence/T-C09/independent-review.json": "199733e91e5a2a195b32ec2a90afc30f3d3a63fd5b89d44c276f3aad93408bc6",
-    "docs/acceptance/evidence/T-C09/real-integration.json": "ed6353931f685ca8c5dbd5c9949832ef45c5e30987915febc4fa7469eda1a1b5",
-    "docs/acceptance/evidence/T-C09/c04-regression.txt": "1326fc53db33a177281d1ccffd01c3c025df568c5d0368ebd612c92e79a2d7b2"
+    "docs/acceptance/evidence/T-C09/review.md": "0ea212ba9e15a9f65400f3a904c222b6ce347493127607d2bda8c3a5897fecd0",
+    "docs/acceptance/evidence/T-C09/review-unit.txt": "06afc487c1a0adbe7171115987491706706f7d9293ca4382dc2cf3883cabacef",
+    "docs/acceptance/evidence/T-C09/review-c03.txt": "b70355c2a297dd8d637980fdfe79df19d52f269c15e506797562798c4ef4d789",
+    "docs/acceptance/evidence/T-C09/review-c04.txt": "7508efe4e7e2374824ce135c60a2941f526e4b0e31f9491a4ce4b39cb5117f84",
+    "docs/acceptance/evidence/T-C09/review-c04-composition.txt": "070f09a6574a55f56901e6b521099c37bbbb331d6aedf9796953a330f94c0c83",
+    "docs/acceptance/evidence/T-C09/review-real-integration.json": "2916703d3ed20aa28faa1c9350c40067efbffbd8208bb0c7ccb2d2713fde3b24",
+    "docs/acceptance/evidence/T-C09/review-cleanup.json": "6cd1f974843827bbfa5b399f14de9f6bb4289488ca0c1a932262de600062cf91",
+    "docs/acceptance/evidence/T-C09/review-validation-notes.json": "2b75e7b5e8a35c19cd9136195fd010a17c5524b19cec452689a7704b332c6669",
+    "docs/acceptance/evidence/T-C09/review-delivery-check.txt": "5d9ec066672bc045d8a47783fea2070cad06fd95bb6f84fa41ac48f79f7b00e3",
+    "docs/acceptance/evidence/T-C09/independent-review.json": "8ce70bdc1631c6f6da039f6161368f93e211d22f872b31a9150d7a75899f9091",
+    "docs/acceptance/evidence/T-C09/source-history.json": "0c90d360055603c45592348b6418e732dc52c7233d922f03f7a76cda2f6d2bb5",
+    "docs/acceptance/evidence/T-C09/source-history.bundle.base64": "1a35ce3d220351395962fbb33ac934a6de56acca9723379a618732846a6a1675"
   }
 }

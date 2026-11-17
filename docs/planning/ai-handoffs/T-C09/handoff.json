@@ -3,10 +3,10 @@
   "stage": "W4",
   "branch": "codex/T-C09-PYbCu-moderation",
   "base_commit": "43888881b1428ec114acfd30f5dc956298236fd9",
-  "source_commit": "85d1ddd44170c37b1efa6b292e8b3927adc8a8d5",
+  "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/31",
-  "pr_mode": "review",
-  "status": "in_review",
+  "pr_mode": "owner_authorized_merge",
+  "status": "done",
   "artifacts": [
     {
       "path": "services/integration/c09/README.md",
@@ -93,88 +93,90 @@
   "readiness": {
     "implementation_ready": true,
     "integration_ready": true,
-    "acceptance_ready": false
+    "acceptance_ready": true
   },
   "checks": [
     {
       "kind": "unit",
-      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c09/tests -v",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-review-venv/bin/python -m unittest discover -s services/integration/c09/tests -v",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-C09/unit.txt"
+      "count": 49,
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "evidence_path": "docs/acceptance/evidence/T-C09/review-unit.txt"
     },
     {
       "kind": "unit",
-      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c03/tests -v",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-review-venv/bin/python -m unittest discover -s services/integration/c03/tests -v",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-C09/c03-regression.txt"
+      "count": 44,
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "evidence_path": "docs/acceptance/evidence/T-C09/review-c03.txt"
     },
     {
       "kind": "unit",
-      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c04/tests -v",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-review-venv/bin/python -m unittest discover -s services/integration/c04/tests -v",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-C09/c04-regression.txt"
+      "count": 75,
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "evidence_path": "docs/acceptance/evidence/T-C09/review-c04.txt"
     },
     {
       "kind": "unit",
-      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python services/integration/c09/tests/run_c04_composition.py",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-review-venv/bin/python services/integration/c09/tests/run_c04_composition.py",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-C09/c04-composition-regression.txt"
+      "count": 75,
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "evidence_path": "docs/acceptance/evidence/T-C09/review-c04-composition.txt"
     },
     {
       "kind": "real_integration",
-      "command_or_step": "Workbench: cd /tmp/luojia-c09-final-85d1ddd; PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-4388888/.venv/bin/python services/integration/c09/verify_real.py --allow-disposable-write --report /tmp/luojia-c09-real-r4.json",
-      "exit_code": 0,
+      "command_or_step": "Workbench, /tmp/luojia-c09-review-d128e70: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-a06-58f40fa/venv/bin/python services/integration/c09/verify_real.py --allow-disposable-write --report /tmp/luojia-c09-review-real.json",
+      "exit_code": null,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-C09/real-integration.json"
+      "count": 136,
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "evidence_path": "docs/acceptance/evidence/T-C09/review-real-integration.json",
+      "note": "Structured PASS report, successful stdout and absent test process independently verified through a new Workbench interactive session. Workbench exec output collector stalled and was interrupted locally (wrapper exit 130); not recorded as test failure or fabricated exit 0. See review-cleanup.json."
     },
     {
       "kind": "manual",
-      "command_or_step": "Author inspection: git diff, auth/ACL/CSRF/roles, trusted cleanup boundary, state/receipt binding, failures, source SHA and configuration hashes",
+      "command_or_step": "Read route closures, C03/C04 call chains, state transitions, native custody, templates and source-bound reports before running regression",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-C09/author-self-check.json"
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "evidence_path": "docs/acceptance/evidence/T-C09/review.md"
     },
     {
       "kind": "document",
-      "command_or_step": "services/integration/.local/c03-venv/bin/python services/integration/c09/check_delivery.py",
+      "command_or_step": "python3 services/integration/c09/check_delivery.py",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-C09/delivery-check.txt"
-    },
-    {
-      "kind": "manual",
-      "command_or_step": "Non-author independent review of source 85d1ddd44170c37b1efa6b292e8b3927adc8a8d5",
-      "exit_code": null,
-      "result": "NOT_RUN",
-      "evidence_path": "docs/acceptance/evidence/T-C09/independent-review.json"
+      "evidence_path": "docs/acceptance/evidence/T-C09/review-delivery-check.txt"
     }
   ],
   "reviews": [
     {
-      "reviewer": "待指定的非作者评审者",
-      "role": "independent",
-      "source_commit": "85d1ddd44170c37b1efa6b292e8b3927adc8a8d5",
-      "record": null,
-      "decision": "pending"
+      "reviewer": "Codex, user-requested review session",
+      "role": "owner_authorized_code_review",
+      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+      "record": "docs/acceptance/evidence/T-C09/review.md",
+      "decision": "approved",
+      "independent_human": "NOT_RUN"
     }
   ],
-  "blockers": [
-    {
-      "scope": "accept",
-      "reason": "尚无针对本任务源码 SHA 的非作者独立评审；A10 文档接受不替代 C09 运行策略/实现评审。",
-      "owner": "非作者独立评审者",
-      "unblock_action": "评审当前 C09 PR、运行策略和 130 项真实检查证据，并记录真实意见；作者不自批自合。",
-      "independent_work": "作者实现、真实集成、作者自查已通过；保留全部证据和可复现命令。"
-    }
-  ],
+  "blockers": [],
   "collaboration": [],
   "next": [
-    "A：按 README 的举报/工作人员/申诉界面演示固定临时库；确认自然人角色配置。",
-    "B：消费 C09 网关模板与实例/配置摘要；既有 B08 未被修改，部署需独立核对实际全部入口。",
-    "D：复现私库/他人工单/CSRF/伪角色拒绝，复核原生别名与恢复 ACL 交集；完成针对上述 SHA 的独立评审。"
-  ]
+    "No remaining C09 implementation/merge/cleanup actions for the user.",
+    "Future live activation: A verifies natural-person mapping and sanitized reasons; B verifies actual enabled entries and private controller configuration. Not part of this disposable demo acceptance.",
+    "C06/D09 consume the C09 contract; recheck their C08 and other prerequisites before starting.",
+    "Exact reviewed source is retained in source-history.bundle.base64; delivery checker uses a temporary bare repository after squash cleanup."
+  ],
+  "previous_tested_source_commit": "85d1ddd44170c37b1efa6b292e8b3927adc8a8d5",
+  "integration_evidence": "docs/acceptance/evidence/T-C09/review-real-integration.json",
+  "acceptance_scope": "Single-server fixed harmless disposable private personal repositories; current owner-authorized code review and merge only; no independent human domain sign-off or production activation."
 }

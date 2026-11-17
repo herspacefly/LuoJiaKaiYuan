@@ -1,19 +1,20 @@
 # T-C09 实测与交付证据
 
-受测源码：`85d1ddd44170c37b1efa6b292e8b3927adc8a8d5`，公共基线 `43888881b1428ec114acfd30f5dc956298236fd9`。后续提交仅更新本任务证据/交接，不把推送等同于验收。
+当前修复源码：`d128e70d48e31f7ffa0a7b9c6e255f97e841c147`。本次按用户要求先读代码审查、修复，再执行回归和一次性真实验证；审查发现与结论见 [review.md](review.md)。本会话用户已明确授权自行合并和本任务精确清理；不冒签独立人类领域评审，也不扩展成生产验收。
 
-| 项目 | 实际状态 | 证据 |
+| 项目 | 本次结果 | 证据 |
 | --- | --- | --- |
-| 实现 | PASS，37 项服务内测试 | [unit.txt](unit.txt) |
-| C03 回归 | PASS，44 项 | [c03-regression.txt](c03-regression.txt) |
-| C04 原版/经 C09 组合回归 | 各 PASS 75 项；组合覆盖原版 TLS/身份/任务/协议反例 | [原版](c04-regression.txt)、[组合](c04-composition-regression.txt) |
-| 真实集成 | PASS，130 项检查、240 条入口观察 | [real-integration.json](real-integration.json) |
-| 作者自查 | PASS，修复 301 位置泄漏、Git 别名规则、并发审计及未清理作业边界 | [author-self-check.json](author-self-check.json) |
-| 独立评审 | NOT_RUN / pending，不能 Done | [independent-review.json](independent-review.json) |
+| C09 服务内 | PASS，49 项 | [review-unit.txt](review-unit.txt) |
+| C03 回归 | PASS，44 项 | [review-c03.txt](review-c03.txt) |
+| C04 原版/组合回归 | 各 PASS，75 项 | [原版](review-c04.txt)、[组合](review-c04-composition.txt) |
+| 一次性真实平台 | PASS，136 项、240 条入口观察；69 个文件摘要匹配 | [review-real-integration.json](review-real-integration.json) |
+| 当前源码 review | 已完成，按用户明确授权结项/合并；独立人类评审 NOT_RUN | [评审](review.md)、[评审边界](independent-review.json) |
 
-清理核对见 [cleanup.json](cleanup.json)。A05/C03 旧交接引用的分支 SHA 已不在当前历史，依赖使用实际已集成提交并核对祖先关系，映射见 [dependencies-proof.json](dependencies-proof.json)，不声称已核验不存在的对象。
+当前命令与证据摘要见 [checks-manifest.json](checks-manifest.json)。精确审查提交保存于 [源码归档](source-history.json) 和 base64 bundle，Squash/清理后交付检查会在临时 bare 仓库还原，仅作摘要核验，不运行归档代码。原作者受测源码 `85d1ddd44170c37b1efa6b292e8b3927adc8a8d5` 的 37/44/75/75 项日志、[130 项旧真实报告](real-integration.json)、[作者自查](author-self-check.json) 和 [旧清单](history/author-checks-manifest.json) 保留为历史证据，不归于当前源码。原 [delivery-check.txt](delivery-check.txt) 也是旧版结果，当前检查另存 review-delivery-check.txt。
 
-命令和退出码逐项见 [checks-manifest.json](checks-manifest.json) 与 [handoff.json](../../../planning/ai-handoffs/T-C09/handoff.json)。真实环境使用项目 B02 固定 Gitea 28.3.0/PostgreSQL/Caddy 镜像、自有临时项目/网络/卷/数据库/账号、验证 CA 的 HTTPS、原生 OAuth 及嵌入式 SSH；没有使用现役服务或真实用户数据。实际运行路径是同一提交的 Git bundle 临时克隆，不用开发树或模拟回执冒充。
+作者历史清理核对见 [cleanup.json](cleanup.json)，本次清理与运行依赖版本见 [review-cleanup.json](review-cleanup.json)。A05/C03 旧交接引用的分支 SHA 已不在当前历史，依赖使用实际已集成提交并核对祖先关系，映射见 [dependencies-proof.json](dependencies-proof.json)，不声称已核验不存在的对象。
+
+当前命令和退出状态逐项见 [checks-manifest.json](checks-manifest.json) 与 [handoff.json](../../../planning/ai-handoffs/T-C09/handoff.json)。真实环境使用项目 B02 固定 Gitea 28.3.0/PostgreSQL/Caddy 镜像、自有临时项目/网络/卷/数据库/账号、验证 CA 的 HTTPS、原生 OAuth 及嵌入式 SSH；没有使用现役服务或真实用户数据。实际运行路径是同一提交的 Git bundle 临时克隆，不用开发树或模拟回执冒充。
 
 真实报告的 `source_sha256` 绑定 C09、复用 C03/C04/C02 及 B02 源码；`profile_sha256/gitea_config_sha256`、入口 inventory 的配置摘要和实例摘要绑定环境。镜像 digest、独立 integration 数据库权限和禁止连接 Gitea 数据库、资源边界、完整清理与原有服务保留均在报告中。临时资源已销毁；复验会创建全新对象，IDs/提交哈希可变化。
 
@@ -23,4 +24,4 @@ C04 的报告行是**明确合成的无执行 ACL 测试数据**，只验证原 
 
 [development-failures.json](development-failures.json) 保留八轮开发检查的真实失败与清理状态，临时开发 checkout 的 SHA 不冒充公开提交；[pre-final-b6dcf05.json](pre-final-b6dcf05.json) 保留公开提交 `b6dcf05` 的失败全报告：当时测试错误地要求恢复后合法 SSH 用户也不能使用转移别名。后续改为核对同一固定 HEAD 与原 ACL 交集，撤权者/外部账号的拒绝要求保持；最终另对最新源码完整重跑。开发过程也发现并修复了真实 301/Git 别名隐私问题，未把失败删去或改成 PASS。
 
-最终状态：实现/真实集成/作者自查通过，非作者独立评审待取得；不宣称生产或全平台验收通过。
+最终状态：本次源码审查、修复和新真实验证通过，按用户明确授权完成受限范围结项；独立人类领域签字未取得，不宣称生产或全平台验收通过。

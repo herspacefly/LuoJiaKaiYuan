@@ -1,0 +1,54 @@
+test_acl_change_and_owner_revocation_fail_closed (test_backend.AdapterTests.test_acl_change_and_owner_revocation_fail_closed) ... ok
+test_custodian_identity_and_account_boundary (test_backend.AdapterTests.test_custodian_identity_and_account_boundary) ... ok
+test_failed_restore_requarantines_existing_old_members (test_backend.AdapterTests.test_failed_restore_requarantines_existing_old_members) ... ok
+test_incomplete_entry_or_changed_inventory_not_complete (test_backend.AdapterTests.test_incomplete_entry_or_changed_inventory_not_complete) ... ok
+test_missing_native_inventory_cannot_claim_complete (test_backend.AdapterTests.test_missing_native_inventory_cannot_claim_complete) ... ok
+test_native_restriction_then_restore_intersection (test_backend.AdapterTests.test_native_restriction_then_restore_intersection) ... ok
+test_organization_owner_is_rejected_before_transfer (test_backend.AdapterTests.test_organization_owner_is_rejected_before_transfer) ... ok
+test_restrict_retry_idempotent (test_backend.AdapterTests.test_restrict_retry_idempotent) ... ok
+test_short_server_pages_do_not_truncate_acl (test_backend.AdapterTests.test_short_server_pages_do_not_truncate_acl) ... ok
+test_wrong_instance_is_rejected (test_backend.AdapterTests.test_wrong_instance_is_rejected) ... ok
+test_bounded_json_and_duplicate_fields (test_backend.ClientTests.test_bounded_json_and_duplicate_fields) ... ok
+test_delete_empty_response_and_credential_confinement (test_backend.ClientTests.test_delete_empty_response_and_credential_confinement) ... ok
+test_no_retry_or_redirect_on_write (test_backend.ClientTests.test_no_retry_or_redirect_on_write) ... ok
+test_only_management_allowlist (test_backend.ClientTests.test_only_management_allowlist) ... ok
+test_active_work_does_not_accept_client_cleanup_assertion (test_service.ServiceTests.test_active_work_does_not_accept_client_cleanup_assertion) ... ok
+test_anonymous_and_admin_without_case_role_rejected (test_service.ServiceTests.test_anonymous_and_admin_without_case_role_rejected) ... ok
+test_browser_submission_uses_moderated_ledger (test_service.ServiceTests.test_browser_submission_uses_moderated_ledger) ... ok
+test_c04_admission_uses_moderation_state (test_service.ServiceTests.test_c04_admission_uses_moderation_state) ... ok
+test_closed_retention_expires_material_and_then_audit (test_service.ServiceTests.test_closed_retention_expires_material_and_then_audit) ... ok
+test_cross_report_case_isolation (test_service.ServiceTests.test_cross_report_case_isolation) ... ok
+test_distinct_roles_people_and_conflicts (test_service.ServiceTests.test_distinct_roles_people_and_conflicts) ... ok
+test_execution_freezes_decisions_and_new_evidence (test_service.ServiceTests.test_execution_freezes_decisions_and_new_evidence) ... ok
+test_failed_restriction_preserves_original_appeal_recusals (test_service.ServiceTests.test_failed_restriction_preserves_original_appeal_recusals) ... ok
+test_failure_never_marks_restricted (test_service.ServiceTests.test_failure_never_marks_restricted) ... ok
+test_html_escaping_and_form_csrf (test_service.ServiceTests.test_html_escaping_and_form_csrf) ... ok
+test_idempotency_conflict (test_service.ServiceTests.test_idempotency_conflict) ... ok
+test_invalid_types_extra_url_duplicate_json (test_service.ServiceTests.test_invalid_types_extra_url_duplicate_json) ... ok
+test_new_evidence_invalidates_pending_approval (test_service.ServiceTests.test_new_evidence_invalidates_pending_approval) ... ok
+test_operator_lock_conflict_and_no_browser_executor (test_service.ServiceTests.test_operator_lock_conflict_and_no_browser_executor) ... ok
+test_partial_expired_operation_can_be_reapproved (test_service.ServiceTests.test_partial_expired_operation_can_be_reapproved) ... ok
+test_policy_change_and_audit_tamper_close_execution (test_service.ServiceTests.test_policy_change_and_audit_tamper_close_execution) ... ok
+test_private_missing_same_response (test_service.ServiceTests.test_private_missing_same_response) ... ok
+test_private_policy_rejects_unknown_role_and_broad_scope (test_service.ServiceTests.test_private_policy_rejects_unknown_role_and_broad_scope) ... ok
+test_private_probe_and_revoked_duplicate (test_service.ServiceTests.test_private_probe_and_revoked_duplicate) ... ok
+test_rate_limits_dedup_keys (test_service.ServiceTests.test_rate_limits_dedup_keys) ... ok
+test_registered_alias_of_reporter_must_recuse (test_service.ServiceTests.test_registered_alias_of_reporter_must_recuse) ... ok
+test_registered_target_without_migration_cannot_admit_work (test_service.ServiceTests.test_registered_target_without_migration_cannot_admit_work) ... ok
+test_report_minimum_and_dedup (test_service.ServiceTests.test_report_minimum_and_dedup) ... ok
+test_research_and_vulnerability_do_not_authorize_restriction (test_service.ServiceTests.test_research_and_vulnerability_do_not_authorize_restriction) ... ok
+test_restore_probe_failure_compensates (test_service.ServiceTests.test_restore_probe_failure_compensates) ... ok
+test_restriction_appeal_distinct_review_restore (test_service.ServiceTests.test_restriction_appeal_distinct_review_restore) ... ok
+test_retention_does_not_restore_or_remove_active_restriction (test_service.ServiceTests.test_retention_does_not_restore_or_remove_active_restriction) ... ok
+test_reviewer_sees_proposal_and_owner_gets_sanitized_reason (test_service.ServiceTests.test_reviewer_sees_proposal_and_owner_gets_sanitized_reason) ... ok
+test_same_content_after_closure_creates_new_case (test_service.ServiceTests.test_same_content_after_closure_creates_new_case) ... ok
+test_staff_index_is_scoped_and_audited (test_service.ServiceTests.test_staff_index_is_scoped_and_audited) ... ok
+test_stop_ack_cannot_clear_paused_worker (test_service.ServiceTests.test_stop_ack_cannot_clear_paused_worker) ... ok
+test_untrusted_identity_csrf_origin_and_outage (test_service.ServiceTests.test_untrusted_identity_csrf_origin_and_outage) ... ok
+test_version_stale_and_decision_expired (test_service.ServiceTests.test_version_stale_and_decision_expired) ... ok
+test_write_collaborator_must_recuse (test_service.ServiceTests.test_write_collaborator_must_recuse) ... ok
+
+----------------------------------------------------------------------
+Ran 49 tests in 6.548s
+
+OK

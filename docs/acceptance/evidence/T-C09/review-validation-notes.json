@@ -1,0 +1,16 @@
+{
+  "task_id": "T-C09",
+  "initial_regression": {
+    "result": "FAIL",
+    "reason": "SyntaxError in new approver-list expression before test import; corrected before final 49-test run"
+  },
+  "review_method": "Source-first; no tests used to discover issues; regression and real exercise followed fixes",
+  "scope": "Fixed harmless disposable profile only",
+  "transport": {
+    "workbench_wrapper_exit": 130,
+    "result": "Separate interactive Workbench session confirmed successful script output, no test process, zero owned Docker resources, all original services healthy.",
+    "receipt": "review-cleanup.json",
+    "receipt_sha256": "6cd1f974843827bbfa5b399f14de9f6bb4289488ca0c1a932262de600062cf91",
+    "receipt_transfer": "OSS TLS handshake timeout; retrieved via Workbench interactive stdout and verified exact file SHA256."
+  }
+}

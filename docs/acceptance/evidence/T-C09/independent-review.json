@@ -1,9 +1,10 @@
 {
   "task_id": "T-C09",
-  "source_commit": "85d1ddd44170c37b1efa6b292e8b3927adc8a8d5",
-  "status": "NOT_RUN",
-  "decision": "pending",
-  "reviewer": null,
-  "record": null,
-  "reason": "作者 AI 不冒签最终独立评审；真实联调中的 A/D 账号仅为合成角色测试。"
+  "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
+  "status": "COMPLETED_CODE_REVIEW",
+  "decision": "approved_under_explicit_owner_merge_authorization",
+  "reviewer": "Codex, current user-requested PR review session",
+  "record": "docs/acceptance/evidence/T-C09/review.md",
+  "independent_human_review": "NOT_RUN",
+  "qualification": "This session reviewed existing code and authored fixes; no fabricated A/B/D sign-off. Owner explicitly authorized self merge for this task."
 }
