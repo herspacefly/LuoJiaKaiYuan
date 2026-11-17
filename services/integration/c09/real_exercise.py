@@ -1,5 +1,5 @@
 """Fixed harmless disposable inputs; human-role flows are synthetic, not review."""
-import os,secrets,subprocess,time
+import os,re,secrets,subprocess,time
 from pathlib import Path
 from c03.app import PREFIX,db
 from c04.ledger import sha
@@ -44,7 +44,8 @@ def exercise(app,clients,native,api,tokens,repo,control,ids,folder,ssh_port,comp
         done=subprocess.run(['git','-c','credential.helper=',*extra,'ls-remote',url,'HEAD'],capture_output=True,env=env,timeout=20,text=True)
         success=done.returncode==0 and bool(done.stdout.strip())
         # A network/host-key failure is not evidence of ACL enforcement.
-        denial=done.returncode!=0 and any(term in done.stderr.lower() for term in ['repository not found','does not exist','not exist or','not authorized','repository does not','cannot find repository', 'has no "read" permission for','requested url returned error: 404'])
+        exact_http_404=transport=='git_http' and re.search(r"^fatal: repository '"+re.escape(url)+r"/?' not found$",done.stderr,re.M) is not None
+        denial=done.returncode!=0 and (exact_http_404 or any(term in done.stderr.lower() for term in ['repository not found','does not exist','not exist or','not authorized','repository does not','cannot find repository', 'has no "read" permission for','requested url returned error: 404']))
         return success,denial,(done.stderr[-600:] if not success and not denial else None)
     def probe(snapshot,mode,desired):
         entries={k:{'verified':True,'requests':[]} for k in inventory['enabled']}
