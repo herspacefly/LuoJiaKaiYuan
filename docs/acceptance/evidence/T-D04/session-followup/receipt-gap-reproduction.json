@@ -1,0 +1,20 @@
+{
+  "kind": "trusted_synthetic_reproduction_not_real_integration",
+  "prior_source": "e2c6638",
+  "prior_checker_sha256": "7012826c15a2fd3576692f06a36b708b3867b30168bb170e76f55d50f63d141d",
+  "current_source": "b7d93cbf1f908db34f9ef99152b8aa699c67688a",
+  "input": "synthetic interrupted Runner with session cleanup FAIL after expected Refused; source-root literals set to each checker deployment, other inputs identical",
+  "before": {
+    "result": "PASS",
+    "technical_ready": true,
+    "errors": []
+  },
+  "after": {
+    "result": "FAIL",
+    "technical_ready": false,
+    "errors": [
+      "interrupted Runner: final session cleanup failed/incomplete",
+      "interrupted Runner: task/session cleanup receipt mismatch"
+    ]
+  }
+}

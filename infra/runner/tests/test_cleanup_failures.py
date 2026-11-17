@@ -33,6 +33,7 @@ class CleanupFailures(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             context = dict(vars(suite), bridge=bridge, proxy=proxy, fixture=fixture, controller=controller,
                 gate=SimpleNamespace(bindings={}, cancel_events={}), process=None,
+                bridge_started=True, proxy_started=True,
                 registration=SimpleNamespace(stem='fixed'), registration_data=None,
                 negative_report=None, local=Path(directory))
             if original:

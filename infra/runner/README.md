@@ -87,6 +87,8 @@ python3 -m py_compile infra/runner/*.py
 
 状态目录 `/var/lib/luojia-b04-controller` 含 `journal.json`、`audit.jsonl` 和失败时的 `paused.json`。执行状态、清理状态、最终策略状态独立记录；清理失败永远不能成为 pass。审计容量耗尽、runtime 不可达或归属不明都拒绝并保留现场，只有显式恢复确实成功才解除 pause。禁止 `docker system prune`、通配 rm 或删未知容器。平台数据卷、凭据、正式证据和当前运行时不属于临时清理对象。
 
+B05 的监听器、线程和工作目录初始化均在清理作用域内；未启动的 HTTPServer 只关闭 socket，避免 `shutdown()` 等待不存在的服务线程。`session-cleanup.json` 是本次调用独立原子写入的最终收尾回执。D04 持有前一文件的描述符并验证新文件身份、私有权限、PASS/空错误列表及任务回执一致性；缺失、旧文件或写入失败均拒绝。原生 Runner 中断的预期异常不能覆盖该失败，执行与容器清理事实仍分别保留。
+
 本轮依据用户专项自主合并授权，由非作者 AI 做技术复核；人类 D 签署单独记真实状态，不冒签。B05 只可在本轮基础结果接收后接续其独立任务，不由 B04 启动。完整产品、任意上传代码和生产安全均不在本次完成声明中。
 
 Docker 多 daemon 参数及默认 seccomp 依据：[dockerd](https://docs.docker.com/reference/cli/dockerd/#run-multiple-daemons)、[seccomp](https://docs.docker.com/engine/security/seccomp/)。

@@ -1,0 +1,94 @@
+{
+  "source_commit": "b7d93cbf1f908db34f9ef99152b8aa699c67688a",
+  "result": "PASS",
+  "started_at_epoch": 1794833279.6206594,
+  "steps": [
+    {
+      "step": "environment-before",
+      "argv": [
+        "/opt/luojia/d04-review-20261116-final/b05/.local/venv/bin/python",
+        "/opt/luojia/d04-review-20261116-final/tests/integration/ci_isolation/collect_environment.py",
+        "--report",
+        "/opt/luojia/d04-review-20261116-final/environment-before.json"
+      ],
+      "timeout_seconds": 30,
+      "started_at_epoch": 1794833279.6211834,
+      "result": "PASS",
+      "exit_code": 0,
+      "finished_at_epoch": 1794833279.988451
+    },
+    {
+      "step": "default-bridge-control",
+      "argv": [
+        "/home/herspacefly/luojia-venv/bin/python",
+        "-c",
+        "import sys,json,pathlib,time;sys.path.insert(0,'/opt/luojia/b04-demo/infra/runner');import restart_probe as r;p=pathlib.Path('/opt/luojia/d04-review-20261116-final/default-bridge-control.json');assert not p.exists();x={'result':'PASS','source_sha256':r.deployed_source_sha256(),'control':r.verify_default_bridge_control(),'finished_at_utc':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())};p.write_text(json.dumps(x,indent=2)+'\\n');p.chmod(0o600);print(json.dumps({'result':x['result']}))"
+      ],
+      "timeout_seconds": 40,
+      "started_at_epoch": 1794833279.9886951,
+      "result": "PASS",
+      "exit_code": 0,
+      "finished_at_epoch": 1794833283.5263066
+    },
+    {
+      "step": "b04-suite",
+      "argv": [
+        "/home/herspacefly/luojia-venv/bin/python",
+        "/opt/luojia/b04-demo/infra/runner/demo.py",
+        "suite",
+        "--report",
+        "/opt/luojia/d04-review-20261116-final/b04-suite.json"
+      ],
+      "timeout_seconds": 120,
+      "started_at_epoch": 1794833283.526571,
+      "result": "PASS",
+      "exit_code": 0,
+      "finished_at_epoch": 1794833299.921264
+    },
+    {
+      "step": "b04-restart",
+      "argv": [
+        "/home/herspacefly/luojia-venv/bin/python",
+        "/opt/luojia/b04-demo/infra/runner/restart_probe.py",
+        "--report",
+        "/opt/luojia/d04-review-20261116-final/b04-restart.json"
+      ],
+      "timeout_seconds": 150,
+      "started_at_epoch": 1794833299.9215481,
+      "result": "PASS",
+      "exit_code": 0,
+      "finished_at_epoch": 1794833312.3014183
+    },
+    {
+      "step": "d04-real",
+      "argv": [
+        "/opt/luojia/d04-review-20261116-final/b05/.local/venv/bin/python",
+        "/opt/luojia/d04-review-20261116-final/tests/integration/ci_isolation/real_suite.py",
+        "--runtime-evidence",
+        "/opt/luojia/d04-review-20261116-final/b04-restart.json",
+        "--report",
+        "/opt/luojia/d04-review-20261116-final/real-results.json"
+      ],
+      "timeout_seconds": 1200,
+      "started_at_epoch": 1794833312.301686,
+      "result": "PASS",
+      "exit_code": 0,
+      "finished_at_epoch": 1794833468.4093323
+    },
+    {
+      "step": "environment-after",
+      "argv": [
+        "/opt/luojia/d04-review-20261116-final/b05/.local/venv/bin/python",
+        "/opt/luojia/d04-review-20261116-final/tests/integration/ci_isolation/collect_environment.py",
+        "--report",
+        "/opt/luojia/d04-review-20261116-final/environment-after.json"
+      ],
+      "timeout_seconds": 30,
+      "started_at_epoch": 1794833468.4096258,
+      "result": "PASS",
+      "exit_code": 0,
+      "finished_at_epoch": 1794833468.818897
+    }
+  ],
+  "finished_at_epoch": 1794833468.8193636
+}
