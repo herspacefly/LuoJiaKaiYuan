@@ -63,3 +63,18 @@ class DemoTests(unittest.TestCase):
         snapshots['vulnerability']['data_class'] = 'OFFICIAL_EXACT_PROJECTION'
         with self.assertRaisesRegex(Rejected, 'TEST_CLOCK_FORBIDDEN'):
             scan(value['value'], snapshots, pins=value['pins'], engine=SastDouble(), test_mode=True, intelligence_now=NOW)
+
+    def test_native_c04_profile_changes_only_its_new_fixture_files(self):
+        spec = importlib.util.spec_from_file_location('d05_c04_profile_test', ROOT / 'tests/integration/supply_scanning/verify_c04.py')
+        harness = importlib.util.module_from_spec(spec); spec.loader.exec_module(harness)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            def original(path, project, port):
+                (path / 'app.ini').write_text('DISABLE_HTTP_GIT = true\nDISABLE_GIT_HOOKS = true\n')
+                (path / 'Caddyfile').write_text('@api path /api/v1/* /swagger.v1.json\n')
+                return {'sentinel': 'unchanged model'}
+            result = harness.fixed_git_profile(original, root, 'luojia-c02-' + 'a' * 12, 8443)
+            self.assertEqual(result, {'sentinel': 'unchanged model'})
+            self.assertIn('DISABLE_GIT_HOOKS = true', (root / 'app.ini').read_text())
+            self.assertIn('/c03-owner/c03-private.git/*', (root / 'Caddyfile').read_text())
+            with self.assertRaises(RuntimeError): harness.fixed_git_profile(original, root, 'maintenance-platform', 8443)

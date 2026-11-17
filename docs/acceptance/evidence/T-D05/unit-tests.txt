@@ -38,6 +38,7 @@ test_no_admission_for_arbitrary_case_or_path (test_d05_controller.ControllerTest
 test_tampered_rehashed_semantics_and_missing_proof_refused (test_d05_controller.ControllerTests.test_tampered_rehashed_semantics_and_missing_proof_refused) ... ok
 test_fixed_byte_manifest_and_worker_double_no_hook_execution (test_d05_demo.DemoTests.test_fixed_byte_manifest_and_worker_double_no_hook_execution) ... ok
 test_fixed_cases_from_reviewed_manifest (test_d05_demo.DemoTests.test_fixed_cases_from_reviewed_manifest) ... ok
+test_native_c04_profile_changes_only_its_new_fixture_files (test_d05_demo.DemoTests.test_native_c04_profile_changes_only_its_new_fixture_files) ... ok
 test_prepare_never_calls_parser_installer_or_tool (test_d05_demo.DemoTests.test_prepare_never_calls_parser_installer_or_tool) ... ok
 test_test_clock_not_usable_for_official_snapshots (test_d05_demo.DemoTests.test_test_clock_not_usable_for_official_snapshots) ... ok
 test_base_head_candidate_removal_and_upgrade (test_d05_dependencies.DependencyTests.test_base_head_candidate_removal_and_upgrade) ... ok
@@ -110,6 +111,6 @@ test_missing_failed_partial_stale_wrong_profile_binding_or_coverage (test_report
 test_tamper_and_timezone_unknown_rejected (test_report.ReportTests.test_tamper_and_timezone_unknown_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 110 tests in 4.565s
+Ran 111 tests in 6.236s
 
 OK

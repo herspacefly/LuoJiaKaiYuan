@@ -150,6 +150,20 @@ def exercise(app, reader, outsider, api, tokens, repo, old_head, folder, certs, 
             listener.shutdown(); listener.server_close(); thread.join(timeout=10)
 
 
+def fixed_git_profile(original, folder, project, port):
+    """Only the NEW loopback fixture may receive our one fixed Git ref."""
+    if not re.fullmatch('luojia-c02-[0-9a-f]{12}', project): raise RuntimeError('D05_FIXTURE_OWNERSHIP')
+    model = original(folder, project, port)
+    ini = folder / 'app.ini'; value = ini.read_text()
+    if value.count('DISABLE_HTTP_GIT = true') != 1: raise RuntimeError('D05_FIXTURE_CONFIG')
+    ini.write_text(value.replace('DISABLE_HTTP_GIT = true', 'DISABLE_HTTP_GIT = false'))
+    proxy = folder / 'Caddyfile'; value = proxy.read_text()
+    marker = '@api path /api/v1/* /swagger.v1.json'
+    if value.count(marker) != 1: raise RuntimeError('D05_FIXTURE_CONFIG')
+    proxy.write_text(value.replace(marker, marker + ' /c03-owner/c03-private.git/*'))
+    return model
+
+
 def main():
     global D05
     parser = argparse.ArgumentParser(); parser.add_argument('--d05-root', type=Path, required=True)
@@ -161,6 +175,8 @@ def main():
     sys.path[:0] = [str(ROOT / 'services/scanner'), str(ROOT / 'services/integration/c04'), str(ROOT / 'services/integration/c03'), str(ROOT / 'services/integration')]
     real = load('d05_existing_c04_fixture', ROOT / 'services/integration/c04/verify_real.py')
     real.exercise = exercise
+    original_profile = real.make_profile
+    real.make_profile = lambda folder, project, port: fixed_git_profile(original_profile, folder, project, port)
     result = real.verify(); result['task_id'] = 'T-D05'
     result['scope'] = 'D05 fixed D03 native Semgrep plus C04 real persistent task/mTLS/ACL; synthetic intelligence; no gate permit'
     args.report.write_text(json.dumps(result, indent=2) + '\n')
