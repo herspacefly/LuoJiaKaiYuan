@@ -7,4 +7,4 @@
 5. 作者自查：通过；修复原生 301/Location 泄漏、Git 别名规则、目标/案件锁顺序和未清理 C04 作业边界；保留历史 FAIL。
 6. 本轮临时容器/网络/卷已清理、原服务保留；报告为 real-integration.json，C04 合成报告只测 ACL，不算扫描结果。
 7. 独立评审：pending / NOT_RUN；acceptance_ready=false，不标 Done、不自批自合；无开发或联调阻塞。
-8. 唯一任务 PR 待本次推送后关联；A/B/D 接口、配置、迁移恢复和下一步见服务 README、契约及 handoff.json。
+8. 唯一任务 PR #31：https://github.com/herspacefly/LuoJiaKaiYuan/pull/31（普通 review，未合并）；A/B/D 接口、配置、迁移恢复和下一步见服务 README、契约及 handoff.json。

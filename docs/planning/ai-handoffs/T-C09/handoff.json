@@ -4,9 +4,9 @@
   "branch": "codex/T-C09-PYbCu-moderation",
   "base_commit": "43888881b1428ec114acfd30f5dc956298236fd9",
   "source_commit": "85d1ddd44170c37b1efa6b292e8b3927adc8a8d5",
-  "pr_url": null,
-  "pr_mode": "none",
-  "status": "in_progress",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/31",
+  "pr_mode": "review",
+  "status": "in_review",
   "artifacts": [
     {
       "path": "services/integration/c09/README.md",
