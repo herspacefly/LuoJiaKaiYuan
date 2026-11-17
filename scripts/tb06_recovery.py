@@ -24,7 +24,7 @@ import tempfile
 from typing import Any, Iterable
 
 
-VERSION = "tb06-bundle-v1"
+VERSION = "tb06-bundle-v2"
 TARGET_VERSION = "tb06-blank-target-v1"
 LOCK_VERSION = "tb06-restore-lock-v1"
 HEX64 = re.compile(r"[0-9a-f]{64}")
@@ -109,6 +109,7 @@ def archive_tree(root: Path) -> Iterable[tuple[str, Path, str, str | None]]:
         safe_relative(relative)
         info = path.lstat()
         if stat.S_ISDIR(info.st_mode):
+            yield relative, path, "directory", None
             continue
         if stat.S_ISREG(info.st_mode):
             yield relative, path, "file", None
@@ -130,12 +131,12 @@ def validate_entry_topology(entries: list[dict[str, Any]]) -> None:
     paths = {entry.get("path") for entry in entries}
     if None in paths or len(paths) != len(entries):
         raise Refused("duplicate or invalid manifest path")
-    symlinks = {entry["path"] for entry in entries if entry.get("kind", "file") == "symlink"}
+    non_directories = {entry["path"] for entry in entries if entry.get("kind", "file") != "directory"}
     for entry in entries:
         path = safe_relative(entry["path"])
-        if any(PurePosixPath(*path.parts[:index]).as_posix() in symlinks
+        if any(PurePosixPath(*path.parts[:index]).as_posix() in non_directories
                for index in range(1, len(path.parts))):
-            raise Refused("manifest entry descends through a symlink")
+            raise Refused("manifest entry descends through a non-directory")
 
 
 def tree_manifest(root: Path, classification: str) -> list[dict[str, Any]]:
@@ -145,8 +146,8 @@ def tree_manifest(root: Path, classification: str) -> list[dict[str, Any]]:
         entries.append({
             "path": relative,
             "kind": kind,
-            "size": 0 if kind == "symlink" else path.stat().st_size,
-            "sha256": hashlib.sha256(payload).hexdigest() if payload is not None else sha256(path),
+            "size": path.stat().st_size if kind == "file" else 0,
+            "sha256": sha256(path) if kind == "file" else hashlib.sha256(payload or b"").hexdigest(),
             "mode": "0777" if kind == "symlink" else format(stat.S_IMODE(path.stat().st_mode), "04o"),
             "classification": classification,
             **({"target": target} if target is not None else {}),
@@ -168,7 +169,11 @@ def create_tar(root: Path, destination: Path, entries: list[dict[str, Any]]) -> 
                     info.uid = info.gid = 0
                     info.uname = info.gname = ""
                     info.mtime = 0
-                    if entry.get("kind", "file") == "symlink":
+                    if entry.get("kind") == "directory":
+                        info.type = tarfile.DIRTYPE
+                        info.size = 0
+                        archive.addfile(info)
+                    elif entry.get("kind", "file") == "symlink":
                         info.type = tarfile.SYMTYPE
                         info.linkname = entry["target"]
                         info.size = 0
@@ -293,6 +298,11 @@ def archive_entries(archive_path: Path, expected: list[dict[str, Any]]) -> None:
                 raise Refused("archive contains duplicate or unlisted member")
             description = expected_by_path[relative]
             kind = description.get("kind", "file")
+            if kind == "directory":
+                if not member.isdir() or member.size != 0:
+                    raise Refused("archive directory mismatch")
+                seen.add(relative)
+                continue
             if kind == "symlink":
                 if not member.issym() or member.islnk() or member.linkname != description.get("target"):
                     raise Refused("archive symlink mismatch")
@@ -371,6 +381,13 @@ def extract_archive(archive_path: Path, entries: list[dict[str, Any]], destinati
             if output.exists() or output.is_symlink():
                 raise Refused("restore refuses overwrite")
             description = expected[relative]
+            if description.get("kind") == "directory":
+                if not member.isdir():
+                    raise Refused("restore directory mismatch")
+                # Private traversal also protects files whose original read and
+                # execute bits must survive (notably the exact B08 0555 hooks).
+                output.mkdir(mode=0o700)
+                continue
             if description.get("kind", "file") == "symlink":
                 if not member.issym() or member.linkname != description.get("target"):
                     raise Refused("restore symlink mismatch")
@@ -389,9 +406,10 @@ def extract_archive(archive_path: Path, entries: list[dict[str, Any]], destinati
             if stream is None:
                 raise Refused("restore member cannot be read")
             fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL,
-                         0o600 if secret else (int(description["mode"], 8) & 0o700))
+                         0o600 if secret else (int(description["mode"], 8) & 0o777))
             digest = hashlib.sha256()
             with os.fdopen(fd, "wb") as writer:
+                os.fchmod(writer.fileno(), 0o600 if secret else int(description["mode"], 8) & 0o777)
                 for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                     digest.update(chunk)
                     writer.write(chunk)
@@ -400,6 +418,8 @@ def extract_archive(archive_path: Path, entries: list[dict[str, Any]], destinati
 
 
 def restore(bundle: Path, policy_path: Path, target: Path, target_id: str) -> dict[str, Any]:
+    if not target.is_absolute():
+        raise Refused("restore target must be an absolute path")
     index = verify_bundle(bundle, policy_path)
     ensure_private_directory(target)
     children = {item.name for item in target.iterdir()}
@@ -462,9 +482,9 @@ def main() -> int:
             result = verify_bundle(args.bundle.resolve(), args.policy.resolve())
             print(json.dumps({"result": "PASS", "checkpoint_id": result["checkpoint_id"]}, sort_keys=True))
         elif args.command == "prepare-target":
-            print(json.dumps({"result": "PASS", "target_id": prepare_target(args.target.resolve())}, sort_keys=True))
+            print(json.dumps({"result": "PASS", "target_id": prepare_target(args.target)}, sort_keys=True))
         else:
-            result = restore(args.bundle.resolve(), args.policy.resolve(), args.target.resolve(), args.target_id)
+            result = restore(args.bundle.resolve(), args.policy.resolve(), args.target, args.target_id)
             print(json.dumps({"result": "PASS", "checkpoint_id": result["checkpoint_id"],
                               "writers_enabled": False}, sort_keys=True))
     except Refused as exc:

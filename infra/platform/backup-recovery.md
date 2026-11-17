@@ -8,10 +8,12 @@
 
 备份分为：
 
-- `platform-data.tar.gz`：`gitea`/`integration` 的 PostgreSQL 逻辑转储、`gitea_data`、无秘密配置及 B08 代码/策略；绝不热拷 PGDATA。
+- `platform-data.tar.gz`：`gitea`/`integration` 的 PostgreSQL 逻辑转储、`gitea_data`、配置模板及 B08 代码/策略；绝不热拷 PGDATA。逻辑库和 Git 数据本身可能包含私有代码、账号摘要及旧 Token，数据包同样按机密资料保管，不能因内部目录叫 `public` 就公开。
 - `platform-secrets.tar.gz`：`.local/app.ini`、六项平台秘密、`gitea_config` 和含开发 CA 私钥的 Caddy 数据/配置。只通过独立受控渠道保管，不提交仓库或放入验收附件。
 - `backup-index.json`：checkpoint、逐文件大小/SHA-256/类型、分包摘要、排除项和默认关闭状态，不含秘密内容。
 - `maintenance-receipt.json`：全部写入口、队列/Runner/扫描回调、事务及残留检查的同一 checkpoint 收据。
+
+当前格式为 `tb06-bundle-v2`，保留空目录（包括空 Git 仓库的 objects/refs）和数据文件原有普通权限位（包括 B08 的 `0555` hook）；旧 v1 包不能证明这些对象完整，需要用当前工具重新采集。所有恢复目录以 `0700` 限制遍历，秘密文件为 `0600`。
 
 内部相对符号链接只有在解析后仍位于各自数据树时才可归档；绝对、`..` 逃逸、设备文件、套接字、重复路径和符号链接祖先全部拒绝。恢复目标必须是本工具刚标记且仍为空的绝对路径，任何已有文件都会拒绝覆盖。
 
@@ -84,10 +86,10 @@ python3 scripts/tb06_recovery.py verify \
   --bundle /secure/tb06/checkpoint-20261116
 ```
 
-部署使用额外 Compose 文件时逐个按原顺序传 `--compose-file`；`--platform-dir` 指向实际 `.local` 与容器项目，`--config-source` 指向已审 B06/B08 源码。工具会：
+部署使用额外 Compose 文件时逐个按原顺序传 `--compose-file`；目前只接受相对审定布局仅调整 `mem_limit`/`cpus` 的覆盖文件，新增服务、挂载、网络或其他语义变化会在停服务前拒绝，不能悄悄漏备。镜像必须与本版本 `images.lock.json` 的摘要相同。`--platform-dir` 指向实际 `.local` 与容器项目，`--config-source` 指向已审 B06/B08 源码。工具会：
 
 1. 校验收据、项目名、秘密权限和目标目录；
-2. 先停 Caddy/Gitea，确认只剩 PostgreSQL；
+2. 先停 Caddy/Gitea，确认只剩 PostgreSQL，并检查两个库已无应用客户端连接；外部数据库客户端仍须由可信操作者停用并保持整个采集窗口停止，不能只提交一份收据；
 3. 用运行中的 PG17 对两个库执行 custom-format 逻辑转储，并导出不含口令的角色定义；
 4. 停 PostgreSQL，确认三个平台服务全停，再从停止容器复制四类非数据库持久树；
 5. 删除已知会话目录，只复制恢复必需的 `.local` 文件，不复制工具缓存和 CA 导出；
@@ -114,7 +116,9 @@ python3 scripts/tb06_platform_restore.py apply \
   --https-port 19443
 ```
 
-`apply` 要求宿主身份为 root 或 UID 1000；root 模式仅把恢复后的 Gitea/.local 树改回审定 UID/GID 1000。它拒绝 8443、外部项目名、既有容器/卷和会话目录，创建新卷、逻辑恢复两个数据库、复制持久树后再次停止全部服务。`RESTORE_LOCKED.json` 与 `APPLIED_LOCKED.json` 都保持 writers/queue/runner/scanner callbacks/egress 为 false。
+`apply` 要求宿主身份为 root 或 UID 1000；root 模式仅把恢复后的 Gitea/.local 树改回审定 UID/GID 1000。它拒绝 8443、外部项目名、既有容器/卷和会话目录，创建新卷、逻辑恢复两个数据库、复制持久树后再次停止全部服务。`RESTORE_LOCKED.json` 与 `APPLIED_LOCKED.json` 都保持 writers/queue/runner/scanner callbacks/egress 为 false。这些文件只是记录；真正的约束是在建容器前重写应用配置：Gitea 只监听容器 loopback，Git/SSH/OAuth/Actions/mirror/webhook 等入口关闭，Caddy 对外固定返回 `503 LJ-B06-RESTORE-LOCKED`，应用和数据库只加入内部网络。即使随后误执行普通 Compose `up`，也不会恢复原有开放入口。
+
+恢复仅支持本工具审定的相同配置版本；包内 Compose/脚本/策略与当前源码不一致时拒绝执行，不能用新脚本自动启动未经复核的旧配置。保留账号、密码和 ACL，但删除 API Token、OAuth 授权/一次性码和 2FA 一次性恢复码，并轮换用户 remember-me 校验值，旧登录 cookie 不得复活。若 integration 库包含 C04 表，当前适配器拒绝完成恢复，须先接入 C04 可信租约/会话失效适配器；本轮演练不部署该服务。
 
 工具在消费空白目标前按精确 Compose project 标签检查容器、卷和网络。`up --wait` 失败也会尝试停止恢复目标 PostgreSQL；若停止命令本身失败，错误结果把 `services_started` 记为 `null`，表示状态未知。此时必须先对精确项目执行 `docker compose stop` 和 `ps --status running`，确认无运行服务后才能诊断或删除，不能把错误输出当作已停止证据。
 
@@ -122,7 +126,7 @@ python3 scripts/tb06_platform_restore.py apply \
 
 ## 验证、开放与回退
 
-恢复后按受控验证 profile 临时启动，不部署 Runner/C04/扫描回调，并逐项保存脱敏结果：
+恢复后只能由可信操作者使用受控验证 profile 临时启动；公共 Caddy 保持拒绝，必要读写仅在容器 loopback 或 B08 固定白名单网关验证，不部署 Runner/C04/扫描回调。解除锁不是删除 JSON 文件，必须在入口保持关闭时重同步并逐库核验 B08 delegate/native/双 hook、策略摘要和新建的最小权限身份，接入当前可信 admission 与最小入口白名单，再完成下列正反例。没有这些运行附件时保持关闭。逐项保存脱敏结果：
 
 1. 登录正例及旧会话/错误身份反例；公开 clone、私有 clone ACL 正反例；
 2. 公私仓库数，main SHA、tag，`git fsck --full`；
@@ -132,3 +136,15 @@ python3 scripts/tb06_platform_restore.py apply \
 6. 记录 checkpoint、故障假设时刻、备份窗口、RPO、恢复开始/完成、RTO、缺失对象和清理结果。
 
 只有这些检查及独立评审通过后才能在本轮范围解除恢复锁。脚本不会自动解除锁。若验证失败，保持源平台不变、恢复目标停止；回退是删除精确临时项目并重新从同一已验证 checkpoint 恢复，不把失败目标反向覆盖源平台。
+
+## 可复跑的受限演练
+
+`scripts/verify_tb06_recovery.py` 在已核对资源的服务器上以 root 和 Python 3.12 运行：
+
+```bash
+/opt/luojia/b05-demo/.local/venv/bin/python scripts/verify_tb06_recovery.py \
+  --d08-root /opt/luojia/d08-18051ca \
+  --report /secure/tb06/recovery-report.json
+```
+
+它创建自己的三服务 B02 源实例和 B06 空白目标，使用 29443/29444 两个空闲 loopback 端口；生成固定无害样例，实际采集、恢复、比对、扫描、重启，然后删除自身项目的容器/卷/网络及含秘密工作目录。现有平台和部署文件不属于操作目标。运行前需确认 D08 的审定部署及 Python 环境仍与策略匹配；不自动重新激活或升级 D08。实际结果以证据目录报告为准，失败报告必须保留。该手动演练不等于已经建立日备份调度、异地保管或生产恢复 SLA。

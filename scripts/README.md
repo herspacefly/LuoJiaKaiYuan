@@ -12,5 +12,6 @@
 - `tb06_platform_backup.py`：按真实 Compose 布局停入口、逻辑导出 PostgreSQL、复制停止容器的持久树；不会自动恢复源服务。
 - `tb06_platform_restore.py`：只向新项目/新卷应用已验证 checkpoint，完成后全部服务仍停止。
 - `test_tb06_recovery.py`、`test_tb06_platform.py`：可信合成输入的单元/协议替身测试，不联系 Docker。
+- `verify_tb06_recovery.py`：在已核对的演示服务器用 Python 3.12/root 创建自己的临时源平台和空白恢复目标，真实比对数据、登录、clone、ACL、B08/SC-09、重启及 RPO/RTO；只清理自身资源。需现有审定 D08 部署，参数为 `--d08-root`、`--report`，成功退出 0、检查失败退出 1。完整命令及版本边界见下方手册。
 
 完整参数、对象、失败恢复、队列暂停和真实验证顺序见 [T-B06 维护手册](../infra/platform/backup-recovery.md)。秘密备份包不得进入仓库或验收附件。

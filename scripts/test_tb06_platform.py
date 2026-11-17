@@ -45,9 +45,8 @@ class PlatformAdapterTests(unittest.TestCase):
             "COMPOSE_PROJECT_NAME": "luojia-b02-deadbeef",
             "PLATFORM_HOST": "localhost",
             "HTTPS_PORT": "8443",
-            "GITEA_IMAGE": "gitea@example",
-            "POSTGRES_IMAGE": "postgres@example",
-            "CADDY_IMAGE": "caddy@example",
+            **{name.upper() + "_IMAGE": item['repository'] + '@' + item['platform_digest']
+               for name, item in recovery.load_json(ROOT/'infra/platform/images.lock.json')['images'].items()},
         }
         (local / "platform.env").write_text("".join(f"{key}={value}\n" for key, value in env.items()))
         (local / "app.ini").write_text("[server]\nDOMAIN = localhost\nROOT_URL = https://localhost:8443/\n")
@@ -78,6 +77,30 @@ class PlatformAdapterTests(unittest.TestCase):
         env.write_text(env.read_text().replace("luojia-b02-deadbeef", "foreign"))
         with self.assertRaisesRegex(recovery.Refused, "unexpected source"):
             backup.read_env(env)
+
+    def test_read_env_rejects_unpinned_image(self):
+        local = self.local_fixture(self.root)
+        env = local / 'platform.env'
+        lines = env.read_text().splitlines()
+        env.write_text('\n'.join('GITEA_IMAGE=unreviewed:latest' if line.startswith('GITEA_IMAGE=') else line
+                                 for line in lines) + '\n')
+        with self.assertRaisesRegex(recovery.Refused, 'reviewed lock'):
+            backup.read_env(env)
+
+    def test_lock_application_closes_previously_enabled_services(self):
+        app = self.root / 'app.ini'
+        app.write_text('APP_NAME = Fixture\n[server]\nHTTP_ADDR = 0.0.0.0\nDISABLE_SSH = false\n'
+                       '[repository]\nDISABLE_HTTP_GIT = false\n[actions]\nENABLED = true\n'
+                       '[oauth2]\nENABLED = true\n[security]\nDISABLE_WEBHOOKS = false\n')
+        restore_tool.lock_application(app)
+        parser = restore_tool.configparser.ConfigParser(interpolation=None)
+        parser.read_string('[DEFAULT]\n' + app.read_text())
+        self.assertEqual(parser.get('server', 'HTTP_ADDR'), '127.0.0.1')
+        self.assertTrue(parser.getboolean('server', 'DISABLE_SSH'))
+        self.assertTrue(parser.getboolean('repository', 'DISABLE_HTTP_GIT'))
+        self.assertFalse(parser.getboolean('actions', 'ENABLED'))
+        self.assertFalse(parser.getboolean('oauth2', 'ENABLED'))
+        self.assertTrue(parser.getboolean('security', 'DISABLE_WEBHOOKS'))
 
     def test_materialize_rewrites_identity_and_keeps_stopped_lock(self):
         snapshot = self.root / "snapshot"
@@ -127,6 +150,9 @@ class PlatformAdapterTests(unittest.TestCase):
         self.assertIn("HTTPS_PORT=19443", env)
         app = (instance / ".local/app.ini").read_text()
         self.assertIn("ROOT_URL = https://localhost:19443/", app)
+        self.assertIn("HTTP_ADDR = 127.0.0.1", app)
+        self.assertIn("DISABLE_HTTP_GIT = true", app)
+        self.assertEqual((instance / "Caddyfile").read_bytes(), restore_tool.LOCKED_CADDY)
         self.assertEqual((instance / ".local/secrets/gitea_secret_key").stat().st_mode & 0o777, 0o600)
 
     def test_materialize_rejects_default_port(self):
@@ -240,6 +266,10 @@ class PlatformAdapterTests(unittest.TestCase):
                 elif "pg_dump" in command:
                     database = command[command.index("-d") + 1]
                     output = ("custom-dump-" + database).encode()
+                elif "config" in command and "--format" in command:
+                    output = json.dumps({"services": {name: {} for name in ("gitea", "postgres", "caddy")}})
+                elif "psql" in command:
+                    output = "0\n"
                 return mock.Mock(returncode=0, stdout=output)
 
         runner = FakeRunner()
@@ -252,6 +282,15 @@ class PlatformAdapterTests(unittest.TestCase):
         data_paths = {item["path"] for item in index["archives"]["platform-data.tar.gz"]["entries"]}
         self.assertNotIn("gitea_data/data/sessions/old", data_paths)
         self.assertTrue(any(command[-2:] == ["stop", "postgres"] for command in runner.commands))
+
+    def test_source_rejects_unbacked_effective_volume_before_stopping(self):
+        baseline = {"services": {name: {} for name in ("gitea", "postgres", "caddy")}}
+        actual = json.loads(json.dumps(baseline))
+        actual["services"]["gitea"]["volumes"] = [{"source": "/unbacked", "target": "/data"}]
+        with mock.patch.object(backup, "checked", side_effect=[json.dumps(actual), json.dumps(baseline)]):
+            with self.assertRaisesRegex(recovery.Refused, "unsupported override"):
+                backup.validate_source_model(["docker", "compose", "-f", "/source/compose.yaml"],
+                                             {}, object(), Path("/source"), ROOT / "infra/platform")
 
     def test_apply_restores_both_databases_sanitizes_tokens_and_stops(self):
         instance = self.root / "instance"

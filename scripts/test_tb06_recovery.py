@@ -157,6 +157,24 @@ class RecoveryTests(unittest.TestCase):
         with self.assertRaisesRegex(recovery.Refused, "fail closed"):
             recovery.validate_policy(policy)
 
+    def test_empty_git_directories_and_exact_hook_mode_survive_restore(self):
+        repo = self.snapshot / "public/gitea_data/git/repositories/empty.git"
+        for name in ("objects/info", "objects/pack", "refs/heads", "refs/tags", "hooks/pre-receive.d"):
+            (repo / name).mkdir(parents=True, exist_ok=True)
+        (repo / "HEAD").write_text("ref: refs/heads/main\n")
+        hook = repo / "hooks/pre-receive.d/50-luojia-b08-receive"
+        hook.write_text("#!/bin/sh\nexit 1\n")
+        hook.chmod(0o555)
+        self.pack()
+        target = self.root / "target"
+        target.mkdir(mode=0o700)
+        target_id = recovery.prepare_target(target)
+        recovery.restore(self.bundle, POLICY, target, target_id)
+        restored = target / "restored/public/gitea_data/git/repositories/empty.git"
+        self.assertTrue((restored / "objects/pack").is_dir())
+        self.assertTrue((restored / "refs/heads").is_dir())
+        self.assertEqual((restored / "hooks/pre-receive.d/50-luojia-b08-receive").stat().st_mode & 0o777, 0o555)
+
 
 if __name__ == "__main__":
     unittest.main()

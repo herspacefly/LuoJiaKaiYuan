@@ -55,7 +55,16 @@ def read_env(path: Path) -> dict[str, str]:
                 "GITEA_IMAGE", "POSTGRES_IMAGE", "CADDY_IMAGE"}
     if set(values) != required or not re.fullmatch(r"luojia-b02-[0-9a-f]{8}", values["COMPOSE_PROJECT_NAME"]):
         raise recovery.Refused("unexpected source project settings")
+    validate_images(values)
     return values
+
+
+def validate_images(values: dict[str, str]) -> None:
+    lock = recovery.load_json(PLATFORM / "images.lock.json")
+    for service in ("gitea", "postgres", "caddy"):
+        image = lock["images"][service]
+        if values.get(service.upper() + "_IMAGE") != image["repository"] + "@" + image["platform_digest"]:
+            raise recovery.Refused("platform image differs from reviewed lock")
 
 
 def compose_prefix(platform: Path, compose_files: list[Path],
@@ -166,6 +175,27 @@ def plan() -> dict[str, Any]:
     }
 
 
+def validate_source_model(prefix: list[str], environment: dict[str, str], runner: Runner,
+                          platform: Path, config_source: Path) -> None:
+    """Only resource-limit overrides may be omitted from the restore bundle.
+
+    Compare rendered Compose models so a live extra volume, endpoint or writer
+    cannot silently disappear from the supposedly complete backup.
+    """
+    actual = json.loads(str(checked(runner, prefix + ["config", "--format", "json"], environment)))
+    expected_prefix = prefix[:prefix.index("-f")] + [
+        "--project-directory", str(platform), "-f", str(config_source / "compose.yaml")]
+    expected = json.loads(str(checked(runner, expected_prefix + ["config", "--format", "json"], environment)))
+    for model in (actual, expected):
+        if set(model.get("services", {})) != {"gitea", "postgres", "caddy"}:
+            raise recovery.Refused("unsupported source Compose service inventory")
+        for name, service in model["services"].items():
+            for limit in ("mem_limit", "cpus"):
+                service.pop(limit, None)
+    if actual != expected:
+        raise recovery.Refused("effective Compose differs from reviewed backup layout; unsupported override")
+
+
 def collect(receipt_path: Path, output: Path, runner: Runner, *, platform: Path = PLATFORM,
             config_source: Path = PLATFORM, compose_files: list[Path] | None = None) -> dict[str, Any]:
     platform = platform.resolve()
@@ -190,6 +220,7 @@ def collect(receipt_path: Path, output: Path, runner: Runner, *, platform: Path 
         raise recovery.Refused("backup parent must be private (0700)")
 
     prefix, environment = compose_prefix(platform, compose_files, values)
+    validate_source_model(prefix, environment, runner, platform, config_source)
     staging = Path(tempfile.mkdtemp(prefix=".tb06-snapshot-", dir=output.parent))
     os.chmod(staging, 0o700)
     public, secret = staging / "public", staging / "secrets"
@@ -203,6 +234,15 @@ def collect(receipt_path: Path, output: Path, runner: Runner, *, platform: Path 
     running = str(checked(runner, prefix + ["ps", "--status", "running", "--services"], environment))
     if {line.strip() for line in running.splitlines() if line.strip()} != {"postgres"}:
         raise recovery.Refused("writers did not quiesce to postgres-only state")
+
+    # A maintenance receipt alone cannot prove another DB client has stopped.
+    # No application connection may remain while separate logical dumps run.
+    clients = checked(runner, prefix + ["exec", "-T", "postgres", "psql", "-U", "postgres",
+        "-d", "postgres", "--no-psqlrc", "-Atqc",
+        "SELECT count(*) FROM pg_stat_activity WHERE pid <> pg_backend_pid() "
+        "AND backend_type='client backend' AND datname IN ('gitea','integration')"], environment)
+    if str(clients).strip() != "0":
+        raise recovery.Refused("database clients remain after maintenance pause")
 
     postgres = public / "postgres"
     postgres.mkdir(mode=0o700)

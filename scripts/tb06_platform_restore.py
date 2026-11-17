@@ -10,6 +10,7 @@ never revived merely by applying a backup.
 from __future__ import annotations
 
 import argparse
+import configparser
 import json
 import os
 from pathlib import Path
@@ -21,6 +22,7 @@ import sys
 from typing import Any
 
 import tb06_recovery as recovery
+from tb06_platform_backup import validate_images
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +31,40 @@ REQUIRED_CONFIG = {"compose.yaml", "images.lock.json", "gitea.app.ini", "Caddyfi
                    "postgres-init.sh", "b08-policy.json", "b08.Caddyfile", "b08_hook.sh",
                    "b08_sentinel.sh", "b08_admission.py", "b08_hooks.py", "verify_b08_receive.py",
                    "b06-restore.override.json"}
+
+# Restored config may previously have enabled Git/SSH/OAuth. A JSON lock is
+# evidence, not enforcement: keep the application loopback-only and replace
+# the public proxy with an actual deny-all route before any container exists.
+LOCKED_CADDY = b'''{\n admin off\n}\nhttps://localhost:8443 {\n tls internal\n respond "LJ-B06-RESTORE-LOCKED" 503\n}\nhttp://:8080 {\n respond /healthz "ok" 200\n respond "LJ-B06-RESTORE-LOCKED" 503\n}\n'''
+
+
+def lock_application(path: Path) -> None:
+    parser = configparser.ConfigParser(interpolation=None, strict=True)
+    parser.optionxform = str
+    parser.read_string('[DEFAULT]\n' + path.read_text())
+    controls = {
+        "server": {"HTTP_ADDR": "127.0.0.1", "DISABLE_SSH": "true",
+                   "START_SSH_SERVER": "false", "LFS_START_SERVER": "false"},
+        "repository": {"DISABLE_HTTP_GIT": "true", "DISABLE_MIGRATIONS": "true",
+                       "ENABLE_PUSH_CREATE_USER": "false", "ENABLE_PUSH_CREATE_ORG": "false"},
+        "security": {"DISABLE_WEBHOOKS": "true", "DISABLE_GIT_HOOKS": "true"},
+        "service": {"DISABLE_REGISTRATION": "true"},
+        "actions": {"ENABLED": "false"}, "oauth2": {"ENABLED": "false"},
+        "mirror": {"ENABLED": "false"}, "packages": {"ENABLED": "false"},
+        "attachment": {"ENABLED": "false"},
+        "cron.update_mirrors": {"ENABLED": "false", "PULL_LIMIT": "0", "PUSH_LIMIT": "0"},
+    }
+    for section, values in controls.items():
+        if not parser.has_section(section):
+            parser.add_section(section)
+        for key, value in values.items():
+            parser.set(section, key, value)
+    # ConfigParser's DEFAULT header isn't a Gitea global section.
+    from io import StringIO
+    output = StringIO()
+    parser.write(output)
+    path.write_text(output.getvalue().removeprefix('[DEFAULT]\n'))
+    os.chmod(path, 0o600)
 
 
 class Runner:
@@ -100,6 +136,8 @@ def ensure_blank_engine_project(runner: Runner, project: str) -> None:
 
 
 def materialize(target: Path, target_id: str, project: str, https_port: int) -> tuple[Path, dict[str, Any]]:
+    if not target.is_absolute():
+        raise recovery.Refused("restore target must be an absolute path")
     require_restore_identity()
     validate_destination_identity(project, https_port)
     recovery.ensure_private_directory(target)
@@ -138,6 +176,9 @@ def materialize(target: Path, target_id: str, project: str, https_port: int) -> 
     instance.mkdir(mode=0o700)
     for name in REQUIRED_CONFIG:
         source = config / name
+        if (source.is_symlink() or not source.is_file()
+                or source.read_bytes() != (ROOT / "infra/platform" / name).read_bytes()):
+            raise recovery.Refused("backup configuration differs from this reviewed tool version")
         destination = instance / name
         shutil.copyfile(source, destination)
         os.chmod(destination, 0o755 if name.endswith((".sh", ".py")) else 0o600)
@@ -154,11 +195,14 @@ def materialize(target: Path, target_id: str, project: str, https_port: int) -> 
         if not line or "=" not in line:
             raise recovery.Refused("invalid restored platform.env")
         key, value = line.split("=", 1)
+        if key in values:
+            raise recovery.Refused("duplicate restored platform.env key")
         values[key] = value
     expected = {"COMPOSE_PROJECT_NAME", "PLATFORM_HOST", "HTTPS_PORT",
                 "GITEA_IMAGE", "POSTGRES_IMAGE", "CADDY_IMAGE"}
     if set(values) != expected:
         raise recovery.Refused("restored platform.env keys changed")
+    validate_images(values)
     values["COMPOSE_PROJECT_NAME"] = project
     values["PLATFORM_HOST"] = "localhost"
     values["HTTPS_PORT"] = str(https_port)
@@ -166,6 +210,8 @@ def materialize(target: Path, target_id: str, project: str, https_port: int) -> 
     os.chmod(env_path, 0o600)
     rewrite_exact_line(instance / ".local/app.ini", "ROOT_URL", f"https://localhost:{https_port}/")
     rewrite_exact_line(instance / ".local/app.ini", "DOMAIN", "localhost")
+    lock_application(instance / ".local/app.ini")
+    (instance / "Caddyfile").write_bytes(LOCKED_CADDY)
     state = {
         "version": "tb06-materialized-v1",
         "target_id": target_id,
@@ -248,15 +294,20 @@ def apply(target: Path, target_id: str, project: str, https_port: int, runner: R
             raise recovery.Refused("restored C04 state requires its trusted lease/session invalidation adapter")
         # API tokens and OAuth grants are one-time identities.  Persistent user
         # accounts remain, but a restored operator must mint fresh scoped tokens.
-        sanitize = """DO $$
+        sanitize = """BEGIN;
+DO $$
 DECLARE item text;
 BEGIN
-  FOREACH item IN ARRAY ARRAY['access_token','oauth2_grant','oauth2_authorization_code'] LOOP
+  FOREACH item IN ARRAY ARRAY['access_token','oauth2_grant','oauth2_authorization_code','two_factor_scratch'] LOOP
     IF to_regclass('public.' || item) IS NOT NULL THEN
       EXECUTE format('TRUNCATE TABLE %I', item);
     END IF;
   END LOOP;
 END $$;
+-- Persistent remember-me cookies are validated against each user's Rands.
+-- Rotate it while preserving passwords, account IDs, teams and repository ACLs.
+UPDATE "user" SET rands = substr(md5(random()::text || clock_timestamp()::text), 1, 10);
+COMMIT;
 """
         checked(runner, prefix + ["exec", "-T", "postgres", "psql", "-U", "postgres", "-d", "gitea",
                                   "--no-psqlrc", "--set", "ON_ERROR_STOP=1"],
@@ -291,7 +342,7 @@ def main() -> int:
     command.add_argument("--https-port", type=int, required=True)
     args = parser.parse_args()
     try:
-        result = apply(args.target.resolve(), args.target_id, args.project, args.https_port, Runner())
+        result = apply(args.target, args.target_id, args.project, args.https_port, Runner())
         print(json.dumps({"result": "PASS", "checkpoint_id": result["checkpoint_id"],
                           "project": result["project"], "services_started": False,
                           "writers_enabled": False}, sort_keys=True))
