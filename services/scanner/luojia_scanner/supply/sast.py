@@ -21,20 +21,30 @@ DATA_NAMES = {'.gitignore', '.semgrepignore', '.gitattributes', '.gitmodules', '
 
 def profile():
     lock = loads(PROFILE_LOCK.read_bytes())
+    require(lock['rule_distribution_license'] == 'MIT' and lock['rule_license_file'] == 'SAST-LICENSE'
+            and sha((HERE / 'profiles/SAST-LICENSE').read_bytes()) == lock['rule_license_sha256'], 'RULE_LICENSE_INTEGRITY')
     require(sha(RULES.read_bytes()) == lock['rules_sha256'], 'RULE_INTEGRITY')
     value = loads(RULES.read_bytes())
     require([r['id'] for r in value['rules']] == lock['rule_ids'], 'RULE_INTEGRITY')
     return lock, digest(lock)
 
 
-def targets(files):
+def partition(files):
     selected = {}
+    unsupported = []
     for index, file in enumerate(files):
         suffix = Path(file.path).suffix
         if suffix in SUFFIXES:
             selected[f'{index:04d}{suffix}'] = file
         else:
-            require(suffix in DATA_SUFFIXES or file.path.rsplit('/', 1)[-1] in DATA_NAMES, 'UNSUPPORTED_LANGUAGE')
+            if suffix not in DATA_SUFFIXES and file.path.rsplit('/', 1)[-1] not in DATA_NAMES:
+                unsupported.append(file.path_digest)
+    return selected, sorted(unsupported)
+
+
+def targets(files):
+    selected, unsupported = partition(files)
+    require(not unsupported, 'UNSUPPORTED_LANGUAGE')
     return selected
 
 
@@ -146,14 +156,20 @@ class Semgrep:
 
 def scan(files, engine, *, timeout=100):
     lock, pin = profile()
-    selected = targets(files)
+    selected, unsupported = partition(files)
+    require(selected or not unsupported, 'UNSUPPORTED_LANGUAGE')
     if not selected:
         return {'status': 'succeeded', 'coverage': 'complete', 'verdict': 'pass',
                 'findings': [], 'covered': [], 'reason': 'complete_tree_has_no_supported_source', 'profile_digest': pin,
                 'test_double': getattr(engine, 'test_double', True)}
     value, code = engine.run(selected, timeout=timeout)
     findings = normalize(value, code, selected, lock)
-    return {'status': 'succeeded', 'coverage': 'complete', 'verdict': 'block' if findings else 'pass',
+    result = {'status': 'failed' if unsupported else 'succeeded',
+            'coverage': 'unsupported' if unsupported else 'complete',
+            'verdict': 'block' if findings else 'unknown' if unsupported else 'pass',
             'findings': findings, 'covered': sorted(f.path_digest for f in selected.values()),
             'reason': 'seven_bounded_patterns_only', 'profile_digest': pin,
             'test_double': getattr(engine, 'test_double', True)}
+    if unsupported:
+        result.update(error_code='UNSUPPORTED_LANGUAGE', unsupported_paths=unsupported)
+    return result

@@ -42,8 +42,10 @@
   "intelligence_ttl_seconds": 172800,
   "report_ttl_seconds": 86400,
   "state": "FIXED_DEMO_NO_GATE_PERMIT",
-  "rule_distribution_license": "PROJECT_DEMO_DELIVERY_OWNER_SCOPE_AUTHORIZED",
+  "rule_distribution_license": "MIT",
+  "rule_license_file": "SAST-LICENSE",
   "source": "https://github.com/semgrep/semgrep/tree/ac37d1f6e47b17648b8f854d6e2f2d72fade2567",
   "rules_origin": "PROJECT_ORIGINAL_NO_PUBLIC_RULESET",
-  "invocation": "pinned_console_entrypoint_native_experimental"
+  "invocation": "pinned_console_entrypoint_native_experimental",
+  "rule_license_sha256": "f79a390b83c6788c991ed9ef7e599d7326dfa68bb7179b6fb1e8037ded6e2335"
 }

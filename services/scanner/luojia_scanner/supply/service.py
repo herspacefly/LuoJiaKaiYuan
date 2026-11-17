@@ -49,29 +49,44 @@ def scan(value, snapshots, *, pins, engine, sources_verified=False, profile_appr
         result['checks']['sast'] = check
     except Rejected as err:
         result['checks']['sast'] = failed(str(err), 'unsupported' if str(err) == 'UNSUPPORTED_LANGUAGE' else 'partial')
-    inv = {}
-    try:
-        for scope in ('base', 'head', 'candidate'):
+    inv, inventory_errors = {}, {}
+    for scope in ('base', 'head', 'candidate'):
+        try:
             inv[scope] = inventory(trees[scope], value[scope]['declarations'])
-        result['inventory'] = {scope: i.as_dict() for scope, i in inv.items()}
-        result['dependency_review'] = delta(inv['base'], inv['head'], inv['candidate'])
-    except Rejected as err:
-        result['checks']['sca'] = failed(str(err))
-        result['checks']['malicious_package'] = failed(str(err))
+        except Rejected as err:
+            inventory_errors[scope] = str(err)
+    result['inventory'] = {scope: i.as_dict() for scope, i in inv.items()}
     if len(inv) == 3:
+        result['dependency_review'] = delta(inv['base'], inv['head'], inv['candidate'])
+    if 'candidate' not in inv:
+        for key in ('sca', 'malicious_package'):
+            result['checks'][key] = failed(inventory_errors['candidate'])
+    else:
         for kind, check_name in (('vulnerability', 'sca'), ('malicious_package', 'malicious_package')):
             try:
                 require(type(snapshots) is dict and kind in snapshots and type(pins) is dict and kind in pins, 'MISSING_INTELLIGENCE')
                 snap = snapshot(snapshots[kind], kind, trusted_pin=pins[kind],
                                 source_verified=sources_verified, now=intelligence_clock, test_mode=test_mode)
                 result['snapshots'][kind] = snap.summary()
-                findings_by_scope = {scope: match(i, snap) for scope, i in inv.items()}
-                candidate = findings_by_scope['candidate']
+                # Candidate risks survive gaps in comparison inventories/coverage.
+                candidate = match(inv['candidate'], snap)
+                findings_by_scope = {'candidate': candidate}
+                scope_errors = dict(inventory_errors)
+                for scope in ('base', 'head'):
+                    if scope in inv:
+                        try:
+                            findings_by_scope[scope] = match(inv[scope], snap)
+                        except Rejected as err:
+                            scope_errors[scope] = str(err)
                 verdict = ('block' if any(r['disposition'] == 'block' for r in candidate) else
                            'review' if any(r['disposition'] == 'review' for r in candidate) else 'pass')
-                check = {'status': 'succeeded', 'coverage': 'complete', 'verdict': verdict,
+                check = {'status': 'failed' if scope_errors else 'succeeded',
+                         'coverage': 'partial' if scope_errors else 'complete', 'verdict': verdict,
                          'findings': candidate, 'findings_by_scope': findings_by_scope,
                          'test_double': snap.test_double, 'snapshot': snap.summary()}
+                if scope_errors:
+                    check.update(scope_errors=scope_errors, error_code='COMPARISON_COVERAGE_GAP')
+                    if verdict == 'pass': check['verdict'] = 'unknown'
                 if (snap.test_double or not profile_approved) and verdict == 'pass':
                     check.update(verdict='unknown', error_code='TEST_INTELLIGENCE' if snap.test_double else 'PROFILE_NOT_APPROVED')
                 result['checks'][check_name] = check

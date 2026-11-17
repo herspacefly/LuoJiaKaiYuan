@@ -31,26 +31,33 @@ def affected(raw, dep):
             current = cls(dep.version)
             events = interval.get('events')
             require(type(events) is list and 0 < len(events) <= 1000, 'INVALID_OSV')
-            opened = None; last = None
+            opened = None; last = None; included = False; limits = []; introduced = False
             for event in events:
                 require(type(event) is dict and len(event) == 1, 'INVALID_OSV')
                 key, val = next(iter(event.items()))
                 require(key in ('introduced', 'fixed', 'last_affected', 'limit'), 'UNSUPPORTED_OSV_RANGE')
+                # OSV limits form a union of ceilings, not closing transitions.
+                if key == 'limit':
+                    limits.append(None if val == '*' else cls(version(dep.ecosystem, val)))
+                    continue
                 is_zero = key == 'introduced' and val == '0'
                 boundary = None if is_zero else cls(version(dep.ecosystem, val))
                 require(last is None or boundary is not None and boundary >= last, 'INVALID_OSV')
                 if key == 'introduced':
                     require(opened is None, 'INVALID_OSV')
                     opened = (True, boundary)
+                    introduced = True
                 else:
                     require(opened is not None, 'INVALID_OSV')
                     above = opened[1] is None or current >= opened[1]
                     below = current <= boundary if key == 'last_affected' else current < boundary
-                    found = found or above and below
+                    included = included or above and below
                     opened = None
                 if boundary is not None: last = boundary
             if opened is not None:
-                found = found or opened[1] is None or current >= opened[1]
+                included = included or opened[1] is None or current >= opened[1]
+            require(introduced, 'INVALID_OSV')
+            found = found or included and (not limits or any(v is None or current < v for v in limits))
     return bool(found)
 
 
@@ -109,8 +116,19 @@ def project(kind, dependencies, records_by_key, *, revision, checked_at, classif
             if not affected(raw, dep):
                 continue
             classification = 'vulnerability' if kind == 'vulnerability' else (classifications or {}).get(id, 'unclassified')
-            scores = [{'type': s.get('type'), 'vector': s.get('score'), 'source': 'https://osv.dev/vulnerability/' + id}
-                      for s in raw.get('severity', [])] if kind == 'vulnerability' else []
+            scores = []
+            if kind == 'vulnerability':
+                # OSV permits record-wide OR package-specific severity, not both.
+                require(not raw.get('severity') or not any('severity' in i for i in raw['affected']), 'CONFLICTING_SEVERITY')
+                for item in raw['affected']:
+                    if affected({'affected': [item]}, dep):
+                        values = item.get('severity', raw.get('severity', []))
+                        require(type(values) is list, 'UNKNOWN_SEVERITY')
+                        for s in values:
+                            require(type(s) is dict, 'UNKNOWN_SEVERITY')
+                            score = {'type': s.get('type'), 'vector': s.get('score'),
+                                     'source': s.get('source', 'https://osv.dev/vulnerability/' + id)}
+                            if score not in scores: scores.append(score)
             if kind == 'vulnerability' and not withdrawn:
                 severity(scores)  # Missing or conflicting ratings never become low.
             key = (id, dep.ecosystem, dep.name, dep.source)
@@ -118,7 +136,8 @@ def project(kind, dependencies, records_by_key, *, revision, checked_at, classif
                      'versions': [], 'withdrawn': withdrawn, 'classification': classification,
                      'severity': scores, 'raw_digest': digest(raw)}
             if key in projected:
-                require(projected[key]['raw_digest'] == entry['raw_digest'], 'INTELLIGENCE_CONFLICT')
+                require(projected[key]['raw_digest'] == entry['raw_digest']
+                        and projected[key]['severity'] == scores, 'INTELLIGENCE_CONFLICT')
                 entry = projected[key]
             if dep.version not in entry['versions']: entry['versions'].append(dep.version)
             projected[key] = entry

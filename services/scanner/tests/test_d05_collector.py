@@ -7,6 +7,26 @@ from supply_helpers import NOW, VECTOR
 
 
 class CollectorTests(unittest.TestCase):
+    def test_package_severity_and_source_and_ambiguous_defaults(self):
+        dep = Dependency('PyPI', 'demo', '1.0.0', PYPI)
+        raw = self.raw(versions=['1.0.0'])
+        del raw['severity']
+        raw['affected'][0]['severity'] = [{'type': 'CVSS_V3', 'score': VECTOR,
+                                         'source': 'https://example.invalid/package-rating'}]
+        result = project('vulnerability', [dep], {dep.key: [raw]}, revision='test', checked_at=NOW)
+        from luojia_scanner.supply.intelligence import severity
+        self.assertEqual(severity(result['records'][0]['severity'])['level'], 'critical')
+        self.assertEqual(result['records'][0]['severity'][0]['source'], 'https://example.invalid/package-rating')
+        raw['severity'] = [{'type': 'CVSS_V3', 'score': 'CVSS:3.1/AV:N/AC:H/PR:H/UI:R/S:U/C:L/I:N/A:N'}]
+        with self.assertRaisesRegex(Rejected, 'CONFLICTING_SEVERITY'):
+            project('vulnerability', [dep], {dep.key: [raw]}, revision='test', checked_at=NOW)
+
+    def test_multiple_osv_limits_union_does_not_drop_affected_version(self):
+        raw = self.raw('npm', ranges=[{'type': 'SEMVER', 'events': [
+            {'introduced': '0'}, {'limit': '1.0.0'}, {'limit': '3.0.0'}]}])
+        self.assertTrue(affected(raw, Dependency('npm', 'demo', '2.0.0', NPM)))
+        self.assertFalse(affected(raw, Dependency('npm', 'demo', '3.0.0', NPM)))
+
     def raw(self, ecosystem='PyPI', versions=None, ranges=None):
         return {'id': 'LJ-TEST-OSV', 'modified': NOW.isoformat(),
                 'severity': [{'type': 'CVSS_V3', 'score': VECTOR}],

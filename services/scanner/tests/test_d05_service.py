@@ -107,3 +107,29 @@ class ServiceTests(unittest.TestCase):
             result = self.run_scan(value, {})
             self.assertEqual(result['verdict'], 'unknown')
             self.assertEqual(result['status'], 'failed')
+
+    def test_unreadable_base_preserves_candidate_malicious_finding(self):
+        value = packet(base=make_tree({'yarn.lock': 'unsupported comparison'}), head=pypi())
+        intel = snapshots(packet(head=pypi()), {'malicious_package': [advisory('malicious_package')]})
+        result = self.run_scan(value, intel)
+        check = result['checks']['malicious_package']
+        self.assertEqual(check['verdict'], 'block')
+        self.assertEqual(len(check['findings']), 1)
+        self.assertEqual(check['coverage'], 'partial')
+        self.assertEqual(result['verdict'], 'block')
+        self.assertEqual(result['d05_coverage'], 'partial')
+
+    def test_unsupported_language_does_not_hide_supported_sast_risk(self):
+        value = packet(head=make_tree({'a.py': 'inert\n', 'b.rs': 'unsupported'}))
+        result = self.run_scan(value, snapshots(value), SastDouble(['LJ-PY-SQL']))
+        self.assertEqual(result['checks']['sast']['verdict'], 'block')
+        self.assertEqual(result['checks']['sast']['coverage'], 'unsupported')
+        self.assertEqual(result['verdict'], 'block')
+
+    def test_malformed_lock_emits_failure_without_losing_sast(self):
+        import json
+        value = packet(head=make_tree({'a.py': 'inert\n', 'package.json': '{}',
+                                      'package-lock.json': json.dumps({'packages': []})}))
+        result = self.run_scan(value, {}, SastDouble(['LJ-PY-SQL']))
+        self.assertEqual(result['checks']['sast']['verdict'], 'block')
+        self.assertEqual(result['checks']['sca']['status'], 'failed')
