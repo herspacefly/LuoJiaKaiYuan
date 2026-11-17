@@ -1,0 +1,54 @@
+{
+  "checked_on": "2026-11-17",
+  "note": "Live merged PR metadata; source_commit in handoffs is distinct from PR head and squash merge. Verify merge commits belong to the current baseline.",
+  "pull_requests": [
+    {
+      "pr_number": 11,
+      "state": "closed",
+      "merged": true,
+      "head_sha": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "merge_commit_sha": "19209673d1e0f3c554798d851fad700737ed652b",
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/11"
+    },
+    {
+      "pr_number": 7,
+      "state": "closed",
+      "merged": true,
+      "head_sha": "8559b2182c45fbcbaf6f10b2775f31e9adcc28eb",
+      "merge_commit_sha": "2216a3d53cd0ce72cecd6643494b3852c7788565",
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/7"
+    },
+    {
+      "pr_number": 6,
+      "state": "closed",
+      "merged": true,
+      "head_sha": "3c8cf2ae72442078c2c0bec576c6a39963a2e3ac",
+      "merge_commit_sha": "d0c167fc4b4adfd459aef7848723fb41d59c9a25",
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/6"
+    },
+    {
+      "pr_number": 13,
+      "state": "closed",
+      "merged": true,
+      "head_sha": "51250bc60a424a1907264a477130be45d49523eb",
+      "merge_commit_sha": "fe9aba61e5c6f3ca40f3471cc73a2dafa2e1ba0c",
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/13"
+    },
+    {
+      "pr_number": 18,
+      "state": "closed",
+      "merged": true,
+      "head_sha": "1e62a45a76311ca571d41dce85601f89ef421da1",
+      "merge_commit_sha": "80970084118130150f50580d9293869d29450960",
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/18"
+    },
+    {
+      "pr_number": 25,
+      "state": "closed",
+      "merged": true,
+      "head_sha": "70c330c7badd94fbd4b926c2aefd92e903eb93cf",
+      "merge_commit_sha": "57dc102a2841fb3c7848dfb32bbefab601cca1f3",
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/25"
+    }
+  ]
+}

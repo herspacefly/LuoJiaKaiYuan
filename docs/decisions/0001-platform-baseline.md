@@ -35,7 +35,7 @@ GitLab 比较依据：[官方运行要求](https://docs.gitlab.com/install/requi
 | 集成运行时 | Python **3.12.16** + FastAPI **0.162.0** + Uvicorn **0.54.0** | C01 未选框架版本，本稿补候选；PyPI 要求 Python ≥3.10；复用 OpenAPI/Schema。Django 等成熟框架保留备选，替换需 C 的理由及兼容验证 | Python PSF、FastAPI MIT、Uvicorn BSD-3-Clause；元数据兼容不等于启动成功。本机 Python 3.12.3 仅运行静态检查 |
 | OAuth / DB 库 | Authlib **1.9.5**、Psycopg **3.3.8** | 成熟授权码/PKCE 和 PG 驱动候选，不自造协议/密码库 | BSD-3-Clause / LGPL-3.0-only；C03/C04 解锁后锁全量传递依赖（含 Starlette/Pydantic/密码库/libpq）、哈希及公告，再测；本轮不安装 |
 | secret | Gitleaks **v8.30.1** | D01 七类上游规则与全历史/增量设计；不在线验证凭据 | MIT；受控配置摘要、保留通知；仓库 ignore/基线不降低强制规则，不代替 SAST/SCA |
-| SAST | Semgrep CE **v1.184.0** | Python/JS/TS 七组原创规则设计；不承诺商业跨文件能力 | 引擎 LGPL-2.1；公共规则另受 Rules License，不采用 auto/p/default/Pro。原创规则分发许可待 A/D 确认 |
+| SAST | Semgrep CE **v1.184.0** | Python/JS/TS 七组原创规则设计；不承诺商业跨文件能力 | 引擎 LGPL-2.1；公共规则另受 Rules License，不采用 auto/p/default/Pro。T-D05七条原创规则/profile已按负责人PR #30指令采用MIT，仅固定演示；[通知/实测](../acceptance/evidence/T-D05/review.md) |
 | SCA / 恶意包 | OSV-Scanner **v2.7.0**；OpenSSF 快照 **e39cb5053ace9f276ccacd176f12cd7e3d1330e3** | npm package-lock v2/v3；含来源/目标环境/传递完整性声明的扁平精确 PyPI 清单 | 程序 Apache-2.0；漏洞数据逐源许可，恶意包独立分类。本元信息不是生产情报镜像或新鲜度证明 |
 | AI | 可替换商业 API 适配层；**默认禁用、批准预算为 0** | D01 供应商比较仅是 P1 输入，A07 选择后核地区/账号/合同/模型/外发 | 本稿不选供应商，不把示例价格当批准费用；模型无执行工具，只给建议，不签安全通过 |
 
@@ -94,7 +94,7 @@ Python、Web 框架和库是本稿新增提议，尚无 C 的采用决定；PyPI
 | ID | 具体决定 | 决定者与当前记录 | 影响 |
 | --- | --- | --- | --- |
 | DEC-01 | 接受本稿Gitea/PG/Caddy/Compose/Runner及Python/FastAPI为受控实验候选，失败停止并另提ADR | 负责人已接受W1候选资料；正式采用决定pending | 供后续版本采用/受控实验准备，不再阻本次W1文档Done |
-| DEC-02 | 首批语言/生态、原创规则分发许可、三类扫描及独立恶意包情报范围 | A/D，B/C参与；pending | 阻profile冻结/后续扫描，不扩大为全语言安全承诺 |
+| DEC-02 | 首批语言/生态、原创规则分发许可、三类扫描及独立恶意包情报范围 | A/D，B/C参与；D05固定演示与原创规则MIT决定见[本轮记录](../acceptance/evidence/T-D05/review.md)，未冒签领域意见 | 本轮固定受审范围已供证，生产/全语言与正式合并门禁不由此冻结 |
 | DEC-03 | 提供平台/独立执行/备份资源，确认成本边界及日备份RPO≤24h/RTO≤2h | A/B；pending | 阻真实部署/隔离/恢复，无本轮购买 |
 | DEC-04 | 明确新draft SHA上关闭GAP-01/03/04/05/06，取得B/C/D领域结论和非作者评审 | qwqwq397/PYbCu/JJLR7；pending | 阻接口冻结/真实联调，不阻本次W1文档Done |
 | DEC-05 | 强制容量、排期及额外签署 | 2026-11-08用户取消 | 不再作为未完成项或实施门槛 |

@@ -1,0 +1,78 @@
+{
+  "rules": [
+    {
+      "id": "LJ-PY-SQL",
+      "languages": [
+        "python"
+      ],
+      "severity": "ERROR",
+      "message": "Project bounded dangerous pattern; requires authorized review.",
+      "pattern-either": [
+        {
+          "pattern": "$C.execute($A + $B, ...)"
+        },
+        {
+          "pattern": "$C.executemany($A + $B, ...)"
+        }
+      ]
+    },
+    {
+      "id": "LJ-PY-SHELL",
+      "languages": [
+        "python"
+      ],
+      "severity": "ERROR",
+      "message": "Project bounded dangerous pattern; requires authorized review.",
+      "pattern": "subprocess.$CALL(..., shell=True, ...)"
+    },
+    {
+      "id": "LJ-PY-PATH",
+      "languages": [
+        "python"
+      ],
+      "severity": "ERROR",
+      "message": "Project bounded dangerous pattern; requires authorized review.",
+      "pattern": "open($ROOT + $PATH, ...)"
+    },
+    {
+      "id": "LJ-JS-SQL",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "severity": "ERROR",
+      "message": "Project bounded dangerous pattern; requires authorized review.",
+      "pattern": "$DB.query($A + $B, ...)"
+    },
+    {
+      "id": "LJ-JS-SHELL",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "severity": "ERROR",
+      "message": "Project bounded dangerous pattern; requires authorized review.",
+      "pattern": "exec($INPUT)"
+    },
+    {
+      "id": "LJ-JS-XSS",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "severity": "ERROR",
+      "message": "Project bounded dangerous pattern; requires authorized review.",
+      "pattern": "$TARGET.innerHTML = $INPUT"
+    },
+    {
+      "id": "LJ-JS-PATH",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "severity": "ERROR",
+      "message": "Project bounded dangerous pattern; requires authorized review.",
+      "pattern": "fs.readFileSync($ROOT + $PATH, ...)"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "task_id": "T-D05",
+  "date": "2026-11-17",
+  "superseded_by": "f4ea0921a3b23bee82ef4378e9dff4ea37e2bc4d",
+  "failures": [
+    {
+      "scope": "pre_fix_regressions",
+      "source": "b162bc8",
+      "result": "FAIL",
+      "details": "comparison-base gap hid candidate malicious finding; package-specific CVSS ignored; multiple OSV limits rejected; mixed unsupported language hid supported SAST finding"
+    },
+    {
+      "scope": "operator_updater_direct_network",
+      "result": "FAIL",
+      "error": "Network is unreachable for direct OSV connection; no snapshot published",
+      "resolution": "explicit operator-proxy mode, fixed HTTPS destinations and TLS verification retained"
+    },
+    {
+      "scope": "C04_first_review_run",
+      "source": "b162bc8",
+      "result": "FAIL",
+      "error": "execution pool concurrency lock refused; temporary stack cleanup PASS, existing containers preserved",
+      "resolution": "serialized second run passed 72 checks; full second result archived"
+    },
+    {
+      "scope": "full_fixed_protocol_cases_after_comparison_fix",
+      "source": "1baa4d2",
+      "result": "FAIL",
+      "details": "five invalid candidate cases emitted base-only inventory incompatible with fixed report receiver",
+      "resolution": "f4ea092 publishes bounded candidate failure shape; all 28 protocol cases and real suite rechecked"
+    }
+  ]
+}

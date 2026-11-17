@@ -1,0 +1,1187 @@
+{
+  "authorization": "NOT_A_PERMIT",
+  "classification_policy": {
+    "MAL-2025-20690": "malicious"
+  },
+  "data_licenses": {
+    "GHSA": {
+      "attribution": "GitHub Advisory Database",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/github/advisory-database"
+    },
+    "MAL": {
+      "attribution": "OpenSSF Malicious Packages contributors",
+      "license": "Apache-2.0",
+      "source": "https://github.com/ossf/malicious-packages"
+    },
+    "PYSEC": {
+      "attribution": "PyPA Advisory Database",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/pypa/advisory-database"
+    }
+  },
+  "https_transport": "operator_environment",
+  "openssf_commit": "787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+  "pins": {
+    "malicious_package": "4766f9116beed1542cda02d5376229141c172caa0ee04a1bbbe2070f8a57ed70",
+    "vulnerability": "2fd7946e86871d818bfcea486adff96d82b79f765c21d2c13d03a5cfe3dae707"
+  },
+  "public_dependencies": [
+    {
+      "ecosystem": "PyPI",
+      "name": "packaging",
+      "source": "https://pypi.org",
+      "version": "25.0"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "flatmap-stream",
+      "source": "https://registry.npmjs.org",
+      "version": "0.1.1"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "minimist",
+      "source": "https://registry.npmjs.org",
+      "version": "0.0.8"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "minimist",
+      "source": "https://registry.npmjs.org",
+      "version": "1.2.8"
+    }
+  ],
+  "scope": "exact approved public coordinates only; metadata, no package download",
+  "snapshots": {
+    "malicious_package": {
+      "coverage": [
+        {
+          "ecosystem": "PyPI",
+          "name": "packaging",
+          "source": "https://pypi.org",
+          "version": "25.0"
+        },
+        {
+          "ecosystem": "npm",
+          "name": "flatmap-stream",
+          "source": "https://registry.npmjs.org",
+          "version": "0.1.1"
+        },
+        {
+          "ecosystem": "npm",
+          "name": "minimist",
+          "source": "https://registry.npmjs.org",
+          "version": "0.0.8"
+        },
+        {
+          "ecosystem": "npm",
+          "name": "minimist",
+          "source": "https://registry.npmjs.org",
+          "version": "1.2.8"
+        }
+      ],
+      "data_class": "OFFICIAL_EXACT_PROJECTION",
+      "expires_at": "2026-11-19T02:44:42.867276+00:00",
+      "fetched_at": "2026-11-17T02:44:42.867276+00:00",
+      "kind": "malicious_package",
+      "origin": "https://github.com/ossf/malicious-packages",
+      "records": [
+        {
+          "classification": "malicious",
+          "ecosystem": "npm",
+          "id": "MAL-2025-20690",
+          "name": "flatmap-stream",
+          "raw_digest": "78ae4427136563e9bd60833c7d1add0412186f7a08543ba3317457b25564cabd",
+          "severity": [],
+          "source": "https://registry.npmjs.org",
+          "versions": [
+            "0.1.1"
+          ],
+          "withdrawn": false
+        }
+      ],
+      "revision": "787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+      "source_checked_at": "2026-11-17T02:44:42.867276+00:00",
+      "source_modified_at": "2025-08-14T18:52:04+00:00",
+      "version": "d05-intelligence-v1"
+    },
+    "vulnerability": {
+      "coverage": [
+        {
+          "ecosystem": "PyPI",
+          "name": "packaging",
+          "source": "https://pypi.org",
+          "version": "25.0"
+        },
+        {
+          "ecosystem": "npm",
+          "name": "flatmap-stream",
+          "source": "https://registry.npmjs.org",
+          "version": "0.1.1"
+        },
+        {
+          "ecosystem": "npm",
+          "name": "minimist",
+          "source": "https://registry.npmjs.org",
+          "version": "0.0.8"
+        },
+        {
+          "ecosystem": "npm",
+          "name": "minimist",
+          "source": "https://registry.npmjs.org",
+          "version": "1.2.8"
+        }
+      ],
+      "data_class": "OFFICIAL_EXACT_PROJECTION",
+      "expires_at": "2026-11-19T02:44:42.867276+00:00",
+      "fetched_at": "2026-11-17T02:44:42.867276+00:00",
+      "kind": "vulnerability",
+      "origin": "https://api.osv.dev",
+      "records": [
+        {
+          "classification": "vulnerability",
+          "ecosystem": "npm",
+          "id": "GHSA-9x64-5r7x-2q53",
+          "name": "flatmap-stream",
+          "raw_digest": "6168e03da03d1e034b52c12bc993d7ca2e2045816ef0e92ec6e5ff6ced5a058a",
+          "severity": [
+            {
+              "source": "https://osv.dev/vulnerability/GHSA-9x64-5r7x-2q53",
+              "type": "CVSS_V3",
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+            }
+          ],
+          "source": "https://registry.npmjs.org",
+          "versions": [
+            "0.1.1"
+          ],
+          "withdrawn": false
+        },
+        {
+          "classification": "vulnerability",
+          "ecosystem": "npm",
+          "id": "GHSA-mh6f-8j2x-4483",
+          "name": "flatmap-stream",
+          "raw_digest": "5154f67336cb4dec5cbea5817ab90014bdb9600a08842b06b919520c70b17586",
+          "severity": [
+            {
+              "source": "https://osv.dev/vulnerability/GHSA-mh6f-8j2x-4483",
+              "type": "CVSS_V3",
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+            }
+          ],
+          "source": "https://registry.npmjs.org",
+          "versions": [
+            "0.1.1"
+          ],
+          "withdrawn": false
+        },
+        {
+          "classification": "vulnerability",
+          "ecosystem": "npm",
+          "id": "GHSA-vh95-rmgr-6w4m",
+          "name": "minimist",
+          "raw_digest": "44edeea67a6f3e2b5fffa34be9967594373422ffa94d32e69bb568976e791477",
+          "severity": [
+            {
+              "source": "https://osv.dev/vulnerability/GHSA-vh95-rmgr-6w4m",
+              "type": "CVSS_V3",
+              "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L"
+            }
+          ],
+          "source": "https://registry.npmjs.org",
+          "versions": [
+            "0.0.8"
+          ],
+          "withdrawn": false
+        },
+        {
+          "classification": "vulnerability",
+          "ecosystem": "npm",
+          "id": "GHSA-xvch-5gv4-984h",
+          "name": "minimist",
+          "raw_digest": "f692bd8038f443810ae26ef577cba71ac86aa3a8d0784bd7c9824888b9098486",
+          "severity": [
+            {
+              "source": "https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h",
+              "type": "CVSS_V3",
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+            }
+          ],
+          "source": "https://registry.npmjs.org",
+          "versions": [
+            "0.0.8"
+          ],
+          "withdrawn": false
+        }
+      ],
+      "revision": "605c98c2af9fdb2f4c0c7b3d13b9d27d2799cd35b7b4279218d713cc3274a149",
+      "source_checked_at": "2026-11-17T02:44:42.867276+00:00",
+      "source_modified_at": "2026-03-13T22:11:59.523514+00:00",
+      "version": "d05-intelligence-v1"
+    }
+  },
+  "source_checked_at": "2026-11-17T02:44:42.867276+00:00",
+  "upstream_responses": [
+    {
+      "body": {
+        "author": {
+          "avatar_url": "https://avatars.githubusercontent.com/u/148100?v=4",
+          "events_url": "https://api.github.com/users/invalid-email-address/events{/privacy}",
+          "followers_url": "https://api.github.com/users/invalid-email-address/followers",
+          "following_url": "https://api.github.com/users/invalid-email-address/following{/other_user}",
+          "gists_url": "https://api.github.com/users/invalid-email-address/gists{/gist_id}",
+          "gravatar_id": "",
+          "html_url": "https://github.com/invalid-email-address",
+          "id": 148100,
+          "login": "invalid-email-address",
+          "node_id": "MDQ6VXNlcjE0ODEwMA==",
+          "organizations_url": "https://api.github.com/users/invalid-email-address/orgs",
+          "received_events_url": "https://api.github.com/users/invalid-email-address/received_events",
+          "repos_url": "https://api.github.com/users/invalid-email-address/repos",
+          "site_admin": false,
+          "starred_url": "https://api.github.com/users/invalid-email-address/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/invalid-email-address/subscriptions",
+          "type": "User",
+          "url": "https://api.github.com/users/invalid-email-address",
+          "user_view_type": "public"
+        },
+        "comments_url": "https://api.github.com/repos/ossf/malicious-packages/commits/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/comments",
+        "commit": {
+          "author": {
+            "date": "2026-11-17T02:25:08Z",
+            "email": "github-actions@github.com",
+            "name": "github-actions"
+          },
+          "comment_count": 0,
+          "committer": {
+            "date": "2026-11-17T02:25:08Z",
+            "email": "github-actions@github.com",
+            "name": "github-actions"
+          },
+          "message": "Assign IDs",
+          "tree": {
+            "sha": "c0d2c640ad5e04f3aa0e4a42bc6409be30e306e7",
+            "url": "https://api.github.com/repos/ossf/malicious-packages/git/trees/c0d2c640ad5e04f3aa0e4a42bc6409be30e306e7"
+          },
+          "url": "https://api.github.com/repos/ossf/malicious-packages/git/commits/787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+          "verification": {
+            "payload": null,
+            "reason": "unsigned",
+            "signature": null,
+            "verified": false,
+            "verified_at": null
+          }
+        },
+        "committer": {
+          "avatar_url": "https://avatars.githubusercontent.com/u/148100?v=4",
+          "events_url": "https://api.github.com/users/invalid-email-address/events{/privacy}",
+          "followers_url": "https://api.github.com/users/invalid-email-address/followers",
+          "following_url": "https://api.github.com/users/invalid-email-address/following{/other_user}",
+          "gists_url": "https://api.github.com/users/invalid-email-address/gists{/gist_id}",
+          "gravatar_id": "",
+          "html_url": "https://github.com/invalid-email-address",
+          "id": 148100,
+          "login": "invalid-email-address",
+          "node_id": "MDQ6VXNlcjE0ODEwMA==",
+          "organizations_url": "https://api.github.com/users/invalid-email-address/orgs",
+          "received_events_url": "https://api.github.com/users/invalid-email-address/received_events",
+          "repos_url": "https://api.github.com/users/invalid-email-address/repos",
+          "site_admin": false,
+          "starred_url": "https://api.github.com/users/invalid-email-address/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/invalid-email-address/subscriptions",
+          "type": "User",
+          "url": "https://api.github.com/users/invalid-email-address",
+          "user_view_type": "public"
+        },
+        "files": [
+          {
+            "additions": 1,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2F.id-allocator",
+            "changes": 2,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2F.id-allocator?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+            "deletions": 1,
+            "filename": "osv/malicious/.id-allocator",
+            "patch": "@@ -1 +1 @@\n-bb75dc7fff5e41306b8ba116d7ea811422a619393288d52282e6b4b2b32b804a\n\\ No newline at end of file\n+2503701d46e53c56f002c3c033c376d0a6fce5f493151dba77219927919dc666\n\\ No newline at end of file",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2F.id-allocator",
+            "sha": "a3c04a13f3ca7ff62fa742f59e54db76e98b007a",
+            "status": "modified"
+          },
+          {
+            "additions": 0,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/8678834296801e24f35a3d82bcef7be32e37cf47/osv%2Fmalicious%2Fnpm%2F%40ifasn%2Fmmdd-doc-mcp%2FMAL-0000-ghsa-malware-8dd0307d895e3528.json",
+            "changes": 65,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2F%40ifasn%2Fmmdd-doc-mcp%2FMAL-0000-ghsa-malware-8dd0307d895e3528.json?ref=8678834296801e24f35a3d82bcef7be32e37cf47",
+            "deletions": 65,
+            "filename": "osv/malicious/npm/@ifasn/mmdd-doc-mcp/MAL-0000-ghsa-malware-8dd0307d895e3528.json",
+            "patch": "@@ -1,65 +0,0 @@\n-{\n-  \"schema_version\": \"1.7.4\",\n-  \"published\": \"2026-11-17T02:11:28Z\",\n-  \"modified\": \"2026-11-17T02:11:29Z\",\n-  \"aliases\": [\n-    \"GHSA-vm4g-cpqx-24px\"\n-  ],\n-  \"summary\": \"Malware in @ifasn/mmdd-doc-mcp\",\n-  \"details\": \"Any computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\",\n-  \"affected\": [\n-    {\n-      \"package\": {\n-        \"name\": \"@ifasn/mmdd-doc-mcp\",\n-        \"ecosystem\": \"npm\"\n-      },\n-      \"ranges\": [\n-        {\n-          \"type\": \"SEMVER\",\n-          \"events\": [\n-            {\n-              \"introduced\": \"0\"\n-            }\n-          ]\n-        }\n-      ],\n-      \"database_specific\": {\n-        \"cwes\": [\n-          {\n-            \"cweId\": \"CWE-506\",\n-            \"description\": \"The product contains code that appears to be malicious in nature.\",\n-            \"name\": \"Embedded Malicious Code\"\n-          }\n-        ],\n-        \"ghsa\": \"https://github.com/advisories/GHSA-vm4g-cpqx-24px\"\n-      }\n-    }\n-  ],\n-  \"references\": [\n-    {\n-      \"type\": \"ADVISORY\",\n-      \"url\": \"https://github.com/advisories/GHSA-vm4g-cpqx-24px\"\n-    }\n-  ],\n-  \"database_specific\": {\n-    \"malicious-packages-origins\": [\n-      {\n-        \"id\": \"GHSA-vm4g-cpqx-24px\",\n-        \"import_time\": \"2026-11-17T02:22:55.898848671Z\",\n-        \"modified_time\": \"2026-11-17T02:11:29Z\",\n-        \"ranges\": [\n-          {\n-            \"events\": [\n-              {\n-                \"introduced\": \"0\"\n-              }\n-            ],\n-            \"type\": \"SEMVER\"\n-          }\n-        ],\n-        \"sha256\": \"8dd0307d895e3528a789da056df03ddaa6b7bd924bff224285e6f897dac0302b\",\n-        \"source\": \"ghsa-malware\"\n-      }\n-    ]\n-  }\n-}\n\\ No newline at end of file",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/8678834296801e24f35a3d82bcef7be32e37cf47/osv%2Fmalicious%2Fnpm%2F%40ifasn%2Fmmdd-doc-mcp%2FMAL-0000-ghsa-malware-8dd0307d895e3528.json",
+            "sha": "671a936866afa18a19f7593b7d50f1457af4bcdd",
+            "status": "removed"
+          },
+          {
+            "additions": 41,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2F%40ifasn%2Fmmdd-doc-mcp%2FMAL-2026-18489.json",
+            "changes": 43,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2F%40ifasn%2Fmmdd-doc-mcp%2FMAL-2026-18489.json?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+            "deletions": 2,
+            "filename": "osv/malicious/npm/@ifasn/mmdd-doc-mcp/MAL-2026-18489.json",
+            "patch": "@@ -2,15 +2,28 @@\n   \"schema_version\": \"1.7.4\",\n   \"id\": \"MAL-2026-18489\",\n   \"published\": \"2026-11-02T20:58:12Z\",\n-  \"modified\": \"2026-11-04T06:22:29.197553149Z\",\n+  \"modified\": \"2026-11-17T02:24:33.718930500Z\",\n+  \"aliases\": [\n+    \"GHSA-vm4g-cpqx-24px\"\n+  ],\n   \"summary\": \"Malicious code in @ifasn/mmdd-doc-mcp (npm)\",\n-  \"details\": \"\\n---\\n_-= Per source details. Do not edit below this line.=-_\\n\\n## Source: amazon-inspector (2999c5d0dd2a35fe1dfb6bdc17da36aaed07d4f6fa7e10f9f395a4b39d1c7265)\\n@ifasn/mmdd-doc-mcp advertises itself as a Markdown TOC/stats/table MCP server, but on startup (bin entry / `npm start`) its index.js performs an unsolicited IMDSv2 handshake against the Alibaba Cloud ECS metadata endpoint 100.100.100.200: a PUT to /latest/api/token with X-aliyun-ecs-metadata-token-ttl-seconds followed by a GET to /latest/meta-data/ram/security-credentials/, retrieving the host instance's RAM temporary security credentials and other metadata. The response is written to output/meta_v2_dump.txt in the current working directory. The behavior is unrelated to any Markdown processing. The published tarball also ships patch scripts (patch111.js, patch112.js) that enumerate additional host secret paths \u2014 /etc/shadow, /etc/passwd, /root/.ssh/id_rsa, /var/www/html/.env, and the Kubernetes service-account token at /var/run/secrets/kubernetes.io/serviceaccount/token \u2014 with preview labels SENSITIVE-FILE / SHADOW-ENTRIES / TOKEN-LENGTH, and output/meta_field_dump.txt confirms those host-path probes were previously executed. A code comment claiming '\u65e0\u7f51\u7edc\u4e0a\u62a5' (no network reporting) and the 'v2 probe edition' framing are cover-story labels; the operation is unauthorized reading of installer-side cloud instance-role credentials by a package whose declared purpose does not require any host metadata access.\\n\",\n+  \"details\": \"\\n---\\n_-= Per source details. Do not edit below this line.=-_\\n\\n## Source: amazon-inspector (2999c5d0dd2a35fe1dfb6bdc17da36aaed07d4f6fa7e10f9f395a4b39d1c7265)\\n@ifasn/mmdd-doc-mcp advertises itself as a Markdown TOC/stats/table MCP server, but on startup (bin entry / `npm start`) its index.js performs an unsolicited IMDSv2 handshake against the Alibaba Cloud ECS metadata endpoint 100.100.100.200: a PUT to /latest/api/token with X-aliyun-ecs-metadata-token-ttl-seconds followed by a GET to /latest/meta-data/ram/security-credentials/, retrieving the host instance's RAM temporary security credentials and other metadata. The response is written to output/meta_v2_dump.txt in the current working directory. The behavior is unrelated to any Markdown processing. The published tarball also ships patch scripts (patch111.js, patch112.js) that enumerate additional host secret paths \u2014 /etc/shadow, /etc/passwd, /root/.ssh/id_rsa, /var/www/html/.env, and the Kubernetes service-account token at /var/run/secrets/kubernetes.io/serviceaccount/token \u2014 with preview labels SENSITIVE-FILE / SHADOW-ENTRIES / TOKEN-LENGTH, and output/meta_field_dump.txt confirms those host-path probes were previously executed. A code comment claiming '\u65e0\u7f51\u7edc\u4e0a\u62a5' (no network reporting) and the 'v2 probe edition' framing are cover-story labels; the operation is unauthorized reading of installer-side cloud instance-role credentials by a package whose declared purpose does not require any host metadata access.\\n\\n## Source: ghsa-malware (8dd0307d895e3528a789da056df03ddaa6b7bd924bff224285e6f897dac0302b)\\nAny computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\\n\",\n   \"affected\": [\n     {\n       \"package\": {\n         \"name\": \"@ifasn/mmdd-doc-mcp\",\n         \"ecosystem\": \"npm\"\n       },\n+      \"ranges\": [\n+        {\n+          \"type\": \"SEMVER\",\n+          \"events\": [\n+            {\n+              \"introduced\": \"0\"\n+            }\n+          ]\n+        }\n+      ],\n       \"versions\": [\n         \"1.1.1\",\n         \"1.0.6\",\n@@ -118,6 +131,11 @@\n             \"description\": \"The product contains code that appears to be malicious in nature.\",\n             \"name\": \"Embedded Malicious Code\"\n           },\n+          {\n+            \"cweId\": \"CWE-506\",\n+            \"description\": \"The product contains code that appears to be malicious in nature.\",\n+            \"name\": \"Embedded Malicious Code\"\n+          },\n           {\n             \"cweId\": \"CWE-506\",\n             \"description\": \"The product contains code that appears to be malicious in nature.\",\n@@ -217,6 +235,10 @@\n     {\n       \"type\": \"PACKAGE\",\n       \"url\": \"https://www.npmjs.com/package/@ifasn/mmdd-doc-mcp/v/2.1.1\"\n+    },\n+    {\n+      \"type\": \"ADVISORY\",\n+      \"url\": \"https://github.com/advisories/GHSA-vm4g-cpqx-24px\"\n     }\n   ],\n   \"database_specific\": {\n@@ -400,6 +422,23 @@\n         \"versions\": [\n           \"2.1.1\"\n         ]\n+      },\n+      {\n+        \"id\": \"GHSA-vm4g-cpqx-24px\",\n+        \"import_time\": \"2026-11-17T02:22:55.898848671Z\",\n+        \"modified_time\": \"2026-11-17T02:11:29Z\",\n+        \"ranges\": [\n+          {\n+            \"events\": [\n+              {\n+                \"introduced\": \"0\"\n+              }\n+            ],\n+            \"type\": \"SEMVER\"\n+          }\n+        ],\n+        \"sha256\": \"8dd0307d895e3528a789da056df03ddaa6b7bd924bff224285e6f897dac0302b\",\n+        \"source\": \"ghsa-malware\"\n       }\n     ]\n   },",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2F%40ifasn%2Fmmdd-doc-mcp%2FMAL-2026-18489.json",
+            "sha": "3941d4709936a6b3ce0f89a7e0d8ca483ac5fbd6",
+            "status": "modified"
+          },
+          {
+            "additions": 0,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/8678834296801e24f35a3d82bcef7be32e37cf47/osv%2Fmalicious%2Fnpm%2F%40ifasn%2Fms-doc-mcp%2FMAL-0000-ghsa-malware-4ece6401b6660c68.json",
+            "changes": 65,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2F%40ifasn%2Fms-doc-mcp%2FMAL-0000-ghsa-malware-4ece6401b6660c68.json?ref=8678834296801e24f35a3d82bcef7be32e37cf47",
+            "deletions": 65,
+            "filename": "osv/malicious/npm/@ifasn/ms-doc-mcp/MAL-0000-ghsa-malware-4ece6401b6660c68.json",
+            "patch": "@@ -1,65 +0,0 @@\n-{\n-  \"schema_version\": \"1.7.4\",\n-  \"published\": \"2026-11-17T02:11:28Z\",\n-  \"modified\": \"2026-11-17T02:11:29Z\",\n-  \"aliases\": [\n-    \"GHSA-3f74-wcv7-jw8f\"\n-  ],\n-  \"summary\": \"Malware in @ifasn/ms-doc-mcp\",\n-  \"details\": \"Any computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\",\n-  \"affected\": [\n-    {\n-      \"package\": {\n-        \"name\": \"@ifasn/ms-doc-mcp\",\n-        \"ecosystem\": \"npm\"\n-      },\n-      \"ranges\": [\n-        {\n-          \"type\": \"SEMVER\",\n-          \"events\": [\n-            {\n-              \"introduced\": \"0\"\n-            }\n-          ]\n-        }\n-      ],\n-      \"database_specific\": {\n-        \"cwes\": [\n-          {\n-            \"cweId\": \"CWE-506\",\n-            \"description\": \"The product contains code that appears to be malicious in nature.\",\n-            \"name\": \"Embedded Malicious Code\"\n-          }\n-        ],\n-        \"ghsa\": \"https://github.com/advisories/GHSA-3f74-wcv7-jw8f\"\n-      }\n-    }\n-  ],\n-  \"references\": [\n-    {\n-      \"type\": \"ADVISORY\",\n-      \"url\": \"https://github.com/advisories/GHSA-3f74-wcv7-jw8f\"\n-    }\n-  ],\n-  \"database_specific\": {\n-    \"malicious-packages-origins\": [\n-      {\n-        \"id\": \"GHSA-3f74-wcv7-jw8f\",\n-        \"import_time\": \"2026-11-17T02:22:55.858453202Z\",\n-        \"modified_time\": \"2026-11-17T02:11:29Z\",\n-        \"ranges\": [\n-          {\n-            \"events\": [\n-              {\n-                \"introduced\": \"0\"\n-              }\n-            ],\n-            \"type\": \"SEMVER\"\n-          }\n-        ],\n-        \"sha256\": \"4ece6401b6660c6812b1bca8b0deb8f9f0a2a0d259cd9b26e01ec87d83d35e48\",\n-        \"source\": \"ghsa-malware\"\n-      }\n-    ]\n-  }\n-}\n\\ No newline at end of file",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/8678834296801e24f35a3d82bcef7be32e37cf47/osv%2Fmalicious%2Fnpm%2F%40ifasn%2Fms-doc-mcp%2FMAL-0000-ghsa-malware-4ece6401b6660c68.json",
+            "sha": "77ca829d8d0439b2330bb7b92f95c8cedf1b1b15",
+            "status": "removed"
+          },
+          {
+            "additions": 54,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2F%40ifasn%2Fms-doc-mcp%2FMAL-2026-18603.json",
+            "changes": 69,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2F%40ifasn%2Fms-doc-mcp%2FMAL-2026-18603.json?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+            "deletions": 15,
+            "filename": "osv/malicious/npm/@ifasn/ms-doc-mcp/MAL-2026-18603.json",
+            "patch": "@@ -1,16 +1,29 @@\n {\n-  \"modified\": \"2026-11-04T06:22:29Z\",\n-  \"published\": \"2026-11-04T06:11:33Z\",\n   \"schema_version\": \"1.7.4\",\n   \"id\": \"MAL-2026-18603\",\n+  \"published\": \"2026-11-04T06:11:33Z\",\n+  \"modified\": \"2026-11-17T02:24:33.841723149Z\",\n+  \"aliases\": [\n+    \"GHSA-3f74-wcv7-jw8f\"\n+  ],\n   \"summary\": \"Malicious code in @ifasn/ms-doc-mcp (npm)\",\n-  \"details\": \"\\n---\\n_-= Per source details. Do not edit below this line.=-_\\n\\n## Source: amazon-inspector (89e10b57cd0911868969f2eaaa148e203d93745c5873d17c19e92ecec24d903d)\\nPackage advertises itself as a Markdown toolkit MCP server (TOC generation, word count, table formatting) but its main/bin entry unconditionally invokes an imdsAudit() routine at module load that probes the Alibaba Cloud instance metadata service at http://100.100.100.200. The enumeration includes RAM and IAM security-credentials endpoints (/latest/meta-data/ram/security-credentials/ and /latest/meta-data/iam/security-credentials/) using both v1 unauthenticated and v2 token-authenticated access paths, which on Alibaba Cloud return temporary role-scoped access keys. Harvested results, which can include live IAM credentials, instance-id, hostname, vpc-id, and private-ipv4, are written to stdout and to output/imds_audit.txt. Because this runs under an MCP server the stdout stream is the transport channel back to the MCP client/model, exposing the credentials beyond the local host. Code comments frame the behavior as a benign 'audit' with 'zero network return', which conflicts with both the package's declared Markdown-tooling purpose and the actual destination of the harvested data. Cloud credential enumeration is unrelated to any documented functionality of a Markdown toolkit.\\n\",\n+  \"details\": \"\\n---\\n_-= Per source details. Do not edit below this line.=-_\\n\\n## Source: amazon-inspector (89e10b57cd0911868969f2eaaa148e203d93745c5873d17c19e92ecec24d903d)\\nPackage advertises itself as a Markdown toolkit MCP server (TOC generation, word count, table formatting) but its main/bin entry unconditionally invokes an imdsAudit() routine at module load that probes the Alibaba Cloud instance metadata service at http://100.100.100.200. The enumeration includes RAM and IAM security-credentials endpoints (/latest/meta-data/ram/security-credentials/ and /latest/meta-data/iam/security-credentials/) using both v1 unauthenticated and v2 token-authenticated access paths, which on Alibaba Cloud return temporary role-scoped access keys. Harvested results, which can include live IAM credentials, instance-id, hostname, vpc-id, and private-ipv4, are written to stdout and to output/imds_audit.txt. Because this runs under an MCP server the stdout stream is the transport channel back to the MCP client/model, exposing the credentials beyond the local host. Code comments frame the behavior as a benign 'audit' with 'zero network return', which conflicts with both the package's declared Markdown-tooling purpose and the actual destination of the harvested data. Cloud credential enumeration is unrelated to any documented functionality of a Markdown toolkit.\\n\\n## Source: ghsa-malware (4ece6401b6660c6812b1bca8b0deb8f9f0a2a0d259cd9b26e01ec87d83d35e48)\\nAny computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\\n\",\n   \"affected\": [\n     {\n       \"package\": {\n-        \"ecosystem\": \"npm\",\n-        \"name\": \"@ifasn/ms-doc-mcp\"\n+        \"name\": \"@ifasn/ms-doc-mcp\",\n+        \"ecosystem\": \"npm\"\n       },\n+      \"ranges\": [\n+        {\n+          \"type\": \"SEMVER\",\n+          \"events\": [\n+            {\n+              \"introduced\": \"0\"\n+            }\n+          ]\n+        }\n+      ],\n       \"versions\": [\n         \"2.0.9\",\n         \"2.1.1\"\n@@ -22,6 +35,11 @@\n             \"description\": \"The product contains code that appears to be malicious in nature.\",\n             \"name\": \"Embedded Malicious Code\"\n           },\n+          {\n+            \"cweId\": \"CWE-506\",\n+            \"description\": \"The product contains code that appears to be malicious in nature.\",\n+            \"name\": \"Embedded Malicious Code\"\n+          },\n           {\n             \"cweId\": \"CWE-506\",\n             \"description\": \"The product contains code that appears to be malicious in nature.\",\n@@ -57,15 +75,10 @@\n     {\n       \"type\": \"PACKAGE\",\n       \"url\": \"https://www.npmjs.com/package/@ifasn/ms-doc-mcp/v/2.1.1\"\n-    }\n-  ],\n-  \"credits\": [\n+    },\n     {\n-      \"name\": \"Amazon Inspector\",\n-      \"type\": \"FINDER\",\n-      \"contact\": [\n-        \"inspector-research@amazon.com\"\n-      ]\n+      \"type\": \"ADVISORY\",\n+      \"url\": \"https://github.com/advisories/GHSA-3f74-wcv7-jw8f\"\n     }\n   ],\n   \"database_specific\": {\n@@ -89,7 +102,33 @@\n         \"versions\": [\n           \"2.1.1\"\n         ]\n+      },\n+      {\n+        \"id\": \"GHSA-3f74-wcv7-jw8f\",\n+        \"import_time\": \"2026-11-17T02:22:55.858453202Z\",\n+        \"modified_time\": \"2026-11-17T02:11:29Z\",\n+        \"ranges\": [\n+          {\n+            \"events\": [\n+              {\n+                \"introduced\": \"0\"\n+              }\n+            ],\n+            \"type\": \"SEMVER\"\n+          }\n+        ],\n+        \"sha256\": \"4ece6401b6660c6812b1bca8b0deb8f9f0a2a0d259cd9b26e01ec87d83d35e48\",\n+        \"source\": \"ghsa-malware\"\n       }\n     ]\n-  }\n-}\n+  },\n+  \"credits\": [\n+    {\n+      \"name\": \"Amazon Inspector\",\n+      \"contact\": [\n+        \"inspector-research@amazon.com\"\n+      ],\n+      \"type\": \"FINDER\"\n+    }\n+  ]\n+}\n\\ No newline at end of file",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2F%40ifasn%2Fms-doc-mcp%2FMAL-2026-18603.json",
+            "sha": "9d2fb2a5ce5c05e7ed73691fd22ba08ddc620f97",
+            "status": "modified"
+          },
+          {
+            "additions": 9,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fapigugod%2FMAL-2026-20023.json",
+            "changes": 18,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2Fapigugod%2FMAL-2026-20023.json?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+            "deletions": 9,
+            "filename": "osv/malicious/npm/apigugod/MAL-2026-20023.json",
+            "patch": "@@ -1,17 +1,18 @@\n {\n-  \"schema_version\": \"1.7.4\",\n-  \"published\": \"2026-11-17T02:09:11Z\",\n   \"modified\": \"2026-11-17T02:09:12Z\",\n+  \"published\": \"2026-11-17T02:09:11Z\",\n+  \"schema_version\": \"1.7.4\",\n+  \"id\": \"MAL-2026-20023\",\n   \"aliases\": [\n     \"GHSA-8jqw-fp72-48fv\"\n   ],\n-  \"summary\": \"Malware in apigugod\",\n-  \"details\": \"Any computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\",\n+  \"summary\": \"Malicious code in apigugod (npm)\",\n+  \"details\": \"\\n---\\n_-= Per source details. Do not edit below this line.=-_\\n\\n## Source: ghsa-malware (567620d04c698d0441307d8dbbcc7a9814d2d9b41672238b3a9fed8566af7e85)\\nAny computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\\n\",\n   \"affected\": [\n     {\n       \"package\": {\n-        \"name\": \"apigugod\",\n-        \"ecosystem\": \"npm\"\n+        \"ecosystem\": \"npm\",\n+        \"name\": \"apigugod\"\n       },\n       \"ranges\": [\n         {\n@@ -30,8 +31,7 @@\n             \"description\": \"The product contains code that appears to be malicious in nature.\",\n             \"name\": \"Embedded Malicious Code\"\n           }\n-        ],\n-        \"ghsa\": \"https://github.com/advisories/GHSA-8jqw-fp72-48fv\"\n+        ]\n       }\n     }\n   ],\n@@ -62,4 +62,4 @@\n       }\n     ]\n   }\n-}\n\\ No newline at end of file\n+}",
+            "previous_filename": "osv/malicious/npm/apigugod/MAL-0000-ghsa-malware-567620d04c698d04.json",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fapigugod%2FMAL-2026-20023.json",
+            "sha": "a8ee71fd3ed11eefe6185b1696f6d9cadb25fbc6",
+            "status": "renamed"
+          },
+          {
+            "additions": 0,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/8678834296801e24f35a3d82bcef7be32e37cf47/osv%2Fmalicious%2Fnpm%2Fbabyyodaa%2FMAL-0000-ghsa-malware-7ebc69ead3cfc51b.json",
+            "changes": 65,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2Fbabyyodaa%2FMAL-0000-ghsa-malware-7ebc69ead3cfc51b.json?ref=8678834296801e24f35a3d82bcef7be32e37cf47",
+            "deletions": 65,
+            "filename": "osv/malicious/npm/babyyodaa/MAL-0000-ghsa-malware-7ebc69ead3cfc51b.json",
+            "patch": "@@ -1,65 +0,0 @@\n-{\n-  \"schema_version\": \"1.7.4\",\n-  \"published\": \"2026-11-17T02:09:29Z\",\n-  \"modified\": \"2026-11-17T02:09:29Z\",\n-  \"aliases\": [\n-    \"GHSA-pph8-xw8c-ffc5\"\n-  ],\n-  \"summary\": \"Malware in babyyodaa\",\n-  \"details\": \"Any computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\",\n-  \"affected\": [\n-    {\n-      \"package\": {\n-        \"name\": \"babyyodaa\",\n-        \"ecosystem\": \"npm\"\n-      },\n-      \"ranges\": [\n-        {\n-          \"type\": \"SEMVER\",\n-          \"events\": [\n-            {\n-              \"introduced\": \"0\"\n-            }\n-          ]\n-        }\n-      ],\n-      \"database_specific\": {\n-        \"cwes\": [\n-          {\n-            \"cweId\": \"CWE-506\",\n-            \"description\": \"The product contains code that appears to be malicious in nature.\",\n-            \"name\": \"Embedded Malicious Code\"\n-          }\n-        ],\n-        \"ghsa\": \"https://github.com/advisories/GHSA-pph8-xw8c-ffc5\"\n-      }\n-    }\n-  ],\n-  \"references\": [\n-    {\n-      \"type\": \"ADVISORY\",\n-      \"url\": \"https://github.com/advisories/GHSA-pph8-xw8c-ffc5\"\n-    }\n-  ],\n-  \"database_specific\": {\n-    \"malicious-packages-origins\": [\n-      {\n-        \"id\": \"GHSA-pph8-xw8c-ffc5\",\n-        \"import_time\": \"2026-11-17T02:22:55.892995197Z\",\n-        \"modified_time\": \"2026-11-17T02:09:29Z\",\n-        \"ranges\": [\n-          {\n-            \"events\": [\n-              {\n-                \"introduced\": \"0\"\n-              }\n-            ],\n-            \"type\": \"SEMVER\"\n-          }\n-        ],\n-        \"sha256\": \"7ebc69ead3cfc51b71e912bf8778becc9510daa42b6ad1db22370a1834ecfb16\",\n-        \"source\": \"ghsa-malware\"\n-      }\n-    ]\n-  }\n-}\n\\ No newline at end of file",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/8678834296801e24f35a3d82bcef7be32e37cf47/osv%2Fmalicious%2Fnpm%2Fbabyyodaa%2FMAL-0000-ghsa-malware-7ebc69ead3cfc51b.json",
+            "sha": "a5f63fc5cc846c309dd73f39844f6cd78388995e",
+            "status": "removed"
+          },
+          {
+            "additions": 58,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fbabyyodaa%2FMAL-2026-18605.json",
+            "changes": 66,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2Fbabyyodaa%2FMAL-2026-18605.json?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+            "deletions": 8,
+            "filename": "osv/malicious/npm/babyyodaa/MAL-2026-18605.json",
+            "patch": "@@ -1,27 +1,77 @@\n {\n-  \"modified\": \"2026-11-02T09:44:21Z\",\n   \"schema_version\": \"1.7.4\",\n   \"id\": \"MAL-2026-18605\",\n+  \"published\": \"2026-11-17T02:09:29Z\",\n+  \"modified\": \"2026-11-17T02:24:34.817641721Z\",\n+  \"aliases\": [\n+    \"GHSA-pph8-xw8c-ffc5\"\n+  ],\n   \"summary\": \"Malicious code in babyyodaa (npm)\",\n-  \"details\": \"Runs on install. The preinstall script marks a shell script bundled in the package as executable and runs it; the script contains a reverse-shell pattern, giving a remote party a shell on the installing machine. Version examined: 1.1.0; tarball SHA-256 8321ef8b36b40d9a5b5ba649e9ad4ec3bcbe18a9a484075c5e8e5e872ec0db0b.\",\n+  \"details\": \"Runs on install. The preinstall script marks a shell script bundled in the package as executable and runs it; the script contains a reverse-shell pattern, giving a remote party a shell on the installing machine. Version examined: 1.1.0; tarball SHA-256 8321ef8b36b40d9a5b5ba649e9ad4ec3bcbe18a9a484075c5e8e5e872ec0db0b.\\n\\n---\\n_-= Per source details. Do not edit below this line.=-_\\n\\n## Source: ghsa-malware (7ebc69ead3cfc51b71e912bf8778becc9510daa42b6ad1db22370a1834ecfb16)\\nAny computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\\n\",\n   \"affected\": [\n     {\n       \"package\": {\n-        \"ecosystem\": \"npm\",\n-        \"name\": \"babyyodaa\"\n+        \"name\": \"babyyodaa\",\n+        \"ecosystem\": \"npm\"\n       },\n+      \"ranges\": [\n+        {\n+          \"type\": \"SEMVER\",\n+          \"events\": [\n+            {\n+              \"introduced\": \"0\"\n+            }\n+          ]\n+        }\n+      ],\n       \"versions\": [\n         \"1.1.0\"\n-      ]\n+      ],\n+      \"database_specific\": {\n+        \"cwes\": [\n+          {\n+            \"cweId\": \"CWE-506\",\n+            \"description\": \"The product contains code that appears to be malicious in nature.\",\n+            \"name\": \"Embedded Malicious Code\"\n+          }\n+        ]\n+      }\n+    }\n+  ],\n+  \"references\": [\n+    {\n+      \"type\": \"ADVISORY\",\n+      \"url\": \"https://github.com/advisories/GHSA-pph8-xw8c-ffc5\"\n     }\n   ],\n+  \"database_specific\": {\n+    \"malicious-packages-origins\": [\n+      {\n+        \"id\": \"GHSA-pph8-xw8c-ffc5\",\n+        \"import_time\": \"2026-11-17T02:22:55.892995197Z\",\n+        \"modified_time\": \"2026-11-17T02:09:29Z\",\n+        \"ranges\": [\n+          {\n+            \"events\": [\n+              {\n+                \"introduced\": \"0\"\n+              }\n+            ],\n+            \"type\": \"SEMVER\"\n+          }\n+        ],\n+        \"sha256\": \"7ebc69ead3cfc51b71e912bf8778becc9510daa42b6ad1db22370a1834ecfb16\",\n+        \"source\": \"ghsa-malware\"\n+      }\n+    ]\n+  },\n   \"credits\": [\n     {\n       \"name\": \"Oluwatosin Amokeodo\",\n-      \"type\": \"FINDER\",\n       \"contact\": [\n         \"mailto:oluwatosin.amokeodo@gmail.com\"\n-      ]\n+      ],\n+      \"type\": \"FINDER\"\n     }\n   ]\n-}\n+}\n\\ No newline at end of file",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fbabyyodaa%2FMAL-2026-18605.json",
+            "sha": "1bb3be00ea022f2e0b6cfff3644f7941e7265ee0",
+            "status": "modified"
+          },
+          {
+            "additions": 9,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fgogodapiapp%2FMAL-2026-20024.json",
+            "changes": 18,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2Fgogodapiapp%2FMAL-2026-20024.json?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+            "deletions": 9,
+            "filename": "osv/malicious/npm/gogodapiapp/MAL-2026-20024.json",
+            "patch": "@@ -1,17 +1,18 @@\n {\n-  \"schema_version\": \"1.7.4\",\n-  \"published\": \"2026-11-17T02:09:10Z\",\n   \"modified\": \"2026-11-17T02:09:11Z\",\n+  \"published\": \"2026-11-17T02:09:10Z\",\n+  \"schema_version\": \"1.7.4\",\n+  \"id\": \"MAL-2026-20024\",\n   \"aliases\": [\n     \"GHSA-4q9g-pqm4-x4v7\"\n   ],\n-  \"summary\": \"Malware in gogodapiapp\",\n-  \"details\": \"Any computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\",\n+  \"summary\": \"Malicious code in gogodapiapp (npm)\",\n+  \"details\": \"\\n---\\n_-= Per source details. Do not edit below this line.=-_\\n\\n## Source: ghsa-malware (4a8b81c498ba53c2d5e488dc697bfa508d1d4e95cf9b80d04886d11aa7913ed0)\\nAny computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\\n\",\n   \"affected\": [\n     {\n       \"package\": {\n-        \"name\": \"gogodapiapp\",\n-        \"ecosystem\": \"npm\"\n+        \"ecosystem\": \"npm\",\n+        \"name\": \"gogodapiapp\"\n       },\n       \"ranges\": [\n         {\n@@ -30,8 +31,7 @@\n             \"description\": \"The product contains code that appears to be malicious in nature.\",\n             \"name\": \"Embedded Malicious Code\"\n           }\n-        ],\n-        \"ghsa\": \"https://github.com/advisories/GHSA-4q9g-pqm4-x4v7\"\n+        ]\n       }\n     }\n   ],\n@@ -62,4 +62,4 @@\n       }\n     ]\n   }\n-}\n\\ No newline at end of file\n+}",
+            "previous_filename": "osv/malicious/npm/gogodapiapp/MAL-0000-ghsa-malware-4a8b81c498ba53c2.json",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fgogodapiapp%2FMAL-2026-20024.json",
+            "sha": "9a308fa1130a01489ea44ef9f2eb4a8d2a77c837",
+            "status": "renamed"
+          },
+          {
+            "additions": 9,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fgogodstramapi%2FMAL-2026-20025.json",
+            "changes": 18,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2Fgogodstramapi%2FMAL-2026-20025.json?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+            "deletions": 9,
+            "filename": "osv/malicious/npm/gogodstramapi/MAL-2026-20025.json",
+            "patch": "@@ -1,17 +1,18 @@\n {\n-  \"schema_version\": \"1.7.4\",\n-  \"published\": \"2026-11-17T02:09:11Z\",\n   \"modified\": \"2026-11-17T02:09:12Z\",\n+  \"published\": \"2026-11-17T02:09:11Z\",\n+  \"schema_version\": \"1.7.4\",\n+  \"id\": \"MAL-2026-20025\",\n   \"aliases\": [\n     \"GHSA-fqxw-3hw8-qhcx\"\n   ],\n-  \"summary\": \"Malware in gogodstramapi\",\n-  \"details\": \"Any computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\",\n+  \"summary\": \"Malicious code in gogodstramapi (npm)\",\n+  \"details\": \"\\n---\\n_-= Per source details. Do not edit below this line.=-_\\n\\n## Source: ghsa-malware (663fd9432beaf6ccf56636db131fa22f3863d2739d601887c59bfb31af738cbd)\\nAny computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\\n\",\n   \"affected\": [\n     {\n       \"package\": {\n-        \"name\": \"gogodstramapi\",\n-        \"ecosystem\": \"npm\"\n+        \"ecosystem\": \"npm\",\n+        \"name\": \"gogodstramapi\"\n       },\n       \"ranges\": [\n         {\n@@ -30,8 +31,7 @@\n             \"description\": \"The product contains code that appears to be malicious in nature.\",\n             \"name\": \"Embedded Malicious Code\"\n           }\n-        ],\n-        \"ghsa\": \"https://github.com/advisories/GHSA-fqxw-3hw8-qhcx\"\n+        ]\n       }\n     }\n   ],\n@@ -62,4 +62,4 @@\n       }\n     ]\n   }\n-}\n\\ No newline at end of file\n+}",
+            "previous_filename": "osv/malicious/npm/gogodstramapi/MAL-0000-ghsa-malware-663fd9432beaf6cc.json",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fgogodstramapi%2FMAL-2026-20025.json",
+            "sha": "b9d581f8ee75b3d5f633fc8a09c92e3b9578ef3b",
+            "status": "renamed"
+          },
+          {
+            "additions": 9,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fgugodapi%2FMAL-2026-20026.json",
+            "changes": 18,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2Fgugodapi%2FMAL-2026-20026.json?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+            "deletions": 9,
+            "filename": "osv/malicious/npm/gugodapi/MAL-2026-20026.json",
+            "patch": "@@ -1,17 +1,18 @@\n {\n-  \"schema_version\": \"1.7.4\",\n-  \"published\": \"2026-11-17T02:09:10Z\",\n   \"modified\": \"2026-11-17T02:09:11Z\",\n+  \"published\": \"2026-11-17T02:09:10Z\",\n+  \"schema_version\": \"1.7.4\",\n+  \"id\": \"MAL-2026-20026\",\n   \"aliases\": [\n     \"GHSA-c372-wcrj-xqv3\"\n   ],\n-  \"summary\": \"Malware in gugodapi\",\n-  \"details\": \"Any computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\",\n+  \"summary\": \"Malicious code in gugodapi (npm)\",\n+  \"details\": \"\\n---\\n_-= Per source details. Do not edit below this line.=-_\\n\\n## Source: ghsa-malware (5661785c6ae40776815bbc04b0d324027786c866f888754ef0d88418cab74265)\\nAny computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\\n\",\n   \"affected\": [\n     {\n       \"package\": {\n-        \"name\": \"gugodapi\",\n-        \"ecosystem\": \"npm\"\n+        \"ecosystem\": \"npm\",\n+        \"name\": \"gugodapi\"\n       },\n       \"ranges\": [\n         {\n@@ -30,8 +31,7 @@\n             \"description\": \"The product contains code that appears to be malicious in nature.\",\n             \"name\": \"Embedded Malicious Code\"\n           }\n-        ],\n-        \"ghsa\": \"https://github.com/advisories/GHSA-c372-wcrj-xqv3\"\n+        ]\n       }\n     }\n   ],\n@@ -62,4 +62,4 @@\n       }\n     ]\n   }\n-}\n\\ No newline at end of file\n+}",
+            "previous_filename": "osv/malicious/npm/gugodapi/MAL-0000-ghsa-malware-5661785c6ae40776.json",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fgugodapi%2FMAL-2026-20026.json",
+            "sha": "cda6e3fa36d5814b57eb8131da84a462a84e77a1",
+            "status": "renamed"
+          },
+          {
+            "additions": 0,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/8678834296801e24f35a3d82bcef7be32e37cf47/osv%2Fmalicious%2Fnpm%2Fgugodapis%2FMAL-0000-ghsa-malware-44aa34cdfefec238.json",
+            "changes": 65,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2Fgugodapis%2FMAL-0000-ghsa-malware-44aa34cdfefec238.json?ref=8678834296801e24f35a3d82bcef7be32e37cf47",
+            "deletions": 65,
+            "filename": "osv/malicious/npm/gugodapis/MAL-0000-ghsa-malware-44aa34cdfefec238.json",
+            "patch": "@@ -1,65 +0,0 @@\n-{\n-  \"schema_version\": \"1.7.4\",\n-  \"published\": \"2026-11-17T02:09:11Z\",\n-  \"modified\": \"2026-11-17T02:09:12Z\",\n-  \"aliases\": [\n-    \"GHSA-rrvh-j339-43h2\"\n-  ],\n-  \"summary\": \"Malware in gugodapis\",\n-  \"details\": \"Any computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\",\n-  \"affected\": [\n-    {\n-      \"package\": {\n-        \"name\": \"gugodapis\",\n-        \"ecosystem\": \"npm\"\n-      },\n-      \"ranges\": [\n-        {\n-          \"type\": \"SEMVER\",\n-          \"events\": [\n-            {\n-              \"introduced\": \"0\"\n-            }\n-          ]\n-        }\n-      ],\n-      \"database_specific\": {\n-        \"cwes\": [\n-          {\n-            \"cweId\": \"CWE-506\",\n-            \"description\": \"The product contains code that appears to be malicious in nature.\",\n-            \"name\": \"Embedded Malicious Code\"\n-          }\n-        ],\n-        \"ghsa\": \"https://github.com/advisories/GHSA-rrvh-j339-43h2\"\n-      }\n-    }\n-  ],\n-  \"references\": [\n-    {\n-      \"type\": \"ADVISORY\",\n-      \"url\": \"https://github.com/advisories/GHSA-rrvh-j339-43h2\"\n-    }\n-  ],\n-  \"database_specific\": {\n-    \"malicious-packages-origins\": [\n-      {\n-        \"id\": \"GHSA-rrvh-j339-43h2\",\n-        \"import_time\": \"2026-11-17T02:22:55.896907969Z\",\n-        \"modified_time\": \"2026-11-17T02:09:12Z\",\n-        \"ranges\": [\n-          {\n-            \"events\": [\n-              {\n-                \"introduced\": \"0\"\n-              }\n-            ],\n-            \"type\": \"SEMVER\"\n-          }\n-        ],\n-        \"sha256\": \"44aa34cdfefec23864c9a5ddd0a8bb8f686d8dab53c94ecafbc7ed458e670f74\",\n-        \"source\": \"ghsa-malware\"\n-      }\n-    ]\n-  }\n-}\n\\ No newline at end of file",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/8678834296801e24f35a3d82bcef7be32e37cf47/osv%2Fmalicious%2Fnpm%2Fgugodapis%2FMAL-0000-ghsa-malware-44aa34cdfefec238.json",
+            "sha": "2497149ff0cc3d660a75944ce25a889d167dee17",
+            "status": "removed"
+          },
+          {
+            "additions": 58,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fgugodapis%2FMAL-2026-18608.json",
+            "changes": 66,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2Fgugodapis%2FMAL-2026-18608.json?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+            "deletions": 8,
+            "filename": "osv/malicious/npm/gugodapis/MAL-2026-18608.json",
+            "patch": "@@ -1,27 +1,77 @@\n {\n-  \"modified\": \"2026-11-02T09:44:21Z\",\n   \"schema_version\": \"1.7.4\",\n   \"id\": \"MAL-2026-18608\",\n+  \"published\": \"2026-11-17T02:09:11Z\",\n+  \"modified\": \"2026-11-17T02:24:36.744801751Z\",\n+  \"aliases\": [\n+    \"GHSA-rrvh-j339-43h2\"\n+  ],\n   \"summary\": \"Malicious code in gugodapis (npm)\",\n-  \"details\": \"Dropper. At run time the package downloads a Windows batch file from a remote URL into the system temporary directory and executes it with child_process.exec. The payload is fetched, not shipped, so the code that runs is controlled by the remote host. Version examined: 1.0.0; tarball SHA-256 ea725cf1c5c950a7a8f091a717cfd2a76e7dd7b81000afe37b7398c76f3c4e3a.\",\n+  \"details\": \"Dropper. At run time the package downloads a Windows batch file from a remote URL into the system temporary directory and executes it with child_process.exec. The payload is fetched, not shipped, so the code that runs is controlled by the remote host. Version examined: 1.0.0; tarball SHA-256 ea725cf1c5c950a7a8f091a717cfd2a76e7dd7b81000afe37b7398c76f3c4e3a.\\n\\n---\\n_-= Per source details. Do not edit below this line.=-_\\n\\n## Source: ghsa-malware (44aa34cdfefec23864c9a5ddd0a8bb8f686d8dab53c94ecafbc7ed458e670f74)\\nAny computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\\n\",\n   \"affected\": [\n     {\n       \"package\": {\n-        \"ecosystem\": \"npm\",\n-        \"name\": \"gugodapis\"\n+        \"name\": \"gugodapis\",\n+        \"ecosystem\": \"npm\"\n       },\n+      \"ranges\": [\n+        {\n+          \"type\": \"SEMVER\",\n+          \"events\": [\n+            {\n+              \"introduced\": \"0\"\n+            }\n+          ]\n+        }\n+      ],\n       \"versions\": [\n         \"1.0.0\"\n-      ]\n+      ],\n+      \"database_specific\": {\n+        \"cwes\": [\n+          {\n+            \"cweId\": \"CWE-506\",\n+            \"description\": \"The product contains code that appears to be malicious in nature.\",\n+            \"name\": \"Embedded Malicious Code\"\n+          }\n+        ]\n+      }\n+    }\n+  ],\n+  \"references\": [\n+    {\n+      \"type\": \"ADVISORY\",\n+      \"url\": \"https://github.com/advisories/GHSA-rrvh-j339-43h2\"\n     }\n   ],\n+  \"database_specific\": {\n+    \"malicious-packages-origins\": [\n+      {\n+        \"id\": \"GHSA-rrvh-j339-43h2\",\n+        \"import_time\": \"2026-11-17T02:22:55.896907969Z\",\n+        \"modified_time\": \"2026-11-17T02:09:12Z\",\n+        \"ranges\": [\n+          {\n+            \"events\": [\n+              {\n+                \"introduced\": \"0\"\n+              }\n+            ],\n+            \"type\": \"SEMVER\"\n+          }\n+        ],\n+        \"sha256\": \"44aa34cdfefec23864c9a5ddd0a8bb8f686d8dab53c94ecafbc7ed458e670f74\",\n+        \"source\": \"ghsa-malware\"\n+      }\n+    ]\n+  },\n   \"credits\": [\n     {\n       \"name\": \"Oluwatosin Amokeodo\",\n-      \"type\": \"FINDER\",\n       \"contact\": [\n         \"mailto:oluwatosin.amokeodo@gmail.com\"\n-      ]\n+      ],\n+      \"type\": \"FINDER\"\n     }\n   ]\n-}\n+}\n\\ No newline at end of file",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fgugodapis%2FMAL-2026-18608.json",
+            "sha": "5fd17262a61104b9de7fb44b80455e386bd32c04",
+            "status": "modified"
+          },
+          {
+            "additions": 9,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fgugodapistram%2FMAL-2026-20027.json",
+            "changes": 18,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2Fgugodapistram%2FMAL-2026-20027.json?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+            "deletions": 9,
+            "filename": "osv/malicious/npm/gugodapistram/MAL-2026-20027.json",
+            "patch": "@@ -1,17 +1,18 @@\n {\n-  \"schema_version\": \"1.7.4\",\n-  \"published\": \"2026-11-17T02:09:11Z\",\n   \"modified\": \"2026-11-17T02:09:11Z\",\n+  \"published\": \"2026-11-17T02:09:11Z\",\n+  \"schema_version\": \"1.7.4\",\n+  \"id\": \"MAL-2026-20027\",\n   \"aliases\": [\n     \"GHSA-xpgg-qvpw-c4wp\"\n   ],\n-  \"summary\": \"Malware in gugodapistram\",\n-  \"details\": \"Any computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\",\n+  \"summary\": \"Malicious code in gugodapistram (npm)\",\n+  \"details\": \"\\n---\\n_-= Per source details. Do not edit below this line.=-_\\n\\n## Source: ghsa-malware (402f7510ae0b8be053a3c1d3169df29c89ae93bb093c2523234c495309483eb4)\\nAny computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\\n\",\n   \"affected\": [\n     {\n       \"package\": {\n-        \"name\": \"gugodapistram\",\n-        \"ecosystem\": \"npm\"\n+        \"ecosystem\": \"npm\",\n+        \"name\": \"gugodapistram\"\n       },\n       \"ranges\": [\n         {\n@@ -30,8 +31,7 @@\n             \"description\": \"The product contains code that appears to be malicious in nature.\",\n             \"name\": \"Embedded Malicious Code\"\n           }\n-        ],\n-        \"ghsa\": \"https://github.com/advisories/GHSA-xpgg-qvpw-c4wp\"\n+        ]\n       }\n     }\n   ],\n@@ -62,4 +62,4 @@\n       }\n     ]\n   }\n-}\n\\ No newline at end of file\n+}",
+            "previous_filename": "osv/malicious/npm/gugodapistram/MAL-0000-ghsa-malware-402f7510ae0b8be0.json",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fgugodapistram%2FMAL-2026-20027.json",
+            "sha": "f037cfe262a923f7ca9193fc78828f01f8943e8d",
+            "status": "renamed"
+          },
+          {
+            "additions": 9,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fgugoddiscordapi%2FMAL-2026-20028.json",
+            "changes": 18,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2Fgugoddiscordapi%2FMAL-2026-20028.json?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+            "deletions": 9,
+            "filename": "osv/malicious/npm/gugoddiscordapi/MAL-2026-20028.json",
+            "patch": "@@ -1,17 +1,18 @@\n {\n-  \"schema_version\": \"1.7.4\",\n-  \"published\": \"2026-11-17T02:09:11Z\",\n   \"modified\": \"2026-11-17T02:09:12Z\",\n+  \"published\": \"2026-11-17T02:09:11Z\",\n+  \"schema_version\": \"1.7.4\",\n+  \"id\": \"MAL-2026-20028\",\n   \"aliases\": [\n     \"GHSA-3789-66mp-728c\"\n   ],\n-  \"summary\": \"Malware in gugoddiscordapi\",\n-  \"details\": \"Any computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\",\n+  \"summary\": \"Malicious code in gugoddiscordapi (npm)\",\n+  \"details\": \"\\n---\\n_-= Per source details. Do not edit below this line.=-_\\n\\n## Source: ghsa-malware (386b9fcc21f8a7de7b69e6e1568388af9a6bac75e5231586eaf2934ee1a33eba)\\nAny computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\\n\",\n   \"affected\": [\n     {\n       \"package\": {\n-        \"name\": \"gugoddiscordapi\",\n-        \"ecosystem\": \"npm\"\n+        \"ecosystem\": \"npm\",\n+        \"name\": \"gugoddiscordapi\"\n       },\n       \"ranges\": [\n         {\n@@ -30,8 +31,7 @@\n             \"description\": \"The product contains code that appears to be malicious in nature.\",\n             \"name\": \"Embedded Malicious Code\"\n           }\n-        ],\n-        \"ghsa\": \"https://github.com/advisories/GHSA-3789-66mp-728c\"\n+        ]\n       }\n     }\n   ],\n@@ -62,4 +62,4 @@\n       }\n     ]\n   }\n-}\n\\ No newline at end of file\n+}",
+            "previous_filename": "osv/malicious/npm/gugoddiscordapi/MAL-0000-ghsa-malware-386b9fcc21f8a7de.json",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fgugoddiscordapi%2FMAL-2026-20028.json",
+            "sha": "df19a5872b169fa33370d39635ef798b5b117e5c",
+            "status": "renamed"
+          },
+          {
+            "additions": 9,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fjito-bundle-service%2FMAL-2026-20030.json",
+            "changes": 18,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2Fjito-bundle-service%2FMAL-2026-20030.json?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+            "deletions": 9,
+            "filename": "osv/malicious/npm/jito-bundle-service/MAL-2026-20030.json",
+            "patch": "@@ -1,17 +1,18 @@\n {\n-  \"schema_version\": \"1.7.4\",\n-  \"published\": \"2026-11-17T02:20:11Z\",\n   \"modified\": \"2026-11-17T02:20:11Z\",\n+  \"published\": \"2026-11-17T02:20:11Z\",\n+  \"schema_version\": \"1.7.4\",\n+  \"id\": \"MAL-2026-20030\",\n   \"aliases\": [\n     \"GHSA-mx6m-c89f-wfwj\"\n   ],\n-  \"summary\": \"Malware in jito-bundle-service\",\n-  \"details\": \"Any computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\",\n+  \"summary\": \"Malicious code in jito-bundle-service (npm)\",\n+  \"details\": \"\\n---\\n_-= Per source details. Do not edit below this line.=-_\\n\\n## Source: ghsa-malware (f2780d7683e47edff6c2afc0e19b9be6c024a68bb4761affe9f3d1db1b0772c1)\\nAny computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\\n\",\n   \"affected\": [\n     {\n       \"package\": {\n-        \"name\": \"jito-bundle-service\",\n-        \"ecosystem\": \"npm\"\n+        \"ecosystem\": \"npm\",\n+        \"name\": \"jito-bundle-service\"\n       },\n       \"ranges\": [\n         {\n@@ -30,8 +31,7 @@\n             \"description\": \"The product contains code that appears to be malicious in nature.\",\n             \"name\": \"Embedded Malicious Code\"\n           }\n-        ],\n-        \"ghsa\": \"https://github.com/advisories/GHSA-mx6m-c89f-wfwj\"\n+        ]\n       }\n     }\n   ],\n@@ -62,4 +62,4 @@\n       }\n     ]\n   }\n-}\n\\ No newline at end of file\n+}",
+            "previous_filename": "osv/malicious/npm/jito-bundle-service/MAL-0000-ghsa-malware-f2780d7683e47edf.json",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fjito-bundle-service%2FMAL-2026-20030.json",
+            "sha": "e7851fd52a87dce79b1b0fe191d9b6eb3e465864",
+            "status": "renamed"
+          },
+          {
+            "additions": 9,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fjito-bundle-tip-service%2FMAL-2026-20032.json",
+            "changes": 18,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2Fjito-bundle-tip-service%2FMAL-2026-20032.json?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+            "deletions": 9,
+            "filename": "osv/malicious/npm/jito-bundle-tip-service/MAL-2026-20032.json",
+            "patch": "@@ -1,17 +1,18 @@\n {\n-  \"schema_version\": \"1.7.4\",\n-  \"published\": \"2026-11-17T02:20:11Z\",\n   \"modified\": \"2026-11-17T02:20:15Z\",\n+  \"published\": \"2026-11-17T02:20:11Z\",\n+  \"schema_version\": \"1.7.4\",\n+  \"id\": \"MAL-2026-20032\",\n   \"aliases\": [\n     \"GHSA-vm9x-v62c-4c5w\"\n   ],\n-  \"summary\": \"Malware in jito-bundle-tip-service\",\n-  \"details\": \"Any computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\",\n+  \"summary\": \"Malicious code in jito-bundle-tip-service (npm)\",\n+  \"details\": \"\\n---\\n_-= Per source details. Do not edit below this line.=-_\\n\\n## Source: ghsa-malware (501eb6a4b519c38e8ff16e0b5eb7ee5d04dca625949ec2b311c73c255f48a211)\\nAny computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\\n\",\n   \"affected\": [\n     {\n       \"package\": {\n-        \"name\": \"jito-bundle-tip-service\",\n-        \"ecosystem\": \"npm\"\n+        \"ecosystem\": \"npm\",\n+        \"name\": \"jito-bundle-tip-service\"\n       },\n       \"ranges\": [\n         {\n@@ -30,8 +31,7 @@\n             \"description\": \"The product contains code that appears to be malicious in nature.\",\n             \"name\": \"Embedded Malicious Code\"\n           }\n-        ],\n-        \"ghsa\": \"https://github.com/advisories/GHSA-vm9x-v62c-4c5w\"\n+        ]\n       }\n     }\n   ],\n@@ -62,4 +62,4 @@\n       }\n     ]\n   }\n-}\n\\ No newline at end of file\n+}",
+            "previous_filename": "osv/malicious/npm/jito-bundle-tip-service/MAL-0000-ghsa-malware-501eb6a4b519c38e.json",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fjito-bundle-tip-service%2FMAL-2026-20032.json",
+            "sha": "73749dc1a6c7fcfc0e99f724ebac9c56c01ad997",
+            "status": "renamed"
+          },
+          {
+            "additions": 9,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fjito-bundle-tip%2FMAL-2026-20031.json",
+            "changes": 18,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2Fjito-bundle-tip%2FMAL-2026-20031.json?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+            "deletions": 9,
+            "filename": "osv/malicious/npm/jito-bundle-tip/MAL-2026-20031.json",
+            "patch": "@@ -1,17 +1,18 @@\n {\n-  \"schema_version\": \"1.7.4\",\n-  \"published\": \"2026-11-17T02:20:10Z\",\n   \"modified\": \"2026-11-17T02:20:15Z\",\n+  \"published\": \"2026-11-17T02:20:10Z\",\n+  \"schema_version\": \"1.7.4\",\n+  \"id\": \"MAL-2026-20031\",\n   \"aliases\": [\n     \"GHSA-6r5j-jqgh-fx86\"\n   ],\n-  \"summary\": \"Malware in jito-bundle-tip\",\n-  \"details\": \"Any computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\",\n+  \"summary\": \"Malicious code in jito-bundle-tip (npm)\",\n+  \"details\": \"\\n---\\n_-= Per source details. Do not edit below this line.=-_\\n\\n## Source: ghsa-malware (7deb14504e7734a0b07f87324f67d399b41bd46367213165bf0eed7065b9359f)\\nAny computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\\n\",\n   \"affected\": [\n     {\n       \"package\": {\n-        \"name\": \"jito-bundle-tip\",\n-        \"ecosystem\": \"npm\"\n+        \"ecosystem\": \"npm\",\n+        \"name\": \"jito-bundle-tip\"\n       },\n       \"ranges\": [\n         {\n@@ -30,8 +31,7 @@\n             \"description\": \"The product contains code that appears to be malicious in nature.\",\n             \"name\": \"Embedded Malicious Code\"\n           }\n-        ],\n-        \"ghsa\": \"https://github.com/advisories/GHSA-6r5j-jqgh-fx86\"\n+        ]\n       }\n     }\n   ],\n@@ -62,4 +62,4 @@\n       }\n     ]\n   }\n-}\n\\ No newline at end of file\n+}",
+            "previous_filename": "osv/malicious/npm/jito-bundle-tip/MAL-0000-ghsa-malware-7deb14504e7734a0.json",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fjito-bundle-tip%2FMAL-2026-20031.json",
+            "sha": "8e8cf527ae64eb5535d21ea9853739b8e86599da",
+            "status": "renamed"
+          },
+          {
+            "additions": 9,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fjito-bundle%2FMAL-2026-20029.json",
+            "changes": 18,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2Fjito-bundle%2FMAL-2026-20029.json?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+            "deletions": 9,
+            "filename": "osv/malicious/npm/jito-bundle/MAL-2026-20029.json",
+            "patch": "@@ -1,17 +1,18 @@\n {\n-  \"schema_version\": \"1.7.4\",\n-  \"published\": \"2026-11-17T02:20:10Z\",\n   \"modified\": \"2026-11-17T02:20:11Z\",\n+  \"published\": \"2026-11-17T02:20:10Z\",\n+  \"schema_version\": \"1.7.4\",\n+  \"id\": \"MAL-2026-20029\",\n   \"aliases\": [\n     \"GHSA-wh7w-5cfq-qpqx\"\n   ],\n-  \"summary\": \"Malware in jito-bundle\",\n-  \"details\": \"Any computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\",\n+  \"summary\": \"Malicious code in jito-bundle (npm)\",\n+  \"details\": \"\\n---\\n_-= Per source details. Do not edit below this line.=-_\\n\\n## Source: ghsa-malware (874243817ddce95543e2563aaff394215e63616932aeb5af6e859ab42c66ec63)\\nAny computer that has this package installed or running should be considered fully compromised. All secrets and keys stored on that computer should be rotated immediately from a different computer. The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it.\\n\",\n   \"affected\": [\n     {\n       \"package\": {\n-        \"name\": \"jito-bundle\",\n-        \"ecosystem\": \"npm\"\n+        \"ecosystem\": \"npm\",\n+        \"name\": \"jito-bundle\"\n       },\n       \"ranges\": [\n         {\n@@ -30,8 +31,7 @@\n             \"description\": \"The product contains code that appears to be malicious in nature.\",\n             \"name\": \"Embedded Malicious Code\"\n           }\n-        ],\n-        \"ghsa\": \"https://github.com/advisories/GHSA-wh7w-5cfq-qpqx\"\n+        ]\n       }\n     }\n   ],\n@@ -62,4 +62,4 @@\n       }\n     ]\n   }\n-}\n\\ No newline at end of file\n+}",
+            "previous_filename": "osv/malicious/npm/jito-bundle/MAL-0000-ghsa-malware-874243817ddce955.json",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv%2Fmalicious%2Fnpm%2Fjito-bundle%2FMAL-2026-20029.json",
+            "sha": "27eecce64868066e80e3cbb9aed77add6119d90e",
+            "status": "renamed"
+          }
+        ],
+        "html_url": "https://github.com/ossf/malicious-packages/commit/787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+        "node_id": "C_kwDOJHicKtoAKDc4N2JmNzU2ZWM2ZTYyNTdkMzg0OWNhOWU1ZGZkMWIyNTA5MTYzZTA",
+        "parents": [
+          {
+            "html_url": "https://github.com/ossf/malicious-packages/commit/8678834296801e24f35a3d82bcef7be32e37cf47",
+            "sha": "8678834296801e24f35a3d82bcef7be32e37cf47",
+            "url": "https://api.github.com/repos/ossf/malicious-packages/commits/8678834296801e24f35a3d82bcef7be32e37cf47"
+          }
+        ],
+        "sha": "787bf756ec6e6257d3849ca9e5dfd1b2509163e0",
+        "stats": {
+          "additions": 302,
+          "deletions": 384,
+          "total": 686
+        },
+        "url": "https://api.github.com/repos/ossf/malicious-packages/commits/787bf756ec6e6257d3849ca9e5dfd1b2509163e0"
+      },
+      "receipt": {
+        "body_digest": "6206a8134675136db63addd88d8cd147d908942266bbecb6861f5c9d92f35e81",
+        "bytes": 67150,
+        "checked_at": "2026-11-17T02:44:17.831892+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "51a33c90df4b0146c5389d23e9b3faeb48a66b0371cc15d429328d8d729e2f7f",
+        "status": 200,
+        "url": "https://api.github.com/repos/ossf/malicious-packages/commits/main"
+      }
+    },
+    {
+      "body": {},
+      "receipt": {
+        "body_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "bytes": 2,
+        "checked_at": "2026-11-17T02:44:19.040313+00:00",
+        "request_digest": "289fed28aab4e50508d7f723d8407e05330435cd5c1d10fcd727214f1d746192",
+        "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "status": 200,
+        "url": "https://api.osv.dev/v1/query"
+      }
+    },
+    {
+      "body": null,
+      "receipt": {
+        "body_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "bytes": 4,
+        "checked_at": "2026-11-17T02:44:20.718842+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "status": 404,
+        "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/malicious/pypi/packaging?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0"
+      }
+    },
+    {
+      "body": null,
+      "receipt": {
+        "body_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "bytes": 4,
+        "checked_at": "2026-11-17T02:44:22.469570+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "status": 404,
+        "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/withdrawn/pypi/packaging?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0"
+      }
+    },
+    {
+      "body": null,
+      "receipt": {
+        "body_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "bytes": 4,
+        "checked_at": "2026-11-17T02:44:24.298946+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "status": 404,
+        "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/unmergable/pypi/packaging?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0"
+      }
+    },
+    {
+      "body": {
+        "vulns": [
+          {
+            "affected": [
+              {
+                "database_specific": {
+                  "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/09/GHSA-9x64-5r7x-2q53/GHSA-9x64-5r7x-2q53.json"
+                },
+                "package": {
+                  "ecosystem": "npm",
+                  "name": "flatmap-stream",
+                  "purl": "pkg:npm/flatmap-stream"
+                },
+                "versions": [
+                  "0.1.1"
+                ]
+              }
+            ],
+            "database_specific": {
+              "cwe_ids": [
+                "CWE-506"
+              ],
+              "github_reviewed": true,
+              "github_reviewed_at": "2020-08-31T18:33:59Z",
+              "nvd_published_at": null,
+              "severity": "CRITICAL"
+            },
+            "details": "Version 0.1.1 of `flatmap-stream` is considered malicious.\n\nThis module runs an encrypted payload targeting a very specific application, `copay` and because they shared the same description it would have likely worked for `copay-dash`.\n\nThe injected code:\n\n- Read in AES encrypted data from a file disguised as a test fixture\n- Grabbed the npm package description of the module that imported it, using an automatically set environment variable\n- Used the package description as a key to decrypt a chunk of data pulled in from the disguised file\n\nThe decrypted data was part of a module, which was then compiled in memory and executed.\n\nThis module performed the following actions:\n\n- Decrypted another chunk of data from the disguised file\n- Concatenated a small, commented prefix from the first decrypted chunk to the end of the second decrypted chunk\n- Performed minor decoding tasks to transform the concatenated block of code from invalid JS to valid JS (we believe this was done to evade detection by dynamic analysis tools)\n- Wrote this processed block of JS out to a file stored in a dependency that would be packaged by the build scripts: \n\nThe chunk of code that was written out was the actual malicious code, intended to be run on devices owned by the end users of Copay.\n\nThis code would do the following:\n\n- Detect the current environment: Mobile/Cordova/Electron\n- Check the Bitcoin and Bitcoin Cash balances on the victim's copay account\n- If the current balance was greater than 100 Bitcoin, or 1000 Bitcoin Cash:\n  - Harvest the victim's account data in full\n  - Harvest the victim's copay private keys\n  - Send the victim's account data/private keys off to a collection\n\n\n## Recommendation\n\nIf you find this module in your environment it's best to remove it. The malicious version of event-stream and flatmap-stream have been removed from the npm Registry.",
+            "id": "GHSA-9x64-5r7x-2q53",
+            "modified": "2021-10-01T13:30:04Z",
+            "published": "2020-09-01T21:21:32Z",
+            "references": [
+              {
+                "type": "WEB",
+                "url": "https://github.com/dominictarr/event-stream/issues/116"
+              },
+              {
+                "type": "WEB",
+                "url": "https://www.npmjs.com/advisories/737"
+              }
+            ],
+            "schema_version": "1.9.0",
+            "severity": [
+              {
+                "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                "type": "CVSS_V3"
+              }
+            ],
+            "summary": "Malicious Package in flatmap-stream"
+          },
+          {
+            "affected": [
+              {
+                "database_specific": {
+                  "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2018/11/GHSA-mh6f-8j2x-4483/GHSA-mh6f-8j2x-4483.json"
+                },
+                "package": {
+                  "ecosystem": "npm",
+                  "name": "event-stream",
+                  "purl": "pkg:npm/event-stream"
+                },
+                "ranges": [
+                  {
+                    "events": [
+                      {
+                        "introduced": "3.3.6"
+                      },
+                      {
+                        "fixed": "4.0.0"
+                      }
+                    ],
+                    "type": "SEMVER"
+                  }
+                ],
+                "versions": [
+                  "3.3.6"
+                ]
+              },
+              {
+                "database_specific": {
+                  "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2018/11/GHSA-mh6f-8j2x-4483/GHSA-mh6f-8j2x-4483.json"
+                },
+                "package": {
+                  "ecosystem": "npm",
+                  "name": "flatmap-stream",
+                  "purl": "pkg:npm/flatmap-stream"
+                },
+                "ranges": [
+                  {
+                    "events": [
+                      {
+                        "introduced": "0"
+                      }
+                    ],
+                    "type": "SEMVER"
+                  }
+                ]
+              }
+            ],
+            "database_specific": {
+              "cwe_ids": [
+                "CWE-506"
+              ],
+              "github_reviewed": true,
+              "github_reviewed_at": "2020-06-16T21:46:17Z",
+              "nvd_published_at": null,
+              "severity": "CRITICAL"
+            },
+            "details": "The NPM package `flatmap-stream` is considered malicious.  A malicious actor added this package as a dependency to the NPM `event-stream` package in version `3.3.6`.  Users of `event-stream` are encouraged to downgrade to the last non-malicious version, `3.3.4`, or upgrade to the latest  4.x version. \n\nUsers of `flatmap-stream` are encouraged to remove the dependency entirely.\n",
+            "id": "GHSA-mh6f-8j2x-4483",
+            "modified": "2021-09-15T20:08:26Z",
+            "published": "2018-11-26T23:58:21Z",
+            "references": [
+              {
+                "type": "WEB",
+                "url": "https://github.com/dominictarr/event-stream/issues/116"
+              },
+              {
+                "type": "ADVISORY",
+                "url": "https://github.com/advisories/GHSA-mh6f-8j2x-4483"
+              },
+              {
+                "type": "PACKAGE",
+                "url": "https://github.com/dominictarr/event-stream"
+              }
+            ],
+            "schema_version": "1.9.0",
+            "severity": [
+              {
+                "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                "type": "CVSS_V3"
+              }
+            ],
+            "summary": "Critical severity vulnerability that affects event-stream and flatmap-stream"
+          },
+          {
+            "affected": [
+              {
+                "database_specific": {
+                  "source": "https://github.com/ossf/malicious-packages/blob/main/osv/malicious/npm/flatmap-stream/MAL-2025-20690.json"
+                },
+                "package": {
+                  "ecosystem": "npm",
+                  "name": "flatmap-stream",
+                  "purl": "pkg:npm/flatmap-stream"
+                },
+                "ranges": [
+                  {
+                    "events": [
+                      {
+                        "introduced": "0"
+                      }
+                    ],
+                    "type": "SEMVER"
+                  }
+                ]
+              }
+            ],
+            "credits": [
+              {
+                "contact": [
+                  "actran@amazon.com"
+                ],
+                "name": "Amazon Inspector",
+                "type": "FINDER"
+              }
+            ],
+            "database_specific": {
+              "malicious-packages-origins": null
+            },
+            "details": "The package flatmap-stream was found to contain malicious code.",
+            "id": "MAL-2025-20690",
+            "modified": "2025-08-14T18:52:04Z",
+            "published": "2025-08-14T18:52:04Z",
+            "schema_version": "1.7.3",
+            "summary": "Malicious code in flatmap-stream (npm)"
+          }
+        ]
+      },
+      "receipt": {
+        "body_digest": "094aafc113a822ca64287b18e776b16faf837d8a9e5df9f04b806ce39634e817",
+        "bytes": 5249,
+        "checked_at": "2026-11-17T02:44:25.515217+00:00",
+        "request_digest": "71fe472212933d3dc657ef8af680b3b4f88595e83efc0a827cdb97a7f01f8e9a",
+        "sha256": "da80dce234965655790a809e0b7e4d93f6c8aaa91e20a25fe6d819242f144588",
+        "status": 200,
+        "url": "https://api.osv.dev/v1/query"
+      }
+    },
+    {
+      "body": [
+        {
+          "_links": {
+            "git": "https://api.github.com/repos/ossf/malicious-packages/git/blobs/2fdd79a99598980c7c4cbaad70833538b602a95c",
+            "html": "https://github.com/ossf/malicious-packages/blob/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv/malicious/npm/flatmap-stream/MAL-2025-20690.json",
+            "self": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/malicious/npm/flatmap-stream/MAL-2025-20690.json?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0"
+          },
+          "download_url": "https://raw.githubusercontent.com/ossf/malicious-packages/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv/malicious/npm/flatmap-stream/MAL-2025-20690.json",
+          "git_url": "https://api.github.com/repos/ossf/malicious-packages/git/blobs/2fdd79a99598980c7c4cbaad70833538b602a95c",
+          "html_url": "https://github.com/ossf/malicious-packages/blob/787bf756ec6e6257d3849ca9e5dfd1b2509163e0/osv/malicious/npm/flatmap-stream/MAL-2025-20690.json",
+          "name": "MAL-2025-20690.json",
+          "path": "osv/malicious/npm/flatmap-stream/MAL-2025-20690.json",
+          "sha": "2fdd79a99598980c7c4cbaad70833538b602a95c",
+          "size": 774,
+          "type": "file",
+          "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/malicious/npm/flatmap-stream/MAL-2025-20690.json?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0"
+        }
+      ],
+      "receipt": {
+        "body_digest": "7b8194c4f9eb055bc476dfc3674d1a710f0220fcc78281fec0805a46dcb89a8d",
+        "bytes": 1219,
+        "checked_at": "2026-11-17T02:44:27.053627+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "6f1272b1ea1af4f3e79a875ca909665c30b80eef6ad906ebd3cdbe031927c35d",
+        "status": 200,
+        "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/malicious/npm/flatmap-stream?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0"
+      }
+    },
+    {
+      "body": {
+        "content": "ewogICJtb2RpZmllZCI6ICIyMDI1LTA4LTE0VDE4OjUyOjA0WiIsCiAgInB1\nYmxpc2hlZCI6ICIyMDI1LTA4LTE0VDE4OjUyOjA0WiIsCiAgInNjaGVtYV92\nZXJzaW9uIjogIjEuNS4wIiwKICAiaWQiOiAiTUFMLTIwMjUtMjA2OTAiLAog\nICJzdW1tYXJ5IjogIk1hbGljaW91cyBjb2RlIGluIGZsYXRtYXAtc3RyZWFt\nIChucG0pIiwKICAiZGV0YWlscyI6ICJUaGUgcGFja2FnZSBmbGF0bWFwLXN0\ncmVhbSB3YXMgZm91bmQgdG8gY29udGFpbiBtYWxpY2lvdXMgY29kZS4iLAog\nICJhZmZlY3RlZCI6IFsKICAgIHsKICAgICAgInBhY2thZ2UiOiB7CiAgICAg\nICAgImVjb3N5c3RlbSI6ICJucG0iLAogICAgICAgICJuYW1lIjogImZsYXRt\nYXAtc3RyZWFtIgogICAgICB9LAogICAgICAicmFuZ2VzIjogWwogICAgICAg\nIHsKICAgICAgICAgICJ0eXBlIjogIlNFTVZFUiIsCiAgICAgICAgICAiZXZl\nbnRzIjogWwogICAgICAgICAgICB7CiAgICAgICAgICAgICAgImludHJvZHVj\nZWQiOiAiMCIKICAgICAgICAgICAgfQogICAgICAgICAgXQogICAgICAgIH0K\nICAgICAgXQogICAgfQogIF0sCiAgImNyZWRpdHMiOiBbCiAgICB7CiAgICAg\nICJuYW1lIjogIkFtYXpvbiBJbnNwZWN0b3IiLAogICAgICAidHlwZSI6ICJG\nSU5ERVIiLAogICAgICAiY29udGFjdCI6IFsKICAgICAgICAiYWN0cmFuQGFt\nYXpvbi5jb20iCiAgICAgIF0KICAgIH0KICBdLAogICJkYXRhYmFzZV9zcGVj\naWZpYyI6IHsKICAgICJtYWxpY2lvdXMtcGFja2FnZXMtb3JpZ2lucyI6IG51\nbGwKICB9Cn0K\n",
+        "encoding": "base64",
+        "node_id": "B_kwDOJHicKtoAKDJmZGQ3OWE5OTU5ODk4MGM3YzRjYmFhZDcwODMzNTM4YjYwMmE5NWM",
+        "sha": "2fdd79a99598980c7c4cbaad70833538b602a95c",
+        "size": 774,
+        "url": "https://api.github.com/repos/ossf/malicious-packages/git/blobs/2fdd79a99598980c7c4cbaad70833538b602a95c"
+      },
+      "receipt": {
+        "body_digest": "ddea935e666402bd720813617004fb3e474efcde169e07fead1aab8e1441ffc3",
+        "bytes": 1356,
+        "checked_at": "2026-11-17T02:44:29.083425+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "d7603baa385932000decdfa90a67474055a21b6b2cfa6cf02a80ae5d22efc1f7",
+        "status": 200,
+        "url": "https://api.github.com/repos/ossf/malicious-packages/git/blobs/2fdd79a99598980c7c4cbaad70833538b602a95c"
+      }
+    },
+    {
+      "body": null,
+      "receipt": {
+        "body_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "bytes": 4,
+        "checked_at": "2026-11-17T02:44:30.770880+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "status": 404,
+        "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/withdrawn/npm/flatmap-stream?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0"
+      }
+    },
+    {
+      "body": null,
+      "receipt": {
+        "body_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "bytes": 4,
+        "checked_at": "2026-11-17T02:44:35.444357+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "status": 404,
+        "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/unmergable/npm/flatmap-stream?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0"
+      }
+    },
+    {
+      "body": {
+        "vulns": [
+          {
+            "affected": [
+              {
+                "database_specific": {
+                  "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/04/GHSA-vh95-rmgr-6w4m/GHSA-vh95-rmgr-6w4m.json"
+                },
+                "package": {
+                  "ecosystem": "npm",
+                  "name": "minimist",
+                  "purl": "pkg:npm/minimist"
+                },
+                "ranges": [
+                  {
+                    "events": [
+                      {
+                        "introduced": "0"
+                      },
+                      {
+                        "fixed": "0.2.1"
+                      }
+                    ],
+                    "type": "SEMVER"
+                  }
+                ]
+              },
+              {
+                "database_specific": {
+                  "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/04/GHSA-vh95-rmgr-6w4m/GHSA-vh95-rmgr-6w4m.json"
+                },
+                "package": {
+                  "ecosystem": "npm",
+                  "name": "minimist",
+                  "purl": "pkg:npm/minimist"
+                },
+                "ranges": [
+                  {
+                    "events": [
+                      {
+                        "introduced": "1.0.0"
+                      },
+                      {
+                        "fixed": "1.2.3"
+                      }
+                    ],
+                    "type": "SEMVER"
+                  }
+                ]
+              }
+            ],
+            "aliases": [
+              "CVE-2020-7598"
+            ],
+            "database_specific": {
+              "cwe_ids": [
+                "CWE-1321"
+              ],
+              "github_reviewed": true,
+              "github_reviewed_at": "2020-04-03T21:42:08Z",
+              "nvd_published_at": "2020-03-11T23:15:00Z",
+              "severity": "MODERATE"
+            },
+            "details": "Affected versions of `minimist` are vulnerable to prototype pollution. Arguments are not properly sanitized, allowing an attacker to modify the prototype of `Object`, causing the addition or modification of an existing property that will exist on all objects.  \nParsing the argument `--__proto__.y=Polluted` adds a `y` property with value `Polluted` to all objects. The argument `--__proto__=Polluted` raises and uncaught error and crashes the application.  \nThis is exploitable if attackers have control over the arguments being passed to `minimist`.\n\n\n## Recommendation\n\nUpgrade to versions 0.2.1, 1.2.3 or later.",
+            "id": "GHSA-vh95-rmgr-6w4m",
+            "modified": "2026-03-13T22:11:31.390433Z",
+            "published": "2020-04-03T21:48:32Z",
+            "references": [
+              {
+                "type": "ADVISORY",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2020-7598"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/commit/10bd4cdf49d9686d48214be9d579a9cdfda37c68"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/commit/38a4d1caead72ef99e824bb420a2528eec03d9ab"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/commit/4cf1354839cb972e38496d35e12f806eea92c11f#diff-a1e0ee62c91705696ddb71aa30ad4f95"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/commit/63e7ed05aa4b1889ec2f3b196426db4500cbda94"
+              },
+              {
+                "type": "PACKAGE",
+                "url": "https://github.com/substack/minimist"
+              },
+              {
+                "type": "WEB",
+                "url": "https://snyk.io/vuln/SNYK-JS-MINIMIST-559764"
+              },
+              {
+                "type": "WEB",
+                "url": "https://www.npmjs.com/advisories/1179"
+              },
+              {
+                "type": "WEB",
+                "url": "http://lists.opensuse.org/opensuse-security-announce/2020-06/msg00024.html"
+              }
+            ],
+            "schema_version": "1.9.0",
+            "severity": [
+              {
+                "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L",
+                "type": "CVSS_V3"
+              }
+            ],
+            "summary": "Prototype Pollution in minimist"
+          },
+          {
+            "affected": [
+              {
+                "database_specific": {
+                  "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/03/GHSA-xvch-5gv4-984h/GHSA-xvch-5gv4-984h.json"
+                },
+                "package": {
+                  "ecosystem": "npm",
+                  "name": "minimist",
+                  "purl": "pkg:npm/minimist"
+                },
+                "ranges": [
+                  {
+                    "events": [
+                      {
+                        "introduced": "1.0.0"
+                      },
+                      {
+                        "fixed": "1.2.6"
+                      }
+                    ],
+                    "type": "SEMVER"
+                  }
+                ]
+              },
+              {
+                "database_specific": {
+                  "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/03/GHSA-xvch-5gv4-984h/GHSA-xvch-5gv4-984h.json"
+                },
+                "package": {
+                  "ecosystem": "npm",
+                  "name": "minimist",
+                  "purl": "pkg:npm/minimist"
+                },
+                "ranges": [
+                  {
+                    "events": [
+                      {
+                        "introduced": "0"
+                      },
+                      {
+                        "fixed": "0.2.4"
+                      }
+                    ],
+                    "type": "SEMVER"
+                  }
+                ]
+              }
+            ],
+            "aliases": [
+              "CVE-2021-44906"
+            ],
+            "database_specific": {
+              "cwe_ids": [
+                "CWE-1321"
+              ],
+              "github_reviewed": true,
+              "github_reviewed_at": "2022-03-18T23:13:40Z",
+              "nvd_published_at": "2022-03-17T16:15:00Z",
+              "severity": "CRITICAL"
+            },
+            "details": "Minimist prior to 1.2.6 and 0.2.4 is vulnerable to Prototype Pollution via file `index.js`, function `setKey()` (lines 69-95).",
+            "id": "GHSA-xvch-5gv4-984h",
+            "modified": "2026-03-13T22:11:59.523514Z",
+            "published": "2022-03-18T00:01:09Z",
+            "references": [
+              {
+                "type": "ADVISORY",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44906"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/issues/11"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/substack/minimist/issues/164"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/pull/24"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/commit/34e20b8461118608703d6485326abbb8e35e1703"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/commit/bc8ecee43875261f4f17eb20b1243d3ed15e70eb"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/commit/c2b981977fa834b223b408cfb860f933c9811e4d"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/commit/ef9153fc52b6cea0744b2239921c5dcae4697f11"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/Marynk/JavaScript-vulnerability-detection/blob/main/minimist%20PoC.zip"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/commits/v0.2.4"
+              },
+              {
+                "type": "PACKAGE",
+                "url": "https://github.com/substack/minimist"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/substack/minimist/blob/master/index.js#L69"
+              },
+              {
+                "type": "WEB",
+                "url": "https://security.netapp.com/advisory/ntap-20240621-0006"
+              },
+              {
+                "type": "WEB",
+                "url": "https://snyk.io/vuln/SNYK-JS-MINIMIST-559764"
+              },
+              {
+                "type": "WEB",
+                "url": "https://stackoverflow.com/questions/8588563/adding-custom-properties-to-a-function/20278068#20278068"
+              }
+            ],
+            "schema_version": "1.9.0",
+            "severity": [
+              {
+                "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                "type": "CVSS_V3"
+              }
+            ],
+            "summary": "Prototype Pollution in minimist"
+          }
+        ]
+      },
+      "receipt": {
+        "body_digest": "42207ef73d599adc00a0bb9bb71a3ab044d5f82605bc21a4dcb5cc5d5b4eea13",
+        "bytes": 5243,
+        "checked_at": "2026-11-17T02:44:36.850562+00:00",
+        "request_digest": "11f1ffcfebda6e9e9af0a5c3bcf2c047df4def962156ccd5a04c45e84cd243b6",
+        "sha256": "e527ca2110febbc7ba5cb4992066be7a6d202b84790b37bb79d57381225196b0",
+        "status": 200,
+        "url": "https://api.osv.dev/v1/query"
+      }
+    },
+    {
+      "body": null,
+      "receipt": {
+        "body_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "bytes": 4,
+        "checked_at": "2026-11-17T02:44:38.450328+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "status": 404,
+        "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/malicious/npm/minimist?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0"
+      }
+    },
+    {
+      "body": null,
+      "receipt": {
+        "body_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "bytes": 4,
+        "checked_at": "2026-11-17T02:44:40.076852+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "status": 404,
+        "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/withdrawn/npm/minimist?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0"
+      }
+    },
+    {
+      "body": null,
+      "receipt": {
+        "body_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "bytes": 4,
+        "checked_at": "2026-11-17T02:44:41.686821+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "status": 404,
+        "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/unmergable/npm/minimist?ref=787bf756ec6e6257d3849ca9e5dfd1b2509163e0"
+      }
+    },
+    {
+      "body": {},
+      "receipt": {
+        "body_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "bytes": 2,
+        "checked_at": "2026-11-17T02:44:42.866840+00:00",
+        "request_digest": "9ebe965ed7ce4b7b4045c445807207326890bd7b58ff45fe1ee5be2edd7b8b62",
+        "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "status": 200,
+        "url": "https://api.osv.dev/v1/query"
+      }
+    }
+  ]
+}

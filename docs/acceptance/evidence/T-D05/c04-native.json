@@ -1,0 +1,630 @@
+{
+  "task_id": "T-D05",
+  "result": "PASS",
+  "scope": "D05 fixed D03 native Semgrep plus C04 real persistent task/mTLS/ACL; synthetic intelligence; no gate permit",
+  "source_commit": "f4ea0921a3b23bee82ef4378e9dff4ea37e2bc4d",
+  "checked_at_utc": "2026-11-17T02:54:23.992149+00:00",
+  "python": "3.12.16",
+  "cases": [
+    {
+      "case": "bounded-service-caddy",
+      "result": "PASS"
+    },
+    {
+      "case": "bounded-service-gitea",
+      "result": "PASS"
+    },
+    {
+      "case": "bounded-service-postgres",
+      "result": "PASS"
+    },
+    {
+      "case": "no-preexisting-project",
+      "result": "PASS"
+    },
+    {
+      "case": "three-owned-services",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-caddy",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-gitea",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-postgres",
+      "result": "PASS"
+    },
+    {
+      "case": "owned-internal-database-address",
+      "result": "PASS"
+    },
+    {
+      "case": "gitea-version",
+      "result": "PASS"
+    },
+    {
+      "case": "postgres-migrate",
+      "result": "PASS"
+    },
+    {
+      "case": "postgres-migrate-idempotent",
+      "result": "PASS"
+    },
+    {
+      "case": "independent-least-privilege-db",
+      "result": "PASS"
+    },
+    {
+      "case": "integration-cannot-connect-gitea-db",
+      "result": "PASS"
+    },
+    {
+      "case": "real-https-health",
+      "result": "PASS"
+    },
+    {
+      "case": "real-https-readiness",
+      "result": "PASS"
+    },
+    {
+      "case": "login-start-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "native-user-login-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "native-grant-form-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "native-oauth-consent-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "real-code-exchange-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "callback-replay-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "session-identity-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "login-start-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "native-user-login-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "native-grant-form-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "native-oauth-consent-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "real-code-exchange-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "callback-replay-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "session-identity-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "d05-reviewed-d03-manifest",
+      "result": "PASS"
+    },
+    {
+      "case": "d05-disposable-repo-identity",
+      "result": "PASS"
+    },
+    {
+      "case": "d05-fixed-new-ref-push",
+      "result": "PASS"
+    },
+    {
+      "case": "d05-native-gitea-tree",
+      "result": "PASS"
+    },
+    {
+      "case": "d05-readonly-submit-denied",
+      "result": "PASS"
+    },
+    {
+      "case": "d05-real-task-created",
+      "result": "PASS"
+    },
+    {
+      "case": "d05-task-other-user-hidden",
+      "result": "PASS"
+    },
+    {
+      "case": "d05-mtls-claim",
+      "result": "PASS"
+    },
+    {
+      "case": "d05-assigned-input-bytes",
+      "result": "PASS"
+    },
+    {
+      "case": "d05-actual-scan-execution",
+      "result": "PASS"
+    },
+    {
+      "case": "d05-actual-daemon-cleanup",
+      "result": "PASS"
+    },
+    {
+      "case": "d05-cross-job-result-denied",
+      "result": "PASS"
+    },
+    {
+      "case": "d05-old-fence-denied",
+      "result": "PASS"
+    },
+    {
+      "case": "d05-native-completion-persisted",
+      "result": "PASS"
+    },
+    {
+      "case": "d05-result-idempotent",
+      "result": "PASS"
+    },
+    {
+      "case": "d05-report-current-acl",
+      "result": "PASS"
+    },
+    {
+      "case": "d05-report-block-and-no-merge-permit",
+      "result": "PASS"
+    },
+    {
+      "case": "d05-report-other-user-hidden",
+      "result": "PASS"
+    },
+    {
+      "case": "d05-report-acl-revoked",
+      "result": "PASS"
+    },
+    {
+      "case": "oauth-read-scope-cannot-write",
+      "result": "PASS"
+    },
+    {
+      "case": "reader-access",
+      "result": "PASS"
+    },
+    {
+      "case": "reader-no-write",
+      "result": "PASS"
+    },
+    {
+      "case": "cross-user-private-hidden",
+      "result": "PASS"
+    },
+    {
+      "case": "anonymous-rejected",
+      "result": "PASS"
+    },
+    {
+      "case": "forged-identity",
+      "result": "PASS"
+    },
+    {
+      "case": "same-session-acl-revocation",
+      "result": "PASS"
+    },
+    {
+      "case": "csrf-missing-denied",
+      "result": "PASS"
+    },
+    {
+      "case": "csrf-cross-origin-denied",
+      "result": "PASS"
+    },
+    {
+      "case": "logout",
+      "result": "PASS"
+    },
+    {
+      "case": "logged-out-rejected",
+      "result": "PASS"
+    },
+    {
+      "case": "same-oauth-grant-revoked",
+      "result": "PASS"
+    },
+    {
+      "case": "login-start-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "native-user-login-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "native-grant-form-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "native-oauth-consent-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "real-code-exchange-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "callback-replay-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "session-identity-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "gitea-offline-fails-closed",
+      "result": "PASS"
+    },
+    {
+      "case": "gitea-offline-readiness",
+      "result": "PASS"
+    },
+    {
+      "case": "gitea-offline-logout",
+      "result": "PASS"
+    },
+    {
+      "case": "gitea-offline-logged-out",
+      "result": "PASS"
+    }
+  ],
+  "images": {
+    "gitea": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+    "postgres": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+    "caddy": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424"
+  },
+  "project": "luojia-c02-7118abe6a1a3",
+  "source_sha256": {
+    "services/integration/c03/c03/__init__.py": "44ed173e9baeabdd568adc00432e54782e2bc7b1656130ffc69164cbfc2d1a25",
+    "services/integration/c03/c03/app.py": "a319f5fa462dc2b1a9a4e19ecabdb49479aaba22e95ef9823b093db901bd2343",
+    "services/integration/c04/c04/__init__.py": "d8f7a9e0015992e3c1b94f15bdb037d09b937c7cde1507cac1cd8dd0057b516e",
+    "services/integration/c04/c04/adapters.py": "bdb8403f56f51b834539765528872830071f1f269543ee846b9da09e7bf36b85",
+    "services/integration/c04/c04/app.py": "493bca21bf642ce646ddd44537ec7dfab27cd6fac7c37a6b72198e91a315d1ca",
+    "services/integration/c04/c04/controller.py": "df5099e11ff686348124f4e56bf204cf421dc2b95193b6a678ccdf074d0b464e",
+    "services/integration/c04/c04/ledger.py": "fab4786f990046e1c3139a48f17b5f47285cd5893d55defac78efb9ea57e6a48",
+    "services/integration/c04/exercise.py": "db635ea35cdf3093d757d9cdb7051b8954ceb489269d7daf6cc35aeb3b8dd3f9",
+    "services/integration/c04/requirements.in": "9bc3b79efc6d53c38ffa930981e2c83388fc3cdb9194843e031f37cd6c3f4988",
+    "services/integration/c04/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+    "services/integration/c04/serve.py": "b89ec6cdba4bd75ebf6ac0307e718cea9461ce8551d0f2abfbbbeb4228b0b5f0",
+    "services/integration/c04/tests/certificates.py": "ba47b2a491a5048c1eb1b4faba00f4b7f900ef12f3efbf656eebe3ea01a8d1d4",
+    "services/integration/c04/tests/test_controller.py": "2345eb484d8e2bb37be5b47a567e87e06ff5c2c79a82dc86f869492499aee806",
+    "services/integration/c04/tests/test_ledger.py": "c1fd65bd7b5cbaa9a0325953abd74edfc7d48dd475b40f4d6037d0ae81e115a3",
+    "services/integration/c04/tests/test_tls.py": "f88e02f0f17e2c71d36679628e48d0416cde3315c373f67dffb89b6454fee328",
+    "services/integration/c04/verify_real.py": "32f8bc5c95dfd3483f3131002c72c84a59e83e5e66f58ff58395564345a78da2",
+    "services/integration/c04/verify_workers.py": "b2b87aabee31703e195b2a884c68b1cc6e6a6753b4e366413bb1309cec8ce993"
+  },
+  "profile_sha256": "044de71f4f9bedc58b0aaff59467f80a902c165db3099fa68ba75048c60c6d6c",
+  "gitea_config_sha256": "9da8bacf4f5e98307908cb9187ef761b4786b1d83fd7f6f87afee80e809f52d8",
+  "runtime": [
+    {
+      "image": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 268435456,
+      "pids": 64
+    },
+    {
+      "image": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 2147483648,
+      "pids": 256
+    },
+    {
+      "image": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 1073741824,
+      "pids": 128
+    }
+  ],
+  "gitea_shapes": {
+    "commit_keys": [
+      "author",
+      "commit",
+      "committer",
+      "created",
+      "files",
+      "html_url",
+      "parents",
+      "sha",
+      "stats",
+      "url"
+    ],
+    "tree_type": "NoneType",
+    "tree_keys": [],
+    "owner_keys": [
+      "active",
+      "avatar_url",
+      "created",
+      "description",
+      "email",
+      "followers_count",
+      "following_count",
+      "full_name",
+      "html_url",
+      "id",
+      "is_admin",
+      "language",
+      "last_login",
+      "location",
+      "login",
+      "login_name",
+      "prohibit_login",
+      "restricted",
+      "source_id",
+      "starred_repos_count",
+      "type",
+      "username",
+      "visibility",
+      "website"
+    ]
+  },
+  "c04": {
+    "kind": "real_C04_Gitea_PostgreSQL_TLS_and_B04_Semgrep_bridge_with_synthetic_intelligence",
+    "jobs": [
+      {
+        "case_id": "lj-py-sql-positive",
+        "environment_id": "38283e6d29d871a3acf56b1c99fa14df",
+        "execution": {
+          "status": "succeeded",
+          "exit_code": 0,
+          "oom_killed": false
+        },
+        "cleanup": {
+          "status": "clean",
+          "container_removed": true,
+          "residue": false
+        },
+        "policy_status": "block",
+        "report": {
+          "case_id": "lj-py-sql-positive",
+          "hook_marker_absent": true,
+          "intelligence_class": "SYNTHETIC_TEST_DOUBLE",
+          "isolation": {
+            "credential_env_absent": true,
+            "forbidden_paths_inaccessible": true,
+            "fresh_workspace": true,
+            "gid": 65532,
+            "input_readonly": true,
+            "marker_written": true,
+            "network_denied": [
+              "platform_database",
+              "platform_admin",
+              "instance_metadata",
+              "non_allowlisted_network"
+            ],
+            "root_readonly": true,
+            "uid": 65532
+          },
+          "packet_sha256": "339b925fc92e61ccc65ef189abf361162d5f95c32f45e5ca8822fbbc3ef8695e",
+          "profile_approved": false,
+          "report": {
+            "authorization": "NOT_A_PERMIT",
+            "binding_digest": "503ce71a355d6199527e9ed7388886b8bebca86a89c49c107962b1d46f8a0eb4",
+            "checks": {
+              "malicious_package": {
+                "coverage": "complete",
+                "error_code": "TEST_INTELLIGENCE",
+                "findings": [],
+                "findings_by_scope": {
+                  "base": [],
+                  "candidate": [],
+                  "head": []
+                },
+                "snapshot": {
+                  "digest": "fbcabec54696fb54a9891469bef1f3a6beead0229651cee9bf69b5af7a16e670",
+                  "expires_at": "2026-11-10T00:00:00+00:00",
+                  "kind": "malicious_package",
+                  "source_checked_at": "2026-11-08T00:00:00+00:00",
+                  "status": "test_double"
+                },
+                "status": "succeeded",
+                "test_double": true,
+                "verdict": "unknown"
+              },
+              "sast": {
+                "coverage": "complete",
+                "covered": [
+                  "244d706da9cb57fee01485314422752b7cb4198021e2cbd241be794420f15320"
+                ],
+                "error_code": "PROFILE_NOT_APPROVED",
+                "findings": [
+                  {
+                    "end_line": 1,
+                    "fingerprint": "f3b00ec6f948aeb8745a5bd823dcf3e997790f2f8b86add9beff69688c4ef2b2",
+                    "mapping": "d05-rule-severity-v1",
+                    "object_oid": "cbc2cdf1088d98597822390751aae58a612bf426",
+                    "path_digest": "244d706da9cb57fee01485314422752b7cb4198021e2cbd241be794420f15320",
+                    "rule_id": "LJ-PY-SQL",
+                    "severity": "high",
+                    "start_line": 1
+                  }
+                ],
+                "profile_digest": "b8d1f7cbe5a862a7e5ea0d425881c682aa519810e6c57b265b5d1f922f13e0f7",
+                "reason": "seven_bounded_patterns_only",
+                "status": "succeeded",
+                "test_double": false,
+                "verdict": "block"
+              },
+              "sca": {
+                "coverage": "complete",
+                "error_code": "TEST_INTELLIGENCE",
+                "findings": [],
+                "findings_by_scope": {
+                  "base": [],
+                  "candidate": [],
+                  "head": []
+                },
+                "snapshot": {
+                  "digest": "10c15d10c6050f70612f463fcce81989b6a4e9c21dc51852b20b56ba1dbe971f",
+                  "expires_at": "2026-11-10T00:00:00+00:00",
+                  "kind": "vulnerability",
+                  "source_checked_at": "2026-11-08T00:00:00+00:00",
+                  "status": "test_double"
+                },
+                "status": "succeeded",
+                "test_double": true,
+                "verdict": "unknown"
+              },
+              "secret": {
+                "coverage": "partial",
+                "error_code": "SEPARATE_D08_RESULT_REQUIRED",
+                "findings": [],
+                "status": "failed",
+                "verdict": "unknown"
+              }
+            },
+            "cleanup": "NOT_VERIFIED_BY_ADAPTER",
+            "coverage": "partial",
+            "created_at": "2026-11-17T02:54:51.864019+00:00",
+            "d05_coverage": "complete",
+            "d05_verdict": "block",
+            "dependency_review": {
+              "candidate": {
+                "added": [],
+                "removed": [],
+                "retained": []
+              },
+              "head": {
+                "added": [],
+                "removed": [],
+                "retained": []
+              }
+            },
+            "expires_at": "2026-11-18T02:54:51.864019+00:00",
+            "input_digest": "6dfb81fd8e3fb15377023c1b0bdf9417d9384faad5424f7d4dbacbe192fd87ab",
+            "intelligence_evaluated_at": "2026-11-08T00:00:00+00:00",
+            "inventory": {
+              "base": {
+                "edges": [],
+                "locations": [],
+                "manifests": [],
+                "nodes": []
+              },
+              "candidate": {
+                "edges": [],
+                "locations": [],
+                "manifests": [],
+                "nodes": []
+              },
+              "head": {
+                "edges": [],
+                "locations": [],
+                "manifests": [],
+                "nodes": []
+              }
+            },
+            "profile_approved": false,
+            "profile_digest": "b8d1f7cbe5a862a7e5ea0d425881c682aa519810e6c57b265b5d1f922f13e0f7",
+            "result_digest": "690aae3f5f80da1e67316b8855ce4a6b6654d3f74b025059eb16f71fc9bde01a",
+            "snapshots": {
+              "malicious_package": {
+                "digest": "fbcabec54696fb54a9891469bef1f3a6beead0229651cee9bf69b5af7a16e670",
+                "expires_at": "2026-11-10T00:00:00+00:00",
+                "kind": "malicious_package",
+                "source_checked_at": "2026-11-08T00:00:00+00:00",
+                "status": "test_double"
+              },
+              "vulnerability": {
+                "digest": "10c15d10c6050f70612f463fcce81989b6a4e9c21dc51852b20b56ba1dbe971f",
+                "expires_at": "2026-11-10T00:00:00+00:00",
+                "kind": "vulnerability",
+                "source_checked_at": "2026-11-08T00:00:00+00:00",
+                "status": "test_double"
+              }
+            },
+            "status": "succeeded",
+            "verdict": "block",
+            "version": "d05-report-v1"
+          },
+          "version": "d05-worker-envelope-v1"
+        },
+        "manifest_sha256": "8133f6a79ebe7841df3eb67d7d29550db3e0a358e00ff1beb9c9860021b9fdc2",
+        "isolation_config": {
+          "ReadonlyRootfs": true,
+          "Privileged": false,
+          "NetworkMode": "none",
+          "Memory": 268435456,
+          "MemorySwap": 268435456,
+          "NanoCpus": 500000000,
+          "PidsLimit": 64,
+          "CapDrop": [
+            "ALL"
+          ],
+          "SecurityOpt": [
+            "no-new-privileges:true",
+            "seccomp=builtin"
+          ],
+          "Tmpfs": {
+            "/job": "rw,noexec,nosuid,nodev,uid=65532,gid=65532,mode=0700,size=8388608",
+            "/tmp": "rw,noexec,nosuid,nodev,uid=65532,gid=65532,mode=0700,size=16777216"
+          },
+          "LogConfig": {
+            "Type": "json-file",
+            "Config": {
+              "max-file": "1",
+              "max-size": "256k"
+            }
+          },
+          "Ulimits": [
+            {
+              "Name": "core",
+              "Hard": 0,
+              "Soft": 0
+            },
+            {
+              "Name": "nofile",
+              "Hard": 256,
+              "Soft": 256
+            }
+          ]
+        }
+      }
+    ],
+    "result": "PASS",
+    "task_id": "task-dd6fa67bd93794dd0432d288de21aa85",
+    "report_id": "report-41039f81ab257f0f04e5c85339a66d3b",
+    "worker_id": "c04-worker",
+    "attempt": 1,
+    "fence": 1
+  },
+  "cleanup": "PASS",
+  "original_containers_preserved": true
+}
