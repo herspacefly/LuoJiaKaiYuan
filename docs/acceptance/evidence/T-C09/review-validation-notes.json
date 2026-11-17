@@ -12,5 +12,17 @@
     "receipt": "review-cleanup.json",
     "receipt_sha256": "6cd1f974843827bbfa5b399f14de9f6bb4289488ca0c1a932262de600062cf91",
     "receipt_transfer": "OSS TLS handshake timeout; retrieved via Workbench interactive stdout and verified exact file SHA256."
-  }
+  },
+  "provenance_recovery": {
+    "result": "PASS",
+    "step": "Export delivery tree onto an isolated default-branch-only clone lacking d128e70; run check_delivery.py; verify d128e70 remains absent from normal object store.",
+    "temporary_clone": "/tmp/luojia-c09-provenance-check"
+  },
+  "remote_task_files_removed": [
+    "/tmp/luojia-c09-review-d128e70",
+    "/tmp/luojia-c09-review.bundle",
+    "/tmp/luojia-c09-review-real.json",
+    "/tmp/luojia-c09-review-real.log",
+    "/tmp/luojia-c09-review-cleanup-receipt.json"
+  ]
 }
