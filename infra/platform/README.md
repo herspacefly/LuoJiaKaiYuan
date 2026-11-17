@@ -25,6 +25,7 @@ T-B08 另提供[固定无害接收保护演示](receive-protection.md)：全局�
 | `test_*.py` | 平台单元/协议替身测试，当前 135 项；不联系服务或启动容器 |
 | [b08.Caddyfile](b08.Caddyfile) / [b08_hooks.py](b08_hooks.py) / [b08_admission.py](b08_admission.py) | B08 固定演示入口、完整 hook 调用链核验及整批扫描准入 |
 | [verify_b08_receive.py](verify_b08_receive.py) / [receive-protection.md](receive-protection.md) | B08 独立临时实例的真实正反例、维护恢复与操作边界 |
+| [b06-policy.json](b06-policy.json) / [b06-restore.override.json](b06-restore.override.json) / [backup-recovery.md](backup-recovery.md) | B06 持久对象/排除项、受限恢复资源与一致备份/空白恢复手册 |
 | [check_proxy.py](check_proxy.py) / [tools.lock.json](tools.lock.json) | 锁定原生 Caddy、Cosign、Go 元数据与静态 Compose 工具；真实 Caddy/TLS 使用合成上游，均独立于 Docker Engine |
 
 脚本只依赖 Python 标准库，无需 `pip install`。真实部署要求 Python 3.12、Linux/amd64 Docker Engine 和 Compose 插件。候选补丁推荐仍为 Engine 29.9.3 / Compose 5.7.0；用户明确要求使用现有 29.9.2，本轮已验证 Engine 29.9.2 / API 1.56 / Compose 5.6.1 的受控维护部署。`pull/up` 接受稳定 Engine ≥29.9.2，并检查 Linux/amd64、API ≥1.44、CPU/内存/PID 限制、seccomp 和 Swarm 未启用；拒绝缺能力、未知/预发布版本和旧版本。版本适用性及授权边界见[复核](../../docs/acceptance/evidence/T-B02/docker-version-assessment.md)，不扩大为生产、用户构建或 CI 的安全认可；本任务没有升级 Desktop 或安装第二套 Engine。
@@ -136,6 +137,6 @@ Go 仅用于已部署 ELF 的构建元数据及公开模块下载，Cosign 用�
 
 命名卷由随机项目名前缀隔离：`postgres_data` 保存两个 DB，`gitea_data` 保存 Git/应用数据，`gitea_config` 保存配置目录，`caddy_data` 保存开发 CA 私钥/证书，`caddy_config` 保存代理状态。`app.ini` 为配置目录内单独只读挂载。卷和 `.local` 均按秘密/数据资产管理，不给 worker CA 私钥或平台密钥。
 
-本次没有 B06 一致备份/空白恢复或 B07 升级回退实现。后续先停止全部写者，按同一 checkpoint 保存 DB/Git/附件/配置/密钥与摘要，在独立空白目标恢复并验证 ACL、refs 和接收/合并策略。升级先审公告、SBOM/签名和新 digest，在恢复克隆演练；有 DB 迁移时回退须恢复整组匹配备份，不能只切旧镜像。当前没有可复用的已验备份，不声称 RPO/RTO 达标，见 [B01 设计](../../docs/architecture/system.md)。
+T-B06 已提供[一致备份与空白恢复工具/手册](backup-recovery.md)：同一停写 checkpoint 的 PG 逻辑转储、Git/配置/必要密钥分包、逐成员校验、新项目/新卷锁定恢复，以及 B04 Runner 暂停/精确残留回收。真实恢复结果、RPO/RTO 和独立评审以 T-B06 证据为准；工具存在或仅生成压缩包不等于 AC-RECOVERY 通过。B07 升级回退仍未实现；有 DB 迁移时回退须恢复整组匹配备份，不能只切旧镜像。
 
 配置、Engine、镜像、TLS 或 DB 失败保留非零状态；不删测试、关校验、换不明镜像站或开放写入口绕过。工具故障按 [开发指南](../../docs/onboarding/development.md)检查现有 Desktop/WSL 集成；共享工具升级/重启先协调其他工作负载，不 factory reset 或清卷。实际交接状态见 [T-B02 执行记录](../../docs/planning/ai-handoffs/T-B02/PROGRESS.md)。

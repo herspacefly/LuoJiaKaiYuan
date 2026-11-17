@@ -1,0 +1,39 @@
+{
+  "version": "tb06-review-local-v1",
+  "environment": "WSL Linux, Python 3.12; 2026-11-17",
+  "source_commit": "a3949014bd94b9f5e25aaf5d941d83b22c9f34a5",
+  "checks": [
+    {
+      "command": "python3 -m unittest scripts/test_tb06_recovery.py scripts/test_tb06_platform.py infra/runner/tests/test_lifecycle.py",
+      "result": "PASS",
+      "exit_code": 0,
+      "tests": 76,
+      "scope": "unit and protocol doubles; no Docker"
+    },
+    {
+      "command": "CLI prepare-target against relative path and symlink target in TemporaryDirectory",
+      "result": "PASS",
+      "exit_code": 0,
+      "expected_command_exit_code": 2,
+      "target_untouched": true,
+      "cases": 2
+    },
+    {
+      "command": "python3 -m py_compile scripts/verify_tb06_recovery.py scripts/tb06_recovery.py scripts/tb06_platform_backup.py scripts/tb06_platform_restore.py",
+      "result": "PASS",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check; git diff --cached --check",
+      "result": "PASS",
+      "exit_code": 0
+    },
+    {
+      "command": "handoff.schema.json validation; task document relative links; acceptance source binding (10 SHA-256 comparisons)",
+      "result": "PASS",
+      "exit_code": 0
+    }
+  ],
+  "historical_author_result": "history/author-local-tests.json",
+  "real_recovery_result": "separately recorded; not inferred from unit results"
+}

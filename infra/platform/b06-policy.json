@@ -1,0 +1,74 @@
+{
+  "version": "tb06-backup-policy-v1",
+  "scope": "single-server-restricted-demo",
+  "rpo_seconds": 86400,
+  "rto_seconds": 7200,
+  "maintenance_receipt_max_age_seconds": 1800,
+  "databases": [
+    "gitea",
+    "integration"
+  ],
+  "persistent_paths": {
+    "gitea": [
+      "/var/lib/gitea"
+    ],
+    "gitea_secret": [
+      "/etc/gitea"
+    ],
+    "caddy_secret": [
+      "/data",
+      "/config"
+    ]
+  },
+  "required_closed_or_paused_writers": [
+    "http",
+    "ssh",
+    "web",
+    "api",
+    "merge",
+    "import",
+    "mirror",
+    "queue",
+    "runner",
+    "scanner_callbacks",
+    "schedulers"
+  ],
+  "required_zero_residue": [
+    "running_jobs",
+    "owned_job_containers",
+    "job_workspaces",
+    "active_leases"
+  ],
+  "public_config_files": [
+    "compose.yaml",
+    "images.lock.json",
+    "gitea.app.ini",
+    "Caddyfile",
+    "postgres-init.sh",
+    "b08-policy.json",
+    "b08.Caddyfile",
+    "b08_hook.sh",
+    "b08_sentinel.sh",
+    "b08_admission.py",
+    "b08_hooks.py",
+    "verify_b08_receive.py",
+    "b06-restore.override.json"
+  ],
+  "excluded_runtime_paths": [
+    "gitea_data/data/sessions"
+  ],
+  "excluded_categories": [
+    "runner workspaces and caches",
+    "scanner workspaces and caches",
+    "job containers and container writable layers",
+    "one-time permits, active leases and sessions",
+    "Docker Engine state and image cache"
+  ],
+  "restore_defaults": {
+    "writers_enabled": false,
+    "queue_enabled": false,
+    "runner_enabled": false,
+    "scanner_callbacks_enabled": false,
+    "external_egress_enabled": false
+  }
+}

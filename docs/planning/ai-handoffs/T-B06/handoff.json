@@ -1,0 +1,192 @@
+{
+  "task_id": "T-B06",
+  "stage": "W4",
+  "branch": "codex/T-B06-qwqwq397-consistent-backup-recovery",
+  "base_commit": "14280e640c402c4bf284f7987239d682fe119d59",
+  "source_commit": "a3949014bd94b9f5e25aaf5d941d83b22c9f34a5",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/32",
+  "pr_mode": "review",
+  "status": "done",
+  "artifacts": [
+    {
+      "path": "scripts/tb06_recovery.py",
+      "purpose": "分离归档、逐对象校验、空白目标与锁定恢复",
+      "version": "tb06-bundle-v2"
+    },
+    {
+      "path": "scripts/tb06_platform_backup.py",
+      "purpose": "单机平台停写后一致采集和 PostgreSQL 逻辑转储",
+      "version": "tb06-compose-collector-v1"
+    },
+    {
+      "path": "scripts/tb06_platform_restore.py",
+      "purpose": "新项目、新端口和新卷的停止态恢复及失败清理",
+      "version": "tb06-applied-locked-v1"
+    },
+    {
+      "path": "scripts/tb06_fixture.py",
+      "purpose": "固定无害恢复样例及脱敏对象摘要",
+      "version": "tb06-fixture-inventory-v1"
+    },
+    {
+      "path": "infra/platform/b06-policy.json",
+      "purpose": "持久对象、排除对象、RPO/RTO 和锁定恢复策略",
+      "version": "tb06-backup-policy-v1"
+    },
+    {
+      "path": "infra/runner/lifecycle.py",
+      "purpose": "维护暂停、精确残留回收与显式恢复入口",
+      "version": "T-B04 controller with T-B06 pause action"
+    },
+    {
+      "path": "infra/platform/backup-recovery.md",
+      "purpose": "对象清单、停写、备份、恢复、验证与回退说明",
+      "version": "T-B06 restricted-demo draft"
+    },
+    {
+      "path": "scripts/test_tb06_recovery.py",
+      "purpose": "归档完整性、维护门禁和空白恢复逻辑测试",
+      "version": "local unit tests"
+    },
+    {
+      "path": "scripts/test_tb06_platform.py",
+      "purpose": "平台适配、失败清理和样例预检测试",
+      "version": "local protocol-double tests"
+    },
+    {
+      "path": "scripts/verify_tb06_recovery.py",
+      "purpose": "固定无害数据的真实备份/空白恢复/B08/重启/RPO-RTO 演练及精确清理",
+      "version": "tb06-real-recovery-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B06/acceptance.json",
+      "purpose": "受限范围验收、最终源码绑定与授权边界",
+      "version": "tb06-acceptance-v1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B02",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+      "record_path": "docs/planning/ai-handoffs/T-B02/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-A06",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "652227c6da3987c4b85c230867f48aaeba91b7ca",
+      "record_path": "docs/planning/ai-handoffs/T-A06/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B08",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "2cda69817766854bab9f104ab03b074feaebe8ce",
+      "record_path": "docs/planning/ai-handoffs/T-B08/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": true,
+    "acceptance_ready": true
+  },
+  "checks": [
+    {
+      "kind": "unit",
+      "command_or_step": "python3 -m unittest scripts/test_tb06_recovery.py scripts/test_tb06_platform.py infra/runner/tests/test_lifecycle.py (76 tests)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B06/local-tests.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "Python compilation; CLI relative/symlink target refusal; JSON/source binding; handoff Schema; git diff checks",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B06/local-tests.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Python 3.12/root verify_tb06_recovery.py on designated ECS; blank PostgreSQL platform restore, login/clone/SHA/tag/ACL/PR/Issue, old cookie/token rejection, B08/SC-09, restart; RPO 7.437s / RTO 129.805s; exact cleanup",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B06/real-results.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "Independent human re-review NOT_RUN; owner explicitly authorized AI self-review and merge for this B06 only, without fabricated domain approval",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-B06/review.md"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "Codex AI",
+      "role": "code review and fix self-review under current owner authorization; not a human signature",
+      "source_commit": "a3949014bd94b9f5e25aaf5d941d83b22c9f34a5",
+      "record": "docs/acceptance/evidence/T-B06/review.md",
+      "decision": "approved"
+    }
+  ],
+  "blockers": [],
+  "collaboration": [
+    {
+      "paths": [
+        "infra/runner/lifecycle.py",
+        "infra/runner/tests/test_lifecycle.py"
+      ],
+      "reason_and_interface_impact": "为 B06 一致备份提供 B04 控制器维护暂停入口；不改变固定作业准入协议",
+      "maintainer": "B 周子哲 / qwqwq397",
+      "implementer": "B task AI assisting qwqwq397",
+      "reviewer": "D 汪梦琪 / JJLR7 for isolation boundary",
+      "authorization_record": "用户 T-B06 指令明确授权队列暂停配套；docs/governance/team.md 记录 B 的 Runner 基础隔离职责"
+    },
+    {
+      "paths": [
+        "docs/acceptance/evidence/T-B06/"
+      ],
+      "reason_and_interface_impact": "B 提供可复跑脱敏证据，D 负责后续证据审计",
+      "maintainer": "D 汪梦琪 / JJLR7",
+      "implementer": "B task AI assisting qwqwq397",
+      "reviewer": "A 张宇翔 / herspacefly and a non-author reviewer",
+      "authorization_record": "用户 T-B06 指令明确授权本任务证据路径"
+    },
+    {
+      "paths": [
+        "docs/planning/ai-handoffs/T-B06/"
+      ],
+      "reason_and_interface_impact": "记录本任务状态、依赖、检查与验收阻塞，不改变其他任务范围",
+      "maintainer": "A 张宇翔 / herspacefly",
+      "implementer": "B task AI assisting qwqwq397",
+      "reviewer": "A 张宇翔 / herspacefly",
+      "authorization_record": "用户 T-B06 指令和 handoff-template.md 明确要求三份交接记录"
+    }
+  ],
+  "next": [
+    "B06 Done 仅限本轮三服务、固定无害数据的单服务器演练；真实结果和十项源码摘要见 acceptance.json；不扩大为生产或全平台安全验收。",
+    "B07 可消费备份恢复手册、bundle-v2、固定演练命令与脱敏证据；本次不启动 B07。",
+    "D07 后续独立审计可复核原始失败历史、真实结果与源码绑定；未冒签 A/B/C/D 人类批准。",
+    "包含 C04 持久状态的恢复继续 fail closed；接入可信 lease/session invalidation adapter 后另做真实验收。",
+    "日备份调度、独立秘密保管/异地副本和生产 RPO/RTO 不属于本次演练已交付状态。"
+  ]
+}

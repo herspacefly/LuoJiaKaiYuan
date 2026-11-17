@@ -296,6 +296,32 @@ class Controller:
         with self._lock():
             return self._recover_locked()
 
+    def pause_for_maintenance(self):
+        """Fail closed, reclaim precisely owned residue, and keep execution paused.
+
+        T-B06 calls this before the platform checkpoint.  ``startup_recover``
+        remains the only resume path and repeats runtime/preflight/residue checks
+        before removing the marker.
+        """
+        with self._lock():
+            self._pause("tb06_consistent_backup")
+            recovered = []
+            try:
+                self._runtime_identity()
+                for identifier in self._inventory():
+                    record = self._owned(self._inspect(identifier))
+                    recovered.append({**record, "cleanup": self._destroy(record)})
+                if self._inventory():
+                    raise Refused("task-owned container residue remains")
+                self._write("journal.json", {"phase": "maintenance_paused", "recovered": recovered})
+                self._audit("maintenance_paused", containers_recovered=len(recovered))
+                self._preflight()
+                return {"status": "paused", "reason": "tb06_consistent_backup",
+                        "containers_recovered": len(recovered), "residue": False}
+            except BaseException:
+                self._pause("tb06_maintenance_failed")
+                raise
+
     def destroy(self, record):
         """Idempotent removal for a precisely owned record, under the job lock."""
         with self._lock():
@@ -525,12 +551,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True, type=Path)
     parser.add_argument("--state", required=True, type=Path)
-    parser.add_argument("action", choices=["recover", "probe", "resource", "timeout"])
+    parser.add_argument("action", choices=["pause", "recover", "probe", "resource", "timeout"])
     parser.add_argument("--targets", type=Path)
     parser.add_argument("--descriptor", type=Path, help="explicit submitted admission descriptor")
     args = parser.parse_args()
     controller = Controller(args.config, args.state)
-    if args.action == "recover":
+    if args.action == "pause":
+        result = controller.pause_for_maintenance()
+    elif args.action == "recover":
         result = controller.startup_recover()
     else:
         targets = json.loads(args.targets.read_text()) if args.targets else []
@@ -541,7 +569,7 @@ def main():
                                       targets, mode=mode, profile=profile,
                                       descriptor=json.loads(args.descriptor.read_text()) if args.descriptor else None)
     print(json.dumps(result, sort_keys=True))
-    return 0 if isinstance(result, list) or result["policy_status"] == "pass" else 2
+    return 0 if args.action in {"pause", "recover"} or result["policy_status"] == "pass" else 2
 
 
 if __name__ == "__main__":

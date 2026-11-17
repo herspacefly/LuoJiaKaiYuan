@@ -205,6 +205,19 @@ class LifecycleTests(unittest.TestCase):
         self.assertTrue(self.c.destroy(record)["container_removed"])
         self.assertFalse(self.c.destroy(record)["container_removed"])
 
+    def test_maintenance_pause_reclaims_residue_and_requires_explicit_recovery(self):
+        self.orphan()
+        result = self.c.pause_for_maintenance()
+        self.assertEqual(result, {"status": "paused", "reason": "tb06_consistent_backup",
+                                  "containers_recovered": 1, "residue": False})
+        self.assertTrue((self.c.state / "paused.json").exists())
+        self.assertFalse(self.docker.containers)
+        with self.assertRaisesRegex(lifecycle.Refused, "execution paused"):
+            self.run_probe()
+        self.assertEqual(self.c.startup_recover(), [])
+        self.assertFalse((self.c.state / "paused.json").exists())
+        self.assertEqual(self.run_probe()["policy_status"], "pass")
+
     def test_timeout_stops_then_destroys_and_keeps_denied(self):
         self.docker.running = True
         outcome = self.run_probe(mode="sleep", profile="timeout_probe")
