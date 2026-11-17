@@ -3,12 +3,17 @@ from c04.ledger import require,sha
 from luojia_gitea.client import segment,repository_segment,GiteaError
 from .service import RANK
 
+REQUIRED_ENTRIES={'web','raw','archive','api','api_raw','api_archive','api_contents','git_http','ssh','c03_access','c04_reports'}
+
 
 class GiteaCustody:
     def __init__(self,manager,custodian,registry,inventory,probe):
         self.manager=manager;self.custodian=custodian;self.registry=registry
         self.inventory=inventory;self.probe=probe;self.restore_plan=None
         require(manager.base==custodian.base and inventory.get('instance_digest')==sha(manager.base.removesuffix('/api/v1')),'INSTANCE_MISMATCH',503)
+        enabled=inventory.get('enabled')
+        require(type(enabled) is list and all(type(entry) is str for entry in enabled)
+                and len(enabled)==len(set(enabled)) and REQUIRED_ENTRIES.issubset(enabled),'ENTRY_INVENTORY_INCOMPLETE',503)
 
     def call(self,method,path,payload=None,client=None,params=None):
         try:return (client or self.manager).request(method,path,payload=payload,params=params)[0]
@@ -43,7 +48,12 @@ class GiteaCustody:
     def snapshot(self,rid):
         repo=self.repo(rid);cfg=self.registry[str(rid)]
         require(repo['owner']['id']==cfg['owner_id'] and repo['name']==cfg['name'],'PLATFORM_CONFLICT',409)
-        require(repo.get('private') is True and repo['owner'].get('is_admin') is not True,'UNSUPPORTED_TARGET',409)
+        require(repo.get('private') is True and repo['owner'].get('is_admin') is False
+                and repo['owner'].get('type')=='User','UNSUPPORTED_TARGET',409)
+        custodian=self.call('GET','/users/'+segment(cfg['custodian_login']))
+        require(custodian.get('id')==cfg['custodian_id'] and custodian.get('type')=='User'
+                and custodian.get('is_admin') is False and custodian.get('active') is True
+                and custodian.get('prohibit_login') is False,'UNSUPPORTED_CUSTODIAN',409)
         require(not repo.get('has_wiki') and not repo.get('mirror') and not repo.get('has_packages'),'UNSUPPORTED_ENTRY',409)
         return {'repository_id':rid,'owner_id':repo['owner']['id'],'owner_login':repo['owner']['login'],'name':repo['name'],
                 'private':repo['private'],'collaborators':self.collabs(repo),'inventory_digest':sha(self.inventory)}
@@ -52,6 +62,7 @@ class GiteaCustody:
         path=self.path(repo);self.call('POST',path+'/transfer',{'new_owner':owner_login})
         current=self.repo(repo['id'])
         if current['owner']['login']!=owner_login:
+            require(owner_login==self.registry[str(repo['id'])]['custodian_login'],'TRANSFER_INCOMPLETE',503)
             self.call('POST',path+'/transfer/accept',client=self.custodian)
         current=self.repo(repo['id']);require(current['owner']['login']==owner_login,'TRANSFER_INCOMPLETE',503)
         return current

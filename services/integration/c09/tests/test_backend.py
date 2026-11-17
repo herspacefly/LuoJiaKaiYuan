@@ -2,7 +2,7 @@
 import copy,json,unittest
 from c03.app import BoundaryError
 from c04.ledger import sha
-from c09.backend import GiteaCustody
+from c09.backend import GiteaCustody,REQUIRED_ENTRIES
 from c09.management import ManagementClient
 from luojia_gitea.client import Response,GiteaError
 
@@ -28,11 +28,11 @@ class ClientTests(unittest.TestCase):
 
 class Fake:
     def __init__(self):
-        self.base='https://gitea.example/api/v1';self.owner={'id':1,'login':'owner','is_admin':False};self.members=[{'id':2,'login':'reader','permission':'read'},{'id':3,'login':'writer','permission':'write'}];self.users={1:'owner',2:'reader',3:'writer',9:'custodian'};self.transfers=0
+        self.base='https://gitea.example/api/v1';self.owner={'id':1,'login':'owner','is_admin':False,'type':'User'};self.members=[{'id':2,'login':'reader','permission':'read'},{'id':3,'login':'writer','permission':'write'}];self.users={1:'owner',2:'reader',3:'writer',9:'custodian'};self.transfers=0;self.user_overrides={}
     def request(self,method,path,*,payload=None,params=None):
         if method=='GET' and path=='/repositories/11':return {'id':11,'name':'fixed','private':True,'owner':dict(self.owner),'has_wiki':False,'mirror':False,'has_packages':False},{}
         if method=='GET' and path.startswith('/users/'):
-            name=path.split('/')[-1];return {'id':next(i for i,n in self.users.items() if n==name),'active':True,'prohibit_login':False},{}
+            name=path.split('/')[-1];return {'id':next(i for i,n in self.users.items() if n==name),'active':True,'prohibit_login':False,'type':'User','is_admin':False,**self.user_overrides.get(name,{})},{}
         if method=='GET' and path.endswith('/collaborators'):return copy.deepcopy(self.members[(params['page']-1)*getattr(self,'page_size',30):params['page']*getattr(self,'page_size',30)]),{}
         if method=='GET' and path.endswith('/permission'):return {'permission':next(r['permission'] for r in self.members if r['login']==path.split('/')[-2])},{}
         if method=='POST' and path.endswith('/transfer'):
@@ -44,8 +44,8 @@ class Fake:
 
 class AdapterTests(unittest.TestCase):
     def setUp(self):
-        self.fake=Fake();self.inventory={'instance_digest':sha('https://gitea.example'),'enabled':['web','ssh'],'closed':['wiki']};self.registry={'11':{'name':'fixed','owner_id':1,'custodian_id':9,'custodian_login':'custodian'}}
-        self.adapter=GiteaCustody(self.fake,self.fake,self.registry,self.inventory,lambda snapshot,mode,desired:{'entries':{'web':{'verified':True},'ssh':{'verified':True}}})
+        self.fake=Fake();self.inventory={'instance_digest':sha('https://gitea.example'),'enabled':sorted(REQUIRED_ENTRIES),'closed':['wiki']};self.registry={'11':{'name':'fixed','owner_id':1,'custodian_id':9,'custodian_login':'custodian'}}
+        self.adapter=GiteaCustody(self.fake,self.fake,self.registry,self.inventory,lambda snapshot,mode,desired:{'entries':{entry:{'verified':True} for entry in REQUIRED_ENTRIES}})
         self.snapshot=self.adapter.snapshot(11)
     def test_native_restriction_then_restore_intersection(self):
         self.adapter.restrict(self.snapshot);self.assertEqual(self.fake.owner['id'],9);self.assertEqual(self.fake.members,[])
@@ -72,5 +72,23 @@ class AdapterTests(unittest.TestCase):
 
     def test_failed_restore_requarantines_existing_old_members(self):
         self.adapter.quarantine(self.snapshot);self.assertEqual(self.fake.owner['id'],9);self.assertFalse(self.fake.members)
+
+    def test_organization_owner_is_rejected_before_transfer(self):
+        self.fake.owner['type']='Organization'
+        with self.assertRaises(BoundaryError) as caught:self.adapter.snapshot(11)
+        self.assertEqual(caught.exception.code,'UNSUPPORTED_TARGET');self.assertEqual(self.fake.transfers,0)
+
+    def test_custodian_identity_and_account_boundary(self):
+        for patch in [{'id':99},{'type':'Organization'},{'is_admin':True},{'active':False},{'prohibit_login':True}]:
+            self.fake.user_overrides['custodian']=patch
+            with self.assertRaises(BoundaryError) as caught:self.adapter.snapshot(11)
+            self.assertEqual(caught.exception.code,'UNSUPPORTED_CUSTODIAN')
+        self.assertEqual(self.fake.transfers,0)
+
+    def test_missing_native_inventory_cannot_claim_complete(self):
+        for entries in [[],['web'],sorted(REQUIRED_ENTRIES-{'ssh'})]:
+            with self.assertRaises(BoundaryError) as caught:
+                GiteaCustody(self.fake,self.fake,self.registry,self.inventory|{'enabled':entries},lambda *args:{'entries':{}})
+            self.assertEqual(caught.exception.code,'ENTRY_INVENTORY_INCOMPLETE')
 
 if __name__=='__main__':unittest.main()

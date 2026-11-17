@@ -10,12 +10,14 @@
 | GET `/moderation/cases/{id}` | 私有策略指派本案 A/D | 状态/版本/报告脱敏说明/证据摘要/决定；不返回举报者身份或管理凭据；访问入审计 |
 | POST `/moderation/cases/{id}/triage` | 本案 A/D；version、classification | 200，新状态/版本；分类不执行处置 |
 | POST `/moderation/cases/{id}/decisions` | A propose / D approve，涉事回避；version、phase、action、reason、evidence_digest、expires | 202，授权状态/版本；有效期最多 24h；不直接执行 |
-| GET `/abuse/appeals` | 原所有者有效会话 | 本人案件 id/state/version；不要求重新取得已经撤销的仓库读取权 |
+| GET `/abuse/appeals` | 原所有者有效会话 | 本人案件 id/state/version/reason/review_due_at；仅脱敏限制理由与复核时点，不含举报全文；不要求重新取得已经撤销的仓库读取权 |
 | POST `/moderation/cases/{id}/appeals` | 快照原所有者；version、reason；当前 restricted | 202，appeal_review，清除旧决定 |
 
 category 为 `research / vulnerability / suspected_abuse`；description 1–1000 字符；evidence_digest 为 64 位小写 SHA-256。只接摘要，不抓取 URL。classification 另允许人工 `confirmed_abuse`。action 为 `restrict / restore / close`；reason 1–500 字符；expires 为 Unix 秒。跨库、普通用户读案、未登记对象均 404；CSRF/涉事或角色冲突 403；版本/过期/策略变化/快照变化 409；预算 429；平台、数据库或控制面故障拒绝并返回 503。
 
 状态：submitted → triaged → restriction_authorized → restricting → restricted → appeal_review → restore_authorized → restoring → restored；无需限制可由 A/D 决定 closed_no_action。未完成所有入口验证时只停在工作状态，不能伪造成功。过期决定不执行，也不自动恢复仍受限的库。
+
+执行期间举报/快照/决定/申诉写操作返回 `409 CONTROLLER_BUSY`，稍后用相同请求键重试。平常新举报使尚未执行的批准失效并要求重新复核；语义去重仅限同一活动案件，结案后新键可重新立案。复核及执行重新校验原所有者、可写协作者、举报者、托管账号及已登记同人别名的回避；失败限制的批准人也不得再作申诉独立复核者。C04 浏览器/后台复用构造时注入的同一处置账本；已登记目标未迁移不能放行。现有接口调用方式兼容，申诉查询仅增加上述两个最小字段。
 
 网关必须同时拦截原生转移重定向和 `.git` 别名并移除 Location；只靠 Gitea ACL 会泄漏新位置。配置模板在服务目录，严格关闭规则先于目标代理。
 

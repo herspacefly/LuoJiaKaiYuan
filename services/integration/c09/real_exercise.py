@@ -130,15 +130,31 @@ def exercise(app,clients,native,api,tokens,repo,control,ids,folder,ssh_port,comp
     check('real-D-cannot-propose',vote('c09-D','propose','restrict').status_code==403)
     check('real-A-propose-restrict',vote('c09-A','propose','restrict').status_code==202)
     check('real-D-approve-restrict',vote('c09-D','approve','restrict').status_code==202)
+    native_restrict=adapter.restrict
+    def guarded_restrict(snapshot):
+        # The actual browser route must reject before native transfer removes
+        # push permission. Testing after transfer alone hides closure miswiring.
+        job={'repository_id':rid,'commit_sha':reviewed_head,'kind':'secret','tool_profile':'synthetic-no-execution'}
+        response=http('c09-writer','/scan/tasks','POST',job,{'Idempotency-Key':'c09-browser-gate-123456'})
+        check('real-browser-task-gated-before-native-transfer',response.status_code==404)
+        check('real-decision-frozen-during-execution',vote('c09-A','propose','restrict').status_code==409)
+        response=http('c09-writer','/abuse/reports','POST',payload,{'Idempotency-Key':'c09-during-execution-123456'})
+        check('real-new-evidence-frozen-during-execution',response.status_code==409)
+        native_restrict(snapshot)
+    adapter.restrict=guarded_restrict
     with app.app_context():
         case=app.extensions['c09'].execute(cid,adapter);check('real-state-restricted',case.state=='restricted')
     check('real-former-reader-keeps-only-ticket-state',http('c03-reader','/abuse/reports/'+report_id).status_code==200)
     appeal_case=next(c for c in http('c03-owner','/abuse/appeals').json()['cases'] if c['id']==cid)
+    check('real-owner-sees-sanitized-restriction-reason',appeal_case['reason']=='固定演示人工角色决定；不是独立验收签字。' and 'reports' not in appeal_case)
     check('real-owner-appeal',http('c03-owner',path+'/appeals','POST',{'version':appeal_case['version'],'reason':'固定演示恢复申诉'}).status_code==202)
     check('real-A-propose-restore',vote('c09-A','propose','restore').status_code==202)
     check('real-original-D-cannot-restore',vote('c09-D','approve','restore').status_code==403)
     check('real-independent-D2-approve-restore',vote('c09-D2','approve','restore').status_code==202)
     with app.app_context():
         case=app.extensions['c09'].execute(cid,adapter);check('real-state-restored',case.state=='restored');app.extensions['c09'].verify_audit(case)
+    response=http('c09-writer','/abuse/reports','POST',payload|{'description':'固定无害并发举报 B'}, {'Idempotency-Key':'c09-new-case-12345678'})
+    check('real-repeat-report-after-restoration-reopens',response.status_code==202)
+    with app.app_context():check('real-new-case-is-distinct',db.session.get(Report,response.json()['id']).case_id!=cid)
     return {'report_id':report_id,'case_id':cid,'native_observations':observations,'inventory':inventory,'fixture_policy_digest':sha(app.config['C09_POLICY']),'reviewed_head':reviewed_head,
             'human_roles':'synthetic one-time accounts; not independent acceptance review','c04_report':'synthetic ACL-only record; no scanner execution'}

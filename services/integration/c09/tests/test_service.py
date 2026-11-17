@@ -68,6 +68,70 @@ class Fixture(unittest.TestCase):
         case=self.ready();self.vote(case,3,'propose');self.vote(case,4,'approve');return case
 
 class ServiceTests(Fixture):
+    def test_browser_submission_uses_moderated_ledger(self):
+        from unittest.mock import patch
+        from c04.ledger import Ledger
+        case=self.authorized();self.svc.execute(case.id,self.adapter)
+        # Native ACL still permits this synthetic user. The local moderation
+        # state must independently block the actual browser route.
+        with patch.object(Ledger,'resolve',return_value={'synthetic':'bound'}) as parent:
+            response=self.http('/scan/tasks','POST',{'repository_id':11,'commit_sha':'a'*40,'kind':'secret','tool_profile':'synthetic'}, {'Idempotency-Key':'browser-key-12345678'})
+            self.assertEqual(response.status_code,404);parent.assert_not_called()
+
+    def test_registered_target_without_migration_cannot_admit_work(self):
+        db.session.delete(db.session.get(Target,11));db.session.commit()
+        self.rejected('MIGRATION_REQUIRED',self.app.extensions['c04'].resolve,11)
+
+    def test_same_content_after_closure_creates_new_case(self):
+        case=self.ready();old_id=case.id
+        self.vote(case,3,'propose','close');self.vote(case,4,'approve','close')
+        new=self.submit('new-case-key-12345678')
+        self.assertNotEqual(new.case_id,old_id)
+        self.assertEqual(db.session.get(Case,new.case_id).state,'submitted')
+        self.assertEqual(self.submit().case_id,old_id)  # Exact request retry is stable.
+
+    def test_new_evidence_invalidates_pending_approval(self):
+        case=self.authorized();before=case.version
+        self.submit('new-evidence-12345678',self.payload()|{'description':'Additional evidence'})
+        self.assertEqual(case.state,'triaged');self.assertGreater(case.version,before)
+        self.assertIsNone(case.proposal);self.assertIsNone(case.approval)
+        self.rejected('DECISION_EXPIRED',self.svc.execute,case.id,self.adapter)
+        self.assertEqual(self.adapter.mode,'normal')
+
+    def test_registered_alias_of_reporter_must_recuse(self):
+        self.policy['staff']['2']={'role':'D','person':'person-A','repositories':[11]}
+        case=self.ready();self.rejected('CONFLICT_OF_INTEREST',self.vote,case,3,'propose')
+
+    def test_write_collaborator_must_recuse(self):
+        self.adapter.snapshot=lambda rid:{'repository_id':rid,'owner_id':1,'private':True,'collaborators':[{'id':3,'permission':'write'}],'inventory_digest':'f'*64}
+        case=self.ready();self.rejected('CONFLICT_OF_INTEREST',self.vote,case,3,'propose')
+
+    def test_execution_freezes_decisions_and_new_evidence(self):
+        case=self.authorized()
+        with self.svc.execution_lock():
+            self.rejected('CONTROLLER_BUSY',self.vote,case,3,'propose')
+            self.rejected('CONTROLLER_BUSY',self.submit,'new-evidence-12345678')
+        self.assertEqual(case.state,'restriction_authorized')
+
+    def test_failed_restriction_preserves_original_appeal_recusals(self):
+        case=self.authorized();self.adapter.fail=True
+        self.rejected('EXECUTION_INCOMPLETE',self.svc.execute,case.id,self.adapter)
+        self.vote(case,3,'propose');self.vote(case,5,'approve');self.adapter.fail=False
+        self.svc.execute(case.id,self.adapter);self.svc.appeal(1,case.id,case.version,'appeal')
+        self.vote(case,3,'propose','restore')
+        self.rejected('CONFLICT_OF_INTEREST',self.vote,case,4,'approve','restore')
+
+    def test_reviewer_sees_proposal_and_owner_gets_sanitized_reason(self):
+        case=self.authorized();self.login(4)
+        page=self.http('/abuse/ui/cases/'+case.id)
+        self.assertIn(b'Fixed synthetic human-role decision',page.data)
+        self.assertIn(('b'*64).encode(),page.data)
+        self.svc.execute(case.id,self.adapter);self.login(1)
+        owner=self.http('/abuse/appeals').json['cases'][0]
+        self.assertEqual(owner['reason'],'Fixed synthetic human-role decision')
+        self.assertNotIn('reports',owner);self.assertNotIn('reporter',owner)
+        self.assertEqual(self.svc.owner_cases(2),[])
+
     def test_report_minimum_and_dedup(self):
         row=self.submit();self.assertEqual(self.submit().id,row.id);self.assertEqual(self.submit('different-key-123456').id,row.id)
         self.assertEqual(set(self.svc.report_view(2,row.id)),{'id','status','created_at'});self.assertEqual(db.session.query(Report).count(),1)

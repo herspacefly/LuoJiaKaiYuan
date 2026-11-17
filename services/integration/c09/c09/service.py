@@ -5,6 +5,8 @@ import stat
 import re
 import secrets
 import time
+from contextlib import contextmanager
+from functools import wraps
 from sqlalchemy import select,update,delete,func
 from c03.app import db,identity,require_repository,BoundaryError
 from c04.ledger import sha,require,Task,Worker
@@ -12,6 +14,14 @@ from .policy import validate
 
 CATEGORIES={'vulnerability','research','suspected_abuse'}
 RANK={'read':1,'write':2,'admin':3}
+
+
+def serialized(method):
+    @wraps(method)
+    def guarded(self,*args,**kwargs):
+        with self.execution_lock(exclusive=False):
+            return method(self,*args,**kwargs)
+    return guarded
 
 
 class Target(db.Model):
@@ -115,6 +125,7 @@ class Service:
             value={k:getattr(row,k) for k in ['case_id','actor','action','data','created','previous']}
             require(row.previous==previous and row.digest==sha(value),'AUDIT_UNAVAILABLE',503);previous=row.digest
 
+    @serialized
     def submit(self,actor,key,payload):
         require(type(payload) is dict and set(payload)=={'repository_id','category','description','evidence_digest'},'BAD_REQUEST',400)
         require(db.session.scalar(select(Target).where(Target.repository_id==0).with_for_update()) is not None,'MIGRATION_REQUIRED',503)
@@ -125,15 +136,20 @@ class Service:
         scoped=sha([actor,key]);body=sha(payload);old=db.session.get(RequestKey,scoped)
         if old:
             require(old.body==body,'IDEMPOTENCY_CONFLICT',409);return db.session.get(Report,old.report_id),True
-        semantic=sha([actor,payload]);old=db.session.scalar(select(Report).where(Report.semantic==semantic))
         require(db.session.scalar(select(func.count()).select_from(RequestKey))<10000,'RATE_LIMITED',429)
         require(db.session.scalar(select(func.count()).select_from(RequestKey).where(RequestKey.key.is_not(None),RequestKey.created>self.clock()-3600,RequestKey.report_id.in_(select(Report.id).where(Report.actor==actor))))<5,'RATE_LIMITED',429)
+        target=self.target(repo);case=self.case(target.case_id) if target.case_id else None
+        if case is None or case.state in ['restored','closed_no_action']:
+            case=Case(id='case-'+secrets.token_hex(16),repository_id=repo,state='submitted',version=0,created=self.clock())
+            db.session.add(case);target.case_id=case.id;db.session.flush()
+        semantic=sha([actor,payload,case.id]);old=db.session.scalar(select(Report).where(Report.semantic==semantic))
         if old is None:
             require(db.session.scalar(select(func.count()).select_from(Report))<10000,'RATE_LIMITED',429)
-            target=self.target(repo);case=self.case(target.case_id) if target.case_id else None
-            if case is None or case.state in ['restored','closed_no_action']:
-                case=Case(id='case-'+secrets.token_hex(16),repository_id=repo,state='submitted',version=0,created=self.clock())
-                db.session.add(case);target.case_id=case.id;db.session.flush()
+            # New evidence invalidates an unexecuted decision, including failed
+            # operations awaiting retry. Never reuse approval of an older case view.
+            if case.proposal is not None and case.state not in ['restricted','appeal_review']:
+                state={'restriction_authorized':'triaged','restore_authorized':'appeal_review'}.get(case.state,case.state)
+                self.change(case,case.version,state=state,proposal=None,approval=None)
             old=Report(id='report-'+secrets.token_hex(16),actor=actor,case_id=case.id,repository_id=repo,
                 category=payload['category'],description=payload['description'],evidence_digest=payload['evidence_digest'],semantic=semantic,created=self.clock())
             db.session.add(old);self.audit(case,actor,'report-submitted',{'report_id':old.id,'evidence_digest':old.evidence_digest})
@@ -167,6 +183,7 @@ class Service:
         self.change(case,version,state='triaged',classification=classification,proposal=None,approval=None)
         self.audit(case,actor,'triaged',{'classification':classification});db.session.commit();return case
 
+    @serialized
     def capture(self,cid,adapter):
         """Private operator only; never registered as a browser or worker route."""
         case=self.case(cid);require(case.state=='triaged','STATE_CONFLICT',409)
@@ -176,12 +193,20 @@ class Service:
         self.change(case,case.version,snapshot=snapshot,proposal=None,approval=None)
         self.audit(case,'controller','snapshot-captured',{'snapshot_digest':sha(snapshot)});db.session.commit()
 
+    def uninvolved(self,case,*actors):
+        involved={case.snapshot['owner_id'],self.policy['repositories'][str(case.repository_id)]['custodian_id']}
+        involved.update(row['id'] for row in case.snapshot['collaborators'] if row['permission'] in ['write','admin'])
+        involved.update(db.session.scalars(select(Report.actor).where(Report.case_id==case.id)).all())
+        people={self.policy['staff'][str(uid)]['person'] for uid in involved if str(uid) in self.policy['staff']}
+        for actor in actors:
+            require(actor not in involved and self.staff(actor,case.repository_id)['person'] not in people,'CONFLICT_OF_INTEREST',403)
+
+    @serialized
     def decide(self,actor,cid,payload):
         require(type(payload) is dict and set(payload)=={'version','phase','action','reason','evidence_digest','expires'},'BAD_REQUEST',400)
         case=self.case(cid);role=self.staff(actor,case.repository_id,['A','D'])
         require(case.snapshot is not None,'SNAPSHOT_REQUIRED',409)
-        involved={case.snapshot['owner_id']}|set(db.session.scalars(select(Report.actor).where(Report.case_id==cid)).all())
-        require(actor not in involved,'CONFLICT_OF_INTEREST',403)
+        self.uninvolved(case,actor)
         require(type(payload['reason']) is str and 1<=len(payload['reason'])<=500 and type(payload['evidence_digest']) is str and re.fullmatch('[0-9a-f]{64}',payload['evidence_digest']),'BAD_REQUEST',400)
         require(type(payload['expires']) is int and self.clock()<payload['expires']<=self.clock()+86400,'DECISION_EXPIRED',409)
         if payload['phase']=='propose':
@@ -197,39 +222,60 @@ class Service:
             require(payload['phase']=='approve' and role['role']=='D','FORBIDDEN',403)
             p=case.proposal;require(case.state in ['triaged','appeal_review','restricting','restricted','restoring'],'STATE_CONFLICT',409)
             require(p is not None and p['action']==payload['action'] and p['expires']>self.clock() and p['policy_digest']==sha(self.policy),'DECISION_EXPIRED',409)
+            self.uninvolved(case,p['actor'])
             require(role['person']!=p['person'] and actor!=p['actor'],'CONFLICT_OF_INTEREST',403)
             if p['action']=='restore':require(role['person'] not in p['original_approvers'],'CONFLICT_OF_INTEREST',403)
             approval={'actor':actor,'person':role['person'],'evidence_digest':payload['evidence_digest'],'reason':payload['reason'],'expires':min(payload['expires'],p['expires'])}
             action_state={'restrict':'restriction_authorized','restore':'restore_authorized','close':'closed_no_action'}[p['action']]
-            self.change(case,payload['version'],state=action_state,approval=approval,operation='operation-'+secrets.token_hex(16),closed=self.clock() if p['action']=='close' else None)
+            values={}
+            if p['action']=='restrict':
+                # Preserve every restriction decision, even if entry verification
+                # later fails. Reapproval must not erase appeal recusals.
+                values['receipts']={**(case.receipts or {}),'approvers':sorted(set((case.receipts or {}).get('approvers',[])+[p['person'],role['person']])),
+                                    'restriction_reason':p['reason'],'review_due_at':approval['expires']}
+            self.change(case,payload['version'],state=action_state,approval=approval,operation='operation-'+secrets.token_hex(16),closed=self.clock() if p['action']=='close' else None,**values)
         self.audit(case,actor,'decision-'+payload['phase'],{'action':payload['action'],'evidence_digest':payload['evidence_digest']});db.session.commit();return case
 
+    @serialized
     def appeal(self,actor,cid,version,reason):
         case=self.case(cid);require(case.snapshot is not None and actor==case.snapshot['owner_id'],'NOT_FOUND',404)
         require(case.state=='restricted' and type(reason) is str and 1<=len(reason)<=500,'STATE_CONFLICT',409)
         self.change(case,version,state='appeal_review',proposal=None,approval=None)
         self.audit(case,actor,'appeal-submitted',{'reason':reason});db.session.commit();return case
 
-    def execute(self,cid,adapter):
-        # Same-host controller lock spans external calls/commits. No HTTP executor.
+    def owner_cases(self,actor):
+        rows=db.session.scalars(select(Case).where(Case.snapshot['owner_id'].as_integer()==actor).order_by(Case.created.desc(),Case.id).limit(20)).all()
+        return [{'id':c.id,'state':c.state,'version':c.version,
+                 'reason':(c.receipts or {}).get('restriction_reason'),
+                 'review_due_at':(c.receipts or {}).get('review_due_at')} for c in rows]
+
+    @contextmanager
+    def execution_lock(self,exclusive=True):
+        # Decisions and evidence writers share this lock across external calls
+        # and commits, so an operation cannot execute under replaced approvals.
         path=self.app.config.get('C09_EXECUTION_LOCK')
         require(type(path) is str and os.path.isabs(path),'NOT_CONFIGURED',503)
         fd=os.open(path,os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW|os.O_NONBLOCK,0o600)
         try:
             st=os.fstat(fd)
             require(stat.S_ISREG(st.st_mode) and st.st_uid==os.getuid() and st.st_mode&0o077==0,'NOT_CONFIGURED',503)
-            try:fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            try:fcntl.flock(fd,(fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)|fcntl.LOCK_NB)
             except BlockingIOError:raise BoundaryError('CONTROLLER_BUSY',409) from None
-            return self._execute(cid,adapter)
+            yield
         except Exception:
             db.session.rollback();raise
         finally:os.close(fd)
+
+    def execute(self,cid,adapter):
+        with self.execution_lock():
+            return self._execute(cid,adapter)
 
     def _execute(self,cid,adapter):
         case=self.case(cid);self.verify_audit(case);p=case.proposal;a=case.approval
         require(p is not None and a is not None and a['expires']>self.clock() and p['policy_digest']==sha(self.policy) and p['snapshot_digest']==sha(case.snapshot),'DECISION_EXPIRED',409)
         # Recheck configured roles/persons after queueing; browser assertions are not authority.
         require(self.staff(p['actor'],case.repository_id,['A'])['person']==p['person'] and self.staff(a['actor'],case.repository_id,['D'])['person']==a['person'] and p['person']!=a['person'],'CONFLICT_OF_INTEREST',403)
+        self.uninvolved(case,p['actor'],a['actor'])
         state='restricting' if p['action']=='restrict' else 'restoring'
         terminal='restricted' if p['action']=='restrict' else 'restored'
         if case.state==terminal:return case
@@ -264,7 +310,7 @@ class Service:
             # Release any response-spanning session state and CAS the same operation.
             db.session.expire_all();case=self.case(cid)
             require(case.state==state and case.proposal==p and case.approval==a,'VERSION_CONFLICT',409)
-            receipt={'operation':case.operation,'proof':proof,'approvers':sorted(set((case.receipts or {}).get('approvers',[])+[p['person'],a['person']])) if p['action']=='restrict' else case.receipts['approvers']}
+            receipt={**(case.receipts or {}),'operation':case.operation,'proof':proof}
             self.change(case,case.version,state=terminal,receipts=receipt,closed=self.clock() if terminal=='restored' else None)
             self.audit(case,'controller',terminal,{'proof_digest':sha(proof)});db.session.commit();return case
         except Exception as exc:

@@ -19,10 +19,9 @@ def create_app(config=None):
         config['C09_POLICY']=private_json(path)
     config.setdefault('C09_EXECUTION_LOCK',os.environ.get('C09_EXECUTION_LOCK'))
     validate(config['C09_POLICY'])
-    app=create_c04(config)
+    app=create_c04(config,ledger_class=ModeratedLedger)
     app.jinja_loader=ChoiceLoader([FileSystemLoader(str(Path(__file__).parent/'templates')),app.jinja_loader])
     svc=app.extensions['c09']=Service(app)
-    app.extensions['c04']=ModeratedLedger(app,app.extensions['c04'].clock)
 
     def form_token():
         if request.method=='POST' and request.path.startswith(PREFIX+'/abuse/ui/') and request.mimetype=='application/x-www-form-urlencoded':
@@ -62,9 +61,7 @@ def create_app(config=None):
 
     @app.get(PREFIX+'/abuse/appeals')
     def appeals():
-        actor,_=identity()
-        rows=db.session.scalars(select(Case).where(Case.snapshot['owner_id'].as_integer()==actor).order_by(Case.created.desc()).limit(20)).all()
-        return jsonify(cases=[{'id':c.id,'state':c.state,'version':c.version} for c in rows])
+        return jsonify(cases=svc.owner_cases(identity()[0]))
 
     @app.post(PREFIX+'/moderation/cases/<cid>/appeals')
     def appeal(cid):
@@ -101,9 +98,7 @@ def create_app(config=None):
 
     @app.get(PREFIX+'/abuse/ui/appeals')
     def ui_appeals():
-        actor,_=identity()
-        rows=db.session.scalars(select(Case).where(Case.snapshot['owner_id'].as_integer()==actor).order_by(Case.created.desc()).limit(20)).all()
-        return render_template('appeals.html',cases=rows,csrf=session['csrf'],prefix=PREFIX)
+        return render_template('appeals.html',cases=svc.owner_cases(identity()[0]),csrf=session['csrf'],prefix=PREFIX)
 
     @app.post(PREFIX+'/abuse/ui/appeals/<cid>')
     def ui_appeal(cid):

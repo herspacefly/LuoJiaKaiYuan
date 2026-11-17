@@ -12,6 +12,8 @@ from .service import Target,Case
 class ModeratedLedger(Ledger):
     def resolve(self,repo,grant_id=None,requested=None):
         target=db.session.scalar(select(Target).where(Target.repository_id==repo).with_for_update().execution_options(populate_existing=True))
+        if str(repo) in self.app.extensions['c09'].policy['repositories']:
+            require(target is not None,'MIGRATION_REQUIRED',503)
         if target is not None and target.case_id:
             case=db.session.get(Case,target.case_id,populate_existing=True)
             require(case is not None and case.state not in ['restricting','restricted','appeal_review','restore_authorized','restoring'],'NOT_FOUND',404)

@@ -1,2 +1,4 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>本人申诉</title><h1>本人仓库的处置状态</h1>
-{% for case in cases %}<article><p>{{ case.id }} · {{ case.state }}</p>{% if case.state == 'restricted' %}<form method="post" action="{{ prefix }}/abuse/ui/appeals/{{ case.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="version" value="{{ case.version }}"><label>申诉理由<textarea name="reason" required maxlength="500"></textarea></label><button>提交申诉</button></form>{% endif %}</article>{% endfor %}</html>
+{% for case in cases %}<article><p>{{ case.id }} · {{ case.state }}</p>
+{% if case.reason %}<p>限制理由：{{ case.reason }}</p><p>复核时点（Unix 秒）：{{ case.review_due_at }}；到期不自动恢复，请联系处置人员。</p>{% endif %}
+{% if case.state == 'restricted' %}<form method="post" action="{{ prefix }}/abuse/ui/appeals/{{ case.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="version" value="{{ case.version }}"><label>申诉理由<textarea name="reason" required maxlength="500"></textarea></label><button>提交申诉</button></form>{% endif %}</article>{% endfor %}</html>
