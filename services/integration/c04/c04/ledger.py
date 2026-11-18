@@ -36,7 +36,11 @@ def strict_json(raw):
             result[key]=value
         return result
     try:
-        return json.loads(raw,object_pairs_hook=pairs,parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
+        value=json.loads(raw,object_pairs_hook=pairs,parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
+        # JSON decoding alone accepts 1e999 and escaped lone surrogates.
+        # Bound intake must also survive canonical hashing and UTF-8 storage.
+        canonical(value).encode('utf-8')
+        return value
     except (ValueError,UnicodeError,RecursionError):
         raise BoundaryError('BAD_REQUEST',400) from None
 
