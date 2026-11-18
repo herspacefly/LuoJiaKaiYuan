@@ -60,11 +60,17 @@ class GiteaMergeComponent:
     def commit(self, binding, final_check):
         self.verify_storage()
         verify_open(self.reader, binding, self.policy)
-        proof = self.writer.commit(binding, final_check)
+
+        def check_locked_write():
+            self.verify_storage()
+            final_check()
+
+        proof = self.writer.commit(binding, check_locked_write)
         require(proof.get('new_oid') == binding['candidate_oid']
                 and proof.get('old_oid') == binding['base_sha']
                 and proof.get('signature_verified') is True, 'ATOMIC_PROOF_INVALID', 503)
         self.verify_storage()
         self.record_merge(binding)
         readback = verify_merged(self.reader, binding, self.policy)
+        self.verify_storage()
         return {**proof, 'scope': self.scope, 'gitea_readback': readback}
