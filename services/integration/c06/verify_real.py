@@ -15,8 +15,21 @@ def main():
     source=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip();report={'task_id':'T-C06','mode':args.mode,'source_commit':source,'result':'FAIL'}
     try:
         if args.mode=='api':
-            from luojia_gitea.verify_real import verify
-            result=verify(source)
+            from luojia_gitea import verify_real as fixture
+            original_profile=fixture.make_profile
+            def root_owned_fixture(folder,project,port):
+                profile=original_profile(folder,project,port)
+                # Same explicit UID1000 bind-file handling as C04/C09. Only
+                # this fixture's newly generated files change owner, not B data.
+                assert folder.parent==fixture.LOCAL and not folder.is_symlink()
+                for path in [folder/'app.ini',*(folder/'secrets').iterdir()]:
+                    assert path.is_file() and not path.is_symlink() and path.stat().st_uid==0
+                    os.chown(path,1000,1000)
+                return profile
+            fixture.make_profile=root_owned_fixture
+            try:result=fixture.verify(source)
+            finally:fixture.make_profile=original_profile
+            report['fixture_adaptation']='Root-created disposable app.ini/secrets owned by actual B02 UID1000, mode unchanged; no long-term files modified'
         elif args.mode=='auth':
             module=load('c06_native_oauth',ROOT/'services/integration/c08/verify_oauth.py');result=module.verify()
         else:
