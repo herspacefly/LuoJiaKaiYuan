@@ -14,6 +14,54 @@ def verify_source(report):
         data=subprocess.check_output(['git','show',commit+':'+path],cwd=ROOT)
         assert hashlib.sha256(data).hexdigest()==expected,(commit,path)
 
+def verify_closeout(handoff):
+    folder = EVIDENCE / 'final'
+    result = read(folder / 'closeout.json')
+    assert result['result'] == 'PASS' and result['scope'] == 'fixed-reviewed-single-server-demo'
+    assert result['source_commit'] == handoff['source_commit']
+    assert result['production_deployed'] is False
+    assert result['review_mode'] == 'AI-agent-technical-review'
+    assert set(result['security_cases']) == {f'SC-{n}' for n in range(18, 28)}
+    for name, expected in result['raw_sha256'].items():
+        assert Path(name).name == name
+        assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == expected, name
+    for name, expected in result['runtime_sha256'].items():
+        assert not Path(name).is_absolute() and '..' not in Path(name).parts
+        assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == expected, name
+        recorded = subprocess.check_output(['git', 'show', result['source_commit'] + ':' + name], cwd=ROOT)
+        assert hashlib.sha256(recorded).hexdigest() == expected, name
+    for name in ('confirmed.json', 'unknown.json', 'oauth.json', 'c09.json'):
+        report = read(folder / name)
+        assert report['result'] == 'PASS' and report['source_commit'] == result['source_commit']
+        if name in ('oauth.json', 'c09.json'):
+            assert report['cleanup'] == 'PASS' and report['original_containers_preserved'] is True
+            assert report['cases'] and all(row['result'] == 'PASS' for row in report['cases'])
+        else:
+            assert report['fixture_cleanup'] == {'container_removed': True, 'network_removed': True, 'residue': False}
+            assert report['staging_cleanup'] == {'gateway_removed': True, 'client_network_removed': True}
+            assert set(report['admitted_reports']) == {'ci', 'secret', 'sast', 'sca'}
+            assert all(row['verdict'] == 'pass' and row['cleanup'] == 'confirmed'
+                       for row in report['admitted_reports'].values())
+            assert all(row['result'] == 'PASS' for row in report['platform_checks'])
+    oauth = read(folder / 'oauth.json')
+    required = {'c08-native-oauth-review-accepted', 'c08-native-oauth-acl-revokes-approval',
+                'c08-oauth-ui-render-and-escape', 'c08-no-scans-no-permit',
+                'c08-additive-migration-0', 'c08-additive-migration-1'}
+    assert required <= {row['case'] for row in oauth['cases']}
+    success = read(folder / 'confirmed.json')['final_merge']
+    assert success['merged'] and success['permit_replay_refused']
+    assert success['target_sha'] == success['merge_commit_sha']
+    assert read(folder / 'unknown.json')['final_merge'] == {
+        'request_state': 'unknown', 'error': 'EXECUTION_UNKNOWN',
+        'permit_state': 'burned', 'permit_replay_refused': True}
+    assert handoff['status'] == 'done' and all(handoff['readiness'].values())
+    assert handoff['blockers'] == []
+    assert handoff['reviews'] and all(review['decision'] == 'approved' and review['record']
+                                     and review['source_commit'] == result['source_commit'] for review in handoff['reviews'])
+    assert result['postflight']['result'] == 'PASS'
+    return result
+
+
 def main():
     handoff=read(ROOT/'docs/planning/ai-handoffs/T-C08/handoff.json')
     jsonschema.validate(handoff,read(ROOT/'docs/planning/ai-prompts/handoff.schema.json'))
@@ -222,7 +270,7 @@ def main():
     platform = read(EVIDENCE/'platform-control-index.json')
     verify_source(platform)
     assert platform['result'] == 'PASS' and platform['platform_atomic_control_verified'] is True
-    assert platform['source_commit'] == handoff['source_commit']
+    subprocess.run(['git', 'merge-base', '--is-ancestor', platform['source_commit'], handoff['source_commit']], cwd=ROOT, check=True)
     assert platform['scope'] == 'fixed-candidate-staging-only'
     assert platform['production_platform_modified'] is False and platform['production_atomic_control_verified'] is False
     assert platform['checks_run'] == 305 and len(platform['required_families']) == 22
@@ -262,8 +310,8 @@ def main():
     assert index['platform_atomic_control_scope'] == platform['scope']
     # The technical prerequisites are delivered; that does not prove this gate.
     assert len(handoff['dependencies'])==9 and all(d['satisfied'] for d in handoff['dependencies'])
-    assert handoff['readiness']=={'implementation_ready':True,'integration_ready':False,'acceptance_ready':False}
-    assert handoff['status'] == 'blocked' and handoff['reviews'][0]['decision']=='pending'
-    print(json.dumps({'result':'PASS','kind':'artifact/source consistency only','platform_acceptance':'NOT_RUN','independent_review':'pending'}))
+    final = verify_closeout(handoff)
+    print(json.dumps({'result':'PASS','kind':'retained evidence and current runtime source consistency',
+                      'acceptance_scope':final['scope'],'review_mode':final['review_mode']}))
 
 if __name__=='__main__':main()

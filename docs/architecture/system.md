@@ -1,6 +1,6 @@
 # 系统架构与边界
 
-状态：**B02/B04/B05/D08 以及 C03/C04、D04/D05、C09、B06 已有各自受限范围的实现与实测；C08 默认分支仅交付组件，完整产品、生产写入和完整安全门禁尚未验收**，见 [ADR-0003](../decisions/0003-b02-controlled-baseline.md)。Gitea 作为当前任务要求分析的底座；PostgreSQL、Docker Compose、FastAPI、反向代理及模型/扫描器实现见 [ADR-0001](../decisions/0001-platform-baseline.md)。下文 T-B01 保留历史设计输入，当前部署和验收边界以各任务交接为准；B04当前事实见[交接](../planning/ai-handoffs/T-B04/handoff.json)，D08见[扫描运行手册](../../infra/scanner/README.md)与[验收范围](../acceptance/evidence/T-D08/README.md)。
+状态：**B02/B04/B05/D08 以及 C03/C04、D04/D05、C09、B06 已有各自受限范围的实现与实测；C08 已完成固定候选单服务器 staging 门禁及真实 OAuth 组合验证，完整产品、生产写入和完整安全门禁尚未验收**，见 [ADR-0003](../decisions/0003-b02-controlled-baseline.md)。Gitea 作为当前任务要求分析的底座；PostgreSQL、Docker Compose、FastAPI、反向代理及模型/扫描器实现见 [ADR-0001](../decisions/0001-platform-baseline.md)。下文 T-B01 保留历史设计输入，当前部署和验收边界以各任务交接为准；B04当前事实见[交接](../planning/ai-handoffs/T-B04/handoff.json)，D08见[扫描运行手册](../../infra/scanner/README.md)与[验收范围](../acceptance/evidence/T-D08/README.md)。
 
 安全要求按 [ADR-0002](../decisions/0002-code-security-baseline.md) 升级：接收前策略、三类基础扫描、可信合并门禁与最小处置属于 P0。详见 [24 项与分层安全图](../security/code-security-plan.md)。Gitea 正式扩展点能否覆盖全部写入口/最终 ref 及可信合并，须先实验；以下箭头不是可行性已验证的证据。
 

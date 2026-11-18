@@ -2,7 +2,7 @@
 
 本次核对唯一协作仓库 `herspacefly/LuoJiaKaiYuan`、本地工作副本与项目服务器。审计基线为默认分支 `ZhiXieYunShu(Zhang)` 的 `948d37cec498f4ddfd19359830cc2bf1b4e1843a`。文档同步另包含两份交接与公共 Schema 的兼容修复，因此整体走独立任务分支与 PR，不直推默认分支；不改变安全策略、验收标准或任务批准。
 
-当前共有 37 项任务，backlog 与 27 份交接一致：26 项在各自明确范围内 Done，C08 的交接为 blocked。盘点时 GitHub 36 个 PR 中，32 个 merged、2 个 closed 未合并（#10、#16）、2 个仍为 open Draft（#35、#36）；该快照不包含承载本次修改的新 PR。关闭、合并、部署与最终验收分别核对，不能相互替代。
+初次盘点时共有 37 项任务、27 份交接，26 项 Done，C08 blocked；该状态已由后续复验更新。当前 C08 已完成本轮结项，PR35/PR37 的正式 B08、93 项 OAuth、305 项 staging 与 136 项串行 C09 通过，详见[当前结项](../../acceptance/evidence/T-C08/final/review.md)。盘点时 GitHub 36 个 PR 中，32 个 merged、2 个 closed 未合并（#10、#16）、2 个仍为 open Draft（#35、#36）；该快照不包含承载本次修改的新 PR。关闭、合并、部署与最终验收分别核对，不能相互替代。
 
 | 事实面 | 本次状态与处理 |
 | --- | --- |
@@ -25,7 +25,7 @@
 | 高：B08 / PR #28（R2，本次已修复） | 审计时[同步器](../../../infra/platform/b08_hooks.py)的 `_git_config` 没有跨 UID 的 Git 信任处理，也没有恢复配置文件所有者。C08 后续 staging 的实际复现表明：root 同步把 UID1000、0600 的 `config` 变为 root、0600，Gitea PR 回读从对象变成 null，恢复所有者后回读正常。这是 root 控制面复用同步器的兼容性问题；不是已经证明现役平台可绕过 | [复现原件（PR #35 精确提交）](https://github.com/herspacefly/LuoJiaKaiYuan/blob/e4664d86fd28ec3db36d4c4c4941684f5627d564/docs/acceptance/evidence/T-C08/platform-control-ownership-repro.txt)仍保留。PR #35 的 `StagingFixture.hook_inventory` 当时仅为 staging 加了精确仓库 safe.directory 与 uid/gid/mode 保持。2026-11-18 在本 PR 修复正式 B08 CLI：命令级精确仓库信任、配置类型拒绝、成功/失败/超时后恢复 uid/gid/mode，恢复失败拒绝。root 35 项无跳过回归及独立 AI 技术审查通过，见[R2 新证据](../../acceptance/evidence/T-B08/pr37-r2/README.md)；未操作服务器或重跑 Gitea PR API，原始复现及固定演示结项范围保留 |
 | 中：B06 / PR #32 | [恢复实现](../../../scripts/tb06_platform_restore.py)发现 `c04_%` 表便拒绝继续，可信租约/会话失效适配器尚未接入。因此不能恢复已经启用 C04 的整套集成状态 | 属于明确保留的功能缺口，拒绝行为正确。已修正入口中“空白恢复全部尚未开展”的旧说法，保留[受限结项](../../acceptance/evidence/T-B06/review.md)。需要另做集成状态恢复适配；单次 RPO 7.437s / RTO 129.805s 不是生产 SLA |
 | 中：D04 / PR #26、#27、#29 | [真实证据](../../acceptance/evidence/T-D04/README.md)仍有 `native_token_least_privilege=false`：原生 task Token 的 status/refs 写操作返回 201。job 不取得该 Token，受限固定作业隔离已经验证，但不能据此宣称原生 Token 最小权限或任意作业安全通过 | 保留既有受限结项和 `trusted_luojia_ci=NOT_ISSUED`。若要开放原生 Actions 或任意代码，仍需针对该路径解决权限边界并验收；本次没有改权限 |
-| 中：C08 / PR #33 | 已合入的是组件实现，交接仍 blocked；不能由 PR #33 merged 推导完整可信合并门禁已交付。原 backlog 仍写 Planned，落后于实现和 Draft #35 的真实进展 | 已将任务行改为 Blocked 并附当前证据指针。[PR #35](https://github.com/herspacefly/LuoJiaKaiYuan/pull/35)含获准 profile、候选扫描及 305 项 staging 检查，`platform_atomic_control_verified=true` 仅属 `fixed-candidate-staging-only`；生产标志仍 false，任务整体尚未结项，不将未合并证据冒充默认分支事实 |
+| 已处理：C08 / PR #33、#35 | 初次盘点时仅组件已合入，OAuth/受限验收尚未闭环 | 后续组合源码完成 305 项正式 B08 staging、93 项真实 OAuth 和 136 项 C09，AI 技术审查已完成，任务在固定单服务器演示范围 Done；[当前证据](../../acceptance/evidence/T-C08/final/review.md)。生产仍未部署 |
 | 中：C04 / PR #25、C09 / PR #31 的交接 | 本次完整 Schema 检查在 27 份中发现这两份不合格：未定义字段、C04 reviews 缺必要字段、C09 pr_mode 使用未定义枚举。A05 既有检查只验证 A05 交接，未检出该问题。C09 的实际消费者又依赖尚未定义于 Schema 的 integration_evidence；不能简单删除该字段 | 本次归一化两份交接并为现有字段补充严格相对路径定义，保留 `additionalProperties=false`。原件、所有被归档元数据及首次失败结果分别见[归档](2026-11-18-handoff-before-normalization.json)和[首次检查](2026-11-18-validation-initial.json)。source/status/readiness、测试结果和未知退出码保持原值；只映射已有批准，不增加批准 |
 | 低：#36 与历史交接元数据 | #36 是 open Draft，正文仍为空模板。其 head `db3acf2cd91ad6b0b9af8171966a96e8ae907970` 的父提交是 #34 的 merge commit，但最终文件树与本次审计基线完全一致，当前无内容差异。A04/A10 等历史交接中的 `pr_mode=draft` 则记录提交时模式，并非实时 PR 状态 | #36 不自动合并、关闭或删分支；由相关任务明确撤回原因和当前处理意图。历史交接保持源码绑定；当前 PR 状态统一见本次快照 |
 

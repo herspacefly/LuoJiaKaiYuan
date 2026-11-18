@@ -1,0 +1,73 @@
+{
+  "result": "PASS",
+  "checked_at": "2026-11-18T14:47:43.429653+00:00",
+  "checks": [
+    {
+      "command": [
+        "/tmp/luojia-c08-approved-check-env/bin/python",
+        "services/integration/c08/check_delivery.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"result\": \"PASS\", \"kind\": \"retained evidence and current runtime source consistency\", \"acceptance_scope\": \"fixed-reviewed-single-server-demo\", \"review_mode\": \"AI-agent-technical-review\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "services/integration/c09/check_delivery.py"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: source/evidence/handoff correspondence; acceptance is separately recorded\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/luojia-c08-approved-check-env/bin/python",
+        "scripts/check_handoffs.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"result\": \"PASS\",\n  \"handoffs\": 27,\n  \"negative_cases_rejected\": 11,\n  \"errors\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/luojia-c08-approved-check-env/bin/python",
+        "docs/acceptance/evidence/T-C08/final/check_closeout.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"result\": \"PASS\", \"negative_cases_rejected\": 4, \"positive_closeout_verified\": true}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "docs/acceptance/evidence/T-A05/check.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"result\": \"PASS\",\n  \"tasks\": 37,\n  \"matrix\": 123,\n  \"relative_file_links\": 1870,\n  \"security_mappings\": 24,\n  \"person_days\": {\n    \"A\": 6.5,\n    \"B\": 12.5,\n    \"C\": 14.5,\n    \"D\": 16.5\n  },\n  \"p1_days\": {\n    \"D\": 2.5,\n    \"C\": 1.0\n  },\n  \"negative_cases_rejected\": 4,\n  \"limitations\": \"File targets only; anchors/rendering/UI and runtime behavior are not verified.\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

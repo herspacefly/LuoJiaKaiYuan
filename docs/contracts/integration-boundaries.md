@@ -4,7 +4,7 @@
 
 安全控制以 [24 项方案](../security/code-security-plan.md) 为准。此版本增加受控接收、可信结果、候选合并与举报处置；C03/C04/C09 的当前实现与状态以各自契约和交接为准；其余拟定路径仍是设计，不表示 Gitea 原生提供或当前可调用。
 
-C08 已合入的组件契约见[组件入口](../../services/integration/c08/README.md)，正式平台写入仍关闭；后续[Draft PR #35](https://github.com/herspacefly/LuoJiaKaiYuan/pull/35)已包含固定 staging 原子写控制和获准 profile 的候选扫描证据，尚未合入或部署，不将其字段或状态回填为默认分支的验收结论。
+C08 当前组件契约见[组件入口](../../services/integration/c08/README.md)，本轮固定候选 staging 门禁及真实 OAuth 组合验证已完成，见[当前结项记录](../acceptance/evidence/T-C08/final/review.md)。正式平台写入仍关闭，不从受限演示推导生产或任意输入已验收。
 
 ## 身份与授权
 

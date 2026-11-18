@@ -4,7 +4,7 @@
 
 2026-11-16：B05固定样例Actions与D04身份/隔离/销毁回归已在各自受限范围交付，见[操作手册](../../infra/runner/actions.md)、[D04真实证据](../acceptance/evidence/T-D04/README.md)和[D04交接](../planning/ai-handoffs/T-D04/handoff.json)。专用daemon采用独占预建桥与空地址池，平台docker0已恢复；不要用旧`bridge=none`配置覆盖后重启。固定演练实例已销毁，原平台Actions仍关闭。后续C08等任务仍须满足各自全部前置，不把本轮结项当作完整CI或可信门禁通过。
 
-2026-11-18 现状：Workbench 只读核对的服务器为 Engine 29.9.3 / Compose 5.7.0 / Gitea 28.3.0；三服务健康、经开发 CA 验证的 HTTPS 健康检查通过，B04 专用运行时无容器。它与下述 WSL 历史环境是两个环境。C03/C04/C09 与 D05 的一次性演练已有证据，C08 的新增候选门禁和 staging 证据仍在 Draft PR #35；不据此开放现役写入口。版本、异常和未验证项见[仓库审计](../governance/audits/2026-11-18-repository-cleanup.md)。
+2026-11-18 现状：Workbench 只读核对的服务器为 Engine 29.9.3 / Compose 5.7.0 / Gitea 28.3.0；三服务健康、经开发 CA 验证的 HTTPS 健康检查通过，B04 专用运行时无容器。它与下述 WSL 历史环境是两个环境。C03/C04/C09 与 D05 的一次性演练已有证据，C08 的候选门禁、真实 OAuth 组合与 staging 证据已在 PR #35 完成本轮复验；不据此开放现役写入口。版本、异常和未验证项见[仓库审计](../governance/audits/2026-11-18-repository-cleanup.md)。
 
 ## 第一次加入
 

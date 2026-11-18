@@ -2,7 +2,7 @@
   "task_id": "T-C08",
   "source_commit": "2b5dbcee147fab555cceb27b0b432f6396154232",
   "sha256": {
-    "README.md": "34c52304d73c7f989c2b86adb9ddd62d78d765b61e8dc3887ac976ba0c456ca8",
+    "README.md": "dfc923498f478956bd9466153622ac9e42692eaf959b126fe55db1afd0a02297",
     "author-review.md": "f22d4e878207e8cfedfa37cfb940d67cd3330cb8e4a6d733a69b50f2b8c46406",
     "b05-d08-native.json": "133ea4aff0c434753812d6aee9df86f74907671d461220cfae9ed63f722262b9",
     "b05-old-deployment-failure.json": "03faef679ce4ec07e54c187b68fc3878bf4c8b4f16139eb7179ab92e669ba6e9",
@@ -66,5 +66,7 @@
   "platform_atomic_control_verified": true,
   "platform_atomic_control_scope": "fixed-candidate-staging-only",
   "current_platform_control_report": "platform-control-index.json",
-  "current_platform_control_source_commit": "84738d1c02060b25f1e88a784da6fb2e15964bf8"
+  "current_platform_control_source_commit": "84738d1c02060b25f1e88a784da6fb2e15964bf8",
+  "current_closeout_report": "final/closeout.json",
+  "current_closeout_source_commit": "3e7de510d84d1b8cbb03be3653045ad9293b05d8"
 }

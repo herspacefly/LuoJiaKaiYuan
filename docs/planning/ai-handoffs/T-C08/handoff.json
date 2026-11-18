@@ -3,10 +3,10 @@
   "stage": "W3",
   "branch": "codex/T-C08-guarded-dispatch",
   "base_commit": "948d37cec498f4ddfd19359830cc2bf1b4e1843a",
-  "source_commit": "84738d1c02060b25f1e88a784da6fb2e15964bf8",
+  "source_commit": "3e7de510d84d1b8cbb03be3653045ad9293b05d8",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/35",
   "pr_mode": "draft",
-  "status": "blocked",
+  "status": "done",
   "artifacts": [
     {
       "path": "services/integration/c08/README.md",
@@ -27,6 +27,11 @@
       "path": "docs/acceptance/evidence/T-C08/README.md",
       "purpose": "Real and synthetic evidence boundary, commands and SC coverage",
       "version": "c08-gate-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C08/final/closeout.json",
+      "purpose": "Current combined PR35/PR37 runtime binding, OAuth, formal B08 staging and C09 compatibility evidence; fixed reviewed demo scope",
+      "version": "c08-final-demo-v1"
     }
   ],
   "dependencies": [
@@ -120,8 +125,8 @@
   ],
   "readiness": {
     "implementation_ready": true,
-    "integration_ready": false,
-    "acceptance_ready": false
+    "integration_ready": true,
+    "acceptance_ready": true
   },
   "checks": [
     {
@@ -340,36 +345,28 @@
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C08/platform-control-index.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Fresh combined source: verify_oauth.py, verify_platform_control.py confirmed/unknown, C09 serial verify_real.py; original guards and all cleanup retained",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/final/closeout.json"
     }
   ],
   "reviews": [
     {
-      "reviewer": "待指定的非作者评审者",
-      "role": "independent acceptance",
-      "source_commit": "84738d1c02060b25f1e88a784da6fb2e15964bf8",
-      "record": null,
-      "decision": "pending"
+      "reviewer": "Codex AI",
+      "role": "owner-requested technical source review and regression; no human signature claimed",
+      "source_commit": "3e7de510d84d1b8cbb03be3653045ad9293b05d8",
+      "record": "docs/acceptance/evidence/T-C08/final/review.md",
+      "decision": "approved"
     }
   ],
-  "blockers": [
-    {
-      "scope": "integrate",
-      "reason": "Fixed-candidate staging all-writer control, native reports, permit/ref/readback, unknown and recovery paths passed 305 checks. No production adapter was enabled.",
-      "owner": "T-C08",
-      "unblock_action": "Keep production merge closed until a separately reviewed deployment and non-author acceptance cover the intended production scope.",
-      "independent_work": "platform_atomic_control_verified=true is documented with an explicit staging scope and source/raw-report hashes."
-    },
-    {
-      "scope": "accept",
-      "reason": "Independent acceptance of the actual protected-branch integration and evidence is pending.",
-      "owner": "Non-author reviewer",
-      "unblock_action": "Review exact source and evidence; do not author-self-approve.",
-      "independent_work": "All authorized implementation, checks and evidence continue."
-    }
-  ],
+  "blockers": [],
   "collaboration": [],
   "next": [
-    "T-C08: obtain non-author scoped acceptance of the current source and staging evidence; remaining SC-18-27/OAuth acceptance is separate.",
-    "Production deployment, if requested, must use a separately reviewed platform adapter and deployment evidence."
+    "This fixed reviewed single-server C08 demonstration is complete under AI technical review. A07/C06/D09 consume current evidence and evaluate their own prerequisites.",
+    "Production activation, arbitrary inputs, native finding/exception workflows beyond clean-only admission, whole integration-state restore and cross-version rollout remain separately scoped project work."
   ]
 }

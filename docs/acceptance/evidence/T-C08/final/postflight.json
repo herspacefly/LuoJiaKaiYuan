@@ -1,0 +1,41 @@
+{
+  "result": "PASS",
+  "checked_at": "2026-11-18T14:37:28.816019+00:00",
+  "access": "Workbench",
+  "platform": [
+    {
+      "name": "luojia-b02-28e4378a-caddy-1",
+      "status": "Up 7 minutes (healthy)"
+    },
+    {
+      "name": "luojia-b02-28e4378a-gitea-1",
+      "status": "Up 7 minutes (healthy)"
+    },
+    {
+      "name": "luojia-b02-28e4378a-postgres-1",
+      "status": "Up 7 minutes (healthy)"
+    }
+  ],
+  "dedicated_jobs": [],
+  "owned_staging_residue": [],
+  "tls_health": {
+    "status": "pass",
+    "description": "\u73de\u73c8\u5f00\u6e90\uff08\u53d7\u63a7\u5f00\u53d1\uff09",
+    "checks": {
+      "database:ping": [
+        {
+          "status": "pass",
+          "time": "2026-11-18T14:37:28Z"
+        }
+      ],
+      "cache:ping": [
+        {
+          "status": "pass",
+          "time": "2026-11-18T14:37:28Z"
+        }
+      ]
+    }
+  },
+  "docker": "29.9.3",
+  "compose": "5.7.0"
+}

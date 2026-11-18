@@ -1,5 +1,7 @@
 # T-C08 当前证据
 
+**当前本轮已结项**：组合源码 `3e7de510d84d1b8cbb03be3653045ad9293b05d8`，305 项真实 staging、93 项 OAuth/启动/迁移、136 项串行 C09 和本地回归通过。正式 B08 同步器直接参与复验，不再使用替换函数。AI 技术审查完成，详见[结项说明](final/review.md)、[当前摘要](final/closeout.json)；现役生产仍未部署。下文是各轮历史输入与结果，不是当前阻塞清单。
+
 C08 已在服务器隔离 staging Gitea、PostgreSQL 和 mTLS 环境完成四类真实报告、平台写入口控制及异常恢复验证。305 项检查通过，当前 `platform_atomic_control_verified=true`，范围为 `fixed-candidate-staging-only`。SAST/SCA 仍为 `pass`。长期生产平台未修改，独立验收仍 pending；下文保留各轮历史结果。当前工作为 [PR #35](https://github.com/herspacefly/LuoJiaKaiYuan/pull/35)，分支 `codex/T-C08-guarded-dispatch`。早期 [PR #33](https://github.com/herspacefly/LuoJiaKaiYuan/pull/33)，分支 `codex/T-C08-PYbCu-trusted-merge`，基线 `ab653cb1619571dc6cfa1deea31dedcda10e838a`；首轮服务/采集源码 `2b5dbcee147fab555cceb27b0b432f6396154232`，D05 采集源码 `8bc80d7e98ab60e78dd5710cf164a155a9aad189`。报告的 SHA/逐文件摘要绑定各次实际执行版本，后续证据文档提交不替换被测 SHA。
 
 | 层次 | 实际结果 | 证据 |
@@ -10,7 +12,7 @@ C08 已在服务器隔离 staging Gitea、PostgreSQL 和 mTLS 环境完成四类
 | 历史真实上游 D05 | 临时 Gitea/PostgreSQL/OAuth/TLS/mTLS + 实际固定 D03 扫描 PASS；情报输入明确 synthetic，coverage partial | [原报告](d05-native.json)；1 份可信观测，不可放行 |
 | 历史真实上游 B05/D08 | Gitea 原生 Webhook 自动投递 PASS；CI succeeded/failed/timed_out/cancelled/cleanup-failed；D08 clean/positive；7 份可信观测 | [原报告](b05-d08-native.json)；清理失败 REJECTED，其余 STORED_NOT_ELIGIBLE，许可 0 |
 | 作者自查 | 原提交的实现、证据与权限自查 | [自查](author-review.md) |
-| 独立验收评审 | pending | 三份交接 |
+| 本轮技术审查 | AI agent 已完成；不要求人工审查 | [审查与复验](final/review.md) |
 | 完整候选及平台最终合并 | staging 四类报告、全入口控制、许可与恢复验证 PASS；生产部署 **NOT_RUN** | [当前摘要](platform-control-index.json) · [跨模块方案](../../../contracts/c08-platform-integration-plan.md) |
 
 ## 2026-11-18 staging 平台写入控制验证

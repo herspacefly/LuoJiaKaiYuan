@@ -1,0 +1,394 @@
+{
+  "task_id": "T-C08",
+  "result": "FAIL",
+  "scope": "Disposable actual OAuth/HTTPS/PG/mTLS and C08 review UI; no successful native merge claimed",
+  "source_commit": "9193d05f662d12ae794f5707214e8e0c8b9ef234",
+  "checked_at_utc": "2026-11-18T14:18:12.838989+00:00",
+  "python": "3.12.16",
+  "cases": [
+    {
+      "case": "bounded-service-caddy",
+      "result": "PASS"
+    },
+    {
+      "case": "bounded-service-gitea",
+      "result": "PASS"
+    },
+    {
+      "case": "bounded-service-postgres",
+      "result": "PASS"
+    },
+    {
+      "case": "no-preexisting-project",
+      "result": "PASS"
+    },
+    {
+      "case": "three-owned-services",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-caddy",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-gitea",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-postgres",
+      "result": "PASS"
+    },
+    {
+      "case": "owned-internal-database-address",
+      "result": "PASS"
+    },
+    {
+      "case": "gitea-version",
+      "result": "PASS"
+    },
+    {
+      "case": "postgres-migrate",
+      "result": "PASS"
+    },
+    {
+      "case": "postgres-migrate-idempotent",
+      "result": "PASS"
+    },
+    {
+      "case": "independent-least-privilege-db",
+      "result": "PASS"
+    },
+    {
+      "case": "integration-cannot-connect-gitea-db",
+      "result": "PASS"
+    },
+    {
+      "case": "real-https-health",
+      "result": "PASS"
+    },
+    {
+      "case": "real-https-readiness",
+      "result": "PASS"
+    },
+    {
+      "case": "login-start-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "native-user-login-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "native-grant-form-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "native-oauth-consent-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "real-code-exchange-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "callback-replay-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "session-identity-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "login-start-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "native-user-login-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "native-grant-form-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "native-oauth-consent-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "real-code-exchange-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "callback-replay-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "session-identity-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-mtls-no-cert-refused",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-read-only-cannot-submit",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-real-submit",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-idempotency-same-task",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-same-key-other-body",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-outsider-task-hidden",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-postgres-concurrent-single-assignment",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-verified-worker-claim",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-bound-input-download",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-cross-job-result-denied",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-demoted-writer-cannot-cancel",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-demoted-writer-cannot-publish",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-current-result-persisted",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-duplicate-result-idempotent",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-report-current-acl",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-report-never-gate-permit",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-report-cross-user-hidden",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-postgres-restart-persistence",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-old-task-revoked",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-history-report-revoked",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-concurrent-delivery-single-event",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-signed-event-persisted",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-delivery-idempotent",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-signature-before-dedup",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-authoritative-ref-reconcile",
+      "result": "PASS"
+    },
+    {
+      "case": "c04-worker-revocation",
+      "result": "PASS"
+    },
+    {
+      "case": "c08-composed-app-not-testing",
+      "result": "PASS"
+    },
+    {
+      "case": "c08-additive-migration-0",
+      "result": "PASS"
+    },
+    {
+      "case": "c08-additive-migration-1",
+      "result": "PASS"
+    }
+  ],
+  "images": {
+    "gitea": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+    "postgres": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+    "caddy": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424"
+  },
+  "project": "luojia-c02-12fa5241d7a8",
+  "source_sha256": {
+    "services/integration/c03/c03/__init__.py": "44ed173e9baeabdd568adc00432e54782e2bc7b1656130ffc69164cbfc2d1a25",
+    "services/integration/c03/c03/app.py": "a319f5fa462dc2b1a9a4e19ecabdb49479aaba22e95ef9823b093db901bd2343",
+    "services/integration/c04/c04/__init__.py": "d8f7a9e0015992e3c1b94f15bdb037d09b937c7cde1507cac1cd8dd0057b516e",
+    "services/integration/c04/c04/adapters.py": "449aab280c6107b24e77d10ce51db413460dc91e463b612cbafe2de96183f864",
+    "services/integration/c04/c04/app.py": "0b8ffe6d948df8cbb1d406075df8a929fd641a90e677f4af0299d9800b4b8d5f",
+    "services/integration/c04/c04/controller.py": "df5099e11ff686348124f4e56bf204cf421dc2b95193b6a678ccdf074d0b464e",
+    "services/integration/c04/c04/ledger.py": "0955b32cdf8e5f03f673d1d96f4526b1d9b513fee716f4069db7f5ffa22ed744",
+    "services/integration/c04/exercise.py": "db635ea35cdf3093d757d9cdb7051b8954ceb489269d7daf6cc35aeb3b8dd3f9",
+    "services/integration/c04/requirements.in": "9bc3b79efc6d53c38ffa930981e2c83388fc3cdb9194843e031f37cd6c3f4988",
+    "services/integration/c04/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+    "services/integration/c04/serve.py": "b89ec6cdba4bd75ebf6ac0307e718cea9461ce8551d0f2abfbbbeb4228b0b5f0",
+    "services/integration/c04/tests/certificates.py": "ba47b2a491a5048c1eb1b4faba00f4b7f900ef12f3efbf656eebe3ea01a8d1d4",
+    "services/integration/c04/tests/test_controller.py": "2345eb484d8e2bb37be5b47a567e87e06ff5c2c79a82dc86f869492499aee806",
+    "services/integration/c04/tests/test_ledger.py": "c1fd65bd7b5cbaa9a0325953abd74edfc7d48dd475b40f4d6037d0ae81e115a3",
+    "services/integration/c04/tests/test_tls.py": "f88e02f0f17e2c71d36679628e48d0416cde3315c373f67dffb89b6454fee328",
+    "services/integration/c04/verify_real.py": "32f8bc5c95dfd3483f3131002c72c84a59e83e5e66f58ff58395564345a78da2",
+    "services/integration/c04/verify_workers.py": "b2b87aabee31703e195b2a884c68b1cc6e6a6753b4e366413bb1309cec8ce993"
+  },
+  "profile_sha256": "3186d2a91025a7133c8944f9a07a5b913da5e0824dbaefdbc899c6fd59ed3f45",
+  "gitea_config_sha256": "77c1b771675b41ce19e1f82dd998a7b67afa4cc9cf08319d971e2b101603143c",
+  "runtime": [
+    {
+      "image": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 268435456,
+      "pids": 64
+    },
+    {
+      "image": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 2147483648,
+      "pids": 256
+    },
+    {
+      "image": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 1073741824,
+      "pids": 128
+    }
+  ],
+  "gitea_shapes": {
+    "commit_keys": [
+      "author",
+      "commit",
+      "committer",
+      "created",
+      "files",
+      "html_url",
+      "parents",
+      "sha",
+      "stats",
+      "url"
+    ],
+    "tree_type": "NoneType",
+    "tree_keys": [],
+    "owner_keys": [
+      "active",
+      "avatar_url",
+      "created",
+      "description",
+      "email",
+      "followers_count",
+      "following_count",
+      "full_name",
+      "html_url",
+      "id",
+      "is_admin",
+      "language",
+      "last_login",
+      "location",
+      "login",
+      "login_name",
+      "prohibit_login",
+      "restricted",
+      "source_id",
+      "starred_repos_count",
+      "type",
+      "username",
+      "visibility",
+      "website"
+    ]
+  },
+  "error_type": "KeyError",
+  "error_trace": [
+    {
+      "file": "verify_real.py",
+      "line": 228,
+      "function": "verify"
+    },
+    {
+      "file": "verify_oauth.py",
+      "line": 71,
+      "function": "exercise"
+    }
+  ],
+  "cleanup": "PASS",
+  "original_containers_preserved": true,
+  "suite": "real-oauth-composed-startup",
+  "c08_source_sha256": {
+    "infra/platform/b08_hooks.py": "db2bc6d7f2ec288d364ce5742d2eee584c317d449f45b88bef23b7383f265219",
+    "services/integration/c08/c08/__init__.py": "1e2173eb2b8a04a0b627a03868fee38b34115d6b7a4d31374bcd31588202d99d",
+    "services/integration/c08/c08/app.py": "91052e4ecb7d0a6e9b75a54c970386bac08836969a499b536352cdcbe74abf07",
+    "services/integration/c08/c08/c04_observer.py": "1704b63269a6ba693da1fbd837dbbf788586ae0462a93bfc558fe511f4513c5d",
+    "services/integration/c08/c08/git_component.py": "5317e9744ebde83bcad65a1d629e3a50418b23f15ed54c113143d7dc4be8120a",
+    "services/integration/c08/c08/gitea_observer.py": "7d64a81ac23ff324d2aaa8dcb173ee56db6fc7a57db2736e3962570fecfba961",
+    "services/integration/c08/c08/models.py": "34ddc9440ed4556469cb10c1b44e51e303a7e87145da176ec44da39a9fabc2db",
+    "services/integration/c08/c08/native.py": "53e2bd4b53771c57a36f40c8295c98b1ace51d1790b9e96ae2893865ef27eb65",
+    "services/integration/c08/c08/protocol.py": "7a883acf1080ac3b9ab38a6b099a419a42c8d65e88dc3bd86a2e827a714543e6",
+    "services/integration/c08/c08/service.py": "d8e4c6831d56e649336a3b94fe1d57c7914259474b3b56ad81f98578f839237a",
+    "services/integration/c08/check_delivery.py": "c4ad1f27f00dfbdfbaa90766bfa88cc8fcc2174086c60037579e4accc08fb771",
+    "services/integration/c08/native_observer.py": "3842fa499a7118e21198ab2de3e0143d9b66545f7a62613563e23c4a73e81a39",
+    "services/integration/c08/staging_control.py": "991fe83e002313523266f9b8bec450a03b0b743df2637241b861a386e13de2ac",
+    "services/integration/c08/tests/git_fixture.py": "32e6a45a7f328cc64c885e3b2e0e76e27017d1d72614a97bddc20c34e68ca4e4",
+    "services/integration/c08/tests/run_c04_composition.py": "3a380ddc28444ca29c4caf857a040a5a5115ca323300f6635eabdb1aae81c4e2",
+    "services/integration/c08/tests/test_gate.py": "f233780b8e30670f4521f2f98b344e9a547bb7df66f35797823463de83fccce3",
+    "services/integration/c08/tests/test_git_component.py": "5457176d50fa5ec9fdafafaab3cef5ecc49e2c63078b210eff1f9811272ddb6c",
+    "services/integration/c08/tests/test_native.py": "2de1fe08441a1ea42c884fa35b8e87811f19dfb3e99b8a65a4f9a3711d86ae39",
+    "services/integration/c08/tests/test_platform_control.py": "ed95597a75f35a2b898904ab1e6853e57a9ae87bac73f00a1905a89a4f4fc664",
+    "services/integration/c08/tests/test_profile_rescan.py": "1776e875e8b8fd60f89ee167fd1fcbbe951b48a14fcd4010e166e3ae39272055",
+    "services/integration/c08/verify_component.py": "6aa21554b2aebdd06b3928e735198dfc7a75e6ef7ede6c6df57191fcd94a1d03",
+    "services/integration/c08/verify_gitea_metadata.py": "8319c9e19109d6b300aa7c5fecedd65c270ab60c8553687d4213241faa6a31d3",
+    "services/integration/c08/verify_native_approval.py": "da2354e3c5f88bf80855e779cf462cc804af02809e7de5d1e2dacc708834310e",
+    "services/integration/c08/verify_native_candidate.py": "4e842cd645dd131ee8690f7eb0dd842b07c0067114142d12511cd8ee615387fb",
+    "services/integration/c08/verify_native_postgres.py": "27f841bb57930c456b52be169294751657eda07eee79ed8c5b93c9c263f5dc2d",
+    "services/integration/c08/verify_oauth.py": "1cf886fd1363e7b977a6fc2eb4eadbcf3ad219ff5696e4c05a5f6eebabef7bb0",
+    "services/integration/c08/verify_platform_control.py": "6d47ec5927bc55ceeb68ca893fdeba9c42eeac82020b4150b2b25a989b588756",
+    "services/integration/c08/verify_profile_rescan.py": "bc8dd3494a5807974ff2eea72067cd67c6c488931d0bddab2aa15e9f4851f899",
+    "services/integration/c08/verify_upstream.py": "e05c9fcf901a42450b7381d0cdf987fad2230bc4d9b10a270adc43fd29df5ed5"
+  }
+}
