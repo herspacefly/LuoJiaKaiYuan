@@ -1,6 +1,6 @@
 # T-C06 当前交付与证据
 
-本轮实现及真实接口回归已交付，**尚未最终验收，不标 Done**。分支 `codex/T-C06-PYbCu-api-regression`；基线 `feaad04bc9fd19b14686b9600a55e15b31041886`（已包含 PR35/37 的 C08 受限结项）；真实运行源码 `a3c55c20e196ba74d506e753ba0e21d91c9190ba`。修复核心在 `1fe1912`，之后仅增加本任务 root/UID 适配和启动诊断，全部原报告逐文件绑定各自实际 SHA。
+本轮实现及真实接口回归已交付，**尚未最终验收，不标 Done**。[Draft PR #38](https://github.com/herspacefly/LuoJiaKaiYuan/pull/38)，分支 `codex/T-C06-PYbCu-api-regression`；基线 `feaad04bc9fd19b14686b9600a55e15b31041886`（已包含 PR35/37 的 C08 受限结项）；真实运行源码 `a3c55c20e196ba74d506e753ba0e21d91c9190ba`。修复核心在 `1fe1912`，之后仅增加本任务 root/UID 适配和启动诊断，全部原报告逐文件绑定各自实际 SHA。
 
 | 层次 | 实际结果 | 原件 |
 | --- | --- | --- |

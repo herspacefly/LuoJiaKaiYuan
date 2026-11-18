@@ -4,8 +4,8 @@
   "branch": "codex/T-C06-PYbCu-api-regression",
   "base_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
   "source_commit": "a3c55c20e196ba74d506e753ba0e21d91c9190ba",
-  "pr_url": null,
-  "pr_mode": "none",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/38",
+  "pr_mode": "draft",
   "status": "draft",
   "artifacts": [
     {
