@@ -2,7 +2,7 @@
 
 from c03.app import db
 from c04.controller import RuntimeProof
-from c04.ledger import Revision, Worker, sha
+from c04.ledger import Revision, Task, Worker, sha
 from c08 import gitea_observer, native
 from c08.models import Evidence
 
@@ -35,7 +35,6 @@ class AssignedEvidenceTests(Fixture):
         self.ledger = self.app.extensions['c04']
         self.ledger.clock = lambda: self.clock
         self.fingerprint = 'd' * 64
-        self.ledger.resolve = self.resolve_fixed_candidate
         self.ledger.actor_client = lambda *_: self
         self.pr_state = 'open'
         db.session.add(Revision(id=1))
@@ -88,11 +87,10 @@ class AssignedEvidenceTests(Fixture):
         }
 
     def enqueue(self, kind, *, assign=True):
-        task = self.ledger.enqueue(11, self.resolve_fixed_candidate(11), 'assigned-' + kind, kind)
         if assign:
-            native.assign(self.svc, self.row.id, task.id)
-        else:
-            db.session.commit()
+            return native.dispatch(self.svc, self.row.id, kind, 'assigned-' + kind).id
+        task = self.ledger.enqueue(11, self.resolve_fixed_candidate(11), 'assigned-' + kind, kind)
+        db.session.commit()
         return task.id
 
     def finish(self, task_id, *, complete=True):
@@ -165,8 +163,9 @@ class AssignedEvidenceTests(Fixture):
 
     def test_partial_result_and_missing_assignment_stay_out_of_gate(self):
         self.configure_profiles()
-        report_id, proof = self.finish(self.enqueue('ci', assign=False))
-        self.rejected('STALE_ASSIGNMENT', native.collect_assigned, self.svc, self.row.id, report_id, proof)
+        unassigned = self.enqueue('ci', assign=False)
+        self.assertIsNone(self.ledger.claim(self.fingerprint))
+        self.assertEqual(db.session.get(Task, unassigned).status, 'cancelled')
         report_id, proof = self.finish(self.enqueue('sast'), complete=False)
         self.rejected('CHECK_INCOMPLETE', native.collect_assigned, self.svc, self.row.id, report_id, proof)
         self.assertEqual(db.session.query(Evidence).count(), 0)
@@ -205,3 +204,36 @@ class AssignedEvidenceTests(Fixture):
         gitea_observer.verify_merged(self, self.row.binding, self.policy)
         self.rejected('MERGE_NOT_CONFIRMED', gitea_observer.verify_merged, self,
                       self.row.binding | {'candidate_oid': 'f' * 40}, self.policy)
+
+    def test_assigned_profile_is_private_and_pinned_to_a_single_worker(self):
+        self.configure_profiles()
+        self.rejected(
+            'PRIVATE_ASSIGNMENT_REQUIRED', self.ledger.enqueue, 11,
+            self.resolve_fixed_candidate(11), 'assigned-ci', 'ci', 'browser-grant', 2,
+        )
+        other = Worker(id='other-worker', fingerprint='e' * 64, profiles=['assigned-ci'])
+        db.session.add(other)
+        db.session.commit()
+        task_id = self.enqueue('ci')
+        self.assertIsNone(self.ledger.claim(other.fingerprint))
+        self.assertEqual(self.ledger.claim(self.fingerprint).id, task_id)
+
+    def test_dispatch_failure_rolls_back_the_new_task(self):
+        self.configure_profiles()
+        self.pr_state = 'closed'
+        self.rejected('STALE_CANDIDATE', native.dispatch, self.svc, self.row.id, 'ci', 'assigned-ci')
+        self.assertEqual(db.session.query(Task).count(), 0)
+
+    def test_pr_state_is_rechecked_after_dispatch_before_claim(self):
+        self.configure_profiles()
+        task_id = self.enqueue('ci')
+        self.pr_state = 'closed'
+        self.assertIsNone(self.ledger.claim(self.fingerprint))
+        self.assertEqual(db.session.get(Task, task_id).status, 'cancelled')
+
+    def test_operator_command_dispatches_pinned_check(self):
+        self.configure_profiles()
+        result = self.app.test_cli_runner().invoke(args=['dispatch-c08', self.row.id, 'ci', 'assigned-ci'])
+        self.assertEqual(result.exit_code, 0)
+        task = self.ledger.claim(self.fingerprint)
+        self.assertEqual(result.output.strip(), task.id)

@@ -353,6 +353,9 @@ class Ledger:
         binding=self.resolve(task.repository_id,task.grant_id,task.binding['head_sha'])
         require(binding==task.binding and self.profile(task.profile,task.kind)==task.plan,'STATE_CONFLICT',409)
 
+    def can_claim(self, worker, task):
+        return task.profile in worker.profiles
+
     def claim(self,fingerprint):
         worker=self.worker(fingerprint);require(not worker.paused,'CLEANUP_UNCONFIRMED',503)
         # Lock worker as well as task on PostgreSQL; one outstanding environment per controller.
@@ -360,7 +363,7 @@ class Ledger:
         require(db.session.scalar(select(Task.id).where(Task.worker==worker.id,Task.status=='running')) is None,'CLEANUP_UNCONFIRMED',503)
         candidates=db.session.scalars(select(Task).where(Task.status=='queued',Task.available<=self.clock()).order_by(Task.created).with_for_update(skip_locked=True).limit(20)).all()
         for task in candidates:
-            if task.profile not in worker.profiles: continue
+            if not self.can_claim(worker, task): continue
             if task.deadline<=self.clock(): self.change(task,status='failed',error='DEADLINE_EXCEEDED');self.audit(task,'deadline');continue
             try: self.current_binding(task)
             except BoundaryError as exc:

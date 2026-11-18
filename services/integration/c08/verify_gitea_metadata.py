@@ -18,6 +18,9 @@ from luojia_gitea.client import Client
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path(__file__).parent / 'tests'))
 from git_fixture import GitFixture
+from test_native import AssignedEvidenceTests
+from c04.ledger import sha
+from c08 import native
 
 
 def run(*args, env=None, timeout=30):
@@ -33,6 +36,29 @@ def api(session, origin, method, path, status, **payload):
     if result.status_code != status:
         raise RuntimeError(f'{method} {path}: expected {status}, got {result.status_code}')
     return result.json() if result.content else None
+
+
+def verify_dispatch(client, binding, owner, name):
+    """Use real Gitea PR checks with the fixed C04 worker fixture."""
+    case = AssignedEvidenceTests()
+    case.setUp()
+    try:
+        repo = case.policy['repositories'].pop('11')
+        case.policy['repositories'][str(binding['repository_id'])] = {**repo, 'owner': owner, 'name': name}
+        case.row = case.svc.register({
+            **case.binding, **binding, 'policy_digest': sha(case.policy),
+        })
+        case.ledger.actor_client = lambda *_: client
+        case.configure_profiles()
+        for kind in case.policy['profiles']:
+            task_id = case.enqueue(kind)
+            report_id, proof = case.finish(task_id)
+            native.collect_assigned(case.svc, case.row.id, report_id, proof)
+        result = case.svc.evaluate(case.row.id)
+        if result['reasons'] != ['APPROVAL_REQUIRED', 'ATOMIC_PLATFORM_CONTROL_UNAVAILABLE']:
+            raise RuntimeError('The fixed reports did not reach the C08 approval check')
+    finally:
+        case.tearDown()
 
 
 def fixture(container, image):
@@ -93,6 +119,7 @@ def fixture(container, image):
             binding = {**git.binding(), 'repository_id': repo['id'],
                        'author_id': user['id'], 'pr_number': pull['number']}
             verify_open(read_client, binding, repo_policy)
+            verify_dispatch(read_client, binding, owner, name)
 
             git.adapter.commit(binding, lambda: None)
             run('git', '--git-dir=' + str(git.repo), 'push', url, 'refs/heads/main', env=env)
@@ -105,8 +132,9 @@ def fixture(container, image):
                 'source_commit': run('git', 'rev-parse', 'HEAD'),
                 'gitea_image': image, 'gitea_version': version,
                 'open_pr_readback': 'PASS', 'official_metadata_update': 'PASS',
+                'c04_dispatch_with_live_pr_and_fixed_reports': 'PASS',
                 'merged_commit_and_target_readback': 'PASS',
-                'scope': 'Gitea API metadata of a fixed signed Git object in a disposable repository',
+                'scope': 'Disposable Gitea PR with C04 fixture worker and reports, plus signed Git metadata readback',
                 'platform_atomic_control_verified': False, 'real_scans_and_ci': 'NOT_RUN',
             }
         finally:

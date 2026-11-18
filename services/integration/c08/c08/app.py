@@ -1,22 +1,25 @@
 """C03/C04 identity composition with C08 review UI; no public report/permit API."""
 import os
 from pathlib import Path
+
+import click
 from flask import request,session,jsonify,render_template,redirect,url_for
 from jinja2 import ChoiceLoader,FileSystemLoader
 from sqlalchemy import select
 from c03.app import db,identity,require_repository,PREFIX
 from c04.app import create_app as create_c04,private_json
 from c04.ledger import require,strict_json
+from .native import AssignedLedger, dispatch
 from .service import Service
 from .models import Candidate,Item,Approval,MergeRequest,Evidence,UpstreamObservation
-from .protocol import hex64,policy
+from .protocol import KINDS,hex64,policy
 
 
 def create_app(config=None):
     config=dict(config or {})
     if 'C08_POLICY' not in config:
         path=os.environ['C08_POLICY_FILE'];config['C08_POLICY']=private_json(path);config['C08_POLICY_LOADER']=lambda:private_json(path)
-    policy(config['C08_POLICY']);app=create_c04(config)
+    policy(config['C08_POLICY']);app=create_c04(config, ledger_class=AssignedLedger)
     app.jinja_loader=ChoiceLoader([FileSystemLoader(str(Path(__file__).parent/'templates')),app.jinja_loader]);svc=app.extensions['c08']=Service(app)
     def form_token():
         if request.method=='POST' and request.path.startswith(PREFIX+'/gate/ui/') and request.mimetype=='application/x-www-form-urlencoded' and not request.headers.get('X-CSRF-Token'):
@@ -130,6 +133,15 @@ def create_app(config=None):
         else:
             require(False, 'BAD_REQUEST', 400)
         return redirect(url_for('ui', repo=repo, number=number), code=303)
+
+    @app.cli.command('dispatch-c08')
+    @click.argument('candidate')
+    @click.argument('kind', type=click.Choice(KINDS))
+    @click.argument('profile')
+    def dispatch_check(candidate, kind, profile):
+        require(hex64(candidate), 'INVALID_CANDIDATE', 422)
+        task = dispatch(svc, candidate, kind, profile)
+        click.echo(task.id)
 
     @app.cli.command('init-c08-db')
     def initialize():

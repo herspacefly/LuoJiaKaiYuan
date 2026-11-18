@@ -244,20 +244,57 @@ class Service:
         require(request.state=='authorized','STATE_CONFLICT',409)
         # Burn before touching Git. A crash can lose availability, never create a
         # second usable authorization after an external commit/DB commit split.
-        permit.state='burned';request.state='executing';db.session.commit()
+        permit_id, candidate_id, request_id = permit.nonce_digest, permit.candidate, request.id
+        permit.state = 'burned'
+        request.state = 'executing'
+        db.session.commit()
+        write_may_have_started = False
         try:
-            permit=db.session.get(Permit,sha(nonce));row=self.lock(permit.candidate)
-            result=self.evaluate(row.id)
-            require(result['merge_ready'] and permit.version==row.version and permit.binding_digest==sha(row.binding) and permit.evidence_digest==result['evidence_digest'],'STALE_AUTHORIZATION',409)
-            require(self.clock()<permit.expires,'AUTHORIZATION_EXPIRED',409)
-            adapter=self.app.config['C08_ATOMIC_ADAPTER']
+            permit = db.session.get(Permit, permit_id)
+            row = self.lock(candidate_id)
+            result = self.evaluate(row.id)
+            require(result['merge_ready'] and permit.version == row.version
+                    and permit.binding_digest == sha(row.binding)
+                    and permit.evidence_digest == result['evidence_digest'], 'STALE_AUTHORIZATION', 409)
+            require(self.clock() < permit.expires, 'AUTHORIZATION_EXPIRED', 409)
+            adapter = self.app.config['C08_ATOMIC_ADAPTER']
+
             def final_check():
-                again=self.evaluate(row.id)
-                require(self.clock()<permit.expires and again['merge_ready'] and again['version']==permit.version and again['evidence_digest']==permit.evidence_digest,'STALE_AUTHORIZATION',409)
-            proof=adapter.commit(row.binding,final_check)
-            require(proof.get('new_oid')==row.binding['candidate_oid'] and proof.get('old_oid')==row.binding['base_sha'] and proof.get('signature_verified') is True,'ATOMIC_PROOF_INVALID',503)
-            request=db.session.get(MergeRequest,permit.request_id);request.state='merged';request.scope='local-Git-component-only';permit.state='consumed';self.audit(row,'controller','component-ref-updated',{'request_id':request.id,'proof_digest':sha(proof)});db.session.commit();return proof
+                nonlocal write_may_have_started
+                again = self.evaluate(row.id)
+                require(self.clock() < permit.expires and again['merge_ready']
+                        and again['version'] == permit.version
+                        and again['evidence_digest'] == permit.evidence_digest, 'STALE_AUTHORIZATION', 409)
+                write_may_have_started = True
+
+            proof = adapter.commit(row.binding, final_check)
+            require(write_may_have_started and proof.get('new_oid') == row.binding['candidate_oid']
+                    and proof.get('old_oid') == row.binding['base_sha']
+                    and proof.get('signature_verified') is True, 'ATOMIC_PROOF_INVALID', 503)
+            request = db.session.get(MergeRequest, request_id)
+            request.state = 'merged'
+            request.scope = 'local-Git-component-only'
+            permit.state = 'consumed'
+            self.audit(row, 'controller', 'component-ref-updated', {
+                'request_id': request.id, 'proof_digest': sha(proof),
+            })
+            db.session.commit()
+            return proof
         except Exception as exc:
-            db.session.rollback();row=self.lock(permit.candidate);request=db.session.get(MergeRequest,permit.request_id);request.state='rejected';request.error=exc.code if isinstance(exc,BoundaryError) else 'EXECUTION_UNKNOWN'
-            self.audit(row,'controller','authorization-rejected',{'request_id':request.id,'error':request.error});db.session.commit()
-            raise BoundaryError('MERGE_NOT_CONFIRMED',503) from None
+            db.session.rollback()
+            # The slot may already have moved. Lock the old record for its audit
+            # trail without requiring it to be the current candidate.
+            row = db.session.scalar(select(Candidate).where(Candidate.id == candidate_id).with_for_update())
+            request = db.session.get(MergeRequest, request_id, populate_existing=True)
+            if request.state == 'executing':
+                if write_may_have_started:
+                    request.state = 'unknown'
+                    request.error = 'EXECUTION_UNKNOWN'
+                else:
+                    request.state = 'rejected'
+                    request.error = exc.code if isinstance(exc, BoundaryError) else 'EXECUTION_FAILED'
+                self.audit(row, 'controller', 'authorization-' + request.state, {
+                    'request_id': request.id, 'error': request.error,
+                })
+                db.session.commit()
+            raise BoundaryError('MERGE_NOT_CONFIRMED', 503) from None
