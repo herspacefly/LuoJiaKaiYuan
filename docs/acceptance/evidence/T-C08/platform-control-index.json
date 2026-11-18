@@ -1,0 +1,211 @@
+{
+  "result": "PASS",
+  "source_commit": "84738d1c02060b25f1e88a784da6fb2e15964bf8",
+  "platform_atomic_control_verified": true,
+  "scope": "fixed-candidate-staging-only",
+  "production_platform_modified": false,
+  "production_atomic_control_verified": false,
+  "independent_human_acceptance": "pending",
+  "required_families": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "F10",
+    "W01",
+    "W02",
+    "W03",
+    "W04",
+    "W05",
+    "W06",
+    "W07",
+    "W08",
+    "W09",
+    "W10",
+    "W11",
+    "W12"
+  ],
+  "verified_families": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "F10",
+    "W01",
+    "W02",
+    "W03",
+    "W04",
+    "W05",
+    "W06",
+    "W07",
+    "W08",
+    "W09",
+    "W10",
+    "W11",
+    "W12"
+  ],
+  "checks_run": 305,
+  "candidates": {
+    "confirmed": {
+      "instance_id": "c08-native-luojia-tb05-fixture-b168cc4534",
+      "repository_id": 1,
+      "pr_number": 1,
+      "head_sha": "4e902832e43c23ee5e0672f2d0b7f0acc9866236",
+      "base_sha": "0782670a12453ea7b5ee0f59d4d49901a5b93231",
+      "candidate_oid": "4e902832e43c23ee5e0672f2d0b7f0acc9866236",
+      "candidate_tree_oid": "8473b0861b85dd495ec8e4faa6065f32964e9e9d"
+    },
+    "unknown": {
+      "instance_id": "c08-native-luojia-tb05-fixture-7ec3a5a8ed",
+      "repository_id": 1,
+      "pr_number": 1,
+      "head_sha": "6f1e552c63625bd49b902b1dc7636c903df6f012",
+      "base_sha": "b89e31294ff0ce5091a7004cbe07ed88c4cb94b1",
+      "candidate_oid": "6f1e552c63625bd49b902b1dc7636c903df6f012",
+      "candidate_tree_oid": "b09d2b76556b32d35759117598dc6105627148a8"
+    }
+  },
+  "confirmed": {
+    "pr_number": 1,
+    "state": "closed",
+    "merged": true,
+    "merge_commit_sha": "4e902832e43c23ee5e0672f2d0b7f0acc9866236",
+    "target_sha": "4e902832e43c23ee5e0672f2d0b7f0acc9866236",
+    "permit_replay_refused": true
+  },
+  "unknown": {
+    "request_state": "unknown",
+    "error": "EXECUTION_UNKNOWN",
+    "permit_state": "burned",
+    "permit_replay_refused": true
+  },
+  "cleanup": "confirmed",
+  "source_sha256": {
+    "services/integration/c08/staging.Caddyfile": "fff29c91d7cb7e8f099d5367a6733ed437bd7b51ee2a90b6733cdf4e0f1bfc59",
+    "services/integration/c08/staging_control.py": "7be9d44dcc8ec09a98c386729292de8d39c68bd3637e2e9e8729f030304795f0",
+    "services/integration/c08/verify_platform_control.py": "6d47ec5927bc55ceeb68ca893fdeba9c42eeac82020b4150b2b25a989b588756",
+    "services/integration/c08/verify_native_candidate.py": "4e842cd645dd131ee8690f7eb0dd842b07c0067114142d12511cd8ee615387fb",
+    "services/integration/c08/verify_native_approval.py": "da2354e3c5f88bf80855e779cf462cc804af02809e7de5d1e2dacc708834310e",
+    "services/integration/c08/verify_native_postgres.py": "27f841bb57930c456b52be169294751657eda07eee79ed8c5b93c9c263f5dc2d",
+    "services/integration/c08/c08/service.py": "d8e4c6831d56e649336a3b94fe1d57c7914259474b3b56ad81f98578f839237a",
+    "services/integration/c08/c08/git_component.py": "5317e9744ebde83bcad65a1d629e3a50418b23f15ed54c113143d7dc4be8120a",
+    "services/integration/c08/c08/gitea_observer.py": "7d64a81ac23ff324d2aaa8dcb173ee56db6fc7a57db2736e3962570fecfba961",
+    "infra/platform/b08_hooks.py": "70fdce792edfe3a1fdb8b22fbcf3a28d68c399c822c000d897ee9972e0f4efb9",
+    "infra/platform/b08_hook.sh": "36763b58f844a3e5c0338bf14c445dfcc2184bd1dd8f7bc1d71a67b58c166e84",
+    "infra/platform/b08_sentinel.sh": "5b785f1827bbe0da31a614dc27d53f72877e0f5e5e399d8ff26efc6869f50165",
+    "infra/platform/images.lock.json": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
+    "infra/runner/actions_suite.py": "9bd4c9dd708d93c1987193d388cb867f669ed67092e2aafc37e5cbfa871409fd",
+    "services/scanner/luojia_scanner/supply/profiles/profile.lock.json": "daa95d32dd01bedcf27ebc90a8441d50258b77ea6ec6116d446a500cf5000846"
+  },
+  "raw_sha256": {
+    "platform-control-confirmed.json": "48082e522be7f923acb52039aac336e54c06f661210138cdfb7da93ef5dc1752",
+    "platform-control-unknown.json": "bb4750b158cccdd42c380d542447a964bdeb87d5f480d59e24cd3d28e62018d3",
+    "platform-control-initial-failure.json": "44f1cc7094e0f2d169fd1945a0a8419a4d2711107886127c383fd512dcfc2704",
+    "platform-control-initial-failure.txt": "fb8ae903d33a6002a80e1e90d85e36b60928f8d654202230a1ad6e0e1595e23e",
+    "platform-control-postflight.json": "2be3655b586e47ba5acce7c547c19205cbcfed2f54de75291b067080b5498c10",
+    "platform-control-ownership-repro.txt": "fd86fd416e560a977d956df4ea658d9d55fcfe9b4d5b4437c9c6d03eb8e17e42",
+    "platform-control-transport-repro.txt": "a4b00b881f310f573398e0bea204f3345c6c6d9146df1ce2b29f33ed1e9c9691"
+  },
+  "cases": {
+    "confirmed": "platform-control-confirmed.json",
+    "unknown": "platform-control-unknown.json"
+  },
+  "environment": {
+    "checked_at": "2026-11-18T10:13:27.666937+00:00",
+    "python": "3.12.16",
+    "docker": "29.9.3",
+    "running_platform": [
+      "luojia-b02-28e4378a-caddy-1 Up 9 hours (healthy)",
+      "luojia-b02-28e4378a-gitea-1 Up 9 hours (healthy)",
+      "luojia-b02-28e4378a-postgres-1 Up 9 hours (healthy)"
+    ],
+    "dedicated_jobs": [],
+    "staging_containers": [],
+    "result": "PASS"
+  },
+  "test_commands": [
+    "PYTHONDONTWRITEBYTECODE=1 /tmp/luojia-c08-approved.TRC1tJ/venv/bin/python /tmp/luojia-c08-native-platform-confirmed-r2-6INkqL/services/integration/c08/verify_platform_control.py --allow-disposable-write --case confirmed --official /tmp/luojia-c08-shared-pr-upload.5RR7ur --official-pins /tmp/luojia-c08-native-platform-confirmed-r2-6INkqL/docs/acceptance/evidence/T-C08/d05-official-runtime-index.json --report /tmp/luojia-c08-platform.6INkqL/confirmed-r2.json",
+    "PYTHONDONTWRITEBYTECODE=1 /tmp/luojia-c08-approved.TRC1tJ/venv/bin/python /tmp/luojia-c08-native-platform-unknown-6INkqL/services/integration/c08/verify_platform_control.py --allow-disposable-write --case unknown --official /tmp/luojia-c08-shared-pr-upload.5RR7ur --official-pins /tmp/luojia-c08-native-platform-unknown-6INkqL/docs/acceptance/evidence/T-C08/d05-official-runtime-index.json --report /tmp/luojia-c08-platform.6INkqL/unknown-r2.json"
+  ],
+  "exit_codes": {
+    "initial_failure": 1,
+    "confirmed": 0,
+    "unknown": 0
+  },
+  "coverage": {
+    "confirmed": {
+      "F01": 3,
+      "F02": 4,
+      "F03": 6,
+      "F04": 3,
+      "F05": 3,
+      "F06": 1,
+      "F07": 1,
+      "F08": 1,
+      "F09": 0,
+      "F10": 1,
+      "W01": 14,
+      "W02": 1,
+      "W03": 10,
+      "W04": 6,
+      "W05": 10,
+      "W06": 27,
+      "W07": 12,
+      "W08": 13,
+      "W09": 14,
+      "W10": 9,
+      "W11": 11,
+      "W12": 2
+    },
+    "unknown": {
+      "F01": 3,
+      "F02": 4,
+      "F03": 6,
+      "F04": 3,
+      "F05": 3,
+      "F06": 1,
+      "F07": 1,
+      "F08": 1,
+      "F09": 2,
+      "F10": 0,
+      "W01": 14,
+      "W02": 1,
+      "W03": 10,
+      "W04": 6,
+      "W05": 10,
+      "W06": 27,
+      "W07": 12,
+      "W08": 13,
+      "W09": 14,
+      "W10": 9,
+      "W11": 11,
+      "W12": 2
+    }
+  },
+  "local_test_environment": {
+    "python": "3.12.3",
+    "runtime_lock": "services/integration/c08/requirements-real.lock",
+    "check_lock": "services/integration/c08/requirements-check.lock",
+    "counts": {
+      "c08": 71,
+      "c04": 75,
+      "b08": 21
+    }
+  },
+  "local_test_commands": [
+    "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c08/tests:services/integration/c08:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c08-platform-312-env/bin/python -m unittest discover -s services/integration/c08/tests -v",
+    "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c08/tests:services/integration/c08:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c08-platform-312-env/bin/python services/integration/c08/tests/run_c04_composition.py",
+    "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s infra/platform -p test_b08*.py -v",
+    "PYTHONDONTWRITEBYTECODE=1 /tmp/luojia-c08-platform-312-env/bin/python services/integration/c08/check_delivery.py"
+  ]
+}

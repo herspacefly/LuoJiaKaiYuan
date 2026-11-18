@@ -1,6 +1,6 @@
 # T-C08 可信证据与合并请求
 
-协议 `c08-gate-v1`。本次交付可独立开发的候选/证据台账、人工评审、待解决事项、有限例外、一次性授权状态和最小安全界面。**现役 Gitea 最终合并保持关闭**：C07 现有结论是完整可信合并 NO_GO，B08 接收成功不等于最终 ref 授权；D05 已在 PR #30 集成，但其固定报告仍不等于完整 C08 候选授权。2026-11-18，负责人批准七条原创规则及其 profile 后，一次性真实 Gitea/PostgreSQL/mTLS 联调中，B05、D08、SAST 和 SCA 四份报告均为 pass，许可消费、目标引用与 PR 合并回读通过。原候选还另行精确重扫通过，见 [当前证据](../../../docs/acceptance/evidence/T-C08/README.md)。现役 B08 所有入口验证和独立验收仍待完成。
+协议 `c08-gate-v1`。本次交付可独立开发的候选/证据台账、人工评审、待解决事项、有限例外、一次性授权状态和最小安全界面。**现役 Gitea 最终合并保持关闭**：C07 现有结论是完整可信合并 NO_GO，B08 接收成功不等于最终 ref 授权；D05 已在 PR #30 集成，但其固定报告仍不等于完整 C08 候选授权。2026-11-18，负责人批准七条原创规则及其 profile 后，一次性真实 Gitea/PostgreSQL/mTLS 联调中，B05、D08、SAST 和 SCA 四份报告均为 pass，许可消费、目标引用与 PR 合并回读通过。原候选还另行精确重扫通过，见 [当前证据](../../../docs/acceptance/evidence/T-C08/README.md)。随后在服务器隔离 staging 完成 305 项平台写入、管理员、恢复重同步及结果未知检查，当前 `platform_atomic_control_verified=true` 的范围是 `fixed-candidate-staging-only`。生产平台未修改，独立验收仍待完成。
 
 ## 身份、数据与状态
 
@@ -19,7 +19,7 @@ secret/sast/sca/ci 四类证据分别绑定候选摘要、生产者、任务、�
 - `c08.app:create_app`：浏览器 API 与 Jinja 最小界面，默认生产实例没有任何激活最终合并的适配器。即使证据齐备，也返回 `ATOMIC_PLATFORM_CONTROL_UNAVAILABLE`。
 - `c08.native.dispatch` / `collect_assigned`：受信控制器以同一事务派发和登记任务，C04 工作监听器使用 C08 应用工厂校验固定 worker 和当前 PR。采集时对账 C04 的 Task、Report、Completion、Worker、实际容器清理和当前 Gitea PR。旧固定报告仍保留为独立观测。
 - `GitComponentAdapter`：只供明确 `TESTING=True` 的本地固定 bare Git 组件实验。已有实测覆盖 SSH 签名、Squash 树/单父、同一 Git 事务中的 head 核验和目标更新、并发及中止清理。静态审查加入目标提交必须在 head 中、源和目标均为直接引用的检查。它**不是 Gitea 全写者适配器**，不能通过配置示例或一个布尔量把生产合并打开。
-- 合成 `Observation` 仅在测试应用接受。C04 接入契约已实现，一次性联调已产出同一候选的完整实际报告，现役部署仍按接续方案验收，见 [B、C、D 接续说明](../../../docs/contracts/c08-platform-integration-plan.md)。
+- 合成 `Observation` 仅在测试应用接受。C04 接入契约已实现，一次性联调已产出同一候选的完整实际报告，staging 全入口控制已有实测，现役部署仍按接续方案验收，见 [B、C、D 接续说明](../../../docs/contracts/c08-platform-integration-plan.md)。
 
 ## 安装、迁移与回退
 

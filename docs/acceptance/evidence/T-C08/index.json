@@ -2,7 +2,7 @@
   "task_id": "T-C08",
   "source_commit": "2b5dbcee147fab555cceb27b0b432f6396154232",
   "sha256": {
-    "README.md": "6a756dc84287ab96b360fcab8ef7211ef673079674d96d5ad045db44c1f0d62c",
+    "README.md": "34c52304d73c7f989c2b86adb9ddd62d78d765b61e8dc3887ac976ba0c456ca8",
     "author-review.md": "f22d4e878207e8cfedfa37cfb940d67cd3330cb8e4a6d733a69b50f2b8c46406",
     "b05-d08-native.json": "133ea4aff0c434753812d6aee9df86f74907671d461220cfae9ed63f722262b9",
     "b05-old-deployment-failure.json": "03faef679ce4ec07e54c187b68fc3878bf4c8b4f16139eb7179ab92e669ba6e9",
@@ -47,7 +47,24 @@
     "profile-approved-c04.txt": "21203ed7e520af3f4461a6268cbdab7117686091b5e3387b0cc3bd3cbc847e94",
     "profile-approved-index.json": "af568a71bfae1a4bf5acea4bbb6acc0b896cf18a6c732746dafb6f80e2ee3de4",
     "profile-approved-exact-rescan.json": "8347c429d3cc8b6a9544d5394c8634fd98df06e8201e1861660cb5f9ee74fd04",
-    "profile-approved-delivery.txt": "8346331b9d8aab9c37dc2900b6c99b07b2de4ef18edfad5ff148c7bb609841bf"
+    "profile-approved-delivery.txt": "8346331b9d8aab9c37dc2900b6c99b07b2de4ef18edfad5ff148c7bb609841bf",
+    "platform-control-c04.txt": "905fccc250eae36abf618e582d1581416040ad07020e7ad550e4bfbb8661c2bf",
+    "platform-control-ownership-repro.txt": "fd86fd416e560a977d956df4ea658d9d55fcfe9b4d5b4437c9c6d03eb8e17e42",
+    "platform-control-c08.txt": "0c4802a8e3e04cce4eca79d88c65e4d7768c335692ed3d66c9d1f6b386c3b61a",
+    "platform-control-unknown.json": "bb4750b158cccdd42c380d542447a964bdeb87d5f480d59e24cd3d28e62018d3",
+    "platform-control-initial-failure.txt": "fb8ae903d33a6002a80e1e90d85e36b60928f8d654202230a1ad6e0e1595e23e",
+    "platform-control-plan.md": "8b67e87b5e3e2d5043d32988695bd16489eaf357e5e7a2ce76b59b1c66290eab",
+    "platform-control-transport-repro.txt": "a4b00b881f310f573398e0bea204f3345c6c6d9146df1ce2b29f33ed1e9c9691",
+    "platform-control-initial-failure.json": "44f1cc7094e0f2d169fd1945a0a8419a4d2711107886127c383fd512dcfc2704",
+    "platform-control-confirmed.json": "48082e522be7f923acb52039aac336e54c06f661210138cdfb7da93ef5dc1752",
+    "platform-control-index.json": "bd547ee1f949746b990d0767da562101b402d98703588d6db106ddedbd487362",
+    "platform-control-postflight.json": "2be3655b586e47ba5acce7c547c19205cbcfed2f54de75291b067080b5498c10",
+    "platform-control-b08.txt": "7f77ee7918a5fd1836eff87d1ccb4be79fc3683c434e058fb0b56084b328b442",
+    "platform-control-delivery.txt": "8346331b9d8aab9c37dc2900b6c99b07b2de4ef18edfad5ff148c7bb609841bf"
   },
-  "current_profile_approved_source_commit": "4697f952d221eadcd1d8e69b162cf107a43abfe8"
+  "current_profile_approved_source_commit": "4697f952d221eadcd1d8e69b162cf107a43abfe8",
+  "platform_atomic_control_verified": true,
+  "platform_atomic_control_scope": "fixed-candidate-staging-only",
+  "current_platform_control_report": "platform-control-index.json",
+  "current_platform_control_source_commit": "84738d1c02060b25f1e88a784da6fb2e15964bf8"
 }

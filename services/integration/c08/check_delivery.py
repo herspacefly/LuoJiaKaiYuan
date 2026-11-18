@@ -180,7 +180,9 @@ def main():
         assert all(native['checks'][key]['verdict'] == 'pass' for key in ('sast', 'sca', 'malicious_package'))
         assert run['execution']['status'] == 'succeeded' and run['cleanup']['status'] == 'clean'
     pipeline = read(EVIDENCE/'native-approved-profile.json')
-    assert pipeline['source_commit'] == rescan['source_commit'] == current['source_commit'] == handoff['source_commit']
+    assert pipeline['source_commit'] == rescan['source_commit'] == current['source_commit']
+    subprocess.run(['git', 'merge-base', '--is-ancestor', current['source_commit'], handoff['source_commit']],
+                   cwd=ROOT, check=True)
     assert pipeline['result'] == 'PASS' and pipeline['non_gating_reports'] == {}
     reports = pipeline['admitted_reports']
     assert set(reports) == {'ci', 'secret', 'sast', 'sca'}
@@ -217,6 +219,47 @@ def main():
                         ('profile-approved-scanner.txt', 124)]:
         text = (EVIDENCE/name).read_text()
         assert f'Ran {count} tests in ' in text and text.rstrip().endswith('OK')
+    platform = read(EVIDENCE/'platform-control-index.json')
+    verify_source(platform)
+    assert platform['result'] == 'PASS' and platform['platform_atomic_control_verified'] is True
+    assert platform['source_commit'] == handoff['source_commit']
+    assert platform['scope'] == 'fixed-candidate-staging-only'
+    assert platform['production_platform_modified'] is False and platform['production_atomic_control_verified'] is False
+    assert platform['checks_run'] == 305 and len(platform['required_families']) == 22
+    assert platform['required_families'] == platform['verified_families']
+    for name, expected in platform['raw_sha256'].items():
+        assert Path(name).name == name
+        assert hashlib.sha256((EVIDENCE/name).read_bytes()).hexdigest() == expected
+    seen = set()
+    for label in ('confirmed', 'unknown'):
+        case = read(EVIDENCE/f'platform-control-{label}.json')
+        assert case['result'] == 'PASS' and case['source_commit'] == platform['source_commit']
+        assert case['candidate'] == platform['candidates'][label]
+        assert case['fixture_cleanup'] == {'container_removed': True, 'network_removed': True, 'residue': False}
+        assert case['staging_cleanup'] == {'gateway_removed': True, 'client_network_removed': True}
+        assert set(case['admitted_reports']) == {'ci', 'secret', 'sast', 'sca'}
+        assert all(row['verdict'] == 'pass' and row['cleanup'] == 'confirmed' for row in case['admitted_reports'].values())
+        assert len(case['platform_checks']) == (152 if label == 'confirmed' else 153)
+        for row in case['platform_checks']:
+            assert row['result'] == 'PASS' and row['cleanup'] == 'confirmed' and row['candidate'] == case['candidate']
+            assert row['gitea_version'] == '28.3.0' and row['refs_after'] and row['time'] and row['pr_after']
+            seen.add(row['family'])
+        assert case['final_merge'] == platform[label]
+        assert any(row['family'] == 'F08' and row.get('no_old_authorization_revived') is True
+                   for row in case['platform_checks'])
+    assert seen == set(platform['required_families'])
+    assert platform['confirmed']['merged'] and platform['confirmed']['permit_replay_refused']
+    assert platform['unknown'] == {'request_state': 'unknown', 'error': 'EXECUTION_UNKNOWN',
+                                   'permit_state': 'burned', 'permit_replay_refused': True}
+    post = read(EVIDENCE/'platform-control-postflight.json')
+    assert post['result'] == 'PASS' and post['dedicated_jobs'] == [] and post['staging_containers'] == []
+    assert len(post['running_platform']) == 3 and all('(healthy)' in row for row in post['running_platform'])
+    assert read(EVIDENCE/'platform-control-initial-failure.json')['result'] == 'FAIL'
+    for name, count in [('platform-control-c08.txt', 71), ('platform-control-c04.txt', 75), ('platform-control-b08.txt', 21)]:
+        text = (EVIDENCE/name).read_text()
+        assert f'Ran {count} tests in ' in text and text.rstrip().endswith('OK')
+    assert index['platform_atomic_control_verified'] is True
+    assert index['platform_atomic_control_scope'] == platform['scope']
     # The technical prerequisites are delivered; that does not prove this gate.
     assert len(handoff['dependencies'])==9 and all(d['satisfied'] for d in handoff['dependencies'])
     assert handoff['readiness']=={'implementation_ready':True,'integration_ready':False,'acceptance_ready':False}

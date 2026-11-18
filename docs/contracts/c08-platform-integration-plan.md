@@ -1,6 +1,6 @@
 # C08 实施与联调接口
 
-C08 已实现候选审批台账、私有 C04 报告入口、本地签名 Git 事务和 Gitea 记录回读。负责人于 2026-11-18 批准七条原创规则及对应 profile 后，原候选精确重扫的 SAST/SCA 均为 `pass`；另建一次性真实 Gitea PR 的四类实际报告经 PostgreSQL/mTLS 进入同一 C08 门禁账本，许可消费、目标更新及 Gitea 合并记录回读通过。现役 B08 继续关闭 Gitea 最终合并，其全部入口的写者控制和独立验收仍待验证。[当前实测](../acceptance/evidence/T-C08/profile-approved-index.json)
+C08 已实现候选审批台账、私有 C04 报告入口、本地签名 Git 事务和 Gitea 记录回读。负责人于 2026-11-18 批准七条原创规则及对应 profile 后，原候选精确重扫的 SAST/SCA 均为 `pass`；另建一次性真实 Gitea PR 的四类实际报告经 PostgreSQL/mTLS 进入同一 C08 门禁账本，许可消费、目标更新及 Gitea 合并记录回读通过。现役 B08 继续关闭 Gitea 最终合并，服务器隔离 staging 的普通/管理员写入入口、恢复重同步、一次性许可与结果未知处理现已完成 305 项验证，`platform_atomic_control_verified=true` 仅覆盖该 staging 配置。现役生产平台未修改，独立验收仍待完成。[当前实测](../acceptance/evidence/T-C08/profile-approved-index.json)
 
 ## C04 派发与报告契约
 
@@ -23,9 +23,9 @@ C08 私有控制器和 C04 监听器使用同一个 `c08.app:create_app` 应用�
 
 ## 平台写入与合并记录
 
-同库固定候选的受控唯一写入和最终许可消费属于 C08 本轮联调。现有 B08 配置关闭了原生合并，尚未提供可采用的最终写入接口。在许可消费时同时锁住 head 与目标分支，校验目标旧值、候选树和父关系、提交签名、当前策略与证据、审批、时效和一次性许可。当前 C08 本地组件要求 head 已包含最新 base，执行器只在本地组件模式可用。本轮需验证 Gitea 暴露的每条相关写入口，包含管理员、回退与恢复路径。
+同库固定候选的受控唯一写入和最终许可消费属于 C08 本轮联调。现有 B08 配置关闭了原生合并，尚未提供可采用的最终写入接口。在许可消费时同时锁住 head 与目标分支，校验目标旧值、候选树和父关系、提交签名、当前策略与证据、审批、时效和一次性许可。当前 C08 本地组件要求 head 已包含最新 base，执行器只在本地组件模式可用。本轮已按 [入口与失败清单](../acceptance/evidence/T-C08/platform-control-plan.md) 实测 staging 的每类相关入口、管理员、回退与恢复路径；[当前原始证据与摘要](../acceptance/evidence/T-C08/platform-control-index.json) 绑定精确源码、镜像和候选。
 
-Gitea v28.3.0 的官方 `manually-merged` API 可为已存在于目标分支的提交写 PR 记录。临时 Gitea 的 C08 组件适配器在持有引用锁时复核 Gitea 仓库只读挂载，执行签名提交的引用事务，使用专用凭据记录合并，再回读 `closed`、`merged`、`merge_commit_sha` 和目标 SHA。C08 仅在回读成功后把请求标为 `merged`。Git 更新后无法确认 Gitea 记录时，请求为 `unknown`，已烧毁的许可不能再次使用。C08 最终集成仍需验证所有日常入口的写入及标记限制。[Gitea 路由源码](https://github.com/go-gitea/gitea/blob/v28.3.0/routers/api/v1/repo/pull.go) · [Gitea 记录逻辑](https://github.com/go-gitea/gitea/blob/v28.3.0/services/pull/merge.go)
+Gitea v28.3.0 的官方 `manually-merged` API 可为已存在于目标分支的提交写 PR 记录。临时 Gitea 的 C08 组件适配器在持有引用锁时复核 Gitea 仓库只读挂载，执行签名提交的引用事务，使用专用凭据记录合并，再回读 `closed`、`merged`、`merge_commit_sha` 和目标 SHA。C08 仅在回读成功后把请求标为 `merged`。Git 更新后无法确认 Gitea 记录时，请求为 `unknown`，已烧毁的许可不能再次使用。staging 已验证普通入口统一拒绝写入及标记，即使持管理员或标记身份凭据也没有例外。后端无发布端口，受信控制面才可经容器 loopback 写精确合并记录。[Gitea 路由源码](https://github.com/go-gitea/gitea/blob/v28.3.0/routers/api/v1/repo/pull.go) · [Gitea 记录逻辑](https://github.com/go-gitea/gitea/blob/v28.3.0/services/pull/merge.go)
 
 `GET /merge-requests/<id>` 保留仓库访问检查。仅已通过 Gitea 合并记录回读的请求返回 `platform_merged: true`，并通过 `scope` 保留临时实例的验证范围。结果待确认或仅本地 Git 写入的请求继续返回 `platform_merged: false`。
 
@@ -35,4 +35,4 @@ Gitea v28.3.0 的官方 `manually-merged` API 可为已存在于目标分支的�
 | C08/C04 任务与结果 | `services/integration/c08/c08/native.py` 的私有派发与 `services/integration/c04/c04/ledger.py` 的领取扩展已接通。一次性真实同候选已通过 Git 写入和 Gitea 读回；结果未知路径仍保留拒绝与已烧毁许可。现役部署需单独验证。 |
 | D04/D05/D08 扫描与清理 | D05 的 `supply/input.py`、`supply/c04.py`，D08 的 `infra/scanner/prepare.py` 和 `controller.py`，以及 D04 清理证据。四类报告逐项关联同一候选。D08 覆盖候选、head 和 base 可达历史，D05 验证真实规则、工具、输入和双情报，D04 提供 daemon 清理证据。 |
 
-联调交付应包含同一候选编号、四份原始报告的摘要和来源、许可持久记录、最终目标提交和 Gitea PR 读回结果。一次性实例已提供四类实际流水线与最终合并证据，现役部署及全入口验收保持 `NOT_RUN`。
+联调交付应包含同一候选编号、四份原始报告的摘要和来源、许可持久记录、最终目标提交和 Gitea PR 读回结果。一次性 staging 已提供四类实际流水线、305 项写入/异常/恢复检查和最终合并证据，当前标志只代表 staging 验证。现役生产部署及非作者独立验收另行记录，不能由该标志开启。

@@ -1,17 +1,38 @@
 # T-C08 当前证据
 
-C08 已在一次性真实 Gitea、PostgreSQL 和 mTLS 环境完成获准 profile 的四类报告入账、许可消费与最终写入回读。SAST/SCA 当前结论为 `pass`。现役 B08 的全入口验证和独立验收仍待完成；下文保留各轮历史结果。当前工作为 [PR #35](https://github.com/herspacefly/LuoJiaKaiYuan/pull/35)，分支 `codex/T-C08-guarded-dispatch`。早期 [PR #33](https://github.com/herspacefly/LuoJiaKaiYuan/pull/33)，分支 `codex/T-C08-PYbCu-trusted-merge`，基线 `ab653cb1619571dc6cfa1deea31dedcda10e838a`；首轮服务/采集源码 `2b5dbcee147fab555cceb27b0b432f6396154232`，D05 采集源码 `8bc80d7e98ab60e78dd5710cf164a155a9aad189`。报告的 SHA/逐文件摘要绑定各次实际执行版本，后续证据文档提交不替换被测 SHA。
+C08 已在服务器隔离 staging Gitea、PostgreSQL 和 mTLS 环境完成四类真实报告、平台写入口控制及异常恢复验证。305 项检查通过，当前 `platform_atomic_control_verified=true`，范围为 `fixed-candidate-staging-only`。SAST/SCA 仍为 `pass`。长期生产平台未修改，独立验收仍 pending；下文保留各轮历史结果。当前工作为 [PR #35](https://github.com/herspacefly/LuoJiaKaiYuan/pull/35)，分支 `codex/T-C08-guarded-dispatch`。早期 [PR #33](https://github.com/herspacefly/LuoJiaKaiYuan/pull/33)，分支 `codex/T-C08-PYbCu-trusted-merge`，基线 `ab653cb1619571dc6cfa1deea31dedcda10e838a`；首轮服务/采集源码 `2b5dbcee147fab555cceb27b0b432f6396154232`，D05 采集源码 `8bc80d7e98ab60e78dd5710cf164a155a9aad189`。报告的 SHA/逐文件摘要绑定各次实际执行版本，后续证据文档提交不替换被测 SHA。
 
 | 层次 | 实际结果 | 证据 |
 | --- | --- | --- |
-| 实现 | 可信台账、候选代次、角色/实时撤权、事项/有限例外、一次性授权与界面已实现；生产 merge 保持关闭 | 服务 README、契约、67 项 [C08 测试](profile-approved-c08.txt) |
+| 实现 | 可信台账、候选代次、角色/实时撤权、事项/有限例外、一次性授权与界面已实现；生产 merge 保持关闭 | 服务 README、契约、71 项 [C08 测试](platform-control-c08.txt) |
 | 身份/台账组合 | 75 项 C04 组合、44 项 C03 回归 PASS；合成身份/输入 | [C04](c04-composition.txt)、[C03](c03-regression.txt) |
 | 本地原子组件 | 10 项实际 Git ref 事务/SSH 签名 PASS，服务报告/身份为合成 | [JSON](git-component.json)、[原输出](git-component.txt) |
 | 历史真实上游 D05 | 临时 Gitea/PostgreSQL/OAuth/TLS/mTLS + 实际固定 D03 扫描 PASS；情报输入明确 synthetic，coverage partial | [原报告](d05-native.json)；1 份可信观测，不可放行 |
 | 历史真实上游 B05/D08 | Gitea 原生 Webhook 自动投递 PASS；CI succeeded/failed/timed_out/cancelled/cleanup-failed；D08 clean/positive；7 份可信观测 | [原报告](b05-d08-native.json)；清理失败 REJECTED，其余 STORED_NOT_ELIGIBLE，许可 0 |
 | 作者自查 | 原提交的实现、证据与权限自查 | [自查](author-review.md) |
 | 独立验收评审 | pending | 三份交接 |
-| 完整候选及平台最终合并 | 一次性实例四类报告及最终合并 PASS；现役 B08 部署和全入口验收 **NOT_RUN** | [当前摘要](profile-approved-index.json) · [跨模块方案](../../../contracts/c08-platform-integration-plan.md) |
+| 完整候选及平台最终合并 | staging 四类报告、全入口控制、许可与恢复验证 PASS；生产部署 **NOT_RUN** | [当前摘要](platform-control-index.json) · [跨模块方案](../../../contracts/c08-platform-integration-plan.md) |
+
+## 2026-11-18 staging 平台写入控制验证
+
+本轮先对照 C08 接续方案、B08 接收保护及锁定上游路由，建立 [W01–W12、F01–F10 清单](platform-control-plan.md)，再直接在项目服务器创建隔离 staging。受测源码 `84738d1c02060b25f1e88a784da6fb2e15964bf8`；Gitea 实际版本 28.3.0，镜像内容 ID `sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76`；Caddy 2.11.9 的锁定内容 ID `sha256:5813f7eb9b94fac4970f9f576695fe1ed1d53d41586fd3eaa350caf7c4627d9c`；Docker 29.9.3，Python 3.12.16。普通入口使用 loopback HTTP，C04 worker 使用实际 mTLS。本轮未声称生产 HTTPS 或跨版本升级通过。
+
+| 组别 | 候选 head / signed candidate | 实测结果 | 原件 |
+| --- | --- | --- | --- |
+| 正向许可与精确回读 | `4e902832e43c23ee5e0672f2d0b7f0acc9866236` | 152 项 PASS，request=merged，许可 consumed；目标与 Gitea merge_commit_sha 精确一致，重放拒绝 | [正向组](platform-control-confirmed.json) |
+| 标记撤权与结果未知 | `6f1e552c63625bd49b902b1dc7636c903df6f012` | 153 项 PASS，实际撤销标记账号仓库权限后，Git 已写但请求保持 unknown、许可 burned；轮换凭据后只作外部精确对账，旧许可不复活 | [异常组](platform-control-unknown.json) |
+| 清理与平台保留 | 两组各有独立 Gitea/Caddy/PostgreSQL/客户端网络与四个作业容器 | 全部本次容器、网络及临时库已清理；B04 无运行作业，原三个长期平台容器保持 healthy | [独立后查](platform-control-postflight.json) |
+| 本地回归与材料 | C08 71、C04 75、B08 21 项 | PASS；缺单个操作、错误候选、清理 unknown 或缺异常组均拒绝产生 true | [C08](platform-control-c08.txt) · [C04](platform-control-c04.txt) · [B08](platform-control-b08.txt) |
+
+每组先重新执行四类真实 CI/扫描任务，以 PostgreSQL/mTLS 存储同一候选的完整 pass 证据。随后密封该仓库：Gitea 仓库只读挂载，后端没有任何宿主机发布端口；普通写协作者、站点管理员和持标记凭据者经相同 Caddy 入口均不能写 Git、Contents/API、分支/tag、PR merge/手工标记、Web、仓库创建/转移/导入/镜像、管理面及其它未审入口。SSH Git 明确关闭，未将“关闭”称为扫描成功。独立客户端网络实际验证只能读网关，无法连接私有后端。C08 标记只经受信控制面的 stdin 到容器 loopback，不向普通入口增加凭据白名单。
+
+实测包括许可缺失/过期、worker 撤权、报告缺失、策略漂移、实时评审 ACL 撤销、维护状态、网关策略摘要变化、错误 tree/父关系/签名策略、unsigned commit、head/base 漂移和 Git 持锁并发写入。许可失效后恢复原条件也不能重放；签名写入前同时锁住 head 和 target。冷恢复真实复制已停止的 staging Gitea 数据库及仓库，故意遗漏策略 hook，确认核验失败且入口保持关闭，再执行 `admin regenerate hooks`、B08 双 hook 重同步/核验、重新只读挂载和网络验证。独立 C08 PostgreSQL 许可库没有回滚，已 burned 的记录保持原状；不支持恢复活动 C08 数据库的路径继续关闭。
+
+首次运行因 root 的 Git config 原子替换改变了 0600 配置文件的所有者，导致 Gitea 返回空 PR。记录了 [失败原件](platform-control-initial-failure.json)、[原输出](platform-control-initial-failure.txt)、[独立传输检查](platform-control-transport-repro.txt) 和 [所有权最小复现](platform-control-ownership-repro.txt)。staging 的真实 Git 配置适配层现保留原 uid/gid/mode，修复后两组完整复跑均通过，未放宽 Gitea/报告/入口校验。
+
+[汇总与逐文件摘要](platform-control-index.json) 的 `platform_atomic_control_verified` 仅在 22 个必需族及每个操作/身份、候选绑定、四份报告、正向回读、异常处理和全部清理均通过后计算为 `true`。原始每项都记录 UTC 时间、环境、Gitea 版本/镜像、候选、refs/PR 快照和清理；写入与故障用例同时保留操作前的引用记录。历史组件报告中的 false 保留原义。此结果验证固定候选的 staging 配置；未开启生产适配器，临时账号审批仍是功能测试，不能代替非作者人工验收。
+
+完整命令及退出码在汇总的 `test_commands` / `local_test_commands` / `exit_codes`。本地 C08/C04 回归已使用 Python 3.12.3 及精确依赖锁复测，服务器实际流水线使用 Python 3.12.16。入口为 `verify_platform_control.py --allow-disposable-write --case confirmed|unknown --official <快照目录> --official-pins <预登记摘要> --report <新文件>`，使用 Workbench、干净的 `/tmp/luojia-c08-native-*` 副本及已按哈希锁安装的 Python 环境。交付检查继续使用 `python services/integration/c08/check_delivery.py`。
 
 ## 2026-11-18 获准 profile 的重扫与 C04/C08 联调
 

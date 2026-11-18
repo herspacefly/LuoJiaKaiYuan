@@ -1,5 +1,7 @@
 """Guard evidence completeness before a staging atomic-control claim."""
 from copy import deepcopy
+import json
+from pathlib import Path
 import unittest
 
 from staging_control import write_cases
@@ -7,6 +9,33 @@ from verify_platform_control import summarize, REQUIRED
 
 
 class PlatformEvidenceTests(unittest.TestCase):
+    def cases(self):
+        evidence = Path(__file__).resolve().parents[4] / 'docs/acceptance/evidence/T-C08'
+        return [json.loads((evidence / name).read_bytes()) for name in
+                ('platform-control-confirmed.json', 'platform-control-unknown.json')]
+
+    def test_retained_actual_staging_evidence_has_an_explicit_limited_scope(self):
+        result = summarize(*self.cases())
+        self.assertTrue(result['platform_atomic_control_verified'])
+        self.assertEqual(result['scope'], 'fixed-candidate-staging-only')
+        self.assertFalse(result['production_platform_modified'])
+        self.assertFalse(result['production_atomic_control_verified'])
+
+    def test_missing_operation_cleanup_unknown_or_foreign_candidate_cannot_claim_verified(self):
+        for corruption in ('operation', 'cleanup', 'candidate', 'unknown-case'):
+            cases = self.cases()
+            if corruption == 'operation':
+                cases[0]['platform_checks'] = [row for row in cases[0]['platform_checks']
+                                               if (row['operation'], row['actor']) != ('push', 'writer')]
+            elif corruption == 'cleanup':
+                cases[0]['platform_checks'][0]['cleanup'] = 'unknown'
+            elif corruption == 'candidate':
+                cases[0]['platform_checks'][0]['candidate']['head_sha'] = 'f' * 40
+            else:
+                cases[1]['platform_checks'] = [row for row in cases[1]['platform_checks'] if row['family'] != 'F09']
+            with self.subTest(corruption=corruption), self.assertRaises(ValueError):
+                summarize(*cases)
+
     def test_no_empty_or_cleanup_unknown_platform_claim(self):
         for value in ({}, {'result': 'PASS'}, {'result': 'PASS', 'platform_checks': []}):
             with self.assertRaises(ValueError):
