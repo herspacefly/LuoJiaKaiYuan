@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / 'infra/runner'), str(ROOT / 'services/scanner')]
@@ -17,6 +17,7 @@ from luojia_scanner.supply.common import digest, sha
 from luojia_scanner.supply.input import packet
 
 D05 = Path('/opt/luojia/d05-f4ea092/services/scanner/demo/.local')
+C04_PYTHON = D05 / 'c04-venv/bin/python'
 D08 = ROOT / 'infra/scanner'
 GITLEAKS = Path('/opt/luojia/d08-18051ca/infra/scanner/.local/context/tool/gitleaks')
 RUNNER = Path('/opt/luojia/b05-demo/.local/gitea-runner-6.0.0')
@@ -112,8 +113,15 @@ git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile=/signing/allowed verify-comm
 
 
 def write(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
-    path.chmod(0o600)
+    with NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, delete=False) as stream:
+        staged = Path(stream.name)
+        try:
+            json.dump(value, stream, ensure_ascii=False, indent=2)
+            stream.write('\n')
+            stream.close()
+            staged.replace(path)
+        finally:
+            staged.unlink(missing_ok=True)
 
 
 def d08_scan(repo, local, candidate, source):
@@ -180,6 +188,29 @@ def d05_scan(local, assignment, source):
     return json.loads(raw)
 
 
+def verify_approval(fixture, local, candidate, author):
+    name = 'c08-fixture-reviewer'
+    fixture.cli(['admin', 'user', 'create', '--username', name, '--email', name + '@example.invalid',
+                 '--random-password', '--must-change-password=false'])
+    fixture.api.call('PUT', fixture.base + '/collaborators/' + name, {'permission': 'read'}, expected=(204,))
+    token = fixture.cli(['admin', 'user', 'generate-access-token', '--username', name,
+                         '--token-name', 'c08-approval-fixture', '--scopes', 'read:user,read:repository', '--raw']).strip()
+    if not re.fullmatch(r'[A-Za-z0-9_-]{20,128}', token):
+        raise ValueError('Invalid disposable review credential')
+    reviewer = ci.API(fixture.url, token).call('GET', '/user')['id']
+    if type(reviewer) is not int or reviewer == author:
+        raise ValueError('Disposable reviewer identity must differ from the candidate author')
+    setup = {'origin': fixture.url, 'owner': fixture.actor['login'], 'name': fixture.repo['name'],
+             'token': token, 'reviewer': reviewer, 'author': author, 'candidate': candidate}
+    env = {**os.environ, 'PYTHONDONTWRITEBYTECODE': '1',
+           'PYTHONPATH': os.pathsep.join(str(ROOT / path) for path in
+                                        ('services/integration', 'services/integration/c03',
+                                         'services/integration/c04', 'services/integration/c08'))}
+    raw = subprocess.check_output([str(C04_PYTHON), str(Path(__file__).with_name('verify_native_approval.py')), str(local)],
+                                  input=json.dumps(setup).encode(), env=env, timeout=60)
+    return json.loads(raw)
+
+
 def verify(snapshots_dir, report):
     source = git(ROOT, 'rev-parse', 'HEAD').decode().strip()
     if not REF.fullmatch(source) or git(ROOT, 'status', '--porcelain'):
@@ -188,7 +219,8 @@ def verify(snapshots_dir, report):
     ci.demo.PYTHON = sys.executable
     snapshots = {key: json.loads((snapshots_dir / (key + '.json')).read_bytes())
                  for key in ('vulnerability', 'malicious_package')}
-    result = {'source_commit': source, 'result': 'FAIL', 'd08': 'NOT_RUN', 'final_merge': 'NOT_RUN'}
+    result = {'source_commit': source, 'result': 'RUNNING', 'd08': 'NOT_RUN', 'final_merge': 'NOT_RUN'}
+    write(report, result)
     with TemporaryDirectory(prefix='luojia-c08-shared-pr-') as folder:
         local = Path(folder)
         fixture = ci.Fixture(local)
@@ -202,9 +234,12 @@ def verify(snapshots_dir, report):
                     or pr['head']['repo_id'] != fixture.repo['id'] or pr['base']['repo_id'] != fixture.repo['id']):
                 raise ValueError('Gitea changed the signed fixture PR')
             result['candidate'] = {
-                'instance_id': 'c08-native-shared-fixture', 'repository_id': fixture.repo['id'], 'pr_number': pr['number'],
+                'instance_id': 'c08-native-' + fixture.name,
+                'repository_id': fixture.repo['id'], 'pr_number': pr['number'],
                 'head_sha': head, 'base_sha': base, 'candidate_oid': head, 'candidate_tree_oid': oid(repo, head + '^{tree}'),
             }
+            result['approval'] = verify_approval(fixture, local, result['candidate'], pr['user']['id'])
+            write(report, result)
             value = {'version': 'd05-input-v1', 'reason': 'pull_request',
                      'binding': {key: item for key, item in result['candidate'].items() if key != 'candidate_oid'},
                      'base': tree(repo, base), 'head': tree(repo, head), 'candidate': tree(repo, head)}
@@ -214,7 +249,9 @@ def verify(snapshots_dir, report):
             packet(value)
             ci_result = ci.run_candidate(fixture, candidate, 'pull_request', config, lock, local, RUNNER)
             result['ci'] = ci_result
-            if (ci_result['binding']['head_sha'] != head or ci_result['policy_status'] != 'pass'
+            if (ci_result['binding']['head_sha'] != head or ci_result['workflow_commit'] != head
+                    or ci_result['binding']['repository']['id'] != fixture.repo['id']
+                    or ci_result['policy_status'] != 'pass'
                     or ci_result['cleanup']['status'] != 'clean'):
                 raise ValueError('Native CI and cleanup did not verify on the signed candidate')
             write(report, result)
@@ -230,10 +267,22 @@ def verify(snapshots_dir, report):
                     or native.get('binding_digest') != digest(value['binding'])
                     or native.get('d05_coverage') != 'complete'):
                 raise ValueError('Native D05 and cleanup did not verify on the signed candidate')
-            result['result'] = 'PASS'
+        except BaseException:
+            result['result'] = 'FAIL'
+            raise
         finally:
             try:
                 result['fixture_cleanup'] = fixture.close()
+                if (result['fixture_cleanup']['container_removed'] is not True
+                        or result['fixture_cleanup']['network_removed'] is not True
+                        or result['fixture_cleanup']['residue'] is not False):
+                    raise ValueError('Gitea fixture cleanup was not confirmed')
+            except BaseException:
+                result.update(result='FAIL', fixture_cleanup={'status': 'unknown'})
+                raise
+            else:
+                if result['result'] == 'RUNNING':
+                    result['result'] = 'PASS'
             finally:
                 write(report, result)
     return result
