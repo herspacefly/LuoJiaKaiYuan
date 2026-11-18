@@ -67,25 +67,33 @@ def tree(repo, commit):
 
 
 def signed_head(fixture, repo, local, base):
-    key = local / 'fixture-signing'
-    subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', str(key)], check=True, timeout=15)
     checkout = local / 'fixed-candidate'
-    checkout.mkdir()
+    checkout.mkdir(mode=0o700)
     git(checkout, 'init', '-q')
     copy_objects(repo, checkout, [base])
     git(checkout, 'checkout', '--detach', '--quiet', base)
     (checkout / 'requirements.txt').write_bytes(b'packaging==25.0\n')
     (checkout / 'pr-data.txt').write_bytes(b'C08 reviewed harmless candidate\n')
     git(checkout, 'add', '--', 'requirements.txt', 'pr-data.txt')
-    git(checkout, '-c', 'user.name=C08 fixed fixture', '-c', 'user.email=c08@example.invalid',
-        '-c', 'gpg.format=ssh', '-c', 'user.signingkey=' + str(key),
-        'commit', '-qS', '-m', 'C08 signed harmless candidate')
+    signing = local / 'signing'
+    signing.mkdir(mode=0o700)
+    # Use the locked Gitea image's OpenSSH implementation. The host's
+    # OpenSSH 8.0 cannot create or verify Git SSH signatures.
+    ci.demo.command(ci.DOCKER + [
+        'run', '--rm', '--pull=never', '--network=none', '--user=0:0', '--read-only',
+        '--cap-drop=ALL', '--security-opt=no-new-privileges:true', '--memory=128m',
+        '--memory-swap=128m', '--pids-limit=32', '--tmpfs', '/tmp:rw,nosuid,nodev,size=16m',
+        '-v', str(checkout) + ':/candidate', '-v', str(signing) + ':/signing', '-w', '/candidate',
+        '--entrypoint', '/bin/sh', fixture.image, '-ec', """
+umask 077
+ssh-keygen -q -t ed25519 -N '' -f /signing/key
+{ printf 'c08-fixed-fixture '; cat /signing/key.pub; } > /signing/allowed
+git -c core.hooksPath=/dev/null -c 'user.name=C08 fixed fixture' -c user.email=c08@example.invalid \
+    -c gpg.format=ssh -c user.signingkey=/signing/key commit -qS -m 'C08 signed harmless candidate'
+git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile=/signing/allowed verify-commit HEAD
+""",
+    ], timeout=30)
     head = oid(checkout, 'HEAD')
-    signers = local / 'fixture-allowed-signers'
-    signers.write_text('c08-fixed-fixture ' + key.with_suffix('.pub').read_text())
-    signers.chmod(0o600)
-    git(checkout, '-c', 'gpg.format=ssh', '-c', 'gpg.ssh.allowedSignersFile=' + str(signers),
-        'verify-commit', head)
     # Transfer only the immutable objects. Let Gitea create the branch and PR
     # normally so that the native Actions event comes from the platform.
     copy_objects(checkout, repo, [head, '^' + base])
