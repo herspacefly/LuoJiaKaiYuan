@@ -1,0 +1,67 @@
+{
+  "version": "tb05-real-actions-suite-v1",
+  "scope": "single-server fixed harmless samples",
+  "result": "PASS",
+  "finished_at_utc": "2026-11-18T01:04:58Z",
+  "cases": [
+    {
+      "case": "success",
+      "execution": "succeeded",
+      "cleanup": "clean",
+      "policy_status": "pass",
+      "runner_credential_revocation": "PASS_SERVER_REJECTED"
+    },
+    {
+      "case": "failure",
+      "execution": "failed",
+      "cleanup": "clean",
+      "policy_status": "deny",
+      "runner_credential_revocation": "PASS_SERVER_REJECTED"
+    },
+    {
+      "case": "timeout",
+      "execution": "timed_out",
+      "cleanup": "clean",
+      "policy_status": "deny",
+      "runner_credential_revocation": "PASS_SERVER_REJECTED"
+    },
+    {
+      "case": "cancel",
+      "execution": "cancelled",
+      "cleanup": "clean",
+      "policy_status": "deny",
+      "runner_credential_revocation": "PASS_SERVER_REJECTED"
+    },
+    {
+      "case": "cleanup-failure",
+      "execution": "succeeded",
+      "cleanup": "failed",
+      "policy_status": "deny",
+      "runner_credential_revocation": "PASS_SERVER_REJECTED"
+    },
+    {
+      "case": "pull-request-success",
+      "execution": "succeeded",
+      "cleanup": "clean",
+      "policy_status": "pass",
+      "runner_credential_revocation": "PASS_SERVER_REJECTED"
+    }
+  ],
+  "admission_negatives": [
+    {
+      "case": "unknown-sha",
+      "result": "PASS_REFUSED_BEFORE_EXECUTION",
+      "runner_credential_revocation": "PASS_SERVER_REJECTED"
+    },
+    {
+      "case": "workflow-tamper",
+      "result": "PASS_REFUSED_BEFORE_EXECUTION",
+      "runner_credential_revocation": "PASS_SERVER_REJECTED"
+    }
+  ],
+  "fixture_cleanup": {
+    "container_removed": true,
+    "network_removed": true,
+    "residue": false
+  }
+}

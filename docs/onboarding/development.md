@@ -93,7 +93,20 @@ python3 infra/platform/verify_session.py --report docs/acceptance/evidence/T-B02
 
 [本机完成清单](../acceptance/evidence/T-B02/local-completion.md)区分已验证内容和真正剩余条件。组件/许可材料采集已通过，PG/Caddy SBOM/Provenance已与锁定摘要绑定；Caddy 应用发布归档签名已验证并匹配部署二进制。完整 OCI 发布者签名、依赖完整性/许可独立审核与正式采用仍pending，不能用摘要或运行PASS替代。
 
-复跑供应链、Go/Cosign工具锁和缓存用途见平台手册。Go只读取构建元数据及下载公开模块许可，不执行源码。B06/B07的一致备份、空白恢复、升级/回退属于后续交付，不声称 RPO/RTO 达标；DB迁移后回退须匹配整组备份。
+复跑供应链、Go/Cosign工具锁和缓存用途见平台手册。Go只读取构建元数据及下载公开模块许可，不执行源码。B06 已合入并完成受限恢复演练；B07 于 2026-11-18 完成当前镜像锁下的单服务器部署、Runner、空白恢复和门禁复验，最终干净报告的 RPO 6.344 秒、RTO 128.283 秒。不同版本升级和独立成员演练仍未执行，不能据此宣称生产或跨版本通过。DB迁移后回退须匹配整组备份。
+
+## B07 单服务器复现入口
+
+B07 不新增部署版本，而是把 B02 平台、B04/B05 Runner、B08 接收保护和 B06 恢复串成同一套维护流程。新成员先运行只读源码预检：
+
+```bash
+python3 scripts/tb07_preflight.py check --level local
+python3 scripts/tb07_preflight.py show first-install
+```
+
+本地 `PASS` 只说明配置、摘要锁、资源/端口和关闭入口符合操作 profile，不代表 Docker 部署、恢复或验收通过。真实维护前必须运行 `check --level integration`；它还会核对前置交接和 B06 验收源码摘要，任何缺项或漂移都保持停写。
+
+完整的首次安装、启停、Runner 一次性身份、日志、残留回收、备份恢复、B08 重同步、升级回退和故障步骤统一见 [T-B07 操作手册](../../infra/operations.md)。不要从旧分支复制脚本、创建第二份 Compose、暴露 socket，或在数据库迁移后直接切回旧镜像。
 
 ## 自查和故障排查
 
