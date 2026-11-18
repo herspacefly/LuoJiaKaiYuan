@@ -8,7 +8,7 @@ import copy,re,secrets,time
 from sqlalchemy import select,update,func
 from c03.app import db,BoundaryError,Grant,upstream,digest,now
 from c04.ledger import require,sha
-from . import protocol as p
+from . import native, protocol as p
 from .models import Slot,Candidate,Evidence,Approval,Item,ExceptionCase,MergeRequest,Permit,Audit
 
 class Service:
@@ -98,8 +98,17 @@ class Service:
         require(item is not None and item.candidate==cid,'NOT_FOUND',404);require(item.state=='open','STATE_CONFLICT',409)
         require(type(reason) is str and 1<=len(reason)<=500,'BAD_REQUEST',400)
         self.touch(row,version);item.state='resolved';item.resolved_by=actor;item.reason=reason;self.audit(row,actor,'item-resolved',{'item_id':item.id,'reason_digest':sha(reason)});db.session.commit()
-    def observe(self,cid,observation):
-        row=self.lock(cid);data=p.validate_observation(observation,row.binding,self.policy,self.clock(),testing=self.app.testing)
+    def observe(self, cid, observation):
+        require(type(observation) is p.Observation, 'CONTROL_PLANE_PROOF_REQUIRED', 503)
+        require(self.app.testing and observation.provenance == 'synthetic-component-fixture',
+                'UNTRUSTED_PRODUCER', 403)
+        row = self.lock(cid)
+        return self._record_observation(row, observation, self.policy)
+
+    def _record_observation(self, row, observation, policy):
+        p.binding(row.binding, policy)
+        data = p.validate_observation(observation, row.binding, policy, self.clock())
+        cid = row.id
         self.verify_audit(row);key=sha([cid,data['kind'],data['task_id']]);old=db.session.get(Evidence,key)
         if old is not None:
             require(old.digest==sha(data) and old.provenance==observation.provenance,'REPORT_CONFLICT',409);return old
@@ -155,15 +164,27 @@ class Service:
             if a['person']==case.proposer_person and d['person']==case.reviewer_person and a['person']!=d['person']:return case
         return None
     def evaluate(self,cid):
-        row=self.lock(cid);p.binding(row.binding,self.policy);self.verify_audit(row)
+        row = self.lock(cid)
+        policy = self.policy
+        p.binding(row.binding, policy)
+        self.verify_audit(row)
         reasons=[];digests={};deadlines=[]
+        pull_checked = False
         for kind in p.KINDS:
             eid=row.active_evidence.get(kind);entry=db.session.get(Evidence,eid) if eid else None
             if entry is None:reasons.append(kind+':MISSING');continue
             try:
                 require(entry.candidate == cid and entry.kind == kind and entry.digest == sha(entry.content),
                         'REPORT_INTEGRITY', 503)
-                data=p.validate_observation(p.Observation(entry.content,entry.provenance),row.binding,self.policy,self.clock(),testing=self.app.testing)
+                if entry.provenance == native.PROVENANCE:
+                    if not pull_checked:
+                        native.verify_current_pull(self, row, policy)
+                        pull_checked = True
+                    native.revalidate(self, row, entry, policy)
+                else:
+                    require(self.app.testing and entry.provenance == 'synthetic-component-fixture',
+                            'UNTRUSTED_PRODUCER', 403)
+                data = p.validate_observation(p.Observation(entry.content, entry.provenance), row.binding, policy, self.clock())
                 require(data['kind'] == kind, 'REPORT_INTEGRITY', 503)
                 require(data['execution']=='succeeded' and data['cleanup']=='confirmed' and data['coverage']=='complete','CHECK_INCOMPLETE',403)
                 require(data['verdict'] in ['pass','block'],'UNKNOWN_VERDICT',403)

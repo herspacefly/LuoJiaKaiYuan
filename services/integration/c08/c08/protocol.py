@@ -61,12 +61,9 @@ class Observation:
     provenance:str
 
 
-def validate_observation(observation,candidate,config,stamp,*,testing=False):
+def validate_observation(observation,candidate,config,stamp):
     require(type(observation) is Observation,'CONTROL_PLANE_PROOF_REQUIRED',503)
     data=observation.value
-    # The C04 bridge stores native observations separately. Until it can verify
-    # a complete C08 assignment, a provenance string cannot confer eligibility.
-    require(testing and observation.provenance == 'synthetic-component-fixture', 'UNTRUSTED_PRODUCER', 403)
     require(type(data) is dict and set(data)=={'kind','binding_digest','producer','task_id','runtime','execution','cleanup','coverage','verdict','created','expires','profile','intelligence','findings','native_digest'},'INVALID_REPORT',422)
     require(type(data['kind']) is str and data['kind'] in KINDS and data['binding_digest']==sha(candidate),'BINDING_MISMATCH',409)
     expected=config['profiles'][data['kind']]

@@ -6,16 +6,32 @@ from c04.controller import RuntimeProof
 from .models import UpstreamObservation
 
 
-def verified(service,report_id,proof):
-    require(type(proof) is RuntimeProof and proof.ledger is service.app.extensions['c04'],'CONTROL_PLANE_PROOF_REQUIRED',503)
-    report=db.session.get(Report,report_id);require(report is not None and report.content is not None,'NOT_FOUND',404)
-    task=db.session.get(Task,report.task_id);require(task is not None and task.report_id==report.id and task.worker==report.worker,'BINDING_MISMATCH',409)
-    worker=db.session.get(Worker,report.worker);require(worker is not None and not worker.revoked and not worker.paused,'CONTROL_PLANE_PROOF_REQUIRED',503)
-    require(report.expires>service.clock() and report.digest==sha(report.content),'STALE_REPORT',409)
-    completion=db.session.get(Completion,task.id)
-    require(completion is not None and completion.report_digest==report.digest and completion.lease==report.lease,'CONTROL_PLANE_PROOF_REQUIRED',503)
-    require(report.content['binding']==task.binding and report.content['runtime']==task.runtime and report.content['input_digest']==task.plan['input_digest'],'BINDING_MISMATCH',409)
-    require(type(proof.observed) is dict and hasattr(proof,'controller') and proof.observed.get('job_id')==task.runtime['job_id'] and task.runtime.get('binding_digest')==sha(task.binding),'CONTROL_PLANE_PROOF_REQUIRED',503)
+def persisted(service, report_id):
+    report = db.session.get(Report, report_id, populate_existing=True)
+    require(report is not None and report.content is not None, 'NOT_FOUND', 404)
+    task = db.session.get(Task, report.task_id, populate_existing=True)
+    require(task is not None and task.runtime is not None and task.report_id == report.id
+            and task.repository_id == report.repository_id and task.worker == report.worker,
+            'BINDING_MISMATCH', 409)
+    worker = db.session.get(Worker, report.worker, populate_existing=True)
+    require(worker is not None and not worker.revoked and not worker.paused, 'CONTROL_PLANE_PROOF_REQUIRED', 503)
+    require(report.expires > service.clock() and report.digest == sha(report.content), 'STALE_REPORT', 409)
+    completion = db.session.get(Completion, task.id, populate_existing=True)
+    require(completion is not None and completion.report_digest == report.digest
+            and completion.lease == report.lease, 'CONTROL_PLANE_PROOF_REQUIRED', 503)
+    require(report.content['binding'] == task.binding and report.content['runtime'] == task.runtime
+            and task.runtime.get('binding_digest') == sha(task.binding)
+            and report.content['input_digest'] == task.plan['input_digest'], 'BINDING_MISMATCH', 409)
+    return task, report
+
+
+def verified(service, report_id, proof):
+    require(type(proof) is RuntimeProof and proof.ledger is service.app.extensions['c04'],
+            'CONTROL_PLANE_PROOF_REQUIRED', 503)
+    task, report = persisted(service, report_id)
+    require(type(proof.observed) is dict and hasattr(proof, 'controller')
+            and proof.observed.get('job_id') == task.runtime['job_id'] and proof.lease == report.lease,
+            'CONTROL_PLANE_PROOF_REQUIRED', 503)
     cleanup=proof.verify(task,task.runtime)
     try:
         for identifier in proof.controller._inventory():

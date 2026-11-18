@@ -112,3 +112,14 @@ class UpstreamObservation(db.Model):
     runtime=db.Column(db.JSON,nullable=False)
     report_digest=db.Column(db.String(64),nullable=False)
     reason=db.Column(db.String(100),nullable=False)
+
+
+class NativeAssignment(db.Model):
+    __tablename__ = 'c08_native_assignments'
+
+    id = db.Column(db.String(64), primary_key=True)
+    candidate = db.Column(db.String(64), nullable=False)
+    kind = db.Column(db.String(16), nullable=False)
+    task_id = db.Column(db.String(64), nullable=False, unique=True)
+    task_created = db.Column(db.BigInteger, nullable=False)
+    plan_digest = db.Column(db.String(64), nullable=False)
