@@ -1,0 +1,108 @@
+{
+  "version": "tb07-review-server-run-v1",
+  "started_at": "2026-11-18T14:28:16Z",
+  "before": [
+    {
+      "name": "/luojia-b02-28e4378a-caddy-1",
+      "id": "6b8ab38501ea1b39a321b7a05e348b11926221064720ce357bda792128a2103c",
+      "runtime_sha256": "c79d170d111bc1d035a0478be72d51103923ea1fdd1439650b3410cd574d129c",
+      "health": "healthy"
+    },
+    {
+      "name": "/luojia-b02-28e4378a-gitea-1",
+      "id": "503f770f87e79553485c0acf2f615cfd924f6caf4a589f6c0628863ab11bf59f",
+      "runtime_sha256": "6a1d854ad27fce61dc3387acec8b4f37a06557574c38545e02c93cb45a40a1e7",
+      "health": "healthy"
+    },
+    {
+      "name": "/luojia-b02-28e4378a-postgres-1",
+      "id": "c5167d0c94f27f10b4c11abfafccce37ce520a374319fb12eb3160e34d9ae726",
+      "runtime_sha256": "221ce75651322701afabf1e5dfe0e8d95b2aa4a16a0d74c5eed966a27e9a2cc2",
+      "health": "healthy"
+    }
+  ],
+  "commands": [
+    {
+      "args": [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_tb07*.py",
+        "-v"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "infra/platform",
+        "-p",
+        "test_b08_receive.py",
+        "-v"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "scripts/tb07_server_rehearsal.py",
+        "inspect",
+        "--platform-root",
+        "/opt/luojia/b04-platform",
+        "--output",
+        "/opt/luojia/b07-review-final-20261118/evidence/current/inspect.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "scripts/tb07_server_rehearsal.py",
+        "rehearse",
+        "--platform-root",
+        "/opt/luojia/b04-platform",
+        "--allow-maintenance-stop",
+        "--report",
+        "/opt/luojia/b07-review-final-20261118/evidence/current/rehearsal.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "scripts/tb07_upgrade_rehearsal.py",
+        "--d08-root",
+        "/opt/luojia/d08-18051ca",
+        "--report",
+        "/opt/luojia/b07-review-final-20261118/evidence/current/upgrade.json"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "after": [
+    {
+      "name": "/luojia-b02-28e4378a-caddy-1",
+      "id": "6b8ab38501ea1b39a321b7a05e348b11926221064720ce357bda792128a2103c",
+      "runtime_sha256": "c79d170d111bc1d035a0478be72d51103923ea1fdd1439650b3410cd574d129c",
+      "health": "healthy"
+    },
+    {
+      "name": "/luojia-b02-28e4378a-gitea-1",
+      "id": "503f770f87e79553485c0acf2f615cfd924f6caf4a589f6c0628863ab11bf59f",
+      "runtime_sha256": "6a1d854ad27fce61dc3387acec8b4f37a06557574c38545e02c93cb45a40a1e7",
+      "health": "healthy"
+    },
+    {
+      "name": "/luojia-b02-28e4378a-postgres-1",
+      "id": "c5167d0c94f27f10b4c11abfafccce37ce520a374319fb12eb3160e34d9ae726",
+      "runtime_sha256": "221ce75651322701afabf1e5dfe0e8d95b2aa4a16a0d74c5eed966a27e9a2cc2",
+      "health": "healthy"
+    }
+  ],
+  "original_containers_unchanged": true,
+  "finished_at": "2026-11-18T14:35:30Z",
+  "result": "PASS"
+}

@@ -101,14 +101,41 @@ def _atomic(path: Path, raw: bytes):
 
 
 def _git_config(repo: Path, key: str, value: str | None = None, *, optional=False) -> str | None:
-    args = ["git", "--git-dir=" + str(repo), "config"]
+    repo = repo.resolve(strict=True)
+    config_file = repo / "config"
+    ownership = config_file.lstat()
+    if not stat.S_ISREG(ownership.st_mode) or ownership.st_nlink != 1:
+        raise Refused("GIT_CONFIG_TYPE:" + str(config_file))
+    # Trust only this inventoried repository for this process. Never persist a
+    # safe.directory entry or use a wildcard; ignore caller/global/system config.
+    args = ["git", "-c", "safe.directory=" + str(repo), "-C", str(repo), "config", "--local"]
     if value is None:
         args.extend(["--get", key])
     else:
         args.extend([key, value])
-    result = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                            timeout=10, check=False, env={"PATH": "/usr/bin:/bin", "HOME": "/tmp",
-                            "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null"})
+    try:
+        result = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                timeout=10, check=False, env={"PATH": "/usr/bin:/bin", "HOME": "/tmp",
+                                "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null"})
+    except subprocess.TimeoutExpired:
+        raise Refused("GIT_CONFIG_TIMEOUT:" + key) from None
+    finally:
+        if value is not None:
+            # Git renames config.lock over config, changing the owner when the
+            # control plane runs as root. Restore even on a failed/timed-out Git
+            # call; a restoration error must prevent a successful inventory.
+            fd = os.open(config_file, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            try:
+                current = os.fstat(fd)
+                if not stat.S_ISREG(current.st_mode) or current.st_nlink != 1:
+                    raise Refused("GIT_CONFIG_TYPE:" + str(config_file))
+                if (current.st_uid, current.st_gid) != (ownership.st_uid, ownership.st_gid):
+                    os.fchown(fd, ownership.st_uid, ownership.st_gid)
+                mode = stat.S_IMODE(ownership.st_mode)
+                if stat.S_IMODE(os.fstat(fd).st_mode) != mode:
+                    os.fchmod(fd, mode)
+            finally:
+                os.close(fd)
     if optional and result.returncode == 1 and not result.stdout:
         return None
     if result.returncode != 0:
