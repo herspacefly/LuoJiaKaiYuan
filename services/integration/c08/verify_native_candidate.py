@@ -188,6 +188,20 @@ def d05_scan(local, assignment, source):
     return json.loads(raw)
 
 
+def protect_target(fixture, base):
+    endpoint = fixture.base + '/branch_protections'
+    rule = {'rule_name': 'main', 'enable_push': False, 'enable_force_push': False,
+            'block_admin_merge_override': True, 'require_signed_commits': True}
+    fixture.api.call('POST', endpoint, rule, expected=(201,))
+    active = fixture.api.call('GET', endpoint + '/main')
+    target = fixture.api.call('GET', fixture.base + '/branches/main')
+    if (active.get('rule_name', active.get('branch_name')) != 'main'
+            or any(active.get(key) is not value for key, value in rule.items() if key != 'rule_name')
+            or target.get('protected') is not True or target['commit']['id'] != base):
+        raise ValueError('Gitea branch protection did not bind the expected target')
+    return {**rule, 'target_sha': base}
+
+
 def verify_approval(fixture, local, candidate, author):
     name = 'c08-fixture-reviewer'
     fixture.cli(['admin', 'user', 'create', '--username', name, '--email', name + '@example.invalid',
@@ -238,6 +252,7 @@ def verify(snapshots_dir, report):
                 'repository_id': fixture.repo['id'], 'pr_number': pr['number'],
                 'head_sha': head, 'base_sha': base, 'candidate_oid': head, 'candidate_tree_oid': oid(repo, head + '^{tree}'),
             }
+            result['target_protection'] = protect_target(fixture, base)
             result['approval'] = verify_approval(fixture, local, result['candidate'], pr['user']['id'])
             write(report, result)
             value = {'version': 'd05-input-v1', 'reason': 'pull_request',

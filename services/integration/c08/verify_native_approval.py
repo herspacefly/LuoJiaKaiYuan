@@ -11,7 +11,7 @@ import time
 
 from cryptography.fernet import Fernet
 
-from c03.app import Grant, PREFIX, db, digest
+from c03.app import BoundaryError, Grant, PREFIX, db, digest
 from c04.ledger import sha
 from c08.app import create_app
 from c08.gitea_observer import verify_open
@@ -78,10 +78,21 @@ def verify(local, setup):
                     or 'APPROVAL_REQUIRED' in state['reasons'] or state['merge_ready']
                     or db.session.query(Permit).count()):
                 raise ValueError('Unexpected approval binding or permit state')
+            request = service.request_merge(setup['author'], row.id, 'c08-fixture-request-' + secrets.token_hex(16),
+                                            candidate['head_sha'], candidate['base_sha'])
+            try:
+                service.issue(request.id)
+            except BoundaryError as exc:
+                if exc.code != 'GATE_CLOSED':
+                    raise
+            else:
+                raise ValueError('Approval alone unexpectedly issued a permit')
+            if db.session.query(Permit).count() or request.state != 'queued':
+                raise ValueError('Closed gate changed the authorization state')
             return {'status': 'PASS', 'candidate_digest': row.id, 'reviewer_id': reviewer,
                     'reauthorized_on_read': True, 'approval_mode': 'automated_disposable_account',
                     'login_mode': 'fixture_seeded_grant_with_real_read_credential',
-                    'independent_human_review': 'NOT_RUN', 'permits_issued': 0}
+                    'independent_human_review': 'NOT_RUN', 'issue_result': 'GATE_CLOSED', 'permits_issued': 0}
         finally:
             db.session.remove()
             db.engine.dispose()
