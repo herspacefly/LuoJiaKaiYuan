@@ -183,7 +183,16 @@ class StagingFixture(native.ci.Fixture):
         def config(repo, key, value=None, *, optional=False):
             args = ['/usr/bin/git', '-c', 'safe.directory=' + str(repo), '--git-dir=' + str(repo), 'config']
             args += ['--get', key] if value is None else [key, value]
-            result = command(args, check=False)
+            config_file = repo / 'config'
+            ownership = config_file.stat()
+            try:
+                result = command(args, check=False)
+            finally:
+                # Git atomically renames a root-owned config.lock. Preserve the
+                # original private mode and owner so Gitea can still read it.
+                if value is not None:
+                    os.chown(config_file, ownership.st_uid, ownership.st_gid)
+                    config_file.chmod(ownership.st_mode & 0o777)
             if optional and result.returncode == 1 and not result.stdout:
                 return None
             require(result.returncode == 0, 'Actual staging Git config failed')
