@@ -93,16 +93,19 @@ class DemoTests(unittest.TestCase):
             snapshot['expires_at'] = (now + timedelta(hours=2)).isoformat()
         fixed = {'value': value, 'snapshots': official,
                  'pins': {kind: digest(snapshot) for kind, snapshot in official.items()}}
-        lock, pin = prepare.profile()
+        current, _ = prepare.profile()
+        lock = {**current, 'state': 'FIXED_DEMO_NO_GATE_PERMIT'}
+        pin = digest(lock)
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             assignment = root / 'assignment.json'
             assignment.write_text(json.dumps(fixed))
             assignment.chmod(0o600)
-            _, unapproved = prepare.assigned_packet(assignment)
-            self.assertFalse(unapproved['profile_approved'])
             unapproved_context = root / 'unapproved'
-            prepare.prepare(unapproved_context, '1' * 40, require_committed=False, assignment=assignment)
+            with patch.object(prepare, 'profile', return_value=(lock, pin)):
+                _, unapproved = prepare.assigned_packet(assignment)
+                self.assertFalse(unapproved['profile_approved'])
+                prepare.prepare(unapproved_context, '1' * 40, require_committed=False, assignment=assignment)
             approved = ({**lock, 'state': 'APPROVED'}, pin)
             context = root / 'context'
             with patch.object(prepare, 'profile', return_value=approved):
@@ -132,9 +135,12 @@ class DemoTests(unittest.TestCase):
                                        engine=EngineFixture(), observe=False)
                 self.assertEqual(result['intelligence_class'], 'OFFICIAL_EXACT_PROJECTION')
                 from luojia_scanner.supply.report import validate_native
-                proof_only = worker.execute('c08-assigned', root=unapproved_context,
-                                            inputs=unapproved_context / 'packets',
-                                            engine=EngineFixture(), observe=False)
+                with patch.object(worker, 'profile', return_value=(lock, pin)), patch(
+                    'luojia_scanner.supply.sast.profile', return_value=(lock, pin)
+                ):
+                    proof_only = worker.execute('c08-assigned', root=unapproved_context,
+                                                inputs=unapproved_context / 'packets',
+                                                engine=EngineFixture(), observe=False)
                 self.assertEqual(proof_only['report']['d05_verdict'], 'unknown')
                 self.assertFalse(proof_only['profile_approved'])
                 self.assertEqual(validate_native(proof_only['report'],

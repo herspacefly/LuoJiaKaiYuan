@@ -82,7 +82,11 @@ class C04Tests(unittest.TestCase):
 
     def test_demo_lock_cannot_be_used_for_gate_validation(self):
         task, _, outcome, _, kw = self.fixture()
-        with self.assertRaisesRegex(Rejected, 'PROFILE_NOT_APPROVED'):
+        from unittest.mock import patch
+        lock, pin = profile()
+        with patch('luojia_scanner.supply.report.profile',
+                   return_value=({**lock, 'state': 'FIXED_DEMO_NO_GATE_PERMIT'}, pin)), \
+                self.assertRaisesRegex(Rejected, 'PROFILE_NOT_APPROVED'):
             validate_native(outcome['report']['report'],
                             expected=task.plan['d05_report_expectation'],
                             producer_verified=True, cleanup_verified=True,

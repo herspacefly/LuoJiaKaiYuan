@@ -41,11 +41,20 @@
   "severity_mapping": "d05-rule-severity-v1",
   "intelligence_ttl_seconds": 172800,
   "report_ttl_seconds": 86400,
-  "state": "FIXED_DEMO_NO_GATE_PERMIT",
+  "state": "APPROVED",
   "rule_distribution_license": "MIT",
   "rule_license_file": "SAST-LICENSE",
   "source": "https://github.com/semgrep/semgrep/tree/ac37d1f6e47b17648b8f854d6e2f2d72fade2567",
   "rules_origin": "PROJECT_ORIGINAL_NO_PUBLIC_RULESET",
   "invocation": "pinned_console_entrypoint_native_experimental",
-  "rule_license_sha256": "f79a390b83c6788c991ed9ef7e599d7326dfa68bb7179b6fb1e8037ded6e2335"
+  "rule_license_sha256": "f79a390b83c6788c991ed9ef7e599d7326dfa68bb7179b6fb1e8037ded6e2335",
+  "approval": {
+    "authority": "project_owner",
+    "date": "2026-11-18",
+    "source": "explicit user instruction in Codex session for PR #35",
+    "reviewed_pr_head": "b18d9b389ee986ed0255bdf04774dc0aa7bb8efc",
+    "scope": "Seven project-original rules and this profile for C08 SAST/SCA gates only",
+    "rules_sha256": "a3f9f477a0bae61ac8d59fbdc97a963fa4abb0551a526b2deb432edb77380709",
+    "statement": "我作为项目负责人，明确批准 PR #35 当前 services/scanner/luojia_scanner/supply/profiles/sast-v1.json 中的七条原创规则及其对应 profile，用于本项目 C08 的 SAST/SCA 门禁。"
+  }
 }
