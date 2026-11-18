@@ -11,6 +11,7 @@
 | [user-tests.txt](user-tests.txt) | 普通 uid1000 运行 35 项，23 项通过，12 项 root 专用测试明确跳过；不把跳过算作跨 UID 验证 |
 | [platform-tests.txt](platform-tests.txt) | 平台现有测试全量回归，数量与实际结果见日志及 [verification.json](verification.json) |
 | [ai-review.md](ai-review.md) | 独立 AI agent 技术审查，无阻断发现；未要求人工审查或签名 |
+| [followup-verification.json](followup-verification.json) | 后续核对：当前源码与全部 R2 证据摘要一致；Docker 探测退出 1，Gitea/API 联调未运行，无新增运行测试 |
 | [verification.json](verification.json) | 环境、输入 SHA、源码/测试及日志摘要、实际命令、退出码与未运行范围 |
 
 失败/超时回归先运行真实 Git 并确认它已原子替换为 root 所有，再注入非零返回或 `TimeoutExpired`，同时改变权限位，验证元数据恢复和错误继续传播；这是故障注入测试，不声称真实 Git 在该时点自行超时。所有权恢复失败同样由注入验证，不能输出成功。
@@ -27,3 +28,5 @@ python3 -B -m unittest discover -s infra/platform -p test_b08_receive.py -v
 本次 root 通过本地 WSL 的 `wsl.exe -d Ubuntu-24.04 -u root` 运行，不使用服务器；所有异 UID 文件仅在自动清理的临时仓库中创建。环境为 Python 3.12.3、Git 2.43.0。无 Docker 扫描、Gitea HTTP/PR API 联调或生产部署；未重跑历史 B08 全套接收演练。原报告不改时间、摘要或通过标志，本轮本地回归不替代这些历史报告。
 
 维护仍须关闭全部写入口并停止 receive/其他配置写入，不能在并发配置修改中使用同步器。若旧版已经损坏现存配置所有者，需要从可信记录确认正确 uid/gid/mode 后恢复；新版只保持执行前元数据。后续 C08 可直接调用正式 B08 入口，无须在新集成中复制私有 `_git_config` 替身；PR #35 既有 staging 适配本次未修改，生产和合并仍不在本次授权范围。
+
+本次后续核对以源码 `37f1e3d16bdfe0658eccd2a041633da0d98a58ac` 为准。任务卡、交接和原评审均将 Done 限于单服务器固定无害演示；R2 不改变接收策略或扩大入口。现有本地证据覆盖该配置所有权缺陷，未发现具体可复现的未解决 R2 问题。额外 Gitea PR API 回读可验证上层症状，但不是重新定义原定 Done 的条件，也不能从本地通过推导 API 已通过。当前 Docker 的 WSL 集成不可用，退出码 1 已保留；未创建环境、未请求服务器操作、未执行联调。恢复获准的本地隔离容器环境后，才可用临时 Gitea、临时仓库和固定无害输入比较同步前后 API 返回及元数据；此方案尚未执行，不开放未覆盖入口。
