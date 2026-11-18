@@ -44,7 +44,12 @@ services/integration/.local/c08-venv/bin/flask --app c08.app:create_app run --ho
 
 ## 复验与后续接口
 
+应用运行时依赖仍用上面的 `requirements.lock`。下列全量测试还会导入 Runner/扫描器控制面和材料校验器，先按已有测试锁补齐独立验证环境：
+
 ```bash
+services/integration/.local/c08-venv/bin/pip install --require-hashes \
+ -r services/integration/c08/requirements-real.lock \
+ -r services/integration/c08/requirements-check.lock
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c08:services/integration/c04:services/integration/c03:services/integration \
  services/integration/.local/c08-venv/bin/python -m unittest discover -s services/integration/c08/tests -v
 # 提交受测代码后生成本地 Git 组件证据，报告必须是新文件：

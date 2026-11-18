@@ -1,6 +1,6 @@
 # C08 可信证据与评审接口 v1
 
-状态：候选、评审和受信 C04 报告接入及组件验证；**平台最终合并关闭**。C07 完整 NO_GO 未被普通 Git 正控、B08 接收许可、同名 status 或 C04 partial 报告解除。实施和迁移见 [服务说明](../../services/integration/c08/README.md)。
+状态：本轮固定受审候选、单服务器 staging 的候选、评审、受信 C04 报告、许可消费、签名引用写入及 Gitea 回读已按 AI 技术审查结项，实际范围见[结项记录](../acceptance/evidence/T-C08/final/review.md)。**现役生产平台最终合并仍关闭，未部署生产适配器**。staging 的验证不外推生产或任意输入；C07 历史 NO_GO 也不能仅靠普通 Git 正控、B08 接收许可、同名 status 或 C04 partial 报告解除。实施和迁移见 [服务说明](../../services/integration/c08/README.md)。
 
 公共前缀 `/platform/api/v1`，以下 PR 路径相对 `/repositories/{repo}/pulls/{number}`。每次读写先用 C03 有效会话重验 Gitea ACL；写入同时验证 Origin/CSRF。评审者还须符合私有角色策略，仓库 admin 不自动授权；客户端不能提交角色或可信报告。每个 POST 和浏览器表单均需携带评审时取得的 `expected_candidate`（GET 响应中的 `candidate`）。服务在锁定当前候选后检查编号，候选已变更时返回 `STALE_CANDIDATE`（409），客户端需重新读取候选并确认操作。
 

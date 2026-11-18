@@ -1,6 +1,6 @@
 # C08 实施与联调接口
 
-C08 已实现候选审批台账、私有 C04 报告入口、本地签名 Git 事务和 Gitea 记录回读。负责人于 2026-11-18 批准七条原创规则及对应 profile 后，原候选精确重扫的 SAST/SCA 均为 `pass`；另建一次性真实 Gitea PR 的四类实际报告经 PostgreSQL/mTLS 进入同一 C08 门禁账本，许可消费、目标更新及 Gitea 合并记录回读通过。现役 B08 继续关闭 Gitea 最终合并，服务器隔离 staging 的普通/管理员写入入口、恢复重同步、一次性许可与结果未知处理现已完成 305 项验证，`platform_atomic_control_verified=true` 仅覆盖该 staging 配置。现役生产平台未修改，独立验收仍待完成。[当前实测](../acceptance/evidence/T-C08/profile-approved-index.json)
+C08 已实现候选审批台账、私有 C04 报告入口、本地签名 Git 事务和 Gitea 记录回读。负责人于 2026-11-18 批准七条原创规则及对应 profile 后，原候选精确重扫的 SAST/SCA 均为 `pass`；另建一次性真实 Gitea PR 的四类实际报告经 PostgreSQL/mTLS 进入同一 C08 门禁账本，许可消费、目标更新及 Gitea 合并记录回读通过。现役 B08 继续关闭 Gitea 最终合并，服务器隔离 staging 的普通/管理员写入入口、恢复重同步、一次性许可与结果未知处理现已完成 305 项验证，`platform_atomic_control_verified=true` 仅覆盖该 staging 配置。本轮固定受审 staging 已按 AI 技术审查结项，见[当前结项范围](../acceptance/evidence/T-C08/final/review.md)；现役生产平台未修改，生产部署和相应验收另行实施。[四类报告实测](../acceptance/evidence/T-C08/profile-approved-index.json)
 
 ## C04 派发与报告契约
 
@@ -35,4 +35,4 @@ Gitea v28.3.0 的官方 `manually-merged` API 可为已存在于目标分支的�
 | C08/C04 任务与结果 | `services/integration/c08/c08/native.py` 的私有派发与 `services/integration/c04/c04/ledger.py` 的领取扩展已接通。一次性真实同候选已通过 Git 写入和 Gitea 读回；结果未知路径仍保留拒绝与已烧毁许可。现役部署需单独验证。 |
 | D04/D05/D08 扫描与清理 | D05 的 `supply/input.py`、`supply/c04.py`，D08 的 `infra/scanner/prepare.py` 和 `controller.py`，以及 D04 清理证据。四类报告逐项关联同一候选。D08 覆盖候选、head 和 base 可达历史，D05 验证真实规则、工具、输入和双情报，D04 提供 daemon 清理证据。 |
 
-联调交付应包含同一候选编号、四份原始报告的摘要和来源、许可持久记录、最终目标提交和 Gitea PR 读回结果。一次性 staging 已提供四类实际流水线、305 项写入/异常/恢复检查和最终合并证据，当前标志只代表 staging 验证。现役生产部署及非作者独立验收另行记录，不能由该标志开启。
+联调交付应包含同一候选编号、四份原始报告的摘要和来源、许可持久记录、最终目标提交和 Gitea PR 读回结果。一次性 staging 已提供四类实际流水线、305 项写入/异常/恢复检查和最终合并证据，当前标志只代表 staging 验证。本轮结项审查见 `final/review.md`；现役生产部署及相应验收另行实施，不能由该标志开启。
