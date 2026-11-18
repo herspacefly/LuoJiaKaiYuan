@@ -1,6 +1,6 @@
 # T-C08 当前证据
 
-当前交付为独立服务实现及真实上游拒绝桥接，**不是最终合并门禁验收通过**。[Draft PR #33](https://github.com/herspacefly/LuoJiaKaiYuan/pull/33)，分支 `codex/T-C08-PYbCu-trusted-merge`，基线 `ab653cb1619571dc6cfa1deea31dedcda10e838a`；服务/采集源码 `2b5dbcee147fab555cceb27b0b432f6396154232`，D05 采集源码 `8bc80d7e98ab60e78dd5710cf164a155a9aad189`。报告的 SHA/逐文件摘要绑定各次实际执行版本，后续证据文档提交不替换被测 SHA。
+C08 本轮交付台账、受信报告接入、本地签名 Git 事务和 Gitea 记录回读。平台端到端合并门禁仍待验收。[PR #33](https://github.com/herspacefly/LuoJiaKaiYuan/pull/33)，分支 `codex/T-C08-PYbCu-trusted-merge`，基线 `ab653cb1619571dc6cfa1deea31dedcda10e838a`；首轮服务/采集源码 `2b5dbcee147fab555cceb27b0b432f6396154232`，D05 采集源码 `8bc80d7e98ab60e78dd5710cf164a155a9aad189`。报告的 SHA/逐文件摘要绑定各次实际执行版本，后续证据文档提交不替换被测 SHA。
 
 | 层次 | 实际结果 | 证据 |
 | --- | --- | --- |
@@ -24,7 +24,22 @@
 | 证据入口接受自填的来源标签，评估时未校验记录属于当前检查种类 | 只让合成组件结果进入测试门禁，真实原生观测保持独立存储，并检查报告归属 |
 | 本地组件将源分支的文件直接作为合并结果，可能丢失目标分支独有的改动 | 要求源分支包含目标提交，在事务准备后核对两条直接引用，拒绝间接引用 |
 
-本轮执行 `git diff --check`、`git diff --cached --check`、Python AST 与 Jinja 模板解析，以及 Markdown 链接、交接 Schema 和历史证据摘要核对。新增回归用例已入库，未运行回归测试、Git 组件或真实联调。上表的历史运行结果仍绑定原被测提交。完整可信候选流水线和最终写入控制均待实现与实测，PR 保持草稿。
+本轮执行 `git diff --check`、`git diff --cached --check`、Python AST 与 Jinja 模板解析，以及 Markdown 链接、交接 Schema 和历史证据摘要核对。新增回归用例已入库。该轮只做静态检查，后续复测见下一节。上表的历史运行结果仍绑定原被测提交。
+
+## 接续实现与复测
+
+实际被测源码为 `d05e333982b0e9263b4ba97f9ee73ab16c5dc8d5`。C08 从 C04 对账四类检查与同一候选，报告过期、换任务、worker 撤权和 PR 状态变化均阻断。GitHub Codex 提出的旧候选审批及不可豁免风险两项均有回归验证。
+
+| 验证范围 | 结果 |
+| --- | --- |
+| C08 单元与组合 | 57 项 PASS。新增组合覆盖真实 C04 服务账本和本地签名 Git，Gitea 与 daemon 输入在这组测试使用固定替身。[日志](c08-followup.txt) |
+| C04/C03 回归 | 75 项 C04 组合及 44 项 C03 PASS。[C04 日志](c04-followup.txt) · [C03 日志](c03-followup.txt) |
+| Git 引用组件 | 12 项实际本地 Git/SSH 签名 PASS。[源码绑定结果](git-component-followup.json) |
+| Gitea 原生记录 | 使用仓库锁定的 28.3.0 镜像启动临时容器。实际写入固定签名提交、调用官方 `manually-merged` 并以只读令牌读回精确合并提交和目标分支。临时容器已删除。[原结果](gitea-metadata.json) |
+| PostgreSQL | 同一候选四类报告组合在锁定 PostgreSQL 容器通过。用无提升权限的独立 integration 角色重复执行两次 `init-c08-db`。临时容器已删除。[日志](postgres-followup.txt) |
+| 完整平台合并 | 同一候选的真实 CI、扫描及独占写者联调 `NOT_RUN`。正式独立验收评审 pending。[B、C、D 接续说明](../../../contracts/c08-platform-integration-plan.md) |
+
+本轮使用 Python 3.12、依赖锁文件和临时环境。命令沿用下节，将 `PYTHONPATH` 的项目路径保留，另执行 `verify_gitea_metadata.py --allow-disposable-write --report <新路径>`。PostgreSQL 复验将 `AssignedEvidenceTests.test_four_assigned_checks_cover_one_candidate_without_enabling_platform_merge` 的测试应用数据库切换到一次性 PostgreSQL 实例，并调用迁移命令。首次 Gitea 夹具在仓库元数据准备完成前请求建 PR，返回 404，等待就绪后复跑通过。首次 PostgreSQL 夹具角色命名未满足 C03 约定，经正常配置独立角色后通过。
 
 ## 运行命令
 

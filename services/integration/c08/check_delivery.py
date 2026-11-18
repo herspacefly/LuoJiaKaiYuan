@@ -44,10 +44,24 @@ def main():
     assert len(postflight['platform_containers'])==3 and all('(healthy)' in row['status'] for row in postflight['platform_containers'])
     for name,count in [('unit.txt',44),('c04-composition.txt',75),('c03-regression.txt',44)]:
         text=(EVIDENCE/name).read_text();assert f'Ran {count} tests in ' in text and text.rstrip().endswith('OK')
+    followup = read(EVIDENCE/'git-component-followup.json')
+    verify_source(followup)
+    assert followup['source_commit'] == handoff['source_commit']
+    assert followup['result'] == 'PASS' and followup['tests_run'] == 12
+    assert followup['failures'] == followup['errors'] == 0
+    assert followup['platform_atomic_control_verified'] is False
+    metadata = read(EVIDENCE/'gitea-metadata.json')
+    assert metadata['source_commit'] == handoff['source_commit'] and metadata['result'] == 'PASS'
+    assert metadata['gitea_image'] == read(ROOT/'infra/platform/images.lock.json')['images']['gitea']['ref']
+    assert metadata['container_removed'] and metadata['platform_atomic_control_verified'] is False
+    assert metadata['real_scans_and_ci'] == 'NOT_RUN'
+    for name, count in [('c08-followup.txt', 57), ('c04-followup.txt', 75), ('c03-followup.txt', 44)]:
+        text = (EVIDENCE/name).read_text()
+        assert f'Ran {count} tests in ' in text and text.rstrip().endswith('OK')
     # The technical prerequisites are delivered; that does not prove this gate.
     assert len(handoff['dependencies'])==9 and all(d['satisfied'] for d in handoff['dependencies'])
     assert handoff['readiness']=={'implementation_ready':True,'integration_ready':False,'acceptance_ready':False}
-    assert handoff['status'] in ['draft','in_progress'] and handoff['reviews'][0]['decision']=='pending'
+    assert handoff['status'] == 'blocked' and handoff['reviews'][0]['decision']=='pending'
     print(json.dumps({'result':'PASS','kind':'artifact/source consistency only','platform_acceptance':'NOT_RUN','independent_review':'pending'}))
 
 if __name__=='__main__':main()

@@ -3,10 +3,10 @@
   "stage": "W3",
   "branch": "codex/T-C08-PYbCu-trusted-merge",
   "base_commit": "ab653cb1619571dc6cfa1deea31dedcda10e838a",
-  "source_commit": "36461ae3f641c207f4083cc986d43243b42c5735",
+  "source_commit": "d05e333982b0e9263b4ba97f9ee73ab16c5dc8d5",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/33",
-  "pr_mode": "draft",
-  "status": "draft",
+  "pr_mode": "review",
+  "status": "blocked",
   "artifacts": [
     {
       "path": "services/integration/c08/README.md",
@@ -210,17 +210,59 @@
     },
     {
       "kind": "unit",
-      "command_or_step": "Regression and local Git component tests for the 2026-11-18 static-review fixes",
+      "command_or_step": "Tests were not run during the static review, followed by the separate follow-up runs below.",
       "exit_code": null,
       "result": "NOT_RUN",
       "evidence_path": null
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "57 C08 tests: python -m unittest discover -s services/integration/c08/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/c08-followup.txt"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "75 C04 composition tests: python services/integration/c08/tests/run_c04_composition.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/c04-followup.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "44 C03 regression tests: python -m unittest discover -s services/integration/c03/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/c03-followup.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "12 local Git components: python services/integration/c08/verify_component.py --report <new JSON>",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/git-component-followup.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Pinned Gitea metadata readback in a disposable local instance: python services/integration/c08/verify_gitea_metadata.py --allow-disposable-write --report <new JSON>",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/gitea-metadata.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Dedicated temporary PostgreSQL, four assigned reports with fixed daemon/identity and repeated init-c08-db",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/postgres-followup.txt"
     }
   ],
   "reviews": [
     {
       "reviewer": "待指定的非作者评审者",
       "role": "independent acceptance",
-      "source_commit": "36461ae3f641c207f4083cc986d43243b42c5735",
+      "source_commit": "d05e333982b0e9263b4ba97f9ee73ab16c5dc8d5",
       "record": null,
       "decision": "pending"
     }
@@ -228,14 +270,14 @@
   "blockers": [
     {
       "scope": "integrate",
-      "reason": "Existing native reports lack a complete C08 assignment and the Gitea all-writer final atomic adapter remains unproved.",
+      "reason": "The C08 bridge is implemented. C04/B/D must deliver current same-candidate jobs plus platform-only atomic write and metadata reconciliation.",
       "owner": "C with B/D review",
       "unblock_action": "Review and implement the concrete file/interface plan, then run same-candidate native positive and negative cases.",
-      "independent_work": "Local state, trust/refusal tests and mature Git component implemented; collect real upstream without promoting partial reports."
+      "independent_work": "C08 supports assigned C04 evidence, private revalidation, real local Git transaction, and official Gitea metadata readback."
     },
     {
       "scope": "accept",
-      "reason": "Independent acceptance of the actual integration source and evidence is pending. The 2026-11-18 code review and follow-up were static.",
+      "reason": "Independent acceptance of the actual protected-branch integration and evidence is pending.",
       "owner": "Non-author reviewer",
       "unblock_action": "Review exact source and evidence; do not author-self-approve.",
       "independent_work": "All authorized implementation, checks and evidence continue."
@@ -243,8 +285,9 @@
   ],
   "collaboration": [],
   "next": [
-    "Review concrete B/D file plan and core all-writer/official PR-state approach before installation; no long-term changes made.",
-    "Implement reviewed complete candidate assignments and native positive/negative full gate; current same-candidate full pipeline NOT_RUN.",
-    "Run the remaining regressions and obtain independent acceptance review on the actual tested source and evidence."
+    "B: connect and verify the isolated single-writer and dedicated metadata identity plus B05 bound workflow.",
+    "C: connect trusted C04 PR resolution and assignment at dispatch, coordinate ref outcome and Gitea readback.",
+    "D: supply same-candidate complete D05/D08 reports and D04 cleanup evidence; coordinate typed native findings with C.",
+    "Run the real same-candidate workflow and obtain independent acceptance review on that tested source and evidence."
   ]
 }
