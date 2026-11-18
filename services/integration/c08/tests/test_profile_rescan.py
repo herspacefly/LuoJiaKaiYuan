@@ -9,6 +9,22 @@ import verify_profile_rescan as rescan
 
 
 class ProfileRescanTests(unittest.TestCase):
+    def test_d05_pass_keeps_separate_secret_aggregate_unknown(self):
+        value = {'binding': {'head_sha': 'fixed'}}
+        native = {'input_digest': rescan.digest(value), 'binding_digest': rescan.digest(value['binding']),
+                  'd05_coverage': 'complete', 'd05_verdict': 'pass', 'verdict': 'unknown',
+                  'profile_digest': 'approved-pin', 'profile_approved': True,
+                  'checks': {kind: {'verdict': 'pass'} for kind in ('sast', 'sca', 'malicious_package')}}
+        outcome = {'execution': {'status': 'succeeded'}, 'cleanup': {'status': 'clean'},
+                   'policy_status': 'unknown', 'report': {'report': native}}
+        rescan.verify_rescan(outcome, value, 'approved-pin')
+        self.assertEqual(native['verdict'], 'unknown')
+        for kind in ('sast', 'sca', 'malicious_package'):
+            native['checks'][kind]['verdict'] = 'unknown'
+            with self.assertRaisesRegex(ValueError, 'did not pass'):
+                rescan.verify_rescan(outcome, value, 'approved-pin')
+            native['checks'][kind]['verdict'] = 'pass'
+
     def test_changed_packet_previous_candidate_and_snapshot_pins_refused(self):
         for change in ('packet', 'candidate', 'pins'):
             with self.subTest(change=change), TemporaryDirectory() as folder:

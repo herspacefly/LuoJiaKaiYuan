@@ -14,6 +14,16 @@ from verify_native_candidate import (DEMO, ROOT, git, prepare_d05, verify_d05, w
 from luojia_scanner.supply.sast import profile
 
 
+def verify_rescan(outcome, value, profile_digest):
+    verify_d05(outcome, value)
+    native = outcome['report']['report']
+    if (native['d05_verdict'] != 'pass' or native['profile_digest'] != profile_digest
+            or native['profile_approved'] is not True
+            or any(native['checks'][key]['verdict'] != 'pass'
+                   for key in ('sast', 'sca', 'malicious_package'))):
+        raise ValueError('Rescan did not pass the approved bounded profile')
+
+
 def verify(assignment_path, previous_path, pins_path, report):
     source = git(ROOT, 'rev-parse', 'HEAD').decode().strip()
     if git(ROOT, 'status', '--porcelain'):
@@ -38,7 +48,8 @@ def verify(assignment_path, previous_path, pins_path, report):
         'source_commit': source, 'result': 'RUNNING', 'candidate': previous['candidate'],
         'previous_report_sha256': sha(previous_raw),
         'previous_source_commit': previous['source_commit'],
-        'previous_verdicts': {kind: previous['d05_jobs'][kind]['policy_status'] for kind in ('sast', 'sca')},
+        'previous_verdicts': {kind: previous['d05_jobs'][kind]['report']['report']['checks'][kind]['verdict']
+                              for kind in ('sast', 'sca')},
         'input_digest': digest(value), 'binding_digest': digest(value['binding']),
         'profile_digest': profile_digest, 'rules_sha256': lock['rules_sha256'],
         'snapshot_pins': pins, 'profile_approval': lock['approval'], 'runs': {},
@@ -54,13 +65,7 @@ def verify(assignment_path, previous_path, pins_path, report):
                 outcome = controller(*args, **options).scan_case('c08-assigned')
                 result['runs'][kind] = outcome
                 write(report, result)
-                verify_d05(outcome, value)
-                native = outcome['report']['report']
-                if (outcome['policy_status'] != 'pass' or native['profile_digest'] != profile_digest
-                        or native['profile_approved'] is not True
-                        or any(native['checks'][key]['verdict'] != 'pass'
-                               for key in ('sast', 'sca', 'malicious_package'))):
-                    raise ValueError('Rescan did not pass the approved bounded profile')
+                verify_rescan(outcome, value, profile_digest)
         result['result'] = 'PASS'
     except BaseException:
         result['result'] = 'FAIL'
@@ -82,4 +87,5 @@ if __name__ == '__main__':
         parser.error('private clean disposable checkout and fresh report/context required')
     result = verify(args.assignment, args.previous_report, args.official_pins, args.report)
     print(json.dumps({'result': result['result'], 'candidate': result['candidate'],
-                      'verdicts': {kind: run['policy_status'] for kind, run in result['runs'].items()}}))
+                      'verdicts': {kind: run['report']['report']['checks'][kind]['verdict']
+                                   for kind, run in result['runs'].items()}}))

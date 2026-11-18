@@ -221,7 +221,7 @@ class CandidateLedger:
                     raise ValueError('A non-gating report was unexpectedly admitted')
                 disposition = {'evidence_digest': evidence.digest}
             return {'candidate_digest': self.candidate_id, 'task_id': proof.task_id, 'report_id': stored.id,
-                    'report_digest': stored.digest, 'verdict': body['verdict'], **disposition,
+                    'report_digest': stored.digest, 'report': body, 'verdict': body['verdict'], **disposition,
                     'container_id': proof.receipt['container_id'], 'cleanup': body['cleanup']}
 
     def finalize(self, adapter, *, expect_merge):
