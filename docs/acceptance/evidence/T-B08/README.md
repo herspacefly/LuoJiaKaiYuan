@@ -1,6 +1,6 @@
 # T-B08 接收保护评审与受限结项
 
-2026-11-16，原 [PR #28](https://github.com/herspacefly/LuoJiaKaiYuan/pull/28) 经代码/调用链审阅、真实绕过复现、修复及重新演练后，按[负责人专项授权](user-authorization.md)接受为 **本轮固定无害单服务器演示 Done**。修复源码 `2cda69817766854bab9f104ab03b074feaebe8ce`；六个运行文件摘要与当前字节一致。现役平台仍为维护状态。
+2026-11-16，原 [PR #28](https://github.com/herspacefly/LuoJiaKaiYuan/pull/28) 经代码/调用链审阅、真实绕过复现、修复及重新演练后，按[负责人专项授权](user-authorization.md)接受为 **本轮固定无害单服务器演示 Done**。当次修复源码 `2cda69817766854bab9f104ab03b074feaebe8ce`；六个运行文件摘要绑定当次版本。2026-11-18 PR #37 的 R2 后续修复修改了同步器，新增结果见 [R2 证据](pr37-r2/README.md)，不沿用旧摘要作为当前验证。现役平台仍为维护状态。
 
 | 材料 | 当次结果 |
 | --- | --- |
@@ -9,6 +9,7 @@
 | [review-local-tests.txt](review-local-tests.txt) | 135 项平台 + 33 项扫描控制器 + 42 项扫描服务，共 210 项；其中 21 项 B08 回归 |
 | [review-real-results.json](review-real-results.json) | 80 项判定 PASS、4 条 OBSERVATION_ONLY，cleanup PASS；不能把 84 条记录说成 84 项通过 |
 | [verification.json](verification.json) | 源码、策略/fixture/结果摘要、检查与未验范围 |
+| [pr37-r2/README.md](pr37-r2/README.md) | 正式 B08 CLI 跨 UID 同步修复、root/普通用户新测与独立 AI 技术审查；不改历史报告 |
 | [server-closeout.json](server-closeout.json) | 本次服务器目录/传输包已精确清理，B08 临时容器与执行池零运行残留；原三平台容器 ID 保持且健康 |
 | [cleanup.json](cleanup.json) | 合并后的分支与本地临时资源清单/收尾状态 |
 
