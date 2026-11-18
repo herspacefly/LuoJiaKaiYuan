@@ -1,0 +1,11 @@
+{
+  "historical_c08_source": "3e7de510d84d1b8cbb03be3653045ad9293b05d8",
+  "c06_source": "a3c55c20e196ba74d506e753ba0e21d91c9190ba",
+  "changed_historically_bound_files": [
+    "services/integration/c04/c04/ledger.py",
+    "services/integration/luojia_gitea/client.py",
+    "services/integration/luojia_gitea/verify_real.py"
+  ],
+  "historical_acceptance_reused": false,
+  "current_acceptance": "PENDING_NON_AUTHOR_REVIEW_AND_RUNTIME_REBASELINE"
+}

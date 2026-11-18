@@ -1,0 +1,25 @@
+{
+  "task_id": "T-C06",
+  "source_commit": "a3c55c20e196ba74d506e753ba0e21d91c9190ba",
+  "sha256": {
+    "README.md": "bfe31cff60c7308a8b4b046760711e7dfe9ae15552cd347f5e2b16044b7e0345",
+    "abuse-native.json": "9e46b3a76844e7c0ae764b828e5da9bb4e811a3470f49ca4d37f06b61f60e4d8",
+    "api-first-failure.json": "2c871005dac6e0c77678f84b9d9c6ff2c267ba2fc184ac2b714edef89044cab8",
+    "api-native.json": "218a22e32249ab8d7a7563eca05fca228a92d399eed41fb93c67657706c77371",
+    "api-second-failure.json": "addabc70c5fc0dd2f993174287d149ca7572d5604852210825d7cb5f880a41ad",
+    "auth-native.json": "9389e34321554cc461e88590784697b00a1a1e10e2d7dfdc9b6594d3ef1f3e2e",
+    "author-review.md": "ea344208804dea4e796f11ec3fe72a24c1e523d939210db5bf5a5176274137aa",
+    "before.txt": "3e10e388aa5c6416856ab2359c9a92de5be80b623cbfcc6500876d5149bb9999",
+    "c03-regression.txt": "c00b0b02d39b51beaac5238c2e7d85c958a4af682ec6c5a0d0b469ba06d54855",
+    "c04-regression.txt": "bb6b464792b354dd7ebd6d0da310b0de90df24a0042bd4a675c4d830742d2f04",
+    "c08-regression.txt": "4157138e3f39de95dd6e6148d6156857ae6640bbe0044180d23877ae1cf79cf0",
+    "c09-regression.txt": "7fd400b88e28f9ab5a9b7c6af6468b9c6258c2eb7f107f07636f560d1cdf00f7",
+    "cleanup.json": "1a204795b94f1df7163584a32427d58063f65cb1c12bbbb5c06aff9d7b12122f",
+    "client-regression.txt": "7e8c8aeed90df1b5592e2106158b8a105a0981da751fb3771976d4e98986fc7e",
+    "execution.json": "08d5867430a8b94a2165ac9d84a617f1f1e62c28b42c46d0877e8a5d747bf6fc",
+    "historical-byte-refusal.txt": "fb661e6d60e27775968a1f5bea5e891bcb1102fce7f6d5e54e7bd47536caca91",
+    "postflight.json": "34718ca94f7feaa1d51234a9936550f843ff89e849bf26333b4fad9b623dcd26",
+    "runtime-transition.json": "8d721bd1a7b809749ba9a43810fce78ebe2baebf89d0e9d408e0e6644678b296",
+    "unit.txt": "4f7ed12510e4e82db9e784140ebc7ba149bf9e326d2ed12039e8458e109036f1"
+  }
+}

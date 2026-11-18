@@ -1,0 +1,209 @@
+{
+  "task_id": "T-C06",
+  "stage": "W4",
+  "branch": "codex/T-C06-PYbCu-api-regression",
+  "base_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+  "source_commit": "a3c55c20e196ba74d506e753ba0e21d91c9190ba",
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "draft",
+  "artifacts": [
+    {
+      "path": "services/integration/c06/README.md",
+      "purpose": "Install/verification commands and scope",
+      "version": "c06-regression-v1"
+    },
+    {
+      "path": "services/integration/c06/verify_real.py",
+      "purpose": "Disposable native API/OAuth/moderation runner",
+      "version": "c06-regression-v1"
+    },
+    {
+      "path": "docs/contracts/c06-regression-v1.md",
+      "purpose": "Safe JSON, pagination and evidence compatibility",
+      "version": "c06-regression-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C06/README.md",
+      "purpose": "Original evidence, commands, failure and exact scope mapping",
+      "version": "c06-regression-v1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C02",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "9229a63ad59867062eb97bb3b3e7660e73ef77e1",
+      "record_path": "docs/planning/ai-handoffs/T-C02/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C08",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "3e7de510d84d1b8cbb03be3653045ad9293b05d8",
+      "record_path": "docs/planning/ai-handoffs/T-C08/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C09",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "3e7de510d84d1b8cbb03be3653045ad9293b05d8",
+      "record_path": "docs/planning/ai-handoffs/T-C09/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": true,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "protocol_double",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c06/tests:services/integration/c08:services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c08-venv/bin/python -m unittest discover -s services/integration/c06/tests -v; 35 tests",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C06/unit.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c06/tests:services/integration/c08:services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c08-venv/bin/python -m unittest discover -s services/integration/tests -v; 44 tests",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C06/client-regression.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c06/tests:services/integration/c08:services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c08-venv/bin/python -m unittest discover -s services/integration/c03/tests -v; 44 tests",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C06/c03-regression.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c06/tests:services/integration/c08:services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c08-venv/bin/python -m unittest discover -s services/integration/c04/tests -v; 75 tests",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C06/c04-regression.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c06/tests:services/integration/c08:services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c08-venv/bin/python -m unittest discover -s services/integration/c08/tests -v; 71 tests",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C06/c08-regression.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c06/tests:services/integration/c08:services/integration/c09:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c08-venv/bin/python -m unittest discover -s services/integration/c09/tests -v; 49 tests",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C06/c09-regression.txt"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "Original C08 closeout rejects changed C06 runtime bytes; expected old-environment/evidence refusal, NOT a new closeout pass",
+      "exit_code": 1,
+      "result": "FAIL",
+      "evidence_path": "docs/acceptance/evidence/T-C06/historical-byte-refusal.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": ".venv/bin/python services/integration/c06/verify_real.py --mode api --allow-disposable-write --report /tmp/c06-api-r3.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C06/api-native.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": ".venv/bin/python services/integration/c06/verify_real.py --mode auth --allow-disposable-write --report /tmp/c06-auth-r3.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C06/auth-native.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": ".venv/bin/python services/integration/c06/verify_real.py --mode abuse --allow-disposable-write --report /tmp/c06-abuse-r3.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C06/abuse-native.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Historical native API first disposable startup failed; before API probe; own resources cleaned, failure retained",
+      "exit_code": 1,
+      "result": "FAIL",
+      "evidence_path": "docs/acceptance/evidence/T-C06/api-first-failure.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Historical native API second disposable startup failed; before API probe; own resources cleaned, failure retained",
+      "exit_code": 1,
+      "result": "FAIL",
+      "evidence_path": "docs/acceptance/evidence/T-C06/api-second-failure.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "Verify preserved native report bytes, then remove only own root checkout, venv, bundles, reports and diagnostics; no long-term deployment changes",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C06/cleanup.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python services/integration/c06/check_delivery.py: schema, source/hash, native results, failures and pending acceptance consistency",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C06/delivery-check.txt"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "待指定的非作者评审者",
+      "role": "independent C06 source and evidence review",
+      "source_commit": "a3c55c20e196ba74d506e753ba0e21d91c9190ba",
+      "record": null,
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "accept",
+      "reason": "New shared JSON runtime bytes cannot reuse the original C08 byte-bound closeout; current-task native checks and applicable independent review must support acceptance.",
+      "owner": "C / non-author reviewer",
+      "unblock_action": "Review new C06 source/native evidence and explicitly accept or rebaseline the changed runtime without rewriting historical hashes.",
+      "independent_work": "All bounded service regressions and native API/OAuth/moderation checks continue."
+    }
+  ],
+  "collaboration": [],
+  "next": [
+    "Complete native checks and exact-source evidence; keep Draft until current-source acceptance is actually obtained."
+  ]
+}
