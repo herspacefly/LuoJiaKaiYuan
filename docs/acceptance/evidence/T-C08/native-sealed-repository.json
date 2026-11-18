@@ -1,0 +1,59 @@
+{
+  "source_commit": "5d6e538b60e6ea4cac4bad88bb42eda1efbe860e",
+  "candidate": {
+    "instance_id": "c08-native-luojia-tb05-fixture-3f704d78d3",
+    "repository_id": 1,
+    "pr_number": 1,
+    "head_sha": "cc49ee44dc39ff9b5452e7fb5cff07155fbefe01",
+    "base_sha": "052067bc3b07ffcdcc7f3afde8d488ac773586fe",
+    "candidate_oid": "cc49ee44dc39ff9b5452e7fb5cff07155fbefe01",
+    "candidate_tree_oid": "3e861a91162add7065a0bd2f38e35fc6b2143206"
+  },
+  "target_protection": {
+    "rule_name": "main",
+    "enable_push": false,
+    "enable_force_push": false,
+    "block_admin_merge_override": true,
+    "require_signed_commits": true,
+    "target_sha": "052067bc3b07ffcdcc7f3afde8d488ac773586fe"
+  },
+  "sealed_storage": {
+    "repository_read_only": true,
+    "writable_instance_removed": true,
+    "head_sha": "cc49ee44dc39ff9b5452e7fb5cff07155fbefe01",
+    "target_sha": "052067bc3b07ffcdcc7f3afde8d488ac773586fe"
+  },
+  "approval": {
+    "status": "PASS",
+    "candidate_digest": "2793baf00a38eb657cdcf71457db71577a8562d44147a6f0f190111afdfdc664",
+    "reviewer_id": 2,
+    "reauthorized_on_read": true,
+    "approval_mode": "automated_disposable_account",
+    "login_mode": "fixture_seeded_grant_with_real_read_credential",
+    "independent_human_review": "NOT_RUN",
+    "issue_result": "GATE_CLOSED",
+    "permits_issued": 0,
+    "gate_reasons": [
+      "sast:MISSING",
+      "sca:MISSING",
+      "ATOMIC_PLATFORM_CONTROL_UNAVAILABLE"
+    ]
+  },
+  "final_merge": "NOT_RUN",
+  "fixture_cleanup": {
+    "container_removed": true,
+    "network_removed": true,
+    "residue": false
+  },
+  "source_report_sha256": "f015d42cbc09d37fdfb08098e367693fc4ccbe7114703489f1f69fc55000c05f",
+  "report_digests": {
+    "ci": "8320c7ca0178026935aa7d5cd102d5d017a8c9c605ae0dd3cc5a46f3953f4e1e",
+    "sast": "b8f527df3bd07a657d7c9f9e3f74fcd77d5b498eba2ea397f1b99080749b533a",
+    "sca": "a5e22ce9d6ca75f17edf5fa5b9f03472648a36120a039d3c5d8152f35cd84886",
+    "secret": "276eed037886dc22034488fe6ceffecb5ea0aac140a441dfede457c16a2d90e9"
+  },
+  "snapshot_pins": {
+    "malicious_package": "93c3df871a9e8ed27d7488b0979c6a9a9dbafecfb2a15bab55185be93de401c2",
+    "vulnerability": "9d65888534d87bb124cb15caaf5f670057d571c1fbed9269984ed5ec77ef8e5d"
+  }
+}

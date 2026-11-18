@@ -1,0 +1,53 @@
+{
+  "confirmed": {
+    "result": "PASS",
+    "source_commit": "3579bc88847231d77d0bb3c3c12d3ac7d317d3d8",
+    "gitea_image": "docker.gitea.com/gitea:28.3.0-rootless@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+    "gitea_version": "28.3.0",
+    "open_pr_readback": "PASS",
+    "protected_target": true,
+    "official_metadata_update": "PASS",
+    "c04_dispatch_with_live_pr_and_fixed_reports": "PASS",
+    "merged_commit_and_target_readback": "PASS",
+    "transaction": {
+      "pr_number": 1,
+      "state": "closed",
+      "merged": true,
+      "merge_commit_sha": "4da912bc2abbb9d337f15849418c5cd1c74a2deb",
+      "target_sha": "4da912bc2abbb9d337f15849418c5cd1c74a2deb",
+      "permit_state": "consumed",
+      "permit_replay_refused": true
+    },
+    "readonly_repository_mount": true,
+    "c08_permit_wrote_gitea_repository": true,
+    "permit_replay_refused": true,
+    "scope": "Disposable Gitea read-only repository with C08 host writer and fixed C04 reports",
+    "platform_atomic_control_verified": false,
+    "real_scans_and_ci": "NOT_RUN",
+    "container_removed": true
+  },
+  "unconfirmed": {
+    "result": "PASS",
+    "source_commit": "3579bc88847231d77d0bb3c3c12d3ac7d317d3d8",
+    "gitea_image": "docker.gitea.com/gitea:28.3.0-rootless@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+    "gitea_version": "28.3.0",
+    "open_pr_readback": "PASS",
+    "protected_target": true,
+    "official_metadata_update": "WITHHELD_FOR_FIXTURE",
+    "c04_dispatch_with_live_pr_and_fixed_reports": "PASS",
+    "merged_commit_and_target_readback": "REFUSED",
+    "transaction": {
+      "request_state": "unknown",
+      "error": "EXECUTION_UNKNOWN",
+      "permit_state": "burned",
+      "permit_replay_refused": true
+    },
+    "readonly_repository_mount": true,
+    "c08_permit_wrote_gitea_repository": true,
+    "permit_replay_refused": true,
+    "scope": "Disposable Gitea read-only repository with C08 host writer and fixed C04 reports",
+    "platform_atomic_control_verified": false,
+    "real_scans_and_ci": "NOT_RUN",
+    "container_removed": true
+  }
+}

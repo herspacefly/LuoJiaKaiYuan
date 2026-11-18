@@ -76,6 +76,12 @@ C08 派发的 B05 报告须匹配签名候选提交、固定工作流、作业�
 
 源码 `a967d547c93ff839c5f47a30e11c16cd275e4cc5`。真实 Gitea PR 的 CI、密钥扫描、SAST 和 SCA 各自使用一份 C04 任务和一个独立容器。C04 在容器启动及销毁时核验真实作业身份，记录执行及清理证明。CI 和 D08 作为门禁证据入账。D05 两份官方情报扫描完成后进入同一候选的观测账本，演示规则仍得到 `unknown`，两份报告的门禁接纳均返回 `CHECK_INCOMPLETE`。C08 实际回查临时评审账号的仓库权限，并拒绝许可请求。合并与独立人工评审均为 `NOT_RUN`。本次 C04 台账使用 SQLite 和进程内 worker 调用，未测试 PostgreSQL、mTLS 通道或 OAuth 登录。[证据摘要](native-assigned-reports.json)
 
+## 一次性许可与 Gitea 回读
+
+源码 `3579bc88847231d77d0bb3c3c12d3ac7d317d3d8`。本地锁定镜像运行两组临时 Gitea。两组都验证了目标分支受保护、Gitea 仓库存储只读，以及 C08 使用一次性许可写入签名提交。正常组通过专用凭据写合并记录，回读确认 PR 已关闭且目标与合并提交一致，许可状态为 `consumed`。另一组在 Git 写入后保留开放的 PR，C08 把请求记为 `unknown`，许可保持 `burned`。两组均拒绝重复使用许可并清理容器。本组使用固定测试报告与审批。[原始记录](permit-gitea-readback.json)
+
+源码 `5d6e538b60e6ea4cac4bad88bb42eda1efbe860e`。项目服务器上同候选的四类实际作业结束后，脚本移除可写的 Gitea 容器，按只读方式重新挂载原仓库，回读确认同一 PR 仍开放且源与目标提交未变。重新核对正式登记的 D05 情报摘要，临时评审账号继续拥有读取权限。门禁拒绝签发许可，仓库未发生合并，临时容器和网络均已清理。复跑 `verify_native_candidate.py` 时，通过 `--official` 提供快照目录，并用 `--official-pins` 提供预先登记的 `snapshot_pins`。[同候选实测摘要](native-sealed-repository.json)
+
 ## 运行命令
 
 本地用已锁定 C03/C04 环境 `services/integration/.local/c03-venv/bin/python`；以下 Python 命令统一设置：

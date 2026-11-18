@@ -104,6 +104,29 @@ def main():
                and item['observation_id'] for item in observed.values())
     assert assigned['approval']['issue_result'] == 'GATE_CLOSED' and assigned['approval']['permits_issued'] == 0
     assert assigned['final_merge'] == 'NOT_RUN' and assigned['fixture_cleanup'] == native_pr['fixture_cleanup']
+    readback = read(EVIDENCE/'permit-gitea-readback.json')
+    assert set(readback) == {'confirmed', 'unconfirmed'}
+    assert readback['confirmed']['source_commit'] == readback['unconfirmed']['source_commit']
+    subprocess.run(['git', 'cat-file', '-e', readback['confirmed']['source_commit'] + '^{commit}'], cwd=ROOT, check=True)
+    for case in readback.values():
+        assert case['result'] == 'PASS' and case['protected_target'] and case['readonly_repository_mount']
+        assert case['c08_permit_wrote_gitea_repository'] and case['container_removed']
+        assert case['transaction']['permit_replay_refused'] and case['real_scans_and_ci'] == 'NOT_RUN'
+    confirmed = readback['confirmed']['transaction']
+    assert confirmed['merged'] and confirmed['state'] == 'closed' and confirmed['permit_state'] == 'consumed'
+    assert confirmed['target_sha'] == confirmed['merge_commit_sha']
+    assert readback['unconfirmed']['transaction']['request_state'] == 'unknown'
+    assert readback['unconfirmed']['transaction']['permit_state'] == 'burned'
+    sealed = read(EVIDENCE/'native-sealed-repository.json')
+    subprocess.run(['git', 'cat-file', '-e', sealed['source_commit'] + '^{commit}'], cwd=ROOT, check=True)
+    assert sealed['sealed_storage'] == {
+        'repository_read_only': True, 'writable_instance_removed': True,
+        'head_sha': sealed['candidate']['head_sha'], 'target_sha': sealed['candidate']['base_sha'],
+    }
+    assert set(sealed['report_digests']) == set(accepted) | set(observed)
+    assert sealed['snapshot_pins'] == read(EVIDENCE/'d05-official-runtime-index.json')['snapshot_pins']
+    assert sealed['approval']['issue_result'] == 'GATE_CLOSED' and sealed['approval']['permits_issued'] == 0
+    assert sealed['final_merge'] == 'NOT_RUN' and sealed['fixture_cleanup'] == native_pr['fixture_cleanup']
     # The technical prerequisites are delivered; that does not prove this gate.
     assert len(handoff['dependencies'])==9 and all(d['satisfied'] for d in handoff['dependencies'])
     assert handoff['readiness']=={'implementation_ready':True,'integration_ready':False,'acceptance_ready':False}
