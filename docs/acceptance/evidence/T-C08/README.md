@@ -9,9 +9,22 @@
 | 本地原子组件 | 10 项实际 Git ref 事务/SSH 签名 PASS，服务报告/身份为合成 | [JSON](git-component.json)、[原输出](git-component.txt) |
 | 真实上游 D05 | 临时 Gitea/PostgreSQL/OAuth/TLS/mTLS + 实际固定 D03 扫描 PASS；情报输入明确 synthetic，coverage partial | [原报告](d05-native.json)；1 份可信观测，不可放行 |
 | 真实上游 B05/D08 | Gitea 原生 Webhook 自动投递 PASS；CI succeeded/failed/timed_out/cancelled/cleanup-failed；D08 clean/positive；7 份可信观测 | [原报告](b05-d08-native.json)；清理失败 REJECTED，其余 STORED_NOT_ELIGIBLE，许可 0 |
-| 作者自查 | 已完成本轮实现/证据/权限检查，缺口明确 | [自查](author-review.md) |
-| 独立评审 | pending，无作者冒签 | 三份交接，禁止合并 |
+| 作者自查 | 原提交的实现、证据与权限自查 | [自查](author-review.md) |
+| 独立验收评审 | pending | 三份交接 |
 | 完整候选及平台最终合并 | **NOT_RUN**；现有原生报告没有 PR/base/generation 完整 assignment，C07 全原子控制 NO_GO | [具体跨模块文件方案](../../../contracts/c08-platform-integration-plan.md) |
+
+## 2026-11-18 PR #33 静态审查
+
+审查起点为 `646469cb2c6c1cca878f30efaa6d72384a2ceedd`，修改后的源码为 `36461ae3f641c207f4083cc986d43243b42c5735`。沿 API、浏览器表单、证据入库、误报例外和本地 Git 引用事务核对了实际调用路径。
+
+| 问题 | 修改 |
+| --- | --- |
+| 只比较候选内版本号，旧页面上的审批和其他动作可能落到新候选 | 所有写请求携带 GET 返回的候选编号，锁定后核对 |
+| 误报例外在报告更换后继续生效，可能覆盖已确认的真实密钥和恶意包 | 绑定获批报告的摘要，评估时单独阻断不可豁免风险 |
+| 证据入口接受自填的来源标签，评估时未校验记录属于当前检查种类 | 只让合成组件结果进入测试门禁，真实原生观测保持独立存储，并检查报告归属 |
+| 本地组件将源分支的文件直接作为合并结果，可能丢失目标分支独有的改动 | 要求源分支包含目标提交，在事务准备后核对两条直接引用，拒绝间接引用 |
+
+本轮执行 `git diff --check`、`git diff --cached --check`、Python AST 与 Jinja 模板解析，以及 Markdown 链接、交接 Schema 和历史证据摘要核对。新增回归用例已入库，未运行回归测试、Git 组件或真实联调。上表的历史运行结果仍绑定原被测提交。完整可信候选流水线和最终写入控制均待实现与实测，PR 保持草稿。
 
 ## 运行命令
 

@@ -2,7 +2,7 @@
   "task_id": "T-C08",
   "source_commit": "2b5dbcee147fab555cceb27b0b432f6396154232",
   "sha256": {
-    "README.md": "e2a5d16372dc9d1560bd435aa4970f160ebd029c7f664003913a7f65edd3791d",
+    "README.md": "e8e56b818465f3be3be4406a1512815c16e8f080968e0ef5d7392f1fe685ce9e",
     "author-review.md": "f22d4e878207e8cfedfa37cfb940d67cd3330cb8e4a6d733a69b50f2b8c46406",
     "b05-d08-native.json": "133ea4aff0c434753812d6aee9df86f74907671d461220cfae9ed63f722262b9",
     "b05-old-deployment-failure.json": "03faef679ce4ec07e54c187b68fc3878bf4c8b4f16139eb7179ab92e669ba6e9",

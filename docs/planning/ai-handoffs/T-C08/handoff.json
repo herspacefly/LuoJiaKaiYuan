@@ -3,7 +3,7 @@
   "stage": "W3",
   "branch": "codex/T-C08-PYbCu-trusted-merge",
   "base_commit": "ab653cb1619571dc6cfa1deea31dedcda10e838a",
-  "source_commit": "2b5dbcee147fab555cceb27b0b432f6396154232",
+  "source_commit": "36461ae3f641c207f4083cc986d43243b42c5735",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/33",
   "pr_mode": "draft",
   "status": "draft",
@@ -126,35 +126,35 @@
   "checks": [
     {
       "kind": "unit",
-      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c08:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c08/tests -v",
+      "command_or_step": "Historical evidence from PR before static-review fixes: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c08:services/integration/c04:services/integration/c03:services/integration services/integration/.local/c03-venv/bin/python -m unittest discover -s services/integration/c08/tests -v",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C08/unit.txt"
     },
     {
       "kind": "protocol_double",
-      "command_or_step": "Run c08/tests/run_c04_composition.py with C08/C04/C03 PYTHONPATH; 75 tests",
+      "command_or_step": "Historical evidence from PR before static-review fixes: Run c08/tests/run_c04_composition.py with C08/C04/C03 PYTHONPATH; 75 tests",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C08/c04-composition.txt"
     },
     {
       "kind": "unit",
-      "command_or_step": "Run unchanged C03 unittest discover -s services/integration/c03/tests -v; 44 tests",
+      "command_or_step": "Historical evidence from PR before static-review fixes: Run unchanged C03 unittest discover -s services/integration/c03/tests -v; 44 tests",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C08/c03-regression.txt"
     },
     {
       "kind": "real_integration",
-      "command_or_step": "verify_component.py --report /tmp/c08-component-2b5dbce.json: actual local Git/signatures, synthetic service evidence",
+      "command_or_step": "Historical evidence from PR before static-review fixes: verify_component.py --report /tmp/c08-component-2b5dbce.json: actual local Git/signatures, synthetic service evidence",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C08/git-component.json"
     },
     {
       "kind": "real_integration",
-      "command_or_step": "verify_upstream.py --mode d05 --allow-disposable-write --report /tmp/luojia-c08-d05-r1.json; actual fixed upstream, not full gate",
+      "command_or_step": "Historical evidence from PR before static-review fixes: verify_upstream.py --mode d05 --allow-disposable-write --report /tmp/luojia-c08-d05-r1.json; actual fixed upstream, not full gate",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C08/d05-native.json"
@@ -168,14 +168,14 @@
     },
     {
       "kind": "real_integration",
-      "command_or_step": "verify_upstream.py --mode b05-d08 --owned-b05-export --allow-disposable-write --report /tmp/luojia-c08-b05-d08-r2.json; server PASS file after Workbench stream exit 5",
+      "command_or_step": "Historical evidence from PR before static-review fixes: verify_upstream.py --mode b05-d08 --owned-b05-export --allow-disposable-write --report /tmp/luojia-c08-b05-d08-r2.json; server PASS file after Workbench stream exit 5",
       "exit_code": null,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C08/b05-d08-native.json"
     },
     {
       "kind": "manual",
-      "command_or_step": "Author scope/security/source/evidence review; no independent approval",
+      "command_or_step": "Historical evidence from PR before static-review fixes: Author scope/security/source/evidence review; no independent approval",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C08/author-review.md"
@@ -189,7 +189,7 @@
     },
     {
       "kind": "document",
-      "command_or_step": "Install pinned requirements-check.lock; python services/integration/c08/check_delivery.py validates handoff schema, source SHA/file hashes, artifacts and closed readiness",
+      "command_or_step": "Historical evidence from PR before static-review fixes: Install pinned requirements-check.lock; python services/integration/c08/check_delivery.py validates handoff schema, source SHA/file hashes, artifacts and closed readiness",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C08/delivery-check.txt"
@@ -200,13 +200,27 @@
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C08/cleanup.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "2026-11-18 static review: git diff --check, git diff --cached --check, Python AST, Jinja parse, Markdown links, evidence digests, handoff schema",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/README.md"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "Regression and local Git component tests for the 2026-11-18 static-review fixes",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
     }
   ],
   "reviews": [
     {
       "reviewer": "待指定的非作者评审者",
-      "role": "independent",
-      "source_commit": "2b5dbcee147fab555cceb27b0b432f6396154232",
+      "role": "independent acceptance",
+      "source_commit": "36461ae3f641c207f4083cc986d43243b42c5735",
       "record": null,
       "decision": "pending"
     }
@@ -221,7 +235,7 @@
     },
     {
       "scope": "accept",
-      "reason": "No independent review of this task SHA yet.",
+      "reason": "Independent acceptance of the actual integration source and evidence is pending. The 2026-11-18 code review and follow-up were static.",
       "owner": "Non-author reviewer",
       "unblock_action": "Review exact source and evidence; do not author-self-approve.",
       "independent_work": "All authorized implementation, checks and evidence continue."
@@ -231,6 +245,6 @@
   "next": [
     "Review concrete B/D file plan and core all-writer/official PR-state approach before installation; no long-term changes made.",
     "Implement reviewed complete candidate assignments and native positive/negative full gate; current same-candidate full pipeline NOT_RUN.",
-    "Obtain independent review of source 2b5dbcee147fab555cceb27b0b432f6396154232 and current evidence; author does not approve."
+    "Run the remaining regressions and obtain independent acceptance review on the actual tested source and evidence."
   ]
 }
