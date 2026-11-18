@@ -27,6 +27,8 @@ C08 私有控制器和 C04 监听器使用同一个 `c08.app:create_app` 应用�
 
 Gitea v28.3.0 的官方 `manually-merged` API 可为已存在于目标分支的提交写 PR 记录。临时 Gitea 的 C08 组件适配器在持有引用锁时复核 Gitea 仓库只读挂载，执行签名提交的引用事务，使用专用凭据记录合并，再回读 `closed`、`merged`、`merge_commit_sha` 和目标 SHA。C08 仅在回读成功后把请求标为 `merged`。Git 更新后无法确认 Gitea 记录时，请求为 `unknown`，已烧毁的许可不能再次使用。C08 最终集成仍需验证所有日常入口的写入及标记限制。[Gitea 路由源码](https://github.com/go-gitea/gitea/blob/v28.3.0/routers/api/v1/repo/pull.go) · [Gitea 记录逻辑](https://github.com/go-gitea/gitea/blob/v28.3.0/services/pull/merge.go)
 
+`GET /merge-requests/<id>` 保留仓库访问检查。仅已通过 Gitea 合并记录回读的请求返回 `platform_merged: true`，并通过 `scope` 保留临时实例的验证范围。结果待确认或仅本地 Git 写入的请求继续返回 `platform_merged: false`。
+
 | 联调依赖 | 文件与所需能力 |
 | --- | --- |
 | B08/B05 平台与 CI | `infra/platform/b08_hook.sh`、`b08_hooks.py`、`b08_sentinel.sh`、`b08.Caddyfile`、`receive-protection.md`。确立唯一 Git 写者与专用 Gitea 记录身份，证明许可、隔离、轮换、恢复和各普通入口的拒绝。B05 将受审固定 workflow 的实际输入、作业与清理关联到 assignment。 |

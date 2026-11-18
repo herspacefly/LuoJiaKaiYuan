@@ -216,6 +216,21 @@ class AssignedEvidenceTests(Fixture):
         self.rejected('MERGE_NOT_CONFIRMED', gitea_observer.verify_merged, self,
                       self.row.binding | {'candidate_oid': 'f' * 40}, self.policy)
 
+    def test_request_read_reports_merge_only_after_gitea_confirmation(self):
+        self.seed()
+        request = self.request()
+        path = '/merge-requests/' + request.id
+        self.assertFalse(self.http(path).json['platform_merged'])
+        adapter = gitea_observer.GiteaMergeComponent(
+            self.adapter, self, self.policy, lambda _: setattr(self, 'pr_state', 'closed'), lambda: None,
+        )
+        self.app.config['C08_ATOMIC_ADAPTER'] = adapter
+        self.svc.execute(self.svc.issue(request.id))
+        result = self.http(path).json
+        self.assertEqual(result['state'], 'merged')
+        self.assertEqual(result['scope'], gitea_observer.GiteaMergeComponent.scope)
+        self.assertTrue(result['platform_merged'])
+
     def test_assigned_profile_is_private_and_pinned_to_a_single_worker(self):
         self.configure_profiles()
         self.rejected(

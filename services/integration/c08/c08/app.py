@@ -10,6 +10,7 @@ from c03.app import db,identity,require_repository,PREFIX
 from c04.app import create_app as create_c04,private_json
 from c04.ledger import require,strict_json
 from .native import AssignedLedger, dispatch
+from .gitea_observer import GiteaMergeComponent
 from .service import Service
 from .models import Candidate,Item,Approval,MergeRequest,Evidence,UpstreamObservation
 from .protocol import KINDS,hex64,policy
@@ -112,7 +113,13 @@ def create_app(config=None):
 
     @app.get(PREFIX+'/merge-requests/<mid>')
     def merge_read(mid):
-        identity();item=db.session.get(MergeRequest,mid);require(item is not None,'NOT_FOUND',404);row=db.session.get(Candidate,item.candidate);require_repository(row.binding['repository_id']);return jsonify(id=item.id,state=item.state,error=item.error,scope=item.scope,platform_merged=False)
+        identity()
+        item = db.session.get(MergeRequest, mid)
+        require(item is not None, 'NOT_FOUND', 404)
+        row = db.session.get(Candidate, item.candidate)
+        require_repository(row.binding['repository_id'])
+        platform_merged = item.state == 'merged' and item.scope == GiteaMergeComponent.scope
+        return jsonify(id=item.id, state=item.state, error=item.error, scope=item.scope, platform_merged=platform_merged)
     @app.get(PREFIX+'/gate/ui/<int:repo>/<int:number>')
     def ui(repo,number):
         actor,row=current(repo,number);data=detail(row);svc.audit(row,actor,'gate-ui-read');db.session.commit();return render_template('gate.html',gate=data,csrf=session['csrf'],expires=svc.clock()+3600,prefix=PREFIX,repo=repo,number=number)

@@ -137,6 +137,16 @@ def main():
         'gate_reasons': approval['gate_reasons'] + ['APPROVAL_REQUIRED'],
     }
     assert final_gate['final_merge'] == 'NOT_RUN' and final_gate['fixture_cleanup'] == native_pr['fixture_cleanup']
+    marker = read(EVIDENCE/'native-marker-isolation.json')
+    subprocess.run(['git', 'cat-file', '-e', marker['source_commit'] + '^{commit}'], cwd=ROOT, check=True)
+    assert marker['sealed_storage']['contents_writes_refused'] == ['admin', 'write_collaborator']
+    assert marker['sealed_storage']['head_sha'] == marker['candidate']['head_sha']
+    assert marker['sealed_storage']['target_sha'] == marker['candidate']['base_sha']
+    marker_confirmed = marker['metadata_permissions_fixture']['confirmed']
+    assert marker_confirmed['source_commit'] == marker['source_commit']
+    assert marker_confirmed['marker_role'] == marker['sealed_storage']['marker_role'] == 'repository_write_collaborator'
+    assert marker_confirmed['transaction']['target_sha'] == marker_confirmed['transaction']['merge_commit_sha']
+    assert marker['approval']['issue_result'] == 'GATE_CLOSED' and marker['final_merge'] == 'NOT_RUN'
     # The technical prerequisites are delivered; that does not prove this gate.
     assert len(handoff['dependencies'])==9 and all(d['satisfied'] for d in handoff['dependencies'])
     assert handoff['readiness']=={'implementation_ready':True,'integration_ready':False,'acceptance_ready':False}

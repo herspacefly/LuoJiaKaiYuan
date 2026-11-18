@@ -2,7 +2,7 @@
   "task_id": "T-C08",
   "source_commit": "2b5dbcee147fab555cceb27b0b432f6396154232",
   "sha256": {
-    "README.md": "ae2f38fc2d3e5744ae3df831b353401f27caf2ae7bd5eca8f7a5811a78560f02",
+    "README.md": "25f22503f4048e136e19d3ae8edba56ea40fbb3eaac64a6c8701262e30e8e13a",
     "author-review.md": "f22d4e878207e8cfedfa37cfb940d67cd3330cb8e4a6d733a69b50f2b8c46406",
     "b05-d08-native.json": "133ea4aff0c434753812d6aee9df86f74907671d461220cfae9ed63f722262b9",
     "b05-old-deployment-failure.json": "03faef679ce4ec07e54c187b68fc3878bf4c8b4f16139eb7179ab92e669ba6e9",
@@ -37,6 +37,7 @@
     "native-assigned-reports.json": "e12a0204c8e1672de263398fe59de450c2d8bcf7bf7f3d65923c2507667de2cf",
     "permit-gitea-readback.json": "a158686e3e1ee00fcd2071a8471d03124a1368fa8b49acc244e669455be109de",
     "native-sealed-repository.json": "d1d4cc8d4e81702b7bf50aa487a37e24f97a6da5961b2aa80eaac54d77919b56",
-    "native-writer-and-review-revocation.json": "03622ffb82d261680dcd072713fe67dd81cf37fe4d64f4d349bc2d242bda26a6"
+    "native-writer-and-review-revocation.json": "03622ffb82d261680dcd072713fe67dd81cf37fe4d64f4d349bc2d242bda26a6",
+    "native-marker-isolation.json": "a976de9540fd7db3be3dc699b161ce1b3e5a1964613550f5abd3fdf23e64c058"
   }
 }
