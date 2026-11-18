@@ -1,23 +1,62 @@
 """Disposable C08 ledger for the native candidate verifier.
 
 The fixture supplies a temporary live Gitea read credential, SQLite and an
-in-process worker identity. No independent human review or mTLS is simulated.
+isolated C04 worker listener with an ephemeral mTLS certificate authority.
 """
 from contextlib import contextmanager
 import json
 from pathlib import Path
 import secrets
+import threading
 import time
 
 from cryptography.fernet import Fernet
+import requests
 
 from c03.app import BoundaryError, Grant, PREFIX, db, digest
+from c04.app import channel_app, server
 from c04.controller import RuntimeProof
-from c04.ledger import Revision, Task, Worker, sha
+from c04.ledger import Report, Revision, Task, Worker, sha
+from certificates import certificates
 from c08 import c04_observer, native
 from c08.app import create_app
 from c08.gitea_observer import verify_open
 from c08.models import Permit
+
+
+@contextmanager
+def worker_channel(app, certs):
+    tls = certs['server']
+    listener = server(channel_app(app, 'worker'), 0, tls['cert'], tls['key'], certs['ca'])
+    thread = threading.Thread(target=listener.serve_forever, daemon=True)
+    thread.start()
+    origin = f'https://127.0.0.1:{listener.server_port}/internal/v1/tasks'
+    try:
+        with requests.Session() as client:
+            client.trust_env = False
+            client.verify = certs['ca']
+            try:
+                client.post(origin + '/claim', json={}, timeout=10)
+            except requests.exceptions.SSLError:
+                pass
+            else:
+                raise ValueError('Uncertified connection reached the C04 worker channel')
+        with requests.Session() as client:
+            client.trust_env = False
+            client.verify = certs['ca']
+            client.cert = (certs['other']['cert'], certs['other']['key'])
+            response = client.post(origin + '/claim', json={}, timeout=10)
+            if response.status_code != 401 or response.json().get('error', {}).get('code') != 'WORKER_UNAUTHENTICATED':
+                raise ValueError('An unregistered certificate was not refused')
+        with requests.Session() as client:
+            client.trust_env = False
+            client.verify = certs['ca']
+            client.cert = (certs['worker']['cert'], certs['worker']['key'])
+            yield client, origin
+    finally:
+        listener.shutdown()
+        listener.server_close()
+        thread.join(timeout=10)
 
 
 @contextmanager
@@ -46,6 +85,8 @@ def candidate_ledger(local, setup, plans, intelligence):
         C04_REGISTRY=registry, C04_HOOK_KEYS=[], C04_EVENT_TOKEN=setup['event_token'], C08_POLICY=policy,
     ))
     service, ledger = app.extensions['c08'], app.extensions['c04']
+    certs = certificates(local / 'c04-worker-tls')
+    fingerprint = certs['worker']['fingerprint']
     try:
         with app.app_context():
             db.create_all()
@@ -57,7 +98,6 @@ def candidate_ledger(local, setup, plans, intelligence):
             }
             row = service.register(binding)
             verify_open(ledger.actor_client(None, repo), row.binding, policy)
-            fingerprint = secrets.token_hex(32)
             for kind, plan in plans.items():
                 registry['profiles'][kind] = {
                     **plan, 'kind': kind,
@@ -87,7 +127,8 @@ def candidate_ledger(local, setup, plans, intelligence):
         if response.status_code != 202:
             error = (response.get_json(silent=True) or {}).get('error', {}).get('code')
             raise ValueError(f'Live fixture approval refused ({response.status_code}, {error})')
-        yield CandidateLedger(app, browser, path, public, candidate_id, setup, fingerprint)
+        with worker_channel(app, certs) as (worker, worker_origin):
+            yield CandidateLedger(app, browser, path, public, candidate_id, setup, worker, worker_origin)
     finally:
         with app.app_context():
             db.session.remove()
@@ -95,19 +136,23 @@ def candidate_ledger(local, setup, plans, intelligence):
 
 
 class CandidateLedger:
-    def __init__(self, app, browser, path, public, candidate_id, setup, fingerprint):
+    def __init__(self, app, browser, path, public, candidate_id, setup, worker, worker_origin):
         self.app, self.browser, self.path, self.public = app, browser, path, public
-        self.candidate_id, self.setup, self.fingerprint = candidate_id, setup, fingerprint
+        self.candidate_id, self.setup = candidate_id, setup
+        self.worker, self.worker_origin = worker, worker_origin
         self.service, self.ledger = app.extensions['c08'], app.extensions['c04']
 
     def claim(self, kind):
         with self.app.app_context():
             task = native.dispatch(self.service, self.candidate_id, kind, kind)
-            task_id = task.id
-            claimed = self.ledger.claim(self.fingerprint)
-            if claimed is None or claimed.id != task_id:
-                raise ValueError('Did not claim the exact assigned task')
-            return RuntimeProof(self.ledger, task_id, self.ledger.lease(claimed))
+            task_id, binding = task.id, task.binding
+        response = self.worker.post(self.worker_origin + '/claim', json={}, timeout=15)
+        if response.status_code != 200:
+            raise ValueError('C04 refused the mTLS claim')
+        claimed = response.json()
+        if claimed['id'] != task_id or claimed['binding'] != binding:
+            raise ValueError('Did not claim the exact assigned task')
+        return RuntimeProof(self.ledger, task_id, claimed['lease'])
 
     def controller(self, parent, proof, *, supply=False):
         app = self.app
@@ -149,9 +194,19 @@ class CandidateLedger:
         with self.app.app_context():
             task = db.session.get(Task, proof.task_id)
             body = convert(task, proof.receipt)
-            stored, duplicate = self.ledger.result(self.fingerprint, task.id, proof.lease, body)
-            if duplicate:
-                raise ValueError('Unexpected repeated fixture report')
+        endpoint = self.worker_origin + '/' + proof.task_id + '/results'
+        wrong_fence = {**proof.lease, 'fence': proof.lease['fence'] + 1}
+        denied = self.worker.post(endpoint, json={'lease': wrong_fence, 'report': body}, timeout=15)
+        if denied.status_code != 409 or denied.json().get('error', {}).get('code') != 'LEASE_CONFLICT':
+            raise ValueError('C04 did not reject the stale fence')
+        response = self.worker.post(endpoint, json={'lease': proof.lease, 'report': body}, timeout=15)
+        if response.status_code != 200 or response.json().get('duplicate') is not False:
+            raise ValueError('C04 refused the initial mTLS result')
+        report_id = response.json()['report_id']
+        with self.app.app_context():
+            stored = db.session.get(Report, report_id)
+            if stored is None or stored.task_id != proof.task_id or stored.digest != sha(body):
+                raise ValueError('Persisted report differs from the mTLS result')
             try:
                 evidence = native.collect_assigned(self.service, self.candidate_id, stored.id, proof)
             except BoundaryError as exc:
@@ -163,7 +218,7 @@ class CandidateLedger:
                 if not expect_gating:
                     raise ValueError('A non-gating report was unexpectedly admitted')
                 disposition = {'evidence_digest': evidence.digest}
-            return {'candidate_digest': self.candidate_id, 'task_id': task.id, 'report_id': stored.id,
+            return {'candidate_digest': self.candidate_id, 'task_id': proof.task_id, 'report_id': stored.id,
                     'report_digest': stored.digest, 'verdict': body['verdict'], **disposition,
                     'container_id': proof.receipt['container_id'], 'cleanup': body['cleanup']}
 

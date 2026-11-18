@@ -13,7 +13,8 @@ from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / path) for path in ('infra/runner', 'services/scanner', 'services/integration',
-                                               'services/integration/c03', 'services/integration/c04')]
+                                               'services/integration/c03', 'services/integration/c04',
+                                               'services/integration/c04/tests')]
 import actions_suite as ci
 from c04.adapters import from_b05, from_d08, native_digest
 from c04.ledger import sha as runtime_sha
@@ -478,6 +479,9 @@ def verify(snapshots_dir, trust_record, report):
                 result['sealed_storage'].update(contents_writes_refused=['admin', 'write_collaborator'],
                                                 marker_role='repository_write_collaborator')
                 result['approval'] = ledger.finalize(adapter, expect_merge=approved is True)
+                result['worker_channel'] = {'transport': 'mTLS', 'uncertified_connection_refused': True,
+                                            'unregistered_certificate_refused': True,
+                                            'stale_fence_refused_for_reports': len(plans)}
                 result['final_merge'] = result['approval'].get('merge', 'NOT_RUN')
                 if approved is not True:
                     fixture.api.call('DELETE', fixture.base + '/collaborators/' + setup['reviewer_name'], expected=(204,))
