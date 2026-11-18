@@ -156,13 +156,18 @@ def fixture(stack, *, expect_readback=True):
             raise RuntimeError('Fixture credential could not be created')
         reader = run('docker', 'exec', container, 'gitea', 'admin', 'user', 'generate-access-token',
                      '--username', owner, '--token-name', 'metadata-reader', '--scopes', 'read:repository', '--raw')
+        marker_name = 'c08-marker'
+        run('docker', 'exec', container, 'gitea', 'admin', 'user', 'create',
+            '--username', marker_name, '--email', marker_name + '@example.invalid',
+            '--random-password', '--must-change-password=false')
         marker = run('docker', 'exec', container, 'gitea', 'admin', 'user', 'generate-access-token',
-                     '--username', owner, '--token-name', 'metadata-writer', '--scopes', 'write:repository', '--raw')
+                     '--username', marker_name, '--token-name', 'metadata-writer', '--scopes', 'write:repository', '--raw')
         session.headers['Authorization'] = 'token ' + token
         user = api(session, origin, 'GET', '/user', 200)
         repo = api(session, origin, 'POST', '/user/repos', 201, name=name, private=True,
                    auto_init=False, default_branch='main')
         path = f'/repos/{owner}/{name}'
+        api(session, origin, 'PUT', path + '/collaborators/' + marker_name, 204, permission='write')
         url = f'{origin}/{owner}/{name}.git'
         repo_policy = {'repositories': {str(repo['id']): {'owner': owner, 'name': name}}}
         git = GitFixture()
@@ -208,6 +213,9 @@ def fixture(stack, *, expect_readback=True):
                     with requests.Session() as metadata:
                         metadata.trust_env = False
                         metadata.headers['Authorization'] = 'token ' + marker
+                        permissions = api(metadata, origin, 'GET', path, 200)['permissions']
+                        if permissions.get('push') is not True or permissions.get('admin') is not False:
+                            raise RuntimeError('Metadata identity is not a non-admin repository writer')
                         api(metadata, origin, 'POST', pull_path + '/merge', 200, do='manually-merged',
                             merge_commit_id=confirmed['candidate_oid'])
 
@@ -225,6 +233,7 @@ def fixture(stack, *, expect_readback=True):
                 'c04_dispatch_with_live_pr_and_fixed_reports': 'PASS',
                 'merged_commit_and_target_readback': 'PASS' if expect_readback else 'REFUSED',
                 'transaction': outcome,
+                'marker_role': 'repository_write_collaborator',
                 'readonly_repository_mount': True,
                 'c08_permit_wrote_gitea_repository': True,
                 'permit_replay_refused': True,

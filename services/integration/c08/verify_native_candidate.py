@@ -303,12 +303,19 @@ class FixtureWriter(GitComponentAdapter):
         ], timeout=15)
 
 
-def merge_adapter(fixture, repository, local, ledger, pr_number):
-    token = fixture.cli(['admin', 'user', 'generate-access-token', '--username', fixture.actor['login'],
+def merge_adapter(fixture, repository, local, ledger, candidate):
+    name = 'c08-fixture-marker'
+    fixture.cli(['admin', 'user', 'create', '--username', name, '--email', name + '@example.invalid',
+                 '--random-password', '--must-change-password=false'])
+    fixture.api.call('PUT', fixture.base + '/collaborators/' + name, {'permission': 'write'}, expected=(204,))
+    token = fixture.cli(['admin', 'user', 'generate-access-token', '--username', name,
                          '--token-name', 'c08-metadata-fixture', '--scopes', 'write:repository', '--raw']).strip()
     if not re.fullmatch(r'[A-Za-z0-9_-]{20,128}', token):
         raise ValueError('Invalid disposable metadata credential')
     marker = ci.API(fixture.url, token)
+    permissions = marker.call('GET', fixture.base)['permissions']
+    if permissions.get('push') is not True or permissions.get('admin') is not False:
+        raise ValueError('Metadata identity must be a write collaborator without administrator rights')
 
     def storage():
         containers = fixture.containers()
@@ -317,10 +324,20 @@ def merge_adapter(fixture, repository, local, ledger, pr_number):
         fixture.checked_container(containers[0])
 
     def record(binding):
-        fixture.api.call('PATCH', fixture.base, {'allow_manual_merge': True, 'autodetect_manual_merge': False})
-        marker.call('POST', fixture.base + '/pulls/' + str(pr_number) + '/merge',
+        marker.call('POST', fixture.base + '/pulls/' + str(candidate['pr_number']) + '/merge',
                     {'do': 'manually-merged', 'merge_commit_id': binding['candidate_oid']}, expected=(200,))
 
+    storage()
+    # Ordinary Contents API mutations on the source branch must also respect
+    # the physical read-only mount. Both identities may normally write here.
+    for client in (fixture.api, marker):
+        client.call('POST', fixture.base + '/contents/c08-storage-probe.txt', {
+            'branch': 'pr-success', 'message': 'Check sealed fixture storage',
+            'content': base64.b64encode(b'Inert fixture storage probe\n').decode(),
+        }, expected=(403, 409, 422, 500))
+    if (oid(repository, 'refs/heads/pr-success') != candidate['head_sha']
+            or oid(repository, 'refs/heads/main') != candidate['base_sha']):
+        raise ValueError('An ordinary write changed the sealed candidate')
     writer = FixtureWriter(fixture, repository, local)
     with ledger.app.app_context():
         reader = ledger.ledger.actor_client(None, fixture.repo['id'])
@@ -448,6 +465,8 @@ def verify(snapshots_dir, trust_record, report):
                     group = 'admitted_reports' if approved is True else 'non_gating_reports'
                     result[group][kind] = stored
                     write(report, result)
+                fixture.api.call('PATCH', fixture.base, {'allow_manual_merge': approved is True,
+                                                        'autodetect_manual_merge': False})
                 fixture.seal_repository_storage()
                 current = fixture.api.call('GET', fixture.base + '/pulls/' + str(pr['number']))
                 if (current['state'] != 'open' or current['merged'] is not False
@@ -455,7 +474,9 @@ def verify(snapshots_dir, trust_record, report):
                     raise ValueError('Same PR did not survive sealing of repository storage')
                 result['sealed_storage'] = {'repository_read_only': True, 'writable_instance_removed': True,
                                             'head_sha': head, 'target_sha': base}
-                adapter = merge_adapter(fixture, repo, local, ledger, pr['number'])
+                adapter = merge_adapter(fixture, repo, local, ledger, result['candidate'])
+                result['sealed_storage'].update(contents_writes_refused=['admin', 'write_collaborator'],
+                                                marker_role='repository_write_collaborator')
                 result['approval'] = ledger.finalize(adapter, expect_merge=approved is True)
                 result['final_merge'] = result['approval'].get('merge', 'NOT_RUN')
                 if approved is not True:
