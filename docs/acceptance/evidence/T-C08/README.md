@@ -82,6 +82,8 @@ C08 派发的 B05 报告须匹配签名候选提交、固定工作流、作业�
 
 源码 `5d6e538b60e6ea4cac4bad88bb42eda1efbe860e`。项目服务器上同候选的四类实际作业结束后，脚本移除可写的 Gitea 容器，按只读方式重新挂载原仓库，回读确认同一 PR 仍开放且源与目标提交未变。重新核对正式登记的 D05 情报摘要，临时评审账号继续拥有读取权限。门禁拒绝签发许可，仓库未发生合并，临时容器和网络均已清理。复跑 `verify_native_candidate.py` 时，通过 `--official` 提供快照目录，并用 `--official-pins` 提供预先登记的 `snapshot_pins`。[同候选实测摘要](native-sealed-repository.json)
 
+源码 `3c5ff12ae4aa30bea09b6dd338e2ac4c9f6b586a`。同一候选的四份真实作业入账后，在只读仓库接通最终写入适配器。控制器重新验证候选的签名、父提交和树。签发仍返回 `GATE_CLOSED`，原因只有 D05 的两项报告缺少合格门禁结论。实际撤销临时评审账号的 Gitea 仓库权限后，旧会话读取候选返回 404，C08 将原批准判为无效，独立的报告读取凭据仍可用。没有签发许可或更新分支。本次审批仍是临时账号的功能测试。[同候选实测摘要](native-writer-and-review-revocation.json)
+
 ## 运行命令
 
 本地用已锁定 C03/C04 环境 `services/integration/.local/c03-venv/bin/python`；以下 Python 命令统一设置：

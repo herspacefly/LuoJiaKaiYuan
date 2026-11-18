@@ -127,6 +127,16 @@ def main():
     assert sealed['snapshot_pins'] == read(EVIDENCE/'d05-official-runtime-index.json')['snapshot_pins']
     assert sealed['approval']['issue_result'] == 'GATE_CLOSED' and sealed['approval']['permits_issued'] == 0
     assert sealed['final_merge'] == 'NOT_RUN' and sealed['fixture_cleanup'] == native_pr['fixture_cleanup']
+    final_gate = read(EVIDENCE/'native-writer-and-review-revocation.json')
+    subprocess.run(['git', 'cat-file', '-e', final_gate['source_commit'] + '^{commit}'], cwd=ROOT, check=True)
+    approval = final_gate['approval']
+    assert approval['sealed_writer_verified'] and approval['issue_result'] == 'GATE_CLOSED'
+    assert approval['gate_reasons'] == ['sast:MISSING', 'sca:MISSING'] and approval['permits_issued'] == 0
+    assert final_gate['approval_revocation'] == {
+        'repository_read_denied': True, 'approval_invalidated': True,
+        'gate_reasons': approval['gate_reasons'] + ['APPROVAL_REQUIRED'],
+    }
+    assert final_gate['final_merge'] == 'NOT_RUN' and final_gate['fixture_cleanup'] == native_pr['fixture_cleanup']
     # The technical prerequisites are delivered; that does not prove this gate.
     assert len(handoff['dependencies'])==9 and all(d['satisfied'] for d in handoff['dependencies'])
     assert handoff['readiness']=={'implementation_ready':True,'integration_ready':False,'acceptance_ready':False}
