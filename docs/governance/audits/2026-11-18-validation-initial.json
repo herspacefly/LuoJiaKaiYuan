@@ -1,0 +1,81 @@
+{
+  "schema": "documentation-audit-validation-v1",
+  "checked_at": "2026-11-18T10:40:37.770676+00:00",
+  "result": "FAIL",
+  "commands": [
+    {
+      "command": [
+        "python3",
+        "docs/acceptance/evidence/T-A05/check.py"
+      ],
+      "cwd": "/tmp/luojia-neat-20261118-audit",
+      "exit_code": 0,
+      "stdout": "{\n  \"result\": \"PASS\",\n  \"tasks\": 37,\n  \"matrix\": 123,\n  \"relative_file_links\": 1781,\n  \"security_mappings\": 24,\n  \"person_days\": {\n    \"A\": 6.5,\n    \"B\": 12.5,\n    \"C\": 14.5,\n    \"D\": 16.5\n  },\n  \"p1_days\": {\n    \"D\": 2.5,\n    \"C\": 1.0\n  },\n  \"negative_cases_rejected\": 4,\n  \"limitations\": \"File targets only; anchors/rendering/UI and runtime behavior are not verified.\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/luojia-c08-approved-check-env/bin/python",
+        "-c",
+        "import json,pathlib,jsonschema; r=pathlib.Path('.'); s=json.loads((r/'docs/planning/ai-prompts/handoff.schema.json').read_text()); v=jsonschema.Draft202012Validator(s); ps=sorted(r.glob('docs/planning/ai-handoffs/*/handoff.json')); errors=[(str(p),e.message) for p in ps for e in v.iter_errors(json.loads(p.read_text()))]; print(json.dumps({'handoffs':len(ps),'errors':errors},ensure_ascii=False)); assert not errors"
+      ],
+      "cwd": "/tmp/luojia-neat-20261118-audit",
+      "exit_code": 1,
+      "stdout": "{\"handoffs\": 27, \"errors\": [[\"docs/planning/ai-handoffs/T-C04/handoff.json\", \"Additional properties are not allowed ('review_scope' was unexpected)\"], [\"docs/planning/ai-handoffs/T-C04/handoff.json\", \"Additional properties are not allowed ('state', 'url' were unexpected)\"], [\"docs/planning/ai-handoffs/T-C04/handoff.json\", \"'role' is a required property\"], [\"docs/planning/ai-handoffs/T-C04/handoff.json\", \"'record' is a required property\"], [\"docs/planning/ai-handoffs/T-C04/handoff.json\", \"'decision' is a required property\"], [\"docs/planning/ai-handoffs/T-C04/handoff.json\", \"[{'reviewer': 'herspacefly', 'state': 'APPROVED', 'source_commit': 'd76410b7e1c0a1dab8a477982eec8e30e2a8fab4', 'url': 'https://github.com/herspacefly/LuoJiaKaiYuan/pull/25#pullrequestreview-5910915587'}] does not contain items matching the given schema\"], [\"docs/planning/ai-handoffs/T-C09/handoff.json\", \"Additional properties are not allowed ('acceptance_scope', 'delivery_state', 'integration_evidence', 'previous_tested_source_commit' were unexpected)\"], [\"docs/planning/ai-handoffs/T-C09/handoff.json\", \"Additional properties are not allowed ('count', 'source_commit' were unexpected)\"], [\"docs/planning/ai-handoffs/T-C09/handoff.json\", \"Additional properties are not allowed ('count', 'source_commit' were unexpected)\"], [\"docs/planning/ai-handoffs/T-C09/handoff.json\", \"Additional properties are not allowed ('count', 'source_commit' were unexpected)\"], [\"docs/planning/ai-handoffs/T-C09/handoff.json\", \"Additional properties are not allowed ('count', 'source_commit' were unexpected)\"], [\"docs/planning/ai-handoffs/T-C09/handoff.json\", \"Additional properties are not allowed ('count', 'note', 'source_commit' were unexpected)\"], [\"docs/planning/ai-handoffs/T-C09/handoff.json\", \"Additional properties are not allowed ('source_commit' was unexpected)\"], [\"docs/planning/ai-handoffs/T-C09/handoff.json\", \"Additional properties are not allowed ('independent_human' was unexpected)\"], [\"docs/planning/ai-handoffs/T-C09/handoff.json\", \"'owner_authorized_merge' is not one of ['none', 'draft', 'wip', 'review']\"]]}\n",
+      "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nAssertionError\n"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "/tmp/luojia-neat-20261118-audit",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "cwd": "/home/zhang/hermes-workspace/Luojia_open_source",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "ls-remote",
+        "--heads",
+        "origin"
+      ],
+      "cwd": "/tmp/luojia-neat-20261118-audit",
+      "exit_code": 0,
+      "stdout": "dcd1dfd4149e0b6bdb3d73ba768dc82d382a0831\trefs/heads/MVP\n948d37cec498f4ddfd19359830cc2bf1b4e1843a\trefs/heads/ZhiXieYunShu(Zhang)\ndc6906ecffc903f8e32e3acf34ba0cdfb05353c9\trefs/heads/codex/T-B07-qwqwq397-reproducible-operations\ne4664d86fd28ec3db36d4c4c4941684f5627d564\trefs/heads/codex/T-C08-guarded-dispatch\ndb3acf2cd91ad6b0b9af8171966a96e8ae907970\trefs/heads/revert-34-codex/T-B07-qwqwq397-reproducible-operations\n",
+      "stderr": ""
+    }
+  ],
+  "assertions": {
+    "all_snapshot_json_parse": true,
+    "cleanup_candidates_exist": true,
+    "duplicate_evidence_hashes_match_retained_files": true,
+    "preexisting_staged_patch_unchanged": true,
+    "live_remote_refs_match_snapshot": true,
+    "merged_prs": 32,
+    "merged_commits_absent_from_default": [
+      34
+    ],
+    "pr36_tree_equals_audit_base": true
+  },
+  "not_run": [
+    "scanner or CI tests",
+    "restore or platform write integration tests",
+    "production changes",
+    "destructive cleanup"
+  ]
+}

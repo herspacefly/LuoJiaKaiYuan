@@ -5,7 +5,7 @@
   "base_commit": "43888881b1428ec114acfd30f5dc956298236fd9",
   "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/31",
-  "pr_mode": "owner_authorized_merge",
+  "pr_mode": "review",
   "status": "done",
   "artifacts": [
     {
@@ -37,6 +37,16 @@
       "path": "docs/acceptance/evidence/T-C09/README.md",
       "purpose": "Source-bound command/evidence index and actual states",
       "version": "c09-moderation-v1"
+    },
+    {
+      "path": "docs/governance/audits/2026-11-18-handoff-before-normalization.json",
+      "purpose": "Exact pre-normalization metadata: counts, source bindings, Workbench wrapper exit 130 with unknown test exit code, owner-authorized merge, acceptance scope, delivery and independent-human NOT_RUN",
+      "version": "handoff-normalization-originals-v1"
+    },
+    {
+      "path": "docs/governance/audits/2026-11-18-pr37-closeout.json",
+      "purpose": "PR37 R2 changed three B08 source bindings after the historical C09 demo; current strict delivery check refuses. Historical source/readiness/checks remain unchanged; no new C09 integration PASS.",
+      "version": "pr37-closeout-v1"
     }
   ],
   "dependencies": [
@@ -101,8 +111,6 @@
       "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-review-venv/bin/python -m unittest discover -s services/integration/c09/tests -v",
       "exit_code": 0,
       "result": "PASS",
-      "count": 49,
-      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
       "evidence_path": "docs/acceptance/evidence/T-C09/review-unit.txt"
     },
     {
@@ -110,8 +118,6 @@
       "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-review-venv/bin/python -m unittest discover -s services/integration/c03/tests -v",
       "exit_code": 0,
       "result": "PASS",
-      "count": 44,
-      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
       "evidence_path": "docs/acceptance/evidence/T-C09/review-c03.txt"
     },
     {
@@ -119,8 +125,6 @@
       "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-review-venv/bin/python -m unittest discover -s services/integration/c04/tests -v",
       "exit_code": 0,
       "result": "PASS",
-      "count": 75,
-      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
       "evidence_path": "docs/acceptance/evidence/T-C09/review-c04.txt"
     },
     {
@@ -128,8 +132,6 @@
       "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c09-review-venv/bin/python services/integration/c09/tests/run_c04_composition.py",
       "exit_code": 0,
       "result": "PASS",
-      "count": 75,
-      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
       "evidence_path": "docs/acceptance/evidence/T-C09/review-c04-composition.txt"
     },
     {
@@ -137,17 +139,13 @@
       "command_or_step": "Workbench, /tmp/luojia-c09-review-d128e70: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c09:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-a06-58f40fa/venv/bin/python services/integration/c09/verify_real.py --allow-disposable-write --report /tmp/luojia-c09-review-real.json",
       "exit_code": null,
       "result": "PASS",
-      "count": 136,
-      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
-      "evidence_path": "docs/acceptance/evidence/T-C09/review-real-integration.json",
-      "note": "Structured PASS report, successful stdout and absent test process independently verified through a new Workbench interactive session. Workbench exec output collector stalled and was interrupted locally (wrapper exit 130); not recorded as test failure or fabricated exit 0. See review-cleanup.json."
+      "evidence_path": "docs/acceptance/evidence/T-C09/review-real-integration.json"
     },
     {
       "kind": "manual",
       "command_or_step": "Read route closures, C03/C04 call chains, state transitions, native custody, templates and source-bound reports before running regression",
       "exit_code": 0,
       "result": "PASS",
-      "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
       "evidence_path": "docs/acceptance/evidence/T-C09/review.md"
     },
     {
@@ -161,11 +159,10 @@
   "reviews": [
     {
       "reviewer": "Codex, user-requested review session",
-      "role": "owner_authorized_code_review",
+      "role": "owner_authorized_code_review; independent human review NOT_RUN",
       "source_commit": "d128e70d48e31f7ffa0a7b9c6e255f97e841c147",
       "record": "docs/acceptance/evidence/T-C09/review.md",
-      "decision": "approved",
-      "independent_human": "NOT_RUN"
+      "decision": "approved"
     }
   ],
   "blockers": [],
@@ -174,18 +171,8 @@
     "No remaining C09 implementation/merge/cleanup actions for the user.",
     "Future live activation: A verifies natural-person mapping and sanitized reasons; B verifies actual enabled entries and private controller configuration. Not part of this disposable demo acceptance.",
     "C06/D09 consume the C09 contract; recheck their C08 and other prerequisites before starting.",
-    "Exact reviewed source is retained in source-history.bundle.base64; delivery checker uses a temporary bare repository after squash cleanup."
+    "Exact reviewed source is retained in source-history.bundle.base64; delivery checker uses a temporary bare repository after squash cleanup.",
+    "Historical C09 Done and readiness bind source d128e70d48e31f7ffa0a7b9c6e255f97e841c147. PR37 R2 changes three B08 report-bound files: current delivery correspondence is REFUSED, not PASS. See closeout artifact; no old report hashes or checker requirements were changed."
   ],
-  "previous_tested_source_commit": "85d1ddd44170c37b1efa6b292e8b3927adc8a8d5",
-  "integration_evidence": "docs/acceptance/evidence/T-C09/review-real-integration.json",
-  "acceptance_scope": "Single-server fixed harmless disposable private personal repositories; current owner-authorized code review and merge only; no independent human domain sign-off or production activation.",
-  "delivery_state": {
-    "pr": "merged",
-    "merge_commit": "ee16177e03337136c7cadd30e21cd69ee2697992",
-    "historical_task_branch": "codex/T-C09-PYbCu-moderation",
-    "task_branch_and_review_worktree": "removed",
-    "deployed_to_existing_platform": false,
-    "knowledge_closeout": "2026-11-17; source/evidence/merge/cleanup checked; Workbench transport incident resolved without incomplete fixes",
-    "independent_human_review": "NOT_RUN"
-  }
+  "integration_evidence": "docs/acceptance/evidence/T-C09/review-real-integration.json"
 }

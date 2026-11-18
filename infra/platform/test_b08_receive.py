@@ -8,6 +8,7 @@ import tempfile
 import unittest
 import subprocess
 import os
+import stat
 from unittest.mock import patch
 
 import b08_admission as admission
@@ -298,6 +299,118 @@ class HookInstallerTests(unittest.TestCase):
         (self.repo.parent / "omitted.git").symlink_to(self.repo, target_is_directory=True)
         with self.assertRaises(hooks.Refused):
             hooks.run("verify", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
+
+    def test_config_symlink_and_hardlink_are_rejected_without_changing_target(self):
+        config = self.repo / "config"
+        target = self.repo.parent / "outside-config"
+        config.rename(target)
+        before = target.read_bytes()
+        for link in (lambda: config.symlink_to(target), lambda: os.link(target, config)):
+            with self.subTest(link=link):
+                link()
+                try:
+                    with self.assertRaisesRegex(hooks.Refused, "GIT_CONFIG_TYPE"):
+                        hooks.run("sync", self.root, ROOT / "b08_hook.sh", ROOT / "b08_sentinel.sh")
+                    self.assertEqual(target.read_bytes(), before)
+                finally:
+                    config.unlink()
+
+    def test_failed_git_config_command_keeps_failure_and_metadata(self):
+        config = self.repo / "config"
+        config.chmod(0o640)
+        before = config.stat()
+        with self.assertRaisesRegex(hooks.Refused, "GIT_CONFIG_FAILED"):
+            hooks._git_config(self.repo, "invalid-key", "value")
+        after = config.stat()
+        self.assertEqual((after.st_uid, after.st_gid, stat.S_IMODE(after.st_mode)),
+                         (before.st_uid, before.st_gid, 0o640))
+
+
+@unittest.skipUnless(os.geteuid() == 0, "requires root for real cross-UID filesystem checks")
+class CrossUidHookInstallerTests(HookInstallerTests):
+    """Real Git/CLI against disposable uid 1000, gid 1002 repositories."""
+
+    def setUp(self):
+        super().setUp()
+        Path(self.temp.name).chmod(0o755)
+        for path in (self.repo, *self.repo.rglob("*")):
+            os.chown(path, 1000, 1002)
+        self.config = self.repo / "config"
+        self.config.chmod(0o600)
+
+    def metadata(self):
+        value = self.config.stat()
+        return value.st_uid, value.st_gid, stat.S_IMODE(value.st_mode)
+
+    def owner_read(self):
+        return subprocess.run(
+            ["git", "--git-dir=" + str(self.repo), "config", "--get", "core.bare"],
+            user=1000, group=1002, extra_groups=[], check=False, capture_output=True,
+            env={"PATH": "/usr/bin:/bin", "HOME": self.temp.name,
+                 "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null"},
+        )
+
+    def test_root_cli_sync_twice_and_verify_keep_owner_readable_private_config(self):
+        # A normal repository command must actually encounter Git's trust guard.
+        untrusted = subprocess.run(
+            ["git", "-C", str(self.repo), "rev-parse", "--is-bare-repository"],
+            capture_output=True, env={"PATH": "/usr/bin:/bin", "HOME": self.temp.name,
+                                      "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null"},
+        )
+        self.assertNotEqual(untrusted.returncode, 0)
+        self.assertIn(b"dubious ownership", untrusted.stderr)
+        self.assertEqual(self.owner_read().returncode, 0)
+        before = self.metadata()
+        self.assertEqual(before, (1000, 1002, 0o600))
+        caller_config = Path(self.temp.name) / "caller.gitconfig"
+        poisoned = b"[safe]\n\tdirectory = *\n[core]\n\thooksPath = /not-the-native-hooks\n"
+        caller_config.write_bytes(poisoned)
+        original = None
+        for action in ("sync", "sync", "verify"):
+            result = subprocess.run(
+                [__import__("sys").executable, str(ROOT / "b08_hooks.py"), action,
+                 "--repository-root", str(self.root)], capture_output=True,
+                env=dict(os.environ, HOME=self.temp.name, GIT_CONFIG_GLOBAL=str(caller_config),
+                         GIT_CONFIG_NOSYSTEM="1"),
+            )
+            self.assertEqual(result.returncode, 0, result.stderr.decode())
+            self.assertEqual(json.loads(result.stdout)["result"], "PASS")
+            self.assertEqual(self.metadata(), before)
+            read = self.owner_read()
+            self.assertEqual((read.returncode, read.stdout), (0, b"true\n"), read.stderr)
+            raw = self.config.read_bytes()
+            if original is not None:
+                self.assertEqual(raw, original)
+            original = raw
+        self.assertNotIn(b"safe", self.config.read_bytes())
+        self.assertEqual(caller_config.read_bytes(), poisoned)
+
+    def test_root_git_failure_or_timeout_after_replace_restores_metadata(self):
+        real_run = subprocess.run
+        for failure in ("exit", "timeout"):
+            with self.subTest(failure=failure):
+                os.chown(self.config, 1000, 1002)
+                def run_then_fail(args, **kwargs):
+                    result = real_run(args, **kwargs)
+                    self.assertEqual(result.returncode, 0)
+                    # Git has really replaced config; emulate a failure after commit.
+                    self.assertEqual(self.config.stat().st_uid, 0)
+                    self.config.chmod(0o640)
+                    if failure == "timeout":
+                        raise subprocess.TimeoutExpired(args, 10)
+                    return subprocess.CompletedProcess(args, 3, result.stdout, b"injected failure")
+
+                with patch.object(hooks.subprocess, "run", side_effect=run_then_fail):
+                    code = "GIT_CONFIG_FAILED" if failure == "exit" else "GIT_CONFIG_TIMEOUT"
+                    with self.assertRaisesRegex(hooks.Refused, code):
+                        hooks._git_config(self.repo, "receive.fsckObjects", "true")
+                self.assertEqual(self.metadata(), (1000, 1002, 0o600))
+                self.assertEqual(self.owner_read().returncode, 0)
+
+    def test_root_metadata_restore_failure_is_not_success(self):
+        with patch.object(hooks.os, "fchown", side_effect=PermissionError("injected chown failure")):
+            with self.assertRaises(PermissionError):
+                hooks._git_config(self.repo, "receive.fsckObjects", "true")
 
 
 class HookExecutionTests(unittest.TestCase):

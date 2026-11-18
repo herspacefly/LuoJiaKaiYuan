@@ -42,6 +42,11 @@
       ],
       "pattern": "^https://github.com/herspacefly/LuoJiaKaiYuan/pull/[0-9]+$"
     },
+    "integration_evidence": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+    },
     "status": {
       "type": "string",
       "enum": [

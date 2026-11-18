@@ -1,0 +1,305 @@
+{
+  "schema": "repository-cleanup-preview-v1",
+  "created_at": "2026-11-18T10:37:43.094217+00:00",
+  "state": "AWAITING_POST_REPORT_CONFIRMATION_NOT_EXECUTED",
+  "scope": "local paths listed here only; no remote ref, runtime data or server deletion",
+  "candidates": [
+    {
+      "path": "/home/zhang/hermes-workspace/Luojia_open_source/tests/integration/permissions/__pycache__",
+      "reason": "ignored Python bytecode; regeneratable",
+      "allocated_bytes": 188416,
+      "file_count": 10,
+      "content_inventory_sha256": "eacbb1b687f322d29e573c25334bd9d2e9f85895173c1e057c61bdf24628e7ce",
+      "mtime_ns": 1794718716667949010
+    },
+    {
+      "path": "/home/zhang/hermes-workspace/Luojia_open_source/tests/regression/secret_scanning/__pycache__",
+      "reason": "ignored Python bytecode; regeneratable",
+      "allocated_bytes": 16384,
+      "file_count": 1,
+      "content_inventory_sha256": "7245a70863dee47415daae3e3988e7b60814bdc9c348036255a22a19fc591a16",
+      "mtime_ns": 1794883534383798598
+    },
+    {
+      "path": "/home/zhang/hermes-workspace/Luojia_open_source/tests/fixtures/luojia_safe/__pycache__",
+      "reason": "ignored Python bytecode; regeneratable",
+      "allocated_bytes": 167936,
+      "file_count": 5,
+      "content_inventory_sha256": "9e8081c2f9d5d48ee5f74430ace40d764f995075635709ab9626bc5c983f785d",
+      "mtime_ns": 1794883991640346881
+    },
+    {
+      "path": "/home/zhang/hermes-workspace/Luojia_open_source/infra/platform/__pycache__",
+      "reason": "ignored Python bytecode; regeneratable",
+      "allocated_bytes": 667648,
+      "file_count": 22,
+      "content_inventory_sha256": "b3394d082ee74676d512a1024542b01f28df813cd863546b0137bbf4e0bed587",
+      "mtime_ns": 1794820465551698564
+    },
+    {
+      "path": "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/__pycache__",
+      "reason": "ignored Python bytecode; regeneratable",
+      "allocated_bytes": 548864,
+      "file_count": 17,
+      "content_inventory_sha256": "ebcd94265ed8dfd16891119084f5e3515c84b5424381419c6675edcca3e0755c",
+      "mtime_ns": 1794882613882090990
+    },
+    {
+      "path": "/home/zhang/hermes-workspace/Luojia_open_source/infra/runner/tests/__pycache__",
+      "reason": "ignored Python bytecode; regeneratable",
+      "allocated_bytes": 475136,
+      "file_count": 13,
+      "content_inventory_sha256": "87ca0ccf7928b79f865611bf8efd34d840e492d1e279782cc42b2840e8000d0f",
+      "mtime_ns": 1794841701788745665
+    },
+    {
+      "path": "/home/zhang/hermes-workspace/Luojia_open_source/infra/scanner/__pycache__",
+      "reason": "ignored Python bytecode; regeneratable",
+      "allocated_bytes": 69632,
+      "file_count": 3,
+      "content_inventory_sha256": "585a14c9657aec94282cb5459f617e31c87040a04b261e8875869bbf5b2e1c01",
+      "mtime_ns": 1794820086685765093
+    },
+    {
+      "path": "/home/zhang/hermes-workspace/Luojia_open_source/infra/scanner/tests/__pycache__",
+      "reason": "ignored Python bytecode; regeneratable",
+      "allocated_bytes": 81920,
+      "file_count": 4,
+      "content_inventory_sha256": "24cc69cd2a7ee03a494a18fd782a36387b7804c53033054ec2a7e184312fd415",
+      "mtime_ns": 1794820086683282989
+    },
+    {
+      "path": "/home/zhang/hermes-workspace/Luojia_open_source/docs/acceptance/evidence/T-C07/__pycache__",
+      "reason": "ignored Python bytecode; regeneratable",
+      "allocated_bytes": 16384,
+      "file_count": 1,
+      "content_inventory_sha256": "d733edcbb3662710a3131908bd32e152893a8d87790637418bf474e3ad52aa90",
+      "mtime_ns": 1794714966112931458
+    },
+    {
+      "path": "/home/zhang/hermes-workspace/Luojia_open_source/docs/acceptance/evidence/T-A06/__pycache__",
+      "reason": "ignored Python bytecode; regeneratable",
+      "allocated_bytes": 229376,
+      "file_count": 9,
+      "content_inventory_sha256": "723aa1b3069d0a66e979acd67025c81a30928dc6a5050c4487b5ff15c496aa22",
+      "mtime_ns": 1794799607045432634
+    },
+    {
+      "path": "/home/zhang/hermes-workspace/Luojia_open_source/docs/acceptance/evidence/T-B05/__pycache__",
+      "reason": "ignored Python bytecode; regeneratable",
+      "allocated_bytes": 12288,
+      "file_count": 1,
+      "content_inventory_sha256": "b957da307ccc762b9efc7df29c46fe1abb9217b1a084de61529c9a904c9c76e9",
+      "mtime_ns": 1794661506915890250
+    },
+    {
+      "path": "/home/zhang/hermes-workspace/Luojia_open_source/docs/acceptance/evidence/T-B01/__pycache__",
+      "reason": "ignored Python bytecode; regeneratable",
+      "allocated_bytes": 4096,
+      "file_count": 0,
+      "content_inventory_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mtime_ns": 1793962377606894877
+    },
+    {
+      "path": "/home/zhang/hermes-workspace/Luojia_open_source/services/integration/luojia_gitea/__pycache__",
+      "reason": "ignored Python bytecode; regeneratable",
+      "allocated_bytes": 32768,
+      "file_count": 2,
+      "content_inventory_sha256": "653a483896368f74c57130881dedae9b6e504833ee2cd92ff53fc902da1abb0f",
+      "mtime_ns": 1794640732138608900
+    },
+    {
+      "path": "/home/zhang/hermes-workspace/Luojia_open_source/services/scanner/__pycache__",
+      "reason": "ignored Python bytecode; regeneratable",
+      "allocated_bytes": 20480,
+      "file_count": 2,
+      "content_inventory_sha256": "0ce3c83e71653a98cea83d4bc4c22b6108d732470107b69928adf1c20aa16251",
+      "mtime_ns": 1794882613898829578
+    },
+    {
+      "path": "/home/zhang/hermes-workspace/Luojia_open_source/services/scanner/tests/__pycache__",
+      "reason": "ignored Python bytecode; regeneratable",
+      "allocated_bytes": 147456,
+      "file_count": 8,
+      "content_inventory_sha256": "457cfec9eb35c54421a363e190a0fcc7944c9edc9c5e28bd8adbe2af8cfe7dd9",
+      "mtime_ns": 1794885414430456135
+    },
+    {
+      "path": "/home/zhang/hermes-workspace/Luojia_open_source/services/scanner/luojia_scanner/__pycache__",
+      "reason": "ignored Python bytecode; regeneratable",
+      "allocated_bytes": 106496,
+      "file_count": 10,
+      "content_inventory_sha256": "02df57f4de0695d19943470775e87e880e85a02df6676e16a8a7093508cf591e",
+      "mtime_ns": 1794882613910163804
+    },
+    {
+      "path": "/tmp/luojia-c08-review-env",
+      "reason": "obsolete review environment; dependencies are recreatable, no project source or acceptance report",
+      "allocated_bytes": 32768,
+      "file_count": 1,
+      "content_inventory_sha256": "e33b1f59ca65930ed9f7d9f4c4fea8c40505057b1b302378d6180d1a1cdb8aa1",
+      "mtime_ns": 1794976644743517831
+    },
+    {
+      "path": "/tmp/luojia-c08-review-test-env",
+      "reason": "obsolete review environment; dependencies are recreatable, no project source or acceptance report",
+      "allocated_bytes": 75231232,
+      "file_count": 2075,
+      "content_inventory_sha256": "bffdbc1aa7e891f93b25613e45c143e12acceffeb6cd1c764c3b1db01378a991",
+      "mtime_ns": 1794976653321540995
+    },
+    {
+      "path": "/tmp/luojia-c08-approved-c04.txt",
+      "reason": "byte-identical copy of retained formal PR35 evidence",
+      "allocated_bytes": 12288,
+      "file_count": 1,
+      "content_inventory_sha256": "1ed3c2b27a8da019081e75a3639b7547f6fe3ec7373a9a949712d96402290fe2",
+      "mtime_ns": 1794993308644273220,
+      "sha256": "21203ed7e520af3f4461a6268cbdab7117686091b5e3387b0cc3bd3cbc847e94",
+      "retained_copy": [
+        "docs/acceptance/evidence/T-C08/profile-approved-c04.txt"
+      ]
+    },
+    {
+      "path": "/tmp/luojia-c08-approved-c08.txt",
+      "reason": "byte-identical copy of retained formal PR35 evidence",
+      "allocated_bytes": 12288,
+      "file_count": 1,
+      "content_inventory_sha256": "7613496a146456f5149ef57c4ad083ce0ce58e57e4d1fb26eccf54e8e487b191",
+      "mtime_ns": 1794993526254148979,
+      "sha256": "2e4f45ed7301bad5ff2afe15bbcb988fbf60d16208bc56c31fa0a51d1df15047",
+      "retained_copy": [
+        "docs/acceptance/evidence/T-C08/profile-approved-c08.txt"
+      ]
+    },
+    {
+      "path": "/tmp/luojia-c08-approved-exact-rescan.json",
+      "reason": "byte-identical copy of retained formal PR35 evidence",
+      "allocated_bytes": 20480,
+      "file_count": 1,
+      "content_inventory_sha256": "1cc45277e4d2a4e3bb5a61e1884eb7b634926fcb4bea33e6daeae72c7698cfbb",
+      "mtime_ns": 1794993615394184343,
+      "sha256": "8347c429d3cc8b6a9544d5394c8634fd98df06e8201e1861660cb5f9ee74fd04",
+      "retained_copy": [
+        "docs/acceptance/evidence/T-C08/profile-approved-exact-rescan.json"
+      ]
+    },
+    {
+      "path": "/tmp/luojia-c08-approved-first-rescan-failure.json",
+      "reason": "byte-identical copy of retained formal PR35 evidence",
+      "allocated_bytes": 12288,
+      "file_count": 1,
+      "content_inventory_sha256": "efb6d90c8d4d7ce6adad37256092f78da65fa978141e2bb7cac2985c15635922",
+      "mtime_ns": 1794993528532376160,
+      "sha256": "f82a13ade915e717098074d49d90b87f53e17f06225fb3da0748fee36d166d96",
+      "retained_copy": [
+        "docs/acceptance/evidence/T-C08/profile-approved-first-rescan-failure.json"
+      ]
+    },
+    {
+      "path": "/tmp/luojia-c08-approved-native-gate.json",
+      "reason": "byte-identical copy of retained formal PR35 evidence",
+      "allocated_bytes": 40960,
+      "file_count": 1,
+      "content_inventory_sha256": "3e2e44204fe62f25e6dff5456117ca7e45535c34077e76010eee4dbec98cd600",
+      "mtime_ns": 1794993710165552458,
+      "sha256": "3f7989f53cab1a15259163a3b9ea4ee23949603f7cbc6cea0184178e6d0d008f",
+      "retained_copy": [
+        "docs/acceptance/evidence/T-C08/native-approved-profile.json"
+      ]
+    },
+    {
+      "path": "/tmp/luojia-c08-approved-scanner.txt",
+      "reason": "byte-identical copy of retained formal PR35 evidence",
+      "allocated_bytes": 20480,
+      "file_count": 1,
+      "content_inventory_sha256": "fbf6ba43069f08632f07802ee28ecb9e9d838ba0c4586ef14506af3f59af108e",
+      "mtime_ns": 1794993292845650746,
+      "sha256": "9d4571b17f2d63dc626c4dfbe2299f5febd3133bd808fcf7cb4304856051f53a",
+      "retained_copy": [
+        "docs/acceptance/evidence/T-C08/profile-approved-scanner.txt"
+      ]
+    },
+    {
+      "path": "/tmp/luojia-c08-before-profile-approval.json",
+      "reason": "byte-identical copy of retained formal PR35 evidence",
+      "allocated_bytes": 32768,
+      "file_count": 1,
+      "content_inventory_sha256": "c7b179d98987e11bd906a0924ca90e34b81a3be45c07987b2316deec29507843",
+      "mtime_ns": 1794993550792713883,
+      "sha256": "785616265f133a7e9efed260f492ad2f32be9fb753055e2225f21d9d5717252b",
+      "retained_copy": [
+        "docs/acceptance/evidence/T-C08/native-before-profile-approval.json"
+      ]
+    },
+    {
+      "path": "/tmp/luojia-c08-platform-b08.txt",
+      "reason": "byte-identical copy of retained formal PR35 evidence",
+      "allocated_bytes": 4096,
+      "file_count": 1,
+      "content_inventory_sha256": "43a40dfc2a5993fd13639df86959ddb68c06445ff6a11b9ed44df89bf75cb931",
+      "mtime_ns": 1794995993078587382,
+      "sha256": "7f77ee7918a5fd1836eff87d1ccb4be79fc3683c434e058fb0b56084b328b442",
+      "retained_copy": [
+        "docs/acceptance/evidence/T-C08/platform-control-b08.txt"
+      ]
+    },
+    {
+      "path": "/tmp/luojia-c08-platform-c04-312.txt",
+      "reason": "byte-identical copy of retained formal PR35 evidence",
+      "allocated_bytes": 12288,
+      "file_count": 1,
+      "content_inventory_sha256": "561389ee89126249bcb1d665b01a0fb7ed122c86a664265382182617024d0220",
+      "mtime_ns": 1794997376785154240,
+      "sha256": "905fccc250eae36abf618e582d1581416040ad07020e7ad550e4bfbb8661c2bf",
+      "retained_copy": [
+        "docs/acceptance/evidence/T-C08/platform-control-c04.txt"
+      ]
+    },
+    {
+      "path": "/tmp/luojia-c08-platform-c08-312.txt",
+      "reason": "byte-identical copy of retained formal PR35 evidence",
+      "allocated_bytes": 12288,
+      "file_count": 1,
+      "content_inventory_sha256": "e0c1ad434ff334c9be29bc49a23b70994fd1e7768141020e9f5724095a7c13a9",
+      "mtime_ns": 1794997373721626534,
+      "sha256": "0c4802a8e3e04cce4eca79d88c65e4d7768c335692ed3d66c9d1f6b386c3b61a",
+      "retained_copy": [
+        "docs/acceptance/evidence/T-C08/platform-control-c08.txt"
+      ]
+    },
+    {
+      "path": "/tmp/luojia-c08-platform-confirmed-r2.json",
+      "reason": "byte-identical copy of retained formal PR35 evidence",
+      "allocated_bytes": 319488,
+      "file_count": 1,
+      "content_inventory_sha256": "8a8bf106d228168e704b59bcb38f72a314b917b7a2545ccb02d636f6e0ac1519",
+      "mtime_ns": 1794996591059811007,
+      "sha256": "48082e522be7f923acb52039aac336e54c06f661210138cdfb7da93ef5dc1752",
+      "retained_copy": [
+        "docs/acceptance/evidence/T-C08/platform-control-confirmed.json"
+      ]
+    }
+  ],
+  "preserve": [
+    "MVP",
+    "ZhiXieYunShu(Zhang)",
+    "codex/T-B07-qwqwq397-reproducible-operations",
+    "codex/T-C08-guarded-dispatch",
+    "revert-34-codex/T-B07-qwqwq397-reproducible-operations",
+    "/home/zhang/hermes-workspace/Luojia_open_source",
+    "/tmp/luojia-c08-dispatch-948d37c",
+    "/tmp/luojia-neat-20261118-audit",
+    "/home/zhang/hermes-workspace/Luojia_open_source/.local",
+    "/home/zhang/hermes-workspace/Luojia_open_source/infra/platform/.local",
+    "/home/zhang/hermes-workspace/Luojia_open_source/docs/acceptance/evidence/T-A06/.local",
+    "/home/zhang/hermes-workspace/Luojia_open_source/services/integration/.local",
+    "/tmp/luojia-c08-approved-check-env",
+    "/tmp/luojia-c08-platform-312-env",
+    "/tmp/luojia-c08-d05-env",
+    "codex/neat-20261118-project-audit"
+  ],
+  "remote_delete_candidates": [],
+  "candidate_count": 29,
+  "allocated_bytes": 78548992
+}

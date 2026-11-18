@@ -37,6 +37,11 @@
       "path": "infra/platform/b08.Caddyfile",
       "purpose": "固定演示入口默认拒绝，封闭未覆盖的内部写路径",
       "version": "tb08-receive-policy-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B08/pr37-r2/followup-verification.json",
+      "purpose": "PR37 R2后续核对：源码/证据摘要一致；本机Docker不可用，Gitea/API联调未运行；不改原固定演示结项来源",
+      "version": "pr37-r2-followup"
     }
   ],
   "dependencies": [
@@ -177,6 +182,7 @@
   "next": [
     "本轮受限演示无待补代码；复跑按 receive-protection.md，在隔离目标使用固定字节。",
     "B/C/D 消费入口关闭清单、hook/request/receipt 和 D08 固定对象绑定；receipt 不充当最终合并许可。",
-    "本任务不同版本升级、全平台恢复、任意上传和生产均未验收；不得据本次 Done 开放现役平台。"
+    "本任务不同版本升级、全平台恢复、任意上传和生产均未验收；不得据本次 Done 开放现役平台。",
+    "PR #37 R2 修复提交 37f1e3d16bdfe0658eccd2a041633da0d98a58ac：本地 root 35 项通过、无跳过（既有证据，本次未重跑），独立 AI 审查无阻断发现；当前源码/证据摘要复核一致。Gitea/API 回读联调因本机 Docker WSL 不可用未运行；不得使用现役服务器替代。无新增可复现 R2 缺陷，原 source_commit/readiness/历史 checks 保持原演示含义。"
   ]
 }

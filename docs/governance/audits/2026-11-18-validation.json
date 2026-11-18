@@ -1,0 +1,158 @@
+{
+  "schema": "documentation-audit-validation-v1",
+  "checked_at": "2026-11-18T10:48:20.167684+00:00",
+  "result": "PASS",
+  "commands": [
+    {
+      "command": [
+        "python3",
+        "docs/acceptance/evidence/T-A05/check.py"
+      ],
+      "cwd": "/tmp/luojia-neat-20261118-audit",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "expectation_met": true,
+      "stdout": "{\n  \"result\": \"PASS\",\n  \"tasks\": 37,\n  \"matrix\": 123,\n  \"relative_file_links\": 1792,\n  \"security_mappings\": 24,\n  \"person_days\": {\n    \"A\": 6.5,\n    \"B\": 12.5,\n    \"C\": 14.5,\n    \"D\": 16.5\n  },\n  \"p1_days\": {\n    \"D\": 2.5,\n    \"C\": 1.0\n  },\n  \"negative_cases_rejected\": 4,\n  \"limitations\": \"File targets only; anchors/rendering/UI and runtime behavior are not verified.\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/luojia-c08-approved-check-env/bin/python",
+        "-c",
+        "import json,pathlib,jsonschema; r=pathlib.Path('.'); s=json.loads((r/'docs/planning/ai-prompts/handoff.schema.json').read_text()); v=jsonschema.Draft202012Validator(s); ps=sorted(r.glob('docs/planning/ai-handoffs/*/handoff.json')); errors=[(str(p),e.message) for p in ps for e in v.iter_errors(json.loads(p.read_text()))]; print(json.dumps({'handoffs':len(ps),'errors':errors},ensure_ascii=False)); assert not errors"
+      ],
+      "cwd": "/tmp/luojia-neat-20261118-audit",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "expectation_met": true,
+      "stdout": "{\"handoffs\": 27, \"errors\": []}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "services/integration/c09/check_delivery.py"
+      ],
+      "cwd": "/tmp/luojia-neat-20261118-audit",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "expectation_met": true,
+      "stdout": "PASS: source/evidence/handoff correspondence; acceptance is separately recorded\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "services/integration/c04/check_delivery.py",
+        "--report",
+        "docs/acceptance/evidence/T-C04/real-integration.json",
+        "--workers",
+        "docs/acceptance/evidence/T-C04/real-workers.json",
+        "--self-test"
+      ],
+      "cwd": "/tmp/luojia-neat-20261118-audit",
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "expectation_met": true,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/tmp/luojia-neat-20261118-audit/services/integration/c04/check_delivery.py\", line 105, in <module>\n    print(json.dumps(verify(args.report,args.workers,args.self_test),sort_keys=True))\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/luojia-neat-20261118-audit/services/integration/c04/check_delivery.py\", line 77, in verify\n    report=json.loads(path.read_text());source_evidence(report)\n                                        ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/luojia-neat-20261118-audit/services/integration/c04/check_delivery.py\", line 22, in source_evidence\n    assert 0<=age<86400,'stale evidence'\n           ^^^^^^^^^^^^\nAssertionError: stale evidence\n"
+    },
+    {
+      "command": [
+        "/tmp/luojia-c08-approved-check-env/bin/python",
+        "/tmp/luojia-neat-schema-negatives.py"
+      ],
+      "cwd": "/tmp/luojia-neat-20261118-audit",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "expectation_met": true,
+      "stdout": "{\"result\": \"PASS\", \"negative_cases_rejected\": 11, \"baseline_failures_reproduced\": 2, \"normalized_handoffs\": 2, \"schema_valid\": true, \"source_readiness_check_outcomes_and_commands_preserved\": true}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/luojia-c08-approved-check-env/bin/python",
+        "scripts/check_handoffs.py",
+        "--self-test"
+      ],
+      "cwd": "/tmp/luojia-neat-20261118-audit",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "expectation_met": true,
+      "stdout": "{\n  \"result\": \"PASS\",\n  \"handoffs\": 27,\n  \"negative_cases_rejected\": 11,\n  \"errors\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "/tmp/luojia-neat-c04-binding-check.py"
+      ],
+      "cwd": "/tmp/luojia-neat-20261118-audit",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "expectation_met": true,
+      "stdout": "{\n  \"result\": \"PASS_FOR_AUDIT_BASE_PRESERVATION_ONLY\",\n  \"source_bindings_checked\": 101,\n  \"historical_to_current_mismatches\": [\n    {\n      \"report\": \"real-integration.json\",\n      \"path\": \"services/integration/c04/c04/app.py\",\n      \"historical_sha256\": \"493bca21bf642ce646ddd44537ec7dfab27cd6fac7c37a6b72198e91a315d1ca\",\n      \"audit_base_and_current_sha256\": \"0b8ffe6d948df8cbb1d406075df8a929fd641a90e677f4af0299d9800b4b8d5f\"\n    },\n    {\n      \"report\": \"real-workers.json\",\n      \"path\": \"infra/runner/actions.md\",\n      \"historical_sha256\": \"cd1a5bd9fa1e94806062f7dd2e494f71bba0da2e0f5125d7025eedffbaa7e59d\",\n      \"audit_base_and_current_sha256\": \"1f5b501ac58bc33827be629edaa2cee57e1c97d2bd0d248e3a1ab59a37ef30d0\"\n    },\n    {\n      \"report\": \"real-workers.json\",\n      \"path\": \"infra/runner/actions_demo.py\",\n      \"historical_sha256\": \"4e00000c82bb2b86d72fd67f771d168a625f0e8565c2e466280da0fd35ed4b8c\",\n      \"audit_base_and_current_sha256\": \"0a82364457831aef8368fc57c8a0ab42cb266a0fd8f2273faca313d2fde76730\"\n    },\n    {\n      \"report\": \"real-workers.json\",\n      \"path\": \"infra/runner/actions_suite.py\",\n      \"historical_sha256\": \"b2cff4e30c80f17b72c8e4ea03fc69025bf168cca3f6ebee1e159788d9299ec5\",\n      \"audit_base_and_current_sha256\": \"1a676920194732065f6f06bed1d942ead4f0ab10182944e5959dd4554633de27\"\n    },\n    {\n      \"report\": \"real-workers.json\",\n      \"path\": \"infra/runner/lifecycle.py\",\n      \"historical_sha256\": \"1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42\",\n      \"audit_base_and_current_sha256\": \"d2301c5d41c517856e601c972e6ac3bcbaf3a002b8457b9d3c17d8d80c70f8e5\"\n    },\n    {\n      \"report\": \"real-workers.json\",\n      \"path\": \"infra/runner/restart_probe.py\",\n      \"historical_sha256\": \"19c04c9d10800c78254504e99cd8e351ce6eeb9aafe82d11e494db88162b0c78\",\n      \"audit_base_and_current_sha256\": \"166ce7caedf1c4f5fa509d558cd4f95af45f07bea0034538621c6b30a6831847\"\n    },\n    {\n      \"report\": \"real-workers.json\",\n      \"path\": \"infra/runner/runtime/daemon.json\",\n      \"historical_sha256\": \"cf29a086af12b384b5ea2c7240f3307d18c889a1cb701612863ef6703afb681a\",\n      \"audit_base_and_current_sha256\": \"c8906e7b1072a9638eaa99572f704de503f7dd401b2ae8092a2119dfa49d1837\"\n    },\n    {\n      \"report\": \"real-workers.json\",\n      \"path\": \"infra/runner/runtime/luojia-b04-docker.service\",\n      \"historical_sha256\": \"963a137bc96825336468c838f7004541695edae0cfd7e1f3b1623fcce66f6e76\",\n      \"audit_base_and_current_sha256\": \"283cf99e92d289d239476eaa8a2b6c05dd47b04df82989e160d845d58c12824a\"\n    },\n    {\n      \"report\": \"real-workers.json\",\n      \"path\": \"infra/runner/setup_runtime.py\",\n      \"historical_sha256\": \"28a2fa13649a75d8ba5d0fc33d4007d811608bd46b3451abedbab7af411d0e66\",\n      \"audit_base_and_current_sha256\": \"a59df25be181241de4eb954782c47a758d47944b5b5122119f7bdb9476c0ae87\"\n    },\n    {\n      \"report\": \"real-workers.json\",\n      \"path\": \"infra/runner/tests/test_lifecycle.py\",\n      \"historical_sha256\": \"5ad1c7c63912a773f2133c8fcbe41262df87191eaf54b5008c59eb88a8df2096\",\n      \"audit_base_and_current_sha256\": \"287383e94a6abb6348d925cb08250b117e6f4483ef1a74b45db7fd6e1de884ce\"\n    },\n    {\n      \"report\": \"real-workers.json\",\n      \"path\": \"infra/runner/tests/test_restart_probe.py\",\n      \"historical_sha256\": \"e185ed2f7e55187b6a28657457c9bc81ec1bbb368860e8086d8f6e87e96f4a95\",\n      \"audit_base_and_current_sha256\": \"cebbcce0e73011db9350b19d13f95f5dd4dbeb27f9b75e96d3fa3015c3630319\"\n    },\n    {\n      \"report\": \"real-workers.json\",\n      \"path\": \"infra/runner/tests/test_runtime.py\",\n      \"historical_sha256\": \"b963f2452a45459f89b8ac744d9e8673a666eea1fbda292b96b57be789d30d16\",\n      \"audit_base_and_current_sha256\": \"a8034c58515718a00519f394b67a78f72b11dca0889a325cf9587ed3630eeb96\"\n    },\n    {\n      \"report\": \"real-workers.json\",\n      \"path\": \"services/integration/c04/c04/app.py\",\n      \"historical_sha256\": \"493bca21bf642ce646ddd44537ec7dfab27cd6fac7c37a6b72198e91a315d1ca\",\n      \"audit_base_and_current_sha256\": \"0b8ffe6d948df8cbb1d406075df8a929fd641a90e677f4af0299d9800b4b8d5f\"\n    }\n  ],\n  \"current_integration_evidence\": \"NOT_ISSUED\",\n  \"interpretation\": \"Later merged work already changed historical report source bytes; this audit preserves those baseline files and does not refresh or relabel historical integration evidence.\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "/tmp/luojia-neat-20261118-audit",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "expectation_met": true,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "cwd": "/home/zhang/hermes-workspace/Luojia_open_source",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "expectation_met": true,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "ls-remote",
+        "--heads",
+        "origin"
+      ],
+      "cwd": "/tmp/luojia-neat-20261118-audit",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "expectation_met": true,
+      "stdout": "dcd1dfd4149e0b6bdb3d73ba768dc82d382a0831\trefs/heads/MVP\n948d37cec498f4ddfd19359830cc2bf1b4e1843a\trefs/heads/ZhiXieYunShu(Zhang)\ndc6906ecffc903f8e32e3acf34ba0cdfb05353c9\trefs/heads/codex/T-B07-qwqwq397-reproducible-operations\ne4664d86fd28ec3db36d4c4c4941684f5627d564\trefs/heads/codex/T-C08-guarded-dispatch\ndb3acf2cd91ad6b0b9af8171966a96e8ae907970\trefs/heads/revert-34-codex/T-B07-qwqwq397-reproducible-operations\n",
+      "stderr": ""
+    }
+  ],
+  "assertions": {
+    "all_snapshot_json_parse": true,
+    "cleanup_candidates_exist": true,
+    "duplicate_evidence_hashes_match_retained_files": true,
+    "preexisting_staged_patch_unchanged": true,
+    "live_remote_refs_match_snapshot": true,
+    "merged_prs": 32,
+    "merged_commits_absent_from_default": [
+      34
+    ],
+    "pr36_tree_equals_audit_base": true
+  },
+  "expected_historical_refusal": "C04 full delivery checker exit 1: historical report older than 24 hours. No timestamp changed or fresh integration result claimed.",
+  "not_run": [
+    "scanner or CI tests",
+    "restore or platform write integration tests",
+    "production changes",
+    "destructive cleanup"
+  ]
+}

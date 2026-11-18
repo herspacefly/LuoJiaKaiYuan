@@ -1,8 +1,10 @@
 # 新成员开发环境指南
 
-2026-11-09：B02 的 [Gitea/PG/Caddy 受控核心平台](../../infra/platform/README.md)已在本机 Engine29.9.2 / Compose5.6.1 运行。HTTPS、数据库隔离、停止/重建持久化、原生登录/退出、本机 C/D 只读身份以及临时实例 SSH 鉴权均有真实证据。B02受控本机范围已通过实际回归与非作者AI技术复核，采用决定见[ADR-0003](../decisions/0003-b02-controlled-baseline.md)。主实例SSH/仓库写入口继续关闭；完整OCI发布者链、生产审核与跨机联调仍未通过，不扩大结论。
+历史验证（2026-11-09）：B02 的 [Gitea/PG/Caddy 受控核心平台](../../infra/platform/README.md)已在本机 Engine29.9.2 / Compose5.6.1 运行。HTTPS、数据库隔离、停止/重建持久化、原生登录/退出、本机 C/D 只读身份以及临时实例 SSH 鉴权均有真实证据。B02受控本机范围已通过实际回归与非作者AI技术复核，采用决定见[ADR-0003](../decisions/0003-b02-controlled-baseline.md)。主实例SSH/仓库写入口继续关闭；完整OCI发布者链、生产审核与跨机联调仍未通过，不扩大结论。
 
 2026-11-16：B05固定样例Actions与D04身份/隔离/销毁回归已在各自受限范围交付，见[操作手册](../../infra/runner/actions.md)、[D04真实证据](../acceptance/evidence/T-D04/README.md)和[D04交接](../planning/ai-handoffs/T-D04/handoff.json)。专用daemon采用独占预建桥与空地址池，平台docker0已恢复；不要用旧`bridge=none`配置覆盖后重启。固定演练实例已销毁，原平台Actions仍关闭。后续C08等任务仍须满足各自全部前置，不把本轮结项当作完整CI或可信门禁通过。
+
+2026-11-18 现状：Workbench 只读核对的服务器为 Engine 29.9.3 / Compose 5.7.0 / Gitea 28.3.0；三服务健康、经开发 CA 验证的 HTTPS 健康检查通过，B04 专用运行时无容器。它与下述 WSL 历史环境是两个环境。C03/C04/C09 与 D05 的一次性演练已有证据，C08 的新增候选门禁和 staging 证据仍在 Draft PR #35；不据此开放现役写入口。版本、异常和未验证项见[仓库审计](../governance/audits/2026-11-18-repository-cleanup.md)。
 
 ## 第一次加入
 
@@ -35,7 +37,7 @@ git config --local user.email 'YOUR_EMAIL'
 | 角色 | 本阶段入口 | 运行边界 |
 | --- | --- | --- |
 | B 平台 | Python 3.12 标准库、Docker Engine/Compose；[平台手册](../../infra/platform/README.md) | 配置/单元测试可独立完成；真实启动需安全补丁和测试资源 |
-| C 集成 | [C01 交接](../planning/ai-handoffs/T-C01/handoff.json)与所选服务运行时/锁文件 | 本地逻辑/替身可先做；当前无可写 API 或跨机实例，不直写 Gitea 表 |
+| C 集成 | [C01 交接](../planning/ai-handoffs/T-C01/handoff.json)与所选服务运行时/锁文件 | 本地逻辑/替身可先做；现役维护实例无开放写 API；一次性联调按 C03/C04/C09 等任务手册，不直写 Gitea 表 |
 | D 扫描/AI | [D01 交接](../planning/ai-handoffs/T-D01/handoff.json)、无害固定样例 | 扫描/作业须过 B04 隔离；模型还需供应商/范围/预算批准 |
 | A 文档/验收 | Git、编辑器、证据与标准 | 真实运行和独立评审按任务核验，不沿用历史成功 |
 
@@ -49,7 +51,7 @@ docker compose version
 docker version
 ```
 
-最后一条必须同时有 Client/Server；CLI 可调用不证明 Engine 可用。用户恢复现有 Desktop/Ubuntu WSL integration 后，本轮现场 Engine 29.9.2 / API 1.56 / Compose 5.6.1 已通过受控维护部署。脚本允许稳定 Engine ≥29.9.2，并核验 Linux/amd64、API 和必需资源/安全能力、Swarm 未启用。29.9.3 是补丁推荐，不是已证明的功能最低版本，见[适用性及用户授权](../acceptance/evidence/T-B02/docker-version-assessment.md)。未升级或重启共享 Desktop；这些结果不扩大为生产、用户构建或独立执行区通过。
+最后一条必须同时有 Client/Server；CLI 可调用不证明 Engine 可用。2026-11-09 的 Desktop/Ubuntu WSL integration 历史验证中，Engine 29.9.2 / API 1.56 / Compose 5.6.1 已通过受控维护部署。脚本允许稳定 Engine ≥29.9.2，并核验 Linux/amd64、API 和必需资源/安全能力、Swarm 未启用。29.9.3 是补丁推荐，不是已证明的功能最低版本，见[适用性及用户授权](../acceptance/evidence/T-B02/docker-version-assessment.md)。未升级或重启共享 Desktop；这些结果不扩大为生产、用户构建或独立执行区通过。
 
 没有 Engine 时仍可按[平台手册](../../infra/platform/README.md#初始化与凭据)下载摘要锁定的官方独立 Compose 5.7.0，仅用于 `manage.py check --standalone-compose` 和 `collect_checks.py --standalone-compose`。本轮已验证真实配置、77 项单元/协议替身及脚本检查；这条静态路径不能启动服务或代替部署。
 
@@ -83,7 +85,7 @@ python3 infra/platform/verify_session.py --report docs/acceptance/evidence/T-B02
 
 [账号与接入指南](../../infra/platform/onboarding.md)和[机器清单](../acceptance/evidence/T-B02/onboarding.json)提供 URL、CA 指纹、测试账号、版本和秘密文件注入位置。C/D 各有非管理员受限测试账号，Token 仅 `read:user`；匿名/错误 Token401，正确身份200。只允许获准消费者读取自己的账号文件，不给管理员密码或 Token，不通过聊天/仓库分发秘密。重复运行不会重置账号，平台重建后凭据/ID/Token保持已实测。
 
-内部集成库使用 `postgres:5432/integration`、独立 `integration` 角色，仅注入相应密码文件；不直写 Gitea 表，不公开 PG，不给 worker 数据库凭据。OAuth client、Webhook HMAC、写接口和五类仓库角色尚未配置，由对应任务按真实需求接续。
+内部集成库使用 `postgres:5432/integration`、独立 `integration` 角色，仅注入相应密码文件；不直写 Gitea 表，不公开 PG，不给 worker 数据库凭据。该 B02 维护实例不开放 OAuth client、Webhook 或写接口；C03/C04 等后续任务已在一次性实例中配置并验证相应能力，角色和接口以各任务当前契约为准。
 
 `verify_ssh.py` 已用同一镜像的独立临时实例验证正确密钥登录、错误客户端密钥和错误服务端公钥拒绝；该项目已自行清理，正式平台 SSH 仍关闭。仓库 clone/push 与角色演示由 B03 接续，完整接收/最终 ref 由 C07/B08 验证；不提前开放写入口，也不反过来以这些下游结果阻塞 B02 的传输准备。
 
@@ -93,7 +95,7 @@ python3 infra/platform/verify_session.py --report docs/acceptance/evidence/T-B02
 
 [本机完成清单](../acceptance/evidence/T-B02/local-completion.md)区分已验证内容和真正剩余条件。组件/许可材料采集已通过，PG/Caddy SBOM/Provenance已与锁定摘要绑定；Caddy 应用发布归档签名已验证并匹配部署二进制。完整 OCI 发布者签名、依赖完整性/许可独立审核与正式采用仍pending，不能用摘要或运行PASS替代。
 
-复跑供应链、Go/Cosign工具锁和缓存用途见平台手册。Go只读取构建元数据及下载公开模块许可，不执行源码。B06/B07的一致备份、空白恢复、升级/回退属于后续交付，不声称 RPO/RTO 达标；DB迁移后回退须匹配整组备份。
+复跑供应链、Go/Cosign工具锁和缓存用途见平台手册。Go只读取构建元数据及下载公开模块许可，不执行源码。B06 已完成核心平台固定样例的一致备份与空白恢复，单次 RPO 7.437 秒、RTO 129.805 秒见[审查与证据](../acceptance/evidence/T-B06/review.md)，不能外推生产 SLA；含 C04 状态的恢复仍拒绝。B07 的合并记录与默认分支不一致，当前交付状态见仓库审计；跨版本升级/回退仍未验证，DB 迁移后回退须匹配整组备份。
 
 ## 自查和故障排查
 

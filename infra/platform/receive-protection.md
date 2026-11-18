@@ -46,6 +46,8 @@ Gitea 28.3 的内部 PR merge 不经过 Git receive hook。本轮真实实验还
 
 同步器绑定本轮精确 Gitea 28.3 镜像生成的 bash 脚本、`/usr/local/bin/gitea` 和 `/etc/gitea/app.ini`；其他版本或路径先重新审查模板，不自动接受未知脚本。同步器要求运行环境能直接访问仓库根；容器部署时由可信运维控制器使用同样的渲染/摘要逻辑复制文件，不把仓库卷提供给扫描 worker。
 
+root 控制面可以同步 Gitea 用户拥有的仓库：正式 CLI 的每次 Git 调用仅以命令参数临时信任当前已盘点仓库的精确绝对路径，忽略调用方、全局和系统 Git 配置，不写入全局 `safe.directory` 或使用通配符。只读取/修改该仓库的本地配置，拒绝符号链接、硬链接及非普通 `config` 文件。Git 原子替换 `config.lock` 后，同步器在成功、非零退出及超时路径恢复原 `config` 的 uid、gid 和权限位；恢复失败即拒绝，不输出 PASS。维护窗口仍须关闭全部写入口并停止 receive，不支持与其他配置写入者并发执行。若旧版同步已把配置改为 root 所有，先从可信备份或部署记录核实并恢复正确元数据；新版只保留执行前状态，不猜测历史所有者。
+
 ## 重同步、升级与恢复
 
 Gitea 官方 hook 重同步可能重建生成的 hook。维护窗口依次执行：关闭入口、备份并校验平台策略/registry、运行 Gitea `admin regenerate hooks`、再次 `sync`/`verify`、复跑密钥/大 blob/多 ref 拒绝与干净首写，然后才开放。不能只看文件仍存在。
@@ -63,6 +65,8 @@ python3 -m unittest discover -s infra/platform -p 'test_b08*.py' -v
 python3 -m py_compile infra/platform/b08_admission.py infra/platform/b08_hooks.py infra/platform/b08_fixture.py infra/platform/verify_b08_receive.py
 sh -n infra/platform/b08_hook.sh infra/platform/b08_sentinel.sh
 ```
+
+跨 UID 回归须在本地隔离测试环境以 root 运行同一组 unittest；普通用户会明确跳过 12 项 root 用例，不作为跨 UID 通过。测试只在自动清理的临时裸仓库中使用 uid1000/gid1002、0600 配置，通过正式 CLI 执行两次 sync 和 verify，并降权到原 uid/gid 检查实际 Git 可读性；无需服务器、Docker 或 Gitea 凭据。PR #37 R2 的新测结果与历史测试分开保存在 [R2 证据](../../docs/acceptance/evidence/T-B08/pr37-r2/README.md)。此回归不等于真实 Gitea PR API 联调。
 
 真实演练须在项目服务器 root 控制面执行，使用已核对的 D08 根与项目 Python。先由 `b08_fixture.py` 生成并验证固定 pack，再运行 `verify_b08_receive.py`。程序创建随机命名的 Gitea/Caddy 临时容器、私有 socket/registry/workspace；无论成功失败都精确清理并检查 owner label 残留。报告路径必须是尚不存在的文件，防止覆盖旧证据。
 
