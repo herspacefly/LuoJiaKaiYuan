@@ -314,7 +314,7 @@ def merge_adapter(fixture, repository, local, ledger, candidate):
                          '--token-name', 'c08-metadata-fixture', '--scopes', 'write:repository', '--raw']).strip()
     if not re.fullmatch(r'[A-Za-z0-9_-]{20,128}', token):
         raise ValueError('Invalid disposable metadata credential')
-    marker = ci.API(fixture.url, token)
+    marker = fixture.control_api(token) if hasattr(fixture, 'control_api') else ci.API(fixture.url, token)
     permissions = marker.call('GET', fixture.base)['permissions']
     if permissions.get('push') is not True or permissions.get('admin') is not False:
         raise ValueError('Metadata identity must be a write collaborator without administrator rights')
@@ -392,7 +392,8 @@ def pinned_snapshots(directory, trust_record):
     return snapshots, pins
 
 
-def verify(snapshots_dir, trust_record, report):
+def verify(snapshots_dir, trust_record, report, *, fixture_factory=None, platform_suite=None,
+           expect_unknown=False):
     source = git(ROOT, 'rev-parse', 'HEAD').decode().strip()
     if not REF.fullmatch(source) or git(ROOT, 'status', '--porcelain'):
         raise ValueError('Clean committed fixture source required')
@@ -403,7 +404,7 @@ def verify(snapshots_dir, trust_record, report):
     write(report, result)
     with TemporaryDirectory(prefix='luojia-c08-shared-pr-') as folder:
         local = Path(folder)
-        fixture = ci.Fixture(local)
+        fixture = (fixture_factory or ci.Fixture)(local)
         try:
             fixture.start()
             repo = local / 'gitea-data/git/repositories/b05-owner/reviewed-fixed.git'
@@ -480,7 +481,13 @@ def verify(snapshots_dir, trust_record, report):
                 adapter = merge_adapter(fixture, repo, local, ledger, result['candidate'])
                 result['sealed_storage'].update(contents_writes_refused=['admin', 'write_collaborator'],
                                                 marker_role='repository_write_collaborator')
-                result['approval'] = ledger.finalize(adapter, expect_merge=approved is True)
+                suite = platform_suite(fixture, repo, local, ledger, result['candidate'], adapter) if platform_suite else None
+                if suite:
+                    adapter = suite.prepare(expect_unknown=expect_unknown)
+                result['approval'] = ledger.finalize(adapter, expect_merge=approved is True,
+                                                     expect_unknown=expect_unknown)
+                if suite:
+                    result['platform_control'] = suite.finish(result['approval'], expect_unknown=expect_unknown)
                 result['worker_channel'] = {'transport': 'mTLS', 'uncertified_connection_refused': True,
                                             'unregistered_certificate_refused': True,
                                             'stale_fence_refused_for_reports': len(plans)}
@@ -508,6 +515,15 @@ def verify(snapshots_dir, trust_record, report):
                 if result['result'] == 'RUNNING':
                     result['result'] = 'PASS'
             finally:
+                if hasattr(fixture, 'staging_cleanup'):
+                    result['staging_cleanup'] = fixture.staging_cleanup
+                if hasattr(fixture, 'staging_records'):
+                    result['platform_checks'] = fixture.staging_records
+                    clean = (result.get('fixture_cleanup', {}).get('residue') is False
+                             and bool(result.get('staging_cleanup'))
+                             and all(result['staging_cleanup'].values()))
+                    for item in result['platform_checks']:
+                        item['cleanup'] = 'confirmed' if clean else 'unknown'
                 write(report, result)
     return result
 

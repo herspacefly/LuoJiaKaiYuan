@@ -224,7 +224,7 @@ class CandidateLedger:
                     'report_digest': stored.digest, 'report': body, 'verdict': body['verdict'], **disposition,
                     'container_id': proof.receipt['container_id'], 'cleanup': body['cleanup']}
 
-    def finalize(self, adapter, *, expect_merge):
+    def finalize(self, adapter, *, expect_merge, expect_unknown=False):
         self.app.config['C08_ATOMIC_ADAPTER'] = adapter
         response = self.browser.get(self.path, base_url=self.public)
         if response.status_code != 200:
@@ -261,6 +261,29 @@ class CandidateLedger:
                 return {**result, 'issue_result': 'GATE_CLOSED', 'permits_issued': 0}
             if not expect_merge:
                 raise ValueError('Incomplete evidence unexpectedly issued a permit')
+            if expect_unknown:
+                try:
+                    self.service.execute(nonce)
+                except BoundaryError as exc:
+                    if exc.code != 'MERGE_NOT_CONFIRMED':
+                        raise
+                else:
+                    raise ValueError('Unconfirmed Gitea merge was reported as successful')
+                permit = db.session.get(Permit, sha(nonce))
+                db.session.refresh(request)
+                if (request.state != 'unknown' or request.error != 'EXECUTION_UNKNOWN'
+                        or permit.state != 'burned'):
+                    raise ValueError('Unknown external write did not retain the burned authorization')
+                try:
+                    self.service.execute(nonce)
+                except BoundaryError as exc:
+                    if exc.code != 'PERMIT_REPLAY':
+                        raise
+                else:
+                    raise ValueError('Burned unknown-result permit was accepted again')
+                return {**result, 'issue_result': 'PASS', 'permits_issued': 1,
+                        'merge': {'request_state': 'unknown', 'error': request.error,
+                                  'permit_state': permit.state, 'permit_replay_refused': True}}
             proof = self.service.execute(nonce)
             readback = proof['gitea_readback']
             if (readback['target_sha'] != candidate['candidate_oid'] or request.state != 'merged'
