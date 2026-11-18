@@ -54,6 +54,9 @@ PYTHONPATH=services/scanner /path/to/tool-python \
 
 `supply.report.validate` 仅供显式合成测试重算，真实控制面禁止调用它解析源码/锁文件。真实通路使用 `validate_native` 核对操作员封存的固定case元数据、输入/绑定/profile/情报摘要和归一化报告，并由daemon观测取得producer与cleanup证明；修改后重算普通SHA不能自证通过。默认来源/清理未证明即拒绝；摘要不是身份认证，无nonce消费或最终ref授权。
 
+C08 的受信操作员可以用 `demo/prepare.py --assignment <0600 私有 JSON>` 打包单个已登记的 PR 候选。私有文件包含 D05 候选输入 `value`、操作员通过官方更新器收集的 `snapshots`、独立核对的双源 `pins`。准备阶段重建完整文件树、计算依赖清单和预期覆盖，拒绝缺 base/PR、过期情报、合成投影以及未经批准的规则配置。worker 使用真实时钟。控制器在清理前只核验报告结构和来源，C04 接收时再核对原任务、租约和容器销毁。当前仓库默认规则锁状态仍为 `FIXED_DEMO_NO_GATE_PERMIT`，真实指定候选测试需独立确认的固定规则配置。
+
+
 `supply.c04.from_d05`是D目录内的候选控制面适配，不修改C服务。复用RuntimeProof的实际daemon观测/销毁、lease/attempt/fence，校验worker envelope packet摘要与原生input摘要（两者不同）、binding/rules/双情报pin，封存原C04九字段Completion。报告仍partial、gate_eligible=false由C04强制，D05不代替D08/C08。真实任务领取、mTLS、持久报告、伪造/跨作业拒绝及撤权ACL已在一次性C04实例逐项验证，结果以本任务证据为准；本地ProofDouble只证明服务内逻辑。
 
 ## B04受限固定实验

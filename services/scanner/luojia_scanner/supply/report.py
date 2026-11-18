@@ -66,8 +66,7 @@ def validate_native(report, *, expected, producer_verified=False, cleanup_verifi
     lock, profile_digest = profile()
     approved = approved_profile_digest is not None
     if approved:
-        require(cleanup_verified is True and not metadata_only
-                and lock['state'] == 'APPROVED'
+        require(lock['state'] == 'APPROVED'
                 and approved_profile_digest == profile_digest == expected['profile_digest'],
                 'PROFILE_NOT_APPROVED')
 
@@ -79,8 +78,10 @@ def validate_native(report, *, expected, producer_verified=False, cleanup_verifi
     require(created <= stamp < expires == created + timedelta(hours=24), 'STALE_REPORT')
     if approved:
         require(utc(report['intelligence_evaluated_at']) == created, 'STALE_INTELLIGENCE')
-    for field in ('binding_digest','input_digest','profile_digest','intelligence_evaluated_at'):
+    for field in ('binding_digest', 'input_digest', 'profile_digest'):
         require(report[field] == expected[field], 'BINDING_MISMATCH')
+    if not approved:
+        require(report['intelligence_evaluated_at'] == expected['intelligence_evaluated_at'], 'BINDING_MISMATCH')
     require(type(report['snapshots']) is dict and set(report['snapshots']) <= set(expected['snapshots']), 'INVALID_REPORT')
     for kind, summary in report['snapshots'].items():
         require(summary == expected['snapshots'][kind]
@@ -152,4 +153,4 @@ def validate_native(report, *, expected, producer_verified=False, cleanup_verifi
         require(report['inventory']==expected['inventory'] and report['dependency_review']==expected['dependency_review'], 'DEPENDENCY_COVERAGE_GAP')
     else:
         require(checks['sca']['status']==checks['malicious_package']['status']=='failed' and report['dependency_review'] is None, 'DEPENDENCY_COVERAGE_GAP')
-    return decision
+    return 'unknown' if metadata_only and decision == 'pass' else decision
