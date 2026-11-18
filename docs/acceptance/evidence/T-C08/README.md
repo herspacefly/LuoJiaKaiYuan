@@ -72,6 +72,10 @@ C08 派发的 B05 报告须匹配签名候选提交、固定工作流、作业�
 
 源码 `63f4f244ce29c35009483907c39ffefe1e35055e`。原生 Gitea 回读确认 `main` 已启用保护和签名要求，禁止直接推送。同一个 PR 的签名候选通过 CI 和 D08，D05 完成全量扫描并保留门禁结论 `unknown`。独立于作者的临时账号通过 C08 审批接口登记并回读批准。该接口实际查验 Gitea 账号和仓库读取权限。联调脚本以临时只读凭据建立测试会话，人工评审与 OAuth 登录未执行。请求签发许可返回 `GATE_CLOSED`，许可数为零。分支更新及合并记录回读仍待同一候选验证。[带原报告摘要的记录](native-protected-pr.json)
 
+## 同候选的四类 C04 任务与 C08 入账
+
+源码 `a967d547c93ff839c5f47a30e11c16cd275e4cc5`。真实 Gitea PR 的 CI、密钥扫描、SAST 和 SCA 各自使用一份 C04 任务和一个独立容器。C04 在容器启动及销毁时核验真实作业身份，记录执行及清理证明。CI 和 D08 作为门禁证据入账。D05 两份官方情报扫描完成后进入同一候选的观测账本，演示规则仍得到 `unknown`，两份报告的门禁接纳均返回 `CHECK_INCOMPLETE`。C08 实际回查临时评审账号的仓库权限，并拒绝许可请求。合并与独立人工评审均为 `NOT_RUN`。本次 C04 台账使用 SQLite 和进程内 worker 调用，未测试 PostgreSQL、mTLS 通道或 OAuth 登录。[证据摘要](native-assigned-reports.json)
+
 ## 运行命令
 
 本地用已锁定 C03/C04 环境 `services/integration/.local/c03-venv/bin/python`；以下 Python 命令统一设置：

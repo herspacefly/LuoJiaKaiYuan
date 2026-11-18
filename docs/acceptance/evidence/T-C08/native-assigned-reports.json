@@ -1,0 +1,131 @@
+{
+  "source_commit": "a967d547c93ff839c5f47a30e11c16cd275e4cc5",
+  "candidate": {
+    "instance_id": "c08-native-luojia-tb05-fixture-cd06ff5859",
+    "repository_id": 1,
+    "pr_number": 1,
+    "head_sha": "5fa7ed519cdbf8513cfd735f4f2f44cf5b3065a4",
+    "base_sha": "013ae7af42ebd64962b7b01ff7bd65571be0a1f5",
+    "candidate_oid": "5fa7ed519cdbf8513cfd735f4f2f44cf5b3065a4",
+    "candidate_tree_oid": "64fc4d00c2da1c8e70928f0616ae81318be6f10b"
+  },
+  "target_protection": {
+    "rule_name": "main",
+    "enable_push": false,
+    "enable_force_push": false,
+    "block_admin_merge_override": true,
+    "require_signed_commits": true,
+    "target_sha": "013ae7af42ebd64962b7b01ff7bd65571be0a1f5"
+  },
+  "approval": {
+    "status": "PASS",
+    "candidate_digest": "c4c70c033fbdd62090647289fa4ff5a6fa36507284295e489adb223f7404a603",
+    "reviewer_id": 2,
+    "reauthorized_on_read": true,
+    "approval_mode": "automated_disposable_account",
+    "login_mode": "fixture_seeded_grant_with_real_read_credential",
+    "independent_human_review": "NOT_RUN",
+    "issue_result": "GATE_CLOSED",
+    "permits_issued": 0,
+    "gate_reasons": [
+      "sast:MISSING",
+      "sca:MISSING",
+      "ATOMIC_PLATFORM_CONTROL_UNAVAILABLE"
+    ]
+  },
+  "admitted_reports": {
+    "ci": {
+      "candidate_digest": "c4c70c033fbdd62090647289fa4ff5a6fa36507284295e489adb223f7404a603",
+      "task_id": "task-2e15f9e262c3e9cd2de7278d6c762a64",
+      "report_id": "report-a296a9fd4c9cf9d6e08d19f464f050af",
+      "report_digest": "8a4ca5a63fb8be6cbdc67c1954b019c6d64929d5ff5ff06db0259b498621660c",
+      "verdict": "pass",
+      "evidence_digest": "c13cb374517a27899b10d98e97362f4d036ea06a2bbd99ae4018826116c44966",
+      "container_id": "3d3cffa01f1941f0d6a79378e54a0725bed4f50e945243cbfdb2bea5edba2c23",
+      "cleanup": "confirmed"
+    },
+    "secret": {
+      "candidate_digest": "c4c70c033fbdd62090647289fa4ff5a6fa36507284295e489adb223f7404a603",
+      "task_id": "task-cd47a19cc4b1f4e06b0b0cd4b2a5edb9",
+      "report_id": "report-558bfc977c42ab7ccdd0870a6646a7ec",
+      "report_digest": "9b94769815489d1610adcdb9576590a50c26a4033a40eff2fb461c8d527ab288",
+      "verdict": "pass",
+      "evidence_digest": "e06fa4c3dd7fcc1c491c80a8083d850656e5bfdd48de021b107205557ca8d236",
+      "container_id": "e81e374e928d7f2ca28281bc7e8ca4c21dad0764f358c5a992e47749f896043d",
+      "cleanup": "confirmed"
+    }
+  },
+  "non_gating_reports": {
+    "sast": {
+      "candidate_digest": "c4c70c033fbdd62090647289fa4ff5a6fa36507284295e489adb223f7404a603",
+      "task_id": "task-0f161c9a4a70b5ab46d31f88ab6a99b7",
+      "report_id": "report-b70ae63ae22155b31edbb80b30c8fbfe",
+      "report_digest": "c5ae5f38a36b1f427b0b65339a5999115429dfde9c690a108cee6326ae095015",
+      "verdict": "unknown",
+      "observation_id": "c73cf9713aa9db403df633502298eba49658f765838ca71a8b7a7cb3ee743bac",
+      "gate_rejection": "CHECK_INCOMPLETE",
+      "container_id": "6cd84c6572c17efa78a92cccaeefe3b88b2c5313a6fdf50bf3c14bf393970a94",
+      "cleanup": "confirmed"
+    },
+    "sca": {
+      "candidate_digest": "c4c70c033fbdd62090647289fa4ff5a6fa36507284295e489adb223f7404a603",
+      "task_id": "task-8fd67e1a1323b3ef89537062b6f65b25",
+      "report_id": "report-9748aa1a8a0f47f4c8d9883af578a664",
+      "report_digest": "c39881855ee4e1e56fa8925c83c40aee85581cfc1bb611cc6d9e9c493eabf522",
+      "verdict": "unknown",
+      "observation_id": "ed1c361d3a6606dd9d0cd2e80c3f3000a6700fa0fbbd85d068125cab1f47e687",
+      "gate_rejection": "CHECK_INCOMPLETE",
+      "container_id": "375c4ef4e04f9e977e655b4ca5ac957cd74c9e2dd59f0dd29c7a097777723d8a",
+      "cleanup": "confirmed"
+    }
+  },
+  "final_merge": "NOT_RUN",
+  "fixture_cleanup": {
+    "container_removed": true,
+    "network_removed": true,
+    "residue": false
+  },
+  "source_report_sha256": "0abb1154432eb15c8a6311d2843068a25bc713da765faebed57fb617bc06efce",
+  "native_ci": {
+    "head_sha": "5fa7ed519cdbf8513cfd735f4f2f44cf5b3065a4",
+    "workflow_sha256": "5a5bcf098e1f1b4340a427ebf8aee6ba480b39b12c69d4add37c0b136dba2594",
+    "task_id": 1,
+    "run_id": "1"
+  },
+  "native_d08": {
+    "roots": [
+      "013ae7af42ebd64962b7b01ff7bd65571be0a1f5",
+      "5fa7ed519cdbf8513cfd735f4f2f44cf5b3065a4"
+    ],
+    "result_digest": "221b1b34ac097fffd722e1eca2a9051cb4578ad7aa6d8c321f8167e424d88075",
+    "profile_digest": "b49c5f3bb74bb02360c1d2d60e51fa7bac766cdf7d6107f2f1c59c1185b83645"
+  },
+  "native_d05": {
+    "sast": {
+      "binding_digest": "0cd8943428d13f75d14dc44ee20f8711d4857a79727246c90fe16ec424c8f8c2",
+      "input_digest": "cc12e1d6a0974ef58948471c649c18476566337e8cf5069bb5240250d81d220e",
+      "profile_digest": "b8d1f7cbe5a862a7e5ea0d425881c682aa519810e6c57b265b5d1f922f13e0f7",
+      "profile_approved": false,
+      "d05_coverage": "complete",
+      "result_digest": "bf6b6e484452c2c6624f99c47501e9bec83dc7fa1b8e701bef89a07c69538eff",
+      "intelligence_class": "OFFICIAL_EXACT_PROJECTION",
+      "snapshot_pins": {
+        "malicious_package": "93c3df871a9e8ed27d7488b0979c6a9a9dbafecfb2a15bab55185be93de401c2",
+        "vulnerability": "9d65888534d87bb124cb15caaf5f670057d571c1fbed9269984ed5ec77ef8e5d"
+      }
+    },
+    "sca": {
+      "binding_digest": "0cd8943428d13f75d14dc44ee20f8711d4857a79727246c90fe16ec424c8f8c2",
+      "input_digest": "cc12e1d6a0974ef58948471c649c18476566337e8cf5069bb5240250d81d220e",
+      "profile_digest": "b8d1f7cbe5a862a7e5ea0d425881c682aa519810e6c57b265b5d1f922f13e0f7",
+      "profile_approved": false,
+      "d05_coverage": "complete",
+      "result_digest": "58495db2471c046c1c46e91702e564e0023a5efa1e129165539426d30f175d65",
+      "intelligence_class": "OFFICIAL_EXACT_PROJECTION",
+      "snapshot_pins": {
+        "malicious_package": "93c3df871a9e8ed27d7488b0979c6a9a9dbafecfb2a15bab55185be93de401c2",
+        "vulnerability": "9d65888534d87bb124cb15caaf5f670057d571c1fbed9269984ed5ec77ef8e5d"
+      }
+    }
+  }
+}

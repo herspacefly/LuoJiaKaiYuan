@@ -91,6 +91,19 @@ def main():
     assert native_pr['ci']['policy_status'] == native_pr['d08']['policy_status'] == 'pass'
     assert native_pr['d05']['policy_status'] == 'unknown' and native_pr['final_merge'] == 'NOT_RUN'
     assert native_pr['fixture_cleanup'] == {'container_removed': True, 'network_removed': True, 'residue': False}
+    assigned = read(EVIDENCE/'native-assigned-reports.json')
+    subprocess.run(['git', 'cat-file', '-e', assigned['source_commit'] + '^{commit}'], cwd=ROOT, check=True)
+    accepted, observed = assigned['admitted_reports'], assigned['non_gating_reports']
+    assert set(accepted) == {'ci', 'secret'} and set(observed) == {'sast', 'sca'}
+    receipts = [*accepted.values(), *observed.values()]
+    assert len({item['container_id'] for item in receipts}) == 4
+    assert all(item['candidate_digest'] == assigned['approval']['candidate_digest']
+               and item['cleanup'] == 'confirmed' for item in receipts)
+    assert all(item['verdict'] == 'pass' and item['evidence_digest'] for item in accepted.values())
+    assert all(item['verdict'] == 'unknown' and item['gate_rejection'] == 'CHECK_INCOMPLETE'
+               and item['observation_id'] for item in observed.values())
+    assert assigned['approval']['issue_result'] == 'GATE_CLOSED' and assigned['approval']['permits_issued'] == 0
+    assert assigned['final_merge'] == 'NOT_RUN' and assigned['fixture_cleanup'] == native_pr['fixture_cleanup']
     # The technical prerequisites are delivered; that does not prove this gate.
     assert len(handoff['dependencies'])==9 and all(d['satisfied'] for d in handoff['dependencies'])
     assert handoff['readiness']=={'implementation_ready':True,'integration_ready':False,'acceptance_ready':False}
