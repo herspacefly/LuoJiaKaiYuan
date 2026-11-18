@@ -260,5 +260,7 @@
     },
     "docker": "29.9.3",
     "compose": "5.7.0"
-  }
+  },
+  "integrated_default_commit": "0ff045f7f7659676ea8879b91521a02da43e918e",
+  "integration_note": "B07 entered the default branch during verification. Its existing runtime changes match the 99 tested runtime files; documentation conflicts resolved, B07 new files and evidence retained. C09-bound receive-protection.md retains the tested text; B07 evidence is linked in its own operations docs."
 }

@@ -1,5 +1,7 @@
 # 2026-11-18 仓库状态、知识同步与清理结果
 
+后续更新：B07 已经 PR #36 在默认分支重新集成，详见[B07 当前交付](../../acceptance/evidence/T-B07/README.md)。下述分支历史异常与待集成描述属于初次盘点，不再作为当前待办。
+
 本次核对唯一协作仓库 `herspacefly/LuoJiaKaiYuan`、本地工作副本与项目服务器。审计基线为默认分支 `ZhiXieYunShu(Zhang)` 的 `948d37cec498f4ddfd19359830cc2bf1b4e1843a`。文档同步另包含两份交接与公共 Schema 的兼容修复，因此整体走独立任务分支与 PR，不直推默认分支；不改变安全策略、验收标准或任务批准。
 
 初次盘点时共有 37 项任务、27 份交接，26 项 Done，C08 blocked；该状态已由后续复验更新。当前 C08 已完成本轮结项，PR35/PR37 的正式 B08、93 项 OAuth、305 项 staging 与 136 项串行 C09 通过，详见[当前结项](../../acceptance/evidence/T-C08/final/review.md)。盘点时 GitHub 36 个 PR 中，32 个 merged、2 个 closed 未合并（#10、#16）、2 个仍为 open Draft（#35、#36）；该快照不包含承载本次修改的新 PR。关闭、合并、部署与最终验收分别核对，不能相互替代。

@@ -1,0 +1,13 @@
+{
+  "version": "tb07-image-transfer-v1",
+  "source": "docker.gitea.com/gitea:28.4.0-rootless",
+  "manifest_sha256": "0a28ed70ce0509217a48ce8da8d1ed1c8fcabdb54918b5d55540cfc6352a2d12",
+  "config_sha256": "6a73d8380b7ad08d781b671c3a1c4e489d37a45268f794c6e1c88de904219bc4",
+  "archive_sha256": "3ea3abad1936b89706aa25a3487a6988a2d573e8227cdb1796ff70f55187e18f",
+  "transport": "Workbench upload via OSS; remote archive SHA256 identical before Docker load",
+  "loaded_server_image_id": "sha256:6a73d8380b7ad08d781b671c3a1c4e489d37a45268f794c6e1c88de904219bc4",
+  "runtime": "linux/amd64 user1000:1000",
+  "publisher_signature": "NOT_VERIFIED",
+  "scope": "disposable fixture upgrade only",
+  "initial_server_registry_pull": "terminated after no registry response; FAIL retained; no fixture created"
+}

@@ -1,0 +1,205 @@
+{
+  "task_id": "T-B07",
+  "stage": "W4",
+  "branch": "revert-34-codex/T-B07-qwqwq397-reproducible-operations",
+  "base_commit": "948d37cec498f4ddfd19359830cc2bf1b4e1843a",
+  "source_commit": "6e4399b2b74183b316da6a9b9c9d9b0c4129904d",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/36",
+  "pr_mode": "review",
+  "status": "done",
+  "artifacts": [
+    {
+      "path": "infra/platform/b07-operations.json",
+      "purpose": "依赖契约、平台、Runner、恢复、日志、升级边界和清理的机器可读操作清单",
+      "version": "tb07-operations-v2"
+    },
+    {
+      "path": "scripts/tb07_preflight.py",
+      "purpose": "只读源码、交接就绪和 B06 验收摘要预检",
+      "version": "tb07-preflight-report-v1"
+    },
+    {
+      "path": "scripts/tb07_server_rehearsal.py",
+      "purpose": "精确平台盘点、脱敏日志、维护停机、干净安装、清理和现役平台恢复",
+      "version": "tb07-server-rehearsal-v1"
+    },
+    {
+      "path": "scripts/test_tb07_preflight.py",
+      "purpose": "操作清单、依赖契约、安全不变量、报告和服务器编排逻辑测试",
+      "version": "22 cases plus 2 upgrade boundary cases in test_tb07_upgrade.py"
+    },
+    {
+      "path": "infra/operations.md",
+      "purpose": "首次安装、启停、Runner、日志、备份恢复、升级回退和故障手册",
+      "version": "T-B07 restricted server rehearsal"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B07/",
+      "purpose": "本地检查、服务器部署、日志、B05、B06/B08/SC-09 和清理脱敏证据",
+      "version": "2026-11-18 restricted single-server evidence"
+    },
+    {
+      "path": "infra/platform/b07-upgrade-lock.json",
+      "purpose": "固定隔离演练的新版本 manifest/config 摘要，不改变现役锁",
+      "version": "tb07-upgrade-lock-v1"
+    },
+    {
+      "path": "scripts/tb07_upgrade_rehearsal.py",
+      "purpose": "同一 B06 checkpoint 的跨版本升级和另一空白项目回退",
+      "version": "tb07-upgrade-rehearsal-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B07/acceptance.json",
+      "purpose": "当前受限范围验收、源码和原始证据索引",
+      "version": "2026-11-18 AI technical review"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B02",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+      "record_path": "docs/planning/ai-handoffs/T-B02/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B05",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+      "record_path": "docs/planning/ai-handoffs/T-B05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B06",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "a3949014bd94b9f5e25aaf5d941d83b22c9f34a5",
+      "record_path": "docs/planning/ai-handoffs/T-B06/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B08",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "2cda69817766854bab9f104ab03b074feaebe8ce",
+      "record_path": "docs/planning/ai-handoffs/T-B08/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": true,
+    "acceptance_ready": true
+  },
+  "checks": [
+    {
+      "kind": "unit",
+      "command_or_step": "python -B -m unittest discover -s scripts -p 'test_tb07*.py' -v (24 tests)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B07/review/server-b07-tests.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "python -B -m unittest discover -s infra/platform -p test_b08_receive.py -v (root;35 tests;no skips)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B07/review/server-b08-root-tests.txt"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "clean install/health/log checks; DB row and volume file across down/up; exact cleanup and original-container start",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B07/review/server-rehearsal.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "isolated 28.4.0 upgrade and same-checkpoint 28.3.0 rollback; 19 groups; real B08/D08",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B07/review/server-upgrade.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "runtime source SHA256 compared with local fixed commit;9 files",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-B07/acceptance.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "human independent exercise/signature; owner selected AI review and autonomous merge",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-B07/review.md"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "Codex /root (different session from original B07 implementation; also implemented corrections)",
+      "role": "source-first technical review and independent reproduction of original delivery; owner-authorized self-merge",
+      "source_commit": "6e4399b2b74183b316da6a9b9c9d9b0c4129904d",
+      "record": "docs/acceptance/evidence/T-B07/review.md",
+      "decision": "approved"
+    }
+  ],
+  "blockers": [],
+  "collaboration": [
+    {
+      "paths": [
+        "docs/acceptance/evidence/T-B07/"
+      ],
+      "reason_and_interface_impact": "B provides reproducible technical evidence without signing independent acceptance",
+      "maintainer": "D 汪梦琪 / JJLR7",
+      "implementer": "B task AI assisting qwqwq397",
+      "reviewer": "A/D designated non-author reviewer",
+      "authorization_record": "user T-B07 instruction explicitly authorizes this evidence path"
+    },
+    {
+      "paths": [
+        "docs/planning/ai-handoffs/T-B07/"
+      ],
+      "reason_and_interface_impact": "records T-B07 source, dependencies, real checks and remaining acceptance blockers",
+      "maintainer": "A 张宇翔 / herspacefly",
+      "implementer": "B task AI assisting qwqwq397",
+      "reviewer": "A 张宇翔 / herspacefly",
+      "authorization_record": "user T-B07 instruction and handoff-template.md require these records"
+    },
+    {
+      "paths": [
+        "infra/platform/b08_hooks.py",
+        "infra/platform/test_b08_receive.py",
+        "infra/platform/receive-protection.md"
+      ],
+      "reason_and_interface_impact": "B07 invokes B08 root sync; reuse necessary ownership fix from unmerged PR37 R2 commit37f1e3d, no other governance changes",
+      "maintainer": "B platform; D security tests",
+      "implementer": "Codex B07 reviewer",
+      "reviewer": "Codex B07 review with root CLI evidence",
+      "authorization_record": "current user explicitly authorized B07 review, required fixes, autonomous merge and task cleanup"
+    }
+  ],
+  "next": [
+    "A08 consumes infra/operations.md and this exact source/evidence; no production or full platform acceptance implied.",
+    "Live image lock remains 28.3.0; any live upgrade needs its own plan and scope.",
+    "Human hands-on exercise is NOT_RUN; no human signature is invented."
+  ]
+}

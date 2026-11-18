@@ -1,0 +1,17 @@
+{
+  "version": "tb07-upgrade-lock-v1",
+  "scope": "disposable-restored-fixed-fixture-only",
+  "from_version": "28.3.0",
+  "to_version": "28.4.0",
+  "repository": "docker.gitea.com/gitea",
+  "tag": "28.4.0-rootless",
+  "index_digest": "sha256:15ab7fadb44981a2b781f40c712cad07066197f395100ea1c6326e14e5bb073a",
+  "platform_digest": "sha256:0a28ed70ce0509217a48ce8da8d1ed1c8fcabdb54918b5d55540cfc6352a2d12",
+  "config_digest": "sha256:6a73d8380b7ad08d781b671c3a1c4e489d37a45268f794c6e1c88de904219bc4",
+  "platform": "linux/amd64",
+  "release_notes": "https://blog.gitea.com/release-of-28.4.0/",
+  "upgrade_guide": "https://docs.gitea.com/installation/upgrade-from-gitea/",
+  "review": "B07 source review: same 28 series, rootless UID1000, PostgreSQL17 unchanged; verify native hooks, data, ACL, session invalidation and D08 gates on restored clone; rollback uses original complete checkpoint in another blank project",
+  "publisher_signature": "NOT_VERIFIED_NO_PRODUCTION_ADOPTION",
+  "live_platform_change": false
+}

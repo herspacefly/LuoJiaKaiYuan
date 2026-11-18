@@ -1,0 +1,11 @@
+{
+  "scripts/tb07_preflight.py": "ea1841358251904e620ce2f5d2a048b19987199e3c7e68d78835338eb097423d",
+  "scripts/tb07_server_rehearsal.py": "eeb88261bff30ee26fa96e09def4702e5a3ab1a064b1fd2895e4bd27e79b65c8",
+  "scripts/tb07_upgrade_rehearsal.py": "114bfecaaff985f0f2f2354b4af7840ad18e8c4afeee655815a046f0d9e4a354",
+  "scripts/test_tb07_preflight.py": "ffc75e1f1c59b7514ec6c8743a7da52e032d7b2024ccf25a38bc670eec87fb08",
+  "scripts/test_tb07_upgrade.py": "49e08229e2df481e8e36567e38cfc4446fcb69fc03294b25040d42392a980db6",
+  "infra/platform/b07-operations.json": "edabd2b1017d8c9b2e648b70ad2476ebbd2fc4e7bda5d2f1483e0c352f974f1a",
+  "infra/platform/b07-upgrade-lock.json": "6b025bce64327de5156b1ffa4111543d4dbe4ca6c21fe504e635061b6d81c057",
+  "infra/platform/b08_hooks.py": "db2bc6d7f2ec288d364ce5742d2eee584c317d449f45b88bef23b7383f265219",
+  "infra/platform/test_b08_receive.py": "1549c2c7aeb2b682a9bf852c42a0d0c1bcbf5b5e98c8963d14ac67336fe05f39"
+}

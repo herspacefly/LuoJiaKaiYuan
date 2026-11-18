@@ -1,0 +1,136 @@
+{
+  "checks": [
+    {
+      "id": "maintenance-stop",
+      "result": "PASS"
+    },
+    {
+      "id": "clean-install:init",
+      "result": "PASS"
+    },
+    {
+      "id": "clean-install:check",
+      "result": "PASS"
+    },
+    {
+      "id": "clean-install:pull",
+      "result": "PASS"
+    },
+    {
+      "id": "clean-install:up",
+      "result": "PASS"
+    },
+    {
+      "id": "clean-install:export-ca",
+      "result": "PASS"
+    },
+    {
+      "id": "clean-install:verify",
+      "result": "PASS"
+    },
+    {
+      "id": "clean-install:status",
+      "result": "PASS"
+    },
+    {
+      "id": "stop-start-and-recreate-data-persistence",
+      "result": "PASS"
+    }
+  ],
+  "cleanup": {
+    "project": "luojia-b02-7ba50f46",
+    "remaining_containers": 0,
+    "remaining_networks": 0,
+    "removed_volumes": 5,
+    "result": "PASS"
+  },
+  "different_version_upgrade": "NOT_RUN_USE_SEPARATE_UPGRADE_REHEARSAL",
+  "existing_after": {
+    "container_names": [
+      "luojia-b02-28e4378a-caddy-1",
+      "luojia-b02-28e4378a-gitea-1",
+      "luojia-b02-28e4378a-postgres-1"
+    ],
+    "project": "luojia-b02-28e4378a",
+    "running_preserved": true
+  },
+  "existing_before": {
+    "platform": {
+      "endpoint": "127.0.0.1:8443",
+      "project": "luojia-b02-28e4378a",
+      "services": [
+        "caddy",
+        "gitea",
+        "postgres"
+      ],
+      "verified": true
+    },
+    "result": "PASS",
+    "runtime": {
+      "docker_api": "1.56",
+      "docker_compose": "5.7.0",
+      "docker_engine": "29.9.3",
+      "python": "3.12.16"
+    },
+    "scope": "single-server-reviewed-fixed-harmless-demo",
+    "source_preflight": {
+      "artifact_count": 23,
+      "dependency_checks": 5,
+      "result": "PASS",
+      "source_sha256": {
+        "infra/platform/Caddyfile": "95908c789bbb7d6a0326fcfcfd444b99ffa9c78464d6b012b73a108d92bd83cc",
+        "infra/platform/b06-policy.json": "3c90a67abdbaf4653b5f4940931fa7bd04dc7c65a9aa914471604f122b1bae4d",
+        "infra/platform/b07-operations.json": "edabd2b1017d8c9b2e648b70ad2476ebbd2fc4e7bda5d2f1483e0c352f974f1a",
+        "infra/platform/b07-upgrade-lock.json": "6b025bce64327de5156b1ffa4111543d4dbe4ca6c21fe504e635061b6d81c057",
+        "infra/platform/b08-policy.json": "b215fcb63a0d23ac25eec18df4c7e92b981aada8b850ee1a994456c285e31efb",
+        "infra/platform/b08_admission.py": "daad101d65e9ddfce6bd227e0de3f2be51d40149701f8287e8048ad69569d51e",
+        "infra/platform/b08_hooks.py": "db2bc6d7f2ec288d364ce5742d2eee584c317d449f45b88bef23b7383f265219",
+        "infra/platform/backup-recovery.md": "d7fe1e65187370e9daf326045d26d842095bc6077fd139160a50bdba6be523e4",
+        "infra/platform/compose.yaml": "1e3e94a0916c736a2bdcf2179541f301a3c476fca5bb8afafbfc423cbb896c47",
+        "infra/platform/gitea.app.ini": "02ce88fa6ef5387d0264f07c33e52da36ca5f4a822f91ea43dd47c734e785640",
+        "infra/platform/images.lock.json": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
+        "infra/platform/manage.py": "4157131955d9996998f523abf409fd3f14dfda7346343294d0736c11221c1dfe",
+        "infra/platform/receive-protection.md": "abde61e62baf67e1746f33b83f97beff2a1d7ce9cc653f3db4553b8226e9a902",
+        "infra/platform/verify_runtime.py": "0c7445d05ea4bb2fc5296c63b4b20d30c5d5305d4269f7a4ff0fb0cb7f8449e5",
+        "infra/runner/actions.md": "1f5b501ac58bc33827be629edaa2cee57e1c97d2bd0d248e3a1ab59a37ef30d0",
+        "infra/runner/base-image.lock.json": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+        "infra/runner/isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+        "infra/runner/lifecycle.py": "d2301c5d41c517856e601c972e6ac3bcbaf3a002b8457b9d3c17d8d80c70f8e5",
+        "infra/runner/manage.py": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
+        "scripts/tb06_platform_backup.py": "683f58aaea0a3be94426bcb98c4661f5f8ab0cab3e6581d851a415528432710f",
+        "scripts/tb06_platform_restore.py": "91f1839e33e9e6152998f0e87984107b127a60a6202ea05121ff15e6eda73d6a",
+        "scripts/tb06_recovery.py": "53e4ac6791be950acc06c20cc9e31cb68ebbbbcc99260a479090d9bb9130da91",
+        "scripts/tb07_preflight.py": "ea1841358251904e620ce2f5d2a048b19987199e3c7e68d78835338eb097423d",
+        "scripts/tb07_server_rehearsal.py": "eeb88261bff30ee26fa96e09def4702e5a3ab1a064b1fd2895e4bd27e79b65c8",
+        "scripts/tb07_upgrade_rehearsal.py": "114bfecaaff985f0f2f2354b4af7840ad18e8c4afeee655815a046f0d9e4a354",
+        "scripts/verify_tb06_recovery.py": "c3e733800ef43bf6a129ffe4bee778be7171fc2ef3a0ce7039613bfb89a4cae5"
+      }
+    },
+    "version": "tb07-server-inspection-v1"
+  },
+  "logs": {
+    "bytes": 8250,
+    "lines": 96,
+    "project": "luojia-b02-7ba50f46",
+    "result": "PASS",
+    "secret_values_found": 0,
+    "sha256": "1a64cd0fa2937d71d317bb2c64e26d0080f59483566249e4d4fa16c769e37f71",
+    "tail": 100
+  },
+  "persistence": {
+    "checks": [
+      "HTTPS version/health, certificate and closed ingress",
+      "effective Engine image/health/privileges/resources, exact mounts, owned volumes/network isolation and loopback ports",
+      "independent least-privilege DB identities, cross-DB and wrong-password rejection",
+      "own synthetic DB row and Gitea volume marker preserved across down/up"
+    ],
+    "report_sha256": "fc95f39f7415ec12e76708ef13bb9f103ddc6b91a11b98646d5173cdf31b50c9",
+    "result": "PASS"
+  },
+  "result": "PASS_RESTRICTED_REHEARSAL",
+  "scope": "single-server-reviewed-fixed-harmless-demo",
+  "temporary_project": "luojia-b02-7ba50f46",
+  "version": "tb07-server-rehearsal-v1",
+  "workspace": "/opt/luojia/b07-rehearsal-ocfuszce",
+  "workspace_deleted": true
+}
