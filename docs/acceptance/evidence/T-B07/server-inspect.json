@@ -1,0 +1,26 @@
+{
+  "platform": {
+    "endpoint": "127.0.0.1:8443",
+    "project": "luojia-b02-28e4378a",
+    "services": [
+      "caddy",
+      "gitea",
+      "postgres"
+    ],
+    "verified": true
+  },
+  "result": "PASS",
+  "runtime": {
+    "docker_api": "1.56",
+    "docker_compose": "5.7.0",
+    "docker_engine": "29.9.3",
+    "python": "3.12.16"
+  },
+  "scope": "single-server-reviewed-fixed-harmless-demo",
+  "source_preflight": {
+    "artifact_count": 20,
+    "dependency_checks": 5,
+    "result": "PASS"
+  },
+  "version": "tb07-server-inspection-v1"
+}
