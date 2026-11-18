@@ -49,7 +49,7 @@ def usable(*args, **kwargs):
 
 
 def validate_native(report, *, expected, producer_verified=False, cleanup_verified=False,
-                    metadata_only=False, approved_profile_digest=None, now=None):
+                    metadata_only=False, approved_profile_digest=None, official_projection=False, now=None):
     """Controller validator for fixed D03 reports, NEVER parse source/lockfile.
 
     expected is the immutable operator-owned case metadata, not user/worker data.
@@ -65,6 +65,7 @@ def validate_native(report, *, expected, producer_verified=False, cleanup_verifi
     require(set(report) == fields, 'INVALID_REPORT')
     lock, profile_digest = profile()
     approved = approved_profile_digest is not None
+    official = official_projection is True or approved
     if approved:
         require(lock['state'] == 'APPROVED'
                 and approved_profile_digest == profile_digest == expected['profile_digest'],
@@ -76,17 +77,17 @@ def validate_native(report, *, expected, producer_verified=False, cleanup_verifi
             and report['coverage']=='partial', 'REPORT_SEMANTICS')
     created, expires, stamp = utc(report['created_at']), utc(report['expires_at']), clock(now)
     require(created <= stamp < expires == created + timedelta(hours=24), 'STALE_REPORT')
-    if approved:
+    if official:
         require(utc(report['intelligence_evaluated_at']) == created, 'STALE_INTELLIGENCE')
     for field in ('binding_digest', 'input_digest', 'profile_digest'):
         require(report[field] == expected[field], 'BINDING_MISMATCH')
-    if not approved:
+    if not official:
         require(report['intelligence_evaluated_at'] == expected['intelligence_evaluated_at'], 'BINDING_MISMATCH')
     require(type(report['snapshots']) is dict and set(report['snapshots']) <= set(expected['snapshots']), 'INVALID_REPORT')
     for kind, summary in report['snapshots'].items():
         require(summary == expected['snapshots'][kind]
-                and summary['status'] == ('fresh' if approved else 'test_double'), 'INTELLIGENCE_INTEGRITY')
-        if approved:
+                and summary['status'] == ('fresh' if official else 'test_double'), 'INTELLIGENCE_INTEGRITY')
+        if official:
             updated, expires_at = utc(summary['source_checked_at']), utc(summary['expires_at'])
             require(updated <= created <= stamp < expires_at <= updated + timedelta(hours=48),
                     'STALE_INTELLIGENCE')
@@ -115,7 +116,7 @@ def validate_native(report, *, expected, producer_verified=False, cleanup_verifi
                     and check.get('covered')==expected['sast_paths'] and check.get('reason') in ('seven_bounded_patterns_only','complete_tree_has_no_supported_source'), 'SAST_COVERAGE_GAP')
         else:
             snap_kind='vulnerability' if kind=='sca' else 'malicious_package'
-            require(check.get('test_double') is (not approved) and check.get('snapshot')==expected['snapshots'][snap_kind]
+            require(check.get('test_double') is (not official) and check.get('snapshot')==expected['snapshots'][snap_kind]
                     and check['snapshot']==report['snapshots'].get(snap_kind), 'INTELLIGENCE_INTEGRITY')
             require(check.get('findings_by_scope')==expected['supply_findings'][kind]
                     and check['findings']==expected['supply_findings'][kind]['candidate'], 'INVALID_REPORT')

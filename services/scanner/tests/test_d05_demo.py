@@ -99,8 +99,10 @@ class DemoTests(unittest.TestCase):
             assignment = root / 'assignment.json'
             assignment.write_text(json.dumps(fixed))
             assignment.chmod(0o600)
-            with self.assertRaisesRegex(ValueError, 'PROFILE_NOT_APPROVED'):
-                prepare.assigned_packet(assignment)
+            _, unapproved = prepare.assigned_packet(assignment)
+            self.assertFalse(unapproved['profile_approved'])
+            unapproved_context = root / 'unapproved'
+            prepare.prepare(unapproved_context, '1' * 40, require_committed=False, assignment=assignment)
             approved = ({**lock, 'state': 'APPROVED'}, pin)
             context = root / 'context'
             with patch.object(prepare, 'profile', return_value=approved):
@@ -124,8 +126,21 @@ class DemoTests(unittest.TestCase):
                     result = worker.execute('c08-assigned', root=context, inputs=context / 'packets',
                                             engine=EngineFixture(), observe=False)
                 self.assertEqual(result['report']['d05_verdict'], 'pass')
+                with patch.object(worker, 'profile', return_value=(lock, pin)):
+                    with self.assertRaisesRegex(ValueError, 'PROFILE_NOT_APPROVED'):
+                        worker.execute('c08-assigned', root=context, inputs=context / 'packets',
+                                       engine=EngineFixture(), observe=False)
                 self.assertEqual(result['intelligence_class'], 'OFFICIAL_EXACT_PROJECTION')
                 from luojia_scanner.supply.report import validate_native
+                proof_only = worker.execute('c08-assigned', root=unapproved_context,
+                                            inputs=unapproved_context / 'packets',
+                                            engine=EngineFixture(), observe=False)
+                self.assertEqual(proof_only['report']['d05_verdict'], 'unknown')
+                self.assertFalse(proof_only['profile_approved'])
+                self.assertEqual(validate_native(proof_only['report'],
+                                                  expected=unapproved['report_expectation'],
+                                                  producer_verified=True, metadata_only=True,
+                                                  official_projection=True), 'unknown')
                 with patch('luojia_scanner.supply.report.profile', return_value=approved):
                     self.assertEqual(validate_native(result['report'], expected=expected,
                                                       producer_verified=True, metadata_only=True,

@@ -180,17 +180,19 @@ class Controller(base.Controller):
         envelope=load_wire(raw.encode())
         expected=self.manifest['cases'][case]
         official = expected['category'] == 'assigned'
+        approved = official and expected['profile_approved'] is True
         if (set(envelope)!={'version','case_id','packet_sha256','report','isolation','hook_marker_absent','intelligence_class','profile_approved'} or
             envelope['version']!='d05-worker-envelope-v1' or envelope['case_id']!=case or
             envelope['packet_sha256']!=self.manifest['files']['packets/'+case+'.json'] or
-            envelope['hook_marker_absent'] is not True or envelope['profile_approved'] is not official or
+            envelope['hook_marker_absent'] is not True or envelope['profile_approved'] is not approved or
             envelope['intelligence_class']!=('OFFICIAL_EXACT_PROJECTION' if official else 'SYNTHETIC_TEST_DOUBLE')):
             raise Refused('report input binding drift')
         report=envelope['report']
         try:
             validate_native(report, expected=expected['report_expectation'],
                 producer_verified=True, metadata_only=True,
-                approved_profile_digest=self.manifest['profile_digest'] if official else None,
+                official_projection=official,
+                approved_profile_digest=self.manifest['profile_digest'] if approved else None,
                 now=datetime.now(timezone.utc))
         except ValueError:raise Refused('D05 native result invalid') from None
         if not official:

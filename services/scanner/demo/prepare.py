@@ -168,8 +168,6 @@ def assigned_packet(path):
     if set(fixed) != {'value', 'snapshots', 'pins'} or set(fixed['snapshots']) != set(ORIGINS) or set(fixed['pins']) != set(ORIGINS):
         raise ValueError('INVALID_ASSIGNED_PACKET')
     lock, profile_digest = profile()
-    if lock['state'] != 'APPROVED':
-        raise ValueError('PROFILE_NOT_APPROVED')
     value = fixed['value']
     trees = packet(value)
     if value['binding']['pr_number'] is None or value['binding']['base_sha'] is None:
@@ -184,7 +182,8 @@ def assigned_packet(path):
         for kind, check in [('vulnerability', 'sca'), ('malicious_package', 'malicious_package')]
     }
     return fixed, {
-        'category': 'assigned', 'mode': 'candidate', 'report_expectation': {
+        'category': 'assigned', 'mode': 'candidate', 'profile_approved': lock['state'] == 'APPROVED',
+        'report_expectation': {
             'binding_digest': digest(value['binding']),
             'input_digest': digest(value),
             'profile_digest': profile_digest,
@@ -234,7 +233,7 @@ def prepare(destination, source_commit, *, require_committed=True, wheels=None, 
                 'intelligence_class': 'SYNTHETIC_TEST_DOUBLE', 'profile_approved': False,
                 'clock_semantics': 'fixed simulation clock for test intelligence; real wall clock in report'}
     if assignment is not None:
-        manifest.update(intelligence_class='OFFICIAL_EXACT_PROJECTION', profile_approved=True,
+        manifest.update(intelligence_class='OFFICIAL_EXACT_PROJECTION', profile_approved=case['profile_approved'],
                         clock_semantics='real wall clock')
     (destination / 'manifest.json').write_bytes(encoded(manifest))
     return manifest

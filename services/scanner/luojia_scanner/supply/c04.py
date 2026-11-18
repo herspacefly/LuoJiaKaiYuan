@@ -27,11 +27,13 @@ def from_d05(task, receipt, outcome, proof, *, value, pins,
     require(pins == task.plan.get('d05_intelligence_pins'), 'BINDING_MISMATCH')
     require(getattr(proof, 'd05_result_digest', None)==native.get('result_digest'), 'CONTROL_PLANE_PROOF_REQUIRED')
     approved = native.get('profile_approved') is True
+    official = envelope.get('intelligence_class') == 'OFFICIAL_EXACT_PROJECTION'
     if approved:
         require(task.kind in ('sast', 'sca') and proof.ledger.gate_candidate(task) is not None,
                 'PRIVATE_ASSIGNMENT_REQUIRED')
         require(task.plan.get('full_intelligence_verified') is True, 'UNTRUSTED_INTELLIGENCE')
     verdict = validate_native(native, expected=task.plan['d05_report_expectation'],
+                       official_projection=official,
                        approved_profile_digest=task.plan['rules_digest'] if approved else None,
                        producer_verified=True,
                        cleanup_verified=cleanup.get('status') == 'clean' and cleanup.get('residue') is False,
