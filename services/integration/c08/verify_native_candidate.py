@@ -1,4 +1,4 @@
-"""Run real B05 and D05 on one disposable, signed, fixed Gitea PR."""
+"""Run real B05, D08, and D05 on one disposable, signed, fixed Gitea PR."""
 import argparse
 import base64
 import json
@@ -12,10 +12,13 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / 'infra/runner'), str(ROOT / 'services/scanner')]
 import actions_suite as ci
+from luojia_scanner.objects import VERSION as D08_VERSION, Budget, plan
 from luojia_scanner.supply.common import digest, sha
 from luojia_scanner.supply.input import packet
 
 D05 = Path('/opt/luojia/d05-f4ea092/services/scanner/demo/.local')
+D08 = ROOT / 'infra/scanner'
+GITLEAKS = Path('/opt/luojia/d08-18051ca/infra/scanner/.local/context/tool/gitleaks')
 RUNNER = Path('/opt/luojia/b05-demo/.local/gitea-runner-6.0.0')
 DEMO = ROOT / 'services/scanner/demo'
 REF = re.compile(r'[0-9a-f]{40}')
@@ -113,6 +116,47 @@ def write(path, value):
     path.chmod(0o600)
 
 
+def d08_scan(repo, local, candidate, source):
+    refs = {'refs/heads/main': candidate['base_sha'], 'refs/heads/pr-success': candidate['head_sha']}
+    oids = git(repo, 'rev-list', '--objects', '--no-object-names', *refs.values()).decode().splitlines()
+    budget = Budget()
+    if len(oids) > budget.objects or any(not REF.fullmatch(item) for item in oids):
+        raise ValueError('Unexpected D08 fixture object list')
+    objects = {}
+    for item in oids:
+        kind = git(repo, 'cat-file', '-t', item).decode().strip()
+        if kind not in ('commit', 'tree', 'blob') or int(git(repo, 'cat-file', '-s', item)) > 1024 * 1024:
+            raise ValueError('Unexpected D08 fixture object')
+        objects[item] = {'type': kind, 'data': base64.b64encode(git(repo, 'cat-file', kind, item)).decode()}
+    snapshot = {'version': D08_VERSION, 'instance_id': candidate['instance_id'],
+                'repository_id': str(candidate['repository_id']), 'refs': refs, 'objects': objects}
+    scope = plan(snapshot)
+    input_path = local / 'd08-snapshot.json'
+    write(input_path, snapshot)
+    folder = D08 / '.local'
+    folder.mkdir(mode=0o700)
+    write(folder / 'self-review.json', {
+        'source_commit': source, 'conclusion': 'PASS_FOR_FIXED_DEMO', 'unresolved_findings': [],
+        'review_mode': 'author_self_check_user_authorized',
+    })
+    subprocess.run([sys.executable, '-c',
+                    'from pathlib import Path; import json, sys; import demo; '
+                    'demo.prepare.prepare(demo.CONTEXT, sys.argv[1], '
+                    'assigned_snapshot=json.loads(Path(sys.argv[2]).read_bytes()), tool=Path(sys.argv[3])); '
+                    'demo.prepare_runtime()',
+                    source, str(input_path), str(GITLEAKS)], cwd=D08, check=True, timeout=180)
+    raw = subprocess.check_output([sys.executable, str(D08 / 'controller.py'), 'run', '--case', 'c08-assigned'],
+                                  cwd=D08, timeout=145)
+    outcome = json.loads(raw)
+    native = (outcome.get('report') or {}).get('report', {})
+    if (outcome['execution']['status'] != 'succeeded' or outcome['cleanup']['status'] != 'clean'
+            or native.get('binding_digest') != scope.binding_digest
+            or native.get('roots') != list(scope.roots) or native.get('covered_objects') != list(scope.covered_objects)
+            or native.get('verdict') != 'pass'):
+        raise ValueError('Native D08 did not verify the complete signed candidate history')
+    return outcome
+
+
 def d05_scan(local, assignment, source):
     folder = DEMO / '.local'
     folder.mkdir(mode=0o700)
@@ -174,6 +218,8 @@ def verify(snapshots_dir, report):
                     or ci_result['cleanup']['status'] != 'clean'):
                 raise ValueError('Native CI and cleanup did not verify on the signed candidate')
             write(report, result)
+            result['d08'] = d08_scan(repo, local, result['candidate'], source)
+            write(report, result)
             assignment = {'value': value, 'snapshots': snapshots,
                           'pins': {key: digest(item) for key, item in snapshots.items()}}
             d05 = d05_scan(local, assignment, source)
@@ -201,8 +247,9 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if os.getuid() != 0 or ROOT.parent != Path('/tmp') or not ROOT.name.startswith('luojia-c08-native-'):
         parser.error('private disposable root checkout required')
-    if args.report.exists() or args.report.is_symlink() or (DEMO / '.local').exists():
+    if args.report.exists() or args.report.is_symlink() or any((component / '.local').exists()
+                                                               for component in (DEMO, D08)):
         parser.error('fresh report and scanner context required')
     value = verify(args.official, args.report)
     print(json.dumps({'result': value['result'], 'candidate': value.get('candidate'),
-                      'd08': value['d08'], 'final_merge': value['final_merge']}))
+                      'd08': value['d08']['policy_status'], 'final_merge': value['final_merge']}))
