@@ -48,14 +48,14 @@ def usable(*args, **kwargs):
         return False
 
 
-def validate_native(report, *, expected, producer_verified=False, cleanup_verified=False, metadata_only=False, now=None):
+def validate_native(report, *, expected, producer_verified=False, cleanup_verified=False,
+                    metadata_only=False, approved_profile_digest=None, now=None):
     """Controller validator for fixed D03 reports, NEVER parse source/lockfile.
 
     expected is the immutable operator-owned case metadata, not user/worker data.
     Full source parsing and intelligence matching stay inside the admitted image.
-    This candidate path rejects pass unconditionally; C08 is a separate task.
+    A gate report needs the independently pinned approved profile and fresh official snapshots.
     """
-    from .common import HEX
     require(producer_verified is True and (cleanup_verified is True or metadata_only is True), 'UNTRUSTED_PRODUCER')
     import json
     require(type(report) is dict and len(json.dumps(report).encode()) <= MAX_REPORT, 'INVALID_REPORT')
@@ -63,28 +63,43 @@ def validate_native(report, *, expected, producer_verified=False, cleanup_verifi
               'created_at','expires_at','authorization','cleanup','status','coverage','verdict','profile_approved',
               'inventory','dependency_review','d05_coverage','d05_verdict','checks','result_digest'}
     require(set(report) == fields, 'INVALID_REPORT')
+    lock, profile_digest = profile()
+    approved = approved_profile_digest is not None
+    if approved:
+        require(cleanup_verified is True and not metadata_only
+                and lock['state'] == 'APPROVED'
+                and approved_profile_digest == profile_digest == expected['profile_digest'],
+                'PROFILE_NOT_APPROVED')
+
     require(report['result_digest'] == digest({k:v for k,v in report.items() if k!='result_digest'}), 'REPORT_INTEGRITY')
     require(report['version']=='d05-report-v1' and report['authorization']=='NOT_A_PERMIT'
-            and report['cleanup']=='NOT_VERIFIED_BY_ADAPTER' and report['profile_approved'] is False
+            and report['cleanup']=='NOT_VERIFIED_BY_ADAPTER' and report['profile_approved'] is approved
             and report['coverage']=='partial', 'REPORT_SEMANTICS')
     created, expires, stamp = utc(report['created_at']), utc(report['expires_at']), clock(now)
     require(created <= stamp < expires == created + timedelta(hours=24), 'STALE_REPORT')
+    if approved:
+        require(utc(report['intelligence_evaluated_at']) == created, 'STALE_INTELLIGENCE')
     for field in ('binding_digest','input_digest','profile_digest','intelligence_evaluated_at'):
         require(report[field] == expected[field], 'BINDING_MISMATCH')
     require(type(report['snapshots']) is dict and set(report['snapshots']) <= set(expected['snapshots']), 'INVALID_REPORT')
     for kind, summary in report['snapshots'].items():
-        require(summary == expected['snapshots'][kind] and summary['status']=='test_double', 'INTELLIGENCE_INTEGRITY')
+        require(summary == expected['snapshots'][kind]
+                and summary['status'] == ('fresh' if approved else 'test_double'), 'INTELLIGENCE_INTEGRITY')
+        if approved:
+            updated, expires_at = utc(summary['source_checked_at']), utc(summary['expires_at'])
+            require(updated <= created <= stamp < expires_at <= updated + timedelta(hours=48),
+                    'STALE_INTELLIGENCE')
     checks=report['checks']
     require(type(checks) is dict and set(checks)=={'secret','sast','sca','malicious_package'}, 'INVALID_REPORT')
     require(checks['secret']=={'status':'failed','coverage':'partial','verdict':'unknown',
                              'error_code':'SEPARATE_D08_RESULT_REQUIRED','findings':[]}, 'REPORT_SEMANTICS')
     files = expected['files']
-    allowed_rules=profile()[0]['rule_ids']
+    allowed_rules=lock['rule_ids']
     for kind in ('sast','sca','malicious_package'):
         check=checks[kind]
         require(type(check) is dict and check.get('status') in ('succeeded','failed')
                 and check.get('coverage') in ('complete','partial','unsupported')
-                and check.get('verdict') in ('block','unknown','review'), 'REPORT_SEMANTICS')
+                and check.get('verdict') in (('block','unknown','review','pass') if approved else ('block','unknown','review')), 'REPORT_SEMANTICS')
         require(type(check.get('findings')) is list and len(check['findings'])<=1000, 'INVALID_REPORT')
         if check['status']=='failed':
             require(set(check)=={'status','coverage','verdict','error_code','findings'}
@@ -99,7 +114,7 @@ def validate_native(report, *, expected, producer_verified=False, cleanup_verifi
                     and check.get('covered')==expected['sast_paths'] and check.get('reason') in ('seven_bounded_patterns_only','complete_tree_has_no_supported_source'), 'SAST_COVERAGE_GAP')
         else:
             snap_kind='vulnerability' if kind=='sca' else 'malicious_package'
-            require(check.get('test_double') is True and check.get('snapshot')==expected['snapshots'][snap_kind]
+            require(check.get('test_double') is (not approved) and check.get('snapshot')==expected['snapshots'][snap_kind]
                     and check['snapshot']==report['snapshots'].get(snap_kind), 'INTELLIGENCE_INTEGRITY')
             require(check.get('findings_by_scope')==expected['supply_findings'][kind]
                     and check['findings']==expected['supply_findings'][kind]['candidate'], 'INVALID_REPORT')
@@ -120,14 +135,21 @@ def validate_native(report, *, expected, producer_verified=False, cleanup_verifi
                         and finding['disposition'] in ('block','review','notice'), 'INVALID_REPORT')
         if check['findings']:
             require(check['verdict']=='block' if kind=='sast' or any(f.get('disposition')=='block' for f in check['findings']) else check['verdict'] in ('review','unknown'), 'REPORT_SEMANTICS')
-        else:require(check['verdict']=='unknown', 'REPORT_SEMANTICS')
+        else:require(check['verdict'] == ('pass' if approved else 'unknown'), 'REPORT_SEMANTICS')
     own=[checks[k] for k in ('sast','sca','malicious_package')]
     blocked=any(c['verdict']=='block' for c in own)
-    require(report['verdict']==report['d05_verdict']==('block' if blocked else 'unknown'), 'REPORT_SEMANTICS')
+    decision = 'block' if blocked else 'unknown'
+    require(report['verdict'] == decision, 'REPORT_SEMANTICS')
+    if approved and all(c['verdict'] == 'pass' for c in own):
+        decision = 'pass'
+        require(set(report['snapshots']) == {'vulnerability', 'malicious_package'}
+                and set(report['inventory']) == {'base', 'head', 'candidate'}
+                and report['dependency_review'] is not None, 'DEPENDENCY_COVERAGE_GAP')
+    require(report['d05_verdict'] == decision, 'REPORT_SEMANTICS')
     require(report['status']==('succeeded' if all(c['status']=='succeeded' for c in own) else 'failed')
             and report['d05_coverage']==('complete' if all(c['coverage']=='complete' for c in own) else 'partial'), 'REPORT_SEMANTICS')
     if report['inventory']:
         require(report['inventory']==expected['inventory'] and report['dependency_review']==expected['dependency_review'], 'DEPENDENCY_COVERAGE_GAP')
     else:
         require(checks['sca']['status']==checks['malicious_package']['status']=='failed' and report['dependency_review'] is None, 'DEPENDENCY_COVERAGE_GAP')
-    return 'block' if blocked else 'unknown'
+    return decision
