@@ -1,0 +1,8 @@
+test_four_assigned_checks_cover_one_candidate_without_enabling_platform_merge (test_native.AssignedEvidenceTests.test_four_assigned_checks_cover_one_candidate_without_enabling_platform_merge) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.474s
+
+OK
+C08 PostgreSQL migration completed twice with an unprivileged dedicated role.
+Disposable PostgreSQL container removed.

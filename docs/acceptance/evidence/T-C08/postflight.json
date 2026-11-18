@@ -1,0 +1,25 @@
+{
+  "result": "PASS",
+  "own_source_commit": "2b5dbcee147fab555cceb27b0b432f6396154232",
+  "own_tracked_diff": "",
+  "platform_containers": [
+    {
+      "name": "luojia-b02-28e4378a-caddy-1",
+      "image": "caddy",
+      "status": "Up 4 days (healthy)"
+    },
+    {
+      "name": "luojia-b02-28e4378a-gitea-1",
+      "image": "docker.gitea.com/gitea",
+      "status": "Up 4 days (healthy)"
+    },
+    {
+      "name": "luojia-b02-28e4378a-postgres-1",
+      "image": "postgres",
+      "status": "Up 4 days (healthy)"
+    }
+  ],
+  "dedicated_job_containers": [],
+  "own_fixture_containers": [],
+  "platform_health_query": "docker ps --format {{json .}}; explicit observed names, no guessed Compose label"
+}

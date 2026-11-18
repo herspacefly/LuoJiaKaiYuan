@@ -1,0 +1,80 @@
+# T-C08 当前证据
+
+C08 本轮交付台账、受信报告接入、本地签名 Git 事务和 Gitea 记录回读。平台端到端合并门禁仍待验收。[PR #33](https://github.com/herspacefly/LuoJiaKaiYuan/pull/33)，分支 `codex/T-C08-PYbCu-trusted-merge`，基线 `ab653cb1619571dc6cfa1deea31dedcda10e838a`；首轮服务/采集源码 `2b5dbcee147fab555cceb27b0b432f6396154232`，D05 采集源码 `8bc80d7e98ab60e78dd5710cf164a155a9aad189`。报告的 SHA/逐文件摘要绑定各次实际执行版本，后续证据文档提交不替换被测 SHA。
+
+| 层次 | 实际结果 | 证据 |
+| --- | --- | --- |
+| 实现 | 可信台账、候选代次、角色/实时撤权、事项/有限例外、一次性授权与界面已实现；生产 merge 保持关闭 | 服务 README、契约、44 项 [C08 测试](unit.txt) |
+| 身份/台账组合 | 75 项 C04 组合、44 项 C03 回归 PASS；合成身份/输入 | [C04](c04-composition.txt)、[C03](c03-regression.txt) |
+| 本地原子组件 | 10 项实际 Git ref 事务/SSH 签名 PASS，服务报告/身份为合成 | [JSON](git-component.json)、[原输出](git-component.txt) |
+| 真实上游 D05 | 临时 Gitea/PostgreSQL/OAuth/TLS/mTLS + 实际固定 D03 扫描 PASS；情报输入明确 synthetic，coverage partial | [原报告](d05-native.json)；1 份可信观测，不可放行 |
+| 真实上游 B05/D08 | Gitea 原生 Webhook 自动投递 PASS；CI succeeded/failed/timed_out/cancelled/cleanup-failed；D08 clean/positive；7 份可信观测 | [原报告](b05-d08-native.json)；清理失败 REJECTED，其余 STORED_NOT_ELIGIBLE，许可 0 |
+| 作者自查 | 原提交的实现、证据与权限自查 | [自查](author-review.md) |
+| 独立验收评审 | pending | 三份交接 |
+| 完整候选及平台最终合并 | **NOT_RUN**；现有原生报告没有 PR/base/generation 完整 assignment，C07 全原子控制 NO_GO | [具体跨模块文件方案](../../../contracts/c08-platform-integration-plan.md) |
+
+## 2026-11-18 PR #33 静态审查
+
+审查起点为 `646469cb2c6c1cca878f30efaa6d72384a2ceedd`，修改后的源码为 `36461ae3f641c207f4083cc986d43243b42c5735`。沿 API、浏览器表单、证据入库、误报例外和本地 Git 引用事务核对了实际调用路径。
+
+| 问题 | 修改 |
+| --- | --- |
+| 只比较候选内版本号，旧页面上的审批和其他动作可能落到新候选 | 所有写请求携带 GET 返回的候选编号，锁定后核对 |
+| 误报例外在报告更换后继续生效，可能覆盖已确认的真实密钥和恶意包 | 绑定获批报告的摘要，评估时单独阻断不可豁免风险 |
+| 证据入口接受自填的来源标签，评估时未校验记录属于当前检查种类 | 只让合成组件结果进入测试门禁，真实原生观测保持独立存储，并检查报告归属 |
+| 本地组件将源分支的文件直接作为合并结果，可能丢失目标分支独有的改动 | 要求源分支包含目标提交，在事务准备后核对两条直接引用，拒绝间接引用 |
+
+本轮执行 `git diff --check`、`git diff --cached --check`、Python AST 与 Jinja 模板解析，以及 Markdown 链接、交接 Schema 和历史证据摘要核对。新增回归用例已入库。该轮只做静态检查，后续复测见下一节。上表的历史运行结果仍绑定原被测提交。
+
+## 接续实现与复测
+
+实际被测源码为 `d05e333982b0e9263b4ba97f9ee73ab16c5dc8d5`。C08 从 C04 对账四类检查与同一候选，报告过期、换任务、worker 撤权和 PR 状态变化均阻断。GitHub Codex 提出的旧候选审批及不可豁免风险两项均有回归验证。
+
+| 验证范围 | 结果 |
+| --- | --- |
+| C08 单元与组合 | 57 项 PASS。新增组合覆盖真实 C04 服务账本和本地签名 Git，Gitea 与 daemon 输入在这组测试使用固定替身。[日志](c08-followup.txt) |
+| C04/C03 回归 | 75 项 C04 组合及 44 项 C03 PASS。[C04 日志](c04-followup.txt) · [C03 日志](c03-followup.txt) |
+| Git 引用组件 | 12 项实际本地 Git/SSH 签名 PASS。[源码绑定结果](git-component-followup.json) |
+| Gitea 原生记录 | 使用仓库锁定的 28.3.0 镜像启动临时容器。实际写入固定签名提交、调用官方 `manually-merged` 并以只读令牌读回精确合并提交和目标分支。临时容器已删除。[原结果](gitea-metadata.json) |
+| PostgreSQL | 同一候选四类报告组合在锁定 PostgreSQL 容器通过。用无提升权限的独立 integration 角色重复执行两次 `init-c08-db`。临时容器已删除。[日志](postgres-followup.txt) |
+| 完整平台合并 | 同一候选的真实 CI、扫描及独占写者联调 `NOT_RUN`。正式独立验收评审 pending。[B、C、D 接续说明](../../../contracts/c08-platform-integration-plan.md) |
+
+本轮使用 Python 3.12、依赖锁文件和临时环境。命令沿用下节，将 `PYTHONPATH` 的项目路径保留，另执行 `verify_gitea_metadata.py --allow-disposable-write --report <新路径>`。PostgreSQL 复验将 `AssignedEvidenceTests.test_four_assigned_checks_cover_one_candidate_without_enabling_platform_merge` 的测试应用数据库切换到一次性 PostgreSQL 实例，并调用迁移命令。首次 Gitea 夹具在仓库元数据准备完成前请求建 PR，返回 404，等待就绪后复跑通过。首次 PostgreSQL 夹具角色命名未满足 C03 约定，经正常配置独立角色后通过。
+
+## 运行命令
+
+本地用已锁定 C03/C04 环境 `services/integration/.local/c03-venv/bin/python`；以下 Python 命令统一设置：
+
+```bash
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH=services/integration/c08/tests:services/integration/c08:services/integration/c04:services/integration/c03:services/integration
+python -m unittest discover -s services/integration/c08/tests -v
+python services/integration/c08/tests/run_c04_composition.py
+python -m unittest discover -s services/integration/c03/tests -v
+python services/integration/c08/verify_component.py --report /tmp/c08-component-2b5dbce.json
+python -m pip install --require-hashes -r services/integration/c08/requirements-check.lock
+python services/integration/c08/check_delivery.py
+```
+
+真实调用使用 Workbench、服务器本次独立 root 导出 `/tmp/luojia-c04-workers-c08-9a48a7f` 和独立 `.venv`，执行前逐次从本地 bundle fast-forward 到被测 SHA；不是在长期平台运行上传代码。固定样例和控制器均来自已入库受审 B05/D04/D05/D08；只创建一次性测试库、账号、OAuth 凭据、作业和状态。用项目 Python 3.12 创建环境，`pip install --require-hashes -r services/integration/c08/requirements-real.lock` 成功；没有安装宿主 Semgrep 或开放任意 workflow。
+
+```bash
+.venv/bin/python services/integration/c08/verify_upstream.py --mode d05 --allow-disposable-write --report /tmp/luojia-c08-d05-r1.json
+.venv/bin/python services/integration/c08/verify_upstream.py --mode b05-d08 --owned-b05-export --allow-disposable-write --report /tmp/luojia-c08-b05-d08-r2.json
+```
+
+B05 第二次调用的 Workbench 流退出 5（connection closed）；服务端固定任务实际完成。随后只读核对无执行进程、成功日志、源树无差异与完整 PASS 报告后导出，没有把传输失败改记为远端调用退出 0。
+
+## 失败、适配与清理
+
+初次 B05/D08 在执行前来源校验失败，实际作业数 0，保留[失败原件](b05-old-deployment-failure.json)与[旧部署摘要](b05-old-source-parity.json)。D04 最新受审导出四个 B05 文件匹配当前源码，但 lifecycle 仍为 B06 合入前版本，见[只读核对](d04-source-parity.json)。本次采用**本任务的当前干净导出**执行所有 B05 代码，固定 Runner 6.0.0 二进制校验 `62ecab223535968ba3fa46cf32f8f50279f0664ba14c6d3848c2f02210f9828e`，工具/源文件/镜像锁照常核验。未替换 `/opt/luojia` 下长期部署文件，也未绕过来源检查。
+
+初次外层采集又遇 Git 路径转义导致 FileNotFoundError，未生成外层汇总；内层失败原件有效。后改用 NUL 文件清单并逐份 checkpoint，后续真实报告保留完整源摘要。D05 使用既有 `/opt/luojia/d05-f4ea092`，D08 使用既有 `/opt/luojia/d08-18051ca`，专用 B04 daemon 只由原控制器对本次作业管理；未恢复/清理外来作业。
+
+原报告确认临时栈/数据库/容器/网络/配置清理与原容器保留；[独立后查](postflight.json)记录本次测试无作业残留和现役平台健康。[清理回执](cleanup.json)确认临时导出/依赖/传输文件已在证据核验与推送后移除，清理前报告字节摘要与入库原件一致；未动长期测试部署和其它成员分支。
+
+## SC-18–27 本轮覆盖
+
+SC-18/19/20 的失败/缺失状态、普通同名状态、旧绑定、伪来源；SC-21 竞态/重放；SC-22 作者/别名自批、关键双角色与陈旧/撤权审批；SC-23 未解决事项继承和角色拒绝；SC-26 覆盖/情报/清理与高危阻断；SC-27 精确有限例外：均有服务内反例，属于合成测试层。SC-21/25 的 ref 锁、old ref/tree/parent/签名另有真实本地 Git 分项。
+
+真实上游验证的是来源/报告/容器/执行/清理以及 C08 不误放行。**SC-18–27 的完整原生最终合并场景均未据此放行**；SC-24 全写者/管理员旁路、SC-25 原生 PR 合并/删除保护等仍 NOT_RUN。不存在通过 UI 置灰、假报告或 permit 白名单完成验收。非作者需要审查具体方案及本任务 SHA，不需重新补交已经存在的 B/D 交接。

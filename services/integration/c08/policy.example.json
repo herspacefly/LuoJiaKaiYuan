@@ -1,0 +1,70 @@
+{
+  "instance_id": "replace-with-reviewed-instance-id",
+  "repositories": {
+    "11": {
+      "owner": "demo-owner",
+      "name": "reviewed-fixed",
+      "target_ref": "refs/heads/main",
+      "reviewers": {
+        "3": {
+          "person": "replace-code-reviewer-person",
+          "roles": [
+            "code"
+          ]
+        },
+        "4": {
+          "person": "replace-security-reviewer-person",
+          "roles": [
+            "security"
+          ]
+        },
+        "5": {
+          "person": "replace-governance-reviewer-person",
+          "roles": [
+            "governance"
+          ]
+        }
+      }
+    }
+  },
+  "profiles": {
+    "secret": {
+      "producer": "replace-reviewed-secret-producer",
+      "config_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "tool_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "rules_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "workflow_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "max_age": 86400
+    },
+    "sast": {
+      "producer": "replace-reviewed-sast-producer",
+      "config_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "tool_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "rules_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "workflow_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "max_age": 86400
+    },
+    "sca": {
+      "producer": "replace-reviewed-sca-producer",
+      "config_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "tool_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "rules_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "workflow_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "max_age": 86400
+    },
+    "ci": {
+      "producer": "replace-reviewed-ci-producer",
+      "config_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "tool_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "rules_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "workflow_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "max_age": 86400
+    }
+  },
+  "intelligence": {
+    "vulnerability": "0000000000000000000000000000000000000000000000000000000000000000",
+    "malicious_package": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "report_max_age": 86400,
+  "permit_seconds": 60
+}

@@ -1,0 +1,16 @@
+test_one_use_gate_executes_exact_real_signed_candidate (test_git_component.GateWithRealGitTests.test_one_use_gate_executes_exact_real_signed_candidate) ... ok
+test_changed_base_ref_rejects_without_candidate_write (test_git_component.NativeGitTests.test_changed_base_ref_rejects_without_candidate_write) ... ok
+test_changed_head_ref_rejects_without_target_change (test_git_component.NativeGitTests.test_changed_head_ref_rejects_without_target_change) ... ok
+test_head_and_base_locked_during_final_authorization (test_git_component.NativeGitTests.test_head_and_base_locked_during_final_authorization) ... ok
+test_rejected_final_check_aborts_without_ref_or_lock_residue (test_git_component.NativeGitTests.test_rejected_final_check_aborts_without_ref_or_lock_residue) ... ok
+test_signed_squash_and_head_verify_in_one_transaction (test_git_component.NativeGitTests.test_signed_squash_and_head_verify_in_one_transaction) ... ok
+test_signer_policy_rotation_invalidates_candidate_execution (test_git_component.NativeGitTests.test_signer_policy_rotation_invalidates_candidate_execution) ... ok
+test_symbolic_source_ref_not_accepted (test_git_component.NativeGitTests.test_symbolic_source_ref_not_accepted) ... ok
+test_two_competing_candidates_only_one_updates_old_base (test_git_component.NativeGitTests.test_two_competing_candidates_only_one_updates_old_base) ... ok
+test_unsigned_wrong_tree_and_wrong_parent_denied (test_git_component.NativeGitTests.test_unsigned_wrong_tree_and_wrong_parent_denied) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.008s
+
+OK
+{"platform_atomic_control_verified": false, "result": "PASS", "source_commit": "2b5dbcee147fab555cceb27b0b432f6396154232", "tests_run": 10}
