@@ -1,6 +1,7 @@
 """Run real B05, D08, and D05 on one disposable, signed, fixed Gitea PR."""
 import argparse
 import base64
+from datetime import datetime, timezone
 from importlib.util import module_from_spec, spec_from_file_location
 import json
 import os
@@ -17,6 +18,7 @@ import actions_suite as ci
 from c04.adapters import from_b05, from_d08, native_digest
 from c04.ledger import sha as runtime_sha
 from luojia_scanner.objects import VERSION as D08_VERSION, Budget, plan
+from luojia_scanner.supply.c04 import from_d05
 from luojia_scanner.supply.common import digest, sha
 from luojia_scanner.supply.input import packet
 from verify_native_approval import candidate_ledger
@@ -129,6 +131,26 @@ def write(path, value):
             staged.unlink(missing_ok=True)
 
 
+def load_controller(name, directory):
+    prepare_spec = spec_from_file_location(name + '_prepare', directory / 'prepare.py')
+    prepare = module_from_spec(prepare_spec)
+    prepare_spec.loader.exec_module(prepare)
+    spec = spec_from_file_location(name, directory / 'controller.py')
+    controller = module_from_spec(spec)
+    old_path = sys.path[:]
+    old_prepare = sys.modules.get('prepare')
+    sys.modules['prepare'] = prepare
+    try:
+        spec.loader.exec_module(controller)
+    finally:
+        sys.path[:] = old_path
+        if old_prepare is None:
+            sys.modules.pop('prepare', None)
+        else:
+            sys.modules['prepare'] = old_prepare
+    return controller
+
+
 def prepare_d08(repo, local, candidate, source):
     refs = {'refs/heads/main': candidate['base_sha'], 'refs/heads/pr-success': candidate['head_sha']}
     oids = git(repo, 'rev-list', '--objects', '--no-object-names', *refs.values()).decode().splitlines()
@@ -158,9 +180,7 @@ def prepare_d08(repo, local, candidate, source):
                     'assigned_snapshot=json.loads(Path(sys.argv[2]).read_bytes()), tool=Path(sys.argv[3])); '
                     'demo.prepare_runtime()',
                     source, str(input_path), str(GITLEAKS)], cwd=D08, check=True, timeout=180)
-    spec = spec_from_file_location('c08_native_d08', D08 / 'controller.py')
-    controller = module_from_spec(spec)
-    spec.loader.exec_module(controller)
+    controller = load_controller('c08_native_d08', D08)
     context = folder / 'context'
     activation = folder / 'activation.json'
     kwargs = {'bundle_root': controller.B04_BUNDLE}
@@ -191,7 +211,7 @@ def verify_d08(outcome, scan_plan):
     return outcome
 
 
-def d05_scan(local, assignment, source):
+def prepare_d05(local, assignment, source):
     folder = DEMO / '.local'
     folder.mkdir(mode=0o700)
     write(folder / 'self-review.json', {
@@ -209,9 +229,39 @@ def d05_scan(local, assignment, source):
                    cwd=ROOT, env=env, check=True, timeout=30)
     subprocess.run([py, str(DEMO / 'run.py'), 'prepare', '--report', str(local / 'activation.json')],
                    cwd=ROOT, env=env, check=True, timeout=300)
-    raw = subprocess.check_output([py, str(DEMO / 'controller.py'), 'run', '--case', 'c08-assigned'],
-                                  cwd=ROOT, env=env, timeout=155)
-    return json.loads(raw)
+    controller = load_controller('c08_native_d05', DEMO)
+    activation, context = folder / 'activation.json', folder / 'context'
+    manifest = json.loads((context / 'manifest.json').read_bytes())
+    expectation = manifest['cases']['c08-assigned']['report_expectation']
+    supply_plan = {
+        'config_digest': runtime_sha((context / 'manifest.json').read_bytes()),
+        'tool_digest': runtime_sha((context / 'requirements.lock').read_bytes()),
+        'rules_digest': manifest['profile_digest'],
+        'workflow_digest': runtime_sha((context / 'worker.py').read_bytes()),
+        'input_digest': runtime_sha((context / 'packets/c08-assigned.json').read_bytes()),
+        'full_intelligence_verified': manifest['intelligence_class'] == 'OFFICIAL_EXACT_PROJECTION',
+        'd05_intelligence_pins': assignment['pins'],
+        'd05_binding_digest': expectation['binding_digest'], 'd05_report_expectation': expectation,
+    }
+    intelligence = {}
+    for kind, snapshot in expectation['snapshots'].items():
+        updated = int(datetime.fromisoformat(snapshot['source_checked_at']).timestamp())
+        expires = min(int(datetime.fromisoformat(snapshot['expires_at']).timestamp()), updated + 86400)
+        if snapshot['digest'] != assignment['pins'][kind] or snapshot['status'] != 'fresh':
+            raise ValueError('D05 intelligence is stale or differs from the official projection')
+        intelligence[kind] = {'digest': snapshot['digest'], 'updated': updated, 'expires': expires}
+    return supply_plan, intelligence, manifest['profile_approved'], controller.Controller, (activation, context), {
+        'bundle_root': controller.B04_BUNDLE,
+    }
+
+
+def verify_d05(outcome, value):
+    native = (outcome.get('report') or {}).get('report', {})
+    if (outcome['execution']['status'] != 'succeeded' or outcome['cleanup']['status'] != 'clean'
+            or native.get('input_digest') != digest(value)
+            or native.get('binding_digest') != digest(value['binding'])
+            or native.get('d05_coverage') != 'complete'):
+        raise ValueError('Native D05 and cleanup did not verify on the signed candidate')
 
 
 def protect_target(fixture, base):
@@ -294,9 +344,14 @@ def verify(snapshots_dir, report):
             value['binding']['policy_digest'] = digest(lock)
             packet(value)
             scan_plan, scan_controller, scan_args, scan_options = prepare_d08(repo, local, result['candidate'], source)
-            plans = {'ci': ci_plan(fixture, candidate, config, lock), 'secret': scan_plan}
+            assignment = {'value': value, 'snapshots': snapshots,
+                          'pins': {key: digest(item) for key, item in snapshots.items()}}
+            supply_plan, intelligence, approved, supply_controller, supply_args, supply_options = prepare_d05(
+                local, assignment, source)
+            plans = {'ci': ci_plan(fixture, candidate, config, lock), 'secret': scan_plan,
+                     'sast': supply_plan, 'sca': supply_plan}
             setup = reviewer_setup(fixture, result['candidate'], pr['user']['id'])
-            with candidate_ledger(local, setup, plans) as ledger:
+            with candidate_ledger(local, setup, plans, intelligence) as ledger:
                 result['admitted_reports'] = {}
                 proof = ledger.claim('ci')
                 ci_result = ci.run_candidate(fixture, candidate, 'pull_request', config, lock, local, RUNNER,
@@ -316,16 +371,20 @@ def verify(snapshots_dir, report):
                 result['admitted_reports']['secret'] = ledger.collect(
                     proof, lambda task, receipt: from_d08(task, receipt, outcome, proof, ledger.ledger.clock()))
                 write(report, result)
-                assignment = {'value': value, 'snapshots': snapshots,
-                              'pins': {key: digest(item) for key, item in snapshots.items()}}
-                d05 = d05_scan(local, assignment, source)
-                result['d05'] = d05
-                native = (d05.get('report') or {}).get('report', {})
-                if (d05['execution']['status'] != 'succeeded' or d05['cleanup']['status'] != 'clean'
-                        or native.get('input_digest') != digest(value)
-                        or native.get('binding_digest') != digest(value['binding'])
-                        or native.get('d05_coverage') != 'complete'):
-                    raise ValueError('Native D05 and cleanup did not verify on the signed candidate')
+                result['d05_jobs'], result['non_gating_reports'] = {}, {}
+                for kind in ('sast', 'sca'):
+                    proof = ledger.claim(kind)
+                    scanner = ledger.controller(supply_controller, proof, supply=True)(*supply_args, **supply_options)
+                    outcome = scanner.scan_case('c08-assigned')
+                    verify_d05(outcome, value)
+                    result['d05_jobs'][kind] = outcome
+                    stored = ledger.collect(
+                        proof, lambda task, receipt: from_d05(
+                            task, receipt, outcome, proof, value=value, pins=assignment['pins'],
+                            stamp=datetime.now(timezone.utc)), expect_gating=approved is True)
+                    group = 'admitted_reports' if approved is True else 'non_gating_reports'
+                    result[group][kind] = stored
+                    write(report, result)
                 result['approval'] = ledger.approval_and_refusal()
         except BaseException:
             result['result'] = 'FAIL'

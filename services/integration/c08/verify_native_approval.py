@@ -14,14 +14,14 @@ from cryptography.fernet import Fernet
 from c03.app import BoundaryError, Grant, PREFIX, db, digest
 from c04.controller import RuntimeProof
 from c04.ledger import Revision, Task, Worker, sha
-from c08 import native
+from c08 import c04_observer, native
 from c08.app import create_app
 from c08.gitea_observer import verify_open
 from c08.models import Permit
 
 
 @contextmanager
-def candidate_ledger(local, setup, plans):
+def candidate_ledger(local, setup, plans, intelligence):
     candidate = setup['candidate']
     repo, reviewer = candidate['repository_id'], setup['reviewer']
     public = 'https://c08-fixture.invalid'
@@ -31,6 +31,7 @@ def candidate_ledger(local, setup, plans):
         'owner': setup['owner'], 'name': setup['name'], 'target_ref': 'refs/heads/main',
         'reviewers': {str(reviewer): {'person': 'disposable-reviewer', 'roles': ['code']}},
     }})
+    policy['intelligence'] = {key: value['digest'] for key, value in intelligence.items()}
     for kind, plan in plans.items():
         profile = policy['profiles'][kind]
         profile.update({field: plan[field] for field in native.PROFILE_FIELDS}, max_age=1800)
@@ -59,10 +60,11 @@ def candidate_ledger(local, setup, plans):
             fingerprint = secrets.token_hex(32)
             for kind, plan in plans.items():
                 registry['profiles'][kind] = {
-                    **plan, 'kind': kind, 'full_intelligence_verified': False,
+                    **plan, 'kind': kind,
                     'c08_assignment': {'version': 'c08-c04-v1', 'candidate': row.id,
                                        'producer': policy['profiles'][kind]['producer'],
-                                       'worker_fingerprint': fingerprint, 'intelligence': {}},
+                                       'worker_fingerprint': fingerprint,
+                                       'intelligence': intelligence if kind == 'sca' else {}},
                 }
             stamp, grant, csrf = int(time.time()), secrets.token_hex(32), secrets.token_hex(32)
             db.session.add_all([
@@ -107,7 +109,7 @@ class CandidateLedger:
                 raise ValueError('Did not claim the exact assigned task')
             return RuntimeProof(self.ledger, task_id, self.ledger.lease(claimed))
 
-    def controller(self, parent, proof):
+    def controller(self, parent, proof, *, supply=False):
         app = self.app
 
         class Observed(parent):
@@ -127,6 +129,12 @@ class CandidateLedger:
                 with app.app_context():
                     return proof.bind(self, record, actual)
 
+            def _validate_envelope(self, raw, case):
+                envelope = super()._validate_envelope(raw, case)
+                if supply:
+                    proof.d05_result_digest = envelope['report']['result_digest']
+                return envelope
+
             def _destroy(self, record):
                 try:
                     outcome = super()._destroy(record)
@@ -137,16 +145,26 @@ class CandidateLedger:
 
         return Observed
 
-    def collect(self, proof, convert):
+    def collect(self, proof, convert, *, expect_gating=True):
         with self.app.app_context():
             task = db.session.get(Task, proof.task_id)
             body = convert(task, proof.receipt)
             stored, duplicate = self.ledger.result(self.fingerprint, task.id, proof.lease, body)
             if duplicate:
                 raise ValueError('Unexpected repeated fixture report')
-            evidence = native.collect_assigned(self.service, self.candidate_id, stored.id, proof)
+            try:
+                evidence = native.collect_assigned(self.service, self.candidate_id, stored.id, proof)
+            except BoundaryError as exc:
+                if expect_gating or exc.code not in ('CHECK_INCOMPLETE', 'NATIVE_REPORT_NOT_CLEAN'):
+                    raise
+                observation = c04_observer.collect(self.service, self.candidate_id, stored.id, proof)
+                disposition = {'observation_id': observation.id, 'gate_rejection': exc.code}
+            else:
+                if not expect_gating:
+                    raise ValueError('A non-gating report was unexpectedly admitted')
+                disposition = {'evidence_digest': evidence.digest}
             return {'candidate_digest': self.candidate_id, 'task_id': task.id, 'report_id': stored.id,
-                    'report_digest': stored.digest, 'evidence_digest': evidence.digest, 'verdict': body['verdict'],
+                    'report_digest': stored.digest, 'verdict': body['verdict'], **disposition,
                     'container_id': proof.receipt['container_id'], 'cleanup': body['cleanup']}
 
     def approval_and_refusal(self):
