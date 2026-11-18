@@ -21,11 +21,12 @@ DEMO = ROOT / 'services/scanner/demo'
 REF = re.compile(r'[0-9a-f]{40}')
 
 
-def git(repo, *args):
-    return subprocess.check_output([
+def git(repo, *args, input_bytes=None):
+    return subprocess.run([
         '/usr/bin/git', '-c', 'safe.directory=' + str(repo),
         '-c', 'core.hooksPath=/dev/null', '-C', str(repo), *args,
-    ], stdin=subprocess.DEVNULL, timeout=15)
+    ], input=input_bytes, stdin=subprocess.DEVNULL if input_bytes is None else None,
+        stdout=subprocess.PIPE, check=True, timeout=15).stdout
 
 
 def oid(repo, ref):
@@ -33,6 +34,14 @@ def oid(repo, ref):
     if not REF.fullmatch(value):
         raise ValueError('Invalid fixed fixture object identifier')
     return value
+
+
+def copy_objects(source, destination, revision_set):
+    pack = git(source, 'pack-objects', '--stdout', '--revs',
+               input_bytes=('\n'.join(revision_set) + '\n').encode('ascii'))
+    if len(pack) > 1024 * 1024:
+        raise ValueError('Fixed fixture pack exceeds the copy budget')
+    git(destination, 'unpack-objects', '-q', input_bytes=pack)
 
 
 def tree(repo, commit):
@@ -63,8 +72,8 @@ def signed_head(fixture, repo, local, base):
     checkout = local / 'fixed-candidate'
     checkout.mkdir()
     git(checkout, 'init', '-q')
-    git(checkout, 'fetch', '--no-tags', str(repo), base)
-    git(checkout, 'checkout', '--detach', '--quiet', 'FETCH_HEAD')
+    copy_objects(repo, checkout, [base])
+    git(checkout, 'checkout', '--detach', '--quiet', base)
     (checkout / 'requirements.txt').write_bytes(b'packaging==25.0\n')
     (checkout / 'pr-data.txt').write_bytes(b'C08 reviewed harmless candidate\n')
     git(checkout, 'add', '--', 'requirements.txt', 'pr-data.txt')
@@ -79,7 +88,7 @@ def signed_head(fixture, repo, local, base):
         'verify-commit', head)
     # Transfer only the immutable objects. Let Gitea create the branch and PR
     # normally so that the native Actions event comes from the platform.
-    git(repo, 'fetch', '--no-tags', '--no-write-fetch-head', str(checkout), head)
+    copy_objects(checkout, repo, [head, '^' + base])
     for folder in (repo / 'objects').iterdir():
         if folder.is_dir() and re.fullmatch('[a-f0-9]{2}', folder.name):
             os.chown(folder, 1000, 1000)
