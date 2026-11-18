@@ -1,0 +1,214 @@
+[
+  {
+    "task_id": "T-A05",
+    "used_for": [
+      "develop"
+    ],
+    "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+    "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+    "satisfied": true,
+    "record_sha256": "c96c79466673588318da86a393568cef6d01ae57974f9364c0c639b5238a9520",
+    "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/11",
+    "record_status": "done",
+    "readiness": {
+      "implementation_ready": true,
+      "integration_ready": false,
+      "acceptance_ready": true
+    },
+    "interface_versions": [
+      "a05-doc-review.1"
+    ],
+    "record_integrated_at_baseline": "ab653cb1619571dc6cfa1deea31dedcda10e838a",
+    "note": "Task-scoped delivery; neither original source SHA ancestry nor full C08 gate capability is inferred from Done."
+  },
+  {
+    "task_id": "T-C01",
+    "used_for": [
+      "develop"
+    ],
+    "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+    "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+    "satisfied": true,
+    "record_sha256": "ead8ef9e8e1ce030a5eaf87ac9d6d1b4c251ffadd43e12e661255788dd5f25b6",
+    "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/6",
+    "record_status": "done",
+    "readiness": {
+      "implementation_ready": true,
+      "integration_ready": false,
+      "acceptance_ready": true
+    },
+    "interface_versions": [
+      "c01-contract-v1-draft.1",
+      "2026-11-07"
+    ],
+    "record_integrated_at_baseline": "ab653cb1619571dc6cfa1deea31dedcda10e838a",
+    "note": "Task-scoped delivery; neither original source SHA ancestry nor full C08 gate capability is inferred from Done."
+  },
+  {
+    "task_id": "T-C07",
+    "used_for": [
+      "develop"
+    ],
+    "source_commit": "a72990945b9311238037a76e199edf5561ff6b7a",
+    "record_path": "docs/planning/ai-handoffs/T-C07/handoff.json",
+    "satisfied": true,
+    "record_sha256": "a4fac7cadababdfebdbdb4de2e56203c3e3bd6d183a9c0cb17109e407b18b87e",
+    "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/14",
+    "record_status": "done",
+    "readiness": {
+      "implementation_ready": true,
+      "integration_ready": true,
+      "acceptance_ready": true
+    },
+    "interface_versions": [
+      "c07-single-server-capability.1",
+      "c07-single-server-closeout.1"
+    ],
+    "record_integrated_at_baseline": "ab653cb1619571dc6cfa1deea31dedcda10e838a",
+    "note": "Task-scoped delivery; neither original source SHA ancestry nor full C08 gate capability is inferred from Done."
+  },
+  {
+    "task_id": "T-C04",
+    "used_for": [
+      "integrate",
+      "accept"
+    ],
+    "source_commit": "a5eeb51aab93a76afb83024c03fc7d646f4ee542",
+    "record_path": "docs/planning/ai-handoffs/T-C04/handoff.json",
+    "satisfied": true,
+    "record_sha256": "e6151c1ab19f321d1515683eb7f2d5fe2849d59c25da457770f6d8c38554740b",
+    "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/25",
+    "record_status": "done",
+    "readiness": {
+      "implementation_ready": true,
+      "integration_ready": true,
+      "acceptance_ready": true
+    },
+    "interface_versions": [
+      "c04-ledger-v1"
+    ],
+    "record_integrated_at_baseline": "ab653cb1619571dc6cfa1deea31dedcda10e838a",
+    "note": "Task-scoped delivery; neither original source SHA ancestry nor full C08 gate capability is inferred from Done."
+  },
+  {
+    "task_id": "T-B08",
+    "used_for": [
+      "integrate",
+      "accept"
+    ],
+    "source_commit": "2cda69817766854bab9f104ab03b074feaebe8ce",
+    "record_path": "docs/planning/ai-handoffs/T-B08/handoff.json",
+    "satisfied": true,
+    "record_sha256": "3a9a1db89295b96cf1999e4b9485554aa4412d897fd0bfe2aa5b6b39eb081277",
+    "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/28",
+    "record_status": "done",
+    "readiness": {
+      "implementation_ready": true,
+      "integration_ready": true,
+      "acceptance_ready": true
+    },
+    "interface_versions": [
+      "tb08-receive-policy-v1",
+      "tb08-hook-request-v1",
+      "tb08-hook-inventory-v1",
+      "tb08-real-receive-v1"
+    ],
+    "record_integrated_at_baseline": "ab653cb1619571dc6cfa1deea31dedcda10e838a",
+    "note": "Task-scoped delivery; neither original source SHA ancestry nor full C08 gate capability is inferred from Done."
+  },
+  {
+    "task_id": "T-D05",
+    "used_for": [
+      "integrate",
+      "accept"
+    ],
+    "source_commit": "f4ea0921a3b23bee82ef4378e9dff4ea37e2bc4d",
+    "record_path": "docs/planning/ai-handoffs/T-D05/handoff.json",
+    "satisfied": true,
+    "record_sha256": "fba1536fc62a8df4c80461aef16657416db2d7cf59a61a80f06c72ef7a0dbde8",
+    "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/30",
+    "record_status": "done",
+    "readiness": {
+      "implementation_ready": true,
+      "integration_ready": true,
+      "acceptance_ready": true
+    },
+    "interface_versions": [
+      "d05-supply-v1",
+      "2026-11-17"
+    ],
+    "record_integrated_at_baseline": "ab653cb1619571dc6cfa1deea31dedcda10e838a",
+    "note": "Task-scoped delivery; neither original source SHA ancestry nor full C08 gate capability is inferred from Done."
+  },
+  {
+    "task_id": "T-D08",
+    "used_for": [
+      "integrate",
+      "accept"
+    ],
+    "source_commit": "31d691fcd2a1ab291eca2358128ad89be015a7a0",
+    "record_path": "docs/planning/ai-handoffs/T-D08/handoff.json",
+    "satisfied": true,
+    "record_sha256": "b819ffa601151a35916ace20c2f50d4704cad671f9a6fdb7dc61fbd410010ae9",
+    "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/21",
+    "record_status": "done",
+    "readiness": {
+      "implementation_ready": true,
+      "integration_ready": true,
+      "acceptance_ready": true
+    },
+    "interface_versions": [
+      "d08-secret-v1",
+      "d08-fixed-secret-v1"
+    ],
+    "record_integrated_at_baseline": "ab653cb1619571dc6cfa1deea31dedcda10e838a",
+    "note": "Task-scoped delivery; neither original source SHA ancestry nor full C08 gate capability is inferred from Done."
+  },
+  {
+    "task_id": "T-B05",
+    "used_for": [
+      "integrate",
+      "accept"
+    ],
+    "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+    "record_path": "docs/planning/ai-handoffs/T-B05/handoff.json",
+    "satisfied": true,
+    "record_sha256": "21a7ff877164405e21d7ed7580bdb634582965782758a56062260d94e4fa46b0",
+    "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/22",
+    "record_status": "done",
+    "readiness": {
+      "implementation_ready": true,
+      "integration_ready": true,
+      "acceptance_ready": true
+    },
+    "interface_versions": [
+      "tb05-fixed-actions-v1",
+      "tb05-closeout-v1"
+    ],
+    "record_integrated_at_baseline": "ab653cb1619571dc6cfa1deea31dedcda10e838a",
+    "note": "Task-scoped delivery; neither original source SHA ancestry nor full C08 gate capability is inferred from Done."
+  },
+  {
+    "task_id": "T-D04",
+    "used_for": [
+      "integrate",
+      "accept"
+    ],
+    "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+    "record_path": "docs/planning/ai-handoffs/T-D04/handoff.json",
+    "satisfied": true,
+    "record_sha256": "f57db94cb6559d5d42d3d0088720fc13ad4a8e4f37d1644cd0e6f4d8a10b02db",
+    "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/29",
+    "record_status": "done",
+    "readiness": {
+      "implementation_ready": true,
+      "integration_ready": true,
+      "acceptance_ready": true
+    },
+    "interface_versions": [
+      "d04-isolation-v2"
+    ],
+    "record_integrated_at_baseline": "ab653cb1619571dc6cfa1deea31dedcda10e838a",
+    "note": "Task-scoped delivery; neither original source SHA ancestry nor full C08 gate capability is inferred from Done."
+  }
+]

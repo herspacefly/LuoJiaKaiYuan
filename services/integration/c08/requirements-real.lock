@@ -1,0 +1,6 @@
+# Native fixture control plane only; not application/job dependencies.
+-r requirements.lock
+-r ../../../infra/runner/requirements-actions.lock
+cvss==3.6 --hash=sha256:e342c6ad9c7eb69d2aebbbc2768a03cabd57eb947c806e145de5b936219833ea
+packaging==25.0 --hash=sha256:29572ef2b1f17581046b3a2227d5c611fb25ec70ca1ba8554b24b0e69331a484
+semantic-version==2.10.0 --hash=sha256:de78a3b8e0feda74cabc54aab2da702113e33ac9d9eb9d2389bcf1f58b7d9177

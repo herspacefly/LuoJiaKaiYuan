@@ -1,0 +1,13 @@
+{
+  "result": "PASS",
+  "source_commit": "d05e333982b0e9263b4ba97f9ee73ab16c5dc8d5",
+  "gitea_image": "docker.gitea.com/gitea:28.3.0-rootless@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+  "gitea_version": "28.3.0",
+  "open_pr_readback": "PASS",
+  "official_metadata_update": "PASS",
+  "merged_commit_and_target_readback": "PASS",
+  "scope": "Gitea API metadata of a fixed signed Git object in a disposable repository",
+  "platform_atomic_control_verified": false,
+  "real_scans_and_ci": "NOT_RUN",
+  "container_removed": true
+}

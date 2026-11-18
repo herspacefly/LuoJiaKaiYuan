@@ -1,0 +1,24 @@
+{
+  "result": "PASS",
+  "own_checkout_removed": "/tmp/luojia-c04-workers-c08-9a48a7f",
+  "own_files_removed": [
+    "/tmp/luojia-c08-source.bundle",
+    "/tmp/luojia-c08-source-r2.bundle",
+    "/tmp/luojia-c08-source-r3.bundle",
+    "/tmp/luojia-c08-install.log",
+    "/tmp/luojia-c08-b05-d08-r1.log",
+    "/tmp/luojia-c08-b05-d08-r1.upstream.json",
+    "/tmp/luojia-c08-b05-d08-r2.json",
+    "/tmp/luojia-c08-b05-d08-r2.log",
+    "/tmp/luojia-c08-b05-d08-r2.observations.json",
+    "/tmp/luojia-c08-b05-d08-r2.upstream.json",
+    "/tmp/luojia-c08-d05-r1.json",
+    "/tmp/luojia-c08-d05-r1.log",
+    "/tmp/luojia-c08-d05-r1.observations.json"
+  ],
+  "retained_report_sha256": {
+    "luojia-c08-b05-d08-r2.json": "133ea4aff0c434753812d6aee9df86f74907671d461220cfae9ed63f722262b9",
+    "luojia-c08-d05-r1.json": "2baeb9d3f7ada8256efdf902dc6f5b85f23a12d06a5161b0a24dab09aef993cc"
+  },
+  "long_term_deployments_modified": false
+}
