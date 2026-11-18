@@ -38,7 +38,7 @@
     }
   ],
   "cleanup": {
-    "project": "luojia-b02-46ba2c15",
+    "project": "luojia-b02-2d1fcdf6",
     "remaining_containers": 0,
     "remaining_networks": 0,
     "removed_volumes": 5,
@@ -76,21 +76,26 @@
     "source_preflight": {
       "artifact_count": 20,
       "dependency_checks": 5,
-      "result": "PASS"
+      "result": "PASS",
+      "source_sha256": {
+        "infra/platform/b07-operations.json": "f2df24706ac10ea702f73ef3d5032c89e8477f128e259ea8b64b96ec930a9901",
+        "scripts/tb07_preflight.py": "9d380b612e9d5b198f14eafae21ffac0ddf4c1cf7ec0b2d231728083b6ec1ec5",
+        "scripts/tb07_server_rehearsal.py": "6424f6cb3c2b29f0c9d570e329f183bf8f1b7c4ca49cb4ab3cc32613a3f62d47"
+      }
     },
     "version": "tb07-server-inspection-v1"
   },
   "logs": {
-    "bytes": 8326,
+    "bytes": 8250,
     "lines": 96,
-    "project": "luojia-b02-46ba2c15",
+    "project": "luojia-b02-2d1fcdf6",
     "result": "PASS",
     "secret_values_found": 0,
-    "sha256": "b4108c36f07600e1b04b896d9f8f516dcffa3ac84132ff7e62f9786c4c800c18",
+    "sha256": "af8e6e8fae0cc6d0b4847d678f31a30e83d182046fb469f80d89c4ae0fad8ae9",
     "tail": 100
   },
   "result": "PASS_RESTRICTED_REHEARSAL",
   "scope": "single-server-reviewed-fixed-harmless-demo",
-  "temporary_project": "luojia-b02-46ba2c15",
+  "temporary_project": "luojia-b02-2d1fcdf6",
   "version": "tb07-server-rehearsal-v1"
 }

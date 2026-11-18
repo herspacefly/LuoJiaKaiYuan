@@ -4,6 +4,7 @@
   "environment": {
     "scope": "local source and dependency-contract inspection",
     "base_commit": "ab653cb1619571dc6cfa1deea31dedcda10e838a",
+    "source_commit": "4dfec16d92d1bc297d760279d60a2f9163325dea",
     "branch": "codex/T-B07-qwqwq397-reproducible-operations",
     "server_contacted": true,
     "docker_contacted_by_local_checks": false
