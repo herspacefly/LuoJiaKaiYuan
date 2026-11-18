@@ -1,5 +1,7 @@
 # 文档索引
 
+PR35/PR37 合入后的最新清理状态见[最终清理记录](governance/audits/2026-11-18-final-cleanup.md)。
+
 阅读顺序：[项目入口](../README.md) → [项目规则](../AGENTS.md) → [开发指南](onboarding/development.md) → [分工](governance/team.md) → [任务](planning/backlog.md) → [验收](acceptance/criteria.md)。当前完成范围、任务数量和运行入口统一见[项目当前事实](../README.md#范围与当前事实)及各任务交接，避免在索引复制易过期的统计。
 
 2026-11-18 的远端 PR/分支、现役服务器、已结项任务遗留问题和清理清单及执行回执见[仓库审计](governance/audits/2026-11-18-repository-cleanup.md)。
