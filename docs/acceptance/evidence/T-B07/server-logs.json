@@ -1,0 +1,14 @@
+{
+  "logs": {
+    "bytes": 27165,
+    "lines": 214,
+    "project": "luojia-b02-28e4378a",
+    "result": "PASS",
+    "secret_values_found": 0,
+    "sha256": "3d2a4c243ff12d151fece1336b9d460b538e153850a49f8b3ff831e6b36cc7b0",
+    "tail": 100
+  },
+  "result": "PASS",
+  "scope": "single-server-reviewed-fixed-harmless-demo",
+  "version": "tb07-scoped-log-report-v1"
+}
