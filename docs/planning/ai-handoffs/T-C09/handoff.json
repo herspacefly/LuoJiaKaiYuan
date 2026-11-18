@@ -42,6 +42,11 @@
       "path": "docs/governance/audits/2026-11-18-handoff-before-normalization.json",
       "purpose": "Exact pre-normalization metadata: counts, source bindings, Workbench wrapper exit 130 with unknown test exit code, owner-authorized merge, acceptance scope, delivery and independent-human NOT_RUN",
       "version": "handoff-normalization-originals-v1"
+    },
+    {
+      "path": "docs/governance/audits/2026-11-18-pr37-closeout.json",
+      "purpose": "PR37 R2 changed three B08 source bindings after the historical C09 demo; current strict delivery check refuses. Historical source/readiness/checks remain unchanged; no new C09 integration PASS.",
+      "version": "pr37-closeout-v1"
     }
   ],
   "dependencies": [
@@ -166,7 +171,8 @@
     "No remaining C09 implementation/merge/cleanup actions for the user.",
     "Future live activation: A verifies natural-person mapping and sanitized reasons; B verifies actual enabled entries and private controller configuration. Not part of this disposable demo acceptance.",
     "C06/D09 consume the C09 contract; recheck their C08 and other prerequisites before starting.",
-    "Exact reviewed source is retained in source-history.bundle.base64; delivery checker uses a temporary bare repository after squash cleanup."
+    "Exact reviewed source is retained in source-history.bundle.base64; delivery checker uses a temporary bare repository after squash cleanup.",
+    "Historical C09 Done and readiness bind source d128e70d48e31f7ffa0a7b9c6e255f97e841c147. PR37 R2 changes three B08 report-bound files: current delivery correspondence is REFUSED, not PASS. See closeout artifact; no old report hashes or checker requirements were changed."
   ],
   "integration_evidence": "docs/acceptance/evidence/T-C09/review-real-integration.json"
 }
