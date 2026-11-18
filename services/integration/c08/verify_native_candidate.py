@@ -17,6 +17,8 @@ sys.path[:0] = [str(ROOT / path) for path in ('infra/runner', 'services/scanner'
 import actions_suite as ci
 from c04.adapters import from_b05, from_d08, native_digest
 from c04.ledger import sha as runtime_sha
+from c08.git_component import GitComponentAdapter
+from c08.gitea_observer import GiteaMergeComponent
 from luojia_scanner.objects import VERSION as D08_VERSION, Budget, plan
 from luojia_scanner.supply.c04 import from_d05
 from luojia_scanner.supply.common import digest, sha
@@ -278,6 +280,53 @@ def protect_target(fixture, base):
     return {**rule, 'target_sha': base}
 
 
+class FixtureWriter(GitComponentAdapter):
+    def __init__(self, fixture, repository, local):
+        self.image = fixture.image
+        self.checkout = local / 'fixed-candidate'
+        hooks = local / 'empty-hooks'
+        hooks.mkdir(mode=0o700)
+        super().__init__(repository, local / 'signing/allowed', hooks, repository_owner=1000)
+
+    def verify_signature(self, candidate_oid, raw):
+        # The host cannot verify Git SSH signatures. Use the locked OpenSSH
+        # runtime on identical commit bytes with no writable repository mount.
+        if git(self.checkout, 'cat-file', 'commit', candidate_oid) != raw.encode():
+            raise ValueError('Sealed repository and verification checkout have different commit bytes')
+        ci.demo.command(ci.DOCKER + [
+            'run', '--rm', '--pull=never', '--network=none', '--user=0:0', '--read-only',
+            '--cap-drop=ALL', '--security-opt=no-new-privileges:true', '--memory=128m',
+            '--pids-limit=32', '--tmpfs', '/tmp:rw,nosuid,nodev,size=16m', '--env', 'TMPDIR=/tmp',
+            '-v', str(self.checkout) + ':/candidate:ro', '-v', str(self.signers) + ':/signers:ro',
+            '--entrypoint', 'git', self.image, '-C', '/candidate', '-c', 'core.hooksPath=/dev/null',
+            '-c', 'gpg.format=ssh', '-c', 'gpg.ssh.allowedSignersFile=/signers', 'verify-commit', candidate_oid,
+        ], timeout=15)
+
+
+def merge_adapter(fixture, repository, local, ledger, pr_number):
+    token = fixture.cli(['admin', 'user', 'generate-access-token', '--username', fixture.actor['login'],
+                         '--token-name', 'c08-metadata-fixture', '--scopes', 'write:repository', '--raw']).strip()
+    if not re.fullmatch(r'[A-Za-z0-9_-]{20,128}', token):
+        raise ValueError('Invalid disposable metadata credential')
+    marker = ci.API(fixture.url, token)
+
+    def storage():
+        containers = fixture.containers()
+        if not fixture.repository_read_only or len(containers) != 1:
+            raise ValueError('Gitea storage has not been sealed')
+        fixture.checked_container(containers[0])
+
+    def record(binding):
+        fixture.api.call('PATCH', fixture.base, {'allow_manual_merge': True, 'autodetect_manual_merge': False})
+        marker.call('POST', fixture.base + '/pulls/' + str(pr_number) + '/merge',
+                    {'do': 'manually-merged', 'merge_commit_id': binding['candidate_oid']}, expected=(200,))
+
+    writer = FixtureWriter(fixture, repository, local)
+    with ledger.app.app_context():
+        reader = ledger.ledger.actor_client(None, fixture.repo['id'])
+    return GiteaMergeComponent(writer, reader, ledger.service.policy, record, storage)
+
+
 def reviewer_setup(fixture, candidate, author):
     name = 'c08-fixture-reviewer'
     fixture.cli(['admin', 'user', 'create', '--username', name, '--email', name + '@example.invalid',
@@ -403,7 +452,9 @@ def verify(snapshots_dir, trust_record, report):
                     raise ValueError('Same PR did not survive sealing of repository storage')
                 result['sealed_storage'] = {'repository_read_only': True, 'writable_instance_removed': True,
                                             'head_sha': head, 'target_sha': base}
-                result['approval'] = ledger.approval_and_refusal()
+                adapter = merge_adapter(fixture, repo, local, ledger, pr['number'])
+                result['approval'] = ledger.finalize(adapter, expect_merge=approved is True)
+                result['final_merge'] = result['approval'].get('merge', 'NOT_RUN')
         except BaseException:
             result['result'] = 'FAIL'
             raise

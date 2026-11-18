@@ -167,7 +167,8 @@ class CandidateLedger:
                     'report_digest': stored.digest, 'verdict': body['verdict'], **disposition,
                     'container_id': proof.receipt['container_id'], 'cleanup': body['cleanup']}
 
-    def approval_and_refusal(self):
+    def finalize(self, adapter, *, expect_merge):
+        self.app.config['C08_ATOMIC_ADAPTER'] = adapter
         response = self.browser.get(self.path, base_url=self.public)
         if response.status_code != 200:
             raise ValueError('Could not read approval back from C08')
@@ -175,25 +176,45 @@ class CandidateLedger:
         reviewer = self.setup['reviewer']
         if (state['candidate'] != self.candidate_id
                 or [item['actor'] for item in state['approvals'] if item['active']] != [reviewer]
-                or 'APPROVAL_REQUIRED' in state['reasons'] or state['merge_ready']):
+                or 'APPROVAL_REQUIRED' in state['reasons'] or state['merge_ready'] is not expect_merge):
             raise ValueError('Unexpected approval binding or gate state')
+        if not expect_merge and state['reasons'] != ['sast:MISSING', 'sca:MISSING']:
+            raise ValueError('The same-candidate gate did not stop at the unapproved D05 reports')
         candidate = self.setup['candidate']
+        result = {'status': 'PASS', 'candidate_digest': self.candidate_id, 'reviewer_id': reviewer,
+                  'reauthorized_on_read': True, 'approval_mode': 'automated_disposable_account',
+                  'login_mode': 'fixture_seeded_grant_with_real_read_credential',
+                  'independent_human_review': 'NOT_RUN', 'gate_reasons': state['reasons'],
+                  'sealed_writer_verified': True}
         with self.app.app_context():
+            row = self.service.lock(self.candidate_id)
+            adapter.verify_storage()
+            adapter.writer.inspect(row.binding)
             request = self.service.request_merge(
                 self.setup['author'], self.candidate_id, 'c08-fixture-request-' + secrets.token_hex(16),
                 candidate['head_sha'], candidate['base_sha'],
             )
             try:
-                self.service.issue(request.id)
+                nonce = self.service.issue(request.id)
             except BoundaryError as exc:
-                if exc.code != 'GATE_CLOSED':
+                if expect_merge or exc.code != 'GATE_CLOSED':
+                    raise
+                if db.session.query(Permit).count() or request.state != 'queued':
+                    raise ValueError('Closed gate changed the authorization state')
+                return {**result, 'issue_result': 'GATE_CLOSED', 'permits_issued': 0}
+            if not expect_merge:
+                raise ValueError('Incomplete evidence unexpectedly issued a permit')
+            proof = self.service.execute(nonce)
+            readback = proof['gitea_readback']
+            if (readback['target_sha'] != candidate['candidate_oid'] or request.state != 'merged'
+                    or db.session.get(Permit, sha(nonce)).state != 'consumed'):
+                raise ValueError('The exact candidate was not confirmed as merged')
+            try:
+                self.service.execute(nonce)
+            except BoundaryError as exc:
+                if exc.code != 'PERMIT_REPLAY':
                     raise
             else:
-                raise ValueError('Incomplete evidence unexpectedly issued a permit')
-            if db.session.query(Permit).count() or request.state != 'queued':
-                raise ValueError('Closed gate changed the authorization state')
-        return {'status': 'PASS', 'candidate_digest': self.candidate_id, 'reviewer_id': reviewer,
-                'reauthorized_on_read': True, 'approval_mode': 'automated_disposable_account',
-                'login_mode': 'fixture_seeded_grant_with_real_read_credential',
-                'independent_human_review': 'NOT_RUN', 'issue_result': 'GATE_CLOSED', 'permits_issued': 0,
-                'gate_reasons': state['reasons']}
+                raise ValueError('Consumed permit was accepted again')
+            return {**result, 'issue_result': 'PASS', 'permits_issued': 1,
+                    'merge': {**readback, 'permit_replay_refused': True}}
