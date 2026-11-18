@@ -1,6 +1,7 @@
 """Run real B05, D08, and D05 on one disposable, signed, fixed Gitea PR."""
 import argparse
 import base64
+from importlib.util import module_from_spec, spec_from_file_location
 import json
 import os
 from pathlib import Path
@@ -10,17 +11,21 @@ import sys
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path[:0] = [str(ROOT / 'infra/runner'), str(ROOT / 'services/scanner')]
+sys.path[:0] = [str(ROOT / path) for path in ('infra/runner', 'services/scanner', 'services/integration',
+                                               'services/integration/c03', 'services/integration/c04')]
 import actions_suite as ci
+from c04.adapters import from_b05, from_d08, native_digest
+from c04.ledger import sha as runtime_sha
 from luojia_scanner.objects import VERSION as D08_VERSION, Budget, plan
 from luojia_scanner.supply.common import digest, sha
 from luojia_scanner.supply.input import packet
+from verify_native_approval import candidate_ledger
 
 D05 = Path('/opt/luojia/d05-f4ea092/services/scanner/demo/.local')
-C04_PYTHON = D05 / 'c04-venv/bin/python'
 D08 = ROOT / 'infra/scanner'
 GITLEAKS = Path('/opt/luojia/d08-18051ca/infra/scanner/.local/context/tool/gitleaks')
 RUNNER = Path('/opt/luojia/b05-demo/.local/gitea-runner-6.0.0')
+B05_PYTHON = RUNNER.parent / 'venv/bin/python'
 DEMO = ROOT / 'services/scanner/demo'
 REF = re.compile(r'[0-9a-f]{40}')
 
@@ -124,7 +129,7 @@ def write(path, value):
             staged.unlink(missing_ok=True)
 
 
-def d08_scan(repo, local, candidate, source):
+def prepare_d08(repo, local, candidate, source):
     refs = {'refs/heads/main': candidate['base_sha'], 'refs/heads/pr-success': candidate['head_sha']}
     oids = git(repo, 'rev-list', '--objects', '--no-object-names', *refs.values()).decode().splitlines()
     budget = Budget()
@@ -153,13 +158,34 @@ def d08_scan(repo, local, candidate, source):
                     'assigned_snapshot=json.loads(Path(sys.argv[2]).read_bytes()), tool=Path(sys.argv[3])); '
                     'demo.prepare_runtime()',
                     source, str(input_path), str(GITLEAKS)], cwd=D08, check=True, timeout=180)
-    raw = subprocess.check_output([sys.executable, str(D08 / 'controller.py'), 'run', '--case', 'c08-assigned'],
-                                  cwd=D08, timeout=145)
-    outcome = json.loads(raw)
+    spec = spec_from_file_location('c08_native_d08', D08 / 'controller.py')
+    controller = module_from_spec(spec)
+    spec.loader.exec_module(controller)
+    context = folder / 'context'
+    activation = folder / 'activation.json'
+    kwargs = {'bundle_root': controller.B04_BUNDLE}
+    probe = controller.Controller(activation, context, **kwargs)
+    probe._admit_scan('c08-assigned')
+    scan_plan = {
+        'config_digest': runtime_sha(probe.config_bytes),
+        'tool_digest': runtime_sha((context / 'tool/gitleaks').read_bytes()),
+        'rules_digest': runtime_sha((ROOT / 'services/scanner/luojia_scanner/profiles/secret-v1.toml').read_bytes()),
+        'workflow_digest': runtime_sha((D08 / 'worker.py').read_bytes()),
+        'input_digest': runtime_sha((context / 'packets/c08-assigned.json').read_bytes()),
+        'd08_profile_digest': controller.profile().digest,
+        'd08_binding_digest': scope.binding_digest, 'd08_snapshot_digest': scope.snapshot_digest,
+        'd08_updates_digest': scope.updates_digest, 'd08_roots': list(scope.roots),
+        'd08_covered_objects': list(scope.covered_objects),
+    }
+    return scan_plan, controller.Controller, (activation, context), kwargs
+
+
+def verify_d08(outcome, scan_plan):
     native = (outcome.get('report') or {}).get('report', {})
     if (outcome['execution']['status'] != 'succeeded' or outcome['cleanup']['status'] != 'clean'
-            or native.get('binding_digest') != scope.binding_digest
-            or native.get('roots') != list(scope.roots) or native.get('covered_objects') != list(scope.covered_objects)
+            or native.get('binding_digest') != scan_plan['d08_binding_digest']
+            or native.get('roots') != scan_plan['d08_roots']
+            or native.get('covered_objects') != scan_plan['d08_covered_objects']
             or native.get('verdict') != 'pass'):
         raise ValueError('Native D08 did not verify the complete signed candidate history')
     return outcome
@@ -202,7 +228,7 @@ def protect_target(fixture, base):
     return {**rule, 'target_sha': base}
 
 
-def verify_approval(fixture, local, candidate, author):
+def reviewer_setup(fixture, candidate, author):
     name = 'c08-fixture-reviewer'
     fixture.cli(['admin', 'user', 'create', '--username', name, '--email', name + '@example.invalid',
                  '--random-password', '--must-change-password=false'])
@@ -214,15 +240,22 @@ def verify_approval(fixture, local, candidate, author):
     reviewer = ci.API(fixture.url, token).call('GET', '/user')['id']
     if type(reviewer) is not int or reviewer == author:
         raise ValueError('Disposable reviewer identity must differ from the candidate author')
-    setup = {'origin': fixture.url, 'owner': fixture.actor['login'], 'name': fixture.repo['name'],
-             'token': token, 'reviewer': reviewer, 'author': author, 'candidate': candidate}
-    env = {**os.environ, 'PYTHONDONTWRITEBYTECODE': '1',
-           'PYTHONPATH': os.pathsep.join(str(ROOT / path) for path in
-                                        ('services/integration', 'services/integration/c03',
-                                         'services/integration/c04', 'services/integration/c08'))}
-    raw = subprocess.check_output([str(C04_PYTHON), str(Path(__file__).with_name('verify_native_approval.py')), str(local)],
-                                  input=json.dumps(setup).encode(), env=env, timeout=60)
-    return json.loads(raw)
+    return {'origin': fixture.url, 'owner': fixture.actor['login'], 'name': fixture.repo['name'],
+            'token': token, 'reviewer': reviewer, 'author': author, 'candidate': candidate}
+
+
+def ci_plan(fixture, candidate, config, lock):
+    policy = ci.candidate_policy(fixture, candidate, 'pull_request', lock)
+    repo = policy['repository']
+    fixed = policy['candidates'][0]
+    context = {field: value for field, value in fixed.items() if field != 'workflow_sha256'}
+    context.update({field: repo[field] for field in ('instance_url', 'owner', 'name', 'full_name')},
+                   repository_id=repo['id'], fork=False)
+    binding = ci.actions_policy.admit(context, candidate['workflow'], policy)
+    return {'config_digest': policy['lock_sha256'], 'tool_digest': runtime_sha(RUNNER.read_bytes()),
+            'rules_digest': runtime_sha((ROOT / 'infra/runner/isolation-policy.json').read_bytes()),
+            'workflow_digest': fixed['workflow_sha256'], 'input_digest': config['probe_sha256'],
+            'b05_binding_digest': native_digest(binding)}
 
 
 def verify(snapshots_dir, report):
@@ -230,7 +263,7 @@ def verify(snapshots_dir, report):
     if not REF.fullmatch(source) or git(ROOT, 'status', '--porcelain'):
         raise ValueError('Clean committed fixture source required')
     ci.DEPLOY = ci.demo.DEPLOY = ROOT
-    ci.demo.PYTHON = sys.executable
+    ci.demo.PYTHON = str(B05_PYTHON)
     snapshots = {key: json.loads((snapshots_dir / (key + '.json')).read_bytes())
                  for key in ('vulnerability', 'malicious_package')}
     result = {'source_commit': source, 'result': 'RUNNING', 'd08': 'NOT_RUN', 'final_merge': 'NOT_RUN'}
@@ -253,8 +286,6 @@ def verify(snapshots_dir, report):
                 'head_sha': head, 'base_sha': base, 'candidate_oid': head, 'candidate_tree_oid': oid(repo, head + '^{tree}'),
             }
             result['target_protection'] = protect_target(fixture, base)
-            result['approval'] = verify_approval(fixture, local, result['candidate'], pr['user']['id'])
-            write(report, result)
             value = {'version': 'd05-input-v1', 'reason': 'pull_request',
                      'binding': {key: item for key, item in result['candidate'].items() if key != 'candidate_oid'},
                      'base': tree(repo, base), 'head': tree(repo, head), 'candidate': tree(repo, head)}
@@ -262,26 +293,40 @@ def verify(snapshots_dir, report):
             lock = ci.tool_lock(config, RUNNER)
             value['binding']['policy_digest'] = digest(lock)
             packet(value)
-            ci_result = ci.run_candidate(fixture, candidate, 'pull_request', config, lock, local, RUNNER)
-            result['ci'] = ci_result
-            if (ci_result['binding']['head_sha'] != head or ci_result['workflow_commit'] != head
-                    or ci_result['binding']['repository']['id'] != fixture.repo['id']
-                    or ci_result['policy_status'] != 'pass'
-                    or ci_result['cleanup']['status'] != 'clean'):
-                raise ValueError('Native CI and cleanup did not verify on the signed candidate')
-            write(report, result)
-            result['d08'] = d08_scan(repo, local, result['candidate'], source)
-            write(report, result)
-            assignment = {'value': value, 'snapshots': snapshots,
-                          'pins': {key: digest(item) for key, item in snapshots.items()}}
-            d05 = d05_scan(local, assignment, source)
-            result['d05'] = d05
-            native = d05.get('report', {}).get('report', {})
-            if (d05['execution']['status'] != 'succeeded' or d05['cleanup']['status'] != 'clean'
-                    or native.get('input_digest') != digest(value)
-                    or native.get('binding_digest') != digest(value['binding'])
-                    or native.get('d05_coverage') != 'complete'):
-                raise ValueError('Native D05 and cleanup did not verify on the signed candidate')
+            scan_plan, scan_controller, scan_args, scan_options = prepare_d08(repo, local, result['candidate'], source)
+            plans = {'ci': ci_plan(fixture, candidate, config, lock), 'secret': scan_plan}
+            setup = reviewer_setup(fixture, result['candidate'], pr['user']['id'])
+            with candidate_ledger(local, setup, plans) as ledger:
+                result['admitted_reports'] = {}
+                proof = ledger.claim('ci')
+                ci_result = ci.run_candidate(fixture, candidate, 'pull_request', config, lock, local, RUNNER,
+                                             controller_class=ledger.controller(ci.ActionsSampleController, proof))
+                result['ci'] = ci_result
+                if (ci_result['binding']['head_sha'] != head or ci_result['workflow_commit'] != head
+                        or ci_result['binding']['repository']['id'] != fixture.repo['id']
+                        or ci_result['policy_status'] != 'pass' or ci_result['cleanup']['status'] != 'clean'):
+                    raise ValueError('Native CI and cleanup did not verify on the signed candidate')
+                result['admitted_reports']['ci'] = ledger.collect(
+                    proof, lambda task, receipt: from_b05(task, receipt, ci_result, proof))
+                write(report, result)
+                proof = ledger.claim('secret')
+                scanner = ledger.controller(scan_controller, proof)(*scan_args, **scan_options)
+                outcome = verify_d08(scanner.scan_case('c08-assigned'), scan_plan)
+                result['d08'] = outcome
+                result['admitted_reports']['secret'] = ledger.collect(
+                    proof, lambda task, receipt: from_d08(task, receipt, outcome, proof, ledger.ledger.clock()))
+                write(report, result)
+                assignment = {'value': value, 'snapshots': snapshots,
+                              'pins': {key: digest(item) for key, item in snapshots.items()}}
+                d05 = d05_scan(local, assignment, source)
+                result['d05'] = d05
+                native = (d05.get('report') or {}).get('report', {})
+                if (d05['execution']['status'] != 'succeeded' or d05['cleanup']['status'] != 'clean'
+                        or native.get('input_digest') != digest(value)
+                        or native.get('binding_digest') != digest(value['binding'])
+                        or native.get('d05_coverage') != 'complete'):
+                    raise ValueError('Native D05 and cleanup did not verify on the signed candidate')
+                result['approval'] = ledger.approval_and_refusal()
         except BaseException:
             result['result'] = 'FAIL'
             raise

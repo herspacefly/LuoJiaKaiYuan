@@ -1,47 +1,53 @@
-"""Exercise C08's approval endpoint using a real disposable Gitea reviewer ACL.
+"""Disposable C08 ledger for the native candidate verifier.
 
-The fixture seeds the login grant from a temporary repository-read credential.
-The resulting approval is a functional test, not an independent human review.
+The fixture supplies a temporary live Gitea read credential, SQLite and an
+in-process worker identity. No independent human review or mTLS is simulated.
 """
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import secrets
-import sys
 import time
 
 from cryptography.fernet import Fernet
 
 from c03.app import BoundaryError, Grant, PREFIX, db, digest
-from c04.ledger import sha
+from c04.controller import RuntimeProof
+from c04.ledger import Revision, Task, Worker, sha
+from c08 import native
 from c08.app import create_app
 from c08.gitea_observer import verify_open
 from c08.models import Permit
 
 
-def verify(local, setup):
-    origin = setup['origin']
+@contextmanager
+def candidate_ledger(local, setup, plans):
+    candidate = setup['candidate']
+    repo, reviewer = candidate['repository_id'], setup['reviewer']
     public = 'https://c08-fixture.invalid'
     client_id = 'disposable-c08-review-experiment'
-    repo, reviewer = setup['candidate']['repository_id'], setup['reviewer']
     policy = json.loads(Path(__file__).with_name('policy.example.json').read_bytes())
-    policy.update(instance_id=setup['candidate']['instance_id'], repositories={str(repo): {
+    policy.update(instance_id=candidate['instance_id'], repositories={str(repo): {
         'owner': setup['owner'], 'name': setup['name'], 'target_ref': 'refs/heads/main',
         'reviewers': {str(reviewer): {'person': 'disposable-reviewer', 'roles': ['code']}},
     }})
+    for kind, plan in plans.items():
+        profile = policy['profiles'][kind]
+        profile.update({field: plan[field] for field in native.PROFILE_FIELDS}, max_age=1800)
+
+    registry = {'instance_id': policy['instance_id'], 'repositories': {}, 'profiles': {}}
     app = create_app(dict(
         TESTING=True, SECRET_KEY=secrets.token_hex(32), C03_TOKEN_KEY=Fernet.generate_key(),
         SQLALCHEMY_DATABASE_URI='sqlite:///' + str(local / 'approval.sqlite'),
         C03_SESSION_DIR=str(local / 'approval-sessions'), C03_PUBLIC_ORIGIN=public,
-        C03_GITEA_ORIGIN=origin, C03_ALLOW_HTTP_LOOPBACK=True,
+        C03_GITEA_ORIGIN=setup['origin'], C03_ALLOW_HTTP_LOOPBACK=True,
         C03_CLIENT_ID=client_id, C03_CLIENT_SECRET=secrets.token_urlsafe(32),
-        C04_REGISTRY={'instance_id': policy['instance_id'], 'repositories': {}, 'profiles': {}},
-        C04_HOOK_KEYS=[], C04_EVENT_TOKEN=setup['token'], C08_POLICY=policy,
+        C04_REGISTRY=registry, C04_HOOK_KEYS=[], C04_EVENT_TOKEN=setup['token'], C08_POLICY=policy,
     ))
-    with app.app_context():
-        db.create_all()
-        try:
-            service = app.extensions['c08']
-            candidate = setup['candidate']
+    service, ledger = app.extensions['c08'], app.extensions['c04']
+    try:
+        with app.app_context():
+            db.create_all()
             binding = {
                 **candidate, 'author_id': setup['author'], 'author_person': 'disposable-author',
                 'head_ref': 'refs/heads/pr-success', 'target_ref': 'refs/heads/main',
@@ -49,54 +55,127 @@ def verify(local, setup):
                 'artifact_digest': sha(candidate), 'critical': False,
             }
             row = service.register(binding)
-            ledger = app.extensions['c04']
             verify_open(ledger.actor_client(None, repo), row.binding, policy)
+            fingerprint = secrets.token_hex(32)
+            for kind, plan in plans.items():
+                registry['profiles'][kind] = {
+                    **plan, 'kind': kind, 'full_intelligence_verified': False,
+                    'c08_assignment': {'version': 'c08-c04-v1', 'candidate': row.id,
+                                       'producer': policy['profiles'][kind]['producer'],
+                                       'worker_fingerprint': fingerprint, 'intelligence': {}},
+                }
             stamp, grant, csrf = int(time.time()), secrets.token_hex(32), secrets.token_hex(32)
-            db.session.add(Grant(
-                id=grant, user_id=reviewer, instance_digest=digest(origin + '|' + client_id),
-                token=app.extensions['c03_cipher'].encrypt(setup['token'].encode()), expires=stamp + 600,
-            ))
+            db.session.add_all([
+                Revision(id=1), Worker(id='native-fixture-worker', fingerprint=fingerprint, profiles=list(plans)),
+                Grant(id=grant, user_id=reviewer, instance_digest=digest(setup['origin'] + '|' + client_id),
+                      token=app.extensions['c03_cipher'].encrypt(setup['token'].encode()), expires=stamp + 600),
+            ])
             db.session.commit()
-            browser = app.test_client()
-            with browser.session_transaction(base_url=public) as session:
-                session.update(grant_id=grant, csrf=csrf)
-            path = f'{PREFIX}/repositories/{repo}/pulls/{candidate["pr_number"]}/gate'
-            response = browser.post(path + '/approvals', base_url=public,
-                                    headers={'Origin': public, 'X-CSRF-Token': csrf}, json={
-                                        'expected_candidate': row.id, 'version': row.version,
-                                        'reason': 'Authorization path exercise for the fixed demo candidate',
-                                        'expires': stamp + 300,
-                                    })
-            if response.status_code != 202:
-                error = (response.get_json(silent=True) or {}).get('error', {}).get('code')
-                raise ValueError(f'Live fixture approval refused ({response.status_code}, {error})')
-            response = browser.get(path, base_url=public)
-            if response.status_code != 200:
-                raise ValueError('Could not read approval back from C08')
-            state = response.get_json()
-            if (state['candidate'] != row.id or [item['actor'] for item in state['approvals'] if item['active']] != [reviewer]
-                    or 'APPROVAL_REQUIRED' in state['reasons'] or state['merge_ready']
-                    or db.session.query(Permit).count()):
-                raise ValueError('Unexpected approval binding or permit state')
-            request = service.request_merge(setup['author'], row.id, 'c08-fixture-request-' + secrets.token_hex(16),
-                                            candidate['head_sha'], candidate['base_sha'])
-            try:
-                service.issue(request.id)
-            except BoundaryError as exc:
-                if exc.code != 'GATE_CLOSED':
-                    raise
-            else:
-                raise ValueError('Approval alone unexpectedly issued a permit')
-            if db.session.query(Permit).count() or request.state != 'queued':
-                raise ValueError('Closed gate changed the authorization state')
-            return {'status': 'PASS', 'candidate_digest': row.id, 'reviewer_id': reviewer,
-                    'reauthorized_on_read': True, 'approval_mode': 'automated_disposable_account',
-                    'login_mode': 'fixture_seeded_grant_with_real_read_credential',
-                    'independent_human_review': 'NOT_RUN', 'issue_result': 'GATE_CLOSED', 'permits_issued': 0}
-        finally:
+            candidate_id, version = row.id, row.version
+        browser = app.test_client()
+        with browser.session_transaction(base_url=public) as session:
+            session.update(grant_id=grant, csrf=csrf)
+        path = f'{PREFIX}/repositories/{repo}/pulls/{candidate["pr_number"]}/gate'
+        response = browser.post(path + '/approvals', base_url=public,
+                                headers={'Origin': public, 'X-CSRF-Token': csrf}, json={
+                                    'expected_candidate': candidate_id, 'version': version,
+                                    'reason': 'Approval path exercise for the fixed demo candidate',
+                                    'expires': stamp + 300,
+                                })
+        if response.status_code != 202:
+            error = (response.get_json(silent=True) or {}).get('error', {}).get('code')
+            raise ValueError(f'Live fixture approval refused ({response.status_code}, {error})')
+        yield CandidateLedger(app, browser, path, public, candidate_id, setup, fingerprint)
+    finally:
+        with app.app_context():
             db.session.remove()
             db.engine.dispose()
 
 
-if __name__ == '__main__':
-    print(json.dumps(verify(Path(sys.argv[1]), json.load(sys.stdin))))
+class CandidateLedger:
+    def __init__(self, app, browser, path, public, candidate_id, setup, fingerprint):
+        self.app, self.browser, self.path, self.public = app, browser, path, public
+        self.candidate_id, self.setup, self.fingerprint = candidate_id, setup, fingerprint
+        self.service, self.ledger = app.extensions['c08'], app.extensions['c04']
+
+    def claim(self, kind):
+        with self.app.app_context():
+            task = native.dispatch(self.service, self.candidate_id, kind, kind)
+            task_id = task.id
+            claimed = self.ledger.claim(self.fingerprint)
+            if claimed is None or claimed.id != task_id:
+                raise ValueError('Did not claim the exact assigned task')
+            return RuntimeProof(self.ledger, task_id, self.ledger.lease(claimed))
+
+    def controller(self, parent, proof):
+        app = self.app
+
+        class Observed(parent):
+            def _recover_locked(self):
+                for item in self._inventory():
+                    if proof.observed is None or self._owned(self._inspect(item)) != proof.observed:
+                        raise RuntimeError('Fixture cannot recover a foreign job')
+                return super()._recover_locked()
+
+            def _ready(self, record, profile):
+                actual = super()._ready(record, profile)
+                with app.app_context():
+                    return proof.bind(self, record, actual)
+
+            def _ready_scan(self, record, case):
+                actual = super()._ready_scan(record, case)
+                with app.app_context():
+                    return proof.bind(self, record, actual)
+
+            def _destroy(self, record):
+                try:
+                    outcome = super()._destroy(record)
+                    return proof.destroyed(self, record, outcome)
+                except BaseException:
+                    proof.failed_cleanup()
+                    raise
+
+        return Observed
+
+    def collect(self, proof, convert):
+        with self.app.app_context():
+            task = db.session.get(Task, proof.task_id)
+            body = convert(task, proof.receipt)
+            stored, duplicate = self.ledger.result(self.fingerprint, task.id, proof.lease, body)
+            if duplicate:
+                raise ValueError('Unexpected repeated fixture report')
+            evidence = native.collect_assigned(self.service, self.candidate_id, stored.id, proof)
+            return {'candidate_digest': self.candidate_id, 'task_id': task.id, 'report_id': stored.id,
+                    'report_digest': stored.digest, 'evidence_digest': evidence.digest, 'verdict': body['verdict'],
+                    'container_id': proof.receipt['container_id'], 'cleanup': body['cleanup']}
+
+    def approval_and_refusal(self):
+        response = self.browser.get(self.path, base_url=self.public)
+        if response.status_code != 200:
+            raise ValueError('Could not read approval back from C08')
+        state = response.get_json()
+        reviewer = self.setup['reviewer']
+        if (state['candidate'] != self.candidate_id
+                or [item['actor'] for item in state['approvals'] if item['active']] != [reviewer]
+                or 'APPROVAL_REQUIRED' in state['reasons'] or state['merge_ready']):
+            raise ValueError('Unexpected approval binding or gate state')
+        candidate = self.setup['candidate']
+        with self.app.app_context():
+            request = self.service.request_merge(
+                self.setup['author'], self.candidate_id, 'c08-fixture-request-' + secrets.token_hex(16),
+                candidate['head_sha'], candidate['base_sha'],
+            )
+            try:
+                self.service.issue(request.id)
+            except BoundaryError as exc:
+                if exc.code != 'GATE_CLOSED':
+                    raise
+            else:
+                raise ValueError('Incomplete evidence unexpectedly issued a permit')
+            if db.session.query(Permit).count() or request.state != 'queued':
+                raise ValueError('Closed gate changed the authorization state')
+        return {'status': 'PASS', 'candidate_digest': self.candidate_id, 'reviewer_id': reviewer,
+                'reauthorized_on_read': True, 'approval_mode': 'automated_disposable_account',
+                'login_mode': 'fixture_seeded_grant_with_real_read_credential',
+                'independent_human_review': 'NOT_RUN', 'issue_result': 'GATE_CLOSED', 'permits_issued': 0,
+                'gate_reasons': state['reasons']}

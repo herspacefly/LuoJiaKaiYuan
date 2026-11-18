@@ -536,19 +536,23 @@ def terminate_runner(process):
             process.wait(timeout=5)
 
 
+def candidate_policy(fixture, candidate, event, lock, *, unknown_sha=False):
+    repo = {'instance_url': fixture.url, 'id': fixture.repo['id'], 'owner': 'b05-owner',
+            'name': 'reviewed-fixed', 'full_name': 'b05-owner/reviewed-fixed'}
+    return {'version': actions_policy.VERSION, 'repository': repo,
+            'lock_sha256': actions_policy.lock_sha256(lock), 'candidates': [{
+                'head_sha': '0' * 40 if unknown_sha else candidate['head'], 'event': event,
+                'fixture_mode': candidate['mode'], 'workflow_sha256': demo.sha(candidate['workflow']),
+                'runs_on': [demo.LABEL], 'command': demo.bridge_command(candidate['mode'])}]}
+
+
 def run_candidate(fixture, candidate, event, config, lock, local, runner, *, cancel=False, cleanup_fault=False,
-                  expect_refusal=False, unknown_sha=False):
+                  expect_refusal=False, unknown_sha=False, controller_class=None):
     mode = candidate['mode']
     stored_source = fixture.api.call('GET', fixture.base + '/contents/sample.py?ref=' + candidate['head'])
     demo.require(demo.sha(base64.b64decode(stored_source['content'])) == config['probe_sha256'],
                  'candidate source differs from locked sample image')
-    repo = {'instance_url': fixture.url, 'id': fixture.repo['id'], 'owner': 'b05-owner',
-            'name': 'reviewed-fixed', 'full_name': 'b05-owner/reviewed-fixed'}
-    policy = {'version': actions_policy.VERSION, 'repository': repo,
-              'lock_sha256': actions_policy.lock_sha256(lock), 'candidates': [{
-                  'head_sha': '0' * 40 if unknown_sha else candidate['head'], 'event': event, 'fixture_mode': mode,
-                  'workflow_sha256': demo.sha(candidate['workflow']), 'runs_on': [demo.LABEL],
-                  'command': demo.bridge_command(mode)}]}
+    policy = candidate_policy(fixture, candidate, event, lock, unknown_sha=unknown_sha)
     key = candidate['head'], event
     gate = demo.TaskGate(policy, {key: candidate['workflow']}, {key: candidate['workflow_commit']}, lock, fixture.actor['id'])
     def admitted(binding, requested_mode):
@@ -567,8 +571,8 @@ def run_candidate(fixture, candidate, event, config, lock, local, runner, *, can
     registration_data = None
     negative_report = None
     try:
-        controller = ActionsSampleController(local / 'controller.json', state,
-                                              admission_gate=admitted, bundle_root=ROOT)
+        controller = (controller_class or ActionsSampleController)(
+            local / 'controller.json', state, admission_gate=admitted, bundle_root=ROOT)
         controller.startup_recover()
         injected = {'failed': False}
         if cleanup_fault:
