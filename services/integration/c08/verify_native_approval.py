@@ -43,7 +43,7 @@ def candidate_ledger(local, setup, plans, intelligence):
         C03_SESSION_DIR=str(local / 'approval-sessions'), C03_PUBLIC_ORIGIN=public,
         C03_GITEA_ORIGIN=setup['origin'], C03_ALLOW_HTTP_LOOPBACK=True,
         C03_CLIENT_ID=client_id, C03_CLIENT_SECRET=secrets.token_urlsafe(32),
-        C04_REGISTRY=registry, C04_HOOK_KEYS=[], C04_EVENT_TOKEN=setup['token'], C08_POLICY=policy,
+        C04_REGISTRY=registry, C04_HOOK_KEYS=[], C04_EVENT_TOKEN=setup['event_token'], C08_POLICY=policy,
     ))
     service, ledger = app.extensions['c08'], app.extensions['c04']
     try:
@@ -218,3 +218,14 @@ class CandidateLedger:
                 raise ValueError('Consumed permit was accepted again')
             return {**result, 'issue_result': 'PASS', 'permits_issued': 1,
                     'merge': {**readback, 'permit_replay_refused': True}}
+
+    def verify_review_revoked(self):
+        response = self.browser.get(self.path, base_url=self.public)
+        if response.status_code != 404:
+            raise ValueError('The former reviewer can still read the private candidate')
+        with self.app.app_context():
+            state = self.service.evaluate(self.candidate_id)
+            if (state['reasons'] != ['sast:MISSING', 'sca:MISSING', 'APPROVAL_REQUIRED']
+                    or state['merge_ready'] or db.session.query(Permit).count()):
+                raise ValueError('Revoking reviewer access did not invalidate only the approval')
+        return {'repository_read_denied': True, 'approval_invalidated': True, 'gate_reasons': state['reasons']}

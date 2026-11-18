@@ -334,13 +334,16 @@ def reviewer_setup(fixture, candidate, author):
     fixture.api.call('PUT', fixture.base + '/collaborators/' + name, {'permission': 'read'}, expected=(204,))
     token = fixture.cli(['admin', 'user', 'generate-access-token', '--username', name,
                          '--token-name', 'c08-approval-fixture', '--scopes', 'read:user,read:repository', '--raw']).strip()
-    if not re.fullmatch(r'[A-Za-z0-9_-]{20,128}', token):
+    event_token = fixture.cli(['admin', 'user', 'generate-access-token', '--username', fixture.actor['login'],
+                               '--token-name', 'c08-candidate-reader', '--scopes', 'read:repository', '--raw']).strip()
+    if any(not re.fullmatch(r'[A-Za-z0-9_-]{20,128}', item) for item in (token, event_token)) or token == event_token:
         raise ValueError('Invalid disposable review credential')
     reviewer = ci.API(fixture.url, token).call('GET', '/user')['id']
     if type(reviewer) is not int or reviewer == author:
         raise ValueError('Disposable reviewer identity must differ from the candidate author')
     return {'origin': fixture.url, 'owner': fixture.actor['login'], 'name': fixture.repo['name'],
-            'token': token, 'reviewer': reviewer, 'author': author, 'candidate': candidate}
+            'token': token, 'event_token': event_token, 'reviewer': reviewer, 'reviewer_name': name,
+            'author': author, 'candidate': candidate}
 
 
 def ci_plan(fixture, candidate, config, lock):
@@ -455,6 +458,9 @@ def verify(snapshots_dir, trust_record, report):
                 adapter = merge_adapter(fixture, repo, local, ledger, pr['number'])
                 result['approval'] = ledger.finalize(adapter, expect_merge=approved is True)
                 result['final_merge'] = result['approval'].get('merge', 'NOT_RUN')
+                if approved is not True:
+                    fixture.api.call('DELETE', fixture.base + '/collaborators/' + setup['reviewer_name'], expected=(204,))
+                    result['approval_revocation'] = ledger.verify_review_revoked()
         except BaseException:
             result['result'] = 'FAIL'
             raise
