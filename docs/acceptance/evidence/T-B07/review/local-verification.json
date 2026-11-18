@@ -1,0 +1,33 @@
+{
+  "result": "PASS",
+  "source_commit": "6e4399b2b74183b316da6a9b9c9d9b0c4129904d",
+  "source_bindings": 9,
+  "preflight_result": "PASS",
+  "dependency_contracts": 5,
+  "source_artifacts": 23,
+  "handoff_schema": "PASS",
+  "document_check": {
+    "result": "PASS",
+    "tasks": 37,
+    "matrix": 123,
+    "relative_file_links": 1788,
+    "security_mappings": 24,
+    "person_days": {
+      "A": 6.5,
+      "B": 12.5,
+      "C": 14.5,
+      "D": 16.5
+    },
+    "p1_days": {
+      "D": 2.5,
+      "C": 1.0
+    },
+    "negative_cases_rejected": 4,
+    "limitations": "File targets only; anchors/rendering/UI and runtime behavior are not verified."
+  },
+  "secret_material_check": "no credential/private-key patterns in new review evidence",
+  "not_run": [
+    "B05 scenarios not rerun; prior report retained as historical evidence",
+    "human signature and production acceptance"
+  ]
+}

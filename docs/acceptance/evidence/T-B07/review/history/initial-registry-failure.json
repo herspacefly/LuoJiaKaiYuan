@@ -1,0 +1,63 @@
+{
+  "candidate": {
+    "from_version": "28.3.0",
+    "index_digest": "sha256:15ab7fadb44981a2b781f40c712cad07066197f395100ea1c6326e14e5bb073a",
+    "live_platform_change": false,
+    "platform": "linux/amd64",
+    "platform_digest": "sha256:0a28ed70ce0509217a48ce8da8d1ed1c8fcabdb54918b5d55540cfc6352a2d12",
+    "publisher_signature": "NOT_VERIFIED_NO_PRODUCTION_ADOPTION",
+    "release_notes": "https://blog.gitea.com/release-of-28.4.0/",
+    "repository": "docker.gitea.com/gitea",
+    "review": "B07 source review: same 28 series, rootless UID1000, PostgreSQL17 unchanged; verify native hooks, data, ACL, session invalidation and D08 gates on restored clone; rollback uses original complete checkpoint in another blank project",
+    "scope": "disposable-restored-fixed-fixture-only",
+    "tag": "28.4.0-rootless",
+    "to_version": "28.4.0",
+    "upgrade_guide": "https://docs.gitea.com/installation/upgrade-from-gitea/",
+    "version": "tb07-upgrade-lock-v1"
+  },
+  "checks": [],
+  "cleanup": {
+    "errors": [],
+    "preexisting_running_preserved": true,
+    "result": "PASS",
+    "secret_workspace_deleted": true,
+    "task_projects": []
+  },
+  "error": "command failed: docker",
+  "error_locations": [
+    {
+      "file": "tb07_upgrade_rehearsal.py",
+      "line": 141
+    },
+    {
+      "file": "tb07_upgrade_rehearsal.py",
+      "line": 62
+    },
+    {
+      "file": "verify_tb06_recovery.py",
+      "line": 45
+    }
+  ],
+  "production_adoption": false,
+  "result": "FAIL",
+  "rollback": "NOT_RUN",
+  "scope": "single-server-fixed-harmless-demo",
+  "source_files_sha256": {
+    "infra/platform/b06-policy.json": "3c90a67abdbaf4653b5f4940931fa7bd04dc7c65a9aa914471604f122b1bae4d",
+    "infra/platform/b06-restore.override.json": "3f089727530010fad04e6bb90d394e4cc57af7b34ccaeb10232b9d5c3631f760",
+    "infra/platform/b07-upgrade-lock.json": "1f250723bdbc73f84d61ab1095d680668af7ac697c8ef3e7276ae83e2772cb2f",
+    "infra/platform/b08_admission.py": "daad101d65e9ddfce6bd227e0de3f2be51d40149701f8287e8048ad69569d51e",
+    "infra/platform/b08_hooks.py": "70fdce792edfe3a1fdb8b22fbcf3a28d68c399c822c000d897ee9972e0f4efb9",
+    "infra/platform/verify_b08_receive.py": "8608a376419608a1be8a69c3980d10672f3a7401aec1b94a053c5ac11fc8418d",
+    "infra/runner/lifecycle.py": "d2301c5d41c517856e601c972e6ac3bcbaf3a002b8457b9d3c17d8d80c70f8e5",
+    "scripts/tb06_fixture.py": "4b9196cae61837eb49fba6ba20aada16125fc1e7c8c063c36a135414f2a3381a",
+    "scripts/tb06_platform_backup.py": "683f58aaea0a3be94426bcb98c4661f5f8ab0cab3e6581d851a415528432710f",
+    "scripts/tb06_platform_restore.py": "91f1839e33e9e6152998f0e87984107b127a60a6202ea05121ff15e6eda73d6a",
+    "scripts/tb06_recovery.py": "53e4ac6791be950acc06c20cc9e31cb68ebbbbcc99260a479090d9bb9130da91",
+    "scripts/tb07_upgrade_rehearsal.py": "64f703346a9796bb698a90988be146df81789d3bee1e8075b31e114263f97ddb",
+    "scripts/test_tb06_platform.py": "2ff028839f0c55439349550553ec2738e0c5d5046f79474b21912904b0a0b3fd",
+    "scripts/test_tb06_recovery.py": "55e448063b48119f953db756157b9c4d2ed19affd9e82dd3f6872fbfc6fd5b69",
+    "scripts/verify_tb06_recovery.py": "c3e733800ef43bf6a129ffe4bee778be7171fc2ef3a0ce7039613bfb89a4cae5"
+  },
+  "version": "tb07-upgrade-rehearsal-v1"
+}

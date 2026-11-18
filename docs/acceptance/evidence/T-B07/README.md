@@ -1,35 +1,26 @@
 # T-B07 可复现部署与维护证据
 
-日期：2026-11-18（Asia/Shanghai）。范围限定为指定单服务器、当前已审镜像锁和固定无害样例；不扩大为生产、任意上传代码或不同版本升级通过。
+本轮源码 `6e4399b2b74183b316da6a9b9c9d9b0c4129904d`，在指定服务器完成单服务器固定无害样例的复现、维护、隔离升级及回退。结论为 `PASS_RESTRICTED_SINGLE_SERVER`；按负责人本次授权采用 AI 技术审核及合并，不冒签人类验收。
 
-服务器最终复验绑定源码提交 `4dfec16d92d1bc297d760279d60a2f9163325dea`。`server-inspect.json` 与 `server-rehearsal.json` 保存 B07 操作清单、预检器和演练器的 SHA-256，均与该提交逐项一致。
+## 当前结果
 
-## 结论
+| 项目 | 实际结果与证据 |
+| --- | --- |
+| 源码优先审查 | [问题、修复和历史一致性](review.md)；先读代码定位问题，之后回归验证 |
+| B07 检查 | [24 项通过](review/server-b07-tests.txt)，包括部分停机、部分启动、清理失败、报告路径、daemon 定位及升级边界 |
+| B08 配置所有权 | [服务器 root 35 项通过，无跳过](review/server-b08-root-tests.txt)；包含真实 Git CLI、跨 UID/GID 和失败/超时回归 |
+| 首次部署和维护 | [服务器报告](review/server-rehearsal.json)：健康/TLS、启停、日志秘密值检查、真实 DB 行与卷文件经 down/up 保持、五卷清理 |
+| 跨版本与回退 | [19 组检查](review/server-upgrade.json)：28.3.0 备份 → 新副本 28.4.0 → 同一个旧 checkpoint 的另一新副本 28.3.0；每侧实际版本、数据/ACL/登录、旧 Token/Cookie 失效、真实 D08 密钥拒绝、漏装 hook 拒绝、干净提交、重生/重启后门禁均通过 |
+| 原平台保持 | [采集回执](review/server-run.json)：原三个容器 ID、配置/挂载摘要和健康状态前后一致；升级不操作现役数据库或镜像锁 |
+| 源码对应 | [9 个操作/测试/策略文件摘要](review/source-files.json)与本地和 source_commit 字节一致；[验收汇总](acceptance.json) |
+| 镜像来源 | [官方 manifest](review/upgrade-manifest.json)、[传输及导入校验](review/image-transfer.json)；只允许本次受审 rootless 候选，不使用其他镜像站 |
 
-- 本地实现与依赖契约检查通过：16 项单元测试，A05/B02/B05/B06/B08 五份交接就绪，B06 十个验收绑定文件摘要一致。
-- 服务器干净首次安装、镜像拉取、三服务启动、CA/健康/状态、脱敏日志、stop/up 持久性和精确清理通过；临时项目五个卷删除，容器/网络残留为零，现役平台恢复健康。
-- B05 六个固定场景和两个执行前准入反例通过；一次性 Runner 身份均由服务器拒绝再次使用，故意清理失败正确产生 `policy_status=deny`。
-- B06 九组一致备份、空白恢复、数据/登录/clone/ACL、真实 D08、B08/SC-09 和重启持久性通过；最终干净报告的 RPO 6.344 秒、RTO 128.283 秒，秘密工作区和临时项目清理通过。
-- Runner `pause/recover` 返回暂停成功、无残留、恢复列表为空。
+操作真源是 [维护手册](../../../../infra/operations.md)及固定脚本。原生 Actions 绿勾不等于可信合并状态；升级副本的 Actions、完整 C08 及任意上传代码不在本轮升级结论内。回退报告中的 RPO/RTO 只是一次固定数据手动演练，不能当作自动备份 SLA。
 
-技术结论为 `PASS_RESTRICTED_SINGLE_SERVER_CURRENT_IMAGE_LOCK`。不同版本升级没有可用的已审新镜像摘要，保持 `NOT_RUN_NO_REVIEWED_NEW_DIGEST_KEEP_WRITES_CLOSED`；另一成员独立演练和非作者批准也为 `NOT_RUN`。因此本轮可以提交评审，但不能把 `acceptance_ready` 标为 true 或把任务标记 Done。
+## 证据边界
 
-## 报告
+本次 reviewer 与原 B07 实现会话不同，并实际按指南复现；reviewer 同时完成修复，未另找第二个 agent 或人类复审。负责人明确授权本轮 AI 自主审核、合并和精确清理。人类独立演练/签名为 `NOT_RUN`，不伪造为已执行；生产采用、完整发布者签名及全平台验收同样未运行。
 
-- [本地检查](local-checks.json)
-- [服务器只读盘点](server-inspect.json)
-- [精确项目日志摘要](server-logs.json)
-- [干净安装与维护演练](server-rehearsal.json)
-- [B05 固定 Actions 场景脱敏摘要](server-actions.json)
-- [B06 空白恢复与 B08/SC-09](server-recovery-clean.json)
+原 #34 作者在根目录提交的 [本地检查](local-checks.json)、[盘点](server-inspect.json)、[日志](server-logs.json)、[维护](server-rehearsal.json)、[B05](server-actions.json)、[B06](server-recovery-clean.json)保留原源码、时间和结果。本次没有重跑 B05 六场景，不把原报告称作当前新测；B05 代码未修改。原作者报告不能替代本次源码对应和升级回退证据。
 
-原始 B05 报告含运行时私有身份，只保存在服务器 `/opt/luojia/b05-demo/.local/b07-acceptance-20261118/`，未进入仓库。备份秘密包、密钥和临时凭据均未下载或作为附件。
-
-## 失败历史与修复
-
-1. 服务器没有全局 Python 3.12，系统 Python 3.6 又不支持 B02 的 `subprocess.run(text=...)`。最终复用 B05 已审 venv 的底层 UID1000 Python 3.12，不修改私有目录权限。
-2. 初版降权进程继承 `/root` 工作目录，Compose 因无权 `stat .` 拒绝。演练器改为在精确平台目录运行，并增加回归测试。
-3. 首次维护演练所有部署检查通过，但成功清理后 `finally` 二次清理误报卷集合为空。清理改为正常路径要求完整五卷、失败路径允许已清空的幂等状态；第二次演练通过。
-4. macOS tar 带入 AppleDouble 文件，第一次 B06 复验先因受信文件所有者拒绝，后续成功报告又包含多余摘要。服务器任务源码改为 root 所有并删除全部 `._*` 后重新复验；仓库仅保留最终干净报告。
-
-所有失败均保留非零状态，没有放宽阈值、跳过检查或改写为成功。每轮临时对象清理和现役平台保持情况都实际核对。
+当前索引只指向最终正向流程。首次 registry 访问和首次源码所有权拒绝保留在 [history](review/history/initial-registry-failure.json)及[所有权拒绝报告](review/history/initial-source-owner-refusal.json)，均为 FAIL，清理通过；通过修复导入方式和核验原始摘要解决，没有降低 trusted-file 或失败关闭要求。

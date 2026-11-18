@@ -1,0 +1,29 @@
+test_b06_accepted_source_drift_blocks_integration (test_tb07_preflight.Tb07PreflightTests.test_b06_accepted_source_drift_blocks_integration) ... ok
+test_cleanup_failure_retains_recovery_files_and_restores_original (test_tb07_preflight.Tb07PreflightTests.test_cleanup_failure_retains_recovery_files_and_restores_original) ... ok
+test_dependency_contracts_and_b06_source_binding_pass (test_tb07_preflight.Tb07PreflightTests.test_dependency_contracts_and_b06_source_binding_pass) ... ok
+test_docker_commands_ignore_inherited_daemon (test_tb07_preflight.Tb07PreflightTests.test_docker_commands_ignore_inherited_daemon) ... ok
+test_integration_preflight_is_blocked_until_b06_is_in_tree (test_tb07_preflight.Tb07PreflightTests.test_integration_preflight_is_blocked_until_b06_is_in_tree) ... ok
+test_invalid_report_is_rejected_before_stop (test_tb07_preflight.Tb07PreflightTests.test_invalid_report_is_rejected_before_stop) ... ok
+test_json_profile_does_not_embed_secret_values (test_tb07_preflight.Tb07PreflightTests.test_json_profile_does_not_embed_secret_values) ... ok
+test_local_source_preflight_passes_without_b06 (test_tb07_preflight.Tb07PreflightTests.test_local_source_preflight_passes_without_b06) ... ok
+test_partial_install_failure_cleans_recorded_project (test_tb07_preflight.Tb07PreflightTests.test_partial_install_failure_cleans_recorded_project) ... ok
+test_partial_stop_failure_still_starts_original_containers (test_tb07_preflight.Tb07PreflightTests.test_partial_stop_failure_still_starts_original_containers) ... ok
+test_profile_is_valid (test_tb07_preflight.Tb07PreflightTests.test_profile_is_valid) ... ok
+test_profile_rejects_committed_credentials (test_tb07_preflight.Tb07PreflightTests.test_profile_rejects_committed_credentials) ... ok
+test_profile_rejects_destructive_command (test_tb07_preflight.Tb07PreflightTests.test_profile_rejects_destructive_command) ... ok
+test_report_refuses_overwrite (test_tb07_preflight.Tb07PreflightTests.test_report_refuses_overwrite) ... ok
+test_server_cleanup_is_idempotent_only_for_already_empty_project (test_tb07_preflight.Tb07PreflightTests.test_server_cleanup_is_idempotent_only_for_already_empty_project) ... ok
+test_server_compose_records_accept_array_and_ndjson (test_tb07_preflight.Tb07PreflightTests.test_server_compose_records_accept_array_and_ndjson) ... ok
+test_server_env_rejects_unowned_project_identity (test_tb07_preflight.Tb07PreflightTests.test_server_env_rejects_unowned_project_identity) ... ok
+test_server_manage_runs_from_target_platform_directory (test_tb07_preflight.Tb07PreflightTests.test_server_manage_runs_from_target_platform_directory) ... ok
+test_server_operations_are_exact_and_upgrade_is_fail_closed (test_tb07_preflight.Tb07PreflightTests.test_server_operations_are_exact_and_upgrade_is_fail_closed) ... ok
+test_server_report_refuses_overwrite (test_tb07_preflight.Tb07PreflightTests.test_server_report_refuses_overwrite) ... ok
+test_show_operation_never_executes_a_step (test_tb07_preflight.Tb07PreflightTests.test_show_operation_never_executes_a_step) ... ok
+test_source_path_rejects_symlinked_parent (test_tb07_preflight.Tb07PreflightTests.test_source_path_rejects_symlinked_parent) ... ok
+test_foreign_image_or_live_adoption_cannot_be_selected_by_editing_lock (test_tb07_upgrade.UpgradeBoundaryTests.test_foreign_image_or_live_adoption_cannot_be_selected_by_editing_lock) ... ok
+test_only_upgrade_restore_gets_candidate_image (test_tb07_upgrade.UpgradeBoundaryTests.test_only_upgrade_restore_gets_candidate_image) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.194s
+
+OK
