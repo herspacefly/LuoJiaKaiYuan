@@ -60,6 +60,10 @@ C08 派发的 B05 报告须匹配签名候选提交、固定工作流、作业�
 
 本轮 64 项 C08 和 75 项 C04 回归均通过。[C08 日志](writer-c08.txt) · [C04 日志](writer-c04.txt)
 
+## 指定候选的 D05 实际官方情报作业
+
+源码 `9269b831f8f223fa6f01fa916c8798c0682bb117`，真实报告生成于 `2026-11-18T04:16:49.430697+00:00`。使用 Workbench 在独立源码导出下执行 `demo/prepare.py --assignment`、`demo/run.py prepare` 与 `demo/controller.py run --case c08-assigned`。项目服务器专用 B04 运行时使用锁定工具和规则运行 Semgrep 及依赖扫描，候选文件来自本地真实 Git 树。官方 OSV/OpenSSF 的四项预审公开坐标刷新和精确匹配通过，作业输入摘要与两份快照摘要和原报告一致。扫描、清理、SAST/SCA/恶意包覆盖均通过。当前规则锁未经门禁批准，结论为 `unknown`。本例使用本地 Git 候选和夹具 PR 编号，真实 Gitea PR 绑定及全链路合并均为 `NOT_RUN`。[原报告](d05-official-runtime.json) · [校验摘要](d05-official-runtime-index.json)
+
 ## 运行命令
 
 本地用已锁定 C03/C04 环境 `services/integration/.local/c03-venv/bin/python`；以下 Python 命令统一设置：

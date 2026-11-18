@@ -305,6 +305,13 @@
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C08/writer-gitea.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Official projections plus native D05 in B04 on a disposable exact Git tree with fixture PR metadata",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/d05-official-runtime.json"
     }
   ],
   "reviews": [
@@ -319,7 +326,7 @@
   "blockers": [
     {
       "scope": "integrate",
-      "reason": "D05 uses synthetic intelligence and a non-gate profile. Four complete real producer results on the same candidate and all platform writer paths remain unverified.",
+      "reason": "D05 ran with current official snapshots and complete coverage in B04. Its rule profile is still fixed-demo only. Real same-PR CI and all four checks plus protected merge remain unverified.",
       "owner": "T-C08",
       "unblock_action": "Integrate the actual four producer results and verify the protected final write and Gitea readback on the same approved candidate.",
       "independent_work": "Exact-candidate B05 and D08 bridges now accept complete verified results. C08 permit and Git update were exercised against the Gitea repository mounted read-only in a disposable fixture."
