@@ -9,6 +9,7 @@ from sqlalchemy import select,update,func
 from c03.app import db,BoundaryError,Grant,upstream,digest,now
 from c04.ledger import require,sha
 from . import native, protocol as p
+from .gitea_observer import GiteaMergeComponent
 from .models import Slot,Candidate,Evidence,Approval,Item,ExceptionCase,MergeRequest,Permit,Audit
 
 class Service:
@@ -273,9 +274,10 @@ class Service:
                     and proof.get('signature_verified') is True, 'ATOMIC_PROOF_INVALID', 503)
             request = db.session.get(MergeRequest, request_id)
             request.state = 'merged'
-            request.scope = 'local-Git-component-only'
+            gitea_confirmed = isinstance(adapter, GiteaMergeComponent)
+            request.scope = GiteaMergeComponent.scope if gitea_confirmed else 'local-Git-component-only'
             permit.state = 'consumed'
-            self.audit(row, 'controller', 'component-ref-updated', {
+            self.audit(row, 'controller', 'fixture-gitea-merge-confirmed' if gitea_confirmed else 'component-ref-updated', {
                 'request_id': request.id, 'proof_digest': sha(proof),
             })
             db.session.commit()

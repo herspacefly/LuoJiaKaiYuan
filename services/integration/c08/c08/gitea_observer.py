@@ -40,3 +40,31 @@ def verify_merged(client, binding, policy):
     require(pull.get('state') == 'closed' and pull.get('merged') is True
             and pull.get('merge_commit_sha') == binding['candidate_oid']
             and pull['base'].get('sha') == binding['candidate_oid'], 'MERGE_NOT_CONFIRMED', 503)
+    return {'pr_number': pull['number'], 'state': pull['state'], 'merged': pull['merged'],
+            'merge_commit_sha': pull['merge_commit_sha'], 'target_sha': pull['base']['sha']}
+
+
+class GiteaMergeComponent:
+    """Confirm both the Git write and its Gitea record in a disposable fixture."""
+
+    component_fixture = True
+    scope = 'disposable-Gitea-component'
+
+    def __init__(self, writer, reader, policy, record_merge, verify_storage):
+        self.writer = writer
+        self.reader = reader
+        self.policy = policy
+        self.record_merge = record_merge
+        self.verify_storage = verify_storage
+
+    def commit(self, binding, final_check):
+        self.verify_storage()
+        verify_open(self.reader, binding, self.policy)
+        proof = self.writer.commit(binding, final_check)
+        require(proof.get('new_oid') == binding['candidate_oid']
+                and proof.get('old_oid') == binding['base_sha']
+                and proof.get('signature_verified') is True, 'ATOMIC_PROOF_INVALID', 503)
+        self.verify_storage()
+        self.record_merge(binding)
+        readback = verify_merged(self.reader, binding, self.policy)
+        return {**proof, 'scope': self.scope, 'gitea_readback': readback}

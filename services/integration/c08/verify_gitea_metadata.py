@@ -13,8 +13,10 @@ from tempfile import TemporaryDirectory
 
 import requests
 
-from c08.gitea_observer import verify_merged, verify_open
+from c03.app import db
+from c08.gitea_observer import GiteaMergeComponent, verify_open
 from c08.git_component import GitComponentAdapter
+from c08.models import Permit
 from luojia_gitea.client import Client
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -40,7 +42,7 @@ def api(session, origin, method, path, status, **payload):
     return result.json() if result.content else None
 
 
-def verify_dispatch(client, binding, owner, name, writer):
+def verify_dispatch(client, binding, owner, name, writer, *, expect_readback=True):
     """Use real Gitea PR checks with the fixed C04 worker fixture."""
     case = AssignedEvidenceTests()
     case.setUp()
@@ -63,10 +65,22 @@ def verify_dispatch(client, binding, owner, name, writer):
         case.app.config['C08_ATOMIC_ADAPTER'] = writer
         request = case.request()
         nonce = case.svc.issue(request.id)
-        proof = case.svc.execute(nonce)
-        if proof['new_oid'] != binding['candidate_oid'] or request.state != 'merged':
-            raise RuntimeError('C08 did not confirm the signed candidate write')
+        if expect_readback:
+            proof = case.svc.execute(nonce)
+            if (proof['new_oid'] != binding['candidate_oid'] or request.state != 'merged'
+                    or request.scope != GiteaMergeComponent.scope):
+                raise RuntimeError('C08 did not confirm the signed candidate write and Gitea readback')
+            result = proof['gitea_readback']
+        else:
+            case.rejected('MERGE_NOT_CONFIRMED', case.svc.execute, nonce)
+            if request.state != 'unknown' or request.error != 'EXECUTION_UNKNOWN':
+                raise RuntimeError('C08 reported success after missing Gitea readback')
+            result = {'request_state': request.state, 'error': request.error}
+        expected_permit_state = 'consumed' if expect_readback else 'burned'
+        if db.session.get(Permit, sha(nonce)).state != expected_permit_state:
+            raise RuntimeError('Unexpected permit state')
         case.rejected('PERMIT_REPLAY', case.svc.execute, nonce)
+        return {**result, 'permit_state': expected_permit_state, 'permit_replay_refused': True}
     finally:
         case.tearDown()
 
@@ -126,7 +140,7 @@ def wait_ready(session, origin):
             time.sleep(.25)
 
 
-def fixture(stack):
+def fixture(stack, *, expect_readback=True):
     origin = stack.start()
     with requests.Session() as session:
         session.trust_env = False
@@ -142,6 +156,8 @@ def fixture(stack):
             raise RuntimeError('Fixture credential could not be created')
         reader = run('docker', 'exec', container, 'gitea', 'admin', 'user', 'generate-access-token',
                      '--username', owner, '--token-name', 'metadata-reader', '--scopes', 'read:repository', '--raw')
+        marker = run('docker', 'exec', container, 'gitea', 'admin', 'user', 'generate-access-token',
+                     '--username', owner, '--token-name', 'metadata-writer', '--scopes', 'write:repository', '--raw')
         session.headers['Authorization'] = 'token ' + token
         user = api(session, origin, 'GET', '/user', 200)
         repo = api(session, origin, 'POST', '/user/repos', 201, name=name, private=True,
@@ -166,6 +182,8 @@ def fixture(stack):
                 time.sleep(.25)
             api(session, origin, 'PATCH', path, 200, has_pull_requests=True,
                 allow_manual_merge=True, autodetect_manual_merge=False)
+            api(session, origin, 'POST', path + '/branch_protections', 201, rule_name='main',
+                enable_push=False, enable_force_push=False, block_admin_merge_override=True)
             pull = api(session, origin, 'POST', path + '/pulls', 201, base='main', head='feature',
                        title='Fixed harmless metadata fixture')
             binding = {**git.binding(), 'repository_id': repo['id'],
@@ -179,20 +197,34 @@ def fixture(stack):
             stack.verify_read_only_store()
             read_client = Client(origin + '/api/v1', lambda: reader, retries=0, allow_http_loopback=True)
             verify_open(read_client, binding, repo_policy)
+            branch = read_client.get(path + '/branches/main')
+            if branch.get('protected') is not True or branch['commit']['id'] != binding['base_sha']:
+                raise RuntimeError('Expected protected target base was not confirmed')
             writer = GitComponentAdapter(repository, git.signers, git.hooks)
-            verify_dispatch(read_client, binding, owner, name, writer)
-            stack.verify_read_only_store()
             pull_path = path + '/pulls/' + str(pull['number'])
-            api(session, origin, 'POST', pull_path + '/merge', 200,
-                do='manually-merged', merge_commit_id=binding['candidate_oid'])
-            verify_merged(read_client, binding, repo_policy)
+
+            def record_merge(confirmed):
+                if expect_readback:
+                    with requests.Session() as metadata:
+                        metadata.trust_env = False
+                        metadata.headers['Authorization'] = 'token ' + marker
+                        api(metadata, origin, 'POST', pull_path + '/merge', 200, do='manually-merged',
+                            merge_commit_id=confirmed['candidate_oid'])
+
+            adapter = GiteaMergeComponent(writer, read_client, repo_policy, record_merge, stack.verify_read_only_store)
+            outcome = verify_dispatch(read_client, binding, owner, name, adapter, expect_readback=expect_readback)
+            stack.verify_read_only_store()
+            if writer.run('rev-parse', binding['target_ref']).strip() != binding['candidate_oid']:
+                raise RuntimeError('Host target differs from signed candidate')
             return {
                 'result': 'PASS',
                 'source_commit': run('git', 'rev-parse', 'HEAD'),
                 'gitea_image': stack.image, 'gitea_version': version,
-                'open_pr_readback': 'PASS', 'official_metadata_update': 'PASS',
+                'open_pr_readback': 'PASS', 'protected_target': True,
+                'official_metadata_update': 'PASS' if expect_readback else 'WITHHELD_FOR_FIXTURE',
                 'c04_dispatch_with_live_pr_and_fixed_reports': 'PASS',
-                'merged_commit_and_target_readback': 'PASS',
+                'merged_commit_and_target_readback': 'PASS' if expect_readback else 'REFUSED',
+                'transaction': outcome,
                 'readonly_repository_mount': True,
                 'c08_permit_wrote_gitea_repository': True,
                 'permit_replay_refused': True,
@@ -205,14 +237,17 @@ def fixture(stack):
 
 def verify():
     image = json.loads((ROOT / 'infra/platform/images.lock.json').read_text())['images']['gitea']['ref']
-    with TemporaryDirectory(prefix='lj-c08-readonly-') as folder:
-        stack = DisposableGitea(image, Path(folder))
-        try:
-            report = fixture(stack)
-        finally:
-            stack.stop()
-    report['container_removed'] = True
-    return report
+    results = {}
+    for name, expect_readback in [('confirmed', True), ('unconfirmed', False)]:
+        with TemporaryDirectory(prefix='lj-c08-readonly-') as folder:
+            stack = DisposableGitea(image, Path(folder))
+            try:
+                report = fixture(stack, expect_readback=expect_readback)
+            finally:
+                stack.stop()
+        report['container_removed'] = True
+        results[name] = report
+    return results
 
 
 if __name__ == '__main__':
