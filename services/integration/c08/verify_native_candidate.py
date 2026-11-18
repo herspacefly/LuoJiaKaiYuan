@@ -83,6 +83,7 @@ def signed_head(fixture, repo, local, base):
         'run', '--rm', '--pull=never', '--network=none', '--user=0:0', '--read-only',
         '--cap-drop=ALL', '--security-opt=no-new-privileges:true', '--memory=128m',
         '--memory-swap=128m', '--pids-limit=32', '--tmpfs', '/tmp:rw,nosuid,nodev,size=16m',
+        '--env', 'TMPDIR=/tmp',
         '-v', str(checkout) + ':/candidate', '-v', str(signing) + ':/signing', '-w', '/candidate',
         '--entrypoint', '/bin/sh', fixture.image, '-ec', """
 umask 077
