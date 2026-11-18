@@ -2,7 +2,7 @@
   "task_id": "T-C08",
   "source_commit": "2b5dbcee147fab555cceb27b0b432f6396154232",
   "sha256": {
-    "README.md": "f640604388ead410418f113c670b41f71ebe673b8f0b2928a088d372312f50af",
+    "README.md": "4145b8426688116e6b9df810a4072401ccb81e45908908ac981179030d6e0bba",
     "author-review.md": "f22d4e878207e8cfedfa37cfb940d67cd3330cb8e4a6d733a69b50f2b8c46406",
     "b05-d08-native.json": "133ea4aff0c434753812d6aee9df86f74907671d461220cfae9ed63f722262b9",
     "b05-old-deployment-failure.json": "03faef679ce4ec07e54c187b68fc3878bf4c8b4f16139eb7179ab92e669ba6e9",
@@ -32,6 +32,7 @@
     "writer-gitea.json": "d9992da2edd90c8e4c40a0130e2b5d8a856698ccaac267bea8be8ad8b7bb0443",
     "d05-official-runtime.json": "1d7b1f4d55d0bc46367230746ba415e266fa54c4f4ba5144d32f6cda31588ac7",
     "d05-official-runtime-index.json": "311ad0e27631ce56ee0eb673cf8fb51442412e68e9710666627248a391d4b935",
-    "native-same-pr-ci-scanners.json": "cd65ce80287c65bad37fa84feaa100d974a181e3eeb219000ad014fbc06a3e68"
+    "native-same-pr-ci-scanners.json": "cd65ce80287c65bad37fa84feaa100d974a181e3eeb219000ad014fbc06a3e68",
+    "native-protected-pr.json": "f0ae7dbb9f9242b20588fa4adfdaf9d90d9b475f08f64048303ca5c0219f586b"
   }
 }

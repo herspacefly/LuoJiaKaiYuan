@@ -68,6 +68,10 @@ C08 派发的 B05 报告须匹配签名候选提交、固定工作流、作业�
 
 源码 `c015e05ab36f60f93378bb4ed7cabf259b4fb18d`。使用 Workbench 在项目服务器的独立临时源码副本运行 `verify_native_candidate.py`。Gitea 实际创建 PR #1，原生 Actions 事件启动官方 Runner，执行的提交与 D08 和 D05 读取的签名候选相同。CI 判定 `pass`。D08 使用锁定的 Gitleaks 8.30.1 扫描源端和目标端的完整可达历史，判定 `pass`。D05 使用实际 OSV/OpenSSF 快照，SAST、漏洞和恶意包扫描覆盖均为 `complete`。现有规则锁尚未获准用于门禁，D05 授权结论为 `unknown`。三项作业的隔离环境及临时 Gitea 容器和网络均已清理。本次最终合并为 `NOT_RUN`。[带原报告摘要的记录](native-same-pr-ci-scanners.json)
 
+## 受保护目标与审批接口联调
+
+源码 `63f4f244ce29c35009483907c39ffefe1e35055e`。原生 Gitea 回读确认 `main` 已启用保护和签名要求，禁止直接推送。同一个 PR 的签名候选通过 CI 和 D08，D05 完成全量扫描并保留门禁结论 `unknown`。独立于作者的临时账号通过 C08 审批接口登记并回读批准。该接口实际查验 Gitea 账号和仓库读取权限。联调脚本以临时只读凭据建立测试会话，人工评审与 OAuth 登录未执行。请求签发许可返回 `GATE_CLOSED`，许可数为零。分支更新及合并记录回读仍待同一候选验证。[带原报告摘要的记录](native-protected-pr.json)
+
 ## 运行命令
 
 本地用已锁定 C03/C04 环境 `services/integration/.local/c03-venv/bin/python`；以下 Python 命令统一设置：

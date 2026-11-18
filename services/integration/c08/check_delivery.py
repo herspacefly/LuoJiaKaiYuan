@@ -78,6 +78,19 @@ def main():
     for name, count in [('writer-c08.txt', 64), ('writer-c04.txt', 75)]:
         text = (EVIDENCE/name).read_text()
         assert f'Ran {count} tests in ' in text and text.rstrip().endswith('OK')
+    native_pr = read(EVIDENCE/'native-protected-pr.json')
+    subprocess.run(['git', 'cat-file', '-e', native_pr['source_commit'] + '^{commit}'], cwd=ROOT, check=True)
+    subject = native_pr['candidate']
+    assert subject['head_sha'] == subject['candidate_oid'] == native_pr['ci']['head_sha']
+    assert native_pr['d08']['roots'] == sorted({subject['base_sha'], subject['head_sha']})
+    assert native_pr['target_protection']['target_sha'] == subject['base_sha']
+    assert native_pr['target_protection']['require_signed_commits'] is True
+    assert native_pr['target_protection']['enable_push'] is False
+    assert native_pr['approval']['status'] == 'PASS' and native_pr['approval']['issue_result'] == 'GATE_CLOSED'
+    assert native_pr['approval']['permits_issued'] == 0 and native_pr['approval']['independent_human_review'] == 'NOT_RUN'
+    assert native_pr['ci']['policy_status'] == native_pr['d08']['policy_status'] == 'pass'
+    assert native_pr['d05']['policy_status'] == 'unknown' and native_pr['final_merge'] == 'NOT_RUN'
+    assert native_pr['fixture_cleanup'] == {'container_removed': True, 'network_removed': True, 'residue': False}
     # The technical prerequisites are delivered; that does not prove this gate.
     assert len(handoff['dependencies'])==9 and all(d['satisfied'] for d in handoff['dependencies'])
     assert handoff['readiness']=={'implementation_ready':True,'integration_ready':False,'acceptance_ready':False}
