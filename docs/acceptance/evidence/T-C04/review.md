@@ -20,6 +20,8 @@ P1：创建和取消任务只检查pull读权限，未调用C03的write=True；�
 
 ## 边界与对接
 
-所有结果gate_eligible=false。CI成功只表示固定作业按预期运行，D08单类secret结果不代表SAST/SCA/恶意包覆盖完整；整体partial/unknown，命中为block。D05、C08最终ref许可、生产和任意上传均未在本次验收，也不因C04完成自动解锁缺前置的任务。
+PR #25 原验收的所有结果gate_eligible=false。CI成功只表示固定作业按预期运行，D08单类secret结果不代表SAST/SCA/恶意包覆盖完整；整体partial/unknown，命中为block。D05、C08最终ref许可、生产和任意上传均未在本次验收，也不因C04完成自动解锁缺前置的任务。
+
+PR #35 于 2026-11-18 获负责人明确批准七条原创规则及对应 profile 后，实际重扫和一次性真实 Gitea/PostgreSQL/mTLS 联调已完成。C04 私有 C08 assignment 的 SAST/SCA 报告均为 `coverage=complete`、`verdict=pass`、`cleanup=confirmed`，连同 CI/D08 进入同一 C08 候选的门禁账本。新报告及原始字节摘要见 [C04 摘要](c08-approved-profile.json) 和 [C08 当前证据](../T-C08/README.md)。普通 C04 API 的 `gate_eligible=false` 及 PR #25 历史证据保持原有含义。现役平台部署与独立验收未据此完成。
 
 B/D可按docs/contracts/c04-durable-tasks.md对接持久任务、mTLS控制器、job/container/输入绑定和分层报告；无需为C04另补交接或修改现有B/D代码。

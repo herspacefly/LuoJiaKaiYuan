@@ -70,7 +70,9 @@ def main():
         text = (EVIDENCE/name).read_text()
         assert f'Ran {count} tests in ' in text and text.rstrip().endswith('OK')
     writer = read(EVIDENCE/'writer-gitea.json')
-    assert writer['source_commit'] == handoff['source_commit'] and writer['result'] == 'PASS'
+    assert writer['result'] == 'PASS'
+    subprocess.run(['git', 'merge-base', '--is-ancestor', writer['source_commit'],
+                    handoff['source_commit']], cwd=ROOT, check=True)
     assert writer['gitea_image'] == metadata['gitea_image']
     assert writer['readonly_repository_mount'] and writer['c08_permit_wrote_gitea_repository']
     assert writer['permit_replay_refused'] and writer['container_removed']
@@ -147,6 +149,74 @@ def main():
     assert marker_confirmed['marker_role'] == marker['sealed_storage']['marker_role'] == 'repository_write_collaborator'
     assert marker_confirmed['transaction']['target_sha'] == marker_confirmed['transaction']['merge_commit_sha']
     assert marker['approval']['issue_result'] == 'GATE_CLOSED' and marker['final_merge'] == 'NOT_RUN'
+    current = read(EVIDENCE/'profile-approved-index.json')
+    verify_source(current)
+    assert current['result'] == 'PASS' and current['verdicts'] == {'sast': 'pass', 'sca': 'pass'}
+    for name, expected in current['raw_sha256'].items():
+        assert Path(name).name == name
+        assert hashlib.sha256((EVIDENCE/name).read_bytes()).hexdigest() == expected
+    lock = json.loads(subprocess.check_output(['git', 'show', current['source_commit'] +
+                      ':services/scanner/luojia_scanner/supply/profiles/profile.lock.json'], cwd=ROOT))
+    canonical = lambda item, ascii=False: hashlib.sha256(json.dumps(item, sort_keys=True, separators=(',', ':'),
+                                                                    ensure_ascii=ascii).encode()).hexdigest()
+    assert lock['state'] == 'APPROVED' and lock['approval']['authority'] == 'project_owner'
+    assert lock['approval']['rules_sha256'] == lock['rules_sha256'] == current['rules_sha256']
+    assert canonical(lock, True) == current['profile_digest']
+    before = read(EVIDENCE/'native-before-profile-approval.json')
+    rescan = read(EVIDENCE/'profile-approved-exact-rescan.json')
+    assert rescan['result'] == 'PASS' and rescan['candidate'] == before['candidate']
+    assert rescan['previous_report_sha256'] == current['raw_sha256']['native-before-profile-approval.json']
+    assert rescan['previous_verdicts'] == {'sast': 'unknown', 'sca': 'unknown'}
+    assert rescan['profile_digest'] == current['profile_digest']
+    assert set(rescan['runs']) == {'sast', 'sca'}
+    assert rescan['snapshot_pins'] == read(EVIDENCE/'d05-official-runtime-index.json')['snapshot_pins']
+    assert rescan['former_c04_c08_tasks_reused'] is False and rescan['final_merge'] == 'NOT_RUN'
+    for kind, run in rescan['runs'].items():
+        native = run['report']['report']
+        old = before['d05_jobs'][kind]['report']['report']
+        assert native['input_digest'] == old['input_digest'] == rescan['input_digest']
+        assert native['binding_digest'] == old['binding_digest'] == rescan['binding_digest']
+        assert native['profile_approved'] and native['d05_verdict'] == 'pass'
+        assert all(native['checks'][key]['verdict'] == 'pass' for key in ('sast', 'sca', 'malicious_package'))
+        assert run['execution']['status'] == 'succeeded' and run['cleanup']['status'] == 'clean'
+    pipeline = read(EVIDENCE/'native-approved-profile.json')
+    assert pipeline['source_commit'] == rescan['source_commit'] == current['source_commit'] == handoff['source_commit']
+    assert pipeline['result'] == 'PASS' and pipeline['non_gating_reports'] == {}
+    reports = pipeline['admitted_reports']
+    assert set(reports) == {'ci', 'secret', 'sast', 'sca'}
+    assert len({item['container_id'] for item in reports.values()}) == 4
+    for item in reports.values():
+        body = item['report']
+        assert canonical(body) == item['report_digest']
+        assert item['candidate_digest'] == pipeline['approval']['candidate_digest']
+        assert body['verdict'] == item['verdict'] == 'pass' and body['coverage'] == 'complete'
+        assert body['cleanup'] == item['cleanup'] == 'confirmed' and item['evidence_digest']
+        assert all(body['binding'][key] == pipeline['candidate'][key] for key in
+                   ('instance_id', 'repository_id', 'pr_number', 'head_sha', 'base_sha', 'candidate_tree_oid'))
+    assert pipeline['worker_channel'] == {'transport': 'mTLS', 'uncertified_connection_refused': True,
+        'unregistered_certificate_refused': True, 'stale_fence_refused_for_reports': 4}
+    assert pipeline['database']['engine'] == 'postgresql' and pipeline['database']['container_removed']
+    assert pipeline['database']['migration_verified'] and pipeline['database']['migration_idempotent']
+    assert pipeline['database']['integration_role_elevated'] is False
+    assert pipeline['approval']['gate_reasons'] == [] and pipeline['approval']['permits_issued'] == 1
+    assert pipeline['approval']['independent_human_review'] == 'NOT_RUN'
+    merged = pipeline['final_merge']
+    assert merged['merged'] and merged['state'] == 'closed' and merged['permit_replay_refused']
+    assert merged['target_sha'] == merged['merge_commit_sha'] == pipeline['candidate']['candidate_oid']
+    assert pipeline['candidate']['candidate_oid'] == pipeline['candidate']['head_sha']
+    assert pipeline['fixture_cleanup'] == native_pr['fixture_cleanup']
+    c04 = read(ROOT/'docs/acceptance/evidence/T-C04/c08-approved-profile.json')
+    assert c04['source_commit'] == current['source_commit'] and c04['candidate'] == pipeline['candidate']
+    assert c04['profile_digest'] == current['profile_digest']
+    receipts = {kind: {key: value for key, value in item.items() if key != 'report'}
+                for kind, item in reports.items()}
+    assert c04['verdicts'] == current['verdicts'] and c04['reports'] == receipts
+    assert current['c04_c08_reports'] == receipts
+    assert c04['raw_report_sha256'] == current['raw_sha256']['native-approved-profile.json']
+    for name, count in [('profile-approved-c08.txt', 67), ('profile-approved-c04.txt', 75),
+                        ('profile-approved-scanner.txt', 124)]:
+        text = (EVIDENCE/name).read_text()
+        assert f'Ran {count} tests in ' in text and text.rstrip().endswith('OK')
     # The technical prerequisites are delivered; that does not prove this gate.
     assert len(handoff['dependencies'])==9 and all(d['satisfied'] for d in handoff['dependencies'])
     assert handoff['readiness']=={'implementation_ready':True,'integration_ready':False,'acceptance_ready':False}

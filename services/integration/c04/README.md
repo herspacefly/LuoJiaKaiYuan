@@ -67,6 +67,8 @@ hook钥匙文件为数组：key为至少32随机字节的hex编码、expires为�
 
 B05使用`from_b05(task, receipt, native_ci_report, proof)`，核对原生RPC gate绑定、实际task/job、environment、工具锁和workflow摘要。D08使用`from_d08(task, receipt, native_outcome, proof, now)`，核对经D08原控制器验证的封装、packet/报告摘要、profile/snapshot/updates、roots/覆盖对象与时效。两者分别生成报告并封存完成摘要，然后由mTLS通道提交；旧`from_b05_d08`组合入口返回CONTROL_PLANE_PROOF_REQUIRED，不允许共享两种容器的清理证明。长作业必须在租约内通过renew取得新lease并更新受信proof；本轮固定短作业未采用超时后补签或延长截止。
 
+D05 使用 `luojia_scanner.supply.c04.from_d05` 接入私有 C08 assignment。负责人于 2026-11-18 批准的 profile 与官方双情报、完整覆盖、实际控制面执行及清理证明齐备后，SAST/SCA 可分别生成 complete/pass 报告，使用同一 worker mTLS 通道持久化并交由 C08 核验。一次性真实 PostgreSQL/Gitea 联调的四份报告和摘要见 [C04 当前 C08 接入记录](../../../docs/acceptance/evidence/T-C04/c08-approved-profile.json)。这不改变普通 C04 HTTP 报告的独立证据等级。
+
 此次新增`c04_control_completions`表，无Gitea表变更、无既有列改写。升级时停止监听/控制器、备份独立集成库与C03密钥/配置，运行init-c04-db两次核对幂等，再恢复监听；旧队列记录保留，新报告必须取得完成摘要。迁移测试从缺少该表的已有队列启动，检查任务仍存在且新表建立。回滚必须恢复同一数据库checkpoint与匹配源码；已有证据、审批适用性和活动租约不能沿用。恢复后先暂停worker并关闭旧租约、清除旧完成证明及C03授权，执行ref对账和实际外部残留核验，确认后才恢复领取。
 
 真实D08对接导入审查过的固定packet所含Git对象，逐一重算OID，通过Gitea CreateBranch API注册指向精确根提交的分支，再由C04只读客户端取得权威head/tree。D08原packet的固定namespace保持原样，C04私有profile显式绑定其digest/roots到本次临时repo；不会声称D08原报告使用了新repo的身份。范围仅这两个受审样例，不开放任意快照。

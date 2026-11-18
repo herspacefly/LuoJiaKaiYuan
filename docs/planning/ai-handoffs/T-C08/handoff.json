@@ -3,7 +3,7 @@
   "stage": "W3",
   "branch": "codex/T-C08-guarded-dispatch",
   "base_commit": "948d37cec498f4ddfd19359830cc2bf1b4e1843a",
-  "source_commit": "50e429b6c25ecb973a03f55daca7954e712b8036",
+  "source_commit": "4697f952d221eadcd1d8e69b162cf107a43abfe8",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/35",
   "pr_mode": "draft",
   "status": "blocked",
@@ -312,13 +312,34 @@
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C08/d05-official-runtime.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Original retained candidate: verify_profile_rescan.py --assignment <retained packet> --previous-report <retained native report> --official-pins <registered pins> --report <fresh path>",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/profile-approved-exact-rescan.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Disposable same-PR four native jobs, PostgreSQL, mTLS, approved SAST/SCA profile and final signed ref/PR merge readback",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/native-approved-profile.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "67 C08, 75 C04, 124 scanner tests; exact source and report digest consistency",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/profile-approved-index.json"
     }
   ],
   "reviews": [
     {
       "reviewer": "待指定的非作者评审者",
       "role": "independent acceptance",
-      "source_commit": "50e429b6c25ecb973a03f55daca7954e712b8036",
+      "source_commit": "4697f952d221eadcd1d8e69b162cf107a43abfe8",
       "record": null,
       "decision": "pending"
     }
@@ -326,10 +347,10 @@
   "blockers": [
     {
       "scope": "integrate",
-      "reason": "D05 ran with current official snapshots and complete coverage in B04. Its rule profile is still fixed-demo only. Real same-PR CI and all four checks plus protected merge remain unverified.",
+      "reason": "Disposable same-candidate native four-check gate and final merge passed with the owner-approved profile. Active B08 all-writer control, rotation and recovery remain unverified.",
       "owner": "T-C08",
-      "unblock_action": "Integrate the actual four producer results and verify the protected final write and Gitea readback on the same approved candidate.",
-      "independent_work": "Exact-candidate B05 and D08 bridges now accept complete verified results. C08 permit and Git update were exercised against the Gitea repository mounted read-only in a disposable fixture."
+      "unblock_action": "Verify active B08 entry points and retain independent acceptance evidence before enabling production merge.",
+      "independent_work": "Original candidate exact rescan, actual PostgreSQL/mTLS ledger reports, signed ref write and Gitea merged readback have passed in disposable fixtures."
     },
     {
       "scope": "accept",
@@ -341,8 +362,7 @@
   ],
   "collaboration": [],
   "next": [
-    "T-C08: verify complete native producer results tied to the same allowed candidate.",
-    "T-C08: integrate the protected final write and reconcile the Gitea status, keeping production closed until verified.",
-    "T-C08: collect actual scoped AC-GATE evidence and obtain independent acceptance review."
+    "T-C08/B08: verify active deployment entry points, writer control, rotation and recovery.",
+    "T-C08: collect remaining scoped SC-18-27 evidence and obtain non-author independent acceptance review."
   ]
 }

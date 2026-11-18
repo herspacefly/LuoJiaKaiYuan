@@ -1,6 +1,6 @@
 # C08 实施与联调接口
 
-C08 已实现候选审批台账、私有 C04 报告入口、本地签名 Git 事务和 Gitea 记录回读。实际 B05 和 D08 报告已从同一 Gitea PR 进入 C08 门禁账本。D05 使用官方情报的两份真实扫描报告进入同一候选的观测账本，当前演示规则配置仍给出 `unknown`。B08 继续关闭 Gitea 最终合并，直到受保护分支的所有写入都受同一控制路径约束。[同候选实测](../acceptance/evidence/T-C08/native-assigned-reports.json)
+C08 已实现候选审批台账、私有 C04 报告入口、本地签名 Git 事务和 Gitea 记录回读。负责人于 2026-11-18 批准七条原创规则及对应 profile 后，原候选精确重扫的 SAST/SCA 均为 `pass`；另建一次性真实 Gitea PR 的四类实际报告经 PostgreSQL/mTLS 进入同一 C08 门禁账本，许可消费、目标更新及 Gitea 合并记录回读通过。现役 B08 继续关闭 Gitea 最终合并，其全部入口的写者控制和独立验收仍待验证。[当前实测](../acceptance/evidence/T-C08/profile-approved-index.json)
 
 ## C04 派发与报告契约
 
@@ -32,7 +32,7 @@ Gitea v28.3.0 的官方 `manually-merged` API 可为已存在于目标分支的�
 | 联调依赖 | 文件与所需能力 |
 | --- | --- |
 | B08/B05 平台与 CI | `infra/platform/b08_hook.sh`、`b08_hooks.py`、`b08_sentinel.sh`、`b08.Caddyfile`、`receive-protection.md`。确立唯一 Git 写者与专用 Gitea 记录身份，证明许可、隔离、轮换、恢复和各普通入口的拒绝。B05 将受审固定 workflow 的实际输入、作业与清理关联到 assignment。 |
-| C08/C04 任务与结果 | `services/integration/c08/c08/native.py` 的私有派发与 `services/integration/c04/c04/ledger.py` 的领取扩展已接通。仍需在同一实际候选上实测 Git 写入、Gitea 读回和未知结果对账。 |
+| C08/C04 任务与结果 | `services/integration/c08/c08/native.py` 的私有派发与 `services/integration/c04/c04/ledger.py` 的领取扩展已接通。一次性真实同候选已通过 Git 写入和 Gitea 读回；结果未知路径仍保留拒绝与已烧毁许可。现役部署需单独验证。 |
 | D04/D05/D08 扫描与清理 | D05 的 `supply/input.py`、`supply/c04.py`，D08 的 `infra/scanner/prepare.py` 和 `controller.py`，以及 D04 清理证据。四类报告逐项关联同一候选。D08 覆盖候选、head 和 base 可达历史，D05 验证真实规则、工具、输入和双情报，D04 提供 daemon 清理证据。 |
 
-联调交付应包含同一候选编号、四份原始报告的摘要和来源、许可持久记录、最终目标提交和 Gitea PR 读回结果。现有记录只证明对应组件行为，实际四类流水线和受平台控制的最终合并保持 `NOT_RUN`。
+联调交付应包含同一候选编号、四份原始报告的摘要和来源、许可持久记录、最终目标提交和 Gitea PR 读回结果。一次性实例已提供四类实际流水线与最终合并证据，现役部署及全入口验收保持 `NOT_RUN`。

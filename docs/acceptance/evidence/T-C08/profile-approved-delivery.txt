@@ -1,0 +1,1 @@
+{"result": "PASS", "kind": "artifact/source consistency only", "platform_acceptance": "NOT_RUN", "independent_review": "pending"}

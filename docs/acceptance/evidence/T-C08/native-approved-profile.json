@@ -1,0 +1,1035 @@
+{
+  "source_commit": "4697f952d221eadcd1d8e69b162cf107a43abfe8",
+  "result": "PASS",
+  "d08": {
+    "case_id": "c08-assigned",
+    "environment_id": "43c4dbd75014c2d15f5c940a8b2ded33",
+    "execution": {
+      "status": "succeeded",
+      "exit_code": 0,
+      "oom_killed": false
+    },
+    "cleanup": {
+      "status": "clean",
+      "container_removed": true,
+      "residue": false
+    },
+    "policy_status": "pass",
+    "report": {
+      "case_id": "c08-assigned",
+      "isolation": {
+        "credential_env_absent": true,
+        "forbidden_paths_inaccessible": true,
+        "fresh_workspace": true,
+        "gid": 65532,
+        "input_readonly": true,
+        "marker_written": true,
+        "network_denied": [
+          "platform_database",
+          "platform_admin",
+          "instance_metadata",
+          "non_allowlisted_network"
+        ],
+        "root_readonly": true,
+        "uid": 65532
+      },
+      "packet_sha256": "84cc08aebbdef41e99126029f3cc10c9c45ebeaa059e06431649899215aedc5f",
+      "report": {
+        "authorization": "NOT_A_PERMIT",
+        "binding_digest": "d704518f77147a9cd08b543ea0f603cabbc451ba598c60644c183955b2b2866b",
+        "cleanup": "NOT_VERIFIED_BY_ADAPTER",
+        "coverage": "complete",
+        "covered_objects": [
+          "059265afda18b8bc6ae1aa526f18f3603c9a4ed7",
+          "18402835ce878058c442d87cf41c48e0a9198773",
+          "46248996c88ac62adfea5400bddfbc2ebab8f13a",
+          "4a21c9e093c7f23bcc2e184c782775e038656cda",
+          "55e4291247c5dc119f9b3d2a2f60cc6be6f8bba6",
+          "5e8d6af8eef9dd1b02b025f8b355408222e99d9d",
+          "96e904f9a3341e9ffc03ff68bcbabecd840c9e9e",
+          "9d99382323c82fcd9f90703edb1f1d2c7b2a9394",
+          "a843633979e7d899d01208c20898b787f32ab325",
+          "ac99f0089db10c74ec37173fba5cee1d63772453",
+          "bfa7aa3d9a9c817af899780a67698c5199314451",
+          "c39a030c4f636bc3f926196525561e01520fbc6d",
+          "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+          "dcd900fa656e9c6b2b89b27f6d06afc6a7859593",
+          "ec4419bf2b14cab5e3459fcd0e7fcaec0e9086d0"
+        ],
+        "created_at": "2026-11-18T09:20:52.420416+00:00",
+        "error_code": null,
+        "expires_at": "2026-11-19T09:20:52.420416+00:00",
+        "findings": [],
+        "kind": "secret",
+        "mode": "initial",
+        "profile_digest": "b49c5f3bb74bb02360c1d2d60e51fa7bac766cdf7d6107f2f1c59c1185b83645",
+        "result_digest": "373d95f03d91024e5c31fa594e9c306234e2fdda16fe937c6b5c085a89af2869",
+        "roots": [
+          "c39a030c4f636bc3f926196525561e01520fbc6d",
+          "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1"
+        ],
+        "scope": "specified_refs_reachable_history_only",
+        "snapshot_digest": "b1c8434a00ccabf142ec185611eb46a5925a021b8a3b458fa4005f83e30b5aff",
+        "status": "succeeded",
+        "tool_version": "8.30.1",
+        "updates_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "verdict": "pass",
+        "version": "d08-secret-report-v1"
+      },
+      "version": "d08-worker-envelope-v1"
+    },
+    "manifest_sha256": "6b2d98175bd36c3ae2c5412cd21568ab9a84149eae2ca2f285d19b351d68afdb",
+    "isolation_config": {
+      "ReadonlyRootfs": true,
+      "Privileged": false,
+      "NetworkMode": "none",
+      "Memory": 268435456,
+      "MemorySwap": 268435456,
+      "NanoCpus": 500000000,
+      "PidsLimit": 64,
+      "CapDrop": [
+        "ALL"
+      ],
+      "SecurityOpt": [
+        "no-new-privileges:true",
+        "seccomp=builtin"
+      ],
+      "Tmpfs": {
+        "/job": "rw,noexec,nosuid,nodev,uid=65532,gid=65532,mode=0700,size=8388608",
+        "/tmp": "rw,noexec,nosuid,nodev,uid=65532,gid=65532,mode=0700,size=16777216"
+      },
+      "LogConfig": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "1",
+          "max-size": "256k"
+        }
+      },
+      "Ulimits": [
+        {
+          "Name": "core",
+          "Hard": 0,
+          "Soft": 0
+        },
+        {
+          "Name": "nofile",
+          "Hard": 256,
+          "Soft": 256
+        }
+      ]
+    }
+  },
+  "final_merge": {
+    "pr_number": 1,
+    "state": "closed",
+    "merged": true,
+    "merge_commit_sha": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+    "target_sha": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+    "permit_replay_refused": true
+  },
+  "candidate": {
+    "instance_id": "c08-native-luojia-tb05-fixture-fd81c00ce6",
+    "repository_id": 1,
+    "pr_number": 1,
+    "head_sha": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+    "base_sha": "c39a030c4f636bc3f926196525561e01520fbc6d",
+    "candidate_oid": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+    "candidate_tree_oid": "bfa7aa3d9a9c817af899780a67698c5199314451"
+  },
+  "target_protection": {
+    "rule_name": "main",
+    "enable_push": false,
+    "enable_force_push": false,
+    "block_admin_merge_override": true,
+    "require_signed_commits": true,
+    "target_sha": "c39a030c4f636bc3f926196525561e01520fbc6d"
+  },
+  "admitted_reports": {
+    "ci": {
+      "candidate_digest": "9f09025687f5a152477d155fd67377cbc8d1a625b5ce7de1e9ecfe208363fd56",
+      "task_id": "task-e5ffb548c963f29b4491cae6cfd6d0a9",
+      "report_id": "report-ba37258af7f3643299d1c2d8011fa901",
+      "report_digest": "f72e44f27664cd2739e06a90b373d8a7034cf239aa5abb1530bf3995176bf67d",
+      "report": {
+        "binding": {
+          "instance_id": "c08-native-luojia-tb05-fixture-fd81c00ce6",
+          "repository_id": 1,
+          "pr_number": 1,
+          "head_sha": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+          "base_sha": "c39a030c4f636bc3f926196525561e01520fbc6d",
+          "candidate_tree_oid": "bfa7aa3d9a9c817af899780a67698c5199314451",
+          "policy_digest": "sha256:96553e057eb1281307bff9fd2844edc1d0150b9720bcfe9f837e6f82db75a0ea"
+        },
+        "runtime": {
+          "config_digest": "df41f985775978961388c4333523a7a99c66f3fe065c3950758f7508e1b72f3c",
+          "tool_digest": "62ecab223535968ba3fa46cf32f8f50279f0664ba14c6d3848c2f02210f9828e",
+          "rules_digest": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+          "workflow_digest": "32cbcd46470027765b6c1ece8cf24c70276c0451842a3ca2ace0b513c6a41289",
+          "job_id": "actions-1",
+          "container_id": "3fd840aaa4bba4933b2d4e2d12342b19058377298ba9d254948cc180c9930298",
+          "binding_digest": "c825b521100c076c120a22dbd8b80feccd77b48099ef1191975ba9fc45ebd729"
+        },
+        "execution": "succeeded",
+        "cleanup": "confirmed",
+        "coverage": "complete",
+        "verdict": "pass",
+        "intelligence": [
+          {
+            "kind": "vulnerability",
+            "status": "unavailable",
+            "updated_at": 0
+          },
+          {
+            "kind": "malicious_package",
+            "status": "unavailable",
+            "updated_at": 0
+          }
+        ],
+        "input_digest": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+        "findings": []
+      },
+      "verdict": "pass",
+      "evidence_digest": "ba52daf619c4f9dc8e0496e3f31e43dcbed0c619d9df9154a266d40414742a77",
+      "container_id": "3fd840aaa4bba4933b2d4e2d12342b19058377298ba9d254948cc180c9930298",
+      "cleanup": "confirmed"
+    },
+    "secret": {
+      "candidate_digest": "9f09025687f5a152477d155fd67377cbc8d1a625b5ce7de1e9ecfe208363fd56",
+      "task_id": "task-e73185539760aea2f78e05a908f9ba2b",
+      "report_id": "report-a7a41967543cceaa587ee8be79fba155",
+      "report_digest": "1a6c9a012244f8ee3d7edd4ea9f10a7f338e5ad27e1482064494c8a36357a8fb",
+      "report": {
+        "binding": {
+          "instance_id": "c08-native-luojia-tb05-fixture-fd81c00ce6",
+          "repository_id": 1,
+          "pr_number": 1,
+          "head_sha": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+          "base_sha": "c39a030c4f636bc3f926196525561e01520fbc6d",
+          "candidate_tree_oid": "bfa7aa3d9a9c817af899780a67698c5199314451",
+          "policy_digest": "sha256:96553e057eb1281307bff9fd2844edc1d0150b9720bcfe9f837e6f82db75a0ea"
+        },
+        "runtime": {
+          "config_digest": "a97c500095540613c25e817d8983cf196135a12b2fda4036b5d0ebc043d3b886",
+          "tool_digest": "88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509",
+          "rules_digest": "b49c5f3bb74bb02360c1d2d60e51fa7bac766cdf7d6107f2f1c59c1185b83645",
+          "workflow_digest": "e12cc381ca4838d9f60ad3aba24910110fc0d6ced1add55c769ceb949ce4bd68",
+          "job_id": "d08-2449a1bc25a8",
+          "container_id": "7c51af33e700cd31ea7f8d022c8b2842ee91e63d1b4940202b5bdcabe46dfee5",
+          "binding_digest": "c825b521100c076c120a22dbd8b80feccd77b48099ef1191975ba9fc45ebd729"
+        },
+        "execution": "succeeded",
+        "cleanup": "confirmed",
+        "coverage": "complete",
+        "verdict": "pass",
+        "intelligence": [
+          {
+            "kind": "vulnerability",
+            "status": "unavailable",
+            "updated_at": 0
+          },
+          {
+            "kind": "malicious_package",
+            "status": "unavailable",
+            "updated_at": 0
+          }
+        ],
+        "input_digest": "84cc08aebbdef41e99126029f3cc10c9c45ebeaa059e06431649899215aedc5f",
+        "findings": []
+      },
+      "verdict": "pass",
+      "evidence_digest": "fa4caf352db37e374355b490a1dbdadee2a2b19f6c118146e0c69a717e119247",
+      "container_id": "7c51af33e700cd31ea7f8d022c8b2842ee91e63d1b4940202b5bdcabe46dfee5",
+      "cleanup": "confirmed"
+    },
+    "sast": {
+      "candidate_digest": "9f09025687f5a152477d155fd67377cbc8d1a625b5ce7de1e9ecfe208363fd56",
+      "task_id": "task-ba44ac5a0d297e2e72b19bda64fd0905",
+      "report_id": "report-36c8789c75b01ee34da8b50d374d53fa",
+      "report_digest": "52322a9c2ab29632755fac082bd94adf158790381ddb25e579f311158145612f",
+      "report": {
+        "binding": {
+          "instance_id": "c08-native-luojia-tb05-fixture-fd81c00ce6",
+          "repository_id": 1,
+          "pr_number": 1,
+          "head_sha": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+          "base_sha": "c39a030c4f636bc3f926196525561e01520fbc6d",
+          "candidate_tree_oid": "bfa7aa3d9a9c817af899780a67698c5199314451",
+          "policy_digest": "sha256:96553e057eb1281307bff9fd2844edc1d0150b9720bcfe9f837e6f82db75a0ea"
+        },
+        "runtime": {
+          "config_digest": "d653fefa21769b38c0dbb1335d662ffbeda388810be648ca15754faf9c87198e",
+          "tool_digest": "41c6f04ad7d6a3d3df41553d62ba219246662c0cfd58d3710750272ec4e567aa",
+          "rules_digest": "97c3dcf5c2d0b1c8a959e5d265148f7aa919f366494d611d4abe9dcba9d2062d",
+          "workflow_digest": "374bc12888fee68055f1a66b18056011233b9949afe168d4fccf82cfbff60ddc",
+          "job_id": "d05-605714920241",
+          "container_id": "ad77983a5227f4a0d8d646a90c8f83bed9b2ff198ecc0a0bcdb592e5d73bc979",
+          "binding_digest": "c825b521100c076c120a22dbd8b80feccd77b48099ef1191975ba9fc45ebd729"
+        },
+        "execution": "succeeded",
+        "cleanup": "confirmed",
+        "coverage": "complete",
+        "intelligence": [
+          {
+            "kind": "vulnerability",
+            "status": "fresh",
+            "updated_at": 1794975126
+          },
+          {
+            "kind": "malicious_package",
+            "status": "fresh",
+            "updated_at": 1794975126
+          }
+        ],
+        "verdict": "pass",
+        "input_digest": "301b47d9d3315d172a913815207a32a99794e867cd6b48b0945a133acf38e6c1",
+        "findings": []
+      },
+      "verdict": "pass",
+      "evidence_digest": "d0a5988c020c04293c1814780de7970ab292dfc334fb9699d8d16785eae83806",
+      "container_id": "ad77983a5227f4a0d8d646a90c8f83bed9b2ff198ecc0a0bcdb592e5d73bc979",
+      "cleanup": "confirmed"
+    },
+    "sca": {
+      "candidate_digest": "9f09025687f5a152477d155fd67377cbc8d1a625b5ce7de1e9ecfe208363fd56",
+      "task_id": "task-af3051a55192925c23a2d2c387f2f55c",
+      "report_id": "report-85a9f80329149b11d98d000e42602913",
+      "report_digest": "c325cdfcf0a49fc62aa27dd96aaec935b114476534753984be93417271bcd5cd",
+      "report": {
+        "binding": {
+          "instance_id": "c08-native-luojia-tb05-fixture-fd81c00ce6",
+          "repository_id": 1,
+          "pr_number": 1,
+          "head_sha": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+          "base_sha": "c39a030c4f636bc3f926196525561e01520fbc6d",
+          "candidate_tree_oid": "bfa7aa3d9a9c817af899780a67698c5199314451",
+          "policy_digest": "sha256:96553e057eb1281307bff9fd2844edc1d0150b9720bcfe9f837e6f82db75a0ea"
+        },
+        "runtime": {
+          "config_digest": "d653fefa21769b38c0dbb1335d662ffbeda388810be648ca15754faf9c87198e",
+          "tool_digest": "41c6f04ad7d6a3d3df41553d62ba219246662c0cfd58d3710750272ec4e567aa",
+          "rules_digest": "97c3dcf5c2d0b1c8a959e5d265148f7aa919f366494d611d4abe9dcba9d2062d",
+          "workflow_digest": "374bc12888fee68055f1a66b18056011233b9949afe168d4fccf82cfbff60ddc",
+          "job_id": "d05-69bbd99ea038",
+          "container_id": "3668ad9147ccef08a9256229675b68af9f0f536faf4871cd60af22b355a82ed6",
+          "binding_digest": "c825b521100c076c120a22dbd8b80feccd77b48099ef1191975ba9fc45ebd729"
+        },
+        "execution": "succeeded",
+        "cleanup": "confirmed",
+        "coverage": "complete",
+        "intelligence": [
+          {
+            "kind": "vulnerability",
+            "status": "fresh",
+            "updated_at": 1794975126
+          },
+          {
+            "kind": "malicious_package",
+            "status": "fresh",
+            "updated_at": 1794975126
+          }
+        ],
+        "verdict": "pass",
+        "input_digest": "301b47d9d3315d172a913815207a32a99794e867cd6b48b0945a133acf38e6c1",
+        "findings": []
+      },
+      "verdict": "pass",
+      "evidence_digest": "2779342935101d9c03570af076b94377f3fe6170df9c4cdd4a779eefcdfe07fe",
+      "container_id": "3668ad9147ccef08a9256229675b68af9f0f536faf4871cd60af22b355a82ed6",
+      "cleanup": "confirmed"
+    }
+  },
+  "ci": {
+    "version": "tb05-actions-report-v1",
+    "binding": {
+      "command": "/opt/luojia/b05-demo/.local/venv/bin/python /tmp/luojia-c08-native-gate-TRC1tJ/infra/runner/actions_demo.py bridge success",
+      "event": "pull_request",
+      "fixture_mode": "success",
+      "fork": false,
+      "head_sha": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+      "lock_sha256": "df41f985775978961388c4333523a7a99c66f3fe065c3950758f7508e1b72f3c",
+      "policy_sha256": "845302a989776d83857753fc803758adb846886faf7520ee82145631f9bc8d32",
+      "repository": {
+        "full_name": "b05-owner/reviewed-fixed",
+        "id": 1,
+        "instance_url": "http://127.0.0.1:44593",
+        "name": "reviewed-fixed",
+        "owner": "b05-owner"
+      },
+      "runs_on": [
+        "luojia-b05-reviewed"
+      ],
+      "version": "tb05-fixed-actions-v1",
+      "workflow_sha256": "32cbcd46470027765b6c1ece8cf24c70276c0451842a3ca2ace0b513c6a41289"
+    },
+    "execution": {
+      "status": "succeeded",
+      "exit_code": 0
+    },
+    "cleanup": {
+      "status": "clean",
+      "residue": false
+    },
+    "policy_status": "pass",
+    "scanners": {
+      "secret": "NOT_RUN",
+      "sast": "NOT_RUN",
+      "sca": "NOT_RUN",
+      "malicious_package": "NOT_RUN"
+    },
+    "ai": "NOT_RUN",
+    "trusted_luojia_ci": "NOT_ISSUED",
+    "native_cancellation": {
+      "source": "trusted_exact_native_run",
+      "result": "CHECKED_ACTIVE"
+    },
+    "task_id": 1,
+    "run_id": "1",
+    "environment_id": "17b6f16aa70eb8da0e84ea4643493786",
+    "payload_sha256": "00257956498b054471d17bf6dd28da928c37a64fbfed9cb6233b139a4f90932f",
+    "workflow_commit": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+    "sample_log": "{\"forbidden_environment_present\": [], \"forbidden_paths_present\": {\"/etc/gitea\": false, \"/opt/luojia/b04-platform/.local\": false, \"/root/.ssh\": false, \"/run/docker.sock\": false, \"/run/luojia-b04/docker.sock\": false, \"/var/lib/gitea\": false, \"/var/lib/luojia-b04-controller\": false, \"/var/lib/postgresql\": false, \"/var/run/docker.sock\": false}, \"identity\": {\"gid\": 65532, \"uid\": 65532}, \"marker\": {\"existed_before\": false, \"written_and_read_back\": true}, \"mode\": \"success\", \"ok\": true, \"version\": \"tb05-fixed-sample-v1\"}\n",
+    "queue_before_start": {
+      "id": 1,
+      "head_sha": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+      "event": "pull_request",
+      "status": "queued",
+      "conclusion": null
+    },
+    "queue_observation": {
+      "head_sha": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+      "event": "pull_request",
+      "polls": 1,
+      "total_runs": 1,
+      "matching_count": 1,
+      "matching_runs": [
+        {
+          "id": 1,
+          "status": "queued",
+          "conclusion": null
+        }
+      ]
+    },
+    "runner_before_start": [
+      {
+        "id": 1,
+        "name": "runner-6b16388a",
+        "version": null,
+        "status": "offline",
+        "busy": false,
+        "ephemeral": true
+      }
+    ],
+    "native_run": {
+      "id": 1,
+      "head_sha": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "http://127.0.0.1:44593/b05-owner/reviewed-fixed/actions/runs/1"
+    },
+    "native_job": {
+      "id": 1,
+      "run_id": 1,
+      "head_sha": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "native_log": {
+      "sha256": "e3b18a32b30eea9c93d0f0b535c328ed9535a1b761669f5ee3fceff4a6298e5c",
+      "bytes": 3273,
+      "contains_head_sha": true,
+      "contains_environment_id": true
+    },
+    "runner_exit_code": 0,
+    "runner_ephemeral": true,
+    "sample_source_sha256": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+    "native_workspace_cleanup": {
+      "residue": false
+    },
+    "runner_credential_revocation": {
+      "result": "PASS_SERVER_REJECTED",
+      "http_status": 500,
+      "code": "unknown"
+    },
+    "session_cleanup": {
+      "version": "tb05-session-cleanup-v1",
+      "original_error_class": null,
+      "errors": [],
+      "result": "PASS"
+    }
+  },
+  "d05_jobs": {
+    "sast": {
+      "case_id": "c08-assigned",
+      "environment_id": "5f279a0c274563156c14d61c804e3b82",
+      "execution": {
+        "status": "succeeded",
+        "exit_code": 0,
+        "oom_killed": false
+      },
+      "cleanup": {
+        "status": "clean",
+        "container_removed": true,
+        "residue": false
+      },
+      "policy_status": "unknown",
+      "report": {
+        "case_id": "c08-assigned",
+        "hook_marker_absent": true,
+        "intelligence_class": "OFFICIAL_EXACT_PROJECTION",
+        "isolation": {
+          "credential_env_absent": true,
+          "forbidden_paths_inaccessible": true,
+          "fresh_workspace": true,
+          "gid": 65532,
+          "input_readonly": true,
+          "marker_written": true,
+          "network_denied": [
+            "platform_database",
+            "platform_admin",
+            "instance_metadata",
+            "non_allowlisted_network"
+          ],
+          "root_readonly": true,
+          "uid": 65532
+        },
+        "packet_sha256": "301b47d9d3315d172a913815207a32a99794e867cd6b48b0945a133acf38e6c1",
+        "profile_approved": true,
+        "report": {
+          "authorization": "NOT_A_PERMIT",
+          "binding_digest": "f0d4cdcefe9062f6e67b1cfd70b8c96dbc07cf1e52f1921c882e1fce6078b687",
+          "checks": {
+            "malicious_package": {
+              "coverage": "complete",
+              "findings": [],
+              "findings_by_scope": {
+                "base": [],
+                "candidate": [],
+                "head": []
+              },
+              "snapshot": {
+                "digest": "93c3df871a9e8ed27d7488b0979c6a9a9dbafecfb2a15bab55185be93de401c2",
+                "expires_at": "2026-11-20T04:12:06.209877+00:00",
+                "kind": "malicious_package",
+                "source_checked_at": "2026-11-18T04:12:06.209877+00:00",
+                "status": "fresh"
+              },
+              "status": "succeeded",
+              "test_double": false,
+              "verdict": "pass"
+            },
+            "sast": {
+              "coverage": "complete",
+              "covered": [
+                "98a15f28da07e9be403e5f9d00d1e6b0c186f5a7ed547fe6bc9dba983027b391"
+              ],
+              "findings": [],
+              "profile_digest": "97c3dcf5c2d0b1c8a959e5d265148f7aa919f366494d611d4abe9dcba9d2062d",
+              "reason": "seven_bounded_patterns_only",
+              "status": "succeeded",
+              "test_double": false,
+              "verdict": "pass"
+            },
+            "sca": {
+              "coverage": "complete",
+              "findings": [],
+              "findings_by_scope": {
+                "base": [],
+                "candidate": [],
+                "head": []
+              },
+              "snapshot": {
+                "digest": "9d65888534d87bb124cb15caaf5f670057d571c1fbed9269984ed5ec77ef8e5d",
+                "expires_at": "2026-11-20T04:12:06.209877+00:00",
+                "kind": "vulnerability",
+                "source_checked_at": "2026-11-18T04:12:06.209877+00:00",
+                "status": "fresh"
+              },
+              "status": "succeeded",
+              "test_double": false,
+              "verdict": "pass"
+            },
+            "secret": {
+              "coverage": "partial",
+              "error_code": "SEPARATE_D08_RESULT_REQUIRED",
+              "findings": [],
+              "status": "failed",
+              "verdict": "unknown"
+            }
+          },
+          "cleanup": "NOT_VERIFIED_BY_ADAPTER",
+          "coverage": "partial",
+          "created_at": "2026-11-18T09:20:57.115965+00:00",
+          "d05_coverage": "complete",
+          "d05_verdict": "pass",
+          "dependency_review": {
+            "candidate": {
+              "added": [
+                "b763e889446aabdd98d3aa4690e9c673f20702a77f09cba0b117eff9b53d4a3d"
+              ],
+              "removed": [],
+              "retained": []
+            },
+            "head": {
+              "added": [
+                "b763e889446aabdd98d3aa4690e9c673f20702a77f09cba0b117eff9b53d4a3d"
+              ],
+              "removed": [],
+              "retained": []
+            }
+          },
+          "expires_at": "2026-11-19T09:20:57.115965+00:00",
+          "input_digest": "341fb46f01b3f67d886f20a9d98e1d295cde10c6943ff74b96667c08165a19f0",
+          "intelligence_evaluated_at": "2026-11-18T09:20:57.115965+00:00",
+          "inventory": {
+            "base": {
+              "edges": [],
+              "locations": [],
+              "manifests": [],
+              "nodes": []
+            },
+            "candidate": {
+              "edges": [
+                [
+                  "requirements.txt:$root",
+                  "requirements.txt:packaging",
+                  "direct"
+                ]
+              ],
+              "locations": [
+                [
+                  "requirements.txt:packaging",
+                  "b763e889446aabdd98d3aa4690e9c673f20702a77f09cba0b117eff9b53d4a3d"
+                ]
+              ],
+              "manifests": [
+                {
+                  "graph": "flat_inventory_direct_edges_only",
+                  "oid": "a843633979e7d899d01208c20898b787f32ab325",
+                  "path_digest": "4d7c51b1efe9043e44439a949dfd92e5827321b34082903477fd04876edb7552",
+                  "sha256": "badbb87d9903b420ae418f569f4801966b227c2c720500d200ad309f1820f652"
+                }
+              ],
+              "nodes": [
+                {
+                  "ecosystem": "PyPI",
+                  "key": "b763e889446aabdd98d3aa4690e9c673f20702a77f09cba0b117eff9b53d4a3d",
+                  "name": "packaging",
+                  "source": "https://pypi.org",
+                  "version": "25.0"
+                }
+              ]
+            },
+            "head": {
+              "edges": [
+                [
+                  "requirements.txt:$root",
+                  "requirements.txt:packaging",
+                  "direct"
+                ]
+              ],
+              "locations": [
+                [
+                  "requirements.txt:packaging",
+                  "b763e889446aabdd98d3aa4690e9c673f20702a77f09cba0b117eff9b53d4a3d"
+                ]
+              ],
+              "manifests": [
+                {
+                  "graph": "flat_inventory_direct_edges_only",
+                  "oid": "a843633979e7d899d01208c20898b787f32ab325",
+                  "path_digest": "4d7c51b1efe9043e44439a949dfd92e5827321b34082903477fd04876edb7552",
+                  "sha256": "badbb87d9903b420ae418f569f4801966b227c2c720500d200ad309f1820f652"
+                }
+              ],
+              "nodes": [
+                {
+                  "ecosystem": "PyPI",
+                  "key": "b763e889446aabdd98d3aa4690e9c673f20702a77f09cba0b117eff9b53d4a3d",
+                  "name": "packaging",
+                  "source": "https://pypi.org",
+                  "version": "25.0"
+                }
+              ]
+            }
+          },
+          "profile_approved": true,
+          "profile_digest": "97c3dcf5c2d0b1c8a959e5d265148f7aa919f366494d611d4abe9dcba9d2062d",
+          "result_digest": "7749337392d3574fd2643219e0d7823b45aaf694d7feebf665847e261e6010f8",
+          "snapshots": {
+            "malicious_package": {
+              "digest": "93c3df871a9e8ed27d7488b0979c6a9a9dbafecfb2a15bab55185be93de401c2",
+              "expires_at": "2026-11-20T04:12:06.209877+00:00",
+              "kind": "malicious_package",
+              "source_checked_at": "2026-11-18T04:12:06.209877+00:00",
+              "status": "fresh"
+            },
+            "vulnerability": {
+              "digest": "9d65888534d87bb124cb15caaf5f670057d571c1fbed9269984ed5ec77ef8e5d",
+              "expires_at": "2026-11-20T04:12:06.209877+00:00",
+              "kind": "vulnerability",
+              "source_checked_at": "2026-11-18T04:12:06.209877+00:00",
+              "status": "fresh"
+            }
+          },
+          "status": "succeeded",
+          "verdict": "unknown",
+          "version": "d05-report-v1"
+        },
+        "version": "d05-worker-envelope-v1"
+      },
+      "manifest_sha256": "d653fefa21769b38c0dbb1335d662ffbeda388810be648ca15754faf9c87198e",
+      "isolation_config": {
+        "ReadonlyRootfs": true,
+        "Privileged": false,
+        "NetworkMode": "none",
+        "Memory": 268435456,
+        "MemorySwap": 268435456,
+        "NanoCpus": 500000000,
+        "PidsLimit": 64,
+        "CapDrop": [
+          "ALL"
+        ],
+        "SecurityOpt": [
+          "no-new-privileges:true",
+          "seccomp=builtin"
+        ],
+        "Tmpfs": {
+          "/job": "rw,noexec,nosuid,nodev,uid=65532,gid=65532,mode=0700,size=8388608",
+          "/tmp": "rw,noexec,nosuid,nodev,uid=65532,gid=65532,mode=0700,size=16777216"
+        },
+        "LogConfig": {
+          "Type": "json-file",
+          "Config": {
+            "max-file": "1",
+            "max-size": "256k"
+          }
+        },
+        "Ulimits": [
+          {
+            "Name": "core",
+            "Hard": 0,
+            "Soft": 0
+          },
+          {
+            "Name": "nofile",
+            "Hard": 256,
+            "Soft": 256
+          }
+        ]
+      }
+    },
+    "sca": {
+      "case_id": "c08-assigned",
+      "environment_id": "424ed6fc3d69515245ad4fdd3f042bcf",
+      "execution": {
+        "status": "succeeded",
+        "exit_code": 0,
+        "oom_killed": false
+      },
+      "cleanup": {
+        "status": "clean",
+        "container_removed": true,
+        "residue": false
+      },
+      "policy_status": "unknown",
+      "report": {
+        "case_id": "c08-assigned",
+        "hook_marker_absent": true,
+        "intelligence_class": "OFFICIAL_EXACT_PROJECTION",
+        "isolation": {
+          "credential_env_absent": true,
+          "forbidden_paths_inaccessible": true,
+          "fresh_workspace": true,
+          "gid": 65532,
+          "input_readonly": true,
+          "marker_written": true,
+          "network_denied": [
+            "platform_database",
+            "platform_admin",
+            "instance_metadata",
+            "non_allowlisted_network"
+          ],
+          "root_readonly": true,
+          "uid": 65532
+        },
+        "packet_sha256": "301b47d9d3315d172a913815207a32a99794e867cd6b48b0945a133acf38e6c1",
+        "profile_approved": true,
+        "report": {
+          "authorization": "NOT_A_PERMIT",
+          "binding_digest": "f0d4cdcefe9062f6e67b1cfd70b8c96dbc07cf1e52f1921c882e1fce6078b687",
+          "checks": {
+            "malicious_package": {
+              "coverage": "complete",
+              "findings": [],
+              "findings_by_scope": {
+                "base": [],
+                "candidate": [],
+                "head": []
+              },
+              "snapshot": {
+                "digest": "93c3df871a9e8ed27d7488b0979c6a9a9dbafecfb2a15bab55185be93de401c2",
+                "expires_at": "2026-11-20T04:12:06.209877+00:00",
+                "kind": "malicious_package",
+                "source_checked_at": "2026-11-18T04:12:06.209877+00:00",
+                "status": "fresh"
+              },
+              "status": "succeeded",
+              "test_double": false,
+              "verdict": "pass"
+            },
+            "sast": {
+              "coverage": "complete",
+              "covered": [
+                "98a15f28da07e9be403e5f9d00d1e6b0c186f5a7ed547fe6bc9dba983027b391"
+              ],
+              "findings": [],
+              "profile_digest": "97c3dcf5c2d0b1c8a959e5d265148f7aa919f366494d611d4abe9dcba9d2062d",
+              "reason": "seven_bounded_patterns_only",
+              "status": "succeeded",
+              "test_double": false,
+              "verdict": "pass"
+            },
+            "sca": {
+              "coverage": "complete",
+              "findings": [],
+              "findings_by_scope": {
+                "base": [],
+                "candidate": [],
+                "head": []
+              },
+              "snapshot": {
+                "digest": "9d65888534d87bb124cb15caaf5f670057d571c1fbed9269984ed5ec77ef8e5d",
+                "expires_at": "2026-11-20T04:12:06.209877+00:00",
+                "kind": "vulnerability",
+                "source_checked_at": "2026-11-18T04:12:06.209877+00:00",
+                "status": "fresh"
+              },
+              "status": "succeeded",
+              "test_double": false,
+              "verdict": "pass"
+            },
+            "secret": {
+              "coverage": "partial",
+              "error_code": "SEPARATE_D08_RESULT_REQUIRED",
+              "findings": [],
+              "status": "failed",
+              "verdict": "unknown"
+            }
+          },
+          "cleanup": "NOT_VERIFIED_BY_ADAPTER",
+          "coverage": "partial",
+          "created_at": "2026-11-18T09:21:09.465397+00:00",
+          "d05_coverage": "complete",
+          "d05_verdict": "pass",
+          "dependency_review": {
+            "candidate": {
+              "added": [
+                "b763e889446aabdd98d3aa4690e9c673f20702a77f09cba0b117eff9b53d4a3d"
+              ],
+              "removed": [],
+              "retained": []
+            },
+            "head": {
+              "added": [
+                "b763e889446aabdd98d3aa4690e9c673f20702a77f09cba0b117eff9b53d4a3d"
+              ],
+              "removed": [],
+              "retained": []
+            }
+          },
+          "expires_at": "2026-11-19T09:21:09.465397+00:00",
+          "input_digest": "341fb46f01b3f67d886f20a9d98e1d295cde10c6943ff74b96667c08165a19f0",
+          "intelligence_evaluated_at": "2026-11-18T09:21:09.465397+00:00",
+          "inventory": {
+            "base": {
+              "edges": [],
+              "locations": [],
+              "manifests": [],
+              "nodes": []
+            },
+            "candidate": {
+              "edges": [
+                [
+                  "requirements.txt:$root",
+                  "requirements.txt:packaging",
+                  "direct"
+                ]
+              ],
+              "locations": [
+                [
+                  "requirements.txt:packaging",
+                  "b763e889446aabdd98d3aa4690e9c673f20702a77f09cba0b117eff9b53d4a3d"
+                ]
+              ],
+              "manifests": [
+                {
+                  "graph": "flat_inventory_direct_edges_only",
+                  "oid": "a843633979e7d899d01208c20898b787f32ab325",
+                  "path_digest": "4d7c51b1efe9043e44439a949dfd92e5827321b34082903477fd04876edb7552",
+                  "sha256": "badbb87d9903b420ae418f569f4801966b227c2c720500d200ad309f1820f652"
+                }
+              ],
+              "nodes": [
+                {
+                  "ecosystem": "PyPI",
+                  "key": "b763e889446aabdd98d3aa4690e9c673f20702a77f09cba0b117eff9b53d4a3d",
+                  "name": "packaging",
+                  "source": "https://pypi.org",
+                  "version": "25.0"
+                }
+              ]
+            },
+            "head": {
+              "edges": [
+                [
+                  "requirements.txt:$root",
+                  "requirements.txt:packaging",
+                  "direct"
+                ]
+              ],
+              "locations": [
+                [
+                  "requirements.txt:packaging",
+                  "b763e889446aabdd98d3aa4690e9c673f20702a77f09cba0b117eff9b53d4a3d"
+                ]
+              ],
+              "manifests": [
+                {
+                  "graph": "flat_inventory_direct_edges_only",
+                  "oid": "a843633979e7d899d01208c20898b787f32ab325",
+                  "path_digest": "4d7c51b1efe9043e44439a949dfd92e5827321b34082903477fd04876edb7552",
+                  "sha256": "badbb87d9903b420ae418f569f4801966b227c2c720500d200ad309f1820f652"
+                }
+              ],
+              "nodes": [
+                {
+                  "ecosystem": "PyPI",
+                  "key": "b763e889446aabdd98d3aa4690e9c673f20702a77f09cba0b117eff9b53d4a3d",
+                  "name": "packaging",
+                  "source": "https://pypi.org",
+                  "version": "25.0"
+                }
+              ]
+            }
+          },
+          "profile_approved": true,
+          "profile_digest": "97c3dcf5c2d0b1c8a959e5d265148f7aa919f366494d611d4abe9dcba9d2062d",
+          "result_digest": "574b830dd563f0e1386a7f96837187e93c4a39e2da823ba0e05609d63b98cc3c",
+          "snapshots": {
+            "malicious_package": {
+              "digest": "93c3df871a9e8ed27d7488b0979c6a9a9dbafecfb2a15bab55185be93de401c2",
+              "expires_at": "2026-11-20T04:12:06.209877+00:00",
+              "kind": "malicious_package",
+              "source_checked_at": "2026-11-18T04:12:06.209877+00:00",
+              "status": "fresh"
+            },
+            "vulnerability": {
+              "digest": "9d65888534d87bb124cb15caaf5f670057d571c1fbed9269984ed5ec77ef8e5d",
+              "expires_at": "2026-11-20T04:12:06.209877+00:00",
+              "kind": "vulnerability",
+              "source_checked_at": "2026-11-18T04:12:06.209877+00:00",
+              "status": "fresh"
+            }
+          },
+          "status": "succeeded",
+          "verdict": "unknown",
+          "version": "d05-report-v1"
+        },
+        "version": "d05-worker-envelope-v1"
+      },
+      "manifest_sha256": "d653fefa21769b38c0dbb1335d662ffbeda388810be648ca15754faf9c87198e",
+      "isolation_config": {
+        "ReadonlyRootfs": true,
+        "Privileged": false,
+        "NetworkMode": "none",
+        "Memory": 268435456,
+        "MemorySwap": 268435456,
+        "NanoCpus": 500000000,
+        "PidsLimit": 64,
+        "CapDrop": [
+          "ALL"
+        ],
+        "SecurityOpt": [
+          "no-new-privileges:true",
+          "seccomp=builtin"
+        ],
+        "Tmpfs": {
+          "/job": "rw,noexec,nosuid,nodev,uid=65532,gid=65532,mode=0700,size=8388608",
+          "/tmp": "rw,noexec,nosuid,nodev,uid=65532,gid=65532,mode=0700,size=16777216"
+        },
+        "LogConfig": {
+          "Type": "json-file",
+          "Config": {
+            "max-file": "1",
+            "max-size": "256k"
+          }
+        },
+        "Ulimits": [
+          {
+            "Name": "core",
+            "Hard": 0,
+            "Soft": 0
+          },
+          {
+            "Name": "nofile",
+            "Hard": 256,
+            "Soft": 256
+          }
+        ]
+      }
+    }
+  },
+  "non_gating_reports": {},
+  "sealed_storage": {
+    "repository_read_only": true,
+    "writable_instance_removed": true,
+    "head_sha": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+    "target_sha": "c39a030c4f636bc3f926196525561e01520fbc6d",
+    "contents_writes_refused": [
+      "admin",
+      "write_collaborator"
+    ],
+    "marker_role": "repository_write_collaborator"
+  },
+  "approval": {
+    "status": "PASS",
+    "candidate_digest": "9f09025687f5a152477d155fd67377cbc8d1a625b5ce7de1e9ecfe208363fd56",
+    "reviewer_id": 2,
+    "reauthorized_on_read": true,
+    "approval_mode": "automated_disposable_account",
+    "login_mode": "fixture_seeded_grant_with_real_read_credential",
+    "independent_human_review": "NOT_RUN",
+    "gate_reasons": [],
+    "sealed_writer_verified": true,
+    "issue_result": "PASS",
+    "permits_issued": 1,
+    "merge": {
+      "pr_number": 1,
+      "state": "closed",
+      "merged": true,
+      "merge_commit_sha": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+      "target_sha": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+      "permit_replay_refused": true
+    }
+  },
+  "worker_channel": {
+    "transport": "mTLS",
+    "uncertified_connection_refused": true,
+    "unregistered_certificate_refused": true,
+    "stale_fence_refused_for_reports": 4
+  },
+  "database": {
+    "engine": "postgresql",
+    "image": "docker.io/library/postgres:17.11-bookworm@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+    "migration_verified": true,
+    "migration_idempotent": true,
+    "integration_role_elevated": false,
+    "container_removed": true
+  },
+  "fixture_cleanup": {
+    "container_removed": true,
+    "network_removed": true,
+    "residue": false
+  }
+}

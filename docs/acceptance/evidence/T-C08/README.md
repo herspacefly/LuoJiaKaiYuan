@@ -1,17 +1,37 @@
 # T-C08 当前证据
 
-C08 本轮交付台账、受信报告接入、本地签名 Git 事务和 Gitea 记录回读。平台端到端合并门禁仍待验收。[PR #33](https://github.com/herspacefly/LuoJiaKaiYuan/pull/33)，分支 `codex/T-C08-PYbCu-trusted-merge`，基线 `ab653cb1619571dc6cfa1deea31dedcda10e838a`；首轮服务/采集源码 `2b5dbcee147fab555cceb27b0b432f6396154232`，D05 采集源码 `8bc80d7e98ab60e78dd5710cf164a155a9aad189`。报告的 SHA/逐文件摘要绑定各次实际执行版本，后续证据文档提交不替换被测 SHA。
+C08 已在一次性真实 Gitea、PostgreSQL 和 mTLS 环境完成获准 profile 的四类报告入账、许可消费与最终写入回读。SAST/SCA 当前结论为 `pass`。现役 B08 的全入口验证和独立验收仍待完成；下文保留各轮历史结果。当前工作为 [PR #35](https://github.com/herspacefly/LuoJiaKaiYuan/pull/35)，分支 `codex/T-C08-guarded-dispatch`。早期 [PR #33](https://github.com/herspacefly/LuoJiaKaiYuan/pull/33)，分支 `codex/T-C08-PYbCu-trusted-merge`，基线 `ab653cb1619571dc6cfa1deea31dedcda10e838a`；首轮服务/采集源码 `2b5dbcee147fab555cceb27b0b432f6396154232`，D05 采集源码 `8bc80d7e98ab60e78dd5710cf164a155a9aad189`。报告的 SHA/逐文件摘要绑定各次实际执行版本，后续证据文档提交不替换被测 SHA。
 
 | 层次 | 实际结果 | 证据 |
 | --- | --- | --- |
-| 实现 | 可信台账、候选代次、角色/实时撤权、事项/有限例外、一次性授权与界面已实现；生产 merge 保持关闭 | 服务 README、契约、44 项 [C08 测试](unit.txt) |
+| 实现 | 可信台账、候选代次、角色/实时撤权、事项/有限例外、一次性授权与界面已实现；生产 merge 保持关闭 | 服务 README、契约、67 项 [C08 测试](profile-approved-c08.txt) |
 | 身份/台账组合 | 75 项 C04 组合、44 项 C03 回归 PASS；合成身份/输入 | [C04](c04-composition.txt)、[C03](c03-regression.txt) |
 | 本地原子组件 | 10 项实际 Git ref 事务/SSH 签名 PASS，服务报告/身份为合成 | [JSON](git-component.json)、[原输出](git-component.txt) |
-| 真实上游 D05 | 临时 Gitea/PostgreSQL/OAuth/TLS/mTLS + 实际固定 D03 扫描 PASS；情报输入明确 synthetic，coverage partial | [原报告](d05-native.json)；1 份可信观测，不可放行 |
-| 真实上游 B05/D08 | Gitea 原生 Webhook 自动投递 PASS；CI succeeded/failed/timed_out/cancelled/cleanup-failed；D08 clean/positive；7 份可信观测 | [原报告](b05-d08-native.json)；清理失败 REJECTED，其余 STORED_NOT_ELIGIBLE，许可 0 |
+| 历史真实上游 D05 | 临时 Gitea/PostgreSQL/OAuth/TLS/mTLS + 实际固定 D03 扫描 PASS；情报输入明确 synthetic，coverage partial | [原报告](d05-native.json)；1 份可信观测，不可放行 |
+| 历史真实上游 B05/D08 | Gitea 原生 Webhook 自动投递 PASS；CI succeeded/failed/timed_out/cancelled/cleanup-failed；D08 clean/positive；7 份可信观测 | [原报告](b05-d08-native.json)；清理失败 REJECTED，其余 STORED_NOT_ELIGIBLE，许可 0 |
 | 作者自查 | 原提交的实现、证据与权限自查 | [自查](author-review.md) |
 | 独立验收评审 | pending | 三份交接 |
-| 完整候选及平台最终合并 | **NOT_RUN**；现有原生报告没有 PR/base/generation 完整 assignment，C07 全原子控制 NO_GO | [具体跨模块文件方案](../../../contracts/c08-platform-integration-plan.md) |
+| 完整候选及平台最终合并 | 一次性实例四类报告及最终合并 PASS；现役 B08 部署和全入口验收 **NOT_RUN** | [当前摘要](profile-approved-index.json) · [跨模块方案](../../../contracts/c08-platform-integration-plan.md) |
+
+## 2026-11-18 获准 profile 的重扫与 C04/C08 联调
+
+负责人在当前 Codex 会话明确批准 PR #35 的七条原创规则及对应 profile 用于 C08 的 SAST/SCA 门禁。批准原文、日期和范围已写入 [profile 锁](../../../../services/scanner/luojia_scanner/supply/profiles/profile.lock.json)。规则内容保持原样，SHA-256 为 `a3f9f477a0bae61ac8d59fbdc97a963fa4abb0551a526b2deb432edb77380709`；包含批准记录的 profile 摘要为 `97c3dcf5c2d0b1c8a959e5d265148f7aa919f366494d611d4abe9dcba9d2062d`。实际扫描与联调源码为 `4697f952d221eadcd1d8e69b162cf107a43abfe8`。
+
+| 本次验证 | 实测结论 | 证据 |
+| --- | --- | --- |
+| 原候选精确重扫 | SAST、SCA、恶意包均 `pass`、覆盖 `complete`；两次隔离作业成功且清理确认 | [原报告](profile-approved-exact-rescan.json) |
+| C04/C08 同一真实临时 PR | CI、D08、SAST、SCA 四份独立任务与容器报告均 `pass` 并进入 C08 门禁账本 | [完整报告](native-approved-profile.json) · [C04 摘要](../T-C04/c08-approved-profile.json) |
+| 数据库与 worker | 独立低权限 PostgreSQL 角色，迁移重复执行通过；真实 mTLS；无证书、未登记证书及四份旧 fence 均被拒绝 | 同上完整报告 |
+| 最终引用与 PR 回读 | 目标只读挂载、普通写入拒绝；许可消费后准确回读 `closed/merged` 与目标提交，重放拒绝；容器和网络清理确认 | 同上完整报告 |
+| 本地回归 | C08 67 项、C04 75 项、scanner 124 项通过 | [C08](profile-approved-c08.txt) · [C04](profile-approved-c04.txt) · [scanner](profile-approved-scanner.txt) |
+
+原候选 head 为 `c8e712098c6bf311257917cf561bb35844ade440`，base 为 `e51e03d385dd2bbf469485a1ab1e6d9c07543da2`。重扫逐一核对上一轮保留包的 instance/repo/PR/head/base/tree、输入摘要 `28f54a729d10e12ce42d8ea5b88817632b832a3f856d806709679160aa4c0c05` 和两份官方情报摘要，未生成替代候选或刷新时间戳。[批准前原件](native-before-profile-approval.json) 保留当时的 `unknown`。原临时 Gitea 已销毁，因此没有复用其旧 C04 任务、审批或许可。
+
+随后另建一次性 Gitea PR #1，四类实际作业共同绑定新候选 `c43b58e5bbeb50de621d6e41741d509d2eb9f8b1`，在同一 PostgreSQL 账本完成报告与许可流程。C04 的 SAST/SCA 报告和 C08 接纳结果均已更新为 `pass`。该临时账号审批属于功能测试；OAuth 登录、独立人工验收和现役 B08 全写入口验证仍为 `NOT_RUN`/pending，PR #35 保持 Draft。
+
+D05 原始报告的总 `verdict` 继续包含独立 D08 secret 检查的缺口，因此为 `unknown`；其 `d05_verdict` 及三项自身检查已为 `pass`。首次新增汇总脚本误将该总字段当作 D05 判定而退出 1，[失败原件](profile-approved-first-rescan-failure.json) 已保留。修复脚本按 D05 自身结论验证，新增回归同时确认它不能替代 D08；重新运行全部两次扫描通过。
+
+完整执行命令、退出码、源码逐文件摘要、新旧原件 SHA-256 见[校验摘要](profile-approved-index.json)。服务器使用 Workbench、新建 `/tmp/luojia-c08-native-*` 源码副本和临时 Python 3.12 环境，按 `requirements-real.lock` 安装校验过的依赖。实际入口为 `verify_profile_rescan.py --assignment ... --previous-report ... --official-pins ... --report ...` 和 `verify_native_candidate.py --allow-disposable-write --official ... --official-pins ... --report ...`。未修改长期部署。
 
 ## 2026-11-18 PR #33 静态审查
 
@@ -62,11 +82,11 @@ C08 派发的 B05 报告须匹配签名候选提交、固定工作流、作业�
 
 ## 指定候选的 D05 实际官方情报作业
 
-源码 `9269b831f8f223fa6f01fa916c8798c0682bb117`，真实报告生成于 `2026-11-18T04:16:49.430697+00:00`。使用 Workbench 在独立源码导出下执行 `demo/prepare.py --assignment`、`demo/run.py prepare` 与 `demo/controller.py run --case c08-assigned`。项目服务器专用 B04 运行时使用锁定工具和规则运行 Semgrep 及依赖扫描，候选文件来自本地真实 Git 树。官方 OSV/OpenSSF 的四项预审公开坐标刷新和精确匹配通过，作业输入摘要与两份快照摘要和原报告一致。扫描、清理、SAST/SCA/恶意包覆盖均通过。当前规则锁未经门禁批准，结论为 `unknown`。本例使用本地 Git 候选和夹具 PR 编号，真实 Gitea PR 绑定及全链路合并均为 `NOT_RUN`。[原报告](d05-official-runtime.json) · [校验摘要](d05-official-runtime-index.json)
+源码 `9269b831f8f223fa6f01fa916c8798c0682bb117`，真实报告生成于 `2026-11-18T04:16:49.430697+00:00`。使用 Workbench 在独立源码导出下执行 `demo/prepare.py --assignment`、`demo/run.py prepare` 与 `demo/controller.py run --case c08-assigned`。项目服务器专用 B04 运行时使用锁定工具和规则运行 Semgrep 及依赖扫描，候选文件来自本地真实 Git 树。官方 OSV/OpenSSF 的四项预审公开坐标刷新和精确匹配通过，作业输入摘要与两份快照摘要和原报告一致。扫描、清理、SAST/SCA/恶意包覆盖均通过。该次运行时规则锁未经门禁批准，历史结论为 `unknown`。本例使用本地 Git 候选和夹具 PR 编号，真实 Gitea PR 绑定及全链路合并均为 `NOT_RUN`。[原报告](d05-official-runtime.json) · [校验摘要](d05-official-runtime-index.json)
 
 ## 同一真实 Gitea PR 的 CI、D08 与 D05 扫描
 
-源码 `c015e05ab36f60f93378bb4ed7cabf259b4fb18d`。使用 Workbench 在项目服务器的独立临时源码副本运行 `verify_native_candidate.py`。Gitea 实际创建 PR #1，原生 Actions 事件启动官方 Runner，执行的提交与 D08 和 D05 读取的签名候选相同。CI 判定 `pass`。D08 使用锁定的 Gitleaks 8.30.1 扫描源端和目标端的完整可达历史，判定 `pass`。D05 使用实际 OSV/OpenSSF 快照，SAST、漏洞和恶意包扫描覆盖均为 `complete`。现有规则锁尚未获准用于门禁，D05 授权结论为 `unknown`。三项作业的隔离环境及临时 Gitea 容器和网络均已清理。本次最终合并为 `NOT_RUN`。[带原报告摘要的记录](native-same-pr-ci-scanners.json)
+源码 `c015e05ab36f60f93378bb4ed7cabf259b4fb18d`。使用 Workbench 在项目服务器的独立临时源码副本运行 `verify_native_candidate.py`。Gitea 实际创建 PR #1，原生 Actions 事件启动官方 Runner，执行的提交与 D08 和 D05 读取的签名候选相同。CI 判定 `pass`。D08 使用锁定的 Gitleaks 8.30.1 扫描源端和目标端的完整可达历史，判定 `pass`。D05 使用实际 OSV/OpenSSF 快照，SAST、漏洞和恶意包扫描覆盖均为 `complete`。该次规则锁尚未获准用于门禁，历史 D05 授权结论为 `unknown`。三项作业的隔离环境及临时 Gitea 容器和网络均已清理。本次最终合并为 `NOT_RUN`。[带原报告摘要的记录](native-same-pr-ci-scanners.json)
 
 ## 受保护目标与审批接口联调
 
