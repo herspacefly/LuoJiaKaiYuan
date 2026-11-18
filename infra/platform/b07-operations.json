@@ -5,28 +5,44 @@
     {
       "task_id": "T-A05",
       "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
-      "required_readiness": ["implementation_ready"]
+      "required_readiness": [
+        "implementation_ready"
+      ]
     },
     {
       "task_id": "T-B02",
       "record_path": "docs/planning/ai-handoffs/T-B02/handoff.json",
-      "required_readiness": ["implementation_ready"]
+      "required_readiness": [
+        "implementation_ready"
+      ]
     },
     {
       "task_id": "T-B05",
       "record_path": "docs/planning/ai-handoffs/T-B05/handoff.json",
-      "required_readiness": ["implementation_ready", "integration_ready", "acceptance_ready"]
+      "required_readiness": [
+        "implementation_ready",
+        "integration_ready",
+        "acceptance_ready"
+      ]
     },
     {
       "task_id": "T-B06",
       "record_path": "docs/planning/ai-handoffs/T-B06/handoff.json",
-      "required_readiness": ["implementation_ready", "integration_ready", "acceptance_ready"],
+      "required_readiness": [
+        "implementation_ready",
+        "integration_ready",
+        "acceptance_ready"
+      ],
       "acceptance_path": "docs/acceptance/evidence/T-B06/acceptance.json"
     },
     {
       "task_id": "T-B08",
       "record_path": "docs/planning/ai-handoffs/T-B08/handoff.json",
-      "required_readiness": ["implementation_ready", "integration_ready", "acceptance_ready"]
+      "required_readiness": [
+        "implementation_ready",
+        "integration_ready",
+        "acceptance_ready"
+      ]
     }
   ],
   "platform": {
@@ -46,9 +62,21 @@
       "caddy_config"
     ],
     "resource_budget": {
-      "postgres": {"cpus": 1.0, "memory_bytes": 1073741824, "pids": 128},
-      "gitea": {"cpus": 2.0, "memory_bytes": 2147483648, "pids": 256},
-      "caddy": {"cpus": 0.5, "memory_bytes": 268435456, "pids": 64}
+      "postgres": {
+        "cpus": 1.0,
+        "memory_bytes": 1073741824,
+        "pids": 128
+      },
+      "gitea": {
+        "cpus": 2.0,
+        "memory_bytes": 2147483648,
+        "pids": 256
+      },
+      "caddy": {
+        "cpus": 0.5,
+        "memory_bytes": 268435456,
+        "pids": 64
+      }
     }
   },
   "credentials": [
@@ -81,7 +109,10 @@
         "infra/platform/images.lock.json",
         "infra/platform/manage.py",
         "infra/platform/Caddyfile",
-        "infra/platform/gitea.app.ini"
+        "infra/platform/gitea.app.ini",
+        "infra/platform/verify_runtime.py",
+        "infra/platform/b07-upgrade-lock.json",
+        "scripts/tb07_upgrade_rehearsal.py"
       ]
     },
     {
@@ -189,12 +220,11 @@
       ]
     },
     "upgrade-rollback": {
-      "risk": "different-version-upgrade-refused-until-reviewed-new-digests-exist",
+      "risk": "reviewed-fixed-upgrade-only-on-disposable-B06-restores-live-platform-unchanged",
       "steps": [
         "python3 scripts/tb07_preflight.py check --level integration",
-        "/opt/luojia/b05-demo/.local/venv/bin/python scripts/tb07_server_rehearsal.py rehearse --platform-root /opt/luojia/b04-platform --allow-maintenance-stop --report <new-private-report.json>",
-        "/opt/luojia/b05-demo/.local/venv/bin/python scripts/verify_tb06_recovery.py --d08-root /opt/luojia/d08-18051ca --report <new-private-recovery-report.json>",
-        "do not claim a different-version upgrade until a separately reviewed image lock and migration plan exist; keep every write entry closed"
+        "/opt/luojia/b05-demo/.local/venv/bin/python scripts/tb07_upgrade_rehearsal.py --d08-root /opt/luojia/d08-18051ca --report <new-private-upgrade-report.json>",
+        "do not claim production adoption; preserve the current live image lock; rollback restores the same old checkpoint to another blank project"
       ]
     },
     "exact-cleanup": {

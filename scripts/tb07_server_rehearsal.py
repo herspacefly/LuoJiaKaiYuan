@@ -12,13 +12,16 @@ project's labelled objects, and restores the existing project in ``finally``.
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import hashlib
+import fcntl
 import json
 import os
 from pathlib import Path
 import pwd
 import re
 import shutil
+import signal
 import socket
 import stat
 import subprocess
@@ -39,9 +42,29 @@ class Refused(RuntimeError):
     """A scope, ownership, runtime or cleanup invariant was not satisfied."""
 
 
+@contextmanager
+def maintenance_lock():
+    fd = os.open("/run/lock/luojia-b07.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "r+") as lock:
+        info = os.fstat(lock.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or stat.S_IMODE(info.st_mode) != 0o600:
+            raise Refused("maintenance lock ownership or mode changed")
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Refused("another B07 maintenance operation is active") from None
+        yield
+
+
 def run(args: list[str], *, timeout: int = 600, check: bool = True,
         env: dict[str, str] | None = None,
         cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
+    # The platform and job daemons coexist. Never inherit a caller's target.
+    env = dict(os.environ if env is None else env)
+    for key in list(env):
+        if key.startswith(("DOCKER_", "COMPOSE_")):
+            env.pop(key)
+    env["DOCKER_HOST"] = "unix:///var/run/docker.sock"
     try:
         result = subprocess.run(args, text=True, capture_output=True, timeout=timeout,
                                 env=env, cwd=cwd)
@@ -53,7 +76,7 @@ def run(args: list[str], *, timeout: int = 600, check: bool = True,
 
 
 def write_new_json(path: Path, payload: dict[str, Any]) -> None:
-    if not path.is_absolute() or path.exists() or path.is_symlink():
+    if not path.is_absolute() or path.exists() or path.is_symlink() or path.parent.resolve() != path.parent:
         raise Refused("output must be a new absolute non-symlink path")
     parent = path.parent
     if (parent.is_symlink() or not parent.is_dir()
@@ -63,6 +86,23 @@ def write_new_json(path: Path, payload: dict[str, Any]) -> None:
     with os.fdopen(fd, "w", encoding="utf-8") as stream:
         json.dump(payload, stream, ensure_ascii=False, sort_keys=True, indent=2)
         stream.write("\n")
+
+
+def update_report(path: Path, payload: dict[str, Any]) -> None:
+    """Replace only the private report reserved before any service mutation."""
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o600:
+        raise Refused("reserved report ownership changed")
+    fd, temporary = tempfile.mkstemp(prefix=".b07-report-", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump(payload, stream, sort_keys=True, indent=2)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
 
 
 def load_env(path: Path) -> dict[str, str]:
@@ -232,8 +272,9 @@ def source_preflight() -> dict[str, Any]:
         raise Refused("T-B07 integration preflight did not return JSON") from exc
     if report.get("result") != "PASS":
         raise Refused("T-B07 integration preflight did not pass")
-    bound = [ROOT / "scripts/tb07_preflight.py", ROOT / "scripts/tb07_server_rehearsal.py",
-             ROOT / "infra/platform/b07-operations.json"]
+    bound = [ROOT / item["path"] for item in report.get("artifacts", [])]
+    bound.extend([ROOT / "scripts/tb07_preflight.py", ROOT / "scripts/tb07_server_rehearsal.py",
+                  ROOT / "infra/platform/b07-operations.json"])
     return {"result": "PASS", "artifact_count": len(report.get("artifacts", [])),
             "dependency_checks": sum(1 for item in report.get("checks", [])
                                      if str(item.get("id", "")).startswith("dependency:")),
@@ -266,6 +307,18 @@ def log_summary(root: Path, values: dict[str, str], uid: int, gid: int, tail: in
     return {"result": "PASS", "project": values["COMPOSE_PROJECT_NAME"],
             "tail": tail, "lines": len(raw.splitlines()), "bytes": len(raw.encode()),
             "sha256": hashlib.sha256(raw.encode()).hexdigest(), "secret_values_found": 0}
+
+
+def persistence_probe(root: Path, uid: int, gid: int) -> dict[str, Any]:
+    """Use B02's fixed DB row/file probe on the disposable installation only."""
+    output = root / ".local/b07-persistence.json"
+    run(owner_prefix(uid, gid) + [platform_python(uid), str(root / "verify_runtime.py"),
+                                "--report", str(output)], cwd=root)
+    report = json.loads(output.read_text())
+    if report.get("result") != "PASS":
+        raise Refused("disposable DB/volume persistence probe failed")
+    return {"result": "PASS", "checks": report.get("checks", []),
+            "report_sha256": hashlib.sha256(output.read_bytes()).hexdigest()}
 
 
 def inspect_platform(root_value: Path, *, include_verify: bool = True) -> dict[str, Any]:
@@ -348,7 +401,9 @@ def rehearse(platform_root: Path, report_path: Path, allow_stop: bool) -> int:
         raise Refused("existing platform running container inventory changed")
     report: dict[str, Any] = {"version": "tb07-server-rehearsal-v1", "result": "FAIL",
         "scope": "single-server-reviewed-fixed-harmless-demo", "existing_before": existing,
-        "checks": [], "different_version_upgrade": "NOT_RUN_NO_REVIEWED_NEW_DIGEST_KEEP_WRITES_CLOSED"}
+        "checks": [], "different_version_upgrade": "NOT_RUN_USE_SEPARATE_UPGRADE_REHEARSAL"}
+    # Reserve the destination now. An existing/invalid output must never cause downtime.
+    write_new_json(report_path, report)
     workspace: Path | None = None
     temporary_root: Path | None = None
     temporary_values: dict[str, str] | None = None
@@ -356,8 +411,9 @@ def rehearse(platform_root: Path, report_path: Path, allow_stop: bool) -> int:
     failure: str | None = None
     cleanup: dict[str, Any] = {"result": "NOT_RUN"}
     try:
-        manage(root, uid, gid, "stop")
+        # A timed out stop can already have stopped some containers.
         existing_stopped = True
+        compose(root, values, uid, gid, ["stop", "--timeout", "30"])
         for _ in range(20):
             if port_is_free(8443):
                 break
@@ -371,18 +427,30 @@ def rehearse(platform_root: Path, report_path: Path, allow_stop: bool) -> int:
                         ignore=shutil.ignore_patterns(".local", "__pycache__", "*.pyc"))
         chown_tree(workspace, uid, gid)
         report["checks"].append({"id": "maintenance-stop", "result": "PASS"})
-        for command in ("init", "check", "pull", "up", "export-ca", "verify", "status"):
-            manage(temporary_root, uid, gid, command)
-            report["checks"].append({"id": f"clean-install:{command}", "result": "PASS"})
+        manage(temporary_root, uid, gid, "init")
         temporary_values = load_env(temporary_root / ".local/platform.env")
         if temporary_values["COMPOSE_PROJECT_NAME"] == existing_project:
+            temporary_values = None
             raise Refused("temporary project identity collided with the existing project")
-        report["temporary_project"] = temporary_values["COMPOSE_PROJECT_NAME"]
+        project = temporary_values["COMPOSE_PROJECT_NAME"]
+        if project_containers(project) or any(run(["docker", kind, "ls", "-q", "--filter",
+                f"label=com.docker.compose.project={project}"]).stdout.strip()
+                for kind in ("volume", "network")):
+            temporary_values = None
+            raise Refused("temporary project already has Docker objects")
+        report["temporary_project"] = project
+        report["workspace"] = str(workspace)
+        update_report(report_path, report)
+        report["checks"].append({"id": "clean-install:init", "result": "PASS"})
+        for command in ("check", "pull", "up", "export-ca", "verify", "status"):
+            manage(temporary_root, uid, gid, command)
+            report["checks"].append({"id": f"clean-install:{command}", "result": "PASS"})
         report["logs"] = log_summary(temporary_root, temporary_values, uid, gid, 100)
         manage(temporary_root, uid, gid, "stop")
         manage(temporary_root, uid, gid, "up")
         manage(temporary_root, uid, gid, "verify")
-        report["checks"].append({"id": "stop-start-health-persistence", "result": "PASS"})
+        report["persistence"] = persistence_probe(temporary_root, uid, gid)
+        report["checks"].append({"id": "stop-start-and-recreate-data-persistence", "result": "PASS"})
         manage(temporary_root, uid, gid, "down")
         cleanup = cleanup_project(temporary_values["COMPOSE_PROJECT_NAME"], require_complete=True)
     except Exception as exc:  # the report must retain a safe failure class, never command output
@@ -398,15 +466,26 @@ def rehearse(platform_root: Path, report_path: Path, allow_stop: bool) -> int:
                 cleanup = {"result": "FAIL", "reason": str(exc) if isinstance(exc, Refused)
                            else type(exc).__name__}
         if workspace is not None and workspace.exists():
-            shutil.rmtree(workspace)
+            if temporary_values is None or cleanup.get("result") == "PASS":
+                try:
+                    shutil.rmtree(workspace)
+                except OSError:
+                    cleanup = {"result": "FAIL", "reason": "workspace-removal-failed"}
+            else:
+                report["retained_workspace"] = str(workspace)
         restore_error = None
         if existing_stopped:
             try:
-                manage(root, uid, gid, "up")
+                # Start the original containers; up could recreate them from different config.
+                compose(root, values, uid, gid, ["start", "--wait", "--wait-timeout", "180"])
                 manage(root, uid, gid, "verify")
             except Exception as exc:
                 restore_error = str(exc) if isinstance(exc, Refused) else type(exc).__name__
-        after = sorted(item.get("Names") for item in project_containers(existing_project, all_objects=False))
+        try:
+            after = sorted(item.get("Names") for item in project_containers(existing_project, all_objects=False))
+        except Refused:
+            after = []
+            restore_error = restore_error or "postflight-inventory-unavailable"
         preserved = after == before and restore_error is None
         report["cleanup"] = cleanup
         report["existing_after"] = {"project": existing_project, "running_preserved": preserved,
@@ -417,7 +496,8 @@ def rehearse(platform_root: Path, report_path: Path, allow_stop: bool) -> int:
             report["restore_failure"] = restore_error
         report["result"] = ("PASS_RESTRICTED_REHEARSAL" if not failure
                             and cleanup.get("result") == "PASS" and preserved else "FAIL")
-        write_new_json(report_path, report)
+        report["workspace_deleted"] = workspace is None or not workspace.exists()
+        update_report(report_path, report)
     return 0 if report["result"] == "PASS_RESTRICTED_REHEARSAL" else 1
 
 
@@ -446,7 +526,16 @@ def main() -> int:
                        "logs": log_summary(root, values, uid, gid, args.tail)}
             write_new_json(args.output, payload)
             return 0
-        return rehearse(args.platform_root, args.report, args.allow_maintenance_stop)
+        # Serialize maintenance. An interrupted operator must still reach finally.
+        with maintenance_lock():
+            def interrupted(signum, frame):
+                raise Refused("operator-interrupted")
+            previous = {sig: signal.signal(sig, interrupted) for sig in (signal.SIGTERM, signal.SIGINT)}
+            try:
+                return rehearse(args.platform_root, args.report, args.allow_maintenance_stop)
+            finally:
+                for sig, handler in previous.items():
+                    signal.signal(sig, handler)
     except (Refused, OSError, ValueError, KeyError) as exc:
         print("BLOCKED: " + (str(exc) if isinstance(exc, Refused) else type(exc).__name__),
               file=sys.stderr)

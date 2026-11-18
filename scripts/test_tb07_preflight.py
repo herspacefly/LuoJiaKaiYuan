@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import contextlib
+import subprocess
 from unittest import mock
 
 
@@ -153,6 +155,100 @@ class Tb07PreflightTests(unittest.TestCase):
             self.assertEqual(0, result["removed_volumes"])
             with self.assertRaisesRegex(server.Refused, "volume inventory"):
                 server.cleanup_project("luojia-b02-1234abcd", require_complete=True)
+
+    def test_source_path_rejects_symlinked_parent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "source"
+            root.mkdir()
+            (root / "external").symlink_to(Path(directory), target_is_directory=True)
+            with mock.patch.object(tb07, "ROOT", root), self.assertRaises(tb07.Invalid):
+                tb07.safe_repository_path("external/secret.json")
+
+    def test_docker_commands_ignore_inherited_daemon(self):
+        with mock.patch.dict(server.os.environ, {"DOCKER_HOST": "unix:///wrong.sock", "DOCKER_CONTEXT": "wrong"}), \
+                mock.patch.object(server.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "", "")) as invoke:
+            server.run(["docker", "ps"])
+        self.assertEqual("unix:///var/run/docker.sock", invoke.call_args.kwargs["env"]["DOCKER_HOST"])
+        self.assertNotIn("DOCKER_CONTEXT", invoke.call_args.kwargs["env"])
+
+    def simulate_rehearsal(self, directory, fail_command=None, cleanup_fails=False, report_exists=False):
+        root = Path(directory) / "original"
+        root.mkdir()
+        workspace = Path(directory) / "workspace"
+        report = Path(directory) / "report.json"
+        if report_exists:
+            report.write_text("unchanged")
+        original = {"COMPOSE_PROJECT_NAME": "luojia-b02-11111111"}
+        temporary = {"COMPOSE_PROJECT_NAME": "luojia-b02-22222222"}
+        calls = []
+        def manage(target, uid, gid, command, **kwargs):
+            calls.append(("manage", command))
+            if command == fail_command:
+                raise server.Refused("injected-" + command)
+        def compose(target, values, uid, gid, command, **kwargs):
+            calls.append(("compose", command[0]))
+            if target == root and command[0] == fail_command:
+                raise server.Refused("injected-" + command[0])
+            return subprocess.CompletedProcess([], 0, "", "")
+        def containers(project, **kwargs):
+            if project == original["COMPOSE_PROJECT_NAME"]:
+                return [{"Names": name} for name in ("postgres", "gitea", "caddy")]
+            return []
+        def mkdir(**kwargs):
+            workspace.mkdir()
+            return str(workspace)
+        with contextlib.ExitStack() as stack:
+            patches = {"inspect_platform": lambda p: {"result": "PASS"},
+                       "checked_platform_root": lambda p: (root, original, 1000, 1000),
+                       "manage": manage, "compose": compose,
+                       "project_containers": containers, "port_is_free": lambda p: True,
+                       "load_env": lambda p: temporary, "chown_tree": lambda *a: None,
+                       "log_summary": lambda *a: {"result": "PASS"},
+                       "persistence_probe": lambda *a: {"result": "PASS"},
+                       "run": lambda *a, **k: subprocess.CompletedProcess([], 0, "", "")}
+            for name, value in patches.items():
+                stack.enter_context(mock.patch.object(server, name, value))
+            cleanup = stack.enter_context(mock.patch.object(server, "cleanup_project",
+                side_effect=server.Refused("injected-cleanup") if cleanup_fails else None,
+                return_value={"result": "PASS"}))
+            stack.enter_context(mock.patch.object(server.tempfile, "mkdtemp", side_effect=mkdir))
+            stack.enter_context(mock.patch.object(server.shutil, "copytree", side_effect=lambda s, d, **k: d.mkdir()))
+            if report_exists:
+                with self.assertRaises(server.Refused):
+                    server.rehearse(root, report, True)
+                self.assertEqual([], calls)
+                self.assertEqual("unchanged", report.read_text())
+                return
+            status = server.rehearse(root, report, True)
+        return status, json.loads(report.read_text()), calls, cleanup.call_args_list, workspace
+
+    def test_partial_stop_failure_still_starts_original_containers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            status, report, calls, _, _ = self.simulate_rehearsal(directory, "stop")
+            self.assertEqual(1, status)
+            self.assertIn(("compose", "start"), calls)
+            self.assertNotIn(("manage", "up"), calls)
+            self.assertTrue(report["existing_after"]["running_preserved"])
+
+    def test_partial_install_failure_cleans_recorded_project(self):
+        with tempfile.TemporaryDirectory() as directory:
+            status, report, calls, cleanup, workspace = self.simulate_rehearsal(directory, "up")
+            self.assertEqual(1, status)
+            self.assertEqual("luojia-b02-22222222", cleanup[0].args[0])
+            self.assertIn(("compose", "start"), calls)
+            self.assertFalse(workspace.exists())
+
+    def test_cleanup_failure_retains_recovery_files_and_restores_original(self):
+        with tempfile.TemporaryDirectory() as directory:
+            status, report, calls, _, workspace = self.simulate_rehearsal(directory, cleanup_fails=True)
+            self.assertEqual(1, status)
+            self.assertTrue(workspace.exists())
+            self.assertEqual(str(workspace), report["retained_workspace"])
+            self.assertIn(("compose", "start"), calls)
+
+    def test_invalid_report_is_rejected_before_stop(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self.simulate_rehearsal(directory, report_exists=True)
 
 
 if __name__ == "__main__":

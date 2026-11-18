@@ -51,8 +51,10 @@ def safe_repository_path(value: str) -> Path:
     if not value or pure.is_absolute() or ".." in pure.parts or "\\" in value:
         raise Invalid(f"unsafe repository path: {value!r}")
     path = ROOT.joinpath(*pure.parts)
-    if path.is_symlink():
+    if path.is_symlink() or any(parent.is_symlink() for parent in path.parents if parent != ROOT and ROOT in parent.parents):
         raise Invalid(f"source path must not be a symlink: {value}")
+    if not path.resolve().is_relative_to(ROOT.resolve()):
+        raise Invalid(f"source path escapes repository: {value}")
     return path
 
 
@@ -196,7 +198,7 @@ def check_dependencies(profile: dict[str, Any], level: str) -> tuple[list[dict[s
     for dependency in profile["dependencies"]:
         task_id = dependency["task_id"]
         record_path = safe_repository_path(dependency["record_path"])
-        required = level == "integration" or task_id in {"T-A05", "T-B02", "T-B05", "T-B08"}
+        required = level == "integration" or task_id in {"T-A05", "T-B02"}
         try:
             record = load_object(record_path)
             readiness = record.get("readiness")

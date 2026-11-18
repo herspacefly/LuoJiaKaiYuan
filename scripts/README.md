@@ -25,4 +25,4 @@ python3 scripts/tb07_preflight.py check --level local
 python3 scripts/tb07_preflight.py show source-preflight
 ```
 
-`integration` 级别要求 B06 的备份/恢复文件已经合入当前树，并核对前置交接和 B06 验收源码摘要；缺项或漂移返回退出码 3 和 `BLOCKED`。`tb07_server_rehearsal.py` 提供精确平台只读检查、脱敏日志摘要和显式维护停机演练；真实 Runner、备份恢复及验收仍按 [操作手册](../infra/operations.md)执行，不能把源码检查 PASS 当运行通过。
+`integration` 级别要求 B06 的备份/恢复文件已经合入当前树，并核对前置交接和 B06 验收源码摘要；缺项或漂移返回退出码 3 和 `BLOCKED`。`tb07_server_rehearsal.py` 提供精确平台只读检查、脱敏日志摘要和显式维护停机演练；`tb07_upgrade_rehearsal.py` 只在 B06 固定备份恢复副本演练锁定的 28.3.0 → 28.4.0，并从同一个旧 checkpoint 在另一空白项目回退；实际版本、数据、权限、凭据失效和真实 D08/B08 门禁均须验证。新镜像锁不替换现役锁。真实 Runner、备份恢复及验收仍按 [操作手册](../infra/operations.md)执行，不能把源码检查 PASS 当运行通过。

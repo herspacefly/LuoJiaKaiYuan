@@ -23,7 +23,7 @@ python3 scripts/tb07_preflight.py show upgrade-rollback
 
 ## 预检与首次安装
 
-从仓库根执行只读源码预检。它核对配置、摘要锁、资源/网络、凭据位置、B08 关闭入口和禁用危险清理命令，不读取 `.local` 秘密、不联系 Docker 或服务器：
+从仓库根执行只读源码预检。它核对配置中的安全标记、摘要锁、凭据位置、B08 关闭入口和禁用危险清理命令；预检不读取 `.local` 秘密，也不联系 Docker 或服务器。实际资源、挂载和网络须由部署探针核验：
 
 ```bash
 python3 scripts/tb07_preflight.py check --level local
@@ -143,11 +143,25 @@ python3 infra/platform/b08_hooks.py sync --repository-root <gitea-repository-roo
 python3 infra/platform/b08_hooks.py verify --repository-root <gitea-repository-root>
 ```
 
+同步器只针对本次精确仓库临时信任 Git 目录，保留 config 原 UID/GID/权限；失败/超时也恢复文件属性，恢复失败即拒绝成功。不会写入全局 safe.directory 或使用通配信任。此修复复用 PR #37 的 R2（37f1e3d），不包含该 PR 的其余治理改动。
+
 同步成功仍不够：还要对数据库中全部可写普通仓库与 registry 做数量/ID 对账，并复跑干净首写、密钥、大 blob、多 ref、规则缺失/超时和漏装负例。未覆盖入口继续关闭。
 
 升级仅在从已验证 B06 checkpoint 创建的隔离恢复克隆上演练。先冻结新镜像 tag/digest、变更说明、数据库迁移、Gitea hook 模板和 B08/C07 扩展点，再运行健康及固定正反例。数据库一旦迁移，禁止直接换回旧镜像；回退必须把完整旧 checkpoint 恢复到另一个空白项目，重新验证后再决定流量，不覆盖源平台。
 
-当前没有另一组经过供应链复核和领域评审的新镜像摘要，因此不同版本升级必须保持 `NOT_RUN_NO_REVIEWED_NEW_DIGEST_KEEP_WRITES_CLOSED`，不能把同版本重启或空白恢复写成跨版本升级通过。本轮只实测当前锁定版本的停止/启动、B06 空白恢复、恢复后 B08/SC-09 和完整 checkpoint 回退路径；新镜像锁另行受审后才能追加不同版本演练。
+本轮升级候选单独记录在 [b07-upgrade-lock.json](platform/b07-upgrade-lock.json)：只允许 Gitea 28.3.0 → 28.4.0、官方 rootless linux/amd64 摘要，PostgreSQL/Caddy 保持原锁。候选摘要来自官方 registry；发布说明和迁移原则见 [28.4.0 官方说明](https://blog.gitea.com/release-of-28.4.0/)及[官方升级指南](https://docs.gitea.com/installation/upgrade-from-gitea/)。这是隔离演练许可，不是生产采用、OCI 发布者签名验证或现役平台升级。
+
+在服务器 root 私有目录执行唯一固定入口（不接收自定义镜像、命令、仓库或 Compose 文件）：
+
+```bash
+/opt/luojia/b05-demo/.local/venv/bin/python scripts/tb07_upgrade_rehearsal.py \
+  --d08-root /opt/luojia/d08-18051ca \
+  --report /opt/luojia/b07-evidence-<date>/upgrade.json
+```
+
+脚本复用 B06 创建受审固定数据、停写并备份；将备份恢复到新项目后只在该副本启动 28.4.0，验证实际版本、账号/仓库/PR/Issue/附件/权限、匿名私库拒绝、旧 Token/Cookie 失效、原生 hook 重生、真实 D08 密钥拒绝、干净提交放行、漏装 hook 拒绝、重启后门禁和未开放入口拒绝。随后停止升级副本，把**同一个升级前 checkpoint**恢复到另一个空白项目，用 28.3.0 重复验证。不会把旧镜像接到迁移后的数据库。最后仅清理本次三个项目、网关、控制器、秘密工作区；原平台不参与升级。
+
+维护和升级入口共用非阻塞锁，拒绝并发操作；SIGINT/SIGTERM 会进入恢复/清理路径。强杀或主机掉电无法保证 finally，必须先检查已预留的报告、精确项目和保留工作区，不得盲目重放或广泛清理。失败即拒绝放行；无法清理时保留恢复配置，不能先删配置再报告“无残留”。
 
 ## 单服务器验收编排
 
@@ -168,6 +182,8 @@ python3 infra/platform/b08_hooks.py verify --repository-root <gitea-repository-r
   --report /opt/luojia/b07-evidence-<date>/rehearsal.json
 ```
 
+运行前需创建新的 root 私有报告目录（0700）；例如先将 `<date>` 替换为本次唯一后缀，再运行 `install -d -m 700 /opt/luojia/b07-evidence-<date>`。现役服务通过 `stop/start` 恢复原容器，避免 `up` 重建覆盖现役配置。临时项目在 init 后立即记录身份，安装中途失败也会精确清理；目标报告先预留，输出路径错误不会造成停机。临时安装另复用 B02 的 `verify_runtime.py`，用自己的数据库行和卷文件验证 down/up 后数据仍在。
+
 脚本拒绝相对路径、符号链接平台目录、非 `/opt/luojia/<exact-name>` 目标、非 UID1000/0700 `.local`、非 `luojia-b02-<8hex>` 项目、宽权限 Docker socket、未知卷或残留网络。它不删除现役卷、不执行用户仓库内容，也不提供跨版本摘要。
 
 ## 故障处理与精确清理
@@ -185,8 +201,6 @@ python3 infra/platform/b08_hooks.py verify --repository-root <gitea-repository-r
 
 清理前先记录精确 Compose project、容器/卷/网络 ID 和 B04 owner 标签。允许的自动清理只有现有脚本的精确对象入口；平台数据卷、`.local` 凭据、备份集和正式证据不属于临时清理对象。
 
-## 2026-11-18 受限服务器演练结论
+## 当前证据入口
 
-指定服务器使用 Docker Engine 29.9.3/API 1.56、Compose 5.7.0 和 B05 Python 3.12.16。B07 干净首次安装、启停、健康、脱敏日志、精确清理和现役平台恢复通过；B05 六场景和两类执行前拒绝通过；B06 九组空白恢复/B08/SC-09 通过，最终干净报告的 RPO 6.344 秒、RTO 128.283 秒；Runner `pause/recover` 无残留。脱敏报告见 [T-B07 证据](../docs/acceptance/evidence/T-B07/README.md)。
-
-结论只覆盖单服务器、固定无害样例和当前镜像锁。不同版本升级因没有已审新摘要保持 `NOT_RUN`，另一成员独立按指南演练/评审也尚未执行；技术实现和当前受限演练可交审，但最终 `acceptance_ready` 仍为 false，不能标记 Done 或开放未覆盖写入口。
+当前源码审查、维护演练、升级回退、配置所有权回归和现役平台保持结果，以 [T-B07 证据索引](../docs/acceptance/evidence/T-B07/README.md)为准。原作者报告保留其源码和运行时间，只作历史证据；不能把同版本启停当作不同版本升级，也不能把测试或原生 Actions 绿勾当作可信合并状态。
