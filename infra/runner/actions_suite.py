@@ -197,6 +197,7 @@ class Fixture:
         self.network_name = self.name + '-network'
         self.network_id = None
         self.ownership_started = False
+        self.repository_read_only = False
 
     def containers(self):
         identifiers = demo.command(DOCKER + ['ps', '-aq', '--no-trunc', '--filter', 'name=^/' + re.escape(self.name) + '$']).split()
@@ -237,8 +238,13 @@ class Fixture:
                      'fixture mounts unavailable')
         expected = {(str(self.local / 'gitea-data'), '/var/lib/gitea'),
                     (str(self.local / 'gitea-config'), '/etc/gitea')}
+        if self.repository_read_only:
+            expected.add((str(self.local / 'gitea-data/git/repositories'), '/var/lib/gitea/git/repositories'))
+            sealed = [mount for mount in mounts if mount.get('Destination') == '/var/lib/gitea/git/repositories']
+            demo.require(len(sealed) == 1 and sealed[0].get('RW') is False
+                         and sealed[0].get('Propagation') == 'rprivate', 'fixture repository mount is writable')
         binds = [(mount.get('Source'), mount.get('Destination')) for mount in mounts if mount.get('Type') == 'bind']
-        demo.require(len(binds) == 2 and set(binds) == expected
+        demo.require(len(binds) == len(expected) and set(binds) == expected
                      and all(mount.get('Type') == 'bind' or (mount.get('Type') == 'tmpfs'
                          and mount.get('Destination') == '/tmp') for mount in mounts), 'fixture ownership drift')
         if self.container_id is None:
@@ -265,7 +271,7 @@ class Fixture:
         # names were proven fresh, close() may recover it by name and both labels.
         self.ownership_started = True
         lock = json.loads((DEPLOY / 'infra/platform/images.lock.json').read_text())
-        image = lock['images']['gitea']['ref']
+        self.image = lock['images']['gitea']['ref']
         data, config = self.local / 'gitea-data', self.local / 'gitea-config'
         for folder in (data, config):
             folder.mkdir(mode=0o700)
@@ -328,13 +334,34 @@ LEVEL = error
             networks = self.networks()
             demo.require(len(networks) == 1, 'created fixture network missing')
             self.checked_network(networks[0])
+        self._start_container()
+        self.cli(['admin', 'user', 'create', '--username', 'b05-owner', '--email', 'b05@example.invalid',
+                  '--password', secrets.token_hex(32), '--admin', '--must-change-password=false'])
+        token = self.cli(['admin', 'user', 'generate-access-token', '--username', 'b05-owner',
+                          '--token-name', 'tb05-bootstrap', '--scopes', 'all', '--raw']).strip()
+        demo.require(re.fullmatch(r'[a-zA-Z0-9_-]{20,128}', token), 'invalid fixture token')
+        self.api = API(self.url, token)
+        self.actual_version = self.api.call('GET', '/version')['version']
+        demo.require(self.actual_version == '28.3.0', 'actual Gitea version mismatch')
+        self.actor = self.api.call('GET', '/user')
+        self.repo = self.api.call('POST', '/user/repos', {'name': 'reviewed-fixed', 'private': True,
+                                                       'auto_init': True, 'default_branch': 'main'})
+        self.base = '/repos/b05-owner/reviewed-fixed'
+        self.api.call('PATCH', self.base, {'has_actions': True})
+        return self
+
+    def _start_container(self):
+        data, config = self.local / 'gitea-data', self.local / 'gitea-config'
+        storage = []
+        if self.repository_read_only:
+            storage = ['-v', str(data / 'git/repositories') + ':/var/lib/gitea/git/repositories:ro']
         result = demo.command(DOCKER + ['create', '--name', self.name, '--label', 'org.luojia.task=T-B05',
             '--label', 'org.luojia.fixture=' + self.name, '--user=1000:1000', '--read-only',
             '--cap-drop=ALL', '--security-opt=no-new-privileges:true', '--memory=512m', '--memory-swap=512m',
             '--cpus=.5', '--pids-limit=192', '--restart=no', '--log-opt=max-size=512k', '--log-opt=max-file=1',
             '--network', self.network_id or 'bridge', '-p', f'127.0.0.1:{self.port}:3000', '--tmpfs', '/tmp:rw,nosuid,nodev,size=128m',
-            '-v', str(data) + ':/var/lib/gitea', '-v', str(config) + ':/etc/gitea',
-            '--entrypoint', '/bin/sh', image, '-ec',
+            '-v', str(data) + ':/var/lib/gitea', '-v', str(config) + ':/etc/gitea', *storage,
+            '--entrypoint', '/bin/sh', self.image, '-ec',
             'umask 077; mkdir -p /var/lib/gitea/data /var/lib/gitea/git; exec /usr/local/bin/gitea -c /etc/gitea/app.ini web'])
         created_container = result.strip()
         demo.require(re.fullmatch(r'[a-f0-9]{64}', created_container), 'invalid fixture container identity')
@@ -349,21 +376,22 @@ LEVEL = error
             except (OSError, urllib.error.URLError):
                 return False
         wait_for(healthy)
-        self.cli(['admin', 'user', 'create', '--username', 'b05-owner', '--email', 'b05@example.invalid',
-                  '--password', secrets.token_hex(32), '--admin', '--must-change-password=false'])
-        token = self.cli(['admin', 'user', 'generate-access-token', '--username', 'b05-owner',
-                          '--token-name', 'tb05-bootstrap', '--scopes', 'all', '--raw']).strip()
-        demo.require(re.fullmatch(r'[a-zA-Z0-9_-]{20,128}', token), 'invalid fixture token')
-        self.api = API(self.url, token)
-        self.actual_version = self.api.call('GET', '/version')['version']
-        demo.require(self.actual_version == '28.3.0', 'actual Gitea version mismatch')
-        self.actor = self.api.call('GET', '/user')
-        self.repo = self.api.call('POST', '/user/repos', {'name': 'reviewed-fixed', 'private': True,
-                                                       'auto_init': True, 'default_branch': 'main'})
-        self.base = '/repos/b05-owner/reviewed-fixed'
-        self.api.call('PATCH', self.base, {'has_actions': True})
-        self.image = image
-        return self
+
+    def seal_repository_storage(self):
+        containers = self.containers()
+        demo.require(not self.repository_read_only and self.container_id is not None
+                     and len(containers) == 1, 'only an active writable fixture can be sealed')
+        previous = self.checked_container(containers[0])['Id']
+        demo.command(DOCKER + ['stop', previous])
+        demo.command(DOCKER + ['rm', '-v', previous])
+        demo.require(not self.containers(), 'writable fixture container residue')
+        self.container_id = None
+        self.repository_read_only = True
+        self._start_container()
+        containers = self.containers()
+        demo.require(len(containers) == 1 and containers[0].get('Id') != previous,
+                     'sealed fixture did not replace its writable container')
+        self.checked_container(containers[0])
 
     def cli(self, args):
         return demo.command(DOCKER + ['exec', '--user=1000:1000', self.name,

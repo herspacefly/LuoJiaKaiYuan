@@ -308,14 +308,26 @@ def ci_plan(fixture, candidate, config, lock):
             'b05_binding_digest': native_digest(binding)}
 
 
-def verify(snapshots_dir, report):
+def pinned_snapshots(directory, trust_record):
+    kinds = ('vulnerability', 'malicious_package')
+    pins = json.loads(trust_record.read_bytes())['snapshot_pins']
+    if (type(pins) is not dict or set(pins) != set(kinds)
+            or any(type(value) is not str or not re.fullmatch(r'[0-9a-f]{64}', value)
+                   for value in pins.values())):
+        raise ValueError('Invalid separately registered D05 snapshot pins')
+    snapshots = {kind: json.loads((directory / (kind + '.json')).read_bytes()) for kind in kinds}
+    if {kind: digest(snapshot) for kind, snapshot in snapshots.items()} != pins:
+        raise ValueError('D05 snapshot differs from the registered digest')
+    return snapshots, pins
+
+
+def verify(snapshots_dir, trust_record, report):
     source = git(ROOT, 'rev-parse', 'HEAD').decode().strip()
     if not REF.fullmatch(source) or git(ROOT, 'status', '--porcelain'):
         raise ValueError('Clean committed fixture source required')
     ci.DEPLOY = ci.demo.DEPLOY = ROOT
     ci.demo.PYTHON = str(B05_PYTHON)
-    snapshots = {key: json.loads((snapshots_dir / (key + '.json')).read_bytes())
-                 for key in ('vulnerability', 'malicious_package')}
+    snapshots, pins = pinned_snapshots(snapshots_dir, trust_record)
     result = {'source_commit': source, 'result': 'RUNNING', 'd08': 'NOT_RUN', 'final_merge': 'NOT_RUN'}
     write(report, result)
     with TemporaryDirectory(prefix='luojia-c08-shared-pr-') as folder:
@@ -344,8 +356,7 @@ def verify(snapshots_dir, report):
             value['binding']['policy_digest'] = digest(lock)
             packet(value)
             scan_plan, scan_controller, scan_args, scan_options = prepare_d08(repo, local, result['candidate'], source)
-            assignment = {'value': value, 'snapshots': snapshots,
-                          'pins': {key: digest(item) for key, item in snapshots.items()}}
+            assignment = {'value': value, 'snapshots': snapshots, 'pins': pins}
             supply_plan, intelligence, approved, supply_controller, supply_args, supply_options = prepare_d05(
                 local, assignment, source)
             plans = {'ci': ci_plan(fixture, candidate, config, lock), 'secret': scan_plan,
@@ -385,6 +396,13 @@ def verify(snapshots_dir, report):
                     group = 'admitted_reports' if approved is True else 'non_gating_reports'
                     result[group][kind] = stored
                     write(report, result)
+                fixture.seal_repository_storage()
+                current = fixture.api.call('GET', fixture.base + '/pulls/' + str(pr['number']))
+                if (current['state'] != 'open' or current['merged'] is not False
+                        or current['head']['sha'] != head or current['base']['sha'] != base):
+                    raise ValueError('Same PR did not survive sealing of repository storage')
+                result['sealed_storage'] = {'repository_read_only': True, 'writable_instance_removed': True,
+                                            'head_sha': head, 'target_sha': base}
                 result['approval'] = ledger.approval_and_refusal()
         except BaseException:
             result['result'] = 'FAIL'
@@ -411,6 +429,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--allow-disposable-write', action='store_true', required=True)
     parser.add_argument('--official', type=Path, required=True)
+    parser.add_argument('--official-pins', type=Path, required=True,
+                        help='trusted record containing snapshot_pins, registered before the fixture runs')
     parser.add_argument('--report', type=Path, required=True)
     args = parser.parse_args()
     if os.getuid() != 0 or ROOT.parent != Path('/tmp') or not ROOT.name.startswith('luojia-c08-native-'):
@@ -418,6 +438,6 @@ if __name__ == '__main__':
     if args.report.exists() or args.report.is_symlink() or any((component / '.local').exists()
                                                                for component in (DEMO, D08)):
         parser.error('fresh report and scanner context required')
-    value = verify(args.official, args.report)
+    value = verify(args.official, args.official_pins, args.report)
     print(json.dumps({'result': value['result'], 'candidate': value.get('candidate'),
                       'd08': value['d08']['policy_status'], 'final_merge': value['final_merge']}))
