@@ -58,7 +58,7 @@ secret/SAST/SCA/恶意包检查各自记录覆盖与结果。扫描或 AI 无发
 | 角色 | 第一项与独立工作 | 接下来打开 | 完整提示词 |
 | --- | --- | --- | --- |
 | A 张宇翔（`herspacefly`） | A01/A02/A03/A04/A05/A10 已完成；先准备单服务器核心/CI 演示与证据计划，按本轮范围核对结论 | [执行矩阵](../task-execution.md)、[里程碑](../milestones.md)、[候选 ADR](../../decisions/0001-platform-baseline.md)、[验收](../../acceptance/criteria.md) | [A06](a.md#t-a06)、[A07](a.md#t-a07) |
-| B 周子哲（`qwqwq397`） | B01/B02/B03/B04/B05/B08 已完成各自明示范围；B06 已完成单机固定样例恢复演练，先读 B06/B08 交接再核对 B07 技术前置 | [架构](../../architecture/system.md)、[ADR](../../decisions/0001-platform-baseline.md)、[开发指南](../../onboarding/development.md)、[infra](../../../infra/README.md) | [B06](b.md#t-b06)/[B08](b.md#t-b08)供复核；[B07](b.md#t-b07)先核对前置 |
+| B 周子哲（`qwqwq397`） | B01/B02/B03/B04/B05/B06/B07/B08 已完成各自明示范围；B07 已通过 PR #36 集成单服务器复现、维护及隔离升级回退，当前范围和证据以交接为准 | [架构](../../architecture/system.md)、[ADR](../../decisions/0001-platform-baseline.md)、[开发指南](../../onboarding/development.md)、[infra](../../../infra/README.md) | [B07 当前证据](../../acceptance/evidence/T-B07/README.md)及[操作手册](../../../infra/operations.md)供 A08 接续；其他任务仍核对各自前置 |
 | C 林钰桐（`PYbCu`） | C03/C04/C09受限演示已完成，先读[C09交接](../ai-handoffs/T-C09/handoff.json)；核对未完成任务前置，C08仍受C07的NO_GO边界约束，其他接口冻结单独核对 | [接口](../../contracts/integration-boundaries.md)、[集成边界](../../../services/integration/README.md)、[安全方案](../../security/code-security-plan.md) | [C08](c.md#t-c08)、[C06](c.md#t-c06)先核对前置；[C09](c.md#t-c09)仅供复核 |
 | D 汪梦琪（`JJLR7`） | D01/D02/D03/D04/D05/D08 已完成各自受限范围；先核对未完成任务前置，消费D04真实身份/清理证据；扫描/模型状态单独核验 | [安全](../../security/code-security-plan.md)、[专项用例](../../acceptance/security-cases.md)、[扫描](../../../services/scanner/README.md)、[AI](../../../services/ai/README.md) | [D02](d.md#t-d02)、[D04](d.md#t-d04) |
 
