@@ -12,7 +12,7 @@
     }
     @read expression <<CEL
         (method('GET', 'HEAD') && (
-            {http.request.orig_uri} in ['/api/healthz', '/api/v1/version', '/api/v1/user', '/api/v1/repos/b05-owner/reviewed-fixed', '/b05-owner/reviewed-fixed']
+            {http.request.orig_uri} in ['/api/healthz', '/api/v1/version', '/api/v1/user', '/api/v1/repositories/1', '/api/v1/repos/b05-owner/reviewed-fixed', '/b05-owner/reviewed-fixed']
             || {http.request.orig_uri}.matches('^/api/v1/repos/b05-owner/reviewed-fixed/(branches(/(main|pr-success))?|tags|pulls/[0-9]+)$')
             || {http.request.orig_uri} == '/b05-owner/reviewed-fixed.git/info/refs?service=git-upload-pack'
         )) || (method('POST') && {http.request.orig_uri} == '/b05-owner/reviewed-fixed.git/git-upload-pack')
