@@ -27,12 +27,17 @@ checks 分别列单元、协议替身、真实集成、部署与人工复核；�
 | dependencies | 每项前置 task_id、用于 develop/integrate/accept 哪一层、实际 source_commit、交接路径和是否满足；AND/OR 按执行矩阵，不机械要求两个可选项都通过 |
 | readiness | implementation_ready：已交可供开发使用的本地成果；integration_ready：本任务真实接口/环境可供联调；acceptance_ready：最终前置、必需实测及独立评审齐备；三个 bool 分别记录，前一个不能自动推出后一个 |
 | checks | 每项文档/单元/协议替身/真实集成/部署/人工类型、精确命令或操作、退出码、PASS/FAIL/BLOCKED/NOT_RUN、证据路径；只给脱敏输出 |
+| integration_evidence（可选） | 当前真实集成报告的仓库内相对路径；消费者需要显式选择复验报告时填写，例如 C09；不得使用绝对路径、反斜线或 `..`。缺省行为由对应任务检查器定义，不能默认代表已验证 |
 | reviews | 评审者/角色、被评审 SHA、记录 URL/路径及 pending/approved/changes_requested；未取得记录不写 approved，作者 AI 不冒签 |
 | blockers | develop/integrate/accept/remote 层级、对象原因、owner、解除步骤及仍可做事项；不是笼统“等联调” |
 | collaboration | 跨模块具体文件、修改理由/接口影响、维护者、实施角色、评审者和已有授权记录；无项用空数组 |
 | next | 下一角色拿什么、从哪一步继续，以及需要的环境/配置位置；不放凭据内容 |
 
 来源 SHA 指被验证的代码，不必等于包含 handoff 的提交 SHA；最终记录提交、PR 最新 head 和必要复验结果在 PROGRESS/PR 说明中关联。模板/示例的 planned、null 不代表任何任务已经开始或通过。
+
+所有交接都须通过同一 Schema。额外范围、测试计数、合并授权与传输异常放在 artifacts 指向的证据中；不要以未定义字段代替合法 reviews，也不要把授权方式写成新的 pr_mode。历史批准只绑定实际评审 SHA，后续修复没有新的人类批准时如实保留该限制。
+
+在已安装 `jsonschema` 的项目检查环境运行 `python3 scripts/check_handoffs.py --self-test`，会遍历全部任务交接并检查 11 个拒绝样例。既有锁见 [C08 检查依赖](../../../services/integration/c08/requirements-check.lock)；该命令只做结构检查，不连接平台或替代证据验收。A05 历史检查仅覆盖 A05 自身交接，不能代替本检查。
 
 ## 初始 JSON 示例（示意，不是实际任务证据）
 

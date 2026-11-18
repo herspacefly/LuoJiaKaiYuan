@@ -2,6 +2,8 @@
 
 阅读顺序：[项目入口](../README.md) → [项目规则](../AGENTS.md) → [开发指南](onboarding/development.md) → [分工](governance/team.md) → [任务](planning/backlog.md) → [验收](acceptance/criteria.md)。当前完成范围、任务数量和运行入口统一见[项目当前事实](../README.md#范围与当前事实)及各任务交接，避免在索引复制易过期的统计。
 
+2026-11-18 的远端 PR/分支、现役服务器、已结项任务遗留问题和待确认清理清单见[仓库审计](governance/audits/2026-11-18-repository-cleanup.md)。
+
 负责人带读与任务布置：[成员带读与任务布置指南](governance/member-onboarding-guide.md)。 成员执行入口：[37 项 AI 提示词与附件](planning/ai-prompts/README.md)（按 A/B/C/D 和阶段组织），开工按[开发/联调/验收矩阵](planning/task-execution.md)，交接按[固定模板](planning/ai-prompts/handoff-template.md)。
 
 | 文档 | 内容 | 维护角色 |
