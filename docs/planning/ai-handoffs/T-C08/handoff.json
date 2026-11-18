@@ -1,11 +1,11 @@
 {
   "task_id": "T-C08",
   "stage": "W3",
-  "branch": "codex/T-C08-PYbCu-trusted-merge",
-  "base_commit": "ab653cb1619571dc6cfa1deea31dedcda10e838a",
-  "source_commit": "d05e333982b0e9263b4ba97f9ee73ab16c5dc8d5",
+  "branch": "codex/T-C08-guarded-dispatch",
+  "base_commit": "948d37cec498f4ddfd19359830cc2bf1b4e1843a",
+  "source_commit": "6f004c613efeb4d9a95114a9f444ff3e0c55d773",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/33",
-  "pr_mode": "review",
+  "pr_mode": "draft",
   "status": "blocked",
   "artifacts": [
     {
@@ -256,13 +256,34 @@
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C08/postgres-followup.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "62 C08 tests: python -m unittest discover -s services/integration/c08/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/dispatch-c08.txt"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "75 C04 composition tests: python services/integration/c08/tests/run_c04_composition.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/dispatch-c04.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Disposable Gitea real PR with C04 dispatch and fixed reports, plus native merge metadata readback",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/dispatch-gitea.json"
     }
   ],
   "reviews": [
     {
       "reviewer": "待指定的非作者评审者",
       "role": "independent acceptance",
-      "source_commit": "d05e333982b0e9263b4ba97f9ee73ab16c5dc8d5",
+      "source_commit": "6f004c613efeb4d9a95114a9f444ff3e0c55d773",
       "record": null,
       "decision": "pending"
     }
@@ -270,10 +291,10 @@
   "blockers": [
     {
       "scope": "integrate",
-      "reason": "The C08 bridge is implemented. C04/B/D must deliver current same-candidate jobs plus platform-only atomic write and metadata reconciliation.",
-      "owner": "C with B/D review",
-      "unblock_action": "Review and implement the concrete file/interface plan, then run same-candidate native positive and negative cases.",
-      "independent_work": "C08 supports assigned C04 evidence, private revalidation, real local Git transaction, and official Gitea metadata readback."
+      "reason": "Native B05, D08 and D05 bridges still surface partial coverage. A protected-branch single writer with durable permit consumption is unproved.",
+      "owner": "T-C08",
+      "unblock_action": "Integrate the actual four producer results and verify the protected final write and Gitea readback on the same approved candidate.",
+      "independent_work": "Private dispatch, pinned worker acquisition, and unknown write result tracking are implemented and component-verified."
     },
     {
       "scope": "accept",
@@ -285,9 +306,8 @@
   ],
   "collaboration": [],
   "next": [
-    "B: connect and verify the isolated single-writer and dedicated metadata identity plus B05 bound workflow.",
-    "C: connect trusted C04 PR resolution and assignment at dispatch, coordinate ref outcome and Gitea readback.",
-    "D: supply same-candidate complete D05/D08 reports and D04 cleanup evidence; coordinate typed native findings with C.",
-    "Run the real same-candidate workflow and obtain independent acceptance review on that tested source and evidence."
+    "T-C08: verify complete native producer results tied to the same allowed candidate.",
+    "T-C08: integrate the protected final write and reconcile the Gitea status, keeping production closed until verified.",
+    "T-C08: collect actual scoped AC-GATE evidence and obtain independent acceptance review."
   ]
 }

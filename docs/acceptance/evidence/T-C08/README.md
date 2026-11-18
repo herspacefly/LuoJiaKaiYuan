@@ -41,6 +41,16 @@ C08 本轮交付台账、受信报告接入、本地签名 Git 事务和 Gitea �
 
 本轮使用 Python 3.12、依赖锁文件和临时环境。命令沿用下节，将 `PYTHONPATH` 的项目路径保留，另执行 `verify_gitea_metadata.py --allow-disposable-write --report <新路径>`。PostgreSQL 复验将 `AssignedEvidenceTests.test_four_assigned_checks_cover_one_candidate_without_enabling_platform_merge` 的测试应用数据库切换到一次性 PostgreSQL 实例，并调用迁移命令。首次 Gitea 夹具在仓库元数据准备完成前请求建 PR，返回 404，等待就绪后复跑通过。首次 PostgreSQL 夹具角色命名未满足 C03 约定，经正常配置独立角色后通过。
 
+## 私有派发与执行状态复验
+
+被测源码 `6f004c613efeb4d9a95114a9f444ff3e0c55d773`。C08 通过私有派发入口将任务及绑定一起提交。普通 C04 分支任务沿用原行为。C08 任务只有固定 worker 可以领取，领取及后续租约操作回读当前 Gitea PR。若最终校验通过后写入结果无法确认，本地执行状态记录为 `unknown`，已烧毁的许可不可重用。
+
+- 62 项 C08 测试，包含私有派发、绑定 worker、写入结果待对账与本地 Git 事务，通过。[日志](dispatch-c08.txt)
+- 75 项 C04 组合回归，通过。[日志](dispatch-c04.txt)
+- 锁定镜像的临时 Gitea 实例中，C04 实际派发、领取和登记了同一个真实 PR 的四类固定测试报告。Git 提交及官方合并记录写入、回读通过，临时实例已删除。daemon 与扫描/CI 报告仍使用固定替身，受保护分支受控唯一写入及真实四类报告联调均为 `NOT_RUN`。[记录](dispatch-gitea.json)
+
+复跑沿用下节的 C08、C04 测试命令，以及 `verify_gitea_metadata.py --allow-disposable-write --report <新文件>`。后续 A07 退出评审、D09 专项回归和 D10 依赖更新仍按各自任务卡推进。C08 的同候选真实扫描/CI、最终写入及验收仍属于 C08 本轮。
+
 ## 运行命令
 
 本地用已锁定 C03/C04 环境 `services/integration/.local/c03-venv/bin/python`；以下 Python 命令统一设置：

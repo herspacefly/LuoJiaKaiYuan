@@ -17,7 +17,7 @@ secret/sast/sca/ci 四类证据分别绑定候选摘要、生产者、任务、�
 ## 当前可运行边界
 
 - `c08.app:create_app`：浏览器 API 与 Jinja 最小界面，默认生产实例没有任何激活最终合并的适配器。即使证据齐备，也返回 `ATOMIC_PLATFORM_CONTROL_UNAVAILABLE`。
-- `c08.native.assign` / `collect_assigned`：受信控制器在派发前登记任务。采集时对账 C04 的 Task、Report、Completion、Worker、实际容器清理和当前 Gitea PR。旧固定报告仍保留为独立观测。
+- `c08.native.dispatch` / `collect_assigned`：受信控制器以同一事务派发和登记任务，C04 工作监听器使用 C08 应用工厂校验固定 worker 和当前 PR。采集时对账 C04 的 Task、Report、Completion、Worker、实际容器清理和当前 Gitea PR。旧固定报告仍保留为独立观测。
 - `GitComponentAdapter`：只供明确 `TESTING=True` 的本地固定 bare Git 组件实验。已有实测覆盖 SSH 签名、Squash 树/单父、同一 Git 事务中的 head 核验和目标更新、并发及中止清理。静态审查加入目标提交必须在 head 中、源和目标均为直接引用的检查。它**不是 Gitea 全写者适配器**，不能通过配置示例或一个布尔量把生产合并打开。
 - 合成 `Observation` 仅在测试应用接受。C04 接入契约已实现，项目现有固定 CI 和扫描配置仍需要产出同一候选的完整报告，见 [B、C、D 接续说明](../../../docs/contracts/c08-platform-integration-plan.md)。
 
@@ -48,6 +48,6 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c08:services/integrati
  services/integration/.local/c08-venv/bin/python services/integration/c08/verify_component.py --report /tmp/c08-component.json
 ```
 
-实际命令和源码 SHA 见本任务证据。真实 Gitea 记录回读可运行 `verify_gitea_metadata.py --allow-disposable-write --report <新路径>`，使用已缓存的锁定镜像启动一次性容器。B、C、D 按[接续说明](../../../docs/contracts/c08-platform-integration-plan.md)接入并提供真实端到端证据。
+实际命令和源码 SHA 见本任务证据。真实 Gitea 记录回读可运行 `verify_gitea_metadata.py --allow-disposable-write --report <新路径>`，使用已缓存的锁定镜像启动一次性容器。平台接入按[联调接口](../../../docs/contracts/c08-platform-integration-plan.md)核对相同候选的端到端证据。
 
 材料/交接 schema 检查另用 `requirements-check.lock`（Linux amd64 / Python 3.12 工具依赖），不加到运行时服务；安装后执行 `python services/integration/c08/check_delivery.py`。真实固定采集命令、初次失败与部署适配见本任务 evidence README。

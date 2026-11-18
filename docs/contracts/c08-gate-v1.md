@@ -18,7 +18,7 @@
 
 另有 `GET /merge-requests/{id}`（仍验当前 repo ACL）与最小界面 `/gate/ui/{repo}/{number}`。所有描述/报告文本安全转义；缺登录 401，伪身份头 400，CSRF/角色拒绝 403，未知/跨库对象 404，旧候选/版本/SHA/策略/有效期 409，限额 429，依赖故障 503。请求字段额外/重复/非法均拒绝。
 
-控制接口不注册为 HTTP：`Service.register` 仅受信控制器登记；服务自行增加 generation，变更后回到旧 SHA 不复活审批。`observe` 只在 `TESTING` 应用接受完整绑定的合成对象。私有 `native.assign` 与 `native.collect_assigned` 对接受信 C04 任务与报告，使用时重新核对原报告、任务、当前 Gitea PR 和 worker 权限。两套入口都不向浏览器或 worker 注册。`issue/execute` 仅控制器调用，许可最多60s，执行前烧掉，prepared ref 锁内重验，失败或未知不退款。
+控制接口不注册为 HTTP：`Service.register` 仅受信控制器登记；服务自行增加 generation，变更后回到旧 SHA 不复活审批。`observe` 只在 `TESTING` 应用接受完整绑定的合成对象。私有 `native.dispatch` 与 `native.collect_assigned` 对接受信 C04 派发与报告，使用时重新核对原报告、任务、当前 Gitea PR 和 worker 权限。两套入口都不向浏览器或 worker 注册。`issue/execute` 仅控制器调用，许可最多60s，执行前烧掉，prepared ref 锁内重验，失败或未知均消耗许可。最终检查通过后若无法确认 Git 写入结果，记录 `unknown`，便于后续对账。
 
 候选绑定 instance/repo/PR、作者/自然人、head/base/ref、candidate_oid/tree/parents、policy/artifact、critical/generation。证据绑定完整候选摘要、kind、producer、task、job/container、配置/tool/rules/workflow、原始结果摘要、执行/清理/覆盖、created/expires，以及当前双情报摘要/时效。四类必需结果分别校验；所有 source/profile/head/base/候选/情报变化使旧结果失效。缺项、失败、过期、partial 和 unknown 都不能通过人工例外放行。误报例外仅适用于获批报告中的指定发现，换报告后需重新审批。评估当前报告时发现已确认的真实密钥或恶意包立即阻断。缺少报告摘要的旧例外需重新申请。
 

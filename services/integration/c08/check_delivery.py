@@ -46,16 +46,25 @@ def main():
         text=(EVIDENCE/name).read_text();assert f'Ran {count} tests in ' in text and text.rstrip().endswith('OK')
     followup = read(EVIDENCE/'git-component-followup.json')
     verify_source(followup)
-    assert followup['source_commit'] == handoff['source_commit']
     assert followup['result'] == 'PASS' and followup['tests_run'] == 12
     assert followup['failures'] == followup['errors'] == 0
     assert followup['platform_atomic_control_verified'] is False
     metadata = read(EVIDENCE/'gitea-metadata.json')
-    assert metadata['source_commit'] == handoff['source_commit'] and metadata['result'] == 'PASS'
+    assert metadata['source_commit'] == followup['source_commit'] and metadata['result'] == 'PASS'
     assert metadata['gitea_image'] == read(ROOT/'infra/platform/images.lock.json')['images']['gitea']['ref']
     assert metadata['container_removed'] and metadata['platform_atomic_control_verified'] is False
     assert metadata['real_scans_and_ci'] == 'NOT_RUN'
     for name, count in [('c08-followup.txt', 57), ('c04-followup.txt', 75), ('c03-followup.txt', 44)]:
+        text = (EVIDENCE/name).read_text()
+        assert f'Ran {count} tests in ' in text and text.rstrip().endswith('OK')
+    dispatch = read(EVIDENCE/'dispatch-gitea.json')
+    subprocess.run(['git', 'cat-file', '-e', handoff['source_commit'] + '^{commit}'], cwd=ROOT, check=True)
+    assert dispatch['source_commit'] == handoff['source_commit'] and dispatch['result'] == 'PASS'
+    assert dispatch['gitea_image'] == metadata['gitea_image']
+    assert dispatch['c04_dispatch_with_live_pr_and_fixed_reports'] == 'PASS'
+    assert dispatch['container_removed'] and dispatch['platform_atomic_control_verified'] is False
+    assert dispatch['real_scans_and_ci'] == 'NOT_RUN'
+    for name, count in [('dispatch-c08.txt', 62), ('dispatch-c04.txt', 75)]:
         text = (EVIDENCE/name).read_text()
         assert f'Ran {count} tests in ' in text and text.rstrip().endswith('OK')
     # The technical prerequisites are delivered; that does not prove this gate.
