@@ -1,0 +1,156 @@
+{
+  "version": "tb07-final-scoped-cleanup-v1",
+  "merged_pr": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/36",
+  "merge_commit": "0ff045f7f7659676ea8879b91521a02da43e918e",
+  "reviewed_pr_head": "8c8cbdc1786906c9b3bf33c7495fc04f7143c2e5",
+  "merge_tree_matches_reviewed_head": true,
+  "server": {
+    "version": "tb07-independent-post-cleanup-audit-v1",
+    "result": "PASS",
+    "verified_absent_paths": [
+      "/opt/luojia/b07-review-20261118",
+      "/opt/luojia/b07-review-final-20261118",
+      "/opt/luojia/b07-source-20261118-01",
+      "/opt/luojia/b07-source-4dfec16",
+      "/tmp/luojia-b07-review-source-20261118.tar.gz",
+      "/tmp/luojia-b07-server-rehearsal-20261118.py",
+      "/tmp/luojia-b07-review-final-source-20261118.tar.gz",
+      "/tmp/luojia-b07-gitea2840-20261118.tar.gz",
+      "/tmp/luojia-b07-final-delta-20261118.tar.gz",
+      "/tmp/luojia-b07-upgrade-final-20261118.py",
+      "/tmp/luojia-b07-review-evidence-20261118.tgz",
+      "/run/lock/luojia-b07.lock",
+      "/tmp/luojia-b07-cleanup-20261118.py",
+      "/tmp/luojia-b07-cleanup-receipt-20261118.json"
+    ],
+    "verified_absent_projects": [
+      "luojia-b02-cc045eb7",
+      "luojia-b02-16d18ef1",
+      "luojia-b02-7ba50f46",
+      "luojia-b02-a51c6443",
+      "luojia-b02-b659840b",
+      "luojia-b06-0b85f4c6",
+      "luojia-b06-587005d0"
+    ],
+    "verified_absent_image": "sha256:6a73d8380b7ad08d781b671c3a1c4e489d37a45268f794c6e1c88de904219bc4",
+    "platform_containers": [
+      {
+        "name": "/luojia-b02-28e4378a-caddy-1",
+        "id": "6b8ab38501ea1b39a321b7a05e348b11926221064720ce357bda792128a2103c",
+        "runtime_sha256": "c79d170d111bc1d035a0478be72d51103923ea1fdd1439650b3410cd574d129c",
+        "health": "healthy"
+      },
+      {
+        "name": "/luojia-b02-28e4378a-gitea-1",
+        "id": "503f770f87e79553485c0acf2f615cfd924f6caf4a589f6c0628863ab11bf59f",
+        "runtime_sha256": "6a1d854ad27fce61dc3387acec8b4f37a06557574c38545e02c93cb45a40a1e7",
+        "health": "healthy"
+      },
+      {
+        "name": "/luojia-b02-28e4378a-postgres-1",
+        "id": "c5167d0c94f27f10b4c11abfafccce37ce520a374319fb12eb3160e34d9ae726",
+        "runtime_sha256": "221ce75651322701afabf1e5dfe0e8d95b2aa4a16a0d74c5eed966a27e9a2cc2",
+        "health": "healthy"
+      }
+    ],
+    "https_health_status": 200,
+    "original_cleanup_execution": {
+      "result": "PASS",
+      "removed_objects": 13,
+      "exit_code": 0,
+      "original_receipt_sha256": "7bf0ce1038624fc7592ed14a9a504774acd6b6b99674a4b22087be8528155a81"
+    },
+    "receipt_provenance": "Original cleanup returned PASS. Workbench OSS receipt download failed with TLS timeout; remote raw receipt was deleted prematurely. This report is an independent read-only postflight, not a reconstruction of the lost raw receipt.",
+    "preserved": [
+      "/opt/luojia/b04-platform",
+      "/opt/luojia/b04-demo",
+      "/opt/luojia/b05-demo",
+      "/opt/luojia/d08-18051ca",
+      "/opt/luojia/b07-evidence-20261118",
+      "unrelated workloads and formal evidence"
+    ],
+    "checked_at_utc": "2026-11-18T14:47:12Z"
+  },
+  "remote_branches_removed": {
+    "codex/T-B07-qwqwq397-reproducible-operations": "dc6906ecffc903f8e32e3acf34ba0cdfb05353c9",
+    "revert-34-codex/T-B07-qwqwq397-reproducible-operations": "8c8cbdc1786906c9b3bf33c7495fc04f7143c2e5"
+  },
+  "local_transfer_and_scratch_files_removed": [
+    {
+      "path": "/tmp/luojia-b07-preflight.json",
+      "sha256": "f749cd3c2918b1ae31bdf4f947b950d8e1e662b2d49b831868a7590903b3ea83"
+    },
+    {
+      "path": "/tmp/luojia-b07-review-source.tar.gz",
+      "sha256": "b18bfd174daed3b75558dbdcaab9ced94aff40e5f6857a6e4272621df17d2cab"
+    },
+    {
+      "path": "/tmp/luojia-b07-review-final-source.tar.gz",
+      "sha256": "577dd43b57dfc542218286aa2435af56846e6ad7167704e5bcac04bf1c5a17b2"
+    },
+    {
+      "path": "/tmp/luojia-b07-final-delta.tar.gz",
+      "sha256": "bea053dde9edb111d4ca19a3af34c5300fcec05e65045c32e8282225fe3ee66c"
+    },
+    {
+      "path": "/tmp/luojia-b07-review-runner.py",
+      "sha256": "a1461df2a8e23eda5563c46d8087940c3f252bae35a64184220cbf84cd3e88e5"
+    },
+    {
+      "path": "/tmp/luojia-b07-final-runner.py",
+      "sha256": "c6fc1c3040cae27684f28631ba3a6872ebe1289610d0f02ebf112abf98b6c993"
+    },
+    {
+      "path": "/tmp/luojia-b07-current-runner.py",
+      "sha256": "abf149f007a0ec102c786453e37f4eac672f517d833b00734e0344043cde8d64"
+    },
+    {
+      "path": "/tmp/luojia-b07-upgrade-manifest.json",
+      "sha256": "0a28ed70ce0509217a48ce8da8d1ed1c8fcabdb54918b5d55540cfc6352a2d12"
+    },
+    {
+      "path": "/tmp/luojia-b07-gitea2840.tar",
+      "sha256": "78bb97321072e1e71c673d80e7d74ce7a539958028bad25dcc2f06807f5188c9"
+    },
+    {
+      "path": "/tmp/luojia-b07-gitea2840.tar.gz",
+      "sha256": "3ea3abad1936b89706aa25a3487a6988a2d573e8227cdb1796ff70f55187e18f"
+    },
+    {
+      "path": "/tmp/luojia-b07-review-evidence-20261118.tgz",
+      "sha256": "22761441ac4e035505f2d1c63da105fb344b5c7297fe7cecd99aa8eba5f7004b"
+    },
+    {
+      "path": "/tmp/luojia-b07-local-tests.log",
+      "sha256": "b2816c5b895b3b5316728c3d63e1f5ef81a517de29c315cde3de827a112c6e55"
+    },
+    {
+      "path": "/tmp/luojia-b07-b08-user-tests.log",
+      "sha256": "f903986ec357642c85db52a73308a4fe0516321ddee77795ddb521078b51af0c"
+    },
+    {
+      "path": "/tmp/luojia-b07-doc-check.json",
+      "sha256": "ccda8b58c2a609120e371a74d138b1c4c2783df1680bddf2a0d54d9ae33aebba"
+    },
+    {
+      "path": "/tmp/luojia-b07-closeout.py",
+      "sha256": "2d7fa5adc207486aee23b9acda5bd1144da53a906c1f524986c7e41bb84daa55"
+    },
+    {
+      "path": "/tmp/luojia-b07-pr-body.md",
+      "sha256": "44128b2c5974d26b322d63160a9fdfb2ab841661c952bd7cacd2f7e469fd638e"
+    },
+    {
+      "path": "/tmp/luojia-b07-cleanup.py",
+      "sha256": "c3b3eaa1809b4ec679487d5c17da99a6224f89aa6d34e6906303e7395a0d826c"
+    }
+  ],
+  "local_candidate_image_reference_removed": "docker.gitea.com/gitea@sha256:0a28ed70ce0509217a48ce8da8d1ed1c8fcabdb54918b5d55540cfc6352a2d12",
+  "final_git_cleanup": "remove only /tmp/luojia-b07-review and codex/T-B07-review-closeout after committing this receipt; final observation recorded on PR36",
+  "preserved": [
+    "main checkout staged apps/README.md and services/integration/README.md",
+    "C08/C09/neat worktrees and branches",
+    "MVP",
+    "formal evidence and original platform"
+  ]
+}
