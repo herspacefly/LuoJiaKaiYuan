@@ -1,0 +1,27 @@
+{
+  "deleted_worktrees": [
+    "/tmp/luojia-c08-dispatch-948d37c",
+    "/tmp/luojia-neat-20261118-audit",
+    "/tmp/luojia-final-c09-local"
+  ],
+  "deleted_branches": [
+    "codex/T-C08-guarded-dispatch",
+    "codex/neat-20261118-project-audit"
+  ],
+  "deleted_temp_paths": [
+    "/tmp/luojia-c08-final-clean-9cb1126",
+    "/tmp/luojia-c08-platform-source.bundle",
+    "/tmp/luojia-c08-final-9193d05.bundle",
+    "/tmp/luojia-c08-approved-source.bundle",
+    "/tmp/luojia-c08-platform-r2.bundle",
+    "/tmp/luojia-c08-approved-r2.bundle",
+    "/tmp/luojia-c08-final-oauth-r2.bundle",
+    "/tmp/luojia-c08-platform-delta.bundle"
+  ],
+  "preserved": [
+    "MVP",
+    ".local recovery and runtime configuration",
+    "all tracked acceptance evidence"
+  ],
+  "authorization": "User explicitly requested direct cleanup before documentation and normal default-branch sync; no further confirmation required."
+}
