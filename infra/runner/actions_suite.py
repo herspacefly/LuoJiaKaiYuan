@@ -458,7 +458,7 @@ def new_candidate(fixture, branch, mode, *, server_workflow=None):
     return {'head': head, 'mode': mode, 'workflow': content, 'workflow_commit': head, 'branch': branch}
 
 
-def new_pr_candidate(fixture):
+def new_pr_candidate(fixture, *, prepare_head=None):
     api, base = fixture.api, fixture.base
     content = demo.workflow('success', pull_only=True)
     api.call('POST', base + '/contents/sample.py', {'branch': 'main', 'message': 'Reviewed source for PR',
@@ -466,10 +466,14 @@ def new_pr_candidate(fixture):
     changed = api.call('POST', base + '/contents/' + demo.WORKFLOW, {'branch': 'main',
              'message': 'Install fixed PR-only workflow', 'content': base64.b64encode(content).decode()})
     base_sha = changed['commit']['sha']
-    api.call('POST', base + '/branches', {'old_branch_name': 'main', 'new_branch_name': 'pr-success'})
-    changed = api.call('POST', base + '/contents/pr-data.txt', {'branch': 'pr-success',
-             'message': 'Harmless reviewed PR data', 'content': base64.b64encode(b'reviewed harmless PR\n').decode()})
-    head = changed['commit']['sha']
+    if prepare_head is None:
+        api.call('POST', base + '/branches', {'old_branch_name': 'main', 'new_branch_name': 'pr-success'})
+        changed = api.call('POST', base + '/contents/pr-data.txt', {'branch': 'pr-success',
+                 'message': 'Harmless reviewed PR data', 'content': base64.b64encode(b'reviewed harmless PR\n').decode()})
+        head = changed['commit']['sha']
+    else:
+        head = prepare_head(base_sha)
+        demo.require(re.fullmatch(r'[a-f0-9]{40}', head), 'invalid fixture head')
     # Gitea processes push actions asynchronously. Drain preparation events while
     # this PR does not exist, so a delayed head push cannot create an additional
     # synchronized run after the real opened event. Positive timeout is blocking.

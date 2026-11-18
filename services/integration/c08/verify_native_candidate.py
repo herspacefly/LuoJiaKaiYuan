@@ -1,0 +1,190 @@
+"""Run real B05 and D05 on one disposable, signed, fixed Gitea PR."""
+import argparse
+import base64
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(ROOT / 'infra/runner'), str(ROOT / 'services/scanner')]
+import actions_suite as ci
+from luojia_scanner.supply.common import digest, sha
+from luojia_scanner.supply.input import packet
+
+D05 = Path('/opt/luojia/d05-f4ea092/services/scanner/demo/.local')
+RUNNER = Path('/opt/luojia/b05-demo/.local/gitea-runner-6.0.0')
+DEMO = ROOT / 'services/scanner/demo'
+REF = re.compile(r'[0-9a-f]{40}')
+
+
+def git(repo, *args):
+    return subprocess.check_output([
+        '/usr/bin/git', '-c', 'safe.directory=' + str(repo),
+        '-c', 'core.hooksPath=/dev/null', '-C', str(repo), *args,
+    ], stdin=subprocess.DEVNULL, timeout=15)
+
+
+def oid(repo, ref):
+    value = git(repo, 'rev-parse', '--verify', ref).decode().strip()
+    if not REF.fullmatch(value):
+        raise ValueError('Invalid fixed fixture object identifier')
+    return value
+
+
+def tree(repo, commit):
+    rows = []
+    declarations = {}
+    for record in git(repo, 'ls-tree', '-rz', commit).split(b'\0')[:-1]:
+        fields, raw_path = record.split(b'\t', 1)
+        mode, kind, blob = fields.decode().split()
+        name = raw_path.decode('utf-8')
+        if kind != 'blob' or mode not in ('100644', '100755') or not REF.fullmatch(blob):
+            raise ValueError('Unexpected fixed fixture file type')
+        size = int(git(repo, 'cat-file', '-s', blob))
+        if size > 1024 * 1024:
+            raise ValueError('Fixed fixture file exceeds scanner budget')
+        raw = git(repo, 'cat-file', 'blob', blob)
+        rows.append({'path': name, 'mode': mode, 'oid': blob, 'data': base64.b64encode(raw).decode()})
+        if name == 'requirements.txt':
+            if raw != b'packaging==25.0\n':
+                raise ValueError('Unexpected public fixture lockfile')
+            declarations[name] = {'complete': True, 'source': 'https://pypi.org', 'environment': 'linux-cp312',
+                                  'manifest_sha256': sha(raw), 'direct': ['packaging']}
+    return {'tree_oid': oid(repo, commit + '^{tree}'), 'files': rows, 'declarations': declarations}
+
+
+def signed_head(fixture, repo, local, base):
+    key = local / 'fixture-signing'
+    subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', str(key)], check=True, timeout=15)
+    checkout = local / 'fixed-candidate'
+    checkout.mkdir()
+    git(checkout, 'init', '-q')
+    git(checkout, 'fetch', '--no-tags', str(repo), base)
+    git(checkout, 'checkout', '--detach', '--quiet', 'FETCH_HEAD')
+    (checkout / 'requirements.txt').write_bytes(b'packaging==25.0\n')
+    (checkout / 'pr-data.txt').write_bytes(b'C08 reviewed harmless candidate\n')
+    git(checkout, 'add', '--', 'requirements.txt', 'pr-data.txt')
+    git(checkout, '-c', 'user.name=C08 fixed fixture', '-c', 'user.email=c08@example.invalid',
+        '-c', 'gpg.format=ssh', '-c', 'user.signingkey=' + str(key),
+        'commit', '-qS', '-m', 'C08 signed harmless candidate')
+    head = oid(checkout, 'HEAD')
+    signers = local / 'fixture-allowed-signers'
+    signers.write_text('c08-fixed-fixture ' + key.with_suffix('.pub').read_text())
+    signers.chmod(0o600)
+    git(checkout, '-c', 'gpg.format=ssh', '-c', 'gpg.ssh.allowedSignersFile=' + str(signers),
+        'verify-commit', head)
+    # Transfer only the immutable objects. Let Gitea create the branch and PR
+    # normally so that the native Actions event comes from the platform.
+    git(repo, 'fetch', '--no-tags', '--no-write-fetch-head', str(checkout), head)
+    for folder in (repo / 'objects').iterdir():
+        if folder.is_dir() and re.fullmatch('[a-f0-9]{2}', folder.name):
+            os.chown(folder, 1000, 1000)
+            for blob in folder.iterdir():
+                os.chown(blob, 1000, 1000)
+    fixture.api.call('POST', fixture.base + '/branches',
+                     {'new_branch_name': 'pr-success', 'old_ref_name': head})
+    return head
+
+
+def write(path, value):
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
+    path.chmod(0o600)
+
+
+def d05_scan(local, assignment, source):
+    folder = DEMO / '.local'
+    folder.mkdir(mode=0o700)
+    write(folder / 'self-review.json', {
+        'source_commit': source, 'conclusion': 'PASS_FOR_FIXED_CANDIDATE_EXPERIMENT',
+        'unresolved_findings': [], 'review_mode': 'candidate_author_review_not_acceptance',
+    })
+    py = str(D05 / 'controller-venv/bin/python')
+    input_path = local / 'assigned.json'
+    write(input_path, assignment)
+    env = {**os.environ, 'PYTHONPATH': str(ROOT / 'services/scanner'), 'PYTHONDONTWRITEBYTECODE': '1'}
+    subprocess.run([py, '-c',
+                    'from pathlib import Path; import sys; from services.scanner.demo.prepare import prepare; '
+                    'prepare(sys.argv[1],sys.argv[2],wheels=sys.argv[3],assignment=Path(sys.argv[4]))',
+                    str(folder / 'context'), source, str(D05 / 'context/wheels'), str(input_path)],
+                   cwd=ROOT, env=env, check=True, timeout=30)
+    subprocess.run([py, str(DEMO / 'run.py'), 'prepare', '--report', str(local / 'activation.json')],
+                   cwd=ROOT, env=env, check=True, timeout=300)
+    raw = subprocess.check_output([py, str(DEMO / 'controller.py'), 'run', '--case', 'c08-assigned'],
+                                  cwd=ROOT, env=env, timeout=155)
+    return json.loads(raw)
+
+
+def verify(snapshots_dir, report):
+    source = git(ROOT, 'rev-parse', 'HEAD').decode().strip()
+    if not REF.fullmatch(source) or git(ROOT, 'status', '--porcelain'):
+        raise ValueError('Clean committed fixture source required')
+    ci.DEPLOY = ci.demo.DEPLOY = ROOT
+    ci.demo.PYTHON = sys.executable
+    snapshots = {key: json.loads((snapshots_dir / (key + '.json')).read_bytes())
+                 for key in ('vulnerability', 'malicious_package')}
+    result = {'source_commit': source, 'result': 'FAIL', 'd08': 'NOT_RUN', 'final_merge': 'NOT_RUN'}
+    with TemporaryDirectory(prefix='luojia-c08-shared-pr-') as folder:
+        local = Path(folder)
+        fixture = ci.Fixture(local)
+        try:
+            fixture.start()
+            repo = local / 'gitea-data/git/repositories/b05-owner/reviewed-fixed.git'
+            candidate = ci.new_pr_candidate(fixture, prepare_head=lambda base: signed_head(fixture, repo, local, base))
+            pr = fixture.api.call('GET', fixture.base + '/pulls/' + str(candidate['pr_id']))
+            head, base = pr['head']['sha'], pr['base']['sha']
+            if (head != candidate['head'] or base != candidate['workflow_commit'][0]
+                    or pr['head']['repo_id'] != fixture.repo['id'] or pr['base']['repo_id'] != fixture.repo['id']):
+                raise ValueError('Gitea changed the signed fixture PR')
+            result['candidate'] = {
+                'instance_id': 'c08-native-shared-fixture', 'repository_id': fixture.repo['id'], 'pr_number': pr['number'],
+                'head_sha': head, 'base_sha': base, 'candidate_oid': head, 'candidate_tree_oid': oid(repo, head + '^{tree}'),
+            }
+            value = {'version': 'd05-input-v1', 'reason': 'pull_request',
+                     'binding': {key: item for key, item in result['candidate'].items() if key != 'candidate_oid'},
+                     'base': tree(repo, base), 'head': tree(repo, head), 'candidate': tree(repo, head)}
+            config = ci.prepare_sample(local)
+            lock = ci.tool_lock(config, RUNNER)
+            value['binding']['policy_digest'] = digest(lock)
+            packet(value)
+            ci_result = ci.run_candidate(fixture, candidate, 'pull_request', config, lock, local, RUNNER)
+            result['ci'] = ci_result
+            if (ci_result['binding']['head_sha'] != head or ci_result['policy_status'] != 'pass'
+                    or ci_result['cleanup']['status'] != 'clean'):
+                raise ValueError('Native CI and cleanup did not verify on the signed candidate')
+            write(report, result)
+            assignment = {'value': value, 'snapshots': snapshots,
+                          'pins': {key: digest(item) for key, item in snapshots.items()}}
+            d05 = d05_scan(local, assignment, source)
+            result['d05'] = d05
+            native = d05.get('report', {}).get('report', {})
+            if (d05['execution']['status'] != 'succeeded' or d05['cleanup']['status'] != 'clean'
+                    or native.get('input_digest') != digest(value)
+                    or native.get('binding_digest') != digest(value['binding'])
+                    or native.get('d05_coverage') != 'complete'):
+                raise ValueError('Native D05 and cleanup did not verify on the signed candidate')
+            result['result'] = 'PASS'
+        finally:
+            try:
+                result['fixture_cleanup'] = fixture.close()
+            finally:
+                write(report, result)
+    return result
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--allow-disposable-write', action='store_true', required=True)
+    parser.add_argument('--official', type=Path, required=True)
+    parser.add_argument('--report', type=Path, required=True)
+    args = parser.parse_args()
+    if os.getuid() != 0 or ROOT.parent != Path('/tmp') or not ROOT.name.startswith('luojia-c08-native-'):
+        parser.error('private disposable root checkout required')
+    if args.report.exists() or args.report.is_symlink() or (DEMO / '.local').exists():
+        parser.error('fresh report and scanner context required')
+    value = verify(args.official, args.report)
+    print(json.dumps({'result': value['result'], 'candidate': value.get('candidate'),
+                      'd08': value['d08'], 'final_merge': value['final_merge']}))
