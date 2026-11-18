@@ -18,7 +18,7 @@ secret/sast/sca/ci 四类证据分别绑定候选摘要、生产者、任务、�
 
 - `c08.app:create_app`：浏览器 API 与 Jinja 最小界面，默认生产实例没有任何激活最终合并的适配器。即使证据齐备，也返回 `ATOMIC_PLATFORM_CONTROL_UNAVAILABLE`。
 - `c08.c04_observer.collect`：仅接受同一 C04 控制器持有的 `RuntimeProof`，对账独立数据库中的 Task/Report/Completion/Worker、摘要、任务/容器和清理。原始 C04 binding 原样保留为 **不可用于 C08 放行的 upstream observation**；不补造它缺少的 PR/base/generation 绑定，不将 partial/unknown 升级。
-- `GitComponentAdapter`：只供明确 `TESTING=True` 的本地固定 bare Git 组件实验。实际验证 SSH 签名、Squash 树/单父、head verify + target update 同一原生 Git 事务、并发和 abort 锁清理。它**不是 Gitea 全写者适配器**，不能通过配置示例或一个布尔量把生产合并打开。
+- `GitComponentAdapter`：只供明确 `TESTING=True` 的本地固定 bare Git 组件实验。已有实测覆盖 SSH 签名、Squash 树/单父、同一 Git 事务中的 head 核验和目标更新、并发及中止清理。静态审查加入目标提交必须在 head 中、源和目标均为直接引用的检查。它**不是 Gitea 全写者适配器**，不能通过配置示例或一个布尔量把生产合并打开。
 - 合成 `Observation` 仅在测试应用接受，始终保留 synthetic provenance。真实扫描器/CI 的生产者映射需完成另列的正式协议与实测；没有这一部分不能宣称 T-C08 Done。
 
 ## 安装、迁移与回退
@@ -36,7 +36,7 @@ services/integration/.local/c08-venv/bin/flask --app c08.app:create_app init-c08
 
 私有策略必须为服务身份拥有的 0600 常规文件，路径各层不允许符号链接；示意见 `policy.example.json`，摘要/自然人/角色需替换为受审实际数据，零摘要不证明来源。迁移只在独立 integration 库增建 `c08_*` 表，不读写 Gitea 表；可重复执行。上线前备份独立库与 C03 加密配置。回退时停用 C08 入口并恢复匹配备份，维持 B08 的原生 merge 关闭；不能恢复已烧掉许可供重放，也不能把恢复 DB 当作回滚外部 ref。已发生的引用结果应在维护状态对账，未知保持拒绝。
 
-最小界面：`/platform/api/v1/gate/ui/<repo-id>/<pr-number>`。身份/CSRF 沿用 C03，说明和事项自动转义。界面展示绑定候选、缺失/失败原因和待解决事项，不把 UI 按钮或绿色状态当安全边界。`/merge-requests` 返回 202 受理不等于原生 PR 已合并。
+最小界面：`/platform/api/v1/gate/ui/<repo-id>/<pr-number>`。身份/CSRF 沿用 C03，说明和事项自动转义。所有表单和写接口携带 GET 返回的当前候选编号。发现候选变更后，重新读取并确认待操作的版本。界面展示绑定候选、缺失/失败原因和待解决事项，不把 UI 按钮或绿色状态当安全边界。`/merge-requests` 返回 202 受理不等于原生 PR 已合并。
 
 ## 复验与后续接口
 

@@ -77,6 +77,16 @@ class GateTests(Fixture):
         self.rejected('GATE_CLOSED',self.svc.issue,self.request().id)
     def test_no_test_observation_in_production(self):
         self.app.config['TESTING']=False;self.rejected('UNTRUSTED_PRODUCER',self.svc.observe,self.row.id,self.observation('ci'))
+    def test_provenance_label_cannot_supply_live_evidence(self):
+        observation = self.observation('ci')
+        self.app.config['TESTING'] = False
+        self.rejected(
+            'UNTRUSTED_PRODUCER',
+            self.svc.observe,
+            self.row.id,
+            Observation(observation.value, 'c04-controller-read'),
+        )
+
     def test_missing_checks_and_context_name_cannot_grant(self):
         self.assertIn('secret:MISSING',self.svc.evaluate(self.row.id)['reasons']);self.rejected('CONTROL_PLANE_PROOF_REQUIRED',self.svc.observe,self.row.id,{'context':'luojia/security','status':'success'})
     def test_all_non_success_execution_states_block(self):
@@ -133,6 +143,35 @@ class GateTests(Fixture):
         case=self.svc.propose_exception(5,self.row.id,self.row.version,key,'Proven fixed false positive',self.clock+100,'b'*64);self.assertFalse(self.svc.evaluate(self.row.id)['merge_ready'])
         self.svc.approve_exception(4,self.row.id,case.id,self.row.version);self.assertTrue(self.svc.evaluate(self.row.id)['merge_ready']);self.clock+=101;self.assertFalse(self.svc.evaluate(self.row.id)['merge_ready'])
         self.clock=1000;finding=self.finding('secret',True);self.svc.observe(self.row.id,self.observation('secret',task_id='real-secret',verdict='block',findings=[finding]));self.rejected('NON_WAIVABLE',self.svc.propose_exception,5,self.row.id,self.row.version,{k:finding[k] for k in ['kind','rule_id','fingerprint']},'deny',1100,'b'*64)
+    def test_exception_requires_reapproval_after_report_replacement(self):
+        self.seed()
+        finding = self.finding()
+        self.svc.observe(self.row.id, self.observation('sast', task_id='sast-original', verdict='block', findings=[finding]))
+        key = {field: finding[field] for field in ('kind', 'rule_id', 'fingerprint')}
+        case = self.svc.propose_exception(5, self.row.id, self.row.version, key, 'Reviewed report', 1100, 'b' * 64)
+        pending = self.svc.propose_exception(5, self.row.id, self.row.version, key, 'Pending review', 1100, 'c' * 64)
+        self.svc.approve_exception(4, self.row.id, case.id, self.row.version)
+        self.assertTrue(self.svc.evaluate(self.row.id)['merge_ready'])
+
+        self.svc.observe(self.row.id, self.observation('sast', task_id='sast-replacement', verdict='block', findings=[finding]))
+        self.assertIn('sast:BLOCKING_FINDING', self.svc.evaluate(self.row.id)['reasons'])
+        self.rejected('STALE_EXCEPTION_EVIDENCE', self.svc.approve_exception, 4, self.row.id, pending.id, self.row.version)
+
+    def test_confirmed_findings_block_even_with_an_approved_exception(self):
+        self.seed()
+        for report_kind, finding_kind in [('secret', 'secret'), ('sca', 'malicious_package')]:
+            with self.subTest(finding_kind=finding_kind):
+                finding = self.finding(finding_kind)
+                self.svc.observe(self.row.id, self.observation(report_kind, task_id='unconfirmed', verdict='block', findings=[finding]))
+                key = {field: finding[field] for field in ('kind', 'rule_id', 'fingerprint')}
+                case = self.svc.propose_exception(5, self.row.id, self.row.version, key, 'Reviewed possible false positive', 1100, 'b' * 64)
+                self.svc.approve_exception(4, self.row.id, case.id, self.row.version)
+                confirmed = {**finding, 'confirmed': True}
+                self.svc.observe(self.row.id, self.observation(report_kind, task_id='confirmed', verdict='block', findings=[confirmed]))
+                result = self.svc.evaluate(self.row.id)
+                self.assertIn(report_kind + ':NON_WAIVABLE', result['reasons'])
+                self.assertFalse(result['evidence_ready'])
+
     def test_exception_wildcard_wrong_rule_and_wrong_person_rejected(self):
         self.seed();finding=self.finding();self.svc.observe(self.row.id,self.observation('sast',task_id='sast-block',verdict='block',findings=[finding]));key={k:finding[k] for k in ['kind','rule_id','fingerprint']}
         self.rejected('BAD_REQUEST',self.svc.propose_exception,5,self.row.id,self.row.version,key|{'rule_id':'*'},'deny',1100,'b'*64)
@@ -150,8 +189,11 @@ class GateTests(Fixture):
         for patch in [{'parents':['f'*40]},{'target_ref':'refs/heads/other'},{'head_ref':'refs/heads/main'}]:self.rejected('INVALID_CANDIDATE',self.svc.register,self.binding|patch)
     def test_incomplete_json_fields_and_duplicate_keys_rejected(self):
         self.login(3);path='/repositories/11/pulls/1/gate/approvals'
-        self.assertEqual(self.http(path,'POST',{'version':self.row.version,'reason':'omitted expires'}).status_code,400)
-        response=self.client.post(PREFIX+path,data='{"version":0,"version":1,"reason":"duplicate","expires":1100}',content_type='application/json',headers={'Origin':'https://integration.example','X-CSRF-Token':'csrf'},base_url='https://integration.example');self.assertEqual(response.status_code,400)
+        good = {'expected_candidate': self.row.id, 'version': self.row.version, 'reason': 'review', 'expires': 1100}
+        for omitted in ('expected_candidate', 'expires'):
+            self.assertEqual(self.http(path, 'POST', {key: value for key, value in good.items() if key != omitted}).status_code, 400)
+        duplicate = json.dumps(good)[:-1] + ', "version": 1}'
+        response=self.client.post(PREFIX+path,data=duplicate,content_type='application/json',headers={'Origin':'https://integration.example','X-CSRF-Token':'csrf'},base_url='https://integration.example');self.assertEqual(response.status_code,400)
 
     def test_one_use_authorization_and_expiry(self):
         self.seed();request=self.request();nonce=self.svc.issue(request.id);proof=self.svc.execute(nonce);self.assertEqual(proof['new_oid'],self.binding['candidate_oid']);self.assertEqual(request.state,'merged');self.rejected('PERMIT_REPLAY',self.svc.execute,nonce)
@@ -163,24 +205,55 @@ class GateTests(Fixture):
         self.seed();nonce=self.svc.issue(self.request().id);self.adapter.before=lambda:setattr(self,'clock',self.clock+61);self.rejected('MERGE_NOT_CONFIRMED',self.svc.execute,nonce);self.assertEqual(self.adapter.calls,0)
     def test_idempotency_conflict_no_raw_permit_in_http_response(self):
         first=self.request();self.assertEqual(self.request().id,first.id)
-        self.login(2);response=self.http('/repositories/11/pulls/1/merge-requests','POST',{'expected_head':self.binding['head_sha'],'expected_base':self.binding['base_sha']},{'Idempotency-Key':'http-fixture-key-123456'})
+        self.login(2);response=self.http('/repositories/11/pulls/1/merge-requests','POST',{'expected_candidate':self.row.id,'expected_head':self.binding['head_sha'],'expected_base':self.binding['base_sha']},{'Idempotency-Key':'http-fixture-key-123456'})
         self.assertEqual(response.status_code,202);self.assertFalse(response.json['merged']);self.assertNotIn('nonce',response.json)
     def test_http_auth_acl_csrf_injection_and_outage(self):
-        path='/repositories/11/pulls/1/gate/approvals';data={'version':self.row.version,'reason':'test','expires':1100}
+        path='/repositories/11/pulls/1/gate/approvals';data={'expected_candidate':self.row.id,'version':self.row.version,'reason':'test','expires':1100}
         self.login(3)
         for headers,code in [({'X-CSRF-Token':''},403),({'Origin':'https://evil.invalid'},403),({'X-User-ID':'3'},400)]:self.assertEqual(self.http(path,'POST',data,headers).status_code,code)
         self.allow=False;self.assertEqual(self.http('/repositories/11/pulls/1/gate').status_code,404);self.allow=True
         self.online=False;self.assertEqual(self.http('/repositories/11/pulls/1/gate').status_code,503)
     def test_http_role_field_and_public_evidence_permit_endpoints_absent(self):
-        self.login(7);path='/repositories/11/pulls/1/gate/approvals';data={'version':self.row.version,'reason':'admin bypass','expires':1100}
+        self.login(7);path='/repositories/11/pulls/1/gate/approvals';data={'expected_candidate':self.row.id,'version':self.row.version,'reason':'admin bypass','expires':1100}
         self.assertEqual(self.http(path,'POST',data).status_code,403);self.assertEqual(self.http(path,'POST',data|{'role':'code'}).status_code,400)
         for path in ['/gate/evidence','/gate/permits','/gate/execute']:self.assertEqual(self.http(path,'POST',{}).status_code,404)
+    def test_json_and_form_approvals_bind_to_the_displayed_candidate(self):
+        self.login(3)
+        path = '/repositories/11/pulls/1/gate/approvals'
+        ui = '/gate/ui/11/1'
+        displayed = self.http('/repositories/11/pulls/1/gate').json
+        expected = displayed['candidate']
+        self.assertIn(f'name="expected_candidate" value="{expected}"'.encode(), self.http(ui).data)
+        self.row = self.svc.register(self.binding | {'artifact_digest': 'f' * 64})
+        self.assertEqual(displayed['version'], self.row.version)
+        body = {'expected_candidate': expected, 'version': displayed['version'], 'reason': 'Reviewed candidate', 'expires': 1100}
+        self.assertEqual(self.http(path, 'POST', body).status_code, 409)
+
+        from flask import g
+        g.pop('c03_identity', None)
+        response = self.client.post(
+            PREFIX + ui,
+            data={**body, 'csrf': 'csrf', 'command': 'approve'},
+            headers={'Origin': 'https://integration.example'},
+            base_url='https://integration.example',
+        )
+        self.assertEqual(response.status_code, 409)
+        db.session.rollback()
+        self.assertEqual(db.session.query(Approval).count(), 0)
+        self.assertEqual(self.http(path, 'POST', {**body, 'expected_candidate': self.row.id}).status_code, 202)
+
     def test_html_escape_and_version_conflict(self):
         self.svc.open_item(2,self.row.id,self.row.version,'<script>alert(1)</script>');page=self.http('/gate/ui/11/1');self.assertEqual(page.status_code,200);self.assertIn(b'&lt;script&gt;',page.data);self.assertNotIn(b'<script>',page.data)
         self.rejected('VERSION_CONFLICT',self.svc.approve,3,self.row.id,0,'stale version',1100)
     def test_audit_and_evidence_digest_tampering_rejected(self):
         self.seed();evidence=db.session.get(Evidence,self.row.active_evidence['ci']);evidence.digest='0'*64;db.session.commit();self.assertFalse(self.svc.evaluate(self.row.id)['merge_ready'])
         event=db.session.scalar(select(Audit).where(Audit.candidate==self.row.id));event.action='tampered';db.session.commit();self.rejected('AUDIT_UNAVAILABLE',self.svc.evaluate,self.row.id)
+    def test_one_report_cannot_cover_another_required_kind(self):
+        self.seed()
+        self.row.active_evidence = {**self.row.active_evidence, 'sca': self.row.active_evidence['sast']}
+        db.session.commit()
+        self.assertIn('sca:REPORT_INTEGRITY', self.svc.evaluate(self.row.id)['reasons'])
+
     def c04_fixture(self):
         from c04.ledger import Task,Report,Completion,Worker
         from c04.controller import RuntimeProof

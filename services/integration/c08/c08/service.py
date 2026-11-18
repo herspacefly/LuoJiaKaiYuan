@@ -66,13 +66,15 @@ class Service:
         require(actor!=row.binding['author_id'] and staff['person']!=row.binding['author_person'],'SELF_APPROVAL',403);return staff
     def live_reviewer(self,row,actor,grant_id):
         if self.app.testing and grant_id is None:return
-        grant=db.session.get(Grant,grant_id) if type(grant_id) is str else None
+        grant=db.session.get(Grant,grant_id,populate_existing=True) if type(grant_id) is str else None
         require(grant is not None and grant.user_id==actor and grant.expires>now() and grant.instance_digest==digest(self.app.config['C03_GITEA_ORIGIN']+'|'+self.app.config['C03_CLIENT_ID']),'STALE_REVIEW_IDENTITY',403)
         try:
             token=self.app.extensions['c03_cipher'].decrypt(grant.token).decode();client=upstream(token)
-            require(client.get('/user').get('id')==actor,'STALE_REVIEW_IDENTITY',403)
+            upstream_actor = client.get('/user').get('id')
+            require(type(upstream_actor) is int and upstream_actor == actor, 'STALE_REVIEW_IDENTITY', 403)
             repo=client.get('/repositories/'+str(row.binding['repository_id']))
-            require(repo.get('id')==row.binding['repository_id'] and repo.get('permissions',{}).get('pull') is True,'STALE_REVIEW_IDENTITY',403)
+            require(type(repo.get('id')) is int and repo['id'] == row.binding['repository_id']
+                    and repo.get('permissions', {}).get('pull') is True, 'STALE_REVIEW_IDENTITY', 403)
         except BoundaryError:raise
         except Exception:raise BoundaryError('REVIEW_IDENTITY_UNAVAILABLE',503) from None
     def approve(self,actor,cid,version,reason,expires,grant_id=None):
@@ -104,16 +106,23 @@ class Service:
         old=Evidence(id=key,candidate=cid,kind=data['kind'],task_id=data['task_id'],content=copy.deepcopy(data),digest=sha(data),provenance=observation.provenance)
         db.session.add(old);self.touch(row,row.version);row.active_evidence={**row.active_evidence,data['kind']:key}
         self.audit(row,'controller','evidence-observed',{'kind':data['kind'],'digest':old.digest,'provenance':old.provenance});db.session.commit();return old
+    @staticmethod
+    def non_waivable(finding):
+        return finding['confirmed'] and finding['kind'] in ('secret', 'malicious_package')
+
     def finding(self,row,key):
         require(type(key) is dict and set(key)=={'kind','rule_id','fingerprint'},'BAD_REQUEST',400)
         require(type(key['kind']) is str and type(key['rule_id']) is str and p.hex64(key['fingerprint']) and '*' not in key['rule_id'],'BAD_REQUEST',400)
-        matches=[]
+        report_digests = set()
         for eid in row.active_evidence.values():
-            data=db.session.get(Evidence,eid).content
-            for finding in data['findings']:
-                if all(finding[k]==key[k] for k in key):matches.append(finding)
-        require(matches,'NOT_FOUND',404)
-        require(not any(f['confirmed'] and f['kind'] in ['secret','malicious_package'] for f in matches),'NON_WAIVABLE',403);return key
+            entry = db.session.get(Evidence, eid)
+            require(entry is not None and entry.digest == sha(entry.content), 'REPORT_INTEGRITY', 503)
+            for finding in entry.content['findings']:
+                if all(finding[field] == value for field, value in key.items()):
+                    require(not self.non_waivable(finding), 'NON_WAIVABLE', 403)
+                    report_digests.add(entry.digest)
+        require(report_digests, 'NOT_FOUND', 404)
+        return {**key, 'report_digests': sorted(report_digests)}
     def propose_exception(self,actor,cid,version,key,reason,expires,proof_digest,grant_id=None):
         row=self.lock(cid);staff=self.reviewer(row,actor,['governance']);self.live_reviewer(row,actor,grant_id);key=self.finding(row,key)
         require(type(reason) is str and 1<=len(reason)<=500 and p.hex64(proof_digest),'BAD_REQUEST',400)
@@ -125,16 +134,22 @@ class Service:
         require(case is not None and case.candidate==cid,'NOT_FOUND',404)
         require(case.state=='requested' and case.expires>self.clock(),'EXCEPTION_EXPIRED',409)
         proposer=self.reviewer(row,case.proposer,['governance']);require(proposer['person']==case.proposer_person and actor!=case.proposer and staff['person']!=case.proposer_person,'SELF_APPROVAL',403)
-        self.finding(row,case.finding);self.touch(row,version);case.state='approved';case.reviewer=actor;case.reviewer_person=staff['person'];case.reviewer_grant=grant_id;self.audit(row,actor,'exception-approved',{'exception_id':eid});db.session.commit()
+        key = {field: case.finding[field] for field in ('kind', 'rule_id', 'fingerprint')}
+        require(self.finding(row, key) == case.finding, 'STALE_EXCEPTION_EVIDENCE', 409)
+        self.touch(row,version);case.state='approved';case.reviewer=actor;case.reviewer_person=staff['person'];case.reviewer_grant=grant_id;self.audit(row,actor,'exception-approved',{'exception_id':eid});db.session.commit()
     def revoke_exception(self,actor,cid,eid,version,reason):
         row=self.lock(cid);self.reviewer(row,actor,['governance','security']);case=db.session.get(ExceptionCase,eid)
         require(case is not None and case.candidate==cid,'NOT_FOUND',404)
         require(case.state in ['requested','approved'],'STATE_CONFLICT',409)
         require(type(reason) is str and 1<=len(reason)<=500,'BAD_REQUEST',400)
         self.touch(row,version);case.state='revoked';self.audit(row,actor,'exception-revoked',{'exception_id':eid,'reason_digest':sha(reason)});db.session.commit()
-    def exception_for(self,row,finding):
+    def exception_for(self, row, finding, report_digest):
+        key = {field: finding[field] for field in ('kind', 'rule_id', 'fingerprint')}
         for case in db.session.scalars(select(ExceptionCase).where(ExceptionCase.candidate==row.id,ExceptionCase.state=='approved')).all():
-            if case.expires<=self.clock() or case.finding!={k:finding[k] for k in ['kind','rule_id','fingerprint']}:continue
+            if (case.expires <= self.clock()
+                    or report_digest not in case.finding.get('report_digests', [])
+                    or any(case.finding.get(field) != value for field, value in key.items())):
+                continue
             a=self.reviewer(row,case.proposer,['governance']);d=self.reviewer(row,case.reviewer,['security'])
             self.live_reviewer(row,case.proposer,case.proposer_grant);self.live_reviewer(row,case.reviewer,case.reviewer_grant)
             if a['person']==case.proposer_person and d['person']==case.reviewer_person and a['person']!=d['person']:return case
@@ -146,14 +161,17 @@ class Service:
             eid=row.active_evidence.get(kind);entry=db.session.get(Evidence,eid) if eid else None
             if entry is None:reasons.append(kind+':MISSING');continue
             try:
-                require(entry.digest==sha(entry.content),'REPORT_INTEGRITY',503)
+                require(entry.candidate == cid and entry.kind == kind and entry.digest == sha(entry.content),
+                        'REPORT_INTEGRITY', 503)
                 data=p.validate_observation(p.Observation(entry.content,entry.provenance),row.binding,self.policy,self.clock(),testing=self.app.testing)
+                require(data['kind'] == kind, 'REPORT_INTEGRITY', 503)
                 require(data['execution']=='succeeded' and data['cleanup']=='confirmed' and data['coverage']=='complete','CHECK_INCOMPLETE',403)
                 require(data['verdict'] in ['pass','block'],'UNKNOWN_VERDICT',403)
                 blocking=[f for f in data['findings'] if f['blocking'] or f['kind'] in ['secret','malicious_package'] or f['severity'] in ['high','critical']]
                 require(data['verdict']!='block' or blocking,'INCONSISTENT_REPORT',403)
                 for finding in blocking:
-                    exception=self.exception_for(row,finding)
+                    require(not self.non_waivable(finding), 'NON_WAIVABLE', 403)
+                    exception=self.exception_for(row, finding, entry.digest)
                     require(exception is not None,'BLOCKING_FINDING',403);deadlines.append(exception.expires)
                 digests[kind]=entry.digest;deadlines.append(data['expires']);deadlines += [i['expires'] for i in data['intelligence']]
             except BoundaryError as exc:reasons.append(kind+':'+exc.code)

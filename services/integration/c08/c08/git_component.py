@@ -16,7 +16,7 @@ class GitComponentAdapter:
         require(self.hooks.is_dir() and not self.hooks.is_symlink() and not any(self.hooks.iterdir()),'UNTRUSTED_HOOKS',503)
         self.signer_digest=sha(private_bytes(self.signers,16384))
         self.env={k:v for k,v in os.environ.items() if not k.startswith(('GIT_','SSH_','LD_'))}
-        self.env.update(GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL='/dev/null',GIT_TERMINAL_PROMPT='0')
+        self.env.update(GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL='/dev/null',GIT_TERMINAL_PROMPT='0',GIT_NO_REPLACE_OBJECTS='1')
         self.base=['/usr/bin/git','--git-dir='+str(self.repo),'-c','core.hooksPath='+str(self.hooks),'-c','gpg.format=ssh','-c','gpg.ssh.program=/usr/bin/ssh-keygen','-c','gpg.ssh.allowedSignersFile='+str(self.signers)]
         require(self.run('rev-parse','--is-bare-repository').strip()=='true','UNTRUSTED_REPOSITORY',503)
     def run(self,*args):
@@ -28,6 +28,8 @@ class GitComponentAdapter:
         trees=[line[5:] for line in header if line.startswith('tree ')]
         parents=[line[7:] for line in header if line.startswith('parent ')]
         require(trees==[binding['candidate_tree_oid']] and parents==binding['parents']==[binding['base_sha']],'CANDIDATE_OBJECT_MISMATCH',409)
+        # A head tree represents the squash result only if it already includes the base.
+        self.run('merge-base', '--is-ancestor', binding['base_sha'], binding['head_sha'])
         require(self.run('rev-parse',binding['head_sha']+'^{tree}').strip()==binding['candidate_tree_oid'],'CANDIDATE_TREE_MISMATCH',409)
         require(sha(private_bytes(self.signers,16384))==self.signer_digest,'SIGNER_POLICY_CHANGED',409)
         self.run('verify-commit',binding['candidate_oid'])
@@ -40,10 +42,20 @@ class GitComponentAdapter:
             require(process.stdout.readline().strip()==line,'REF_TRANSACTION_REJECTED',409)
         try:
             send('start\n');expect('start: ok')
-            send('option no-deref\nverify '+binding['head_ref']+' '+binding['head_sha']+'\nupdate '+binding['target_ref']+' '+binding['candidate_oid']+' '+binding['base_sha']+'\nprepare\n')
+            send(
+                'option no-deref\n'
+                f"verify {binding['head_ref']} {binding['head_sha']}\n"
+                'option no-deref\n'
+                f"update {binding['target_ref']} {binding['candidate_oid']} {binding['base_sha']}\n"
+                'prepare\n'
+            )
             expect('prepare: ok')
             # Both refs are locked here, unlike pre-receive read-then-write.
-            self.inspect(binding);final_check()
+            for ref_name in (binding['head_ref'], binding['target_ref']):
+                direct_ref = self.run('rev-parse', '--symbolic-full-name', '--verify', ref_name).strip()
+                require(direct_ref == ref_name, 'REF_TRANSACTION_REJECTED', 409)
+            self.inspect(binding)
+            final_check()
             send('commit\n');expect('commit: ok');process.stdin.close()
             require(process.wait(timeout=5)==0,'REF_TRANSACTION_REJECTED',409)
             require(self.run('rev-parse',binding['target_ref']).strip()==binding['candidate_oid'],'REF_TRANSACTION_UNKNOWN',503)

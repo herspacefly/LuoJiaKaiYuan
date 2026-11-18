@@ -1,1 +1,59 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>可信检查与评审事项</title><h1>可信检查与评审事项</h1><p>候选 {{ gate.candidate }}，版本 {{ gate.version }}</p><p>目标 {{ gate.binding.target_ref }}；head {{ gate.binding.head_sha }}；base {{ gate.binding.base_sha }}</p><p>范围：{{ gate.scope }}</p><p>合并入口保持关闭。受理请求或普通绿色 Actions 均不表示获准合并。</p><ul>{% for reason in gate.reasons %}<li>{{ reason }}</li>{% endfor %}</ul><table><tr><th>能力</th><th>覆盖</th><th>结论</th><th>来源</th></tr>{% for e in gate.evidence %}<tr><td>{{ e.kind }}</td><td>{{ e.coverage }}</td><td>{{ e.verdict }}</td><td>{{ e.provenance }}</td></tr>{% endfor %}</table>{% for upstream in gate.upstream %}<p>上游报告 {{ upstream.report_id }}：{{ upstream.reason }}，不能据此放行。</p>{% endfor %}<h2>评审</h2><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="version" value="{{ gate.version }}"><input type="hidden" name="expires" value="{{ expires }}"><input type="hidden" name="command" value="approve"><label>脱敏理由<textarea name="reason" maxlength="500" required></textarea></label><button>提交本人评审</button></form><h2>待解决事项</h2>{% for item in gate['items'] %}<article><p>{{ item.text }} · {{ item.state }}</p>{% if item.state == 'open' %}<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="version" value="{{ gate.version }}"><input type="hidden" name="command" value="resolve"><input type="hidden" name="item_id" value="{{ item.id }}"><label>解决依据<textarea name="reason" maxlength="500" required></textarea></label><button>授权评审者记录解决</button></form>{% endif %}</article>{% endfor %}<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="version" value="{{ gate.version }}"><input type="hidden" name="command" value="item"><label>新事项<textarea name="text" maxlength="1000" required></textarea></label><button>记录事项</button></form></html>
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>可信检查与评审事项</title>
+<h1>可信检查与评审事项</h1>
+<p>候选 {{ gate.candidate }}，版本 {{ gate.version }}</p>
+<p>目标 {{ gate.binding.target_ref }}；head {{ gate.binding.head_sha }}；base {{ gate.binding.base_sha }}</p>
+<p>范围：{{ gate.scope }}</p>
+<p>合并入口保持关闭。受理请求或普通绿色 Actions 均不表示获准合并。</p>
+<ul>
+  {% for reason in gate.reasons %}
+    <li>{{ reason }}</li>
+  {% endfor %}
+</ul>
+<table>
+  <tr><th>能力</th><th>覆盖</th><th>结论</th><th>来源</th></tr>
+  {% for e in gate.evidence %}
+    <tr><td>{{ e.kind }}</td><td>{{ e.coverage }}</td><td>{{ e.verdict }}</td><td>{{ e.provenance }}</td></tr>
+  {% endfor %}
+</table>
+{% for upstream in gate.upstream %}
+  <p>上游报告 {{ upstream.report_id }}：{{ upstream.reason }}，不能据此放行。</p>
+{% endfor %}
+
+{% macro review_fields(command) %}
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="expected_candidate" value="{{ gate.candidate }}">
+  <input type="hidden" name="version" value="{{ gate.version }}">
+  <input type="hidden" name="command" value="{{ command }}">
+{% endmacro %}
+
+<h2>评审</h2>
+<form method="post">
+  {{ review_fields('approve') }}
+  <input type="hidden" name="expires" value="{{ expires }}">
+  <label>脱敏理由<textarea name="reason" maxlength="500" required></textarea></label>
+  <button>提交本人评审</button>
+</form>
+
+<h2>待解决事项</h2>
+{% for item in gate['items'] %}
+  <article>
+    <p>{{ item.text }} · {{ item.state }}</p>
+    {% if item.state == 'open' %}
+      <form method="post">
+        {{ review_fields('resolve') }}
+        <input type="hidden" name="item_id" value="{{ item.id }}">
+        <label>解决依据<textarea name="reason" maxlength="500" required></textarea></label>
+        <button>授权评审者记录解决</button>
+      </form>
+    {% endif %}
+  </article>
+{% endfor %}
+<form method="post">
+  {{ review_fields('item') }}
+  <label>新事项<textarea name="text" maxlength="1000" required></textarea></label>
+  <button>记录事项</button>
+</form>
+</html>

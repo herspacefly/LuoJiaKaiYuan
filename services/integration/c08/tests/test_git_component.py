@@ -44,6 +44,24 @@ class NativeGitTests(unittest.TestCase):
         self.git.git('symbolic-ref','refs/heads/feature','refs/heads/main')
         with self.assertRaises(BoundaryError):self.git.adapter.commit(self.git.binding(),lambda:None)
         self.assertEqual(self.git.git('rev-parse','refs/heads/main'),self.git.base)
+    def test_new_base_must_be_included_in_the_candidate_head(self):
+        new_tree = self.git.tree(b'Independent target branch change.\n')
+        new_base = self.git.commit(new_tree, [self.git.base], False, 'updated base')
+        candidate = self.git.commit(self.git.head_tree, [new_base], True, 'obsolete head tree')
+        self.git.git('update-ref', 'refs/heads/main', new_base)
+        binding = self.git.binding() | {'base_sha': new_base, 'parents': [new_base], 'candidate_oid': candidate}
+        with self.assertRaises(BoundaryError):
+            self.git.adapter.commit(binding, lambda: None)
+        self.assertEqual(self.git.git('rev-parse', 'refs/heads/main'), new_base)
+
+    def test_symbolic_target_ref_does_not_redirect_the_update(self):
+        self.git.git('update-ref', 'refs/heads/other', self.git.base)
+        self.git.git('symbolic-ref', 'refs/heads/main', 'refs/heads/other')
+        with self.assertRaises(BoundaryError):
+            self.git.adapter.commit(self.git.binding(), lambda: None)
+        self.assertEqual(self.git.git('symbolic-ref', 'refs/heads/main'), 'refs/heads/other')
+        self.assertEqual(self.git.git('rev-parse', 'refs/heads/other'), self.git.base)
+
     def test_two_competing_candidates_only_one_updates_old_base(self):
         other=self.git.commit(self.git.head_tree,[self.git.base],True,'second fixed signed candidate')
         def attempt(binding):

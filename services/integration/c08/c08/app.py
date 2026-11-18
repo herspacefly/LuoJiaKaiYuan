@@ -8,8 +8,8 @@ from c03.app import db,identity,require_repository,PREFIX
 from c04.app import create_app as create_c04,private_json
 from c04.ledger import require,strict_json
 from .service import Service
-from .models import Candidate,Item,Approval,MergeRequest,ExceptionCase,Evidence,UpstreamObservation
-from .protocol import policy
+from .models import Candidate,Item,Approval,MergeRequest,Evidence,UpstreamObservation
+from .protocol import hex64,policy
 
 
 def create_app(config=None):
@@ -26,6 +26,21 @@ def create_app(config=None):
         require(request.mimetype=='application/json','BAD_REQUEST',400);value=strict_json(request.get_data());require(type(value) is dict and set(value)==set(fields),'BAD_REQUEST',400);return value
     def current(repo,number,write=False):
         actor,_=identity();require_repository(repo,write=write);return actor,svc.current(repo,number)
+    def mutation(repo, number, fields, *, write=False):
+        actor, row = current(repo, number, write=write)
+        data = body(['expected_candidate', *fields])
+        check_candidate(row, data.pop('expected_candidate'))
+        return actor, row, data
+
+    def check_candidate(row, expected_candidate):
+        require(hex64(expected_candidate), 'BAD_REQUEST', 400)
+        require(expected_candidate == row.id, 'STALE_CANDIDATE', 409)
+
+    def form_integer(name):
+        value = request.form.get(name, '')
+        require(0 < len(value) <= 19 and value.isascii() and value.isdigit(), 'BAD_REQUEST', 400)
+        return int(value)
+
     def detail(row):
         result=svc.evaluate(row.id)
         result['binding']=row.binding
@@ -38,46 +53,84 @@ def create_app(config=None):
     @app.get(path+'/gate')
     def gate_read(repo,number):
         actor,row=current(repo,number);result=detail(row);svc.audit(row,actor,'gate-read');db.session.commit();return jsonify(result)
-    @app.post(path+'/gate/approvals')
-    def gate_approve(repo,number):
-        actor,row=current(repo,number);data=body(['version','reason','expires']);svc.approve(actor,row.id,**data,grant_id=session['grant_id']);return jsonify(candidate=row.id,version=row.version),202
-    @app.post(path+'/gate/approvals/revoke')
-    def gate_revoke(repo,number):
-        actor,row=current(repo,number);data=body(['version']);svc.revoke(actor,row.id,**data);return '',204
-    @app.post(path+'/gate/items')
-    def item_open(repo,number):
-        actor,row=current(repo,number,True);data=body(['version','text']);item=svc.open_item(actor,row.id,**data);return jsonify(id=item.id,state=item.state,version=row.version),202
-    @app.post(path+'/gate/items/<item_id>/resolve')
-    def item_resolve(repo,number,item_id):
-        actor,row=current(repo,number);data=body(['version','reason']);svc.resolve(actor,row.id,item_id,**data);return jsonify(version=row.version),200
-    @app.post(path+'/gate/exceptions')
-    def exception_request(repo,number):
-        actor,row=current(repo,number);data=body(['version','finding','reason','expires','proof_digest']);case=svc.propose_exception(actor,row.id,data['version'],data['finding'],data['reason'],data['expires'],data['proof_digest'],grant_id=session['grant_id']);return jsonify(id=case.id,state=case.state,version=row.version),202
-    @app.post(path+'/gate/exceptions/<eid>/approve')
-    def exception_approve(repo,number,eid):
-        actor,row=current(repo,number);data=body(['version']);svc.approve_exception(actor,row.id,eid,data['version'],grant_id=session['grant_id']);return jsonify(version=row.version),202
-    @app.post(path+'/gate/exceptions/<eid>/revoke')
-    def exception_revoke(repo,number,eid):
-        actor,row=current(repo,number);data=body(['version','reason']);svc.revoke_exception(actor,row.id,eid,data['version'],data['reason']);return jsonify(version=row.version),200
-    @app.post(path+'/merge-requests')
-    def merge_request(repo,number):
-        actor,row=current(repo,number,True);data=body(['expected_head','expected_base']);item=svc.request_merge(actor,row.id,request.headers.get('Idempotency-Key'),data['expected_head'],data['expected_base']);return jsonify(id=item.id,state=item.state,merged=False),202
+    @app.post(path + '/gate/approvals')
+    def gate_approve(repo, number):
+        actor, row, data = mutation(repo, number, ['version', 'reason', 'expires'])
+        svc.approve(actor, row.id, **data, grant_id=session['grant_id'])
+        return jsonify(candidate=row.id, version=row.version), 202
+
+    @app.post(path + '/gate/approvals/revoke')
+    def gate_revoke(repo, number):
+        actor, row, data = mutation(repo, number, ['version'])
+        svc.revoke(actor, row.id, **data)
+        return '', 204
+
+    @app.post(path + '/gate/items')
+    def item_open(repo, number):
+        actor, row, data = mutation(repo, number, ['version', 'text'], write=True)
+        item = svc.open_item(actor, row.id, **data)
+        return jsonify(id=item.id, state=item.state, version=row.version), 202
+
+    @app.post(path + '/gate/items/<item_id>/resolve')
+    def item_resolve(repo, number, item_id):
+        actor, row, data = mutation(repo, number, ['version', 'reason'])
+        svc.resolve(actor, row.id, item_id, **data)
+        return jsonify(version=row.version), 200
+
+    @app.post(path + '/gate/exceptions')
+    def exception_request(repo, number):
+        fields = ['version', 'finding', 'reason', 'expires', 'proof_digest']
+        actor, row, data = mutation(repo, number, fields)
+        case = svc.propose_exception(
+            actor, row.id, data['version'], data['finding'], data['reason'],
+            data['expires'], data['proof_digest'], grant_id=session['grant_id'],
+        )
+        return jsonify(id=case.id, state=case.state, version=row.version), 202
+
+    @app.post(path + '/gate/exceptions/<eid>/approve')
+    def exception_approve(repo, number, eid):
+        actor, row, data = mutation(repo, number, ['version'])
+        svc.approve_exception(actor, row.id, eid, data['version'], grant_id=session['grant_id'])
+        return jsonify(version=row.version), 202
+
+    @app.post(path + '/gate/exceptions/<eid>/revoke')
+    def exception_revoke(repo, number, eid):
+        actor, row, data = mutation(repo, number, ['version', 'reason'])
+        svc.revoke_exception(actor, row.id, eid, **data)
+        return jsonify(version=row.version), 200
+
+    @app.post(path + '/merge-requests')
+    def merge_request(repo, number):
+        actor, row, data = mutation(repo, number, ['expected_head', 'expected_base'], write=True)
+        item = svc.request_merge(
+            actor, row.id, request.headers.get('Idempotency-Key'), data['expected_head'], data['expected_base'],
+        )
+        return jsonify(id=item.id, state=item.state, merged=False), 202
+
     @app.get(PREFIX+'/merge-requests/<mid>')
     def merge_read(mid):
         identity();item=db.session.get(MergeRequest,mid);require(item is not None,'NOT_FOUND',404);row=db.session.get(Candidate,item.candidate);require_repository(row.binding['repository_id']);return jsonify(id=item.id,state=item.state,error=item.error,scope=item.scope,platform_merged=False)
     @app.get(PREFIX+'/gate/ui/<int:repo>/<int:number>')
     def ui(repo,number):
         actor,row=current(repo,number);data=detail(row);svc.audit(row,actor,'gate-ui-read');db.session.commit();return render_template('gate.html',gate=data,csrf=session['csrf'],expires=svc.clock()+3600,prefix=PREFIX,repo=repo,number=number)
-    @app.post(PREFIX+'/gate/ui/<int:repo>/<int:number>')
-    def ui_write(repo,number):
-        actor,row=current(repo,number);version=request.form.get('version','');require(version.isascii() and version.isdigit(),'BAD_REQUEST',400)
-        command=request.form.get('command')
-        if command=='approve':
-            expires=request.form.get('expires','');require(expires.isascii() and expires.isdigit(),'BAD_REQUEST',400);svc.approve(actor,row.id,int(version),request.form.get('reason',''),int(expires),grant_id=session['grant_id'])
-        elif command=='resolve':svc.resolve(actor,row.id,request.form.get('item_id',''),int(version),request.form.get('reason',''))
-        elif command=='item':require_repository(repo,write=True);svc.open_item(actor,row.id,int(version),request.form.get('text',''))
-        else:require(False,'BAD_REQUEST',400)
-        return redirect(url_for('ui',repo=repo,number=number),code=303)
+    @app.post(PREFIX + '/gate/ui/<int:repo>/<int:number>')
+    def ui_write(repo, number):
+        actor, row = current(repo, number)
+        check_candidate(row, request.form.get('expected_candidate'))
+        version = form_integer('version')
+        command = request.form.get('command')
+        if command == 'approve':
+            expires = form_integer('expires')
+            svc.approve(actor, row.id, version, request.form.get('reason', ''), expires, grant_id=session['grant_id'])
+        elif command == 'resolve':
+            svc.resolve(actor, row.id, request.form.get('item_id', ''), version, request.form.get('reason', ''))
+        elif command == 'item':
+            require_repository(repo, write=True)
+            svc.open_item(actor, row.id, version, request.form.get('text', ''))
+        else:
+            require(False, 'BAD_REQUEST', 400)
+        return redirect(url_for('ui', repo=repo, number=number), code=303)
+
     @app.cli.command('init-c08-db')
     def initialize():
         require(app.test_cli_runner().invoke(args=['init-c04-db']).exit_code==0,'MIGRATION_FAILED',503)
