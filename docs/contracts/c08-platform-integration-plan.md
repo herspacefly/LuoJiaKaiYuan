@@ -1,6 +1,6 @@
 # C08 实施与联调接口
 
-C08 已实现候选审批台账、私有 C04 报告入口、本地签名 Git 事务和 Gitea 记录回读。C08 应用使用私有 PR 派发入口，现有 B05、D05、D08 原生适配器仍只产出部分覆盖的 C04 报告。B08 继续关闭 Gitea 最终合并，直到受保护分支的所有写入都受同一控制路径约束。
+C08 已实现候选审批台账、私有 C04 报告入口、本地签名 Git 事务和 Gitea 记录回读。C08 应用使用私有 PR 派发入口。适配器接收 B05 精确签名候选成功报告和 D08 全历史成功报告。普通 C04 任务沿用部分覆盖报告。现有 D05 的合成情报与演示规则配置不能产生可信的正式通过报告。B08 继续关闭 Gitea 最终合并，直到受保护分支的所有写入都受同一控制路径约束。
 
 ## C04 派发与报告契约
 
@@ -25,7 +25,7 @@ C08 私有控制器和 C04 监听器使用同一个 `c08.app:create_app` 应用�
 
 同库固定候选的受控唯一写入和最终许可消费属于 C08 本轮联调。现有 B08 配置关闭了原生合并，尚未提供可采用的最终写入接口。在许可消费时同时锁住 head 与目标分支，校验目标旧值、候选树和父关系、提交签名、当前策略与证据、审批、时效和一次性许可。当前 C08 本地组件要求 head 已包含最新 base，执行器只在本地组件模式可用。本轮需验证 Gitea 暴露的每条相关写入口，包含管理员、回退与恢复路径。
 
-Gitea v28.3.0 的官方 `manually-merged` API 可为已存在于目标分支的提交写 PR 记录。C08 的 `gitea_observer.verify_open` 和 `verify_merged` 已在本地临时 Gitea 实例验证。仅在已持久确认精确 Git 写入后，使用专用身份记录这次合并，并回读 `closed`、`merged`、`merge_commit_sha` 和目标 SHA。操作结果未知时记录待对账，旧许可仍已消费。Gitea 标记接口只更新该 PR 的合并记录，C08 最终集成需要确认普通用户及管理员日常入口无法调用受控写入或标记路径。[Gitea 路由源码](https://github.com/go-gitea/gitea/blob/v28.3.0/routers/api/v1/repo/pull.go) · [Gitea 记录逻辑](https://github.com/go-gitea/gitea/blob/v28.3.0/services/pull/merge.go)
+Gitea v28.3.0 的官方 `manually-merged` API 可为已存在于目标分支的提交写 PR 记录。C08 已在临时 Gitea 验证只读挂载下的实际 Git 写入与 `gitea_observer.verify_open`、`verify_merged`。容器只读访问仓库，外部 C08 控制器在同一仓库消费许可并执行签名提交的引用事务。仅在已持久确认精确 Git 写入后，使用专用身份记录这次合并，并回读 `closed`、`merged`、`merge_commit_sha` 和目标 SHA。操作结果未知时记录待对账，旧许可仍已消费。Gitea 标记接口只更新该 PR 的合并记录，C08 最终集成需要确认普通用户及管理员日常入口无法调用受控写入或标记路径。[Gitea 路由源码](https://github.com/go-gitea/gitea/blob/v28.3.0/routers/api/v1/repo/pull.go) · [Gitea 记录逻辑](https://github.com/go-gitea/gitea/blob/v28.3.0/services/pull/merge.go)
 
 | 联调依赖 | 文件与所需能力 |
 | --- | --- |

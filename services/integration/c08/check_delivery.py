@@ -59,12 +59,23 @@ def main():
         assert f'Ran {count} tests in ' in text and text.rstrip().endswith('OK')
     dispatch = read(EVIDENCE/'dispatch-gitea.json')
     subprocess.run(['git', 'cat-file', '-e', handoff['source_commit'] + '^{commit}'], cwd=ROOT, check=True)
-    assert dispatch['source_commit'] == handoff['source_commit'] and dispatch['result'] == 'PASS'
+    assert dispatch['result'] == 'PASS'
+    subprocess.run(['git', 'merge-base', '--is-ancestor', dispatch['source_commit'],
+                    handoff['source_commit']], cwd=ROOT, check=True)
     assert dispatch['gitea_image'] == metadata['gitea_image']
     assert dispatch['c04_dispatch_with_live_pr_and_fixed_reports'] == 'PASS'
     assert dispatch['container_removed'] and dispatch['platform_atomic_control_verified'] is False
     assert dispatch['real_scans_and_ci'] == 'NOT_RUN'
     for name, count in [('dispatch-c08.txt', 62), ('dispatch-c04.txt', 75)]:
+        text = (EVIDENCE/name).read_text()
+        assert f'Ran {count} tests in ' in text and text.rstrip().endswith('OK')
+    writer = read(EVIDENCE/'writer-gitea.json')
+    assert writer['source_commit'] == handoff['source_commit'] and writer['result'] == 'PASS'
+    assert writer['gitea_image'] == metadata['gitea_image']
+    assert writer['readonly_repository_mount'] and writer['c08_permit_wrote_gitea_repository']
+    assert writer['permit_replay_refused'] and writer['container_removed']
+    assert writer['platform_atomic_control_verified'] is False and writer['real_scans_and_ci'] == 'NOT_RUN'
+    for name, count in [('writer-c08.txt', 64), ('writer-c04.txt', 75)]:
         text = (EVIDENCE/name).read_text()
         assert f'Ran {count} tests in ' in text and text.rstrip().endswith('OK')
     # The technical prerequisites are delivered; that does not prove this gate.

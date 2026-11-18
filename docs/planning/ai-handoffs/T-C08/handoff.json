@@ -3,7 +3,7 @@
   "stage": "W3",
   "branch": "codex/T-C08-guarded-dispatch",
   "base_commit": "948d37cec498f4ddfd19359830cc2bf1b4e1843a",
-  "source_commit": "6f004c613efeb4d9a95114a9f444ff3e0c55d773",
+  "source_commit": "50e429b6c25ecb973a03f55daca7954e712b8036",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/35",
   "pr_mode": "draft",
   "status": "blocked",
@@ -284,13 +284,34 @@
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C08/dispatch-postgres.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "64 C08 tests including native B05/D08 report adapter coverage",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/writer-c08.txt"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "75 C04 composition regression tests",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/writer-c04.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Actual disposable Gitea repository mounted read-only, C08 permit and signed Git transaction with fixed reports",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/writer-gitea.json"
     }
   ],
   "reviews": [
     {
       "reviewer": "待指定的非作者评审者",
       "role": "independent acceptance",
-      "source_commit": "6f004c613efeb4d9a95114a9f444ff3e0c55d773",
+      "source_commit": "50e429b6c25ecb973a03f55daca7954e712b8036",
       "record": null,
       "decision": "pending"
     }
@@ -298,10 +319,10 @@
   "blockers": [
     {
       "scope": "integrate",
-      "reason": "Native B05, D08 and D05 bridges still surface partial coverage. A protected-branch single writer with durable permit consumption is unproved.",
+      "reason": "D05 uses synthetic intelligence and a non-gate profile. Four complete real producer results on the same candidate and all platform writer paths remain unverified.",
       "owner": "T-C08",
       "unblock_action": "Integrate the actual four producer results and verify the protected final write and Gitea readback on the same approved candidate.",
-      "independent_work": "Private dispatch, pinned worker acquisition, and unknown write result tracking are implemented and component-verified."
+      "independent_work": "Exact-candidate B05 and D08 bridges now accept complete verified results. C08 permit and Git update were exercised against the Gitea repository mounted read-only in a disposable fixture."
     },
     {
       "scope": "accept",

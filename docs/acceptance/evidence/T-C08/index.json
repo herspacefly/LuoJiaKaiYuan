@@ -2,7 +2,7 @@
   "task_id": "T-C08",
   "source_commit": "2b5dbcee147fab555cceb27b0b432f6396154232",
   "sha256": {
-    "README.md": "73efdb57be86754f92dd1bec9d2cbf52789040b3f1ae77e580bf67ca99c75546",
+    "README.md": "ba53874520d9d057638d5610a89f63c5cf1e48b3e6b93c1fbe907ecd028b8d80",
     "author-review.md": "f22d4e878207e8cfedfa37cfb940d67cd3330cb8e4a6d733a69b50f2b8c46406",
     "b05-d08-native.json": "133ea4aff0c434753812d6aee9df86f74907671d461220cfae9ed63f722262b9",
     "b05-old-deployment-failure.json": "03faef679ce4ec07e54c187b68fc3878bf4c8b4f16139eb7179ab92e669ba6e9",
@@ -26,6 +26,9 @@
     "dispatch-c08.txt": "8a2b31b354cd8b03730114899fe33c90fdf35b0a8ea2a4e71c224a12ef5c7ae7",
     "dispatch-c04.txt": "f9ec73241a471981c018df66d6314ab4fa57dd0c7dfa3c1ceb95f11dd5507424",
     "dispatch-gitea.json": "31129826cd448ef2b980ae2dc2a306e870aff11eb7434d011c800f8aceeb89f5",
-    "dispatch-postgres.txt": "df6bf87f3d9eedf14b5851c26f8d86a4ce1b9ee858f47f221d611985349ab901"
+    "dispatch-postgres.txt": "df6bf87f3d9eedf14b5851c26f8d86a4ce1b9ee858f47f221d611985349ab901",
+    "writer-c08.txt": "aa6418bea59e7442abda05e09855ad4666ff027b1997faf31f0a2027fb4f2cb3",
+    "writer-c04.txt": "dcd69ee181e9d73dbc2ea1bbf8628e958d86d566a723869b85dae4205015f1f3",
+    "writer-gitea.json": "d9992da2edd90c8e4c40a0130e2b5d8a856698ccaac267bea8be8ad8b7bb0443"
   }
 }
