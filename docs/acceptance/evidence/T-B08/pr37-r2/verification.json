@@ -1,0 +1,141 @@
+{
+  "version": "pr37-r2-verification-v1",
+  "recorded_at_utc": "2026-11-18T11:34:15.580566+00:00",
+  "scope": "R2_B08_cross_UID_only",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/37",
+  "input_pr_sha": "8c649f71fb38470c732c6797fa7be3a0e421b87b",
+  "source_files_sha256": {
+    "infra/platform/b08_hooks.py": "db2bc6d7f2ec288d364ce5742d2eee584c317d449f45b88bef23b7383f265219",
+    "infra/platform/test_b08_receive.py": "1549c2c7aeb2b682a9bf852c42a0d0c1bcbf5b5e98c8963d14ac67336fe05f39"
+  },
+  "environment": {
+    "python": "3.12.3",
+    "git": "git version 2.43.0",
+    "platform": "local Ubuntu-24.04 WSL",
+    "normal_uid": 1000,
+    "root_uid": 0,
+    "temporary_repository_uid": 1000,
+    "temporary_repository_gid": 1002,
+    "config_mode": "0600"
+  },
+  "checks": [
+    {
+      "name": "before_fix_root_regression",
+      "command": "/mnt/c/Windows/System32/wsl.exe -d Ubuntu-24.04 -u root --cd /home/developer/project/LuoJiaKaiYuan/.local/worktrees/pr37-r2 -- python3 -B -m unittest discover -s infra/platform -p test_b08_receive.py -v",
+      "exit_code": 1,
+      "tests": 35,
+      "failures_including_subtests": 8,
+      "log": "before-tests.txt.gz",
+      "note": "Initial regression revision before implementation; later additions explicitly assert caller config isolation/mode restoration and expect stable timeout refusal. Original log retained unchanged."
+    },
+    {
+      "name": "after_fix_root_regression",
+      "command": "/mnt/c/Windows/System32/wsl.exe -d Ubuntu-24.04 -u root --cd /home/developer/project/LuoJiaKaiYuan/.local/worktrees/pr37-r2 -- python3 -B -m unittest discover -s infra/platform -p test_b08_receive.py -v",
+      "exit_code": 0,
+      "tests": 35,
+      "passed": 35,
+      "skipped": 0,
+      "log": "root-tests.txt"
+    },
+    {
+      "name": "platform_regression",
+      "command": "python3 -B -m unittest discover -s infra/platform -p 'test_*.py' -v",
+      "exit_code": 0,
+      "tests": 149,
+      "passed": 137,
+      "skipped": 12,
+      "log": "platform-tests.txt"
+    },
+    {
+      "name": "normal_user_b08_regression",
+      "command": "python3 -B -m unittest discover -s infra/platform -p 'test_b08*.py' -v",
+      "exit_code": 0,
+      "tests": 35,
+      "passed": 23,
+      "skipped": 12,
+      "log": "user-tests.txt"
+    },
+    {
+      "name": "documentation",
+      "command": "python3 -B docs/acceptance/evidence/T-A05/check.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "tasks": 37,
+      "matrix": 123,
+      "relative_file_links": 1805,
+      "security_mappings": 24,
+      "negative_cases_rejected": 4
+    },
+    {
+      "name": "handoff_schema",
+      "command": "python3 -B scripts/check_handoffs.py --self-test",
+      "exit_code": 0,
+      "result": "PASS",
+      "handoffs": 27,
+      "negative_cases_rejected": 11
+    },
+    {
+      "name": "hook_shell_syntax",
+      "command": "sh -n infra/platform/b08_hook.sh infra/platform/b08_sentinel.sh",
+      "exit_code": 0
+    },
+    {
+      "name": "git_whitespace",
+      "command": "git diff --check",
+      "exit_code": 0
+    },
+    {
+      "name": "staged_whitespace_initial",
+      "command": "git diff --cached --check",
+      "exit_code": 2,
+      "result": "raw unittest subtest output contains three trailing spaces; raw bytes retained in lossless gzip archive instead of editing output. Final staged check rerun."
+    }
+  ],
+  "artifacts_sha256": {
+    "root-tests.txt": "d2c875cb0775c94d45a84a069011612508cf28ae4c31e61f0971471f34adc20c",
+    "platform-tests.txt": "62f65adf3fdd281dacf4f373aaa68a7fd74e356f5c2d5bbe424f3b00238e9c85",
+    "ai-review.md": "e34c4add910dc62f95d18c7afc7e2a4254e74be875eb41430168bc34ea41a7e1",
+    "user-tests.txt": "c0e2fc604fb1f81d6ce1e52fa92ac5e9d5777b5e6ad6cf4b6c2fab67ce89b3dc",
+    "before-tests.txt.gz": "f8e0748ea4e4b3333957c0d6971d2f9f20cedfe72794836d7936a04a00f38bd6"
+  },
+  "review": {
+    "type": "independent_AI_agent",
+    "reviewer": "/root/r2_review",
+    "result": "NO_BLOCKING_FINDINGS",
+    "evidence": "ai-review.md",
+    "human_review_required": false
+  },
+  "fault_injection": "Real Git writes first, then simulated nonzero return or TimeoutExpired; mode intentionally changed to 0640; restoration failure injected separately.",
+  "not_run": [
+    "Gitea_HTTP_or_PR_API_integration",
+    "full_B08_receive_scanner_suite",
+    "server_deployment",
+    "production_acceptance"
+  ],
+  "environment_probes": [
+    {
+      "command": "sudo -n true",
+      "exit_code": 1,
+      "result": "password required; not used"
+    },
+    {
+      "command": "docker info --format '{{.Name}} {{.ServerVersion}}'",
+      "exit_code": 1,
+      "result": "WSL integration unavailable; no container started"
+    }
+  ],
+  "documentation_checks_initial": [
+    {
+      "command": "python3 -B docs/acceptance/evidence/T-A05/check.py",
+      "exit_code": 1,
+      "result": "new README not yet written, then verification.json not yet written; final checks recorded separately"
+    }
+  ],
+  "interfaces_config_migrations": "none",
+  "operational_limits": [
+    "All writes/receives/config writers must be stopped during sync.",
+    "Existing damaged ownership must first be recovered from trusted metadata; no guessing.",
+    "No server or PR35 staging changes."
+  ],
+  "uncompressed_before_tests_sha256": "8b9ee7d6cf959852e6f0b687bafa99773648bf463b78cd627527248628d499c8"
+}

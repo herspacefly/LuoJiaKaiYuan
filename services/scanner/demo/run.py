@@ -91,7 +91,7 @@ def prepare_runtime():
                     'image_id':image_id,'base_image_id':BASE_ID,'review_mode':review['review_mode'],
                     'review_record_sha256':prepare.sha(review_raw),'denial_targets':targets}
         (LOCAL/'activation.json').write_bytes(prepare.encoded(activation));(LOCAL/'activation.json').chmod(0o600)
-    c=controller();c._admit_scan('lj-py-sql-negative');c._preflight()
+    c=controller();c._admit_scan(next(iter(manifest['cases'])));c._preflight()
     return {'date':datetime.now(timezone.utc).isoformat(),'prepared':True,'activation':activation,
             'runtime':{k:info[k] for k in ['ID','DockerRootDir','Containerd','ServerVersion','CgroupVersion']},
             'platform':before,'control_plane_database_and_admin_positive':True}

@@ -1,12 +1,12 @@
 {
   "task_id": "T-C08",
   "stage": "W3",
-  "branch": "codex/T-C08-PYbCu-trusted-merge",
-  "base_commit": "ab653cb1619571dc6cfa1deea31dedcda10e838a",
-  "source_commit": "d05e333982b0e9263b4ba97f9ee73ab16c5dc8d5",
-  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/33",
-  "pr_mode": "review",
-  "status": "blocked",
+  "branch": "codex/T-C08-guarded-dispatch",
+  "base_commit": "948d37cec498f4ddfd19359830cc2bf1b4e1843a",
+  "source_commit": "3e7de510d84d1b8cbb03be3653045ad9293b05d8",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/35",
+  "pr_mode": "draft",
+  "status": "done",
   "artifacts": [
     {
       "path": "services/integration/c08/README.md",
@@ -27,6 +27,11 @@
       "path": "docs/acceptance/evidence/T-C08/README.md",
       "purpose": "Real and synthetic evidence boundary, commands and SC coverage",
       "version": "c08-gate-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C08/final/closeout.json",
+      "purpose": "Current combined PR35/PR37 runtime binding, OAuth, formal B08 staging and C09 compatibility evidence; fixed reviewed demo scope",
+      "version": "c08-final-demo-v1"
     }
   ],
   "dependencies": [
@@ -120,8 +125,8 @@
   ],
   "readiness": {
     "implementation_ready": true,
-    "integration_ready": false,
-    "acceptance_ready": false
+    "integration_ready": true,
+    "acceptance_ready": true
   },
   "checks": [
     {
@@ -256,38 +261,112 @@
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C08/postgres-followup.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "62 C08 tests: python -m unittest discover -s services/integration/c08/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/dispatch-c08.txt"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "75 C04 composition tests: python services/integration/c08/tests/run_c04_composition.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/dispatch-c04.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Disposable Gitea real PR with C04 dispatch and fixed reports, plus native merge metadata readback",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/dispatch-gitea.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Disposable PostgreSQL using dedicated integration role and the C08 assigned-report composition case",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/dispatch-postgres.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "64 C08 tests including native B05/D08 report adapter coverage",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/writer-c08.txt"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "75 C04 composition regression tests",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/writer-c04.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Actual disposable Gitea repository mounted read-only, C08 permit and signed Git transaction with fixed reports",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/writer-gitea.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Official projections plus native D05 in B04 on a disposable exact Git tree with fixture PR metadata",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/d05-official-runtime.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Original retained candidate: verify_profile_rescan.py --assignment <retained packet> --previous-report <retained native report> --official-pins <registered pins> --report <fresh path>",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/profile-approved-exact-rescan.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Disposable same-PR four native jobs, PostgreSQL, mTLS, approved SAST/SCA profile and final signed ref/PR merge readback",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/native-approved-profile.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "67 C08, 75 C04, 124 scanner tests; exact source and report digest consistency",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/profile-approved-index.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "verify_platform_control.py --case confirmed|unknown; 305 actual staging checks, four native reports each, all owned containers/networks removed; platform_atomic_control_verified=true for fixed-candidate-staging-only",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/platform-control-index.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Fresh combined source: verify_oauth.py, verify_platform_control.py confirmed/unknown, C09 serial verify_real.py; original guards and all cleanup retained",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/final/closeout.json"
     }
   ],
   "reviews": [
     {
-      "reviewer": "待指定的非作者评审者",
-      "role": "independent acceptance",
-      "source_commit": "d05e333982b0e9263b4ba97f9ee73ab16c5dc8d5",
-      "record": null,
-      "decision": "pending"
+      "reviewer": "Codex AI",
+      "role": "owner-requested technical source review and regression; no human signature claimed",
+      "source_commit": "3e7de510d84d1b8cbb03be3653045ad9293b05d8",
+      "record": "docs/acceptance/evidence/T-C08/final/review.md",
+      "decision": "approved"
     }
   ],
-  "blockers": [
-    {
-      "scope": "integrate",
-      "reason": "The C08 bridge is implemented. C04/B/D must deliver current same-candidate jobs plus platform-only atomic write and metadata reconciliation.",
-      "owner": "C with B/D review",
-      "unblock_action": "Review and implement the concrete file/interface plan, then run same-candidate native positive and negative cases.",
-      "independent_work": "C08 supports assigned C04 evidence, private revalidation, real local Git transaction, and official Gitea metadata readback."
-    },
-    {
-      "scope": "accept",
-      "reason": "Independent acceptance of the actual protected-branch integration and evidence is pending.",
-      "owner": "Non-author reviewer",
-      "unblock_action": "Review exact source and evidence; do not author-self-approve.",
-      "independent_work": "All authorized implementation, checks and evidence continue."
-    }
-  ],
+  "blockers": [],
   "collaboration": [],
   "next": [
-    "B: connect and verify the isolated single-writer and dedicated metadata identity plus B05 bound workflow.",
-    "C: connect trusted C04 PR resolution and assignment at dispatch, coordinate ref outcome and Gitea readback.",
-    "D: supply same-candidate complete D05/D08 reports and D04 cleanup evidence; coordinate typed native findings with C.",
-    "Run the real same-candidate workflow and obtain independent acceptance review on that tested source and evidence."
+    "This fixed reviewed single-server C08 demonstration is complete under AI technical review. A07/C06/D09 consume current evidence and evaluate their own prerequisites.",
+    "Production activation, arbitrary inputs, native finding/exception workflows beyond clean-only admission, whole integration-state restore and cross-version rollout remain separately scoped project work."
   ]
 }

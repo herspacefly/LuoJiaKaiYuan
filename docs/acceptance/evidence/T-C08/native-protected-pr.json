@@ -1,0 +1,104 @@
+{
+  "source_commit": "63f4f244ce29c35009483907c39ffefe1e35055e",
+  "candidate": {
+    "instance_id": "c08-native-luojia-tb05-fixture-fcc01bf86f",
+    "repository_id": 1,
+    "pr_number": 1,
+    "head_sha": "669f55e3c3eaf11d9dd4c0efd5aa5cd77117118f",
+    "base_sha": "79cad7b360953af939ad99ecfc025c9fbd46a764",
+    "candidate_oid": "669f55e3c3eaf11d9dd4c0efd5aa5cd77117118f",
+    "candidate_tree_oid": "8c930d6b18cd723fe809fc6c307712a05c8d748a"
+  },
+  "target_protection": {
+    "rule_name": "main",
+    "enable_push": false,
+    "enable_force_push": false,
+    "block_admin_merge_override": true,
+    "require_signed_commits": true,
+    "target_sha": "79cad7b360953af939ad99ecfc025c9fbd46a764"
+  },
+  "approval": {
+    "status": "PASS",
+    "candidate_digest": "7b057ceb87cf8388a044c82ac911e0986b41e1134f1b448b28645a449a5d76ed",
+    "reviewer_id": 2,
+    "reauthorized_on_read": true,
+    "approval_mode": "automated_disposable_account",
+    "login_mode": "fixture_seeded_grant_with_real_read_credential",
+    "independent_human_review": "NOT_RUN",
+    "issue_result": "GATE_CLOSED",
+    "permits_issued": 0
+  },
+  "final_merge": "NOT_RUN",
+  "fixture_cleanup": {
+    "container_removed": true,
+    "network_removed": true,
+    "residue": false
+  },
+  "source_report_sha256": "d99b2a7bc87f80a125d62714851da23f403507408c84f8a60ef9c97f45c236da",
+  "ci": {
+    "workflow_commit": "669f55e3c3eaf11d9dd4c0efd5aa5cd77117118f",
+    "task_id": 1,
+    "run_id": "1",
+    "runner_exit_code": 0,
+    "head_sha": "669f55e3c3eaf11d9dd4c0efd5aa5cd77117118f",
+    "repository_id": 1,
+    "workflow_sha256": "b5c5450ea813669b02555e2df2415d94c1f33d1238338561045b9ba725608b91",
+    "execution": "succeeded",
+    "cleanup": "clean",
+    "policy_status": "pass"
+  },
+  "d08": {
+    "status": "succeeded",
+    "coverage": "complete",
+    "binding_digest": "ac10d9f7fe647020bfcad35890eb2b861c47ea7e1317196d772fcf87d07d4a0f",
+    "snapshot_digest": "4b3a265afd78f5641e284b624444f28e817326a47adad6fc55ae17947c2f7e83",
+    "profile_digest": "b49c5f3bb74bb02360c1d2d60e51fa7bac766cdf7d6107f2f1c59c1185b83645",
+    "result_digest": "1b921526463d7a39e30fcd04a2b4fc7b5f33de1e7096d91e33e179c46b9e611c",
+    "tool_version": "8.30.1",
+    "created_at": "2026-11-18T04:39:43.017127+00:00",
+    "roots": [
+      "669f55e3c3eaf11d9dd4c0efd5aa5cd77117118f",
+      "79cad7b360953af939ad99ecfc025c9fbd46a764"
+    ],
+    "covered_objects": [
+      "27ea65b288867fc830b31b223db8dd2c26ceca9d",
+      "46248996c88ac62adfea5400bddfbc2ebab8f13a",
+      "5e8d6af8eef9dd1b02b025f8b355408222e99d9d",
+      "669f55e3c3eaf11d9dd4c0efd5aa5cd77117118f",
+      "79cad7b360953af939ad99ecfc025c9fbd46a764",
+      "8c930d6b18cd723fe809fc6c307712a05c8d748a",
+      "8f539d2c5bd18c256565e4efcde91fc7dc26f669",
+      "9d99382323c82fcd9f90703edb1f1d2c7b2a9394",
+      "a843633979e7d899d01208c20898b787f32ab325",
+      "c8a879b010605b6400c3a8f99a4ba48ab41f90a3",
+      "d0020d048f7c7ff0d96901224b1916c5a5f46883",
+      "dcd900fa656e9c6b2b89b27f6d06afc6a7859593",
+      "ec4419bf2b14cab5e3459fcd0e7fcaec0e9086d0",
+      "eeb5347308f58005127b5c3029150db1301c8b99",
+      "fd830cd31eb5002ad7fada451356a06d9fa4bc6c"
+    ],
+    "verdict": "pass",
+    "execution": "succeeded",
+    "cleanup": "clean",
+    "policy_status": "pass"
+  },
+  "d05": {
+    "status": "succeeded",
+    "d05_coverage": "complete",
+    "binding_digest": "9efec7dffc0431ad31038f9c172a8393fdb5b8e48346310c48398f9fa69da3c4",
+    "input_digest": "6275a7e1f7bb1baf830fe7072fbad7c85bf994c576c9d0aab2c0f7228be746f6",
+    "profile_digest": "b8d1f7cbe5a862a7e5ea0d425881c682aa519810e6c57b265b5d1f922f13e0f7",
+    "profile_approved": false,
+    "result_digest": "fc338548d8371b8e1bb4e85d287fcce259fc9a7019d57943fad577597adfe06a",
+    "intelligence_class": "OFFICIAL_EXACT_PROJECTION",
+    "check_coverage": {
+      "malicious_package": "complete",
+      "sast": "complete",
+      "sca": "complete",
+      "secret": "partial"
+    },
+    "execution": "succeeded",
+    "cleanup": "clean",
+    "policy_status": "unknown"
+  }
+}

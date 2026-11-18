@@ -1,0 +1,33 @@
+{
+    admin off
+    auto_https off
+    persist_config off
+}
+
+# Fixed staging candidate: all ordinary writes, including metadata, are closed.
+# The Gitea backend has no published ports. Trusted metadata uses docker exec.
+:3001 {
+    request_body {
+        max_size 1MB
+    }
+    @read expression <<CEL
+        (method('GET', 'HEAD') && (
+            {http.request.orig_uri} in ['/api/healthz', '/api/v1/version', '/api/v1/user', '/api/v1/repositories/1', '/api/v1/repos/b05-owner/reviewed-fixed', '/b05-owner/reviewed-fixed']
+            || {http.request.orig_uri}.matches('^/api/v1/repos/b05-owner/reviewed-fixed/(branches(/(main|pr-success))?|tags|pulls/[0-9]+)$')
+            || {http.request.orig_uri} == '/b05-owner/reviewed-fixed.git/info/refs?service=git-upload-pack'
+        )) || (method('POST') && {http.request.orig_uri} == '/b05-owner/reviewed-fixed.git/git-upload-pack')
+        CEL
+    handle @read {
+        reverse_proxy {$C08_STAGING_BACKEND}:3000 {
+            header_up -X-WEBAUTH-USER
+            header_up -X-WEBAUTH-EMAIL
+            header_up -X-WEBAUTH-FULLNAME
+            header_up -X-Forwarded-User
+            header_up -X-Original-URL
+            header_up -X-Rewrite-URL
+        }
+    }
+    handle {
+        respond "LJ-C08-WRITE-CLOSED" 403
+    }
+}

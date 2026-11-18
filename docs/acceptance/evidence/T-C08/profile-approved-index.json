@@ -1,0 +1,132 @@
+{
+  "task_id": "T-C08",
+  "source_commit": "4697f952d221eadcd1d8e69b162cf107a43abfe8",
+  "result": "PASS",
+  "verdicts": {
+    "sast": "pass",
+    "sca": "pass"
+  },
+  "rules_sha256": "a3f9f477a0bae61ac8d59fbdc97a963fa4abb0551a526b2deb432edb77380709",
+  "profile_digest": "97c3dcf5c2d0b1c8a959e5d265148f7aa919f366494d611d4abe9dcba9d2062d",
+  "snapshot_pins": {
+    "malicious_package": "93c3df871a9e8ed27d7488b0979c6a9a9dbafecfb2a15bab55185be93de401c2",
+    "vulnerability": "9d65888534d87bb124cb15caaf5f670057d571c1fbed9269984ed5ec77ef8e5d"
+  },
+  "raw_sha256": {
+    "native-before-profile-approval.json": "785616265f133a7e9efed260f492ad2f32be9fb753055e2225f21d9d5717252b",
+    "profile-approved-first-rescan-failure.json": "f82a13ade915e717098074d49d90b87f53e17f06225fb3da0748fee36d166d96",
+    "profile-approved-exact-rescan.json": "8347c429d3cc8b6a9544d5394c8634fd98df06e8201e1861660cb5f9ee74fd04",
+    "native-approved-profile.json": "3f7989f53cab1a15259163a3b9ea4ee23949603f7cbc6cea0184178e6d0d008f"
+  },
+  "source_sha256": {
+    "services/scanner/luojia_scanner/supply/profiles/sast-v1.json": "a3f9f477a0bae61ac8d59fbdc97a963fa4abb0551a526b2deb432edb77380709",
+    "services/scanner/luojia_scanner/supply/profiles/profile.lock.json": "daa95d32dd01bedcf27ebc90a8441d50258b77ea6ec6116d446a500cf5000846",
+    "services/scanner/luojia_scanner/supply/service.py": "f7a613c27fa2fb80c63c394cee6939aa0124b09da36d57a994fd19cdfba72809",
+    "services/scanner/luojia_scanner/supply/report.py": "545a853803acfe76aa6c2e0b5d3df940e024e84f459a92a7ff3f964eed80d5ac",
+    "services/scanner/luojia_scanner/supply/c04.py": "c93f4981c51676ec82341c80797c545ad4307f2492a06b84a7e02a29281bb0ed",
+    "services/integration/c08/verify_profile_rescan.py": "bc8dd3494a5807974ff2eea72067cd67c6c488931d0bddab2aa15e9f4851f899",
+    "services/integration/c08/verify_native_candidate.py": "6f5f5cb962e146720b5171ce3278cb61fe3b03310b8f97331dbdf0c2a5d50a2a",
+    "services/integration/c08/verify_native_approval.py": "e8ab50563ac91fd9825f253fe34b26ab4f002a94380ed25736a5020a031b8fb6",
+    "services/integration/c08/verify_native_postgres.py": "27f841bb57930c456b52be169294751657eda07eee79ed8c5b93c9c263f5dc2d"
+  },
+  "original_candidate": {
+    "instance_id": "c08-native-luojia-tb05-fixture-c00ccf4805",
+    "repository_id": 1,
+    "pr_number": 1,
+    "head_sha": "c8e712098c6bf311257917cf561bb35844ade440",
+    "base_sha": "e51e03d385dd2bbf469485a1ab1e6d9c07543da2",
+    "candidate_oid": "c8e712098c6bf311257917cf561bb35844ade440",
+    "candidate_tree_oid": "87564ec2beaa73e60a1ee12276cec6da61af26d7"
+  },
+  "original_input_digest": "28f54a729d10e12ce42d8ea5b88817632b832a3f856d806709679160aa4c0c05",
+  "live_candidate": {
+    "instance_id": "c08-native-luojia-tb05-fixture-fd81c00ce6",
+    "repository_id": 1,
+    "pr_number": 1,
+    "head_sha": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+    "base_sha": "c39a030c4f636bc3f926196525561e01520fbc6d",
+    "candidate_oid": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+    "candidate_tree_oid": "bfa7aa3d9a9c817af899780a67698c5199314451"
+  },
+  "c04_c08_reports": {
+    "ci": {
+      "candidate_digest": "9f09025687f5a152477d155fd67377cbc8d1a625b5ce7de1e9ecfe208363fd56",
+      "task_id": "task-e5ffb548c963f29b4491cae6cfd6d0a9",
+      "report_id": "report-ba37258af7f3643299d1c2d8011fa901",
+      "report_digest": "f72e44f27664cd2739e06a90b373d8a7034cf239aa5abb1530bf3995176bf67d",
+      "verdict": "pass",
+      "evidence_digest": "ba52daf619c4f9dc8e0496e3f31e43dcbed0c619d9df9154a266d40414742a77",
+      "container_id": "3fd840aaa4bba4933b2d4e2d12342b19058377298ba9d254948cc180c9930298",
+      "cleanup": "confirmed"
+    },
+    "secret": {
+      "candidate_digest": "9f09025687f5a152477d155fd67377cbc8d1a625b5ce7de1e9ecfe208363fd56",
+      "task_id": "task-e73185539760aea2f78e05a908f9ba2b",
+      "report_id": "report-a7a41967543cceaa587ee8be79fba155",
+      "report_digest": "1a6c9a012244f8ee3d7edd4ea9f10a7f338e5ad27e1482064494c8a36357a8fb",
+      "verdict": "pass",
+      "evidence_digest": "fa4caf352db37e374355b490a1dbdadee2a2b19f6c118146e0c69a717e119247",
+      "container_id": "7c51af33e700cd31ea7f8d022c8b2842ee91e63d1b4940202b5bdcabe46dfee5",
+      "cleanup": "confirmed"
+    },
+    "sast": {
+      "candidate_digest": "9f09025687f5a152477d155fd67377cbc8d1a625b5ce7de1e9ecfe208363fd56",
+      "task_id": "task-ba44ac5a0d297e2e72b19bda64fd0905",
+      "report_id": "report-36c8789c75b01ee34da8b50d374d53fa",
+      "report_digest": "52322a9c2ab29632755fac082bd94adf158790381ddb25e579f311158145612f",
+      "verdict": "pass",
+      "evidence_digest": "d0a5988c020c04293c1814780de7970ab292dfc334fb9699d8d16785eae83806",
+      "container_id": "ad77983a5227f4a0d8d646a90c8f83bed9b2ff198ecc0a0bcdb592e5d73bc979",
+      "cleanup": "confirmed"
+    },
+    "sca": {
+      "candidate_digest": "9f09025687f5a152477d155fd67377cbc8d1a625b5ce7de1e9ecfe208363fd56",
+      "task_id": "task-af3051a55192925c23a2d2c387f2f55c",
+      "report_id": "report-85a9f80329149b11d98d000e42602913",
+      "report_digest": "c325cdfcf0a49fc62aa27dd96aaec935b114476534753984be93417271bcd5cd",
+      "verdict": "pass",
+      "evidence_digest": "2779342935101d9c03570af076b94377f3fe6170df9c4cdd4a779eefcdfe07fe",
+      "container_id": "3668ad9147ccef08a9256229675b68af9f0f536faf4871cd60af22b355a82ed6",
+      "cleanup": "confirmed"
+    }
+  },
+  "database": {
+    "engine": "postgresql",
+    "image": "docker.io/library/postgres:17.11-bookworm@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+    "migration_verified": true,
+    "migration_idempotent": true,
+    "integration_role_elevated": false,
+    "container_removed": true
+  },
+  "worker_channel": {
+    "transport": "mTLS",
+    "uncertified_connection_refused": true,
+    "unregistered_certificate_refused": true,
+    "stale_fence_refused_for_reports": 4
+  },
+  "final_merge": {
+    "pr_number": 1,
+    "state": "closed",
+    "merged": true,
+    "merge_commit_sha": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+    "target_sha": "c43b58e5bbeb50de621d6e41741d509d2eb9f8b1",
+    "permit_replay_refused": true
+  },
+  "exit_codes": {
+    "exact_rescan": 0,
+    "native_pipeline": 0,
+    "c08_tests": 0,
+    "c04_tests": 0,
+    "scanner_tests": 0
+  },
+  "commands": [
+    "/tmp/luojia-c08-approved.TRC1tJ/venv/bin/python /tmp/luojia-c08-native-approved2-TRC1tJ/services/integration/c08/verify_profile_rescan.py --assignment /tmp/luojia-c08-native-90kjWW/services/scanner/demo/.local/context/packets/c08-assigned.json --previous-report /tmp/luojia-c08-shared-pr-upload.5RR7ur/mtls-result.json --official-pins /tmp/luojia-c08-native-approved2-TRC1tJ/docs/acceptance/evidence/T-C08/d05-official-runtime-index.json --report /tmp/luojia-c08-approved.TRC1tJ/exact-rescan-r2.json",
+    "/tmp/luojia-c08-approved.TRC1tJ/venv/bin/python /tmp/luojia-c08-native-gate-TRC1tJ/services/integration/c08/verify_native_candidate.py --allow-disposable-write --official /tmp/luojia-c08-shared-pr-upload.5RR7ur --official-pins /tmp/luojia-c08-native-gate-TRC1tJ/docs/acceptance/evidence/T-C08/d05-official-runtime-index.json --report /tmp/luojia-c08-approved.TRC1tJ/approved-gate.json",
+    "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c08/tests:services/integration/c08:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c08-review-test-env/bin/python -m unittest discover -s services/integration/c08/tests -v",
+    "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c08/tests:services/integration/c08:services/integration/c04:services/integration/c03:services/integration /tmp/luojia-c08-review-test-env/bin/python services/integration/c08/tests/run_c04_composition.py",
+    "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/scanner /tmp/luojia-c08-d05-env/bin/python -m unittest discover -s services/scanner/tests -v"
+  ],
+  "scope": "Original retained candidate rescan plus a fresh disposable same-PR four-check gate. No active B08 deployment change.",
+  "independent_acceptance": "pending",
+  "oauth_login": "NOT_RUN"
+}

@@ -178,32 +178,38 @@ class Controller(base.Controller):
         from luojia_scanner.supply.report import validate_native
         if len(raw.encode())>MAX_REPORT:raise Refused('report capacity exceeded')
         envelope=load_wire(raw.encode())
+        expected=self.manifest['cases'][case]
+        official = expected['category'] == 'assigned'
+        approved = official and expected['profile_approved'] is True
         if (set(envelope)!={'version','case_id','packet_sha256','report','isolation','hook_marker_absent','intelligence_class','profile_approved'} or
             envelope['version']!='d05-worker-envelope-v1' or envelope['case_id']!=case or
             envelope['packet_sha256']!=self.manifest['files']['packets/'+case+'.json'] or
-            envelope['hook_marker_absent'] is not True or envelope['profile_approved'] is not False or
-            envelope['intelligence_class']!='SYNTHETIC_TEST_DOUBLE'):
+            envelope['hook_marker_absent'] is not True or envelope['profile_approved'] is not approved or
+            envelope['intelligence_class']!=('OFFICIAL_EXACT_PROJECTION' if official else 'SYNTHETIC_TEST_DOUBLE')):
             raise Refused('report input binding drift')
         report=envelope['report']
         try:
-            verdict=validate_native(report, expected=self.manifest['cases'][case]['report_expectation'],
-                producer_verified=True, metadata_only=True, now=datetime.now(timezone.utc))
+            validate_native(report, expected=expected['report_expectation'],
+                producer_verified=True, metadata_only=True,
+                official_projection=official,
+                approved_profile_digest=self.manifest['profile_digest'] if approved else None,
+                now=datetime.now(timezone.utc))
         except ValueError:raise Refused('D05 native result invalid') from None
-        if report['profile_digest']!=self.manifest['profile_digest'] or report['profile_approved'] is not False or report['verdict']=='pass':
-            raise Refused('unapproved profile cannot grant pass')
-        expected=self.manifest['cases'][case]
-        check='sast' if expected['category']=='sast' else 'malicious_package' if 'malware' in case or 'transitive' in case else 'sca'
-        if expected['category']=='path_probe':check='sca'
-        native=report['checks'][check]
-        if expected['error_code'] is not None:
-            if native.get('error_code')!=expected['error_code']:raise Refused('fault expectation mismatch')
-        elif expected['positive']:
-            if native['verdict']!='block' or not native['findings']:raise Refused('risk expectation mismatch')
-        elif native['findings'] or native['status']!='succeeded':raise Refused('negative expectation mismatch')
-        if expected['category']=='sast' and expected['positive']:
-            expected_paths=set(expected['report_expectation']['sast_paths'])
-            if {f['path_digest'] for f in native['findings'] if f['rule_id']==expected['rule_id']}!=expected_paths:
-                raise Refused('positive rule did not cover every declared language suffix')
+        if not official:
+            if report['profile_digest']!=self.manifest['profile_digest'] or report['profile_approved'] is not False or report['verdict']=='pass':
+                raise Refused('unapproved profile cannot grant pass')
+            check='sast' if expected['category']=='sast' else 'malicious_package' if 'malware' in case or 'transitive' in case else 'sca'
+            if expected['category']=='path_probe':check='sca'
+            native=report['checks'][check]
+            if expected['error_code'] is not None:
+                if native.get('error_code')!=expected['error_code']:raise Refused('fault expectation mismatch')
+            elif expected['positive']:
+                if native['verdict']!='block' or not native['findings']:raise Refused('risk expectation mismatch')
+            elif native['findings'] or native['status']!='succeeded':raise Refused('negative expectation mismatch')
+            if expected['category']=='sast' and expected['positive']:
+                expected_paths=set(expected['report_expectation']['sast_paths'])
+                if {f['path_digest'] for f in native['findings'] if f['rule_id']==expected['rule_id']}!=expected_paths:
+                    raise Refused('positive rule did not cover every declared language suffix')
         observed=envelope['isolation']
         if (set(observed)!={'uid','gid','input_readonly','root_readonly','fresh_workspace','marker_written','network_denied',
                             'forbidden_paths_inaccessible','credential_env_absent'} or observed['uid']!=65532 or observed['gid']!=65532 or

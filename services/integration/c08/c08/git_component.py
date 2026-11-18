@@ -10,14 +10,15 @@ from c04.ledger import require,sha,private_bytes
 
 class GitComponentAdapter:
     component_fixture=True
-    def __init__(self,repository,allowed_signers,empty_hooks):
+    def __init__(self,repository,allowed_signers,empty_hooks,*,repository_owner=None):
         self.repo=Path(repository).absolute();self.signers=Path(allowed_signers).absolute();self.hooks=Path(empty_hooks).absolute()
-        require(self.repo.is_dir() and not self.repo.is_symlink() and self.repo.stat().st_uid==os.getuid(),'UNTRUSTED_REPOSITORY',503)
+        owner=os.getuid() if repository_owner is None else repository_owner
+        require(self.repo.is_dir() and not self.repo.is_symlink() and self.repo.stat().st_uid==owner,'UNTRUSTED_REPOSITORY',503)
         require(self.hooks.is_dir() and not self.hooks.is_symlink() and not any(self.hooks.iterdir()),'UNTRUSTED_HOOKS',503)
         self.signer_digest=sha(private_bytes(self.signers,16384))
         self.env={k:v for k,v in os.environ.items() if not k.startswith(('GIT_','SSH_','LD_'))}
         self.env.update(GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL='/dev/null',GIT_TERMINAL_PROMPT='0',GIT_NO_REPLACE_OBJECTS='1')
-        self.base=['/usr/bin/git','--git-dir='+str(self.repo),'-c','core.hooksPath='+str(self.hooks),'-c','gpg.format=ssh','-c','gpg.ssh.program=/usr/bin/ssh-keygen','-c','gpg.ssh.allowedSignersFile='+str(self.signers)]
+        self.base=['/usr/bin/git','--git-dir='+str(self.repo),'-c','safe.directory='+str(self.repo),'-c','core.hooksPath='+str(self.hooks),'-c','gpg.format=ssh','-c','gpg.ssh.program=/usr/bin/ssh-keygen','-c','gpg.ssh.allowedSignersFile='+str(self.signers)]
         require(self.run('rev-parse','--is-bare-repository').strip()=='true','UNTRUSTED_REPOSITORY',503)
     def run(self,*args):
         result=subprocess.run(self.base+list(args),capture_output=True,text=True,env=self.env,timeout=10)
@@ -32,7 +33,9 @@ class GitComponentAdapter:
         self.run('merge-base', '--is-ancestor', binding['base_sha'], binding['head_sha'])
         require(self.run('rev-parse',binding['head_sha']+'^{tree}').strip()==binding['candidate_tree_oid'],'CANDIDATE_TREE_MISMATCH',409)
         require(sha(private_bytes(self.signers,16384))==self.signer_digest,'SIGNER_POLICY_CHANGED',409)
-        self.run('verify-commit',binding['candidate_oid'])
+        self.verify_signature(binding['candidate_oid'],raw)
+    def verify_signature(self,candidate_oid,raw):
+        self.run('verify-commit',candidate_oid)
     def commit(self,binding,final_check):
         self.inspect(binding)
         process=subprocess.Popen(self.base+['update-ref','--stdin'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,bufsize=1,env=self.env)

@@ -197,8 +197,25 @@ class GateTests(Fixture):
 
     def test_one_use_authorization_and_expiry(self):
         self.seed();request=self.request();nonce=self.svc.issue(request.id);proof=self.svc.execute(nonce);self.assertEqual(proof['new_oid'],self.binding['candidate_oid']);self.assertEqual(request.state,'merged');self.rejected('PERMIT_REPLAY',self.svc.execute,nonce)
+        self.assertFalse(self.http('/merge-requests/' + request.id).json['platform_merged'])
     def test_expired_nonce_burned_no_retry(self):
         self.seed();nonce=self.svc.issue(self.request().id);self.clock+=61;self.rejected('MERGE_NOT_CONFIRMED',self.svc.execute,nonce);self.rejected('PERMIT_REPLAY',self.svc.execute,nonce);self.assertEqual(self.adapter.calls,0)
+    def test_unconfirmed_result_after_final_check_requires_reconciliation(self):
+        self.seed()
+        request = self.request()
+        nonce = self.svc.issue(request.id)
+
+        def no_result(binding, final_check):
+            final_check()
+            raise TimeoutError('fixture lost the result after authorization')
+
+        self.adapter.commit = no_result
+        self.rejected('MERGE_NOT_CONFIRMED', self.svc.execute, nonce)
+        self.assertEqual(request.state, 'unknown')
+        self.assertEqual(request.error, 'EXECUTION_UNKNOWN')
+        self.assertFalse(self.http('/merge-requests/' + request.id).json['platform_merged'])
+        self.rejected('PERMIT_REPLAY', self.svc.execute, nonce)
+
     def test_review_revoke_between_authorization_and_update(self):
         self.seed();nonce=self.svc.issue(self.request().id);self.svc.revoke(3,self.row.id,self.row.version);self.rejected('MERGE_NOT_CONFIRMED',self.svc.execute,nonce);self.assertEqual(self.adapter.calls,0)
     def test_expiry_rechecked_while_native_locks_held(self):

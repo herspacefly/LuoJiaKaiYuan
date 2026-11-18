@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/tmp/luojia-final-c09-local/services/integration/c09/verify_real.py", line 32, in <module>
+    from c09.app import create_app
+  File "/tmp/luojia-final-c09-local/services/integration/c09/c09/app.py", line 7, in <module>
+    from c03.app import db,identity,PREFIX
+ModuleNotFoundError: No module named 'c03'

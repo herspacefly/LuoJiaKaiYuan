@@ -10,6 +10,8 @@ import importlib.util
 import json
 from pathlib import Path
 import shutil
+import stat
+import os
 import subprocess
 import sys
 import tempfile
@@ -20,10 +22,10 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / 'services/scanner'))
 from luojia_scanner.objects import oid_for
 from luojia_scanner.supply.common import digest, sha
-from luojia_scanner.supply.input import tree
-from luojia_scanner.supply.dependencies import Inventory, PYPI, NPM, Dependency
+from luojia_scanner.supply.input import packet, tree
+from luojia_scanner.supply.dependencies import Inventory, PYPI, NPM, Dependency, delta, inventory
 from luojia_scanner.supply.intelligence import ORIGINS, snapshot, match
-from luojia_scanner.supply.sast import profile
+from luojia_scanner.supply.sast import profile, targets
 
 FIXED_CLOCK = '2026-11-08T00:00:00+00:00'
 
@@ -158,7 +160,48 @@ def synthetic():
     return out
 
 
-def prepare(destination, source_commit, *, require_committed=True, wheels=None):
+def assigned_packet(path):
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+        raise ValueError('UNPROTECTED_ASSIGNED_PACKET')
+    fixed = json.loads(path.read_bytes())
+    if set(fixed) != {'value', 'snapshots', 'pins'} or set(fixed['snapshots']) != set(ORIGINS) or set(fixed['pins']) != set(ORIGINS):
+        raise ValueError('INVALID_ASSIGNED_PACKET')
+    lock, profile_digest = profile()
+    value = fixed['value']
+    trees = packet(value)
+    if value['binding']['pr_number'] is None or value['binding']['base_sha'] is None:
+        raise ValueError('PRIVATE_ASSIGNMENT_REQUIRED')
+    now = datetime.now(timezone.utc)
+    snapshots = {kind: snapshot(fixed['snapshots'][kind], kind, trusted_pin=fixed['pins'][kind],
+                                source_verified=True, now=now) for kind in ORIGINS}
+    inventories = {scope: inventory(files, value[scope]['declarations']) for scope, files in trees.items()}
+    selected = targets(trees['candidate'])
+    findings = {
+        check: {scope: match(items, snapshots[kind]) for scope, items in inventories.items()}
+        for kind, check in [('vulnerability', 'sca'), ('malicious_package', 'malicious_package')]
+    }
+    return fixed, {
+        'category': 'assigned', 'mode': 'candidate', 'profile_approved': lock['state'] == 'APPROVED',
+        'report_expectation': {
+            'binding_digest': digest(value['binding']),
+            'input_digest': digest(value),
+            'profile_digest': profile_digest,
+            'files': [{'path_digest': f.path_digest, 'oid': f.oid, 'lines': max(1, len(f.body.splitlines()))}
+                      for f in trees['candidate']],
+            'sast_paths': sorted(f.path_digest for f in selected.values()),
+            'snapshots': {kind: item.summary() for kind, item in snapshots.items()},
+            'advisory_ids': sorted({row['rule_id'] for checks in findings.values()
+                                    for rows in checks.values() for row in rows}),
+            'dependency_keys': sorted({node.key for item in inventories.values() for node in item.nodes}),
+            'supply_findings': findings,
+            'inventory': {scope: item.as_dict() for scope, item in inventories.items()},
+            'dependency_review': delta(inventories['base'], inventories['head'], inventories['candidate']),
+        },
+    }
+
+
+def prepare(destination, source_commit, *, require_committed=True, wheels=None, assignment=None):
     destination = Path(destination)
     if destination.exists(): raise ValueError('DESTINATION_EXISTS')
     sources = source_files()
@@ -166,7 +209,11 @@ def prepare(destination, source_commit, *, require_committed=True, wheels=None):
         for name, expected in sources.items():
             raw = subprocess.check_output(['git', 'show', source_commit + ':' + name], cwd=ROOT)
             if sha(raw) != expected: raise ValueError('UNCOMMITTED_SOURCE')
-    packets, expected = fixed_packets()
+    if assignment is None:
+        packets, expected = fixed_packets()
+    else:
+        fixed, case = assigned_packet(assignment)
+        packets, expected = {'c08-assigned': fixed}, {'c08-assigned': case}
     destination.mkdir(mode=0o700)
     for relative in ('luojia_scanner', 'packets', 'wheels'): (destination / relative).mkdir()
     for file in (ROOT / 'services/scanner/luojia_scanner').rglob('*'):
@@ -185,10 +232,14 @@ def prepare(destination, source_commit, *, require_committed=True, wheels=None):
                 'files': files, 'cases': expected, 'profile_digest': profile()[1],
                 'intelligence_class': 'SYNTHETIC_TEST_DOUBLE', 'profile_approved': False,
                 'clock_semantics': 'fixed simulation clock for test intelligence; real wall clock in report'}
+    if assignment is not None:
+        manifest.update(intelligence_class='OFFICIAL_EXACT_PROJECTION', profile_approved=case['profile_approved'],
+                        clock_semantics='real wall clock')
     (destination / 'manifest.json').write_bytes(encoded(manifest))
     return manifest
 
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(); p.add_argument('destination'); p.add_argument('--source-commit', required=True)
-    args = p.parse_args(); prepare(args.destination, args.source_commit)
+    p.add_argument('--assignment', type=Path)
+    args = p.parse_args(); prepare(args.destination, args.source_commit, assignment=args.assignment)

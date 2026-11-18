@@ -1,0 +1,7 @@
+test_four_assigned_checks_cover_one_candidate_without_enabling_platform_merge (test_native.AssignedEvidenceTests.test_four_assigned_checks_cover_one_candidate_without_enabling_platform_merge) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.805s
+
+OK
+Disposable PostgreSQL container removed.

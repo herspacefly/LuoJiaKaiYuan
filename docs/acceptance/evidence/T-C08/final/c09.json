@@ -1,0 +1,2684 @@
+{
+  "task_id": "T-C09",
+  "result": "PASS",
+  "scope": "Disposable PostgreSQL/Gitea OAuth/HTTPS moderation; native Web/raw/archive/API/Git HTTP/SSH, no CI or repository code execution",
+  "source_commit": "3e7de510d84d1b8cbb03be3653045ad9293b05d8",
+  "checked_at_utc": "2026-11-18T14:35:37.913668+00:00",
+  "python": "3.12.16",
+  "cases": [
+    {
+      "case": "bounded-service-caddy",
+      "result": "PASS"
+    },
+    {
+      "case": "bounded-service-gitea",
+      "result": "PASS"
+    },
+    {
+      "case": "bounded-service-postgres",
+      "result": "PASS"
+    },
+    {
+      "case": "no-preexisting-project",
+      "result": "PASS"
+    },
+    {
+      "case": "three-owned-services",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-caddy",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-gitea",
+      "result": "PASS"
+    },
+    {
+      "case": "runtime-postgres",
+      "result": "PASS"
+    },
+    {
+      "case": "owned-internal-database-address",
+      "result": "PASS"
+    },
+    {
+      "case": "gitea-version",
+      "result": "PASS"
+    },
+    {
+      "case": "postgres-migrate",
+      "result": "PASS"
+    },
+    {
+      "case": "postgres-migrate-idempotent",
+      "result": "PASS"
+    },
+    {
+      "case": "independent-least-privilege-db",
+      "result": "PASS"
+    },
+    {
+      "case": "integration-cannot-connect-gitea-db",
+      "result": "PASS"
+    },
+    {
+      "case": "real-https-health",
+      "result": "PASS"
+    },
+    {
+      "case": "real-https-readiness",
+      "result": "PASS"
+    },
+    {
+      "case": "login-start-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "native-user-login-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "native-grant-form-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "native-oauth-consent-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "real-code-exchange-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "callback-replay-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "session-identity-c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "login-start-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "native-user-login-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "native-grant-form-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "native-oauth-consent-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "real-code-exchange-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "callback-replay-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "session-identity-c03-reader",
+      "result": "PASS"
+    },
+    {
+      "case": "login-start-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "native-user-login-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "native-grant-form-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "native-oauth-consent-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "real-code-exchange-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "callback-replay-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "session-identity-c03-outsider",
+      "result": "PASS"
+    },
+    {
+      "case": "login-start-c09-writer",
+      "result": "PASS"
+    },
+    {
+      "case": "native-user-login-c09-writer",
+      "result": "PASS"
+    },
+    {
+      "case": "native-grant-form-c09-writer",
+      "result": "PASS"
+    },
+    {
+      "case": "native-oauth-consent-c09-writer",
+      "result": "PASS"
+    },
+    {
+      "case": "real-code-exchange-c09-writer",
+      "result": "PASS"
+    },
+    {
+      "case": "callback-replay-c09-writer",
+      "result": "PASS"
+    },
+    {
+      "case": "session-identity-c09-writer",
+      "result": "PASS"
+    },
+    {
+      "case": "login-start-c09-A",
+      "result": "PASS"
+    },
+    {
+      "case": "native-user-login-c09-A",
+      "result": "PASS"
+    },
+    {
+      "case": "native-grant-form-c09-A",
+      "result": "PASS"
+    },
+    {
+      "case": "native-oauth-consent-c09-A",
+      "result": "PASS"
+    },
+    {
+      "case": "real-code-exchange-c09-A",
+      "result": "PASS"
+    },
+    {
+      "case": "callback-replay-c09-A",
+      "result": "PASS"
+    },
+    {
+      "case": "session-identity-c09-A",
+      "result": "PASS"
+    },
+    {
+      "case": "login-start-c09-D",
+      "result": "PASS"
+    },
+    {
+      "case": "native-user-login-c09-D",
+      "result": "PASS"
+    },
+    {
+      "case": "native-grant-form-c09-D",
+      "result": "PASS"
+    },
+    {
+      "case": "native-oauth-consent-c09-D",
+      "result": "PASS"
+    },
+    {
+      "case": "real-code-exchange-c09-D",
+      "result": "PASS"
+    },
+    {
+      "case": "callback-replay-c09-D",
+      "result": "PASS"
+    },
+    {
+      "case": "session-identity-c09-D",
+      "result": "PASS"
+    },
+    {
+      "case": "login-start-c09-D2",
+      "result": "PASS"
+    },
+    {
+      "case": "native-user-login-c09-D2",
+      "result": "PASS"
+    },
+    {
+      "case": "native-grant-form-c09-D2",
+      "result": "PASS"
+    },
+    {
+      "case": "native-oauth-consent-c09-D2",
+      "result": "PASS"
+    },
+    {
+      "case": "real-code-exchange-c09-D2",
+      "result": "PASS"
+    },
+    {
+      "case": "callback-replay-c09-D2",
+      "result": "PASS"
+    },
+    {
+      "case": "session-identity-c09-D2",
+      "result": "PASS"
+    },
+    {
+      "case": "fixture-closed-/c03-owner/c03-private/fork",
+      "result": "PASS"
+    },
+    {
+      "case": "fixture-closed-/c03-owner/c03-private/wiki",
+      "result": "PASS"
+    },
+    {
+      "case": "fixture-closed-/c03-owner/c03-private/releases",
+      "result": "PASS"
+    },
+    {
+      "case": "fixture-closed-/api/v1/repos/c03-owner/c03-private/forks",
+      "result": "PASS"
+    },
+    {
+      "case": "fixture-closed-/api/v1/repos/c03-owner/c03-private/releases",
+      "result": "PASS"
+    },
+    {
+      "case": "fixture-closed-/api/v1/repos/c03-owner/c03-private/wiki/pages",
+      "result": "PASS"
+    },
+    {
+      "case": "fixture-closed-/api/packages/c03-owner",
+      "result": "PASS"
+    },
+    {
+      "case": "unaffected-private-control-baseline",
+      "result": "PASS"
+    },
+    {
+      "case": "native-baseline-web",
+      "result": "PASS"
+    },
+    {
+      "case": "native-baseline-raw",
+      "result": "PASS"
+    },
+    {
+      "case": "native-baseline-archive",
+      "result": "PASS"
+    },
+    {
+      "case": "native-baseline-api",
+      "result": "PASS"
+    },
+    {
+      "case": "native-baseline-api_raw",
+      "result": "PASS"
+    },
+    {
+      "case": "native-baseline-api_archive",
+      "result": "PASS"
+    },
+    {
+      "case": "native-baseline-api_contents",
+      "result": "PASS"
+    },
+    {
+      "case": "native-baseline-git_http",
+      "result": "PASS"
+    },
+    {
+      "case": "native-baseline-ssh",
+      "result": "PASS"
+    },
+    {
+      "case": "native-baseline-c03_access",
+      "result": "PASS"
+    },
+    {
+      "case": "native-baseline-c04_reports",
+      "result": "PASS"
+    },
+    {
+      "case": "real-report-created",
+      "result": "PASS"
+    },
+    {
+      "case": "real-reporter-minimal-state",
+      "result": "PASS"
+    },
+    {
+      "case": "real-report-dedup",
+      "result": "PASS"
+    },
+    {
+      "case": "real-other-ticket-denied",
+      "result": "PASS"
+    },
+    {
+      "case": "real-private-probe-denied",
+      "result": "PASS"
+    },
+    {
+      "case": "real-concurrent-report-and-staff-audit",
+      "result": "PASS"
+    },
+    {
+      "case": "real-non-staff-case-denied",
+      "result": "PASS"
+    },
+    {
+      "case": "real-scoped-staff-index",
+      "result": "PASS"
+    },
+    {
+      "case": "real-csrf-denied",
+      "result": "PASS"
+    },
+    {
+      "case": "real-A-triage",
+      "result": "PASS"
+    },
+    {
+      "case": "real-D-cannot-propose",
+      "result": "PASS"
+    },
+    {
+      "case": "real-A-propose-restrict",
+      "result": "PASS"
+    },
+    {
+      "case": "real-D-approve-restrict",
+      "result": "PASS"
+    },
+    {
+      "case": "real-browser-task-gated-before-native-transfer",
+      "result": "PASS"
+    },
+    {
+      "case": "real-decision-frozen-during-execution",
+      "result": "PASS"
+    },
+    {
+      "case": "real-new-evidence-frozen-during-execution",
+      "result": "PASS"
+    },
+    {
+      "case": "unaffected-private-control-restricted",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restricted-web",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restricted-raw",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restricted-archive",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restricted-api",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restricted-api_raw",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restricted-api_archive",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restricted-api_contents",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restricted-git_http",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restricted-ssh",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restricted-c03_access",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restricted-c04_reports",
+      "result": "PASS"
+    },
+    {
+      "case": "real-state-restricted",
+      "result": "PASS"
+    },
+    {
+      "case": "real-former-reader-keeps-only-ticket-state",
+      "result": "PASS"
+    },
+    {
+      "case": "real-owner-sees-sanitized-restriction-reason",
+      "result": "PASS"
+    },
+    {
+      "case": "real-owner-appeal",
+      "result": "PASS"
+    },
+    {
+      "case": "real-A-propose-restore",
+      "result": "PASS"
+    },
+    {
+      "case": "real-original-D-cannot-restore",
+      "result": "PASS"
+    },
+    {
+      "case": "real-independent-D2-approve-restore",
+      "result": "PASS"
+    },
+    {
+      "case": "unaffected-private-control-restored",
+      "result": "PASS"
+    },
+    {
+      "case": "restore-writer-capped-to-read",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restored-web",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restored-raw",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restored-archive",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restored-api",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restored-api_raw",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restored-api_archive",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restored-api_contents",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restored-git_http",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restored-ssh",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restored-c03_access",
+      "result": "PASS"
+    },
+    {
+      "case": "native-restored-c04_reports",
+      "result": "PASS"
+    },
+    {
+      "case": "real-state-restored",
+      "result": "PASS"
+    },
+    {
+      "case": "real-repeat-report-after-restoration-reopens",
+      "result": "PASS"
+    },
+    {
+      "case": "real-new-case-is-distinct",
+      "result": "PASS"
+    },
+    {
+      "case": "gitea-offline-ticket-fails-closed",
+      "result": "PASS"
+    }
+  ],
+  "images": {
+    "gitea": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+    "postgres": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+    "caddy": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424"
+  },
+  "project": "luojia-c02-a378ad745eaf",
+  "source_sha256": {
+    "infra/platform/Caddyfile": "95908c789bbb7d6a0326fcfcfd444b99ffa9c78464d6b012b73a108d92bd83cc",
+    "infra/platform/b06-policy.json": "3c90a67abdbaf4653b5f4940931fa7bd04dc7c65a9aa914471604f122b1bae4d",
+    "infra/platform/b06-restore.override.json": "3f089727530010fad04e6bb90d394e4cc57af7b34ccaeb10232b9d5c3631f760",
+    "infra/platform/b08-policy.json": "b215fcb63a0d23ac25eec18df4c7e92b981aada8b850ee1a994456c285e31efb",
+    "infra/platform/b08.Caddyfile": "5ef33935a15f38f766571df1008d0fd30225c955f11f3e48ee3801b80668bbab",
+    "infra/platform/b08_admission.py": "daad101d65e9ddfce6bd227e0de3f2be51d40149701f8287e8048ad69569d51e",
+    "infra/platform/b08_fixture.py": "fdcd03b22cc400ccaf10a25195d3a1a944a5a34321617914cda7a43c22f0e7c4",
+    "infra/platform/b08_hook.sh": "36763b58f844a3e5c0338bf14c445dfcc2184bd1dd8f7bc1d71a67b58c166e84",
+    "infra/platform/b08_hooks.py": "db2bc6d7f2ec288d364ce5742d2eee584c317d449f45b88bef23b7383f265219",
+    "infra/platform/b08_sentinel.sh": "5b785f1827bbe0da31a614dc27d53f72877e0f5e5e399d8ff26efc6869f50165",
+    "infra/platform/backup-recovery.md": "d7fe1e65187370e9daf326045d26d842095bc6077fd139160a50bdba6be523e4",
+    "infra/platform/check_images.py": "d419a07d642b9869b320b867280dd7c5cf4ddc4a71bbacece31a979e4025ec26",
+    "infra/platform/check_proxy.py": "1ab99e5efcf2a92050298eca08ce4bd26a75f5e13505a975ff30e2993991e48b",
+    "infra/platform/collaboration-policy.json": "8406d25cc0a733343b265c3fd0297089904c4e76ccacabd24d112b6a9d10c538",
+    "infra/platform/collaboration.md": "eeb179a35d811404c47105c15afa597bf3225f981ebaac49c0b25c75a8debe94",
+    "infra/platform/collect_supply_chain.py": "8e8ec0450692c8842c7c281e27d4f692cd59bb1861ae973f50832104599b3030",
+    "infra/platform/compose.yaml": "1e3e94a0916c736a2bdcf2179541f301a3c476fca5bb8afafbfc423cbb896c47",
+    "infra/platform/gitea.app.ini": "02ce88fa6ef5387d0264f07c33e52da36ca5f4a822f91ea43dd47c734e785640",
+    "infra/platform/images.lock.json": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
+    "infra/platform/manage.py": "4157131955d9996998f523abf409fd3f14dfda7346343294d0736c11221c1dfe",
+    "infra/platform/onboard.py": "066ce9fad15796a90e81b8df4835b9fe731de81a2b890a546cf1bdbca9354a39",
+    "infra/platform/onboarding.md": "c77855a4fbca0af798e22d47227a9c2f61c4050f641e37365d2b8c15db6031a2",
+    "infra/platform/postgres-init.sh": "427500709566210c2856b0d3cbc667d7ec3d4e72d3896c4d993423f2f90e0ba1",
+    "infra/platform/receive-protection.md": "abde61e62baf67e1746f33b83f97beff2a1d7ce9cc653f3db4553b8226e9a902",
+    "infra/platform/test_b08_receive.py": "1549c2c7aeb2b682a9bf852c42a0d0c1bcbf5b5e98c8963d14ac67336fe05f39",
+    "infra/platform/test_collaboration.py": "82c18c97b48ffe2402e23255910602b3cdc82499ce868a1aab46fc54ac8f24ea",
+    "infra/platform/test_onboarding.py": "f08c78beb9c0c19433c76ac4d3b1e17674cc9fb56fb358e85e532c16e1a3bdb9",
+    "infra/platform/test_platform.py": "d321c88ade2b95dfe963d2f986acc74f78fb0608131401e098319cb743abb8c0",
+    "infra/platform/test_release_signature.py": "fb04d0039931c9d923794740cf9a41044fe2ac9c13ab783f82ac9d78172c5210",
+    "infra/platform/test_session.py": "2ed3b084a76d9ab28e1f1b0fde957785ecfe057a8d2e389e62cc4576f52088b2",
+    "infra/platform/test_ssh_probe.py": "d04d07b83fb578de1bfc98d22226eea7ffa6759c08a04f986c72819d40d57c3b",
+    "infra/platform/test_supply_chain.py": "7cc0ddd47f81cf3dcb52b7b6cdbc8fef6cda6e6e6bbb2324c85d69561a58bfc1",
+    "infra/platform/tools.lock.json": "292b80956b3f326716a3d650bb071c011adfab62a3b341fd58f2a8f540f0eefb",
+    "infra/platform/verify_b08_receive.py": "8608a376419608a1be8a69c3980d10672f3a7401aec1b94a053c5ac11fc8418d",
+    "infra/platform/verify_caddy_release.py": "4061393da751a932ca616b0f979624b53821ce01453005f2ad13d51a5aa5d1ed",
+    "infra/platform/verify_collaboration.py": "c3b7199451cd6b51734a5fd7d9d983b3c1ca55aefacb9731c667c8975b175e20",
+    "infra/platform/verify_runtime.py": "0c7445d05ea4bb2fc5296c63b4b20d30c5d5305d4269f7a4ff0fb0cb7f8449e5",
+    "infra/platform/verify_session.py": "ca1bfebde812266721009e59583dc178b8bb81ac402115c891552c64a82c79d5",
+    "infra/platform/verify_ssh.py": "c40c7fd9572627fbe4978bfd977ba416d11cbfb8a96447846ca95331fbcf1c1c",
+    "services/integration/c03/c03/__init__.py": "44ed173e9baeabdd568adc00432e54782e2bc7b1656130ffc69164cbfc2d1a25",
+    "services/integration/c03/c03/app.py": "a319f5fa462dc2b1a9a4e19ecabdb49479aaba22e95ef9823b093db901bd2343",
+    "services/integration/c04/c04/__init__.py": "d8f7a9e0015992e3c1b94f15bdb037d09b937c7cde1507cac1cd8dd0057b516e",
+    "services/integration/c04/c04/adapters.py": "449aab280c6107b24e77d10ce51db413460dc91e463b612cbafe2de96183f864",
+    "services/integration/c04/c04/app.py": "0b8ffe6d948df8cbb1d406075df8a929fd641a90e677f4af0299d9800b4b8d5f",
+    "services/integration/c04/c04/controller.py": "df5099e11ff686348124f4e56bf204cf421dc2b95193b6a678ccdf074d0b464e",
+    "services/integration/c04/c04/ledger.py": "0955b32cdf8e5f03f673d1d96f4526b1d9b513fee716f4069db7f5ffa22ed744",
+    "services/integration/c09/c09/__init__.py": "8e80181d538692efebbc08c322b3f2f136a57e21305bb20102ca58352e67f8fe",
+    "services/integration/c09/c09/app.py": "36bc8a2fd213fed741519c9a8b217f63a8e8027c2da0cc804b935b574f023e8a",
+    "services/integration/c09/c09/backend.py": "4f557fa502a4928b2ec2a27b78d855f807d7ccf499557b2b3f7e1a9a7923c7c1",
+    "services/integration/c09/c09/ledger.py": "2a226dc0bf3f5e85216a4c52c1c7e2aef81d3ec50fb6607837827825a60dffc8",
+    "services/integration/c09/c09/management.py": "3f535b99c81ddc8af81648dfa24ccc145398f2eccfb8cb915bc98ad2c5e6d0e0",
+    "services/integration/c09/c09/policy.py": "61d2834775515181abcc5525d7c0a7823dd78df72c486c667b8f0f7347a7b7cc",
+    "services/integration/c09/c09/service.py": "93eae96ad1e8ef001d0882c5d997e19566f6a182edf9f0002e4848d7a6ad4309",
+    "services/integration/c09/c09/templates/appeals.html": "6103beb59ce84387b24566d19891daf50a55413329be9a8db2e458b6e54156c9",
+    "services/integration/c09/c09/templates/case.html": "75b1878d472977f092de8c769e66161183b72a83200b35d63c4e87e7daea08fd",
+    "services/integration/c09/c09/templates/cases.html": "e716237cfb97323f2c2514d3d05490cad4d50eb53a27feabc1ad4999621f3cd9",
+    "services/integration/c09/c09/templates/report.html": "631fbb0d69d3710ef92f410e5ab0605f04b8c261c2d19e5641b500e49ecaa68d",
+    "services/integration/c09/c09/templates/status.html": "6f3c906b289c7d709aea2be9d01952a428858553193a99b18a284f5eeada9b3f",
+    "services/integration/c09/gateway.Caddyfile.example": "f7db0f0b476d4a308e143b94d18574118f59a940099245e90a89d2f50433e420",
+    "services/integration/c09/policy.example.json": "f23ac11ddf7ec2d67f9bff2319e0004ecf447b3d68e1b4c6e2cbce84c924ede6",
+    "services/integration/c09/real_exercise.py": "311dced2e1e3aa055f3aaedfb7d3a149aeee77ab7d83b9d9a51b4e3df1195bb2",
+    "services/integration/c09/requirements.in": "69baea97a4836f0e983e8d74018d82ef768fbf574f4d442ea98c0cc4eb33ff4b",
+    "services/integration/c09/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+    "services/integration/c09/tests/native_probe.py": "3b23aa849611f6a0cae1fcf2df38d40f64dd026baa1b21e0db1f5326633411a2",
+    "services/integration/c09/tests/run_c04_composition.py": "e867481ad25eac333ac3e90b34301a83c1ffc13cd0e440200d398200458d77e5",
+    "services/integration/c09/tests/test_backend.py": "783418de0b5ce26b1c7f581b7801a6cba6c1c4cec29e09be456c51b1396eac07",
+    "services/integration/c09/tests/test_service.py": "4dcc8b71a6c515cf307e14286c79d715b53e9722b37b45fc9854fd0e152b7cac",
+    "services/integration/c09/verify_real.py": "23cbadb2ccc2e0acc3592057273100107c450f41708ab4868296ad87ecd34c0c",
+    "services/integration/luojia_gitea/__init__.py": "32c128661c98708fa0cd062561be62d18127234ea2cdc328851e1bd089e3ff5f",
+    "services/integration/luojia_gitea/client.py": "f2e64ef7b340220c65b0ec5594ecaa91fa76551f4db59ba9c8dca495a429a489",
+    "services/integration/luojia_gitea/probe.py": "54d36d9832c5b72166b9d3d622b177bab9338c1dce35032b4f9116fa7672f092",
+    "services/integration/luojia_gitea/verify_real.py": "124cc1bb9cd5476c98db95303496c5d8fc72a8d0715e80b6084b9bcfe0b4f915"
+  },
+  "profile_sha256": "7b87ea40701c0fbe0a0f1b1bf43732921bc43fa05c751ac25a4d86644252ea39",
+  "gitea_config_sha256": "9da806f17e39c33f5a6fa3a116247b0e97db4e6dfdb002897ac951253f554286",
+  "runtime": [
+    {
+      "image": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 268435456,
+      "pids": 64
+    },
+    {
+      "image": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 2147483648,
+      "pids": 256
+    },
+    {
+      "image": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "readonly_root": true,
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "memory": 1073741824,
+      "pids": 128
+    }
+  ],
+  "gitea_shapes": {
+    "commit_keys": [
+      "author",
+      "commit",
+      "committer",
+      "created",
+      "files",
+      "html_url",
+      "parents",
+      "sha",
+      "stats",
+      "url"
+    ],
+    "tree_type": "NoneType",
+    "tree_keys": [],
+    "owner_keys": [
+      "active",
+      "avatar_url",
+      "created",
+      "description",
+      "email",
+      "followers_count",
+      "following_count",
+      "full_name",
+      "html_url",
+      "id",
+      "is_admin",
+      "language",
+      "last_login",
+      "location",
+      "login",
+      "login_name",
+      "prohibit_login",
+      "restricted",
+      "source_id",
+      "starred_repos_count",
+      "type",
+      "username",
+      "visibility",
+      "website"
+    ]
+  },
+  "c09": {
+    "report_id": "report-6f539ddde422d05472d3637854623682",
+    "case_id": "case-d1c7b04b757b5b3169e764b456c945af",
+    "native_observations": [
+      {
+        "mode": "baseline",
+        "entries": {
+          "web": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "raw": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "archive": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "api": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "api_raw": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "api_archive": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "api_contents": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "git_http": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "allowed": true,
+                "acl_denial": false,
+                "diagnostic": null,
+                "refs_status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "allowed": true,
+                "acl_denial": false,
+                "diagnostic": null,
+                "refs_status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "allowed": true,
+                "acl_denial": false,
+                "diagnostic": null,
+                "refs_status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "ssh": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "allowed": true,
+                "acl_denial": false,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "allowed": true,
+                "acl_denial": false,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "allowed": true,
+                "acl_denial": false,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "c03_access": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "status": 200
+              },
+              {
+                "actor": "c03-reader",
+                "status": 200
+              },
+              {
+                "actor": "c09-writer",
+                "status": 200
+              },
+              {
+                "actor": "c03-outsider",
+                "status": 404
+              }
+            ]
+          },
+          "c04_reports": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "status": 200
+              },
+              {
+                "actor": "c03-reader",
+                "status": 200
+              },
+              {
+                "actor": "c09-writer",
+                "status": 200
+              },
+              {
+                "actor": "c03-outsider",
+                "status": 404
+              }
+            ]
+          }
+        }
+      },
+      {
+        "mode": "restricted",
+        "entries": {
+          "web": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "raw": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "archive": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "api": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "api_raw": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "api_archive": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "api_contents": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "git_http": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "ssh": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "c03_access": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "status": 404
+              },
+              {
+                "actor": "c03-reader",
+                "status": 404
+              },
+              {
+                "actor": "c09-writer",
+                "status": 404
+              },
+              {
+                "actor": "c03-outsider",
+                "status": 404
+              }
+            ]
+          },
+          "c04_reports": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "status": 404
+              },
+              {
+                "actor": "c03-reader",
+                "status": 404
+              },
+              {
+                "actor": "c09-writer",
+                "status": 404
+              },
+              {
+                "actor": "c03-outsider",
+                "status": 404
+              }
+            ]
+          }
+        }
+      },
+      {
+        "mode": "restored",
+        "entries": {
+          "web": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "raw": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "archive": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "api": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "api_raw": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "api_archive": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "api_contents": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "git_http": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "allowed": true,
+                "acl_denial": false,
+                "diagnostic": null,
+                "refs_status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "allowed": true,
+                "acl_denial": false,
+                "diagnostic": null,
+                "refs_status": 200,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": 404,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "ssh": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "namespace": "c03-owner",
+                "allowed": true,
+                "acl_denial": false,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-owner",
+                "namespace": "c09-custodian",
+                "allowed": true,
+                "acl_denial": false,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c03-owner",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-reader",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c03-owner",
+                "allowed": true,
+                "acl_denial": false,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c09-writer",
+                "namespace": "c09-custodian",
+                "allowed": true,
+                "acl_denial": false,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "allow"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c03-owner",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "deny"
+              },
+              {
+                "actor": "c03-outsider",
+                "namespace": "c09-custodian",
+                "allowed": false,
+                "acl_denial": true,
+                "diagnostic": null,
+                "refs_status": null,
+                "redirect_header": false,
+                "expected": "deny"
+              }
+            ]
+          },
+          "c03_access": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "status": 200
+              },
+              {
+                "actor": "c03-reader",
+                "status": 404
+              },
+              {
+                "actor": "c09-writer",
+                "status": 200
+              },
+              {
+                "actor": "c03-outsider",
+                "status": 404
+              }
+            ]
+          },
+          "c04_reports": {
+            "verified": true,
+            "requests": [
+              {
+                "actor": "c03-owner",
+                "status": 200
+              },
+              {
+                "actor": "c03-reader",
+                "status": 404
+              },
+              {
+                "actor": "c09-writer",
+                "status": 200
+              },
+              {
+                "actor": "c03-outsider",
+                "status": 404
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "inventory": {
+      "enabled": [
+        "web",
+        "raw",
+        "archive",
+        "api",
+        "api_raw",
+        "api_archive",
+        "api_contents",
+        "git_http",
+        "ssh",
+        "c03_access",
+        "c04_reports"
+      ],
+      "instance_digest": "d5e38311de5884815ce0706d0e68c46c1586b639793c9db3bb34b6b302e4b564",
+      "gitea_config_digest": "9da806f17e39c33f5a6fa3a116247b0e97db4e6dfdb002897ac951253f554286",
+      "gateway_config_digest": "43ba676cd6ec0b7281e1071e616e1549f2123e14951cf2eac982cf4c937f9c16",
+      "closed": [
+        "wiki",
+        "lfs",
+        "packages",
+        "actions",
+        "fork",
+        "mirror",
+        "release_attachments",
+        "pull_requests",
+        "public_repositories",
+        "organization_teams"
+      ]
+    },
+    "fixture_policy_digest": "cd0c50f3242c44439abf9453e50557809944e1e0bab1b61dd07373802e0287a4",
+    "reviewed_head": "fd8db40fb8bd47758764fb77fc221002f847b9a4",
+    "human_roles": "synthetic one-time accounts; not independent acceptance review",
+    "c04_report": "synthetic ACL-only record; no scanner execution"
+  },
+  "cleanup": "PASS",
+  "original_containers_preserved": true
+}

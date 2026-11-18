@@ -66,7 +66,7 @@ python3 -m py_compile infra/platform/b08_admission.py infra/platform/b08_hooks.p
 sh -n infra/platform/b08_hook.sh infra/platform/b08_sentinel.sh
 ```
 
-跨 UID 回归须在本地隔离测试环境以 root 运行同一组 unittest；普通用户会明确跳过 12 项 root 用例，不作为跨 UID 通过。测试只在自动清理的临时裸仓库中使用 uid1000/gid1002、0600 配置，通过正式 CLI 执行两次 sync 和 verify，并降权到原 uid/gid 检查实际 Git 可读性；无需服务器、Docker 或 Gitea 凭据。本次 B07 复用 PR #37 R2 修复，服务器 root 新测结果保存在 [B07 证据](../../docs/acceptance/evidence/T-B07/README.md)。此回归不等于真实 Gitea PR API 联调。
+跨 UID 回归须在本地隔离测试环境以 root 运行同一组 unittest；普通用户会明确跳过 12 项 root 用例，不作为跨 UID 通过。测试只在自动清理的临时裸仓库中使用 uid1000/gid1002、0600 配置，通过正式 CLI 执行两次 sync 和 verify，并降权到原 uid/gid 检查实际 Git 可读性；无需服务器、Docker 或 Gitea 凭据。PR #37 R2 的新测结果与历史测试分开保存在 [R2 证据](../../docs/acceptance/evidence/T-B08/pr37-r2/README.md)。此回归不等于真实 Gitea PR API 联调。
 
 真实演练须在项目服务器 root 控制面执行，使用已核对的 D08 根与项目 Python。先由 `b08_fixture.py` 生成并验证固定 pack，再运行 `verify_b08_receive.py`。程序创建随机命名的 Gitea/Caddy 临时容器、私有 socket/registry/workspace；无论成功失败都精确清理并检查 owner label 残留。报告路径必须是尚不存在的文件，防止覆盖旧证据。
 

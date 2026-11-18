@@ -2,11 +2,11 @@
 from sqlalchemy import select
 
 from c03.app import db
-from c04.ledger import Task, Report, Worker, require, sha
+from c04.ledger import Ledger, Task, Worker, require, sha
 
 from . import gitea_observer, protocol as p
 from .c04_observer import persisted, verified
-from .models import NativeAssignment
+from .models import Candidate, NativeAssignment, Slot
 
 PROVENANCE = 'c04-assigned'
 PROFILE_FIELDS = ('config_digest', 'tool_digest', 'rules_digest', 'workflow_digest')
@@ -17,14 +17,93 @@ def _assignment_id(candidate_id, kind):
     return sha([candidate_id, kind])
 
 
+def _c04_binding(ledger, row):
+    require(row.binding['instance_id'] == ledger.registry['instance_id'], 'BINDING_MISMATCH', 409)
+    binding = {field: row.binding[field] for field in CANDIDATE_FIELDS}
+    binding['policy_digest'] = 'sha256:' + sha(ledger.registry['profiles'])
+    return binding
+
+
+class AssignedLedger(Ledger):
+    """Use the private PR binding throughout the ordinary C04 worker lifecycle."""
+
+    def enqueue(self, repo, binding, profile, kind, grant_id=None, actor_id=None):
+        plan = self.profile(profile, kind)
+        if 'c08_assignment' in plan:
+            require(grant_id is None and actor_id is None and binding.get('pr_number') is not None,
+                    'PRIVATE_ASSIGNMENT_REQUIRED', 403)
+        return super().enqueue(repo, binding, profile, kind, grant_id, actor_id)
+
+    def can_claim(self, worker, task):
+        manifest = task.plan.get('c08_assignment')
+        return super().can_claim(worker, task) and (
+            'c08_assignment' not in task.plan
+            or (type(manifest) is dict and manifest.get('worker_fingerprint') == worker.fingerprint)
+        )
+
+    def current_binding(self, task):
+        if 'c08_assignment' not in task.plan:
+            return super().current_binding(task)
+        self.gate_candidate(task)
+
+    def gate_candidate(self, task):
+        if 'c08_assignment' not in task.plan:
+            return None
+
+        service = self.app.extensions['c08']
+        assignment = db.session.scalar(
+            select(NativeAssignment).where(NativeAssignment.task_id == task.id)
+            .execution_options(populate_existing=True)
+        )
+        require(assignment is not None and assignment.plan_digest == sha(task.plan)
+                and task.grant_id is None and task.actor_id is None, 'STALE_ASSIGNMENT', 409)
+        row = db.session.get(Candidate, assignment.candidate, populate_existing=True)
+        require(row is not None, 'STALE_ASSIGNMENT', 409)
+        # C04 already locks the Task on claim. Use read-only candidate lookups to
+        # avoid reversing the lock order used by assignment (slot, then Task).
+        slot = db.session.get(Slot, service.slot_key(row.binding), populate_existing=True)
+        require(slot is not None and slot.current == row.id, 'STALE_CANDIDATE', 409)
+        policy = service.policy
+        p.binding(row.binding, policy)
+        manifest = _task_manifest(service, row, task, policy)
+        if task.worker is not None:
+            worker = db.session.get(Worker, task.worker, populate_existing=True)
+            require(worker is not None and not worker.revoked and not worker.paused
+                    and worker.fingerprint == manifest['worker_fingerprint']
+                    and task.profile in worker.profiles, 'CONTROL_PLANE_PROOF_REQUIRED', 403)
+        verify_current_pull(service, row, policy)
+        return row.binding
+
+    def validate_clean_sources(self, task, report):
+        if task.kind in ('ci', 'secret') and self.gate_candidate(task) is not None:
+            # These checks do not query vulnerability or malicious-package feeds.
+            # C08 still requires both snapshots on the distinct SCA task.
+            require(all(i['status'] == 'unavailable' and i['updated_at'] == 0
+                        for i in report['intelligence']), 'INVALID_REPORT', 422)
+            return
+        super().validate_clean_sources(task, report)
+
+
+def dispatch(service, candidate_id, kind, profile):
+    """Queue and assign one operator-pinned check without exposing an intake route."""
+    try:
+        row = service.lock(candidate_id)
+        ledger = service.app.extensions['c04']
+        task = ledger.enqueue(row.binding['repository_id'], _c04_binding(ledger, row), profile, kind)
+        assign(service, row.id, task.id)
+        return task
+    except Exception:
+        db.session.rollback()
+        raise
+
+
 def _task_manifest(service, row, task, policy):
     kind = task.kind
     require(kind in p.KINDS, 'INVALID_ASSIGNMENT', 422)
     ledger = service.app.extensions['c04']
     require(task.plan == ledger.profile(task.profile, kind), 'STALE_PROFILE', 409)
-    expected_binding = {field: row.binding[field] for field in CANDIDATE_FIELDS}
-    expected_binding['policy_digest'] = 'sha256:' + sha(ledger.registry['profiles'])
-    require(task.repository_id == row.binding['repository_id'] and sha(task.binding) == sha(expected_binding),
+    require(task.repository_id == row.binding['repository_id']
+            and sha(task.binding) == sha(_c04_binding(ledger, row)),
             'BINDING_MISMATCH', 409)
     manifest = task.plan.get('c08_assignment')
     expected_fields = {'version', 'candidate', 'producer', 'worker_fingerprint', 'intelligence'}

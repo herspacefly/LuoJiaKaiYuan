@@ -1,0 +1,22 @@
+{
+  "source_commit": "9269b831f8f223fa6f01fa916c8798c0682bb117",
+  "fixture_binding": {
+    "base_sha": "f68a9ad7d6494019c86c318d096cb2df486f4472",
+    "candidate_tree_oid": "ddbc901f88288376a051883ee4a7df1f8c9a22b2",
+    "head_sha": "0b446f0177e5c04e3a29b078020cff215fdd8a6d",
+    "instance_id": "c08-d05-disposable-fixture",
+    "policy_digest": "4a9f123a42377cd79f6ff34932fc357e1affadfc5019625595060116791869b4",
+    "pr_number": 1,
+    "repository_id": 1
+  },
+  "snapshot_pins": {
+    "malicious_package": "93c3df871a9e8ed27d7488b0979c6a9a9dbafecfb2a15bab55185be93de401c2",
+    "vulnerability": "9d65888534d87bb124cb15caaf5f670057d571c1fbed9269984ed5ec77ef8e5d"
+  },
+  "report_sha256": "1d7b1f4d55d0bc46367230746ba415e266fa54c4f4ba5144d32f6cda31588ac7",
+  "created_at": "2026-11-18T04:16:49.430697+00:00",
+  "execution": "PASS",
+  "local_git_tree_verified": true,
+  "native_gitea_pull_request_binding": "NOT_RUN",
+  "full_c08_workflow": "NOT_RUN"
+}

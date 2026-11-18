@@ -1,0 +1,85 @@
+{
+  "source_commit": "c015e05ab36f60f93378bb4ed7cabf259b4fb18d",
+  "candidate": {
+    "instance_id": "c08-native-shared-fixture",
+    "repository_id": 1,
+    "pr_number": 1,
+    "head_sha": "f7589a40d35f5b8476451822512cd9de290e9131",
+    "base_sha": "9511b1e894ad940edbfcc07148876e2257be3211",
+    "candidate_oid": "f7589a40d35f5b8476451822512cd9de290e9131",
+    "candidate_tree_oid": "3f745c004e805675ffc8a0d5c4275d209b864b33"
+  },
+  "final_merge": "NOT_RUN",
+  "fixture_cleanup": {
+    "container_removed": true,
+    "network_removed": true,
+    "residue": false
+  },
+  "source_report_sha256": "485f57ccd913f6505f52e105b1405f26a4c4c0709246177b17a153b54e91f5df",
+  "ci": {
+    "workflow_commit": "f7589a40d35f5b8476451822512cd9de290e9131",
+    "task_id": 1,
+    "run_id": "1",
+    "runner_exit_code": 0,
+    "head_sha": "f7589a40d35f5b8476451822512cd9de290e9131",
+    "repository_id": 1,
+    "workflow_sha256": "41af8c43b85f3527ddb65fbc31131e7afdeef03accfec342fd133dc4a0428bc3",
+    "execution": "succeeded",
+    "cleanup": "clean",
+    "policy_status": "pass"
+  },
+  "d08": {
+    "status": "succeeded",
+    "coverage": "complete",
+    "binding_digest": "ea1985df549910559a1a2348593666017dffef476ec6ccf17f70c73bf376da68",
+    "snapshot_digest": "bf36ede8d4bd3d9cc1b155fa410a9bd158306776df7128eeb4b5e2dc8753a11c",
+    "profile_digest": "b49c5f3bb74bb02360c1d2d60e51fa7bac766cdf7d6107f2f1c59c1185b83645",
+    "result_digest": "6179f7bcc14b7fdd1a1d18f99f0fde1d818182395a270a125e08971a0473b183",
+    "tool_version": "8.30.1",
+    "created_at": "2026-11-18T04:30:55.952435+00:00",
+    "roots": [
+      "9511b1e894ad940edbfcc07148876e2257be3211",
+      "f7589a40d35f5b8476451822512cd9de290e9131"
+    ],
+    "covered_objects": [
+      "3f745c004e805675ffc8a0d5c4275d209b864b33",
+      "46248996c88ac62adfea5400bddfbc2ebab8f13a",
+      "5e8d6af8eef9dd1b02b025f8b355408222e99d9d",
+      "6f49601b2a0ecc39e1e141c924b15818e7018410",
+      "9511b1e894ad940edbfcc07148876e2257be3211",
+      "9d99382323c82fcd9f90703edb1f1d2c7b2a9394",
+      "a694635298b14b23089cc0fa36f2615925dc2ce1",
+      "a70eb1c6f47fe18744a5f631cc7abfb8e06c8460",
+      "a843633979e7d899d01208c20898b787f32ab325",
+      "dcd900fa656e9c6b2b89b27f6d06afc6a7859593",
+      "ec4419bf2b14cab5e3459fcd0e7fcaec0e9086d0",
+      "f24d79d1424a01ca098ed387d9550abe67ddcc6a",
+      "f49c307db819433a3001bc872790afd2beb4ffb4",
+      "f6061a968bafc1104828093581543b389eee4955",
+      "f7589a40d35f5b8476451822512cd9de290e9131"
+    ],
+    "verdict": "pass",
+    "execution": "succeeded",
+    "cleanup": "clean",
+    "policy_status": "pass"
+  },
+  "d05": {
+    "status": "succeeded",
+    "d05_coverage": "complete",
+    "binding_digest": "e9233028b112e0a1317982b4201655e7a65198892b248f60b8fccc8f8ed71b7b",
+    "input_digest": "6f6f02e48ad9a0a936c306a027516cf9f57e7016a4055fc6f3980edd5f932e2d",
+    "profile_digest": "b8d1f7cbe5a862a7e5ea0d425881c682aa519810e6c57b265b5d1f922f13e0f7",
+    "profile_approved": false,
+    "result_digest": "597a6482c24fd4d977646c1efcf924846143c8d898dd433e012d60d2696394f3",
+    "intelligence_class": "OFFICIAL_EXACT_PROJECTION",
+    "check_coverage": {
+      "malicious_package": "complete",
+      "sast": "complete",
+      "sca": "complete",
+      "secret": "partial"
+    },
+    "execution": "succeeded",
+    "cleanup": "clean",
+    "policy_status": "unknown"
+  }
+}

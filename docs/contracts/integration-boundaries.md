@@ -4,6 +4,8 @@
 
 安全控制以 [24 项方案](../security/code-security-plan.md) 为准。此版本增加受控接收、可信结果、候选合并与举报处置；C03/C04/C09 的当前实现与状态以各自契约和交接为准；其余拟定路径仍是设计，不表示 Gitea 原生提供或当前可调用。
 
+C08 当前组件契约见[组件入口](../../services/integration/c08/README.md)，本轮固定候选 staging 门禁及真实 OAuth 组合验证已完成，见[当前结项记录](../acceptance/evidence/T-C08/final/review.md)。正式平台写入仍关闭，不从受限演示推导生产或任意输入已验收。
+
 ## 身份与授权
 
 - 账号和仓库权限以 Gitea 为权威源；集成服务通过 OAuth2 授权码流程使用成熟库。浏览器建议只保存 HttpOnly/Secure/SameSite 会话 cookie，令牌在服务端保护，不放 URL 或日志。

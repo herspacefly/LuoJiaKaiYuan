@@ -5,6 +5,7 @@ import unittest
 from luojia_scanner.objects import Rejected
 from luojia_scanner.supply.common import digest
 from luojia_scanner.supply.c04 import from_d05
+from luojia_scanner.supply.report import validate_native
 from luojia_scanner.supply.service import scan
 from luojia_scanner.supply.sast import profile
 from supply_helpers import NOW, pypi, packet, snapshots, SastDouble, advisory
@@ -78,3 +79,49 @@ class C04Tests(unittest.TestCase):
         del proof.d05_result_digest
         with self.assertRaisesRegex(Rejected, 'CONTROL_PLANE_PROOF_REQUIRED'):
             from_d05(task, receipt, outcome, proof, **kw)
+
+    def test_demo_lock_cannot_be_used_for_gate_validation(self):
+        task, _, outcome, _, kw = self.fixture()
+        from unittest.mock import patch
+        lock, pin = profile()
+        with patch('luojia_scanner.supply.report.profile',
+                   return_value=({**lock, 'state': 'FIXED_DEMO_NO_GATE_PERMIT'}, pin)), \
+                self.assertRaisesRegex(Rejected, 'PROFILE_NOT_APPROVED'):
+            validate_native(outcome['report']['report'],
+                            expected=task.plan['d05_report_expectation'],
+                            producer_verified=True, cleanup_verified=True,
+                            approved_profile_digest=profile()[1], now=kw['stamp'])
+
+    def test_assigned_official_reports_can_supply_d05_coverage(self):
+        from unittest.mock import patch
+
+        task, receipt, outcome, proof, kw = self.fixture()
+        lock, profile_digest = profile()
+        value = kw['value']
+        intel = snapshots(value, official=True)
+        pins = {kind: digest(snapshot) for kind, snapshot in intel.items()}
+
+        class TrustedEngineSimulation(SastDouble):
+            test_double = False
+
+        with patch('luojia_scanner.supply.sast.profile',
+                   return_value=({**lock, 'state': 'APPROVED'}, profile_digest)):
+            native = scan(value, intel, pins=pins, engine=TrustedEngineSimulation(),
+                          now=NOW, sources_verified=True, profile_approved=True)
+        outcome['report']['report'] = native
+        proof.d05_result_digest = native['result_digest']
+        proof.gate_candidate = lambda _: value['binding']
+        task.kind = 'sca'
+        task.plan.update(full_intelligence_verified=True, d05_intelligence_pins=pins)
+        expected = task.plan['d05_report_expectation']
+        for name in ('snapshots', 'inventory', 'dependency_review'):
+            expected[name] = native[name]
+        expected['supply_findings'] = {kind: native['checks'][kind]['findings_by_scope']
+                                       for kind in ('sca', 'malicious_package')}
+        kw['pins'] = pins
+
+        with patch('luojia_scanner.supply.report.profile',
+                   return_value=({**lock, 'state': 'APPROVED'}, profile_digest)):
+            report = from_d05(task, receipt, outcome, proof, **kw)
+        self.assertEqual((report['coverage'], report['verdict']), ('complete', 'pass'))
+        self.assertTrue(all(item['status'] == 'fresh' for item in report['intelligence']))

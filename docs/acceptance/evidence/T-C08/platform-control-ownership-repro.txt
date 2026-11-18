@@ -1,0 +1,4 @@
+before 1000 0o600 dict
+after-sync 0 0o600 NoneType
+after-owner-restored dict
+cleanup {'container_removed': True, 'network_removed': True, 'residue': False}

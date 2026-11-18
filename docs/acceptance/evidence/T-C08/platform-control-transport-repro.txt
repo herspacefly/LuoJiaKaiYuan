@@ -1,0 +1,9 @@
+PR 1
+before dict
+after 0 dict
+after 1 dict
+after 2 dict
+transport b'\nLJ_C08_STATUS:204'
+transport b'-18T10:02:33Z","updated_at":"2026-11-18T10:02:33Z","closed_at":null,"pin_order":0,"content_version":0}\nLJ_C08_STATUS:200'
+after-writer dict
+cleanup {'container_removed': True, 'network_removed': True, 'residue': False}

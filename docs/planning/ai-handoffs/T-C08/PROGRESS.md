@@ -1,7 +1,10 @@
 # T-C08 进度
 
-1. 协作交付沿用 [PR #33](https://github.com/herspacefly/LuoJiaKaiYuan/pull/33)，基线 `ab653cb`。
-2. 候选代次、审批、未解决事项、限时例外、撤权、审计和本地一次性许可已实现。GitHub Codex 两项意见已修订，复测由 `c08-followup.txt` 记录。
-3. 被测源码 `d05e333982b0e9263b4ba97f9ee73ab16c5dc8d5` 提供 C04 私有 assignment、报告采集和重新验证、Gitea PR 回读。旧固定 CI 和扫描报告保持原样观测。
-4. 57 项 C08、75 项 C04 组合、44 项 C03、12 项实际本地 Git 组件测试通过。锁定版本 Gitea 记录回读与 PostgreSQL 独立数据库分项通过。
-5. 实际 CI/扫描流水线与 Gitea 全写入路径联调保持 `NOT_RUN`，独立验收评审 pending。生产合并保持关闭。证据见[检查记录](../../../acceptance/evidence/T-C08/README.md)，责任与接口见[接续说明](../../../contracts/c08-platform-integration-plan.md)。
+1. PR #33 的组件及 PR #35 的私有派发/四类实际报告/平台写控制已实现，历史原件保留。
+2. 本轮把 PR #37 的治理及正式 B08 跨 UID 同步修复合入候选，源码 `3e7de510d84d1b8cbb03be3653045ad9293b05d8`。
+3. staging 改为直接调用正式 B08 同步器，两组 305 项实际检查通过。
+4. 真实 OAuth/C08 组合应用启动、重复迁移、HTTPS、UI、审批和撤权共 93 项通过。
+5. C09 串行真实 136 项、清理和原容器保留均通过；并发维护失败与本机附加失败原件保留。
+6. 本轮 C08 71、C04 75、C03 44、C09 49、scanner 124、平台 149（普通用户 12 跳过，服务器 root 35 项补测通过）。
+7. AI 技术审查及受限结项完成；无需人工技术评审，不修改旧报告冒充新测。
+8. [当前摘要](../../../acceptance/evidence/T-C08/final/closeout.json)及[审查范围](../../../acceptance/evidence/T-C08/final/review.md)为后续任务输入。

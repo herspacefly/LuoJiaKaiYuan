@@ -1,0 +1,101 @@
+{
+  "source_commit": "0ac332d66db298f66b5d383cb869a6b5d2ced6d1",
+  "candidate": {
+    "instance_id": "c08-native-luojia-tb05-fixture-61db038e06",
+    "repository_id": 1,
+    "pr_number": 1,
+    "head_sha": "5a68ef4267d34368434b125b77893bbc1b0e645b",
+    "base_sha": "a1c0bafbee0709a3f44ce3ab422cf0ec2ee36821",
+    "candidate_oid": "5a68ef4267d34368434b125b77893bbc1b0e645b",
+    "candidate_tree_oid": "08f7a3a5c7a504006e95c06c1d3dde6ddb582f2b"
+  },
+  "sealed_storage": {
+    "repository_read_only": true,
+    "writable_instance_removed": true,
+    "head_sha": "5a68ef4267d34368434b125b77893bbc1b0e645b",
+    "target_sha": "a1c0bafbee0709a3f44ce3ab422cf0ec2ee36821",
+    "contents_writes_refused": [
+      "admin",
+      "write_collaborator"
+    ],
+    "marker_role": "repository_write_collaborator"
+  },
+  "approval": {
+    "status": "PASS",
+    "candidate_digest": "09d9a9157aceb8831de1df7f3607b17d38e2bc7b6624ba55ee6040a7338ffe07",
+    "reviewer_id": 2,
+    "reauthorized_on_read": true,
+    "approval_mode": "automated_disposable_account",
+    "login_mode": "fixture_seeded_grant_with_real_read_credential",
+    "independent_human_review": "NOT_RUN",
+    "gate_reasons": [
+      "sast:MISSING",
+      "sca:MISSING"
+    ],
+    "sealed_writer_verified": true,
+    "issue_result": "GATE_CLOSED",
+    "permits_issued": 0
+  },
+  "final_merge": "NOT_RUN",
+  "fixture_cleanup": {
+    "container_removed": true,
+    "network_removed": true,
+    "residue": false
+  },
+  "source_report_sha256": "ceb66b90a3e67b6b7d195c9352c122f3fff4936e5916cf857567b3834aaa42f9",
+  "metadata_permissions_fixture": {
+    "confirmed": {
+      "result": "PASS",
+      "source_commit": "0ac332d66db298f66b5d383cb869a6b5d2ced6d1",
+      "gitea_image": "docker.gitea.com/gitea:28.3.0-rootless@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "gitea_version": "28.3.0",
+      "open_pr_readback": "PASS",
+      "protected_target": true,
+      "official_metadata_update": "PASS",
+      "c04_dispatch_with_live_pr_and_fixed_reports": "PASS",
+      "merged_commit_and_target_readback": "PASS",
+      "transaction": {
+        "pr_number": 1,
+        "state": "closed",
+        "merged": true,
+        "merge_commit_sha": "76c95a795a3eb94fedffca96706ae9edb12a84db",
+        "target_sha": "76c95a795a3eb94fedffca96706ae9edb12a84db",
+        "permit_state": "consumed",
+        "permit_replay_refused": true
+      },
+      "marker_role": "repository_write_collaborator",
+      "readonly_repository_mount": true,
+      "c08_permit_wrote_gitea_repository": true,
+      "permit_replay_refused": true,
+      "scope": "Disposable Gitea read-only repository with C08 host writer and fixed C04 reports",
+      "platform_atomic_control_verified": false,
+      "real_scans_and_ci": "NOT_RUN",
+      "container_removed": true
+    },
+    "unconfirmed": {
+      "result": "PASS",
+      "source_commit": "0ac332d66db298f66b5d383cb869a6b5d2ced6d1",
+      "gitea_image": "docker.gitea.com/gitea:28.3.0-rootless@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "gitea_version": "28.3.0",
+      "open_pr_readback": "PASS",
+      "protected_target": true,
+      "official_metadata_update": "WITHHELD_FOR_FIXTURE",
+      "c04_dispatch_with_live_pr_and_fixed_reports": "PASS",
+      "merged_commit_and_target_readback": "REFUSED",
+      "transaction": {
+        "request_state": "unknown",
+        "error": "EXECUTION_UNKNOWN",
+        "permit_state": "burned",
+        "permit_replay_refused": true
+      },
+      "marker_role": "repository_write_collaborator",
+      "readonly_repository_mount": true,
+      "c08_permit_wrote_gitea_repository": true,
+      "permit_replay_refused": true,
+      "scope": "Disposable Gitea read-only repository with C08 host writer and fixed C04 reports",
+      "platform_atomic_control_verified": false,
+      "real_scans_and_ci": "NOT_RUN",
+      "container_removed": true
+    }
+  }
+}

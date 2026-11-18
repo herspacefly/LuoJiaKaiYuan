@@ -1,6 +1,6 @@
 """Create a deterministic fixed-fixture build context. Does not run Docker/tool.
 
-All Git objects come from the reviewed local D03 generator, never an upload.
+Git objects come from the reviewed local D03 generator or the private C08 fixture.
 The context is private, ignored and must not exist before preparation.
 """
 import argparse
@@ -34,10 +34,11 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def verified_tool_bytes():
+def verified_tool_bytes(binary=None):
     """Read the pinned tool without executing it; tests replace this boundary."""
     lock = json.loads((ROOT/'services/scanner/luojia_scanner/profiles/profile.lock.json').read_bytes())
-    binary = ROOT/'services/scanner/.local/tools/gitleaks-8.30.1-linux-amd64'
+    if binary is None:
+        binary = ROOT/'services/scanner/.local/tools/gitleaks-8.30.1-linux-amd64'
     raw = binary.read_bytes()
     if sha(raw) != lock['tool']['binary_sha256']:
         raise ValueError('TOOL_INTEGRITY')
@@ -153,7 +154,7 @@ def fixed_packets():
     return packets, expectations
 
 
-def prepare(destination, source_commit, *, require_committed=True):
+def prepare(destination, source_commit, *, require_committed=True, assigned_snapshot=None, tool=None):
     destination=Path(destination)
     if destination.exists() or destination.is_symlink():
         raise ValueError('DESTINATION_EXISTS')
@@ -165,8 +166,19 @@ def prepare(destination, source_commit, *, require_committed=True):
             committed=subprocess.check_output(['git','show',source_commit+':'+name],cwd=ROOT)
             if sha(committed)!=expected:raise ValueError('UNCOMMITTED_SOURCE')
     packets, expected=fixed_packets()
+    if assigned_snapshot is not None:
+        scope = plan(assigned_snapshot)
+        if set(scope.covered_objects) != set(assigned_snapshot['objects']):
+            raise ValueError('ASSIGNED_OBJECT_CLOSURE_MISMATCH')
+        case = 'c08-assigned'
+        packets[case] = {'version': 'd08-fixed-packet-v1', 'snapshot': assigned_snapshot,
+                         'updates': [], 'mode': 'initial'}
+        expected[case] = {'verdict': 'pass', 'rule_id': None, 'binding_digest': scope.binding_digest,
+                          'snapshot_digest': scope.snapshot_digest, 'updates_digest': scope.updates_digest,
+                          'covered_objects': list(scope.covered_objects), 'roots': list(scope.roots),
+                          'mode': 'initial', 'operation': 'scan', 'error_code': None}
     tool_lock=json.loads((ROOT/'services/scanner/luojia_scanner/profiles/profile.lock.json').read_bytes())
-    binary_bytes=verified_tool_bytes()
+    binary_bytes=verified_tool_bytes() if tool is None else verified_tool_bytes(tool)
     destination.mkdir(mode=0o700,parents=False)
     (destination/'tool').mkdir();(destination/'tool/gitleaks').write_bytes(binary_bytes)
     (destination/'luojia_scanner').mkdir()

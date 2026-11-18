@@ -78,3 +78,78 @@ class DemoTests(unittest.TestCase):
             self.assertIn('DISABLE_GIT_HOOKS = true', (root / 'app.ini').read_text())
             self.assertIn('/c03-owner/c03-private.git/*', (root / 'Caddyfile').read_text())
             with self.assertRaises(RuntimeError): harness.fixed_git_profile(original, root, 'maintenance-platform', 8443)
+
+    def test_assigned_packet_official_clock_and_profile_binding(self):
+        from datetime import datetime, timedelta, timezone
+        from supply_helpers import packet, snapshots, pypi
+        from luojia_scanner.supply.common import digest
+
+        value = packet(head=pypi())
+        official = snapshots(value, official=True)
+        now = datetime.now(timezone.utc) - timedelta(seconds=5)
+        for snapshot in official.values():
+            for field in ('source_modified_at', 'source_checked_at', 'fetched_at'):
+                snapshot[field] = now.isoformat()
+            snapshot['expires_at'] = (now + timedelta(hours=2)).isoformat()
+        fixed = {'value': value, 'snapshots': official,
+                 'pins': {kind: digest(snapshot) for kind, snapshot in official.items()}}
+        current, _ = prepare.profile()
+        lock = {**current, 'state': 'FIXED_DEMO_NO_GATE_PERMIT'}
+        pin = digest(lock)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            assignment = root / 'assignment.json'
+            assignment.write_text(json.dumps(fixed))
+            assignment.chmod(0o600)
+            unapproved_context = root / 'unapproved'
+            with patch.object(prepare, 'profile', return_value=(lock, pin)):
+                _, unapproved = prepare.assigned_packet(assignment)
+                self.assertFalse(unapproved['profile_approved'])
+                prepare.prepare(unapproved_context, '1' * 40, require_committed=False, assignment=assignment)
+            approved = ({**lock, 'state': 'APPROVED'}, pin)
+            context = root / 'context'
+            with patch.object(prepare, 'profile', return_value=approved):
+                manifest = prepare.prepare(context, '1' * 40, require_committed=False, assignment=assignment)
+            expected = manifest['cases']['c08-assigned']['report_expectation']
+            self.assertEqual(expected['binding_digest'], digest(value['binding']))
+            self.assertEqual(set(expected['inventory']), {'base', 'head', 'candidate'})
+
+            sys.path.insert(0, str(context))
+            try:
+                spec = importlib.util.spec_from_file_location('d05_assigned_worker_test', context / 'worker.py')
+                worker = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(worker)
+
+                class EngineFixture(SastDouble):
+                    test_double = False
+
+                with patch.object(worker, 'profile', return_value=approved), patch(
+                    'luojia_scanner.supply.sast.profile', return_value=approved
+                ):
+                    result = worker.execute('c08-assigned', root=context, inputs=context / 'packets',
+                                            engine=EngineFixture(), observe=False)
+                self.assertEqual(result['report']['d05_verdict'], 'pass')
+                with patch.object(worker, 'profile', return_value=(lock, pin)):
+                    with self.assertRaisesRegex(ValueError, 'PROFILE_NOT_APPROVED'):
+                        worker.execute('c08-assigned', root=context, inputs=context / 'packets',
+                                       engine=EngineFixture(), observe=False)
+                self.assertEqual(result['intelligence_class'], 'OFFICIAL_EXACT_PROJECTION')
+                from luojia_scanner.supply.report import validate_native
+                with patch.object(worker, 'profile', return_value=(lock, pin)), patch(
+                    'luojia_scanner.supply.sast.profile', return_value=(lock, pin)
+                ):
+                    proof_only = worker.execute('c08-assigned', root=unapproved_context,
+                                                inputs=unapproved_context / 'packets',
+                                                engine=EngineFixture(), observe=False)
+                self.assertEqual(proof_only['report']['d05_verdict'], 'unknown')
+                self.assertFalse(proof_only['profile_approved'])
+                self.assertEqual(validate_native(proof_only['report'],
+                                                  expected=unapproved['report_expectation'],
+                                                  producer_verified=True, metadata_only=True,
+                                                  official_projection=True), 'unknown')
+                with patch('luojia_scanner.supply.report.profile', return_value=approved):
+                    self.assertEqual(validate_native(result['report'], expected=expected,
+                                                      producer_verified=True, metadata_only=True,
+                                                      approved_profile_digest=pin), 'unknown')
+            finally:
+                sys.path.remove(str(context))

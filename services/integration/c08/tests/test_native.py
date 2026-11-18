@@ -1,10 +1,12 @@
 """Real C04 ledger and C08 integration with fixed identity and daemon doubles."""
 
 from c03.app import db
+from c04.adapters import from_b05, from_d08, native_digest
 from c04.controller import RuntimeProof
-from c04.ledger import Revision, Worker, sha
+from c04.ledger import Revision, Task, Worker, sha
 from c08 import gitea_observer, native
 from c08.models import Evidence
+from datetime import datetime, timezone
 
 from git_fixture import GitFixture
 from test_gate import Fixture
@@ -35,7 +37,6 @@ class AssignedEvidenceTests(Fixture):
         self.ledger = self.app.extensions['c04']
         self.ledger.clock = lambda: self.clock
         self.fingerprint = 'd' * 64
-        self.ledger.resolve = self.resolve_fixed_candidate
         self.ledger.actor_client = lambda *_: self
         self.pr_state = 'open'
         db.session.add(Revision(id=1))
@@ -88,21 +89,25 @@ class AssignedEvidenceTests(Fixture):
         }
 
     def enqueue(self, kind, *, assign=True):
-        task = self.ledger.enqueue(11, self.resolve_fixed_candidate(11), 'assigned-' + kind, kind)
         if assign:
-            native.assign(self.svc, self.row.id, task.id)
-        else:
-            db.session.commit()
+            return native.dispatch(self.svc, self.row.id, kind, 'assigned-' + kind).id
+        task = self.ledger.enqueue(11, self.resolve_fixed_candidate(11), 'assigned-' + kind, kind)
+        db.session.commit()
         return task.id
 
-    def finish(self, task_id, *, complete=True):
+    def finish(self, task_id, *, complete=True, native_report=None, job_id=None):
         task = self.ledger.claim(self.fingerprint)
         self.assertEqual(task.id, task_id)
         lease = self.ledger.lease(task)
         proof = RuntimeProof(self.ledger, task_id, lease)
-        daemon = FixedDaemon('fixed-' + task.kind)
+        daemon = FixedDaemon(job_id or 'fixed-' + task.kind)
         proof.bind(daemon, daemon.record, daemon.container)
         proof.destroyed(daemon, daemon.record, {'status': 'clean', 'residue': False})
+        if native_report is not None:
+            content = native_report(task, proof)
+            report, duplicate = self.ledger.result(self.fingerprint, task_id, lease, content)
+            self.assertFalse(duplicate)
+            return report.id, proof
         content = {
             'execution': 'succeeded',
             'cleanup': 'confirmed',
@@ -113,7 +118,11 @@ class AssignedEvidenceTests(Fixture):
             'input_digest': task.plan['input_digest'],
             'findings': [],
             'intelligence': [
-                {'kind': name, 'status': 'fresh', 'updated_at': 900}
+                {
+                    'kind': name,
+                    'status': 'unavailable' if task.kind in ('ci', 'secret') else 'fresh',
+                    'updated_at': 0 if task.kind in ('ci', 'secret') else 900,
+                }
                 for name in self.policy['intelligence']
             ],
         }
@@ -165,8 +174,9 @@ class AssignedEvidenceTests(Fixture):
 
     def test_partial_result_and_missing_assignment_stay_out_of_gate(self):
         self.configure_profiles()
-        report_id, proof = self.finish(self.enqueue('ci', assign=False))
-        self.rejected('STALE_ASSIGNMENT', native.collect_assigned, self.svc, self.row.id, report_id, proof)
+        unassigned = self.enqueue('ci', assign=False)
+        self.assertIsNone(self.ledger.claim(self.fingerprint))
+        self.assertEqual(db.session.get(Task, unassigned).status, 'cancelled')
         report_id, proof = self.finish(self.enqueue('sast'), complete=False)
         self.rejected('CHECK_INCOMPLETE', native.collect_assigned, self.svc, self.row.id, report_id, proof)
         self.assertEqual(db.session.query(Evidence).count(), 0)
@@ -205,3 +215,108 @@ class AssignedEvidenceTests(Fixture):
         gitea_observer.verify_merged(self, self.row.binding, self.policy)
         self.rejected('MERGE_NOT_CONFIRMED', gitea_observer.verify_merged, self,
                       self.row.binding | {'candidate_oid': 'f' * 40}, self.policy)
+
+    def test_request_read_reports_merge_only_after_gitea_confirmation(self):
+        self.seed()
+        request = self.request()
+        path = '/merge-requests/' + request.id
+        self.assertFalse(self.http(path).json['platform_merged'])
+        adapter = gitea_observer.GiteaMergeComponent(
+            self.adapter, self, self.policy, lambda _: setattr(self, 'pr_state', 'closed'), lambda: None,
+        )
+        self.app.config['C08_ATOMIC_ADAPTER'] = adapter
+        self.svc.execute(self.svc.issue(request.id))
+        result = self.http(path).json
+        self.assertEqual(result['state'], 'merged')
+        self.assertEqual(result['scope'], gitea_observer.GiteaMergeComponent.scope)
+        self.assertTrue(result['platform_merged'])
+
+    def test_assigned_profile_is_private_and_pinned_to_a_single_worker(self):
+        self.configure_profiles()
+        self.rejected(
+            'PRIVATE_ASSIGNMENT_REQUIRED', self.ledger.enqueue, 11,
+            self.resolve_fixed_candidate(11), 'assigned-ci', 'ci', 'browser-grant', 2,
+        )
+        other = Worker(id='other-worker', fingerprint='e' * 64, profiles=['assigned-ci'])
+        db.session.add(other)
+        db.session.commit()
+        task_id = self.enqueue('ci')
+        self.assertIsNone(self.ledger.claim(other.fingerprint))
+        self.assertEqual(self.ledger.claim(self.fingerprint).id, task_id)
+
+    def test_dispatch_failure_rolls_back_the_new_task(self):
+        self.configure_profiles()
+        self.pr_state = 'closed'
+        self.rejected('STALE_CANDIDATE', native.dispatch, self.svc, self.row.id, 'ci', 'assigned-ci')
+        self.assertEqual(db.session.query(Task).count(), 0)
+
+    def test_pr_state_is_rechecked_after_dispatch_before_claim(self):
+        self.configure_profiles()
+        task_id = self.enqueue('ci')
+        self.pr_state = 'closed'
+        self.assertIsNone(self.ledger.claim(self.fingerprint))
+        self.assertEqual(db.session.get(Task, task_id).status, 'cancelled')
+
+    def test_operator_command_dispatches_pinned_check(self):
+        self.configure_profiles()
+        result = self.app.test_cli_runner().invoke(args=['dispatch-c08', self.row.id, 'ci', 'assigned-ci'])
+        self.assertEqual(result.exit_code, 0)
+        task = self.ledger.claim(self.fingerprint)
+        self.assertEqual(result.output.strip(), task.id)
+
+    def test_b05_ci_checks_exact_signed_candidate_commit(self):
+        self.configure_profiles()
+        profile = self.ledger.registry['profiles']['assigned-ci']
+        binding = {
+            'repository': {'id': 11},
+            'head_sha': self.row.binding['candidate_oid'],
+            'fork': False,
+            'workflow_sha256': profile['workflow_digest'],
+            'lock_sha256': profile['config_digest'],
+        }
+        profile['b05_binding_digest'] = native_digest(binding)
+
+        def native_report(task, proof):
+            return from_b05(task, proof.receipt, {
+                'version': 'tb05-actions-report-v1',
+                'task_id': 123,
+                'binding': binding,
+                'environment_id': proof.observed['environment_id'],
+                'execution': {'status': 'succeeded', 'exit_code': 0},
+                'policy_status': 'pass',
+            }, proof)
+
+        report_id, proof = self.finish(self.enqueue('ci'), native_report=native_report, job_id='actions-123')
+        self.assertEqual(native.collect_assigned(self.svc, self.row.id, report_id, proof).kind, 'ci')
+
+    def test_d08_complete_native_result_includes_all_candidate_history_roots(self):
+        self.configure_profiles()
+        profile = self.ledger.registry['profiles']['assigned-secret']
+        roots = sorted(self.row.binding[key] for key in ('head_sha', 'base_sha', 'candidate_oid'))
+        for key in ('binding_digest', 'profile_digest', 'snapshot_digest', 'updates_digest'):
+            profile['d08_' + key] = 'a' * 64
+        profile['d08_roots'] = roots
+        profile['d08_covered_objects'] = roots
+
+        def native_report(task, proof):
+            def utc(value):
+                return datetime.fromtimestamp(value, timezone.utc).isoformat()
+            report = {
+                'version': 'd08-secret-report-v1', 'status': 'succeeded',
+                'coverage': 'complete', 'scope': 'specified_refs_reachable_history_only',
+                'verdict': 'pass', 'error_code': None, 'findings': [],
+                'cleanup': 'NOT_VERIFIED_BY_ADAPTER', 'authorization': 'NOT_A_PERMIT',
+                'roots': roots, 'covered_objects': roots,
+                'created_at': utc(self.clock), 'expires_at': utc(self.clock + 3600),
+                **{field: profile['d08_' + field] for field in
+                   ('binding_digest', 'profile_digest', 'snapshot_digest', 'updates_digest')},
+            }
+            report['result_digest'] = native_digest(report)
+            envelope = {'version': 'd08-worker-envelope-v1',
+                        'packet_sha256': profile['input_digest'], 'report': report}
+            outcome = {'report': envelope, 'environment_id': proof.observed['environment_id'],
+                       'execution': {'status': 'succeeded', 'exit_code': 0}}
+            return from_d08(task, proof.receipt, outcome, proof, self.clock)
+
+        report_id, proof = self.finish(self.enqueue('secret'), native_report=native_report)
+        self.assertEqual(native.collect_assigned(self.svc, self.row.id, report_id, proof).kind, 'secret')

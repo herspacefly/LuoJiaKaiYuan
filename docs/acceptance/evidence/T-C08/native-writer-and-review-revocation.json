@@ -1,0 +1,64 @@
+{
+  "source_commit": "3c5ff12ae4aa30bea09b6dd338e2ac4c9f6b586a",
+  "candidate": {
+    "instance_id": "c08-native-luojia-tb05-fixture-abb45c5306",
+    "repository_id": 1,
+    "pr_number": 1,
+    "head_sha": "7e806cf5071fb666ab46edff26605601639580de",
+    "base_sha": "ec65304ea1e05d5f6c1f57c6bccf8c4d79190d4b",
+    "candidate_oid": "7e806cf5071fb666ab46edff26605601639580de",
+    "candidate_tree_oid": "d12e96c711bed307f207c40c4577e99dc78bf8d0"
+  },
+  "target_protection": {
+    "rule_name": "main",
+    "enable_push": false,
+    "enable_force_push": false,
+    "block_admin_merge_override": true,
+    "require_signed_commits": true,
+    "target_sha": "ec65304ea1e05d5f6c1f57c6bccf8c4d79190d4b"
+  },
+  "sealed_storage": {
+    "repository_read_only": true,
+    "writable_instance_removed": true,
+    "head_sha": "7e806cf5071fb666ab46edff26605601639580de",
+    "target_sha": "ec65304ea1e05d5f6c1f57c6bccf8c4d79190d4b"
+  },
+  "approval": {
+    "status": "PASS",
+    "candidate_digest": "aeee787aa454a09136390ab68074e4e9c122d6a3729769b4ab7b36c6dd362c63",
+    "reviewer_id": 2,
+    "reauthorized_on_read": true,
+    "approval_mode": "automated_disposable_account",
+    "login_mode": "fixture_seeded_grant_with_real_read_credential",
+    "independent_human_review": "NOT_RUN",
+    "gate_reasons": [
+      "sast:MISSING",
+      "sca:MISSING"
+    ],
+    "sealed_writer_verified": true,
+    "issue_result": "GATE_CLOSED",
+    "permits_issued": 0
+  },
+  "approval_revocation": {
+    "repository_read_denied": true,
+    "approval_invalidated": true,
+    "gate_reasons": [
+      "sast:MISSING",
+      "sca:MISSING",
+      "APPROVAL_REQUIRED"
+    ]
+  },
+  "final_merge": "NOT_RUN",
+  "fixture_cleanup": {
+    "container_removed": true,
+    "network_removed": true,
+    "residue": false
+  },
+  "source_report_sha256": "f7b7bf4b0b22214f0a47664f0e1d044eb68654c28b19a134deee428717db1244",
+  "report_digests": {
+    "ci": "3a50a9021d6f9eb4bdb580a10545a36e0597cda6fd112214c805278d711af16b",
+    "sast": "2613b47c1d549252144b9608b60d4a3d72c0cc7cb69b3b4df42b51dfeaf6d53e",
+    "sca": "33c918b23236bda950ff706355b2c3569959472876b1af773418976b79db34cf",
+    "secret": "f1a66cf489ea97f0ea5c3fd671402d09f8fceae7da5c3b97a76e0e2a94a1e1ad"
+  }
+}

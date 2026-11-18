@@ -1,0 +1,939 @@
+{
+  "schema": "repository-audit-snapshot-v1",
+  "observed_at": "2026-11-18T10:37:48.686661+00:00",
+  "base_commit": "948d37cec498f4ddfd19359830cc2bf1b4e1843a",
+  "origin": "git@github.com:herspacefly/LuoJiaKaiYuan.git",
+  "tracked_files_before_audit": 1191,
+  "tracked_markdown_before_audit": 235,
+  "backlog_tasks": 37,
+  "done_tasks": 26,
+  "handoffs": [
+    {
+      "task": "T-A01",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-A02",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-A03",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-A04",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-A05",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-A06",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-A10",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-B01",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-B02",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-B03",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-B04",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-B05",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-B06",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-B08",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-C01",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-C02",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-C03",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-C04",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-C07",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-C08",
+      "status": "blocked",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": false
+      }
+    },
+    {
+      "task": "T-C09",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-D01",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-D02",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-D03",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-D04",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-D05",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      }
+    },
+    {
+      "task": "T-D08",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      }
+    }
+  ],
+  "pull_requests": [
+    {
+      "number": 1,
+      "title": "docs: 支持分层并行开发与 AI 安全推送协作",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/1",
+      "head": "codex/T-A04-parallel-prompts",
+      "head_sha": "287c1dd731191c9302d3b0fc7d4362616c46e711",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "a57c80f8f859f45f234b90e865d4c1c6c59021aa",
+      "merge_commit_sha": "952baaa2c79fe356cc3fc7812704f02ca448c679",
+      "merged_at": "2026-11-01T09:25:10Z",
+      "closed_at": "2026-11-01T09:25:11Z",
+      "updated_at": "2026-11-01T12:48:04Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 2,
+      "title": "docs(research): T-A02 官方矩阵复核与静态证据",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/2",
+      "head": "codex/T-A02-herspacefly-feature-audit",
+      "head_sha": "9a255744c4a8c37d90407303f739420f21b34433",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "6f8cd498d579cc95c7d8312cfb986780f2b4c050",
+      "merge_commit_sha": "25b61e301216247a266a348c721c4437605d94e9",
+      "merged_at": "2026-11-01T12:47:14Z",
+      "closed_at": "2026-11-01T12:47:14Z",
+      "updated_at": "2026-11-01T12:47:30Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 3,
+      "title": "chore(collaboration): T-A04 两平台模板与远程配置草案",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/3",
+      "head": "codex/T-A04-herspacefly-templates",
+      "head_sha": "c1b2d3530d4b5565c46f8f73ad887ea49b00152e",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "25b61e301216247a266a348c721c4437605d94e9",
+      "merge_commit_sha": "f4961f645f67485d0c47df7e474b580117dab26e",
+      "merged_at": "2026-11-01T13:21:40Z",
+      "closed_at": "2026-11-01T13:21:40Z",
+      "updated_at": "2026-11-01T13:23:40Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 4,
+      "title": "docs(security): T-A10 安全阈值与人工处置候选",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/4",
+      "head": "codex/T-A10-herspacefly-security-policy",
+      "head_sha": "45aee390b280d9aba3ac7c12d4842553437b3c7e",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "25b61e301216247a266a348c721c4437605d94e9",
+      "merge_commit_sha": "d43d76b559a251807cf95ccb3e97961d5495db1c",
+      "merged_at": "2026-11-01T13:30:10Z",
+      "closed_at": "2026-11-01T13:30:10Z",
+      "updated_at": "2026-11-01T13:30:59Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 5,
+      "title": "docs(T-B01): 完成 W1 平台设计与 Docker 复核",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/5",
+      "head": "codex/T-B01-qwqwq397-platform-design",
+      "head_sha": "38862d7030780df09f2d1c61797b7ad7e10ba899",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "bf78c5b60bcd17b82d053ed9d00e2530d054bef3",
+      "merge_commit_sha": "d9539f7eb145824217a34f66c3e9c24b6a125ac3",
+      "merged_at": "2026-11-06T05:39:59Z",
+      "closed_at": "2026-11-06T05:39:59Z",
+      "updated_at": "2026-11-06T06:00:24Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 6,
+      "title": "docs(T-C01): 基础身份、事件与任务契约 W1 草稿",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/6",
+      "head": "codex/T-C01-PYbCu-contracts",
+      "head_sha": "3c8cf2ae72442078c2c0bec576c6a39963a2e3ac",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "30bdbb58988bf309f53ca2c19147f7a61d6673cf",
+      "merge_commit_sha": "d0c167fc4b4adfd459aef7848723fb41d59c9a25",
+      "merged_at": "2026-11-07T08:23:06Z",
+      "closed_at": "2026-11-07T08:23:06Z",
+      "updated_at": "2026-11-07T08:23:41Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 7,
+      "title": "docs(T-D01): 扫描与商业 AI 的 W1 设计及静态证据",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/7",
+      "head": "codex/T-D01-JJLR7-scanner-ai-design",
+      "head_sha": "8559b2182c45fbcbaf6f10b2775f31e9adcc28eb",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "30bdbb58988bf309f53ca2c19147f7a61d6673cf",
+      "merge_commit_sha": "2216a3d53cd0ce72cecd6643494b3852c7788565",
+      "merged_at": "2026-11-07T08:24:03Z",
+      "closed_at": "2026-11-07T08:24:03Z",
+      "updated_at": "2026-11-07T08:25:02Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 8,
+      "title": "docs(T-D01): 记录 W1 Done 并同步知识收尾",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/8",
+      "head": "codex/T-D01-JJLR7-closeout",
+      "head_sha": "52b7f2acd857bf790e1e8b9a46b91738a43f31bd",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "fa9ff1b283dea92766f531f57c15abf9f03bcd1c",
+      "merge_commit_sha": "3cae4012d8ef2bca3a15982b75a64cf9b1272937",
+      "merged_at": "2026-11-07T08:40:00Z",
+      "closed_at": "2026-11-07T08:40:00Z",
+      "updated_at": "2026-11-07T08:41:07Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 9,
+      "title": "docs(T-A03): 收敛 W1 平台候选基线与受控实验决策稿",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/9",
+      "head": "codex/T-A03-herspacefly-platform-baseline",
+      "head_sha": "a3686eb82257490f3bace72da0cd2549dad9aa2e",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "bdb3ba6efe06460266606587cec625a975ba7822",
+      "merge_commit_sha": "318c3cc5fea1996f4b509427a0c9af84f07d6964",
+      "merged_at": "2026-11-07T16:03:34Z",
+      "closed_at": "2026-11-07T16:03:35Z",
+      "updated_at": "2026-11-07T16:04:55Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 10,
+      "title": "docs(T-A05): 复核 W1 前置与容量，提交排期签署草案",
+      "state": "closed",
+      "merged": false,
+      "draft": true,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/10",
+      "head": "codex/T-A05-a-current-audit",
+      "head_sha": "db3704cdf4232a54c9dbb40203189547006b9c6c",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "6f9e4b05d2dc5ba7f1eb29338ac02d8428b55dee",
+      "merge_commit_sha": null,
+      "merged_at": null,
+      "closed_at": "2026-11-08T06:27:00Z",
+      "updated_at": "2026-11-08T06:36:06Z"
+    },
+    {
+      "number": 11,
+      "title": "docs(T-A05): 保留文档验证，移除排期与额外确认要求",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/11",
+      "head": "codex/T-A05-simplify-doc-review",
+      "head_sha": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "6f9e4b05d2dc5ba7f1eb29338ac02d8428b55dee",
+      "merge_commit_sha": "19209673d1e0f3c554798d851fad700737ed652b",
+      "merged_at": "2026-11-08T06:26:31Z",
+      "closed_at": "2026-11-08T06:26:31Z",
+      "updated_at": "2026-11-08T06:36:06Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 12,
+      "title": "feat(T-C02): 完成真实 AC-API 验证与 Gitea 客户端",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/12",
+      "head": "codex/T-C02-PYbCu-api-probes",
+      "head_sha": "884427e4c39bd35fdfdf20cb50e9dc5664a350c5",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "79de5897b36ab4545220d134645ecb0845f29ff7",
+      "merge_commit_sha": "926d792bfca00aa582b814caaef80d46e6059e66",
+      "merged_at": "2026-11-09T02:43:58Z",
+      "closed_at": "2026-11-09T02:43:58Z",
+      "updated_at": "2026-11-09T02:46:07Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 13,
+      "title": "feat(fixtures): 完成 T-D03 可重现无害样例与边界回归",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/13",
+      "head": "codex/T-D03-d-safe-fixtures",
+      "head_sha": "51250bc60a424a1907264a477130be45d49523eb",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "bb40e0a3d0901c5b7aa46bf2a73186191a0a8b0b",
+      "merge_commit_sha": "fe9aba61e5c6f3ca40f3471cc73a2dafa2e1ba0c",
+      "merged_at": "2026-11-08T16:15:58Z",
+      "closed_at": "2026-11-08T16:15:58Z",
+      "updated_at": "2026-11-08T16:18:13Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 14,
+      "title": "feat(T-C07): 完成单服务器能力实验并明确可信门禁边界",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/14",
+      "head": "codex/T-C07-PYbCu-boundary-probes",
+      "head_sha": "300238766443679ecf7adfacbd2fc4eb684b3555",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "edc4a95e9c6e3360ca952ea2f2fcdb8ca567e448",
+      "merge_commit_sha": "00473eb517547bca39853814cc88ec64bdd9e5fd",
+      "merged_at": "2026-11-13T07:24:43Z",
+      "closed_at": "2026-11-13T07:24:43Z",
+      "updated_at": "2026-11-13T07:28:12Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 15,
+      "title": "feat(T-B02): complete controlled core platform and verified handoff",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/15",
+      "head": "codex/T-B02-qwqwq397-controlled-platform",
+      "head_sha": "dadecf2d6266cfa6f7a95b5089752882e3f48276",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "fda98fab2c9e5d2079cd425c65bc5635c7749e4b",
+      "merge_commit_sha": "e5da6e336e12cc5843262e6b4684f71ec335c1cc",
+      "merged_at": "2026-11-09T02:18:42Z",
+      "closed_at": "2026-11-09T02:18:42Z",
+      "updated_at": "2026-11-09T02:22:28Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 16,
+      "title": "[Superseded by #18] T-B04 旧 KVM 隔离方案",
+      "state": "closed",
+      "merged": false,
+      "draft": true,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/16",
+      "head": "codex/T-B04-qwqwq397-isolated-execution",
+      "head_sha": "1b4a39a9c00c569107f5974f15577afd893bb0e3",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "fda98fab2c9e5d2079cd425c65bc5635c7749e4b",
+      "merge_commit_sha": "1c9ffe233646bfdd529b4fe7e98d6d8982b29875",
+      "merged_at": null,
+      "closed_at": "2026-11-13T02:33:48Z",
+      "updated_at": "2026-11-13T02:37:09Z"
+    },
+    {
+      "number": 17,
+      "title": "feat(platform): verify B03 collaboration and close review gaps",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/17",
+      "head": "codex/T-B03-qwqwq397-core-collaboration",
+      "head_sha": "a117c37d8f0cfc628e25ce6f325584767cb040a2",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "610582fc3949e5a4057e86b550252185ee8ebbcb",
+      "merge_commit_sha": "4fcb0a544f7a42fdff200fbfa97e2a44c63c6ffa",
+      "merged_at": "2026-11-10T02:44:50Z",
+      "closed_at": "2026-11-10T02:44:50Z",
+      "updated_at": "2026-11-10T02:46:10Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 18,
+      "title": "feat(runner): complete T-B04 single-server restricted execution",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/18",
+      "head": "codex/T-B04-qwqwq397-execution-isolation",
+      "head_sha": "1e62a45a76311ca571d41dce85601f89ef421da1",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "b300773bcb867890235962c9e15748daa0c4bd63",
+      "merge_commit_sha": "80970084118130150f50580d9293869d29450960",
+      "merged_at": "2026-11-13T02:33:06Z",
+      "closed_at": "2026-11-13T02:33:06Z",
+      "updated_at": "2026-11-13T02:37:08Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 19,
+      "title": "docs(planning): 统一 A/B/C/D 提示词以完成单服务器演示版",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/19",
+      "head": "codex/ci-plan-a-dual-profile-prompts",
+      "head_sha": "c3b75da98588e82449464dca9a99420e60ac9f51",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "1b6801ef3556f7313201577bde8b3bd4f309636b",
+      "merge_commit_sha": "b300773bcb867890235962c9e15748daa0c4bd63",
+      "merged_at": "2026-11-12T12:47:55Z",
+      "closed_at": "2026-11-12T12:47:55Z",
+      "updated_at": "2026-11-12T12:55:28Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 20,
+      "title": "test(T-D02): 五角色核心权限回归与真实证据",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/20",
+      "head": "codex/T-D02-JJLR7-core-permissions",
+      "head_sha": "54b8df238686f3c7a3b8255614caeb636750fb65",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "f92d02102332d22a36d587f9554c71f0bf479d15",
+      "merge_commit_sha": "5b05738c4b30787527c6ac5396ae6e73ba839432",
+      "merged_at": "2026-11-14T08:40:31Z",
+      "closed_at": "2026-11-14T08:40:31Z",
+      "updated_at": "2026-11-14T08:42:42Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 21,
+      "title": "feat(scanner): T-D08 固定密钥历史扫描与受限容器实测",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/21",
+      "head": "codex/T-D08-JJLR7-controlled-secrets",
+      "head_sha": "d2510e3c5f100c23ee8df62d62523b082903b466",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "9e0d0819e98bf2b8bce151d2a332c1178ab8870e",
+      "merge_commit_sha": "83ee87a96cd8fd9efdddcfee43f690e5c6212e70",
+      "merged_at": "2026-11-14T13:09:35Z",
+      "closed_at": "2026-11-14T13:09:35Z",
+      "updated_at": "2026-11-14T13:10:18Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 22,
+      "title": "feat(T-B05): 受限 Gitea Actions 真实工作流与提交绑定",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/22",
+      "head": "codex/T-B05-qwqwq397-actions-demo",
+      "head_sha": "00fe6745c791f31c92ab0efb10ee73ca178819d2",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "0497a5529a234f1717fc16779edb12e6621d4af6",
+      "merge_commit_sha": "2b974e89f6dcbdda5ac2888ef45d346ff9f01264",
+      "merged_at": "2026-11-15T03:16:50Z",
+      "closed_at": "2026-11-15T03:16:51Z",
+      "updated_at": "2026-11-15T03:35:45Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 23,
+      "title": "feat(T-C03): 完成 Gitea OAuth 会话与逐请求仓库授权",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/23",
+      "head": "codex/T-C03-PYbCu-session-acl",
+      "head_sha": "c69678216487ec0821e8eab606ba1c514115a4f6",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "2b974e89f6dcbdda5ac2888ef45d346ff9f01264",
+      "merge_commit_sha": "99be61d609424a912bdae9eeb6ac321f95344c2b",
+      "merged_at": "2026-11-15T03:27:27Z",
+      "closed_at": "2026-11-15T03:27:27Z",
+      "updated_at": "2026-11-15T03:29:15Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 24,
+      "title": "test(T-A06): 完成固定无害单服务器核心与 CI 受限演示",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/24",
+      "head": "codex/T-A06-herspacefly-controlled-demo",
+      "head_sha": "5fee92e56801c6decbf5dd3d0ff2acd2f67e6618",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "57dc102a2841fb3c7848dfb32bbefab601cca1f3",
+      "merge_commit_sha": "954cc0af3c16d1a0a47e76bbcfa239dabe418909",
+      "merged_at": "2026-11-16T03:26:35Z",
+      "closed_at": "2026-11-16T03:26:35Z",
+      "updated_at": "2026-11-16T03:27:43Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 25,
+      "title": "feat(T-C04): 原生事件、持久任务与受信作业回执",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/25",
+      "head": "codex/T-C04-PYbCu-durable-tasks",
+      "head_sha": "70c330c7badd94fbd4b926c2aefd92e903eb93cf",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "ef56f016d5b703853f68bc083c337d14c36f767b",
+      "merge_commit_sha": "57dc102a2841fb3c7848dfb32bbefab601cca1f3",
+      "merged_at": "2026-11-15T14:37:41Z",
+      "closed_at": "2026-11-15T14:37:41Z",
+      "updated_at": "2026-11-15T14:38:40Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 26,
+      "title": "fix(T-D04): 完成受限 CI 身份、隔离与销毁回归",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/26",
+      "head": "codex/T-D04-JJLR7-ci-isolation",
+      "head_sha": "eb03f2089c6e7e2bb5a14e51f2b924cf0516486b",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "8a1ac65a09ea0e7ad66e0d411c2f0f91ad7a39cd",
+      "merge_commit_sha": "1178762f274909a4236ed48944f8e761f69089c5",
+      "merged_at": "2026-11-16T04:12:01Z",
+      "closed_at": "2026-11-16T04:12:01Z",
+      "updated_at": "2026-11-16T04:15:56Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 27,
+      "title": "fix(T-D04): 隔离退出清理错误并保留原始异常",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/27",
+      "head": "codex/T-D04-cleanup-followup",
+      "head_sha": "84a5a48e41791c4c21c6352a406a2bdc317dfc92",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "1178762f274909a4236ed48944f8e761f69089c5",
+      "merge_commit_sha": "2c8767171975cd207079c7cb3ce4df886272c4d9",
+      "merged_at": "2026-11-16T05:16:46Z",
+      "closed_at": "2026-11-16T05:16:46Z",
+      "updated_at": "2026-11-16T05:19:31Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 28,
+      "title": "feat(platform): harden T-B08 fixed receive protection",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/28",
+      "head": "codex/T-B08-qwqwq397-global-receive-protection",
+      "head_sha": "cc20769022e854cd4ef72549b63c1e974a2fb709",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "2c8767171975cd207079c7cb3ce4df886272c4d9",
+      "merge_commit_sha": "aff3b8150fd4140842fdf81cdda39528b7ad8826",
+      "merged_at": "2026-11-16T09:24:55Z",
+      "closed_at": "2026-11-16T09:24:55Z",
+      "updated_at": "2026-11-16T09:28:15Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 29,
+      "title": "fix(T-D04): 验证本次收尾回执并回收初始化失败资源",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/29",
+      "head": "codex/T-D04-JJLR7-ci-isolation",
+      "head_sha": "035a1c4dac81a0f663367da217247c2fb385a5dd",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "e2c6638b1c18000eab5a8b88f92f55b82ee438c3",
+      "merge_commit_sha": "43888881b1428ec114acfd30f5dc956298236fd9",
+      "merged_at": "2026-11-16T15:10:41Z",
+      "closed_at": "2026-11-16T15:10:41Z",
+      "updated_at": "2026-11-16T15:12:56Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 30,
+      "title": "feat(T-D05): 完成受限 SAST、依赖审查与独立双情报通路",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/30",
+      "head": "codex/T-D05-JJLR7-sast-supply",
+      "head_sha": "eefb5af5215568cc799679c6f5e25f7928cc09ae",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "43888881b1428ec114acfd30f5dc956298236fd9",
+      "merge_commit_sha": "14280e640c402c4bf284f7987239d682fe119d59",
+      "merged_at": "2026-11-17T03:10:59Z",
+      "closed_at": "2026-11-17T03:10:59Z",
+      "updated_at": "2026-11-17T03:17:37Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 31,
+      "title": "feat(T-C09): 举报、双人处置与原生 ACL 恢复",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/31",
+      "head": "codex/T-C09-PYbCu-moderation",
+      "head_sha": "58c76d9822acd5fb69e5a0c14101535ecc4dc431",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "14280e640c402c4bf284f7987239d682fe119d59",
+      "merge_commit_sha": "ee16177e03337136c7cadd30e21cd69ee2697992",
+      "merged_at": "2026-11-17T06:33:58Z",
+      "closed_at": "2026-11-17T06:33:58Z",
+      "updated_at": "2026-11-17T07:40:12Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 32,
+      "title": "T-B06：完成一致备份、锁定恢复与真实演练",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/32",
+      "head": "codex/T-B06-qwqwq397-consistent-backup-recovery",
+      "head_sha": "e10b54119eec9d9a64a4d02acf17a8162876f74f",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "de4a35904466a2ad4f9cd2bcd3d584542ce89189",
+      "merge_commit_sha": "ab653cb1619571dc6cfa1deea31dedcda10e838a",
+      "merged_at": "2026-11-17T07:54:45Z",
+      "closed_at": "2026-11-17T07:54:45Z",
+      "updated_at": "2026-11-17T07:58:28Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 33,
+      "title": "feat(T-C08): 可信报告、审批与合并组件",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/33",
+      "head": "codex/T-C08-PYbCu-trusted-merge",
+      "head_sha": "9100590cc6d95e9c4bd6c541cc30a23fbdbe2711",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "ab653cb1619571dc6cfa1deea31dedcda10e838a",
+      "merge_commit_sha": "948d37cec498f4ddfd19359830cc2bf1b4e1843a",
+      "merged_at": "2026-11-18T01:11:46Z",
+      "closed_at": "2026-11-18T01:11:46Z",
+      "updated_at": "2026-11-18T04:49:32Z",
+      "merge_commit_in_default_history": true
+    },
+    {
+      "number": 34,
+      "title": "[WIP] T-B07：完成可复现部署与单服务器维护演练",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/34",
+      "head": "codex/T-B07-qwqwq397-reproducible-operations",
+      "head_sha": "dc6906ecffc903f8e32e3acf34ba0cdfb05353c9",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "948d37cec498f4ddfd19359830cc2bf1b4e1843a",
+      "merge_commit_sha": "846e730ce30e4515c89b8f76a3d803cb7f8d46ad",
+      "merged_at": "2026-11-18T06:23:03Z",
+      "closed_at": "2026-11-18T06:23:03Z",
+      "updated_at": "2026-11-18T06:23:04Z",
+      "merge_commit_in_default_history": false
+    },
+    {
+      "number": 35,
+      "title": "fix(T-C08): 接通可信派发并验证 staging 写入控制",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/35",
+      "head": "codex/T-C08-guarded-dispatch",
+      "head_sha": "e4664d86fd28ec3db36d4c4c4941684f5627d564",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "948d37cec498f4ddfd19359830cc2bf1b4e1843a",
+      "merge_commit_sha": "a9576f8730abbd4f7648b773a401bea5b5b7cc01",
+      "merged_at": null,
+      "closed_at": null,
+      "updated_at": "2026-11-18T10:25:12Z"
+    },
+    {
+      "number": 36,
+      "title": "Revert \"[WIP] T-B07：完成可复现部署与单服务器维护演练\"",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/36",
+      "head": "revert-34-codex/T-B07-qwqwq397-reproducible-operations",
+      "head_sha": "db3acf2cd91ad6b0b9af8171966a96e8ae907970",
+      "base": "ZhiXieYunShu(Zhang)",
+      "base_sha": "948d37cec498f4ddfd19359830cc2bf1b4e1843a",
+      "merge_commit_sha": "3129ff87c49c02b891d5bec31373d95aef67d6cc",
+      "merged_at": null,
+      "closed_at": null,
+      "updated_at": "2026-11-18T06:45:48Z"
+    }
+  ],
+  "remote_heads": [
+    {
+      "sha": "dcd1dfd4149e0b6bdb3d73ba768dc82d382a0831",
+      "ref": "refs/heads/MVP"
+    },
+    {
+      "sha": "948d37cec498f4ddfd19359830cc2bf1b4e1843a",
+      "ref": "refs/heads/ZhiXieYunShu(Zhang)"
+    },
+    {
+      "sha": "dc6906ecffc903f8e32e3acf34ba0cdfb05353c9",
+      "ref": "refs/heads/codex/T-B07-qwqwq397-reproducible-operations"
+    },
+    {
+      "sha": "e4664d86fd28ec3db36d4c4c4941684f5627d564",
+      "ref": "refs/heads/codex/T-C08-guarded-dispatch"
+    },
+    {
+      "sha": "db3acf2cd91ad6b0b9af8171966a96e8ae907970",
+      "ref": "refs/heads/revert-34-codex/T-B07-qwqwq397-reproducible-operations"
+    }
+  ],
+  "main_preexisting_staged_patch_sha256": "2f9713c47a43460b23159940de497916c1d4b2cb9f2f151ce235321ba3d6a545",
+  "runtime": {
+    "instance": "i-bp1cgu6q2xx1uelxxn18",
+    "access": "Workbench",
+    "identity": "root",
+    "read_only": true,
+    "docker_engine": "29.9.3",
+    "compose": "5.7.0",
+    "gitea": "28.3.0",
+    "containers": {
+      "luojia-b02-28e4378a-caddy-1": "healthy",
+      "luojia-b02-28e4378a-gitea-1": "healthy",
+      "luojia-b02-28e4378a-postgres-1": "healthy"
+    },
+    "ingress": "127.0.0.1:8443",
+    "backend_published_ports": false,
+    "dedicated_daemon": "unix:///run/luojia-b04/docker.sock",
+    "dedicated_daemon_containers": [],
+    "https_health": {
+      "url": "https://localhost:8443/api/healthz",
+      "ca": "/opt/luojia/b04-platform/.local/ca.crt",
+      "result": "pass",
+      "upstream_time": "2026-11-18T10:34:47Z"
+    },
+    "failed_probe_history": [
+      {
+        "probe": "dedicated socket with mistaken /run/luojia-b04-docker.sock",
+        "exit_code": 1,
+        "resolution": "used repository configured /run/luojia-b04/docker.sock; empty result, exit 0"
+      },
+      {
+        "probe": "curl with mistaken /opt/luojia/b04-platform/tls/ca.crt",
+        "curl_exit_code": 77,
+        "wrapper_exit_code": 0,
+        "resolution": "wrong CA path, followed by gitea --version; wrapper 0 does not mean curl succeeded"
+      },
+      {
+        "probe": "curl with mistaken /opt/luojia/b04-platform/.local/tls/ca.crt",
+        "exit_code": 77,
+        "resolution": "used documented .local/ca.crt; TLS and health passed"
+      }
+    ],
+    "not_verified": [
+      "public domain TLS",
+      "production write protection",
+      "deployed integration services",
+      "full platform restore",
+      "cross-version upgrade",
+      "current GitHub branch protection or member permissions"
+    ]
+  },
+  "cleanup_preview": "2026-11-18-cleanup-preview.json"
+}

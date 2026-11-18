@@ -1,0 +1,17 @@
+{"ok": true, "report": "/tmp/luojia-c08-shared-pr-5conti9v/activation.json"}
+Traceback (most recent call last):
+  File "/tmp/luojia-c08-native-platform-confirmed-6INkqL/services/integration/c08/verify_platform_control.py", line 98, in <module>
+    result = native.verify(args.official, args.official_pins, args.report,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/luojia-c08-native-platform-confirmed-6INkqL/services/integration/c08/verify_native_candidate.py", line 486, in verify
+    adapter = suite.prepare(expect_unknown=expect_unknown)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/luojia-c08-native-platform-confirmed-6INkqL/services/integration/c08/staging_control.py", line 653, in prepare
+    self.ordinary_entries()
+  File "/tmp/luojia-c08-native-platform-confirmed-6INkqL/services/integration/c08/staging_control.py", line 333, in ordinary_entries
+    require(self.refs() == before and self.pull()['merged'] is False, 'Ordinary entry changed refs/PR')
+                                      ^^^^^^^^^^^
+  File "/tmp/luojia-c08-native-platform-confirmed-6INkqL/services/integration/c08/staging_control.py", line 289, in pull
+    return {key: item.get(key) for key in ('state', 'merged', 'merge_commit_sha')}
+                 ^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'get'

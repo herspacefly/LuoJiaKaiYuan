@@ -1,0 +1,55 @@
+{
+  "recorded_at_utc": "2026-11-18T12:02:01.265065+00:00",
+  "tested_source_commit": "37f1e3d16bdfe0658eccd2a041633da0d98a58ac",
+  "environment": {
+    "python": "3.12.3",
+    "git": "git version 2.43.0",
+    "location": "local Ubuntu-24.04 WSL"
+  },
+  "evidence_check_command": "python3 inline hashlib.sha256 comparison against pr37-r2/verification.json, including gzip decompression",
+  "evidence_check_exit_code": 0,
+  "evidence_checks": [
+    {
+      "path": "infra/platform/b08_hooks.py",
+      "matches": true
+    },
+    {
+      "path": "infra/platform/test_b08_receive.py",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B08/pr37-r2/root-tests.txt",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B08/pr37-r2/platform-tests.txt",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B08/pr37-r2/ai-review.md",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B08/pr37-r2/user-tests.txt",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B08/pr37-r2/before-tests.txt.gz",
+      "matches": true
+    },
+    {
+      "path": "before-tests.txt.gz uncompressed",
+      "matches": true
+    }
+  ],
+  "environment_probe": {
+    "command": "docker info --format '{{.Name}} {{.ServerVersion}}'",
+    "exit_code": 1,
+    "stdout": "\nThe command 'docker' could not be found in this WSL 2 distro.\nWe recommend to activate the WSL integration in Docker Desktop settings.\n\nFor details about using Docker Desktop with WSL 2, visit:\n\nhttps://docs.docker.com/go/wsl2/\n\n",
+    "stderr": ""
+  },
+  "integration_result": "NOT_RUN_ENVIRONMENT_BLOCKED",
+  "authorization": "Current user permits only confirmed isolated temporary environments; no usable isolated container environment confirmed. No deployment or server fallback attempted.",
+  "new_tests_run": false,
+  "conclusion": "Original fixed harmless demo remains Done within its accepted scope. R2 local regression evidence matches current source; no concrete reproducible unresolved R2 defect identified. Gitea/API integration remains unverified."
+}
