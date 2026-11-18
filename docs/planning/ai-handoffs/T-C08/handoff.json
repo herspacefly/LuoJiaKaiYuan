@@ -4,7 +4,7 @@
   "branch": "codex/T-C08-guarded-dispatch",
   "base_commit": "948d37cec498f4ddfd19359830cc2bf1b4e1843a",
   "source_commit": "6f004c613efeb4d9a95114a9f444ff3e0c55d773",
-  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/33",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/35",
   "pr_mode": "draft",
   "status": "blocked",
   "artifacts": [
@@ -277,6 +277,13 @@
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-C08/dispatch-gitea.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Disposable PostgreSQL using dedicated integration role and the C08 assigned-report composition case",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-C08/dispatch-postgres.txt"
     }
   ],
   "reviews": [
