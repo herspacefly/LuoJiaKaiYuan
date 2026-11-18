@@ -9,10 +9,12 @@ import secrets
 import subprocess
 import sys
 import time
+from tempfile import TemporaryDirectory
 
 import requests
 
 from c08.gitea_observer import verify_merged, verify_open
+from c08.git_component import GitComponentAdapter
 from luojia_gitea.client import Client
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -38,7 +40,7 @@ def api(session, origin, method, path, status, **payload):
     return result.json() if result.content else None
 
 
-def verify_dispatch(client, binding, owner, name):
+def verify_dispatch(client, binding, owner, name, writer):
     """Use real Gitea PR checks with the fixed C04 worker fixture."""
     case = AssignedEvidenceTests()
     case.setUp()
@@ -57,27 +59,79 @@ def verify_dispatch(client, binding, owner, name):
         result = case.svc.evaluate(case.row.id)
         if result['reasons'] != ['APPROVAL_REQUIRED', 'ATOMIC_PLATFORM_CONTROL_UNAVAILABLE']:
             raise RuntimeError('The fixed reports did not reach the C08 approval check')
+        case.svc.approve(3, case.row.id, case.row.version, 'Fixed candidate review', 1800)
+        case.app.config['C08_ATOMIC_ADAPTER'] = writer
+        request = case.request()
+        nonce = case.svc.issue(request.id)
+        proof = case.svc.execute(nonce)
+        if proof['new_oid'] != binding['candidate_oid'] or request.state != 'merged':
+            raise RuntimeError('C08 did not confirm the signed candidate write')
+        case.rejected('PERMIT_REPLAY', case.svc.execute, nonce)
     finally:
         case.tearDown()
 
 
-def fixture(container, image):
-    port = run('docker', 'port', container, '3000/tcp')
-    if not re.fullmatch(r'127\.0\.0\.1:[0-9]+', port):
-        raise RuntimeError('Fixture must listen on an ephemeral loopback port')
-    origin = 'http://' + port
+STORE = '/c08-repository-storage'
+
+
+class DisposableGitea:
+    def __init__(self, image, folder):
+        self.image = image
+        self.folder = folder
+        self.container = None
+        for name in ('config', 'data', 'repositories'):
+            (folder / name).mkdir()
+
+    def start(self, *, read_only=False):
+        self.container = run(
+            'docker', 'run', '--detach', '--rm', '--pull', 'never',
+            '--name', 'lj-c08-metadata-' + secrets.token_hex(6), '--publish', '127.0.0.1::3000',
+            '--mount', f'type=bind,source={self.folder / "config"},target=/etc/gitea',
+            '--mount', f'type=bind,source={self.folder / "data"},target=/var/lib/gitea',
+            '--mount', f'type=bind,source={self.folder / "repositories"},target={STORE}'
+            + (',readonly' if read_only else ''),
+            '--env', f'GITEA__repository__ROOT={STORE}',
+            '--env', 'GITEA__database__DB_TYPE=sqlite3', '--env', 'GITEA__security__INSTALL_LOCK=true',
+            '--env', 'GITEA__server__DISABLE_SSH=true', '--env', 'GITEA__actions__ENABLED=false', self.image,
+        )
+        port = run('docker', 'port', self.container, '3000/tcp')
+        if not re.fullmatch(r'127\.0\.0\.1:[0-9]+', port):
+            raise RuntimeError('Fixture must listen on an ephemeral loopback port')
+        return 'http://' + port
+
+    def verify_read_only_store(self):
+        mounts = json.loads(run('docker', 'inspect', self.container, '--format', '{{json .Mounts}}'))
+        stores = [m for m in mounts if m['Destination'] == STORE]
+        if (len(stores) != 1 or stores[0]['RW'] is not False
+                or Path(stores[0]['Source']).resolve() != self.folder / 'repositories'):
+            raise RuntimeError('The Gitea repository store must be mounted read-only')
+
+    def stop(self):
+        if self.container is not None:
+            container = self.container
+            run('docker', 'stop', container)
+            if run('docker', 'ps', '-aq', '--filter', 'id=' + container):
+                raise RuntimeError('Fixture cleanup was not confirmed')
+            self.container = None
+
+
+def wait_ready(session, origin):
+    deadline = time.monotonic() + 25
+    while True:
+        try:
+            return api(session, origin, 'GET', '/version', 200)['version']
+        except (requests.RequestException, RuntimeError):
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(.25)
+
+
+def fixture(stack):
+    origin = stack.start()
     with requests.Session() as session:
         session.trust_env = False
-        deadline = time.monotonic() + 25
-        while True:
-            try:
-                version = api(session, origin, 'GET', '/version', 200)['version']
-                break
-            except (requests.RequestException, RuntimeError):
-                if time.monotonic() >= deadline:
-                    raise
-                time.sleep(.25)
-
+        version = wait_ready(session, origin)
+        container = stack.container
         owner, name = 'c08-fixture', 'metadata'
         run('docker', 'exec', container, 'gitea', 'admin', 'user', 'create',
             '--username', owner, '--email', owner + '@example.invalid', '--admin',
@@ -95,8 +149,6 @@ def fixture(container, image):
         path = f'/repos/{owner}/{name}'
         url = f'{origin}/{owner}/{name}.git'
         repo_policy = {'repositories': {str(repo['id']): {'owner': owner, 'name': name}}}
-        read_client = Client(origin + '/api/v1', lambda: reader, retries=0, allow_http_loopback=True)
-
         git = GitFixture()
         try:
             basic = base64.b64encode((owner + ':' + token).encode()).decode()
@@ -118,11 +170,18 @@ def fixture(container, image):
                        title='Fixed harmless metadata fixture')
             binding = {**git.binding(), 'repository_id': repo['id'],
                        'author_id': user['id'], 'pr_number': pull['number']}
+            stack.stop()
+            repository = stack.folder / 'repositories' / owner / (name + '.git')
+            run('git', '--git-dir=' + str(repository), 'fetch', '--no-tags', '--no-write-fetch-head',
+                str(git.repo), binding['candidate_oid'])
+            origin = stack.start(read_only=True)
+            wait_ready(session, origin)
+            stack.verify_read_only_store()
+            read_client = Client(origin + '/api/v1', lambda: reader, retries=0, allow_http_loopback=True)
             verify_open(read_client, binding, repo_policy)
-            verify_dispatch(read_client, binding, owner, name)
-
-            git.adapter.commit(binding, lambda: None)
-            run('git', '--git-dir=' + str(git.repo), 'push', url, 'refs/heads/main', env=env)
+            writer = GitComponentAdapter(repository, git.signers, git.hooks)
+            verify_dispatch(read_client, binding, owner, name, writer)
+            stack.verify_read_only_store()
             pull_path = path + '/pulls/' + str(pull['number'])
             api(session, origin, 'POST', pull_path + '/merge', 200,
                 do='manually-merged', merge_commit_id=binding['candidate_oid'])
@@ -130,11 +189,14 @@ def fixture(container, image):
             return {
                 'result': 'PASS',
                 'source_commit': run('git', 'rev-parse', 'HEAD'),
-                'gitea_image': image, 'gitea_version': version,
+                'gitea_image': stack.image, 'gitea_version': version,
                 'open_pr_readback': 'PASS', 'official_metadata_update': 'PASS',
                 'c04_dispatch_with_live_pr_and_fixed_reports': 'PASS',
                 'merged_commit_and_target_readback': 'PASS',
-                'scope': 'Disposable Gitea PR with C04 fixture worker and reports, plus signed Git metadata readback',
+                'readonly_repository_mount': True,
+                'c08_permit_wrote_gitea_repository': True,
+                'permit_replay_refused': True,
+                'scope': 'Disposable Gitea read-only repository with C08 host writer and fixed C04 reports',
                 'platform_atomic_control_verified': False, 'real_scans_and_ci': 'NOT_RUN',
             }
         finally:
@@ -143,19 +205,13 @@ def fixture(container, image):
 
 def verify():
     image = json.loads((ROOT / 'infra/platform/images.lock.json').read_text())['images']['gitea']['ref']
-    container = run(
-        'docker', 'run', '--detach', '--rm', '--pull', 'never',
-        '--name', 'lj-c08-metadata-' + secrets.token_hex(6), '--publish', '127.0.0.1::3000',
-        '--env', 'GITEA__database__DB_TYPE=sqlite3', '--env', 'GITEA__security__INSTALL_LOCK=true',
-        '--env', 'GITEA__server__DISABLE_SSH=true', '--env', 'GITEA__actions__ENABLED=false', image,
-    )
-    try:
-        report = fixture(container, image)
-    finally:
-        run('docker', 'stop', container)
-    report['container_removed'] = not run('docker', 'ps', '-aq', '--filter', 'id=' + container)
-    if not report['container_removed']:
-        raise RuntimeError('Fixture cleanup was not confirmed')
+    with TemporaryDirectory(prefix='lj-c08-readonly-') as folder:
+        stack = DisposableGitea(image, Path(folder))
+        try:
+            report = fixture(stack)
+        finally:
+            stack.stop()
+    report['container_removed'] = True
     return report
 
 
