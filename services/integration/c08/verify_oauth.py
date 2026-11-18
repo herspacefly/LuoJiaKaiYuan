@@ -63,12 +63,12 @@ def verify():
             svc = app.extensions['c08']
             binding = dict(instance_id=app.config['C08_POLICY']['instance_id'], repository_id=repo['id'],
                 pr_number=pull['number'], head_sha=feature, base_sha=head, candidate_oid=feature,
-                candidate_tree_oid=pull['head']['sha'], head_ref='refs/heads/c08-review', target_ref='refs/heads/main',
+                candidate_tree_oid=feature, head_ref='refs/heads/c08-review', target_ref='refs/heads/main',
                 parents=[head], policy_digest=sha(app.config['C08_POLICY']), artifact_digest=sha(pull['number']),
                 author_id=author_id, author_person='fixture-author', critical=False)
             # Get the actual native commit tree, not the head SHA or a fabricated OID.
             commit = api.call('GET', f'/repos/c03-owner/c03-private/git/commits/{feature}', token=tokens['c03-owner'])
-            binding['candidate_tree_oid'] = commit['tree']['sha']
+            binding['candidate_tree_oid'] = commit['commit']['tree']['sha']
             row = svc.register(binding)
             cid = row.id
             svc.open_item(author_id, cid, row.version, '<script>fixture only</script>')
