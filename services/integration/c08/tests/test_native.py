@@ -1,10 +1,12 @@
 """Real C04 ledger and C08 integration with fixed identity and daemon doubles."""
 
 from c03.app import db
+from c04.adapters import from_b05, from_d08, native_digest
 from c04.controller import RuntimeProof
 from c04.ledger import Revision, Task, Worker, sha
 from c08 import gitea_observer, native
 from c08.models import Evidence
+from datetime import datetime, timezone
 
 from git_fixture import GitFixture
 from test_gate import Fixture
@@ -93,14 +95,19 @@ class AssignedEvidenceTests(Fixture):
         db.session.commit()
         return task.id
 
-    def finish(self, task_id, *, complete=True):
+    def finish(self, task_id, *, complete=True, native_report=None, job_id=None):
         task = self.ledger.claim(self.fingerprint)
         self.assertEqual(task.id, task_id)
         lease = self.ledger.lease(task)
         proof = RuntimeProof(self.ledger, task_id, lease)
-        daemon = FixedDaemon('fixed-' + task.kind)
+        daemon = FixedDaemon(job_id or 'fixed-' + task.kind)
         proof.bind(daemon, daemon.record, daemon.container)
         proof.destroyed(daemon, daemon.record, {'status': 'clean', 'residue': False})
+        if native_report is not None:
+            content = native_report(task, proof)
+            report, duplicate = self.ledger.result(self.fingerprint, task_id, lease, content)
+            self.assertFalse(duplicate)
+            return report.id, proof
         content = {
             'execution': 'succeeded',
             'cleanup': 'confirmed',
@@ -111,7 +118,11 @@ class AssignedEvidenceTests(Fixture):
             'input_digest': task.plan['input_digest'],
             'findings': [],
             'intelligence': [
-                {'kind': name, 'status': 'fresh', 'updated_at': 900}
+                {
+                    'kind': name,
+                    'status': 'unavailable' if task.kind in ('ci', 'secret') else 'fresh',
+                    'updated_at': 0 if task.kind in ('ci', 'secret') else 900,
+                }
                 for name in self.policy['intelligence']
             ],
         }
@@ -237,3 +248,60 @@ class AssignedEvidenceTests(Fixture):
         self.assertEqual(result.exit_code, 0)
         task = self.ledger.claim(self.fingerprint)
         self.assertEqual(result.output.strip(), task.id)
+
+    def test_b05_ci_checks_exact_signed_candidate_commit(self):
+        self.configure_profiles()
+        profile = self.ledger.registry['profiles']['assigned-ci']
+        binding = {
+            'repository': {'id': 11},
+            'head_sha': self.row.binding['candidate_oid'],
+            'fork': False,
+            'workflow_sha256': profile['workflow_digest'],
+            'lock_sha256': profile['config_digest'],
+        }
+        profile['b05_binding_digest'] = native_digest(binding)
+
+        def native_report(task, proof):
+            return from_b05(task, proof.receipt, {
+                'version': 'tb05-actions-report-v1',
+                'task_id': 123,
+                'binding': binding,
+                'environment_id': proof.observed['environment_id'],
+                'execution': {'status': 'succeeded', 'exit_code': 0},
+                'policy_status': 'pass',
+            }, proof)
+
+        report_id, proof = self.finish(self.enqueue('ci'), native_report=native_report, job_id='actions-123')
+        self.assertEqual(native.collect_assigned(self.svc, self.row.id, report_id, proof).kind, 'ci')
+
+    def test_d08_complete_native_result_includes_all_candidate_history_roots(self):
+        self.configure_profiles()
+        profile = self.ledger.registry['profiles']['assigned-secret']
+        roots = sorted(self.row.binding[key] for key in ('head_sha', 'base_sha', 'candidate_oid'))
+        for key in ('binding_digest', 'profile_digest', 'snapshot_digest', 'updates_digest'):
+            profile['d08_' + key] = 'a' * 64
+        profile['d08_roots'] = roots
+        profile['d08_covered_objects'] = roots
+
+        def native_report(task, proof):
+            def utc(value):
+                return datetime.fromtimestamp(value, timezone.utc).isoformat()
+            report = {
+                'version': 'd08-secret-report-v1', 'status': 'succeeded',
+                'coverage': 'complete', 'scope': 'specified_refs_reachable_history_only',
+                'verdict': 'pass', 'error_code': None, 'findings': [],
+                'cleanup': 'NOT_VERIFIED_BY_ADAPTER', 'authorization': 'NOT_A_PERMIT',
+                'roots': roots, 'covered_objects': roots,
+                'created_at': utc(self.clock), 'expires_at': utc(self.clock + 3600),
+                **{field: profile['d08_' + field] for field in
+                   ('binding_digest', 'profile_digest', 'snapshot_digest', 'updates_digest')},
+            }
+            report['result_digest'] = native_digest(report)
+            envelope = {'version': 'd08-worker-envelope-v1',
+                        'packet_sha256': profile['input_digest'], 'report': report}
+            outcome = {'report': envelope, 'environment_id': proof.observed['environment_id'],
+                       'execution': {'status': 'succeeded', 'exit_code': 0}}
+            return from_d08(task, proof.receipt, outcome, proof, self.clock)
+
+        report_id, proof = self.finish(self.enqueue('secret'), native_report=native_report)
+        self.assertEqual(native.collect_assigned(self.svc, self.row.id, report_id, proof).kind, 'secret')

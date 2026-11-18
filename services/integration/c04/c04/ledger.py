@@ -423,6 +423,15 @@ class Ledger:
         if old is not None:db.session.delete(old);db.session.flush()
         db.session.add(Completion(task_id=task_id,lease=lease,report_digest=sha(report)));self.audit(task,'controller-completion-bound');db.session.commit()
 
+    def gate_candidate(self, task):
+        """Ordinary C04 jobs have no trusted merge assignment."""
+        return None
+
+    def validate_clean_sources(self, task, report):
+        require(all(i['status'] == 'fresh' and self.clock() - i['updated_at'] < 172800
+                    for i in report['intelligence']), 'INVALID_REPORT', 422)
+        require(task.plan.get('full_intelligence_verified') is True, 'COVERAGE_NOT_CONFIGURED', 503)
+
     def result(self,fingerprint,task_id,lease,report):
         worker=self.worker(fingerprint);task=db.session.get(Task,task_id);require(task is not None,'NOT_FOUND',404)
         body=sha(report)
@@ -440,9 +449,8 @@ class Ledger:
         require(type(report['findings']) is list and len(report['findings'])<=1000 and all(type(f) is dict and set(f)=={'rule_id','path_digest','fingerprint','severity'} and all(type(v) is str and len(v)<=128 for v in f.values()) for f in report['findings']))
         if report['verdict']=='pass':
             require(report['execution']=='succeeded' and report['cleanup']=='confirmed' and report['coverage']=='complete'
-                    and not report['findings'] and all(i['status']=='fresh' and self.clock()-i['updated_at']<172800 for i in report['intelligence']),'INVALID_REPORT',422)
-            # D05's full-profile proof is not present. C04 never invents that coverage.
-            require(task.plan.get('full_intelligence_verified') is True,'COVERAGE_NOT_CONFIGURED',503)
+                    and not report['findings'], 'INVALID_REPORT', 422)
+            self.validate_clean_sources(task, report)
         completion=db.session.get(Completion,task.id)
         require(completion is not None,'CONTROL_PLANE_PROOF_REQUIRED',503)
         require(completion.lease==lease and completion.report_digest==body,'BINDING_MISMATCH',409)

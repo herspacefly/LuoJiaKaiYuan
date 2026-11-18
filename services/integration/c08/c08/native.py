@@ -44,6 +44,11 @@ class AssignedLedger(Ledger):
     def current_binding(self, task):
         if 'c08_assignment' not in task.plan:
             return super().current_binding(task)
+        self.gate_candidate(task)
+
+    def gate_candidate(self, task):
+        if 'c08_assignment' not in task.plan:
+            return None
 
         service = self.app.extensions['c08']
         assignment = db.session.scalar(
@@ -67,6 +72,16 @@ class AssignedLedger(Ledger):
                     and worker.fingerprint == manifest['worker_fingerprint']
                     and task.profile in worker.profiles, 'CONTROL_PLANE_PROOF_REQUIRED', 403)
         verify_current_pull(service, row, policy)
+        return row.binding
+
+    def validate_clean_sources(self, task, report):
+        if task.kind in ('ci', 'secret') and self.gate_candidate(task) is not None:
+            # These checks do not query vulnerability or malicious-package feeds.
+            # C08 still requires both snapshots on the distinct SCA task.
+            require(all(i['status'] == 'unavailable' and i['updated_at'] == 0
+                        for i in report['intelligence']), 'INVALID_REPORT', 422)
+            return
+        super().validate_clean_sources(task, report)
 
 
 def dispatch(service, candidate_id, kind, profile):
