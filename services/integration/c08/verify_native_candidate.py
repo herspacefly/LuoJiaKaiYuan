@@ -25,6 +25,7 @@ from luojia_scanner.supply.c04 import from_d05
 from luojia_scanner.supply.common import digest, sha
 from luojia_scanner.supply.input import packet
 from verify_native_approval import candidate_ledger
+from verify_native_postgres import isolated_database
 
 D05 = Path('/opt/luojia/d05-f4ea092/services/scanner/demo/.local')
 D08 = ROOT / 'infra/scanner'
@@ -432,7 +433,8 @@ def verify(snapshots_dir, trust_record, report):
             plans = {'ci': ci_plan(fixture, candidate, config, lock), 'secret': scan_plan,
                      'sast': supply_plan, 'sca': supply_plan}
             setup = reviewer_setup(fixture, result['candidate'], pr['user']['id'])
-            with candidate_ledger(local, setup, plans, intelligence) as ledger:
+            with isolated_database(fixture, local) as (db_uri, db_image), \
+                    candidate_ledger(local, setup, plans, intelligence, db_uri) as ledger:
                 result['admitted_reports'] = {}
                 proof = ledger.claim('ci')
                 ci_result = ci.run_candidate(fixture, candidate, 'pull_request', config, lock, local, RUNNER,
@@ -486,6 +488,9 @@ def verify(snapshots_dir, trust_record, report):
                 if approved is not True:
                     fixture.api.call('DELETE', fixture.base + '/collaborators/' + setup['reviewer_name'], expected=(204,))
                     result['approval_revocation'] = ledger.verify_review_revoked()
+            result['database'] = {'engine': 'postgresql', 'image': db_image, 'migration_verified': True,
+                                  'migration_idempotent': True, 'integration_role_elevated': False,
+                                  'container_removed': True}
         except BaseException:
             result['result'] = 'FAIL'
             raise

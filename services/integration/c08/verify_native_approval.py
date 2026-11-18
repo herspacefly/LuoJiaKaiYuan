@@ -1,6 +1,6 @@
 """Disposable C08 ledger for the native candidate verifier.
 
-The fixture supplies a temporary live Gitea read credential, SQLite and an
+The fixture supplies a temporary live Gitea read credential, PostgreSQL and an
 isolated C04 worker listener with an ephemeral mTLS certificate authority.
 """
 from contextlib import contextmanager
@@ -16,7 +16,7 @@ import requests
 from c03.app import BoundaryError, Grant, PREFIX, db, digest
 from c04.app import channel_app, server
 from c04.controller import RuntimeProof
-from c04.ledger import Report, Revision, Task, Worker, sha
+from c04.ledger import Report, Task, Worker, sha
 from certificates import certificates
 from c08 import c04_observer, native
 from c08.app import create_app
@@ -60,7 +60,7 @@ def worker_channel(app, certs):
 
 
 @contextmanager
-def candidate_ledger(local, setup, plans, intelligence):
+def candidate_ledger(local, setup, plans, intelligence, db_uri):
     candidate = setup['candidate']
     repo, reviewer = candidate['repository_id'], setup['reviewer']
     public = 'https://c08-fixture.invalid'
@@ -78,7 +78,7 @@ def candidate_ledger(local, setup, plans, intelligence):
     registry = {'instance_id': policy['instance_id'], 'repositories': {}, 'profiles': {}}
     app = create_app(dict(
         TESTING=True, SECRET_KEY=secrets.token_hex(32), C03_TOKEN_KEY=Fernet.generate_key(),
-        SQLALCHEMY_DATABASE_URI='sqlite:///' + str(local / 'approval.sqlite'),
+        SQLALCHEMY_DATABASE_URI=db_uri,
         C03_SESSION_DIR=str(local / 'approval-sessions'), C03_PUBLIC_ORIGIN=public,
         C03_GITEA_ORIGIN=setup['origin'], C03_ALLOW_HTTP_LOOPBACK=True,
         C03_CLIENT_ID=client_id, C03_CLIENT_SECRET=secrets.token_urlsafe(32),
@@ -88,8 +88,10 @@ def candidate_ledger(local, setup, plans, intelligence):
     certs = certificates(local / 'c04-worker-tls')
     fingerprint = certs['worker']['fingerprint']
     try:
+        for _ in range(2):
+            if app.test_cli_runner().invoke(args=['init-c08-db']).exit_code != 0:
+                raise ValueError('C08 database migration or integration role check failed')
         with app.app_context():
-            db.create_all()
             binding = {
                 **candidate, 'author_id': setup['author'], 'author_person': 'disposable-author',
                 'head_ref': 'refs/heads/pr-success', 'target_ref': 'refs/heads/main',
@@ -108,7 +110,7 @@ def candidate_ledger(local, setup, plans, intelligence):
                 }
             stamp, grant, csrf = int(time.time()), secrets.token_hex(32), secrets.token_hex(32)
             db.session.add_all([
-                Revision(id=1), Worker(id='native-fixture-worker', fingerprint=fingerprint, profiles=list(plans)),
+                Worker(id='native-fixture-worker', fingerprint=fingerprint, profiles=list(plans)),
                 Grant(id=grant, user_id=reviewer, instance_digest=digest(setup['origin'] + '|' + client_id),
                       token=app.extensions['c03_cipher'].encrypt(setup['token'].encode()), expires=stamp + 600),
             ])
