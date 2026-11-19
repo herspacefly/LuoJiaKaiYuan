@@ -67,6 +67,10 @@ def main():
         parser.error('Relevant source differs from the recorded commit')
     if args.suite.startswith('gate-') and (args.official is None or args.official_pins is None):
         parser.error('Pre-registered official snapshots and pins required')
+    if args.suite.startswith('gate-'):
+        disk = os.statvfs('/var/lib/luojia-b04')
+        if disk.f_bavail * disk.f_frsize < 256 * 1024**2:
+            parser.error('Dedicated execution disk has less than 256 MiB free; no job started')
     # This check observes existing activity, never stops another member's job.
     for file in Path('/proc').glob('[0-9]*/cmdline'):
         try:

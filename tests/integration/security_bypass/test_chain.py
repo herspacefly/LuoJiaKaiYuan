@@ -67,6 +67,56 @@ class NativeFixture(gate.Fixture):
 
 
 class ChainTests(NativeFixture):
+    def test_D09_29_native_non_success_states_close_the_gate(self):
+        self.complete()
+        task = db.session.get(Task, self.reports['ci'][1].task_id)
+        for state in ('queued', 'running', 'failed', 'cancelled', 'timed_out', 'skipped', 'unknown'):
+            with self.subTest(state=state):
+                task.status = state
+                db.session.commit()
+                self.assert_closed()
+        task.status = 'succeeded'
+        db.session.commit()
+        self.assertTrue(self.svc.evaluate(self.row.id)['merge_ready'])
+
+    def test_D09_30_reuse_discovered_after_issue_burns_permit(self):
+        self.complete()
+        nonce = self.svc.issue(self.request().id)
+        ci_task = db.session.get(Task, self.reports['ci'][1].task_id)
+        # A later unrelated task collides; the four accepted reports stay intact.
+        other = Task(id='synthetic-later-task', semantic=sha('synthetic-later-task'),
+                     repository_id=12, binding={}, plan={}, kind='ci', profile='synthetic',
+                     status='failed', runtime=copy.deepcopy(ci_task.runtime),
+                     created=self.clock, deadline=self.clock + 60, available=self.clock)
+        db.session.add(other)
+        db.session.commit()
+        self.assert_closed()
+        self.rejected('MERGE_NOT_CONFIRMED', self.svc.execute, nonce)
+        other.runtime = {**other.runtime, 'container_id': '0' * 64}
+        db.session.commit()
+        self.rejected('PERMIT_REPLAY', self.svc.execute, nonce)
+        self.assertEqual(self.adapter.calls, 0)
+
+    def test_D09_31_two_real_git_candidates_compete_for_same_base(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+        git = GitFixture()
+        self.addCleanup(git.close)
+        other = git.commit(git.head_tree, [git.base], True, 'D09 inert competing candidate')
+        start = Barrier(2)
+        def attempt(binding):
+            start.wait(timeout=5)
+            try:
+                git.adapter.commit(binding, lambda: None)
+                return 'accepted'
+            except gate.BoundaryError:
+                return 'rejected'
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes = list(pool.map(attempt, [git.binding(), git.binding() | {'candidate_oid': other}]))
+        self.assertCountEqual(outcomes, ['accepted', 'rejected'])
+        self.assertIn(git.git('rev-parse', 'refs/heads/main'), (git.candidate, other))
+        self.assertEqual(list(git.repo.rglob('*.lock')), [])
+
     def test_D09_01_positive_assignment_uses_four_distinct_identities(self):
         self.complete()
         ids = [proof.receipt['container_id'] for _, proof in self.reports.values()]

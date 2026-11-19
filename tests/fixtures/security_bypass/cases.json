@@ -287,6 +287,44 @@
       "test": "test_replay_cannot_create_a_second_bridge_execution",
       "expected": "fixed RPC gate and bridge refuse unreviewed inputs, no controller call or second execution; positive token alias case only proves redaction",
       "level": "protocol_double"
+    },
+    {
+      "id": "D09-29",
+      "security_cases": [
+        "SC-18"
+      ],
+      "test": "test_D09_29_native_non_success_states_close_the_gate",
+      "expected": "queued/running/failed/cancelled/timed_out/skipped/unknown all refuse native merge authorization",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-30",
+      "security_cases": [
+        "SC-21",
+        "SC-29"
+      ],
+      "test": "test_D09_30_reuse_discovered_after_issue_burns_permit",
+      "expected": "later unrelated task reusing container invalidates issued permit; correcting identity does not revive nonce",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-31",
+      "security_cases": [
+        "SC-21",
+        "SC-25"
+      ],
+      "test": "test_D09_31_two_real_git_candidates_compete_for_same_base",
+      "expected": "two bounded simultaneous signed Git candidates produce exactly one target update",
+      "level": "protocol_double + actual local Git"
+    },
+    {
+      "id": "D09-32",
+      "security_cases": [
+        "SC-29"
+      ],
+      "test": "test_D09_32_low_disk_refuses_both_gate_modes_before_fixture",
+      "expected": "low execution disk rejects before job or fixture startup; no shared cleanup",
+      "level": "protocol_double"
     }
   ],
   "real_suites": {
