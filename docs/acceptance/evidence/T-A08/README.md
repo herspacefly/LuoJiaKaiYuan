@@ -31,6 +31,8 @@ git diff --cached --check
 
 准备包提交为 `eecff6f3c94d89df1239b6c046f4bdaccfeb9ad7`，已通过 [Draft PR #39](https://github.com/herspacefly/LuoJiaKaiYuan/pull/39)交接；初次执行时该提交尚在工作区，checks.json 同时记录当时 HEAD 和检查器/清单摘要。其后回填仅调整交接/PR 元数据，复核见 `precommit-check.json` 及 `handoff-refresh-check.json`，不冒称重复运行未改变的 CI/扫描或前序测试。
 
+远程交接与一次缺跟踪引用的本地比较失败、原因及恢复操作见 [publication.json](publication.json)。只推本任务分支并创建 Draft，未改变远程管理设置；后续仅有文档/交接提交，不改变受检运行字节。
+
 | 本任务真实检查 | 状态/原因 |
 | --- | --- |
 | 空白演示项目启动、健康、持久化和日志 | NOT_RUN；D07 未交付，联调前置未齐 |

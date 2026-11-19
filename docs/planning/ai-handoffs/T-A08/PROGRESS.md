@@ -33,3 +33,4 @@
 - 已正常推送 `codex/T-A08-herspacefly-release-handoff`，创建真实 [Draft PR #39](https://github.com/herspacefly/LuoJiaKaiYuan/pull/39)，基线 `ZhiXieYunShu(Zhang)`；未合并、不标 Done。
 - 推送前 fetch、origin/认证账号、完整提交范围、暂存差异、敏感模式及两类 diff check 已核对。文档回填后再次核验 package/Schema/A05，证据为 `precommit-check.json`；严格前置继续退出 3。
 - 本次只有本任务分支及 PR 远程动作；没有标签、公开发布或生产操作。没有创建服务器工作区、临时凭据、服务或容器；单元测试自己的临时 Git 目录由 TemporaryDirectory 回收。
+- 补推前一次跟踪引用比较退出 128：本地 fetch refspec 只覆盖默认分支，未执行后续 push。显式正常 fetch 本任务 ref、核对远端祖先和差异后补推成功；不改配置、不强推。真实 Draft 和远端 `1f0cec1` 已由插件复核，见 `publication.json`；该回执之后的提交仅补充交付记录。

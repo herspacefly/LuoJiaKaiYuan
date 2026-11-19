@@ -47,6 +47,11 @@
       "path": "docs/acceptance/evidence/T-A08/precommit-check.json",
       "purpose": "文档回填后的复核与暂存范围/敏感模式检查；仅准备包通过",
       "version": "2026-11-19 precommit"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A08/publication.json",
+      "purpose": "任务分支/Draft远程实态及窄fetch引用导致的一次本地失败和修复记录",
+      "version": "2026-11-19 observed remote state"
     }
   ],
   "dependencies": [
