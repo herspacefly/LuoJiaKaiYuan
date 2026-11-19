@@ -1,0 +1,19 @@
+test_complete_inputs_never_produce_automatic_acceptance (test_check_audit.AuditTests.test_complete_inputs_never_produce_automatic_acceptance) ... ok
+test_external_paths_and_symlinks_refused (test_check_audit.AuditTests.test_external_paths_and_symlinks_refused) ... ok
+test_failed_exit_and_unresolved_failure_cannot_be_green (test_check_audit.AuditTests.test_failed_exit_and_unresolved_failure_cannot_be_green) ... ok
+test_handoff_drift_and_omitted_prerequisite_refused (test_check_audit.AuditTests.test_handoff_drift_and_omitted_prerequisite_refused) ... ok
+test_historical_or_unit_success_cannot_fill_real_check (test_check_audit.AuditTests.test_historical_or_unit_success_cannot_fill_real_check) ... ok
+test_missing_duplicate_or_demoted_p0_refused (test_check_audit.AuditTests.test_missing_duplicate_or_demoted_p0_refused) ... ok
+test_missing_real_check_is_an_explicit_blocker (test_check_audit.AuditTests.test_missing_real_check_is_an_explicit_blocker) ... ok
+test_multiple_actual_source_versions_require_explicit_pins (test_check_audit.AuditTests.test_multiple_actual_source_versions_require_explicit_pins) ... ok
+test_old_sha_future_and_expired_real_results_refused (test_check_audit.AuditTests.test_old_sha_future_and_expired_real_results_refused) ... ok
+test_pending_review_blocks_otherwise_complete_matrix (test_check_audit.AuditTests.test_pending_review_blocks_otherwise_complete_matrix) ... ok
+test_self_approval_and_scope_expansion_refused (test_check_audit.AuditTests.test_self_approval_and_scope_expansion_refused) ... ok
+test_tampered_source_or_raw_evidence_refused (test_check_audit.AuditTests.test_tampered_source_or_raw_evidence_refused) ... ok
+test_archived_real_positive_is_technical_only (test_verify_results.SemanticTests.test_archived_real_positive_is_technical_only) ... ok
+test_each_required_domain_rejects_bad_raw_body (test_verify_results.SemanticTests.test_each_required_domain_rejects_bad_raw_body) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.374s
+
+OK

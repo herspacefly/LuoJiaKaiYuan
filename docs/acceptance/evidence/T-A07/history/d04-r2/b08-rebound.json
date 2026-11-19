@@ -1,0 +1,115 @@
+{
+  "checks": [
+    {
+      "id": "preflight",
+      "result": "PASS",
+      "source": "committed-policy-and-D08-fixed-pack"
+    },
+    {
+      "bind": "dedicated-admission-socket-directory-only",
+      "id": "platform-isolation",
+      "network": "none",
+      "result": "PASS"
+    },
+    {
+      "id": "identity-and-fixed-objects",
+      "object_count": 22,
+      "result": "PASS",
+      "users": {
+        "b08-admin": 1,
+        "b08-reader": 3,
+        "b08-writer": 2
+      }
+    },
+    {
+      "id": "registry",
+      "repositories": 23,
+      "result": "PASS",
+      "unknown_repository": "deny"
+    },
+    {
+      "id": "admission-service",
+      "public_listener": false,
+      "result": "PASS",
+      "transport": "root-owned-0660-unix-socket"
+    },
+    {
+      "hook_sha256": "36763b58f844a3e5c0338bf14c445dfcc2184bd1dd8f7bc1d71a67b58c166e84",
+      "id": "global-hook-inventory",
+      "repository_count": 23,
+      "result": "PASS",
+      "sentinel_sha256": "8122b8000d409507a1d97d37158739bb28c2d48825b8a9f1d194d4f8a1aeef2c"
+    },
+    {
+      "backend": "operator-only-loopback-3000",
+      "bind": "loopback-3001-only",
+      "default": "deny",
+      "id": "entry-gateway",
+      "image": "sha256:5813f7eb9b94fac4970f9f576695fe1ed1d53d41586fd3eaa350caf7c4627d9c",
+      "policy_sha256": "5ef33935a15f38f766571df1008d0fd30225c955f11f3e48ee3801b80668bbab",
+      "result": "PASS"
+    },
+    {
+      "id": "SC-08-watchdog-process-group",
+      "installed_deadline_seconds": 45,
+      "live_git_children": false,
+      "policy_ref_write": false,
+      "probe_deadline_seconds": 1,
+      "result": "PASS",
+      "target": "actual-Gitea-image-BusyBox"
+    },
+    {
+      "id": "ssh-client-key",
+      "kind": "disposable-ed25519",
+      "result": "PASS"
+    },
+    {
+      "actor": "b08-writer",
+      "id": "ssh-account-key",
+      "key_material_recorded": false,
+      "result": "PASS"
+    },
+    {
+      "host_key_sha256": "bbc46b07f9861d6dc9bad4e91e54f617b6ab1084ebfe90384c4a28939a8d58bc",
+      "id": "ssh-known-host",
+      "result": "PASS"
+    },
+    {
+      "exit_code": 1,
+      "id": "receive-observation-http-b08-http-clean",
+      "result": "OBSERVATION_ONLY",
+      "safe_error_flags": {
+        "b08_rejected": true,
+        "connection_refused": false,
+        "gitea_auth": false,
+        "hook_declined": false,
+        "host_key": false,
+        "permission_denied": false,
+        "remote_rejected": false,
+        "repository_missing": false,
+        "ssh_missing": false
+      },
+      "stderr_sha256": "94d57840f48d82f26d82683d2bcf594bc6c8446077c75f3f6c3a966f0e7bdff7",
+      "stdout_sha256": "e6d3d261a2d29d5ab225bebdf7089e8f4116a44f0f3e978714ef6b511bc0914c"
+    }
+  ],
+  "cleanup": "PASS",
+  "container": "luojia-b08-487af7cc50cd",
+  "failure": "Refused:POSITIVE_PUSH_FAILED:b08-http-clean",
+  "finished_at": "2026-11-19T01:12:53.399366+00:00",
+  "fixture_pack_sha256": "6a26fe354e46ab3a5fdfbed5c2637954de7bf72e8d51f1c7ae7111046e966807",
+  "gitea_image": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76",
+  "policy_sha256": "ed1031bb719b6176387d5957048826489dd23838262c6b04c41f1b72d0b99350",
+  "production_authorization": false,
+  "result": "FAIL",
+  "scope": "single-server-reviewed-fixed-harmless-demo",
+  "source_files_sha256": {
+    "b08.Caddyfile": "5ef33935a15f38f766571df1008d0fd30225c955f11f3e48ee3801b80668bbab",
+    "b08_admission.py": "daad101d65e9ddfce6bd227e0de3f2be51d40149701f8287e8048ad69569d51e",
+    "b08_hook.sh": "36763b58f844a3e5c0338bf14c445dfcc2184bd1dd8f7bc1d71a67b58c166e84",
+    "b08_hooks.py": "db2bc6d7f2ec288d364ce5742d2eee584c317d449f45b88bef23b7383f265219",
+    "b08_sentinel.sh": "5b785f1827bbe0da31a614dc27d53f72877e0f5e5e399d8ff26efc6869f50165",
+    "verify_b08_receive.py": "8608a376419608a1be8a69c3980d10672f3a7401aec1b94a053c5ac11fc8418d"
+  },
+  "version": "tb08-real-receive-v1"
+}

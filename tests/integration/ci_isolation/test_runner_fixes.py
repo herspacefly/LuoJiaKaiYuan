@@ -433,6 +433,7 @@ class PRPreparationTests(unittest.TestCase):
 class FixtureCleanupTests(unittest.TestCase):
     def setUp(self):
         self.fixture = object.__new__(suite.Fixture)
+        self.fixture.repository_read_only = False
         self.fixture.name = 'luojia-tb05-fixture-reviewed-canary'
         self.fixture.local = Path('/opt/luojia/d04-review-20261116-final/.local-synthetic')
         self.fixture.container_id = None

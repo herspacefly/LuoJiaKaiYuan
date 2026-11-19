@@ -52,9 +52,9 @@
 | [x] T-B08 全局接收与引用保护（P0） | B / 2 | T-C07、T-D08、T-B03 | infra/platform、scripts 可信薄适配、入口清单 | SEC-13/14/15：100 MiB、对象/ref、密钥、资源拒收及新库/多入口/升级覆盖；无可靠扩展点则不开放 | Done：2026-11-16，PR #28；本轮固定无害演示，210项本地、80项真实判定及4条观测，绕过入口默认关闭；按[专项授权/评审](../acceptance/evidence/T-B08/review.md)结项，不代表生产/完整AC-PUSH · [AI 提示词](ai-prompts/b.md#t-b08) |
 | [x] T-D05 SAST/SCA/依赖审查（P0） | D / 3 | T-D03、T-B04、T-C04 | scanner、infra/scanner、tests、覆盖/情报表 | SEC-03/06/08/09，固定 Semgrep/OSV 等 profile，恶意包情报独立、增量依赖、未覆盖/过期不报清洁；AC-SCAN/SUPPLY/ISO | Done：2026-11-17，仅本轮固定无害单机；121项服务内、28个真实容器样例、72项C04通路、四公开坐标官方情报供证；[审查/授权](../acceptance/evidence/T-D05/review.md) · [交接](ai-handoffs/T-D05/handoff.json)，C08门禁另验 · [AI 提示词](ai-prompts/d.md#t-d05) |
 | [x] T-C08 可信结果与合并控制（P0） | C / 3 | T-C04、T-B08、T-D05、T-D08、T-B05、T-D04 | integration、contracts、tests；必要时最小受控评审界面 | SEC-16、PR-11：来源/候选/head/base/策略绑定，抗同名状态伪造，审批失效/未解决事项/有限例外/竞态；AC-GATE | Done：2026-11-18，AI 技术审查及组合源码回归完成；固定候选单服务器演示，305项 staging、93项 OAuth/启动、136项 C09；现役生产未部署 · [证据](../acceptance/evidence/T-C08/final/review.md) · [AI 提示词](ai-prompts/c.md#t-c08) |
-| [ ] T-D06 AI 评审最小适配（P1） | D / 1.5 | T-A07、T-C04、T-D01；商业模型 API 配置和发送范围确认 | services/ai、调用和错误说明 | AI-01/02/06，AC-AI；只读 diff 审逻辑/安全/性能，提示注入/无配置/失败真实处理，不签发安全通过 | Planned，P0 后可选 · [AI 提示词](ai-prompts/d.md#t-d06) |
-| [ ] T-C05 增强查询与最小入口（P1） | C / 1 | T-A07、T-C04、T-D05 或 T-D06 | integration；必要时 apps/portal | 用户可提交/查状态/查报告；撤权后不可查；无需实现全站 UI | Planned，可延后 · [AI 提示词](ai-prompts/c.md#t-c05) |
-| [ ] T-A07 M3 退出评审（P0） | A / 0.5 | T-B05、T-D04、T-B08、T-C08 | 里程碑证据和增强选择记录 | 接收/扫描/可信合并/CI/隔离有真实证据，复验 AC-CORE 的合并/状态门禁；AI 等 P1 在此后再选 | Planned · [AI 提示词](ai-prompts/a.md#t-a07) |
+| [ ] T-D06 AI 评审最小适配（P1） | D / 1.5 | T-A07、T-C04、T-D01；商业模型 API 配置和发送范围确认 | services/ai、调用和错误说明 | AI-01/02/06，AC-AI；只读 diff 审逻辑/安全/性能，提示注入/无配置/失败真实处理，不签发安全通过 | Planned，T-A07本轮未选择，不启动 · [AI 提示词](ai-prompts/d.md#t-d06) |
+| [ ] T-C05 增强查询与最小入口（P1） | C / 1 | T-A07、T-C04、T-D05 或 T-D06 | integration；必要时 apps/portal | 用户可提交/查状态/查报告；撤权后不可查；无需实现全站 UI | Planned，T-A07本轮未选择，不启动 · [AI 提示词](ai-prompts/c.md#t-c05) |
+| [x] T-A07 M3 退出评审（P0） | A / 0.5 | T-B05、T-D04、T-B08、T-C08 | 里程碑证据和增强选择记录 | 接收/扫描/可信合并/CI/隔离有真实证据，复验 AC-CORE 的合并/状态门禁；AI 等 P1 在此后再选 | Done：2026-11-19，单服务器固定受审无害M3阶段；305项原生、完整D04、D08 74次、B08 80项+4观测、D05 28样例及最终后查、独立AI审查齐备；P1未选 · [PR #40](https://github.com/herspacefly/LuoJiaKaiYuan/pull/40) · [证据](../acceptance/evidence/T-A07/README.md) · [交接](ai-handoffs/T-A07/handoff.json) · [AI 提示词](ai-prompts/a.md#t-a07) |
 
 ## W4 与缓冲：恢复、回归和交付（M4/M5，未来）
 
@@ -66,7 +66,7 @@
 | [ ] T-C06 API/故障回归（P0） | C / 1 | T-C02、T-C08、T-C09 | tests、契约与证据 | 核心/扩展 API 错误、撤销、CSRF/SSRF/注入/报告渲染、事件验签、故障拒绝；AC-PLATFORM | Planned · [AI 提示词](ai-prompts/c.md#t-c06) |
 | [ ] T-D09 安全绕过专项回归（P0） | D / 2 | T-C08、T-D02、T-D04、T-C09 | tests、安全用例实际证据 | AC-PUSH/GATE/SUPPLY/PLATFORM/ABUSE：多入口/伪状态/竞态/改规则/工件缓存/举报权限，所有 P0 反例通过 | Planned · [AI 提示词](ai-prompts/d.md#t-d09) |
 | [ ] T-D07 验收与证据审计（P0） | D / 1.5 | T-A07、T-B06、T-C06、T-D09 | acceptance 证据索引、缺陷清单 | 原 P0 与安全专项逐项实测；真实/替身/未覆盖区分，不以文档代运行；保存支持/情报版本 | Planned · [AI 提示词](ai-prompts/d.md#t-d07) |
-| [ ] T-D10 自动依赖更新 PR（P1） | D / 1 | T-A07、T-D05、T-C08；A 选择且有剩余工时 | scanner/运维配置、Renovate 文档及测试 | SEC-07，最小权限开 PR、不自批/合并，撤权生效；AC-SUPPLY 的 P1 场景 | Planned，可延后 · [AI 提示词](ai-prompts/d.md#t-d10) |
+| [ ] T-D10 自动依赖更新 PR（P1） | D / 1 | T-A07、T-D05、T-C08；A 选择且有剩余工时 | scanner/运维配置、Renovate 文档及测试 | SEC-07，最小权限开 PR、不自批/合并，撤权生效；AC-SUPPLY 的 P1 场景 | Planned，T-A07本轮未选择，不启动 · [AI 提示词](ai-prompts/d.md#t-d10) |
 | [ ] T-A08 发布和交接包（P0） | A / 1 | T-B07、T-D07 | 发布说明、版本清单、演示/维护/限制 | AC-RELEASE；给另一成员执行验证；远程发布仍需授权 | Planned · [AI 提示词](ai-prompts/a.md#t-a08) |
 | [ ] T-A09 最终阻断项收敛（P0） | A 协调全员 / 预留 2 天 | T-A08 | M5 最终结论 | P0 失败不得宣称完成；明确未实现项、责任人、下一日期 | Planned · [AI 提示词](ai-prompts/a.md#t-a09) |
 

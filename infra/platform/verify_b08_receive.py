@@ -55,6 +55,18 @@ def sha(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+def validate_d08_root(root: Path, pins: dict) -> None:
+    """Require the repository root and exact scanner bytes before creating fixtures."""
+    scanner = root / 'infra/scanner'
+    controller = b08_admission.secure_bytes(scanner / 'controller.py')
+    activation = b08_admission.load_json_strict(b08_admission.secure_bytes(scanner / '.local/activation.json'))
+    manifest = b08_admission.secure_bytes(scanner / '.local/context/manifest.json')
+    require(sha(controller) == pins['controller_sha256'], 'D08_CONTROLLER_DRIFT')
+    require(type(activation) is dict and all(activation.get(key) == pins[key]
+            for key in ('source_commit', 'image_id', 'manifest_sha256')), 'D08_ACTIVATION_DRIFT')
+    require(sha(manifest) == pins['manifest_sha256'], 'D08_MANIFEST_DRIFT')
+
+
 def run(args, *, data=None, timeout=60, env=None, success=True):
     try:
         result = subprocess.run(args, input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -236,6 +248,7 @@ class Demo:
         policy_raw = b08_admission.secure_bytes(self.policy)
         policy = b08_admission.load_json_strict(policy_raw)
         require(policy["version"] == "tb08-receive-policy-v1", "POLICY_VERSION")
+        validate_d08_root(self.d08_root, policy['d08'])
         require(self.fixture["version"] == "tb08-fixed-fixture-v1", "FIXTURE_VERSION")
         require(Path("/usr/bin/nsenter").is_file() and Path("/usr/bin/ssh").is_file(), "HOST_SSH_TOOLS_MISSING")
         pack = self.fixture_pack.read_bytes()
@@ -931,7 +944,7 @@ def main():
     parser.add_argument("--policy", required=True, type=Path)
     parser.add_argument("--fixture-pack", required=True, type=Path)
     parser.add_argument("--fixture-manifest", required=True, type=Path)
-    parser.add_argument("--d08-root", required=True, type=Path)
+    parser.add_argument("--d08-root", required=True, type=Path, help='D08 repository root, containing infra/scanner')
     parser.add_argument("--python", required=True, type=Path)
     parser.add_argument("--report", required=True, type=Path)
     args = parser.parse_args()

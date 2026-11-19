@@ -1,0 +1,281 @@
+{
+  "task_id": "T-A07",
+  "stage": "W3",
+  "branch": "codex/T-A07-herspacefly-m3-exit",
+  "base_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+  "source_commit": "043489678fcf9b05146f86a06324f5120829a3f5",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/40",
+  "pr_mode": "review",
+  "status": "done",
+  "artifacts": [
+    {
+      "path": "docs/acceptance/evidence/T-A07/README.md",
+      "purpose": "M3 P0 evidence, source, commands, scoped conclusion and actual independent final review",
+      "version": "a07-demo-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A07/dependencies.json",
+      "purpose": "23 direct/transitive task declarations, source commits, reviews and original unrun states",
+      "version": "a07-demo-v1"
+    },
+    {
+      "path": "tests/integration/ci_isolation",
+      "purpose": "Authorized current-source D04 replay, explicit collector and fixed-path bounded probe compatibility",
+      "version": "a07-demo-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A07/check_audit.py",
+      "purpose": "Read-only evidence-integrity aid; never issues stage acceptance or a platform permit",
+      "version": "a07-demo-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A07/semantic-validation.json",
+      "purpose": "Selected original domain report semantics and true execution counts; no stage authority",
+      "version": "a07-demo-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A07/p0-matrix.md",
+      "purpose": "Original P0/SC signals with actual layer and boundary",
+      "version": "a07-demo-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A07/final",
+      "purpose": "Canonical final current replay, runtime sync, source pins and health originals",
+      "version": "a07-demo-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A07/final-review.md",
+      "purpose": "Actual non-author final M3 scoped approval, commands, evidence and limitations",
+      "version": "a07-demo-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A07/task-source.json",
+      "purpose": "Recovery pins, prerequisite and verified Git bundle digest for all actual task code commits",
+      "version": "a07-demo-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A07/cleanup-server.json",
+      "purpose": "Actual exact-scope cleanup of 15 owned resources after checking 23 exported raw reports; original platform healthy",
+      "version": "a07-demo-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A07/cleanup-executor.json",
+      "purpose": "Actual hash-checked cleanup of the three temporary cleanup executor files",
+      "version": "a07-demo-v1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-B05",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+      "record_path": "docs/planning/ai-handoffs/T-B05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D04",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+      "record_path": "docs/planning/ai-handoffs/T-D04/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B08",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "2cda69817766854bab9f104ab03b074feaebe8ce",
+      "record_path": "docs/planning/ai-handoffs/T-B08/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C08",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "3e7de510d84d1b8cbb03be3653045ad9293b05d8",
+      "record_path": "docs/planning/ai-handoffs/T-C08/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": true,
+    "acceptance_ready": true
+  },
+  "checks": [
+    {
+      "kind": "protocol_double",
+      "command_or_step": "CPython 3.12 trusted local receive checks: 35, 12 root conditions skipped; exact invocation in local-checks.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/receive.txt"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "CPython 3.12 trusted local scanner checks: 124; exact invocation in local-checks.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/scanner.txt"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "CPython 3.12 trusted local jobs checks: 75; exact invocation in local-checks.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/jobs.txt"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "CPython 3.12 trusted local gate checks: 71; exact invocation in local-checks.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/gate.txt"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "CPython 3.12 trusted local runner checks: 288; exact invocation in local-checks.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/runner.txt"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 .local/T-A07/py312/bin/python -m unittest discover -s tests/integration/ci_isolation -v (119 tests after fixes)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/isolation-fixed.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": ".local/T-A07/py312/bin/python -m unittest discover -s docs/acceptance/evidence/T-A07 -p test_*.py -v (11 tests)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/audit-tests.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "verify_platform_control.py confirmed/unknown via Workbench; summarize original JSON; 305 checks; native execution component bytes equivalent; two B08 verifier/test references changed and are separately replayed",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/baseline/semantic-validation.json"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "Final A07 material/semantic wrapper regressions: 14 tests including six raw-domain corruptions",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/audit-tests-final.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Complete current-source B04/restart/D04, B08 proper repository root, D05: serial commands and exit codes in final/execution.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/final/execution.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "74 actual fixed D08 executions on source984350b; source/scanner/image pins explicitly verified byte-identical and reused for final current B08",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/final/d08.json"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "Server root B08 37 local checks; no skips",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/final/b08-root-unit.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Existing domain validators over selected original reports; native305, D04 technical matrix, D08, B08 80+4 observations, D05 28; no task acceptance authority",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/semantic-validation.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "One current B04 lifecycle file atomically synchronized under shared controller lock; exact source digest and safe actual uid/gid/mode verified; daemon/network/platform configuration unchanged",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/final/runtime-sync.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "Fresh TLS CA-verified HTTPS200, original platform health/identities, zero job/fixture residue, no pause/network drift and source/permission validation",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/final/postflight.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "Actual final non-author AI source and original report review of0434896 candidate plus factual clarifications; scoped M3 APPROVED, not a human or GitHub Approve",
+      "exit_code": null,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/final-review.md"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "Workbench exact-scope task temporary cleanup with 23 exported hashes, healthy original platform and HTTPS200; executor file cleanup separately verified",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/cleanup-server.json"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "a07_review independent AI agent",
+      "role": "Preliminary partial independent source review only; final task acceptance belongs to a07_final_review",
+      "source_commit": "984350b65f8ad968462025eb996284e2ca93b434",
+      "record": null,
+      "decision": "pending"
+    },
+    {
+      "reviewer": "a07_final_review independent AI agent",
+      "role": "Final non-author source, domain report semantics and task-specific acceptance; no human or GitHub Approve claim",
+      "source_commit": "043489678fcf9b05146f86a06324f5120829a3f5",
+      "record": "docs/acceptance/evidence/T-A07/final-review.md",
+      "decision": "approved"
+    }
+  ],
+  "blockers": [],
+  "collaboration": [
+    {
+      "paths": [
+        "infra/platform/test_b08_receive.py",
+        "infra/platform/verify_b08_receive.py",
+        "tests/integration/ci_isolation/README.md",
+        "tests/integration/ci_isolation/check_delivery.py",
+        "tests/integration/ci_isolation/collect_environment.py",
+        "tests/integration/ci_isolation/job_probe.py",
+        "tests/integration/ci_isolation/real_suite.py",
+        "tests/integration/ci_isolation/test_cancel_guard.py",
+        "tests/integration/ci_isolation/test_evidence.py",
+        "tests/integration/ci_isolation/test_observation.py",
+        "tests/integration/ci_isolation/test_runner_fixes.py"
+      ],
+      "reason_and_interface_impact": "Authorized D04 current-source/probe/material binding plus B08 root/pin startup checks and tests; unchanged safety thresholds/job rights; exact one-file B04 runtime sync separately recorded.",
+      "maintainer": "D / B per team ownership",
+      "implementer": "A07 task AI under current owner authorization",
+      "reviewer": "Independent AI a07_review (partial) and a07_final_review (final approval)",
+      "authorization_record": "docs/acceptance/evidence/T-A07/authorization.md"
+    }
+  ],
+  "next": [
+    "T-A07 is done in the reviewed fixed-harmless single-server M3 scope. C06/D09 and later roles evaluate their own start gates; C05/D06/D10 remain unselected.",
+    "Consumers use final/execution.json and source114b728 (runtime), explicit D08 source984350b and same execution component bytes for native305; report versions c08-gate-v1 / d08-secret-report-v1 / d05-report-v1.",
+    "D04 fresh replay requires private /tmp/luojia-d04-* root and collector --runner-root; B08 --d08-root means repository root. Core runtime lifecycle now matches committed d2301c5...; no DB migration, model or new deployment backend.",
+    "D05 fixture matrix is 11 block / 17 unknown as expected under explicit synthetic/unapproved fixture profiles: none is treated as a merge pass. Native approved clean SAST/SCA on the same actual candidate remains separately proved.",
+    "PR #40 is open and ready for review after actual independent AI approval; repository integration is performed by the authorized maintainer under workflow.md, separately from scoped technical acceptance."
+  ]
+}

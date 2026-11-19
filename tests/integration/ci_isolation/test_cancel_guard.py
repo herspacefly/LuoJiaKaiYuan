@@ -1,5 +1,6 @@
 """The observer must suppress only the old test signal, not a real adapter."""
 import importlib.util
+from contextlib import ExitStack
 import ast
 import copy
 from datetime import datetime, timezone
@@ -20,6 +21,36 @@ spec.loader.exec_module(harness)
 
 
 class CancellationGuardTests(unittest.TestCase):
+    def test_source_identity_refuses_non_root_dirty_or_wrong_import_before_execution(self):
+        from types import SimpleNamespace
+        from unittest import mock
+        source = '1' * 40
+        class Root:
+            parent = Path('/tmp')
+            name = 'luojia-d04-reviewed-test'
+            def stat(self): return SimpleNamespace(st_uid=0, st_mode=0o40700)
+            def __truediv__(self, suffix): return Path('/tmp/luojia-d04-reviewed-test') / suffix
+        root = Root()
+        with mock.patch.object(harness.os, 'geteuid', return_value=0), \
+                mock.patch.object(harness.subprocess, 'check_output', side_effect=[source, ' M source.py']):
+            with self.assertRaisesRegex(harness.demo.Refused, 'clean committed'):
+                harness.source_identity(root)
+        with mock.patch.object(harness.os, 'geteuid', return_value=0), \
+                mock.patch.object(harness.subprocess, 'check_output', side_effect=[source, '']):
+            with self.assertRaisesRegex(harness.demo.Refused, 'different Runner'):
+                harness.source_identity(root)
+        with mock.patch.object(harness.os, 'geteuid', return_value=1), \
+                mock.patch.object(harness.subprocess, 'check_output') as command:
+            with self.assertRaisesRegex(harness.demo.Refused, 'private reviewed'):
+                harness.source_identity(root)
+            command.assert_not_called()
+        with ExitStack() as patches:
+            patches.enter_context(mock.patch.object(harness.os, 'geteuid', return_value=0))
+            patches.enter_context(mock.patch.object(harness.subprocess, 'check_output', side_effect=[source, '']))
+            for module in (harness.b05, harness.demo, harness.b04):
+                patches.enter_context(mock.patch.object(module, '__file__', str(root / 'infra/runner/module.py')))
+            self.assertEqual(harness.source_identity(root)['source_commit'], source)
+
     def test_old_suite_signal_is_observed_but_cannot_fake_native_linkage(self):
         event=harness.NoSyntheticCancel()
         harness.ACTIVE['synthetic_cancel_suppressed']=False
@@ -157,7 +188,7 @@ class RuntimePrerequisiteTests(unittest.TestCase):
     def test_rejected_prerequisite_never_prepares_or_starts_fixture(self):
         fixture, guard = mock.Mock(), mock.Mock()
         with mock.patch.object(harness.os, 'geteuid', return_value=0), \
-                mock.patch.object(harness, 'HERE', Path('/opt/luojia/d04-review-20261116-final/tests/integration/ci_isolation')), \
+                mock.patch.object(harness, 'source_identity', return_value={'source_commit': '1' * 40}), \
                 mock.patch.object(Path, 'mkdir'), mock.patch.object(Path, 'read_bytes', return_value=b'trusted synthetic bytes'), \
                 mock.patch.object(harness.b05, 'Fixture', return_value=fixture), \
                 mock.patch.object(harness.b05, 'prepare_sample') as prepare, \

@@ -1,0 +1,920 @@
+{
+  "baseline": "feaad04bc9fd19b14686b9600a55e15b31041886",
+  "direct_dependencies": [
+    "T-B05",
+    "T-D04",
+    "T-B08",
+    "T-C08"
+  ],
+  "records": [
+    {
+      "task_id": "T-B05",
+      "direct": true,
+      "record_path": "docs/planning/ai-handoffs/T-B05/handoff.json",
+      "record_sha256": "21a7ff877164405e21d7ed7580bdb634582965782758a56062260d94e4fa46b0",
+      "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/22",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "非作者 AI final_audit",
+          "role": "固定演示执行隔离/控制面源码与材料技术复核，非人类D或GitHub Approve",
+          "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+          "record": "docs/acceptance/evidence/T-B05/review.md",
+          "decision": "approved"
+        },
+        {
+          "reviewer": "D 人类领域评审（本轮未执行）",
+          "role": "保留NOT_RUN事实；负责人专项授权按现有独立技术复核自行结项合并，不补造D签署",
+          "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+          "record": "docs/acceptance/evidence/T-B05/user-authorization.md",
+          "decision": "pending"
+        },
+        {
+          "reviewer": "当前用户",
+          "role": "T-B05固定无害受限演示专项接收、自行合并和精确清理授权；非D领域签署",
+          "source_commit": "78068bc6e74f6305e04330055302fc5534b83478",
+          "record": "docs/acceptance/evidence/T-B05/user-authorization.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 5,
+        "FAIL": 0,
+        "NOT_RUN": 1,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-D04",
+      "direct": true,
+      "record_path": "docs/planning/ai-handoffs/T-D04/handoff.json",
+      "record_sha256": "f57db94cb6559d5d42d3d0088720fc13ad4a8e4f37d1644cd0e6f4d8a10b02db",
+      "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/29",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "b04_audit (independent AI)",
+          "role": "Pre-try Runner setup cleanup only, exact actions_suite.py 1a676920...; does not approve the later session receipt consumer",
+          "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+          "record": "docs/acceptance/evidence/T-D04/session-followup/review.md",
+          "decision": "approved"
+        },
+        {
+          "reviewer": "Independent final reviewer (not the follow-up author)",
+          "role": "Current session receipt consumer and complete current-source real evidence; no review obtained",
+          "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+          "record": "docs/acceptance/evidence/T-D04/independent-review.json",
+          "decision": "pending"
+        },
+        {
+          "reviewer": "Independent human B/D reviewer",
+          "role": "No human signature obtained; retained pending",
+          "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+          "record": null,
+          "decision": "pending"
+        },
+        {
+          "reviewer": "Codex final PR29 reviewer",
+          "role": "Non-author technical source/evidence review and explicitly owner-delegated scoped closeout; no human domain signature",
+          "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+          "record": "docs/acceptance/evidence/T-D04/session-followup/review.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 4,
+        "FAIL": 0,
+        "NOT_RUN": 7,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-B08",
+      "direct": true,
+      "record_path": "docs/planning/ai-handoffs/T-B08/handoff.json",
+      "record_sha256": "a2831c695299303ae0b4d4ccb601929bc615fea3b2330eece4441a47a8f2c16e",
+      "source_commit": "2cda69817766854bab9f104ab03b074feaebe8ce",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/28",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "Codex AI, current owner-delegated review/remediation session",
+          "role": "Original PR non-author review; repairs self-verified under explicit merge authorization, not separate human approval",
+          "source_commit": "2cda69817766854bab9f104ab03b074feaebe8ce",
+          "record": "docs/acceptance/evidence/T-B08/review.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 5,
+        "FAIL": 0,
+        "NOT_RUN": 0,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-C08",
+      "direct": true,
+      "record_path": "docs/planning/ai-handoffs/T-C08/handoff.json",
+      "record_sha256": "088f7fd3263978b3985d28f05ace2c371a98bb4bd7fe4f5b6919bb417dcfd471",
+      "source_commit": "3e7de510d84d1b8cbb03be3653045ad9293b05d8",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/35",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "Codex AI",
+          "role": "owner-requested technical source review and regression; no human signature claimed",
+          "source_commit": "3e7de510d84d1b8cbb03be3653045ad9293b05d8",
+          "record": "docs/acceptance/evidence/T-C08/final/review.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 29,
+        "FAIL": 1,
+        "NOT_RUN": 2,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-A05",
+      "direct": false,
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "record_sha256": "c96c79466673588318da86a393568cef6d01ae57974f9364c0c639b5238a9520",
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/11",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "当前用户",
+          "role": "A05范围调整：取消流程要求；非独立领域评审或GitHub批准",
+          "source_commit": "6059636c2bf0cac9c724f07f6731f0815a000697",
+          "record": "docs/acceptance/evidence/T-A05/2026-11-08-audit.md",
+          "decision": "approved"
+        },
+        {
+          "reviewer": "Codex（当前用户授权自审）",
+          "role": "新版A05文档自审；非他人领域批准或GitHub Approve",
+          "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+          "record": "docs/acceptance/evidence/T-A05/2026-11-08-audit.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 2,
+        "FAIL": 0,
+        "NOT_RUN": 0,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-B04",
+      "direct": false,
+      "record_path": "docs/planning/ai-handoffs/T-B04/handoff.json",
+      "record_sha256": "d3e7c3a1c90e46b25b6e54410877d864c9d603bc912b09a917e2c209a30f4ca7",
+      "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/18",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "非作者AI requirements_audit",
+          "role": "执行隔离/平台与最终材料技术复核；非D人类签署",
+          "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+          "record": "docs/acceptance/evidence/T-B04/shared-demo/review.md",
+          "decision": "approved"
+        },
+        {
+          "reviewer": "非作者AI cohost_platform",
+          "role": "准入代码与当前实物绑定独立复核；非D人类签署",
+          "source_commit": "05d7d015f3307299c56012d62d7e90a59d069310",
+          "record": "docs/acceptance/evidence/T-B04/shared-demo/review.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 7,
+        "FAIL": 0,
+        "NOT_RUN": 0,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-B03",
+      "direct": false,
+      "record_path": "docs/planning/ai-handoffs/T-B03/handoff.json",
+      "record_sha256": "2aa88279e5d36b067f39d022ce9cd6506f11fc901fafbca99f9b1d80204de892",
+      "source_commit": "eb4fac9d89a5c31fabd1b2302c872dff98958e0d",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/17",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "Codex（本轮修复及技术自检）",
+          "role": "负责人专项授权下的 B03 本机技术自检；非独立人工评审，非 GitHub Approve",
+          "source_commit": "eb4fac9d89a5c31fabd1b2302c872dff98958e0d",
+          "record": "docs/acceptance/evidence/T-B03/review-fixes.md",
+          "decision": "approved"
+        },
+        {
+          "reviewer": "D 具名人工评审（未执行）",
+          "role": "保留未执行事实；负责人已对本轮 B03 结项豁免独立评审条件，见 user-authorization.md",
+          "source_commit": "eb4fac9d89a5c31fabd1b2302c872dff98958e0d",
+          "record": null,
+          "decision": "pending"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 4,
+        "FAIL": 0,
+        "NOT_RUN": 2,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-D01",
+      "direct": false,
+      "record_path": "docs/planning/ai-handoffs/T-D01/handoff.json",
+      "record_sha256": "f76f00970dd5e3ef16c172b10f0b63d6cd81b2e9b70dab5363a165d00efd4656",
+      "source_commit": "3cae4012d8ef2bca3a15982b75a64cf9b1272937",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/7",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "herspacefly",
+          "role": "A：核心候选采用/规则分发许可（后续领域决定）",
+          "source_commit": "0231cd23d87c862bf6f65901ef2b1e2d8ff0c705",
+          "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/7",
+          "decision": "pending"
+        },
+        {
+          "reviewer": "qwqwq397",
+          "role": "B：执行资源/接收预算/隔离",
+          "source_commit": "0231cd23d87c862bf6f65901ef2b1e2d8ff0c705",
+          "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/7",
+          "decision": "pending"
+        },
+        {
+          "reviewer": "PYbCu",
+          "role": "C：worker/结果来源/候选绑定/模型预算契约",
+          "source_commit": "0231cd23d87c862bf6f65901ef2b1e2d8ff0c705",
+          "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/7",
+          "decision": "pending"
+        },
+        {
+          "reviewer": "用户（本会话）",
+          "role": "负责人确认：T-D01 W1评审通过并要求Done；不代签领域采用",
+          "source_commit": "8559b2182c45fbcbaf6f10b2775f31e9adcc28eb",
+          "record": "docs/acceptance/evidence/T-D01/user-confirmation.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 6,
+        "FAIL": 0,
+        "NOT_RUN": 4,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-C07",
+      "direct": false,
+      "record_path": "docs/planning/ai-handoffs/T-C07/handoff.json",
+      "record_sha256": "a4fac7cadababdfebdbdb4de2e56203c3e3bd6d183a9c0cb17109e407b18b87e",
+      "source_commit": "a72990945b9311238037a76e199edf5561ff6b7a",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/14",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "非作者AI mount_review",
+          "role": "受控运行前安全/准入及代码复核；非B/D人类签署",
+          "source_commit": "a72990945b9311238037a76e199edf5561ff6b7a",
+          "record": "docs/acceptance/evidence/T-C07/shared-demo/source-review.md",
+          "decision": "approved"
+        },
+        {
+          "reviewer": "非作者AI mount_review",
+          "role": "当前代码/完整真实证据/任务范围最终复核",
+          "source_commit": "a72990945b9311238037a76e199edf5561ff6b7a",
+          "record": "docs/acceptance/evidence/T-C07/shared-demo/review.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 4,
+        "FAIL": 0,
+        "NOT_RUN": 0,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-D08",
+      "direct": false,
+      "record_path": "docs/planning/ai-handoffs/T-D08/handoff.json",
+      "record_sha256": "b819ffa601151a35916ace20c2f50d4704cad671f9a6fdb7dc61fbd410010ae9",
+      "source_commit": "31d691fcd2a1ab291eca2358128ad89be015a7a0",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/21",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "D角色作者AI（当前会话）",
+          "role": "作者技术自查；用户本轮明确接受此例外，非独立评审或B/C人类签署",
+          "source_commit": "18051ca5d9d92ff7c1575f6db294951c025167d7",
+          "record": "docs/acceptance/evidence/T-D08/technical-self-check.md",
+          "decision": "approved"
+        },
+        {
+          "reviewer": "本次PR审查会话AI",
+          "role": "用户授权技术审查与修复复验；非B/C具名人工签署",
+          "source_commit": "31d691fcd2a1ab291eca2358128ad89be015a7a0",
+          "record": "docs/acceptance/evidence/T-D08/review.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 12,
+        "FAIL": 0,
+        "NOT_RUN": 0,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-C01",
+      "direct": false,
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "record_sha256": "ead8ef9e8e1ce030a5eaf87ac9d6d1b4c251ffadd43e12e661255788dd5f25b6",
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/6",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "qwqwq397",
+          "role": "B",
+          "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+          "record": null,
+          "decision": "pending"
+        },
+        {
+          "reviewer": "JJLR7",
+          "role": "D",
+          "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+          "record": null,
+          "decision": "pending"
+        },
+        {
+          "reviewer": "本会话用户/项目负责人（范围确认，非独立代码评审）",
+          "role": "owner_scope_confirmation",
+          "source_commit": "3c8cf2ae72442078c2c0bec576c6a39963a2e3ac",
+          "record": "docs/acceptance/evidence/T-C01/user-confirmation.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 6,
+        "FAIL": 0,
+        "NOT_RUN": 2,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-C04",
+      "direct": false,
+      "record_path": "docs/planning/ai-handoffs/T-C04/handoff.json",
+      "record_sha256": "94a19d7a72b60c12b733322039443fd4a1a14705f7efbdd894b35c620c0de060",
+      "source_commit": "a5eeb51aab93a76afb83024c03fc7d646f4ee542",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/25",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "herspacefly",
+          "source_commit": "d76410b7e1c0a1dab8a477982eec8e30e2a8fab4",
+          "role": "project owner review of original head only; no fresh human approval of subsequent fixes",
+          "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/25#pullrequestreview-5910915587",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 8,
+        "FAIL": 0,
+        "NOT_RUN": 0,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-D05",
+      "direct": false,
+      "record_path": "docs/planning/ai-handoffs/T-D05/handoff.json",
+      "record_sha256": "fba1536fc62a8df4c80461aef16657416db2d7cf59a61a80f06c72ef7a0dbde8",
+      "source_commit": "f4ea0921a3b23bee82ef4378e9dff4ea37e2bc4d",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/30",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "Codex（本轮源码审查、补改与自查）",
+          "role": "负责人专项授权的受限演示结项，不冒称独立人类或B/C领域签署",
+          "source_commit": "f4ea0921a3b23bee82ef4378e9dff4ea37e2bc4d",
+          "record": "docs/acceptance/evidence/T-D05/review.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 6,
+        "FAIL": 0,
+        "NOT_RUN": 0,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-A01",
+      "direct": false,
+      "record_path": "docs/planning/ai-handoffs/T-A01/handoff.json",
+      "record_sha256": "7580485b6948ffd053e3e199bd3389b8ff7c68e1b625eadabbdf371b00e5d87c",
+      "source_commit": "4c69004cdcca4c5b28db7c1225487d06089babc7",
+      "source_object_present": true,
+      "pr_url": null,
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "张宇翔（herspacefly，当前用户）",
+          "role": "负责人验收确认；明确允许本次文档任务标 Done，非 B/C/D 独立评审",
+          "source_commit": "4c69004cdcca4c5b28db7c1225487d06089babc7",
+          "record": "docs/acceptance/evidence/T-A01/2026-11-01-static-checks.md#负责人确认",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 3,
+        "FAIL": 0,
+        "NOT_RUN": 2,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-A02",
+      "direct": false,
+      "record_path": "docs/planning/ai-handoffs/T-A02/handoff.json",
+      "record_sha256": "1dea4290b378d37079042ba4dcaae2a0f985501a8f83e9ddccf65d8983e367f7",
+      "source_commit": "30c95878f10dabb5f6a0faa13a2e74db19d2633c",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/2",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "张宇翔（当前用户）",
+          "role": "负责人文档确认；当前指令允许文档任务直接 Done，非 AI 代签独立评审",
+          "source_commit": "30c95878f10dabb5f6a0faa13a2e74db19d2633c",
+          "record": "docs/acceptance/evidence/T-A02/user-confirmation.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 4,
+        "FAIL": 0,
+        "NOT_RUN": 1,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-A03",
+      "direct": false,
+      "record_path": "docs/planning/ai-handoffs/T-A03/handoff.json",
+      "record_sha256": "986b852efe910e961d8c990c8b77cd2cbcb47d7beb73ea399a63a26659142fd8",
+      "source_commit": "2190fd2f29d26e8a40282e69d0d893eec4085ad2",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/9",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "herspacefly",
+          "role": "负责人核心采用，非AI自签",
+          "source_commit": "d8fe0a61c330be14f92919fea551e3bf0bda1194",
+          "record": null,
+          "decision": "pending"
+        },
+        {
+          "reviewer": "qwqwq397",
+          "role": "B 平台/资源/隔离/恢复",
+          "source_commit": "d8fe0a61c330be14f92919fea551e3bf0bda1194",
+          "record": null,
+          "decision": "pending"
+        },
+        {
+          "reviewer": "PYbCu",
+          "role": "C 运行时/身份/任务与最终ref契约",
+          "source_commit": "d8fe0a61c330be14f92919fea551e3bf0bda1194",
+          "record": null,
+          "decision": "pending"
+        },
+        {
+          "reviewer": "JJLR7",
+          "role": "D 规则/许可/扫描与安全",
+          "source_commit": "d8fe0a61c330be14f92919fea551e3bf0bda1194",
+          "record": null,
+          "decision": "pending"
+        },
+        {
+          "reviewer": "用户/项目负责人",
+          "role": "owner_scope_confirmation",
+          "source_commit": "2190fd2f29d26e8a40282e69d0d893eec4085ad2",
+          "record": "docs/acceptance/evidence/T-A03/user-confirmation.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 8,
+        "FAIL": 0,
+        "NOT_RUN": 3,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-A04",
+      "direct": false,
+      "record_path": "docs/planning/ai-handoffs/T-A04/handoff.json",
+      "record_sha256": "0ed859e6cc74321e583759cf821e8dbc65914756f11ba17591384eeb2dfc469f",
+      "source_commit": "19718d3415a2f4c6014d816a8095a89d60488dcc",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/3",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "周子哲 / qwqwq397",
+          "role": "B：平台路径",
+          "source_commit": "19718d3415a2f4c6014d816a8095a89d60488dcc",
+          "record": null,
+          "decision": "pending"
+        },
+        {
+          "reviewer": "汪梦琪 / JJLR7",
+          "role": "D：模板内容及证据",
+          "source_commit": "19718d3415a2f4c6014d816a8095a89d60488dcc",
+          "record": null,
+          "decision": "pending"
+        },
+        {
+          "reviewer": "张宇翔 / herspacefly",
+          "role": "负责人：明确确认 W1 文档/静态交付完成；非 B/D 领域评审",
+          "source_commit": "19718d3415a2f4c6014d816a8095a89d60488dcc",
+          "record": "docs/acceptance/evidence/T-A04/user-confirmation.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 4,
+        "FAIL": 0,
+        "NOT_RUN": 2,
+        "BLOCKED": 1
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-B01",
+      "direct": false,
+      "record_path": "docs/planning/ai-handoffs/T-B01/handoff.json",
+      "record_sha256": "18b15ae110394dea352fa34d18a9fc2fca655de06f1646efdfd28f06078b3bf9",
+      "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/5",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "herspacefly / 张宇翔",
+          "role": "A核心选型/资源/ADR协调",
+          "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
+          "record": null,
+          "decision": "pending"
+        },
+        {
+          "reviewer": "PYbCu / 林钰桐",
+          "role": "C接口/身份/最终ref",
+          "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
+          "record": null,
+          "decision": "pending"
+        },
+        {
+          "reviewer": "JJLR7 / 汪梦琪",
+          "role": "D安全/隔离/实验",
+          "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
+          "record": null,
+          "decision": "pending"
+        },
+        {
+          "reviewer": "本会话用户 / 项目负责人",
+          "role": "负责人：接受T-B01 W1文档交付并授权合并PR #5；非领域评审",
+          "source_commit": "9b83f5e80f8c09ab091b7649e8fb47da63c528f3",
+          "record": "docs/acceptance/evidence/T-B01/user-confirmation.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 7,
+        "FAIL": 0,
+        "NOT_RUN": 3,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-A10",
+      "direct": false,
+      "record_path": "docs/planning/ai-handoffs/T-A10/handoff.json",
+      "record_sha256": "6a690cbfe455f7c39484281ef1c42cdb443b837ce655865cb254cb9f1765f51f",
+      "source_commit": "d8524b8fd7193336846e12dcdce3d7c0602e75c7",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/4",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "周子哲 / qwqwq397",
+          "role": "B",
+          "source_commit": "3f49659464f5aa0c8c59c30d490d3727745b9f07",
+          "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/4",
+          "decision": "pending"
+        },
+        {
+          "reviewer": "林钰桐 / PYbCu",
+          "role": "C",
+          "source_commit": "3f49659464f5aa0c8c59c30d490d3727745b9f07",
+          "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/4",
+          "decision": "pending"
+        },
+        {
+          "reviewer": "汪梦琪 / JJLR7",
+          "role": "D",
+          "source_commit": "3f49659464f5aa0c8c59c30d490d3727745b9f07",
+          "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/4",
+          "decision": "pending"
+        },
+        {
+          "reviewer": "张宇翔 / herspacefly",
+          "role": "project_owner",
+          "source_commit": "d8524b8fd7193336846e12dcdce3d7c0602e75c7",
+          "record": "docs/acceptance/evidence/T-A10/user-confirmation.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 4,
+        "FAIL": 0,
+        "NOT_RUN": 2,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-B02",
+      "direct": false,
+      "record_path": "docs/planning/ai-handoffs/T-B02/handoff.json",
+      "record_sha256": "60106831c3f2c36e75791cb764e316a05dc43d5d4914fb2ff74f19107e8d8be8",
+      "source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/15",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "非作者AI技术复核者",
+          "role": "平台与安全技术评审；不是具名C/D人类批准或GitHub Approve",
+          "source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+          "record": "docs/acceptance/evidence/T-B02/review.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 12,
+        "FAIL": 0,
+        "NOT_RUN": 1,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-D03",
+      "direct": false,
+      "record_path": "docs/planning/ai-handoffs/T-D03/handoff.json",
+      "record_sha256": "74234904b9e675662247c88ac171933bee56356fd416e9e6929b7514d70a7338",
+      "source_commit": "0cb9437f0c496c7a72b97f57de32e90766cec02e",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/13",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "B/C具名人工评审未提供",
+          "role": "C审契约与样例，B审执行边界；人工意见NOT_RUN，本任务按用户范围授权结项",
+          "source_commit": "0cb9437f0c496c7a72b97f57de32e90766cec02e",
+          "record": null,
+          "decision": "pending"
+        },
+        {
+          "reviewer": "用户/项目负责人",
+          "role": "owner_scope_confirmation",
+          "source_commit": "0cb9437f0c496c7a72b97f57de32e90766cec02e",
+          "record": "docs/acceptance/evidence/T-D03/user-confirmation.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 4,
+        "FAIL": 0,
+        "NOT_RUN": 1,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-C03",
+      "direct": false,
+      "record_path": "docs/planning/ai-handoffs/T-C03/handoff.json",
+      "record_sha256": "e5166cef785a52a4566e3cc87c1d0a7c5118713486a98b5e064066762443c0b3",
+      "source_commit": "d9b64a89021c082f5f07b4ac2766a711608ae017",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/23",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "Codex PR review session (different from original PYbCu implementation session)",
+          "role": "Identity/ACL/deployment technical review; same session implemented review fixes, with explicit owner merge/closeout authorization; no B/D human signature",
+          "source_commit": "d9b64a89021c082f5f07b4ac2766a711608ae017",
+          "record": "docs/acceptance/evidence/T-C03/review.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 7,
+        "FAIL": 0,
+        "NOT_RUN": 0,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    },
+    {
+      "task_id": "T-C02",
+      "direct": false,
+      "record_path": "docs/planning/ai-handoffs/T-C02/handoff.json",
+      "record_sha256": "881cbc8257321e151c8ef2d1141625d73432eea292adba9184f43c72d1dbbcc5",
+      "source_commit": "9229a63ad59867062eb97bb3b3e7660e73ef77e1",
+      "source_object_present": true,
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/12",
+      "declared_status": "done",
+      "declared_readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "reviews": [
+        {
+          "reviewer": "当前执行 AI（作者技术自检）",
+          "role": "API/凭据/隔离与故障复核；依本轮负责人授权自行合并，不冒签B/D或独立人类审批",
+          "source_commit": "9229a63ad59867062eb97bb3b3e7660e73ef77e1",
+          "record": "docs/acceptance/evidence/T-C02/review.md",
+          "decision": "approved"
+        }
+      ],
+      "checks_by_result": {
+        "PASS": 5,
+        "FAIL": 0,
+        "NOT_RUN": 1,
+        "BLOCKED": 0
+      },
+      "scope": "Task-specific historical declaration; not current A07 real verification"
+    }
+  ]
+}

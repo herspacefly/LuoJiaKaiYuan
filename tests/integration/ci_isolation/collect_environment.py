@@ -27,13 +27,13 @@ def command(args):
     return p.stdout.strip()
 
 
-def collect():
+def collect(runner_root=None):
     if os.geteuid() != 0 or not Path('/opt/luojia/b04-platform/b04-platform-receipt.json').is_file():
         raise RuntimeError('designated demo server required')
     hashes = {}
     roots = {}
     for deployment, files in (('b04-demo', B04_FILES), ('b05-demo', B05_FILES)):
-        source = (Path('/opt/luojia/d04-review-20261116-final/b05')
+        source = ((runner_root or Path('/opt/luojia/d04-review-20261116-final/b05'))
                   if deployment == 'b05-demo'
                   else Path('/opt/luojia', deployment))
         root = source / 'infra/runner'
@@ -78,8 +78,9 @@ def collect():
 if __name__ == '__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--report',type=Path,required=True)
+    parser.add_argument('--runner-root', type=Path, help='Explicit current task-owned source export; read-only hashing')
     args=parser.parse_args()
-    output=collect()
+    output=collect(args.runner_root)
     fd=os.open(args.report,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
     with os.fdopen(fd,'w') as f:
         json.dump(output,f,indent=2);f.write('\n')
