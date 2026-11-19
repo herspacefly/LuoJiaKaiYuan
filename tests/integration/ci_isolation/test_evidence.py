@@ -183,6 +183,15 @@ class EvidenceAuditTests(unittest.TestCase):
             'test_fork_and_manual_approval_do_not_grant_an_execution_binding',
             'test_high_privilege_trigger_and_unreviewed_cache_artifact_action_image_are_refused', 'OK']))
 
+    def test_explicit_current_replay_root_rejects_historical_source_root(self):
+        result = audit.inspect(self.evidence, self.hashes, handoff=self.handoff,
+            schema=self.schema, now=NOW, runner_root=Path('/tmp/luojia-d04-current'))
+        self.assertIn('after B05 source root must identify the reviewed D04 private export', result['errors'])
+        self.evidence['environment-after.json']['source_roots']['b05-demo'] = '/tmp/luojia-d04-current/infra/runner'
+        result = audit.inspect(self.evidence, self.hashes, handoff=self.handoff,
+            schema=self.schema, now=NOW, runner_root=Path('/tmp/luojia-d04-current'))
+        self.assertNotIn('after B05 source root must identify the reviewed D04 private export', result['errors'])
+
     def test_full_synthetic_coverage_never_invents_human_approval_or_token_denial(self):
         result = self.check()
         self.assertEqual(result['result'], 'PASS', result['errors'])
