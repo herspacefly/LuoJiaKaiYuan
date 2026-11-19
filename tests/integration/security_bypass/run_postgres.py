@@ -74,7 +74,8 @@ def verify(report_path):
                     def setUp(self):
                         super().setUp()
                         def observed(conn, cursor, statement, parameters, context, many):
-                            if 'container_id' in statement and 'c04_tasks' in statement and '!=' in statement:
+                            # JSON field names are bound parameters on PostgreSQL.
+                            if 'c04_tasks.runtime' in statement and 'c04_tasks.id !=' in statement:
                                 result['query_executions'] += 1
                                 result['query_sha256'] = hashlib.sha256(statement.encode()).hexdigest()
                         event.listen(db.engine, 'before_cursor_execute', observed)
