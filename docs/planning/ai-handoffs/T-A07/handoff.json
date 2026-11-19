@@ -3,10 +3,10 @@
   "stage": "W3",
   "branch": "codex/T-A07-herspacefly-m3-exit",
   "base_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
-  "source_commit": "984350b65f8ad968462025eb996284e2ca93b434",
-  "pr_url": null,
-  "pr_mode": "none",
-  "status": "in_progress",
+  "source_commit": "c150fc71f0089a40aa92a22b210aba1b7f7e961b",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/40",
+  "pr_mode": "draft",
+  "status": "in_review",
   "artifacts": [
     {
       "path": "docs/acceptance/evidence/T-A07/README.md",
@@ -26,6 +26,21 @@
     {
       "path": "docs/acceptance/evidence/T-A07/check_audit.py",
       "purpose": "Read-only evidence-integrity aid; never issues stage acceptance or a platform permit",
+      "version": "a07-demo-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A07/semantic-validation.json",
+      "purpose": "Selected original domain report semantics and true execution counts; no stage authority",
+      "version": "a07-demo-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A07/p0-matrix.md",
+      "purpose": "Original P0/SC signals with actual layer and boundary",
+      "version": "a07-demo-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A07/final",
+      "purpose": "Canonical final current replay, runtime sync, source pins and health originals",
       "version": "a07-demo-v1"
     }
   ],
@@ -114,7 +129,7 @@
     },
     {
       "kind": "protocol_double",
-      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 .local/T-A07/py312/bin/python -m unittest discover -s tests/integration/ci_isolation -v (117 tests after fixes)",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 .local/T-A07/py312/bin/python -m unittest discover -s tests/integration/ci_isolation -v (119 tests after fixes)",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-A07/isolation-fixed.txt"
@@ -134,11 +149,53 @@
       "evidence_path": "docs/acceptance/evidence/T-A07/baseline/semantic-validation.json"
     },
     {
+      "kind": "unit",
+      "command_or_step": "Final A07 material/semantic wrapper regressions: 14 tests including six raw-domain corruptions",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/audit-tests-final.txt"
+    },
+    {
       "kind": "real_integration",
-      "command_or_step": "Current-source full D04/D08/B08/D05 serial replay",
-      "exit_code": null,
-      "result": "NOT_RUN",
-      "evidence_path": null
+      "command_or_step": "Complete current-source B04/restart/D04, B08 proper repository root, D05: serial commands and exit codes in final/execution.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/final/execution.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "74 actual fixed D08 executions on source984350b; source/scanner/image pins explicitly verified byte-identical and reused for final current B08",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/final/d08.json"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "Server root B08 37 local checks; no skips",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/final/b08-root-unit.txt"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Existing domain validators over selected original reports; native305, D04 technical matrix, D08, B08 80+4 observations, D05 28; no task acceptance authority",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/semantic-validation.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "One current B04 lifecycle file atomically synchronized under shared controller lock; exact source digest and safe actual uid/gid/mode verified; daemon/network/platform configuration unchanged",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/final/runtime-sync.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "Fresh TLS CA-verified HTTPS200, original platform health/identities, zero job/fixture residue, no pause/network drift and source/permission validation",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/final/postflight.json"
     }
   ],
   "reviews": [
@@ -148,29 +205,40 @@
       "source_commit": "984350b65f8ad968462025eb996284e2ca93b434",
       "record": null,
       "decision": "pending"
+    },
+    {
+      "reviewer": "a07_final_review independent AI agent",
+      "role": "Final non-author source, domain report semantics and task-specific acceptance; no human or GitHub Approve claim",
+      "source_commit": "c150fc71f0089a40aa92a22b210aba1b7f7e961b",
+      "record": "docs/acceptance/evidence/T-A07/final-review.md",
+      "decision": "pending"
     }
   ],
   "blockers": [
     {
       "scope": "accept",
-      "reason": "Current complete real replays and final independent evidence review are in progress",
-      "owner": "A task AI / independent AI reviewer",
-      "unblock_action": "Complete serial fixed-harmless replays and record actual non-author source/evidence decision",
-      "independent_work": "Local fixes, retained source/evidence audit, official metadata, native staging and handoff completed"
+      "reason": "All technical checks complete; final current-task non-author review is pending",
+      "owner": "Independent AI a07_final_review",
+      "unblock_action": "Review final raw reports, scope/source equivalence, matrix and handoff; record actual decision",
+      "independent_work": "All required replay, repairs, original failures and technical documentation completed"
     }
   ],
   "collaboration": [
     {
       "paths": [
-        "tests/integration/ci_isolation/real_suite.py",
+        "infra/platform/test_b08_receive.py",
+        "infra/platform/verify_b08_receive.py",
+        "tests/integration/ci_isolation/README.md",
+        "tests/integration/ci_isolation/check_delivery.py",
         "tests/integration/ci_isolation/collect_environment.py",
         "tests/integration/ci_isolation/job_probe.py",
+        "tests/integration/ci_isolation/real_suite.py",
         "tests/integration/ci_isolation/test_cancel_guard.py",
-        "tests/integration/ci_isolation/test_runner_fixes.py",
+        "tests/integration/ci_isolation/test_evidence.py",
         "tests/integration/ci_isolation/test_observation.py",
-        "tests/integration/ci_isolation/README.md"
+        "tests/integration/ci_isolation/test_runner_fixes.py"
       ],
-      "reason_and_interface_impact": "Fix current D04 test setup and bind replay/imports/collector/probe to a fresh private exact Git export; no job privileges or safety thresholds increased",
+      "reason_and_interface_impact": "Authorized D04 current-source/probe/material binding plus B08 root/pin startup checks and tests; unchanged safety thresholds/job rights; exact one-file B04 runtime sync separately recorded.",
       "maintainer": "D / B per team ownership",
       "implementer": "A07 task AI under current owner authorization",
       "reviewer": "Independent AI a07_review",
@@ -178,6 +246,8 @@
     }
   ],
   "next": [
-    "Finish current-source real suites, retain failures, verify cleanup and final independent review; P1 remains unselected."
+    "Non-author final acceptance of complete M3 fixed-harmless single-server evidence; no P1 selected.",
+    "Consumers use final/execution.json and source114b728 (runtime), explicit D08 source984350b and same execution component bytes for native305; report versions c08-gate-v1 / d08-secret-report-v1 / d05-report-v1.",
+    "D04 fresh replay requires private /tmp/luojia-d04-* root and collector --runner-root; B08 --d08-root means repository root. Core runtime lifecycle now matches committed d2301c5...; no DB migration, model or new deployment backend."
   ]
 }

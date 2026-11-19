@@ -79,7 +79,9 @@ def inspect(audit, root=ROOT, now=None):
             if record['result'] == 'PASS':
                 require(type(record['exit_code']) is int and record['exit_code'] == 0, 'false green exit status')
             if record['kind'] == 'real_integration' and record['result'] == 'PASS':
-                require(record['source_commit'] == check.get('source_commit', audit['source_commit']), 'wrong real source')
+                sources = check.get('source_commits', [check.get('source_commit', audit['source_commit'])])
+                require(type(sources) is list and sources and all(re.fullmatch('[0-9a-f]{40}', s) for s in sources), 'invalid source pins')
+                require(record['source_commit'] in sources, 'wrong real source')
                 stamp = datetime.fromisoformat(record['finished_at'])
                 require(stamp.utcoffset() is not None, 'untrusted clock')
                 require(0 <= (now - stamp).total_seconds() < 86400, 'stale or future real evidence')

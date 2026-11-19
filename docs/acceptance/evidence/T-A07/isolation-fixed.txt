@@ -19,10 +19,12 @@ test_failed_old_wrong_daemon_source_network_or_positive_control_cannot_unlock_jo
 test_receipt_cannot_be_replaced_with_link_duplicate_or_writable_file (test_cancel_guard.RuntimePrerequisiteTests.test_receipt_cannot_be_replaced_with_link_duplicate_or_writable_file) ... ok
 test_rejected_prerequisite_never_prepares_or_starts_fixture (test_cancel_guard.RuntimePrerequisiteTests.test_rejected_prerequisite_never_prepares_or_starts_fixture) ... ok
 test_source_manifests_cover_same_runtime_files_and_mount (test_cancel_guard.RuntimePrerequisiteTests.test_source_manifests_cover_same_runtime_files_and_mount) ... ok
+test_a07_never_inherits_d04_acceptance_authority (test_evidence.EvidenceAuditTests.test_a07_never_inherits_d04_acceptance_authority) ... ok
 test_before_collector_source_drift_cannot_pass (test_evidence.EvidenceAuditTests.test_before_collector_source_drift_cannot_pass) ... ok
 test_both_environment_snapshots_require_current_repaired_runtime_sources (test_evidence.EvidenceAuditTests.test_both_environment_snapshots_require_current_repaired_runtime_sources) ... ok
 test_cancelled_native_logs_can_use_unique_complete_independent_receipts (test_evidence.EvidenceAuditTests.test_cancelled_native_logs_can_use_unique_complete_independent_receipts) ... ok
 test_duplicate_keys_and_nonfinite_json_are_rejected (test_evidence.EvidenceAuditTests.test_duplicate_keys_and_nonfinite_json_are_rejected) ... ok
+test_explicit_current_replay_root_rejects_historical_source_root (test_evidence.EvidenceAuditTests.test_explicit_current_replay_root_rejects_historical_source_root) ... ok
 test_final_session_failure_stale_missing_or_mismatched_receipt_cannot_pass (test_evidence.EvidenceAuditTests.test_final_session_failure_stale_missing_or_mismatched_receipt_cannot_pass) ... ok
 test_fixture_cleanup_accepts_only_known_boolean_extension (test_evidence.EvidenceAuditTests.test_fixture_cleanup_accepts_only_known_boolean_extension) ... ok
 test_fork_requires_actual_ci_approval_of_exact_run_and_head (test_evidence.EvidenceAuditTests.test_fork_requires_actual_ci_approval_of_exact_run_and_head) ... ok
@@ -117,6 +119,6 @@ test_previous_pass_or_inplace_rewrite_is_never_fresh (test_session_receipt.Sessi
 test_write_failure_after_old_pass_cannot_be_caught_as_expected_runner_exit (test_session_receipt.SessionReceiptTests.test_write_failure_after_old_pass_cannot_be_caught_as_expected_runner_exit) ... ok
 
 ----------------------------------------------------------------------
-Ran 117 tests in 2.972s
+Ran 119 tests in 2.860s
 
 OK

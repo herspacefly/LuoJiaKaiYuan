@@ -79,6 +79,13 @@ class AuditTests(unittest.TestCase):
             record['finished_at'] = stamp.isoformat()
             with self.assertRaises(AuditError): self.inspect()
 
+    def test_multiple_actual_source_versions_require_explicit_pins(self):
+        record = copy.deepcopy(self.row()['records'][0]); record['source_commit'] = 'b' * 40
+        self.row()['records'].append(record)
+        with self.assertRaises(AuditError): self.inspect()
+        self.row()['source_commits'] = ['a' * 40, 'b' * 40]
+        self.assertEqual(self.inspect()['stage_decision'], 'NOT_EVALUATED')
+
     def test_historical_or_unit_success_cannot_fill_real_check(self):
         for kind in ('historical', 'unit_protocol_double', 'document'):
             self.row()['records'][0]['kind'] = kind

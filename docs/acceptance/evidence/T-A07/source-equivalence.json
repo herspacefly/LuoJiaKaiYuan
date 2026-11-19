@@ -1,8 +1,8 @@
 {
   "executed_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
-  "current_source_commit": "984350b65f8ad968462025eb996284e2ca93b434",
-  "result": "PASS",
-  "reason": "All exported infra/services/tests inputs compared. Changes are only seven D04 replay/probe/collector/test/document files, verified separately at current source; 99 C08 runtime inputs unchanged.",
+  "current_source_commit": "c150fc71f0089a40aa92a22b210aba1b7f7e961b",
+  "result": "PASS_FOR_EQUIVALENT_NATIVE_EXECUTION_COMPONENTS",
+  "reason": "318 exported inputs compared; changed paths listed explicitly. Native gate/producer/control execution bytes unchanged; B08 verifier startup check and D04 replay/material checks separately verified on current source. No claim that all 99 broad reference files are identical.",
   "runtime_files": {
     "infra/platform/b06-policy.json": {
       "current": "3c90a67abdbaf4653b5f4940931fa7bd04dc7c65a9aa914471604f122b1bae4d",
@@ -73,7 +73,7 @@
       "executed": "427500709566210c2856b0d3cbc667d7ec3d4e72d3896c4d993423f2f90e0ba1"
     },
     "infra/platform/test_b08_receive.py": {
-      "current": "1549c2c7aeb2b682a9bf852c42a0d0c1bcbf5b5e98c8963d14ac67336fe05f39",
+      "current": "45b7242b334cb22ac674e56bb594c561e858bfd0d851bbabcb63197844da8d88",
       "executed": "1549c2c7aeb2b682a9bf852c42a0d0c1bcbf5b5e98c8963d14ac67336fe05f39"
     },
     "infra/platform/test_collaboration.py": {
@@ -109,7 +109,7 @@
       "executed": "292b80956b3f326716a3d650bb071c011adfab62a3b341fd58f2a8f540f0eefb"
     },
     "infra/platform/verify_b08_receive.py": {
-      "current": "8608a376419608a1be8a69c3980d10672f3a7401aec1b94a053c5ac11fc8418d",
+      "current": "46241582baf4bcc52b1af58588359e74b6ca962abab4bbcd73d5beca0408d61e",
       "executed": "8608a376419608a1be8a69c3980d10672f3a7401aec1b94a053c5ac11fc8418d"
     },
     "infra/platform/verify_caddy_release.py": {
@@ -401,7 +401,10 @@
       "executed": "124cc1bb9cd5476c98db95303496c5d8fc72a8d0715e80b6084b9bcfe0b4f915"
     }
   },
-  "changed": [],
+  "changed": [
+    "infra/platform/test_b08_receive.py",
+    "infra/platform/verify_b08_receive.py"
+  ],
   "all_exported_inputs": {
     "infra/README.md": {
       "executed": "caafb01fcaaec33ac4177c6878bfcc915494828fab8f4eaecd77bcf6f188a9ac",
@@ -521,7 +524,7 @@
     },
     "infra/platform/test_b08_receive.py": {
       "executed": "1549c2c7aeb2b682a9bf852c42a0d0c1bcbf5b5e98c8963d14ac67336fe05f39",
-      "current": "1549c2c7aeb2b682a9bf852c42a0d0c1bcbf5b5e98c8963d14ac67336fe05f39"
+      "current": "45b7242b334cb22ac674e56bb594c561e858bfd0d851bbabcb63197844da8d88"
     },
     "infra/platform/test_collaboration.py": {
       "executed": "82c18c97b48ffe2402e23255910602b3cdc82499ce868a1aab46fc54ac8f24ea",
@@ -557,7 +560,7 @@
     },
     "infra/platform/verify_b08_receive.py": {
       "executed": "8608a376419608a1be8a69c3980d10672f3a7401aec1b94a053c5ac11fc8418d",
-      "current": "8608a376419608a1be8a69c3980d10672f3a7401aec1b94a053c5ac11fc8418d"
+      "current": "46241582baf4bcc52b1af58588359e74b6ca962abab4bbcd73d5beca0408d61e"
     },
     "infra/platform/verify_caddy_release.py": {
       "executed": "4061393da751a932ca616b0f979624b53821ce01453005f2ad13d51a5aa5d1ed",
@@ -1561,7 +1564,7 @@
     },
     "tests/integration/ci_isolation/check_delivery.py": {
       "executed": "2b01f080be6a6d0f19e8e9550e9c17e15f7324181faad4cbaba632b390d25184",
-      "current": "2b01f080be6a6d0f19e8e9550e9c17e15f7324181faad4cbaba632b390d25184"
+      "current": "a7efe7c07b56aae7d5e0e379bcad76d2fd08a8ea54d501e3c5ac57ced7a6c41f"
     },
     "tests/integration/ci_isolation/collect_environment.py": {
       "executed": "f72990cf21e39345333fa4b08f5aa8f97ded8f2c1a9ffbd5aab71ce0c26a88f1",
@@ -1597,7 +1600,7 @@
     },
     "tests/integration/ci_isolation/test_evidence.py": {
       "executed": "b68fdb262dcff2511d14163ffc1d50a821f483aecdec6f82e0d69edc812dba52",
-      "current": "b68fdb262dcff2511d14163ffc1d50a821f483aecdec6f82e0d69edc812dba52"
+      "current": "24e176d598aa566a996b0fa388d2570932c6f1ce160f0fcc28133717542cba88"
     },
     "tests/integration/ci_isolation/test_observation.py": {
       "executed": "c4704da4eccabf7bf3529aa1d61ba74bb01fe908c269057b056fd9c7a05d4c63",
@@ -1677,12 +1680,21 @@
     }
   },
   "changed_inputs": [
+    "infra/platform/test_b08_receive.py",
+    "infra/platform/verify_b08_receive.py",
     "tests/integration/ci_isolation/README.md",
+    "tests/integration/ci_isolation/check_delivery.py",
     "tests/integration/ci_isolation/collect_environment.py",
     "tests/integration/ci_isolation/job_probe.py",
     "tests/integration/ci_isolation/real_suite.py",
     "tests/integration/ci_isolation/test_cancel_guard.py",
+    "tests/integration/ci_isolation/test_evidence.py",
     "tests/integration/ci_isolation/test_observation.py",
     "tests/integration/ci_isolation/test_runner_fixes.py"
-  ]
+  ],
+  "native_execution_components_unchanged": true,
+  "non_execution_changes": {
+    "infra/platform/test_b08_receive.py": "B08 replay preflight/root tests; C08 staging/native imports b08_hooks, not this verifier or its unit tests. Independently reviewed; real B08 separately replayed on current source.",
+    "infra/platform/verify_b08_receive.py": "B08 replay preflight/root tests; C08 staging/native imports b08_hooks, not this verifier or its unit tests. Independently reviewed; real B08 separately replayed on current source."
+  }
 }

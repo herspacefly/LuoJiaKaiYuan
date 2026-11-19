@@ -1,0 +1,33 @@
+{
+  "result": "FAIL",
+  "source_commit": "984350b65f8ad968462025eb996284e2ca93b434",
+  "steps": [
+    {
+      "id": "b08-rebound",
+      "argv": [
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "/tmp/luojia-d04-a07-20261119-r2/infra/platform/verify_b08_receive.py",
+        "--policy",
+        "/tmp/luojia-a07-r2-20261119/b08-current-policy.json",
+        "--fixture-pack",
+        "/tmp/luojia-d04-a07-20261119-r2/.local/b08.pack",
+        "--fixture-manifest",
+        "/tmp/luojia-d04-a07-20261119-r2/.local/b08-fixture.json",
+        "--d08-root",
+        "/tmp/luojia-d04-a07-20261119-r2/infra/scanner",
+        "--python",
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "--report",
+        "/tmp/luojia-a07-r2-20261119/b08-rebound.json"
+      ],
+      "cwd": "/tmp/luojia-d04-a07-20261119-r2",
+      "started_at_epoch": 1795050709.9246502,
+      "exit_code": 1,
+      "result": "FAIL",
+      "finished_at_epoch": 1795050773.437804
+    }
+  ],
+  "started_at_epoch": 1795050709.9233172,
+  "error_type": "AssertionError",
+  "finished_at_epoch": 1795050773.438282
+}

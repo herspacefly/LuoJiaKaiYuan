@@ -54,7 +54,7 @@
 | [x] T-C08 可信结果与合并控制（P0） | C / 3 | T-C04、T-B08、T-D05、T-D08、T-B05、T-D04 | integration、contracts、tests；必要时最小受控评审界面 | SEC-16、PR-11：来源/候选/head/base/策略绑定，抗同名状态伪造，审批失效/未解决事项/有限例外/竞态；AC-GATE | Done：2026-11-18，AI 技术审查及组合源码回归完成；固定候选单服务器演示，305项 staging、93项 OAuth/启动、136项 C09；现役生产未部署 · [证据](../acceptance/evidence/T-C08/final/review.md) · [AI 提示词](ai-prompts/c.md#t-c08) |
 | [ ] T-D06 AI 评审最小适配（P1） | D / 1.5 | T-A07、T-C04、T-D01；商业模型 API 配置和发送范围确认 | services/ai、调用和错误说明 | AI-01/02/06，AC-AI；只读 diff 审逻辑/安全/性能，提示注入/无配置/失败真实处理，不签发安全通过 | Planned，P0 后可选 · [AI 提示词](ai-prompts/d.md#t-d06) |
 | [ ] T-C05 增强查询与最小入口（P1） | C / 1 | T-A07、T-C04、T-D05 或 T-D06 | integration；必要时 apps/portal | 用户可提交/查状态/查报告；撤权后不可查；无需实现全站 UI | Planned，可延后 · [AI 提示词](ai-prompts/c.md#t-c05) |
-| [ ] T-A07 M3 退出评审（P0） | A / 0.5 | T-B05、T-D04、T-B08、T-C08 | 里程碑证据和增强选择记录 | 接收/扫描/可信合并/CI/隔离有真实证据，复验 AC-CORE 的合并/状态门禁；AI 等 P1 在此后再选 | Planned · [AI 提示词](ai-prompts/a.md#t-a07) |
+| [ ] T-A07 M3 退出评审（P0） | A / 0.5 | T-B05、T-D04、T-B08、T-C08 | 里程碑证据和增强选择记录 | 接收/扫描/可信合并/CI/隔离有真实证据，复验 AC-CORE 的合并/状态门禁；AI 等 P1 在此后再选 | In progress（A 张宇翔 / codex/T-A07-herspacefly-m3-exit）· [Draft PR #40](https://github.com/herspacefly/LuoJiaKaiYuan/pull/40)：当前源复验及独立 AI 评审中，未签退出 · [证据](../acceptance/evidence/T-A07/README.md) · [交接](ai-handoffs/T-A07/handoff.json) · [AI 提示词](ai-prompts/a.md#t-a07) |
 
 ## W4 与缓冲：恢复、回归和交付（M4/M5，未来）
 
