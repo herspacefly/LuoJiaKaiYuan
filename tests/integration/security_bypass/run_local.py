@@ -18,7 +18,8 @@ class Result(unittest.TextTestResult):
 
     def addSuccess(self, test):
         super().addSuccess(test)
-        self.rows.append({'test': test.id(), 'result': 'PASS'})
+        self.rows.append({'test': test.id(), 'result': 'PASS',
+                          'observations': getattr(test, 'd09_observations', [])})
 
     def addFailure(self, test, err):
         super().addFailure(test, err)

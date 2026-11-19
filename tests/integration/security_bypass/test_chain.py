@@ -9,6 +9,7 @@ import unittest
 import bootstrap
 import test_gate as gate
 import test_native as assigned
+from observations import ObservedChecks
 from c03.app import db
 from c04.controller import RuntimeProof
 from c04.ledger import Completion, Report, Revision, Task, Worker, sha
@@ -17,7 +18,7 @@ from c08.models import Evidence, Permit
 from git_fixture import GitFixture
 
 
-class NativeFixture(gate.Fixture):
+class NativeFixture(ObservedChecks, gate.Fixture):
     def setUp(self):
         super().setUp()
         self.ledger = self.app.extensions['c04']
@@ -61,7 +62,9 @@ class NativeFixture(gate.Fixture):
         self.assertTrue(self.svc.evaluate(self.row.id)['merge_ready'])
 
     def assert_closed(self):
-        self.assertFalse(self.svc.evaluate(self.row.id)['merge_ready'])
+        decision = self.svc.evaluate(self.row.id)
+        self.observe(control='merge', merge_ready=decision['merge_ready'], reasons=decision['reasons'])
+        self.assertFalse(decision['merge_ready'])
         self.rejected('GATE_CLOSED', self.svc.issue, self.request().id)
         self.assertEqual(self.adapter.calls, 0)
 
@@ -113,6 +116,8 @@ class ChainTests(NativeFixture):
                 return 'rejected'
         with ThreadPoolExecutor(max_workers=2) as pool:
             outcomes = list(pool.map(attempt, [git.binding(), git.binding() | {'candidate_oid': other}]))
+        self.observe(control='concurrent_git', outcomes=outcomes, target=git.git('rev-parse', 'refs/heads/main'),
+                     candidates=[git.candidate, other], lock_residue=len(list(git.repo.rglob('*.lock'))))
         self.assertCountEqual(outcomes, ['accepted', 'rejected'])
         self.assertIn(git.git('rev-parse', 'refs/heads/main'), (git.candidate, other))
         self.assertEqual(list(git.repo.rglob('*.lock')), [])
@@ -241,6 +246,7 @@ class ChainTests(NativeFixture):
         other = git.commit(git.base_tree, [git.base], True, 'D09 harmless concurrent base')
         git.git('update-ref', 'refs/heads/main', other, git.base)
         self.rejected('MERGE_NOT_CONFIRMED', self.svc.execute, nonce)
+        self.observe(control='git_ref', expected=other, actual=git.git('rev-parse', 'refs/heads/main'))
         self.assertEqual(git.git('rev-parse', 'refs/heads/main'), other)
         git.git('update-ref', 'refs/heads/main', git.base, other)
         self.rejected('PERMIT_REPLAY', self.svc.execute, nonce)

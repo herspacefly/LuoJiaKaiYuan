@@ -4,12 +4,13 @@ from unittest.mock import patch
 
 import bootstrap
 import test_service as moderation
+from observations import ObservedChecks
 from c03.app import db
 from c04.ledger import Ledger, Task
 from c09.service import Case
 
 
-class AbuseChainTests(moderation.Fixture):
+class AbuseChainTests(ObservedChecks, moderation.Fixture):
     def test_D09_17_cross_report_and_case_hidden_after_acl_revocation(self):
         row = self.submit()
         self.login(1)
