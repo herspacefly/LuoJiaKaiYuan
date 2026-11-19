@@ -15,7 +15,7 @@
 | AC-GATE/CORE / SC-25 | 可信签名、单父线性候选、精确 tree/parent/ref/PR 回读及删除拒绝 | [最终 merge/target SHA](baseline/confirmed.json)、[unknown/permit burned](baseline/unknown.json) | 只在实际 Gitea PR 元数据与目标引用精确吻合后认定 merged；原生结果未知不退款重放 |
 | AC-GATE / SC-26–27 | 工具/覆盖/过期/风险拒绝，精确例外不能豁免安全前提或真实密钥/恶意包 | [扫描回归](scanner.txt)、[C08 风险/例外协议](gate.txt)、[实际拒绝矩阵](baseline/confirmed.json) | 原生只接纳 clean 报告；例外正反例为协议层，不声称任意真实带发现流水线已上线 |
 | AC-ISO / SC-28–30 | job 无 Token/socket/平台卷、网络实际拒绝、每作业销毁、限额/进程/标记/身份撤销 | [B04 基础](baseline/b04.json)、[D04 当前全矩阵](README.md) | 原生控制面 Token status/refs=201 的限制保留；不注入 job 的配置才是本轮有效边界，不称原生 Token 最小权限通过 |
-| AC-CI/ISO / SC-31–33 | fork/高权触发器、缓存/工件、浮动 action/image/未知来源拒绝 | [D04 准入与原生矩阵](README.md)、[Runner 288 项](runner.txt)、[D04 117 项](isolation-fixed.txt) | 证明固定准入拒绝，未开放任意 action/工件，不执行外部 fork 或未知代码 |
+| AC-CI/ISO / SC-31–33 | fork/高权触发器、缓存/工件、浮动 action/image/未知来源拒绝 | [D04 准入与原生矩阵](README.md)、[Runner 288 项](runner.txt)、[D04 119 项](isolation-fixed.txt) | 证明固定准入拒绝，未开放任意 action/工件，不执行外部 fork 或未知代码 |
 | AC-JOB / 持久任务 | 精确私有派发、任务/租约/fence、可信 worker 与报告绑定，不把 HTTP200 当策略 PASS | [四实际作业/PG/mTLS](baseline/confirmed.json)、[C04 75 项协议替身](jobs.txt)、[原真实事件范围](../T-C04/README.md) | 现有全事件/恢复分项按原始 SHA 供证，本轮重跑真实候选报告派发和入账；不重做 C04 |
 | 原 P0 / SC-34–37、40–43 | 平台自身授权/渲染/验签及举报处置不能删除 | [原标准](../../criteria.md)、[后续 C06/D09/D07 任务](../../../planning/backlog.md) | M4/最终发布继续按自身技术前置验收；本轮 C08 使用现有 C03/C04 边界，A07 不代签完整平台/处置/发布 |
 

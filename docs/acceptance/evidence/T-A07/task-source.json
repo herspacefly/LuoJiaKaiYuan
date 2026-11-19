@@ -1,0 +1,15 @@
+{
+  "purpose": "Recover reviewed code/runtime commits even after squash or later authorized task-branch cleanup",
+  "reviewed_candidate": "043489678fcf9b05146f86a06324f5120829a3f5",
+  "prerequisite": "feaad04bc9fd19b14686b9600a55e15b31041886",
+  "sha256": "2fa9b983a159bc96cf9ae93b8d759ca7f7f82c99d8cba959b19c16f4ba18c578",
+  "refs": [
+    "043489678fcf9b05146f86a06324f5120829a3f5 refs/heads/codex/T-A07-herspacefly-m3-exit"
+  ],
+  "source_commits": [
+    "114b728276245b4cba467312970f8493636a44df",
+    "c150fc71f0089a40aa92a22b210aba1b7f7e961b",
+    "984350b65f8ad968462025eb996284e2ca93b434"
+  ],
+  "verification": "git bundle verify PASS against existing required baseline; no history rewrite"
+}

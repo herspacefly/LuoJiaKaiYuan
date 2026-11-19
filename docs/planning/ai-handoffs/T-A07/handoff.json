@@ -3,14 +3,14 @@
   "stage": "W3",
   "branch": "codex/T-A07-herspacefly-m3-exit",
   "base_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
-  "source_commit": "c150fc71f0089a40aa92a22b210aba1b7f7e961b",
+  "source_commit": "043489678fcf9b05146f86a06324f5120829a3f5",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/40",
   "pr_mode": "draft",
-  "status": "in_review",
+  "status": "done",
   "artifacts": [
     {
       "path": "docs/acceptance/evidence/T-A07/README.md",
-      "purpose": "M3 P0 evidence, source, commands, scope and pending final review",
+      "purpose": "M3 P0 evidence, source, commands, scoped conclusion and actual independent final review",
       "version": "a07-demo-v1"
     },
     {
@@ -41,6 +41,26 @@
     {
       "path": "docs/acceptance/evidence/T-A07/final",
       "purpose": "Canonical final current replay, runtime sync, source pins and health originals",
+      "version": "a07-demo-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A07/final-review.md",
+      "purpose": "Actual non-author final M3 scoped approval, commands, evidence and limitations",
+      "version": "a07-demo-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A07/task-source.json",
+      "purpose": "Recovery pins, prerequisite and verified Git bundle digest for all actual task code commits",
+      "version": "a07-demo-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A07/cleanup-server.json",
+      "purpose": "Actual exact-scope cleanup of 15 owned resources after checking 23 exported raw reports; original platform healthy",
+      "version": "a07-demo-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A07/cleanup-executor.json",
+      "purpose": "Actual hash-checked cleanup of the three temporary cleanup executor files",
       "version": "a07-demo-v1"
     }
   ],
@@ -89,7 +109,7 @@
   "readiness": {
     "implementation_ready": true,
     "integration_ready": true,
-    "acceptance_ready": false
+    "acceptance_ready": true
   },
   "checks": [
     {
@@ -143,7 +163,7 @@
     },
     {
       "kind": "real_integration",
-      "command_or_step": "verify_platform_control.py confirmed/unknown via Workbench; summarize original JSON; 305 checks; current 99 runtime files byte-equivalent",
+      "command_or_step": "verify_platform_control.py confirmed/unknown via Workbench; summarize original JSON; 305 checks; native execution component bytes equivalent; two B08 verifier/test references changed and are separately replayed",
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-A07/baseline/semantic-validation.json"
@@ -196,12 +216,26 @@
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-A07/final/postflight.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "Actual final non-author AI source and original report review of0434896 candidate plus factual clarifications; scoped M3 APPROVED, not a human or GitHub Approve",
+      "exit_code": null,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/final-review.md"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "Workbench exact-scope task temporary cleanup with 23 exported hashes, healthy original platform and HTTPS200; executor file cleanup separately verified",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/cleanup-server.json"
     }
   ],
   "reviews": [
     {
       "reviewer": "a07_review independent AI agent",
-      "role": "Current-task non-author source and actual evidence review; not a human signature",
+      "role": "Preliminary partial independent source review only; final task acceptance belongs to a07_final_review",
       "source_commit": "984350b65f8ad968462025eb996284e2ca93b434",
       "record": null,
       "decision": "pending"
@@ -209,20 +243,12 @@
     {
       "reviewer": "a07_final_review independent AI agent",
       "role": "Final non-author source, domain report semantics and task-specific acceptance; no human or GitHub Approve claim",
-      "source_commit": "c150fc71f0089a40aa92a22b210aba1b7f7e961b",
+      "source_commit": "043489678fcf9b05146f86a06324f5120829a3f5",
       "record": "docs/acceptance/evidence/T-A07/final-review.md",
-      "decision": "pending"
+      "decision": "approved"
     }
   ],
-  "blockers": [
-    {
-      "scope": "accept",
-      "reason": "All technical checks complete; final current-task non-author review is pending",
-      "owner": "Independent AI a07_final_review",
-      "unblock_action": "Review final raw reports, scope/source equivalence, matrix and handoff; record actual decision",
-      "independent_work": "All required replay, repairs, original failures and technical documentation completed"
-    }
-  ],
+  "blockers": [],
   "collaboration": [
     {
       "paths": [
@@ -241,13 +267,14 @@
       "reason_and_interface_impact": "Authorized D04 current-source/probe/material binding plus B08 root/pin startup checks and tests; unchanged safety thresholds/job rights; exact one-file B04 runtime sync separately recorded.",
       "maintainer": "D / B per team ownership",
       "implementer": "A07 task AI under current owner authorization",
-      "reviewer": "Independent AI a07_review",
+      "reviewer": "Independent AI a07_review (partial) and a07_final_review (final approval)",
       "authorization_record": "docs/acceptance/evidence/T-A07/authorization.md"
     }
   ],
   "next": [
-    "Non-author final acceptance of complete M3 fixed-harmless single-server evidence; no P1 selected.",
+    "T-A07 is done in the reviewed fixed-harmless single-server M3 scope. C06/D09 and later roles evaluate their own start gates; C05/D06/D10 remain unselected.",
     "Consumers use final/execution.json and source114b728 (runtime), explicit D08 source984350b and same execution component bytes for native305; report versions c08-gate-v1 / d08-secret-report-v1 / d05-report-v1.",
-    "D04 fresh replay requires private /tmp/luojia-d04-* root and collector --runner-root; B08 --d08-root means repository root. Core runtime lifecycle now matches committed d2301c5...; no DB migration, model or new deployment backend."
+    "D04 fresh replay requires private /tmp/luojia-d04-* root and collector --runner-root; B08 --d08-root means repository root. Core runtime lifecycle now matches committed d2301c5...; no DB migration, model or new deployment backend.",
+    "D05 fixture matrix is 11 block / 17 unknown as expected under explicit synthetic/unapproved fixture profiles: none is treated as a merge pass. Native approved clean SAST/SCA on the same actual candidate remains separately proved."
   ]
 }

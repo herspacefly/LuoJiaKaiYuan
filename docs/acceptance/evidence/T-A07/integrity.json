@@ -1,10 +1,8 @@
 {
   "integrity": "PASS",
-  "review_inputs": "BLOCKED",
+  "review_inputs": "COMPLETE",
   "stage_decision": "NOT_EVALUATED",
-  "blockers": [
-    "independent_review:pending"
-  ],
+  "blockers": [],
   "scope": "single-server-reviewed-fixed-harmless-demo",
   "production_accepted": false,
   "platform_permit": "NOT_ISSUED",

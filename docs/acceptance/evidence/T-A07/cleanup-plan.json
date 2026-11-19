@@ -1,0 +1,80 @@
+{
+  "task_id": "T-A07",
+  "kind": "exact-own-temporary-resource-preview",
+  "source_trees": {
+    "/tmp/luojia-c08-native-a07-confirmed-2337325": "feaad04bc9fd19b14686b9600a55e15b31041886",
+    "/tmp/luojia-c08-native-a07-unknown-2337325": "feaad04bc9fd19b14686b9600a55e15b31041886",
+    "/tmp/luojia-d04-a07-20261119": "888bb82d6faad258aa4a640d0d93f367b3673f0a",
+    "/tmp/luojia-d04-a07-20261119-r2": "984350b65f8ad968462025eb996284e2ca93b434",
+    "/tmp/luojia-d04-a07-final-114b7282": "114b728276245b4cba467312970f8493636a44df"
+  },
+  "task_directories": [
+    "/tmp/luojia-a07-20261119",
+    "/tmp/luojia-a07-r2-20261119",
+    "/tmp/luojia-a07-final-114b7282"
+  ],
+  "task_files": [
+    "/tmp/luojia-a07-20261119-input.tar.gz",
+    "/tmp/luojia-a07-run-20261119.py",
+    "/tmp/luojia-a07-baseline-evidence.tar.gz",
+    "/tmp/luojia-a07-r1-evidence.tar.gz",
+    "/tmp/luojia-a07-r2-first-evidence.tar.gz",
+    "/tmp/luojia-a07-r2-diagnostics.tar.gz",
+    "/tmp/luojia-a07-final-evidence.tar.gz"
+  ],
+  "conditions": [
+    "All selected report bytes exported and domain/independent review completed",
+    "Exact expected source heads, clean trees, root ownership, direct /tmp paths; never follow symlinks",
+    "No active project execution jobs or task fixture containers",
+    "Keep formal Git evidence and original lifecycle gzip backup; preserve shared controllers/cache/runtime/platform/data"
+  ],
+  "preserve": [
+    "/opt/luojia/b04-demo",
+    "/opt/luojia/b04-platform",
+    "/opt/luojia/b05-demo",
+    "/opt/luojia/d05-f4ea092",
+    "/opt/luojia/d08-18051ca",
+    "/opt/luojia/d04-review-20261116-final",
+    "/var/lib/luojia-b04-controller",
+    "all original platform containers, volumes, networks, shared image cache",
+    "local T-A08 branch and all unrelated Git resources",
+    "current B04 lifecycle.py synchronization and formal rollback bytes"
+  ],
+  "authorization": "Current T-A07 default own-temp cleanup plus task owner authorization.md; only named task temporary paths",
+  "platform_ids": {
+    "caddy": "6b8ab38501ea1b39a321b7a05e348b11926221064720ce357bda792128a2103c",
+    "gitea": "503f770f87e79553485c0acf2f615cfd924f6caf4a589f6c0628863ab11bf59f",
+    "postgres": "c5167d0c94f27f10b4c11abfafccce37ce520a374319fb12eb3160e34d9ae726"
+  },
+  "runtime_lifecycle_sha256": "d2301c5d41c517856e601c972e6ac3bcbaf3a002b8457b9d3c17d8d80c70f8e5",
+  "exported_evidence_sha256": {
+    "/tmp/luojia-a07-final-114b7282/execution.json": "50cdad9a3fe9271574cc1bac58403676976ae175124da7ebf5a462ec99f1d056",
+    "/tmp/luojia-a07-final-114b7282/environment-before.json": "3dcd6b01a4e51e0b448fc965a02458520e877578096129e86f1a05cb5f87f24d",
+    "/tmp/luojia-a07-final-114b7282/environment-after.json": "56089f45b56613ad4b8fe0ba0b1b54364f36bda193c0fff34237d4636a379aa4",
+    "/tmp/luojia-a07-final-114b7282/b04.json": "8ea67598075e8da207be06462cd76eda93f64abc136a91e9e7025b75a8dd356c",
+    "/tmp/luojia-a07-final-114b7282/restart.json": "162237c044ae495ce74a84676f6c07818946cee67ad11aab8e6e635996230f78",
+    "/tmp/luojia-a07-final-114b7282/d04.json": "7c7b8a6d54e9c812c3185d411e64f4eb6f20705062292f057f6b9c4d163515ef",
+    "/tmp/luojia-a07-final-114b7282/b08.json": "2b704b32328f0c2b3af82ec4549c92e41f5d0ebe344962a76714e390445c0e7a",
+    "/tmp/luojia-a07-final-114b7282/b08-policy.json": "ed1031bb719b6176387d5957048826489dd23838262c6b04c41f1b72d0b99350",
+    "/tmp/luojia-a07-final-114b7282/scanner-binding.json": "5afb46ba09949f2e60516ea0339cd0e387315458581e0b692e70c6e11982d73d",
+    "/tmp/luojia-a07-final-114b7282/d05-activation.json": "90596146fb5904d6e7559af830bcbbaf8ffdb6b03054aa6e56ff5c3d35af96f5",
+    "/tmp/luojia-a07-final-114b7282/d05.json": "e671043d84abdfa941ac5912e1455dae2212a040641f6d5648397958ba830adb",
+    "/tmp/luojia-a07-final-114b7282/postflight.json": "5c7606153911ef9944243a7115762767e4260cab5f08048c6658477283b2bb16",
+    "/tmp/luojia-a07-final-114b7282/runtime-sync.json": "2ea7d3cda0548644f5b8bfe7a89e599ee88f77f425660a878e6f6a5a0653d74c",
+    "/tmp/luojia-d04-a07-final-114b7282/services/scanner/demo/.local/context/manifest.json": "2ecb39e137226befabe5d1b3164ae5aef1a5e7c231357d14410f5a7407787c59",
+    "/tmp/luojia-a07-20261119/execution.json": "64e2f04583ef3464f8d370f47295edb2eec7e540278f512dbe565ebbaca82d14",
+    "/tmp/luojia-a07-20261119/source-manifest.json": "34a418f3e4e006deb706ad779c9a905a28f12538e4f087d56806fba75a52b4e4",
+    "/tmp/luojia-a07-20261119/environment-before.json": "c38550e5f454ef69e8999a3d35f54614efa91cf845cc3b106688c0590bb921c8",
+    "/tmp/luojia-a07-20261119/environment-after.json": "42306bc97ce09ad8fbadd09c9d4fac02cba329a464e8ca7d6bf8366c16c4bbea",
+    "/tmp/luojia-a07-20261119/b04.json": "17f488676f975dd5b1069234a51dc3dddc18b501a625af3e10313bad596e9f6b",
+    "/tmp/luojia-a07-20261119/confirmed.json": "349821e7d25a44ef2f31f8c30f7f7c0c95265afa047b7e3b204648edf50bcbf5",
+    "/tmp/luojia-a07-20261119/unknown.json": "394587d97e75bae2e076c6bc8f7c485f4a9df47e427c6d6762d4f011e5c1196f",
+    "/tmp/luojia-a07-20261119/snapshot-pins.json": "c9e4767ff124ae146c3ce213ee990906dfb123d483356eccc9debee6873478e2",
+    "/tmp/luojia-a07-r2-20261119/d08.json": "ded7f6b5f15aea8a62ba358a0acccfe32711ca0b2929d42498fb0087fdc5ebcb"
+  },
+  "executor_files_removed_after_download": [
+    "/tmp/luojia-a07-cleanup.py",
+    "/tmp/luojia-a07-cleanup-plan.json",
+    "/tmp/luojia-a07-cleanup-result.json"
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "scope": "single-server-reviewed-fixed-harmless-demo",
   "author": "A07 root task AI",
-  "source_commit": "c150fc71f0089a40aa92a22b210aba1b7f7e961b",
+  "source_commit": "043489678fcf9b05146f86a06324f5120829a3f5",
   "production_accepted": false,
   "source_sha256": {
     "docs/acceptance/evidence/T-A07/check_audit.py": "074e6aa4965c4f17780e631e2010abf3209c85aaf0ad9012fee45320432ed053",
@@ -431,7 +431,11 @@
     }
   ],
   "independent_review": {
-    "decision": "pending"
+    "decision": "approved",
+    "reviewer": "/root/a07_final_review",
+    "source_commit": "043489678fcf9b05146f86a06324f5120829a3f5",
+    "path": "docs/acceptance/evidence/T-A07/final-review.md",
+    "sha256": "9ae3fd1804ad5761e1b49d0b37caef2cabde1c60c0426dad31784dfccb5f8e02"
   },
   "p1_selection": {
     "T-C05": "DEFERRED",
