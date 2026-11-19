@@ -4,7 +4,7 @@
 
 ## 源码、前置与权限
 
-开工基线 `feaad04bc9fd19b14686b9600a55e15b31041886`；唯一任务分支 `codex/T-A07-herspacefly-m3-exit`。工作区原本干净，原 T-A08 分支保留。origin 双向目标、远端默认分支及无既有 T-A07 PR 已现场核实。[23 项直接/传递交接](dependencies.json)逐项保留声明、SHA、评审及未运行计数；[8 个关键前序 PR](prerequisite-prs.json)现场确认为已合并且 merge SHA 均在本基线中。squash 后原作者 SHA 不必是祖先，不能用这一点抹掉原始字节证据。
+开工基线 `feaad04bc9fd19b14686b9600a55e15b31041886`；唯一任务分支 `codex/T-A07-herspacefly-m3-exit`。工作区原本干净，原 T-A08 分支保留。origin 双向目标、远端默认分支及无既有 T-A07 PR 已现场核实。[原 PR #40](https://github.com/herspacefly/LuoJiaKaiYuan/pull/40)已推送并实际转为 ready for review，尚未合并；[发布回读记录](publication.json)与限定技术验收分开。[23 项直接/传递交接](dependencies.json)逐项保留声明、SHA、评审及未运行计数；[8 个关键前序 PR](prerequisite-prs.json)现场确认为已合并且 merge SHA 均在本基线中。squash 后原作者 SHA 不必是祖先，不能用这一点抹掉原始字节证据。
 
 前序 Done 仅用于其各自受限范围。本轮另外核对实际源码：原 C08 final 的 99 项广义引用中，正式接收验证器和它的测试随后补了启动预检；它们不在 C08 staging/native 的实际导入链。其余门禁、生产者及写控制代码字节未变，305 项原件保留其实际 SHA。D04、B08 的后续回归/验证器修改已按当前源另验。[源码等价说明](source-equivalence.json)与服务器导出 [source-manifest](baseline/source-manifest.json)分开记录提交和字节，不把历史 PASS 冒充本次执行。
 

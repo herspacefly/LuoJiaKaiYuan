@@ -5,7 +5,7 @@
   "base_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
   "source_commit": "043489678fcf9b05146f86a06324f5120829a3f5",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/40",
-  "pr_mode": "draft",
+  "pr_mode": "review",
   "status": "done",
   "artifacts": [
     {
@@ -275,6 +275,7 @@
     "T-A07 is done in the reviewed fixed-harmless single-server M3 scope. C06/D09 and later roles evaluate their own start gates; C05/D06/D10 remain unselected.",
     "Consumers use final/execution.json and source114b728 (runtime), explicit D08 source984350b and same execution component bytes for native305; report versions c08-gate-v1 / d08-secret-report-v1 / d05-report-v1.",
     "D04 fresh replay requires private /tmp/luojia-d04-* root and collector --runner-root; B08 --d08-root means repository root. Core runtime lifecycle now matches committed d2301c5...; no DB migration, model or new deployment backend.",
-    "D05 fixture matrix is 11 block / 17 unknown as expected under explicit synthetic/unapproved fixture profiles: none is treated as a merge pass. Native approved clean SAST/SCA on the same actual candidate remains separately proved."
+    "D05 fixture matrix is 11 block / 17 unknown as expected under explicit synthetic/unapproved fixture profiles: none is treated as a merge pass. Native approved clean SAST/SCA on the same actual candidate remains separately proved.",
+    "PR #40 is open and ready for review after actual independent AI approval; repository integration is performed by the authorized maintainer under workflow.md, separately from scoped technical acceptance."
   ]
 }
