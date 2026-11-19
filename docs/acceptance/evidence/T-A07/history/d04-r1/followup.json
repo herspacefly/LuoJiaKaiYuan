@@ -1,0 +1,71 @@
+{
+  "source_commit": "888bb82d6faad258aa4a640d0d93f367b3673f0a",
+  "result": "FAIL",
+  "steps": [
+    {
+      "id": "current-environment-before",
+      "argv": [
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "/tmp/luojia-d04-a07-20261119/tests/integration/ci_isolation/collect_environment.py",
+        "--runner-root",
+        "/tmp/luojia-d04-a07-20261119",
+        "--report",
+        "/tmp/luojia-a07-20261119/current-before.json"
+      ],
+      "cwd": "/tmp/luojia-d04-a07-20261119",
+      "started_at_epoch": 1795049696.3125663,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795049696.7326846
+    },
+    {
+      "id": "runtime-restart",
+      "argv": [
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "/opt/luojia/b04-demo/infra/runner/restart_probe.py",
+        "--report",
+        "/tmp/luojia-a07-20261119/runtime-restart.json"
+      ],
+      "cwd": "/tmp/luojia-d04-a07-20261119",
+      "started_at_epoch": 1795049696.7332273,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795049712.4285922
+    },
+    {
+      "id": "d04",
+      "argv": [
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "/tmp/luojia-d04-a07-20261119/tests/integration/ci_isolation/real_suite.py",
+        "--runtime-evidence",
+        "/tmp/luojia-a07-20261119/runtime-restart.json",
+        "--report",
+        "/tmp/luojia-a07-20261119/d04.json"
+      ],
+      "cwd": "/tmp/luojia-d04-a07-20261119",
+      "started_at_epoch": 1795049712.4292812,
+      "exit_code": 2,
+      "result": "FAIL",
+      "finished_at_epoch": 1795049770.8099537
+    },
+    {
+      "id": "current-environment-after",
+      "argv": [
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "/tmp/luojia-d04-a07-20261119/tests/integration/ci_isolation/collect_environment.py",
+        "--runner-root",
+        "/tmp/luojia-d04-a07-20261119",
+        "--report",
+        "/tmp/luojia-a07-20261119/current-after.json"
+      ],
+      "cwd": "/tmp/luojia-d04-a07-20261119",
+      "started_at_epoch": 1795049770.8105628,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795049771.2285995
+    }
+  ],
+  "started_at_epoch": 1795049695.4793618,
+  "error_type": "RuntimeError",
+  "finished_at_epoch": 1795049771.2291965
+}

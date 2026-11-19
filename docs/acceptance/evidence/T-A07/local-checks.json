@@ -1,0 +1,129 @@
+{
+  "source_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+  "checks": [
+    {
+      "id": "runner",
+      "kind": "unit_protocol_double",
+      "argv": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/.local/T-A07/py312/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "infra/runner/tests",
+        "-v"
+      ],
+      "started_at": "2026-11-19T00:41:41.706906+00:00",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/runner.txt"
+    },
+    {
+      "id": "isolation",
+      "kind": "unit_protocol_double",
+      "argv": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/.local/T-A07/py312/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/integration/ci_isolation",
+        "-v"
+      ],
+      "started_at": "2026-11-19T00:41:59.305694+00:00",
+      "exit_code": 1,
+      "result": "FAIL",
+      "evidence_path": "docs/acceptance/evidence/T-A07/isolation.txt"
+    },
+    {
+      "id": "gate",
+      "kind": "unit_protocol_double",
+      "argv": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/.local/T-A07/py312/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "services/integration/c08/tests",
+        "-v"
+      ],
+      "started_at": "2026-11-19T00:42:02.597445+00:00",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/gate.txt"
+    },
+    {
+      "id": "jobs",
+      "kind": "unit_protocol_double",
+      "argv": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/.local/T-A07/py312/bin/python",
+        "services/integration/c08/tests/run_c04_composition.py"
+      ],
+      "started_at": "2026-11-19T00:42:21.608240+00:00",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/jobs.txt"
+    },
+    {
+      "id": "scanner",
+      "kind": "unit_protocol_double",
+      "argv": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/.local/T-A07/py312/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "services/scanner/tests",
+        "-v"
+      ],
+      "started_at": "2026-11-19T00:42:44.745962+00:00",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/scanner.txt"
+    },
+    {
+      "id": "receive",
+      "kind": "unit_protocol_double",
+      "argv": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/.local/T-A07/py312/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "infra/platform",
+        "-p",
+        "test_b08_receive.py",
+        "-v"
+      ],
+      "started_at": "2026-11-19T00:42:50.802145+00:00",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/receive.txt"
+    },
+    {
+      "id": "handoffs",
+      "kind": "document",
+      "argv": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/.local/T-A07/py312/bin/python",
+        "scripts/check_handoffs.py",
+        "--self-test"
+      ],
+      "started_at": "2026-11-19T00:42:52.988974+00:00",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/handoffs.txt"
+    },
+    {
+      "id": "c08-evidence",
+      "kind": "document",
+      "argv": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/.local/T-A07/py312/bin/python",
+        "services/integration/c08/check_delivery.py"
+      ],
+      "started_at": "2026-11-19T00:42:53.312102+00:00",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A07/c08-evidence.txt"
+    }
+  ]
+}

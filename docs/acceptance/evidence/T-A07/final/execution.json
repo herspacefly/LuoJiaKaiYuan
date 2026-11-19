@@ -1,0 +1,171 @@
+{
+  "result": "PASS",
+  "source_commit": "114b728276245b4cba467312970f8493636a44df",
+  "steps": [
+    {
+      "id": "environment-before",
+      "argv": [
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "/tmp/luojia-d04-a07-final-114b7282/tests/integration/ci_isolation/collect_environment.py",
+        "--runner-root",
+        "/tmp/luojia-d04-a07-final-114b7282",
+        "--report",
+        "/tmp/luojia-a07-final-114b7282/environment-before.json"
+      ],
+      "cwd": "/tmp/luojia-d04-a07-final-114b7282",
+      "started_at_epoch": 1795066248.3220015,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795066248.7467093
+    },
+    {
+      "id": "b04",
+      "argv": [
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "/opt/luojia/b04-demo/infra/runner/demo.py",
+        "suite",
+        "--report",
+        "/tmp/luojia-a07-final-114b7282/b04.json"
+      ],
+      "cwd": "/tmp/luojia-d04-a07-final-114b7282",
+      "started_at_epoch": 1795066248.747345,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795066265.0916321
+    },
+    {
+      "id": "restart",
+      "argv": [
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "/opt/luojia/b04-demo/infra/runner/restart_probe.py",
+        "--report",
+        "/tmp/luojia-a07-final-114b7282/restart.json"
+      ],
+      "cwd": "/tmp/luojia-d04-a07-final-114b7282",
+      "started_at_epoch": 1795066265.0923069,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795066278.8299482
+    },
+    {
+      "id": "d04",
+      "argv": [
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "/tmp/luojia-d04-a07-final-114b7282/tests/integration/ci_isolation/real_suite.py",
+        "--runtime-evidence",
+        "/tmp/luojia-a07-final-114b7282/restart.json",
+        "--report",
+        "/tmp/luojia-a07-final-114b7282/d04.json"
+      ],
+      "cwd": "/tmp/luojia-d04-a07-final-114b7282",
+      "started_at_epoch": 1795066278.8306458,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795066436.2547708
+    },
+    {
+      "id": "b08",
+      "argv": [
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "/tmp/luojia-d04-a07-final-114b7282/infra/platform/verify_b08_receive.py",
+        "--policy",
+        "/tmp/luojia-a07-final-114b7282/b08-policy.json",
+        "--fixture-pack",
+        "/tmp/luojia-d04-a07-20261119-r2/.local/b08.pack",
+        "--fixture-manifest",
+        "/tmp/luojia-d04-a07-20261119-r2/.local/b08-fixture.json",
+        "--d08-root",
+        "/tmp/luojia-d04-a07-final-114b7282",
+        "--python",
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "--report",
+        "/tmp/luojia-a07-final-114b7282/b08.json"
+      ],
+      "cwd": "/tmp/luojia-d04-a07-final-114b7282",
+      "started_at_epoch": 1795066436.2555265,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795066741.200281
+    },
+    {
+      "id": "b08-root-unit",
+      "argv": [
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "infra/platform",
+        "-p",
+        "test_b08_receive.py",
+        "-v"
+      ],
+      "cwd": "/tmp/luojia-d04-a07-final-114b7282",
+      "started_at_epoch": 1795066741.2008326,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795066744.6565704
+    },
+    {
+      "id": "d05-prepare",
+      "argv": [
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "-c",
+        "from services.scanner.demo.prepare import prepare; prepare(\"services/scanner/demo/.local/context\", \"114b728276245b4cba467312970f8493636a44df\", wheels=\"/opt/luojia/d05-f4ea092/services/scanner/demo/.local/context/wheels\")"
+      ],
+      "cwd": "/tmp/luojia-d04-a07-final-114b7282",
+      "started_at_epoch": 1795066744.658274,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795066748.9751415
+    },
+    {
+      "id": "d05-image",
+      "argv": [
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "/tmp/luojia-d04-a07-final-114b7282/services/scanner/demo/run.py",
+        "prepare",
+        "--report",
+        "/tmp/luojia-a07-final-114b7282/d05-activation.json"
+      ],
+      "cwd": "/tmp/luojia-d04-a07-final-114b7282",
+      "started_at_epoch": 1795066748.9756737,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795066759.0153022
+    },
+    {
+      "id": "d05",
+      "argv": [
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "/tmp/luojia-d04-a07-final-114b7282/services/scanner/demo/run.py",
+        "suite",
+        "--report",
+        "/tmp/luojia-a07-final-114b7282/d05.json"
+      ],
+      "cwd": "/tmp/luojia-d04-a07-final-114b7282",
+      "started_at_epoch": 1795066759.0159144,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795066922.1798427
+    },
+    {
+      "id": "environment-after",
+      "argv": [
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "/tmp/luojia-d04-a07-final-114b7282/tests/integration/ci_isolation/collect_environment.py",
+        "--runner-root",
+        "/tmp/luojia-d04-a07-final-114b7282",
+        "--report",
+        "/tmp/luojia-a07-final-114b7282/environment-after.json"
+      ],
+      "cwd": "/tmp/luojia-d04-a07-final-114b7282",
+      "started_at_epoch": 1795066922.182661,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795066922.7013533
+    }
+  ],
+  "started_at_epoch": 1795066247.562822,
+  "finished_at_epoch": 1795066922.7019982
+}

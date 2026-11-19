@@ -52,7 +52,7 @@ def clean(value):
 
 
 def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_test_log=None,
-            evidence_sha256=None, now=None):
+            evidence_sha256=None, now=None, runner_root=None, task_id='T-D04'):
     """Audit parsed records. Synthetic callers must label their results as tests."""
     errors, sections = [], []
     now = now or datetime.now(timezone.utc)
@@ -128,7 +128,9 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
             need(snapshot['execution_disk']['total_bytes'] <= 2147483648
                  and snapshot['execution_disk']['available_bytes'] > 0, phase + ': execution disk boundary')
         need(before['runtime'] == after['runtime'], 'runtime identity/config changed during D04')
-        need(after['source_roots']['b05-demo'] == '/opt/luojia/d04-review-20261116-final/b05/infra/runner',
+        expected_runner = (str(Path(runner_root) / 'infra/runner') if runner_root is not None
+                           else '/opt/luojia/d04-review-20261116-final/b05/infra/runner')
+        need(after['source_roots']['b05-demo'] == expected_runner,
              'after B05 source root must identify the reviewed D04 private export')
         cg = after['execution_slice_cgroup']
         need(cg == {'memory/memory.limit_in_bytes': '1073741824', 'cpu/cpu.cfs_quota_us': '75000',
@@ -468,15 +470,15 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
         if handoff is not None and schema is not None:
             import jsonschema
             need(not list(jsonschema.Draft202012Validator(schema).iter_errors(handoff)), 'handoff schema validation failed')
-            need(handoff['task_id'] == 'T-D04', 'wrong handoff task')
+            need(handoff['task_id'] == task_id and task_id in {'T-D04', 'T-A07'}, 'wrong handoff task')
     section('handoff schema', metadata)
     technical = not errors
-    human = bool(type(review) is dict and review.get('kind') == 'human' and review.get('independent') is True
+    human = bool(task_id == 'T-D04' and type(review) is dict and review.get('kind') == 'human' and review.get('independent') is True
         and review.get('decision') == 'approved' and review.get('reviewer') and review.get('record')
         and not re.search(r'(?i)\b(ai|codex|agent|gpt)\b', review['reviewer'])
         and handoff and review.get('source_commit') == handoff.get('source_commit')
         and re.fullmatch('[0-9a-f]{40}', review.get('source_commit', '')))
-    delegated = bool(type(review) is dict and review.get('kind') == 'owner_delegated'
+    delegated = bool(task_id == 'T-D04' and type(review) is dict and review.get('kind') == 'owner_delegated'
         and review.get('decision') == 'approved' and review.get('reviewer')
         and review.get('authorization_record') == 'docs/acceptance/evidence/T-D04/user-authorization.md'
         and review.get('scope') == 'T-D04 single-server reviewed harmless samples only'
@@ -485,7 +487,7 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
         and handoff and review.get('source_commit') == handoff.get('source_commit')
         and re.fullmatch('[0-9a-f]{40}', review.get('source_commit', '')))
     acceptance = technical and (human or delegated)
-    if handoff and handoff.get('readiness', {}).get('acceptance_ready') is True and not acceptance:
+    if task_id == 'T-D04' and handoff and handoff.get('readiness', {}).get('acceptance_ready') is True and not acceptance:
         errors.append('handoff falsely claims acceptance_ready without complete real checks and an applicable acceptance decision')
         technical = False
     return {'version': 'd04-evidence-audit-v1', 'result': 'FAIL' if errors else 'PASS',

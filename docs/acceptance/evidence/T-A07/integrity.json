@@ -1,0 +1,10 @@
+{
+  "integrity": "PASS",
+  "review_inputs": "COMPLETE",
+  "stage_decision": "NOT_EVALUATED",
+  "blockers": [],
+  "scope": "single-server-reviewed-fixed-harmless-demo",
+  "production_accepted": false,
+  "platform_permit": "NOT_ISSUED",
+  "limitation": "References and freshness checked; report semantics and reviewer identity need independent review."
+}

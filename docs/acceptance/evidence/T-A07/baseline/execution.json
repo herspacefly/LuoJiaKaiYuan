@@ -1,0 +1,133 @@
+{
+  "task_id": "T-A07",
+  "source_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+  "result": "PASS",
+  "started_at_epoch": 1795049136.5045211,
+  "steps": [
+    {
+      "id": "create-check-environment",
+      "argv": [
+        "/home/herspacefly/luojia-venv/bin/python",
+        "-m",
+        "venv",
+        "/tmp/luojia-a07-20261119/.venv"
+      ],
+      "cwd": "/tmp/luojia-c08-native-a07-confirmed-2337325",
+      "started_at_epoch": 1795049137.6553793,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795049141.3272755
+    },
+    {
+      "id": "install-locked-check-dependencies",
+      "argv": [
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "--only-binary=:all:",
+        "--require-hashes",
+        "-r",
+        "/tmp/luojia-c08-native-a07-confirmed-2337325/services/integration/c08/requirements-real.lock",
+        "-r",
+        "/tmp/luojia-c08-native-a07-confirmed-2337325/services/integration/c08/requirements-check.lock"
+      ],
+      "cwd": "/tmp/luojia-c08-native-a07-confirmed-2337325",
+      "started_at_epoch": 1795049141.328009,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795049153.0244498
+    },
+    {
+      "id": "environment-before",
+      "argv": [
+        "/home/herspacefly/luojia-venv/bin/python",
+        "/tmp/luojia-c08-native-a07-confirmed-2337325/tests/integration/ci_isolation/collect_environment.py",
+        "--report",
+        "/tmp/luojia-a07-20261119/environment-before.json"
+      ],
+      "cwd": "/tmp/luojia-c08-native-a07-confirmed-2337325",
+      "started_at_epoch": 1795049153.0478234,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795049153.5662396
+    },
+    {
+      "id": "b04",
+      "argv": [
+        "/home/herspacefly/luojia-venv/bin/python",
+        "/opt/luojia/b04-demo/infra/runner/demo.py",
+        "suite",
+        "--report",
+        "/tmp/luojia-a07-20261119/b04.json"
+      ],
+      "cwd": "/tmp/luojia-c08-native-a07-confirmed-2337325",
+      "started_at_epoch": 1795049153.5666468,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795049169.9327335
+    },
+    {
+      "id": "confirmed",
+      "argv": [
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "/tmp/luojia-c08-native-a07-confirmed-2337325/services/integration/c08/verify_platform_control.py",
+        "--allow-disposable-write",
+        "--case",
+        "confirmed",
+        "--official",
+        "/tmp/luojia-a07-20261119/official",
+        "--official-pins",
+        "/tmp/luojia-a07-20261119/snapshot-pins.json",
+        "--report",
+        "/tmp/luojia-a07-20261119/confirmed.json"
+      ],
+      "cwd": "/tmp/luojia-c08-native-a07-confirmed-2337325",
+      "started_at_epoch": 1795049169.9334767,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795049333.9984245
+    },
+    {
+      "id": "unknown",
+      "argv": [
+        "/tmp/luojia-a07-20261119/.venv/bin/python",
+        "/tmp/luojia-c08-native-a07-unknown-2337325/services/integration/c08/verify_platform_control.py",
+        "--allow-disposable-write",
+        "--case",
+        "unknown",
+        "--official",
+        "/tmp/luojia-a07-20261119/official",
+        "--official-pins",
+        "/tmp/luojia-a07-20261119/snapshot-pins.json",
+        "--report",
+        "/tmp/luojia-a07-20261119/unknown.json"
+      ],
+      "cwd": "/tmp/luojia-c08-native-a07-unknown-2337325",
+      "started_at_epoch": 1795049334.0509052,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795049504.1502328
+    },
+    {
+      "id": "environment-after",
+      "argv": [
+        "/home/herspacefly/luojia-venv/bin/python",
+        "/tmp/luojia-c08-native-a07-confirmed-2337325/tests/integration/ci_isolation/collect_environment.py",
+        "--report",
+        "/tmp/luojia-a07-20261119/environment-after.json"
+      ],
+      "cwd": "/tmp/luojia-c08-native-a07-confirmed-2337325",
+      "started_at_epoch": 1795049504.1830685,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795049505.41568
+    }
+  ],
+  "production_configuration_modified": false,
+  "source_roots": {
+    "confirmed": "/tmp/luojia-c08-native-a07-confirmed-2337325",
+    "unknown": "/tmp/luojia-c08-native-a07-unknown-2337325"
+  },
+  "finished_at_epoch": 1795049505.4164953
+}
