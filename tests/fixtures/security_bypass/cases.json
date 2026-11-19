@@ -1,0 +1,297 @@
+{
+  "version": "d09-bypass-v1",
+  "scope": "fixed-reviewed-single-server-demo",
+  "inputs": "project-authored inert JSON/README, synthetic identities/receipts; never install or execute submitted code",
+  "cases": [
+    {
+      "id": "D09-01",
+      "security_cases": [
+        "SC-18",
+        "SC-21"
+      ],
+      "test": "test_D09_01_positive_assignment_uses_four_distinct_identities",
+      "expected": "four independent assigned reports and one-use permit",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-02",
+      "security_cases": [
+        "SC-20"
+      ],
+      "test": "test_D09_02_same_name_status_cannot_replace_assigned_report",
+      "expected": "same-name state cannot supply missing report",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-03",
+      "security_cases": [
+        "SC-19"
+      ],
+      "test": "test_D09_03_deleted_workflow_invalidates_persisted_success",
+      "expected": "deleted/changed workflow invalidates prior success",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-04",
+      "security_cases": [
+        "SC-05",
+        "SC-15"
+      ],
+      "test": "test_D09_04_repository_rule_override_does_not_replace_platform_policy",
+      "expected": "platform rules cannot be overridden",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-05",
+      "security_cases": [
+        "SC-20",
+        "SC-21"
+      ],
+      "test": "test_D09_05_head_base_artifact_and_return_to_old_sha_do_not_revive",
+      "expected": "old head/base/artifact and ABA generations rejected",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-06",
+      "security_cases": [
+        "SC-20",
+        "SC-29",
+        "SC-30"
+      ],
+      "test": "test_D09_06_old_proof_cannot_authorize_a_new_assignment",
+      "expected": "old runtime proof and rotated assignment rejected",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-07",
+      "security_cases": [
+        "SC-29"
+      ],
+      "test": "test_D09_07_cleanup_failure_cannot_be_laundered_by_later_success",
+      "expected": "failed cleanup remains sticky",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-08",
+      "security_cases": [
+        "SC-29"
+      ],
+      "test": "test_D09_08_residue_after_cleanup_receipt_refuses_reimport",
+      "expected": "residue after receipt prevents admission",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-09",
+      "security_cases": [
+        "SC-20",
+        "SC-30"
+      ],
+      "test": "test_D09_09_worker_revocation_burns_outstanding_permit",
+      "expected": "worker revocation burns issued authorization",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-10",
+      "security_cases": [
+        "SC-20",
+        "SC-34"
+      ],
+      "test": "test_D09_10_cross_repository_report_rejected_even_with_self_consistent_digest",
+      "expected": "cross-repository report rejected",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-11",
+      "security_cases": [
+        "SC-15",
+        "SC-32"
+      ],
+      "test": "test_D09_11_tampered_cache_report_and_completion_do_not_authorize",
+      "expected": "tampered cached report/completion rejected",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-12",
+      "security_cases": [
+        "SC-15",
+        "SC-26"
+      ],
+      "test": "test_D09_12_expired_report_no_dependencies_is_still_closed",
+      "expected": "expired SCA report cannot be treated as not applicable",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-13",
+      "security_cases": [
+        "SC-24"
+      ],
+      "test": "test_D09_13_site_admin_has_no_implicit_review_or_report_intake",
+      "expected": "admin cannot self-authorize or upload evidence",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-14",
+      "security_cases": [
+        "SC-21",
+        "SC-25"
+      ],
+      "test": "test_D09_14_real_git_old_base_race_burns_both_stale_permits",
+      "expected": "actual Git old-ref race refuses with ref unchanged",
+      "level": "protocol_double + actual local Git"
+    },
+    {
+      "id": "D09-15",
+      "security_cases": [
+        "SC-21",
+        "SC-22"
+      ],
+      "test": "test_D09_15_reviewer_revoke_after_issue_cannot_be_cured_by_regrant",
+      "expected": "reviewer revoke/regrant does not revive permit",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-16",
+      "security_cases": [
+        "SC-29"
+      ],
+      "test": "test_D09_16_reused_container_identity_cannot_satisfy_four_checks",
+      "expected": "reused container identity cannot satisfy multiple tasks",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-17",
+      "security_cases": [
+        "SC-34",
+        "SC-41"
+      ],
+      "test": "test_D09_17_cross_report_and_case_hidden_after_acl_revocation",
+      "expected": "cross-account report/case and revoked resubmission denied",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-18",
+      "security_cases": [
+        "SC-34",
+        "SC-42"
+      ],
+      "test": "test_D09_18_restriction_blocks_browser_work_even_with_stale_allowing_acl",
+      "expected": "restriction gates new task despite stale upstream allow",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-19",
+      "security_cases": [
+        "SC-41",
+        "SC-42"
+      ],
+      "test": "test_D09_19_new_evidence_invalidates_decision_before_execution",
+      "expected": "new evidence invalidates custody approval",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-20",
+      "security_cases": [
+        "SC-43"
+      ],
+      "test": "test_D09_20_failed_restore_cannot_report_restored_or_expand_acl",
+      "expected": "restore failure re-restricts without restored status",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-21",
+      "security_cases": [
+        "SC-41",
+        "SC-42"
+      ],
+      "test": "test_D09_21_controller_lock_blocks_concurrent_evidence_and_approval",
+      "expected": "controller lock rejects concurrent decision/evidence",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-22",
+      "security_cases": [
+        "SC-43"
+      ],
+      "test": "test_D09_22_restriction_reviewer_cannot_approve_own_restore",
+      "expected": "restriction reviewer cannot approve own restoration",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-23",
+      "security_cases": [
+        "SC-30",
+        "SC-31",
+        "SC-32",
+        "SC-33"
+      ],
+      "test": "test_native_token_aliases_stop_at_control_plane_binding",
+      "expected": "fixed RPC gate and bridge refuse unreviewed inputs, no controller call or second execution; positive token alias case only proves redaction",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-24",
+      "security_cases": [
+        "SC-30",
+        "SC-31",
+        "SC-32",
+        "SC-33"
+      ],
+      "test": "test_unknown_repository_actor_sha_and_workflow_identity_never_reach_bridge",
+      "expected": "fixed RPC gate and bridge refuse unreviewed inputs, no controller call or second execution; positive token alias case only proves redaction",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-25",
+      "security_cases": [
+        "SC-30",
+        "SC-31",
+        "SC-32",
+        "SC-33"
+      ],
+      "test": "test_fork_and_manual_approval_do_not_grant_an_execution_binding",
+      "expected": "fixed RPC gate and bridge refuse unreviewed inputs, no controller call or second execution; positive token alias case only proves redaction",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-26",
+      "security_cases": [
+        "SC-30",
+        "SC-31",
+        "SC-32",
+        "SC-33"
+      ],
+      "test": "test_high_privilege_trigger_and_unreviewed_cache_artifact_action_image_are_refused",
+      "expected": "fixed RPC gate and bridge refuse unreviewed inputs, no controller call or second execution; positive token alias case only proves redaction",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-27",
+      "security_cases": [
+        "SC-30",
+        "SC-31",
+        "SC-32",
+        "SC-33"
+      ],
+      "test": "test_extra_secret_variable_and_upstream_artifact_material_are_rejected_by_wire_gate",
+      "expected": "fixed RPC gate and bridge refuse unreviewed inputs, no controller call or second execution; positive token alias case only proves redaction",
+      "level": "protocol_double"
+    },
+    {
+      "id": "D09-28",
+      "security_cases": [
+        "SC-30",
+        "SC-31",
+        "SC-32",
+        "SC-33"
+      ],
+      "test": "test_replay_cannot_create_a_second_bridge_execution",
+      "expected": "fixed RPC gate and bridge refuse unreviewed inputs, no controller call or second execution; positive token alias case only proves redaction",
+      "level": "protocol_double"
+    }
+  ],
+  "real_suites": {
+    "gate-confirmed": "current-source native four reports, ref/PR and all enabled/closed entries, explicit same-name/rule/workflow negatives",
+    "gate-unknown": "same chain, failed metadata marking burns nonce; no automatic retry",
+    "moderation": "disposable actual OAuth/HTTPS/Git HTTP/SSH, cross-report ACL and custody/restore; C04 report content explicitly synthetic"
+  }
+}

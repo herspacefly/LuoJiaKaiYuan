@@ -1,0 +1,36 @@
+--- a/services/integration/c08/c08/native.py
++++ b/services/integration/c08/c08/native.py
+@@ -184,6 +184,13 @@
+             'CONTROL_PLANE_PROOF_REQUIRED', 503)
+     require(all(task.runtime.get(field) == task.plan[field] for field in PROFILE_FIELDS),
+             'BINDING_MISMATCH', 409)
++    # A new assignment must use a fresh container even when bindings and all
++    # report hashes are valid. Recheck at use time as well as on admission.
++    reused = db.session.scalar(select(Task.id).where(
++        Task.id != task.id,
++        Task.runtime['container_id'].as_string() == task.runtime['container_id'],
++    ).limit(1))
++    require(reused is None, 'RUNTIME_IDENTITY_REUSED', 409)
+     content = report.content
+     require(task.status == 'succeeded' and content['execution'] == 'succeeded'
+             and content['cleanup'] == 'confirmed' and content['coverage'] == 'complete',
+--- a/services/integration/c08/tests/test_native.py
++++ b/services/integration/c08/tests/test_native.py
+@@ -16,7 +16,7 @@
+     def __init__(self, job_id):
+         self.record = {'environment_id': 'fixed-environment', 'job_id': job_id, 'name': job_id}
+         self.container = {
+-            'Id': 'f' * 64,
++            'Id': sha(['synthetic-container', job_id]),
+             'HostConfig': {'ReadonlyRootfs': True, 'Privileged': False, 'NetworkMode': 'none', 'Binds': []},
+             'Config': {'User': '65532:65532'},
+         }
+@@ -100,7 +100,7 @@
+         self.assertEqual(task.id, task_id)
+         lease = self.ledger.lease(task)
+         proof = RuntimeProof(self.ledger, task_id, lease)
+-        daemon = FixedDaemon(job_id or 'fixed-' + task.kind)
++        daemon = FixedDaemon(job_id or 'fixed-' + task.id)
+         proof.bind(daemon, daemon.record, daemon.container)
+         proof.destroyed(daemon, daemon.record, {'status': 'clean', 'residue': False})
+         if native_report is not None:

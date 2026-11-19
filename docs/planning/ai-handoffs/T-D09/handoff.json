@@ -1,0 +1,185 @@
+{
+  "task_id": "T-D09",
+  "stage": "W4",
+  "branch": "codex/T-D09-JJLR7-security-bypass",
+  "base_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+  "source_commit": null,
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "in_progress",
+  "artifacts": [
+    {
+      "path": "tests/integration/security_bypass",
+      "purpose": "本地组合回归与一次性真实回归入口",
+      "version": "d09-bypass-v1"
+    },
+    {
+      "path": "tests/fixtures/security_bypass/cases.json",
+      "purpose": "固定反例及预期清单",
+      "version": "d09-bypass-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D09",
+      "purpose": "实际证据、失败和待C评审补丁",
+      "version": "d09-bypass-v1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D01",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "3cae4012d8ef2bca3a15982b75a64cf9b1272937",
+      "record_path": "docs/planning/ai-handoffs/T-D01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C08",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "3e7de510d84d1b8cbb03be3653045ad9293b05d8",
+      "record_path": "docs/planning/ai-handoffs/T-C08/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D02",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "6bedf6ca4b189c6d34d6559305ed09142b988380",
+      "record_path": "docs/planning/ai-handoffs/T-D02/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D04",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+      "record_path": "docs/planning/ai-handoffs/T-D04/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C09",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "3e7de510d84d1b8cbb03be3653045ad9293b05d8",
+      "record_path": "docs/planning/ai-handoffs/T-C09/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B08",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "2cda69817766854bab9f104ab03b074feaebe8ce",
+      "record_path": "docs/planning/ai-handoffs/T-B08/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D05",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "f4ea0921a3b23bee82ef4378e9dff4ea37e2bc4d",
+      "record_path": "docs/planning/ai-handoffs/T-D05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D08",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "31d691fcd2a1ab291eca2358128ad89be015a7a0",
+      "record_path": "docs/planning/ai-handoffs/T-D08/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "protocol_double",
+      "command_or_step": ".local/d09-venv/bin/python tests/integration/security_bypass/run_local.py --report docs/acceptance/evidence/T-D09/local-results.json",
+      "exit_code": 1,
+      "result": "FAIL",
+      "evidence_path": "docs/acceptance/evidence/T-D09/local-results.json"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": "隔离副本应用 C08-runtime-identity.patch 后运行28项D09回归",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/history/patched-d09.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": "隔离副本补丁后71项C08回归",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/history/patched-c08.txt"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "待协调的非作者评审者",
+      "role": "D09安全专项与接口/执行领域复核，作者不代签",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "accept",
+      "reason": "D09-16复现重复容器身份仍可合并；C08目录无本任务修改授权",
+      "owner": "C / PYbCu",
+      "unblock_action": "确认并应用已供补丁的两个C08文件，再由D09回归",
+      "independent_work": "继续真实链路与其他反例、证据检查"
+    },
+    {
+      "scope": "accept",
+      "reason": "本任务独立评审未取得",
+      "owner": "A协调非作者评审",
+      "unblock_action": "评审本任务源码与实际证据并保留真实记录",
+      "independent_work": "完成实现、真实检查和Draft PR"
+    }
+  ],
+  "collaboration": [],
+  "next": [
+    "真实套件使用独立/tmp导出串行执行，不修改现役平台",
+    "C08补丁仅在隔离副本验证；未获授权不修改C目录",
+    "非作者复核后才评估受限演示Done"
+  ]
+}
