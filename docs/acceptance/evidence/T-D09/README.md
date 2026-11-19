@@ -43,4 +43,4 @@
 1. **B 的专用执行盘空间**：在不删除他人数据或共享镜像、不改运行时配置的前提下，由 B 提供至少256MiB可用空间的获准演示执行条件；若需要清理共享资源或扩容，B 先给具体对象与所需授权。随后本任务 AI 重新导出当前提交，使用仍有效的已登记官方情报；在两个干净私有副本串行运行 gate-confirmed / gate-unknown，核对四类报告、正式ref/PR、拒绝、nonce销毁及残留，更新同一 PR。
 2. **独立评审**：A 协调非作者 C/B/安全评审者检查最小 C08 修复、32例与真实原件、未运行范围，给出绑定最终 SHA 的实际意见。作者不代签；有问题由本任务 AI 修复并复验。
 
-当前分层：implementation_ready=true、integration_ready=false、acceptance_ready=false。分支 `codex/T-D09-JJLR7-security-bypass`，任务 PR 及三份交接以 [handoff.json](../../../planning/ai-handoffs/T-D09/handoff.json)为准。后续角色接入无新 API/迁移/配置，只需上述执行条件与评审。
+当前分层：implementation_ready=true、integration_ready=false、acceptance_ready=false。已正常推送分支 `codex/T-D09-JJLR7-security-bypass`，真实 [Draft PR #41](https://github.com/herspacefly/LuoJiaKaiYuan/pull/41)；三份交接以 [handoff.json](../../../planning/ai-handoffs/T-D09/handoff.json)为准。后续角色接入无新 API/迁移/配置，只需上述执行条件与评审。

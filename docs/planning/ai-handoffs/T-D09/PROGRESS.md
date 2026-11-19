@@ -27,3 +27,9 @@
 - gate-confirmed / gate-unknown在执行前因241233920 < 268435456 bytes记NOT_RUN。原失败、清理、未运行范围分开，不用历史PASS填本轮。
 - 离线交付检查PASS，含4类损坏材料拒绝；不签验收或独立评审。证据入口：`docs/acceptance/evidence/T-D09/README.md`。
 - 待B供资源条件、A协调非作者评审后，由本任务AI继续同一分支/PR；无成员补代码事项。
+
+## 发布记录
+
+- 原任务分支正常推送，2026-11-19 已建真实 Draft [PR #41](https://github.com/herspacefly/LuoJiaKaiYuan/pull/41)，目标为公共默认分支；未自批、自合或标Done。
+- 本地受测源码仍db3c514，真实源码仍2eb1289；后续提交只整理证据、交接及PR地址。
+- 最终待办仍为执行空间前置后的两套真实门禁回放和非作者独立评审，详见BLOCKED.md。

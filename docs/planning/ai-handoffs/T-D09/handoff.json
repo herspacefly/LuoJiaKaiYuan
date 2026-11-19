@@ -4,9 +4,9 @@
   "branch": "codex/T-D09-JJLR7-security-bypass",
   "base_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
   "source_commit": "db3c514cce15961576be5d52d0ccaa8274a0d459",
-  "pr_url": null,
-  "pr_mode": "none",
-  "status": "in_progress",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/41",
+  "pr_mode": "draft",
+  "status": "draft",
   "artifacts": [
     {
       "path": "tests/integration/security_bypass",
