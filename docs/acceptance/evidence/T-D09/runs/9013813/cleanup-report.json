@@ -1,0 +1,58 @@
+{
+  "task_id": "T-D09",
+  "kind": "deployment",
+  "source_commit": "90138139edfc4deb766f2d11d8810dbcc02ecef2",
+  "checked_at": "2026-11-19T11:57:47.749791+00:00",
+  "result": "PASS",
+  "report_hashes_verified": 12,
+  "removed": [
+    "/tmp/luojia-c08-native-d09-2fe2c11-postgres",
+    "/tmp/luojia-d09-2fe2c11",
+    "/tmp/luojia-d09-independent-2fe2c11.py",
+    "/tmp/luojia-d09-independent-2fe2c11.private.txt",
+    "/tmp/luojia-d09-source-2fe2c11.bundle",
+    "/tmp/luojia-d09-pg-2fe2c11-evidence.tar.gz",
+    "/tmp/luojia-c08-native-d09-50e682f-postgres",
+    "/tmp/luojia-d09-50e682f",
+    "/tmp/luojia-d09-independent-50e682f.py",
+    "/tmp/luojia-d09-independent-50e682f.private.txt",
+    "/tmp/luojia-d09-source-50e682f.bundle",
+    "/tmp/luojia-d09-pg-50e682f-evidence.tar.gz",
+    "/tmp/luojia-c08-native-d09-9013813-postgres",
+    "/tmp/luojia-d09-9013813",
+    "/tmp/luojia-d09-independent-9013813.py",
+    "/tmp/luojia-d09-independent-9013813.private.txt",
+    "/tmp/luojia-d09-source-9013813.bundle",
+    "/tmp/luojia-d09-pg-9013813-evidence.tar.gz"
+  ],
+  "original_platform": [
+    {
+      "container": "6b8ab38501ea",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "container": "503f770f87e7",
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "container": "c5167d0c94f2",
+      "running": true,
+      "health": "healthy"
+    }
+  ],
+  "execution_pool_empty": true,
+  "execution_free_bytes": 241233920,
+  "required_free_bytes": 268435456,
+  "gate_jobs_started": false,
+  "preserved": [
+    "original platform containers/volumes/networks and shared images",
+    "/tmp/luojia-d09-2eb1289 and its check venv",
+    "/tmp/luojia-c08-native-d09-2eb1289",
+    "pre-existing e69cb7c artifacts",
+    "all unrelated member branches/worktrees/data"
+  ],
+  "plan_sha256": "66e2f2c68d82c3c7aadd11cb7c5a84ce63b9063a139a5642d61f04fee9a3e0e1",
+  "executor_sha256": "177327c976c41cc7fd3d5110d4f581090dfc34d4056aa87200e7ea64e8cb98ec"
+}

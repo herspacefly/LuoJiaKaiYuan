@@ -1,46 +1,65 @@
 # T-D09 安全组合回归
 
-日期：2026-11-19（Asia/Shanghai）。操作者：D / 汪梦琪（JJLR7）的任务 AI；非作者独立评审尚未取得。**本地实现已交付；真实门禁复验受阻，T-D09 未 Done。** 范围为单服务器、固定受审无害输入，不代表生产、任意上传代码或完整产品验收。
+2026-11-19（Asia/Shanghai），D / 汪梦琪（JJLR7）的任务 AI。**PR #41 保持 Draft，T-D09 未通过验收、未 Done。** 本轮指定实例的专用执行盘仍不足256MiB，两套真实门禁未运行；独立评审尚未取得。原三份交接见 [handoff.json](../../../planning/ai-handoffs/T-D09/handoff.json)。本轮仅单服务器、固定受审无害样例，不代表生产或任意上传代码安全。
 
-## 源码、依赖与修复
+## 本轮状态与执行源码
 
-本地回归源码为 `db3c514cce15961576be5d52d0ccaa8274a0d459`；真实举报/ACL 回归源码为 `2eb12894478f201c305037c9b7c1a2ba012648a0`。两者所消费的 C03/C04/C09、平台文件和真实入口 `run_real.py`/`bootstrap.py` 字节相同；后一个提交只增加本地观察记录与证据检查。`local-verified.json`、`real/source-manifest.json` 和 `real/moderation.json` 各自保留实际 SHA/源码摘要；检查器核对原提交及当前实际消费者，不把两个整棵树称作完全相同。工作区已有 c.md/d.md 修改未纳入本任务，故本地报告 source_dirty=true；所列受测源码均逐文件匹配记录提交。
+本次续办的实际受测源码为 `90138139edfc4deb766f2d11d8810dbcc02ecef2`，在原分支 `codex/T-D09-JJLR7-security-bypass` 正常推送后执行。后续证据/交接提交不改变受测源码；PR最终候选SHA和评审请求由PR时间线记录，不为包含交接自身而循环生成源码SHA。用户已有 c.md/d.md 改动保留，未纳入任务。
 
-开发前置 A05/D01/C01、联调前置 C08/D02/D04/C09 及 B08/D05/D08 的交接已核对，见 [dependencies.json](dependencies.json)。开发基线为 `feaad04`，本次 merge 同步公共基线 `9d7af1b`。前置 Done 仅采用其明示演示范围，本任务不能继承其真实 PASS 或独立评审。
-
-发现并修复 C08 缺陷：四个任务/报告虽然不同，复用同一容器身份仍可取得合并许可。修复前实际结果见 [identity-reproduction.json](identity-reproduction.json)，`permit_issued=true`；修复后 [identity-fixed.json](identity-fixed.json) 为 `RUNTIME_IDENTITY_REUSED`、`permit_issued=false`。全程是可信合成台账/执行器替身，没有执行作业。
-
-最小跨模块变更仅为 `services/integration/c08/c08/native.py` 与 `services/integration/c08/tests/test_native.py`：入账与使用时查询重复容器身份；正控每任务生成独立身份。新增 D09 回归验证许可签发后出现重复身份也拒绝，恢复原状态不能重用已烧毁许可。没有数据库迁移、公共请求/响应字段或部署配置变化。授权见 [authorization.md](authorization.md)。[原补丁](C08-runtime-identity.patch)保留为历史，不应对现代码重复应用。
-
-## 实际命令与结果
-
-| 类型/命令 | 实际结果 | 证据 |
+| 本次检查 | 实际结果 | 原件 |
 | --- | --- | --- |
-| `.local/d09-venv/bin/python tests/integration/security_bypass/run_local.py --report docs/acceptance/evidence/T-D09/local-verified.json` | PASS，32 项，无跳过；70 条实际服务错误/HTTP/门禁/ref/并发观察 | [JSON](local-verified.json)、[日志](local-verified.txt) |
-| `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c08:services/integration/c04:services/integration/c03:services/integration .local/d09-venv/bin/python -m unittest discover -s services/integration/c08/tests -v` | PASS，71 项 C08 回归；服务字节与本地最终源码相同 | [日志](c08-fixed.txt) |
-| `.local/d09-venv/bin/python tests/integration/security_bypass/reproduce_identity.py --report docs/acceptance/evidence/T-D09/identity-fixed.json` | PASS，明确拒绝复用身份，未签许可；不是实际 CI | [报告](identity-fixed.json) |
-| `workbench upload .local/d09-current.bundle /tmp/luojia-d09-source-2eb1289.bundle -i i-bp1cgu6q2xx1uelxxn18`；上传并执行 [replay_remote.py](replay_remote.py) | 创建 root 私有源码副本与检查 venv，按既有 C08 real/check 哈希锁安装依赖；不修改现役配置 | [执行命令、时间和退出码](real/execution.json) |
-| 上述 venv 的 `python <私有副本>/tests/integration/security_bypass/run_real.py --allow-disposable-write --suite moderation --report /tmp/luojia-d09-2eb1289/moderation.json` | PASS，136 项真实 Gitea 28.3.0/PostgreSQL/Caddy/OAuth/HTTPS/Git HTTP/SSH/ACL 检查；其中扫描报告内容明确为合成 | [真实原件](real/moderation.json)、[调用回执](real/moderation.invocation.json) |
-| `gate-confirmed`、`gate-unknown` | NOT_RUN/null；专用执行盘可用241233920 bytes，要求268435456 bytes，作业未启动 | [执行前置](real/preflight.json)、[逐套件记录](real/execution.json) |
-| `.local/d09-venv/bin/python tests/integration/security_bypass/check_delivery.py --self-test --report docs/acceptance/evidence/T-D09/delivery-check.json` | PASS，完整性/源码/32例覆盖、136真实例、4个损坏证据反例拒绝；integration_ready=false、acceptance_ready=false | [报告](delivery-check.json) |
+| D09 组合回归 | PASS，32项，70条拒绝/HTTP/ref观察；执行身份为替身，D09-14/31为本地真实Git | [报告](runs/9013813/local.json)、[日志](runs/9013813/local.txt) |
+| C08 服务内回归 | PASS，71项 | [日志](runs/9013813/c08.txt) |
+| PostgreSQL执行器守卫 | PASS，4项；拒绝非root、非私有/错误目录、符号链接、脏源码；验证受审bootstrap的独立副本 | [日志](runs/9013813/postgres-guards.txt) |
+| 真实PostgreSQL组件 | PASS，3项，身份唯一性查询实际执行48次；PostgreSQL17.11，integration角色非超级用户 | [报告](runs/9013813/postgres.json)、[命令/退出码/摘要](runs/9013813/independent-invocation.json) |
+| 官方情报固定摘要和时效 | PASS，两份登记快照匹配，源时间未改、未联网刷新；有效至2026-11-21T00:42:03.954050+00:00 | [元数据检查](runs/9013813/intelligence-check.json) |
+| 本轮来源/清理/报告完整性 | PASS，核对实际提交及当前逐文件摘要、报告摘要和完整用例数；不是验收批准 | [检查](runs/9013813/evidence-final.json) |
+| gate-confirmed / gate-unknown | NOT_RUN，退出码null，门禁作业未启动；空间241233920 bytes < 268435456 bytes | [前查](runs/9013813/preflight.json)、[调用记录](runs/9013813/independent-invocation.json)、[后查](runs/9013813/postflight.json) |
+| 非作者独立评审 | PENDING；请求/实际意见以最终PR候选SHA的时间线为准，作者不代签 | [PR #41](https://github.com/herspacefly/LuoJiaKaiYuan/pull/41) |
 
-本地解释器为 Python3.12，控制面测试依赖复用 C08 的 `requirements-real.lock`/`requirements-check.lock`，未增加共享依赖或锁文件。真实镜像摘要和资源限制见 moderation.json 的 images/runtime。只在团队指定 ECS `i-bp1cgu6q2xx1uelxxn18` 上新建一次性测试实例，端口绑定回环；测试使用自建临时角色和 README 数据，没有公网/第三方测试、真实管理员权限借用、恶意代码或压力实验。依赖下载只用于控制面检查 venv，不在输入仓库安装/执行代码。
+本地报告的scope文字沿用旧D09-14说明；实际D09-31也使用真实临时Git，具体以逐例测试和ref观察为准。
 
-## 覆盖与真实限制
+3项数据库组件检查分别为：四个独立身份正控、多个任务复用容器身份被拒、许可签发后发现身份复用即烧毁许可且不能重放。它们执行真实SQL，但Gitea身份、worker/daemon、报告和合并适配器均为明确替身；`real_gate=NOT_RUN`，没有真实平台ref变更。不能用这3项或之前的136项举报/ACL替代两套真实门禁。
 
-[32例清单](../../../../tests/fixtures/security_bypass/cases.json)覆盖：同名状态/缺失报告、workflow/profile/规则变化、旧 head/base/工件及回到旧 SHA、旧证明和 worker/评审者撤权、跨库/缓存报告、过期结果、权限差异、清理失败及残留、容器身份复用、举报/恢复决策及锁、未受审仓库/提交/workflow/fork/触发器/action/image/缓存/工件准入和重放。非成功状态矩阵含 queued/running/failed/cancelled/timed_out/skipped/unknown。D09-14 与 D09-31 使用真实本地 Git 签名/ref事务；其他执行器、身份和情报为明确替身，不是实际 CI 或扫描。
+## 变更与实际命令
 
-真实 moderation 原件逐入口记录 baseline/restricted/restored 的 Web/raw/archive/API/Git HTTP/SSH/报告 ACL 状态及拒绝；限制后原有写/读身份不能分发，恢复核对原 ACL，私库猜测、跨工单、CSRF、缺角色和过期决定均有反例。结果、清理与原平台保留分开记录。真实 C08 状态伪造、规则/workflow 写请求、最终 ref/合并正反例、四类真实检查和不确认合并场景本次仍 NOT_RUN；不能用此前 C08/A07 原件或32个本地例代填。
+原缺陷：四个不同任务/报告复用同一容器ID仍可签许可，见 [修复前](identity-reproduction.json)。最小跨模块修复仅涉及 `services/integration/c08/c08/native.py` 和 `services/integration/c08/tests/test_native.py`：入账和使用时拒绝跨任务容器身份复用，正控按任务生成独立身份。授权见 [authorization.md](authorization.md)，[原补丁](C08-runtime-identity.patch)仅为历史，不重复应用。无公共接口字段、数据库迁移、依赖锁或现役平台配置变化。
 
-## 清理、历史与后续操作
+本次新增 `tests/integration/security_bypass/run_postgres.py` 与 `verify_postgres_guards.py`。仅使用现有锁定PG镜像和B02受审初始化脚本，新建内部网络和tmpfs数据库，512MiB/96PID、非特权、只读根、无宿主端口发布；用临时integration身份连接自己的数据库。控制器不接受外部数据库URL/现成凭据，作业、扫描器和上传代码均未执行。
 
-本次临时项目 `luojia-c02-ba2d70c5c3b5` 的实际名称以 moderation.json.project 为准；finally 已核对容器、卷、网络无残留，临时账号/会话目录随数据清理。原三个平台容器集合不变、执行池为空，见 [后查](real/postflight.json)。控制面 root 私有源码副本与 venv 位于 `/tmp/luojia-c08-native-d09-2eb1289`、`/tmp/luojia-d09-2eb1289`，保留供未完成 gate 回放接续；不含需复用的测试身份。原始私有日志不提交；已脱敏原件已下载。开工已有的旧 e69cb7c 临时 bundle/launcher 保留，未擅自清理。
+首次组件检查（2fe2c11）在就绪阶段FAIL；改内部直连后的50e682f仍FAIL，均未执行唯一性查询，cleanup PASS。只读核实两份源码中的初始化脚本为root:root/0700，容器UID1000不可读。9013813将精确受审脚本复制到本次私有临时目录、设为1000:1000/0500再只读挂载，未改现役文件、数据库权限或门禁阈值；3项真实SQL检查随后通过。两次失败完整保留于 [2fe2c11](runs/2fe2c11/postgres.json)、[50e682f](runs/50e682f/postgres.json)，未把失败改写为PASS。
 
-`local-results.json`、local-tests.txt、history/ 和 identity-reproduction.json 保留原失败/隔离补丁结果，均为历史；当前通过以 local-verified.json 为准。中间重复试跑无新增发现的报告已移除，不删除失败测试或改变通过判据。
+从根目录实际运行：
 
-剩余两项：
+```bash
+.local/d09-venv/bin/python tests/integration/security_bypass/run_local.py --report docs/acceptance/evidence/T-D09/runs/9013813/local.json
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c08:services/integration/c04:services/integration/c03:services/integration .local/d09-venv/bin/python -m unittest discover -s services/integration/c08/tests -v
+.local/d09-venv/bin/python tests/integration/security_bypass/verify_postgres_guards.py -v
+.local/d09-venv/bin/python docs/acceptance/evidence/T-D09/runs/9013813/verify_evidence.py --report docs/acceptance/evidence/T-D09/runs/9013813/evidence-final.json
+```
 
-1. **B 的专用执行盘空间**：在不删除他人数据或共享镜像、不改运行时配置的前提下，由 B 提供至少256MiB可用空间的获准演示执行条件；若需要清理共享资源或扩容，B 先给具体对象与所需授权。随后本任务 AI 重新导出当前提交，使用仍有效的已登记官方情报；在两个干净私有副本串行运行 gate-confirmed / gate-unknown，核对四类报告、正式ref/PR、拒绝、nonce销毁及残留，更新同一 PR。
-2. **独立评审**：A 协调非作者 C/B/安全评审者检查最小 C08 修复、32例与真实原件、未运行范围，给出绑定最终 SHA 的实际意见。作者不代签；有问题由本任务 AI 修复并复验。
+真实组件在指定ECS `i-bp1cgu6q2xx1uelxxn18` 通过Workbench上传bundle，clone到root私有的 `/tmp/luojia-c08-native-d09-9013813-postgres`，核对干净HEAD及现有锁文件后执行：
 
-当前分层：implementation_ready=true、integration_ready=false、acceptance_ready=false。已正常推送分支 `codex/T-D09-JJLR7-security-bypass`，真实 [Draft PR #41](https://github.com/herspacefly/LuoJiaKaiYuan/pull/41)；三份交接以 [handoff.json](../../../planning/ai-handoffs/T-D09/handoff.json)为准。后续角色接入无新 API/迁移/配置，只需上述执行条件与评审。
+```bash
+/tmp/luojia-d09-2eb1289/.venv/bin/python /tmp/luojia-c08-native-d09-9013813-postgres/tests/integration/security_bypass/run_postgres.py --allow-disposable-write --report /tmp/luojia-d09-9013813/postgres.json
+```
+
+精确控制脚本为 [launch.py](runs/9013813/launch.py)，时间、实际命令、退出码和报告SHA-256在调用记录中。复用已按C08 `requirements-real.lock`/`requirements-check.lock`安装的root私有venv，并核对锁文件字节；未新装项目依赖。报告含实际PG镜像digest、server_version、角色、源码摘要及拒绝观察。没有公网/第三方目标测试、真实管理员身份借用、恶意代码/逃逸或压力实验。
+
+## 资源协调、清理与剩余工作
+
+已按用户指令向B / `qwqwq397`提交 [环境请求](https://github.com/herspacefly/LuoJiaKaiYuan/pull/41#issuecomment-7002728137)：指定专用盘仍只有241233920 bytes，差27201536 bytes达到既有256MiB前置。尚未收到满足条件的环境交接；没有清共享镜像/他人数据、降低阈值、修改现役配置或启动门禁作业。
+
+每次数据库组件检查都由finally核对并移除自己的数据库容器、内部网络与临时凭据目录；新一轮前后原三个平台容器集合相同，专用执行池和活动验证器为空，见9013813原件。已按 [清理计划](runs/9013813/cleanup-plan.json)核对12份导出原件及3份源码SHA，清理本轮18个明确临时对象；[清理后查](runs/9013813/cleanup-report.json)核对原三个平台容器全部healthy、专用池空，空间仍241233920 bytes。Workbench上传辅助文件超时后，改用exec传递小型已审脚本；[传输辅助文件清理](runs/9013813/transport-cleanup.json)也已完成。此前2eb1289检查venv、共享镜像/数据和其他成员产物保留。不得把已清理的控制副本当作下一次最新源码。
+
+剩余验收条件：
+
+1. B提供满足既有256MiB空间及隔离前置的获准测试环境；需要共享清理/扩容时先列对象与授权。D09 AI随后从**当时PR最新SHA**建立两个独立、干净、root私有副本，使用仍有效的登记官方情报和原锁，串行执行 gate-confirmed / gate-unknown。私有导出的root目录保持0700；供UID1000容器读取的受审bootstrap文件需有相应只读/执行权限，不能改变原脚本字节或现役文件。
+2. confirmed须核对真实Gitea/PostgreSQL、全部可信检查/审批/候选、唯一性查询、精确ref变化，以及伪状态/规则/workflow/旧候选拒绝；unknown须核对不完整结果拒绝、ref不变、nonce销毁/重放拒绝、资源清理和平台原状。当前这些实际结果均NOT_RUN，不用组件或历史证据代填。
+3. 非作者C/B/安全评审者针对最终候选SHA审最小C08修复、D09回归、实际门禁原件和限制，给出真实意见。未取得意见前reviews保持pending，作者不批准、不自合；后续修复由任务AI实施并复验。
+
+当前 implementation_ready=true、integration_ready=false、acceptance_ready=false。原分支和 [Draft PR #41](https://github.com/herspacefly/LuoJiaKaiYuan/pull/41)不变；[三份交接](../../../planning/ai-handoffs/T-D09/handoff.json)登记实际检查和负责角色。
+
+## 历史证据边界
+
+`local-verified.json` 是db3c514的32项历史检查，`real/` 是2eb1289的136项真实举报/ACL与两项门禁NOT_RUN，均未覆盖或冒充本轮结果。`local-results.json`、identity-reproduction.json、history/、runs/af3d43e、runs/2fe2c11和runs/50e682f保留各自原SHA、失败/未运行和中间检查。前置交接及版本快照见 [dependencies.json](dependencies.json)；前置Done不自动产生本任务验收或独立批准。

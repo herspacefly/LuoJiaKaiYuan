@@ -3,7 +3,7 @@
   "stage": "W4",
   "branch": "codex/T-D09-JJLR7-security-bypass",
   "base_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
-  "source_commit": "db3c514cce15961576be5d52d0ccaa8274a0d459",
+  "source_commit": "90138139edfc4deb766f2d11d8810dbcc02ecef2",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/41",
   "pr_mode": "draft",
   "status": "draft",
@@ -32,6 +32,21 @@
       "path": "docs/acceptance/evidence/T-D09/README.md",
       "purpose": "本轮源码/命令/结果、真实未运行项与接续操作",
       "version": "d09-bypass-v1"
+    },
+    {
+      "path": "tests/integration/security_bypass/run_postgres.py",
+      "purpose": "真实PostgreSQL组件检查；执行器/身份/报告为替身，不替代真实门禁",
+      "version": "d09-postgres-component-v1"
+    },
+    {
+      "path": "tests/integration/security_bypass/verify_postgres_guards.py",
+      "purpose": "私有干净源码与受审bootstrap复制的4项守卫检查",
+      "version": "d09-postgres-component-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D09/runs/9013813",
+      "purpose": "本轮当前SHA原件/摘要/拒绝/清理/情报和协调记录",
+      "version": "d09-current-source-v2"
     }
   ],
   "dependencies": [
@@ -141,84 +156,91 @@
   "checks": [
     {
       "kind": "protocol_double",
-      "command_or_step": ".local/d09-venv/bin/python tests/integration/security_bypass/run_local.py --report docs/acceptance/evidence/T-D09/local-verified.json (32 cases / 70 observations; actual local Git in D09-14/31)",
+      "command_or_step": ".local/d09-venv/bin/python tests/integration/security_bypass/run_local.py --report docs/acceptance/evidence/T-D09/runs/9013813/local.json (32 cases)",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-D09/local-verified.json"
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/9013813/local.json"
     },
     {
       "kind": "unit",
-      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c08:services/integration/c04:services/integration/c03:services/integration .local/d09-venv/bin/python -m unittest discover -s services/integration/c08/tests -v (71 tests)",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c08:services/integration/c04:services/integration/c03:services/integration .local/d09-venv/bin/python -m unittest discover -s services/integration/c08/tests -v (71 cases)",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-D09/c08-fixed.txt"
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/9013813/c08.txt"
     },
     {
-      "kind": "protocol_double",
-      "command_or_step": ".local/d09-venv/bin/python tests/integration/security_bypass/reproduce_identity.py --report docs/acceptance/evidence/T-D09/identity-fixed.json",
+      "kind": "unit",
+      "command_or_step": ".local/d09-venv/bin/python tests/integration/security_bypass/verify_postgres_guards.py -v (4 cases)",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-D09/identity-fixed.json"
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/9013813/postgres-guards.txt"
     },
     {
       "kind": "real_integration",
-      "command_or_step": "Workbench private source 2eb1289 -> run_real.py --allow-disposable-write --suite moderation --report /tmp/luojia-d09-2eb1289/moderation.json (136 actual checks)",
+      "command_or_step": "Current committed root-private source -> run_postgres.py --allow-disposable-write --report /tmp/luojia-d09-9013813/postgres.json; 3 real PostgreSQL component cases / 48 identity queries; identities/runtime/report/merge adapter remain synthetic",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-D09/real/moderation.json"
-    },
-    {
-      "kind": "deployment",
-      "command_or_step": "Moderation fixture finally removes its containers/volumes/network/session data; postflight compares original platform IDs and empty execution pool",
-      "exit_code": 0,
-      "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-D09/real/postflight.json"
-    },
-    {
-      "kind": "real_integration",
-      "command_or_step": "run_real.py --suite gate-confirmed: preflight only, 241233920 free bytes < 268435456 required; no job started",
-      "exit_code": null,
-      "result": "NOT_RUN",
-      "evidence_path": "docs/acceptance/evidence/T-D09/real/execution.json"
-    },
-    {
-      "kind": "real_integration",
-      "command_or_step": "run_real.py --suite gate-unknown: same resource prerequisite; no job started",
-      "exit_code": null,
-      "result": "NOT_RUN",
-      "evidence_path": "docs/acceptance/evidence/T-D09/real/execution.json"
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/9013813/postgres.json"
     },
     {
       "kind": "document",
-      "command_or_step": ".local/d09-venv/bin/python tests/integration/security_bypass/check_delivery.py --self-test --report docs/acceptance/evidence/T-D09/delivery-check.json",
+      "command_or_step": "Current-source pinned_snapshots plus registered digest and original source time/expiry check; no network refresh",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-D09/delivery-check.json"
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/9013813/intelligence-check.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "Verify exported report SHA256 and private checkout SHA before cleaning own test copies only; original platform all healthy; execution pool empty",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/9013813/cleanup-report.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "gate-confirmed preflight only: 241233920 < 268435456 bytes; no job started; actual latest-source Gitea/ref/CI gate still NOT_RUN",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/9013813/independent-invocation.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "gate-unknown preflight only: same resource prerequisite; no job started; actual unknown-result ref/nonce gate still NOT_RUN",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/9013813/independent-invocation.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": ".local/d09-venv/bin/python docs/acceptance/evidence/T-D09/runs/9013813/verify_evidence.py --report docs/acceptance/evidence/T-D09/runs/9013813/evidence-final.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/9013813/evidence-final.json"
     }
   ],
   "reviews": [
     {
-      "reviewer": "待协调的非作者C/B/安全评审者",
-      "role": "最小C08修复、D09回归与实际证据；作者不代签",
-      "source_commit": "db3c514cce15961576be5d52d0ccaa8274a0d459",
-      "record": null,
+      "reviewer": "PYbCu（已核实非作者且仓库write；请求与目标最终SHA以PR时间线为准）",
+      "role": "C08最小修复、D09回归、真实门禁原件与剩余限制；尚无实际评审决定",
+      "source_commit": null,
+      "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/41",
       "decision": "pending"
     }
   ],
   "blockers": [
     {
       "scope": "integrate",
-      "reason": "专用执行盘241233920 bytes，低于既有256MiB前置；两个真实门禁套件NOT_RUN",
+      "reason": "指定实例本轮仍只有241233920 bytes，低于256MiB；两个真实门禁套件未启动，均NOT_RUN",
       "owner": "B / qwqwq397",
-      "unblock_action": "提供至少256MiB可用空间的获准演示执行条件；如涉及共享资源清理或扩容，先明确对象及授权。D09 AI再以当前干净源码串行运行两套件并复验",
-      "independent_work": "本地32例、C08 71例、真实举报ACL 136例及证据检查已完成"
+      "unblock_action": "B回复PR #41环境请求，交明确获准目标/隔离/空间及时段；条件齐备后D09 AI从当时最新PR SHA建立两个干净私有副本串行实测。不得删除共享镜像/他人数据或修改现役配置。",
+      "independent_work": "本轮9013813的32+71+4项本地和3项真实PG组件/48次查询已通过，真实门禁仍未测"
     },
     {
       "scope": "accept",
-      "reason": "本任务尚无非作者独立评审",
-      "owner": "A协调C/B/安全非作者评审者",
+      "reason": "未收到针对最终候选SHA的非作者独立评审决定；作者不代签",
+      "owner": "C / PYbCu（A协调）",
       "unblock_action": "核对最终源码SHA与真实原件，给出实际意见；作者AI不冒签",
-      "independent_work": "以Draft交付当前源码、最小修复与全部已完成证据"
+      "independent_work": "当前证据和未运行范围已供同一Draft PR，真实门禁证据仍待B条件满足后补齐"
     }
   ],
   "collaboration": [
@@ -235,8 +257,9 @@
     }
   ],
   "next": [
-    "B提供符合资源前置的演示执行条件；D09 AI以两个干净私有导出及有效登记情报串行执行gate-confirmed/gate-unknown，核对ref/合并/拒绝/执行/销毁并更新同一PR。",
-    "当前root私有源码和检查venv保留于/tmp/luojia-c08-native-d09-2eb1289与/tmp/luojia-d09-2eb1289，真实举报fixture已清理；不复用临时身份。",
-    "非作者评审最小C08修复与D09证据；仍保持Draft，不自合、不标Done。"
+    "B在PR #41回复满足既有256MiB及隔离条件的获准环境（请求#issuecomment-7002728137）；不得自行清共享资源或改现役配置。",
+    "D09 AI在前置齐备时从当时最新HEAD创建两份独立干净私有副本、核对登记情报时效与固定摘要后，串行实测gate-confirmed/gate-unknown；记录ref/PR/拒绝/nonce/清理，不用PG组件或历史PASS代填。",
+    "C / PYbCu非作者评审须绑定最终候选SHA并覆盖C08修复、D09和真实门禁原件、剩余限制；有问题由本任务AI修复回归。",
+    "本轮PG测试容器/内部网络/临时身份及新增源码副本均已清理；保留2eb1289检查venv供确认原锁后使用，下一次源码仍须新导出。PR保持Draft，不标Done、不自批自合。"
   ]
 }

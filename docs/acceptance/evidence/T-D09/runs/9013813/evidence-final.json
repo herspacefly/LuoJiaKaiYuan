@@ -1,0 +1,36 @@
+{
+  "task_id": "T-D09",
+  "kind": "document",
+  "source_commit": "90138139edfc4deb766f2d11d8810dbcc02ecef2",
+  "checked_at": "2026-11-19T11:53:54.458159+00:00",
+  "result": "PASS",
+  "local_cases": 32,
+  "c08_cases": 71,
+  "guard_cases": 4,
+  "real_postgres_component_cases": 3,
+  "actual_identity_query_executions": 48,
+  "source_manifest_matches_current_and_commit": true,
+  "report_sha256_verified": true,
+  "cleanup": "PASS",
+  "real_gates": {
+    "gate-confirmed": "NOT_RUN",
+    "gate-unknown": "NOT_RUN"
+  },
+  "integration_ready": false,
+  "acceptance_ready": false,
+  "independent_review": "PENDING",
+  "artifact_sha256": {
+    "postgres-guards.txt": "4e574f4f367827040cb065dc456e5253ea120cd5b0f2672abb642b6fd30e6a00",
+    "local.txt": "8a280f0065299b5afcbf7ff74f81233d74ba3f8b702a447a2aafe3210b707bd9",
+    "c08.txt": "4121054d021e78178e3b2a7894b096b715fb1b5115d5a9946c9c7dba76279ea2",
+    "postgres.json": "57e18a700b082c3cc9d3a1e40302044d103e85b44734823da5f111e9a311e97b",
+    "preflight.json": "e970f7e2fd5040696bc24a719cadc788dcacce7c4b62228bb1776efcd55cfc2a",
+    "intelligence-check.json": "6c1afab4086052d8a1635ad561ad46f7d069544f8ebbe2e9db5b4564577d545b",
+    "launch.py": "8f576debd14585b06571c24653daea8920cc7a86a55c65540fbdeed04ec0f576",
+    "evidence-check.json": "3d1abf0700595d3323b72c8b1ad37edd9c7c82ec0856b54c96115f50e128bf97",
+    "independent-invocation.json": "55f711c1d5e747bafeb8abd28a37bb79c4e7d70607ddd25229d16f27746a861b",
+    "local.json": "9bbd6c4c16820c7f642d82f979384275e8ee87c0fea2224d5f28672ab4613152",
+    "verify_evidence.py": "19041862588bf1b5c4b701a9b6fe5e3d227ba3d4e128eccfee3f92178b85f055",
+    "postflight.json": "2f395db99977d82366ba9c3f8f7ae31c5c3a85b9d6e8677ae54012119c63000b"
+  }
+}
