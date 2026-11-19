@@ -15,10 +15,47 @@ import sys
 from bootstrap import ROOT
 
 
-def gate_suite():
+def gate_suite(*, refuse_unknown=False):
     import staging_control as staging
 
     class D09Suite(staging.StagingSuite):
+        def prepare(self, *, expect_unknown):
+            # The historical C08 unknown case writes Git before failing metadata
+            # confirmation. D09's required case rejects an unknown check BEFORE
+            # any final ref update; do not revoke the metadata marker here.
+            adapter = super().prepare(expect_unknown=False if refuse_unknown else expect_unknown)
+            if refuse_unknown:
+                self.ledger.finalize = self.finalize_refusal
+            return adapter
+
+        def finalize_refusal(self, adapter, *, expect_merge, expect_unknown=False):
+            from prewrite_unknown import verify_prewrite_unknown
+            staging.require(expect_merge and expect_unknown, 'Approved native reports required before invalidation')
+            self.ledger.app.config['C08_ATOMIC_ADAPTER'] = adapter
+            with self.ledger.app.app_context():
+                staging.require(self.ledger.service.evaluate(self.ledger.candidate_id)['merge_ready'],
+                                'Four native checks and current approval must initially pass')
+            self.prewrite_refusal = verify_prewrite_unknown(self)
+            return {'issue_result': 'EXPECTED_REJECTION', 'permits_issued': 2, 'merge': self.prewrite_refusal}
+
+        def finish(self, approval, *, expect_unknown):
+            if not refuse_unknown:
+                return super().finish(approval, expect_unknown=expect_unknown)
+            f = self.fixture
+            sealed = f.verify_seal()
+            staging.require(not list(self.repo.rglob('*.lock'))
+                            and approval['merge'] == self.prewrite_refusal
+                            and self.refs() == self.prewrite_refusal['refs_before']
+                            and self.pull() == self.prewrite_refusal['pull_before'],
+                            'Unknown checks changed the formal refs or PR')
+            return {'result': 'PASS', 'scope': 'fixed-candidate-staging-only',
+                    'case': 'unknown-and-incomplete-before-ref-write',
+                    'prewrite_refusal_verified': True, 'target_unchanged': True,
+                    'gitea_image': f.image, 'gitea_image_id': sealed['Image'],
+                    'gateway_image': f.caddy_image, 'gateway_digest': f.gateway_digest,
+                    'gitea_configuration_digest': f.config_digest,
+                    'checks': len(f.staging_records), 'independent_human_review': 'NOT_RUN'}
+
         def permit_negatives(self):
             super().permit_negatives()
             before, pull = self.refs(), self.pull()
@@ -95,7 +132,7 @@ def main():
             stream.write('\n')
     else:
         import verify_native_candidate as native
-        fixture, suite = gate_suite()
+        fixture, suite = gate_suite(refuse_unknown=args.suite == 'gate-unknown')
         if any((component / '.local').exists() for component in (native.DEMO, native.D08)):
             parser.error('Fresh scanner contexts required')
         result = native.verify(args.official, args.official_pins, args.report,
