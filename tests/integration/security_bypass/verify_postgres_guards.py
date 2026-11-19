@@ -2,6 +2,7 @@
 from pathlib import Path
 from stat import S_IFDIR
 from types import SimpleNamespace
+import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
@@ -9,6 +10,17 @@ import run_postgres as pg
 
 
 class PostgresGuardTests(unittest.TestCase):
+    def test_bootstrap_copy_is_exact_and_container_readable_without_source_mutation(self):
+        source = pg.ROOT / 'infra/platform/postgres-init.sh'
+        before = (source.read_bytes(), source.stat().st_mode)
+        with tempfile.TemporaryDirectory() as folder, patch.object(pg.os, 'chown') as chown:
+            target = pg.bootstrap_copy(Path(folder))
+            self.assertEqual(target.read_bytes(), before[0])
+            self.assertEqual(target.stat().st_mode & 0o777, 0o500)
+            chown.assert_called_once_with(target, 1000, 1000)
+            with self.assertRaises(FileExistsError): pg.bootstrap_copy(Path(folder))
+        self.assertEqual((source.read_bytes(), source.stat().st_mode), before)
+
     def root(self, **changes):
         return SimpleNamespace(parent=Path('/tmp'), name='luojia-c08-native-d09-guard',
             is_symlink=lambda: False, stat=lambda: SimpleNamespace(st_uid=0, st_mode=S_IFDIR | 0o700), **changes)

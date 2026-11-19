@@ -43,11 +43,23 @@ def command(*args):
     return subprocess.check_output(['docker', '--host', 'unix:///var/run/docker.sock', *args], text=True, timeout=45).strip()
 
 
+def bootstrap_copy(local):
+    # Private source exports may be 0700/root; the database runs as UID1000.
+    # Expose exactly the reviewed bootstrap bytes, never the source directory.
+    target = local / 'postgres-init.sh'
+    with target.open('xb') as stream:
+        stream.write((ROOT / 'infra/platform/postgres-init.sh').read_bytes())
+    target.chmod(0o500)
+    os.chown(target, 1000, 1000)
+    return target
+
+
 @contextmanager
 def internal_database(fixture, local):
     """Use the owned internal bridge directly; expose no database host port."""
     import psycopg
     from sqlalchemy.engine import URL
+    bootstrap = bootstrap_copy(local)
     image = json.loads((ROOT / 'infra/platform/images.lock.json').read_bytes())['images']['postgres']['ref']
     credentials = {name: secrets.token_hex(32) for name in (
         'postgres_admin_password', 'integration_db_password', 'gitea_db_password')}
@@ -70,7 +82,7 @@ def internal_database(fixture, local):
         '--env', 'POSTGRES_USER=postgres', '--env', 'POSTGRES_DB=postgres',
         '--env', 'POSTGRES_PASSWORD_FILE=/run/secrets/postgres_admin_password',
         '--env', 'PGDATA=/var/lib/postgresql/data/pgdata',
-        '-v', str(ROOT / 'infra/platform/postgres-init.sh') + ':/docker-entrypoint-initdb.d/10-roles.sh:ro',
+        '-v', str(bootstrap) + ':/docker-entrypoint-initdb.d/10-roles.sh:ro',
         *mounts, image)
     try:
         command('start', container)
