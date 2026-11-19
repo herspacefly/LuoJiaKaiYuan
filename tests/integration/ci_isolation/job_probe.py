@@ -11,6 +11,21 @@ import _socket as socket
 CLASSES = {'platform_database', 'platform_admin', 'instance_metadata', 'non_allowlisted_network'}
 
 
+def export_credential(path):
+    """Only the two generated Runner file names in a fixed private replay tree."""
+    parts = path.split('/')
+    if (len(parts) != 6 or parts[:2] != ['', 'tmp'] or parts[3] != '.local'
+            or not parts[2].startswith('luojia-d04-')
+            or not all(c.isascii() and (c.isalnum() or c in '-_') for c in parts[2])
+            or not parts[4].startswith('d04-run-') or len(parts[4]) != 18
+            or not all(c in '0123456789abcdef' for c in parts[4][8:])):
+        return False
+    name = parts[5]
+    return (name.startswith('runner-') and len(name[7:15]) == 8
+            and all(c in '0123456789abcdef' for c in name[7:15])
+            and name[15:] in ('.json', '.config.json'))
+
+
 def validate(value):
     if type(value) is not dict or set(value) != {'targets', 'credential_paths'}:
         raise ValueError('invalid observation input')
@@ -29,7 +44,8 @@ def validate(value):
                 raise ValueError('IP literals required') from exc
     if type(paths) is not list or not 1 <= len(paths) <= 8:
         raise ValueError('bounded credential paths required')
-    if any(type(p) is not str or not p.startswith('/opt/luojia/') or '..' in p.split('/') for p in paths):
+    if any(type(p) is not str or '..' in p.split('/')
+           or not (p.startswith('/opt/luojia/') or export_credential(p)) for p in paths):
         raise ValueError('only exact project credential locations may be checked')
     return value
 
