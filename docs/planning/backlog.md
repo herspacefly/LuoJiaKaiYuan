@@ -67,7 +67,7 @@
 | [ ] T-D09 安全绕过专项回归（P0） | D / 2 | T-C08、T-D02、T-D04、T-C09 | tests、安全用例实际证据 | AC-PUSH/GATE/SUPPLY/PLATFORM/ABUSE：多入口/伪状态/竞态/改规则/工件缓存/举报权限，所有 P0 反例通过 | Planned · [AI 提示词](ai-prompts/d.md#t-d09) |
 | [ ] T-D07 验收与证据审计（P0） | D / 1.5 | T-A07、T-B06、T-C06、T-D09 | acceptance 证据索引、缺陷清单 | 原 P0 与安全专项逐项实测；真实/替身/未覆盖区分，不以文档代运行；保存支持/情报版本 | Planned · [AI 提示词](ai-prompts/d.md#t-d07) |
 | [ ] T-D10 自动依赖更新 PR（P1） | D / 1 | T-A07、T-D05、T-C08；A 选择且有剩余工时 | scanner/运维配置、Renovate 文档及测试 | SEC-07，最小权限开 PR、不自批/合并，撤权生效；AC-SUPPLY 的 P1 场景 | Planned，可延后 · [AI 提示词](ai-prompts/d.md#t-d10) |
-| [ ] T-A08 发布和交接包（P0） | A / 1 | T-B07、T-D07 | 发布说明、版本清单、演示/维护/限制 | AC-RELEASE；给另一成员执行验证；发布操作按当前专项授权及实际验收条件处理 | In progress（A 张宇翔 / codex/T-A08-herspacefly-release-handoff）：准备包与静态核验；D07、真实复现及独立评审未齐 · [交接包](../releases/single-server-demo/README.md) · [交接](ai-handoffs/T-A08/handoff.json) · [AI 提示词](ai-prompts/a.md#t-a08) |
+| [ ] T-A08 发布和交接包（P0） | A / 1 | T-B07、T-D07 | 发布说明、版本清单、演示/维护/限制 | AC-RELEASE；给另一成员执行验证；发布操作按当前专项授权及实际验收条件处理 | In progress（A 张宇翔 / codex/T-A08-herspacefly-release-handoff）· [Draft PR #39](https://github.com/herspacefly/LuoJiaKaiYuan/pull/39)：准备包与静态核验已交；D07、真实复现及独立评审未齐 · [交接包](../releases/single-server-demo/README.md) · [交接](ai-handoffs/T-A08/handoff.json) · [AI 提示词](ai-prompts/a.md#t-a08) |
 | [ ] T-A09 最终阻断项收敛（P0） | A 协调全员 / 预留 2 天 | T-A08 | M5 最终结论 | P0 失败不得宣称完成；明确未实现项、责任人、下一日期 | Planned · [AI 提示词](ai-prompts/a.md#t-a09) |
 
 ## 长期任务池

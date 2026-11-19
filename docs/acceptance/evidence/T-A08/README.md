@@ -29,6 +29,8 @@ git diff --cached --check
 
 首轮实际结果：16 项合成回归通过；33 份来源摘要及五个运行目录一致；B07 local/integration 两级只读预检通过；29 份交接 Schema 及 11 个拒绝样例通过；A05 全仓检查通过（37 项任务、123 项矩阵、1947 个相对文件链接、24 项安全映射）；八个文档 CLI 参数与源码声明一致。严格前置检查实际退出 3/BLOCKED，D07 缺失。本次未增加运行依赖或数据库迁移。
 
+准备包提交为 `eecff6f3c94d89df1239b6c046f4bdaccfeb9ad7`，已通过 [Draft PR #39](https://github.com/herspacefly/LuoJiaKaiYuan/pull/39)交接；初次执行时该提交尚在工作区，checks.json 同时记录当时 HEAD 和检查器/清单摘要。其后回填仅调整交接/PR 元数据，复核见 `precommit-check.json` 及 `handoff-refresh-check.json`，不冒称重复运行未改变的 CI/扫描或前序测试。
+
 | 本任务真实检查 | 状态/原因 |
 | --- | --- |
 | 空白演示项目启动、健康、持久化和日志 | NOT_RUN；D07 未交付，联调前置未齐 |

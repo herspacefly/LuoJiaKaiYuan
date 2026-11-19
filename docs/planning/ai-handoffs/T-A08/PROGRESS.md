@@ -26,3 +26,10 @@
 - 首轮 16 项回归、33 份摘要、B07 两级只读预检、29 份 handoff/11 反例、A05 全仓文档与八个 CLI 参数核对均实际通过。原始输出及命令/退出码在本任务证据目录，不把元数据通过记为真实联调。
 - README、docs 索引及任务表只同步 T-A08 入口/状态；没有修改平台、服务、策略、依赖或他任务历史证据。本任务有可执行检查器，按混合改动走唯一任务分支/PR。
 - 三层状态为 true/false/false；D07、另一成员新复现和非作者评审仍未齐，AC-RELEASE BLOCKED。当前无运行依赖、迁移或临时凭据附件。
+
+## 提交与远程交接
+
+- 准备包及被检查源码提交为 `eecff6f3c94d89df1239b6c046f4bdaccfeb9ad7`；运行代码候选仍为 `feaad04bc9fd19b14686b9600a55e15b31041886`，二者职责不同。
+- 已正常推送 `codex/T-A08-herspacefly-release-handoff`，创建真实 [Draft PR #39](https://github.com/herspacefly/LuoJiaKaiYuan/pull/39)，基线 `ZhiXieYunShu(Zhang)`；未合并、不标 Done。
+- 推送前 fetch、origin/认证账号、完整提交范围、暂存差异、敏感模式及两类 diff check 已核对。文档回填后再次核验 package/Schema/A05，证据为 `precommit-check.json`；严格前置继续退出 3。
+- 本次只有本任务分支及 PR 远程动作；没有标签、公开发布或生产操作。没有创建服务器工作区、临时凭据、服务或容器；单元测试自己的临时 Git 目录由 TemporaryDirectory 回收。

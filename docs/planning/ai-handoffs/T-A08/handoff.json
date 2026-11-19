@@ -3,10 +3,10 @@
   "stage": "W4",
   "branch": "codex/T-A08-herspacefly-release-handoff",
   "base_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
-  "source_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
-  "pr_url": null,
-  "pr_mode": "none",
-  "status": "in_progress",
+  "source_commit": "eecff6f3c94d89df1239b6c046f4bdaccfeb9ad7",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/39",
+  "pr_mode": "draft",
+  "status": "draft",
   "artifacts": [
     {
       "path": "docs/releases/single-server-demo/README.md",
@@ -42,6 +42,11 @@
       "path": "docs/acceptance/evidence/T-A08/checks.json",
       "purpose": "本次实际命令、退出码、类型及报告索引",
       "version": "2026-11-19 local preparation"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A08/precommit-check.json",
+      "purpose": "文档回填后的复核与暂存范围/敏感模式检查；仅准备包通过",
+      "version": "2026-11-19 precommit"
     }
   ],
   "dependencies": [
@@ -148,13 +153,20 @@
       "exit_code": null,
       "result": "NOT_RUN",
       "evidence_path": null
+    },
+    {
+      "kind": "document",
+      "command_or_step": "Precommit repeat package/schema/document checks; git diff --check; git diff --cached --check; staged scope and sensitive pattern review",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/precommit-check.json"
     }
   ],
   "reviews": [
     {
       "reviewer": "待非作者评审",
       "role": "T-A08复现及范围/证据审核",
-      "source_commit": null,
+      "source_commit": "eecff6f3c94d89df1239b6c046f4bdaccfeb9ad7",
       "record": null,
       "decision": "pending"
     }
