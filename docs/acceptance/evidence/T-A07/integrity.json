@@ -1,0 +1,19 @@
+{
+  "integrity": "PASS",
+  "review_inputs": "BLOCKED",
+  "stage_decision": "NOT_EVALUATED",
+  "blockers": [
+    "receive:NOT_RUN",
+    "secret:NOT_RUN",
+    "sast:NOT_RUN",
+    "sca:NOT_RUN",
+    "malicious_package:NOT_RUN",
+    "ci:NOT_RUN",
+    "isolation:NOT_RUN",
+    "independent_review:pending"
+  ],
+  "scope": "single-server-reviewed-fixed-harmless-demo",
+  "production_accepted": false,
+  "platform_permit": "NOT_ISSUED",
+  "limitation": "References and freshness checked; report semantics and reviewer identity need independent review."
+}

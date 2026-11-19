@@ -1,0 +1,295 @@
+{
+  "scope": "single-server-reviewed-fixed-harmless-demo",
+  "author": "A07 root task AI",
+  "source_commit": "984350b65f8ad968462025eb996284e2ca93b434",
+  "production_accepted": false,
+  "source_sha256": {
+    "docs/acceptance/evidence/T-A07/check_audit.py": "1c7cf9b7d65436e042f8df88e1a921499e22fd3111e389aaab4ec07d527ca515",
+    "docs/acceptance/evidence/T-A07/run_followup.py": "4439504fe724218dad6725daa728da95a0254d4cba6a4f183ad33807c553d1aa",
+    "docs/acceptance/evidence/T-A07/run_followup_r2.py": "681c6bf4a8fb4c0580f812cc7f27d77e2a45d351f7e006a7c8f104f335d224f0",
+    "docs/acceptance/evidence/T-A07/run_remote.py": "fd17798092e268a68951e3bfd4d69a359d75eaff280eeab39df0ccbfb5478a7c",
+    "docs/acceptance/evidence/T-A07/test_check_audit.py": "cb57d0c2515769786e77801870f4ea763a4197b86144472eab1bfda981f145ba",
+    "infra/platform/b06-policy.json": "3c90a67abdbaf4653b5f4940931fa7bd04dc7c65a9aa914471604f122b1bae4d",
+    "infra/platform/b06-restore.override.json": "3f089727530010fad04e6bb90d394e4cc57af7b34ccaeb10232b9d5c3631f760",
+    "infra/platform/b08-policy.json": "b215fcb63a0d23ac25eec18df4c7e92b981aada8b850ee1a994456c285e31efb",
+    "infra/platform/b08_admission.py": "daad101d65e9ddfce6bd227e0de3f2be51d40149701f8287e8048ad69569d51e",
+    "infra/platform/b08_fixture.py": "fdcd03b22cc400ccaf10a25195d3a1a944a5a34321617914cda7a43c22f0e7c4",
+    "infra/platform/b08_hook.sh": "36763b58f844a3e5c0338bf14c445dfcc2184bd1dd8f7bc1d71a67b58c166e84",
+    "infra/platform/b08_hooks.py": "db2bc6d7f2ec288d364ce5742d2eee584c317d449f45b88bef23b7383f265219",
+    "infra/platform/b08_sentinel.sh": "5b785f1827bbe0da31a614dc27d53f72877e0f5e5e399d8ff26efc6869f50165",
+    "infra/platform/check_images.py": "d419a07d642b9869b320b867280dd7c5cf4ddc4a71bbacece31a979e4025ec26",
+    "infra/platform/check_proxy.py": "1ab99e5efcf2a92050298eca08ce4bd26a75f5e13505a975ff30e2993991e48b",
+    "infra/platform/collaboration-policy.json": "8406d25cc0a733343b265c3fd0297089904c4e76ccacabd24d112b6a9d10c538",
+    "infra/platform/collect_supply_chain.py": "8e8ec0450692c8842c7c281e27d4f692cd59bb1861ae973f50832104599b3030",
+    "infra/platform/compose.yaml": "1e3e94a0916c736a2bdcf2179541f301a3c476fca5bb8afafbfc423cbb896c47",
+    "infra/platform/images.lock.json": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
+    "infra/platform/manage.py": "4157131955d9996998f523abf409fd3f14dfda7346343294d0736c11221c1dfe",
+    "infra/platform/onboard.py": "066ce9fad15796a90e81b8df4835b9fe731de81a2b890a546cf1bdbca9354a39",
+    "infra/platform/postgres-init.sh": "427500709566210c2856b0d3cbc667d7ec3d4e72d3896c4d993423f2f90e0ba1",
+    "infra/platform/test_b08_receive.py": "1549c2c7aeb2b682a9bf852c42a0d0c1bcbf5b5e98c8963d14ac67336fe05f39",
+    "infra/platform/test_collaboration.py": "82c18c97b48ffe2402e23255910602b3cdc82499ce868a1aab46fc54ac8f24ea",
+    "infra/platform/test_onboarding.py": "f08c78beb9c0c19433c76ac4d3b1e17674cc9fb56fb358e85e532c16e1a3bdb9",
+    "infra/platform/test_platform.py": "d321c88ade2b95dfe963d2f986acc74f78fb0608131401e098319cb743abb8c0",
+    "infra/platform/test_release_signature.py": "fb04d0039931c9d923794740cf9a41044fe2ac9c13ab783f82ac9d78172c5210",
+    "infra/platform/test_session.py": "2ed3b084a76d9ab28e1f1b0fde957785ecfe057a8d2e389e62cc4576f52088b2",
+    "infra/platform/test_ssh_probe.py": "d04d07b83fb578de1bfc98d22226eea7ffa6759c08a04f986c72819d40d57c3b",
+    "infra/platform/test_supply_chain.py": "7cc0ddd47f81cf3dcb52b7b6cdbc8fef6cda6e6e6bbb2324c85d69561a58bfc1",
+    "infra/platform/tools.lock.json": "292b80956b3f326716a3d650bb071c011adfab62a3b341fd58f2a8f540f0eefb",
+    "infra/platform/verify_b08_receive.py": "8608a376419608a1be8a69c3980d10672f3a7401aec1b94a053c5ac11fc8418d",
+    "infra/platform/verify_caddy_release.py": "4061393da751a932ca616b0f979624b53821ce01453005f2ad13d51a5aa5d1ed",
+    "infra/platform/verify_collaboration.py": "c3b7199451cd6b51734a5fd7d9d983b3c1ca55aefacb9731c667c8975b175e20",
+    "infra/platform/verify_runtime.py": "0c7445d05ea4bb2fc5296c63b4b20d30c5d5305d4269f7a4ff0fb0cb7f8449e5",
+    "infra/platform/verify_session.py": "ca1bfebde812266721009e59583dc178b8bb81ac402115c891552c64a82c79d5",
+    "infra/platform/verify_ssh.py": "c40c7fd9572627fbe4978bfd977ba416d11cbfb8a96447846ca95331fbcf1c1c",
+    "services/integration/c03/c03/__init__.py": "44ed173e9baeabdd568adc00432e54782e2bc7b1656130ffc69164cbfc2d1a25",
+    "services/integration/c03/c03/app.py": "a319f5fa462dc2b1a9a4e19ecabdb49479aaba22e95ef9823b093db901bd2343",
+    "services/integration/c04/c04/__init__.py": "d8f7a9e0015992e3c1b94f15bdb037d09b937c7cde1507cac1cd8dd0057b516e",
+    "services/integration/c04/c04/adapters.py": "449aab280c6107b24e77d10ce51db413460dc91e463b612cbafe2de96183f864",
+    "services/integration/c04/c04/app.py": "0b8ffe6d948df8cbb1d406075df8a929fd641a90e677f4af0299d9800b4b8d5f",
+    "services/integration/c04/c04/controller.py": "df5099e11ff686348124f4e56bf204cf421dc2b95193b6a678ccdf074d0b464e",
+    "services/integration/c04/c04/ledger.py": "0955b32cdf8e5f03f673d1d96f4526b1d9b513fee716f4069db7f5ffa22ed744",
+    "services/integration/c04/exercise.py": "db635ea35cdf3093d757d9cdb7051b8954ceb489269d7daf6cc35aeb3b8dd3f9",
+    "services/integration/c04/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+    "services/integration/c04/serve.py": "b89ec6cdba4bd75ebf6ac0307e718cea9461ce8551d0f2abfbbbeb4228b0b5f0",
+    "services/integration/c04/tests/certificates.py": "ba47b2a491a5048c1eb1b4faba00f4b7f900ef12f3efbf656eebe3ea01a8d1d4",
+    "services/integration/c04/tests/test_controller.py": "2345eb484d8e2bb37be5b47a567e87e06ff5c2c79a82dc86f869492499aee806",
+    "services/integration/c04/tests/test_ledger.py": "c1fd65bd7b5cbaa9a0325953abd74edfc7d48dd475b40f4d6037d0ae81e115a3",
+    "services/integration/c04/tests/test_tls.py": "f88e02f0f17e2c71d36679628e48d0416cde3315c373f67dffb89b6454fee328",
+    "services/integration/c04/verify_real.py": "32f8bc5c95dfd3483f3131002c72c84a59e83e5e66f58ff58395564345a78da2",
+    "services/integration/c04/verify_workers.py": "b2b87aabee31703e195b2a884c68b1cc6e6a6753b4e366413bb1309cec8ce993",
+    "services/integration/c08/c08/__init__.py": "1e2173eb2b8a04a0b627a03868fee38b34115d6b7a4d31374bcd31588202d99d",
+    "services/integration/c08/c08/app.py": "91052e4ecb7d0a6e9b75a54c970386bac08836969a499b536352cdcbe74abf07",
+    "services/integration/c08/c08/c04_observer.py": "1704b63269a6ba693da1fbd837dbbf788586ae0462a93bfc558fe511f4513c5d",
+    "services/integration/c08/c08/git_component.py": "5317e9744ebde83bcad65a1d629e3a50418b23f15ed54c113143d7dc4be8120a",
+    "services/integration/c08/c08/gitea_observer.py": "7d64a81ac23ff324d2aaa8dcb173ee56db6fc7a57db2736e3962570fecfba961",
+    "services/integration/c08/c08/models.py": "34ddc9440ed4556469cb10c1b44e51e303a7e87145da176ec44da39a9fabc2db",
+    "services/integration/c08/c08/native.py": "53e2bd4b53771c57a36f40c8295c98b1ace51d1790b9e96ae2893865ef27eb65",
+    "services/integration/c08/c08/protocol.py": "7a883acf1080ac3b9ab38a6b099a419a42c8d65e88dc3bd86a2e827a714543e6",
+    "services/integration/c08/c08/service.py": "d8e4c6831d56e649336a3b94fe1d57c7914259474b3b56ad81f98578f839237a",
+    "services/integration/c08/native_observer.py": "3842fa499a7118e21198ab2de3e0143d9b66545f7a62613563e23c4a73e81a39",
+    "services/integration/c08/staging_control.py": "991fe83e002313523266f9b8bec450a03b0b743df2637241b861a386e13de2ac",
+    "services/integration/c08/tests/git_fixture.py": "32e6a45a7f328cc64c885e3b2e0e76e27017d1d72614a97bddc20c34e68ca4e4",
+    "services/integration/c08/tests/run_c04_composition.py": "3a380ddc28444ca29c4caf857a040a5a5115ca323300f6635eabdb1aae81c4e2",
+    "services/integration/c08/tests/test_gate.py": "f233780b8e30670f4521f2f98b344e9a547bb7df66f35797823463de83fccce3",
+    "services/integration/c08/tests/test_git_component.py": "5457176d50fa5ec9fdafafaab3cef5ecc49e2c63078b210eff1f9811272ddb6c",
+    "services/integration/c08/tests/test_native.py": "2de1fe08441a1ea42c884fa35b8e87811f19dfb3e99b8a65a4f9a3711d86ae39",
+    "services/integration/c08/tests/test_platform_control.py": "ed95597a75f35a2b898904ab1e6853e57a9ae87bac73f00a1905a89a4f4fc664",
+    "services/integration/c08/tests/test_profile_rescan.py": "1776e875e8b8fd60f89ee167fd1fcbbe951b48a14fcd4010e166e3ae39272055",
+    "services/integration/c08/verify_component.py": "6aa21554b2aebdd06b3928e735198dfc7a75e6ef7ede6c6df57191fcd94a1d03",
+    "services/integration/c08/verify_gitea_metadata.py": "8319c9e19109d6b300aa7c5fecedd65c270ab60c8553687d4213241faa6a31d3",
+    "services/integration/c08/verify_native_approval.py": "da2354e3c5f88bf80855e779cf462cc804af02809e7de5d1e2dacc708834310e",
+    "services/integration/c08/verify_native_candidate.py": "4e842cd645dd131ee8690f7eb0dd842b07c0067114142d12511cd8ee615387fb",
+    "services/integration/c08/verify_native_postgres.py": "27f841bb57930c456b52be169294751657eda07eee79ed8c5b93c9c263f5dc2d",
+    "services/integration/c08/verify_oauth.py": "640daacf4be838aa7ffba38b9c4704f6e6422dacea10bb955740462f3fbb2fd4",
+    "services/integration/c08/verify_platform_control.py": "6d47ec5927bc55ceeb68ca893fdeba9c42eeac82020b4150b2b25a989b588756",
+    "services/integration/c08/verify_profile_rescan.py": "bc8dd3494a5807974ff2eea72067cd67c6c488931d0bddab2aa15e9f4851f899",
+    "services/integration/c08/verify_upstream.py": "e05c9fcf901a42450b7381d0cdf987fad2230bc4d9b10a270adc43fd29df5ed5",
+    "services/integration/c09/c09/__init__.py": "8e80181d538692efebbc08c322b3f2f136a57e21305bb20102ca58352e67f8fe",
+    "services/integration/c09/c09/app.py": "36bc8a2fd213fed741519c9a8b217f63a8e8027c2da0cc804b935b574f023e8a",
+    "services/integration/c09/c09/backend.py": "4f557fa502a4928b2ec2a27b78d855f807d7ccf499557b2b3f7e1a9a7923c7c1",
+    "services/integration/c09/c09/ledger.py": "2a226dc0bf3f5e85216a4c52c1c7e2aef81d3ec50fb6607837827825a60dffc8",
+    "services/integration/c09/c09/management.py": "3f535b99c81ddc8af81648dfa24ccc145398f2eccfb8cb915bc98ad2c5e6d0e0",
+    "services/integration/c09/c09/policy.py": "61d2834775515181abcc5525d7c0a7823dd78df72c486c667b8f0f7347a7b7cc",
+    "services/integration/c09/c09/service.py": "93eae96ad1e8ef001d0882c5d997e19566f6a182edf9f0002e4848d7a6ad4309",
+    "services/integration/c09/c09/templates/appeals.html": "6103beb59ce84387b24566d19891daf50a55413329be9a8db2e458b6e54156c9",
+    "services/integration/c09/c09/templates/case.html": "75b1878d472977f092de8c769e66161183b72a83200b35d63c4e87e7daea08fd",
+    "services/integration/c09/c09/templates/cases.html": "e716237cfb97323f2c2514d3d05490cad4d50eb53a27feabc1ad4999621f3cd9",
+    "services/integration/c09/c09/templates/report.html": "631fbb0d69d3710ef92f410e5ab0605f04b8c261c2d19e5641b500e49ecaa68d",
+    "services/integration/c09/c09/templates/status.html": "6f3c906b289c7d709aea2be9d01952a428858553193a99b18a284f5eeada9b3f",
+    "services/integration/c09/policy.example.json": "f23ac11ddf7ec2d67f9bff2319e0004ecf447b3d68e1b4c6e2cbce84c924ede6",
+    "services/integration/c09/real_exercise.py": "311dced2e1e3aa055f3aaedfb7d3a149aeee77ab7d83b9d9a51b4e3df1195bb2",
+    "services/integration/c09/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+    "services/integration/c09/tests/native_probe.py": "3b23aa849611f6a0cae1fcf2df38d40f64dd026baa1b21e0db1f5326633411a2",
+    "services/integration/c09/tests/run_c04_composition.py": "e867481ad25eac333ac3e90b34301a83c1ffc13cd0e440200d398200458d77e5",
+    "services/integration/c09/tests/test_backend.py": "783418de0b5ce26b1c7f581b7801a6cba6c1c4cec29e09be456c51b1396eac07",
+    "services/integration/c09/tests/test_service.py": "4dcc8b71a6c515cf307e14286c79d715b53e9722b37b45fc9854fd0e152b7cac",
+    "services/integration/c09/verify_real.py": "23cbadb2ccc2e0acc3592057273100107c450f41708ab4868296ad87ecd34c0c",
+    "services/integration/luojia_gitea/__init__.py": "32c128661c98708fa0cd062561be62d18127234ea2cdc328851e1bd089e3ff5f",
+    "services/integration/luojia_gitea/client.py": "f2e64ef7b340220c65b0ec5594ecaa91fa76551f4db59ba9c8dca495a429a489",
+    "services/integration/luojia_gitea/probe.py": "54d36d9832c5b72166b9d3d622b177bab9338c1dce35032b4f9116fa7672f092",
+    "services/integration/luojia_gitea/verify_real.py": "124cc1bb9cd5476c98db95303496c5d8fc72a8d0715e80b6084b9bcfe0b4f915",
+    "tests/integration/ci_isolation/check_delivery.py": "2b01f080be6a6d0f19e8e9550e9c17e15f7324181faad4cbaba632b390d25184",
+    "tests/integration/ci_isolation/collect_environment.py": "eecf785bf3cf17fa1485f6c76004ea6747796176bef7fbdefd57fb6085936f5e",
+    "tests/integration/ci_isolation/job_probe.py": "8bf0155da9c34ca40573edd930e8f38f4b7cfa59d88fff1cc6041321b342f00a",
+    "tests/integration/ci_isolation/platform_bridge_recovery.py": "7d7dd2f9bee2b818fe83524ddc5ce145dfb2c375ac106887ed755685a921413e",
+    "tests/integration/ci_isolation/prepare_local.py": "6ab36c6973ac0d47ec99351e082f913560e50c3313aceadc69f35fc4ea7fd6e9",
+    "tests/integration/ci_isolation/real_suite.py": "5b1a577b0071a4342f87a6dca5a00ec65cb58c052fc76910a16d807bf17a2a40",
+    "tests/integration/ci_isolation/session_receipt.py": "1eb6b255ef3d4b5f76aa539af2fabc2339360f1c4045c2b110cae1a48f76ed79",
+    "tests/integration/ci_isolation/test_admission.py": "6a4c566c6e143b01bdf67001c936fc89277440b5b772f1029961c11fcc1f143e",
+    "tests/integration/ci_isolation/test_cancel_guard.py": "d57cf1c5b7f81390eb8ec871d9254799221ba1916d43bd7603732f6c75a518ac",
+    "tests/integration/ci_isolation/test_evidence.py": "b68fdb262dcff2511d14163ffc1d50a821f483aecdec6f82e0d69edc812dba52",
+    "tests/integration/ci_isolation/test_observation.py": "f286ec988146de4225a168a6e488b9ca54a37a099361209e3dbd0f316c7f8f25",
+    "tests/integration/ci_isolation/test_platform_bridge_recovery.py": "b1d21a75f6982a3a277692ef7576c78ea0a002364db9684d01c85511311f837f",
+    "tests/integration/ci_isolation/test_runner_fixes.py": "2430880534a43d07f1296c46737322d57607213c5a53973c1110ef4b232cf4f6",
+    "tests/integration/ci_isolation/test_session_receipt.py": "7d537818b55464568b82ed81534742abd639e71e82ecdf1fcc6c456fded4dd0c"
+  },
+  "checks": [
+    {
+      "id": "receive",
+      "required": true,
+      "source_commit": "984350b65f8ad968462025eb996284e2ca93b434",
+      "result": "NOT_RUN",
+      "reason": "Current complete positive/negative fixture replay is in progress; native clean candidate alone does not fill the matrix",
+      "records": []
+    },
+    {
+      "id": "secret",
+      "required": true,
+      "source_commit": "984350b65f8ad968462025eb996284e2ca93b434",
+      "result": "NOT_RUN",
+      "reason": "Current complete positive/negative fixture replay is in progress; native clean candidate alone does not fill the matrix",
+      "records": []
+    },
+    {
+      "id": "sast",
+      "required": true,
+      "source_commit": "984350b65f8ad968462025eb996284e2ca93b434",
+      "result": "NOT_RUN",
+      "reason": "Current complete positive/negative fixture replay is in progress; native clean candidate alone does not fill the matrix",
+      "records": []
+    },
+    {
+      "id": "sca",
+      "required": true,
+      "source_commit": "984350b65f8ad968462025eb996284e2ca93b434",
+      "result": "NOT_RUN",
+      "reason": "Current complete positive/negative fixture replay is in progress; native clean candidate alone does not fill the matrix",
+      "records": []
+    },
+    {
+      "id": "malicious_package",
+      "required": true,
+      "source_commit": "984350b65f8ad968462025eb996284e2ca93b434",
+      "result": "NOT_RUN",
+      "reason": "Current complete positive/negative fixture replay is in progress; native clean candidate alone does not fill the matrix",
+      "records": []
+    },
+    {
+      "id": "gate",
+      "required": true,
+      "source_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+      "result": "PASS",
+      "reason": "Actual native same-candidate staging; 305 controls and exact signed PR/ref readback, byte-equivalent runtime inputs",
+      "records": [
+        {
+          "path": "docs/acceptance/evidence/T-A07/baseline/confirmed.json",
+          "sha256": "349821e7d25a44ef2f31f8c30f7f7c0c95265afa047b7e3b204648edf50bcbf5",
+          "kind": "real_integration",
+          "source_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+          "finished_at": "2026-11-19T00:48:53.998425+00:00",
+          "exit_code": 0,
+          "result": "PASS"
+        },
+        {
+          "path": "docs/acceptance/evidence/T-A07/baseline/unknown.json",
+          "sha256": "394587d97e75bae2e076c6bc8f7c485f4a9df47e427c6d6762d4f011e5c1196f",
+          "kind": "real_integration",
+          "source_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+          "finished_at": "2026-11-19T00:51:44.150233+00:00",
+          "exit_code": 0,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "job",
+      "required": true,
+      "source_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+      "result": "PASS",
+      "reason": "Actual native same-candidate staging; 305 controls and exact signed PR/ref readback, byte-equivalent runtime inputs",
+      "records": [
+        {
+          "path": "docs/acceptance/evidence/T-A07/baseline/confirmed.json",
+          "sha256": "349821e7d25a44ef2f31f8c30f7f7c0c95265afa047b7e3b204648edf50bcbf5",
+          "kind": "real_integration",
+          "source_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+          "finished_at": "2026-11-19T00:48:53.998425+00:00",
+          "exit_code": 0,
+          "result": "PASS"
+        },
+        {
+          "path": "docs/acceptance/evidence/T-A07/baseline/unknown.json",
+          "sha256": "394587d97e75bae2e076c6bc8f7c485f4a9df47e427c6d6762d4f011e5c1196f",
+          "kind": "real_integration",
+          "source_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+          "finished_at": "2026-11-19T00:51:44.150233+00:00",
+          "exit_code": 0,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "ci",
+      "required": true,
+      "source_commit": "984350b65f8ad968462025eb996284e2ca93b434",
+      "result": "NOT_RUN",
+      "reason": "Current complete positive/negative fixture replay is in progress; native clean candidate alone does not fill the matrix",
+      "records": []
+    },
+    {
+      "id": "isolation",
+      "required": true,
+      "source_commit": "984350b65f8ad968462025eb996284e2ca93b434",
+      "result": "NOT_RUN",
+      "reason": "Current complete positive/negative fixture replay is in progress; native clean candidate alone does not fill the matrix",
+      "records": []
+    },
+    {
+      "id": "core_merge",
+      "required": true,
+      "source_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+      "result": "PASS",
+      "reason": "Actual native same-candidate staging; 305 controls and exact signed PR/ref readback, byte-equivalent runtime inputs",
+      "records": [
+        {
+          "path": "docs/acceptance/evidence/T-A07/baseline/confirmed.json",
+          "sha256": "349821e7d25a44ef2f31f8c30f7f7c0c95265afa047b7e3b204648edf50bcbf5",
+          "kind": "real_integration",
+          "source_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+          "finished_at": "2026-11-19T00:48:53.998425+00:00",
+          "exit_code": 0,
+          "result": "PASS"
+        },
+        {
+          "path": "docs/acceptance/evidence/T-A07/baseline/unknown.json",
+          "sha256": "394587d97e75bae2e076c6bc8f7c485f4a9df47e427c6d6762d4f011e5c1196f",
+          "kind": "real_integration",
+          "source_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+          "finished_at": "2026-11-19T00:51:44.150233+00:00",
+          "exit_code": 0,
+          "result": "PASS"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-B05",
+      "path": "docs/planning/ai-handoffs/T-B05/handoff.json",
+      "sha256": "21a7ff877164405e21d7ed7580bdb634582965782758a56062260d94e4fa46b0"
+    },
+    {
+      "task_id": "T-D04",
+      "path": "docs/planning/ai-handoffs/T-D04/handoff.json",
+      "sha256": "f57db94cb6559d5d42d3d0088720fc13ad4a8e4f37d1644cd0e6f4d8a10b02db"
+    },
+    {
+      "task_id": "T-B08",
+      "path": "docs/planning/ai-handoffs/T-B08/handoff.json",
+      "sha256": "a2831c695299303ae0b4d4ccb601929bc615fea3b2330eece4441a47a8f2c16e"
+    },
+    {
+      "task_id": "T-C08",
+      "path": "docs/planning/ai-handoffs/T-C08/handoff.json",
+      "sha256": "088f7fd3263978b3985d28f05ace2c371a98bb4bd7fe4f5b6919bb417dcfd471"
+    }
+  ],
+  "independent_review": {
+    "decision": "pending"
+  },
+  "p1_selection": {
+    "T-C05": "DEFERRED",
+    "T-D06": "DEFERRED",
+    "T-D10": "DEFERRED"
+  }
+}
