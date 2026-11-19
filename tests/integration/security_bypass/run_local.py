@@ -48,7 +48,7 @@ def main():
     suite = unittest.defaultTestLoader.discover(str(Path(__file__).parent), pattern='test_*.py')
     result = unittest.TextTestRunner(verbosity=2, resultclass=Result).run(suite)
     report = {'task_id': 'T-D09', 'kind': 'protocol_double',
-        'scope': 'Synthetic C03/C04/C08/C09; actual local harmless Git only in D09-14',
+        'scope': 'Synthetic C03/C04/C08/C09; actual local harmless Git in D09-14/31',
         'source_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
         'source_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT)),
         'source_sha256': sources, 'python': platform.python_version(),

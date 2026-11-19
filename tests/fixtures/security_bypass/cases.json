@@ -329,7 +329,7 @@
   ],
   "real_suites": {
     "gate-confirmed": "current-source native four reports, ref/PR and all enabled/closed entries, explicit same-name/rule/workflow negatives",
-    "gate-unknown": "same chain, failed metadata marking burns nonce; no automatic retry",
+    "gate-unknown": "current-source native four reports and approval, then unknown CI state / missing required evidence before final ref write: reject, refs/PR unchanged, nonce burned and replay refused; historical postwrite metadata-unknown is not this acceptance case",
     "moderation": "disposable actual OAuth/HTTPS/Git HTTP/SSH, cross-report ACL and custody/restore; C04 report content explicitly synthetic"
   }
 }

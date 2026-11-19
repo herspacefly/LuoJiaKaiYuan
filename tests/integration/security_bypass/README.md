@@ -27,9 +27,11 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c08:services/integrati
 "$PYTHON" tests/integration/security_bypass/run_real.py --allow-disposable-write \
  --suite gate-confirmed --official /tmp/registered-official --official-pins /tmp/registered-pins.json \
  --report /tmp/d09-confirmed-new.json
-# 另一干净导出，参数相同但 suite=gate-unknown，验证不确认合并时销毁许可
+# 另一干净导出，参数相同但 suite=gate-unknown，验证未知/不完整检查在写入前被拒、正式ref/PR不变、许可销毁且不可重放
 ```
 
 gate 套件在作业开始前要求专用执行盘至少256MiB可用，沿用既有回放保护；不足时不启动作业、不删除共享镜像或降低阈值。官方情报必须是交接已登记且未过期的精确投影，不刷新时间伪装新鲜；不得在测试中查询私有包或任意外网地址。moderation 不使用专用执行盘，可独立检查真实 OAuth/ACL/限制/恢复；其中报告内容是合成数据，不能算真实扫描。
+
+`verify_unknown_guards.py`（2项）和`verify_unknown_semantics.py`（3项）分别用真实临时Git/合成身份验证更新前未知或缺失检查拒绝、nonce销毁/重放、条件恢复不复活许可，以及场景接线不会调用旧的“先写Git后元数据未知”故障。两份脚本由独立检查解释器直接运行，属于本地测试，不代替真实gate。`run_postgres.py --allow-disposable-write --report <新路径>`只在指定服务器的干净root私有导出中执行，测试3项真实PostgreSQL组件（身份/执行器/报告仍为替身）；`verify_postgres_guards.py`提供4项本地守卫检查。
 
 最终 ref、PR、ACL、执行与清理分别记录。实际套件或独立评审未齐备时保留 Draft，不能标 Done 或全安全通过。没有新增生产 API、数据库迁移或部署操作。
