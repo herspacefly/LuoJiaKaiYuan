@@ -1,0 +1,98 @@
+{
+  "task_id": "T-D09",
+  "source_commit": "2eb12894478f201c305037c9b7c1a2ba012648a0",
+  "started_at": "2026-11-19T06:49:05.406668+00:00",
+  "steps": [
+    {
+      "id": "check-venv",
+      "argv": [
+        "/home/herspacefly/luojia-venv/bin/python",
+        "-m",
+        "venv",
+        "/tmp/luojia-d09-2eb1289/.venv"
+      ],
+      "started_at": "2026-11-19T06:49:06.114960+00:00",
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at": "2026-11-19T06:49:09.938579+00:00"
+    },
+    {
+      "id": "locked-dependencies",
+      "argv": [
+        "/tmp/luojia-d09-2eb1289/.venv/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "--only-binary=:all:",
+        "--require-hashes",
+        "-r",
+        "/tmp/luojia-c08-native-d09-2eb1289/services/integration/c08/requirements-real.lock",
+        "-r",
+        "/tmp/luojia-c08-native-d09-2eb1289/services/integration/c08/requirements-check.lock"
+      ],
+      "started_at": "2026-11-19T06:49:09.939298+00:00",
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at": "2026-11-19T06:49:20.648308+00:00"
+    },
+    {
+      "id": "moderation",
+      "argv": [
+        "/tmp/luojia-d09-2eb1289/.venv/bin/python",
+        "/tmp/luojia-c08-native-d09-2eb1289/tests/integration/security_bypass/run_real.py",
+        "--allow-disposable-write",
+        "--suite",
+        "moderation",
+        "--report",
+        "/tmp/luojia-d09-2eb1289/moderation.json"
+      ],
+      "started_at": "2026-11-19T06:49:20.649437+00:00",
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at": "2026-11-19T06:50:10.640419+00:00"
+    },
+    {
+      "id": "gate-confirmed",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "reason": "EXECUTION_DISK_HEADROOM",
+      "preflight": {
+        "checked_at": "2026-11-19T06:50:10.643911+00:00",
+        "platform_containers": [
+          "6b8ab38501ea",
+          "503f770f87e7",
+          "c5167d0c94f2"
+        ],
+        "execution_containers": [],
+        "active_verifiers": [],
+        "execution_free_bytes": 241233920,
+        "required_free_bytes": 268435456
+      },
+      "job_started": false
+    },
+    {
+      "id": "gate-unknown",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "reason": "EXECUTION_DISK_HEADROOM",
+      "preflight": {
+        "checked_at": "2026-11-19T06:50:10.716406+00:00",
+        "platform_containers": [
+          "6b8ab38501ea",
+          "503f770f87e7",
+          "c5167d0c94f2"
+        ],
+        "execution_containers": [],
+        "active_verifiers": [],
+        "execution_free_bytes": 241233920,
+        "required_free_bytes": 268435456
+      },
+      "job_started": false
+    }
+  ],
+  "scope": "fixed-reviewed-single-server-disposable-only",
+  "result": "BLOCKED",
+  "original_platform_preserved": true,
+  "execution_pool_empty": true,
+  "finished_at": "2026-11-19T06:50:10.868669+00:00"
+}

@@ -141,5 +141,6 @@
       "record_sha256": "b819ffa601151a35916ace20c2f50d4704cad671f9a6fdb7dc61fbd410010ae9",
       "acceptance_note": "existing fixed demo scope only; current D09 checks and independent review required"
     }
-  ]
+  ],
+  "integrated_baseline": "9d7af1bc9a95cc496de1d291881e6db263435497"
 }

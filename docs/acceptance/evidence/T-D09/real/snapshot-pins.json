@@ -1,0 +1,10 @@
+{
+  "snapshot_pins": {
+    "malicious_package": "5b888e478b7b4f13c8db2899e04dd099807eb22a0b373627648fd1deba37800f",
+    "vulnerability": "24ae318a0e293986d10551a4a920cdb83191692c7fa2cda363ccc8ae323f09e5"
+  },
+  "registered_at": "2026-11-19T06:50:10.642844+00:00",
+  "source_checked_at": "2026-11-19T00:42:03.954050+00:00",
+  "source_path": "docs/acceptance/evidence/T-A07/intelligence-provenance.json",
+  "provenance_sha256": "e2eda56d3e8007031534a313ab68697f10e28055ae6bb6bbd41de0dd00c3349c"
+}

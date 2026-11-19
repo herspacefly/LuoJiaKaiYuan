@@ -1,0 +1,6 @@
+test_D09_32_low_disk_refuses_both_gate_modes_before_fixture (test_real_guard.RealGuardTests.test_D09_32_low_disk_refuses_both_gate_modes_before_fixture) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+OK

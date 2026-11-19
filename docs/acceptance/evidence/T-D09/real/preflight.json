@@ -1,0 +1,12 @@
+{
+  "checked_at": "2026-11-19T06:49:05.331459+00:00",
+  "platform_containers": [
+    "6b8ab38501ea",
+    "503f770f87e7",
+    "c5167d0c94f2"
+  ],
+  "execution_containers": [],
+  "active_verifiers": [],
+  "execution_free_bytes": 241233920,
+  "required_free_bytes": 268435456
+}

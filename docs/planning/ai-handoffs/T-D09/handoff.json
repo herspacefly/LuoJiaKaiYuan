@@ -3,24 +3,34 @@
   "stage": "W4",
   "branch": "codex/T-D09-JJLR7-security-bypass",
   "base_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
-  "source_commit": null,
+  "source_commit": "db3c514cce15961576be5d52d0ccaa8274a0d459",
   "pr_url": null,
   "pr_mode": "none",
   "status": "in_progress",
   "artifacts": [
     {
       "path": "tests/integration/security_bypass",
-      "purpose": "本地组合回归与一次性真实回归入口",
+      "purpose": "32例组合回归、拒绝观察、真实入口及离线完整性检查",
       "version": "d09-bypass-v1"
     },
     {
       "path": "tests/fixtures/security_bypass/cases.json",
-      "purpose": "固定反例及预期清单",
+      "purpose": "固定无害反例、支持边界及SC映射",
       "version": "d09-bypass-v1"
     },
     {
-      "path": "docs/acceptance/evidence/T-D09",
-      "purpose": "实际证据、失败和待C评审补丁",
+      "path": "services/integration/c08/c08/native.py",
+      "purpose": "导入/使用时拒绝重复容器身份的最小C修复",
+      "version": "d09-bypass-v1"
+    },
+    {
+      "path": "services/integration/c08/tests/test_native.py",
+      "purpose": "每任务独立合成执行身份的正控",
+      "version": "d09-bypass-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D09/README.md",
+      "purpose": "本轮源码/命令/结果、真实未运行项与接续操作",
       "version": "d09-bypass-v1"
     }
   ],
@@ -131,55 +141,102 @@
   "checks": [
     {
       "kind": "protocol_double",
-      "command_or_step": ".local/d09-venv/bin/python tests/integration/security_bypass/run_local.py --report docs/acceptance/evidence/T-D09/local-results.json",
-      "exit_code": 1,
-      "result": "FAIL",
-      "evidence_path": "docs/acceptance/evidence/T-D09/local-results.json"
-    },
-    {
-      "kind": "protocol_double",
-      "command_or_step": "隔离副本应用 C08-runtime-identity.patch 后运行28项D09回归",
+      "command_or_step": ".local/d09-venv/bin/python tests/integration/security_bypass/run_local.py --report docs/acceptance/evidence/T-D09/local-verified.json (32 cases / 70 observations; actual local Git in D09-14/31)",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-D09/history/patched-d09.txt"
+      "evidence_path": "docs/acceptance/evidence/T-D09/local-verified.json"
     },
     {
       "kind": "unit",
-      "command_or_step": "隔离副本补丁后71项C08回归",
+      "command_or_step": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/c08:services/integration/c04:services/integration/c03:services/integration .local/d09-venv/bin/python -m unittest discover -s services/integration/c08/tests -v (71 tests)",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-D09/history/patched-c08.txt"
+      "evidence_path": "docs/acceptance/evidence/T-D09/c08-fixed.txt"
+    },
+    {
+      "kind": "protocol_double",
+      "command_or_step": ".local/d09-venv/bin/python tests/integration/security_bypass/reproduce_identity.py --report docs/acceptance/evidence/T-D09/identity-fixed.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/identity-fixed.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Workbench private source 2eb1289 -> run_real.py --allow-disposable-write --suite moderation --report /tmp/luojia-d09-2eb1289/moderation.json (136 actual checks)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/real/moderation.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "Moderation fixture finally removes its containers/volumes/network/session data; postflight compares original platform IDs and empty execution pool",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/real/postflight.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "run_real.py --suite gate-confirmed: preflight only, 241233920 free bytes < 268435456 required; no job started",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-D09/real/execution.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "run_real.py --suite gate-unknown: same resource prerequisite; no job started",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": "docs/acceptance/evidence/T-D09/real/execution.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": ".local/d09-venv/bin/python tests/integration/security_bypass/check_delivery.py --self-test --report docs/acceptance/evidence/T-D09/delivery-check.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/delivery-check.json"
     }
   ],
   "reviews": [
     {
-      "reviewer": "待协调的非作者评审者",
-      "role": "D09安全专项与接口/执行领域复核，作者不代签",
-      "source_commit": null,
+      "reviewer": "待协调的非作者C/B/安全评审者",
+      "role": "最小C08修复、D09回归与实际证据；作者不代签",
+      "source_commit": "db3c514cce15961576be5d52d0ccaa8274a0d459",
       "record": null,
       "decision": "pending"
     }
   ],
   "blockers": [
     {
-      "scope": "accept",
-      "reason": "D09-16复现重复容器身份仍可合并；C08目录无本任务修改授权",
-      "owner": "C / PYbCu",
-      "unblock_action": "确认并应用已供补丁的两个C08文件，再由D09回归",
-      "independent_work": "继续真实链路与其他反例、证据检查"
+      "scope": "integrate",
+      "reason": "专用执行盘241233920 bytes，低于既有256MiB前置；两个真实门禁套件NOT_RUN",
+      "owner": "B / qwqwq397",
+      "unblock_action": "提供至少256MiB可用空间的获准演示执行条件；如涉及共享资源清理或扩容，先明确对象及授权。D09 AI再以当前干净源码串行运行两套件并复验",
+      "independent_work": "本地32例、C08 71例、真实举报ACL 136例及证据检查已完成"
     },
     {
       "scope": "accept",
-      "reason": "本任务独立评审未取得",
-      "owner": "A协调非作者评审",
-      "unblock_action": "评审本任务源码与实际证据并保留真实记录",
-      "independent_work": "完成实现、真实检查和Draft PR"
+      "reason": "本任务尚无非作者独立评审",
+      "owner": "A协调C/B/安全非作者评审者",
+      "unblock_action": "核对最终源码SHA与真实原件，给出实际意见；作者AI不冒签",
+      "independent_work": "以Draft交付当前源码、最小修复与全部已完成证据"
     }
   ],
-  "collaboration": [],
+  "collaboration": [
+    {
+      "paths": [
+        "services/integration/c08/c08/native.py",
+        "services/integration/c08/tests/test_native.py"
+      ],
+      "reason_and_interface_impact": "D09-16复现同容器身份用于四报告仍可签许可；导入和使用时拒绝复用，正控改独立身份。无数据库迁移或外部字段变化。",
+      "maintainer": "C / PYbCu",
+      "implementer": "D09 AI",
+      "reviewer": "待A协调非作者C/B/安全评审者",
+      "authorization_record": "docs/acceptance/evidence/T-D09/authorization.md"
+    }
+  ],
   "next": [
-    "真实套件使用独立/tmp导出串行执行，不修改现役平台",
-    "C08补丁仅在隔离副本验证；未获授权不修改C目录",
-    "非作者复核后才评估受限演示Done"
+    "B提供符合资源前置的演示执行条件；D09 AI以两个干净私有导出及有效登记情报串行执行gate-confirmed/gate-unknown，核对ref/合并/拒绝/执行/销毁并更新同一PR。",
+    "当前root私有源码和检查venv保留于/tmp/luojia-c08-native-d09-2eb1289与/tmp/luojia-d09-2eb1289，真实举报fixture已清理；不复用临时身份。",
+    "非作者评审最小C08修复与D09证据；仍保持Draft，不自合、不标Done。"
   ]
 }

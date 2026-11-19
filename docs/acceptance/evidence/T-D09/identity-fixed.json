@@ -1,0 +1,19 @@
+{
+  "task_id": "T-D09",
+  "kind": "protocol_double",
+  "source_commit": "2eb12894478f201c305037c9b7c1a2ba012648a0",
+  "checked_at": "2026-11-19T06:48:07.342869+00:00",
+  "result": "PASS",
+  "rejection": "RUNTIME_IDENTITY_REUSED",
+  "reports": [
+    {
+      "kind": "secret",
+      "report_id": "report-e62607c8ff37c2931cddb3d7254f864f",
+      "task_id": "task-3b8cbf9c40fa0d07ed5d47d7b1bdde7f",
+      "container_id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "job_id": "fixed-task-3b8cbf9c40fa0d07ed5d47d7b1bdde7f"
+    }
+  ],
+  "permit_issued": false,
+  "execution": "NOT_RUN"
+}
