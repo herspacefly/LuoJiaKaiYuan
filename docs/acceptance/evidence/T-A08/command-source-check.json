@@ -1,0 +1,55 @@
+{
+  "result": "PASS",
+  "kind": "document",
+  "checks": [
+    {
+      "source": "scripts/tb07_server_rehearsal.py",
+      "flag": "--platform-root",
+      "declared_in_parser": true,
+      "present_in_guide": true
+    },
+    {
+      "source": "scripts/tb07_server_rehearsal.py",
+      "flag": "--output",
+      "declared_in_parser": true,
+      "present_in_guide": true
+    },
+    {
+      "source": "scripts/tb07_server_rehearsal.py",
+      "flag": "--allow-maintenance-stop",
+      "declared_in_parser": true,
+      "present_in_guide": true
+    },
+    {
+      "source": "scripts/tb07_server_rehearsal.py",
+      "flag": "--report",
+      "declared_in_parser": true,
+      "present_in_guide": true
+    },
+    {
+      "source": "scripts/tb07_server_rehearsal.py",
+      "flag": "--tail",
+      "declared_in_parser": true,
+      "present_in_guide": true
+    },
+    {
+      "source": "scripts/tb07_upgrade_rehearsal.py",
+      "flag": "--d08-root",
+      "declared_in_parser": true,
+      "present_in_guide": true
+    },
+    {
+      "source": "scripts/tb07_upgrade_rehearsal.py",
+      "flag": "--report",
+      "declared_in_parser": true,
+      "present_in_guide": true
+    },
+    {
+      "source": "infra/runner/actions_suite.py",
+      "flag": "--report",
+      "declared_in_parser": true,
+      "present_in_guide": true
+    }
+  ],
+  "limits": "AST flag existence only; not environment, dependency readiness, service behavior or runtime acceptance."
+}

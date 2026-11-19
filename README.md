@@ -12,6 +12,8 @@ T-B06 已完成核心平台固定样例的一致备份与空白恢复，见[恢�
 
 ## 新成员从这里开始
 
+本轮发布准备入口为 [T-A08 单服务器演示交接包](docs/releases/single-server-demo/README.md)，含精确源码/配置清单、允许样例及维护复现步骤。当前 D07 审计、T-A08 真实复现和独立评审未齐，AC-RELEASE 为 BLOCKED；交接资料可先审阅，不作为发布或验收通过。
+
 1. 阅读 [项目规则](AGENTS.md) 和 [开发环境指南](docs/onboarding/development.md)，按当前任务准备文档或受控开发环境；指南里的历史工具结果不能代替本机检查。
 2. 核对 [四人分工与目录所有权](docs/governance/team.md)：A 张宇翔（`herspacefly`）、B 周子哲（`qwqwq397`）、C 林钰桐（`PYbCu`）、D 汪梦琪（`JJLR7`）。姓名与账号已确认，仓库邀请及各账号权限仍需实测。
 3. 从 [任务清单](docs/planning/backlog.md) 找到本角色任务，按 [执行矩阵](docs/planning/task-execution.md) 区分开发、联调、最终验收条件；一次只执行一个主要任务。B01 已完成 W1 文档交付，B 先读其[交接](docs/planning/ai-handoffs/T-B01/handoff.json)；C01 已完成 W1 文档交付并合入 PR #6，C 先读其[交接](docs/planning/ai-handoffs/T-C01/handoff.json)；D01 已获用户确认 W1 Done，先读其[交接](docs/planning/ai-handoffs/T-D01/handoff.json)；A03 的W1候选文档已获负责人接受结项，A05已完成文档复核；后续按实际技术依赖推进。

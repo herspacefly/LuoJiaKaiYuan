@@ -1,0 +1,195 @@
+{
+  "task_id": "T-A08",
+  "stage": "W4",
+  "branch": "codex/T-A08-herspacefly-release-handoff",
+  "base_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+  "source_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+  "pr_url": null,
+  "pr_mode": "none",
+  "status": "in_progress",
+  "artifacts": [
+    {
+      "path": "docs/releases/single-server-demo/README.md",
+      "purpose": "发布准备范围、精确版本、支持与限制",
+      "version": "ta08-package-v1"
+    },
+    {
+      "path": "docs/releases/single-server-demo/package.json",
+      "purpose": "候选提交、镜像引用与33份配置/来源摘要",
+      "version": "ta08-package-v1"
+    },
+    {
+      "path": "docs/releases/single-server-demo/reproduce.md",
+      "purpose": "另一成员可执行的复现、样例、销毁、恢复及维护检查单",
+      "version": "ta08-package-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A08/check_package.py",
+      "purpose": "只读准备包/前置元数据核验，不签发许可",
+      "version": "ta08-package-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A08/test_check_package.py",
+      "purpose": "临时合成Git仓库中的漂移与拒绝回归",
+      "version": "ta08-package-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A08/README.md",
+      "purpose": "检查类型、复跑命令及NOT_RUN边界",
+      "version": "ta08-package-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A08/checks.json",
+      "purpose": "本次实际命令、退出码、类型及报告索引",
+      "version": "2026-11-19 local preparation"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-B07",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "6e4399b2b74183b316da6a9b9c9d9b0c4129904d",
+      "record_path": "docs/planning/ai-handoffs/T-B07/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D07",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": null,
+      "record_path": "docs/planning/ai-handoffs/T-D07/handoff.json",
+      "satisfied": false
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": false,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "unit",
+      "command_or_step": "python3 -B -m unittest discover -s docs/acceptance/evidence/T-A08 -p test_*.py -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/unit-tests.txt"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 -B docs/acceptance/evidence/T-A08/check_package.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/package-check.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 -B docs/acceptance/evidence/T-A08/check_package.py --require-prerequisites",
+      "exit_code": 3,
+      "result": "BLOCKED",
+      "evidence_path": "docs/acceptance/evidence/T-A08/prerequisite-check.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 -B scripts/tb07_preflight.py check --level local",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/b07-local.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 -B scripts/tb07_preflight.py check --level integration",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/b07-integration.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 -B scripts/check_handoffs.py --self-test",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/handoff-check.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 -B docs/acceptance/evidence/T-A05/check.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/document-check.txt"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "AST source audit of eight B07/B05 documented CLI flags; no runtime execution",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/command-source-check.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "Another member clean project startup, backup/restore and upgrade/rollback, including B08/SC-09",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Reviewed fixed CI positive/negative and actual job/workspace/identity destruction",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "Non-author member reproduction and source/evidence review bound to T-A08 commit",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "待非作者评审",
+      "role": "T-A08复现及范围/证据审核",
+      "source_commit": null,
+      "record": null,
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "integrate",
+      "reason": "D07交接与全部P0审计尚不存在，不能启动本任务真实演练",
+      "owner": "D 汪梦琪 / JJLR7",
+      "unblock_action": "按D07原前置提供真实证据、缺口、支持/情报版本及独立评审，A核验SHA与原件",
+      "independent_work": "完成固定源码交接包及静态/合成回归"
+    },
+    {
+      "scope": "accept",
+      "reason": "T-A08另一成员空白项目复现及本任务非作者评审均未运行",
+      "owner": "A 张宇翔协调非作者成员",
+      "unblock_action": "B07/D07就绪后按reproduce.md运行新检查并取得绑定源码和证据的独立结论",
+      "independent_work": "保留准备包、明确NOT_RUN，不冒签或标Done"
+    }
+  ],
+  "collaboration": [
+    {
+      "paths": [
+        "docs/acceptance/evidence/T-A08/"
+      ],
+      "reason_and_interface_impact": "仅新增T-A08本地检查和脱敏证据，不修改运行模块或他任务历史证据",
+      "maintainer": "D维护证据；A签署结论",
+      "implementer": "协助A的Codex",
+      "reviewer": "非作者成员待定",
+      "authorization_record": "本次用户T-A08指令明确授权此目录及交接资料"
+    }
+  ],
+  "next": [
+    "D先交付D07审计；A不代做A07/C06/D09/D07。",
+    "B/D核对同一候选与服务器导出及准入；前置齐后另一成员按docs/releases/single-server-demo/reproduce.md复现。",
+    "任务AI修复授权内问题，非作者审阅后A只对本轮受限范围签署；不要把准备检查当AC-RELEASE通过。"
+  ]
+}
