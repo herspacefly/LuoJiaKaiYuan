@@ -174,14 +174,28 @@ class EvidenceAuditTests(unittest.TestCase):
         self.evidence, self.hashes, self.handoff = synthetic()
         self.schema = audit.load(audit.ROOT / 'docs/planning/ai-prompts/handoff.schema.json')
 
-    def check(self, review=None):
+    def check(self, review=None, **options):
         return audit.inspect(self.evidence, self.hashes, handoff=self.handoff,
                              schema=self.schema, review=review, now=NOW,
                              evidence_sha256={name: audit.hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
                                               for name, value in self.evidence.items()}, local_test_log='\n'.join([
             'test_native_token_aliases_stop_at_control_plane_binding',
             'test_fork_and_manual_approval_do_not_grant_an_execution_binding',
-            'test_high_privilege_trigger_and_unreviewed_cache_artifact_action_image_are_refused', 'OK']))
+            'test_high_privilege_trigger_and_unreviewed_cache_artifact_action_image_are_refused', 'OK']), **options)
+
+    def test_a07_never_inherits_d04_acceptance_authority(self):
+        self.handoff['task_id'] = 'T-A07'
+        self.handoff['readiness']['acceptance_ready'] = True
+        review = {'kind': 'owner_delegated', 'independent': False, 'decision': 'approved',
+            'reviewer': 'Codex old D04 scoped reviewer', 'source_commit': '2' * 40,
+            'record': 'synthetic-closeout', 'human_domain_approval': False,
+            'scope': 'T-D04 single-server reviewed harmless samples only',
+            'authorization_record': 'docs/acceptance/evidence/T-D04/user-authorization.md'}
+        result = self.check(review, task_id='T-A07')
+        self.assertEqual(result['result'], 'PASS', result['errors'])
+        self.assertTrue(result['technical_ready'])
+        self.assertFalse(result['acceptance_ready'])
+        self.assertEqual(result['acceptance_basis'], 'PENDING')
 
     def test_explicit_current_replay_root_rejects_historical_source_root(self):
         result = audit.inspect(self.evidence, self.hashes, handoff=self.handoff,

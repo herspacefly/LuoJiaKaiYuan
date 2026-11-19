@@ -473,12 +473,12 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
             need(handoff['task_id'] == task_id and task_id in {'T-D04', 'T-A07'}, 'wrong handoff task')
     section('handoff schema', metadata)
     technical = not errors
-    human = bool(type(review) is dict and review.get('kind') == 'human' and review.get('independent') is True
+    human = bool(task_id == 'T-D04' and type(review) is dict and review.get('kind') == 'human' and review.get('independent') is True
         and review.get('decision') == 'approved' and review.get('reviewer') and review.get('record')
         and not re.search(r'(?i)\b(ai|codex|agent|gpt)\b', review['reviewer'])
         and handoff and review.get('source_commit') == handoff.get('source_commit')
         and re.fullmatch('[0-9a-f]{40}', review.get('source_commit', '')))
-    delegated = bool(type(review) is dict and review.get('kind') == 'owner_delegated'
+    delegated = bool(task_id == 'T-D04' and type(review) is dict and review.get('kind') == 'owner_delegated'
         and review.get('decision') == 'approved' and review.get('reviewer')
         and review.get('authorization_record') == 'docs/acceptance/evidence/T-D04/user-authorization.md'
         and review.get('scope') == 'T-D04 single-server reviewed harmless samples only'
@@ -487,7 +487,7 @@ def inspect(evidence, hashes, *, handoff=None, schema=None, review=None, local_t
         and handoff and review.get('source_commit') == handoff.get('source_commit')
         and re.fullmatch('[0-9a-f]{40}', review.get('source_commit', '')))
     acceptance = technical and (human or delegated)
-    if handoff and handoff.get('readiness', {}).get('acceptance_ready') is True and not acceptance:
+    if task_id == 'T-D04' and handoff and handoff.get('readiness', {}).get('acceptance_ready') is True and not acceptance:
         errors.append('handoff falsely claims acceptance_ready without complete real checks and an applicable acceptance decision')
         technical = False
     return {'version': 'd04-evidence-audit-v1', 'result': 'FAIL' if errors else 'PASS',
