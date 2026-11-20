@@ -4,7 +4,9 @@
 
 ## 当前共同起点与三类前置
 
-当前已完成 24 项：T-A01、T-A02、T-A04、T-A10、T-B01、T-C01、T-D01、T-A03、T-A05、T-D03、T-B02、T-C02、T-B03、T-B04、T-C07、T-D02、T-D08、T-B05、T-C03、T-C04、T-A06、T-D04、T-B08、T-D05。
+当前已完成 29 项：T-A01、T-A02、T-A03、T-A04、T-B01、T-C01、T-D01、T-A10、T-A05、T-B02、T-B04、T-B03、T-C02、T-C03、T-D02、T-D03、T-C07、T-A06、T-B05、T-D04、T-C04、T-D08、T-B08、T-D05、T-C08、T-A07、T-B06、T-B07、T-C09。
+
+T-A07于2026-11-19完成本轮M3退出评审，独立AI已核对完整原始实测并批准“单服务器受限演示阶段通过”，见[A07证据](../../acceptance/evidence/T-A07/README.md)和[交接](../ai-handoffs/T-A07/handoff.json)。P1的C05/D06/D10均未选择，不自动启动；C06/D09等后续任务仍核对各自技术前置，不重做已交模块，不扩大为生产通过。
 
 T-D05于2026-11-17经原PR #30源码审查、修复和真实复验完成本轮受限扫描；121项服务内、28个真实容器样例、72项C04通路及四公开坐标官方情报检查，见[D05交接](../ai-handoffs/T-D05/handoff.json)及[审查/证据](../../acceptance/evidence/T-D05/review.md)。MIT仅覆盖原创七规则/profile；C04报告仍gate_eligible=false，C08先核对C07完整NO_GO等前置，不由此自动宣布门禁通过。
 

@@ -1,0 +1,106 @@
+{
+  "version": "d04-environment-v1",
+  "collector_sha256": "f72990cf21e39345333fa4b08f5aa8f97ded8f2c1a9ffbd5aab71ce0c26a88f1",
+  "observed_at_utc": "2026-11-19T00:51:45Z",
+  "runtime": {
+    "platform": {
+      "ID": "3cfffb26-4dac-4ead-a194-f1f7d8f6297e",
+      "ServerVersion": "29.9.3",
+      "DockerRootDir": "/var/lib/docker",
+      "Containerd": {
+        "Address": "/run/containerd/containerd.sock",
+        "Namespaces": {
+          "Containers": "moby",
+          "Plugins": "plugins.moby"
+        }
+      },
+      "CgroupVersion": "1",
+      "SecurityOptions": [
+        "name=seccomp,profile=builtin"
+      ]
+    },
+    "execution": {
+      "ID": "8c298ed1-2c1c-4681-80df-0564c5a3e3ad",
+      "ServerVersion": "29.9.3",
+      "DockerRootDir": "/var/lib/luojia-b04",
+      "Containerd": {
+        "Address": "/run/luojia-b04/containerd.sock",
+        "Namespaces": {
+          "Containers": "luojia-b04",
+          "Plugins": "luojia-b04-plugins"
+        }
+      },
+      "CgroupVersion": "1",
+      "SecurityOptions": [
+        "name=seccomp,profile=builtin"
+      ]
+    }
+  },
+  "source_sha256": {
+    "b04-demo": {
+      "admission.py": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
+      "lifecycle.py": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+      "manage.py": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
+      "probe.py": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac",
+      "restart_probe.py": "166ce7caedf1c4f5fa509d558cd4f95af45f07bea0034538621c6b30a6831847",
+      "isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+      "admission-policy.json": "4e10d0b887ecffc8d8483cef5cdf9f54d2007085e7affec16b3a31ec190912fd",
+      "Dockerfile.probe": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
+      "base-image.lock.json": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+      "demo.py": "abfb6aff60a6ed9e6a4056220a11f676ee9c76cc76593517f3ecf65ec4613daf",
+      "setup_runtime.py": "a59df25be181241de4eb954782c47a758d47944b5b5122119f7bdb9476c0ae87",
+      "runtime_network.py": "203868ad4db564b699118642271f3a10aeed30474b1b49c554bb3c8a7748de10",
+      "runtime/daemon.json": "c8906e7b1072a9638eaa99572f704de503f7dd401b2ae8092a2119dfa49d1837",
+      "runtime/luojia-b04-docker.service": "283cf99e92d289d239476eaa8a2b6c05dd47b04df82989e160d845d58c12824a",
+      "runtime/containerd.toml": "99f84970f9bb8fe7a63b423d3943d905daec7379a40994ce01b15b0234118778",
+      "runtime/luojia-b04-containerd.service": "157044463835bb62ae8dd68a39605180bd7b8835f54098e7a7edb0ce7fb1a734",
+      "runtime/luojia-b04-recover.service": "a923abcd3a6fb1f205122196f2fc1859fef70a49faca7e6047ed08baf34cd19e",
+      "runtime/luojia-b04.slice": "e4cb6a60abe792ed5060b3fb655cfcec9a756611d2b2b3af5d7edfa971378dd5",
+      "runtime/var-lib-luojia\\x2db04.mount": "a0ef52681889e85e17a0f9f96fdfe96358ea22696bdbf4f568df0db216759aa6"
+    },
+    "b05-demo": {
+      "admission.py": "e9b81a36c3172ea6c63aa973c43f22166c90b54f21d918e937899b458ea31bd2",
+      "lifecycle.py": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+      "manage.py": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061",
+      "probe.py": "c1ce61baa8a76b64688a7eb0a066eeb0c2c724cf20ed344daae6b186f99fb3ac",
+      "restart_probe.py": "166ce7caedf1c4f5fa509d558cd4f95af45f07bea0034538621c6b30a6831847",
+      "isolation-policy.json": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9",
+      "admission-policy.json": "4e10d0b887ecffc8d8483cef5cdf9f54d2007085e7affec16b3a31ec190912fd",
+      "Dockerfile.probe": "9a9cdae0f0dd6d109b4057c4ba06ecf1d062e0c2fd85b4711af0b5345da6c79f",
+      "base-image.lock.json": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e",
+      "actions_demo.py": "0a82364457831aef8368fc57c8a0ab42cb266a0fd8f2273faca313d2fde76730",
+      "actions_suite.py": "1a676920194732065f6f06bed1d942ead4f0ab10182944e5959dd4554633de27",
+      "actions_policy.py": "eef4c0a3a79718aa05a9ce593bda5e62775705dcc793aa00b94d308af08d667f",
+      "actions_rpc.py": "42670ad0029d7f3dee7125bac6890b7311198509956ef53407db28ec74be0241",
+      "actions_samples.py": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77",
+      "Dockerfile.actions-sample": "f7aa83c28720bb25dc6b1a801ffeaa79ce63a72550f333f7d214fd97c733fac9",
+      "requirements-actions.lock": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95",
+      "controller-dependency.lock.json": "08e8eefabd52355ea373a5116bfafe59feff0e2201d5f44756452a6fd9907044",
+      "actions_install.py": "1f9af88c02dfdf9a9df4cd11d89e07acf1d8d42d5dccc5cfbf810a2a06a04abc"
+    }
+  },
+  "source_roots": {
+    "b04-demo": "/opt/luojia/b04-demo/infra/runner",
+    "b05-demo": "/opt/luojia/d04-review-20261116-final/b05/infra/runner"
+  },
+  "execution_slice": [
+    "CPUQuotaPerSecUSec=750ms",
+    "MemoryMax=infinity",
+    "MemoryLimit=1073741824",
+    "TasksMax=256"
+  ],
+  "execution_slice_cgroup": {
+    "memory/memory.limit_in_bytes": "1073741824",
+    "cpu/cpu.cfs_quota_us": "75000",
+    "cpu/cpu.cfs_period_us": "100000",
+    "pids/pids.max": "256"
+  },
+  "execution_slice_control_group": "/luojia.slice/luojia-b04.slice",
+  "memory_available_bytes": 2939060224,
+  "execution_disk": {
+    "total_bytes": 2040373248,
+    "available_bytes": 268619776
+  },
+  "runtime_remaining": [],
+  "runner_sha256": "62ecab223535968ba3fa46cf32f8f50279f0664ba14c6d3848c2f02210f9828e"
+}

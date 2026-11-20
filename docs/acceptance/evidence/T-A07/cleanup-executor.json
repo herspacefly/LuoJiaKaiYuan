@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "removed": [
+    "/tmp/luojia-a07-cleanup.py",
+    "/tmp/luojia-a07-cleanup-plan.json",
+    "/tmp/luojia-a07-cleanup-result.json"
+  ],
+  "hashes_verified": 3,
+  "task_id": "T-A07",
+  "command": "workbench exec: exact hash-checked executor-file cleanup",
+  "workbench_exit_code": 0
+}

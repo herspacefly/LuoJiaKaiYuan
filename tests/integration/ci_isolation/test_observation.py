@@ -21,6 +21,17 @@ class ProbeInputTests(unittest.TestCase):
         value=self.valid()
         self.assertIs(probe.validate(value),value)
 
+    def test_exact_private_export_credentials_without_general_tmp_access(self):
+        root = '/tmp/luojia-d04-a07-20261119/.local/d04-run-0123456789/'
+        value = self.valid()
+        value['credential_paths'] = [root + 'runner-0123abcd.json', root + 'runner-0123abcd.config.json']
+        self.assertIs(probe.validate(value), value)
+        for path in ('/tmp/other/.local/d04-run-0123456789/runner-0123abcd.json',
+                     root + 'secret.key', root + 'runner-x.json', root + '../runner-0123abcd.json',
+                     root.replace('d04-run-0123456789', 'd04-run-unknown') + 'runner-0123abcd.json'):
+            value['credential_paths'] = [path]
+            with self.subTest(path=path), self.assertRaises(ValueError): probe.validate(value)
+
     def test_denial_classes_cannot_be_dropped_or_duplicated(self):
         for change in ('drop','duplicate'):
             value=self.valid()

@@ -1,0 +1,39 @@
+{
+  "result": "PASS",
+  "task_id": "T-A07",
+  "plan_sha256": "73b8d395a066602b5a62471bca29ea281aef76a15e31198fd6f2af98439716fe",
+  "removed": [
+    "/tmp/luojia-c08-native-a07-confirmed-2337325",
+    "/tmp/luojia-c08-native-a07-unknown-2337325",
+    "/tmp/luojia-d04-a07-20261119",
+    "/tmp/luojia-d04-a07-20261119-r2",
+    "/tmp/luojia-d04-a07-final-114b7282",
+    "/tmp/luojia-a07-20261119",
+    "/tmp/luojia-a07-r2-20261119",
+    "/tmp/luojia-a07-final-114b7282",
+    "/tmp/luojia-a07-20261119-input.tar.gz",
+    "/tmp/luojia-a07-run-20261119.py",
+    "/tmp/luojia-a07-baseline-evidence.tar.gz",
+    "/tmp/luojia-a07-r1-evidence.tar.gz",
+    "/tmp/luojia-a07-r2-first-evidence.tar.gz",
+    "/tmp/luojia-a07-r2-diagnostics.tar.gz",
+    "/tmp/luojia-a07-final-evidence.tar.gz"
+  ],
+  "exported_report_hashes_verified": 23,
+  "original_platform_preserved_and_healthy": true,
+  "https_status": 200,
+  "runtime_remaining": [],
+  "runtime_lifecycle_sha256": "d2301c5d41c517856e601c972e6ac3bcbaf3a002b8457b9d3c17d8d80c70f8e5",
+  "preserved": [
+    "/opt/luojia/b04-demo",
+    "/opt/luojia/b04-platform",
+    "/opt/luojia/b05-demo",
+    "/opt/luojia/d05-f4ea092",
+    "/opt/luojia/d08-18051ca",
+    "/opt/luojia/d04-review-20261116-final",
+    "/var/lib/luojia-b04-controller",
+    "all original platform containers, volumes, networks, shared image cache",
+    "local T-A08 branch and all unrelated Git resources",
+    "current B04 lifecycle.py synchronization and formal rollback bytes"
+  ]
+}

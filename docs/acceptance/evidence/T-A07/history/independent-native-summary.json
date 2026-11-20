@@ -1,0 +1,93 @@
+{
+  "result": "PASS",
+  "source_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+  "platform_atomic_control_verified": true,
+  "scope": "fixed-candidate-staging-only",
+  "production_platform_modified": false,
+  "production_atomic_control_verified": false,
+  "independent_human_acceptance": "pending",
+  "required_families": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "F10",
+    "W01",
+    "W02",
+    "W03",
+    "W04",
+    "W05",
+    "W06",
+    "W07",
+    "W08",
+    "W09",
+    "W10",
+    "W11",
+    "W12"
+  ],
+  "verified_families": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "F10",
+    "W01",
+    "W02",
+    "W03",
+    "W04",
+    "W05",
+    "W06",
+    "W07",
+    "W08",
+    "W09",
+    "W10",
+    "W11",
+    "W12"
+  ],
+  "checks_run": 305,
+  "candidates": {
+    "confirmed": {
+      "instance_id": "c08-native-luojia-tb05-fixture-daa221a956",
+      "repository_id": 1,
+      "pr_number": 1,
+      "head_sha": "1d7f34f6a9061368c8623bed4a61636f06b3fd2f",
+      "base_sha": "6126dda0ad69edcca8d9017ba9fdda87aace3fea",
+      "candidate_oid": "1d7f34f6a9061368c8623bed4a61636f06b3fd2f",
+      "candidate_tree_oid": "f0064a8251cdad76353b8da249f5c1eb69c4f466"
+    },
+    "unknown": {
+      "instance_id": "c08-native-luojia-tb05-fixture-d6c0459b78",
+      "repository_id": 1,
+      "pr_number": 1,
+      "head_sha": "712247fd4b3ebf7643b9a9dd9a6816403d7ecaa8",
+      "base_sha": "6e617dad3dee504e8e9aba30b2e35d51e5113376",
+      "candidate_oid": "712247fd4b3ebf7643b9a9dd9a6816403d7ecaa8",
+      "candidate_tree_oid": "5dcb6a0b291e83657d3e01749ba101c96b3858f7"
+    }
+  },
+  "confirmed": {
+    "pr_number": 1,
+    "state": "closed",
+    "merged": true,
+    "merge_commit_sha": "1d7f34f6a9061368c8623bed4a61636f06b3fd2f",
+    "target_sha": "1d7f34f6a9061368c8623bed4a61636f06b3fd2f",
+    "permit_replay_refused": true
+  },
+  "unknown": {
+    "request_state": "unknown",
+    "error": "EXECUTION_UNKNOWN",
+    "permit_state": "burned",
+    "permit_replay_refused": true
+  },
+  "cleanup": "confirmed"
+}

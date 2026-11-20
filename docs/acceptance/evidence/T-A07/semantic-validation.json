@@ -1,0 +1,15 @@
+{
+  "result": "PASS",
+  "scope": "single-server-reviewed-fixed-harmless-demo",
+  "native_staging_checks": 305,
+  "d04_technical_ready": true,
+  "d08_executions": 74,
+  "b08": {
+    "PASS": 80,
+    "OBSERVATION_ONLY": 4
+  },
+  "d05_fixed_cases": 28,
+  "source_commit": "114b728276245b4cba467312970f8493636a44df",
+  "stage_decision": "INDEPENDENT_REVIEW_REQUIRED",
+  "production_accepted": false
+}

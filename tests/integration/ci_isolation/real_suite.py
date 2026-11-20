@@ -13,6 +13,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import signal
 import subprocess
@@ -27,7 +28,7 @@ import urllib.error
 import urllib.request
 
 HERE = Path(__file__).resolve().parent
-DEPLOY = Path('/opt/luojia/d04-review-20261116-final/b05')
+DEPLOY = HERE.parents[2]
 sys.path.insert(0, str(DEPLOY / 'infra/runner'))
 import actions_suite as b05
 import actions_demo as demo
@@ -36,7 +37,7 @@ from actions_samples import ActionsSampleController
 
 # Use the exact task-owned export rather than overwrite a concurrent B05 copy.
 demo.DEPLOY = DEPLOY
-demo.PYTHON = str(DEPLOY / '.local/venv/bin/python')
+demo.PYTHON = sys.executable
 demo.ROOT = b05.ROOT
 b05.DEPLOY = DEPLOY
 
@@ -46,6 +47,24 @@ OBSERVATIONS = []
 TOKEN_PROBES = []
 FAULTS = []
 B04_ROOT = Path('/opt/luojia/b04-demo/infra/runner')
+
+
+def source_identity(root=DEPLOY):
+    """Refuse stale imports and dirty/unowned exports before any dynamic work."""
+    demo.require(os.geteuid() == 0 and root.parent == Path('/tmp')
+                 and re.fullmatch(r'luojia-d04-[A-Za-z0-9_-]+', root.name)
+                 and not (root / '.git').is_symlink()
+                 and root.stat().st_uid == 0 and root.stat().st_mode & 0o077 == 0,
+                 'fresh private reviewed D04 source export required')
+    source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True, timeout=10).strip()
+    dirty = subprocess.check_output(['git', 'status', '--porcelain'], cwd=root, text=True, timeout=10)
+    demo.require(len(source) == 40 and all(c in '0123456789abcdef' for c in source) and not dirty,
+                 'clean committed D04 source required')
+    for module in (b05, demo, b04):
+        demo.require(Path(module.__file__).resolve().parent == root / 'infra/runner',
+                     'D04 imported a different Runner source')
+    return {'source_commit': source, 'runner_source_root': str(root / 'infra/runner'),
+            'python': sys.executable}
 
 
 def load_runtime_guard(source_root=B04_ROOT):
@@ -553,18 +572,17 @@ def runner_restart_case(fixture, config, lock, local, runner):
     return result
 
 def suite(report_path, runtime_evidence):
-    demo.require(os.geteuid() == 0 and HERE == Path('/opt/luojia/d04-review-20261116-final/tests/integration/ci_isolation'),
-                 'designated reviewed D04 demo deployment required')
-    root = HERE.parents[2]
-    local = root / ('.local-run-' + secrets.token_hex(5))
-    local.mkdir(mode=0o700)
+    identity = source_identity()
+    root = DEPLOY
+    local = root / '.local' / ('d04-run-' + secrets.token_hex(5))
+    local.mkdir(mode=0o700, parents=True)
     before = None
     guard = None
     network_before = None
     operations_ok = False
     fixture_started = False
     fixture = b05.Fixture(local, network_mode='bridge')
-    result = {'version': VERSION, 'result': 'FAIL', 'cases': [], 'observations': OBSERVATIONS,
+    result = {'version': VERSION, **identity, 'result': 'FAIL', 'cases': [], 'observations': OBSERVATIONS,
               'control_plane_token_probes': TOKEN_PROBES, 'faults': FAULTS,
               'known_runtime_network_defect': None, 'operation_failures': [],
               'scope': 'single-host reviewed harmless samples; not a merge permit'}

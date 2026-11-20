@@ -1,0 +1,20 @@
+{
+  "task_id": "T-A07",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/40",
+  "branch": "codex/T-A07-herspacefly-m3-exit",
+  "base": "ZhiXieYunShu(Zhang)",
+  "base_sha_at_ready_transition": "feaad04bc9fd19b14686b9600a55e15b31041886",
+  "head_sha_at_ready_transition": "0618e96c2ee4300390ea12fec8673c2917982f45",
+  "code_reviewed_candidate": "043489678fcf9b05146f86a06324f5120829a3f5",
+  "state_at_ready_transition": "open",
+  "draft": false,
+  "merged": false,
+  "ready_transition_confirmed_at": "2026-11-19T06:12:18Z",
+  "actual_github_reviews": [],
+  "actual_github_review_threads": [],
+  "independent_ai_review": "docs/acceptance/evidence/T-A07/final-review.md",
+  "integration_note": "Merged; earlier transition fields are historical snapshots.",
+  "current_state": "merged",
+  "merge_commit": "9d7af1bc9a95cc496de1d291881e6db263435497",
+  "verified_date": "2026-11-20"
+}

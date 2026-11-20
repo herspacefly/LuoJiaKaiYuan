@@ -1,0 +1,65 @@
+{
+  "result": "PASS",
+  "checked_at": "2026-11-19T06:10:31.897356+00:00",
+  "code_candidate": "043489678fcf9b05146f86a06324f5120829a3f5",
+  "checks": [
+    {
+      "argv": [
+        ".local/T-A07/py312/bin/python",
+        "scripts/check_handoffs.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"result\": \"PASS\",\n  \"handoffs\": 29,\n  \"negative_cases_rejected\": 11,\n  \"errors\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        ".local/T-A07/py312/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "docs/acceptance/evidence/T-A07",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "test_complete_inputs_never_produce_automatic_acceptance (test_check_audit.AuditTests.test_complete_inputs_never_produce_automatic_acceptance) ... ok\ntest_external_paths_and_symlinks_refused (test_check_audit.AuditTests.test_external_paths_and_symlinks_refused) ... ok\ntest_failed_exit_and_unresolved_failure_cannot_be_green (test_check_audit.AuditTests.test_failed_exit_and_unresolved_failure_cannot_be_green) ... ok\ntest_handoff_drift_and_omitted_prerequisite_refused (test_check_audit.AuditTests.test_handoff_drift_and_omitted_prerequisite_refused) ... ok\ntest_historical_or_unit_success_cannot_fill_real_check (test_check_audit.AuditTests.test_historical_or_unit_success_cannot_fill_real_check) ... ok\ntest_missing_duplicate_or_demoted_p0_refused (test_check_audit.AuditTests.test_missing_duplicate_or_demoted_p0_refused) ... ok\ntest_missing_real_check_is_an_explicit_blocker (test_check_audit.AuditTests.test_missing_real_check_is_an_explicit_blocker) ... ok\ntest_multiple_actual_source_versions_require_explicit_pins (test_check_audit.AuditTests.test_multiple_actual_source_versions_require_explicit_pins) ... ok\ntest_old_sha_future_and_expired_real_results_refused (test_check_audit.AuditTests.test_old_sha_future_and_expired_real_results_refused) ... ok\ntest_pending_review_blocks_otherwise_complete_matrix (test_check_audit.AuditTests.test_pending_review_blocks_otherwise_complete_matrix) ... ok\ntest_self_approval_and_scope_expansion_refused (test_check_audit.AuditTests.test_self_approval_and_scope_expansion_refused) ... ok\ntest_tampered_source_or_raw_evidence_refused (test_check_audit.AuditTests.test_tampered_source_or_raw_evidence_refused) ... ok\ntest_archived_real_positive_is_technical_only (test_verify_results.SemanticTests.test_archived_real_positive_is_technical_only) ... ok\ntest_each_required_domain_rejects_bad_raw_body (test_verify_results.SemanticTests.test_each_required_domain_rejects_bad_raw_body) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 0.308s\n\nOK\n"
+    },
+    {
+      "argv": [
+        ".local/T-A07/py312/bin/python",
+        "docs/acceptance/evidence/T-A07/verify_results.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"result\": \"PASS\", \"scope\": \"single-server-reviewed-fixed-harmless-demo\", \"native_staging_checks\": 305, \"d04_technical_ready\": true, \"d08_executions\": 74, \"b08\": {\"PASS\": 80, \"OBSERVATION_ONLY\": 4}, \"d05_fixed_cases\": 28, \"source_commit\": \"114b728276245b4cba467312970f8493636a44df\", \"stage_decision\": \"INDEPENDENT_REVIEW_REQUIRED\", \"production_accepted\": false}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        ".local/T-A07/py312/bin/python",
+        "docs/acceptance/evidence/T-A07/check_audit.py",
+        "--require-complete",
+        "--report",
+        "docs/acceptance/evidence/T-A07/integrity.json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"integrity\": \"PASS\", \"review_inputs\": \"COMPLETE\", \"stage_decision\": \"NOT_EVALUATED\", \"blockers\": [], \"scope\": \"single-server-reviewed-fixed-harmless-demo\", \"production_accepted\": false, \"platform_permit\": \"NOT_ISSUED\", \"limitation\": \"References and freshness checked; report semantics and reviewer identity need independent review.\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "bundle",
+        "verify",
+        "docs/acceptance/evidence/T-A07/task-source.bundle"
+      ],
+      "exit_code": 0,
+      "stdout": "The bundle contains this ref:\n043489678fcf9b05146f86a06324f5120829a3f5 refs/heads/codex/T-A07-herspacefly-m3-exit\nThe bundle requires this ref:\nfeaad04bc9fd19b14686b9600a55e15b31041886 \nThe bundle uses this hash algorithm: sha1\n",
+      "stderr": "docs/acceptance/evidence/T-A07/task-source.bundle is okay\n"
+    }
+  ]
+}
