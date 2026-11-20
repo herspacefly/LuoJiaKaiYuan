@@ -13,5 +13,8 @@
   "actual_github_reviews": [],
   "actual_github_review_threads": [],
   "independent_ai_review": "docs/acceptance/evidence/T-A07/final-review.md",
-  "integration_note": "Scoped technical acceptance is complete. PR publication is ready; authorized maintainer merge remains a separate repository action under workflow.md."
+  "integration_note": "Merged; earlier transition fields are historical snapshots.",
+  "current_state": "merged",
+  "merge_commit": "9d7af1bc9a95cc496de1d291881e6db263435497",
+  "verified_date": "2026-11-20"
 }
