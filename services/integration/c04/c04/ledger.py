@@ -14,7 +14,7 @@ from flask import current_app
 from sqlalchemy import UniqueConstraint, select, update, delete, func
 from sqlalchemy.exc import IntegrityError
 from c03.app import db, Grant, BoundaryError, digest, upstream
-from luojia_gitea.client import GiteaError, segment, repository_segment
+from luojia_gitea.client import GiteaError, segment, repository_segment, validate_json_value
 
 ZERO='0'*40
 TERMINAL={'succeeded','failed','cancelled'}
@@ -36,7 +36,10 @@ def strict_json(raw):
             result[key]=value
         return result
     try:
-        return json.loads(raw,object_pairs_hook=pairs,parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
+        value=json.loads(raw,object_pairs_hook=pairs,parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
+        # JSON decoding alone accepts 1e999 and escaped lone surrogates.
+        # Bound intake must also survive canonical hashing and UTF-8 storage.
+        return validate_json_value(value)
     except (ValueError,UnicodeError,RecursionError):
         raise BoundaryError('BAD_REQUEST',400) from None
 

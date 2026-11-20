@@ -1,0 +1,19 @@
+{
+  "result": "PASS",
+  "platform_containers": [
+    {
+      "name": "luojia-b02-28e4378a-caddy-1",
+      "status": "Up 2 hours (healthy)"
+    },
+    {
+      "name": "luojia-b02-28e4378a-gitea-1",
+      "status": "Up 2 hours (healthy)"
+    },
+    {
+      "name": "luojia-b02-28e4378a-postgres-1",
+      "status": "Up 2 hours (healthy)"
+    }
+  ],
+  "dedicated_jobs": [],
+  "own_tracked_diff": ""
+}

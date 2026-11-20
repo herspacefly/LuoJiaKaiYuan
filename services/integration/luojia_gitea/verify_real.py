@@ -315,8 +315,8 @@ def verify(source_commit):
         attempted = True
         started = compose(['up', '-d', '--wait', '--wait-timeout', '180'], timeout=240)
         if started.returncode:
-            logs = compose(['logs', '--no-color', '--tail', '30', 'caddy'])
-            fd, _ = tempfile.mkstemp(prefix='diagnostic-caddy-', suffix='.txt', dir=LOCAL)
+            logs = compose(['logs', '--no-color', '--tail', '30', 'postgres', 'gitea', 'caddy'])
+            fd, _ = tempfile.mkstemp(prefix='diagnostic-startup-', suffix='.txt', dir=LOCAL)
             with os.fdopen(fd, 'w') as stream: stream.write(logs.stdout + '\n' + logs.stderr)
         successful(started, 'DISPOSABLE_START_FAILED')
         ids = successful(compose(['ps', '--all', '--quiet']), 'RUNTIME_INSPECTION_FAILED').split()

@@ -1,0 +1,2 @@
+-r ../c08/requirements-real.lock
+-r ../c08/requirements-check.lock

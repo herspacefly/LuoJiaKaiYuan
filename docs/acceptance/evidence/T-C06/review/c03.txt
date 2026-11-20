@@ -1,0 +1,55 @@
+test_anonymous_and_forged_identity (test_service.SessionTests.test_anonymous_and_forged_identity) ... ok
+test_bad_repository_shape_rejected (test_service.SessionTests.test_bad_repository_shape_rejected) ... ok
+test_broad_scope_rejected (test_service.SessionTests.test_broad_scope_rejected) ... [2026-11-20 21:52:41,361] WARNING in app: C03 OAuth rejected: stage=token-scope type=ValueError
+ok
+test_callback_without_browser_session (test_service.SessionTests.test_callback_without_browser_session) ... ok
+test_code_and_state_replay (test_service.SessionTests.test_code_and_state_replay) ... ok
+test_complete_pkce_login_and_session (test_service.SessionTests.test_complete_pkce_login_and_session) ... ok
+test_consumed_state_cannot_be_reused_with_restored_session (test_service.SessionTests.test_consumed_state_cannot_be_reused_with_restored_session) ... ok
+test_cookie_flags_and_sid_rotation (test_service.SessionTests.test_cookie_flags_and_sid_rotation) ... ok
+test_cross_repository_id_binding (test_service.SessionTests.test_cross_repository_id_binding) ... ok
+test_csrf_and_origin_required (test_service.SessionTests.test_csrf_and_origin_required) ... ok
+test_duplicate_callback_parameter (test_service.SessionTests.test_duplicate_callback_parameter) ... ok
+test_encrypted_token_only_server_side (test_service.SessionTests.test_encrypted_token_only_server_side) ... ok
+test_expired_grant (test_service.SessionTests.test_expired_grant) ... ok
+test_expired_state (test_service.SessionTests.test_expired_state) ... ok
+test_forwarded_host_cannot_change_callback (test_service.SessionTests.test_forwarded_host_cannot_change_callback) ... ok
+test_gitea_database_credentials_rejected (test_service.SessionTests.test_gitea_database_credentials_rejected) ... ok
+test_global_attempt_limit (test_service.SessionTests.test_global_attempt_limit) ... ok
+test_headers_do_not_leak_credentials (test_service.SessionTests.test_headers_do_not_leak_credentials) ... ok
+test_http_rejected (test_service.SessionTests.test_http_rejected) ... ok
+test_instance_reconfiguration_invalidates_old_grants (test_service.SessionTests.test_instance_reconfiguration_invalidates_old_grants) ... ok
+test_invalid_ca_fails_closed (test_service.SessionTests.test_invalid_ca_fails_closed) ... [2026-11-20 21:52:51,628] WARNING in app: C03 OAuth rejected: stage=exchange type=SSLError
+ok
+test_logged_out_cookie_cannot_restore_grant (test_service.SessionTests.test_logged_out_cookie_cannot_restore_grant) ... ok
+test_logout_remains_available_during_provider_outage (test_service.SessionTests.test_logout_remains_available_during_provider_outage) ... ok
+test_migration_idempotent_and_restart (test_service.SessionTests.test_migration_idempotent_and_restart) ... ok
+test_missing_permissions_fail_closed (test_service.SessionTests.test_missing_permissions_fail_closed) ... ok
+test_no_open_redirect (test_service.SessionTests.test_no_open_redirect) ... ok
+test_oauth_denial (test_service.SessionTests.test_oauth_denial) ... ok
+test_oauth_dependency_outage_is_not_bad_credentials (test_service.SessionTests.test_oauth_dependency_outage_is_not_bad_credentials) ... [2026-11-20 21:52:55,740] WARNING in app: C03 OAuth rejected: stage=principal type=GiteaError
+[2026-11-20 21:52:55,760] WARNING in app: C03 OAuth rejected: stage=principal type=ConnectionError
+ok
+test_oauth_exchange_connection_failure_is_unavailable (test_service.SessionTests.test_oauth_exchange_connection_failure_is_unavailable) ... [2026-11-20 21:52:56,323] WARNING in app: C03 OAuth rejected: stage=exchange type=ConnectionError
+ok
+test_omitted_scope_means_original_requested_scope (test_service.SessionTests.test_omitted_scope_means_original_requested_scope) ... ok
+test_pkce_rejects_wrong_verifier (test_service.SessionTests.test_pkce_rejects_wrong_verifier) ... [2026-11-20 21:52:57,460] WARNING in app: C03 OAuth rejected: stage=exchange type=OAuthError
+ok
+test_production_sqlite_rejected (test_service.SessionTests.test_production_sqlite_rejected) ... ok
+test_read_only_cannot_authorize_write (test_service.SessionTests.test_read_only_cannot_authorize_write) ... ok
+test_readiness_requires_valid_version_response (test_service.SessionTests.test_readiness_requires_valid_version_response) ... ok
+test_repository_allowed_then_revoked (test_service.SessionTests.test_repository_allowed_then_revoked) ... ok
+test_revalidate_user_every_request (test_service.SessionTests.test_revalidate_user_every_request) ... ok
+test_same_token_revoked (test_service.SessionTests.test_same_token_revoked) ... ok
+test_state_bound_to_browser (test_service.SessionTests.test_state_bound_to_browser) ... ok
+test_unicode_csrf_rejected_without_revoking_session (test_service.SessionTests.test_unicode_csrf_rejected_without_revoking_session) ... ok
+test_unicode_state_is_rejected_before_exchange (test_service.SessionTests.test_unicode_state_is_rejected_before_exchange) ... ok
+test_upstream_failure_never_uses_cached_acl (test_service.SessionTests.test_upstream_failure_never_uses_cached_acl) ... ok
+test_wrong_callback_host (test_service.SessionTests.test_wrong_callback_host) ... ok
+test_wrong_principal_rejected (test_service.SessionTests.test_wrong_principal_rejected) ... ok
+test_wrong_state_rejected_before_exchange (test_service.SessionTests.test_wrong_state_rejected_before_exchange) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 25.236s
+
+OK

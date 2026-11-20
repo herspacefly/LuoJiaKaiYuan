@@ -24,6 +24,7 @@ PR35/PR37 合入后的最新清理状态见[最终清理记录](governance/audit
 | [服务器访问约定](governance/server-access.md) | 已购 ECS 的 Workbench 优先入口、CLI 用法与 SSH 备用方式；连通性另验 | A 记录用户约定 |
 | [里程碑](planning/milestones.md) | W1–W4 和交付缓冲；每周退出条件 | A |
 | [任务清单](planning/backlog.md) | 可认领任务、依赖、交付物、验收、状态 | 各任务所有者 |
+| [C06 当前回归与评审](acceptance/evidence/T-C06/README.md) | 原 PR #38 源码修复、334项本地及原生 API/OAuth/举报回归、版本接续与交接 | C；D09/D07接续 |
 | [执行矩阵](planning/task-execution.md) | 逐任务开发、真实联调、最终验收条件 | A 协调，各角色核对 |
 | [AI 开工入口](planning/ai-prompts/README.md) | 按角色选择一个阶段的完整消息 | A |
 | [交接模板](planning/ai-prompts/handoff-template.md)、[JSON Schema](planning/ai-prompts/handoff.schema.json) | PROGRESS/BLOCKED/handoff.json 字段和状态约束 | A 协调，各任务 AI 填写 |
