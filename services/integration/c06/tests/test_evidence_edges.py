@@ -30,9 +30,10 @@ class EvidenceEdges(unittest.TestCase):
         for mode in ('api','auth','abuse'):
             original=json.loads((ROOT/'docs/acceptance/evidence/T-C06'/(mode+'-native.json')).read_text())
             evidence.verify_native(original,mode,original)
-            for field in (('baseline','revoked','faults') if mode=='api' else ('cases',)):
+            for field in (('baseline','revoked','faults','checks') if mode=='api' else ('cases',)):
                 changed=copy.deepcopy(original)
-                if mode=='api':changed['native'][field]['cases']=[]
+                if mode=='api' and field!='checks':changed['native'][field]['cases']=[]
+                elif field=='checks':changed['native']['checks']=[]
                 else:changed['native']['cases']=[]
                 with self.assertRaises(AssertionError):evidence.verify_native(changed,mode,original)
             changed=copy.deepcopy(original)

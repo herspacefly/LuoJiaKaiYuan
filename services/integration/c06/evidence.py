@@ -74,6 +74,7 @@ def verify_native(report, mode, historical, *, current=False):
     if mode == 'api':
         assert native['cleanup']['result'] == 'PASS'
         assert native['revocation']['same_original_token_used'] is True
+        cases(native['checks'], {row['case'] for row in historical['native']['checks']})
         for key in ('baseline', 'revoked', 'faults'):
             assert native[key]['result'] == 'PASS'
             required = {row['case'] for row in historical['native'][key]['cases']}
@@ -97,6 +98,12 @@ def verify_review(root=ROOT):
     assert closeout['production_deployed'] is False
     assert closeout['review_mode'] == 'AI-technical-review-owner-authorized'
     assert closeout['review_record'] == 'review.md'
+    handoff=read(root/'docs/planning/ai-handoffs/T-C06/handoff.json')
+    assert handoff['task_id']=='T-C06' and handoff['status']=='done' and handoff['blockers']==[]
+    assert handoff['source_commit']==closeout['source_commit']
+    assert set(handoff['readiness'])=={'implementation_ready','integration_ready','acceptance_ready'} and all(v is True for v in handoff['readiness'].values())
+    assert any(row['decision']=='approved' and row['source_commit']==closeout['source_commit'] and
+               row['record']=='docs/acceptance/evidence/T-C06/review/review.md' for row in handoff['reviews'])
     assert closeout['predecessor_source'] == PREDECESSOR
     assert set(closeout['runtime_delta']) == RUNTIME_DELTA
     assert closeout['integration_base'] == REVIEW_BASE
