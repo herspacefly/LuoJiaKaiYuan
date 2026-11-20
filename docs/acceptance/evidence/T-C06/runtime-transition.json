@@ -1,11 +1,9 @@
 {
   "historical_c08_source": "3e7de510d84d1b8cbb03be3653045ad9293b05d8",
-  "c06_source": "a3c55c20e196ba74d506e753ba0e21d91c9190ba",
-  "changed_historically_bound_files": [
-    "services/integration/c04/c04/ledger.py",
-    "services/integration/luojia_gitea/client.py",
-    "services/integration/luojia_gitea/verify_real.py"
-  ],
+  "historical_c06_source": "a3c55c20e196ba74d506e753ba0e21d91c9190ba",
+  "c06_source": "06d9a32031ba810ba006d7a90598f56019731481",
   "historical_acceptance_reused": false,
-  "current_acceptance": "PENDING_NON_AUTHOR_REVIEW_AND_RUNTIME_REBASELINE"
+  "current_acceptance": "ACCEPTED_OWNER_AUTHORIZED_AI_TECHNICAL_REVIEW",
+  "current_record": "docs/acceptance/evidence/T-C06/review/closeout.json",
+  "production_deployed": false
 }

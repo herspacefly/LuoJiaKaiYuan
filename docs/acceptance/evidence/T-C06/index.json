@@ -2,7 +2,7 @@
   "task_id": "T-C06",
   "source_commit": "a3c55c20e196ba74d506e753ba0e21d91c9190ba",
   "sha256": {
-    "README.md": "607e01ba5d66ef92cb1e53d7d08171ed19a11a5c1140491d6823995fb06210ad",
+    "README.md": "99bcde3aea8c2bf3b061523455f1460559513a74380d5a55a051c6f57f25fd13",
     "abuse-native.json": "9e46b3a76844e7c0ae764b828e5da9bb4e811a3470f49ca4d37f06b61f60e4d8",
     "api-first-failure.json": "2c871005dac6e0c77678f84b9d9c6ff2c267ba2fc184ac2b714edef89044cab8",
     "api-native.json": "218a22e32249ab8d7a7563eca05fca228a92d399eed41fb93c67657706c77371",
@@ -19,7 +19,8 @@
     "execution.json": "08d5867430a8b94a2165ac9d84a617f1f1e62c28b42c46d0877e8a5d747bf6fc",
     "historical-byte-refusal.txt": "fb661e6d60e27775968a1f5bea5e891bcb1102fce7f6d5e54e7bd47536caca91",
     "postflight.json": "34718ca94f7feaa1d51234a9936550f843ff89e849bf26333b4fad9b623dcd26",
-    "runtime-transition.json": "8d721bd1a7b809749ba9a43810fce78ebe2baebf89d0e9d408e0e6644678b296",
+    "runtime-transition.json": "cd414c1ceddb2574bbc0ac548847ce2447f152128254ef7649d200b496df5024",
     "unit.txt": "4f7ed12510e4e82db9e784140ebc7ba149bf9e326d2ed12039e8458e109036f1"
-  }
+  },
+  "current_source_commit": "06d9a32031ba810ba006d7a90598f56019731481"
 }

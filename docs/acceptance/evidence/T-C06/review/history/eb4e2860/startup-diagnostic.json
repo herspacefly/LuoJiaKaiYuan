@@ -1,0 +1,12 @@
+{
+  "kind": "recorded-read-only-diagnostic",
+  "source_commit": "eb4e28607f5b91613387ca3d446f42fa72be6a58",
+  "command": "stat -c \"%a %u %n\" <own-checkout>/infra/platform/postgres-init.sh; git ls-tree HEAD infra/platform/postgres-init.sh",
+  "observed_mode": "0700",
+  "observed_uid": 0,
+  "git_mode": "100755",
+  "container_uid": 1000,
+  "startup_log_line": "postgres-1 | /usr/local/bin/docker-entrypoint.sh: line 188: /docker-entrypoint-initdb.d/10-luojia.sh: Permission denied",
+  "cleanup": "PASS",
+  "original_containers_preserved": true
+}

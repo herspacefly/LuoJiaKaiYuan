@@ -1,0 +1,78 @@
+{
+  "task_id": "T-C06",
+  "authorization": "Current owner request explicitly authorizes C06 merge and cleanup; no further confirmation required",
+  "targets": [
+    "/tmp/luojia-c06-eb4e2860",
+    "/tmp/luojia-c06-review-eb4e2860",
+    "/tmp/luojia-c06-review-eb4e2860.bundle",
+    "/tmp/luojia-c06-review-eb4e2860.py",
+    "/tmp/luojia-c06-review-eb4e2860.private.txt",
+    "/tmp/luojia-c06-dacdea8f",
+    "/tmp/luojia-c06-review-dacdea8f",
+    "/tmp/luojia-c06-review-dacdea8f.bundle",
+    "/tmp/luojia-c06-review-dacdea8f.py",
+    "/tmp/luojia-c06-review-dacdea8f.private.txt",
+    "/tmp/luojia-c06-06d9a320",
+    "/tmp/luojia-c06-review-06d9a320",
+    "/tmp/luojia-c06-review-06d9a320.bundle",
+    "/tmp/luojia-c06-review-06d9a320.py",
+    "/tmp/luojia-c06-review-06d9a320.private.txt"
+  ],
+  "items": [
+    {
+      "source_commit": "eb4e28607f5b91613387ca3d446f42fa72be6a58",
+      "tree": "/tmp/luojia-c06-eb4e2860",
+      "control": "/tmp/luojia-c06-review-eb4e2860",
+      "source_bundle": "/tmp/luojia-c06-review-eb4e2860.bundle",
+      "source_bundle_sha256": "2baa9d0a1d96538200e8b48afe8fd4b0fdb7c45c0360224492871bcc41939e8b",
+      "launcher": "/tmp/luojia-c06-review-eb4e2860.py",
+      "launcher_sha256": "d21959617e90ff8ab14cd57bbc1106c42ec205f97b0698c0f8a3def8f5e5753b",
+      "report_sha256": {
+        "execution.json": "996f819c09ef668cacc322f1b123ca21bcd4f31cc2f364342a0642d3d5f0dd53",
+        "postflight.json": "f1fadd77b481387582773f24ac918f8029e94b346d9f6cb47823b3a65d51a2cf",
+        "environment-before.json": "e8bba9eef0c258512cb0cfa3585ae125010915e878cfcbf52f69ac11435d8bac",
+        "api-native.json": "b3a56294a628ed847909e4755ba296c07000cee7126a5e41cbcf38d6d1a2a4f0"
+      }
+    },
+    {
+      "source_commit": "dacdea8fab0ccee765fb007ec31f8edd42181a15",
+      "tree": "/tmp/luojia-c06-dacdea8f",
+      "control": "/tmp/luojia-c06-review-dacdea8f",
+      "source_bundle": "/tmp/luojia-c06-review-dacdea8f.bundle",
+      "source_bundle_sha256": "64f7b1a0072241b2048baad925ac354d8d55c028998c3eec35b8f816c04587fa",
+      "launcher": "/tmp/luojia-c06-review-dacdea8f.py",
+      "launcher_sha256": "3c2c68d78f139a77247a5d0e24f73c11eb80807be1ed9cd5cdd2b2b68cedfcbb",
+      "report_sha256": {
+        "execution.json": "610e1ebab27292950f89bd89dcc4e46df4240fd8c38eca7d370d007f665dfef2",
+        "postflight.json": "70cfa1c0a0d34894f89c362b159b9d568dd13da7f4e1f9f24205b565ad0f9276",
+        "environment-before.json": "e8bba9eef0c258512cb0cfa3585ae125010915e878cfcbf52f69ac11435d8bac",
+        "api-native.json": "b6d909642a5b2544a357f6f5144bef6e31d7bd961e701265facea7c9e2bcbf37",
+        "auth-native.json": "a6c243f0fa35684e41957386d30f828894718eb056c8ac175b15b8bc7cbbf932",
+        "abuse-native.json": "5960775c37a2df3088a54ebc208034109a8945bd6a16954a944a7ec1a53e496d"
+      }
+    },
+    {
+      "source_commit": "06d9a32031ba810ba006d7a90598f56019731481",
+      "tree": "/tmp/luojia-c06-06d9a320",
+      "control": "/tmp/luojia-c06-review-06d9a320",
+      "source_bundle": "/tmp/luojia-c06-review-06d9a320.bundle",
+      "source_bundle_sha256": "7e487078b361615f080e118c829527042c112d1bc45b7fcb06ed3a10f7f0300a",
+      "launcher": "/tmp/luojia-c06-review-06d9a320.py",
+      "launcher_sha256": "2d06f1476ddc1a7f6b297882ca3f73d5707333292ba9560415cee96e9d92a48b",
+      "report_sha256": {
+        "execution.json": "6e1c74b37a7614759ef6e82585f734c238ed52ba822850ab7fd065ef094200d4",
+        "postflight.json": "1a25d76132bb30feba0213be7b51bfca54c91380512529cc73d03a2a0f55cce1",
+        "environment-before.json": "e8bba9eef0c258512cb0cfa3585ae125010915e878cfcbf52f69ac11435d8bac",
+        "api-native.json": "ce0ed1e6120f64ca2eb1849c5106ba801b70d680dce9b86f71dc6846afc49f01",
+        "auth-native.json": "339a03566e9b5d71d6c7622483721a216963c0b97fe5e2208e9b4664c9d3338f",
+        "abuse-native.json": "ee3094e6930fdac3bcfc45cfa951644b43931e67ea9a428e7cb143f7378b068d"
+      }
+    }
+  ],
+  "preserve": [
+    "all committed evidence",
+    "MVP",
+    "A08 and D09 branches and directories",
+    "existing recovery and runtime state outside the exact targets"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "6b8ab38501ea1b39a321b7a05e348b11926221064720ce357bda792128a2103c": {
+    "name": "/luojia-b02-28e4378a-caddy-1",
+    "running": true,
+    "health": "healthy"
+  },
+  "503f770f87e79553485c0acf2f615cfd924f6caf4a589f6c0628863ab11bf59f": {
+    "name": "/luojia-b02-28e4378a-gitea-1",
+    "running": true,
+    "health": "healthy"
+  },
+  "c5167d0c94f27f10b4c11abfafccce37ce520a374319fb12eb3160e34d9ae726": {
+    "name": "/luojia-b02-28e4378a-postgres-1",
+    "running": true,
+    "health": "healthy"
+  }
+}
