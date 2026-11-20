@@ -55,6 +55,10 @@ def main():
     lock=open('/run/luojia-c06-regression.lock','a+')
     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     fd=os.open(args.report,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+    # A private root export with umask077 gives this tracked executable mode700.
+    # Only this owned checkout's reviewed bind script must be readable by UID1000.
+    # The root stays0700; bytes and the Git executable bit remain unchanged.
+    (ROOT/'infra/platform/postgres-init.sh').chmod(0o755)
     from c03.app import PREFIX
     source=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip();report={'task_id':'T-C06','mode':args.mode,'source_commit':source,'result':'FAIL'}
     initial=None
@@ -75,7 +79,7 @@ def main():
             fixture.make_profile=root_owned_fixture
             try:result=fixture.verify(source)
             finally:fixture.make_profile=original_profile
-            report['fixture_adaptation']='Root-created disposable app.ini/secrets owned by actual B02 UID1000, mode unchanged; no long-term files modified'
+            report['fixture_adaptation']='Own app.ini/secrets use B02 UID1000; own tracked init script is readable/executable for that UID even with umask077; no long-term files modified'
         elif args.mode=='auth':
             module=load('c06_native_oauth',ROOT/'services/integration/c08/verify_oauth.py');result=module.verify()
         else:
