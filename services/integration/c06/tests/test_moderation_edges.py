@@ -2,6 +2,7 @@
 from support import fixture
 from c03.app import db,Grant
 from c09.service import Report,Case
+from c03.app import PREFIX
 Base=fixture('c09','test_service.py')
 class ModerationEdges(Base):
     def test_sql_shell_path_and_html_are_data_in_restricted_case(self):
@@ -13,6 +14,23 @@ class ModerationEdges(Base):
     def test_unpaired_surrogate_text_is_400_not_storage_failure(self):
         response=self.http('/abuse/reports','POST',self.payload()|{'description':'\ud800'},{'Idempotency-Key':'c06-surrogate-key'})
         self.assertEqual(response.status_code,400);self.assertEqual(db.session.query(Report).count(),0)
+    def test_json_nul_is_rejected_before_storage(self):
+        response=self.http('/abuse/reports','POST',self.payload()|{'description':'before\x00after'},{'Idempotency-Key':'c06-nul-json-key'})
+        self.assertEqual(response.status_code,400);self.assertEqual(db.session.query(Report).count(),0)
+    def form(self,path,data):
+        return self.client.post(PREFIX+path,data={'csrf':'csrf',**data},headers={'Origin':'https://integration.example'},base_url='https://integration.example')
+    def test_form_nul_is_rejected_before_storage(self):
+        response=self.form('/abuse/ui/report',{'repository_id':'11','category':'research','key':'c06-nul-form-key','description':'before\x00after'})
+        self.assertEqual(response.status_code,400);self.assertEqual(db.session.query(Report).count(),0)
+    def test_form_integer_limits_cover_report_decision_and_appeal(self):
+        for value in ['1'*4500,str(2**63),'9'*20,'-1','١١','']:
+            for path,data in [('/abuse/ui/report',{'repository_id':value}),('/abuse/ui/cases/unknown',{'command':'triage','version':value}),('/abuse/ui/cases/unknown',{'version':'0','expires':value}),('/abuse/ui/appeals/unknown',{'version':value})]:
+                with self.subTest(path=path,value_length=len(value)):
+                    self.assertEqual(self.form(path,data).status_code,400)
+        self.assertEqual(db.session.query(Report).count(),0)
+    def test_normal_multilingual_form_still_creates_report(self):
+        response=self.form('/abuse/ui/report',{'repository_id':'11','category':'research','key':'c06-valid-form-key','description':'珞珈开源😀 '+r'\u0000'})
+        self.assertEqual(response.status_code,303);self.assertEqual(db.session.query(Report).count(),1)
     def test_other_reporter_cannot_read_ticket_or_html(self):
         row=self.submit();self.login(1)
         self.assertEqual(self.http('/abuse/reports/'+row.id).status_code,404)

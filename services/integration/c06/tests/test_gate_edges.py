@@ -1,9 +1,14 @@
 """Cross-service candidate/report boundaries with labelled synthetic evidence."""
 from support import fixture
 from c03.app import db
-from c08.models import Approval,Permit
+from c08.models import Approval,Permit,Item
+from c03.app import PREFIX
 Base=fixture('c08','test_gate.py')
 class GateEdges(Base):
+    def test_gate_form_nul_does_not_create_review_item(self):
+        self.login(2)
+        response=self.client.post(PREFIX+'/gate/ui/11/1',data={'csrf':'csrf','command':'item','expected_candidate':self.row.id,'version':'0','text':'before\x00after'},headers={'Origin':'https://integration.example'},base_url='https://integration.example')
+        self.assertEqual(response.status_code,400);self.assertEqual(db.session.query(Item).count(),0)
     def test_html_and_json_approval_use_identical_candidate_boundary(self):
         self.login(3);old=self.row;self.svc.register(self.binding|{'head_sha':'e'*40,'candidate_oid':'f'*40})
         response=self.http('/repositories/11/pulls/1/gate/approvals','POST',{'expected_candidate':old.id,'version':0,'reason':'Stale synthetic review','expires':1100})

@@ -22,6 +22,10 @@ class PlatformEdges(Base):
         self.assertEqual(r.status_code,400);self.assertEqual(db.session.query(Task).count(),0)
     def test_escaped_unpaired_surrogate_is_bad_request(self):
         self.rejected('BAD_REQUEST',strict_json,b'{"description":"\\ud800"}')
+    def test_nul_in_nested_values_and_keys_is_bad_request(self):
+        for raw in [b'{"description":"\\u0000"}',b'{"nested":[{"\\u0000":"text"}]}']:
+            self.rejected('BAD_REQUEST',strict_json,raw)
+        self.assertEqual(strict_json(b'{"text":"\\\\u0000"}'),{'text':r'\u0000'})
     def test_old_grant_instance_cannot_read_cached_task(self):
         task=self.submit();self.assertEqual(self.http('/tasks/'+task.id).status_code,200)
         grant=db.session.get(Grant,'fixture-grant');grant.instance_digest='0'*64;db.session.commit()

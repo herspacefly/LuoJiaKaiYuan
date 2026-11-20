@@ -33,6 +33,13 @@ def create_app(config=None):
         require(request.mimetype=='application/json','BAD_REQUEST',400)
         value=strict_json(request.get_data());require(type(value) is dict,'BAD_REQUEST',400);return value
 
+    def form_integer(name):
+        value=request.form.get(name,'')
+        require(0<len(value)<=19 and value.isascii() and value.isdigit(),'BAD_REQUEST',400)
+        number=int(value)
+        require(number<2**63,'BAD_REQUEST',400)
+        return number
+
     @app.post(PREFIX+'/abuse/reports')
     def report_create():
         actor,_=identity();row,duplicate=svc.submit(actor,request.headers.get('Idempotency-Key'),body())
@@ -80,20 +87,19 @@ def create_app(config=None):
 
     @app.post(PREFIX+'/abuse/ui/report')
     def ui_submit():
-        actor,_=identity();description=request.form.get('description','');number=request.form.get('repository_id','')
-        require(number.isascii() and number.isdigit(),'BAD_REQUEST',400)
-        row,_=svc.submit(actor,request.form.get('key'),{'repository_id':int(number),'category':request.form.get('category'),
+        actor,_=identity();description=request.form.get('description','');number=form_integer('repository_id')
+        row,_=svc.submit(actor,request.form.get('key'),{'repository_id':number,'category':request.form.get('category'),
              'description':description,'evidence_digest':sha(description.encode())})
         return redirect(url_for('ui_report',rid=row.id),code=303)
 
     @app.post(PREFIX+'/abuse/ui/cases/<cid>')
     def ui_decide(cid):
-        actor,_=identity();version=request.form.get('version','');require(version.isascii() and version.isdigit(),'BAD_REQUEST',400)
-        if request.form.get('command')=='triage':svc.triage(actor,cid,int(version),request.form.get('classification'))
+        actor,_=identity();version=form_integer('version')
+        if request.form.get('command')=='triage':svc.triage(actor,cid,version,request.form.get('classification'))
         else:
-            expires=request.form.get('expires','');require(expires.isascii() and expires.isdigit(),'BAD_REQUEST',400)
-            svc.decide(actor,cid,{'version':int(version),'phase':request.form.get('phase'),'action':request.form.get('action'),
-                'reason':request.form.get('reason'),'evidence_digest':request.form.get('evidence_digest'),'expires':int(expires)})
+            expires=form_integer('expires')
+            svc.decide(actor,cid,{'version':version,'phase':request.form.get('phase'),'action':request.form.get('action'),
+                'reason':request.form.get('reason'),'evidence_digest':request.form.get('evidence_digest'),'expires':expires})
         return redirect(url_for('ui_case',cid=cid),code=303)
 
     @app.get(PREFIX+'/abuse/ui/appeals')
@@ -102,8 +108,8 @@ def create_app(config=None):
 
     @app.post(PREFIX+'/abuse/ui/appeals/<cid>')
     def ui_appeal(cid):
-        version=request.form.get('version','');require(version.isascii() and version.isdigit(),'BAD_REQUEST',400)
-        svc.appeal(identity()[0],cid,int(version),request.form.get('reason',''))
+        version=form_integer('version')
+        svc.appeal(identity()[0],cid,version,request.form.get('reason',''))
         return redirect(url_for('ui_appeals'),code=303)
 
     @app.cli.command('purge-c09')

@@ -16,6 +16,11 @@ class ClientEdges(unittest.TestCase):
             c=self.client(Response(200,{'Content-Type':'application/json'},raw));self.denied('INVALID_JSON',lambda:c.get('/user'))
     def test_valid_unicode_and_finite_numbers_remain_usable(self):
         expected={'name':'珞珈开源😀','size':1.25};c=self.client(reply(expected));self.assertEqual(c.get('/user'),expected)
+    def test_decoded_nul_and_surrogate_are_invalid_json(self):
+        for raw in [b'{"name":"\\u0000"}',b'{"\\u0000":1}',b'{"nested":["\\ud800"]}']:
+            c=self.client(Response(200,{'Content-Type':'application/json'},raw));self.denied('INVALID_JSON',lambda:c.get('/user'))
+    def test_literal_unicode_escape_text_remains_usable(self):
+        expected={'text':r'\u0000 and \ud800'};c=self.client(reply(expected));self.assertEqual(c.get('/user'),expected)
     def test_malformed_pagination_authority_is_typed_safe_error(self):
         c=self.client(reply([{'id':1}],headers={'Link':'<https://[invalid]/api/v1/user/repos?page=2&limit=50>; rel="next"'}))
         self.denied('INVALID_PAGINATION_LINK',c.repositories);self.assertEqual(len(self.calls),1)
