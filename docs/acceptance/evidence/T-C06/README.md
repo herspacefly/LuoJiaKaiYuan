@@ -9,7 +9,7 @@
 | 原生 Gitea API | baseline11、同一专用 Token 真实撤销、分页/scope/私库和6类明确受控 HTTPS 故障代理通过 | [API](review/api-native.json) |
 | OAuth/HTTPS/PG | 登录、迁移、任务、mTLS、审批与撤权93项通过 | [身份组合](review/auth-native.json) |
 | 举报/分发/恢复 | 原有流程及输入/网页表单/真实 PG 正控共160项通过 | [原件](review/abuse-native.json) |
-| 环境与清理 | 原三服务保持健康及原容器，临时测试栈清理，专用作业0 | [后查](review/postflight.json)、[串行命令与退出码](review/execution.json)、[服务器临时文件清理](review/server-cleanup.json) |
+| 环境与清理 | 原三服务保持健康及原容器，临时测试栈清理，专用作业0 | [后查](review/postflight.json)、[串行命令与退出码](review/execution.json)、[服务器临时文件清理](review/server-cleanup.json)、[合并及最终清理](review/finalization.json) |
 | 当前源码与历史证据 | 完整新源码清单；五项 C06 运行变更及两项 A07 基线变更分别绑定，不改旧摘要 | [结项](review/closeout.json)、[版本接续](runtime-transition.json) |
 
 本地命令见[运行说明](../../../../services/integration/c06/README.md)及[执行记录](review/local-execution.json)。真实命令为 `.venv/bin/python services/integration/c06/verify_real.py --mode api|auth|abuse --allow-disposable-write --report <本次私有报告>`，在独立 root 私有 `/tmp/luojia-c06-*` 导出中按 api→auth→abuse 串行执行。依赖使用既有哈希锁，没有新运行库；服务器执行入口与完整命令见[运行脚本](review/server-runner.py)。
