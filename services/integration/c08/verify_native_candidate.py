@@ -39,7 +39,7 @@ REF = re.compile(r'[0-9a-f]{40}')
 def git(repo, *args, input_bytes=None):
     return subprocess.run([
         '/usr/bin/git', '-c', 'safe.directory=' + str(repo),
-        '-c', 'core.hooksPath=/dev/null', '-C', str(repo), *args,
+        '-c', 'core.hooksPath=/dev/null', '-c', 'core.sharedRepository=0644', '-C', str(repo), *args,
     ], input=input_bytes, stdin=subprocess.DEVNULL if input_bytes is None else None,
         stdout=subprocess.PIPE, check=True, timeout=15).stdout
 
@@ -289,6 +289,10 @@ class FixtureWriter(GitComponentAdapter):
         hooks = local / 'empty-hooks'
         hooks.mkdir(mode=0o700)
         super().__init__(repository, local / 'signing/allowed', hooks, repository_owner=1000)
+        # Keep formal refs readable by the sealed Gitea UID1000 mount even
+        # under a private operator umask. This setting is command-local and
+        # changes no persistent repository or platform configuration.
+        self.base += ['-c', 'core.sharedRepository=0644']
 
     def verify_signature(self, candidate_oid, raw):
         # The host cannot verify Git SSH signatures. Use the locked OpenSSH

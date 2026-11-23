@@ -1,5 +1,7 @@
 """Real temporary Git; a PR read must observe restored refs after a stale probe."""
 from pathlib import Path
+import os
+import stat
 import subprocess
 import tempfile
 from types import SimpleNamespace
@@ -7,10 +9,33 @@ import unittest
 
 import bootstrap
 from c03.app import BoundaryError
-from staging_control import StagingSuite
+from staging_control import StagingSuite, native
 
 
 class RefRestoration(unittest.TestCase):
+    def test_private_operator_umask_keeps_only_git_refs_readable(self):
+        with tempfile.TemporaryDirectory(prefix='d09-ref-permissions-') as folder:
+            repo = Path(folder)
+            native.git(repo, 'init', '-q')
+            tree = native.git(repo, 'mktree', input_bytes=b'').decode().strip()
+            def commit(parent):
+                return native.git(repo, '-c', 'user.name=D09 synthetic fixture', '-c', 'user.email=d09@example.invalid',
+                    'commit-tree', tree, *(['-p', parent] if parent else []), input_bytes=b'fixed\n').decode().strip()
+            base = commit(None)
+            head = commit(base)
+            previous = os.umask(0o077)
+            try:
+                for oid in (base, head, base):
+                    native.git(repo, 'update-ref', 'refs/heads/main', oid)
+                    path = repo / '.git/refs/heads/main'
+                    self.assertEqual(path.read_text().strip(), oid)
+                    self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o644)
+                secret = repo / 'private-control-file'
+                secret.write_text('synthetic')
+                self.assertEqual(stat.S_IMODE(secret.stat().st_mode), 0o600)
+            finally:
+                os.umask(previous)
+
     def test_rejection_record_reads_pr_only_after_ref_restore(self):
         self.check_probe(accepted=False)
 
