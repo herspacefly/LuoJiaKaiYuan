@@ -1,0 +1,30 @@
+{
+  "source_commit": "ce8e4835a82a345cf6f57eb20b09612921f2dba9",
+  "finished_at": "2026-11-23T12:49:36.930320+00:00",
+  "steps": [
+    {
+      "command": [
+        ".local/d09-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "services/integration/c04/tests",
+        "-v"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        ".local/d09-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "services/integration/c09/tests",
+        "-v"
+      ],
+      "exit_code": 0
+    }
+  ]
+}

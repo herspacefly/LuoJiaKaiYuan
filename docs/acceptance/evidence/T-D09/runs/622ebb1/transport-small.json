@@ -1,0 +1,10 @@
+{
+  "result": "PASS",
+  "bundle_sha256": "dce865e616600796bdc352ffcc832029f89d61f9a6b55dec579186427b25afe5",
+  "parts": 32,
+  "bytes": 128882,
+  "task_id": "T-D09",
+  "source_commit": "622ebb15235d9ca1d745dfa780d272cc7345ac55",
+  "transport": "Workbench exec 4KiB pieces",
+  "prerequisite_commit": "2eb12894478f201c305037c9b7c1a2ba012648a0"
+}

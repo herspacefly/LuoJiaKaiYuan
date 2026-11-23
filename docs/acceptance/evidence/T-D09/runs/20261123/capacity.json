@@ -1,0 +1,37 @@
+{
+  "task_id": "T-D09",
+  "source_commit": "5ee484cac4582f8c2b517ab26d4b4df6b6311f58",
+  "checked_at": "2026-11-23T12:41:16.935007+00:00",
+  "result": "PASS",
+  "authorization": "2026-11-23 current user: no unused repository/database storage reserve; autonomously finish D09",
+  "filesystem_uuid": "9e35c2a6-b540-4483-975e-166068db629d",
+  "backing_file": "/var/lib/luojia-b04.ext4",
+  "backing_file_bytes": 2147483648,
+  "reserved_blocks_before": 26214,
+  "reserved_blocks_after": 0,
+  "block_size": 4096,
+  "disk_before": {
+    "available": 241233920,
+    "free": 365383680,
+    "total": 2040373248
+  },
+  "disk_after": {
+    "available": 348606464,
+    "free": 365383680,
+    "total": 2040373248
+  },
+  "runtime_configuration_sha256": {
+    "/opt/luojia/b04-demo/infra/runner/runtime/daemon.json": "c8906e7b1072a9638eaa99572f704de503f7dd401b2ae8092a2119dfa49d1837",
+    "/opt/luojia/b04-demo/infra/runner/runtime/containerd.toml": "99f84970f9bb8fe7a63b423d3943d905daec7379a40994ce01b15b0234118778"
+  },
+  "runtime_configuration_unchanged": true,
+  "platform_containers_preserved": [
+    "6b8ab38501ea",
+    "503f770f87e7",
+    "c5167d0c94f2"
+  ],
+  "images_deleted": 0,
+  "data_deleted": false,
+  "required_free_bytes": 268435456,
+  "rollback_command": "tune2fs -r 26214 /dev/loop0 (only with idle owned CI runtime; recheck free space before jobs)"
+}

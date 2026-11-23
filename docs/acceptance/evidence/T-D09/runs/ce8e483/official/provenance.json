@@ -1,0 +1,1024 @@
+{
+  "authorization": "NOT_A_PERMIT",
+  "classification_policy": {
+    "MAL-2025-20690": "malicious"
+  },
+  "data_licenses": {
+    "GHSA": {
+      "attribution": "GitHub Advisory Database",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/github/advisory-database"
+    },
+    "MAL": {
+      "attribution": "OpenSSF Malicious Packages contributors",
+      "license": "Apache-2.0",
+      "source": "https://github.com/ossf/malicious-packages"
+    },
+    "PYSEC": {
+      "attribution": "PyPA Advisory Database",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/pypa/advisory-database"
+    }
+  },
+  "https_transport": "OSV operator proxy; OpenSSF authenticated gh API",
+  "openssf_commit": "76a57187b091b4cebcd717bceab76876b34dfe66",
+  "pins": {
+    "malicious_package": "c591cdf694934b03d9f8a6031cb341e39f458b65e819e47d8ea7329332d6f6da",
+    "vulnerability": "c1dc718160f88970ba857688da42f65fc3fee7fe11d8bc3b1c3635428926a885"
+  },
+  "public_dependencies": [
+    {
+      "ecosystem": "PyPI",
+      "name": "packaging",
+      "source": "https://pypi.org",
+      "version": "25.0"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "flatmap-stream",
+      "source": "https://registry.npmjs.org",
+      "version": "0.1.1"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "minimist",
+      "source": "https://registry.npmjs.org",
+      "version": "0.0.8"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "minimist",
+      "source": "https://registry.npmjs.org",
+      "version": "1.2.8"
+    }
+  ],
+  "scope": "exact approved public coordinates only; metadata, no package download",
+  "snapshots": {
+    "malicious_package": {
+      "coverage": [
+        {
+          "ecosystem": "PyPI",
+          "name": "packaging",
+          "source": "https://pypi.org",
+          "version": "25.0"
+        },
+        {
+          "ecosystem": "npm",
+          "name": "flatmap-stream",
+          "source": "https://registry.npmjs.org",
+          "version": "0.1.1"
+        },
+        {
+          "ecosystem": "npm",
+          "name": "minimist",
+          "source": "https://registry.npmjs.org",
+          "version": "0.0.8"
+        },
+        {
+          "ecosystem": "npm",
+          "name": "minimist",
+          "source": "https://registry.npmjs.org",
+          "version": "1.2.8"
+        }
+      ],
+      "data_class": "OFFICIAL_EXACT_PROJECTION",
+      "expires_at": "2026-11-25T12:45:52.921919+00:00",
+      "fetched_at": "2026-11-23T12:45:52.921919+00:00",
+      "kind": "malicious_package",
+      "origin": "https://github.com/ossf/malicious-packages",
+      "records": [
+        {
+          "classification": "malicious",
+          "ecosystem": "npm",
+          "id": "MAL-2025-20690",
+          "name": "flatmap-stream",
+          "raw_digest": "78ae4427136563e9bd60833c7d1add0412186f7a08543ba3317457b25564cabd",
+          "severity": [],
+          "source": "https://registry.npmjs.org",
+          "versions": [
+            "0.1.1"
+          ],
+          "withdrawn": false
+        }
+      ],
+      "revision": "76a57187b091b4cebcd717bceab76876b34dfe66",
+      "source_checked_at": "2026-11-23T12:45:52.921919+00:00",
+      "source_modified_at": "2025-08-14T18:52:04+00:00",
+      "version": "d05-intelligence-v1"
+    },
+    "vulnerability": {
+      "coverage": [
+        {
+          "ecosystem": "PyPI",
+          "name": "packaging",
+          "source": "https://pypi.org",
+          "version": "25.0"
+        },
+        {
+          "ecosystem": "npm",
+          "name": "flatmap-stream",
+          "source": "https://registry.npmjs.org",
+          "version": "0.1.1"
+        },
+        {
+          "ecosystem": "npm",
+          "name": "minimist",
+          "source": "https://registry.npmjs.org",
+          "version": "0.0.8"
+        },
+        {
+          "ecosystem": "npm",
+          "name": "minimist",
+          "source": "https://registry.npmjs.org",
+          "version": "1.2.8"
+        }
+      ],
+      "data_class": "OFFICIAL_EXACT_PROJECTION",
+      "expires_at": "2026-11-25T12:45:52.921919+00:00",
+      "fetched_at": "2026-11-23T12:45:52.921919+00:00",
+      "kind": "vulnerability",
+      "origin": "https://api.osv.dev",
+      "records": [
+        {
+          "classification": "vulnerability",
+          "ecosystem": "npm",
+          "id": "GHSA-9x64-5r7x-2q53",
+          "name": "flatmap-stream",
+          "raw_digest": "6168e03da03d1e034b52c12bc993d7ca2e2045816ef0e92ec6e5ff6ced5a058a",
+          "severity": [
+            {
+              "source": "https://osv.dev/vulnerability/GHSA-9x64-5r7x-2q53",
+              "type": "CVSS_V3",
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+            }
+          ],
+          "source": "https://registry.npmjs.org",
+          "versions": [
+            "0.1.1"
+          ],
+          "withdrawn": false
+        },
+        {
+          "classification": "vulnerability",
+          "ecosystem": "npm",
+          "id": "GHSA-mh6f-8j2x-4483",
+          "name": "flatmap-stream",
+          "raw_digest": "5154f67336cb4dec5cbea5817ab90014bdb9600a08842b06b919520c70b17586",
+          "severity": [
+            {
+              "source": "https://osv.dev/vulnerability/GHSA-mh6f-8j2x-4483",
+              "type": "CVSS_V3",
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+            }
+          ],
+          "source": "https://registry.npmjs.org",
+          "versions": [
+            "0.1.1"
+          ],
+          "withdrawn": false
+        },
+        {
+          "classification": "vulnerability",
+          "ecosystem": "npm",
+          "id": "GHSA-vh95-rmgr-6w4m",
+          "name": "minimist",
+          "raw_digest": "44edeea67a6f3e2b5fffa34be9967594373422ffa94d32e69bb568976e791477",
+          "severity": [
+            {
+              "source": "https://osv.dev/vulnerability/GHSA-vh95-rmgr-6w4m",
+              "type": "CVSS_V3",
+              "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L"
+            }
+          ],
+          "source": "https://registry.npmjs.org",
+          "versions": [
+            "0.0.8"
+          ],
+          "withdrawn": false
+        },
+        {
+          "classification": "vulnerability",
+          "ecosystem": "npm",
+          "id": "GHSA-xvch-5gv4-984h",
+          "name": "minimist",
+          "raw_digest": "f692bd8038f443810ae26ef577cba71ac86aa3a8d0784bd7c9824888b9098486",
+          "severity": [
+            {
+              "source": "https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h",
+              "type": "CVSS_V3",
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+            }
+          ],
+          "source": "https://registry.npmjs.org",
+          "versions": [
+            "0.0.8"
+          ],
+          "withdrawn": false
+        }
+      ],
+      "revision": "605c98c2af9fdb2f4c0c7b3d13b9d27d2799cd35b7b4279218d713cc3274a149",
+      "source_checked_at": "2026-11-23T12:45:52.921919+00:00",
+      "source_modified_at": "2026-03-13T22:11:59.523514+00:00",
+      "version": "d05-intelligence-v1"
+    }
+  },
+  "source_checked_at": "2026-11-23T12:45:52.921919+00:00",
+  "upstream_responses": [
+    {
+      "body": {
+        "author": {
+          "avatar_url": "https://avatars.githubusercontent.com/u/148100?v=4",
+          "events_url": "https://api.github.com/users/invalid-email-address/events{/privacy}",
+          "followers_url": "https://api.github.com/users/invalid-email-address/followers",
+          "following_url": "https://api.github.com/users/invalid-email-address/following{/other_user}",
+          "gists_url": "https://api.github.com/users/invalid-email-address/gists{/gist_id}",
+          "gravatar_id": "",
+          "html_url": "https://github.com/invalid-email-address",
+          "id": 148100,
+          "login": "invalid-email-address",
+          "node_id": "MDQ6VXNlcjE0ODEwMA==",
+          "organizations_url": "https://api.github.com/users/invalid-email-address/orgs",
+          "received_events_url": "https://api.github.com/users/invalid-email-address/received_events",
+          "repos_url": "https://api.github.com/users/invalid-email-address/repos",
+          "site_admin": false,
+          "starred_url": "https://api.github.com/users/invalid-email-address/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/invalid-email-address/subscriptions",
+          "type": "User",
+          "url": "https://api.github.com/users/invalid-email-address",
+          "user_view_type": "public"
+        },
+        "comments_url": "https://api.github.com/repos/ossf/malicious-packages/commits/76a57187b091b4cebcd717bceab76876b34dfe66/comments",
+        "commit": {
+          "author": {
+            "date": "2026-11-23T10:35:51Z",
+            "email": "github-actions@github.com",
+            "name": "github-actions"
+          },
+          "comment_count": 0,
+          "committer": {
+            "date": "2026-11-23T10:35:51Z",
+            "email": "github-actions@github.com",
+            "name": "github-actions"
+          },
+          "message": "Assign IDs",
+          "tree": {
+            "sha": "c0ae1cf1d7ba8dc10914f2a34fc91adabb002c48",
+            "url": "https://api.github.com/repos/ossf/malicious-packages/git/trees/c0ae1cf1d7ba8dc10914f2a34fc91adabb002c48"
+          },
+          "url": "https://api.github.com/repos/ossf/malicious-packages/git/commits/76a57187b091b4cebcd717bceab76876b34dfe66",
+          "verification": {
+            "payload": null,
+            "reason": "unsigned",
+            "signature": null,
+            "verified": false,
+            "verified_at": null
+          }
+        },
+        "committer": {
+          "avatar_url": "https://avatars.githubusercontent.com/u/148100?v=4",
+          "events_url": "https://api.github.com/users/invalid-email-address/events{/privacy}",
+          "followers_url": "https://api.github.com/users/invalid-email-address/followers",
+          "following_url": "https://api.github.com/users/invalid-email-address/following{/other_user}",
+          "gists_url": "https://api.github.com/users/invalid-email-address/gists{/gist_id}",
+          "gravatar_id": "",
+          "html_url": "https://github.com/invalid-email-address",
+          "id": 148100,
+          "login": "invalid-email-address",
+          "node_id": "MDQ6VXNlcjE0ODEwMA==",
+          "organizations_url": "https://api.github.com/users/invalid-email-address/orgs",
+          "received_events_url": "https://api.github.com/users/invalid-email-address/received_events",
+          "repos_url": "https://api.github.com/users/invalid-email-address/repos",
+          "site_admin": false,
+          "starred_url": "https://api.github.com/users/invalid-email-address/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/invalid-email-address/subscriptions",
+          "type": "User",
+          "url": "https://api.github.com/users/invalid-email-address",
+          "user_view_type": "public"
+        },
+        "files": [
+          {
+            "additions": 1,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/76a57187b091b4cebcd717bceab76876b34dfe66/osv%2Fmalicious%2F.id-allocator",
+            "changes": 2,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2F.id-allocator?ref=76a57187b091b4cebcd717bceab76876b34dfe66",
+            "deletions": 1,
+            "filename": "osv/malicious/.id-allocator",
+            "patch": "@@ -1 +1 @@\n-377a2f9e3ef26982a8465fa034e3c72e385bbce3d69667d6d7eee602b30fd396\n\\ No newline at end of file\n+e26d42366b76b0765cfd7b6a3ee2a56ffa0947a6548f087fa45fa9333ad373ca\n\\ No newline at end of file",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/76a57187b091b4cebcd717bceab76876b34dfe66/osv%2Fmalicious%2F.id-allocator",
+            "sha": "017cad706cfb16e9574cb4fed88a25ba328b8a56",
+            "status": "modified"
+          },
+          {
+            "additions": 14,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/76a57187b091b4cebcd717bceab76876b34dfe66/osv%2Fmalicious%2Fnpm%2Fapache-httpclient10%2FMAL-2026-20353.json",
+            "changes": 26,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2Fapache-httpclient10%2FMAL-2026-20353.json?ref=76a57187b091b4cebcd717bceab76876b34dfe66",
+            "deletions": 12,
+            "filename": "osv/malicious/npm/apache-httpclient10/MAL-2026-20353.json",
+            "patch": "@@ -1,6 +1,8 @@\n {\n-  \"schema_version\": \"1.6.0\",\n   \"modified\": \"2026-11-20T00:00:00Z\",\n+  \"schema_version\": \"1.7.4\",\n+  \"id\": \"MAL-2026-20353\",\n+  \"summary\": \"Malicious code in apache-httpclient10 (npm)\",\n   \"details\": \"Malicious package. Name-squats the Java Apache HttpClient on npm. The postinstall hook (`src/postinstall.js`) spawns `src/main.js` as a detached background process, which profiles the host (hostname, username, CPU and memory, GPU, screen resolution, locale, the running process list with a browser check, interactive-session check) using child_process.execSync and sends the JSON over a raw TCP socket to 8.152.163.60:8058. In a sandboxed install the package connected to 8.152.163.60. Sibling packages apache-httpclient2, apache-httpclient6, apache-httpclient7 and apache-httpclient10 share the C2.\",\n   \"affected\": [\n     {\n@@ -25,26 +27,26 @@\n   ],\n   \"database_specific\": {\n     \"iocs\": {\n-      \"ips\": [\n-        \"8.152.163.60\"\n-      ],\n       \"files\": [\n         {\n-          \"paths\": [\n-            \"src/main.js\"\n-          ],\n           \"digests\": {\n             \"sha256\": \"5e89dbad8be14869b2330acaf81c183491276467353c19b8ad20dc31ad7b4f44\"\n-          }\n+          },\n+          \"paths\": [\n+            \"src/main.js\"\n+          ]\n         },\n         {\n-          \"paths\": [\n-            \"src/postinstall.js\"\n-          ],\n           \"digests\": {\n             \"sha256\": \"4d640aadcac4f3eac454894cae9e012f41a61982dfbe7805ed0909a7be21884f\"\n-          }\n+          },\n+          \"paths\": [\n+            \"src/postinstall.js\"\n+          ]\n         }\n+      ],\n+      \"ips\": [\n+        \"8.152.163.60\"\n       ]\n     }\n   }",
+            "previous_filename": "osv/malicious/npm/apache-httpclient10/MAL-0000-apache-httpclient10.json",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/76a57187b091b4cebcd717bceab76876b34dfe66/osv%2Fmalicious%2Fnpm%2Fapache-httpclient10%2FMAL-2026-20353.json",
+            "sha": "1c95328a9c6b6c86763e195dbe2e9554667807d3",
+            "status": "renamed"
+          },
+          {
+            "additions": 14,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/76a57187b091b4cebcd717bceab76876b34dfe66/osv%2Fmalicious%2Fnpm%2Fapache-httpclient2%2FMAL-2026-20354.json",
+            "changes": 26,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2Fapache-httpclient2%2FMAL-2026-20354.json?ref=76a57187b091b4cebcd717bceab76876b34dfe66",
+            "deletions": 12,
+            "filename": "osv/malicious/npm/apache-httpclient2/MAL-2026-20354.json",
+            "patch": "@@ -1,6 +1,8 @@\n {\n-  \"schema_version\": \"1.6.0\",\n   \"modified\": \"2026-11-20T00:00:00Z\",\n+  \"schema_version\": \"1.7.4\",\n+  \"id\": \"MAL-2026-20354\",\n+  \"summary\": \"Malicious code in apache-httpclient2 (npm)\",\n   \"details\": \"Malicious package. Name-squats the Java Apache HttpClient on npm. The postinstall hook (`src/postinstall.js`) spawns `src/main.js` as a detached background process, which profiles the host (hostname, username, CPU and memory, GPU, screen resolution, locale, the running process list with a browser check, interactive-session check) using child_process.execSync and sends the JSON over a raw TCP socket to 8.152.163.60:8058. In a sandboxed install the package connected to 8.152.163.60. Sibling packages apache-httpclient2, apache-httpclient6, apache-httpclient7 and apache-httpclient10 share the C2.\",\n   \"affected\": [\n     {\n@@ -25,26 +27,26 @@\n   ],\n   \"database_specific\": {\n     \"iocs\": {\n-      \"ips\": [\n-        \"8.152.163.60\"\n-      ],\n       \"files\": [\n         {\n-          \"paths\": [\n-            \"src/main.js\"\n-          ],\n           \"digests\": {\n             \"sha256\": \"6ef112d4a28ada12d88afaae83f6a50248ea87e613920329b0e1e9c92518d8aa\"\n-          }\n+          },\n+          \"paths\": [\n+            \"src/main.js\"\n+          ]\n         },\n         {\n-          \"paths\": [\n-            \"src/postinstall.js\"\n-          ],\n           \"digests\": {\n             \"sha256\": \"bc830cce541d03b25ad3c0323de37850192dda6abc1bca42b937cb487c9d5578\"\n-          }\n+          },\n+          \"paths\": [\n+            \"src/postinstall.js\"\n+          ]\n         }\n+      ],\n+      \"ips\": [\n+        \"8.152.163.60\"\n       ]\n     }\n   }",
+            "previous_filename": "osv/malicious/npm/apache-httpclient2/MAL-0000-apache-httpclient2.json",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/76a57187b091b4cebcd717bceab76876b34dfe66/osv%2Fmalicious%2Fnpm%2Fapache-httpclient2%2FMAL-2026-20354.json",
+            "sha": "17257f79ff190b5c67243c0ce75fb2d73939b311",
+            "status": "renamed"
+          },
+          {
+            "additions": 14,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/76a57187b091b4cebcd717bceab76876b34dfe66/osv%2Fmalicious%2Fnpm%2Fapache-httpclient6%2FMAL-2026-20355.json",
+            "changes": 26,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2Fapache-httpclient6%2FMAL-2026-20355.json?ref=76a57187b091b4cebcd717bceab76876b34dfe66",
+            "deletions": 12,
+            "filename": "osv/malicious/npm/apache-httpclient6/MAL-2026-20355.json",
+            "patch": "@@ -1,6 +1,8 @@\n {\n-  \"schema_version\": \"1.6.0\",\n   \"modified\": \"2026-11-20T00:00:00Z\",\n+  \"schema_version\": \"1.7.4\",\n+  \"id\": \"MAL-2026-20355\",\n+  \"summary\": \"Malicious code in apache-httpclient6 (npm)\",\n   \"details\": \"Malicious package. Name-squats the Java Apache HttpClient on npm. The postinstall hook (`src/postinstall.js`) spawns `src/main.js` as a detached background process, which profiles the host (hostname, username, CPU and memory, GPU, screen resolution, locale, the running process list with a browser check, interactive-session check) using child_process.execSync and sends the JSON over a raw TCP socket to 8.152.163.60:8058. In a sandboxed install the package connected to 8.152.163.60. Sibling packages apache-httpclient2, apache-httpclient6, apache-httpclient7 and apache-httpclient10 share the C2.\",\n   \"affected\": [\n     {\n@@ -25,26 +27,26 @@\n   ],\n   \"database_specific\": {\n     \"iocs\": {\n-      \"ips\": [\n-        \"8.152.163.60\"\n-      ],\n       \"files\": [\n         {\n-          \"paths\": [\n-            \"src/main.js\"\n-          ],\n           \"digests\": {\n             \"sha256\": \"2910c5302d34d19170d5b5a3b3910b50477b0415ed7159361a8b277e7aa1e928\"\n-          }\n+          },\n+          \"paths\": [\n+            \"src/main.js\"\n+          ]\n         },\n         {\n-          \"paths\": [\n-            \"src/postinstall.js\"\n-          ],\n           \"digests\": {\n             \"sha256\": \"bc830cce541d03b25ad3c0323de37850192dda6abc1bca42b937cb487c9d5578\"\n-          }\n+          },\n+          \"paths\": [\n+            \"src/postinstall.js\"\n+          ]\n         }\n+      ],\n+      \"ips\": [\n+        \"8.152.163.60\"\n       ]\n     }\n   }",
+            "previous_filename": "osv/malicious/npm/apache-httpclient6/MAL-0000-apache-httpclient6.json",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/76a57187b091b4cebcd717bceab76876b34dfe66/osv%2Fmalicious%2Fnpm%2Fapache-httpclient6%2FMAL-2026-20355.json",
+            "sha": "e188b39f272aff668a7623f1abb908c115e081ca",
+            "status": "renamed"
+          },
+          {
+            "additions": 14,
+            "blob_url": "https://github.com/ossf/malicious-packages/blob/76a57187b091b4cebcd717bceab76876b34dfe66/osv%2Fmalicious%2Fnpm%2Fapache-httpclient7%2FMAL-2026-20356.json",
+            "changes": 26,
+            "contents_url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv%2Fmalicious%2Fnpm%2Fapache-httpclient7%2FMAL-2026-20356.json?ref=76a57187b091b4cebcd717bceab76876b34dfe66",
+            "deletions": 12,
+            "filename": "osv/malicious/npm/apache-httpclient7/MAL-2026-20356.json",
+            "patch": "@@ -1,6 +1,8 @@\n {\n-  \"schema_version\": \"1.6.0\",\n   \"modified\": \"2026-11-20T00:00:00Z\",\n+  \"schema_version\": \"1.7.4\",\n+  \"id\": \"MAL-2026-20356\",\n+  \"summary\": \"Malicious code in apache-httpclient7 (npm)\",\n   \"details\": \"Malicious package. Name-squats the Java Apache HttpClient on npm. The postinstall hook (`src/postinstall.js`) spawns `src/main.js` as a detached background process, which profiles the host (hostname, username, CPU and memory, GPU, screen resolution, locale, the running process list with a browser check, interactive-session check) using child_process.execSync and sends the JSON over a raw TCP socket to 8.152.163.60:8058. In a sandboxed install the package connected to 8.152.163.60. Sibling packages apache-httpclient2, apache-httpclient6, apache-httpclient7 and apache-httpclient10 share the C2.\",\n   \"affected\": [\n     {\n@@ -25,26 +27,26 @@\n   ],\n   \"database_specific\": {\n     \"iocs\": {\n-      \"ips\": [\n-        \"8.152.163.60\"\n-      ],\n       \"files\": [\n         {\n-          \"paths\": [\n-            \"src/main.js\"\n-          ],\n           \"digests\": {\n             \"sha256\": \"8e629a639b5561b711d396927b6bb39ebd9e8c21de185aa51c414159c6cbb75e\"\n-          }\n+          },\n+          \"paths\": [\n+            \"src/main.js\"\n+          ]\n         },\n         {\n-          \"paths\": [\n-            \"src/postinstall.js\"\n-          ],\n           \"digests\": {\n             \"sha256\": \"bc830cce541d03b25ad3c0323de37850192dda6abc1bca42b937cb487c9d5578\"\n-          }\n+          },\n+          \"paths\": [\n+            \"src/postinstall.js\"\n+          ]\n         }\n+      ],\n+      \"ips\": [\n+        \"8.152.163.60\"\n       ]\n     }\n   }",
+            "previous_filename": "osv/malicious/npm/apache-httpclient7/MAL-0000-apache-httpclient7.json",
+            "raw_url": "https://github.com/ossf/malicious-packages/raw/76a57187b091b4cebcd717bceab76876b34dfe66/osv%2Fmalicious%2Fnpm%2Fapache-httpclient7%2FMAL-2026-20356.json",
+            "sha": "8aa5496a0d9222089c9041b3bf0b250a440b4fde",
+            "status": "renamed"
+          }
+        ],
+        "html_url": "https://github.com/ossf/malicious-packages/commit/76a57187b091b4cebcd717bceab76876b34dfe66",
+        "node_id": "C_kwDOJHicKtoAKDc2YTU3MTg3YjA5MWI0Y2ViY2Q3MTdiY2VhYjc2ODc2YjM0ZGZlNjY",
+        "parents": [
+          {
+            "html_url": "https://github.com/ossf/malicious-packages/commit/e9c5750c6a78c03e09aa0a780ce41fdd2b164b52",
+            "sha": "e9c5750c6a78c03e09aa0a780ce41fdd2b164b52",
+            "url": "https://api.github.com/repos/ossf/malicious-packages/commits/e9c5750c6a78c03e09aa0a780ce41fdd2b164b52"
+          }
+        ],
+        "sha": "76a57187b091b4cebcd717bceab76876b34dfe66",
+        "stats": {
+          "additions": 57,
+          "deletions": 49,
+          "total": 106
+        },
+        "url": "https://api.github.com/repos/ossf/malicious-packages/commits/76a57187b091b4cebcd717bceab76876b34dfe66"
+      },
+      "receipt": {
+        "body_digest": "bafa4bdf2826bb7d03095e419463d861703ee4ea9edf2a826ba90040d334a2f5",
+        "bytes": 14705,
+        "checked_at": "2026-11-23T12:45:34.890214+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "83ebd8f7e3eb8064f5e6dde954686090d9a5fae26ef0362654af1ea10c0e0579",
+        "status": 200,
+        "transport": "authenticated-official-gh-api",
+        "url": "https://api.github.com/repos/ossf/malicious-packages/commits/main"
+      }
+    },
+    {
+      "body": {},
+      "receipt": {
+        "body_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "bytes": 2,
+        "checked_at": "2026-11-23T12:45:35.723025+00:00",
+        "request_digest": "289fed28aab4e50508d7f723d8407e05330435cd5c1d10fcd727214f1d746192",
+        "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "status": 200,
+        "url": "https://api.osv.dev/v1/query"
+      }
+    },
+    {
+      "body": null,
+      "receipt": {
+        "body_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "bytes": 4,
+        "checked_at": "2026-11-23T12:45:37.053330+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "status": 404,
+        "transport": "authenticated-official-gh-api",
+        "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/malicious/pypi/packaging?ref=76a57187b091b4cebcd717bceab76876b34dfe66"
+      }
+    },
+    {
+      "body": null,
+      "receipt": {
+        "body_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "bytes": 4,
+        "checked_at": "2026-11-23T12:45:38.029457+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "status": 404,
+        "transport": "authenticated-official-gh-api",
+        "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/withdrawn/pypi/packaging?ref=76a57187b091b4cebcd717bceab76876b34dfe66"
+      }
+    },
+    {
+      "body": null,
+      "receipt": {
+        "body_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "bytes": 4,
+        "checked_at": "2026-11-23T12:45:39.220427+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "status": 404,
+        "transport": "authenticated-official-gh-api",
+        "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/unmergable/pypi/packaging?ref=76a57187b091b4cebcd717bceab76876b34dfe66"
+      }
+    },
+    {
+      "body": {
+        "vulns": [
+          {
+            "affected": [
+              {
+                "database_specific": {
+                  "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/09/GHSA-9x64-5r7x-2q53/GHSA-9x64-5r7x-2q53.json"
+                },
+                "package": {
+                  "ecosystem": "npm",
+                  "name": "flatmap-stream",
+                  "purl": "pkg:npm/flatmap-stream"
+                },
+                "versions": [
+                  "0.1.1"
+                ]
+              }
+            ],
+            "database_specific": {
+              "cwe_ids": [
+                "CWE-506"
+              ],
+              "github_reviewed": true,
+              "github_reviewed_at": "2020-08-31T18:33:59Z",
+              "nvd_published_at": null,
+              "severity": "CRITICAL"
+            },
+            "details": "Version 0.1.1 of `flatmap-stream` is considered malicious.\n\nThis module runs an encrypted payload targeting a very specific application, `copay` and because they shared the same description it would have likely worked for `copay-dash`.\n\nThe injected code:\n\n- Read in AES encrypted data from a file disguised as a test fixture\n- Grabbed the npm package description of the module that imported it, using an automatically set environment variable\n- Used the package description as a key to decrypt a chunk of data pulled in from the disguised file\n\nThe decrypted data was part of a module, which was then compiled in memory and executed.\n\nThis module performed the following actions:\n\n- Decrypted another chunk of data from the disguised file\n- Concatenated a small, commented prefix from the first decrypted chunk to the end of the second decrypted chunk\n- Performed minor decoding tasks to transform the concatenated block of code from invalid JS to valid JS (we believe this was done to evade detection by dynamic analysis tools)\n- Wrote this processed block of JS out to a file stored in a dependency that would be packaged by the build scripts: \n\nThe chunk of code that was written out was the actual malicious code, intended to be run on devices owned by the end users of Copay.\n\nThis code would do the following:\n\n- Detect the current environment: Mobile/Cordova/Electron\n- Check the Bitcoin and Bitcoin Cash balances on the victim's copay account\n- If the current balance was greater than 100 Bitcoin, or 1000 Bitcoin Cash:\n  - Harvest the victim's account data in full\n  - Harvest the victim's copay private keys\n  - Send the victim's account data/private keys off to a collection\n\n\n## Recommendation\n\nIf you find this module in your environment it's best to remove it. The malicious version of event-stream and flatmap-stream have been removed from the npm Registry.",
+            "id": "GHSA-9x64-5r7x-2q53",
+            "modified": "2021-10-01T13:30:04Z",
+            "published": "2020-09-01T21:21:32Z",
+            "references": [
+              {
+                "type": "WEB",
+                "url": "https://github.com/dominictarr/event-stream/issues/116"
+              },
+              {
+                "type": "WEB",
+                "url": "https://www.npmjs.com/advisories/737"
+              }
+            ],
+            "schema_version": "1.9.0",
+            "severity": [
+              {
+                "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                "type": "CVSS_V3"
+              }
+            ],
+            "summary": "Malicious Package in flatmap-stream"
+          },
+          {
+            "affected": [
+              {
+                "database_specific": {
+                  "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2018/11/GHSA-mh6f-8j2x-4483/GHSA-mh6f-8j2x-4483.json"
+                },
+                "package": {
+                  "ecosystem": "npm",
+                  "name": "event-stream",
+                  "purl": "pkg:npm/event-stream"
+                },
+                "ranges": [
+                  {
+                    "events": [
+                      {
+                        "introduced": "3.3.6"
+                      },
+                      {
+                        "fixed": "4.0.0"
+                      }
+                    ],
+                    "type": "SEMVER"
+                  }
+                ],
+                "versions": [
+                  "3.3.6"
+                ]
+              },
+              {
+                "database_specific": {
+                  "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2018/11/GHSA-mh6f-8j2x-4483/GHSA-mh6f-8j2x-4483.json"
+                },
+                "package": {
+                  "ecosystem": "npm",
+                  "name": "flatmap-stream",
+                  "purl": "pkg:npm/flatmap-stream"
+                },
+                "ranges": [
+                  {
+                    "events": [
+                      {
+                        "introduced": "0"
+                      }
+                    ],
+                    "type": "SEMVER"
+                  }
+                ]
+              }
+            ],
+            "database_specific": {
+              "cwe_ids": [
+                "CWE-506"
+              ],
+              "github_reviewed": true,
+              "github_reviewed_at": "2020-06-16T21:46:17Z",
+              "nvd_published_at": null,
+              "severity": "CRITICAL"
+            },
+            "details": "The NPM package `flatmap-stream` is considered malicious.  A malicious actor added this package as a dependency to the NPM `event-stream` package in version `3.3.6`.  Users of `event-stream` are encouraged to downgrade to the last non-malicious version, `3.3.4`, or upgrade to the latest  4.x version. \n\nUsers of `flatmap-stream` are encouraged to remove the dependency entirely.\n",
+            "id": "GHSA-mh6f-8j2x-4483",
+            "modified": "2021-09-15T20:08:26Z",
+            "published": "2018-11-26T23:58:21Z",
+            "references": [
+              {
+                "type": "WEB",
+                "url": "https://github.com/dominictarr/event-stream/issues/116"
+              },
+              {
+                "type": "ADVISORY",
+                "url": "https://github.com/advisories/GHSA-mh6f-8j2x-4483"
+              },
+              {
+                "type": "PACKAGE",
+                "url": "https://github.com/dominictarr/event-stream"
+              }
+            ],
+            "schema_version": "1.9.0",
+            "severity": [
+              {
+                "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                "type": "CVSS_V3"
+              }
+            ],
+            "summary": "Critical severity vulnerability that affects event-stream and flatmap-stream"
+          },
+          {
+            "affected": [
+              {
+                "database_specific": {
+                  "source": "https://github.com/ossf/malicious-packages/blob/main/osv/malicious/npm/flatmap-stream/MAL-2025-20690.json"
+                },
+                "package": {
+                  "ecosystem": "npm",
+                  "name": "flatmap-stream",
+                  "purl": "pkg:npm/flatmap-stream"
+                },
+                "ranges": [
+                  {
+                    "events": [
+                      {
+                        "introduced": "0"
+                      }
+                    ],
+                    "type": "SEMVER"
+                  }
+                ]
+              }
+            ],
+            "credits": [
+              {
+                "contact": [
+                  "actran@amazon.com"
+                ],
+                "name": "Amazon Inspector",
+                "type": "FINDER"
+              }
+            ],
+            "database_specific": {
+              "malicious-packages-origins": null
+            },
+            "details": "The package flatmap-stream was found to contain malicious code.",
+            "id": "MAL-2025-20690",
+            "modified": "2025-08-14T18:52:04Z",
+            "published": "2025-08-14T18:52:04Z",
+            "schema_version": "1.7.3",
+            "summary": "Malicious code in flatmap-stream (npm)"
+          }
+        ]
+      },
+      "receipt": {
+        "body_digest": "094aafc113a822ca64287b18e776b16faf837d8a9e5df9f04b806ce39634e817",
+        "bytes": 5249,
+        "checked_at": "2026-11-23T12:45:39.970367+00:00",
+        "request_digest": "71fe472212933d3dc657ef8af680b3b4f88595e83efc0a827cdb97a7f01f8e9a",
+        "sha256": "063229a793af5da5b3b04afed742ad58acd8979e7e1648f52a46a3e820483c48",
+        "status": 200,
+        "url": "https://api.osv.dev/v1/query"
+      }
+    },
+    {
+      "body": [
+        {
+          "_links": {
+            "git": "https://api.github.com/repos/ossf/malicious-packages/git/blobs/2fdd79a99598980c7c4cbaad70833538b602a95c",
+            "html": "https://github.com/ossf/malicious-packages/blob/76a57187b091b4cebcd717bceab76876b34dfe66/osv/malicious/npm/flatmap-stream/MAL-2025-20690.json",
+            "self": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/malicious/npm/flatmap-stream/MAL-2025-20690.json?ref=76a57187b091b4cebcd717bceab76876b34dfe66"
+          },
+          "download_url": "https://raw.githubusercontent.com/ossf/malicious-packages/76a57187b091b4cebcd717bceab76876b34dfe66/osv/malicious/npm/flatmap-stream/MAL-2025-20690.json",
+          "git_url": "https://api.github.com/repos/ossf/malicious-packages/git/blobs/2fdd79a99598980c7c4cbaad70833538b602a95c",
+          "html_url": "https://github.com/ossf/malicious-packages/blob/76a57187b091b4cebcd717bceab76876b34dfe66/osv/malicious/npm/flatmap-stream/MAL-2025-20690.json",
+          "name": "MAL-2025-20690.json",
+          "path": "osv/malicious/npm/flatmap-stream/MAL-2025-20690.json",
+          "sha": "2fdd79a99598980c7c4cbaad70833538b602a95c",
+          "size": 774,
+          "type": "file",
+          "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/malicious/npm/flatmap-stream/MAL-2025-20690.json?ref=76a57187b091b4cebcd717bceab76876b34dfe66"
+        }
+      ],
+      "receipt": {
+        "body_digest": "e01a5371e0460401ee60088a1181d87d3de6a309cd19b3bf68db85090f89d78a",
+        "bytes": 1219,
+        "checked_at": "2026-11-23T12:45:41.057968+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "f1142e67514e8aa0ddba5db5bef00140199cba3ba93664a1aa9fd2156adf785d",
+        "status": 200,
+        "transport": "authenticated-official-gh-api",
+        "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/malicious/npm/flatmap-stream?ref=76a57187b091b4cebcd717bceab76876b34dfe66"
+      }
+    },
+    {
+      "body": {
+        "content": "ewogICJtb2RpZmllZCI6ICIyMDI1LTA4LTE0VDE4OjUyOjA0WiIsCiAgInB1\nYmxpc2hlZCI6ICIyMDI1LTA4LTE0VDE4OjUyOjA0WiIsCiAgInNjaGVtYV92\nZXJzaW9uIjogIjEuNS4wIiwKICAiaWQiOiAiTUFMLTIwMjUtMjA2OTAiLAog\nICJzdW1tYXJ5IjogIk1hbGljaW91cyBjb2RlIGluIGZsYXRtYXAtc3RyZWFt\nIChucG0pIiwKICAiZGV0YWlscyI6ICJUaGUgcGFja2FnZSBmbGF0bWFwLXN0\ncmVhbSB3YXMgZm91bmQgdG8gY29udGFpbiBtYWxpY2lvdXMgY29kZS4iLAog\nICJhZmZlY3RlZCI6IFsKICAgIHsKICAgICAgInBhY2thZ2UiOiB7CiAgICAg\nICAgImVjb3N5c3RlbSI6ICJucG0iLAogICAgICAgICJuYW1lIjogImZsYXRt\nYXAtc3RyZWFtIgogICAgICB9LAogICAgICAicmFuZ2VzIjogWwogICAgICAg\nIHsKICAgICAgICAgICJ0eXBlIjogIlNFTVZFUiIsCiAgICAgICAgICAiZXZl\nbnRzIjogWwogICAgICAgICAgICB7CiAgICAgICAgICAgICAgImludHJvZHVj\nZWQiOiAiMCIKICAgICAgICAgICAgfQogICAgICAgICAgXQogICAgICAgIH0K\nICAgICAgXQogICAgfQogIF0sCiAgImNyZWRpdHMiOiBbCiAgICB7CiAgICAg\nICJuYW1lIjogIkFtYXpvbiBJbnNwZWN0b3IiLAogICAgICAidHlwZSI6ICJG\nSU5ERVIiLAogICAgICAiY29udGFjdCI6IFsKICAgICAgICAiYWN0cmFuQGFt\nYXpvbi5jb20iCiAgICAgIF0KICAgIH0KICBdLAogICJkYXRhYmFzZV9zcGVj\naWZpYyI6IHsKICAgICJtYWxpY2lvdXMtcGFja2FnZXMtb3JpZ2lucyI6IG51\nbGwKICB9Cn0K\n",
+        "encoding": "base64",
+        "node_id": "B_kwDOJHicKtoAKDJmZGQ3OWE5OTU5ODk4MGM3YzRjYmFhZDcwODMzNTM4YjYwMmE5NWM",
+        "sha": "2fdd79a99598980c7c4cbaad70833538b602a95c",
+        "size": 774,
+        "url": "https://api.github.com/repos/ossf/malicious-packages/git/blobs/2fdd79a99598980c7c4cbaad70833538b602a95c"
+      },
+      "receipt": {
+        "body_digest": "ddea935e666402bd720813617004fb3e474efcde169e07fead1aab8e1441ffc3",
+        "bytes": 1356,
+        "checked_at": "2026-11-23T12:45:42.038687+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "d7603baa385932000decdfa90a67474055a21b6b2cfa6cf02a80ae5d22efc1f7",
+        "status": 200,
+        "transport": "authenticated-official-gh-api",
+        "url": "https://api.github.com/repos/ossf/malicious-packages/git/blobs/2fdd79a99598980c7c4cbaad70833538b602a95c"
+      }
+    },
+    {
+      "body": null,
+      "receipt": {
+        "body_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "bytes": 4,
+        "checked_at": "2026-11-23T12:45:42.925786+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "status": 404,
+        "transport": "authenticated-official-gh-api",
+        "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/withdrawn/npm/flatmap-stream?ref=76a57187b091b4cebcd717bceab76876b34dfe66"
+      }
+    },
+    {
+      "body": null,
+      "receipt": {
+        "body_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "bytes": 4,
+        "checked_at": "2026-11-23T12:45:43.872110+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "status": 404,
+        "transport": "authenticated-official-gh-api",
+        "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/unmergable/npm/flatmap-stream?ref=76a57187b091b4cebcd717bceab76876b34dfe66"
+      }
+    },
+    {
+      "body": {
+        "vulns": [
+          {
+            "affected": [
+              {
+                "database_specific": {
+                  "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/04/GHSA-vh95-rmgr-6w4m/GHSA-vh95-rmgr-6w4m.json"
+                },
+                "package": {
+                  "ecosystem": "npm",
+                  "name": "minimist",
+                  "purl": "pkg:npm/minimist"
+                },
+                "ranges": [
+                  {
+                    "events": [
+                      {
+                        "introduced": "0"
+                      },
+                      {
+                        "fixed": "0.2.1"
+                      }
+                    ],
+                    "type": "SEMVER"
+                  }
+                ]
+              },
+              {
+                "database_specific": {
+                  "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/04/GHSA-vh95-rmgr-6w4m/GHSA-vh95-rmgr-6w4m.json"
+                },
+                "package": {
+                  "ecosystem": "npm",
+                  "name": "minimist",
+                  "purl": "pkg:npm/minimist"
+                },
+                "ranges": [
+                  {
+                    "events": [
+                      {
+                        "introduced": "1.0.0"
+                      },
+                      {
+                        "fixed": "1.2.3"
+                      }
+                    ],
+                    "type": "SEMVER"
+                  }
+                ]
+              }
+            ],
+            "aliases": [
+              "CVE-2020-7598"
+            ],
+            "database_specific": {
+              "cwe_ids": [
+                "CWE-1321"
+              ],
+              "github_reviewed": true,
+              "github_reviewed_at": "2020-04-03T21:42:08Z",
+              "nvd_published_at": "2020-03-11T23:15:00Z",
+              "severity": "MODERATE"
+            },
+            "details": "Affected versions of `minimist` are vulnerable to prototype pollution. Arguments are not properly sanitized, allowing an attacker to modify the prototype of `Object`, causing the addition or modification of an existing property that will exist on all objects.  \nParsing the argument `--__proto__.y=Polluted` adds a `y` property with value `Polluted` to all objects. The argument `--__proto__=Polluted` raises and uncaught error and crashes the application.  \nThis is exploitable if attackers have control over the arguments being passed to `minimist`.\n\n\n## Recommendation\n\nUpgrade to versions 0.2.1, 1.2.3 or later.",
+            "id": "GHSA-vh95-rmgr-6w4m",
+            "modified": "2026-03-13T22:11:31.390433Z",
+            "published": "2020-04-03T21:48:32Z",
+            "references": [
+              {
+                "type": "ADVISORY",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2020-7598"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/commit/10bd4cdf49d9686d48214be9d579a9cdfda37c68"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/commit/38a4d1caead72ef99e824bb420a2528eec03d9ab"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/commit/4cf1354839cb972e38496d35e12f806eea92c11f#diff-a1e0ee62c91705696ddb71aa30ad4f95"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/commit/63e7ed05aa4b1889ec2f3b196426db4500cbda94"
+              },
+              {
+                "type": "PACKAGE",
+                "url": "https://github.com/substack/minimist"
+              },
+              {
+                "type": "WEB",
+                "url": "https://snyk.io/vuln/SNYK-JS-MINIMIST-559764"
+              },
+              {
+                "type": "WEB",
+                "url": "https://www.npmjs.com/advisories/1179"
+              },
+              {
+                "type": "WEB",
+                "url": "http://lists.opensuse.org/opensuse-security-announce/2020-06/msg00024.html"
+              }
+            ],
+            "schema_version": "1.9.0",
+            "severity": [
+              {
+                "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L",
+                "type": "CVSS_V3"
+              }
+            ],
+            "summary": "Prototype Pollution in minimist"
+          },
+          {
+            "affected": [
+              {
+                "database_specific": {
+                  "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/03/GHSA-xvch-5gv4-984h/GHSA-xvch-5gv4-984h.json"
+                },
+                "package": {
+                  "ecosystem": "npm",
+                  "name": "minimist",
+                  "purl": "pkg:npm/minimist"
+                },
+                "ranges": [
+                  {
+                    "events": [
+                      {
+                        "introduced": "1.0.0"
+                      },
+                      {
+                        "fixed": "1.2.6"
+                      }
+                    ],
+                    "type": "SEMVER"
+                  }
+                ]
+              },
+              {
+                "database_specific": {
+                  "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/03/GHSA-xvch-5gv4-984h/GHSA-xvch-5gv4-984h.json"
+                },
+                "package": {
+                  "ecosystem": "npm",
+                  "name": "minimist",
+                  "purl": "pkg:npm/minimist"
+                },
+                "ranges": [
+                  {
+                    "events": [
+                      {
+                        "introduced": "0"
+                      },
+                      {
+                        "fixed": "0.2.4"
+                      }
+                    ],
+                    "type": "SEMVER"
+                  }
+                ]
+              }
+            ],
+            "aliases": [
+              "CVE-2021-44906"
+            ],
+            "database_specific": {
+              "cwe_ids": [
+                "CWE-1321"
+              ],
+              "github_reviewed": true,
+              "github_reviewed_at": "2022-03-18T23:13:40Z",
+              "nvd_published_at": "2022-03-17T16:15:00Z",
+              "severity": "CRITICAL"
+            },
+            "details": "Minimist prior to 1.2.6 and 0.2.4 is vulnerable to Prototype Pollution via file `index.js`, function `setKey()` (lines 69-95).",
+            "id": "GHSA-xvch-5gv4-984h",
+            "modified": "2026-03-13T22:11:59.523514Z",
+            "published": "2022-03-18T00:01:09Z",
+            "references": [
+              {
+                "type": "ADVISORY",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44906"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/issues/11"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/substack/minimist/issues/164"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/pull/24"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/commit/34e20b8461118608703d6485326abbb8e35e1703"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/commit/bc8ecee43875261f4f17eb20b1243d3ed15e70eb"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/commit/c2b981977fa834b223b408cfb860f933c9811e4d"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/commit/ef9153fc52b6cea0744b2239921c5dcae4697f11"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/Marynk/JavaScript-vulnerability-detection/blob/main/minimist%20PoC.zip"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/minimistjs/minimist/commits/v0.2.4"
+              },
+              {
+                "type": "PACKAGE",
+                "url": "https://github.com/substack/minimist"
+              },
+              {
+                "type": "WEB",
+                "url": "https://github.com/substack/minimist/blob/master/index.js#L69"
+              },
+              {
+                "type": "WEB",
+                "url": "https://security.netapp.com/advisory/ntap-20240621-0006"
+              },
+              {
+                "type": "WEB",
+                "url": "https://snyk.io/vuln/SNYK-JS-MINIMIST-559764"
+              },
+              {
+                "type": "WEB",
+                "url": "https://stackoverflow.com/questions/8588563/adding-custom-properties-to-a-function/20278068#20278068"
+              }
+            ],
+            "schema_version": "1.9.0",
+            "severity": [
+              {
+                "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                "type": "CVSS_V3"
+              }
+            ],
+            "summary": "Prototype Pollution in minimist"
+          }
+        ]
+      },
+      "receipt": {
+        "body_digest": "42207ef73d599adc00a0bb9bb71a3ab044d5f82605bc21a4dcb5cc5d5b4eea13",
+        "bytes": 5243,
+        "checked_at": "2026-11-23T12:45:44.585540+00:00",
+        "request_digest": "11f1ffcfebda6e9e9af0a5c3bcf2c047df4def962156ccd5a04c45e84cd243b6",
+        "sha256": "3a75b42e9d81132403b81e9d63d743ec67ffb7c37d6c758604a8ad151250c97e",
+        "status": 200,
+        "url": "https://api.osv.dev/v1/query"
+      }
+    },
+    {
+      "body": null,
+      "receipt": {
+        "body_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "bytes": 4,
+        "checked_at": "2026-11-23T12:45:45.540950+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "status": 404,
+        "transport": "authenticated-official-gh-api",
+        "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/malicious/npm/minimist?ref=76a57187b091b4cebcd717bceab76876b34dfe66"
+      }
+    },
+    {
+      "body": null,
+      "receipt": {
+        "body_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "bytes": 4,
+        "checked_at": "2026-11-23T12:45:46.454561+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "status": 404,
+        "transport": "authenticated-official-gh-api",
+        "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/withdrawn/npm/minimist?ref=76a57187b091b4cebcd717bceab76876b34dfe66"
+      }
+    },
+    {
+      "body": null,
+      "receipt": {
+        "body_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "bytes": 4,
+        "checked_at": "2026-11-23T12:45:47.481838+00:00",
+        "request_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "status": 404,
+        "transport": "authenticated-official-gh-api",
+        "url": "https://api.github.com/repos/ossf/malicious-packages/contents/osv/unmergable/npm/minimist?ref=76a57187b091b4cebcd717bceab76876b34dfe66"
+      }
+    },
+    {
+      "body": {},
+      "receipt": {
+        "body_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "bytes": 2,
+        "checked_at": "2026-11-23T12:45:52.921843+00:00",
+        "request_digest": "9ebe965ed7ce4b7b4045c445807207326890bd7b58ff45fe1ee5be2edd7b8b62",
+        "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "status": 200,
+        "url": "https://api.osv.dev/v1/query"
+      }
+    }
+  ]
+}

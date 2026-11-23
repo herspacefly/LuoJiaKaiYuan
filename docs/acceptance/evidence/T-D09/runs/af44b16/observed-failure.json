@@ -1,0 +1,29 @@
+{
+  "task_id": "T-D09",
+  "source_commit": "af44b16ffbb56215ca3efe0807f8ba8faf29a432",
+  "evidence_kind": "observed_remote_summary_not_original_report",
+  "result": "FAIL",
+  "suite": "gate-confirmed",
+  "exit_code": 1,
+  "platform_checks_observed": 154,
+  "final_merge": "NOT_RUN",
+  "active_reviewers": [
+    2
+  ],
+  "expected_reviewer": 2,
+  "candidate_matches": true,
+  "merge_ready": false,
+  "expected_merge_ready": true,
+  "reasons": [
+    "secret:STALE_CANDIDATE",
+    "sast:STALE_CANDIDATE",
+    "sca:STALE_CANDIDATE",
+    "ci:STALE_CANDIDATE"
+  ],
+  "image_cleanup_exit_code": 0,
+  "original_report_sha256": "NOT_RETRIEVED",
+  "original_archive": "/tmp/luojia-d09-af44b16-reports.tar.gz",
+  "archive_reported_bytes": 20379,
+  "archive_download": "FAIL_TIMEOUT",
+  "followup_source_commit": "24e95c40d953e7b233df902696e4ed74a2eb7cab"
+}

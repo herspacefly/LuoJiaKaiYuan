@@ -1,0 +1,12 @@
+{
+  "snapshot_pins": {
+    "malicious_package": "c591cdf694934b03d9f8a6031cb341e39f458b65e819e47d8ea7329332d6f6da",
+    "vulnerability": "c1dc718160f88970ba857688da42f65fc3fee7fe11d8bc3b1c3635428926a885"
+  },
+  "registered_at": "2026-11-23T12:59:45.539945+00:00",
+  "source_checked_at": "2026-11-23T12:45:52.921919+00:00",
+  "source_commit": "af44b16ffbb56215ca3efe0807f8ba8faf29a432",
+  "provenance_sha256": "1f2468c6752dc27a3d83521ca5f5c4a8c10c4324fe0e5dfb5c0b6ec856dcd15a",
+  "openssf_commit": "76a57187b091b4cebcd717bceab76876b34dfe66",
+  "scope": "four previously approved public coordinates; official metadata only; NOT_A_PERMIT"
+}

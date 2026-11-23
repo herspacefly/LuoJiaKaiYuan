@@ -1,0 +1,19 @@
+{
+  "task_id": "T-D09",
+  "source_commit": "ce8e4835a82a345cf6f57eb20b09612921f2dba9",
+  "checked_at": "2026-11-23T12:51:05.290380+00:00",
+  "attempts": [
+    {
+      "command": "PYTHONPATH=services/scanner .local/d09-venv/bin/python services/scanner/update_intelligence.py --public-allowlist services/scanner/demo/public-packages.json --classifications services/scanner/demo/public-classifications.json --allow-public-metadata-egress --use-operator-proxy --output .local/d09-official-20261123",
+      "result": "FAIL",
+      "reason": "official unauthenticated GitHub rate limit HTTP 403; no snapshot published",
+      "log": "official-unauthenticated-failure.txt"
+    },
+    {
+      "command": ".local/d09-venv/bin/python docs/acceptance/evidence/T-D09/runs/20261123/refresh_official.py .local/d09-official-20261123-authenticated",
+      "result": "PASS",
+      "reason": "existing authenticated official gh API; no credential read/output; same approved public coordinates and bounded updater",
+      "log": "official-authenticated-refresh.txt"
+    }
+  ]
+}

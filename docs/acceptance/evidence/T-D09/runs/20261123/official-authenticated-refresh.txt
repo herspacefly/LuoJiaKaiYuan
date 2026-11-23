@@ -1,0 +1,1 @@
+{"result": "PASS", "pins": {"vulnerability": "c1dc718160f88970ba857688da42f65fc3fee7fe11d8bc3b1c3635428926a885", "malicious_package": "c591cdf694934b03d9f8a6031cb341e39f458b65e819e47d8ea7329332d6f6da"}, "openssf_commit": "76a57187b091b4cebcd717bceab76876b34dfe66"}

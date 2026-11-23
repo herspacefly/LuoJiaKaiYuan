@@ -1,0 +1,161 @@
+{
+  "source_commit": "ce8e4835a82a345cf6f57eb20b09612921f2dba9",
+  "checked_at": "2026-11-23T12:48:39.835206+00:00",
+  "base_commit": "65146a0220ea780b30bffdd319695511431689ba",
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "record_sha256": "c96c79466673588318da86a393568cef6d01ae57974f9364c0c639b5238a9520",
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      },
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/11",
+      "in_current_history": false
+    },
+    {
+      "task_id": "T-D01",
+      "record_path": "docs/planning/ai-handoffs/T-D01/handoff.json",
+      "record_sha256": "f76f00970dd5e3ef16c172b10f0b63d6cd81b2e9b70dab5363a165d00efd4656",
+      "source_commit": "3cae4012d8ef2bca3a15982b75a64cf9b1272937",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      },
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/7",
+      "in_current_history": true
+    },
+    {
+      "task_id": "T-C01",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "record_sha256": "ead8ef9e8e1ce030a5eaf87ac9d6d1b4c251ffadd43e12e661255788dd5f25b6",
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": false,
+        "acceptance_ready": true
+      },
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/6",
+      "in_current_history": true
+    },
+    {
+      "task_id": "T-C08",
+      "record_path": "docs/planning/ai-handoffs/T-C08/handoff.json",
+      "record_sha256": "088f7fd3263978b3985d28f05ace2c371a98bb4bd7fe4f5b6919bb417dcfd471",
+      "source_commit": "3e7de510d84d1b8cbb03be3653045ad9293b05d8",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/35",
+      "in_current_history": true
+    },
+    {
+      "task_id": "T-D02",
+      "record_path": "docs/planning/ai-handoffs/T-D02/handoff.json",
+      "record_sha256": "104baa7d942e7c2b3204b736ba011c063c800b01bd48c816190d3f8edb2aff53",
+      "source_commit": "6bedf6ca4b189c6d34d6559305ed09142b988380",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/20",
+      "in_current_history": false
+    },
+    {
+      "task_id": "T-D04",
+      "record_path": "docs/planning/ai-handoffs/T-D04/handoff.json",
+      "record_sha256": "f57db94cb6559d5d42d3d0088720fc13ad4a8e4f37d1644cd0e6f4d8a10b02db",
+      "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/29",
+      "in_current_history": false
+    },
+    {
+      "task_id": "T-C09",
+      "record_path": "docs/planning/ai-handoffs/T-C09/handoff.json",
+      "record_sha256": "4f6efb35141d7eebb6bd6b78a8b2aafe6ce42e912f024b7189e74323a831cea7",
+      "source_commit": "3e7de510d84d1b8cbb03be3653045ad9293b05d8",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/31",
+      "in_current_history": true
+    },
+    {
+      "task_id": "T-B08",
+      "record_path": "docs/planning/ai-handoffs/T-B08/handoff.json",
+      "record_sha256": "a2831c695299303ae0b4d4ccb601929bc615fea3b2330eece4441a47a8f2c16e",
+      "source_commit": "2cda69817766854bab9f104ab03b074feaebe8ce",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/28",
+      "in_current_history": false
+    },
+    {
+      "task_id": "T-D05",
+      "record_path": "docs/planning/ai-handoffs/T-D05/handoff.json",
+      "record_sha256": "fba1536fc62a8df4c80461aef16657416db2d7cf59a61a80f06c72ef7a0dbde8",
+      "source_commit": "f4ea0921a3b23bee82ef4378e9dff4ea37e2bc4d",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/30",
+      "in_current_history": false
+    },
+    {
+      "task_id": "T-D08",
+      "record_path": "docs/planning/ai-handoffs/T-D08/handoff.json",
+      "record_sha256": "b819ffa601151a35916ace20c2f50d4704cad671f9a6fdb7dc61fbd410010ae9",
+      "source_commit": "31d691fcd2a1ab291eca2358128ad89be015a7a0",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/21",
+      "in_current_history": false
+    },
+    {
+      "task_id": "T-C06",
+      "record_path": "docs/planning/ai-handoffs/T-C06/handoff.json",
+      "record_sha256": "10f8d2392374bdacb6539898c7ce34959d1b6fafdeb43165fef5f80c33784302",
+      "source_commit": "06d9a32031ba810ba006d7a90598f56019731481",
+      "status": "done",
+      "readiness": {
+        "implementation_ready": true,
+        "integration_ready": true,
+        "acceptance_ready": true
+      },
+      "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/38",
+      "in_current_history": true
+    }
+  ]
+}
