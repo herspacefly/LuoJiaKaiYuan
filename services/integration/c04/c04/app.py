@@ -11,6 +11,7 @@ from werkzeug.serving import WSGIRequestHandler, make_server
 from sqlalchemy import select
 from c03.app import create_app as create_c03, db, identity, require_repository, BoundaryError, PREFIX
 from .ledger import Ledger, Task, Report, Worker, Revision, strict_json, require, TERMINAL, private_bytes
+from luojia_gitea.client import validate_json_value
 
 
 def private_json(path):
@@ -27,6 +28,16 @@ def create_app(config=None, *, ledger_class=Ledger):
     config.setdefault('C04_EVENT_TOKEN',os.environ.get('C04_EVENT_TOKEN'))
     app=create_c03(config)
     ledger=app.extensions['c04']=ledger_class(app,config.get('C04_CLOCK',lambda:__import__('time').time_ns()//1000000000))
+
+    @app.before_request
+    def form_text_boundary():
+        # C08/C09 browser forms bypass strict_json. Apply the same text rule to
+        # every value and key, including repeated fields, before any mutation.
+        if request.method == 'POST' and request.mimetype in ('application/x-www-form-urlencoded', 'multipart/form-data'):
+            try:
+                validate_json_value(request.form.to_dict(flat=False))
+            except (ValueError, UnicodeError, RecursionError):
+                raise BoundaryError('BAD_REQUEST', 400) from None
 
     @app.get(PREFIX+'/tasks/<task_id>')
     def task_read(task_id):

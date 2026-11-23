@@ -25,9 +25,13 @@ def verify_closeout(handoff):
     for name, expected in result['raw_sha256'].items():
         assert Path(name).name == name
         assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == expected, name
+    if any(hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=expected for name,expected in result['runtime_sha256'].items()):
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('c06_evidence',ROOT/'services/integration/c06/evidence.py')
+        successor=importlib.util.module_from_spec(spec);spec.loader.exec_module(successor)
+        successor.verify_successor(ROOT,result['source_commit'],result['runtime_sha256'])
     for name, expected in result['runtime_sha256'].items():
         assert not Path(name).is_absolute() and '..' not in Path(name).parts
-        assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == expected, name
         recorded = subprocess.check_output(['git', 'show', result['source_commit'] + ':' + name], cwd=ROOT)
         assert hashlib.sha256(recorded).hexdigest() == expected, name
     for name in ('confirmed.json', 'unknown.json', 'oauth.json', 'c09.json'):

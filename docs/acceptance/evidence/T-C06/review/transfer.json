@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "archive_sha256": "7e242b90a4bd816f7362fd275b495bb1eb20fe24ac425437fff6cb0609cbcfc6",
+  "sha256": {
+    "execution.json": "6e1c74b37a7614759ef6e82585f734c238ed52ba822850ab7fd065ef094200d4",
+    "postflight.json": "1a25d76132bb30feba0213be7b51bfca54c91380512529cc73d03a2a0f55cce1",
+    "abuse-native.json": "ee3094e6930fdac3bcfc45cfa951644b43931e67ea9a428e7cb143f7378b068d",
+    "auth-native.json": "339a03566e9b5d71d6c7622483721a216963c0b97fe5e2208e9b4664c9d3338f",
+    "api-native.json": "ce0ed1e6120f64ca2eb1849c5106ba801b70d680dce9b86f71dc6846afc49f01",
+    "environment-before.json": "e8bba9eef0c258512cb0cfa3585ae125010915e878cfcbf52f69ac11435d8bac"
+  }
+}

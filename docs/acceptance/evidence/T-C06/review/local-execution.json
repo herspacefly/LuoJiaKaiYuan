@@ -1,0 +1,95 @@
+{
+  "steps": [
+    {
+      "id": "unit",
+      "argv": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/.local/worktrees/c06-review/.local/c06-verified-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "services/integration/c06/tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 8.119,
+      "kind": "unit_protocol_double"
+    },
+    {
+      "id": "client",
+      "argv": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/.local/worktrees/c06-review/.local/c06-verified-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "services/integration/tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 2.749,
+      "kind": "unit_protocol_double"
+    },
+    {
+      "id": "c03",
+      "argv": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/.local/worktrees/c06-review/.local/c06-verified-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "services/integration/c03/tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 25.945,
+      "kind": "unit_protocol_double"
+    },
+    {
+      "id": "c04",
+      "argv": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/.local/worktrees/c06-review/.local/c06-verified-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "services/integration/c04/tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 10.787,
+      "kind": "unit_protocol_double"
+    },
+    {
+      "id": "c08",
+      "argv": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/.local/worktrees/c06-review/.local/c06-verified-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "services/integration/c08/tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 14.655,
+      "kind": "unit_protocol_double"
+    },
+    {
+      "id": "c09",
+      "argv": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/.local/worktrees/c06-review/.local/c06-verified-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "services/integration/c09/tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 8.228,
+      "kind": "unit_protocol_double"
+    }
+  ],
+  "result": "PASS"
+}

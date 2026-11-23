@@ -1,0 +1,92 @@
+{
+  "source_commit": "06d9a32031ba810ba006d7a90598f56019731481",
+  "result": "PASS",
+  "pid": 4092065,
+  "started_at_epoch": 1795183630.1404238,
+  "steps": [
+    {
+      "id": "create-venv",
+      "argv": [
+        "/home/herspacefly/luojia-venv/bin/python",
+        "-m",
+        "venv",
+        "/tmp/luojia-c06-06d9a320/.venv"
+      ],
+      "cwd": "/tmp/luojia-c06-06d9a320",
+      "started_at_epoch": 1795183630.9101446,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795183634.8063877
+    },
+    {
+      "id": "install-locked",
+      "argv": [
+        "/tmp/luojia-c06-06d9a320/.venv/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "--only-binary=:all:",
+        "--require-hashes",
+        "-r",
+        "services/integration/c06/requirements.lock"
+      ],
+      "cwd": "/tmp/luojia-c06-06d9a320",
+      "started_at_epoch": 1795183634.8068023,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795183645.218523
+    },
+    {
+      "id": "api",
+      "argv": [
+        "/tmp/luojia-c06-06d9a320/.venv/bin/python",
+        "services/integration/c06/verify_real.py",
+        "--mode",
+        "api",
+        "--allow-disposable-write",
+        "--report",
+        "/tmp/luojia-c06-review-06d9a320/api-native.json"
+      ],
+      "cwd": "/tmp/luojia-c06-06d9a320",
+      "started_at_epoch": 1795183645.2193456,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795183678.6439562
+    },
+    {
+      "id": "auth",
+      "argv": [
+        "/tmp/luojia-c06-06d9a320/.venv/bin/python",
+        "services/integration/c06/verify_real.py",
+        "--mode",
+        "auth",
+        "--allow-disposable-write",
+        "--report",
+        "/tmp/luojia-c06-review-06d9a320/auth-native.json"
+      ],
+      "cwd": "/tmp/luojia-c06-06d9a320",
+      "started_at_epoch": 1795183678.6445568,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795183714.373494
+    },
+    {
+      "id": "abuse",
+      "argv": [
+        "/tmp/luojia-c06-06d9a320/.venv/bin/python",
+        "services/integration/c06/verify_real.py",
+        "--mode",
+        "abuse",
+        "--allow-disposable-write",
+        "--report",
+        "/tmp/luojia-c06-review-06d9a320/abuse-native.json"
+      ],
+      "cwd": "/tmp/luojia-c06-06d9a320",
+      "started_at_epoch": 1795183714.3740354,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795183766.7257738
+    }
+  ],
+  "finished_at_epoch": 1795183767.1662397
+}

@@ -1,0 +1,42 @@
+{
+  "result": "FAIL",
+  "source_commit": "06d9a32031ba810ba006d7a90598f56019731481",
+  "steps": [
+    {
+      "id": "c06-evidence",
+      "argv": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/.local/worktrees/c06-review/.local/c06-verified-venv/bin/python",
+        "services/integration/c06/check_delivery.py"
+      ],
+      "cwd": "/home/zhang/hermes-workspace/Luojia_open_source/.local/worktrees/c06-review",
+      "exit_code": 0,
+      "result": "PASS",
+      "duration_seconds": 1.845
+    },
+    {
+      "id": "c08-evidence",
+      "argv": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/.local/worktrees/c06-review/.local/c06-verified-venv/bin/python",
+        "services/integration/c08/check_delivery.py"
+      ],
+      "cwd": "/home/zhang/hermes-workspace/Luojia_open_source/.local/worktrees/c06-review",
+      "exit_code": 0,
+      "result": "PASS",
+      "duration_seconds": 1.6
+    },
+    {
+      "id": "c09-evidence",
+      "argv": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/.local/worktrees/c06-review/.local/c06-verified-venv/bin/python",
+        "services/integration/c09/check_delivery.py"
+      ],
+      "cwd": "/home/zhang/hermes-workspace/Luojia_open_source/.local/worktrees/c06-review",
+      "exit_code": 0,
+      "result": "PASS",
+      "duration_seconds": 0.478
+    }
+  ],
+  "refusal_mutations": 11,
+  "history_hashes": "NOT_CONFIRMED",
+  "production_tests": "NOT_RUN"
+}

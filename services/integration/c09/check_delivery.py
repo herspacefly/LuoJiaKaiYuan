@@ -35,9 +35,13 @@ def main():
     if real.exists():
         result=json.loads(real.read_text())
         assert result['source_commit']==handoff['source_commit']
+        if any(hashlib.sha256((ROOT/path).read_bytes()).hexdigest()!=digest for path,digest in result['source_sha256'].items()):
+            import importlib.util
+            spec=importlib.util.spec_from_file_location('c06_evidence',ROOT/'services/integration/c06/evidence.py')
+            successor=importlib.util.module_from_spec(spec);spec.loader.exec_module(successor)
+            successor.verify_successor(ROOT,result['source_commit'],result['source_sha256'])
         with source_repository(handoff['source_commit']) as repository:
             for path,digest in result['source_sha256'].items():
-                assert hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==digest,path
                 recorded=subprocess.check_output(['git','show',handoff['source_commit']+':'+path],cwd=repository)
                 assert hashlib.sha256(recorded).hexdigest()==digest,path
         if handoff['readiness']['integration_ready']:

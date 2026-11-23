@@ -1,0 +1,59 @@
+{
+  "source_commit": "eb4e28607f5b91613387ca3d446f42fa72be6a58",
+  "result": "FAIL",
+  "pid": 4071934,
+  "started_at_epoch": 1795182958.7420092,
+  "steps": [
+    {
+      "id": "create-venv",
+      "argv": [
+        "/home/herspacefly/luojia-venv/bin/python",
+        "-m",
+        "venv",
+        "/tmp/luojia-c06-eb4e2860/.venv"
+      ],
+      "cwd": "/tmp/luojia-c06-eb4e2860",
+      "started_at_epoch": 1795182959.572785,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795182963.433281
+    },
+    {
+      "id": "install-locked",
+      "argv": [
+        "/tmp/luojia-c06-eb4e2860/.venv/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "--only-binary=:all:",
+        "--require-hashes",
+        "-r",
+        "services/integration/c06/requirements.lock"
+      ],
+      "cwd": "/tmp/luojia-c06-eb4e2860",
+      "started_at_epoch": 1795182963.433933,
+      "exit_code": 0,
+      "result": "PASS",
+      "finished_at_epoch": 1795182974.9071815
+    },
+    {
+      "id": "api",
+      "argv": [
+        "/tmp/luojia-c06-eb4e2860/.venv/bin/python",
+        "services/integration/c06/verify_real.py",
+        "--mode",
+        "api",
+        "--allow-disposable-write",
+        "--report",
+        "/tmp/luojia-c06-review-eb4e2860/api-native.json"
+      ],
+      "cwd": "/tmp/luojia-c06-eb4e2860",
+      "started_at_epoch": 1795182974.9078932,
+      "exit_code": 1,
+      "result": "FAIL",
+      "finished_at_epoch": 1795182981.2293632
+    }
+  ],
+  "error_type": "AssertionError",
+  "finished_at_epoch": 1795182981.524422
+}

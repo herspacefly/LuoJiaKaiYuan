@@ -1,0 +1,1 @@
+{"result": "PASS", "kind": "C06 artifact/source consistency", "acceptance_ready": true, "historical_C08_runtime_acceptance": "NOT_REUSED"}

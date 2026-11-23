@@ -1,0 +1,128 @@
+{
+  "task_id": "T-C06",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/38",
+  "reviewed_pr_head": "1860a773e7c7b66f716da43ba761d960f66ef87b",
+  "merge_commit": "55c23144bf8787f2a3065e2be6b1fc424cfcc2ba",
+  "runtime_source": "06d9a32031ba810ba006d7a90598f56019731481",
+  "merge_tree_matches_reviewed_head": true,
+  "source_history_retained": true,
+  "fresh_clone_checks": [
+    {
+      "task": "c06",
+      "kind": "artifact-source-history-verification-only",
+      "exit_code": 0,
+      "stdout": "{\"result\": \"PASS\", \"kind\": \"C06 artifact/source consistency\", \"acceptance_ready\": true, \"historical_C08_runtime_acceptance\": \"NOT_REUSED\"}"
+    },
+    {
+      "task": "c08",
+      "kind": "artifact-source-history-verification-only",
+      "exit_code": 0,
+      "stdout": "{\"result\": \"PASS\", \"kind\": \"retained evidence and current runtime source consistency\", \"acceptance_scope\": \"fixed-reviewed-single-server-demo\", \"review_mode\": \"AI-agent-technical-review\"}"
+    },
+    {
+      "task": "c09",
+      "kind": "artifact-source-history-verification-only",
+      "exit_code": 0,
+      "stdout": "PASS: source/evidence/handoff correspondence; acceptance is separately recorded"
+    }
+  ],
+  "result": "PASS",
+  "checked_at_epoch": 1795184542.1210203,
+  "branch_cleanup": {
+    "preview": {
+      "remote_branch": "refs/heads/codex/T-C06-PYbCu-api-regression",
+      "remote_expected_sha": "1860a773e7c7b66f716da43ba761d960f66ef87b",
+      "local_branch": "refs/heads/codex/T-C06-PYbCu-api-regression",
+      "worktree": "/home/zhang/hermes-workspace/Luojia_open_source/.local/worktrees/c06-review",
+      "own_ignored_temporary_directory": "/home/zhang/hermes-workspace/Luojia_open_source/.local/worktrees/c06-review/.local",
+      "temporary_entries": [
+        "c06-accepted-native.tar.gz",
+        "c06-accepted-transfer.json",
+        "c06-cleanup-remote.py",
+        "c06-download-accepted-transfer.txt",
+        "c06-download-accepted.txt",
+        "c06-download-cleanup.txt",
+        "c06-download-final.txt",
+        "c06-download-first.txt",
+        "c06-download-transfer.txt",
+        "c06-final-source-r3.bundle",
+        "c06-final-source.bundle",
+        "c06-first-native.tar.gz",
+        "c06-native-final.tar.gz",
+        "c06-native-transfer.json",
+        "c06-review-r2.bundle",
+        "c06-review-source.bundle",
+        "c06-review-venv",
+        "c06-server-review.py",
+        "c06-upload-cleanup.txt",
+        "c06-upload-final.txt",
+        "c06-upload-launch-final.txt",
+        "c06-upload-launch-r2.txt",
+        "c06-upload-r2.txt",
+        "c06-verified-venv",
+        "finalize-c06-docs.py",
+        "prepare-c06-cleanup.py",
+        "validate-c06-review.py"
+      ]
+    },
+    "remote_before": [
+      "dcd1dfd4149e0b6bdb3d73ba768dc82d382a0831\trefs/heads/MVP",
+      "55c23144bf8787f2a3065e2be6b1fc424cfcc2ba\trefs/heads/ZhiXieYunShu(Zhang)",
+      "6fe95bb79ed2cda0ca1556640a51968d5dad00b8\trefs/heads/codex/T-A08-herspacefly-release-handoff",
+      "1860a773e7c7b66f716da43ba761d960f66ef87b\trefs/heads/codex/T-C06-PYbCu-api-regression",
+      "5ee484cac4582f8c2b517ab26d4b4df6b6311f58\trefs/heads/codex/T-D09-JJLR7-security-bypass"
+    ],
+    "remote_after": [
+      "dcd1dfd4149e0b6bdb3d73ba768dc82d382a0831\trefs/heads/MVP",
+      "55c23144bf8787f2a3065e2be6b1fc424cfcc2ba\trefs/heads/ZhiXieYunShu(Zhang)",
+      "6fe95bb79ed2cda0ca1556640a51968d5dad00b8\trefs/heads/codex/T-A08-herspacefly-release-handoff",
+      "5ee484cac4582f8c2b517ab26d4b4df6b6311f58\trefs/heads/codex/T-D09-JJLR7-security-bypass"
+    ],
+    "local_before": [
+      "refs/heads/ZhiXieYunShu(Zhang) 55c23144bf8787f2a3065e2be6b1fc424cfcc2ba",
+      "refs/heads/codex/T-A08-herspacefly-release-handoff 6fe95bb79ed2cda0ca1556640a51968d5dad00b8",
+      "refs/heads/codex/T-C06-PYbCu-api-regression 1860a773e7c7b66f716da43ba761d960f66ef87b"
+    ],
+    "local_after": [
+      "refs/heads/ZhiXieYunShu(Zhang) 55c23144bf8787f2a3065e2be6b1fc424cfcc2ba",
+      "refs/heads/codex/T-A08-herspacefly-release-handoff 6fe95bb79ed2cda0ca1556640a51968d5dad00b8"
+    ],
+    "worktree_removed": true,
+    "local_branch_removed": true,
+    "remote_branch_removed": true,
+    "tracking_ref_removed_sha": "109f9bac6bdb5ca23cd7d0553eb8a2b58760eccb",
+    "unrelated_remote_refs_unchanged": true
+  },
+  "local_default_synced_to_merge": true,
+  "preserved": [
+    "MVP",
+    "A08 task branch",
+    "D09 task branch",
+    "existing .local/b02-recovery-20261109",
+    "all committed evidence"
+  ],
+  "final_document_check": {
+    "command": "python3 docs/acceptance/evidence/T-A05/check.py (clean staged export)",
+    "exit_code": 0,
+    "report": {
+      "result": "PASS",
+      "tasks": 37,
+      "matrix": 123,
+      "relative_file_links": 2082,
+      "security_mappings": 24,
+      "person_days": {
+        "A": 6.5,
+        "B": 12.5,
+        "C": 14.5,
+        "D": 16.5
+      },
+      "p1_days": {
+        "D": 2.5,
+        "C": 1.0
+      },
+      "negative_cases_rejected": 4,
+      "limitations": "File targets only; anchors/rendering/UI and runtime behavior are not verified."
+    }
+  },
+  "final_runtime_and_raw_bytes_match": true
+}

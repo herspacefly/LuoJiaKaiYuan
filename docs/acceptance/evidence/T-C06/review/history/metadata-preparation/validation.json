@@ -1,0 +1,20 @@
+{
+  "result": "FAIL",
+  "source_commit": null,
+  "steps": [
+    {
+      "id": "c06-evidence",
+      "argv": [
+        "/home/zhang/hermes-workspace/Luojia_open_source/.local/worktrees/c06-review/.local/c06-verified-venv/bin/python",
+        "services/integration/c06/check_delivery.py"
+      ],
+      "cwd": "/home/zhang/hermes-workspace/Luojia_open_source/.local/worktrees/c06-review",
+      "exit_code": 1,
+      "result": "FAIL",
+      "duration_seconds": 0.21
+    }
+  ],
+  "refusal_mutations": 0,
+  "history_hashes": "NOT_CONFIRMED",
+  "production_tests": "NOT_RUN"
+}
