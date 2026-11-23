@@ -1,0 +1,35 @@
+{
+  "task_id": "T-D09",
+  "checked_at": "2026-11-23T12:59:25.233430+00:00",
+  "available_before": 272150528,
+  "removed": [
+    {
+      "image_id": "sha256:f3c2fa0e5c7c0061c33e46126e124eb3995a20d11aa3221eb0e8fd1fc681a761",
+      "source_commit": "ce8e4835a82a345cf6f57eb20b09612921f2dba9",
+      "manifest_sha256": "f9fb08976808e3331611f111d39439f58b09a9ee32a08147c704125d009bdaf0",
+      "activation_path": "/tmp/luojia-c08-native-d09-ce8e483-gate-confirmed/infra/scanner/.local/activation.json"
+    },
+    {
+      "image_id": "sha256:a107f0b93c186febca761c337d84b4766eb7968352b20b882bb3369ec5fb9f94",
+      "source_commit": "ce8e4835a82a345cf6f57eb20b09612921f2dba9",
+      "manifest_sha256": "01e7d55fa4e75526b10fd0a9c51b2ca03334f806f0e0ff7040acfc386d6c319c",
+      "activation_path": "/tmp/luojia-c08-native-d09-ce8e483-gate-confirmed/services/scanner/demo/.local/activation.json"
+    },
+    {
+      "image_id": "sha256:5e8802a6c22b01c38d2521adb367b0af553f543ae7eff57e280c8a455cd01ca1",
+      "source_commit": "f28171ecc73574cc8a6a8e333b9e1cb935366566",
+      "manifest_sha256": "2731b11c15ddfa4a3f2db2d14fa4800d162cb778a4f94a0760c3d94deafc5250",
+      "activation_path": "/tmp/luojia-c08-native-d09-f28171e-gate-confirmed/infra/scanner/.local/activation.json"
+    },
+    {
+      "image_id": "sha256:dce85631ecbdf8aa63da063d894ca6b02a7d92a19860bee189e050df99297c4e",
+      "source_commit": "f28171ecc73574cc8a6a8e333b9e1cb935366566",
+      "manifest_sha256": "28ac29f2a214e27a21cc6a83d92337f8cbe1c3e77905e5b88d010f3a15aa7f9c",
+      "activation_path": "/tmp/luojia-c08-native-d09-f28171e-gate-confirmed/services/scanner/demo/.local/activation.json"
+    }
+  ],
+  "shared_images_deleted": false,
+  "result": "PASS",
+  "all_other_image_ids_preserved": true,
+  "available_after": 272248832
+}
