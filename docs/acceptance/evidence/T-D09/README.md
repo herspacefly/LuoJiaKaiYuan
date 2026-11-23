@@ -2,7 +2,7 @@
 
 2026-11-24收尾：源码修复、实际检查、原件归档和接续材料已交付到原 [Draft PR #41](https://github.com/herspacefly/LuoJiaKaiYuan/pull/41)。实现与技术联调已就绪；非作者独立评审尚待实际结论，未Done、不转Ready、不自批自合。按用户最新要求，本轮不再启动或重跑门禁。
 
-受测代码为 **24e95c40d953e7b233df902696e4ed74a2eb7cab**。其后仅证据/交接提交，全部infra/services/tests字节与该提交匹配。[9cbf686检查点](https://github.com/herspacefly/LuoJiaKaiYuan/commit/9cbf6869c30e072486c0164a3c428fd1c3c4966e)已推送；本轮随后取回既有作业原件，没有重新执行作业。原三份交接见 [handoff.json](../../../planning/ai-handoffs/T-D09/handoff.json)，下一位先看 [CONTINUE.md](CONTINUE.md)。
+受测代码为 **24e95c40d953e7b233df902696e4ed74a2eb7cab**。其后仅证据/交接提交，全部infra/services/tests字节与该提交匹配。2026-11-24只读取回既有作业原件，没有重新执行作业。原三份交接见 [handoff.json](../../../planning/ai-handoffs/T-D09/handoff.json)，下一位先看 [CONTINUE.md](CONTINUE.md)。
 
 ## 实际结果
 
@@ -15,7 +15,7 @@
 | 真实举报/ACL | 136项PASS，临时OAuth/权限/限制/恢复；报告内容仍为合成，不冒称实际扫描 | [报告](runs/24e95c4/retrieved-20261124/current/moderation.json) |
 | 原件与代码核对 | PASS；报告摘要、精确候选、四独立身份、ref/nonce、时序/私有干净副本、清理及源码逐文件一致；4种损坏证据均拒绝 | [检查器](runs/24e95c4/retrieved-20261124/verify.py)、[结果](runs/24e95c4/retrieved-20261124/verification.json) |
 | 清理和平台原状 | 作业结束、执行池空；临时容器/网络已销毁，其他镜像ID保留，原三个平台容器healthy，运行时配置摘要不变 | [本次只读后查](runs/24e95c4/retrieved-20261124/current/postflight-20261124.json)、[作业后查](runs/24e95c4/retrieved-20261124/current/postflight.json) |
-| 非作者独立评审 | PENDING；请求/最终SHA及实际意见以PR时间线为准，作者不代签 | [PR #41](https://github.com/herspacefly/LuoJiaKaiYuan/pull/41) |
+| 非作者独立评审 | PENDING；已请求PYbCu，原请求绑定0e6c2a6；当前候选及实际意见以PR时间线为准，作者不代签 | [实际请求](https://github.com/herspacefly/LuoJiaKaiYuan/pull/41#issuecomment-7109274148) |
 
 既有串行作业实际时间为2026-11-23 21:05:52–21:12:52（Asia/Shanghai）。两个独立0700、Git干净源码副本、各套件精确命令/退出码/报告摘要见 [execution.json](runs/24e95c4/retrieved-20261124/current/execution.json)。原件于11月24日取回，归档SHA256见 [transfer.json](runs/24e95c4/retrieved-20261124/transfer.json)。取回不改变执行时间或源码版本。
 

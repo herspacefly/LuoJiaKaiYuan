@@ -1,28 +1,31 @@
 # T-D09 接续入口（2026-11-24）
 
-**当前实现和技术联调已交付，按用户最新要求不再启动或重跑门禁。** 继续原分支codex/T-D09-JJLR7-security-bypass及Draft PR #41，不另开PR、不标Done、不转Ready、不自批自合。
+继续原分支codex/T-D09-JJLR7-security-bypass及 [Draft PR #41](https://github.com/herspacefly/LuoJiaKaiYuan/pull/41)。实现和技术联调已交付，未Done、未合并；本任务没有生产部署结论。按用户2026-11-24指令，本轮不启动或重跑门禁。
 
-## 已完成，避免重复工作
+## 只从这些入口恢复
 
-- 受测代码24e95c40d953e7b233df902696e4ed74a2eb7cab；后续仅证据/交接，infra/services/tests逐文件仍一致。
-- 本地239项；gate-confirmed 158项；gate-unknown 156项；PG组件3项/48次身份查询；真实举报ACL136项均PASS。
-- 11月23日21:05–21:12（Asia/Shanghai）的串行执行器已经结束，PID2912058为历史提交回执，不是待运行任务。
-- 11月24日恢复Workbench只读通道，取回并核对原件；[结果入口](README.md)、[原件检查](runs/24e95c4/retrieved-20261124/verification.json)。
-- 执行池空、无活动验证器、原三个平台容器healthy；运行时配置摘要不变。无需以“空间不足”再次等待B，也不需要数据库20GB预留。
-- 原三次失败以及旧NOT_RUN均已保留。af44b16失败包也已取回history目录，不覆盖原观察记录。
-- 用户c.md/d.md既有修改保留且未提交；另一个.local/worktrees/pr37-r2非本任务，不操作。
+- **实际结果、源码、环境和历史边界**：[README.md](README.md)为唯一现役解释；[handoff.json](../../../planning/ai-handoffs/T-D09/handoff.json)供机器读取。
+- **实际原件**：[current目录](runs/24e95c4/retrieved-20261124/current/)、[原件核对](runs/24e95c4/retrieved-20261124/verification.json)；历史补取位于同级history目录。执行和取回日期不同，不能改写报告时间。
+- **下一步**：PYbCu已被请求非作者评审，原请求绑定[0e6c2a6](https://github.com/herspacefly/LuoJiaKaiYuan/pull/41#issuecomment-7109274148)。当前候选与实际意见以PR时间线为准；尚无评审决定，不写approved、不自批自合。若收到具体意见，由获授权任务AI处理，不要求成员补代码。
+- **避免重复工作**：原执行器及PID2912058已结束，旧空间/输出通道阻塞已解除；不等待B重新供环境，不恢复旧版本中的重跑流程。
 
-## 下一角色只需要什么
+## 知识收尾状态
 
-C / PYbCu对PR最终候选SHA进行非作者评审，范围为C08身份复用最小修复、三处夹具配套、D09回归、当前真实原件和受限范围。实际请求与目标最终HEAD以PR时间线为准；未有评审结论，不写approved。作者不代签，不等待评审冒充任务未实现；交付已供审查。
+| 事实面 | 状态 | 边界及依据 |
+| --- | --- | --- |
+| 代码 | verified-current | infra/services/tests全部受测文件仍与24e95c4逐字节一致，知识整理不改实现 |
+| 运行态 | verified-current | 2026-11-24只读后查确认原平台healthy、执行池空、运行时配置摘要未变；生产版本部署/live用户路径为out-of-scope |
+| 文档 | changed-and-verified | 任务表、项目/文档索引和本任务交接均指向README；旧过程留Git和原始证据 |
+| 规则 | verified-current | 根AGENTS.md生效，无项目override/分叉规则；用户当前指令覆盖历史执行提示，不编辑规则和个人提示词 |
+| 记忆 | not-applicable | 未发现本环境生成记忆目录，未读取或写入平台记忆；共享事实保留在仓库 |
+| 工作区 | pending | PR未合并；用户既有改动、stash、其他worktree和未判定的本地副本保留，不能称全工作区已清场 |
 
-按用户11月24日“先交付、不再纠缠门禁”的要求，本轮不把继续动态试验列为开发待办，不恢复旧CONTINUE版本中的重跑流程。如后续评审提出具体缺陷，由获授权任务AI处理，另记新源码/实际验证，不能改旧结果。
+详细只读盘点、SHA核对及临时副本清理记录见[知识收尾记录](runs/20261124-knowledge-closeout.json)。这次仅知识收尾和明确重复副本清理，没有部署、停服、重配、写记忆或范围外清理。
 
-## 环境及原件位置
+## 为审查保留的现场
 
-- 获准实例i-bp1cgu6q2xx1uelxxn18，默认Workbench。
-- 既有控制目录/tmp/luojia-d09-real-24e95c4；解释器/tmp/luojia-d09-2eb1289/.venv/bin/python，原锁依赖不变。
-- 本地完整报告runs/24e95c4/retrieved-20261124/current/；历史补取/history/；归档摘要transfer.json。
-- 临时容器/网络、自己镜像/构建层清理已经确认；为审查保留私有控制目录/源码和检查venv，不擅自清除共享镜像或他人数据。
-- SSH备用曾因主机密钥变化拒绝，未绕过；Workbench现在可用，D09无使用SSH的必要。不要求用户为本任务修改known_hosts。
-- 官方情报仍绑定原source_checked_at、固定摘要和实际执行时间；旧快照不续期。本轮没有新增作业或外发私有依赖。
+- 获准实例i-bp1cgu6q2xx1uelxxn18，默认Workbench；既有控制目录/tmp/luojia-d09-real-24e95c4，原锁解释器/tmp/luojia-d09-2eb1289/.venv/bin/python。任务作业容器/网络/自己构建层已按原件清理；私有源码和控制目录仍供审查。
+- .local/d09-venv、源码bundle/归档及普通临时源码副本不因被忽略就删除；.local/d09-patch-check没有独立.git，不能把它的向上搜索Git状态当作副本无独有内容的证明。
+- c.md/d.md未提交的个人改动和保护备份/stash保留；.local/worktrees/pr37-r2不是本任务，不操作。
+- SSH备用主机密钥仍未核实；Workbench可用，本任务不需要SSH，不要求更改known_hosts。该历史警告不阻塞本次知识交付。
+- 官方情报继续绑定原source_checked_at、固定摘要及当时执行时间；历史结果不是允许下一轮作业复用旧快照的许可。

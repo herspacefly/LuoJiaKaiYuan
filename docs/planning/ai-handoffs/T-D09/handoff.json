@@ -30,7 +30,7 @@
     },
     {
       "path": "docs/acceptance/evidence/T-D09/README.md",
-      "purpose": "本轮源码/命令/结果、真实未运行项与接续操作",
+      "purpose": "现役实际结果、受测源码、环境、历史边界与正式验收状态的唯一解释",
       "version": "d09-bypass-v1"
     },
     {
@@ -45,12 +45,12 @@
     },
     {
       "path": "docs/acceptance/evidence/T-D09/CONTINUE.md",
-      "purpose": "当前交付与非作者评审入口；用户11月24日要求不新启/重跑门禁，旧执行器已结束",
+      "purpose": "最短接续入口、六个知识事实面状态及保留现场，不重复解释测试结果",
       "version": "d09-checkpoint-20261123"
     },
     {
       "path": "docs/acceptance/evidence/T-D09/runs/24e95c4",
-      "purpose": "239项本地与逐文件来源、预登记摘要、真实执行器提交与未取回范围",
+      "purpose": "239项本地与来源、预登记摘要及执行记录；取回后的真实原件见retrieved-20261124，旧未取回记录仅为历史",
       "version": "d09-checkpoint-20261123"
     },
     {
@@ -67,6 +67,11 @@
       "path": "docs/acceptance/evidence/T-D09/runs/24e95c4/retrieved-20261124",
       "purpose": "既有实际运行的两套门禁/PG/ACL原件、实际摘要、拒绝和清理；11月24日只读取回及4损坏反例核对",
       "version": "d09-verified-delivery-20261124"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D09/runs/20261124-knowledge-closeout.json",
+      "purpose": "知识事实矩阵、只读运行态、全量路径盘点及10份精确重复临时副本清理证明",
+      "version": "d09-knowledge-closeout-v1"
     }
   ],
   "dependencies": [
@@ -293,9 +298,9 @@
   "reviews": [
     {
       "reviewer": "C / PYbCu（非作者）",
-      "role": "C08身份及夹具最小修复、D09、真实门禁原件与受限范围；请求/最终候选SHA及实际意见以PR时间线为准",
+      "role": "已请求C08身份及夹具最小修复、D09、真实原件和限制的非作者评审；原请求绑定0e6c2a6，当前候选以PR时间线为准；尚无实际决定",
       "source_commit": null,
-      "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/41",
+      "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/41#issuecomment-7109274148",
       "decision": "pending"
     }
   ],
