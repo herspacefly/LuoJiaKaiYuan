@@ -1,0 +1,66 @@
+{
+  "checks": [
+    {
+      "id": "browser-native-login",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-create-page-defaults",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-single-click-create-readme",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-duplicate-name-visible-error",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-cross-site-submit-rejected",
+      "result": "FAIL"
+    }
+  ],
+  "runtime": {
+    "playwright": "1.56.1",
+    "node": "v22.23.2",
+    "chromium": "141.0.7390.37"
+  },
+  "diagnostics": {
+    "type": "Error",
+    "page": "/repo/create",
+    "controls": [
+      "uid",
+      "repo_name",
+      "private",
+      "git_content",
+      "git_hooks",
+      "webhooks",
+      "topics",
+      "avatar",
+      "labels",
+      "protected_branch",
+      "issue_labels",
+      "",
+      "gitignores",
+      "",
+      "license",
+      "",
+      "readme",
+      "auto_init",
+      "default_branch",
+      "object_format_name",
+      "template",
+      "repo_template",
+      ""
+    ],
+    "customScript": 1,
+    "enhanced": 1,
+    "buttons": [
+      "",
+      "",
+      "一键创建仓库"
+    ],
+    "autoInit": false
+  }
+}

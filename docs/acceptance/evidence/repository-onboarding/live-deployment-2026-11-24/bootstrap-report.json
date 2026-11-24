@@ -1,0 +1,18 @@
+{
+  "scope": "live HTTPS quota normalization and owned acceptance identities",
+  "checks": [
+    "live-https-chain-hostname-health-and-script",
+    "official-api-normalization-preserves-account-auth-and-roles"
+  ],
+  "normalization": {
+    "status": "APPLIED",
+    "accounts": 4,
+    "accounts_to_normalize": 4,
+    "api_acknowledged": 4,
+    "limit_readback": "NOT_EXPOSED_BY_GITEA_API"
+  },
+  "accounts_normalized": 4,
+  "temporary_identities": 2,
+  "result": "PASS",
+  "checked_at": "2026-11-24T12:28:17.999287+00:00"
+}

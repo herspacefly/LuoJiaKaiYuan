@@ -1,0 +1,40 @@
+{
+  "scope": "final live state after acceptance cleanup",
+  "commit": "a81a0e97dc25df826b1ad9e60d82080a70499e9c",
+  "website": "https://121.199.46.119:18443",
+  "backup": "/opt/luojia/pr43-backup-20261124-201630",
+  "checks": [
+    "local-and-public-https-ca-hostname-health-and-assets",
+    "temporary-credential-files-absent"
+  ],
+  "services": [
+    {
+      "service": "gitea",
+      "health": "healthy",
+      "image_id": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76"
+    },
+    {
+      "service": "caddy",
+      "health": "healthy",
+      "image_id": "sha256:5813f7eb9b94fac4970f9f576695fe1ed1d53d41586fd3eaa350caf7c4627d9c"
+    },
+    {
+      "service": "postgres",
+      "health": "healthy",
+      "image_id": "sha256:018dbecf6a31cfed1f83c218b5e428a52ac389ad46e495f72831641db49d85a9"
+    }
+  ],
+  "repository_limits": {
+    "MAX_CREATION_LIMIT": -1,
+    "USER_MAX_CREATION_LIMIT": -1,
+    "ORG_MAX_CREATION_LIMIT": -1
+  },
+  "script_sha256": "545f4d74b36e7e859e5eaf6dc3e1ba2441c6d1084e204d826b55377f216caa39",
+  "caddy_default_sni": "121.199.46.119",
+  "certificate_authority": "existing Caddy internal CA; not a public-browser trust claim",
+  "runtime_override": "/opt/luojia/a08-core-0aea2ca.lH7xQY/infra/platform/pr43-onboarding.override.json",
+  "private_github_acceptance": "NOT_RUN",
+  "security_scanning_publication_gate": "NOT_IMPLEMENTED_IN_THIS_CHANGE",
+  "result": "PASS",
+  "checked_at": "2026-11-24T12:42:00.749157+00:00"
+}

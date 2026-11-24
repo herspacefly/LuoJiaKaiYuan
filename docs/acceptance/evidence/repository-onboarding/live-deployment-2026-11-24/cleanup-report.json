@@ -1,0 +1,47 @@
+{
+  "scope": "remove only receipt-bound temporary acceptance repositories/accounts/tokens",
+  "checks": [
+    {
+      "id": "temporary-user-identity-matches-receipt",
+      "result": "PASS"
+    },
+    {
+      "id": "all-repositories-match-creation-receipts",
+      "result": "PASS"
+    },
+    {
+      "id": "owned-test-repositories-removed",
+      "result": "PASS"
+    },
+    {
+      "id": "temporary-user-token-revoked",
+      "result": "PASS"
+    },
+    {
+      "id": "temporary-ordinary-account-removed",
+      "result": "PASS"
+    },
+    {
+      "id": "temporary-admin-token-revoked",
+      "result": "PASS"
+    },
+    {
+      "id": "temporary-admin-account-removed-without-purge",
+      "result": "PASS"
+    },
+    {
+      "id": "original-accounts-preserved-and-test-accounts-absent",
+      "result": "PASS"
+    },
+    {
+      "id": "temporary-credential-files-removed",
+      "result": "PASS"
+    }
+  ],
+  "temporary_repositories_removed": 10,
+  "temporary_user_tokens_revoked": 1,
+  "temporary_admin_tokens_revoked": 1,
+  "original_accounts_preserved": 2,
+  "result": "PASS",
+  "checked_at": "2026-11-24T12:40:25.150744+00:00"
+}

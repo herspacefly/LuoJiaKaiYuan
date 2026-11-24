@@ -1,0 +1,10 @@
+{
+  "scope": "temporary ordinary-account token only",
+  "old_token_revoked": true,
+  "required_scopes": [
+    "write:user",
+    "write:repository"
+  ],
+  "existing_human_account_permissions_changed": false,
+  "result": "PASS"
+}

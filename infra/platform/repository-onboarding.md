@@ -18,11 +18,11 @@ Gitea 增加到项目自有非内部 `ingress` 网络，以访问公网来源；
 
 Git `fetch.fsckObjects / transfer.fsckObjects / receive.fsckObjects=true` 校验 Git 数据完整性。**这不等于 secret/SAST/SCA 安全扫描，也不提供可信合并授权。** 当前 B08/D08 仅支持固定样例，不能直接为任意导入仓库出具放行证据。正式开放仍须按项目安全基线补齐导入暂存、确定性扫描、首写保护及可信发布接线；本 PR 是功能准备，不授权跳过这些门禁，不宣称任意不可信仓库已获安全验收。不运行导入仓库的安装脚本、测试、工作流或其他代码。
 
-原生同步迁移 API 对不存在的来源返回失败，但可能保留空仓库占位。占位不是成功导入；原生网页迁移任务的失败状态按其任务记录展示。不要自动删除或覆盖用户已有同名仓库。2026-11-24 作者复测已补齐隔离 PostgreSQL 与真实 Chromium 的原生登录、创建、迁移队列、错误提示及跨站拒绝检查；见[作者自测](../../docs/acceptance/evidence/repository-onboarding/author-selftest-2026-11-24/README.md)。现役 HTTPS/定制主题部署和真实私有 GitHub 来源仍未验收。
+原生同步迁移 API 对不存在的来源返回失败，但可能保留空仓库占位。占位不是成功导入；原生网页迁移任务的失败状态按其任务记录展示。不要自动删除或覆盖用户已有同名仓库。2026-11-24 作者复测已补齐隔离 PostgreSQL 与真实 Chromium 的原生登录、创建、迁移队列、错误提示及跨站拒绝检查；见[作者自测](../../docs/acceptance/evidence/repository-onboarding/author-selftest-2026-11-24/README.md)。现役 HTTPS/定制主题已在后续[部署验收](../../docs/acceptance/evidence/repository-onboarding/live-deployment-2026-11-24/README.md)通过；真实私有 GitHub 来源仍未验收。
 
 ## 既有实例升级（维护者一次操作）
 
-普通用户不需要执行以下步骤。2026-11-24 只读核对的 ECS 实例为 `luojia-b02-a8a11e8d`，HTTPS 端口 `18443`，配置位于 `/opt/luojia/a08-core-0aea2ca.lH7xQY/infra/platform/.local/app.ini`。该路径是当次观察，操作前重新核对容器挂载和实例归属，不能套用到其他实例。本次未改现役配置、账户、网络或服务状态。
+普通用户不需要执行以下步骤。2026-11-24 用户已授权 AI 接续部署，ECS 现役实例 `luojia-b02-a8a11e8d` 已完成创建/迁移的 HTTPS 浏览器和 API 验收，端口 `18443`；[部署记录](../../docs/acceptance/evidence/repository-onboarding/live-deployment-2026-11-24/README.md)含实际配置、结果、备份与回退位置。现役配置位于 `/opt/luojia/a08-core-0aea2ca.lH7xQY/infra/platform/.local/app.ini`，维护前仍须核对挂载和实例归属。
 
 1. 核对部署授权及安全接线前置，备份当前 Compose/override、私有 app.ini、现有 custom 目录；保留用户数据卷，不运行 `init` 重建凭据。
 2. 在独立私有输出目录准备配置，不修改源文件或重启服务：
@@ -33,8 +33,8 @@ Git `fetch.fsckObjects / transfer.fsckObjects / receive.fsckObjects=true` 校验
      --output infra/platform/.local/repository-upgrade
    ```
 
-   输出目录 0700，`app.ini` 与 `app.ini.before` 均 0600，内容含私有配置，不能提交或复制到聊天。工具保留不相关设置和凭据，只更新本功能的配额、迁移和 Git 完整性选项。
-3. 将准备配置部署到已核实挂载源，保留 uid/gid/mode；使用当前实例实际的 Compose/override 重建 Gitea，使配置、两项只读 custom 文件挂载和 `ingress` 网络同时生效。Compose 已声明这两项文件挂载；已有定制主题无需整目录覆盖。若实例已存在 `templates/custom/footer.tmpl`，先合并原 footer 中的功能与本次脚本引用，避免遮盖已有定制。不得向代理添加直接访问后端的旁路。
+   输出目录 0700，`app.ini` 与 `app.ini.before` 均 0600，内容含私有配置，不能提交或复制到聊天。工具保留不相关设置和凭据，只更新本功能的配额、迁移和 Git 完整性选项。以配置属主身份运行；若由 root 管理 UID1000 配置，应先建立 root 所有、0600 的私有快照，再对该快照运行准备工具，不放宽原文件权限。
+3. 将准备配置部署到已核实挂载源，保留 uid/gid/mode；使用当前实例实际的 Compose/override 重建 Gitea，使配置、两项只读 custom 文件挂载和 `ingress` 网络同时生效。Compose 已声明这两项文件挂载；已有定制主题无需整目录覆盖。若实例已存在 `templates/custom/footer.tmpl`，先合并原 footer 中的功能与本次脚本引用，避免遮盖已有定制。不得向代理添加直接访问后端的旁路。当前实例保留已有 custom 整目录只读挂载，并以 `pr43-onboarding.override.json` 添加网络；后续重建必须继续带上该 override。实例另设置 `default_sni 121.199.46.119` 修正 IP 访问证书名称，沿用内部 CA。
 4. 一次性归一现有账号覆盖项：管理员在私有 0600 文件中提供专用短期 API Token，通过站点自身的已验证 HTTPS origin 调用官方 API。Token 需具备所用版本要求的用户/管理员管理权限，不交给浏览器或扫描 worker。先看计划，再执行：
 
    ```bash

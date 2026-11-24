@@ -1,0 +1,74 @@
+{
+  "scope": "live ordinary-account API and imported Git verification",
+  "checks": [
+    {
+      "id": "temporary-ordinary-identity-bound",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-account-additional-create-0",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-account-additional-create-1",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-account-additional-create-2",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-account-additional-create-3",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-account-additional-create-4",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-account-additional-create-5",
+      "result": "PASS"
+    },
+    {
+      "id": "duplicate-name-refused",
+      "result": "PASS"
+    },
+    {
+      "id": "anonymous-create-refused",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-account-admin-write-refused",
+      "result": "PASS"
+    },
+    {
+      "id": "anonymous-private-repository-refused",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-created-readme-readback",
+      "result": "PASS"
+    },
+    {
+      "id": "migrated-repository-fsck-strict",
+      "result": "PASS"
+    },
+    {
+      "id": "migration-source-and-target-all-refs-match",
+      "result": "PASS"
+    },
+    {
+      "id": "all-existing-theme-files-preserved",
+      "result": "PASS"
+    },
+    {
+      "id": "prepared-config-matches-active-config",
+      "result": "PASS"
+    }
+  ],
+  "migrated_ref_count": 3,
+  "original_theme_files_preserved": 33,
+  "temporary_repositories": 10,
+  "result": "PASS",
+  "checked_at": "2026-11-24T12:38:59.031988+00:00"
+}

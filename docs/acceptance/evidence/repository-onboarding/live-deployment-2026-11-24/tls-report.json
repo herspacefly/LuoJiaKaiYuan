@@ -1,0 +1,7 @@
+{
+  "scope": "IP HTTPS default SNI correction",
+  "external_ip": "121.199.46.119",
+  "https_ip_and_localhost_verified": "PASS",
+  "result": "PASS",
+  "checked_at": "2026-11-24T12:30:46.177856+00:00"
+}

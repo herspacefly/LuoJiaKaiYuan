@@ -1,0 +1,12 @@
+{
+  "scope": "PR43 authorized live deployment continuation",
+  "commit": "a81a0e97dc25df826b1ad9e60d82080a70499e9c",
+  "checks": [
+    "merged-source-fingerprints",
+    "existing-backup-verified",
+    "configuration-assets-and-overlay-verified",
+    "live-gitea-recreated-healthy"
+  ],
+  "result": "PASS",
+  "checked_at": "2026-11-24T12:26:39.387327+00:00"
+}

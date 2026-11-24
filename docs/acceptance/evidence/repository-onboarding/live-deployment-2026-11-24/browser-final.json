@@ -1,0 +1,49 @@
+{
+  "checks": [
+    {
+      "id": "browser-native-login",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-create-page-defaults",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-single-click-create-readme",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-duplicate-name-visible-error",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-cross-site-submit-rejected",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-migration-autofill-and-manual-name",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-native-migration-single-submit",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-forbidden-source-visible-error",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-no-javascript-errors",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-anonymous-create-requires-login",
+      "result": "PASS"
+    }
+  ],
+  "runtime": {
+    "playwright": "1.56.1",
+    "node": "v22.23.2",
+    "chromium": "141.0.7390.37"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "scope": "live ordinary-account API and imported Git verification",
+  "checks": [
+    {
+      "id": "temporary-ordinary-identity-bound",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-account-additional-create-0",
+      "result": "FAIL"
+    }
+  ],
+  "result": "FAIL",
+  "error_type": "RuntimeError",
+  "checked_at": "2026-11-24T12:37:51.896147+00:00"
+}

@@ -1,0 +1,11 @@
+{
+  "scope": "PR43 authorized live deployment continuation",
+  "commit": "a81a0e97dc25df826b1ad9e60d82080a70499e9c",
+  "checks": [
+    "merged-source-fingerprints",
+    "existing-backup-verified"
+  ],
+  "result": "FAIL",
+  "error_type": "ValueError",
+  "checked_at": "2026-11-24T12:25:45.792870+00:00"
+}

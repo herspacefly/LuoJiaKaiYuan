@@ -1,6 +1,6 @@
 # 核心平台配置与历史受控验收
 
-本目录提供 Gitea、PostgreSQL、Caddy 核心平台。当前模板已由 T-A08 改为开放功能配置，本次进一步取消默认仓库数量限制，并加入一次提交创建/迁移的原生页面增强；配置升级、验证范围与未接线的安全门禁见[仓库创建与迁移](repository-onboarding.md)。以下 B02/B03/B08 的受控结果属于各自历史配置，不能当作当前模板或现役部署的安全验收。
+本目录提供 Gitea、PostgreSQL、Caddy 核心平台。当前模板已由 T-A08 改为开放功能配置，本次进一步取消默认仓库数量限制，并加入一次提交创建/迁移的原生页面增强；配置升级、验证范围与未接线的安全门禁见[仓库创建与迁移](repository-onboarding.md)；2026-11-24 已按用户授权完成该功能的[现役部署及验收](../../docs/acceptance/evidence/repository-onboarding/live-deployment-2026-11-24/README.md)。以下 B02/B03/B08 的受控结果属于各自历史配置，不能当作当前模板或现役部署的安全验收。
 
 B02 历史受控部署：**2026-11-09 已在 Docker Desktop4.98.0 / Engine29.9.2 / Compose5.6.1 上重新部署验证，三个服务健康，维护入口为 `https://localhost:8443/`。** HTTPS、业务库登录/越权拒绝、停止启动及 down/up 临时数据保留均已通过，见[运行证据](../../docs/acceptance/evidence/T-B02/runtime.json)。原生登录/退出、账号/只读 Token 和隔离临时实例 SSH 鉴权已验证；主实例 SSH 和仓库写入口保持关闭。B02原任务范围已完成，受控基线及保留风险见[ADR-0003](../../docs/decisions/0003-b02-controlled-baseline.md)。非作者AI已完成平台/安全技术复核；完整OCI发布者链、生产依赖/许可审核和跨机仍未通过，不冒签C/D人类意见。
 

@@ -1,0 +1,7 @@
+{
+  "external_origin": "https://121.199.46.119:18443",
+  "https_chain_and_ip_identity": "PASS",
+  "browser_trust": "exact leaf public-key pin from a CA/hostname-verified TLS connection",
+  "test_account": "dedicated temporary ordinary account",
+  "result": "PASS"
+}

@@ -1,0 +1,50 @@
+{
+  "checks": [
+    {
+      "id": "browser-native-login",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-create-page-defaults",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-single-click-create-readme",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-duplicate-name-visible-error",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-cross-site-submit-rejected",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-migration-autofill-and-manual-name",
+      "result": "FAIL"
+    }
+  ],
+  "runtime": {
+    "playwright": "1.56.1",
+    "node": "v22.23.2",
+    "chromium": "141.0.7390.37"
+  },
+  "diagnostics": {
+    "type": "TimeoutError",
+    "page": "/user/login",
+    "controls": [
+      "user_name",
+      "password",
+      "remember"
+    ],
+    "customScript": 1,
+    "enhanced": 0,
+    "buttons": [
+      "",
+      "",
+      "\n\t\t\t\t\t\n\t\t\t\t\t\tSign In\n\t\t\t\t\t\n\t\t\t\t"
+    ],
+    "autoInit": null
+  }
+}
