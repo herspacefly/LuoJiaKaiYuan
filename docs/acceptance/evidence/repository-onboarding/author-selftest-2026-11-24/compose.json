@@ -1,0 +1,13 @@
+{
+  "result": "PASS",
+  "starts_services": false,
+  "read_only_ui_mounts": 2,
+  "gitea_networks": [
+    "data",
+    "edge",
+    "ingress"
+  ],
+  "postgres_networks": [
+    "data"
+  ]
+}

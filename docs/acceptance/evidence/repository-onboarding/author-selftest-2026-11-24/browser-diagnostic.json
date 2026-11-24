@@ -1,0 +1,159 @@
+{
+  "scope": "disposable postgres Gitea; Git integrity, not security scanning",
+  "database": "postgres",
+  "real_browser": true,
+  "image": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+  "checks": [
+    {
+      "id": "explicit-zero-limit-rejects-create",
+      "result": "PASS"
+    },
+    {
+      "id": "normalize-existing-accounts",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-user-create-0",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-user-create-1",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-user-create-2",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-user-create-3",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-user-create-4",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-user-create-5",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-user-create-6",
+      "result": "PASS"
+    },
+    {
+      "id": "duplicate-name-rejected",
+      "result": "PASS"
+    },
+    {
+      "id": "anonymous-create-rejected",
+      "result": "PASS"
+    },
+    {
+      "id": "unauthorized-owner-rejected",
+      "result": "PASS"
+    },
+    {
+      "id": "public-github-migration",
+      "result": "PASS"
+    },
+    {
+      "id": "migrated-object-integrity",
+      "result": "PASS"
+    },
+    {
+      "id": "migration-preserves-branches-and-tags",
+      "result": "PASS"
+    },
+    {
+      "id": "loopback-migration-rejected",
+      "result": "PASS"
+    },
+    {
+      "id": "failed-import-not-published",
+      "result": "PASS"
+    },
+    {
+      "id": "missing-source-not-success",
+      "result": "PASS"
+    },
+    {
+      "id": "missing-source-no-imported-code",
+      "result": "PASS"
+    },
+    {
+      "id": "native-page-loads-custom-footer",
+      "result": "PASS"
+    },
+    {
+      "id": "custom-script-served",
+      "result": "PASS"
+    },
+    {
+      "id": "fetch-integrity-enabled",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-native-login",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-create-page-defaults",
+      "result": "FAIL"
+    }
+  ],
+  "server_changed": false,
+  "source_sha256": {
+    "verify_repository_onboarding.py": "39ed7675188065c6ee2b5e2e73dace0b04bc14a2264aee2235680933b0c93858",
+    "repository_onboarding.py": "add6c2a51dc042150e111055d67acbb2ffa29d39cc3fb51acc0b14c053237528",
+    "gitea-custom/public/assets/luojia-repositories.js": "545f4d74b36e7e859e5eaf6dc3e1ba2441c6d1084e204d826b55377f216caa39",
+    "gitea-custom/templates/custom/footer.tmpl": "e5bd61984c1fac872234e6bfbe6fef6d86687f33a5fe361211d29eebc548f24e",
+    "verify_repository_browser.cjs": "2fb435eb9a177d1d7996a4f4991e5eb5ba3fceeda11e178f5502f6feb838ff92"
+  },
+  "postgres_image": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+  "browser_runtime": {
+    "playwright": "1.56.1",
+    "node": "v22.23.2",
+    "chromium": "141.0.7390.37"
+  },
+  "browser_diagnostics": {
+    "type": "TimeoutError",
+    "page": "/repo/create",
+    "controls": [
+      "uid",
+      "repo_name",
+      "private",
+      "git_content",
+      "git_hooks",
+      "webhooks",
+      "topics",
+      "avatar",
+      "labels",
+      "protected_branch",
+      "issue_labels",
+      "",
+      "gitignores",
+      "",
+      "license",
+      "",
+      "readme",
+      "auto_init",
+      "default_branch",
+      "object_format_name",
+      "template",
+      "repo_template",
+      ""
+    ],
+    "customScript": 1,
+    "enhanced": 1,
+    "buttons": [
+      "",
+      "",
+      "一键创建仓库"
+    ],
+    "autoInit": true
+  },
+  "result": "FAIL",
+  "failure": "browser-create-page-defaults",
+  "cleanup": "PASS",
+  "checked_at": "2026-11-24T11:23:36.463516+00:00"
+}

@@ -18,7 +18,7 @@ Gitea 增加到项目自有非内部 `ingress` 网络，以访问公网来源；
 
 Git `fetch.fsckObjects / transfer.fsckObjects / receive.fsckObjects=true` 校验 Git 数据完整性。**这不等于 secret/SAST/SCA 安全扫描，也不提供可信合并授权。** 当前 B08/D08 仅支持固定样例，不能直接为任意导入仓库出具放行证据。正式开放仍须按项目安全基线补齐导入暂存、确定性扫描、首写保护及可信发布接线；本 PR 是功能准备，不授权跳过这些门禁，不宣称任意不可信仓库已获安全验收。不运行导入仓库的安装脚本、测试、工作流或其他代码。
 
-原生同步迁移 API 对不存在的来源返回失败，但可能保留空仓库占位。占位不是成功导入；原生网页迁移任务的失败状态按其任务记录展示。不要自动删除或覆盖用户已有同名仓库。浏览器登录、原生网页迁移队列、私有 GitHub Token 和真实 PostgreSQL 组合尚未在本轮做端到端验收。
+原生同步迁移 API 对不存在的来源返回失败，但可能保留空仓库占位。占位不是成功导入；原生网页迁移任务的失败状态按其任务记录展示。不要自动删除或覆盖用户已有同名仓库。2026-11-24 作者复测已补齐隔离 PostgreSQL 与真实 Chromium 的原生登录、创建、迁移队列、错误提示及跨站拒绝检查；见[作者自测](../../docs/acceptance/evidence/repository-onboarding/author-selftest-2026-11-24/README.md)。现役 HTTPS/定制主题部署和真实私有 GitHub 来源仍未验收。
 
 ## 既有实例升级（维护者一次操作）
 
@@ -59,11 +59,13 @@ npm install --prefix infra/platform/.local/repository-ui-test --no-audit --no-fu
 NODE_PATH=infra/platform/.local/repository-ui-test/node_modules \
   node --test infra/platform/test_repository_ui.cjs
 python3 infra/platform/verify_repository_onboarding.py --report /tmp/new-onboarding-report.json
+# 可选 PostgreSQL + 真实 Chromium；开发依赖准备见下方作者自测说明：
+# python3 infra/platform/verify_repository_onboarding.py --database postgres --browser --report /tmp/new-browser-report.json
 git diff --check
 ```
 
 最后的真实探针使用锁定官方 Gitea 镜像、一次性 SQLite、随机容器名、回环端口、临时账号和公网 `octocat/Hello-World`，只解析 Git 数据，不运行其代码；结束后精确删除本次容器和工作区。通过源/目标分支和标签 OID 对照以及 `git fsck --full --strict` 验证迁移结果；七次连续创建检验旧零配额及固定小配额回归，不用有限次创建声称数学证明“无限”。报告保留真实范围与清理结果。
 
-本轮结果及首次探针的两项验证修正见 [证据](../../docs/acceptance/evidence/repository-onboarding/README.md)。跨成员配套：B 审配置/网络/维护步骤，C 审原生 API/页面行为，D 审导入安全接线及覆盖；本轮没有新增运行依赖、接口服务或业务数据库迁移。
+原始结果及首次探针的两项验证修正见 [证据](../../docs/acceptance/evidence/repository-onboarding/README.md)。跨成员配套：B 审配置/网络/维护步骤，C 审原生 API/页面行为，D 审导入安全接线及覆盖；本轮没有新增运行依赖、接口服务或业务数据库迁移。
 
 官方依据：[数量与迁移配置](https://docs.gitea.com/administration/config-cheat-sheet/)、[原生 custom footer 扩展](https://docs.gitea.com/administration/customizing-gitea/)、[28.3 账号修改契约](https://github.com/go-gitea/gitea/blob/v28.3.0/modules/structs/admin_user.go)、[迁移来源配置](https://github.com/go-gitea/gitea/blob/v28.3.0/modules/setting/migrations.go)。

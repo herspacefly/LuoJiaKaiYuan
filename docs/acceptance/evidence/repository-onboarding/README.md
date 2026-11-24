@@ -2,7 +2,9 @@
 
 日期：2026-11-24（Asia/Shanghai）。基线 `1c767fe756a7c8ed703ca38e1704f83166f35243`，独立分支 `codex/repository-onboarding-PYbCu`。本轮只读连接 ECS 核对实例、配置和挂载；未部署、重启、修改账号、网络或生产数据。
 
-实现与操作范围见[维护说明](../../../../infra/platform/repository-onboarding.md)。创建、鉴权、CSRF、重名及迁移任务复用原生 Gitea；本轮自动校验为输入/权限/迁移错误及 Git 完整性，不能当作三类安全扫描或完整上线验收。
+实现与操作范围见[维护说明](../../../../infra/platform/repository-onboarding.md)。2026-11-24 后续作者自测补齐 PostgreSQL 与真实 Chromium，33 项组合检查通过；具体范围、复跑命令和失败诊断见[作者自测](author-selftest-2026-11-24/README.md)。下表保留首轮验证范围。
+
+创建、鉴权、CSRF、重名及迁移任务复用原生 Gitea；本轮自动校验为输入/权限/迁移错误及 Git 完整性，不能当作三类安全扫描或完整上线验收。
 
 | 检查 | 实际结果 | 证据 |
 | --- | --- | --- |
@@ -12,7 +14,7 @@
 | 实际 Compose 配置渲染 | 模型验证、两项只读 UI 文件挂载、Gitea 出站与数据库内部网络通过；没有启动服务 | [脱敏结果](compose.json) |
 | 真实 Gitea 集成 | 锁定 28.3.0 rootless、独立临时 SQLite、普通账号及公网 GitHub 来源；22 项通过，临时容器清理成功 | [最终报告](real-final.json) |
 | Python 编译、JavaScript 语法、Git whitespace | 本轮执行通过 | 命令如下 |
-| 现役 PostgreSQL、原生浏览器迁移队列、私有 GitHub Token、secret/SAST/SCA 发布门禁 | NOT_RUN / 未接线 | 不用本轮 API/DOM 测试替代这些验收 |
+| 首轮未覆盖的 PostgreSQL、原生浏览器迁移队列、私有 GitHub Token、secret/SAST/SCA 发布门禁 | NOT_RUN / 未接线 | 不用本轮 API/DOM 测试替代这些验收 |
 
 真实检查涵盖：显式零上限拒绝、经官方 API 移除账号覆盖、普通账号连续创建七个非空私库、重名/匿名/越权拒绝、公共 GitHub 迁移、`git fsck --full --strict`、源/目标全部分支和标签 OID 一致、回环来源拒绝、不存在的来源返回失败且无导入代码、原生页面加载 custom footer/脚本，以及 Gitea 专用 Git home 中的 fetch 完整性配置。没有执行远程仓库的脚本、安装、构建或测试；没有运行任何 CI 或模型调用。
 
@@ -30,4 +32,4 @@ python3 infra/platform/verify_repository_onboarding.py --report /tmp/new-onboard
 git diff --check
 ```
 
-测试开发依赖安装命令在维护说明中；不进入平台运行依赖。真实探针报告必须选择新路径，避免覆盖既有证据。独立评审、服务器部署及任意用户输入的安全接线仍未完成，不声明正式用户仓库已可安全开放。B03/SSH 探针排除新增 UI 文件挂载；B03 显式保留原来关闭迁移/自动化的独立验收边界，本轮只复跑其离线渲染与协议检查，不复用历史真实演练结果。
+测试开发依赖安装命令在维护说明中；不进入平台运行依赖。真实探针报告必须选择新路径，避免覆盖既有证据。用户本次要求由本人承担审核，非作者人工审批不作为本次作者自测前置。服务器部署及任意用户输入的安全接线仍未完成，不声明正式用户仓库已可安全开放。B03/SSH 探针排除新增 UI 文件挂载；B03 显式保留原来关闭迁移/自动化的独立验收边界，本轮只复跑其离线渲染与协议检查，不复用历史真实演练结果。
