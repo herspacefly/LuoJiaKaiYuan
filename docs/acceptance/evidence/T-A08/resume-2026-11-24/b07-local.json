@@ -1,0 +1,205 @@
+{
+  "artifacts": [
+    {
+      "bytes": 1833,
+      "path": "infra/platform/Caddyfile",
+      "sha256": "95908c789bbb7d6a0326fcfcfd444b99ffa9c78464d6b012b73a108d92bd83cc"
+    },
+    {
+      "bytes": 1577,
+      "path": "infra/platform/b06-policy.json",
+      "sha256": "3c90a67abdbaf4653b5f4940931fa7bd04dc7c65a9aa914471604f122b1bae4d"
+    },
+    {
+      "bytes": 1014,
+      "path": "infra/platform/b07-upgrade-lock.json",
+      "sha256": "6b025bce64327de5156b1ffa4111543d4dbe4ca6c21fe504e635061b6d81c057"
+    },
+    {
+      "bytes": 2119,
+      "path": "infra/platform/b08-policy.json",
+      "sha256": "b215fcb63a0d23ac25eec18df4c7e92b981aada8b850ee1a994456c285e31efb"
+    },
+    {
+      "bytes": 19788,
+      "path": "infra/platform/b08_admission.py",
+      "sha256": "daad101d65e9ddfce6bd227e0de3f2be51d40149701f8287e8048ad69569d51e"
+    },
+    {
+      "bytes": 8735,
+      "path": "infra/platform/b08_hooks.py",
+      "sha256": "db2bc6d7f2ec288d364ce5742d2eee584c317d449f45b88bef23b7383f265219"
+    },
+    {
+      "bytes": 11164,
+      "path": "infra/platform/backup-recovery.md",
+      "sha256": "d7fe1e65187370e9daf326045d26d842095bc6077fd139160a50bdba6be523e4"
+    },
+    {
+      "bytes": 4362,
+      "path": "infra/platform/compose.yaml",
+      "sha256": "1e3e94a0916c736a2bdcf2179541f301a3c476fca5bb8afafbfc423cbb896c47"
+    },
+    {
+      "bytes": 2334,
+      "path": "infra/platform/gitea.app.ini",
+      "sha256": "02ce88fa6ef5387d0264f07c33e52da36ca5f4a822f91ea43dd47c734e785640"
+    },
+    {
+      "bytes": 3874,
+      "path": "infra/platform/images.lock.json",
+      "sha256": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0"
+    },
+    {
+      "bytes": 19917,
+      "path": "infra/platform/manage.py",
+      "sha256": "4157131955d9996998f523abf409fd3f14dfda7346343294d0736c11221c1dfe"
+    },
+    {
+      "bytes": 10829,
+      "path": "infra/platform/receive-protection.md",
+      "sha256": "abde61e62baf67e1746f33b83f97beff2a1d7ce9cc653f3db4553b8226e9a902"
+    },
+    {
+      "bytes": 16534,
+      "path": "infra/platform/verify_runtime.py",
+      "sha256": "0c7445d05ea4bb2fc5296c63b4b20d30c5d5305d4269f7a4ff0fb0cb7f8449e5"
+    },
+    {
+      "bytes": 9220,
+      "path": "infra/runner/actions.md",
+      "sha256": "1f5b501ac58bc33827be629edaa2cee57e1c97d2bd0d248e3a1ab59a37ef30d0"
+    },
+    {
+      "bytes": 346,
+      "path": "infra/runner/base-image.lock.json",
+      "sha256": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e"
+    },
+    {
+      "bytes": 2846,
+      "path": "infra/runner/isolation-policy.json",
+      "sha256": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9"
+    },
+    {
+      "bytes": 31554,
+      "path": "infra/runner/lifecycle.py",
+      "sha256": "d2301c5d41c517856e601c972e6ac3bcbaf3a002b8457b9d3c17d8d80c70f8e5"
+    },
+    {
+      "bytes": 27666,
+      "path": "infra/runner/manage.py",
+      "sha256": "da33d83455329b8d09154b121989f5e2a057e59d2b596d52fba7f92c161a1061"
+    },
+    {
+      "bytes": 16474,
+      "path": "scripts/tb06_platform_backup.py",
+      "sha256": "683f58aaea0a3be94426bcb98c4661f5f8ab0cab3e6581d851a415528432710f"
+    },
+    {
+      "bytes": 18411,
+      "path": "scripts/tb06_platform_restore.py",
+      "sha256": "91f1839e33e9e6152998f0e87984107b127a60a6202ea05121ff15e6eda73d6a"
+    },
+    {
+      "bytes": 23898,
+      "path": "scripts/tb06_recovery.py",
+      "sha256": "53e4ac6791be950acc06c20cc9e31cb68ebbbbcc99260a479090d9bb9130da91"
+    },
+    {
+      "bytes": 10390,
+      "path": "scripts/tb07_upgrade_rehearsal.py",
+      "sha256": "114bfecaaff985f0f2f2354b4af7840ad18e8c4afeee655815a046f0d9e4a354"
+    },
+    {
+      "bytes": 25299,
+      "path": "scripts/verify_tb06_recovery.py",
+      "sha256": "c3e733800ef43bf6a129ffe4bee778be7171fc2ef3a0ce7039613bfb89a4cae5"
+    }
+  ],
+  "checks": [
+    {
+      "id": "operations-profile",
+      "result": "PASS"
+    },
+    {
+      "id": "dependency:T-A05",
+      "required": true,
+      "result": "PASS",
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b"
+    },
+    {
+      "id": "dependency:T-B02",
+      "required": true,
+      "result": "PASS",
+      "source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693"
+    },
+    {
+      "id": "dependency:T-B05",
+      "required": false,
+      "result": "PASS",
+      "source_commit": "78068bc6e74f6305e04330055302fc5534b83478"
+    },
+    {
+      "id": "dependency:T-B06",
+      "required": false,
+      "result": "PASS",
+      "source_commit": "a3949014bd94b9f5e25aaf5d941d83b22c9f34a5"
+    },
+    {
+      "id": "dependency:T-B08",
+      "required": false,
+      "result": "PASS",
+      "source_commit": "2cda69817766854bab9f104ab03b074feaebe8ce"
+    },
+    {
+      "dependency": "T-B02",
+      "id": "component:platform",
+      "required": true,
+      "result": "PASS"
+    },
+    {
+      "dependency": "T-B05",
+      "id": "component:runner",
+      "required": true,
+      "result": "PASS"
+    },
+    {
+      "dependency": "T-B08",
+      "id": "component:receive-protection",
+      "required": true,
+      "result": "PASS"
+    },
+    {
+      "dependency": "T-B06",
+      "id": "component:backup-recovery",
+      "required": false,
+      "result": "PASS"
+    },
+    {
+      "id": "compose-safety",
+      "result": "PASS"
+    },
+    {
+      "id": "platform-image-locks",
+      "result": "PASS"
+    },
+    {
+      "id": "runner-isolation",
+      "result": "PASS"
+    },
+    {
+      "id": "b08-entry-policy",
+      "result": "PASS"
+    }
+  ],
+  "level": "local",
+  "missing": [],
+  "notes": [
+    "read-only source inspection; Docker and remote services were not contacted",
+    "PASS at local level is not deployment, integration, recovery, upgrade, or acceptance evidence"
+  ],
+  "result": "PASS",
+  "scope": "single-server-reviewed-fixed-harmless-demo",
+  "unavailable": [],
+  "version": "tb07-preflight-report-v1"
+}

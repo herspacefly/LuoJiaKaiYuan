@@ -1,0 +1,50 @@
+{
+  "task_id": "T-A08",
+  "kind": "document",
+  "checked_at": "2026-11-19T00:22:48.955193+00:00",
+  "scope": "single-server reviewed fixed harmless demo preparation",
+  "result": "PASS_PREPARATION_ONLY",
+  "ac_release": "BLOCKED",
+  "errors": [],
+  "source": {
+    "result": "PASS",
+    "commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+    "bound_files": 33,
+    "runtime_paths": [
+      "apps",
+      "infra",
+      "scripts",
+      "services",
+      "tests"
+    ],
+    "deployment_verified": false
+  },
+  "documents": {
+    "result": "PASS",
+    "documents": 5,
+    "anchors_verified": false
+  },
+  "dependencies": [
+    {
+      "task_id": "T-B07",
+      "record_path": "docs/planning/ai-handoffs/T-B07/handoff.json",
+      "result": "METADATA_PRESENT",
+      "source_commit": "6e4399b2b74183b316da6a9b9c9d9b0c4129904d",
+      "limitations": "metadata only; independent review required",
+      "reason": "Inspect original checks and reviewer provenance"
+    },
+    {
+      "task_id": "T-D07",
+      "record_path": "docs/planning/ai-handoffs/T-D07/handoff.json",
+      "result": "BLOCKED",
+      "source_commit": null,
+      "limitations": "metadata only; independent review required",
+      "reason": "Missing package input: docs/planning/ai-handoffs/T-D07/handoff.json"
+    }
+  ],
+  "not_run": [
+    "T-A08 clean environment deployment and recovery",
+    "T-A08 real CI positive/negative and destruction checks",
+    "T-A08 independent member reproduction and review"
+  ]
+}

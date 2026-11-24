@@ -1,0 +1,211 @@
+{
+  "format": "ta08-package-v1",
+  "prepared_on": "2026-11-24",
+  "scope": "single-server reviewed fixed harmless demo; preparation only",
+  "candidate": {
+    "repository": "https://github.com/herspacefly/LuoJiaKaiYuan",
+    "base_branch": "ZhiXieYunShu(Zhang)",
+    "commit": "0aea2cac5521a16c844dd736aabc9494d61fcb4a",
+    "tree": "ab9dc3a03af44efd73a25ef1f752230cea4c1240",
+    "runtime_paths": [
+      "apps",
+      "infra",
+      "scripts",
+      "services",
+      "tests"
+    ],
+    "deployment_status": "CORE_ONLY_DEPLOYED_AND_VERIFIED",
+    "previous_candidate": {
+      "commit": "f9687c07d33d025226bf679195805822bf4810c9",
+      "superseded_reason": "A08 parallel loopback HTTPS port startup fix"
+    }
+  },
+  "platform_images": {
+    "gitea": {
+      "tag": "docker.gitea.com/gitea:28.3.0-rootless",
+      "ref": "docker.gitea.com/gitea:28.3.0-rootless@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "platform_digest": "sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24"
+    },
+    "postgres": {
+      "tag": "docker.io/library/postgres:17.11-bookworm",
+      "ref": "docker.io/library/postgres:17.11-bookworm@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "platform_digest": "sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a"
+    },
+    "caddy": {
+      "tag": "docker.io/library/caddy:2.11.9",
+      "ref": "docker.io/library/caddy:2.11.9@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "platform_digest": "sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424"
+    }
+  },
+  "bindings": [
+    {
+      "path": "infra/operations.md",
+      "sha256": "0f8258971ed13e5df9a2dc8b5a6347cdbf40302cdb26487ed1dd6bbafe6b48ef"
+    },
+    {
+      "path": "infra/platform/images.lock.json",
+      "sha256": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0"
+    },
+    {
+      "path": "infra/platform/compose.yaml",
+      "sha256": "1e3e94a0916c736a2bdcf2179541f301a3c476fca5bb8afafbfc423cbb896c47"
+    },
+    {
+      "path": "infra/platform/b07-operations.json",
+      "sha256": "edabd2b1017d8c9b2e648b70ad2476ebbd2fc4e7bda5d2f1483e0c352f974f1a"
+    },
+    {
+      "path": "infra/platform/b07-upgrade-lock.json",
+      "sha256": "6b025bce64327de5156b1ffa4111543d4dbe4ca6c21fe504e635061b6d81c057"
+    },
+    {
+      "path": "infra/platform/b08-policy.json",
+      "sha256": "b215fcb63a0d23ac25eec18df4c7e92b981aada8b850ee1a994456c285e31efb"
+    },
+    {
+      "path": "infra/platform/b06-policy.json",
+      "sha256": "3c90a67abdbaf4653b5f4940931fa7bd04dc7c65a9aa914471604f122b1bae4d"
+    },
+    {
+      "path": "infra/runner/base-image.lock.json",
+      "sha256": "a527de6981ec0b16be7dd26ea4adb167e4098b53781d34715b427d01064b9b5e"
+    },
+    {
+      "path": "infra/runner/controller-dependency.lock.json",
+      "sha256": "08e8eefabd52355ea373a5116bfafe59feff0e2201d5f44756452a6fd9907044"
+    },
+    {
+      "path": "infra/runner/requirements-actions.lock",
+      "sha256": "6d4f197873e8bfc86c4ef71c6f0be2e701040dfae81fae2ae41564375625db95"
+    },
+    {
+      "path": "infra/runner/isolation-policy.json",
+      "sha256": "b709fae76d5b660be9d96669cb7a0130565a5f76b75e0837db45bf846ca54de9"
+    },
+    {
+      "path": "infra/runner/actions_suite.py",
+      "sha256": "9bd4c9dd708d93c1987193d388cb867f669ed67092e2aafc37e5cbfa871409fd"
+    },
+    {
+      "path": "infra/runner/actions_demo.py",
+      "sha256": "0a82364457831aef8368fc57c8a0ab42cb266a0fd8f2273faca313d2fde76730"
+    },
+    {
+      "path": "infra/runner/actions_samples.py",
+      "sha256": "b223e34d83579c6926161287153e964536a882a38b430ce1091e933f99e1ab77"
+    },
+    {
+      "path": "infra/runner/fixtures/success.yaml",
+      "sha256": "7437732721f94d42249966f3aea30c53a7144095d05b96e782edf21396a45f87"
+    },
+    {
+      "path": "infra/runner/fixtures/failure.yaml",
+      "sha256": "21a99ed552bae2b38ff30893102039e455fcf89f02b5a40cafe4b14d46d1545d"
+    },
+    {
+      "path": "infra/runner/fixtures/sleep.yaml",
+      "sha256": "fcfacb8523036e3c2a784a746834e8844989f0ea85ec24efe839d1e685a2655c"
+    },
+    {
+      "path": "infra/runner/fixtures/pull-request.yaml",
+      "sha256": "9b7237b91d19c839f38ba6bf680d87c70275c5bc09d927b9e1eb0bf78641fab4"
+    },
+    {
+      "path": "services/scanner/luojia_scanner/profiles/profile.lock.json",
+      "sha256": "2df8b347f5eede301cab518513e86637a7159626dbd5bf2e88cf0fa6eed55054"
+    },
+    {
+      "path": "services/scanner/luojia_scanner/supply/profiles/profile.lock.json",
+      "sha256": "daa95d32dd01bedcf27ebc90a8441d50258b77ea6ec6116d446a500cf5000846"
+    },
+    {
+      "path": "services/scanner/requirements-supply.lock",
+      "sha256": "0651bef145847da484b45e51cd757f106a69f8112e1065662ac0eb3d28bc884e"
+    },
+    {
+      "path": "services/scanner/requirements-supply-musl.lock",
+      "sha256": "41c6f04ad7d6a3d3df41553d62ba219246662c0cfd58d3710750272ec4e567aa"
+    },
+    {
+      "path": "services/integration/c03/requirements.lock",
+      "sha256": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a"
+    },
+    {
+      "path": "services/integration/c04/requirements.lock",
+      "sha256": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a"
+    },
+    {
+      "path": "services/integration/c08/requirements.lock",
+      "sha256": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a"
+    },
+    {
+      "path": "services/integration/c08/requirements-real.lock",
+      "sha256": "ae2d3d61be5fe02a79f58be1d10fc04f75c3af133f4834feb1067d7e965e5e36"
+    },
+    {
+      "path": "services/integration/c08/requirements-check.lock",
+      "sha256": "7873e4eb18a09cca7efebe232d0efea9d747c510d4bc25ff6e24957b167b692d"
+    },
+    {
+      "path": "services/integration/c09/requirements.lock",
+      "sha256": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-B07/handoff.json",
+      "sha256": "39f1864ec1bce8f15619e54899245faa69da8be6dd939945a25434f963240524"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-B07/acceptance.json",
+      "sha256": "82756a2d2001eb80c1c8b9a0615d96ca67f8da279f5e83c9c10a34f33d899784"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A06/approved-fixtures.json",
+      "sha256": "7f0a926956785ff6800e3762b78c0ad343a9f7dcbd713df1da9b5851ea35b6c0"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D04/source-manifest.json",
+      "sha256": "ab5722338428adf1ef53906bce278476f413e11b6a14c09bf7cefe32117574a7"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-C08/final/review.md",
+      "sha256": "3b7c4bd6aef83f70c37e5e99109d5841b761b363520066172b4d8c136d900034"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-A07/handoff.json",
+      "sha256": "e468e6393e604d978f5ffc83de4aae97bc6609fb59952d3dc1ec8cd1017ecae2"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-C06/handoff.json",
+      "sha256": "10f8d2392374bdacb6539898c7ce34959d1b6fafdeb43165fef5f80c33784302"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-D09/handoff.json",
+      "sha256": "3cd26107492554ff42e7e02fa3ef51c3bde4dff0d03d1ec26fd0a00078d5ab65"
+    },
+    {
+      "path": "services/integration/c06/requirements.lock",
+      "sha256": "5c06c645954e8b150c3fc14d9c9cbe222c83e7c2fd62e18661d20561673f14b6"
+    },
+    {
+      "path": "infra/platform/manage.py",
+      "sha256": "bdb1f1727f0d4ff9f044c39732d5dbd4969562e7f089fc510f6453e8e621c51b"
+    }
+  ],
+  "documents": [
+    "docs/releases/single-server-demo/README.md",
+    "docs/releases/single-server-demo/reproduce.md",
+    "docs/acceptance/evidence/T-A08/README.md",
+    "docs/planning/ai-handoffs/T-A08/PROGRESS.md",
+    "docs/planning/ai-handoffs/T-A08/BLOCKED.md"
+  ],
+  "acceptance": {
+    "result": "NOT_RUN",
+    "dependencies": [
+      "T-B07"
+    ],
+    "real_reproduction": "NOT_RUN",
+    "independent_review": "NOT_RUN",
+    "note": "Checks validate source and metadata only, never approval or current intelligence freshness. D07 removed from blocking dependencies by user direction.",
+    "d07_decision": "T-D07 cancelled by user; no audit performed and not required for T-A08 progression"
+  }
+}

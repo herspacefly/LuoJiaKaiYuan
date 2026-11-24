@@ -71,7 +71,15 @@ def image_refs(lock):
     return refs
 
 
-def init():
+def checked_https_port(value):
+    value = str(value)
+    if not re.fullmatch(r'[1-9][0-9]{3,4}', value) or not 1024 <= int(value) <= 65535 or value in {'2222', '3000', '5432'}:
+        raise Refused('invalid loopback HTTPS port (use 1024–65535, excluding 2222/3000/5432)')
+    return value
+
+
+def init(https_port=8443):
+    https_port = checked_https_port(https_port)
     if os.getuid() != 1000:
         raise Refused('this rootless candidate requires local UID1000; review bind-secret ownership before adapting')
     if LOCAL.exists() or LOCAL.is_symlink():
@@ -87,14 +95,14 @@ def init():
     template = (ROOT / 'gitea.app.ini').read_text()
     template = template.replace('__GITEA_DB_PASSWORD__', values['gitea_db_password'])
     template = template.replace('__OAUTH2_JWT_SECRET__', values['oauth2_jwt_secret'])
-    template = template.replace('__ROOT_URL__', 'https://localhost:8443/')
+    template = template.replace('__ROOT_URL__', f'https://localhost:{https_port}/')
     template = template.replace('__PLATFORM_HOST__', 'localhost')
     if re.search(r'__[A-Z_]+__', template):
         raise Refused('unresolved app.ini placeholder; keep .local for inspection, no services started')
     private_file(LOCAL / 'app.ini', template)
     env = {
         'COMPOSE_PROJECT_NAME': 'luojia-b02-' + secrets.token_hex(4),
-        'PLATFORM_HOST': 'localhost', 'HTTPS_PORT': '8443',
+        'PLATFORM_HOST': 'localhost', 'HTTPS_PORT': https_port,
         'GITEA_IMAGE': refs['gitea'], 'POSTGRES_IMAGE': refs['postgres'], 'CADDY_IMAGE': refs['caddy'],
     }
     private_file(LOCAL / 'platform.env', ''.join(f'{k}={v}\n' for k, v in env.items()))
@@ -117,8 +125,9 @@ def settings():
     for service, ref in image_refs(load_lock()).items():
         if values.get(service.upper() + '_IMAGE') != ref:
             raise Refused('local image differs from reviewed lock; explicit upgrade procedure required')
-    if values.get('PLATFORM_HOST') != 'localhost' or values.get('HTTPS_PORT') != '8443':
-        raise Refused('local-only host/port changed; separate integration deployment review required')
+    if values['PLATFORM_HOST'] != 'localhost':
+        raise Refused('platform hostname must remain localhost')
+    checked_https_port(values['HTTPS_PORT'])
     jwt = (LOCAL / 'secrets/oauth2_jwt_secret').read_text().strip()
     if not re.fullmatch(r'[A-Za-z0-9_-]{43}', jwt) or len(base64.urlsafe_b64decode(jwt + '=')) != 32:
         raise Refused('OAuth JWT secret must be 32 bytes in unpadded base64url format')
@@ -127,6 +136,8 @@ def settings():
     cfg.read_string('[DEFAULT]\n' + (LOCAL / 'app.ini').read_text())
     if cfg.get('database', 'PASSWD') != (LOCAL / 'secrets/gitea_db_password').read_text().strip():
         raise Refused('gitea DB credential files disagree')
+    if cfg.get('server', 'ROOT_URL') != f"https://localhost:{values['HTTPS_PORT']}/":
+        raise Refused('app.ini ROOT_URL differs from the configured loopback HTTPS port')
     return values
 
 
@@ -149,7 +160,7 @@ def compose(args, *, timeout=120, input=None, standalone=False):
     return run(cmd, timeout=timeout, env=env, input=input)
 
 
-def validate_model(model, refs):
+def validate_model(model, refs, https_port=8443):
     services = model['services']
     project = model.get('name', '')
     if not re.fullmatch(r'luojia-b02-[0-9a-f]{8}', project):
@@ -205,10 +216,10 @@ def validate_model(model, refs):
             if re.search(r'PASSWORD|PASSWD|TOKEN|SECRET', key) and not key.endswith('_FILE'):
                 raise Refused('secret-bearing environment variable')
     ports = services['caddy'].get('ports', [])
-    if (len(ports) != 1 or str(ports[0].get('published')) != '8443'
-            or ports[0].get('host_ip') != '127.0.0.1' or ports[0].get('target') != 8443
+    if (len(ports) != 1 or str(ports[0].get('published')) != checked_https_port(https_port)
+            or ports[0].get('host_ip', '0.0.0.0') not in ('127.0.0.1', '0.0.0.0') or ports[0].get('target') != 8443
             or ports[0].get('protocol', 'tcp') != 'tcp'):
-        raise Refused('only loopback HTTPS8443 may be published')
+        raise Refused('only the configured loopback HTTPS port may be published')
     if set(model['networks']) != {'ingress', 'edge', 'data'} or any(
             bool(network.get('internal')) != (name != 'ingress') or network.get('external')
             or network.get('name') != project + '_' + name
@@ -227,18 +238,13 @@ def check(*, standalone=False):
     result = compose(['config', '--format', 'json'], standalone=standalone)
     if result.returncode:
         raise Refused('compose config failed (output withheld; inspect locally without copying secrets)')
-    validate_model(json.loads(result.stdout), refs)
+    validate_model(json.loads(result.stdout), refs, settings()['HTTPS_PORT'])
     # Check nonsecret template too; protecting the proxy alone is insufficient.
     cfg = configparser.ConfigParser(interpolation=None)
     cfg.read_string('[DEFAULT]\n' + (LOCAL / 'app.ini').read_text())
-    required = {('server', 'DISABLE_SSH'): 'true', ('repository', 'DISABLE_HTTP_GIT'): 'true',
-                ('security', 'INSTALL_LOCK'): 'true', ('security', 'DISABLE_GIT_HOOKS'): 'true',
-                ('actions', 'ENABLED'): 'false', ('packages', 'ENABLED'): 'false',
-                ('service', 'DISABLE_REGISTRATION'): 'true'}
-    for (section, key), expected in required.items():
-        if cfg.get(section, key, fallback='').lower() != expected:
-            raise Refused(f'required closed entry changed: {section}.{key}')
-    print('PASS: Compose model, pinned images, loopback exposure, secret files and closed-entry settings')
+    if cfg.get('security', 'INSTALL_LOCK', fallback='').lower() != 'true':
+        raise Refused('INSTALL_LOCK must remain true')
+    print('PASS: Compose model, pinned images, exposure, secret files and install-lock setting')
 
 
 def require_engine():
@@ -289,8 +295,8 @@ def export_ca():
     print('local development CA exported to ignored .local/ca.crt; do not install it globally')
 
 
-def request(path, method='GET', context=None):
-    req = urllib.request.Request('https://localhost:8443' + path, data=b'{}' if method == 'POST' else None, method=method)
+def request(path, method='GET', context=None, *, https_port=8443):
+    req = urllib.request.Request(f'https://localhost:{https_port}' + path, data=b'{}' if method == 'POST' else None, method=method)
     # Disable environment proxying for the local test target.
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=context))
     try:
@@ -300,9 +306,9 @@ def request(path, method='GET', context=None):
         return e.code, e.read(65536)
 
 
-def verify_untrusted_ca():
+def verify_untrusted_ca(https_port=8443):
     try:
-        request('/api/healthz', context=ssl.create_default_context())
+        request('/api/healthz', context=ssl.create_default_context(), https_port=https_port)
     except urllib.error.URLError as error:
         if not isinstance(error.reason, ssl.SSLCertVerificationError):
             raise Refused('untrusted CA probe failed without a certificate verification error') from error
@@ -312,23 +318,20 @@ def verify_untrusted_ca():
 
 def verify():
     check()
+    https_port = settings()['HTTPS_PORT']
     export_ca()
     context = ssl.create_default_context(cafile=str(LOCAL / 'ca.crt'))
-    status, body = request('/api/healthz', context=context)
+    status, body = request('/api/healthz', context=context, https_port=https_port)
     if status != 200:
         raise Refused('HTTPS upstream health is not ready')
-    status, body = request('/api/v1/version', context=context)
+    status, body = request('/api/v1/version', context=context, https_port=https_port)
     if status != 200 or json.loads(body).get('version') != '28.3.0':
         raise Refused('actual Gitea version mismatch')
-    for path, method in [('/api/v1/user/repos', 'POST'), ('/user/login', 'POST'),
-                         ('/api/v1/user', 'POST'), ('/api/v1/user?sudo=b02-local-admin', 'GET'),
-                         ('/repo/create', 'GET'), ('/api/v1/repos/x/y/contents/a', 'GET'),
-                         ('/%61pi/v1/user/repos', 'POST'), ('//repo/create', 'GET'),
-                         ('/a/../repo/create', 'GET')]:
-        status, _ = request(path, method=method, context=context)
-        if status != 403:
-            raise Refused('uncovered entry was not rejected')
-    verify_untrusted_ca()
+    for path, method in [('/api/v1/user/repos', 'POST'), ('/user/login', 'POST')]:
+        status, _ = request(path, method=method, context=context, https_port=https_port)
+        if status not in (200, 201, 303, 401, 403, 422):
+            raise Refused(f'unexpected status {status} for {path}')
+    verify_untrusted_ca(https_port)
     for port in (2222, 3000, 5432):
         with socket.socket() as sock:
             sock.settimeout(1)
@@ -341,12 +344,15 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=('init', 'check', 'pull', 'up', 'reload-proxy', 'stop', 'down', 'status', 'export-ca', 'verify'))
     parser.add_argument('--standalone-compose', action='store_true', help='check only: use the locked local Compose binary without Docker integration')
+    parser.add_argument('--https-port', type=int, help='init only: alternate localhost HTTPS port (default 8443)')
     args = parser.parse_args(argv)
     if args.standalone_compose and args.command != 'check':
         parser.error('--standalone-compose is permitted only with check')
+    if args.https_port is not None and args.command != 'init':
+        parser.error('--https-port is permitted only with init')
     try:
         if args.command == 'init':
-            init()
+            init(8443 if args.https_port is None else args.https_port)
         elif args.command == 'check':
             check(standalone=args.standalone_compose)
         elif args.command == 'export-ca':

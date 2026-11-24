@@ -1,0 +1,21 @@
+test_broken_document_link_rejected (test_check_package.PackageChecks.test_broken_document_link_rejected) ... ok
+test_changed_source_rejected_staged_and_unstaged (test_check_package.PackageChecks.test_changed_source_rejected_staged_and_unstaged) ... ok
+test_claimed_pass_without_real_report_rejected (test_check_package.PackageChecks.test_claimed_pass_without_real_report_rejected) ... ok
+test_metadata_never_grants_acceptance (test_check_package.PackageChecks.test_metadata_never_grants_acceptance) ... ok
+test_missing_d07_blocks_strict_mode (test_check_package.PackageChecks.test_missing_d07_blocks_strict_mode) ... ok
+test_mode_change_rejected (test_check_package.PackageChecks.test_mode_change_rejected) ... ok
+test_path_escape_and_linked_parent_rejected (test_check_package.PackageChecks.test_path_escape_and_linked_parent_rejected) ... ok
+test_pinned_digest_change_rejected (test_check_package.PackageChecks.test_pinned_digest_change_rejected) ... ok
+test_preparation_can_pass_without_releasing (test_check_package.PackageChecks.test_preparation_can_pass_without_releasing) ... ok
+test_remote_approval_not_assumed_verified (test_check_package.PackageChecks.test_remote_approval_not_assumed_verified) ... ok
+test_removed_source_rejected (test_check_package.PackageChecks.test_removed_source_rejected) ... ok
+test_tree_and_source_coverage_change_rejected (test_check_package.PackageChecks.test_tree_and_source_coverage_change_rejected) ... ok
+test_unknown_format_rejected (test_check_package.PackageChecks.test_unknown_format_rejected) ... ok
+test_unmerged_dependency_source_rejected (test_check_package.PackageChecks.test_unmerged_dependency_source_rejected) ... ok
+test_untracked_runtime_file_rejected (test_check_package.PackageChecks.test_untracked_runtime_file_rejected) ... ok
+test_wrong_review_sha_and_not_ready_rejected (test_check_package.PackageChecks.test_wrong_review_sha_and_not_ready_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.579s
+
+OK

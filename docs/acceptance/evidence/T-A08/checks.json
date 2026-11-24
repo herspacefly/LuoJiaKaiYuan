@@ -1,0 +1,156 @@
+{
+  "task_id": "T-A08",
+  "checked_at_utc": "2026-11-19 00:23:14 UTC",
+  "operator": "Codex assisting A 张宇翔 / herspacefly",
+  "environment": {
+    "location": "local WSL project checkout",
+    "python": "3.12.3",
+    "runtime_dependencies_added": [],
+    "network_services_used": []
+  },
+  "candidate_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+  "execution_source": {
+    "head": "feaad04bc9fd19b14686b9600a55e15b31041886",
+    "worktree": "T-A08 changes not yet committed at initial execution; no runtime source changes"
+  },
+  "result": "PASS_PREPARATION_ONLY",
+  "ac_release": "BLOCKED",
+  "checks": [
+    {
+      "id": "unit",
+      "kind": "unit",
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "docs/acceptance/evidence/T-A08",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "result": "PASS",
+      "expected_exit_code": 0,
+      "evidence_path": "docs/acceptance/evidence/T-A08/unit-tests.txt"
+    },
+    {
+      "id": "package",
+      "kind": "document",
+      "command": [
+        "python3",
+        "-B",
+        "docs/acceptance/evidence/T-A08/check_package.py"
+      ],
+      "exit_code": 0,
+      "result": "PASS",
+      "expected_exit_code": 0,
+      "evidence_path": "docs/acceptance/evidence/T-A08/package-check.json"
+    },
+    {
+      "id": "prerequisites",
+      "kind": "document",
+      "command": [
+        "python3",
+        "-B",
+        "docs/acceptance/evidence/T-A08/check_package.py",
+        "--require-prerequisites"
+      ],
+      "exit_code": 3,
+      "result": "BLOCKED",
+      "expected_exit_code": 3,
+      "evidence_path": "docs/acceptance/evidence/T-A08/prerequisite-check.json"
+    },
+    {
+      "id": "b07-local",
+      "kind": "document",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/tb07_preflight.py",
+        "check",
+        "--level",
+        "local"
+      ],
+      "exit_code": 0,
+      "result": "PASS",
+      "expected_exit_code": 0,
+      "evidence_path": "docs/acceptance/evidence/T-A08/b07-local.json"
+    },
+    {
+      "id": "b07-integration",
+      "kind": "document",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/tb07_preflight.py",
+        "check",
+        "--level",
+        "integration"
+      ],
+      "exit_code": 0,
+      "result": "PASS",
+      "expected_exit_code": 0,
+      "evidence_path": "docs/acceptance/evidence/T-A08/b07-integration.json"
+    },
+    {
+      "id": "handoffs",
+      "kind": "document",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_handoffs.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "result": "PASS",
+      "expected_exit_code": 0,
+      "evidence_path": "docs/acceptance/evidence/T-A08/handoff-check.json"
+    },
+    {
+      "id": "documents",
+      "kind": "document",
+      "command": [
+        "python3",
+        "-B",
+        "docs/acceptance/evidence/T-A05/check.py"
+      ],
+      "exit_code": 0,
+      "result": "PASS",
+      "expected_exit_code": 0,
+      "evidence_path": "docs/acceptance/evidence/T-A08/document-check.txt"
+    }
+  ],
+  "command_source_audit": {
+    "operation": "Parse argparse add_argument calls with Python ast for B07 server/upgrade and B05 Actions scripts, compare eight documented flags; no imports or runtime execution",
+    "exit_code": 0,
+    "result": "PASS",
+    "evidence_path": "docs/acceptance/evidence/T-A08/command-source-check.json"
+  },
+  "not_run": [
+    "T-A08 real deployment/recovery/upgrade and SC-09",
+    "T-A08 real CI positive/negative, isolation and destruction",
+    "Independent member exercise and non-author approval"
+  ],
+  "limitations": [
+    "Historical B07/D04/C08 reports were not rerun.",
+    "Metadata and SHA checks do not establish report authenticity or present intelligence freshness.",
+    "No server, scanner, CI, model, production operation or release was executed."
+  ],
+  "checked_source_files": [
+    {
+      "path": "docs/acceptance/evidence/T-A08/check_package.py",
+      "sha256": "7b9c68ee0dedc2e46d9dc645c581381847248b7acc555bd718ecbcabadd0ccd4"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A08/test_check_package.py",
+      "sha256": "a27b8f9f8fe4a553a34d477836c0c7aed738a885d4e7bbd0c97945e15e2fddfb"
+    },
+    {
+      "path": "docs/releases/single-server-demo/package.json",
+      "sha256": "0e8765a5463c2559823941fb62ca98084b164d93229e3273537d6896bdb10c3b"
+    }
+  ]
+}

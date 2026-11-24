@@ -10,6 +10,7 @@ PR35/PR37 合入后的最新清理状态见[最终清理记录](governance/audit
 
 | 文档 | 内容 | 维护角色 |
 | --- | --- | --- |
+| [T-A08 单服务器演示交接包](releases/single-server-demo/README.md) | 精确源码/配置、受审样例、复现及维护；D07 已取消；真实复现及独立评审未运行，AC-RELEASE 未通过 · [三份交接](planning/ai-handoffs/T-A08/handoff.json) | A |
 | [功能矩阵](research/github-feature-matrix.md) | 长期 GitHub 对标、差距、优先级、逐项验收 | A，B/C/D 核对各自领域 |
 | [官方来源](research/sources.md) | 调研日期、版本、资料链接与证据限制 | A |
 | [代码安全方案](security/code-security-plan.md) | 24 项逐项覆盖、推送/合并强度、攻击绕过与处置边界 | A/D，B/C 协同 |

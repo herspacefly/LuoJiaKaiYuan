@@ -1,0 +1,158 @@
+{
+  "task_id": "T-A08",
+  "checked_at_utc": "2026-11-24 01:35 UTC",
+  "operator": "Hermes Agent assisting A 张宇翔 / herspacefly",
+  "environment": {
+    "location": "local WSL project checkout",
+    "python": "3.12.3",
+    "runtime_dependencies_added": [],
+    "network_services_used": [
+      "GitHub (fetch, PR metadata)"
+    ]
+  },
+  "candidate_commit": "f9687c07d33d025226bf679195805822bf4810c9",
+  "previous_candidate_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+  "execution_source": {
+    "head": "db34b498a397c14a1a599f97c7bbfed2df13f8cd",
+    "worktree": "merge of ZhiXieYunShu(Zhang) f9687c0 committed; package.json candidate refresh uncommitted at execution; no runtime source changes"
+  },
+  "result": "PASS_PREPARATION_ONLY",
+  "ac_release": "BLOCKED",
+  "checks": [
+    {
+      "id": "unit",
+      "kind": "unit",
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "docs/acceptance/evidence/T-A08",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "result": "PASS",
+      "expected_exit_code": 0,
+      "evidence_path": "docs/acceptance/evidence/T-A08/refresh-2026-11-24/unit-tests.txt"
+    },
+    {
+      "id": "package",
+      "kind": "document",
+      "command": [
+        "python3",
+        "-B",
+        "docs/acceptance/evidence/T-A08/check_package.py"
+      ],
+      "exit_code": 0,
+      "result": "PASS",
+      "expected_exit_code": 0,
+      "evidence_path": "docs/acceptance/evidence/T-A08/refresh-2026-11-24/package-check.json"
+    },
+    {
+      "id": "prerequisites",
+      "kind": "document",
+      "command": [
+        "python3",
+        "-B",
+        "docs/acceptance/evidence/T-A08/check_package.py",
+        "--require-prerequisites"
+      ],
+      "exit_code": 3,
+      "result": "BLOCKED",
+      "expected_exit_code": 3,
+      "evidence_path": "docs/acceptance/evidence/T-A08/refresh-2026-11-24/prerequisite-check.json"
+    },
+    {
+      "id": "b07-local",
+      "kind": "document",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/tb07_preflight.py",
+        "check",
+        "--level",
+        "local"
+      ],
+      "exit_code": 0,
+      "result": "PASS",
+      "expected_exit_code": 0,
+      "evidence_path": "docs/acceptance/evidence/T-A08/refresh-2026-11-24/b07-local.json"
+    },
+    {
+      "id": "b07-integration",
+      "kind": "document",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/tb07_preflight.py",
+        "check",
+        "--level",
+        "integration"
+      ],
+      "exit_code": 0,
+      "result": "PASS",
+      "expected_exit_code": 0,
+      "evidence_path": "docs/acceptance/evidence/T-A08/refresh-2026-11-24/b07-integration.json"
+    },
+    {
+      "id": "handoffs",
+      "kind": "document",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_handoffs.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "result": "PASS",
+      "expected_exit_code": 0,
+      "evidence_path": "docs/acceptance/evidence/T-A08/refresh-2026-11-24/handoff-check.json"
+    },
+    {
+      "id": "a05",
+      "kind": "document",
+      "command": [
+        "python3",
+        "-B",
+        "docs/acceptance/evidence/T-A05/check.py"
+      ],
+      "exit_code": 0,
+      "result": "PASS",
+      "expected_exit_code": 0,
+      "evidence_path": "docs/acceptance/evidence/T-A08/refresh-2026-11-24/document-check.txt"
+    }
+  ],
+  "server_access": [
+    {
+      "route": "workbench exec -i i-bp1cgu6q2xx1uelxxn18 (read-only identity/path/docker ps probe)",
+      "attempts": 3,
+      "result": "FAIL",
+      "errors": [
+        "session resolve: unexpected EOF",
+        "websocket TLS handshake timeout",
+        "session resolve: unexpected EOF"
+      ],
+      "commands_executed_on_server": false
+    },
+    {
+      "route": "ssh LuoJiaKaiYuan (BatchMode, StrictHostKeyChecking=yes, same read-only probe)",
+      "attempts": 1,
+      "result": "REFUSED_BY_CLIENT",
+      "errors": [
+        "REMOTE HOST IDENTIFICATION HAS CHANGED: server now offers ED25519 SHA256:whHUUW33GvU/YPxjmkVQXP+mdjsi+g57erXDJSAUqUE, known_hosts line 8 holds a different ECDSA key for 115.29.202.57"
+      ],
+      "commands_executed_on_server": false,
+      "decision": "Not bypassed: known_hosts not edited and host key not accepted until owner verifies the fingerprint via Alibaba Cloud console"
+    }
+  ],
+  "not_run": [
+    "T-A08 clean environment deployment, backup/restore and upgrade/rollback",
+    "T-A08 real CI positive/negative and destruction checks",
+    "T-A08 independent member reproduction and review"
+  ],
+  "limits": "Source/metadata consistency only. No server, Docker, scanner, CI, model or release action ran."
+}

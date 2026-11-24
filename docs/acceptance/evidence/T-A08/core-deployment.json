@@ -1,0 +1,38 @@
+{
+  "source_commit": "0aea2cac5521a16c844dd736aabc9494d61fcb4a",
+  "archive_sha256": "ef8fd42331af171319a7266c7e3d8bee9b7505119de6244fe3f9558d2e4b1e66",
+  "scope": "ECS core-only parallel development demo, no public ingress",
+  "project": "luojia-b02-a8a11e8d",
+  "loopback_port": 18443,
+  "environment": {
+    "python": "3.12.16",
+    "docker": "29.9.3",
+    "compose": "5.7.0"
+  },
+  "commands": [
+    "manage.py init --https-port 18443",
+    "manage.py check",
+    "manage.py up",
+    "manage.py verify",
+    "manage.py stop",
+    "manage.py up",
+    "manage.py verify",
+    "CA-verified GET /api/healthz on 18443 and 8443"
+  ],
+  "initial_obstacle": "System Python 3.6.8 failed at subprocess text=; direct B05 private venv traversal refused for UID1000; reused B07 owner_prefix and the resolved UID1000 Python 3.12 interpreter without changing permissions.",
+  "result": "PASS",
+  "demo_health_http": 200,
+  "existing_health_http": 200,
+  "existing_container_ids_unchanged": true,
+  "healthy_services": [
+    "caddy",
+    "gitea",
+    "postgres"
+  ],
+  "deployment_state": "running, separate volumes; no modifications to existing project",
+  "not_run": [
+    "fixed CI and workspace destruction",
+    "backup/restore and upgrade",
+    "independent review"
+  ]
+}

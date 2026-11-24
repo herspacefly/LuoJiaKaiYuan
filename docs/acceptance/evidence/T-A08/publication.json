@@ -1,0 +1,29 @@
+{
+  "task_id": "T-A08",
+  "kind": "document",
+  "observed_on": "2026-11-19",
+  "repository": "herspacefly/LuoJiaKaiYuan",
+  "base": "ZhiXieYunShu(Zhang)",
+  "base_commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+  "branch": "codex/T-A08-herspacefly-release-handoff",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/39",
+  "pr_mode": "draft",
+  "pr_state": "open",
+  "merged": false,
+  "implementation_commit": "eecff6f3c94d89df1239b6c046f4bdaccfeb9ad7",
+  "remote_head_observed_before_this_receipt": "1f0cec1fd4a4412d66a82a78f0e133f09e5e8f85",
+  "authenticated_login": "herspacefly",
+  "checks": [
+    {"operation": "Normal task branch push and GitHub create_pull_request draft=true", "result": "PASS"},
+    {"operation": "Prepush diff against absent origin task tracking ref", "exit_code": 128, "result": "FAIL", "effect": "Command chain stopped before second push; first push and PR preserved"},
+    {"operation": "Inspect remote.origin.fetch", "result": "PASS", "cause": "Fetch refspec only covers the default branch; generic fetch does not create new task tracking refs"},
+    {"operation": "git fetch origin refs/heads/codex/T-A08-herspacefly-release-handoff:refs/remotes/origin/codex/T-A08-herspacefly-release-handoff", "exit_code": 0, "result": "PASS"},
+    {"operation": "Compare fetched SHA, require remote ancestor of HEAD, then normal push", "exit_code": 0, "result": "PASS"},
+    {"operation": "GitHub get_pr_info #39 confirms draft=true and matching remote head", "result": "PASS"}
+  ],
+  "limits": [
+    "Publication of a task branch is not version release or acceptance.",
+    "No force push, remote deletion, merge, visibility/protection changes, tags or production operations.",
+    "This receipt records the prior observed head; a final documentation commit may contain this receipt."
+  ]
+}

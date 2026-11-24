@@ -1,0 +1,211 @@
+{
+  "task_id": "T-A08",
+  "kind": "document",
+  "checked_at": "2026-11-19T00:25:10.293238+00:00",
+  "result": "PASS_PREPARATION_ONLY",
+  "ac_release": "BLOCKED",
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "-B",
+        "docs/acceptance/evidence/T-A08/check_package.py"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "matches_expected": true,
+      "output": {
+        "task_id": "T-A08",
+        "kind": "document",
+        "checked_at": "2026-11-19T00:25:09.253670+00:00",
+        "scope": "single-server reviewed fixed harmless demo preparation",
+        "result": "PASS_PREPARATION_ONLY",
+        "ac_release": "BLOCKED",
+        "errors": [],
+        "source": {
+          "result": "PASS",
+          "commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+          "bound_files": 33,
+          "runtime_paths": [
+            "apps",
+            "infra",
+            "scripts",
+            "services",
+            "tests"
+          ],
+          "deployment_verified": false
+        },
+        "documents": {
+          "result": "PASS",
+          "documents": 5,
+          "anchors_verified": false
+        },
+        "dependencies": [
+          {
+            "task_id": "T-B07",
+            "record_path": "docs/planning/ai-handoffs/T-B07/handoff.json",
+            "result": "METADATA_PRESENT",
+            "source_commit": "6e4399b2b74183b316da6a9b9c9d9b0c4129904d",
+            "limitations": "metadata only; independent review required",
+            "reason": "Inspect original checks and reviewer provenance"
+          },
+          {
+            "task_id": "T-D07",
+            "record_path": "docs/planning/ai-handoffs/T-D07/handoff.json",
+            "result": "BLOCKED",
+            "source_commit": null,
+            "limitations": "metadata only; independent review required",
+            "reason": "Missing package input: docs/planning/ai-handoffs/T-D07/handoff.json"
+          }
+        ],
+        "not_run": [
+          "T-A08 clean environment deployment and recovery",
+          "T-A08 real CI positive/negative and destruction checks",
+          "T-A08 independent member reproduction and review"
+        ]
+      },
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "docs/acceptance/evidence/T-A08/check_package.py",
+        "--require-prerequisites"
+      ],
+      "exit_code": 3,
+      "expected_exit_code": 3,
+      "matches_expected": true,
+      "output": {
+        "task_id": "T-A08",
+        "kind": "document",
+        "checked_at": "2026-11-19T00:25:09.530542+00:00",
+        "scope": "single-server reviewed fixed harmless demo preparation",
+        "result": "BLOCKED",
+        "ac_release": "BLOCKED",
+        "errors": [],
+        "source": {
+          "result": "PASS",
+          "commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+          "bound_files": 33,
+          "runtime_paths": [
+            "apps",
+            "infra",
+            "scripts",
+            "services",
+            "tests"
+          ],
+          "deployment_verified": false
+        },
+        "documents": {
+          "result": "PASS",
+          "documents": 5,
+          "anchors_verified": false
+        },
+        "dependencies": [
+          {
+            "task_id": "T-B07",
+            "record_path": "docs/planning/ai-handoffs/T-B07/handoff.json",
+            "result": "METADATA_PRESENT",
+            "source_commit": "6e4399b2b74183b316da6a9b9c9d9b0c4129904d",
+            "limitations": "metadata only; independent review required",
+            "reason": "Inspect original checks and reviewer provenance"
+          },
+          {
+            "task_id": "T-D07",
+            "record_path": "docs/planning/ai-handoffs/T-D07/handoff.json",
+            "result": "BLOCKED",
+            "source_commit": null,
+            "limitations": "metadata only; independent review required",
+            "reason": "Missing package input: docs/planning/ai-handoffs/T-D07/handoff.json"
+          }
+        ],
+        "not_run": [
+          "T-A08 clean environment deployment and recovery",
+          "T-A08 real CI positive/negative and destruction checks",
+          "T-A08 independent member reproduction and review"
+        ]
+      },
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_handoffs.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "matches_expected": true,
+      "output": {
+        "result": "PASS",
+        "handoffs": 29,
+        "negative_cases_rejected": 11,
+        "errors": []
+      },
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "docs/acceptance/evidence/T-A05/check.py"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "matches_expected": true,
+      "output": {
+        "result": "PASS",
+        "tasks": 37,
+        "matrix": 123,
+        "relative_file_links": 1947,
+        "security_mappings": 24,
+        "person_days": {
+          "A": 6.5,
+          "B": 12.5,
+          "C": 14.5,
+          "D": 16.5
+        },
+        "p1_days": {
+          "D": 2.5,
+          "C": 1.0
+        },
+        "negative_cases_rejected": 4,
+        "limitations": "File targets only; anchors/rendering/UI and runtime behavior are not verified."
+      },
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "matches_expected": true,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "matches_expected": true,
+      "output": "",
+      "stderr": ""
+    }
+  ],
+  "staged_scope_and_sensitive_patterns": {
+    "files": 21,
+    "result": "PASS",
+    "findings": [],
+    "limits": "Scoped pattern review plus author diff inspection, not a real Gitleaks/security scan or acceptance."
+  }
+}

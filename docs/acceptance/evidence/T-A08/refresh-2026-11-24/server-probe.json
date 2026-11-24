@@ -1,0 +1,46 @@
+{
+  "task_id": "T-A08",
+  "kind": "read_only_service_observation",
+  "checked_at_utc": "2026-11-24 02:42 UTC",
+  "operator": "Hermes Agent assisting A 张宇翔 / herspacefly",
+  "route": "workbench exec -i i-bp1cgu6q2xx1uelxxn18",
+  "result": "PASS",
+  "observations": [
+    {
+      "check": "platform_containers",
+      "result": "PASS",
+      "detail": "3 containers up 5 days (healthy): luojia-b02-28e4378a-caddy-1, luojia-b02-28e4378a-gitea-1, luojia-b02-28e4378a-postgres-1"
+    },
+    {
+      "check": "required_paths",
+      "result": "PASS",
+      "detail": "/opt/luojia/b04-platform, /opt/luojia/b05-demo, /opt/luojia/d08-18051ca all exist"
+    },
+    {
+      "check": "b05_demo_structure",
+      "result": "OBSERVED",
+      "detail": "infra/runner/actions_suite.py present, .local/venv/bin/python=3.12.16, .local/run-* dirs exist; no scripts/ dir, no .git (export snapshot not git repo)"
+    },
+    {
+      "check": "d08_structure",
+      "result": "PASS",
+      "detail": "infra/scanner/controller.py, worker.py, demo.py, .local/activation.json all present"
+    },
+    {
+      "check": "gitea_health",
+      "result": "PASS",
+      "detail": "/api/healthz returns status=pass, database:ping=pass, cache:ping=pass; original probe used curl -k (not TLS verification)"
+    },
+    {
+      "check": "gitea_version",
+      "result": "PASS",
+      "detail": "/api/v1/version returns 28.3.0, matches package.json image tag; version response does not establish image or candidate identity"
+    },
+    {
+      "check": "disk",
+      "result": "PASS",
+      "detail": "40G total, 18G used, 20G available (48%)"
+    }
+  ],
+  "limitations": "Read-only probe only; no services started/stopped, no CI executed, no scanner run, no secrets accessed. b05-demo is an exported snapshot, not a git repository."
+}

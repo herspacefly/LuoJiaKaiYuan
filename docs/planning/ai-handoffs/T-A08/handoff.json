@@ -1,0 +1,209 @@
+{
+  "task_id": "T-A08",
+  "stage": "W4",
+  "branch": "codex/T-A08-herspacefly-release-handoff",
+  "base_commit": "f9687c07d33d025226bf679195805822bf4810c9",
+  "source_commit": "0aea2cac5521a16c844dd736aabc9494d61fcb4a",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/39",
+  "pr_mode": "draft",
+  "status": "draft",
+  "artifacts": [
+    {
+      "path": "docs/releases/single-server-demo/README.md",
+      "purpose": "发布准备范围、精确版本、支持与限制",
+      "version": "ta08-package-v1 (candidate f9687c0, 2026-11-24)"
+    },
+    {
+      "path": "docs/releases/single-server-demo/package.json",
+      "purpose": "候选提交、镜像引用与37份配置/来源/前序交接摘要",
+      "version": "ta08-package-v1 (candidate f9687c0, 2026-11-24)"
+    },
+    {
+      "path": "docs/releases/single-server-demo/reproduce.md",
+      "purpose": "另一成员可执行的复现、样例、销毁、恢复及维护检查单",
+      "version": "ta08-package-v1 (candidate f9687c0, 2026-11-24)"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A08/check_package.py",
+      "purpose": "只读准备包/前置元数据核验，不签发许可",
+      "version": "ta08-package-v1 (candidate f9687c0, 2026-11-24)"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A08/test_check_package.py",
+      "purpose": "临时合成Git仓库中的漂移与拒绝回归",
+      "version": "ta08-package-v1 (candidate f9687c0, 2026-11-24)"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A08/README.md",
+      "purpose": "检查类型、复跑命令及NOT_RUN边界",
+      "version": "ta08-package-v1 (candidate f9687c0, 2026-11-24)"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A08/checks.json",
+      "purpose": "本次实际命令、退出码、类型及报告索引",
+      "version": "2026-11-19 local preparation"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A08/precommit-check.json",
+      "purpose": "文档回填后的复核与暂存范围/敏感模式检查；仅准备包通过",
+      "version": "2026-11-19 precommit"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A08/publication.json",
+      "purpose": "任务分支/Draft远程实态及窄fetch引用导致的一次本地失败和修复记录",
+      "version": "2026-11-19 observed remote state"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A08/refresh-2026-11-24/checks.json",
+      "purpose": "2026-11-24 基线同步后本地复核命令/退出码，及服务器只读访问失败记录",
+      "version": "2026-11-24 refresh"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A08/resume-2026-11-24/checks.json",
+      "purpose": "取消 D07 后的实测命令索引；只读健康探测与验收分开",
+      "version": "2026-11-24 resumption"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-B07",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "6e4399b2b74183b316da6a9b9c9d9b0c4129904d",
+      "record_path": "docs/planning/ai-handoffs/T-B07/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": true,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "unit",
+      "command_or_step": "python3 -B -m unittest discover -s docs/acceptance/evidence/T-A08 -p test_*.py -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/resume-2026-11-24/unit-tests.txt"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 -B docs/acceptance/evidence/T-A08/check_package.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/resume-2026-11-24/package.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 -B docs/acceptance/evidence/T-A08/check_package.py --require-prerequisites",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/resume-2026-11-24/prerequisite.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 -B scripts/tb07_preflight.py check --level local",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/resume-2026-11-24/b07-local.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 -B scripts/tb07_preflight.py check --level integration",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/resume-2026-11-24/b07-integration.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 -B scripts/check_handoffs.py --self-test",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/resume-2026-11-24/handoff.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "python3 -B docs/acceptance/evidence/T-A05/check.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/resume-2026-11-24/documents.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "AST source audit of eight B07/B05 documented CLI flags; no runtime execution",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/command-source-check.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "Another member clean project startup, backup/restore and upgrade/rollback, including B08/SC-09",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "Reviewed fixed CI positive/negative and actual job/workspace/identity destruction",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "Non-author member reproduction and source/evidence review bound to T-A08 commit",
+      "exit_code": null,
+      "result": "NOT_RUN",
+      "evidence_path": null
+    },
+    {
+      "kind": "document",
+      "command_or_step": "Precommit repeat package/schema/document checks; git diff --check; git diff --cached --check; staged scope and sensitive pattern review",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/precommit-check.json"
+    },
+    {
+      "kind": "manual",
+      "command_or_step": "Workbench CA-verified read-only GET /api/healthz (existing service only)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/resume-2026-11-24/checks.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "ECS core init/check/up/verify/stop/up/verify and HTTPS health",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/core-deployment.json"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "待非作者评审",
+      "role": "T-A08复现及范围/证据审核",
+      "source_commit": "0aea2cac5521a16c844dd736aabc9494d61fcb4a",
+      "record": null,
+      "decision": "pending"
+    }
+  ],
+  "blockers": [],
+  "collaboration": [
+    {
+      "paths": [
+        "docs/acceptance/evidence/T-A08/"
+      ],
+      "reason_and_interface_impact": "仅新增T-A08本地检查和脱敏证据，不修改运行模块或他任务历史证据",
+      "maintainer": "D维护证据；A签署结论",
+      "implementer": "协助A的Codex",
+      "reviewer": "非作者成员待定",
+      "authorization_record": "本次用户T-A08指令明确授权此目录及交接资料"
+    }
+  ],
+  "next": [
+    "已交付核心演示；后续功能周期如需运行 CI、恢复、升级或独立评审，另行执行，不作为本次启动阻塞。"
+  ]
+}
