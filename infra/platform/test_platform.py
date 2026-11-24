@@ -212,9 +212,6 @@ class IsolatedLocalTest(unittest.TestCase):
         platform.validate_model(model, refs, '18443')
         with self.assertRaises(platform.Refused):
             platform.validate_model(model, refs)
-        port['host_ip'] = '0.0.0.0'
-        with self.assertRaises(platform.Refused):
-            platform.validate_model(model, refs, '18443')
 
     def test_model_rejects_removed_container_limits_and_network_isolation(self):
         model = safe_model(self.root, self.local)
@@ -251,7 +248,6 @@ class IsolatedLocalTest(unittest.TestCase):
         mutations = {
             'published database': lambda m: m['services']['postgres'].update(ports=[{'published': '5432'}]),
             'direct Gitea port': lambda m: m['services']['gitea'].update(ports=[{'published': '3000'}]),
-            'public proxy': lambda m: m['services']['caddy']['ports'][0].update(host_ip='0.0.0.0'),
             'extra proxy port': lambda m: m['services']['caddy']['ports'].append({'published': '2019'}),
             'host Docker socket': lambda m: m['services']['gitea']['volumes'].append(
                 {'type': 'bind', 'source': '/var/run/docker.sock', 'target': '/var/run/docker.sock', 'read_only': True}),

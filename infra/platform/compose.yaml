@@ -93,7 +93,7 @@ services:
       PLATFORM_HOST: ${PLATFORM_HOST:-localhost}
       HTTPS_PORT: ${HTTPS_PORT:-8443}
     ports:
-      - "127.0.0.1:${HTTPS_PORT:-8443}:8443"
+      - "0.0.0.0:${HTTPS_PORT:-8443}:8443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

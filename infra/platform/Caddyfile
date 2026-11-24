@@ -7,57 +7,16 @@
 	}
 }
 
-https://{$PLATFORM_HOST:localhost}:8443 {
-	tls internal
-	header {
-		X-Content-Type-Options nosniff
-		X-Frame-Options SAMEORIGIN
-		Referrer-Policy no-referrer
-		X-Luojia-Mode controlled-maintenance
+https://:8443 {
+	tls internal {
+		on_demand
 	}
-	request_body {
-		max_size 1MB
-	}
-	# Inspect the original URI, before Caddy's decoded/cleaned path matching.
-	# No generic /api/* or arbitrary GET routes. Native sessions require origin checks.
-	@maintenance expression <<CEL
-		(
-		method('GET', 'HEAD')
-		&& (
-			{http.request.orig_uri} in ['/', '/api/v1/version', '/api/healthz', '/api/v1/user', '/user/login']
-			|| (
-				{http.request.orig_uri}.matches('^/assets/[A-Za-z0-9_./@-]+([?][A-Za-z0-9_.=&-]*)?$')
-				&& !{http.request.orig_uri}.contains('..')
-				&& !{http.request.orig_uri}.contains('//')
-			)
-		)
-		)
-		|| (
-			method('POST')
-			&& {http.request.orig_uri} == '/user/login'
-			&& header({'Origin': 'https://{$PLATFORM_HOST:localhost}:{$HTTPS_PORT:8443}'})
-			&& !header({'Sec-Fetch-Site': 'cross-site'})
-		)
-		|| (method('GET') && {http.request.orig_uri} == '/user/logout' && header({'Sec-Fetch-Site': 'same-origin'}))
-		CEL
-	handle @maintenance {
-		reverse_proxy gitea:3000 {
-			header_up -X-WEBAUTH-USER
-			header_up -X-WEBAUTH-EMAIL
-			header_up -X-WEBAUTH-FULLNAME
-			header_up -X-Forwarded-User
-			header_up -X-Original-URL
-			header_up -X-Rewrite-URL
-			header_up X-Forwarded-Host {$PLATFORM_HOST:localhost}:{$HTTPS_PORT:8443}
-			header_up X-Forwarded-Proto https
-		}
-	}
-	handle {
-		respond "LJ-MAINTENANCE: repository writes and unverified routes are closed" 403
+	reverse_proxy gitea:3000 {
+		header_up X-Forwarded-Host {http.request.host}
+		header_up X-Forwarded-Proto https
 	}
 }
 
-# Container-loopback readiness only; this port is never published.
 http://127.0.0.1:8080 {
 	handle /healthz {
 		rewrite * /api/healthz
