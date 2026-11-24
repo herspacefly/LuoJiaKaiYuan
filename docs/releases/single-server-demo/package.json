@@ -1,12 +1,12 @@
 {
   "format": "ta08-package-v1",
-  "prepared_on": "2026-11-19",
+  "prepared_on": "2026-11-24",
   "scope": "single-server reviewed fixed harmless demo; preparation only",
   "candidate": {
     "repository": "https://github.com/herspacefly/LuoJiaKaiYuan",
     "base_branch": "ZhiXieYunShu(Zhang)",
-    "commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
-    "tree": "ccafd664138881203424cfedeb5eeb1cff4f345b",
+    "commit": "f9687c07d33d025226bf679195805822bf4810c9",
+    "tree": "f47fd6024b9b80b241ec3526b0f28d62f0ae02ee",
     "runtime_paths": [
       "apps",
       "infra",
@@ -14,7 +14,11 @@
       "services",
       "tests"
     ],
-    "deployment_status": "NOT_VERIFIED_BY_T_A08"
+    "deployment_status": "NOT_VERIFIED_BY_T_A08",
+    "previous_candidate": {
+      "commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
+      "superseded_reason": "Baseline gained merged T-A07/T-C06/T-D09 runtime fixes (53 runtime files); all 33 bound configs unchanged"
+    }
   },
   "platform_images": {
     "gitea": {
@@ -165,6 +169,22 @@
     {
       "path": "docs/acceptance/evidence/T-C08/final/review.md",
       "sha256": "3b7c4bd6aef83f70c37e5e99109d5841b761b363520066172b4d8c136d900034"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-A07/handoff.json",
+      "sha256": "e468e6393e604d978f5ffc83de4aae97bc6609fb59952d3dc1ec8cd1017ecae2"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-C06/handoff.json",
+      "sha256": "10f8d2392374bdacb6539898c7ce34959d1b6fafdeb43165fef5f80c33784302"
+    },
+    {
+      "path": "docs/planning/ai-handoffs/T-D09/handoff.json",
+      "sha256": "3cd26107492554ff42e7e02fa3ef51c3bde4dff0d03d1ec26fd0a00078d5ab65"
+    },
+    {
+      "path": "services/integration/c06/requirements.lock",
+      "sha256": "5c06c645954e8b150c3fc14d9c9cbe222c83e7c2fd62e18661d20561673f14b6"
     }
   ],
   "documents": [

@@ -1,6 +1,6 @@
 # 单服务器受限演示交接包（T-A08）
 
-日期：2026-11-19，Asia/Shanghai。当前交付为**可审查的发布准备包**，`implementation_ready=true`；D07 审计尚未交付，本任务真实复现及独立评审未运行，`integration_ready=false / acceptance_ready=false`，AC-RELEASE 为 BLOCKED。没有打版本标签、公开发布或执行生产操作；当前不满足发布条件。
+日期：2026-11-24（首版 2026-11-19），Asia/Shanghai。当前交付为**可审查的发布准备包**，`implementation_ready=true`；D07 审计尚未交付，本任务真实复现及独立评审未运行，`integration_ready=false / acceptance_ready=false`，AC-RELEASE 为 BLOCKED。没有打版本标签、公开发布或执行生产操作；当前不满足发布条件。
 
 只覆盖核心平台与专用 CI 容器共机、每作业新容器/工作区并销毁、固定受审无害仓库/提交/工作流。完整产品仍以全面复刻 GitHub 为目标；本包不等于完整产品或生产验收。
 
@@ -8,14 +8,14 @@
 
 先读本页 → [版本与配置清单](package.json) → [复现及维护步骤](reproduce.md) → [本任务检查/未运行项](../../acceptance/evidence/T-A08/README.md) → [三份交接](../../planning/ai-handoffs/T-A08/handoff.json)。部署唯一入口仍是 [B07 手册](../../../infra/operations.md)，不复制第二套 Compose 或安装路线。
 
-代码候选固定为 `feaad04bc9fd19b14686b9600a55e15b31041886`，Git tree 为 `ccafd664138881203424cfedeb5eeb1cff4f345b`，来自协作库默认分支 `ZhiXieYunShu(Zhang)`。该提交包含已集成 B07 PR #36、C08 PR #35/#37 及当前 C08 范围说明。T-A08 只增加交接资料与检查器；任务分支与 PR、被测 T-A08 源码另见 handoff，不把代码候选称作服务器已部署版本。
+代码候选固定为 `f9687c07d33d025226bf679195805822bf4810c9`，Git tree 为 `f47fd6024b9b80b241ec3526b0f28d62f0ae02ee`，来自协作库默认分支 `ZhiXieYunShu(Zhang)`。该提交在 B07 PR #36、C08 PR #35/#37 之上包含已合并的 T-A07 PR #40、T-C06 PR #38、T-D09 PR #41 运行修复（C04/C09 表单与 JSON 边界、B08 `--d08-root` 校验、C08 stale-ref 反例、CI 隔离观测等 53 个运行文件）。原候选 `feaad04…` 已被取代；33 份原绑定摘要逐一核对未变，新增 A07/C06/D09 交接与 C06 锁共 37 份。T-A08 只增加交接资料与检查器；任务分支与 PR、被测 T-A08 源码另见 handoff，不把代码候选称作服务器已部署版本。
 
 在已有 T-A08 分支/PR 的个人副本中运行：
 
 ```bash
 git remote -v
 git status --short --branch
-git rev-parse feaad04bc9fd19b14686b9600a55e15b31041886^{tree}
+git rev-parse f9687c07d33d025226bf679195805822bf4810c9^{tree}
 python3 docs/acceptance/evidence/T-A08/check_package.py
 python3 scripts/tb07_preflight.py check --level local
 python3 docs/acceptance/evidence/T-A08/check_package.py --require-prerequisites
@@ -34,7 +34,7 @@ python3 docs/acceptance/evidence/T-A08/check_package.py --require-prerequisites
 | 集成/举报 | C03 OAuth、C04 持久队列、C08 候选门禁、C09 `c09-moderation-v1`；依赖各服务锁文件和当前契约；有一次性实测，不代表现役长期启用 |
 | 升级/回退 | B07 固定 28.3.0 → 28.4.0 隔离恢复副本，再以同一旧 checkpoint 恢复另一空白 28.3.0 副本；[候选锁](../../../infra/platform/b07-upgrade-lock.json)，现役锁仍为 28.3.0 |
 
-所有精确镜像引用、关键配置/锁/样例的 SHA-256 在 package.json 中；运行目录 `apps/infra/scripts/services/tests` 的全部已跟踪文件、删除/权限变化及非忽略新增文件必须与候选一致。秘密及机器状态通过原有忽略规则注入，不进入清单。
+所有精确镜像引用、关键配置/锁/样例/前序交接共 37 份的 SHA-256 在 package.json 中；运行目录 `apps/infra/scripts/services/tests` 的全部已跟踪文件、删除/权限变化及非忽略新增文件必须与候选一致。秘密及机器状态通过原有忽略规则注入，不进入清单。
 
 ## 样例准入与支持范围
 
@@ -51,7 +51,7 @@ CI 唯一受审材料为当前候选中的 [actions_samples.py](../../../infra/r
 | 范围 | 本次状态 | 来源/解除条件 |
 | --- | --- | --- |
 | B07 部署、维护、升级回退 | 既有受限 PASS，本次只读核对 | [当前验收](../../acceptance/evidence/T-B07/acceptance.json)，源码 `6e4399b2b74183b316da6a9b9c9d9b0c4129904d`，PR #36 已集成；其人类演练仍未运行 |
-| D07 全部 P0/安全专项审计 | BLOCKED | 尚无交接；D 提供 A07/B06/C06/D09 关联真实证据、缺口、支持/情报版本与独立评审。本任务不代做这些前序 |
+| D07 全部 P0/安全专项审计 | BLOCKED | 仍无交接（backlog 为 Planned）。其前序 A07/B06/C06/D09 已于 2026-11-19～24 合并并标 Done，D07 可以开工；D 提供逐项真实证据、缺口、支持/情报版本与独立评审。本任务不代做 D07 |
 | T-A08 空白环境、成功/故意失败、销毁、恢复与升级后复验 | NOT_RUN | 两项前置就绪后，另一成员按 reproduce.md 执行；保留执行和清理各自结果 |
 | T-A08 独立评审、A 的范围结论 | NOT_RUN | 非作者审阅确切 T-A08 SHA 和新复现证据；A 核对 AC-RELEASE。作者不能代签 |
 

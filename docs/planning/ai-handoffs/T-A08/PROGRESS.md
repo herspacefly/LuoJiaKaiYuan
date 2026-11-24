@@ -10,7 +10,18 @@
 7. 主要风险为旧报告/旧服务器导出与当前源码漂移、秘密附件及越界验收。
 8. 正常推任务分支并维护唯一 Draft；前置与独立评审未齐不标 Done。
 
-## 已核实输入
+## 恢复记录（2026-11-24，Hermes Agent）
+1. 目标不变：继续 PR #39，不重做已交资料。
+2. 顺序：fetch 全部 ref → merge 同步默认分支 → 刷新候选与摘要 → 复跑本地检查 → 只读核对服务器 → 更新交接 → 推原分支并更新 Draft。
+3. 风险：候选漂移；D07 仍缺；服务器通道异常时不绕过主机密钥校验。
+
+- 默认分支已前进到 `f9687c07d33d025226bf679195805822bf4810c9`（A07 #40、C06 #38、D09 #41 合并，53 个运行文件变化），PR #39 显示 CONFLICTING。以 merge 同步（`db34b49`），只解决 backlog 中 T-A08 一行：保留基线 T-D10 文案与本任务 T-A08 状态。未重写公开历史。
+- 原候选 `feaad04` 运行目录漂移，检查器正确失败。候选改为 `f9687c0`/tree `f47fd60`；33 份原摘要逐一核对不变，新增 A07/C06/D09 交接与 C06 锁共 37 份。reproduce.md 补充 B08 新的 `--d08-root` 仓库根校验。
+- 本地复核全部按预期：16 项单元、准备包、B07 两级预检、32 份交接/11 反例、A05 全仓检查通过；严格前置仍退出 3（D07 缺失）。证据在 `docs/acceptance/evidence/T-A08/refresh-2026-11-24/`。
+- 服务器只读探测未成功：Workbench 3 次失败（EOF/TLS 超时），SSH 主机密钥与 known_hosts 不符被拒；未修改 known_hosts，服务器上未执行命令。
+- D07 仍为 Planned 且无交接；其前序已全部 Done。T-A08 状态仍为 true/false/false。
+
+## 已核实输入（首版 2026-11-19）
 
 - 工作区初始干净，只有一个工作树；默认分支先从 d525388 快进到 `feaad04bc9fd19b14686b9600a55e15b31041886`。
 - origin fetch/push 均为 `git@github.com:herspacefly/LuoJiaKaiYuan.git`；插件和 `git ls-remote --symref origin HEAD` 一致确认默认分支。
