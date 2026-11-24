@@ -1,0 +1,13 @@
+{
+  "compose_model": "PASS",
+  "ui_read_only_mounts": 2,
+  "gitea_networks": [
+    "data",
+    "edge",
+    "ingress"
+  ],
+  "postgres_networks": [
+    "data"
+  ],
+  "starts_services": false
+}

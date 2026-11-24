@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: new repository defaults initialize README and retain native CSRF/owner/visibility
+ok 1 - new repository defaults initialize README and retain native CSRF/owner/visibility
+  ---
+  duration_ms: 45.802415
+  type: 'test'
+  ...
+# Subtest: migration derives name without requiring a second operation
+ok 2 - migration derives name without requiring a second operation
+  ---
+  duration_ms: 10.809202
+  type: 'test'
+  ...
+# Subtest: failed native submission preserves options and opens advanced controls
+ok 3 - failed native submission preserves options and opens advanced controls
+  ---
+  duration_ms: 7.922334
+  type: 'test'
+  ...
+# Subtest: duplicate submission is blocked and browser back permits retry
+ok 4 - duplicate submission is blocked and browser back permits retry
+  ---
+  duration_ms: 7.718029
+  type: 'test'
+  ...
+# Subtest: unsafe or malformed URLs do not become repository names
+ok 5 - unsafe or malformed URLs do not become repository names
+  ---
+  duration_ms: 0.501404
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 275.305301

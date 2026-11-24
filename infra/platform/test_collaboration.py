@@ -237,7 +237,7 @@ class RenderTests(unittest.TestCase):
         original = collaboration.manage.ROOT
         fake = self.root / 'platform'
         fake.mkdir()
-        (fake / 'gitea.app.ini').write_text((manage.ROOT / 'gitea.app.ini').read_text().replace('DISABLE_SSH = true', 'DISABLE_SSH = maybe'))
+        (fake / 'gitea.app.ini').write_text((manage.ROOT / 'gitea.app.ini').read_text().replace('DISABLE_SSH = false', 'DISABLE_SSH = maybe'))
         collaboration.manage.ROOT = fake
         try:
             with self.assertRaises(manage.Refused):

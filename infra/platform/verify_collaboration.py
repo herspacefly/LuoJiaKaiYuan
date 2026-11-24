@@ -33,6 +33,7 @@ import urllib.parse
 import urllib.request
 
 import manage
+from repository_onboarding import render as render_config
 
 
 POLICY_PATH = manage.ROOT / 'collaboration-policy.json'
@@ -192,14 +193,14 @@ def render_app_ini(folder, values, https_port, ssh_port):
         '__ROOT_URL__': f'https://localhost:{https_port}/',
         '__GITEA_DB_PASSWORD__': values['gitea_db_password'],
         'APP_NAME = 珞珈开源（受控开发）': 'APP_NAME = 珞珈开源（T-B03 临时协作验收）',
-        'DISABLE_SSH = true': 'DISABLE_SSH = false',
+        'DISABLE_SSH = false': 'DISABLE_SSH = false',
         'START_SSH_SERVER = false': 'START_SSH_SERVER = true',
         'SSH_PORT = 2222': f'SSH_PORT = {ssh_port}\nSSH_LISTEN_PORT = 2222\nSSH_SERVER_HOST_KEYS = /var/lib/gitea/ssh/gitea.ed25519',
-        'DISABLE_HTTP_GIT = true': 'DISABLE_HTTP_GIT = false',
+        'DISABLE_HTTP_GIT = false': 'DISABLE_HTTP_GIT = false',
         'ALLOW_FORK_WITHOUT_MAXIMUM_LIMIT = false': 'ALLOW_FORK_WITHOUT_MAXIMUM_LIMIT = true',
-        'MAX_CREATION_LIMIT = 0': 'MAX_CREATION_LIMIT = 5',
-        'USER_MAX_CREATION_LIMIT = 0': 'USER_MAX_CREATION_LIMIT = 5',
-        'ORG_MAX_CREATION_LIMIT = 0': 'ORG_MAX_CREATION_LIMIT = 5',
+        'MAX_CREATION_LIMIT = -1': 'MAX_CREATION_LIMIT = 5',
+        'USER_MAX_CREATION_LIMIT = -1': 'USER_MAX_CREATION_LIMIT = 5',
+        'ORG_MAX_CREATION_LIMIT = -1': 'ORG_MAX_CREATION_LIMIT = 5',
     }
     for old, new in replacements.items():
         if old.startswith('__'):
@@ -213,6 +214,14 @@ def render_app_ini(folder, values, https_port, ssh_port):
                 'base app.ini changed at expected collaboration setting: ' + old.split(' = ')[0])
         text = pattern.sub(lambda _match: new, text, count=1)
     signing_public = (folder / 'secrets/gitea_signing_key.pub').read_text().strip()
+    # The live baseline now supports onboarding. The disposable collaboration
+    # profile retains its original closed migration/automation boundaries.
+    text = render_config(text, {
+        'repository': {'DISABLE_MIGRATIONS': 'true', 'DISABLED_REPO_UNITS': 'repo.wiki,repo.packages,repo.actions'},
+        'security': {'DISABLE_GIT_HOOKS': 'true', 'DISABLE_WEBHOOKS': 'true'},
+        'service': {'DISABLE_REGISTRATION': 'true'},
+        **{section: {'ENABLED': 'false'} for section in ('actions', 'packages', 'attachment', 'mirror', 'mailer', 'federation', 'cron.update_mirrors', 'cron.update_checker')},
+    })
     require(re.fullmatch(r'ssh-ed25519 [A-Za-z0-9+/=]+ .+', signing_public) is not None,
             'unexpected server signing public key')
     text += f'''\n[repository.pull-request]\nDEFAULT_MERGE_STYLE = squash\n\n[repository.signing]\nSIGNING_KEY = {SIGNING_KEY_PATH}\nSIGNING_NAME = 珞珈开源 T-B03 合并服务\nSIGNING_EMAIL = b03-merge@example.invalid\nSIGNING_FORMAT = ssh\nDEFAULT_TRUST_MODEL = collaboratorcommitter\nINITIAL_COMMIT = always\nCRUD_ACTIONS = always\nWIKI = never\nMERGES = always\nTRUSTED_SSH_KEYS = {signing_public}\n'''
@@ -303,6 +312,9 @@ def build_profile(folder, project, https_port, ssh_port):
     model['services']['gitea']['ports'] = [{
         'host_ip': '127.0.0.1', 'target': 2222, 'published': str(ssh_port), 'protocol': 'tcp', 'mode': 'ingress'}]
     model['services']['gitea']['command'] = [GITEA_COMMAND]
+    model['services']['gitea']['volumes'] = [mount for mount in model['services']['gitea']['volumes']
+        if mount.get('target') not in ('/var/lib/gitea/custom/templates/custom/footer.tmpl',
+                                     '/var/lib/gitea/custom/public/assets/luojia-repositories.js')]
     model['services']['caddy']['ports'] = [{
         'host_ip': '127.0.0.1', 'target': 8443, 'published': str(https_port), 'protocol': 'tcp', 'mode': 'ingress'}]
     for mount in model['services']['gitea']['volumes']:

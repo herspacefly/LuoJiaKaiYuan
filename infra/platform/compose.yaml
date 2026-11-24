@@ -64,12 +64,15 @@ services:
       - gitea_data:/var/lib/gitea
       - gitea_config:/etc/gitea
       - ./.local/app.ini:/etc/gitea/app.ini:ro
+      - ./gitea-custom/templates/custom/footer.tmpl:/var/lib/gitea/custom/templates/custom/footer.tmpl:ro
+      - ./gitea-custom/public/assets/luojia-repositories.js:/var/lib/gitea/custom/public/assets/luojia-repositories.js:ro
     tmpfs:
       - /tmp:size=256m,mode=1777
     depends_on:
       postgres:
         condition: service_healthy
-    networks: [edge, data]
+    # Public migration sources require outbound access. No backend port is published.
+    networks: [edge, data, ingress]
     mem_limit: 2g
     cpus: 2.0
     pids_limit: 256

@@ -81,6 +81,9 @@ def make_profile(folder, project, port):
     profile = copy.deepcopy(model)
     profile['name'] = project
     profile['services'] = {name: profile['services'][name] for name in ('postgres', 'gitea')}
+    profile['services']['gitea']['volumes'] = [mount for mount in profile['services']['gitea']['volumes']
+        if mount.get('target') not in ('/var/lib/gitea/custom/templates/custom/footer.tmpl',
+                                     '/var/lib/gitea/custom/public/assets/luojia-repositories.js')]
     profile['volumes'] = {name: {'name': project + '_' + name} for name in ('postgres_data', 'gitea_data', 'gitea_config')}
     profile['networks'] = {'data': {'name': project + '_data', 'internal': True},
                            'ssh_ingress': {'name': project + '_ssh_ingress', 'internal': False}}

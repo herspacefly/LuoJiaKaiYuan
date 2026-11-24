@@ -1,0 +1,30 @@
+{
+  "tested_pr_original": "43441bbdb8f4cd1922559af4b79a14493993a9f7",
+  "integrated_default": "f2bb178",
+  "author_selftest": "PASS_WITH_DECLARED_SKIPS",
+  "platform_tests": {
+    "passed": 148,
+    "skipped_requires_root": 12,
+    "failed": 0
+  },
+  "dom_tests": {
+    "passed": 5,
+    "failed": 0
+  },
+  "postgres_api_checks": 22,
+  "postgres_browser_combined_checks": 33,
+  "real_browser_runtime": {
+    "playwright": "1.56.1",
+    "node": "v22.23.2",
+    "chromium": "141.0.7390.37"
+  },
+  "python": "3.12.3",
+  "docker": "29.9.2",
+  "compose": "5.6.0",
+  "production_modified": false,
+  "private_github": "NOT_RUN",
+  "production_https_theme_acceptance": "NOT_RUN",
+  "arbitrary_import_security_gate": "NOT_IMPLEMENTED",
+  "scope": "public GitHub create/migrate author functional self-test; no security release certification",
+  "sqlite_regression_checks": 22
+}
