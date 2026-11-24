@@ -1,0 +1,68 @@
+{
+  "scope": "persistent Gitea public egress restoration",
+  "journal": "/opt/luojia/github-migration-fix-20261124T141159Z",
+  "checks": [
+    {
+      "id": "container-project-identity",
+      "result": "PASS"
+    },
+    {
+      "id": "regression-reproduced-missing-public-network",
+      "result": "PASS"
+    },
+    {
+      "id": "host-dns-works",
+      "result": "PASS"
+    },
+    {
+      "id": "container-dns-fails-before-fix",
+      "result": "PASS"
+    },
+    {
+      "id": "expected-deployment-network-line",
+      "result": "PASS"
+    },
+    {
+      "id": "base-compose-persists-public-network",
+      "result": "PASS"
+    },
+    {
+      "id": "database-and-proxy-model-unchanged",
+      "result": "PASS"
+    },
+    {
+      "id": "gitea-image-volumes-and-ports-unchanged",
+      "result": "PASS"
+    },
+    {
+      "id": "no-backend-ports-published",
+      "result": "PASS"
+    },
+    {
+      "id": "owned-non-internal-network",
+      "result": "PASS"
+    },
+    {
+      "id": "container-resolves-api.github.com",
+      "result": "PASS"
+    },
+    {
+      "id": "container-resolves-github.com",
+      "result": "PASS"
+    },
+    {
+      "id": "container-verified-https-github-api",
+      "result": "PASS"
+    },
+    {
+      "id": "default-route-restored",
+      "result": "PASS"
+    },
+    {
+      "id": "running-container-not-recreated",
+      "result": "PASS"
+    }
+  ],
+  "result": "PASS",
+  "checked_at": "2026-11-24T14:12:10.795139+00:00"
+}

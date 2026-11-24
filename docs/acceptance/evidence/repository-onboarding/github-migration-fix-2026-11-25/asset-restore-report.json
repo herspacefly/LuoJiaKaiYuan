@@ -1,0 +1,10 @@
+{
+  "result": "PASS",
+  "restored_files": [
+    "public/assets/luojia-repositories.js",
+    "templates/custom/footer.tmpl"
+  ],
+  "existing_theme_files_preserved": 55,
+  "restart_health": "PASS",
+  "source": "a81a0e97dc25df826b1ad9e60d82080a70499e9c"
+}
