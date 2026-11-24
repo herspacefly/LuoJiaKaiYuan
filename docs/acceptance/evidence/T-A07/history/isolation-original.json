@@ -1,0 +1,7 @@
+{
+  "raw_sha256": "517251e4615afb24a57276ced6edc24ff7fb3f9f4b14012343e2b37c31cd842b",
+  "archive_path": "docs/acceptance/evidence/T-A07/history/isolation-original.txt.gz",
+  "display_path": "docs/acceptance/evidence/T-A07/isolation.txt",
+  "display_transform": "rstrip trailing whitespace only; raw bytes preserved in gzip",
+  "error_count": 14
+}

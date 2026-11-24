@@ -1,0 +1,170 @@
+{
+  "task_id": "T-D05",
+  "kind": "live_official_metadata_and_offline_exact_match",
+  "result": "PASS",
+  "checked_at": "2026-11-23T13:10:45.162968+00:00",
+  "pins": {
+    "malicious_package": "c591cdf694934b03d9f8a6031cb341e39f458b65e819e47d8ea7329332d6f6da",
+    "vulnerability": "c1dc718160f88970ba857688da42f65fc3fee7fe11d8bc3b1c3635428926a885"
+  },
+  "openssf_commit": "76a57187b091b4cebcd717bceab76876b34dfe66",
+  "public_coordinates": [
+    {
+      "dependency": {
+        "ecosystem": "PyPI",
+        "name": "packaging",
+        "version": "25.0",
+        "source": "https://pypi.org"
+      },
+      "findings": {
+        "malicious_package": [],
+        "vulnerability": []
+      }
+    },
+    {
+      "dependency": {
+        "ecosystem": "npm",
+        "name": "flatmap-stream",
+        "version": "0.1.1",
+        "source": "https://registry.npmjs.org"
+      },
+      "findings": {
+        "malicious_package": [
+          {
+            "rule_id": "MAL-2025-20690",
+            "dependency_key": "10d7b75457a9442dfe0f877b156bf62dfa00c6c33a8dcada9511e571dd96a280",
+            "snapshot_digest": "c591cdf694934b03d9f8a6031cb341e39f458b65e819e47d8ea7329332d6f6da",
+            "classification": "malicious",
+            "severity": "critical",
+            "severity_evidence": null,
+            "disposition": "block",
+            "fingerprint": "f48b73d057b640d3d3fe16459f7df9d1252d0d96303a0975fbf3e4682444f063"
+          }
+        ],
+        "vulnerability": [
+          {
+            "rule_id": "GHSA-9x64-5r7x-2q53",
+            "dependency_key": "10d7b75457a9442dfe0f877b156bf62dfa00c6c33a8dcada9511e571dd96a280",
+            "snapshot_digest": "c1dc718160f88970ba857688da42f65fc3fee7fe11d8bc3b1c3635428926a885",
+            "classification": "vulnerability",
+            "severity": "critical",
+            "severity_evidence": {
+              "level": "critical",
+              "scores": [
+                9.8
+              ],
+              "original": [
+                {
+                  "source": "https://osv.dev/vulnerability/GHSA-9x64-5r7x-2q53",
+                  "type": "CVSS_V3",
+                  "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+                }
+              ],
+              "mapping": "d05-cvss-v1"
+            },
+            "disposition": "block",
+            "fingerprint": "b8b46f627751d3b4c48696ed9197f819ff64a09e4f5ac84251438a7727e3a229"
+          },
+          {
+            "rule_id": "GHSA-mh6f-8j2x-4483",
+            "dependency_key": "10d7b75457a9442dfe0f877b156bf62dfa00c6c33a8dcada9511e571dd96a280",
+            "snapshot_digest": "c1dc718160f88970ba857688da42f65fc3fee7fe11d8bc3b1c3635428926a885",
+            "classification": "vulnerability",
+            "severity": "critical",
+            "severity_evidence": {
+              "level": "critical",
+              "scores": [
+                9.8
+              ],
+              "original": [
+                {
+                  "source": "https://osv.dev/vulnerability/GHSA-mh6f-8j2x-4483",
+                  "type": "CVSS_V3",
+                  "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+                }
+              ],
+              "mapping": "d05-cvss-v1"
+            },
+            "disposition": "block",
+            "fingerprint": "e2b12b892e20b4f0eb566558c42ac3985a364834660d51eec0ebabf00d81d512"
+          }
+        ]
+      }
+    },
+    {
+      "dependency": {
+        "ecosystem": "npm",
+        "name": "minimist",
+        "version": "0.0.8",
+        "source": "https://registry.npmjs.org"
+      },
+      "findings": {
+        "malicious_package": [],
+        "vulnerability": [
+          {
+            "rule_id": "GHSA-vh95-rmgr-6w4m",
+            "dependency_key": "5495c35da563c6baf3e89ef1465c2e347cfb5ddd552ceca925420500b743a6cc",
+            "snapshot_digest": "c1dc718160f88970ba857688da42f65fc3fee7fe11d8bc3b1c3635428926a885",
+            "classification": "vulnerability",
+            "severity": "medium",
+            "severity_evidence": {
+              "level": "medium",
+              "scores": [
+                5.6
+              ],
+              "original": [
+                {
+                  "source": "https://osv.dev/vulnerability/GHSA-vh95-rmgr-6w4m",
+                  "type": "CVSS_V3",
+                  "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L"
+                }
+              ],
+              "mapping": "d05-cvss-v1"
+            },
+            "disposition": "notice",
+            "fingerprint": "2085adf1b30550e7a3a3ec9e2068dedffdb4400fa7401bd44a69f6dc9be1271e"
+          },
+          {
+            "rule_id": "GHSA-xvch-5gv4-984h",
+            "dependency_key": "5495c35da563c6baf3e89ef1465c2e347cfb5ddd552ceca925420500b743a6cc",
+            "snapshot_digest": "c1dc718160f88970ba857688da42f65fc3fee7fe11d8bc3b1c3635428926a885",
+            "classification": "vulnerability",
+            "severity": "critical",
+            "severity_evidence": {
+              "level": "critical",
+              "scores": [
+                9.8
+              ],
+              "original": [
+                {
+                  "source": "https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h",
+                  "type": "CVSS_V3",
+                  "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+                }
+              ],
+              "mapping": "d05-cvss-v1"
+            },
+            "disposition": "block",
+            "fingerprint": "46b9083e8cbfb6465cce1472fd9e54f16d170e45bd0a132c1244e33961670ec4"
+          }
+        ]
+      }
+    },
+    {
+      "dependency": {
+        "ecosystem": "npm",
+        "name": "minimist",
+        "version": "1.2.8",
+        "source": "https://registry.npmjs.org"
+      },
+      "findings": {
+        "malicious_package": [],
+        "vulnerability": []
+      }
+    }
+  ],
+  "stale_at_48h": "REJECTED",
+  "repository_parser": "NOT_INVOKED",
+  "scope": "four approved public coordinates only; source authenticity via HTTPS, no publisher signature claim",
+  "authorization": "NOT_A_PERMIT"
+}

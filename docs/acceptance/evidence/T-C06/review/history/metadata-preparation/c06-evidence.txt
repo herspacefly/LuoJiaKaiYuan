@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/zhang/hermes-workspace/Luojia_open_source/.local/worktrees/c06-review/services/integration/c06/check_delivery.py", line 37, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/zhang/hermes-workspace/Luojia_open_source/.local/worktrees/c06-review/services/integration/c06/check_delivery.py", line 9, in main
+    h=read(ROOT/'docs/planning/ai-handoffs/T-C06/handoff.json');jsonschema.validate(h,read(ROOT/'docs/planning/ai-prompts/handoff.schema.json'))
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zhang/hermes-workspace/Luojia_open_source/.local/worktrees/c06-review/.local/c06-verified-venv/lib/python3.12/site-packages/jsonschema/validators.py", line 1332, in validate
+    raise error
+jsonschema.exceptions.ValidationError: 'normal' is not one of ['none', 'draft', 'wip', 'review']
+
+Failed validating 'enum' in schema['properties']['pr_mode']:
+    {'type': 'string', 'enum': ['none', 'draft', 'wip', 'review']}
+
+On instance['pr_mode']:
+    'normal'

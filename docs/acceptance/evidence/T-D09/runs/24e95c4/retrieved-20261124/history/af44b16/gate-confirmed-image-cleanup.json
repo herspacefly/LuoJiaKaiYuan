@@ -1,0 +1,23 @@
+{
+  "task_id": "T-D09",
+  "checked_at": "2026-11-23T13:02:40.137856+00:00",
+  "available_before": 245313536,
+  "removed": [
+    {
+      "image_id": "sha256:5360cb68ad919f4a7042176fb083142e1504adcdddff8b481d318dc1893a815e",
+      "source_commit": "af44b16ffbb56215ca3efe0807f8ba8faf29a432",
+      "manifest_sha256": "26359d3da6c30f0f210dab47ccf3afc4cf0464993fbbe76240bdbf029262fc79",
+      "activation_path": "/tmp/luojia-c08-native-d09-af44b16-gate-confirmed/infra/scanner/.local/activation.json"
+    },
+    {
+      "image_id": "sha256:663be3ae74e75c7234518292ec31f7aed2211f0e56ef6b64b5a340bcc92f93ea",
+      "source_commit": "af44b16ffbb56215ca3efe0807f8ba8faf29a432",
+      "manifest_sha256": "52ca6119d8f5b01902130b5cec74db31e0ee7239accbdbf1a87f15cd85cbc05a",
+      "activation_path": "/tmp/luojia-c08-native-d09-af44b16-gate-confirmed/services/scanner/demo/.local/activation.json"
+    }
+  ],
+  "shared_images_deleted": false,
+  "result": "PASS",
+  "all_other_image_ids_preserved": true,
+  "available_after": 245362688
+}

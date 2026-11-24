@@ -1,0 +1,9 @@
+{
+  "task_id": "T-D09",
+  "source_commit": "622ebb15235d9ca1d745dfa780d272cc7345ac55",
+  "operation": "Workbench exec bundle part, 48KiB raw",
+  "result": "FAIL",
+  "error": "read exec stream: connection reset by peer",
+  "remote_files_after_failure": [],
+  "gate_job_started": false
+}

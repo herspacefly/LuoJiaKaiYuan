@@ -1,0 +1,23 @@
+{
+  "task_id": "T-D09",
+  "source_commit": "90138139edfc4deb766f2d11d8810dbcc02ecef2",
+  "b_environment_request": {
+    "owner": "qwqwq397",
+    "url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/41#issuecomment-7002728137",
+    "created_at": "2026-11-19T07:29:40Z",
+    "state": "awaiting_response",
+    "last_observed_execution_free_bytes": 241233920,
+    "required_free_bytes": 268435456
+  },
+  "independent_review": {
+    "reviewer": "PYbCu",
+    "author": "JJLR7",
+    "reviewer_is_author": false,
+    "repository_permission": "write",
+    "decision": "pending",
+    "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/41",
+    "target": "final published candidate SHA specified in PR conversation; no approval obtained"
+  },
+  "pr_mode": "draft",
+  "done": false
+}

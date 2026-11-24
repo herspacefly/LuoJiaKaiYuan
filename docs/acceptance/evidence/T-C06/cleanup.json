@@ -1,0 +1,30 @@
+{
+  "result": "PASS",
+  "source_commit": "a3c55c20e196ba74d506e753ba0e21d91c9190ba",
+  "own_checkout_removed": "/tmp/luojia-c06-1fe1912",
+  "raw_report_sha256": {
+    "c06-api-r3.json": "218a22e32249ab8d7a7563eca05fca228a92d399eed41fb93c67657706c77371",
+    "c06-auth-r3.json": "9389e34321554cc461e88590784697b00a1a1e10e2d7dfdc9b6594d3ef1f3e2e",
+    "c06-abuse-r3.json": "9e46b3a76844e7c0ae764b828e5da9bb4e811a3470f49ca4d37f06b61f60e4d8"
+  },
+  "long_term_deployments_modified": false,
+  "removed": [
+    "/tmp/luojia-c06-source.bundle",
+    "/tmp/luojia-c06-r2.bundle",
+    "/tmp/luojia-c06-r3.bundle",
+    "/tmp/c06-install.log",
+    "/tmp/c06-execution.json",
+    "/tmp/c06-execution-r2.json",
+    "/tmp/c06-execution-r3.json",
+    "/tmp/c06-api-r1.json",
+    "/tmp/c06-api-r1.log",
+    "/tmp/c06-api-r2.json",
+    "/tmp/c06-api-r2.log",
+    "/tmp/c06-api-r3.json",
+    "/tmp/c06-api-r3.log",
+    "/tmp/c06-auth-r3.json",
+    "/tmp/c06-auth-r3.log",
+    "/tmp/c06-abuse-r3.json",
+    "/tmp/c06-abuse-r3.log"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "source_commit": "984350b65f8ad968462025eb996284e2ca93b434",
+  "result": "FAIL",
+  "kind": "one-fixed-clean-push-diagnostic-not-acceptance",
+  "exit_code": 1,
+  "refs_before": {},
+  "refs_after": {},
+  "hook_codes": [
+    "ADMISSION_TRUSTED_FILE_MISSING"
+  ],
+  "stdout_sha256": "e6d3d261a2d29d5ab225bebdf7089e8f4116a44f0f3e978714ef6b511bc0914c",
+  "stderr_sha256": "94d57840f48d82f26d82683d2bcf594bc6c8446077c75f3f6c3a966f0e7bdff7",
+  "cleanup_errors": []
+}

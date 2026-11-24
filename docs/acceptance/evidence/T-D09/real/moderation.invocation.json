@@ -1,0 +1,21 @@
+{
+  "task_id": "T-D09",
+  "kind": "real_integration",
+  "suite": "moderation",
+  "started_at": "2026-11-19T06:49:20.734481+00:00",
+  "finished_at": "2026-11-19T06:50:10.272737+00:00",
+  "command": [
+    "/tmp/luojia-d09-2eb1289/.venv/bin/python",
+    "/tmp/luojia-c08-native-d09-2eb1289/tests/integration/security_bypass/run_real.py",
+    "--allow-disposable-write",
+    "--suite",
+    "moderation",
+    "--report",
+    "/tmp/luojia-d09-2eb1289/moderation.json"
+  ],
+  "source_commit": "2eb12894478f201c305037c9b7c1a2ba012648a0",
+  "report_sha256": "db0b6842388846aa0d7418e32716b0cea4c799d54634326e04e5d335d10f6bcc",
+  "result": "PASS",
+  "scope": "fixed-reviewed-single-server-disposable-only",
+  "independent_review": "NOT_RUN"
+}

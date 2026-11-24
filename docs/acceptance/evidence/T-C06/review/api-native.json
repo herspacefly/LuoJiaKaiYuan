@@ -1,0 +1,518 @@
+{
+  "task_id": "T-C06",
+  "mode": "api",
+  "source_commit": "06d9a32031ba810ba006d7a90598f56019731481",
+  "result": "PASS",
+  "fixture_adaptation": "Own app.ini/secrets use B02 UID1000; own tracked init script is readable/executable for that UID even with umask077; no long-term files modified",
+  "native": {
+    "kind": "real_integration",
+    "task_id": "T-C02",
+    "acceptance_id": "AC-API",
+    "result": "PASS",
+    "source_commit": "06d9a32031ba810ba006d7a90598f56019731481",
+    "b02_source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+    "checked_at_utc": "2026-11-20T14:07:27.059787+00:00",
+    "project": "luojia-c02-f807d45b11a5",
+    "scope": "Disposable B02-pinned Gitea/PostgreSQL/Caddy; reviewed text fixtures only; no builds or repository code execution",
+    "checks": [
+      {
+        "case": "legal_repository_names",
+        "result": "PASS",
+        "names": [
+          ".github",
+          ".gitea",
+          "-demo"
+        ]
+      },
+      {
+        "case": "untrusted_ca_rejected",
+        "result": "PASS",
+        "code": "TLS_VERIFICATION_FAILED"
+      }
+    ],
+    "images": {
+      "gitea": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+      "postgres": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+      "caddy": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424"
+    },
+    "tested_file_sha256": {
+      "services/integration/luojia_gitea/__init__.py": "32c128661c98708fa0cd062561be62d18127234ea2cdc328851e1bd089e3ff5f",
+      "services/integration/luojia_gitea/client.py": "38538119625fd156752e0d024de55f040ddffb7a44d39de8c284fd914baf21ab",
+      "services/integration/luojia_gitea/probe.py": "54d36d9832c5b72166b9d3d622b177bab9338c1dce35032b4f9116fa7672f092",
+      "services/integration/luojia_gitea/verify_real.py": "2035996fe933563da4b01c158e7f43718aef18ecc028695c2c4b0b8994cde2e2"
+    },
+    "runtime": [
+      {
+        "service": "caddy",
+        "image": "docker.io/library/caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+        "health": "healthy",
+        "read_only": true,
+        "privileged": false,
+        "cap_drop": [
+          "ALL"
+        ],
+        "networks": [
+          "luojia-c02-f807d45b11a5_edge",
+          "luojia-c02-f807d45b11a5_ingress"
+        ]
+      },
+      {
+        "service": "gitea",
+        "image": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+        "health": "healthy",
+        "read_only": true,
+        "privileged": false,
+        "cap_drop": [
+          "ALL"
+        ],
+        "networks": [
+          "luojia-c02-f807d45b11a5_data",
+          "luojia-c02-f807d45b11a5_edge"
+        ]
+      },
+      {
+        "service": "postgres",
+        "image": "docker.io/library/postgres@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a",
+        "health": "healthy",
+        "read_only": true,
+        "privileged": false,
+        "cap_drop": [
+          "ALL"
+        ],
+        "networks": [
+          "luojia-c02-f807d45b11a5_data"
+        ]
+      }
+    ],
+    "actual_version": "28.3.0",
+    "ca_sha256_der": "7e7a29b31554f1ff001d30827e66b3eed96f56fedbd7f278f596c1c411f481ff",
+    "token_scopes": {
+      "reader": [
+        "read:user",
+        "read:repository",
+        "read:issue"
+      ],
+      "writer": [
+        "read:user",
+        "write:repository",
+        "read:issue"
+      ],
+      "outsider": [
+        "read:user",
+        "read:repository"
+      ],
+      "revocable": [
+        "read:user"
+      ]
+    },
+    "fixture_setup_identity": "non-admin owner with write:user/write:repository/write:issue; setup token revoked before probe",
+    "baseline": {
+      "task_id": "T-C02",
+      "acceptance_id": "AC-API",
+      "phase": "baseline",
+      "kind": "real_integration",
+      "fixture_label": "luojia-c02-f807d45b11a5",
+      "instance_digest": "32e7a84622085a1e0154012ed5333d599fd1bd71848e10894f33895e013d5ae1",
+      "b02_source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+      "source_commit": "06d9a32031ba810ba006d7a90598f56019731481",
+      "expected_version": "28.3.0",
+      "actual_version": "28.3.0",
+      "checked_at_utc": "2026-11-20T14:07:53.154574+00:00",
+      "result": "PASS",
+      "cases": [
+        {
+          "case": "reader_identity",
+          "result": "PASS",
+          "code": "RESPONSE_RECEIVED",
+          "http_statuses": []
+        },
+        {
+          "case": "writer_same_principal",
+          "result": "PASS",
+          "code": "RESPONSE_RECEIVED",
+          "http_statuses": [
+            200
+          ]
+        },
+        {
+          "case": "reader_repository",
+          "result": "PASS",
+          "code": "RESPONSE_RECEIVED",
+          "http_statuses": [
+            200
+          ]
+        },
+        {
+          "case": "repositories_all_pages",
+          "result": "PASS",
+          "code": "RESPONSE_RECEIVED",
+          "http_statuses": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        {
+          "case": "pulls_all_pages",
+          "result": "PASS",
+          "code": "RESPONSE_RECEIVED",
+          "http_statuses": [
+            200,
+            200
+          ]
+        },
+        {
+          "case": "reader_write_denied",
+          "result": "PASS",
+          "code": "FORBIDDEN",
+          "http_status": 403,
+          "http_statuses": [
+            403
+          ]
+        },
+        {
+          "case": "writer_write_allowed",
+          "result": "PASS",
+          "code": "RESPONSE_RECEIVED",
+          "http_statuses": [
+            201
+          ]
+        },
+        {
+          "case": "private_visibility_control",
+          "result": "PASS",
+          "code": "RESPONSE_RECEIVED",
+          "http_statuses": [
+            200
+          ]
+        },
+        {
+          "case": "outsider_private_hidden",
+          "result": "PASS",
+          "code": "NOT_FOUND",
+          "http_status": 404,
+          "http_statuses": [
+            404
+          ]
+        },
+        {
+          "case": "anonymous_private_hidden",
+          "result": "PASS",
+          "code": "NOT_FOUND",
+          "http_status": 404,
+          "http_statuses": [
+            404
+          ]
+        },
+        {
+          "case": "revocable_before",
+          "result": "PASS",
+          "code": "RESPONSE_RECEIVED",
+          "http_statuses": [
+            200
+          ]
+        }
+      ],
+      "preflight_http_statuses": [
+        200,
+        200
+      ]
+    },
+    "revocation": {
+      "operator": "disposable account owner via official API",
+      "token_id": 4,
+      "same_original_token_used": true,
+      "revoked_at_utc": "2026-11-20T14:07:53.631353+00:00"
+    },
+    "revoked": {
+      "task_id": "T-C02",
+      "acceptance_id": "AC-API",
+      "phase": "revoked",
+      "kind": "real_integration",
+      "fixture_label": "luojia-c02-f807d45b11a5",
+      "instance_digest": "32e7a84622085a1e0154012ed5333d599fd1bd71848e10894f33895e013d5ae1",
+      "b02_source_commit": "f73cc879755ca3f502771d3b188ecd710b6e4693",
+      "source_commit": "06d9a32031ba810ba006d7a90598f56019731481",
+      "expected_version": "28.3.0",
+      "actual_version": null,
+      "checked_at_utc": "2026-11-20T14:07:53.731525+00:00",
+      "result": "PASS",
+      "cases": [
+        {
+          "case": "revoked_after",
+          "result": "PASS",
+          "code": "UNAUTHENTICATED",
+          "http_status": 401,
+          "http_statuses": [
+            401
+          ]
+        }
+      ]
+    },
+    "faults": {
+      "kind": "real_gitea_with_controlled_https_fault_proxy",
+      "result": "PASS",
+      "rate_policy": "GET self-identity: deny for first 1s with 429 and Retry-After:1, then forward to Gitea",
+      "limit": "Test-only proxy policy; no claim that maintenance or native Gitea rate limiting is deployed",
+      "cases": [
+        {
+          "case": "rate",
+          "result": "PASS",
+          "code": null,
+          "http_statuses": [
+            429,
+            200
+          ],
+          "attempts": 2,
+          "wait_seconds": [
+            1.0
+          ]
+        },
+        {
+          "case": "recover503",
+          "result": "PASS",
+          "code": null,
+          "http_statuses": [
+            503,
+            200
+          ],
+          "attempts": 2,
+          "wait_seconds": [
+            0.0
+          ]
+        },
+        {
+          "case": "unavailable",
+          "result": "PASS",
+          "code": "UPSTREAM_FAILURE",
+          "http_statuses": [
+            503,
+            503,
+            503
+          ],
+          "attempts": 3,
+          "wait_seconds": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "case": "disconnect",
+          "result": "PASS",
+          "code": "UPSTREAM_UNAVAILABLE",
+          "http_statuses": [
+            null,
+            null,
+            null
+          ],
+          "attempts": 3,
+          "wait_seconds": [
+            0.25,
+            0.5
+          ]
+        },
+        {
+          "case": "timeout",
+          "result": "PASS",
+          "code": "UPSTREAM_TIMEOUT",
+          "http_statuses": [
+            null,
+            null,
+            null
+          ],
+          "attempts": 3,
+          "wait_seconds": [
+            0.25,
+            0.5
+          ]
+        },
+        {
+          "case": "post_not_retried",
+          "result": "PASS",
+          "http_statuses": [
+            503
+          ],
+          "attempts": 1
+        }
+      ]
+    },
+    "fixture": {
+      "repository_ids_from_create_receipts": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "pull_ids_from_create_receipts": [
+        1,
+        2
+      ],
+      "target_sha": "907ebc8e7d7524fd95b8d919e8a2a711b3d06e9c",
+      "ids_not_derived_from_tested_pagination": true,
+      "frozen_during_pagination": true
+    },
+    "credentials_redaction_check": "PASS: no generated credential value in report",
+    "cleanup": {
+      "result": "PASS",
+      "removed": "only own disposable containers/networks/volumes/credentials"
+    }
+  },
+  "scope": "Fresh fixed harmless Gitea/PostgreSQL/TLS/OAuth fixture; C02 controlled fault proxy is explicitly a proxy, C08/C09 synthetic control reports remain labelled; no CI/scanner or production deployment is claimed",
+  "original_containers_preserved": true,
+  "source_sha256": {
+    "infra/platform/Caddyfile": "95908c789bbb7d6a0326fcfcfd444b99ffa9c78464d6b012b73a108d92bd83cc",
+    "infra/platform/b06-policy.json": "3c90a67abdbaf4653b5f4940931fa7bd04dc7c65a9aa914471604f122b1bae4d",
+    "infra/platform/b06-restore.override.json": "3f089727530010fad04e6bb90d394e4cc57af7b34ccaeb10232b9d5c3631f760",
+    "infra/platform/b07-operations.json": "edabd2b1017d8c9b2e648b70ad2476ebbd2fc4e7bda5d2f1483e0c352f974f1a",
+    "infra/platform/b07-upgrade-lock.json": "6b025bce64327de5156b1ffa4111543d4dbe4ca6c21fe504e635061b6d81c057",
+    "infra/platform/b08-policy.json": "b215fcb63a0d23ac25eec18df4c7e92b981aada8b850ee1a994456c285e31efb",
+    "infra/platform/b08.Caddyfile": "5ef33935a15f38f766571df1008d0fd30225c955f11f3e48ee3801b80668bbab",
+    "infra/platform/b08_admission.py": "daad101d65e9ddfce6bd227e0de3f2be51d40149701f8287e8048ad69569d51e",
+    "infra/platform/b08_fixture.py": "fdcd03b22cc400ccaf10a25195d3a1a944a5a34321617914cda7a43c22f0e7c4",
+    "infra/platform/b08_hook.sh": "36763b58f844a3e5c0338bf14c445dfcc2184bd1dd8f7bc1d71a67b58c166e84",
+    "infra/platform/b08_hooks.py": "db2bc6d7f2ec288d364ce5742d2eee584c317d449f45b88bef23b7383f265219",
+    "infra/platform/b08_sentinel.sh": "5b785f1827bbe0da31a614dc27d53f72877e0f5e5e399d8ff26efc6869f50165",
+    "infra/platform/check_images.py": "d419a07d642b9869b320b867280dd7c5cf4ddc4a71bbacece31a979e4025ec26",
+    "infra/platform/check_proxy.py": "1ab99e5efcf2a92050298eca08ce4bd26a75f5e13505a975ff30e2993991e48b",
+    "infra/platform/collaboration-policy.json": "8406d25cc0a733343b265c3fd0297089904c4e76ccacabd24d112b6a9d10c538",
+    "infra/platform/collect_supply_chain.py": "8e8ec0450692c8842c7c281e27d4f692cd59bb1861ae973f50832104599b3030",
+    "infra/platform/compose.yaml": "1e3e94a0916c736a2bdcf2179541f301a3c476fca5bb8afafbfc423cbb896c47",
+    "infra/platform/gitea.app.ini": "02ce88fa6ef5387d0264f07c33e52da36ca5f4a822f91ea43dd47c734e785640",
+    "infra/platform/images.lock.json": "43979f3358859de978c3552d03d098b05b2725d4067b00ac5b549a2696b4a9d0",
+    "infra/platform/manage.py": "4157131955d9996998f523abf409fd3f14dfda7346343294d0736c11221c1dfe",
+    "infra/platform/onboard.py": "066ce9fad15796a90e81b8df4835b9fe731de81a2b890a546cf1bdbca9354a39",
+    "infra/platform/postgres-init.sh": "427500709566210c2856b0d3cbc667d7ec3d4e72d3896c4d993423f2f90e0ba1",
+    "infra/platform/test_b08_receive.py": "45b7242b334cb22ac674e56bb594c561e858bfd0d851bbabcb63197844da8d88",
+    "infra/platform/test_collaboration.py": "82c18c97b48ffe2402e23255910602b3cdc82499ce868a1aab46fc54ac8f24ea",
+    "infra/platform/test_onboarding.py": "f08c78beb9c0c19433c76ac4d3b1e17674cc9fb56fb358e85e532c16e1a3bdb9",
+    "infra/platform/test_platform.py": "d321c88ade2b95dfe963d2f986acc74f78fb0608131401e098319cb743abb8c0",
+    "infra/platform/test_release_signature.py": "fb04d0039931c9d923794740cf9a41044fe2ac9c13ab783f82ac9d78172c5210",
+    "infra/platform/test_session.py": "2ed3b084a76d9ab28e1f1b0fde957785ecfe057a8d2e389e62cc4576f52088b2",
+    "infra/platform/test_ssh_probe.py": "d04d07b83fb578de1bfc98d22226eea7ffa6759c08a04f986c72819d40d57c3b",
+    "infra/platform/test_supply_chain.py": "7cc0ddd47f81cf3dcb52b7b6cdbc8fef6cda6e6e6bbb2324c85d69561a58bfc1",
+    "infra/platform/tools.lock.json": "292b80956b3f326716a3d650bb071c011adfab62a3b341fd58f2a8f540f0eefb",
+    "infra/platform/verify_b08_receive.py": "46241582baf4bcc52b1af58588359e74b6ca962abab4bbcd73d5beca0408d61e",
+    "infra/platform/verify_caddy_release.py": "4061393da751a932ca616b0f979624b53821ce01453005f2ad13d51a5aa5d1ed",
+    "infra/platform/verify_collaboration.py": "c3b7199451cd6b51734a5fd7d9d983b3c1ca55aefacb9731c667c8975b175e20",
+    "infra/platform/verify_runtime.py": "0c7445d05ea4bb2fc5296c63b4b20d30c5d5305d4269f7a4ff0fb0cb7f8449e5",
+    "infra/platform/verify_session.py": "ca1bfebde812266721009e59583dc178b8bb81ac402115c891552c64a82c79d5",
+    "infra/platform/verify_ssh.py": "c40c7fd9572627fbe4978bfd977ba416d11cbfb8a96447846ca95331fbcf1c1c",
+    "services/integration/c03/c03/__init__.py": "44ed173e9baeabdd568adc00432e54782e2bc7b1656130ffc69164cbfc2d1a25",
+    "services/integration/c03/c03/app.py": "a319f5fa462dc2b1a9a4e19ecabdb49479aaba22e95ef9823b093db901bd2343",
+    "services/integration/c03/check_delivery.py": "887f4ec6cc5cf44205768ce705049e7c8fbf97a3911d9a0e10e64b4f0176a9fe",
+    "services/integration/c03/config.env.example": "0b914f680b0697b90022b40ddeee38b2795b78a7cc31d8bb3e2568512c499d0f",
+    "services/integration/c03/deploy/luojia-c03-purge.service": "31c01c5b25dd03d599a9207078717760fc364e0fcddadf238576e5becfdaab67",
+    "services/integration/c03/deploy/luojia-c03-purge.timer": "d4b02dca823d239e9d36e7b68ec06b4ee04da7074e876c1d2297403b3e245be6",
+    "services/integration/c03/deploy/luojia-c03.service": "a23e6cb70ef88cf46e42c01bf0232d7ab0074975aa0d58c6ec1f02e22fcd5813",
+    "services/integration/c03/requirements.in": "00e092074333d7339fd03e78e7be674c54afeba04eaf974858ff97620cd3097d",
+    "services/integration/c03/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+    "services/integration/c03/tests/test_service.py": "08f7d985a476f34822ec5184cee4fadde1d7b54aa5d67358afbca6ee92fbd3c7",
+    "services/integration/c03/verify_real.py": "611abe654a299b6e9cd589de83e835ed9134b2893070a64f06971530c023112a",
+    "services/integration/c04/c04/__init__.py": "d8f7a9e0015992e3c1b94f15bdb037d09b937c7cde1507cac1cd8dd0057b516e",
+    "services/integration/c04/c04/adapters.py": "449aab280c6107b24e77d10ce51db413460dc91e463b612cbafe2de96183f864",
+    "services/integration/c04/c04/app.py": "d6e6ce5a934ca9e267453f3b551856b0d9efdfb135990fcd3053110c4c1e9a04",
+    "services/integration/c04/c04/controller.py": "df5099e11ff686348124f4e56bf204cf421dc2b95193b6a678ccdf074d0b464e",
+    "services/integration/c04/c04/ledger.py": "77bcab117828461ef2e443489b351ab3c8f409624dca8d78b79cb39bfed4a850",
+    "services/integration/c04/check_delivery.py": "53d0911aba7f5fc0807bec60961789c1f6efc65b322286169bc0daa287159d87",
+    "services/integration/c04/exercise.py": "db635ea35cdf3093d757d9cdb7051b8954ceb489269d7daf6cc35aeb3b8dd3f9",
+    "services/integration/c04/requirements.in": "9bc3b79efc6d53c38ffa930981e2c83388fc3cdb9194843e031f37cd6c3f4988",
+    "services/integration/c04/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+    "services/integration/c04/serve.py": "b89ec6cdba4bd75ebf6ac0307e718cea9461ce8551d0f2abfbbbeb4228b0b5f0",
+    "services/integration/c04/tests/certificates.py": "ba47b2a491a5048c1eb1b4faba00f4b7f900ef12f3efbf656eebe3ea01a8d1d4",
+    "services/integration/c04/tests/test_controller.py": "2345eb484d8e2bb37be5b47a567e87e06ff5c2c79a82dc86f869492499aee806",
+    "services/integration/c04/tests/test_ledger.py": "c1fd65bd7b5cbaa9a0325953abd74edfc7d48dd475b40f4d6037d0ae81e115a3",
+    "services/integration/c04/tests/test_tls.py": "f88e02f0f17e2c71d36679628e48d0416cde3315c373f67dffb89b6454fee328",
+    "services/integration/c04/verify_real.py": "32f8bc5c95dfd3483f3131002c72c84a59e83e5e66f58ff58395564345a78da2",
+    "services/integration/c04/verify_workers.py": "b2b87aabee31703e195b2a884c68b1cc6e6a6753b4e366413bb1309cec8ce993",
+    "services/integration/c06/check_delivery.py": "66059677039448f1b609e8d1a44f1f63efa39bdd708023c90e02808db609fd76",
+    "services/integration/c06/evidence.py": "7370b5700e29f163dd283a9013f7ce1269f9ca12d1ddb4bf4995ab8a23b6415d",
+    "services/integration/c06/requirements.in": "5c06c645954e8b150c3fc14d9c9cbe222c83e7c2fd62e18661d20561673f14b6",
+    "services/integration/c06/requirements.lock": "5c06c645954e8b150c3fc14d9c9cbe222c83e7c2fd62e18661d20561673f14b6",
+    "services/integration/c06/tests/support.py": "6fb93d5f1a9de967788ef589ae9c6f8ee63f93277c4dba52ae0bc09abeb7b7e1",
+    "services/integration/c06/tests/test_client_edges.py": "82f50a9c829ee0816bc2ba9343198ce26b21d364d8ef70ee24d0c05bff21092b",
+    "services/integration/c06/tests/test_evidence_edges.py": "70397d30220bdcafbfad1f82109bd75b04cb803b71b40f6eea4c38498c6a652a",
+    "services/integration/c06/tests/test_gate_edges.py": "cb00db802be559b9334327ee01cc0a65587980cb36d3c7da76cb3b91e21852bf",
+    "services/integration/c06/tests/test_moderation_edges.py": "f0b2f84cdbf23a52de8eb17da4a22d688eaf622dac07e7488d50fc9cc3828ea3",
+    "services/integration/c06/tests/test_platform_edges.py": "7c0b9f15c751f345278a7c9c58fa00739c98c2659abed5328f407fd275589597",
+    "services/integration/c06/verify_real.py": "2bb12ab203f69b89e04a9f9f0bdc73aac01c5699ad8217e4ae22b464cc281632",
+    "services/integration/c07/boundary_probe/__init__.py": "1264fae43a33a666a42eda72b6e36268e16d0ca80600ca0cca93560fa99281de",
+    "services/integration/c07/boundary_probe/__main__.py": "715ae1ec36acef7ad0348575eed0c8f2542d78e8d8db4142f525c9dcd0d1a80c",
+    "services/integration/c07/boundary_probe/askpass.py": "64850ec1f5f8f1ac641ab8ac5a2257e87f7d2167f6410e9ef8006bce203aa1c2",
+    "services/integration/c07/boundary_probe/protocol.py": "270f3e1f188b2e2e2910fd2f15371250d08326d97787fab744a56f2e571ccba7",
+    "services/integration/c07/boundary_probe/runtime.py": "0c0f09e81024295c1a720bde6fe6c2f76f760872f9f0a4fd98211b44864f9ae8",
+    "services/integration/c07/boundary_probe/ssh_transport.py": "a58250768eafa42337039df3c9412a702c434fa67ef85a5d637b74e126f8d49d",
+    "services/integration/c07/collect_closed_entries.py": "477ce38fdbe25520c23662274236a12f5b6cc59916f59c08ba06705fc11a2a47",
+    "services/integration/c07/pyproject.toml": "5b52b3d631cb4122936c603271afea00c98c98d8d6c549aa8843a03a48480add",
+    "services/integration/c07/server_experiment.py": "9ec078b9441ab8ce417a278734d97ea647c2d5269f6b1dd601def88307f91196",
+    "services/integration/c07/tests/test_boundary_probe.py": "4c251146cc9d31df8a85a024787f00d9dc315e7443d6729144fefb4a8725b0d2",
+    "services/integration/c07/tests/test_closed_entries.py": "97d943f9b6e5ed29e978becca371b3574f447eafe52121c2d137bf1fa2ced4cf",
+    "services/integration/c07/tests/test_server_experiment.py": "7fb1f52337f2a21c9d50d086f2aadcc381bb251366532b8bd1efb01a07e232bd",
+    "services/integration/c08/c08/__init__.py": "1e2173eb2b8a04a0b627a03868fee38b34115d6b7a4d31374bcd31588202d99d",
+    "services/integration/c08/c08/app.py": "91052e4ecb7d0a6e9b75a54c970386bac08836969a499b536352cdcbe74abf07",
+    "services/integration/c08/c08/c04_observer.py": "1704b63269a6ba693da1fbd837dbbf788586ae0462a93bfc558fe511f4513c5d",
+    "services/integration/c08/c08/git_component.py": "5317e9744ebde83bcad65a1d629e3a50418b23f15ed54c113143d7dc4be8120a",
+    "services/integration/c08/c08/gitea_observer.py": "7d64a81ac23ff324d2aaa8dcb173ee56db6fc7a57db2736e3962570fecfba961",
+    "services/integration/c08/c08/models.py": "34ddc9440ed4556469cb10c1b44e51e303a7e87145da176ec44da39a9fabc2db",
+    "services/integration/c08/c08/native.py": "53e2bd4b53771c57a36f40c8295c98b1ace51d1790b9e96ae2893865ef27eb65",
+    "services/integration/c08/c08/protocol.py": "7a883acf1080ac3b9ab38a6b099a419a42c8d65e88dc3bd86a2e827a714543e6",
+    "services/integration/c08/c08/service.py": "d8e4c6831d56e649336a3b94fe1d57c7914259474b3b56ad81f98578f839237a",
+    "services/integration/c08/c08/templates/gate.html": "3f1565563b887557ae8bb3131d7eaa71b1b102d55023788ca9a08619119769eb",
+    "services/integration/c08/check_delivery.py": "fe9bc571954169bc1871dd87345d8320c971c44ce6decef81c7d83fba546869b",
+    "services/integration/c08/native_observer.py": "3842fa499a7118e21198ab2de3e0143d9b66545f7a62613563e23c4a73e81a39",
+    "services/integration/c08/policy.example.json": "5c531cabfd74349ad6ff85f62bf6090e3c2a9dbcaf5b139012a52cbf1f61a5f9",
+    "services/integration/c08/requirements-check.lock": "7873e4eb18a09cca7efebe232d0efea9d747c510d4bc25ff6e24957b167b692d",
+    "services/integration/c08/requirements-real.lock": "ae2d3d61be5fe02a79f58be1d10fc04f75c3af133f4834feb1067d7e965e5e36",
+    "services/integration/c08/requirements.in": "69baea97a4836f0e983e8d74018d82ef768fbf574f4d442ea98c0cc4eb33ff4b",
+    "services/integration/c08/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+    "services/integration/c08/staging.Caddyfile": "fff29c91d7cb7e8f099d5367a6733ed437bd7b51ee2a90b6733cdf4e0f1bfc59",
+    "services/integration/c08/staging_control.py": "991fe83e002313523266f9b8bec450a03b0b743df2637241b861a386e13de2ac",
+    "services/integration/c08/tests/git_fixture.py": "32e6a45a7f328cc64c885e3b2e0e76e27017d1d72614a97bddc20c34e68ca4e4",
+    "services/integration/c08/tests/run_c04_composition.py": "3a380ddc28444ca29c4caf857a040a5a5115ca323300f6635eabdb1aae81c4e2",
+    "services/integration/c08/tests/test_gate.py": "f233780b8e30670f4521f2f98b344e9a547bb7df66f35797823463de83fccce3",
+    "services/integration/c08/tests/test_git_component.py": "5457176d50fa5ec9fdafafaab3cef5ecc49e2c63078b210eff1f9811272ddb6c",
+    "services/integration/c08/tests/test_native.py": "2de1fe08441a1ea42c884fa35b8e87811f19dfb3e99b8a65a4f9a3711d86ae39",
+    "services/integration/c08/tests/test_platform_control.py": "ed95597a75f35a2b898904ab1e6853e57a9ae87bac73f00a1905a89a4f4fc664",
+    "services/integration/c08/tests/test_profile_rescan.py": "1776e875e8b8fd60f89ee167fd1fcbbe951b48a14fcd4010e166e3ae39272055",
+    "services/integration/c08/verify_component.py": "6aa21554b2aebdd06b3928e735198dfc7a75e6ef7ede6c6df57191fcd94a1d03",
+    "services/integration/c08/verify_gitea_metadata.py": "8319c9e19109d6b300aa7c5fecedd65c270ab60c8553687d4213241faa6a31d3",
+    "services/integration/c08/verify_native_approval.py": "da2354e3c5f88bf80855e779cf462cc804af02809e7de5d1e2dacc708834310e",
+    "services/integration/c08/verify_native_candidate.py": "4e842cd645dd131ee8690f7eb0dd842b07c0067114142d12511cd8ee615387fb",
+    "services/integration/c08/verify_native_postgres.py": "27f841bb57930c456b52be169294751657eda07eee79ed8c5b93c9c263f5dc2d",
+    "services/integration/c08/verify_oauth.py": "640daacf4be838aa7ffba38b9c4704f6e6422dacea10bb955740462f3fbb2fd4",
+    "services/integration/c08/verify_platform_control.py": "6d47ec5927bc55ceeb68ca893fdeba9c42eeac82020b4150b2b25a989b588756",
+    "services/integration/c08/verify_profile_rescan.py": "bc8dd3494a5807974ff2eea72067cd67c6c488931d0bddab2aa15e9f4851f899",
+    "services/integration/c08/verify_upstream.py": "e05c9fcf901a42450b7381d0cdf987fad2230bc4d9b10a270adc43fd29df5ed5",
+    "services/integration/c09/c09/__init__.py": "8e80181d538692efebbc08c322b3f2f136a57e21305bb20102ca58352e67f8fe",
+    "services/integration/c09/c09/app.py": "3d65504fe08a58dfae4a024f6856a2e0ce0290dbcae160c7362ebb0bf7f47d5e",
+    "services/integration/c09/c09/backend.py": "4f557fa502a4928b2ec2a27b78d855f807d7ccf499557b2b3f7e1a9a7923c7c1",
+    "services/integration/c09/c09/ledger.py": "2a226dc0bf3f5e85216a4c52c1c7e2aef81d3ec50fb6607837827825a60dffc8",
+    "services/integration/c09/c09/management.py": "3f535b99c81ddc8af81648dfa24ccc145398f2eccfb8cb915bc98ad2c5e6d0e0",
+    "services/integration/c09/c09/policy.py": "61d2834775515181abcc5525d7c0a7823dd78df72c486c667b8f0f7347a7b7cc",
+    "services/integration/c09/c09/service.py": "93eae96ad1e8ef001d0882c5d997e19566f6a182edf9f0002e4848d7a6ad4309",
+    "services/integration/c09/c09/templates/appeals.html": "6103beb59ce84387b24566d19891daf50a55413329be9a8db2e458b6e54156c9",
+    "services/integration/c09/c09/templates/case.html": "75b1878d472977f092de8c769e66161183b72a83200b35d63c4e87e7daea08fd",
+    "services/integration/c09/c09/templates/cases.html": "e716237cfb97323f2c2514d3d05490cad4d50eb53a27feabc1ad4999621f3cd9",
+    "services/integration/c09/c09/templates/report.html": "631fbb0d69d3710ef92f410e5ab0605f04b8c261c2d19e5641b500e49ecaa68d",
+    "services/integration/c09/c09/templates/status.html": "6f3c906b289c7d709aea2be9d01952a428858553193a99b18a284f5eeada9b3f",
+    "services/integration/c09/check_delivery.py": "291b8e9ae40ff160e1476eb3a3b69611a452ad91d7311bbfa02a92e785c41244",
+    "services/integration/c09/gateway.Caddyfile.example": "f7db0f0b476d4a308e143b94d18574118f59a940099245e90a89d2f50433e420",
+    "services/integration/c09/policy.example.json": "f23ac11ddf7ec2d67f9bff2319e0004ecf447b3d68e1b4c6e2cbce84c924ede6",
+    "services/integration/c09/real_exercise.py": "311dced2e1e3aa055f3aaedfb7d3a149aeee77ab7d83b9d9a51b4e3df1195bb2",
+    "services/integration/c09/requirements.in": "69baea97a4836f0e983e8d74018d82ef768fbf574f4d442ea98c0cc4eb33ff4b",
+    "services/integration/c09/requirements.lock": "f0263de82ea052ff55492ba9690864f6792db9511eaff38c2ca34c0bf6e42b7a",
+    "services/integration/c09/tests/native_probe.py": "3b23aa849611f6a0cae1fcf2df38d40f64dd026baa1b21e0db1f5326633411a2",
+    "services/integration/c09/tests/run_c04_composition.py": "e867481ad25eac333ac3e90b34301a83c1ffc13cd0e440200d398200458d77e5",
+    "services/integration/c09/tests/test_backend.py": "783418de0b5ce26b1c7f581b7801a6cba6c1c4cec29e09be456c51b1396eac07",
+    "services/integration/c09/tests/test_service.py": "4dcc8b71a6c515cf307e14286c79d715b53e9722b37b45fc9854fd0e152b7cac",
+    "services/integration/c09/verify_real.py": "23cbadb2ccc2e0acc3592057273100107c450f41708ab4868296ad87ecd34c0c",
+    "services/integration/luojia_gitea/__init__.py": "32c128661c98708fa0cd062561be62d18127234ea2cdc328851e1bd089e3ff5f",
+    "services/integration/luojia_gitea/client.py": "38538119625fd156752e0d024de55f040ddffb7a44d39de8c284fd914baf21ab",
+    "services/integration/luojia_gitea/probe.py": "54d36d9832c5b72166b9d3d622b177bab9338c1dce35032b4f9116fa7672f092",
+    "services/integration/luojia_gitea/verify_real.py": "2035996fe933563da4b01c158e7f43718aef18ecc028695c2c4b0b8994cde2e2",
+    "services/integration/probe.example.json": "82ec036874fb41ece191a3ea41e29e83760efb156aefa465cdd2f9f0ca7176b9",
+    "services/integration/pyproject.toml": "b6c26d68819e50b224e90c4cbbbf8045781f766ac21038a78e04c1dc5d937437",
+    "services/integration/tests/test_client.py": "226e36baef5244c7716b2de357d17b6be74c3ae2162dc3c22ac325542463c672",
+    "services/integration/tests/test_real_safety.py": "0337cb90d3ef86520e287670bd0a8153991be7c5178ab20ee83692e552e9b37c"
+  }
+}

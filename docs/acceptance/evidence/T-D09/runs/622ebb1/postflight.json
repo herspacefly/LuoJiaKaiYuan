@@ -1,0 +1,13 @@
+{
+  "source_commit": "622ebb15235d9ca1d745dfa780d272cc7345ac55",
+  "checked_at": "2026-11-19T12:11:25.276197+00:00",
+  "execution_free_bytes": 241233920,
+  "required_free_bytes": 268435456,
+  "active_verifiers": [],
+  "execution_containers": [],
+  "platform_containers": [
+    "6b8ab38501ea",
+    "503f770f87e7",
+    "c5167d0c94f2"
+  ]
+}

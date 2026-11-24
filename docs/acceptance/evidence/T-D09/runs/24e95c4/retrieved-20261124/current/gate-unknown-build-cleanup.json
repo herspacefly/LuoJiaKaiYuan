@@ -1,0 +1,42 @@
+{
+  "task_id": "T-D09",
+  "checked_at": "2026-11-23T13:11:52.740499+00:00",
+  "available_before": 299118592,
+  "build_logs": [
+    {
+      "path": "/tmp/luojia-c08-native-d09-24e95c4-gate-unknown/infra/scanner/.local/image-build.txt",
+      "source_commit": "24e95c40d953e7b233df902696e4ed74a2eb7cab",
+      "sha256": "f1637bf5a693192523ce86b237ec0d85d3eca24d3454e369c504c7360c3f0ab2"
+    },
+    {
+      "path": "/tmp/luojia-c08-native-d09-24e95c4-gate-unknown/services/scanner/demo/.local/image-build.txt",
+      "source_commit": "24e95c40d953e7b233df902696e4ed74a2eb7cab",
+      "sha256": "a49dfe75fd42c9b143425e300f1da72c4828c28b44ac37f99af995483de012f7"
+    }
+  ],
+  "removed": [
+    "sha256:5a8e8467c7211299380d06f47468d20383c2b827bdb9fc84e4d6b1c000c80a51",
+    "sha256:e98c0e63c316e36644c5205ab93fe0130de04c368bd297d96ae5f062fa9bac3b",
+    "sha256:102fe196a80ea60cec934cf26398da26aebb4e5c9447e78c993460d061f288ee",
+    "sha256:e64b25d6856006d8491cab092f76ddedc3640061cb5f04bc1026aa06e3d78741",
+    "sha256:20c76b33dc5b392e709dc64e59abb12d6680e317c0724c7e86c490717cc284f0",
+    "sha256:42297fbe7bdb71a123aa3e9b1011a8e73ed98e171ead93e27125257528af1532",
+    "sha256:ea4e1a222066b697949c64e2b9ee5d2bc1c656b30af7989fd23c8aeb08319652",
+    "sha256:f6f917be2447c5722b589835ec128af4b5110980c46b40682705d1d74f7a2107",
+    "sha256:52489e3d1d882104021fecb45c28a0c2bcccc78ab3071f9bed3df19aee54eb03",
+    "sha256:7844bb33c868874a92fc15a24e8ca180214fc6a62499725ca24849126cfc6fdf",
+    "sha256:6e19e907d0425ae40762703ddbdbd8a34f1124222ec9331d04e4a97f1bb2745c",
+    "sha256:beb950f4a6e02fbd3a9e465de2f33e0bad31614b06287405ed742c1d89a97c88",
+    "sha256:5c34578a789717efbb6229f23f4590e87a6b22d58734449072a94356c45c7455",
+    "sha256:883efa6aa2723a8dcc1659113448f7e773bfe8ae5e2dd5571af4b112add403c8",
+    "sha256:49ca9063b17aaf740c70be1a4fd9031fdff6135a3835dacb1f74407390b9009e",
+    "sha256:bcf2cebebd9cdd587ec4db20019c04fdbac0522f5801c640698788ee753247e0",
+    "sha256:683b357682364b82537667d3e4051d5d174fd82dd6a8864c07e49083cc675af3",
+    "sha256:173dec577f13fdf34db0205891fba475fa9d2e2c674a9cf1ae720665dbc01525"
+  ],
+  "result": "PASS",
+  "available_after": 348585984,
+  "all_other_image_ids_preserved": true,
+  "preserved_because_referenced": [],
+  "shared_images_deleted": false
+}

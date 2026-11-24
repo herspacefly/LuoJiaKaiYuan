@@ -1,0 +1,14 @@
+{
+  "task_id": "T-D09",
+  "evidence_kind": "observed_remote_summary_not_original_report",
+  "checked_at_remote": "2026-11-23T13:03:55.895019+00:00",
+  "result": "PASS",
+  "available_before": 245362688,
+  "available_after": 348585984,
+  "all_other_image_ids_preserved": true,
+  "preserved_because_referenced": [],
+  "shared_images_deleted": false,
+  "original_report": "/tmp/luojia-d09-owned-builds-before-next.json",
+  "original_report_sha256": "NOT_RETRIEVED",
+  "reason": "export channel failed after observed result; original retained on admitted instance"
+}

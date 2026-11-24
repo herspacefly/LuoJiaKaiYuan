@@ -13,10 +13,38 @@ from unittest.mock import patch
 
 import b08_admission as admission
 import b08_hooks as hooks
-from verify_b08_receive import FormParser, find_form
+from verify_b08_receive import FormParser, find_form, validate_d08_root
 
 
 ROOT = Path(__file__).resolve().parent
+
+
+class ScannerRootTests(unittest.TestCase):
+    def fixture(self, root):
+        scanner = root / 'infra/scanner'
+        (scanner / '.local/context').mkdir(parents=True)
+        (scanner / 'controller.py').write_bytes(b'non-executable synthetic controller bytes')
+        manifest = b'{"version":"synthetic"}'
+        (scanner / '.local/context/manifest.json').write_bytes(manifest)
+        pins = {'source_commit': '1' * 40, 'image_id': 'sha256:' + '2' * 64,
+                'manifest_sha256': hashlib.sha256(manifest).hexdigest(),
+                'controller_sha256': hashlib.sha256((scanner / 'controller.py').read_bytes()).hexdigest()}
+        (scanner / '.local/activation.json').write_text(json.dumps(pins))
+        return scanner, pins
+
+    def test_repository_root_required_before_fixture_creation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); scanner, pins = self.fixture(root)
+            validate_d08_root(root, pins)
+            with self.assertRaises(admission.Refused): validate_d08_root(scanner, pins)
+
+    def test_stale_activation_and_manifest_are_refused(self):
+        from verify_b08_receive import Refused
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); scanner, pins = self.fixture(root)
+            with self.assertRaises(Refused): validate_d08_root(root, {**pins, 'source_commit': '3' * 40})
+            (scanner / '.local/context/manifest.json').write_bytes(b'changed')
+            with self.assertRaises(Refused): validate_d08_root(root, pins)
 
 
 def encoded(value):

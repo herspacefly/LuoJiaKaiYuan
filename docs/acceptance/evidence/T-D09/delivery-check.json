@@ -1,0 +1,16 @@
+{
+  "task_id": "T-D09",
+  "kind": "document",
+  "result": "PASS",
+  "acceptance_ready": false,
+  "independent_review": "NOT_RUN",
+  "errors": [],
+  "negative_cases_rejected": 4,
+  "local_cases": 32,
+  "real_moderation_cases": 136,
+  "real_gates": {
+    "gate-confirmed": "NOT_RUN",
+    "gate-unknown": "NOT_RUN"
+  },
+  "integration_ready": false
+}

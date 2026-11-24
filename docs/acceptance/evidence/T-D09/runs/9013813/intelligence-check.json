@@ -1,0 +1,30 @@
+{
+  "task_id": "T-D09",
+  "kind": "document",
+  "source_commit": "90138139edfc4deb766f2d11d8810dbcc02ecef2",
+  "checked_at": "2026-11-19T11:51:39.610084+00:00",
+  "provenance_sha256": "e2eda56d3e8007031534a313ab68697f10e28055ae6bb6bbd41de0dd00c3349c",
+  "registered_pins_path": "docs/acceptance/evidence/T-D09/real/snapshot-pins.json",
+  "network_requests": 0,
+  "upstream_time_modified": false,
+  "snapshots": [
+    {
+      "kind": "vulnerability",
+      "pin": "24ae318a0e293986d10551a4a920cdb83191692c7fa2cda363ccc8ae323f09e5",
+      "source_checked_at": "2026-11-19T00:42:03.954050+00:00",
+      "expires_at": "2026-11-21T00:42:03.954050+00:00",
+      "digest_matches_registered": true,
+      "fresh": true
+    },
+    {
+      "kind": "malicious_package",
+      "pin": "5b888e478b7b4f13c8db2899e04dd099807eb22a0b373627648fd1deba37800f",
+      "source_checked_at": "2026-11-19T00:42:03.954050+00:00",
+      "expires_at": "2026-11-21T00:42:03.954050+00:00",
+      "digest_matches_registered": true,
+      "fresh": true
+    }
+  ],
+  "result": "PASS",
+  "real_gate": "NOT_RUN"
+}

@@ -1,0 +1,10 @@
+{
+  "result": "PASS",
+  "target": "/opt/luojia/b04-demo/infra/runner/lifecycle.py",
+  "source_commit": "114b728276245b4cba467312970f8493636a44df",
+  "before_sha256": "1d8276c07b29ab93bf99b769a564678aeb743d9569d33d1abc00a9989268fc42",
+  "after_sha256": "d2301c5d41c517856e601c972e6ac3bcbaf3a002b8457b9d3c17d8d80c70f8e5",
+  "lock": "/run/luojia-b04/controller.lock",
+  "pool_empty": true,
+  "platform_or_network_configuration_changed": false
+}

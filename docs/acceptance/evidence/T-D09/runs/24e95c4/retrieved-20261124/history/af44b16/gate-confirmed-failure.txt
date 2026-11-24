@@ -1,0 +1,14 @@
+{"ok": true, "report": "/tmp/luojia-c08-shared-pr-ju9a2o_5/activation.json"}
+Traceback (most recent call last):
+  File "/tmp/luojia-c08-native-d09-af44b16-gate-confirmed/tests/integration/security_bypass/run_real.py", line 154, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/tmp/luojia-c08-native-d09-af44b16-gate-confirmed/tests/integration/security_bypass/run_real.py", line 138, in main
+    result = native.verify(args.official, args.official_pins, args.report,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/luojia-c08-native-d09-af44b16-gate-confirmed/services/integration/c08/verify_native_candidate.py", line 487, in verify
+    result['approval'] = ledger.finalize(adapter, expect_merge=approved is True,
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/luojia-c08-native-d09-af44b16-gate-confirmed/services/integration/c08/verify_native_approval.py", line 239, in finalize
+    raise ValueError('Unexpected approval binding or gate state: ' + json.dumps({
+ValueError: Unexpected approval binding or gate state: {"active_reviewers": [2], "candidate_matches": true, "expected_merge_ready": true, "expected_reviewer": 2, "merge_ready": false, "reasons": ["secret:STALE_CANDIDATE", "sast:STALE_CANDIDATE", "sca:STALE_CANDIDATE", "ci:STALE_CANDIDATE"]}

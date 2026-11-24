@@ -1,0 +1,60 @@
+{
+  "result": "PASS",
+  "cases": [
+    {
+      "case": "current-handoff-status",
+      "result": "PASS",
+      "refusal": "AssertionError"
+    },
+    {
+      "case": "current-handoff-readiness",
+      "result": "PASS",
+      "refusal": "AssertionError"
+    },
+    {
+      "case": "current-handoff-reviews",
+      "result": "PASS",
+      "refusal": "AssertionError"
+    },
+    {
+      "case": "current-handoff-source_commit",
+      "result": "PASS",
+      "refusal": "AssertionError"
+    },
+    {
+      "case": "missing-source_sha256",
+      "result": "PASS",
+      "refusal": "AssertionError"
+    },
+    {
+      "case": "missing-runtime_delta",
+      "result": "PASS",
+      "refusal": "AssertionError"
+    },
+    {
+      "case": "missing-inherited_runtime_delta",
+      "result": "PASS",
+      "refusal": "AssertionError"
+    },
+    {
+      "case": "current-runtime-byte-drift",
+      "result": "PASS",
+      "refusal": "AssertionError"
+    },
+    {
+      "case": "missing-native-api",
+      "result": "PASS",
+      "refusal": "AssertionError"
+    },
+    {
+      "case": "missing-native-auth",
+      "result": "PASS",
+      "refusal": "AssertionError"
+    },
+    {
+      "case": "missing-native-abuse",
+      "result": "PASS",
+      "refusal": "AssertionError"
+    }
+  ]
+}

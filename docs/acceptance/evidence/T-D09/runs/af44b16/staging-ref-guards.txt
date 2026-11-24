@@ -1,0 +1,7 @@
+test_rejection_record_reads_pr_only_after_ref_restore (__main__.RefRestoration.test_rejection_record_reads_pr_only_after_ref_restore) ... ok
+test_unexpected_acceptance_still_restores_and_fails (__main__.RefRestoration.test_unexpected_acceptance_still_restores_and_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.105s
+
+OK

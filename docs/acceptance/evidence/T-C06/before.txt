@@ -1,0 +1,129 @@
+test_429_retry_budget_is_bounded_and_post_is_not_retried (test_client_edges.ClientEdges.test_429_retry_budget_is_bounded_and_post_is_not_retried) ... ok
+test_html_and_duplicate_json_do_not_become_success (test_client_edges.ClientEdges.test_html_and_duplicate_json_do_not_become_success) ... ok
+test_malformed_pagination_authority_is_typed_safe_error (test_client_edges.ClientEdges.test_malformed_pagination_authority_is_typed_safe_error) ... ERROR
+test_non_ascii_path_sql_shell_and_path_strings_never_reach_transport (test_client_edges.ClientEdges.test_non_ascii_path_sql_shell_and_path_strings_never_reach_transport) ... ok
+test_overflow_json_number_is_invalid_json (test_client_edges.ClientEdges.test_overflow_json_number_is_invalid_json) ... FAIL
+test_pagination_cannot_forward_credentials_to_internal_targets (test_client_edges.ClientEdges.test_pagination_cannot_forward_credentials_to_internal_targets) ... ok
+test_permission_change_between_pages_never_returns_partial_success (test_client_edges.ClientEdges.test_permission_change_between_pages_never_returns_partial_success) ... ok
+test_upstream_error_body_never_appears_in_exception (test_client_edges.ClientEdges.test_upstream_error_body_never_appears_in_exception) ... ok
+test_caller_status_or_runtime_claim_cannot_become_evidence (test_gate_edges.GateEdges.test_caller_status_or_runtime_claim_cannot_become_evidence) ... ok
+test_default_no_adapter_never_issues_despite_synthetic_success (test_gate_edges.GateEdges.test_default_no_adapter_never_issues_despite_synthetic_success) ... ok
+test_html_and_json_approval_use_identical_candidate_boundary (test_gate_edges.GateEdges.test_html_and_json_approval_use_identical_candidate_boundary) ... ok
+test_repository_acl_revocation_hides_old_candidate_and_merge_request (test_gate_edges.GateEdges.test_repository_acl_revocation_hides_old_candidate_and_merge_request) ... ok
+test_cached_ticket_cannot_survive_acl_revocation_or_provider_failure (test_moderation_edges.ModerationEdges.test_cached_ticket_cannot_survive_acl_revocation_or_provider_failure) ... FAIL
+test_csrf_and_forged_identity_do_not_create_reports (test_moderation_edges.ModerationEdges.test_csrf_and_forged_identity_do_not_create_reports) ... ok
+test_deduplicated_report_still_checks_current_permission (test_moderation_edges.ModerationEdges.test_deduplicated_report_still_checks_current_permission) ... ok
+test_other_reporter_cannot_read_ticket_or_html (test_moderation_edges.ModerationEdges.test_other_reporter_cannot_read_ticket_or_html) ... ok
+test_sql_shell_path_and_html_are_data_in_restricted_case (test_moderation_edges.ModerationEdges.test_sql_shell_path_and_html_are_data_in_restricted_case) ... ok
+test_unknown_case_cannot_be_decided_by_reporter (test_moderation_edges.ModerationEdges.test_unknown_case_cannot_be_decided_by_reporter) ... ok
+test_unpaired_surrogate_text_is_400_not_storage_failure (test_moderation_edges.ModerationEdges.test_unpaired_surrogate_text_is_400_not_storage_failure) ... FAIL
+test_user_cannot_self_assign_role_or_fetch_remote_attachment (test_moderation_edges.ModerationEdges.test_user_cannot_self_assign_role_or_fetch_remote_attachment) ... ok
+test_bad_profile_and_internal_url_are_never_executed (test_platform_edges.PlatformEdges.test_bad_profile_and_internal_url_are_never_executed) ... FAIL
+test_body_limit_rejects_before_any_enqueue (test_platform_edges.PlatformEdges.test_body_limit_rejects_before_any_enqueue) ... ok
+test_cleanup_failure_cannot_be_relabelled_as_success (test_platform_edges.PlatformEdges.test_cleanup_failure_cannot_be_relabelled_as_success) ... ok
+test_cookie_and_forged_peer_header_do_not_authenticate_worker (test_platform_edges.PlatformEdges.test_cookie_and_forged_peer_header_do_not_authenticate_worker) ... ok
+test_escaped_unpaired_surrogate_is_bad_request (test_platform_edges.PlatformEdges.test_escaped_unpaired_surrogate_is_bad_request) ... FAIL
+test_old_grant_instance_cannot_read_cached_task (test_platform_edges.PlatformEdges.test_old_grant_instance_cannot_read_cached_task) ... ok
+test_private_input_symlink_and_traversal_are_refused (test_platform_edges.PlatformEdges.test_private_input_symlink_and_traversal_are_refused) ... ok
+test_repository_revocation_and_outage_refuse_historical_report (test_platform_edges.PlatformEdges.test_repository_revocation_and_outage_refuse_historical_report) ... ok
+test_revoked_worker_cannot_replay_previously_valid_result (test_platform_edges.PlatformEdges.test_revoked_worker_cannot_replay_previously_valid_result) ... ok
+test_signed_overflow_json_is_rejected_before_task_creation (test_platform_edges.PlatformEdges.test_signed_overflow_json_is_rejected_before_task_creation) ... FAIL
+test_webhook_replay_requires_original_signature (test_platform_edges.PlatformEdges.test_webhook_replay_requires_original_signature) ... ok
+test_wrong_environment_receipt_cannot_use_original_completion (test_platform_edges.PlatformEdges.test_wrong_environment_receipt_cannot_use_original_completion) ... ok
+
+======================================================================
+ERROR: test_malformed_pagination_authority_is_typed_safe_error (test_client_edges.ClientEdges.test_malformed_pagination_authority_is_typed_safe_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lenovo/project/LuoJiaKaiYuan/services/integration/c06/tests/test_client_edges.py", line 19, in test_malformed_pagination_authority_is_typed_safe_error
+    self.denied('INVALID_PAGINATION_LINK',c.repositories);self.assertEqual(len(self.calls),1)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lenovo/project/LuoJiaKaiYuan/services/integration/c06/tests/test_client_edges.py", line 12, in denied
+    with self.assertRaises(GiteaError) as got:action()
+                                              ^^^^^^^^
+  File "/home/lenovo/project/LuoJiaKaiYuan/services/integration/luojia_gitea/client.py", line 287, in repositories
+    return self.paginate('/user/repos', **limits)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lenovo/project/LuoJiaKaiYuan/services/integration/luojia_gitea/client.py", line 256, in paginate
+    next_link = self._next(headers.get('link', ''), path, query)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lenovo/project/LuoJiaKaiYuan/services/integration/luojia_gitea/client.py", line 278, in _next
+    actual = parse.urlsplit(parse.urljoin(self.base + path, next_urls[0]))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/parse.py", line 567, in urljoin
+    urlparse(url, bscheme, allow_fragments)
+  File "/usr/lib/python3.12/urllib/parse.py", line 395, in urlparse
+    splitresult = urlsplit(url, scheme, allow_fragments)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/parse.py", line 516, in urlsplit
+    _check_bracketed_netloc(netloc)
+  File "/usr/lib/python3.12/urllib/parse.py", line 454, in _check_bracketed_netloc
+    _check_bracketed_host(hostname)
+  File "/usr/lib/python3.12/urllib/parse.py", line 463, in _check_bracketed_host
+    ip = ipaddress.ip_address(hostname) # Throws Value Error if not IPv6 or IPv4
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/ipaddress.py", line 54, in ip_address
+    raise ValueError(f'{address!r} does not appear to be an IPv4 or IPv6 address')
+ValueError: 'invalid' does not appear to be an IPv4 or IPv6 address
+
+======================================================================
+FAIL: test_overflow_json_number_is_invalid_json (test_client_edges.ClientEdges.test_overflow_json_number_is_invalid_json)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lenovo/project/LuoJiaKaiYuan/services/integration/c06/tests/test_client_edges.py", line 16, in test_overflow_json_number_is_invalid_json
+    c=self.client(Response(200,{'Content-Type':'application/json'},raw));self.denied('INVALID_JSON',lambda:c.get('/user'))
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lenovo/project/LuoJiaKaiYuan/services/integration/c06/tests/test_client_edges.py", line 12, in denied
+    with self.assertRaises(GiteaError) as got:action()
+AssertionError: GiteaError not raised
+
+======================================================================
+FAIL: test_cached_ticket_cannot_survive_acl_revocation_or_provider_failure (test_moderation_edges.ModerationEdges.test_cached_ticket_cannot_survive_acl_revocation_or_provider_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lenovo/project/LuoJiaKaiYuan/services/integration/c06/tests/test_moderation_edges.py", line 22, in test_cached_ticket_cannot_survive_acl_revocation_or_provider_failure
+    self.allow=False;self.assertEqual(self.http('/abuse/reports/'+row.id).status_code,404)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 != 404
+
+======================================================================
+FAIL: test_unpaired_surrogate_text_is_400_not_storage_failure (test_moderation_edges.ModerationEdges.test_unpaired_surrogate_text_is_400_not_storage_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lenovo/project/LuoJiaKaiYuan/services/integration/c06/tests/test_moderation_edges.py", line 15, in test_unpaired_surrogate_text_is_400_not_storage_failure
+    self.assertEqual(response.status_code,400);self.assertEqual(db.session.query(Report).count(),0)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 500 != 400
+
+======================================================================
+FAIL: test_bad_profile_and_internal_url_are_never_executed (test_platform_edges.PlatformEdges.test_bad_profile_and_internal_url_are_never_executed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lenovo/project/LuoJiaKaiYuan/services/integration/c06/tests/test_platform_edges.py", line 47, in test_bad_profile_and_internal_url_are_never_executed
+    r=self.http('/scan/tasks','POST',self.payload()|{'tool_profile':'../unknown'});self.assertEqual(r.status_code,422)
+                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 400 != 422
+
+======================================================================
+FAIL: test_escaped_unpaired_surrogate_is_bad_request (test_platform_edges.PlatformEdges.test_escaped_unpaired_surrogate_is_bad_request)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lenovo/project/LuoJiaKaiYuan/services/integration/c06/tests/test_platform_edges.py", line 17, in test_escaped_unpaired_surrogate_is_bad_request
+    self.rejected('BAD_REQUEST',strict_json,b'{"description":"\\ud800"}')
+  File "/home/lenovo/project/LuoJiaKaiYuan/services/integration/c04/tests/test_ledger.py", line 92, in rejected
+    with self.assertRaises(BoundaryError) as caught: fn(*args)
+AssertionError: BoundaryError not raised
+
+======================================================================
+FAIL: test_signed_overflow_json_is_rejected_before_task_creation (test_platform_edges.PlatformEdges.test_signed_overflow_json_is_rejected_before_task_creation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lenovo/project/LuoJiaKaiYuan/services/integration/c06/tests/test_platform_edges.py", line 15, in test_signed_overflow_json_is_rejected_before_task_creation
+    self.assertEqual(r.status_code,400);self.assertEqual(db.session.query(Task).count(),0)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 202 != 400
+
+----------------------------------------------------------------------
+Ran 32 tests in 6.210s
+
+FAILED (failures=6, errors=1)

@@ -130,6 +130,27 @@ def _unique_object(pairs):
     return result
 
 
+def validate_json_value(value):
+    """Require finite JSON and text representable by UTF-8/PostgreSQL.
+
+    Check decoded strings, including keys, so a literal backslash-u0000 remains
+    ordinary text while an escaped NUL is refused before storage or hashing.
+    """
+    json.dumps(value, allow_nan=False, ensure_ascii=False).encode('utf-8')
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, str):
+            if '\x00' in item:
+                raise ValueError('NUL in JSON text')
+        elif isinstance(item, dict):
+            pending.extend(item.keys())
+            pending.extend(item.values())
+        elif isinstance(item, list):
+            pending.extend(item)
+    return value
+
+
 class Client:
     def __init__(self, api_base: str, token_provider: Callable[[], str | None], *,
                  transport=None, ca_file=None, allow_http_loopback=False, timeout=5.0,
@@ -217,7 +238,10 @@ class Client:
                     raise GiteaError('INVALID_CONTENT_TYPE', status)
                 try:
                     data = json.loads(response.body, object_pairs_hook=_unique_object, parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
-                except (ValueError, UnicodeDecodeError, RecursionError):
+                    # Reject overflowed finite-looking numbers and escaped lone
+                    # surrogates before callers can hash, persist or render them.
+                    validate_json_value(data)
+                except (ValueError, UnicodeError, RecursionError):
                     raise GiteaError('INVALID_JSON', status) from None
                 return data, normalized
             if 300 <= status < 400: raise GiteaError('REDIRECT_REJECTED', status)
@@ -275,8 +299,11 @@ class Client:
             if 'next' in m[2].split(): next_urls.append(m[1])
         if len(next_urls) > 1: raise GiteaError('INVALID_PAGINATION_LINK')
         if next_urls:
-            actual = parse.urlsplit(parse.urljoin(self.base + path, next_urls[0]))
-            expected = parse.urlsplit(self._url(path, {**query, 'page': query['page'] + 1}))
+            try:
+                actual = parse.urlsplit(parse.urljoin(self.base + path, next_urls[0]))
+                expected = parse.urlsplit(self._url(path, {**query, 'page': query['page'] + 1}))
+            except ValueError:
+                raise GiteaError('INVALID_PAGINATION_LINK') from None
             if (actual.scheme, actual.netloc, actual.path) != (expected.scheme, expected.netloc, expected.path) or actual.fragment:
                 raise GiteaError('UNSAFE_PAGINATION_LINK')
             if parse.parse_qs(actual.query, keep_blank_values=True) != parse.parse_qs(expected.query):

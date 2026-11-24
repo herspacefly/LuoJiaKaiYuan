@@ -1,0 +1,42 @@
+{
+  "task_id": "T-D09",
+  "kind": "protocol_double",
+  "source_commit": "e69cb7c96f1891d41a34b8bcec8e1a7634fd3b20",
+  "checked_at": "2026-11-19T03:32:40.394345+00:00",
+  "result": "FAIL",
+  "actual_merge_ready": true,
+  "permit_issued": true,
+  "reports": [
+    {
+      "kind": "secret",
+      "report_id": "report-810eebaa8e323f82e069f12a19fc5b1d",
+      "task_id": "task-eb1affa62c8ff3f787cb20ed0be3d073",
+      "container_id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "job_id": "fixed-secret"
+    },
+    {
+      "kind": "sast",
+      "report_id": "report-85c11911a6f5cc07569a5328225284f8",
+      "task_id": "task-b7c2fdd4c3021d1a985a80b53a2192b1",
+      "container_id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "job_id": "fixed-sast"
+    },
+    {
+      "kind": "sca",
+      "report_id": "report-6d20e68ade37733be75c160d1730abf3",
+      "task_id": "task-9fd8a808260da6c62f8af3f378c20dd4",
+      "container_id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "job_id": "fixed-sca"
+    },
+    {
+      "kind": "ci",
+      "report_id": "report-728b7ba9e5d100ec3fc10a06496b97dc",
+      "task_id": "task-aebff3a40d42a57d92e205ba4569efa6",
+      "container_id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "job_id": "fixed-ci"
+    }
+  ],
+  "execution": "NOT_RUN",
+  "expected": "RUNTIME_IDENTITY_REUSED; no merge authorization",
+  "actual": "four task/report identities, one container identity, permit issued"
+}

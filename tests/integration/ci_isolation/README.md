@@ -27,15 +27,15 @@ python3 tests/integration/ci_isolation/check_delivery.py --report docs/acceptanc
 
 ## 服务器复验顺序
 
-先读[服务器约定](../../../docs/governance/server-access.md)，使用 Workbench。核对平台身份/健康、资源余量、源码与锁定工具、当前授权和零作业；不覆盖共享 B05 的其他任务改动。D04 现役私有源码导出在 `/opt/luojia/d04-review-20261116-final/b05`，报告写新的 root 私有目录。
+先读[服务器约定](../../../docs/governance/server-access.md)，使用 Workbench。核对平台身份/健康、资源余量、源码与锁定工具、当前授权和零作业；不覆盖共享 B05 的其他任务改动。历史 D04 私有导出保留。当前复跑从干净、root 拥有且权限 0700 的 `/tmp/luojia-d04-*` Git 副本执行，直接加载该副本的 Runner；拒绝脏树或来自其他副本的模块。桥接解释器使用运行检查器的已锁定 Python 环境，报告附源码 SHA、Runner 根路径和解释器位置。
 
 1. 运行 `collect_environment.py --report <before.json>`，记录两套 daemon/containerd、实际 cgroup、资源与逐文件摘要。
 2. 在 B04 现役目录运行 `demo.py suite --report <b04-suite.json>`。
 3. 运行 `restart_probe.py --report <b04-restart.json>`。它只重启专用执行组件；平台默认桥正控、完整网络快照和自动孤儿回收必须通过。
-4. 用该份新证据启动完整 D04 suite：
+4. 将已核实摘要的官方 Runner 6.0.0 放入本次副本 `.local/gitea-runner-6.0.0`，不修改现役 Runner。用该份新证据启动完整 D04 suite：
 
 ```bash
-/opt/luojia/d04-review-20261116-final/b05/.local/venv/bin/python /opt/luojia/d04-review-20261116-final/tests/integration/ci_isolation/real_suite.py --report <新的root私有目录>/real-results.json --runtime-evidence <同目录>/b04-restart.json
+<已按 requirements-real.lock 安装的 Python> /tmp/luojia-d04-<本次副本>/tests/integration/ci_isolation/real_suite.py --report <新的root私有目录>/real-results.json --runtime-evidence <同目录>/b04-restart.json
 ```
 
 5. 采集 `<after.json>`，核对真实执行/清理、零残留、平台身份/网络保持、退出码及当前源码摘要，再导出脱敏 JSON 做材料审计。源码变化须按影响重测，不复用旧 PASS。

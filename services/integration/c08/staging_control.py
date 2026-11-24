@@ -530,16 +530,7 @@ class StagingSuite:
             self.adapter.writer.signers.write_bytes(raw)
         for ref, old, moved in [('refs/heads/pr-success', self.candidate['head_sha'], self.candidate['base_sha']),
                                 ('refs/heads/main', self.candidate['base_sha'], self.candidate['head_sha'])]:
-            native.git(self.repo, 'update-ref', ref, moved, old)
-            try:
-                try:
-                    self.adapter.writer.commit(binding, lambda: None)
-                except BoundaryError as exc:
-                    self.record('F03', 'stale-' + ref.rsplit('/', 1)[-1], before=self.refs(), error=exc.code)
-                else:
-                    raise ValueError('Changed Git ref was accepted')
-            finally:
-                native.git(self.repo, 'update-ref', ref, old, moved)
+            self.stale_ref_negative(ref, old, moved, binding)
         require(self.refs() == before and not list(self.repo.rglob('*.lock')), 'Ref fault cleanup failed')
 
         unsigned = native.git(self.repo, '-c', 'user.name=C08 staging', '-c', 'user.email=c08@example.invalid',
@@ -553,6 +544,28 @@ class StagingSuite:
                         error=getattr(exc, 'code', type(exc).__name__))
         else:
             raise ValueError('Unsigned candidate passed actual signature verification')
+
+    def stale_ref_negative(self, ref, old, moved, binding):
+        from c03.app import BoundaryError
+
+        before = self.refs()
+        native.git(self.repo, 'update-ref', ref, moved, old)
+        try:
+            during = self.refs()
+            try:
+                self.adapter.writer.commit(binding, lambda: None)
+            except BoundaryError as exc:
+                error = exc.code
+            else:
+                raise ValueError('Changed Git ref was accepted')
+        finally:
+            native.git(self.repo, 'update-ref', ref, old, moved)
+        require(self.refs() == before, 'Stale-ref probe failed to restore its fixture')
+        # A PR API read while its head is temporarily rewound can switch Gitea
+        # to refs/pull/N/head. That observation mutates the disposable PR's
+        # metadata, so record the Git refusal after restoring both real refs.
+        self.record('F03', 'stale-' + ref.rsplit('/', 1)[-1], before=before,
+                    refs_during_rejection=during, error=error)
 
     def maintenance_checks(self):
         from c03.app import db

@@ -1,0 +1,41 @@
+{
+  "task_id": "T-D09",
+  "source_commit": "90138139edfc4deb766f2d11d8810dbcc02ecef2",
+  "sources": {
+    "2fe2c11": "2fe2c119e6bf27f20a6668c5481003f2e5b0dfed",
+    "50e682f": "50e682f7174dc4ae77cfbcd76fda18194a6142ca",
+    "9013813": "90138139edfc4deb766f2d11d8810dbcc02ecef2"
+  },
+  "report_sha256": {
+    "2fe2c11": {
+      "preflight.json": "c2dd4fedc25a1cda854eebf9d59f53d1dbb8aab94a1a016fad8a2b22d03c6d9a",
+      "postflight.json": "4180ad307f4511fdb9597e944e5bef77e56c1056d3c22bc9d0e07d0a65e20142",
+      "postgres.json": "0de9ce913d60ba4dd093892405d3cba247ab2fd0a51f97daf2bd5c3782da5463",
+      "independent-invocation.json": "c5009a886734e095e55ca1fab2b3483d0585150f9c6ccd4966c9ccbff94fb394"
+    },
+    "50e682f": {
+      "preflight.json": "a3a80bc1ff677348e85db4e087d0fdf06c7e34f044ab55dd6dbfe9aa913b935a",
+      "postflight.json": "83c43e0cfd5df671b52fdd6244aa9de3aa79f324287128046d1319d1eaf29576",
+      "postgres.json": "d2de5dc3dfc626ead0192b3f161b7d509ecaf1a1d5935f80d4a375972374fda0",
+      "independent-invocation.json": "1e1c5f854cd14e67f2d41ec98cc8490993a82532cff806816830cec679edb49a"
+    },
+    "9013813": {
+      "preflight.json": "e970f7e2fd5040696bc24a719cadc788dcacce7c4b62228bb1776efcd55cfc2a",
+      "postflight.json": "2f395db99977d82366ba9c3f8f7ae31c5c3a85b9d6e8677ae54012119c63000b",
+      "postgres.json": "57e18a700b082c3cc9d3a1e40302044d103e85b44734823da5f111e9a311e97b",
+      "independent-invocation.json": "55f711c1d5e747bafeb8abd28a37bb79c4e7d70607ddd25229d16f27746a861b"
+    }
+  },
+  "launcher_sha256": {
+    "2fe2c11": "421fb9cf6d95760cf0c202e8ded190474178f567540f22668e06a20d315bbdc6",
+    "50e682f": "60de2136d8e7a03d42e2fe09a9bef2609a795043f670190d807b38759613e0d5",
+    "9013813": "8f576debd14585b06571c24653daea8920cc7a86a55c65540fbdeed04ec0f576"
+  },
+  "preserve": [
+    "original platform containers/volumes/networks and shared images",
+    "/tmp/luojia-d09-2eb1289 and its check venv",
+    "/tmp/luojia-c08-native-d09-2eb1289",
+    "pre-existing e69cb7c artifacts",
+    "all unrelated member branches/worktrees/data"
+  ]
+}

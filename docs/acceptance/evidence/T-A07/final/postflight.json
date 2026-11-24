@@ -1,0 +1,114 @@
+{
+  "result": "PASS",
+  "source_commit": "114b728276245b4cba467312970f8493636a44df",
+  "access": "Workbench",
+  "commands": [
+    [
+      "docker",
+      "--host",
+      "unix:///var/run/docker.sock",
+      "exec",
+      "6b8ab38501ea1b39a321b7a05e348b11926221064720ce357bda792128a2103c",
+      "cat",
+      "/data/caddy/pki/authorities/local/root.crt"
+    ],
+    [
+      "docker",
+      "--host",
+      "unix:///run/luojia-b04/docker.sock",
+      "ps",
+      "-aq"
+    ],
+    [
+      "docker",
+      "--host",
+      "unix:///var/run/docker.sock",
+      "ps",
+      "-aq",
+      "--filter",
+      "label=org.luojia.b08.owner=t-b08-fixed-demo"
+    ],
+    [
+      "systemctl",
+      "is-active",
+      "docker"
+    ],
+    [
+      "systemctl",
+      "is-active",
+      "luojia-b04-docker"
+    ],
+    [
+      "systemctl",
+      "is-active",
+      "luojia-b04-containerd"
+    ]
+  ],
+  "checked_at_utc": "2026-11-19T05:43:16Z",
+  "network_differences": [],
+  "https_health": {
+    "status": 200,
+    "body": {
+      "status": "pass",
+      "description": "\u73de\u73c8\u5f00\u6e90\uff08\u53d7\u63a7\u5f00\u53d1\uff09",
+      "checks": {
+        "database:ping": [
+          {
+            "status": "pass",
+            "time": "2026-11-19T05:43:17Z"
+          }
+        ],
+        "cache:ping": [
+          {
+            "status": "pass",
+            "time": "2026-11-19T05:43:17Z"
+          }
+        ]
+      }
+    },
+    "ca_sha256": "308cb51ef7016ac870762ad584a5cfe8b04c333d4ab1897bbedda6807baff9fa"
+  },
+  "platform": {
+    "caddy": {
+      "id": "6b8ab38501ea1b39a321b7a05e348b11926221064720ce357bda792128a2103c",
+      "image": "sha256:5813f7eb9b94fac4970f9f576695fe1ed1d53d41586fd3eaa350caf7c4627d9c",
+      "healthy": true,
+      "networks": {
+        "luojia-b02-28e4378a_edge": "172.19.0.3",
+        "luojia-b02-28e4378a_ingress": "172.20.0.2"
+      }
+    },
+    "gitea": {
+      "id": "503f770f87e79553485c0acf2f615cfd924f6caf4a589f6c0628863ab11bf59f",
+      "image": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76",
+      "healthy": true,
+      "networks": {
+        "luojia-b02-28e4378a_data": "172.18.0.3",
+        "luojia-b02-28e4378a_edge": "172.19.0.2"
+      }
+    },
+    "postgres": {
+      "id": "c5167d0c94f27f10b4c11abfafccce37ce520a374319fb12eb3160e34d9ae726",
+      "image": "sha256:018dbecf6a31cfed1f83c218b5e428a52ac389ad46e495f72831641db49d85a9",
+      "healthy": true,
+      "networks": {
+        "luojia-b02-28e4378a_data": "172.18.0.2"
+      }
+    }
+  },
+  "runtime_remaining": [],
+  "b08_fixture_residue": [],
+  "b04_paused": false,
+  "private_bridge_phase": "active",
+  "services": {
+    "docker": "active",
+    "luojia-b04-docker": "active",
+    "luojia-b04-containerd": "active"
+  },
+  "runtime_lifecycle_metadata": {
+    "uid": 0,
+    "gid": 0,
+    "mode": "0o644"
+  },
+  "runtime_lifecycle_sha256": "d2301c5d41c517856e601c972e6ac3bcbaf3a002b8457b9d3c17d8d80c70f8e5"
+}

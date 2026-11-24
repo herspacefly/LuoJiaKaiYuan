@@ -1,0 +1,69 @@
+{
+  "task_id": "T-D09",
+  "source_commit": "ce8e4835a82a345cf6f57eb20b09612921f2dba9",
+  "started_at": "2026-11-23T12:47:46.637918+00:00",
+  "official_pins": {
+    "snapshot_pins": {
+      "malicious_package": "c591cdf694934b03d9f8a6031cb341e39f458b65e819e47d8ea7329332d6f6da",
+      "vulnerability": "c1dc718160f88970ba857688da42f65fc3fee7fe11d8bc3b1c3635428926a885"
+    },
+    "registered_at": "2026-11-23T12:46:56.282642+00:00",
+    "source_checked_at": "2026-11-23T12:45:52.921919+00:00",
+    "source_commit": "ce8e4835a82a345cf6f57eb20b09612921f2dba9",
+    "provenance_sha256": "1f2468c6752dc27a3d83521ca5f5c4a8c10c4324fe0e5dfb5c0b6ec856dcd15a",
+    "openssf_commit": "76a57187b091b4cebcd717bceab76876b34dfe66",
+    "scope": "four previously approved public coordinates; official metadata only; NOT_A_PERMIT"
+  },
+  "steps": [
+    {
+      "suite": "gate-confirmed",
+      "source_commit": "ce8e4835a82a345cf6f57eb20b09612921f2dba9",
+      "source_private_mode": "0o700",
+      "source_clean": true,
+      "command": [
+        "/tmp/luojia-d09-2eb1289/.venv/bin/python",
+        "/tmp/luojia-c08-native-d09-ce8e483-gate-confirmed/tests/integration/security_bypass/run_real.py",
+        "--allow-disposable-write",
+        "--report",
+        "/tmp/luojia-d09-real-ce8e483/gate-confirmed.json",
+        "--suite",
+        "gate-confirmed",
+        "--official",
+        "/tmp/luojia-d09-real-ce8e483/official",
+        "--official-pins",
+        "/tmp/luojia-d09-real-ce8e483/snapshot-pins.json"
+      ],
+      "preflight": {
+        "checked_at": "2026-11-23T12:47:46.727033+00:00",
+        "execution_free_bytes": 348606464,
+        "required_free_bytes": 268435456,
+        "active_verifiers": [],
+        "execution_containers": [],
+        "platform_containers": [
+          "6b8ab38501ea Up 4 days (healthy)",
+          "503f770f87e7 Up 4 days (healthy)",
+          "c5167d0c94f2 Up 4 days (healthy)"
+        ]
+      },
+      "started_at": "2026-11-23T12:47:47.471142+00:00",
+      "result": "FAIL",
+      "exit_code": 1,
+      "finished_at": "2026-11-23T12:50:46.598343+00:00",
+      "report_sha256": "826bab7b0070d91eb6ff6fededefa6ad83e53f7f37debebf6506ca687cbc6f15",
+      "postflight": {
+        "checked_at": "2026-11-23T12:50:46.617484+00:00",
+        "execution_free_bytes": 299089920,
+        "required_free_bytes": 268435456,
+        "active_verifiers": [],
+        "execution_containers": [],
+        "platform_containers": [
+          "6b8ab38501ea Up 4 days (healthy)",
+          "503f770f87e7 Up 4 days (healthy)",
+          "c5167d0c94f2 Up 4 days (healthy)"
+        ]
+      }
+    }
+  ],
+  "result": "INCOMPLETE",
+  "finished_at": "2026-11-23T12:50:46.709186+00:00"
+}

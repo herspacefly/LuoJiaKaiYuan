@@ -1,0 +1,31 @@
+{
+  "task_id": "T-D09",
+  "kind": "real_database_component",
+  "source_commit": "50e682f7174dc4ae77cfbcd76fda18194a6142ca",
+  "command": [
+    "/tmp/luojia-d09-2eb1289/.venv/bin/python",
+    "/tmp/luojia-c08-native-d09-50e682f-postgres/tests/integration/security_bypass/run_postgres.py",
+    "--allow-disposable-write",
+    "--report",
+    "/tmp/luojia-d09-50e682f/postgres.json"
+  ],
+  "started_at": "2026-11-19T07:39:12.104728+00:00",
+  "gate_suites": {
+    "gate-confirmed": {
+      "result": "NOT_RUN",
+      "exit_code": null,
+      "reason": "EXECUTION_DISK_HEADROOM",
+      "job_started": false
+    },
+    "gate-unknown": {
+      "result": "NOT_RUN",
+      "exit_code": null,
+      "reason": "EXECUTION_DISK_HEADROOM",
+      "job_started": false
+    }
+  },
+  "exit_code": 1,
+  "finished_at": "2026-11-19T07:40:00.162876+00:00",
+  "report_sha256": "d2de5dc3dfc626ead0192b3f161b7d509ecaf1a1d5935f80d4a375972374fda0",
+  "result": "FAIL"
+}

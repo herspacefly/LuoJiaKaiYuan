@@ -2,13 +2,17 @@
 
 面向武汉大学师生的自托管代码协作平台。完整产品目标是全面复刻 GitHub 的功能，优先复用成熟组件，按可部署、可验证、可维护的阶段逐步交付。GitHub Copilot 对应能力由商业大模型 API 分阶段承接；安全防护贯穿全部阶段。
 
-**当前阶段：截至 2026-11-18，已有 28 项任务在各自明示范围内完成，T-A06 已交付单服务器固定无害核心与 CI 受限演示，T-D04 已完成固定 CI 身份、隔离与销毁回归。** 逐项验收索引、真实报告和独立复核见 [T-A06 证据入口](docs/acceptance/evidence/T-A06/README.md)。T-B02 受控本机核心平台、T-B04 固定执行基础、T-B05 固定样例 Actions 及 T-D08 密钥历史扫描的既有完成范围分别保留。 [平台手册](infra/platform/README.md)提供真实 Compose、固定镜像、启停和接入说明；HTTPS、数据库隔离、账号会话、SSH独立实例与持久化均有实测。[B02 基线决定](docs/decisions/0003-b02-controlled-baseline.md)限定本机维护范围，未开放用户仓库写入；本次A06受限演示也不代表完整产品、生产或整套安全验收。 C07 已完成[固定输入能力实验](docs/acceptance/evidence/T-C07/shared-demo/README.md)，该次实验的完整可信合并结论为 NO_GO，后续 C08 的受限 staging 验收见下文，B08 已完成[固定无害接收演示及绕过修复](docs/acceptance/evidence/T-B08/README.md)，生产与完整可信合并仍未通过。
+**当前阶段：截至 2026-11-20，已有 30 项任务在各自明示范围内完成，T-A06 已交付单服务器固定无害核心与 CI 受限演示，T-D04 已完成固定 CI 身份、隔离与销毁回归。** 逐项验收索引、真实报告和独立复核见 [T-A06 证据入口](docs/acceptance/evidence/T-A06/README.md)。T-B02 受控本机核心平台、T-B04 固定执行基础、T-B05 固定样例 Actions 及 T-D08 密钥历史扫描的既有完成范围分别保留。 [平台手册](infra/platform/README.md)提供真实 Compose、固定镜像、启停和接入说明；HTTPS、数据库隔离、账号会话、SSH独立实例与持久化均有实测。[B02 基线决定](docs/decisions/0003-b02-controlled-baseline.md)限定本机维护范围，未开放用户仓库写入；本次A06受限演示也不代表完整产品、生产或整套安全验收。 C07 已完成[固定输入能力实验](docs/acceptance/evidence/T-C07/shared-demo/README.md)，该次实验的完整可信合并结论为 NO_GO，后续 C08 的受限 staging 验收见下文，B08 已完成[固定无害接收演示及绕过修复](docs/acceptance/evidence/T-B08/README.md)，生产与完整可信合并仍未通过。
 
 T-D05已完成本轮受限SAST/依赖审查及独立双情报通路，见[源码审查与实际证据](docs/acceptance/evidence/T-D05/review.md)：121项服务内、28个真实容器样例、72项C04通路及四公开坐标官方情报。报告仍不签发合并许可；C08正式门禁单独验收。
 
 T-C09 已完成本轮固定无害私有个人库的举报、双人处置、逐入口限制与申诉恢复，见[源码审查、修复与当前证据](docs/acceptance/evidence/T-C09/review.md)。按负责人本次明确授权 review/合并结项；不表示现役启用或生产通过。
 
 T-B06 已完成核心平台固定样例的一致备份与空白恢复，见[恢复审查与证据](docs/acceptance/evidence/T-B06/review.md)；包含 C04 持久状态的恢复仍拒绝。T-C08 已完成本轮单服务器固定候选门禁，PR #35/#37 组合源码的 305 项 staging、93 项 OAuth/启动与迁移、136 项 C09 兼容检查通过，见[当前结项证据](docs/acceptance/evidence/T-C08/final/review.md)；现役生产合并仍关闭。B07 已通过 PR #36 重新集成，并完成新建、升级与回退演练，见[B07 当前证据](docs/acceptance/evidence/T-B07/README.md)；原分支历史异常在[审计记录](docs/governance/audits/2026-11-18-repository-cleanup.md)中保留为历史。
+
+T-A07 已完成本轮 M3 退出评审：[单服务器受限演示阶段通过](docs/acceptance/evidence/T-A07/README.md)，[非作者独立 AI 最终批准](docs/acceptance/evidence/T-A07/final-review.md)、原始正反例及清理后查齐备，阻塞无。P1 三项仍未选择；该结论不扩大为生产、任意未知代码或完整产品安全验收。
+
+T-C06 已完成 API/故障回归及源码修复：特殊 JSON/网页输入安全拒绝、334项本地与原生 API/OAuth/举报回归通过，见[当前证据与评审](docs/acceptance/evidence/T-C06/README.md)。旧 C08/C09 字节绑定由明确的新证据接续，历史报告不改写。
 
 ## 新成员从这里开始
 
@@ -40,6 +44,7 @@ T-B06 已完成核心平台固定样例的一致备份与空白恢复，见[恢�
 | A06 核心与 CI 受限演示 | [演示、验收索引及独立复核](docs/acceptance/evidence/T-A06/README.md)、[三份交接入口](docs/planning/ai-handoffs/T-A06/handoff.json)；核心 B03 15 项、C02 14 项主检查及 6 项明确代理故障、C03 53 项、D02 174 项，CI 六场景与两准入反例有真实证据；完整可信合并仍 NO_GO |
 | B05 已完成的固定样例 Actions | [操作与报告接口](infra/runner/actions.md)、[真实证据与结项](docs/acceptance/evidence/T-B05/README.md)；单机临时实例固定无害演示，可信 `luojia/ci` 和完整 AC-CI 由 D04/C08 后续复验 |
 | D04 已完成的 CI 隔离回归 | [真实结果、修复与受限结项](docs/acceptance/evidence/T-D04/README.md)、[交接](docs/planning/ai-handoffs/T-D04/handoff.json)；专用运行时网络、原生取消/重启回收及零残留，原生 Token 权限限制如实保留 |
+| D09 安全组合回归（已合并） | [当前结果与范围](docs/acceptance/evidence/T-D09/README.md)、[接续入口](docs/acceptance/evidence/T-D09/CONTINUE.md)；PR #41 已通过非作者独立评审并合并，按用户授权AI技术评审结项，不代表现役生产启用 |
 | B08 固定无害接收保护 | [入口、hook 与扫描操作](infra/platform/receive-protection.md)、[真实复验与评审](docs/acceptance/evidence/T-B08/README.md)；210项本地、80项真实判定通过，4条观测单列；未覆盖写入口关闭，现役平台保持维护状态 |
 | D08 已完成的密钥历史扫描 | [服务接口](services/scanner/README.md)、[容器与工具打包](infra/scanner/README.md)、[实测与交接](docs/acceptance/evidence/T-D08/README.md)；仅固定无害单服务器演示，B08/C08正式接收与合并门禁另验 |
 | C04 持久任务与安全事件 | [已合并交接](https://github.com/herspacefly/LuoJiaKaiYuan/blob/57dc102a2841fb3c7848dfb32bbefab601cca1f3/docs/planning/ai-handoffs/T-C04/handoff.json)、[证据与复核](https://github.com/herspacefly/LuoJiaKaiYuan/blob/57dc102a2841fb3c7848dfb32bbefab601cca1f3/docs/acceptance/evidence/T-C04/README.md)；PR #25 已按其受限范围结项，包含原生事件与固定 worker 演练；结果仍 `gate_eligible=false`，本次仅同步其记录，不代称新的验收 |
