@@ -73,7 +73,8 @@ class IsolatedLocalTest(unittest.TestCase):
         (self.root / 'images.lock.json').write_text(json.dumps(candidate_lock()))
         (self.root / 'gitea.app.ini').write_text(
             '[database]\nPASSWD=__GITEA_DB_PASSWORD__\n'
-            '[oauth2]\nJWT_SECRET=__OAUTH2_JWT_SECRET__\n')
+            '[oauth2]\nJWT_SECRET=__OAUTH2_JWT_SECRET__\n'
+            '[server]\nROOT_URL=__ROOT_URL__\n')
         output = io.StringIO()
         with mock.patch.object(platform.os, 'getuid', return_value=1000), contextlib.redirect_stdout(output):
             platform.init()
@@ -202,6 +203,18 @@ class IsolatedLocalTest(unittest.TestCase):
 
     def test_model_allows_only_the_closed_local_platform(self):
         platform.validate_model(safe_model(self.root, self.local), platform.image_refs(candidate_lock()))
+
+    def test_alternate_port_stays_on_loopback(self):
+        model = safe_model(self.root, self.local)
+        port = model['services']['caddy']['ports'][0]
+        port['published'] = '18443'
+        refs = platform.image_refs(candidate_lock())
+        platform.validate_model(model, refs, '18443')
+        with self.assertRaises(platform.Refused):
+            platform.validate_model(model, refs)
+        port['host_ip'] = '0.0.0.0'
+        with self.assertRaises(platform.Refused):
+            platform.validate_model(model, refs, '18443')
 
     def test_model_rejects_removed_container_limits_and_network_isolation(self):
         model = safe_model(self.root, self.local)
