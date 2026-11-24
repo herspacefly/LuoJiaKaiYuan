@@ -209,9 +209,8 @@ def validate_model(model, refs, https_port=8443):
                 # host mount solely because one spelling crosses that alias.
                 allowed = {(ROOT / 'Caddyfile').resolve(),
                            (ROOT / 'postgres-init.sh').resolve(),
-                           (ROOT / 'gitea-custom/templates/custom/footer.tmpl').resolve(),
-                           (ROOT / 'gitea-custom/public/assets/luojia-repositories.js').resolve(),
-                           (LOCAL / 'app.ini').resolve()}
+                           (LOCAL / 'app.ini').resolve(),
+                           (ROOT / 'gitea-custom').resolve()}
                 if source not in allowed or not mount.get('read_only'):
                     raise Refused('unapproved or writable host mount')
         for key, value in service.get('environment', {}).items():

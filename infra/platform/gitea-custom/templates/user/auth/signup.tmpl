@@ -1,0 +1,16 @@
+{{template "base/head" .}}
+<div role="main" aria-label="{{.Title}}" class="page-content user signin lj-auth{{if .LinkAccountMode}} icon{{end}}">
+	{{template "custom/auth_aside" .}}
+	<div class="lj-auth-main">
+		<div class="ui middle very relaxed page grid">
+			<div class="column tw-flex tw-flex-col tw-gap-4 tw-max-w-2xl tw-m-auto">
+				<div class="lj-auth-heading">
+					<h1>创建账号</h1>
+					<p>加入珞珈开源，与同学和老师一起写代码。</p>
+				</div>
+				{{template "user/auth/signup_inner" .}}
+			</div>
+		</div>
+	</div>
+</div>
+{{template "base/footer" .}}

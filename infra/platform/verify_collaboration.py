@@ -192,7 +192,7 @@ def render_app_ini(folder, values, https_port, ssh_port):
         '__PLATFORM_HOST__': 'localhost',
         '__ROOT_URL__': f'https://localhost:{https_port}/',
         '__GITEA_DB_PASSWORD__': values['gitea_db_password'],
-        'APP_NAME = 珞珈开源（受控开发）': 'APP_NAME = 珞珈开源（T-B03 临时协作验收）',
+        'APP_NAME = 珞珈开源': 'APP_NAME = 珞珈开源（T-B03 临时协作验收）',
         'DISABLE_SSH = false': 'DISABLE_SSH = false',
         'START_SSH_SERVER = false': 'START_SSH_SERVER = true',
         'SSH_PORT = 2222': f'SSH_PORT = {ssh_port}\nSSH_LISTEN_PORT = 2222\nSSH_SERVER_HOST_KEYS = /var/lib/gitea/ssh/gitea.ed25519',
