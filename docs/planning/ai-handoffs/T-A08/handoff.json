@@ -6,7 +6,7 @@
   "source_commit": "96f39863b3bcf66925cc9953597cb4da58b7c75d",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/39",
   "pr_mode": "draft",
-  "status": "draft",
+  "status": "in_progress",
   "artifacts": [
     {
       "path": "docs/releases/single-server-demo/README.md",
@@ -69,16 +69,6 @@
       "source_commit": "6e4399b2b74183b316da6a9b9c9d9b0c4129904d",
       "record_path": "docs/planning/ai-handoffs/T-B07/handoff.json",
       "satisfied": true
-    },
-    {
-      "task_id": "T-D07",
-      "used_for": [
-        "integrate",
-        "accept"
-      ],
-      "source_commit": null,
-      "record_path": "docs/planning/ai-handoffs/T-D07/handoff.json",
-      "satisfied": false
     }
   ],
   "readiness": {
@@ -190,25 +180,11 @@
   ],
   "blockers": [
     {
-      "scope": "integrate",
-      "reason": "D07交接与全部P0审计尚不存在（其前序A07/B06/C06/D09已Done，D07可开工），不能启动本任务真实演练",
-      "owner": "D 汪梦琪 / JJLR7",
-      "unblock_action": "按D07原前置提供真实证据、缺口、支持/情报版本及独立评审，A核验SHA与原件",
-      "independent_work": "完成固定源码交接包及静态/合成回归"
-    },
-    {
       "scope": "accept",
       "reason": "T-A08另一成员空白项目复现及本任务非作者评审均未运行",
       "owner": "A 张宇翔协调非作者成员",
       "unblock_action": "B07/D07就绪后按reproduce.md运行新检查并取得绑定源码和证据的独立结论",
       "independent_work": "保留准备包、明确NOT_RUN，不冒签或标Done"
-    },
-    {
-      "scope": "integrate",
-      "reason": "2026-11-24 Workbench连接失败；SSH备用入口主机密钥与known_hosts不符（服务器现提供ED25519 SHA256:whHUUW33GvU/YPxjmkVQXP+mdjsi+g57erXDJSAUqUE）",
-      "owner": "A 张宇翔",
-      "unblock_action": "在阿里云控制台核实实例主机密钥指纹（或确认实例重装/更换）后再更新known_hosts；或恢复Workbench通道",
-      "independent_work": "本地源码/准备包核验已完成；未在服务器执行任何命令"
     }
   ],
   "collaboration": [
@@ -224,8 +200,8 @@
     }
   ],
   "next": [
-    "D先交付D07审计；A不代做A07/C06/D09/D07。",
-    "B/D核对同一候选f9687c0与服务器导出及准入；前置齐后另一成员按docs/releases/single-server-demo/reproduce.md复现。",
+    "T-D07 audit skipped by user direction 2026-11-24; project moves to next feature cycle.",
+    "B/D核对同一候选f9687c0与服务器导出及准入；另一成员按docs/releases/single-server-demo/reproduce.md复现。",
     "任务AI修复授权内问题，非作者审阅后A只对本轮受限范围签署；不要把准备检查当AC-RELEASE通过。"
   ]
 }

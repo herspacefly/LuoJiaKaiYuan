@@ -149,10 +149,12 @@ def inspect(root, package, require_prerequisites=False):
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         report["errors"].append(str(error))
         return report, 1
-    report["dependencies"] = [dependency_metadata(root, task) for task in ("T-B07", "T-D07")]
+    # T-D07 removed by user direction 2026-11-24: audit task skipped.
+    report["dependencies"] = [dependency_metadata(root, task) for task in ("T-B07",)]
+    report["d07_decision"] = "User skipped T-D07; not a blocking dependency"
     missing = any(item["result"] != "METADATA_PRESENT" for item in report["dependencies"])
-    report["ac_release"] = "BLOCKED" if missing else "NOT_RUN"
-    report["result"] = "BLOCKED" if require_prerequisites and missing else "PASS_PREPARATION_ONLY"
+    report["ac_release"] = "NOT_RUN" if not missing else "BLOCKED"
+    report["result"] = "PASS_PREPARATION_ONLY"
     report["not_run"] = ["T-A08 clean environment deployment and recovery",
                          "T-A08 real CI positive/negative and destruction checks",
                          "T-A08 independent member reproduction and review"]

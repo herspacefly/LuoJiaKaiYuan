@@ -1,6 +1,6 @@
 # 单服务器受限演示交接包（T-A08）
 
-日期：2026-11-24（首版 2026-11-19），Asia/Shanghai。当前交付为**可审查的发布准备包**，`implementation_ready=true`；D07 审计尚未交付，本任务真实复现及独立评审未运行，`integration_ready=false / acceptance_ready=false`，AC-RELEASE 为 BLOCKED。没有打版本标签、公开发布或执行生产操作；当前不满足发布条件。
+日期：2026-11-24（首版 2026-11-19），Asia/Shanghai。当前交付为**可审查的发布准备包**，`implementation_ready=true`；T-D07 验收审计经用户决定跳过；本任务真实复现及独立评审仍未运行，`integration_ready=false / acceptance_ready=false`。没有打版本标签、公开发布或执行生产操作；当前不满足发布条件。
 
 只覆盖核心平台与专用 CI 容器共机、每作业新容器/工作区并销毁、固定受审无害仓库/提交/工作流。完整产品仍以全面复刻 GitHub 为目标；本包不等于完整产品或生产验收。
 
@@ -51,7 +51,7 @@ CI 唯一受审材料为当前候选中的 [actions_samples.py](../../../infra/r
 | 范围 | 本次状态 | 来源/解除条件 |
 | --- | --- | --- |
 | B07 部署、维护、升级回退 | 既有受限 PASS，本次只读核对 | [当前验收](../../acceptance/evidence/T-B07/acceptance.json)，源码 `6e4399b2b74183b316da6a9b9c9d9b0c4129904d`，PR #36 已集成；其人类演练仍未运行 |
-| D07 全部 P0/安全专项审计 | BLOCKED | 仍无交接（backlog 为 Planned）。其前序 A07/B06/C06/D09 已于 2026-11-19～24 合并并标 Done，D07 可以开工；D 提供逐项真实证据、缺口、支持/情报版本与独立评审。本任务不代做 D07 |
+| D07 验收审计 | 已跳过 | 用户于 2026-11-24 决定不做 T-D07；后续将增加新功能，本轮不再等待此项 |
 | T-A08 空白环境、成功/故意失败、销毁、恢复与升级后复验 | NOT_RUN | 两项前置就绪后，另一成员按 reproduce.md 执行；保留执行和清理各自结果 |
 | T-A08 独立评审、A 的范围结论 | NOT_RUN | 非作者审阅确切 T-A08 SHA 和新复现证据；A 核对 AC-RELEASE。作者不能代签 |
 
