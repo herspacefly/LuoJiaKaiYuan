@@ -3,7 +3,7 @@
   "stage": "W4",
   "branch": "codex/T-A08-herspacefly-release-handoff",
   "base_commit": "f9687c07d33d025226bf679195805822bf4810c9",
-  "source_commit": "96f39863b3bcf66925cc9953597cb4da58b7c75d",
+  "source_commit": "cadf0eeb8dfdec689c3745044eec70744e131cb4",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/39",
   "pr_mode": "draft",
   "status": "draft",
@@ -178,7 +178,7 @@
     {
       "reviewer": "待非作者评审",
       "role": "T-A08复现及范围/证据审核",
-      "source_commit": "96f39863b3bcf66925cc9953597cb4da58b7c75d",
+      "source_commit": "cadf0eeb8dfdec689c3745044eec70744e131cb4",
       "record": null,
       "decision": "pending"
     }
