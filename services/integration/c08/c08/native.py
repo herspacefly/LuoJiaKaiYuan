@@ -184,6 +184,13 @@ def _normalized(service, row, task, report, policy):
             'CONTROL_PLANE_PROOF_REQUIRED', 503)
     require(all(task.runtime.get(field) == task.plan[field] for field in PROFILE_FIELDS),
             'BINDING_MISMATCH', 409)
+    # A new assignment must use a fresh container even when bindings and all
+    # report hashes are valid. Recheck at use time as well as on admission.
+    reused = db.session.scalar(select(Task.id).where(
+        Task.id != task.id,
+        Task.runtime['container_id'].as_string() == task.runtime['container_id'],
+    ).limit(1))
+    require(reused is None, 'RUNTIME_IDENTITY_REUSED', 409)
     content = report.content
     require(task.status == 'succeeded' and content['execution'] == 'succeeded'
             and content['cleanup'] == 'confirmed' and content['coverage'] == 'complete',

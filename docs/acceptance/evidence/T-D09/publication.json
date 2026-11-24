@@ -1,0 +1,16 @@
+{
+  "task_id": "T-D09",
+  "repository": "herspacefly/LuoJiaKaiYuan",
+  "actor": "JJLR7",
+  "branch": "codex/T-D09-JJLR7-security-bypass",
+  "base": "ZhiXieYunShu(Zhang)",
+  "base_sha": "9d7af1bc9a95cc496de1d291881e6db263435497",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/41",
+  "pr_mode": "draft",
+  "published_evidence_commit": "f7340861781ffeac9c4de6649649bf0414bb5a9e",
+  "local_tested_source": "db3c514cce15961576be5d52d0ccaa8274a0d459",
+  "real_tested_source": "2eb12894478f201c305037c9b7c1a2ba012648a0",
+  "merged": false,
+  "acceptance_ready": false,
+  "note": "Later documentation-only handoff synchronization does not change tested source; no force push or author approval."
+}

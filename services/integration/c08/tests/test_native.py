@@ -16,7 +16,7 @@ class FixedDaemon:
     def __init__(self, job_id):
         self.record = {'environment_id': 'fixed-environment', 'job_id': job_id, 'name': job_id}
         self.container = {
-            'Id': 'f' * 64,
+            'Id': sha(['synthetic-container', job_id]),
             'HostConfig': {'ReadonlyRootfs': True, 'Privileged': False, 'NetworkMode': 'none', 'Binds': []},
             'Config': {'User': '65532:65532'},
         }
@@ -100,7 +100,7 @@ class AssignedEvidenceTests(Fixture):
         self.assertEqual(task.id, task_id)
         lease = self.ledger.lease(task)
         proof = RuntimeProof(self.ledger, task_id, lease)
-        daemon = FixedDaemon(job_id or 'fixed-' + task.kind)
+        daemon = FixedDaemon(job_id or 'fixed-' + task.id)
         proof.bind(daemon, daemon.record, daemon.container)
         proof.destroyed(daemon, daemon.record, {'status': 'clean', 'residue': False})
         if native_report is not None:

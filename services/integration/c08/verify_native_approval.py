@@ -234,7 +234,14 @@ class CandidateLedger:
         if (state['candidate'] != self.candidate_id
                 or [item['actor'] for item in state['approvals'] if item['active']] != [reviewer]
                 or 'APPROVAL_REQUIRED' in state['reasons'] or state['merge_ready'] is not expect_merge):
-            raise ValueError('Unexpected approval binding or gate state')
+            # Only deterministic gate diagnostics; never include a grant/token,
+            # request payload, connection URI or upstream response body.
+            raise ValueError('Unexpected approval binding or gate state: ' + json.dumps({
+                'candidate_matches': state['candidate'] == self.candidate_id,
+                'active_reviewers': [item['actor'] for item in state['approvals'] if item['active']],
+                'expected_reviewer': reviewer, 'merge_ready': state['merge_ready'],
+                'expected_merge_ready': expect_merge, 'reasons': state['reasons'],
+            }, sort_keys=True))
         if not expect_merge and state['reasons'] != ['sast:MISSING', 'sca:MISSING']:
             raise ValueError('The same-candidate gate did not stop at the unapproved D05 reports')
         candidate = self.setup['candidate']

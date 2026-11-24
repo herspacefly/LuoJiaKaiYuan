@@ -1,0 +1,211 @@
+{
+  "task_id": "T-D09",
+  "source_commit": "24e95c40d953e7b233df902696e4ed74a2eb7cab",
+  "started_at": "2026-11-23T13:05:52.059332+00:00",
+  "official_pins": {
+    "snapshot_pins": {
+      "malicious_package": "c591cdf694934b03d9f8a6031cb341e39f458b65e819e47d8ea7329332d6f6da",
+      "vulnerability": "c1dc718160f88970ba857688da42f65fc3fee7fe11d8bc3b1c3635428926a885"
+    },
+    "registered_at": "2026-11-23T13:05:48.303598+00:00",
+    "source_checked_at": "2026-11-23T12:45:52.921919+00:00",
+    "source_commit": "24e95c40d953e7b233df902696e4ed74a2eb7cab",
+    "provenance_sha256": "1f2468c6752dc27a3d83521ca5f5c4a8c10c4324fe0e5dfb5c0b6ec856dcd15a",
+    "openssf_commit": "76a57187b091b4cebcd717bceab76876b34dfe66",
+    "scope": "four previously approved public coordinates; official metadata only; NOT_A_PERMIT"
+  },
+  "steps": [
+    {
+      "suite": "gate-confirmed",
+      "source_commit": "24e95c40d953e7b233df902696e4ed74a2eb7cab",
+      "source_private_mode": "0o700",
+      "source_clean": true,
+      "command": [
+        "/tmp/luojia-d09-2eb1289/.venv/bin/python",
+        "/tmp/luojia-c08-native-d09-24e95c4-gate-confirmed/tests/integration/security_bypass/run_real.py",
+        "--allow-disposable-write",
+        "--report",
+        "/tmp/luojia-d09-real-24e95c4/gate-confirmed.json",
+        "--suite",
+        "gate-confirmed",
+        "--official",
+        "/tmp/luojia-d09-real-24e95c4/official",
+        "--official-pins",
+        "/tmp/luojia-d09-real-24e95c4/snapshot-pins.json"
+      ],
+      "preflight": {
+        "checked_at": "2026-11-23T13:05:52.145427+00:00",
+        "execution_free_bytes": 348585984,
+        "required_free_bytes": 268435456,
+        "active_verifiers": [],
+        "execution_containers": [],
+        "platform_containers": [
+          "6b8ab38501ea Up 4 days (healthy)",
+          "503f770f87e7 Up 4 days (healthy)",
+          "c5167d0c94f2 Up 4 days (healthy)"
+        ]
+      },
+      "started_at": "2026-11-23T13:05:52.859032+00:00",
+      "result": "PASS",
+      "exit_code": 0,
+      "finished_at": "2026-11-23T13:08:49.305339+00:00",
+      "report_sha256": "8f1cc6f13aa78e549ce968c9ac9c7843a2b7bb8f4ed5b3859ccb9fe03902cad6",
+      "image_cleanup_exit_code": 0,
+      "build_cleanup_exit_code": 0,
+      "postflight": {
+        "checked_at": "2026-11-23T13:08:55.304164+00:00",
+        "execution_free_bytes": 348585984,
+        "required_free_bytes": 268435456,
+        "active_verifiers": [],
+        "execution_containers": [],
+        "platform_containers": [
+          "6b8ab38501ea Up 4 days (healthy)",
+          "503f770f87e7 Up 4 days (healthy)",
+          "c5167d0c94f2 Up 4 days (healthy)"
+        ]
+      }
+    },
+    {
+      "suite": "gate-unknown",
+      "source_commit": "24e95c40d953e7b233df902696e4ed74a2eb7cab",
+      "source_private_mode": "0o700",
+      "source_clean": true,
+      "command": [
+        "/tmp/luojia-d09-2eb1289/.venv/bin/python",
+        "/tmp/luojia-c08-native-d09-24e95c4-gate-unknown/tests/integration/security_bypass/run_real.py",
+        "--allow-disposable-write",
+        "--report",
+        "/tmp/luojia-d09-real-24e95c4/gate-unknown.json",
+        "--suite",
+        "gate-unknown",
+        "--official",
+        "/tmp/luojia-d09-real-24e95c4/official",
+        "--official-pins",
+        "/tmp/luojia-d09-real-24e95c4/snapshot-pins.json"
+      ],
+      "preflight": {
+        "checked_at": "2026-11-23T13:08:55.376990+00:00",
+        "execution_free_bytes": 348585984,
+        "required_free_bytes": 268435456,
+        "active_verifiers": [],
+        "execution_containers": [],
+        "platform_containers": [
+          "6b8ab38501ea Up 4 days (healthy)",
+          "503f770f87e7 Up 4 days (healthy)",
+          "c5167d0c94f2 Up 4 days (healthy)"
+        ]
+      },
+      "started_at": "2026-11-23T13:08:56.112860+00:00",
+      "result": "PASS",
+      "exit_code": 0,
+      "finished_at": "2026-11-23T13:11:50.821632+00:00",
+      "report_sha256": "45a9b638e8ea1cbedd06ebb76830e646191386bc059fd3f48bb83533a907b586",
+      "image_cleanup_exit_code": 0,
+      "build_cleanup_exit_code": 0,
+      "postflight": {
+        "checked_at": "2026-11-23T13:11:54.985592+00:00",
+        "execution_free_bytes": 348585984,
+        "required_free_bytes": 268435456,
+        "active_verifiers": [],
+        "execution_containers": [],
+        "platform_containers": [
+          "6b8ab38501ea Up 4 days (healthy)",
+          "503f770f87e7 Up 4 days (healthy)",
+          "c5167d0c94f2 Up 4 days (healthy)"
+        ]
+      }
+    },
+    {
+      "suite": "postgres",
+      "source_commit": "24e95c40d953e7b233df902696e4ed74a2eb7cab",
+      "source_private_mode": "0o700",
+      "source_clean": true,
+      "command": [
+        "/tmp/luojia-d09-2eb1289/.venv/bin/python",
+        "/tmp/luojia-c08-native-d09-24e95c4-postgres/tests/integration/security_bypass/run_postgres.py",
+        "--allow-disposable-write",
+        "--report",
+        "/tmp/luojia-d09-real-24e95c4/postgres.json"
+      ],
+      "preflight": {
+        "checked_at": "2026-11-23T13:11:55.087124+00:00",
+        "execution_free_bytes": 348585984,
+        "required_free_bytes": 268435456,
+        "active_verifiers": [],
+        "execution_containers": [],
+        "platform_containers": [
+          "6b8ab38501ea Up 4 days (healthy)",
+          "503f770f87e7 Up 4 days (healthy)",
+          "c5167d0c94f2 Up 4 days (healthy)"
+        ]
+      },
+      "started_at": "2026-11-23T13:11:55.869879+00:00",
+      "result": "PASS",
+      "exit_code": 0,
+      "finished_at": "2026-11-23T13:12:03.073441+00:00",
+      "report_sha256": "a951f650cb18a009c7443efcf34e281b4e25456608a52d11bd050d773b0a5b7a",
+      "postflight": {
+        "checked_at": "2026-11-23T13:12:03.083879+00:00",
+        "execution_free_bytes": 348585984,
+        "required_free_bytes": 268435456,
+        "active_verifiers": [],
+        "execution_containers": [],
+        "platform_containers": [
+          "6b8ab38501ea Up 4 days (healthy)",
+          "503f770f87e7 Up 4 days (healthy)",
+          "c5167d0c94f2 Up 4 days (healthy)"
+        ]
+      }
+    },
+    {
+      "suite": "moderation",
+      "source_commit": "24e95c40d953e7b233df902696e4ed74a2eb7cab",
+      "source_private_mode": "0o700",
+      "source_clean": true,
+      "command": [
+        "/tmp/luojia-d09-2eb1289/.venv/bin/python",
+        "/tmp/luojia-c08-native-d09-24e95c4-moderation/tests/integration/security_bypass/run_real.py",
+        "--allow-disposable-write",
+        "--report",
+        "/tmp/luojia-d09-real-24e95c4/moderation.json",
+        "--suite",
+        "moderation",
+        "--official",
+        "/tmp/luojia-d09-real-24e95c4/official",
+        "--official-pins",
+        "/tmp/luojia-d09-real-24e95c4/snapshot-pins.json"
+      ],
+      "preflight": {
+        "checked_at": "2026-11-23T13:12:03.197863+00:00",
+        "execution_free_bytes": 348585984,
+        "required_free_bytes": 268435456,
+        "active_verifiers": [],
+        "execution_containers": [],
+        "platform_containers": [
+          "6b8ab38501ea Up 4 days (healthy)",
+          "503f770f87e7 Up 4 days (healthy)",
+          "c5167d0c94f2 Up 4 days (healthy)"
+        ]
+      },
+      "started_at": "2026-11-23T13:12:03.842945+00:00",
+      "result": "PASS",
+      "exit_code": 0,
+      "finished_at": "2026-11-23T13:12:52.559248+00:00",
+      "report_sha256": "ca68db42bdda1163d984315a2295dc3c2649a3ade260deb966403111aadf0970",
+      "postflight": {
+        "checked_at": "2026-11-23T13:12:52.570321+00:00",
+        "execution_free_bytes": 348585984,
+        "required_free_bytes": 268435456,
+        "active_verifiers": [],
+        "execution_containers": [],
+        "platform_containers": [
+          "6b8ab38501ea Up 4 days (healthy)",
+          "503f770f87e7 Up 4 days (healthy)",
+          "c5167d0c94f2 Up 4 days (healthy)"
+        ]
+      }
+    }
+  ],
+  "result": "PASS",
+  "finished_at": "2026-11-23T13:12:52.633475+00:00"
+}

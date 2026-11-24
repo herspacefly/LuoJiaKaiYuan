@@ -1,0 +1,8 @@
+test_missing_rejection_records_cannot_be_reported_as_pass (__main__.UnknownBeforeWriteTests.test_missing_rejection_records_cannot_be_reported_as_pass) ... ok
+test_unknown_and_missing_checks_burn_nonce_without_changing_git (__main__.UnknownBeforeWriteTests.test_unknown_and_missing_checks_burn_nonce_without_changing_git) ... ok
+test_unknown_mode_does_not_invoke_the_historical_postwrite_fault (__main__.UnknownBeforeWriteTests.test_unknown_mode_does_not_invoke_the_historical_postwrite_fault) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.818s
+
+OK

@@ -1,0 +1,279 @@
+{
+  "task_id": "T-D09",
+  "kind": "scoped_knowledge_closeout",
+  "local_date": "2026-11-24",
+  "checked_at": "2026-11-23T18:09:17.449890+00:00",
+  "skill": "/home/developer/.codex/skills/neat-freak/SKILL.md",
+  "scope": "D09 knowledge and duplicate task temporary files; not release/deployment or whole-workspace cleanup",
+  "audited_head": "0e6c2a6af48461a96600dde1ee94a4dd4b4c2704",
+  "tested_source": "24e95c40d953e7b233df902696e4ed74a2eb7cab",
+  "facts": {
+    "code": {
+      "status": "verified-current",
+      "source_files": 348,
+      "current_and_committed_bytes_match": true
+    },
+    "runtime": {
+      "status": "verified-current",
+      "observation": {
+        "checked_at": "2026-11-23T18:07:09.812376+00:00",
+        "uid": 0,
+        "platform_containers": [
+          "6b8ab38501ea Up 5 days (healthy)",
+          "503f770f87e7 Up 5 days (healthy)",
+          "c5167d0c94f2 Up 5 days (healthy)"
+        ],
+        "execution_containers": [],
+        "execution_free_bytes": 348585984,
+        "runtime_configuration_sha256": {
+          "/opt/luojia/b04-demo/infra/runner/runtime/daemon.json": "c8906e7b1072a9638eaa99572f704de503f7dd401b2ae8092a2119dfa49d1837",
+          "/opt/luojia/b04-demo/infra/runner/runtime/containerd.toml": "99f84970f9bb8fe7a63b423d3943d905daec7379a40994ce01b15b0234118778"
+        },
+        "new_jobs_started": false
+      },
+      "production_version_and_user_surface": "out-of-scope"
+    },
+    "docs": {
+      "status": "changed-and-verified",
+      "routing": "README and docs index -> task row -> D09 README -> raw reports; CONTINUE and PROGRESS keep next actions only"
+    },
+    "rules": {
+      "status": "verified-current",
+      "active_files": [
+        "AGENTS.md"
+      ],
+      "override_or_symlink_rules_found": false,
+      "rules_modified": false,
+      "current_user_no_new_gate_instruction_preserved": true
+    },
+    "memory": {
+      "status": "not-applicable",
+      "generated_memory_roots_found": false,
+      "memory_read_or_written": false
+    },
+    "workspace": {
+      "status": "pending",
+      "reason": "PR draft/unmerged, pre-existing user edits/stashes and other worktree retained; local ordinary copies not all proven disposable"
+    }
+  },
+  "inventory": {
+    "command": "bash /home/developer/.codex/skills/neat-freak/scripts/audit-inventory.sh /home/developer/project/LuoJiaKaiYuan",
+    "all_mechanically_enumerated_markdown_including_ignored_task_copies": 760,
+    "tracked_files": 1746,
+    "tracked_markdown": 269,
+    "tracked_symlinks": [],
+    "worktrees": 2,
+    "content_audit_excluded": [
+      ".local/worktrees/pr37-r2",
+      "dependency directories",
+      "unrelated task content"
+    ],
+    "local_full_inventory_not_committed": ".local/d09-neat-inventory-20261124.txt"
+  },
+  "changes": [
+    {
+      "authority": "PR #41 and D09 handoff",
+      "stale_surface": "docs/planning/backlog.md D09 Planned",
+      "action": "In review / Draft, unchecked; short authoritative evidence links"
+    },
+    {
+      "authority": "D09 actual reports",
+      "stale_surface": "PROGRESS duplicated historical current/NOT_RUN/space wait statements",
+      "action": "Replace process narrative with present actions; original reports and Git history retained"
+    },
+    {
+      "authority": "retrieved-20261124 current reports",
+      "stale_surface": "handoff artifact purpose still said not retrieved",
+      "action": "Mark raw retrieval complete; old observations historical"
+    },
+    {
+      "authority": "existing pending review request",
+      "stale_surface": "generic PR link without actual request record",
+      "action": "Link real request and keep decision pending"
+    },
+    {
+      "authority": "D09 README",
+      "stale_surface": "missing D09 project/document discovery entries",
+      "action": "Short pointers only; no Done count or scope expansion"
+    }
+  ],
+  "cleanup": {
+    "removed": [
+      {
+        "path": ".local/d09-cleanup-current.py",
+        "sha256": "177327c976c41cc7fd3d5110d4f581090dfc34d4056aa87200e7ea64e8cb98ec",
+        "bytes": 3383,
+        "tracked_equivalents": [
+          "docs/acceptance/evidence/T-D09/runs/9013813/cleanup.py"
+        ]
+      },
+      {
+        "path": ".local/d09-delivery-20261124-transfer.json",
+        "sha256": "c5125678ac8a867c71b54d10db7b018fccc322bae21eb7cacb5ee3479b4405fc",
+        "bytes": 950,
+        "tracked_equivalents": [
+          "docs/acceptance/evidence/T-D09/runs/24e95c4/retrieved-20261124/transfer.json"
+        ]
+      },
+      {
+        "path": ".local/d09-independent-50e682f.py",
+        "sha256": "60de2136d8e7a03d42e2fe09a9bef2609a795043f670190d807b38759613e0d5",
+        "bytes": 3404,
+        "tracked_equivalents": [
+          "docs/acceptance/evidence/T-D09/runs/50e682f/launch.py"
+        ]
+      },
+      {
+        "path": ".local/d09-independent-5ee484c.py",
+        "sha256": "f0418e044d859165bbe4c0ea53f08d9d9ba3dc5172b08f00e15a2f1b63ad9ca1",
+        "bytes": 3748,
+        "tracked_equivalents": [
+          "docs/acceptance/evidence/T-D09/runs/5ee484c/launch.py"
+        ]
+      },
+      {
+        "path": ".local/d09-independent-622ebb1.py",
+        "sha256": "be4519219e888e8f8cadd240a163deffeef75db5042e3e7382ea65d45239c701",
+        "bytes": 3730,
+        "tracked_equivalents": [
+          "docs/acceptance/evidence/T-D09/runs/622ebb1/launch.py"
+        ]
+      },
+      {
+        "path": ".local/d09-independent-9013813.py",
+        "sha256": "8f576debd14585b06571c24653daea8920cc7a86a55c65540fbdeed04ec0f576",
+        "bytes": 3404,
+        "tracked_equivalents": [
+          "docs/acceptance/evidence/T-D09/runs/9013813/launch.py"
+        ]
+      },
+      {
+        "path": ".local/d09-independent-launch.py",
+        "sha256": "421fb9cf6d95760cf0c202e8ded190474178f567540f22668e06a20d315bbdc6",
+        "bytes": 3404,
+        "tracked_equivalents": [
+          "docs/acceptance/evidence/T-D09/runs/2fe2c11/launch.py"
+        ]
+      },
+      {
+        "path": ".local/d09-official-20261123-authenticated.log",
+        "sha256": "a915a98404e783a88ea362f9bc6d9d6efda09b52207713348c40e35babe894c6",
+        "bytes": 265,
+        "tracked_equivalents": [
+          "docs/acceptance/evidence/T-D09/runs/20261123/official-authenticated-refresh.txt"
+        ]
+      },
+      {
+        "path": ".local/d09-official-20261123.log",
+        "sha256": "cb730bdd1107a7998823e672f92f869d15f79ff86b53ae559751248131eb8902",
+        "bytes": 2337,
+        "tracked_equivalents": [
+          "docs/acceptance/evidence/T-D09/runs/20261123/official-unauthenticated-failure.txt"
+        ]
+      },
+      {
+        "path": ".local/d09-pg-guards.txt",
+        "sha256": "a8da6a337489b2128ccaebc6df6252850f53cc13d9f3deba8a81df29bb3ee53a",
+        "bytes": 545,
+        "tracked_equivalents": [
+          "docs/acceptance/evidence/T-D09/runs/50e682f/postgres-guards.txt"
+        ]
+      }
+    ],
+    "bytes": 25170,
+    "all_retained_in_pushed_git": true
+  },
+  "retained": [
+    {
+      "path": "docs/planning/ai-prompts/c.md, docs/planning/ai-prompts/d.md",
+      "reason": "pre-existing personal edits, not staged or modified"
+    },
+    {
+      "path": "stash@{0} and .local/d09-protected-prompts-20261123.patch",
+      "reason": "user-edit protection; no apply/drop/delete"
+    },
+    {
+      "path": ".local/worktrees/pr37-r2",
+      "reason": "other task worktree, content out of scope"
+    },
+    {
+      "path": ".local/d09-patch-check",
+      "reason": "ordinary source copy without own .git; no full content-equivalence proof; retained"
+    },
+    {
+      "path": ".local/d09-venv and remaining task bundles/archives/helpers",
+      "reason": "review/reproduction tools or unique/unclassified artifacts; ignored does not imply disposable"
+    },
+    {
+      "path": "/tmp/luojia-d09-* and /tmp/luojia-c08-native-d09-* on admitted server",
+      "reason": "raw control/source copies for review; no remote cleanup in this closeout"
+    }
+  ],
+  "publication": {
+    "mode": "existing task branch and Draft PR #41",
+    "merged": false,
+    "deployment_performed": false,
+    "new_jobs_started": false,
+    "independent_review_decision": "pending",
+    "actual_request": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/41#issuecomment-7109274148"
+  },
+  "validation": {
+    "result": "PASS",
+    "checks": [
+      {
+        "command": [
+          ".local/d09-venv/bin/python",
+          "scripts/check_handoffs.py",
+          "--self-test"
+        ],
+        "exit_code": 0,
+        "output": {
+          "result": "PASS",
+          "handoffs": 31,
+          "negative_cases_rejected": 11,
+          "errors": []
+        }
+      },
+      {
+        "command": [
+          ".local/d09-venv/bin/python",
+          "docs/acceptance/evidence/T-A05/check.py"
+        ],
+        "exit_code": 0,
+        "output": {
+          "result": "PASS",
+          "tasks": 37,
+          "matrix": 123,
+          "relative_file_links": 5838,
+          "security_mappings": 24,
+          "person_days": {
+            "A": 6.5,
+            "B": 12.5,
+            "C": 14.5,
+            "D": 16.5
+          },
+          "p1_days": {
+            "D": 2.5,
+            "C": 1.0
+          },
+          "negative_cases_rejected": 4,
+          "limitations": "File targets only; anchors/rendering/UI and runtime behavior are not verified."
+        }
+      },
+      {
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exit_code": 0,
+        "output": ""
+      }
+    ],
+    "protected_user_files_unchanged": true,
+    "removed_files_verified_absent": 10,
+    "all_original_evidence_preserved": true,
+    "no_gate_or_service_tests_reexecuted": true,
+    "no_source_or_policy_change": true
+  }
+}

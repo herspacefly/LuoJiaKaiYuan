@@ -1,0 +1,8 @@
+test_clean_private_checkout_passes_without_docker (__main__.PostgresGuardTests.test_clean_private_checkout_passes_without_docker) ... ok
+test_rejects_non_root_and_unapproved_parent_before_command (__main__.PostgresGuardTests.test_rejects_non_root_and_unapproved_parent_before_command) ... ok
+test_rejects_public_permissions_symlink_and_dirty_checkout (__main__.PostgresGuardTests.test_rejects_public_permissions_symlink_and_dirty_checkout) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK

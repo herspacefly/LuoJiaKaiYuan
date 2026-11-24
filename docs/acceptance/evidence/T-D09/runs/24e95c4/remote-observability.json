@@ -1,0 +1,52 @@
+{
+  "task_id": "T-D09",
+  "source_commit": "24e95c40d953e7b233df902696e4ed74a2eb7cab",
+  "checked_at": "2026-11-23T13:08:48.074080+00:00",
+  "kind": "remote_observability",
+  "result": "BLOCKED",
+  "workbench": {
+    "instance": "i-bp1cgu6q2xx1uelxxn18",
+    "examples": [
+      "read execution.json through python",
+      "cat /tmp/luojia-d09-real-24e95c4/execution.json",
+      "date -u (-o json)"
+    ],
+    "returned_exit_code": 0,
+    "stdout": "",
+    "last_request_id": "r-1795439229598377985",
+    "reported_started_at": "2026-11-23T21:07:09+08:00",
+    "interpretation": "empty stdout is not evidence of success; no further blind retries"
+  },
+  "ssh_fallback": {
+    "alias": "LuoJiaKaiYuan",
+    "purpose": "read execution.json only",
+    "exit_code": 255,
+    "error": "REMOTE HOST IDENTIFICATION HAS CHANGED; Host key verification failed",
+    "presented_ed25519_fingerprint": "SHA256:whHUUW33GvU/YPxjmkVQXP+mdjsi+g57erXDJSAUqUE",
+    "fingerprint_verified": false,
+    "known_hosts_modified": false,
+    "strict_host_key_checking_disabled": false
+  },
+  "active_submission": {
+    "source_commit": "24e95c40d953e7b233df902696e4ed74a2eb7cab",
+    "launcher": "/tmp/luojia-d09-gates-24e95c4.py",
+    "pid_at_submission": 2912058,
+    "control_directory": "/tmp/luojia-d09-real-24e95c4",
+    "launch_acknowledged": true,
+    "final_result": "UNKNOWN_NOT_RETRIEVED",
+    "sequence": [
+      "gate-confirmed",
+      "gate-unknown",
+      "postgres",
+      "moderation"
+    ],
+    "per_step_timeout_seconds": 1500
+  },
+  "historical_archive_export": {
+    "path": "/tmp/luojia-d09-af44b16-reports.tar.gz",
+    "reported_bytes": 20379,
+    "local_download": "FAIL_TIMEOUT",
+    "report_digest": "NOT_RETRIEVED",
+    "originals_retained_on_server": true
+  }
+}

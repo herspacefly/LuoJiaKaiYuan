@@ -1,0 +1,12 @@
+{
+  "checked_at": "2026-11-23T12:55:51.001934+00:00",
+  "execution_free_bytes": 272150528,
+  "required_free_bytes": 268435456,
+  "active_verifiers": [],
+  "execution_containers": [],
+  "platform_containers": [
+    "6b8ab38501ea Up 4 days (healthy)",
+    "503f770f87e7 Up 4 days (healthy)",
+    "c5167d0c94f2 Up 4 days (healthy)"
+  ]
+}

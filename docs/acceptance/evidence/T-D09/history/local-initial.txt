@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/developer/project/LuoJiaKaiYuan/tests/integration/security_bypass/run_local.py", line 63, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/developer/project/LuoJiaKaiYuan/tests/integration/security_bypass/run_local.py", line 45, in main
+    sources = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in paths}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1021, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/developer/project/LuoJiaKaiYuan/"infra/runner/runtime/var-lib-luojia\\\\x2db04.mount"'

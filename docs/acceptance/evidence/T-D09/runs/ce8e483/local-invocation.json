@@ -1,0 +1,62 @@
+{
+  "source_commit": "ce8e4835a82a345cf6f57eb20b09612921f2dba9",
+  "started_at": "2026-11-23T12:45:47.029976+00:00",
+  "steps": [
+    {
+      "name": "local",
+      "command": [
+        ".local/d09-venv/bin/python",
+        "tests/integration/security_bypass/run_local.py",
+        "--report",
+        "docs/acceptance/evidence/T-D09/runs/ce8e483/local.json"
+      ],
+      "exit_code": 0,
+      "sha256": "a174b6554038774e9aadfc527ce6b4d2c8e8b04e03d969f9597d4641a68309e3"
+    },
+    {
+      "name": "c08",
+      "command": [
+        ".local/d09-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "services/integration/c08/tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "sha256": "1236222756ad589a8e4f01b0e000a5bb9b1d985f5c4befb4c16f35a0cbb74e99"
+    },
+    {
+      "name": "postgres-guards",
+      "command": [
+        ".local/d09-venv/bin/python",
+        "tests/integration/security_bypass/verify_postgres_guards.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "sha256": "623c614de1902d1e0c42cfab03a4f2d6a88acbd015e7e2a57ebb8da4e751ef4e"
+    },
+    {
+      "name": "unknown-guards",
+      "command": [
+        ".local/d09-venv/bin/python",
+        "tests/integration/security_bypass/verify_unknown_guards.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "sha256": "ed02cfa578e50b586affcf06281e2f0489791bcc981b6f86a6f741eaaed056f1"
+    },
+    {
+      "name": "unknown-semantics",
+      "command": [
+        ".local/d09-venv/bin/python",
+        "tests/integration/security_bypass/verify_unknown_semantics.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "sha256": "85145a9b9855bc533d63a4f940cfcd1f06a2e02ef6d5c8f1022d2225692228e1"
+    }
+  ],
+  "finished_at": "2026-11-23T12:46:22.412228+00:00"
+}

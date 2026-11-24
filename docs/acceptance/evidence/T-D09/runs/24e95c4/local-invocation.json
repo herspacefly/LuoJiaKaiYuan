@@ -1,0 +1,100 @@
+{
+  "source_commit": "24e95c40d953e7b233df902696e4ed74a2eb7cab",
+  "started_at": "2026-11-23T13:06:24.918112+00:00",
+  "steps": [
+    {
+      "name": "local",
+      "command": [
+        ".local/d09-venv/bin/python",
+        "tests/integration/security_bypass/run_local.py",
+        "--report",
+        "docs/acceptance/evidence/T-D09/runs/24e95c4/local.json"
+      ],
+      "exit_code": 0,
+      "sha256": "abf407189e01b1d6a5b7c70e917fd345836bd804b57f55eaa732b5b90eea5924"
+    },
+    {
+      "name": "c08",
+      "command": [
+        ".local/d09-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "services/integration/c08/tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "sha256": "aa6c22a573165a6077ae623ad4a3c1209c4a69f1d5629fd37dafaffcb2f8d6d6"
+    },
+    {
+      "name": "postgres-guards",
+      "command": [
+        ".local/d09-venv/bin/python",
+        "tests/integration/security_bypass/verify_postgres_guards.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "sha256": "623c614de1902d1e0c42cfab03a4f2d6a88acbd015e7e2a57ebb8da4e751ef4e"
+    },
+    {
+      "name": "unknown-guards",
+      "command": [
+        ".local/d09-venv/bin/python",
+        "tests/integration/security_bypass/verify_unknown_guards.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "sha256": "a92cadedff9346ee37ac43c23f0b81c6cd37228c8013c7f1ab979969b49223a2"
+    },
+    {
+      "name": "unknown-semantics",
+      "command": [
+        ".local/d09-venv/bin/python",
+        "tests/integration/security_bypass/verify_unknown_semantics.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "sha256": "48b17a39a26432c20ae946b0bdfa58fbe82054a69e70bae36d72605c8bf51f2f"
+    },
+    {
+      "name": "staging-ref-guards",
+      "command": [
+        ".local/d09-venv/bin/python",
+        "tests/integration/security_bypass/verify_staging_ref_guards.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "sha256": "708097b9edce5214a4dca2d67800c484af5d2eac5f27d736d868c710e9e2c7d8"
+    },
+    {
+      "name": "c04",
+      "command": [
+        ".local/d09-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "services/integration/c04/tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "sha256": "16760780d80c4c19acf46458a5ce54151cade25f5f801c32543731f7aa55d0c5"
+    },
+    {
+      "name": "c09",
+      "command": [
+        ".local/d09-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "services/integration/c09/tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "sha256": "7d14947b5e16028685d52429c06985c339a2dd5112e4d123c27dea4b816d1d0b"
+    }
+  ],
+  "finished_at": "2026-11-23T13:07:16.589256+00:00"
+}

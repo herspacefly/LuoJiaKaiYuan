@@ -1,0 +1,347 @@
+{
+  "task_id": "T-D09",
+  "stage": "W4",
+  "branch": "codex/T-D09-JJLR7-security-bypass",
+  "base_commit": "65146a0220ea780b30bffdd319695511431689ba",
+  "source_commit": "24e95c40d953e7b233df902696e4ed74a2eb7cab",
+  "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/41",
+  "pr_mode": "draft",
+  "status": "draft",
+  "artifacts": [
+    {
+      "path": "tests/integration/security_bypass",
+      "purpose": "32例组合回归、拒绝观察、真实入口及离线完整性检查",
+      "version": "d09-bypass-v1"
+    },
+    {
+      "path": "tests/fixtures/security_bypass/cases.json",
+      "purpose": "固定无害反例、支持边界及SC映射",
+      "version": "d09-bypass-v1"
+    },
+    {
+      "path": "services/integration/c08/c08/native.py",
+      "purpose": "导入/使用时拒绝重复容器身份的最小C修复",
+      "version": "d09-bypass-v1"
+    },
+    {
+      "path": "services/integration/c08/tests/test_native.py",
+      "purpose": "每任务独立合成执行身份的正控",
+      "version": "d09-bypass-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D09/README.md",
+      "purpose": "现役实际结果、受测源码、环境、历史边界与正式验收状态的唯一解释",
+      "version": "d09-bypass-v1"
+    },
+    {
+      "path": "tests/integration/security_bypass/run_postgres.py",
+      "purpose": "真实PostgreSQL组件检查；执行器/身份/报告为替身，不替代真实门禁",
+      "version": "d09-postgres-component-v1"
+    },
+    {
+      "path": "tests/integration/security_bypass/verify_postgres_guards.py",
+      "purpose": "私有干净源码与受审bootstrap复制的4项守卫检查",
+      "version": "d09-postgres-component-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D09/CONTINUE.md",
+      "purpose": "最短接续入口、六个知识事实面状态及保留现场，不重复解释测试结果",
+      "version": "d09-checkpoint-20261123"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D09/runs/24e95c4",
+      "purpose": "239项本地与来源、预登记摘要及执行记录；取回后的真实原件见retrieved-20261124，旧未取回记录仅为历史",
+      "version": "d09-checkpoint-20261123"
+    },
+    {
+      "path": "tests/integration/security_bypass/verify_staging_ref_guards.py",
+      "purpose": "真实临时Git恢复顺序及umask077下ref可读而私有文件仍0600的3项回归",
+      "version": "d09-ref-fixture-v1"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D09/runs/20261123",
+      "purpose": "专用卷容量原件、受限官方刷新、仅自己镜像/构建层清理脚本",
+      "version": "d09-checkpoint-20261123"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D09/runs/24e95c4/retrieved-20261124",
+      "purpose": "既有实际运行的两套门禁/PG/ACL原件、实际摘要、拒绝和清理；11月24日只读取回及4损坏反例核对",
+      "version": "d09-verified-delivery-20261124"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-D09/runs/20261124-knowledge-closeout.json",
+      "purpose": "知识事实矩阵、只读运行态、全量路径盘点及10份精确重复临时副本清理证明",
+      "version": "d09-knowledge-closeout-v1"
+    }
+  ],
+  "dependencies": [
+    {
+      "task_id": "T-A05",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "c10fdd6c82f1a4cfe881101a7428730fd0aa5f4b",
+      "record_path": "docs/planning/ai-handoffs/T-A05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D01",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "3cae4012d8ef2bca3a15982b75a64cf9b1272937",
+      "record_path": "docs/planning/ai-handoffs/T-D01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C01",
+      "used_for": [
+        "develop"
+      ],
+      "source_commit": "e9c759d8d972b00fcfe1cab84012c42e69c95344",
+      "record_path": "docs/planning/ai-handoffs/T-C01/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C08",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "3e7de510d84d1b8cbb03be3653045ad9293b05d8",
+      "record_path": "docs/planning/ai-handoffs/T-C08/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D02",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "6bedf6ca4b189c6d34d6559305ed09142b988380",
+      "record_path": "docs/planning/ai-handoffs/T-D02/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D04",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "fc6ac8028e6a8f4eb7b638d325b597742505a450",
+      "record_path": "docs/planning/ai-handoffs/T-D04/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C09",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "3e7de510d84d1b8cbb03be3653045ad9293b05d8",
+      "record_path": "docs/planning/ai-handoffs/T-C09/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-B08",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "2cda69817766854bab9f104ab03b074feaebe8ce",
+      "record_path": "docs/planning/ai-handoffs/T-B08/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D05",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "f4ea0921a3b23bee82ef4378e9dff4ea37e2bc4d",
+      "record_path": "docs/planning/ai-handoffs/T-D05/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-D08",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "31d691fcd2a1ab291eca2358128ad89be015a7a0",
+      "record_path": "docs/planning/ai-handoffs/T-D08/handoff.json",
+      "satisfied": true
+    },
+    {
+      "task_id": "T-C06",
+      "used_for": [
+        "integrate",
+        "accept"
+      ],
+      "source_commit": "06d9a32031ba810ba006d7a90598f56019731481",
+      "record_path": "docs/planning/ai-handoffs/T-C06/handoff.json",
+      "satisfied": true
+    }
+  ],
+  "readiness": {
+    "implementation_ready": true,
+    "integration_ready": true,
+    "acceptance_ready": false
+  },
+  "checks": [
+    {
+      "kind": "protocol_double",
+      "command_or_step": ".local/d09-venv/bin/python tests/integration/security_bypass/run_local.py --report docs/acceptance/evidence/T-D09/runs/24e95c4/local.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/24e95c4/local.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": ".local/d09-venv/bin/python -m unittest discover -s services/integration/c08/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/24e95c4/c08.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": ".local/d09-venv/bin/python tests/integration/security_bypass/verify_postgres_guards.py -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/24e95c4/postgres-guards.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": ".local/d09-venv/bin/python tests/integration/security_bypass/verify_unknown_guards.py -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/24e95c4/unknown-guards.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": ".local/d09-venv/bin/python tests/integration/security_bypass/verify_unknown_semantics.py -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/24e95c4/unknown-semantics.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": ".local/d09-venv/bin/python tests/integration/security_bypass/verify_staging_ref_guards.py -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/24e95c4/staging-ref-guards.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": ".local/d09-venv/bin/python -m unittest discover -s services/integration/c04/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/24e95c4/c04.txt"
+    },
+    {
+      "kind": "unit",
+      "command_or_step": ".local/d09-venv/bin/python -m unittest discover -s services/integration/c09/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/24e95c4/c09.txt"
+    },
+    {
+      "kind": "document",
+      "command_or_step": "PYTHONPATH=services/scanner .local/d09-venv/bin/python tests/integration/supply_scanning/verify_intelligence.py docs/acceptance/evidence/T-D09/runs/ce8e483/official --report docs/acceptance/evidence/T-D09/runs/24e95c4/intelligence-check.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/24e95c4/intelligence-check.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "/tmp/luojia-d09-2eb1289/.venv/bin/python /tmp/luojia-c08-native-d09-24e95c4-gate-confirmed/tests/integration/security_bypass/run_real.py --allow-disposable-write --report /tmp/luojia-d09-real-24e95c4/gate-confirmed.json --suite gate-confirmed --official /tmp/luojia-d09-real-24e95c4/official --official-pins /tmp/luojia-d09-real-24e95c4/snapshot-pins.json (actual existing run 2026-11-23; retrieved only on 2026-11-24)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/24e95c4/retrieved-20261124/current/gate-confirmed.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "/tmp/luojia-d09-2eb1289/.venv/bin/python /tmp/luojia-c08-native-d09-24e95c4-gate-unknown/tests/integration/security_bypass/run_real.py --allow-disposable-write --report /tmp/luojia-d09-real-24e95c4/gate-unknown.json --suite gate-unknown --official /tmp/luojia-d09-real-24e95c4/official --official-pins /tmp/luojia-d09-real-24e95c4/snapshot-pins.json (actual existing run 2026-11-23; retrieved only on 2026-11-24)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/24e95c4/retrieved-20261124/current/gate-unknown.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "/tmp/luojia-d09-2eb1289/.venv/bin/python /tmp/luojia-c08-native-d09-24e95c4-postgres/tests/integration/security_bypass/run_postgres.py --allow-disposable-write --report /tmp/luojia-d09-real-24e95c4/postgres.json (actual existing run 2026-11-23; retrieved only on 2026-11-24)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/24e95c4/retrieved-20261124/current/postgres.json"
+    },
+    {
+      "kind": "real_integration",
+      "command_or_step": "/tmp/luojia-d09-2eb1289/.venv/bin/python /tmp/luojia-c08-native-d09-24e95c4-moderation/tests/integration/security_bypass/run_real.py --allow-disposable-write --report /tmp/luojia-d09-real-24e95c4/moderation.json --suite moderation --official /tmp/luojia-d09-real-24e95c4/official --official-pins /tmp/luojia-d09-real-24e95c4/snapshot-pins.json (actual existing run 2026-11-23; retrieved only on 2026-11-24)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/24e95c4/retrieved-20261124/current/moderation.json"
+    },
+    {
+      "kind": "document",
+      "command_or_step": ".local/d09-venv/bin/python docs/acceptance/evidence/T-D09/runs/24e95c4/retrieved-20261124/verify.py (original SHA256, exact candidate/ref, unknown nonce, 4 report identities, 48 SQL queries, cleanup, source equality and four corrupted-evidence refusals)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/24e95c4/retrieved-20261124/verification.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "Read-only Workbench postflight; no new job, no active verifier, empty execution pool, original platform healthy, unchanged runtime configuration hashes",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-D09/runs/24e95c4/retrieved-20261124/current/postflight-20261124.json"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "C / PYbCu（非作者）",
+      "role": "已请求C08身份及夹具最小修复、D09、真实原件和限制的非作者评审；原请求绑定0e6c2a6，当前候选以PR时间线为准；尚无实际决定",
+      "source_commit": null,
+      "record": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/41#issuecomment-7109274148",
+      "decision": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "scope": "accept",
+      "reason": "技术原件已齐备；尚无针对最终候选SHA的非作者独立评审结论",
+      "owner": "C / PYbCu（A协调）",
+      "unblock_action": "评审原PR最终候选SHA中的C08身份与夹具修复、D09和当前实际原件；请求与意见记录于PR时间线，作者不代签",
+      "independent_work": "本轮源码/技术检查/清理/原件已交付，不再启动或重跑门禁，也无成员补代码事项"
+    }
+  ],
+  "collaboration": [
+    {
+      "paths": [
+        "services/integration/c08/c08/native.py",
+        "services/integration/c08/tests/test_native.py"
+      ],
+      "reason_and_interface_impact": "D09-16复现同容器身份用于四报告仍可签许可；导入和使用时拒绝复用，正控改独立身份。无数据库迁移或外部字段变化。",
+      "maintainer": "C / PYbCu",
+      "implementer": "D09 AI",
+      "reviewer": "待A协调非作者C/B/安全评审者",
+      "authorization_record": "docs/acceptance/evidence/T-D09/authorization.md"
+    },
+    {
+      "paths": [
+        "services/integration/c08/verify_native_approval.py",
+        "services/integration/c08/staging_control.py",
+        "services/integration/c08/verify_native_candidate.py"
+      ],
+      "reason_and_interface_impact": "真实D09门禁诊断及umask夹具修复；先恢复ref再读PR，可信Git命令级0644使UID1000只读可见。私有文件0600、判据/持久配置/生产不变，无迁移或公共接口变化。修复后24e95c4两套真实门禁已PASS，原件已取回。",
+      "maintainer": "C / PYbCu",
+      "implementer": "D09 AI",
+      "reviewer": "待最终SHA非作者独立评审",
+      "authorization_record": "docs/acceptance/evidence/T-D09/authorization.md"
+    }
+  ],
+  "next": [
+    "原分支/PR #41已交付，其他agent先读CONTINUE；保留用户c.md/d.md和其他工作区，不重复启动已结束作业。",
+    "按用户2026-11-24最新指令，本轮不再启动/重跑门禁或把继续试验作为开发待办；原件和真实状态均保留。",
+    "C / PYbCu独立评审最终候选SHA，核对C08身份与夹具修复、D09、实际原件和限制；请求和实际决定以PR时间线为准。",
+    "如后续评审提出具体缺陷，由获授权任务AI修复并另记实际源码/检查，不覆盖旧结果；本PR继续Draft，不Done/Ready、不自批自合。"
+  ]
+}

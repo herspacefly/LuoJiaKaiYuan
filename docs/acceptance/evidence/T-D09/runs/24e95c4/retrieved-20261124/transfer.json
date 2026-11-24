@@ -1,0 +1,24 @@
+{
+  "archive": "/tmp/luojia-d09-delivery-20261124.tar.gz",
+  "bytes": 83596,
+  "sha256": "900a6c380c1014b0864405405893ecbb890d448b8a390d0adb361cb37cc50cad",
+  "postflight": {
+    "checked_at": "2026-11-23T17:45:57.474461+00:00",
+    "kind": "read_only_postflight",
+    "source_commit": "24e95c40d953e7b233df902696e4ed74a2eb7cab",
+    "uid": 0,
+    "active_verifiers": [],
+    "execution_containers": [],
+    "platform_containers": [
+      "6b8ab38501ea Up 5 days (healthy)",
+      "503f770f87e7 Up 5 days (healthy)",
+      "c5167d0c94f2 Up 5 days (healthy)"
+    ],
+    "execution_free_bytes": 348585984,
+    "runtime_configuration_sha256": {
+      "/opt/luojia/b04-demo/infra/runner/runtime/daemon.json": "c8906e7b1072a9638eaa99572f704de503f7dd401b2ae8092a2119dfa49d1837",
+      "/opt/luojia/b04-demo/infra/runner/runtime/containerd.toml": "99f84970f9bb8fe7a63b423d3943d905daec7379a40994ce01b15b0234118778"
+    },
+    "new_jobs_started": false
+  }
+}
