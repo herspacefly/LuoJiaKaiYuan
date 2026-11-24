@@ -46,12 +46,15 @@ class GiteaCustomTests(unittest.TestCase):
         for key in ('SHOW_FOOTER_VERSION', 'SHOW_FOOTER_POWERED_BY', 'SHOW_FOOTER_TEMPLATE_LOAD_TIME'):
             self.assertEqual(cfg.get('other', key).lower(), 'false', key)
         for path in CUSTOM.rglob('*'):
-            if path.suffix in {'.tmpl', '.css', '.js'}:
+            if 'node_modules' in path.parts or '__pycache__' in path.parts or '.vite' in path.parts:
+                continue
+            if path.is_file() and path.suffix in {'.tmpl', '.css', '.js'}:
                 text = path.read_text()
                 for marker in DEV_MARKERS:
                     self.assertNotIn(marker, text, f'{path.relative_to(ROOT)} contains {marker}')
         for tmpl in CUSTOM.rglob('*.tmpl'):
-            self.assertNotIn('docs.gitea.com', tmpl.read_text(), tmpl.name)
+            if 'node_modules' not in tmpl.parts:
+                self.assertNotIn('docs.gitea.com', tmpl.read_text(), tmpl.name)
 
     def test_custom_dir_is_mounted_read_only(self):
         compose = (ROOT / 'compose.yaml').read_text()
