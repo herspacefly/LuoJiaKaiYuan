@@ -1,0 +1,43 @@
+{
+  "task_id": "T-A08",
+  "kind": "document",
+  "checked_at": "2026-11-24T02:54:40.556996+00:00",
+  "scope": "single-server reviewed fixed harmless demo preparation",
+  "result": "PASS_PREPARATION_ONLY",
+  "ac_release": "NOT_RUN",
+  "errors": [],
+  "source": {
+    "result": "PASS",
+    "commit": "f9687c07d33d025226bf679195805822bf4810c9",
+    "bound_files": 37,
+    "runtime_paths": [
+      "apps",
+      "infra",
+      "scripts",
+      "services",
+      "tests"
+    ],
+    "deployment_verified": false
+  },
+  "documents": {
+    "result": "PASS",
+    "documents": 5,
+    "anchors_verified": false
+  },
+  "dependencies": [
+    {
+      "task_id": "T-B07",
+      "record_path": "docs/planning/ai-handoffs/T-B07/handoff.json",
+      "result": "METADATA_PRESENT",
+      "source_commit": "6e4399b2b74183b316da6a9b9c9d9b0c4129904d",
+      "limitations": "metadata only; independent review required",
+      "reason": "Inspect original checks and reviewer provenance"
+    }
+  ],
+  "d07_decision": "User skipped T-D07; not a blocking dependency",
+  "not_run": [
+    "T-A08 clean environment deployment and recovery",
+    "T-A08 real CI positive/negative and destruction checks",
+    "T-A08 independent member reproduction and review"
+  ]
+}

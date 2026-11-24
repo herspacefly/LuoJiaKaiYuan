@@ -195,13 +195,13 @@
     "docs/planning/ai-handoffs/T-A08/BLOCKED.md"
   ],
   "acceptance": {
-    "result": "PASS_PREPARATION_ONLY",
+    "result": "NOT_RUN",
     "dependencies": [
       "T-B07"
     ],
     "real_reproduction": "NOT_RUN",
     "independent_review": "NOT_RUN",
     "note": "Checks validate source and metadata only, never approval or current intelligence freshness. D07 removed from blocking dependencies by user direction.",
-    "d07_decision": "User decision 2026-11-24: T-D07 audit skipped; successor features planned; A08 concludes without D07"
+    "d07_decision": "T-D07 cancelled by user; no audit performed and not required for T-A08 progression"
   }
 }

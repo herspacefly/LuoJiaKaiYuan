@@ -1,0 +1,94 @@
+{
+  "candidate_commit": "f9687c07d33d025226bf679195805822bf4810c9",
+  "head_at_execution": "59f1b10e46a2354e88e27bc1cbc183867adea7dd",
+  "working_tree": "包含本轮未提交修订",
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "docs/acceptance/evidence/T-A08",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "output": "docs/acceptance/evidence/T-A08/resume-2026-11-24/unit-tests.txt"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "docs/acceptance/evidence/T-A08/check_package.py"
+      ],
+      "exit_code": 0,
+      "output": "docs/acceptance/evidence/T-A08/resume-2026-11-24/package.json"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "docs/acceptance/evidence/T-A08/check_package.py",
+        "--require-prerequisites"
+      ],
+      "exit_code": 0,
+      "output": "docs/acceptance/evidence/T-A08/resume-2026-11-24/prerequisite.json"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "scripts/tb07_preflight.py",
+        "check",
+        "--level",
+        "local"
+      ],
+      "exit_code": 0,
+      "output": "docs/acceptance/evidence/T-A08/resume-2026-11-24/b07-local.json"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "scripts/tb07_preflight.py",
+        "check",
+        "--level",
+        "integration"
+      ],
+      "exit_code": 0,
+      "output": "docs/acceptance/evidence/T-A08/resume-2026-11-24/b07-integration.json"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_handoffs.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "output": "docs/acceptance/evidence/T-A08/resume-2026-11-24/handoff.json"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "docs/acceptance/evidence/T-A05/check.py"
+      ],
+      "exit_code": 0,
+      "output": "docs/acceptance/evidence/T-A08/resume-2026-11-24/documents.json"
+    }
+  ],
+  "live_observation": {
+    "checked_at_utc": "2026-11-24T02:52:44Z",
+    "route": "Workbench",
+    "command": "curl --fail --silent --show-error --noproxy \"*\" --cacert /opt/luojia/b04-platform/.local/ca.crt --output /dev/null --write-out \"%{http_code}\\n\" https://localhost:8443/api/healthz",
+    "outer_exit_code": 0,
+    "observed_http_status": 200,
+    "scope": "existing service; not deployment or candidate verification"
+  },
+  "ac_release": "NOT_RUN"
+}

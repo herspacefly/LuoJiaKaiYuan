@@ -22,15 +22,17 @@
 - D07 仍为 Planned 且无交接；其前序已全部 Done。T-A08 状态仍为 true/false/false。
 
 
-## 结项更新（2026-11-24，Hermes Agent）
+## 范围调整（2026-11-24，Hermes Agent）
 
-用户于 2026-11-24 确认跳过 T-D07，T-A08 在现有证据范围内推进结项。
+用户于 2026-11-24 确认取消 T-D07；本轮不再等待，也不代做。A08 保留真实复现与非作者评审。
+
+接手顺序：核对原 PR 与本地提交，统一前置及证据口径，复跑检查后更新原 Draft。主要风险是把服务器健康误当作候选绑定或验收。
 
 - 更新 `check_package.py`：移除 D07 依赖检查，检查器现在返回 `PASS_PREPARATION_ONLY`，不再显示 BLOCKED。
 - 更新 `package.json`：移除 D07 依赖声明，补充用户决策说明。
-- Workbench 已恢复：服务器只读核查通过，三容器健康，所有必需目录存在，Gitea 28.3.0 健康。
+- Workbench 已恢复：服务器只读核查通过，三容器健康，三个目标目录存在，但并非完整候选导出，Gitea 28.3.0 健康。
 - 服务器为导出快照而非 git 仓库，b05-demo 包含 `infra/runner/actions_suite.py`、`.local/venv`，无 `scripts/` 目录。
-- 本地全套检查复跑通过：16 项单元、准备包（exit 0）、--require-prerequisites（exit 0）、B07 两级预检、32 份交接/11 反例、A05 文档检查。
+- 本地复跑通过：17 项单元、准备包（exit 0）、`--require-prerequisites`（当前 B07 元数据齐，exit 0；缺 B07 的单元反例仍必须 exit 3）、B07 两级预检、32 份交接/11 反例、A05 文档检查。Workbench 以项目 CA 验证现役 HTTPS 健康接口，HTTP 200；不证明候选已部署。
 - 剩余阻塞：另一成员实际复现 NOT_RUN，非作者评审 NOT_RUN，真实 CI/恢复 NOT_RUN。
 
 ## 已核实输入（首版 2026-11-19）

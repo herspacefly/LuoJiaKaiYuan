@@ -1,13 +1,9 @@
 {
   "task_id": "T-A08",
-  "kind": "server_read_only_probe",
+  "kind": "read_only_service_observation",
   "checked_at_utc": "2026-11-24 02:42 UTC",
   "operator": "Hermes Agent assisting A 张宇翔 / herspacefly",
   "route": "workbench exec -i i-bp1cgu6q2xx1uelxxn18",
-  "server_identity": {
-    "user": "root",
-    "hostname": "iZbp1cgu6q2xx1uelxxn18Z"
-  },
   "result": "PASS",
   "observations": [
     {
@@ -22,7 +18,7 @@
     },
     {
       "check": "b05_demo_structure",
-      "result": "PASS",
+      "result": "OBSERVED",
       "detail": "infra/runner/actions_suite.py present, .local/venv/bin/python=3.12.16, .local/run-* dirs exist; no scripts/ dir, no .git (export snapshot not git repo)"
     },
     {
@@ -33,12 +29,12 @@
     {
       "check": "gitea_health",
       "result": "PASS",
-      "detail": "/api/healthz returns status=pass, database:ping=pass, cache:ping=pass"
+      "detail": "/api/healthz returns status=pass, database:ping=pass, cache:ping=pass; original probe used curl -k (not TLS verification)"
     },
     {
       "check": "gitea_version",
       "result": "PASS",
-      "detail": "/api/v1/version returns 28.3.0, matches package.json image tag"
+      "detail": "/api/v1/version returns 28.3.0, matches package.json image tag; version response does not establish image or candidate identity"
     },
     {
       "check": "disk",

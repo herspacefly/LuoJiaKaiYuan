@@ -1,7 +1,7 @@
 """Read-only T-A08 source/package check, never deployment or release approval.
 
 Default: exit 0 for a consistent preparation package, 1 for source/format drift.
---require-prerequisites: also exit 3 when B07/D07 metadata is incomplete.
+--require-prerequisites: also exit 3 when B07 metadata is incomplete.
 Even exit 0 does not verify report authenticity, freshness, or AC-RELEASE.
 """
 import argparse
@@ -154,7 +154,7 @@ def inspect(root, package, require_prerequisites=False):
     report["d07_decision"] = "User skipped T-D07; not a blocking dependency"
     missing = any(item["result"] != "METADATA_PRESENT" for item in report["dependencies"])
     report["ac_release"] = "NOT_RUN" if not missing else "BLOCKED"
-    report["result"] = "PASS_PREPARATION_ONLY"
+    report["result"] = "BLOCKED" if require_prerequisites and missing else "PASS_PREPARATION_ONLY"
     report["not_run"] = ["T-A08 clean environment deployment and recovery",
                          "T-A08 real CI positive/negative and destruction checks",
                          "T-A08 independent member reproduction and review"]

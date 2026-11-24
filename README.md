@@ -16,7 +16,7 @@ T-C06 已完成 API/故障回归及源码修复：特殊 JSON/网页输入安全
 
 ## 新成员从这里开始
 
-本轮发布准备入口为 [T-A08 单服务器演示交接包](docs/releases/single-server-demo/README.md)，含精确源码/配置清单、允许样例及维护复现步骤。当前 D07 审计、T-A08 真实复现和独立评审未齐，AC-RELEASE 为 BLOCKED；交接资料可先审阅，不作为发布或验收通过。
+本轮发布准备入口为 [T-A08 单服务器演示交接包](docs/releases/single-server-demo/README.md)，含精确源码/配置清单、允许样例及维护复现步骤。D07 已按负责人决定取消；T-A08 真实复现和独立评审未运行，AC-RELEASE 未通过；交接资料可先审阅，不作为发布或验收通过。
 
 1. 阅读 [项目规则](AGENTS.md) 和 [开发环境指南](docs/onboarding/development.md)，按当前任务准备文档或受控开发环境；指南里的历史工具结果不能代替本机检查。
 2. 核对 [四人分工与目录所有权](docs/governance/team.md)：A 张宇翔（`herspacefly`）、B 周子哲（`qwqwq397`）、C 林钰桐（`PYbCu`）、D 汪梦琪（`JJLR7`）。姓名与账号已确认，仓库邀请及各账号权限仍需实测。

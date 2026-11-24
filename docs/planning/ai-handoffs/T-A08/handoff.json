@@ -6,7 +6,7 @@
   "source_commit": "96f39863b3bcf66925cc9953597cb4da58b7c75d",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/39",
   "pr_mode": "draft",
-  "status": "in_progress",
+  "status": "draft",
   "artifacts": [
     {
       "path": "docs/releases/single-server-demo/README.md",
@@ -57,6 +57,11 @@
       "path": "docs/acceptance/evidence/T-A08/refresh-2026-11-24/checks.json",
       "purpose": "2026-11-24 基线同步后本地复核命令/退出码，及服务器只读访问失败记录",
       "version": "2026-11-24 refresh"
+    },
+    {
+      "path": "docs/acceptance/evidence/T-A08/resume-2026-11-24/checks.json",
+      "purpose": "取消 D07 后的实测命令索引；只读健康探测与验收分开",
+      "version": "2026-11-24 resumption"
     }
   ],
   "dependencies": [
@@ -82,49 +87,49 @@
       "command_or_step": "python3 -B -m unittest discover -s docs/acceptance/evidence/T-A08 -p test_*.py -v",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-A08/refresh-2026-11-24/unit-tests.txt"
+      "evidence_path": "docs/acceptance/evidence/T-A08/resume-2026-11-24/unit-tests.txt"
     },
     {
       "kind": "document",
       "command_or_step": "python3 -B docs/acceptance/evidence/T-A08/check_package.py",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-A08/refresh-2026-11-24/package-check.json"
+      "evidence_path": "docs/acceptance/evidence/T-A08/resume-2026-11-24/package.json"
     },
     {
       "kind": "document",
       "command_or_step": "python3 -B docs/acceptance/evidence/T-A08/check_package.py --require-prerequisites",
-      "exit_code": 3,
-      "result": "BLOCKED",
-      "evidence_path": "docs/acceptance/evidence/T-A08/refresh-2026-11-24/prerequisite-check.json"
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/resume-2026-11-24/prerequisite.json"
     },
     {
       "kind": "document",
       "command_or_step": "python3 -B scripts/tb07_preflight.py check --level local",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-A08/refresh-2026-11-24/b07-local.json"
+      "evidence_path": "docs/acceptance/evidence/T-A08/resume-2026-11-24/b07-local.json"
     },
     {
       "kind": "document",
       "command_or_step": "python3 -B scripts/tb07_preflight.py check --level integration",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-A08/refresh-2026-11-24/b07-integration.json"
+      "evidence_path": "docs/acceptance/evidence/T-A08/resume-2026-11-24/b07-integration.json"
     },
     {
       "kind": "document",
       "command_or_step": "python3 -B scripts/check_handoffs.py --self-test",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-A08/refresh-2026-11-24/handoff-check.json"
+      "evidence_path": "docs/acceptance/evidence/T-A08/resume-2026-11-24/handoff.json"
     },
     {
       "kind": "document",
       "command_or_step": "python3 -B docs/acceptance/evidence/T-A05/check.py",
       "exit_code": 0,
       "result": "PASS",
-      "evidence_path": "docs/acceptance/evidence/T-A08/refresh-2026-11-24/document-check.txt"
+      "evidence_path": "docs/acceptance/evidence/T-A08/resume-2026-11-24/documents.json"
     },
     {
       "kind": "document",
@@ -162,11 +167,11 @@
       "evidence_path": "docs/acceptance/evidence/T-A08/precommit-check.json"
     },
     {
-      "kind": "deployment",
-      "command_or_step": "Read-only server probe via workbench exec (3 attempts) and ssh LuoJiaKaiYuan with strict host key checking",
-      "exit_code": null,
-      "result": "NOT_RUN",
-      "evidence_path": "docs/acceptance/evidence/T-A08/refresh-2026-11-24/checks.json"
+      "kind": "manual",
+      "command_or_step": "Workbench CA-verified read-only GET /api/healthz (existing service only)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/resume-2026-11-24/checks.json"
     }
   ],
   "reviews": [
@@ -180,10 +185,17 @@
   ],
   "blockers": [
     {
+      "scope": "integrate",
+      "reason": "服务器局部导出未证明与 f9687c0 候选一致；当前健康不等于可运行准入",
+      "owner": "A 协调 B 核对",
+      "unblock_action": "核对受审导出、实际字节、隔离运行时与准入；不在现役目录试跑",
+      "independent_work": "已完成只读健康探测及本地检查"
+    },
+    {
       "scope": "accept",
       "reason": "T-A08另一成员空白项目复现及本任务非作者评审均未运行",
       "owner": "A 张宇翔协调非作者成员",
-      "unblock_action": "B07/D07就绪后按reproduce.md运行新检查并取得绑定源码和证据的独立结论",
+      "unblock_action": "候选现场绑定后按 reproduce.md 复现并取得非作者评审；不等待 D07",
       "independent_work": "保留准备包、明确NOT_RUN，不冒签或标Done"
     }
   ],

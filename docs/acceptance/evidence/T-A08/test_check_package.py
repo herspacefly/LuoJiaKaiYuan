@@ -69,6 +69,12 @@ class PackageChecks(unittest.TestCase):
         self.assertEqual(report["dependencies"][0]["result"], "METADATA_PRESENT")
         self.assertEqual(report["result"], "PASS_PREPARATION_ONLY")
 
+    def test_missing_b07_still_blocks_strict_mode(self):
+        report, code = check.inspect(self.root, self.package, True)
+        self.assertEqual(code, 3)
+        self.assertEqual(report["result"], "BLOCKED")
+        self.assertEqual(report["ac_release"], "BLOCKED")
+
     def test_metadata_never_grants_acceptance(self):
         self.dependency()
         report, code = check.inspect(self.root, self.package, True)

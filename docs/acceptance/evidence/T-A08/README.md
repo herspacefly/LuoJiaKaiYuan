@@ -19,13 +19,13 @@ git diff --check
 git diff --cached --check
 ```
 
-最后一个 Python 命令使用已有锁定 jsonschema 检查环境，依赖真源为 `services/integration/c08/requirements-check.lock`。单元测试创建并销毁自己的临时 Git 仓库；Git 测试对象是合成数据，无远端、平台、扫描器或 workflow 执行。覆盖 staged/unstaged/删除/模式/新增文件漂移、摘要与树错误、路径逃逸/链接、断链、缺前序/原件/就绪/评审和未合并来源；双前序元数据存在也不产生验收 PASS。
+最后一个 Python 命令使用已有锁定 jsonschema 检查环境，依赖真源为 `services/integration/c08/requirements-check.lock`。单元测试创建并销毁自己的临时 Git 仓库；Git 测试对象是合成数据，无远端、平台、扫描器或 workflow 执行。覆盖 staged/unstaged/删除/模式/新增文件漂移、摘要与树错误、路径逃逸/链接、断链、缺前序/原件/就绪/评审和未合并来源；B07 元数据存在也不产生验收 PASS。
 
-默认检查退出 0 只可记录 `PASS_PREPARATION_ONLY`；严格前置模式因 D07 缺失预期退出 3/BLOCKED，必须保留该实际退出码。检查器不判定情报当前新鲜度或审批真实性，不提供发布、合并或生产放行接口。B07 预检只读源码/交接，不等于新部署。
+默认检查退出 0 只可记录 `PASS_PREPARATION_ONLY`；当前严格前置模式仅检查 B07；缺失或不符合时退出 3/BLOCKED。D07 已取消。检查器不判定情报当前新鲜度或审批真实性，不提供发布、合并或生产放行接口。B07 预检只读源码/交接，不等于新部署。
 
 ## 实测记录与边界
 
-当前实际命令、环境、退出码和报告索引见 [refresh-2026-11-24/checks.json](refresh-2026-11-24/checks.json)，首轮记录保留在本目录 `checks.json`；每份输出均由本次命令采集。静态和单元证据只证明准备包一致及拒绝行为，不声明真实平台通过。`check_package.py` 只输出脱敏路径/元数据，不打印 diff 或秘密，不覆盖旧报告。
+当前命令和实际结果见 [resume-2026-11-24/checks.json](resume-2026-11-24/checks.json)，基线复核保留于 [refresh-2026-11-24/checks.json](refresh-2026-11-24/checks.json)，首轮记录保留在本目录 `checks.json`；每份输出均由本次命令采集。静态和单元证据只证明准备包一致及拒绝行为，不声明真实平台通过。`check_package.py` 只输出脱敏路径/元数据，不打印 diff 或秘密，不覆盖旧报告。
 
 2026-11-24 刷新结果：PR #39 以 merge 同步默认分支 `f9687c0`（含 A07/C06/D09 合并），只解决了 backlog 中 T-A08 行冲突；候选改为 `f9687c0`，33 份原摘要不变，新增 A07/C06/D09 交接与 C06 锁共 37 份。16 项合成回归、准备包检查、B07 local/integration 预检、32 份交接 Schema 及 11 个反例、A05 全仓检查（37 项任务、123 项矩阵、2154 个相对文件链接、24 项安全映射）均实际通过；严格前置模式仍实际退出 3/BLOCKED，D07 缺失。
 
@@ -42,4 +42,4 @@ git diff --cached --check
 | 同一 checkpoint 恢复、升级回退及 B08/SC-09 | NOT_RUN；B07 历史报告另存，不复用为本次结果 |
 | 另一成员演练、非作者评审、A 的最终范围签署 | NOT_RUN；需绑定本次源码和新证据 |
 
-2026-11-24 曾尝试只读核对服务器（身份、固定路径、`docker ps`、磁盘）：Workbench 三次连接失败（session resolve EOF / TLS 握手超时），SSH 备用入口因主机密钥与 known_hosts 不符被客户端拒绝；未修改 known_hosts、未接受新密钥，服务器上没有执行任何命令。详情见刷新目录 `checks.json` 的 `server_access`。本任务未启停服务、未调用模型、未获取新官方情报、未运行扫描或真实 CI。AC-RELEASE 仍为 NOT_RUN：另一成员实际复现和非作者评审未执行。T-D07 经用户决定跳过，不再列为阻塞。B07 已合入的来源与受限技术审核可用于资料整理，不能继承其自主合并授权或冒签人类意见。
+2026-11-24 首次曾尝试只读核对服务器（身份、固定路径、`docker ps`、磁盘）：Workbench 三次连接失败（session resolve EOF / TLS 握手超时），SSH 备用入口因主机密钥与 known_hosts 不符被客户端拒绝；未修改 known_hosts、未接受新密钥，该轮没有执行服务器命令。随后 Workbench 恢复，见[只读观察](refresh-2026-11-24/server-probe.json)；恢复后另用项目 CA 验证健康接口，未证明候选部署。本任务未启停服务、未调用模型、未获取新官方情报、未运行扫描或真实 CI。AC-RELEASE 仍为 NOT_RUN：另一成员实际复现和非作者评审未执行。T-D07 经用户决定跳过，不再列为阻塞。B07 已合入的来源与受限技术审核可用于资料整理，不能继承其自主合并授权或冒签人类意见。

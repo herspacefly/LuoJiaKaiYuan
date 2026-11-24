@@ -1,10 +1,10 @@
 # 另一成员执行：单机演示与维护
 
-这是 B07 已有流程的接手检查单。实际命令真源仍为 [infra/operations.md](../../../infra/operations.md)、[Actions 手册](../../../infra/runner/actions.md)、[备份恢复手册](../../../infra/platform/backup-recovery.md)、[C09 手册](../../../services/integration/c09/README.md)。当前全部真实步骤 NOT_RUN；T-B07、T-D07 核验前只做第 1 步静态准备。不能把下列待执行命令当作本轮执行日志。
+这是 B07 已有流程的接手检查单。实际命令真源仍为 [infra/operations.md](../../../infra/operations.md)、[Actions 手册](../../../infra/runner/actions.md)、[备份恢复手册](../../../infra/platform/backup-recovery.md)、[C09 手册](../../../services/integration/c09/README.md)。空白环境演练仍为 NOT_RUN；D07 已取消，不再等待。B07 与现场准入未核实前只做只读准备。不能把下列待执行命令当作本轮执行日志。
 
 ## 1. 个人副本与开跑条件
 
-在独立副本取得本任务 PR 的确切提交，运行[交接入口](README.md#接手顺序与精确版本)中的源码/文档检查与 `python3 scripts/tb07_preflight.py check --level integration`。核对本包运行候选、B07 的来源/报告、D07 全部 P0 审计、非作者审阅以及现场准入；JSON 中 `done` 或摘要相等不能代替原始证据核验。候选变化先更新本包并重审。
+在独立副本取得本任务 PR 的确切提交，运行[交接入口](README.md#接手顺序与精确版本)中的源码/文档检查与 `python3 scripts/tb07_preflight.py check --level integration`。核对本包运行候选、B07 的来源/报告、现场准入与当前可用的原始证据；独立评审在取得本轮复现证据后进行；JSON 中 `done` 或摘要相等不能代替原始证据核验。候选变化先更新本包并重审。
 
 成员提供已通过 B04 基础隔离复核的 Linux/amd64 单服务器和空白演示数据项目；“空白”指新项目/新卷/新临时库，不复用成员真实数据，也不另设部署版本。B07 维护脚本固定使用 `/opt/luojia/b04-platform`、B04 控制器及 `/opt/luojia/b05-demo` 的受审解释器；缺这些条件，由 B 的任务 AI 按原 B04/B07 文档准备，同一源码导出逐项核对，不要求成员补代码。网络桥/IPAM 冲突按[现行网络约定](../../../infra/runner/runtime-network.md)核验。
 
@@ -62,7 +62,7 @@ cd /opt/luojia/b05-demo
 | 两项准入反例 | 未执行样例；失败原因明确，正式保护 refs 不因普通绿勾变更 |
 | 销毁及身份 | 每作业新容器/tmpfs，第二作业读不到前一标记；临时 Gitea/网络按已保存 ID 和双标签消失，旧 Runner UUID/Token 返回 unregistered runner |
 
-套件退出 0 仅表示所有预期都符合，包括预期红灯，不能写成每个 job 成功。原生 `luojia/ci` 不是本固定套件签发的合并许可。运行时/进程/残留还按 D07 接收的 D04 用例逐项核对；清理失败保持暂停，不能改报告为 PASS。
+套件退出 0 仅表示所有预期都符合，包括预期红灯，不能写成每个 job 成功。原生 `luojia/ci` 不是本固定套件签发的合并许可。运行时/进程/残留还按 D04 已交付的固定样例证据逐项核对；清理失败保持暂停，不能改报告为 PASS。
 
 ## 4. 备份、空白恢复、升级与回退
 
@@ -100,4 +100,4 @@ cd /opt/luojia/b05-demo
 
 保存本次环境/操作者、源码 SHA/配置/镜像/规则/双情报版本、身份角色、repo/head/base/candidate/run/job、实际命令/退出码、预期与实际、正反例、执行与销毁及原平台前后指纹。只将脱敏报告提交 `docs/acceptance/evidence/T-A08/`，并记录私有原件摘要/来源；临时密码、源码工作区和备份不作为交付附件。报告须能区分真实集成、协议替身和文档核验。
 
-非作者审阅确切源码与本次证据后，由 A 对照 AC-RELEASE 和 D07 结论签署本轮范围；未取得时三层状态保持如实，不标 Done。没有要求成员补代码、购买服务或新增部署路线。若必需项失败，任务 AI 在授权范围内修复；跨模块未获授权则给复现/可应用补丁与文件清单，相关维护 AI 实施后回归。
+非作者审阅确切源码与本次证据后，由 A 对照 AC-RELEASE 签署本轮范围；D07 取消不等于综合审计通过。证据不足时保持未验收，不标 Done。没有要求成员补代码、购买服务或新增部署路线。若必需项失败，任务 AI 在授权范围内修复；跨模块未获授权则给复现/可应用补丁与文件清单，相关维护 AI 实施后回归。
