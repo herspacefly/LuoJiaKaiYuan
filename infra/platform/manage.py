@@ -209,6 +209,8 @@ def validate_model(model, refs, https_port=8443):
                 # host mount solely because one spelling crosses that alias.
                 allowed = {(ROOT / 'Caddyfile').resolve(),
                            (ROOT / 'postgres-init.sh').resolve(),
+                           (ROOT / 'gitea-custom/templates/custom/footer.tmpl').resolve(),
+                           (ROOT / 'gitea-custom/public/assets/luojia-repositories.js').resolve(),
                            (LOCAL / 'app.ini').resolve()}
                 if source not in allowed or not mount.get('read_only'):
                     raise Refused('unapproved or writable host mount')
@@ -225,7 +227,7 @@ def validate_model(model, refs, https_port=8443):
             or network.get('name') != project + '_' + name
             for name, network in model['networks'].items()):
         raise Refused('only the proxy ingress network may be non-internal; all networks must be task-owned')
-    for name, networks in {'postgres': {'data'}, 'gitea': {'edge', 'data'}, 'caddy': {'ingress', 'edge'}}.items():
+    for name, networks in {'postgres': {'data'}, 'gitea': {'edge', 'data', 'ingress'}, 'caddy': {'ingress', 'edge'}}.items():
         if set(services[name].get('networks', {})) != networks:
             raise Refused('service network membership changed: ' + name)
     for value in model.get('secrets', {}).values():

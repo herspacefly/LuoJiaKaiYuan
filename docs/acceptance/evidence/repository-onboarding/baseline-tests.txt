@@ -1,0 +1,44 @@
+..........ssssssssssss.....................................EEE..........................................................................................
+======================================================================
+ERROR: test_actions_enablement_is_rejected (test_collaboration.RenderTests.test_actions_enablement_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lenovo/project/LuoJiaKaiYuan/infra/platform/test_collaboration.py", line 222, in test_actions_enablement_is_rejected
+    app_ini = collaboration.render_app_ini(self.root, self.values, 14443, 12222)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lenovo/project/LuoJiaKaiYuan/infra/platform/verify_collaboration.py", line 212, in render_app_ini
+    require(len(pattern.findall(text)) == 1,
+  File "/home/lenovo/project/LuoJiaKaiYuan/infra/platform/verify_collaboration.py", line 85, in require
+    raise manage.Refused(message)
+manage.Refused: base app.ini changed at expected collaboration setting: DISABLE_SSH
+
+======================================================================
+ERROR: test_rendered_profile_opens_only_collaboration_protocols (test_collaboration.RenderTests.test_rendered_profile_opens_only_collaboration_protocols)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lenovo/project/LuoJiaKaiYuan/infra/platform/test_collaboration.py", line 212, in test_rendered_profile_opens_only_collaboration_protocols
+    app_ini = collaboration.render_app_ini(self.root, self.values, 14443, 12222)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lenovo/project/LuoJiaKaiYuan/infra/platform/verify_collaboration.py", line 212, in render_app_ini
+    require(len(pattern.findall(text)) == 1,
+  File "/home/lenovo/project/LuoJiaKaiYuan/infra/platform/verify_collaboration.py", line 85, in require
+    raise manage.Refused(message)
+manage.Refused: base app.ini changed at expected collaboration setting: DISABLE_SSH
+
+======================================================================
+ERROR: test_secret_free_proxy_config_is_readable_without_dac_override (test_collaboration.RenderTests.test_secret_free_proxy_config_is_readable_without_dac_override)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/lenovo/project/LuoJiaKaiYuan/infra/platform/test_collaboration.py", line 232, in test_secret_free_proxy_config_is_readable_without_dac_override
+    app_ini = collaboration.render_app_ini(self.root, self.values, 14443, 12222)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lenovo/project/LuoJiaKaiYuan/infra/platform/verify_collaboration.py", line 212, in render_app_ini
+    require(len(pattern.findall(text)) == 1,
+  File "/home/lenovo/project/LuoJiaKaiYuan/infra/platform/verify_collaboration.py", line 85, in require
+    raise manage.Refused(message)
+manage.Refused: base app.ini changed at expected collaboration setting: DISABLE_SSH
+
+----------------------------------------------------------------------
+Ran 152 tests in 2.171s
+
+FAILED (errors=3, skipped=12)

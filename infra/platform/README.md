@@ -1,6 +1,8 @@
-# T-B02 受控核心平台
+# 核心平台配置与历史受控验收
 
-本目录提供 Gitea、PostgreSQL、Caddy 的受控核心平台。**2026-11-09 已在 Docker Desktop4.98.0 / Engine29.9.2 / Compose5.6.1 上重新部署验证，三个服务健康，维护入口为 `https://localhost:8443/`。** HTTPS、业务库登录/越权拒绝、停止启动及 down/up 临时数据保留均已通过，见[运行证据](../../docs/acceptance/evidence/T-B02/runtime.json)。原生登录/退出、账号/只读 Token 和隔离临时实例 SSH 鉴权已验证；主实例 SSH 和仓库写入口保持关闭。B02原任务范围已完成，受控基线及保留风险见[ADR-0003](../../docs/decisions/0003-b02-controlled-baseline.md)。非作者AI已完成平台/安全技术复核；完整OCI发布者链、生产依赖/许可审核和跨机仍未通过，不冒签C/D人类意见。
+本目录提供 Gitea、PostgreSQL、Caddy 核心平台。当前模板已由 T-A08 改为开放功能配置，本次进一步取消默认仓库数量限制，并加入一次提交创建/迁移的原生页面增强；配置升级、验证范围与未接线的安全门禁见[仓库创建与迁移](repository-onboarding.md)。以下 B02/B03/B08 的受控结果属于各自历史配置，不能当作当前模板或现役部署的安全验收。
+
+B02 历史受控部署：**2026-11-09 已在 Docker Desktop4.98.0 / Engine29.9.2 / Compose5.6.1 上重新部署验证，三个服务健康，维护入口为 `https://localhost:8443/`。** HTTPS、业务库登录/越权拒绝、停止启动及 down/up 临时数据保留均已通过，见[运行证据](../../docs/acceptance/evidence/T-B02/runtime.json)。原生登录/退出、账号/只读 Token 和隔离临时实例 SSH 鉴权已验证；主实例 SSH 和仓库写入口保持关闭。B02原任务范围已完成，受控基线及保留风险见[ADR-0003](../../docs/decisions/0003-b02-controlled-baseline.md)。非作者AI已完成平台/安全技术复核；完整OCI发布者链、生产依赖/许可审核和跨机仍未通过，不冒签C/D人类意见。
 
 T-B03 另提供[一次性核心协作验收 profile](collaboration.md)：在随机项目、随机回环端口和一次性账号/仓库中验证五类角色、HTTPS/SSH clone/push、分支/tag、Issue/PR/组织、保护分支、Squash 与服务端 SSH 签名，结束后删除本次容器、网络、卷和凭据工作区。它不修改上面的 B02 主实例，也不开放主实例写入口；可信状态来源、候选绑定、最终 ref 和所有写入口的统一接收门禁仍留给 T-C08/T-C07/T-B08。
 
@@ -14,6 +16,7 @@ T-B08 另提供[固定无害接收保护演示](receive-protection.md)：全局�
 | [images.lock.json](images.lock.json) / [check_images.py](check_images.py) | 官方 tag、index/amd64 摘要及可复跑核对；漂移、缺失或失败非零退出，不自动改锁 |
 | [gitea.app.ini](gitea.app.ini) / [Caddyfile](Caddyfile) | 无真实凭据的模板、关闭入口和维护读路径 |
 | [postgres-init.sh](postgres-init.sh) | 空数据卷首次创建两个独立业务角色/库；不修改 Gitea 内部表 |
+| [repository_onboarding.py](repository_onboarding.py) / [repository-onboarding.md](repository-onboarding.md) | 既有配置准备、账号限额归一、一次提交创建/迁移及验证边界 |
 | [manage.py](manage.py) | 初始化、配置检查、拉取、启停、状态、导出 CA 和 HTTPS/关闭入口验证 |
 | [verify_runtime.py](verify_runtime.py) | 临时数据、跨库/错误密码反例、停止重建后持久化及自身标记清理 |
 | [onboard.py](onboard.py) / [onboarding.md](onboarding.md) | 正式 CLI 创建本机账号、最小 Token、可重复执行交接与 C/D 连接清单 |
@@ -42,7 +45,7 @@ T-B08 另提供[固定无害接收保护演示](receive-protection.md)：全局�
 
 Compose 限制 Gitea 2 CPU/2 GiB、PG 1 CPU/1 GiB、Caddy 0.5 CPU/256 MiB，另有限进程数、临时目录和日志轮转；这是维护测试配置，未压测。完整平台预算仍为 [B01 的 4 vCPU/8 GiB/160 GiB](../../docs/architecture/system.md)，执行节点另算。B02 Compose 不部署 Runner、扫描或集成服务；B08 独立演示由可信控制器消费现有 D08 扫描，不证明磁盘硬配额和独立执行隔离。启动前核实 Docker 数据盘真实余量及端口归属。
 
-唯一发布地址为 `127.0.0.1:8443`，外部 URL 固定 `https://localhost:8443/`。Gitea `3000`、PG `5432` 不发布宿主端口；`edge`/`data` 均为内部网络，代理不接 `data`。只有代理加入非内部 `ingress` bridge，以支持回环端口发布；Gitea/PG 不加入该网。代理因此具备普通 bridge 的出口能力，本配置未提供独立出站防火墙，不能宣称代理出站已强制封锁。实际网络归属和唯一发布端口已核对，见[部署清单](../../docs/acceptance/evidence/T-B02/deployment.json)。SSH `2222` 未发布，Gitea SSH 服务停用。没有宿主 Docker socket、特权容器或管理 Token 便利通道。
+当前 Compose 发布代理 HTTPS 端口，默认绑定 `0.0.0.0:8443`；部署可用独立端口，实际暴露范围须现场核对。Gitea `3000`、PG `5432` 不发布宿主端口；`edge`/`data` 为内部网络，代理不接 `data`。代理和 Gitea 加入项目自有的非内部 `ingress` 网络，以便 Gitea 拉取公网迁移源；PostgreSQL 仅接内部 `data`。这不是独立出站防火墙，迁移地址仍须由 Gitea 原生 SSRF 策略、TLS 验证与后续安全门禁保护。B02 历史部署使用回环地址、停用 SSH 和关闭写入口，见[当时部署清单](../../docs/acceptance/evidence/T-B02/deployment.json)；不能用该记录证明当前开放模板已验收。没有宿主 Docker socket 或特权容器。
 
 ## 初始化与凭据
 

@@ -1,0 +1,87 @@
+{
+  "scope": "disposable SQLite Gitea; Git integrity, not security scanning",
+  "image": "docker.gitea.com/gitea@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+  "checks": [
+    {
+      "id": "explicit-zero-limit-rejects-create",
+      "result": "PASS"
+    },
+    {
+      "id": "normalize-existing-accounts",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-user-create-0",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-user-create-1",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-user-create-2",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-user-create-3",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-user-create-4",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-user-create-5",
+      "result": "PASS"
+    },
+    {
+      "id": "ordinary-user-create-6",
+      "result": "PASS"
+    },
+    {
+      "id": "duplicate-name-rejected",
+      "result": "PASS"
+    },
+    {
+      "id": "anonymous-create-rejected",
+      "result": "PASS"
+    },
+    {
+      "id": "unauthorized-owner-rejected",
+      "result": "PASS"
+    },
+    {
+      "id": "public-github-migration",
+      "result": "PASS"
+    },
+    {
+      "id": "migrated-object-integrity",
+      "result": "PASS"
+    },
+    {
+      "id": "migration-preserves-branches-and-tags",
+      "result": "PASS"
+    },
+    {
+      "id": "loopback-migration-rejected",
+      "result": "PASS"
+    },
+    {
+      "id": "failed-import-not-published",
+      "result": "PASS"
+    },
+    {
+      "id": "missing-source-not-success",
+      "result": "PASS"
+    },
+    {
+      "id": "missing-source-not-published",
+      "result": "FAIL"
+    }
+  ],
+  "server_changed": false,
+  "result": "FAIL",
+  "failure": "missing-source-not-published",
+  "cleanup": "PASS",
+  "checked_at": "2026-11-24T09:06:17.388020+00:00"
+}

@@ -45,6 +45,7 @@ def safe_model(root, local):
                        'volumes': []}
                 for name in refs}
     services['gitea']['networks']['data'] = {}
+    services['gitea']['networks']['ingress'] = {}
     services['caddy']['networks']['ingress'] = {}
     services['gitea']['volumes'].append({'type': 'bind', 'source': str(local / 'app.ini'),
                                        'target': '/etc/gitea/app.ini', 'read_only': True})
@@ -230,7 +231,7 @@ class IsolatedLocalTest(unittest.TestCase):
             'external volume': lambda m: m['volumes']['gitea_data'].update(external=True),
             'host-backed volume': lambda m: m['volumes']['gitea_data'].update(driver_opts={'device': '/home'}),
             'foreign network': lambda m: m['networks']['edge'].update(name='another-project-edge'),
-            'application on ingress': lambda m: m['services']['gitea']['networks'].update(ingress={}),
+            'application missing migration egress': lambda m: m['services']['gitea']['networks'].pop('ingress'),
             'database on ingress': lambda m: m['services']['postgres']['networks'].update(ingress={}),
             'unpublishable proxy': lambda m: m['networks']['ingress'].update(internal=True),
             'wrong TLS target': lambda m: m['services']['caddy']['ports'][0].update(target=2019),
