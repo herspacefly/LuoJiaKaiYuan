@@ -160,7 +160,7 @@ def compose(args, *, timeout=120, input=None, standalone=False):
     return run(cmd, timeout=timeout, env=env, input=input)
 
 
-def validate_model(model, refs, https_port: int | str = 8443):
+def validate_model(model, refs, https_port=8443):
     services = model['services']
     project = model.get('name', '')
     if not re.fullmatch(r'luojia-b02-[0-9a-f]{8}', project):
@@ -300,7 +300,7 @@ def export_ca():
     print('local development CA exported to ignored .local/ca.crt; do not install it globally')
 
 
-def request(path, method='GET', context=None, *, https_port: int | str = 8443):
+def request(path, method='GET', context=None, *, https_port=8443):
     req = urllib.request.Request(f'https://localhost:{https_port}' + path, data=b'{}' if method == 'POST' else None, method=method)
     # Disable environment proxying for the local test target.
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=context))
@@ -311,7 +311,7 @@ def request(path, method='GET', context=None, *, https_port: int | str = 8443):
         return e.code, e.read(65536)
 
 
-def verify_untrusted_ca(https_port: int | str = 8443):
+def verify_untrusted_ca(https_port=8443):
     try:
         request('/api/healthz', context=ssl.create_default_context(), https_port=https_port)
     except urllib.error.URLError as error:
