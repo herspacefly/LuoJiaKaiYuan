@@ -42,7 +42,7 @@ T-C06 已完成 API/故障回归及源码修复：特殊 JSON/网页输入安全
 | A06 核心与 CI 受限演示 | [演示、验收索引及独立复核](docs/acceptance/evidence/T-A06/README.md)、[三份交接入口](docs/planning/ai-handoffs/T-A06/handoff.json)；核心 B03 15 项、C02 14 项主检查及 6 项明确代理故障、C03 53 项、D02 174 项，CI 六场景与两准入反例有真实证据；完整可信合并仍 NO_GO |
 | B05 已完成的固定样例 Actions | [操作与报告接口](infra/runner/actions.md)、[真实证据与结项](docs/acceptance/evidence/T-B05/README.md)；单机临时实例固定无害演示，可信 `luojia/ci` 和完整 AC-CI 由 D04/C08 后续复验 |
 | D04 已完成的 CI 隔离回归 | [真实结果、修复与受限结项](docs/acceptance/evidence/T-D04/README.md)、[交接](docs/planning/ai-handoffs/T-D04/handoff.json)；专用运行时网络、原生取消/重启回收及零残留，原生 Token 权限限制如实保留 |
-| D09 安全组合回归（待评审） | [当前结果与范围](docs/acceptance/evidence/T-D09/README.md)、[接续入口](docs/acceptance/evidence/T-D09/CONTINUE.md)；原 Draft PR #41 已交付实现与实际证据，待非作者评审，未标Done，不代表现役生产启用 |
+| D09 安全组合回归（已合并） | [当前结果与范围](docs/acceptance/evidence/T-D09/README.md)、[接续入口](docs/acceptance/evidence/T-D09/CONTINUE.md)；PR #41 已通过非作者独立评审并合并，按用户授权AI技术评审结项，不代表现役生产启用 |
 | B08 固定无害接收保护 | [入口、hook 与扫描操作](infra/platform/receive-protection.md)、[真实复验与评审](docs/acceptance/evidence/T-B08/README.md)；210项本地、80项真实判定通过，4条观测单列；未覆盖写入口关闭，现役平台保持维护状态 |
 | D08 已完成的密钥历史扫描 | [服务接口](services/scanner/README.md)、[容器与工具打包](infra/scanner/README.md)、[实测与交接](docs/acceptance/evidence/T-D08/README.md)；仅固定无害单服务器演示，B08/C08正式接收与合并门禁另验 |
 | C04 持久任务与安全事件 | [已合并交接](https://github.com/herspacefly/LuoJiaKaiYuan/blob/57dc102a2841fb3c7848dfb32bbefab601cca1f3/docs/planning/ai-handoffs/T-C04/handoff.json)、[证据与复核](https://github.com/herspacefly/LuoJiaKaiYuan/blob/57dc102a2841fb3c7848dfb32bbefab601cca1f3/docs/acceptance/evidence/T-C04/README.md)；PR #25 已按其受限范围结项，包含原生事件与固定 worker 演练；结果仍 `gate_eligible=false`，本次仅同步其记录，不代称新的验收 |
