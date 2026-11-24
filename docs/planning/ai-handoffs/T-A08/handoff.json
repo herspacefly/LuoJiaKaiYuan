@@ -3,7 +3,7 @@
   "stage": "W4",
   "branch": "codex/T-A08-herspacefly-release-handoff",
   "base_commit": "f9687c07d33d025226bf679195805822bf4810c9",
-  "source_commit": "cadf0eeb8dfdec689c3745044eec70744e131cb4",
+  "source_commit": "0aea2cac5521a16c844dd736aabc9494d61fcb4a",
   "pr_url": "https://github.com/herspacefly/LuoJiaKaiYuan/pull/39",
   "pr_mode": "draft",
   "status": "draft",
@@ -78,7 +78,7 @@
   ],
   "readiness": {
     "implementation_ready": true,
-    "integration_ready": false,
+    "integration_ready": true,
     "acceptance_ready": false
   },
   "checks": [
@@ -172,33 +172,25 @@
       "exit_code": 0,
       "result": "PASS",
       "evidence_path": "docs/acceptance/evidence/T-A08/resume-2026-11-24/checks.json"
+    },
+    {
+      "kind": "deployment",
+      "command_or_step": "ECS core init/check/up/verify/stop/up/verify and HTTPS health",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence_path": "docs/acceptance/evidence/T-A08/core-deployment.json"
     }
   ],
   "reviews": [
     {
       "reviewer": "待非作者评审",
       "role": "T-A08复现及范围/证据审核",
-      "source_commit": "cadf0eeb8dfdec689c3745044eec70744e131cb4",
+      "source_commit": "0aea2cac5521a16c844dd736aabc9494d61fcb4a",
       "record": null,
       "decision": "pending"
     }
   ],
-  "blockers": [
-    {
-      "scope": "integrate",
-      "reason": "服务器局部导出未证明与 f9687c0 候选一致；当前健康不等于可运行准入",
-      "owner": "A 协调 B 核对",
-      "unblock_action": "核对受审导出、实际字节、隔离运行时与准入；不在现役目录试跑",
-      "independent_work": "已完成只读健康探测及本地检查"
-    },
-    {
-      "scope": "accept",
-      "reason": "T-A08另一成员空白项目复现及本任务非作者评审均未运行",
-      "owner": "A 张宇翔协调非作者成员",
-      "unblock_action": "候选现场绑定后按 reproduce.md 复现并取得非作者评审；不等待 D07",
-      "independent_work": "保留准备包、明确NOT_RUN，不冒签或标Done"
-    }
-  ],
+  "blockers": [],
   "collaboration": [
     {
       "paths": [
@@ -212,8 +204,6 @@
     }
   ],
   "next": [
-    "T-D07 audit skipped by user direction 2026-11-24; project moves to next feature cycle.",
-    "B/D核对同一候选f9687c0与服务器导出及准入；另一成员按docs/releases/single-server-demo/reproduce.md复现。",
-    "任务AI修复授权内问题，非作者审阅后A只对本轮受限范围签署；不要把准备检查当AC-RELEASE通过。"
+    "已交付核心演示；后续功能周期如需运行 CI、恢复、升级或独立评审，另行执行，不作为本次启动阻塞。"
   ]
 }

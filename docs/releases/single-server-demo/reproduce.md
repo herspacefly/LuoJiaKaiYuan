@@ -1,6 +1,6 @@
 # 另一成员执行：单机演示与维护
 
-这是 B07 已有流程的接手检查单。实际命令真源仍为 [infra/operations.md](../../../infra/operations.md)、[Actions 手册](../../../infra/runner/actions.md)、[备份恢复手册](../../../infra/platform/backup-recovery.md)、[C09 手册](../../../services/integration/c09/README.md)。空白环境演练仍为 NOT_RUN；D07 已取消，不再等待。B07 与现场准入未核实前只做只读准备。不能把下列待执行命令当作本轮执行日志。
+本轮只交付核心平台部署；直接使用下方快速部署。后续扩展演练沿用 [B07 手册](../../../infra/operations.md)、[Actions 手册](../../../infra/runner/actions.md)、[备份恢复手册](../../../infra/platform/backup-recovery.md) 与 [C09 手册](../../../services/integration/c09/README.md)，未在本轮重跑。D07 已取消。
 
 ## 1. 个人副本与开跑条件
 
@@ -13,6 +13,20 @@
 项目服务器访问先读[约定](../../governance/server-access.md)并使用 `workbench connect -i i-bp1cgu6q2xx1uelxxn18`；非必要不用 SSH。运行前在服务器私有终端创建新的 0700 证据目录。下文 `<new-id>` 等参数必须替换，所有输出使用全新路径。传输结果未知时先查启动身份和已有报告，不重复启动套件。
 
 目录命令为 `install -d -m 700 /opt/luojia/a08-evidence-<new-id>`；先确认该路径不存在，再创建，避免复用前次报告。
+
+## 核心平台快速部署（本轮已实测）
+
+从候选 `0aea2ca` 获取完整源码到新目录。以平台目录所有者 UID 1000、Python 3.8+ 和已有平台 Docker 操作权限执行；ECS 使用 B07 的 `platform_python` / `owner_prefix` 方式，系统 Python 3.6 不适用，也不要放宽 B05 私有 venv 权限。确保 `18443` 空闲，新实例使用独立卷，不停止 `8443`。
+
+```bash
+python3 infra/platform/manage.py init --https-port 18443
+python3 infra/platform/manage.py check
+python3 infra/platform/manage.py up
+python3 infra/platform/manage.py verify
+curl --noproxy '*' --cacert infra/platform/.local/ca.crt https://localhost:18443/api/healthz
+```
+
+已有 `.local` 不重复 `init`；日常用 `stop`/`up`/`verify`（保留卷）。若没有锁定镜像，按 B07 使用 `manage.py pull`。下列扩展演练是后续可选维护操作，不是本轮启动步骤。
 
 ## 2. 空白核心平台、启停、健康与日志
 

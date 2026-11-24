@@ -4,6 +4,8 @@
 
 入口：[交接包](../../../releases/single-server-demo/README.md)、[版本/配置/37 份摘要](../../../releases/single-server-demo/package.json)、[另一成员复现步骤](../../../releases/single-server-demo/reproduce.md)、[三份交接](../../../planning/ai-handoffs/T-A08/handoff.json)。
 
+当前核心部署实测见 [core-deployment.json](core-deployment.json)。以下基线与恢复时的记录为历史结果，不替代最新核心部署。
+
 ## 本地复跑
 
 从仓库根运行，Python 3.12 标准库即可，无新增依赖：

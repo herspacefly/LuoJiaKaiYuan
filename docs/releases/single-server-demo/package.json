@@ -5,8 +5,8 @@
   "candidate": {
     "repository": "https://github.com/herspacefly/LuoJiaKaiYuan",
     "base_branch": "ZhiXieYunShu(Zhang)",
-    "commit": "f9687c07d33d025226bf679195805822bf4810c9",
-    "tree": "f47fd6024b9b80b241ec3526b0f28d62f0ae02ee",
+    "commit": "0aea2cac5521a16c844dd736aabc9494d61fcb4a",
+    "tree": "ab9dc3a03af44efd73a25ef1f752230cea4c1240",
     "runtime_paths": [
       "apps",
       "infra",
@@ -14,10 +14,10 @@
       "services",
       "tests"
     ],
-    "deployment_status": "NOT_VERIFIED_BY_T_A08",
+    "deployment_status": "CORE_ONLY_DEPLOYED_AND_VERIFIED",
     "previous_candidate": {
-      "commit": "feaad04bc9fd19b14686b9600a55e15b31041886",
-      "superseded_reason": "Baseline gained merged T-A07/T-C06/T-D09 runtime fixes (53 runtime files); all 33 bound configs unchanged"
+      "commit": "f9687c07d33d025226bf679195805822bf4810c9",
+      "superseded_reason": "A08 parallel loopback HTTPS port startup fix"
     }
   },
   "platform_images": {
@@ -185,6 +185,10 @@
     {
       "path": "services/integration/c06/requirements.lock",
       "sha256": "5c06c645954e8b150c3fc14d9c9cbe222c83e7c2fd62e18661d20561673f14b6"
+    },
+    {
+      "path": "infra/platform/manage.py",
+      "sha256": "bdb1f1727f0d4ff9f044c39732d5dbd4969562e7f089fc510f6453e8e621c51b"
     }
   ],
   "documents": [

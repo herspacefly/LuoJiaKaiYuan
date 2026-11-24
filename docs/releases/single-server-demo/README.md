@@ -1,6 +1,6 @@
 # 单服务器受限演示交接包（T-A08）
 
-日期：2026-11-24（首版 2026-11-19），Asia/Shanghai。当前交付为**可审查的发布准备包**，`implementation_ready=true`；T-D07 验收审计经用户决定跳过；本任务真实复现及独立评审仍未运行，`integration_ready=false / acceptance_ready=false`。没有打版本标签、公开发布或执行生产操作；当前不满足发布条件。
+本轮按实际部署范围交付：核心平台已在同一台 ECS 的 `https://localhost:18443/` 并行启动、重启和验证，原实例 `8443` 保持不变。D07 不执行；CI、恢复/升级和独立评审不作为此次核心部署阻塞，未运行、未宣称 AC-RELEASE 通过。见[实机记录](../../acceptance/evidence/T-A08/core-deployment.json)。
 
 只覆盖核心平台与专用 CI 容器共机、每作业新容器/工作区并销毁、固定受审无害仓库/提交/工作流。完整产品仍以全面复刻 GitHub 为目标；本包不等于完整产品或生产验收。
 
@@ -8,14 +8,14 @@
 
 先读本页 → [版本与配置清单](package.json) → [复现及维护步骤](reproduce.md) → [本任务检查/未运行项](../../acceptance/evidence/T-A08/README.md) → [三份交接](../../planning/ai-handoffs/T-A08/handoff.json)。部署唯一入口仍是 [B07 手册](../../../infra/operations.md)，不复制第二套 Compose 或安装路线。
 
-代码候选固定为 `f9687c07d33d025226bf679195805822bf4810c9`，Git tree 为 `f47fd6024b9b80b241ec3526b0f28d62f0ae02ee`，来自协作库默认分支 `ZhiXieYunShu(Zhang)`。该提交在 B07 PR #36、C08 PR #35/#37 之上包含已合并的 T-A07 PR #40、T-C06 PR #38、T-D09 PR #41 运行修复（C04/C09 表单与 JSON 边界、B08 `--d08-root` 校验、C08 stale-ref 反例、CI 隔离观测等 53 个运行文件）。原候选 `feaad04…` 已被取代；33 份原绑定摘要逐一核对未变，新增 A07/C06/D09 交接与 C06 锁共 37 份。T-A08 只增加交接资料与检查器；任务分支与 PR、被测 T-A08 源码另见 handoff，不把代码候选称作服务器已部署版本。
+核心部署候选 `0aea2cac5521a16c844dd736aabc9494d61fcb4a`，Git tree `ab9dc3a03af44efd73a25ef1f752230cea4c1240`，基于 `f9687c0`。本轮仅修复 `manage.py` 初始回环端口选择与相应回归；38 份配置和来源绑定见清单。
 
 在已有 T-A08 分支/PR 的个人副本中运行：
 
 ```bash
 git remote -v
 git status --short --branch
-git rev-parse f9687c07d33d025226bf679195805822bf4810c9^{tree}
+git rev-parse 0aea2cac5521a16c844dd736aabc9494d61fcb4a^{tree}
 python3 docs/acceptance/evidence/T-A08/check_package.py
 python3 scripts/tb07_preflight.py check --level local
 python3 docs/acceptance/evidence/T-A08/check_package.py --require-prerequisites
@@ -26,7 +26,7 @@ python3 docs/acceptance/evidence/T-A08/check_package.py --require-prerequisites
 | 组件/配置 | 精确来源与当前边界 |
 | --- | --- |
 | 核心平台 | Gitea 28.3.0 rootless、PostgreSQL 17.11 bookworm、Caddy 2.11.9；linux/amd64 摘要见 [镜像锁](../../../infra/platform/images.lock.json)，本包绑定原始字节 |
-| 平台地址/数据 | `https://localhost:8443/`，仅 `127.0.0.1:8443`；Gitea/PG 无宿主端口；五持久卷由 B07 管理，主实例写入口/Actions 不常驻开放 |
+| 平台地址/数据 | 默认 `https://localhost:8443/`；本轮新实例仅 `127.0.0.1:18443`；Gitea/PG 无宿主端口；五持久卷由 B07 管理，主实例写入口/Actions 不常驻开放 |
 | CI | 官方 Runner 6.0.0，二进制 SHA-256 `62ecab223535968ba3fa46cf32f8f50279f0664ba14c6d3848c2f02210f9828e`；PyYAML 6.0.3 按 [锁](../../../infra/runner/controller-dependency.lock.json)注入可信控制面 |
 | 执行区 | [isolation-policy.json](../../../infra/runner/isolation-policy.json)，`tb04-shared-demo-v2`；专用 daemon、UID 65532、只读根、断网、无 socket/平台卷/凭据；[现行网络维护](../../../infra/runner/runtime-network.md) |
 | 密钥扫描 | Gitleaks 8.30.1，`d08-secret-v1` 固定七规则；[规则锁](../../../services/scanner/luojia_scanner/profiles/profile.lock.json)与 [D08 实测](../../acceptance/evidence/T-D08/README.md)；状态字段可能保留早期设计值，不凭字段推断现役启用 |
@@ -34,7 +34,7 @@ python3 docs/acceptance/evidence/T-A08/check_package.py --require-prerequisites
 | 集成/举报 | C03 OAuth、C04 持久队列、C08 候选门禁、C09 `c09-moderation-v1`；依赖各服务锁文件和当前契约；有一次性实测，不代表现役长期启用 |
 | 升级/回退 | B07 固定 28.3.0 → 28.4.0 隔离恢复副本，再以同一旧 checkpoint 恢复另一空白 28.3.0 副本；[候选锁](../../../infra/platform/b07-upgrade-lock.json)，现役锁仍为 28.3.0 |
 
-所有精确镜像引用、关键配置/锁/样例/前序交接共 37 份的 SHA-256 在 package.json 中；运行目录 `apps/infra/scripts/services/tests` 的全部已跟踪文件、删除/权限变化及非忽略新增文件必须与候选一致。秘密及机器状态通过原有忽略规则注入，不进入清单。
+所有精确镜像引用、关键配置/锁/样例/前序交接共 38 份的 SHA-256 在 package.json 中；运行目录 `apps/infra/scripts/services/tests` 的全部已跟踪文件、删除/权限变化及非忽略新增文件必须与候选一致。秘密及机器状态通过原有忽略规则注入，不进入清单。
 
 ## 样例准入与支持范围
 
@@ -52,7 +52,8 @@ CI 唯一受审材料为当前候选中的 [actions_samples.py](../../../infra/r
 | --- | --- | --- |
 | B07 部署、维护、升级回退 | 既有受限 PASS，本次只读核对 | [当前验收](../../acceptance/evidence/T-B07/acceptance.json)，源码 `6e4399b2b74183b316da6a9b9c9d9b0c4129904d`，PR #36 已集成；其人类演练仍未运行 |
 | D07 验收审计 | 已跳过 | 用户于 2026-11-24 决定不做 T-D07；后续将增加新功能，本轮不再等待此项 |
-| T-A08 空白环境、成功/故意失败、销毁、恢复与升级后复验 | NOT_RUN | B07 与现场准入条件就绪后，另一成员按 reproduce.md 执行；保留执行和清理各自结果 |
+| T-A08 新核心实例启动、停止再启动与 HTTPS 健康 | PASS | ECS 同机独立项目，旧实例未停止 |
+| 固定 CI 样例、销毁、恢复与升级复验 | NOT_RUN | 本轮不作为核心启动前置 |
 | T-A08 独立评审、A 的范围结论 | NOT_RUN | 非作者审阅确切 T-A08 SHA 和新复现证据；A 核对 AC-RELEASE。作者不能代签 |
 
 当前 P1：C05 增强查询、D06 商业 API 辅助评审、D10 自动依赖更新均未交付；无模型配置、发送范围或预算，不发生模型调用。IDE 补全/Agent 等仍在后续产品阶段。
