@@ -64,8 +64,7 @@ services:
       - gitea_data:/var/lib/gitea
       - gitea_config:/etc/gitea
       - ./.local/app.ini:/etc/gitea/app.ini:ro
-      - ./gitea-custom/templates/custom/footer.tmpl:/var/lib/gitea/custom/templates/custom/footer.tmpl:ro
-      - ./gitea-custom/public/assets/luojia-repositories.js:/var/lib/gitea/custom/public/assets/luojia-repositories.js:ro
+      - ./gitea-custom:/var/lib/gitea/custom:ro
     tmpfs:
       - /tmp:size=256m,mode=1777
     depends_on:

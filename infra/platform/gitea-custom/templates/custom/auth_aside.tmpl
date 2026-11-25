@@ -1,0 +1,19 @@
+{{$img := printf "%s/img/luojia" AssetUrlPrefix}}
+<aside class="lj-auth-aside" aria-hidden="true">
+	<div class="lj-hero-aurora"><i></i><i></i><i></i></div>
+	<div class="lj-hero-grid"></div>
+	<img class="lj-auth-pattern" src="{{$img}}/pattern-zanjian.svg" alt="">
+	<div class="lj-auth-aside-inner">
+		<img class="lj-auth-lockup" src="{{$img}}/lockup-white.svg" alt="">
+		<div class="lj-auth-quote">
+			<h2>{{AppName}}</h2>
+			<p>武汉大学师生的代码托管与协作平台</p>
+			<ul>
+				<li>{{svg "octicon-repo" 16}} Git 仓库托管，HTTPS 与 SSH 访问</li>
+				<li>{{svg "octicon-git-pull-request" 16}} Pull Request 代码评审</li>
+				<li>{{svg "octicon-play" 16}} Actions 自动构建与测试</li>
+			</ul>
+		</div>
+		<img class="lj-auth-motto" src="{{$img}}/motto-white.svg" alt="">
+	</div>
+</aside>

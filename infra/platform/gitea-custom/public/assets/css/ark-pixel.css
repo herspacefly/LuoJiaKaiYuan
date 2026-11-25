@@ -1,0 +1,74 @@
+/**
+ * 方舟像素字体 (Ark Pixel Font)
+ * https://github.com/TakWolf/ark-pixel-font
+ * 12px 像素艺术风格，支持简体中文和拉丁文
+ */
+
+/* 比例字体（正文、标题、按钮等） */
+@font-face {
+  font-family: 'Ark Pixel 12px Proportional';
+  src: url('../fonts/ark-pixel-12-prop-hans.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+4E00-9FFF, U+3000-303F, U+FF00-FFEF;
+}
+
+@font-face {
+  font-family: 'Ark Pixel 12px Proportional';
+  src: url('../fonts/ark-pixel-12-prop-latin.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0100-017F, U+0180-024F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-214F;
+}
+
+/* 等宽字体（代码、终端、diff） */
+@font-face {
+  font-family: 'Ark Pixel 12px Monospaced';
+  src: url('../fonts/ark-pixel-12-mono-hans.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+4E00-9FFF, U+3000-303F, U+FF00-FFEF;
+}
+
+@font-face {
+  font-family: 'Ark Pixel 12px Monospaced';
+  src: url('../fonts/ark-pixel-12-mono-latin.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0100-017F, U+0180-024F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-214F;
+}
+
+/* 全局应用：像素字体在最前，渲染时禁用抗锯齿和亚像素渲染以保持像素风格 */
+:root {
+  --fonts-proportional: "Ark Pixel 12px Proportional", -apple-system, "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --fonts-monospace: "Ark Pixel 12px Monospaced", ui-monospace, "SF Mono", Consolas, monospace;
+}
+
+html, body, body * {
+  font-family: var(--fonts-proportional) !important;
+  -webkit-font-smoothing: none !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  font-smooth: never !important;
+}
+
+/* 代码区域保持等宽 */
+code, code *, pre, pre *, .monaco-editor, .monaco-editor *, .markdown-code-block, .markdown-code-block *,
+.file-view, .file-view *, .diff-file-box, .diff-file-box *,
+input[type="text"].ui.input, input.code, textarea.code,
+.repository .diff-file-box .code-diff, .repository .diff-file-box .code-diff *,
+.repository .code-view, .repository .code-view * {
+  font-family: var(--fonts-monospace) !important;
+}
+
+/* React 岛屿也应用像素字体 */
+[data-lj-app], [data-lj-app] * {
+  font-family: var(--fonts-proportional) !important;
+}
+
+[data-lj-app] code, [data-lj-app] code *, [data-lj-app] pre, [data-lj-app] pre * {
+  font-family: var(--fonts-monospace) !important;
+}
