@@ -1,0 +1,40 @@
+{
+  "scope": "LFS-01 partial read-only inventory via Workbench",
+  "observed_at_utc": "2026-11-25T03:20:28Z",
+  "production_changed": false,
+  "instance_id": "i-bp1cgu6q2xx1uelxxn18",
+  "project": "luojia-b02-a8a11e8d",
+  "gitea_version": "28.3.0",
+  "gitea_image_id": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76",
+  "services": {"gitea": "healthy", "postgres": "healthy", "caddy": "healthy"},
+  "restart_policy": {"gitea": "no", "postgres": "no", "caddy": "no"},
+  "public_binding": "0.0.0.0:18443 -> caddy:8443",
+  "disk_df_h": {"filesystem": "/dev/vda3", "size": "40G", "used": "18G", "available": "20G", "used_percent": 47},
+  "memory_free_m": {"total": 3563, "available": 2714, "swap_total": 4095},
+  "gitea_config_mount": "/opt/luojia/a08-core-0aea2ca.lH7xQY/infra/platform/.local/app.ini",
+  "gitea_data_volume": "luojia-b02-a8a11e8d_gitea_data",
+  "whitelisted_config": {
+    "server.LFS_START_SERVER": "false",
+    "server.LFS_ALLOW_PURE_SSH": "UNSET",
+    "server.ROOT_URL": "https://localhost:18443/",
+    "server.APP_DATA_PATH": "/var/lib/gitea/data",
+    "lfs.PATH": "UNSET",
+    "lfs.STORAGE_TYPE": "UNSET",
+    "lfs.MAX_FILE_SIZE": "UNSET",
+    "repository.upload.ENABLED": "UNSET",
+    "repository.upload.FILE_MAX_SIZE": "UNSET",
+    "repository.upload.MAX_FILES": "UNSET",
+    "repository.upload.ALLOWED_TYPES": "UNSET",
+    "repository.DISABLE_HTTP_GIT": "false"
+  },
+  "proxy_selected_line_observation": ["tls internal {"],
+  "limitations": [
+    "UNSET means absent from parsed config, not false or unlimited; effective defaults and environment overrides remain unverified",
+    "No complete proxy route, firewall or active admission integration audit performed",
+    "ROOT_URL external LFS discovery behavior remains untested",
+    "Disk usage is rounded df -h output, not quota or exact free-byte evidence",
+    "Backup freshness and LFS restore coverage not checked on server",
+    "No live uploads, configuration edits, service restart or production tests"
+  ],
+  "result": "PARTIAL_INVENTORY"
+}

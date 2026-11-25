@@ -9,7 +9,7 @@
 备份分为：
 
 - `platform-data.tar.gz`：`gitea`/`integration` 的 PostgreSQL 逻辑转储、`gitea_data`、配置模板及 B08 代码/策略；绝不热拷 PGDATA。逻辑库和 Git 数据本身可能包含私有代码、账号摘要及旧 Token，数据包同样按机密资料保管，不能因内部目录叫 `public` 就公开。
-- `platform-secrets.tar.gz`：`.local/app.ini`、六项平台秘密、`gitea_config` 和含开发 CA 私钥的 Caddy 数据/配置。只通过独立受控渠道保管，不提交仓库或放入验收附件。
+- `platform-secrets.tar.gz`：`.local/app.ini`、七项平台秘密（包含独立的 LFS JWT 密钥）、`gitea_config` 和含开发 CA 私钥的 Caddy 数据/配置。只通过独立受控渠道保管，不提交仓库或放入验收附件。
 - `backup-index.json`：checkpoint、逐文件大小/SHA-256/类型、分包摘要、排除项和默认关闭状态，不含秘密内容。
 - `maintenance-receipt.json`：全部写入口、队列/Runner/扫描回调、事务及残留检查的同一 checkpoint 收据。
 

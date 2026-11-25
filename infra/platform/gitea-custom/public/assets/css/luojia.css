@@ -434,6 +434,9 @@ a { text-underline-offset: 2px; }
 .ui.message { border-radius: var(--lj-radius); }
 .page-content .ui.container > .ui.grid > .column:empty { display: none; }
 .status-page-error-title { font-size: 64px !important; font-weight: 800; background: linear-gradient(135deg, var(--color-primary), var(--lj-lake)); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+.repository.file.editor.upload .lj-lfs-help { margin: 0 0 14px !important; }
+.repository.file.editor.upload .lj-lfs-help p { margin: 6px 0 0; }
+.repository.file.editor.upload .lj-lfs-status { min-height: 1.5em; margin: 10px 0 0; color: var(--color-text-light-2); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

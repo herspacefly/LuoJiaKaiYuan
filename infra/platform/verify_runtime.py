@@ -55,7 +55,8 @@ def expected_mounts(service, project):
                 'gitea': {'/etc/gitea/app.ini': operator.LOCAL / 'app.ini'},
                 'caddy': {'/etc/caddy/Caddyfile': operator.ROOT / 'Caddyfile'}}[service]
     secret_names = {'postgres': ('postgres_admin_password', 'gitea_db_password', 'integration_db_password'),
-                    'gitea': ('gitea_secret_key', 'gitea_internal_token', 'oauth2_jwt_secret'), 'caddy': ()}[service]
+                    'gitea': ('gitea_secret_key', 'gitea_internal_token', 'oauth2_jwt_secret',
+                               'lfs_jwt_secret'), 'caddy': ()}[service]
     bindings.update({'/run/secrets/' + name: operator.LOCAL / 'secrets' / name for name in secret_names})
     mounts.update({target: {'type': 'bind', 'source': str(source.resolve()), 'rw': False}
                    for target, source in bindings.items()})

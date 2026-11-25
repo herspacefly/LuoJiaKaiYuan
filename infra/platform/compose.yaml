@@ -59,7 +59,7 @@ services:
         umask 077;
         mkdir -p /var/lib/gitea/git /var/lib/gitea/custom /tmp/gitea;
         exec /usr/local/bin/gitea -c /etc/gitea/app.ini web
-    secrets: [gitea_secret_key, gitea_internal_token, oauth2_jwt_secret]
+    secrets: [gitea_secret_key, gitea_internal_token, oauth2_jwt_secret, lfs_jwt_secret]
     volumes:
       - gitea_data:/var/lib/gitea
       - gitea_config:/etc/gitea
@@ -148,3 +148,5 @@ secrets:
     file: ./.local/secrets/gitea_internal_token
   oauth2_jwt_secret:
     file: ./.local/secrets/oauth2_jwt_secret
+  lfs_jwt_secret:
+    file: ./.local/secrets/lfs_jwt_secret
