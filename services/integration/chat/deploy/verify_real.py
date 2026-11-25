@@ -41,6 +41,7 @@ CHANGED = 'actual-git-change-ea8d2b\n'
 CREATE_MESSAGE = '请创建私有仓库 course-notes，并关联这两个附件。'
 COMPARE_MESSAGE = '比较刚才那个仓库的 base 和 main 两个版本。'
 OUTSIDE_MESSAGE = '比较 chat-owner/course-notes 的 base 和 main。'
+READ_MESSAGE = '请读取这份附件并核对其中的标记。'
 
 
 class Form(HTMLParser):
@@ -297,7 +298,8 @@ def model_double(stack, key):
                 return
             raw = self.rfile.read(int(self.headers['Content-Length']))
             payload = json.loads(raw)
-            message = json.loads(payload['messages'][-1]['content'])['message']
+            request = json.loads(payload['messages'][-1]['content'])
+            message = request['message']
             seen.append((message, UPLOAD.strip() in raw.decode(), CHANGED.strip() in raw.decode()))
             if message == CREATE_MESSAGE:
                 actions = [{'type': 'create_repository', 'name': REPOSITORY},
@@ -309,7 +311,15 @@ def model_double(stack, key):
                 actions = [{'type': 'compare_versions', 'repository': f'{OWNER}/{REPOSITORY}', 'base': 'base', 'head': 'main'}]
             else:
                 actions = []
-            body = json.dumps({'choices': [{'message': {'content': json.dumps({'actions': actions})}}]}).encode()
+            proposal = {'actions': actions}
+            if message == READ_MESSAGE:
+                if request['observations']:
+                    assert request['observations'][0]['content'] == UPLOAD
+                    proposal = {'reply': '已读取并核对附件标记。'}
+                else:
+                    proposal = {'tool': {'type': 'read_attachment',
+                                         'attachment_id': request['readable_attachment_ids'][0]}}
+            body = json.dumps({'choices': [{'message': {'content': json.dumps(proposal)}}]}).encode()
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
             self.send_header('Content-Length', str(len(body)))
@@ -446,7 +456,7 @@ def verify(args, report):
         browser_settings = dict(origin=origin, pin=cert_pin(origin, ca), username=OWNER, password=passwords[OWNER],
                                 outsider=OUTSIDER, outsiderPassword=passwords[OUTSIDER], modelKey=model_key,
                                 upload=UPLOAD, changed=CHANGED, createMessage=CREATE_MESSAGE,
-                                compareMessage=COMPARE_MESSAGE, outsideMessage=OUTSIDE_MESSAGE)
+                                compareMessage=COMPARE_MESSAGE, outsideMessage=OUTSIDE_MESSAGE, readMessage=READ_MESSAGE)
         browser_run(cases, args, browser_settings, 'disabled')
         application = register_sitewide(client(stack, ca), origin, 'chat-bootstrap', passwords['chat-bootstrap'],
                                         'Chat disposable browser', origin + '/chat/oauth/callback')
@@ -470,8 +480,10 @@ def verify(args, report):
         base, head = fixture_commits(session, origin, fixture_token)
         browser_run(cases, args, {**browser_settings, 'base': base, 'head': head, 'state': created['state'],
                                  'receipt': created['receipt']}, 'compare')
-        check(cases, 'provider-only-observed-expected-turns', [entry[0] for entry in model_seen] == [CREATE_MESSAGE, COMPARE_MESSAGE, OUTSIDE_MESSAGE])
-        check(cases, 'attachment-and-diff-content-withheld-from-provider', all(not any(entry[1:]) for entry in model_seen))
+        check(cases, 'provider-only-observed-expected-turns', [entry[0] for entry in model_seen] ==
+              [CREATE_MESSAGE, COMPARE_MESSAGE, OUTSIDE_MESSAGE, READ_MESSAGE, READ_MESSAGE])
+        check(cases, 'body-only-reached-provider-after-explicit-attachment-tool',
+              all(not any(entry[1:]) for entry in model_seen[:-1]) and model_seen[-1][1:] == (True, False))
         stop(caddy)
         caddy = start(stack, folder, 'caddy-rollback', caddy_args, caddy_env)
         wait_until('rollback-gitea-ready', caddy, lambda: session.get(origin + '/api/healthz', timeout=2).ok)

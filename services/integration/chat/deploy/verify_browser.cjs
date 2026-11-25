@@ -283,12 +283,27 @@ async function compare(browser, context, page, settings) {
     assert.equal(rejected.receipt.actions[0].code, 'NOT_FOUND');
     await outsider.close();
   });
+  await check('browser-agent-reads-staged-attachment-after-consent', async () => {
+    await page.locator('#file-input').setInputFiles({name: 'read-notes.txt', mimeType: 'text/plain', buffer: Buffer.from(settings.upload)});
+    await page.locator('#attachment-content').check();
+    const sent = await send(page, settings.readMessage);
+    assert.equal(sent.request.attachment_content, true);
+    assert.equal(sent.receipt.status, 'succeeded');
+    assert.equal(sent.receipt.reply, '已读取并核对附件标记。');
+    assert.equal(sent.receipt.tools[0].type, 'read_attachment');
+    assert.equal(Object.hasOwn(sent.receipt.tools[0], 'content'), false);
+    await page.getByText(sent.receipt.reply, {exact: true}).waitFor();
+  });
   await check('new-chat-clears-local-receipt-context', async () => {
     await page.locator('#new-chat').click();
     await page.locator('#thread').waitFor({state: 'hidden'});
     await page.reload();
     await page.locator('#chat').waitFor();
     assert.equal(await page.locator('#thread').locator('.response').count(), 0);
+  });
+  await check('chat-header-returns-to-platform-homepage', async () => {
+    await page.getByRole('link', {name: '返回主页'}).click();
+    await page.waitForURL(settings.origin + '/');
   });
 }
 

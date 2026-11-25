@@ -25,6 +25,9 @@ ERROR_SUMMARIES = {
     'MODEL_RATE_LIMITED': '模型请求达到限额，请稍后再试。',
     'MODEL_INVALID_RESPONSE': '模型没有返回可执行的结果，请换一种说法再试。',
     'MODEL_PROVIDER_UNAVAILABLE': '当前模型提供方不可用，请更新模型设置。',
+    'MODEL_ENDPOINT_REJECTED': '模型地址必须可通过公开 HTTPS 访问。',
+    'MODEL_ENDPOINT_REDIRECT': '模型地址发生跳转，请填写最终的 API 地址。',
+    'AGENT_STEP_LIMIT': '本轮已达到工具步骤或时间上限。请缩小任务范围后继续。',
     'MODEL_NOT_CONFIGURED': '请先配置模型。',
     'ATTACHMENT_NOT_FOUND': '附件已过期、被移除或不可访问。',
     'REPOSITORY_EXISTS': '同名仓库已存在。',
@@ -169,6 +172,8 @@ class TurnRunner:
             self.receipt['actions'].append(result)
             self.save('processing', '正在处理。')
         status, summary = completed_status(self.receipt['actions'])
+        if status == 'succeeded' and any(tool['status'] != 'succeeded' for tool in self.receipt.get('tools', [])):
+            status, summary = 'partial', '平台操作已完成，部分工具未完成。'
         next_step = None
         if status == 'unknown':
             next_step = {'type': 'check_repository', 'message': '请先查询仓库，核对结果后再发送新的建库指令。'}

@@ -1,4 +1,5 @@
 """Opt-in chat workbench mounted on the platform origin."""
+from base64 import urlsafe_b64decode, urlsafe_b64encode
 from copy import deepcopy
 import hashlib
 import hmac
@@ -7,6 +8,7 @@ import json
 import os
 from pathlib import PurePath
 import re
+from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
 import click
@@ -18,10 +20,13 @@ from sqlalchemy.engine import make_url
 from c03.app import AuthMount, BoundaryError, create_app as create_auth_app, identity
 from luojia_gitea.client import GiteaError, repository_segment, segment, validate_json_value
 
+from .endpoint import normalize_endpoint, PublicModelTransport
+from .agent import Agent, WEB_MODES
 from .gitea import RepositoryClient
 from .model import Model, read_providers
-from .store import MissingAttachment, QuotaExceeded, StaleTurn, Store
-from .turns import TurnRunner, error_message, is_explicit_create, validate_plan
+from .store import MissingAttachment, PRESERVE_SEARCH_KEY, QuotaExceeded, StaleTurn, Store
+from .turns import TurnRunner, error_message, is_explicit_create
+from .webtools import WebTools
 
 API = '/platform/api/v1/chat'
 SCOPES = 'write:user write:repository'
@@ -35,6 +40,11 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' 
 
 def invalid():
     return BoundaryError('INVALID_REQUEST', 400)
+
+
+def search_key_cipher(model_key):
+    key = hmac.digest(urlsafe_b64decode(model_key), b'luojia-chat/search-key/v1', 'sha256')
+    return Fernet(urlsafe_b64encode(key))
 
 
 def document(required, optional=()):
@@ -76,7 +86,8 @@ def fingerprint(secret, body):
 
 
 def process_input():
-    body = document(('request_id', 'message', 'attachment_ids'), ('previous_turn_id', 'context'))
+    body = document(('request_id', 'message', 'attachment_ids'),
+                    ('previous_turn_id', 'context', 'attachment_content', 'web_search'))
     uuid_str(body['request_id'])
     message = body['message']
     ids = body['attachment_ids']
@@ -95,8 +106,17 @@ def process_input():
                 or item['role'] not in ('user', 'assistant') or not isinstance(item['content'], str)
                 or not 0 < len(item['content']) <= 1000):
             raise invalid()
-    return {'request_id': body['request_id'], 'message': message.strip(), 'attachment_ids': ids,
-            'previous_turn_id': previous, 'context': context}
+    normalized = {'request_id': body['request_id'], 'message': message.strip(), 'attachment_ids': ids,
+                  'previous_turn_id': previous, 'context': context}
+    if 'attachment_content' in body:
+        if type(body['attachment_content']) is not bool:
+            raise invalid()
+        normalized['attachment_content'] = body['attachment_content']
+    if 'web_search' in body:
+        if body['web_search'] not in WEB_MODES:
+            raise invalid()
+        normalized['web_search'] = body['web_search']
+    return normalized
 
 
 def response_receipt(receipt):
@@ -168,7 +188,9 @@ def conversation_references(receipt):
         hints.append(hint)
     attachments = {item['id']: item for item in receipt['attachments'] if item['available']}
     for action in receipt['actions']:
-        attachments.update({item['id']: item for item in action.get('attachments', []) if item['available']})
+        for item in action.get('attachments', []):
+            if item['available']:
+                attachments[item['id']] = {**attachments.get(item['id'], {}), **item}
     return (next(iter(targets)) if len(targets) == 1 else None,
             {'repositories': list(repositories.values()), 'versions': hints, 'attachments': list(attachments.values())})
 
@@ -192,6 +214,7 @@ def create_app(config=None):
     if not settings['CHAT_TOKEN_KEY'] or settings['CHAT_TOKEN_KEY'] == settings['CHAT_MODEL_KEY']:
         raise ValueError('Use distinct chat session-token and model encryption keys')
     cipher = Fernet(settings['CHAT_MODEL_KEY'])
+    search_cipher = search_key_cipher(settings['CHAT_MODEL_KEY'])
     auth_config = {
         'SECRET_KEY': settings['CHAT_SECRET_KEY'],
         'SQLALCHEMY_DATABASE_URI': dsn,
@@ -215,8 +238,16 @@ def create_app(config=None):
     blueprint = Blueprint('chat', __name__, static_url_path='/chat/static', static_folder='static',
                           template_folder='templates')
     store = Store(dsn)
+    blocked_model_hosts = (urlsplit(settings['CHAT_PUBLIC_ORIGIN']).hostname,)
+    custom_transport = PublicModelTransport(blocked_hosts=blocked_model_hosts)
+    if settings.get('TESTING') and settings.get('CHAT_CUSTOM_MODEL_TRANSPORT'):
+        custom_transport = settings['CHAT_CUSTOM_MODEL_TRANSPORT']
     model = Model(providers, settings['CHAT_MODEL_CA_FILE'],
-                  settings.get('CHAT_MODEL_TRANSPORT') if settings.get('TESTING') else None)
+                  settings.get('CHAT_MODEL_TRANSPORT') if settings.get('TESTING') else None,
+                  custom_transport=custom_transport)
+
+    web = WebTools(settings.get('CHAT_WEB_TRANSPORT') if settings.get('TESTING') else None,
+                   blocked_hosts=(urlsplit(settings['CHAT_PUBLIC_ORIGIN']).hostname,))
 
     def find_turn(user, turn_id):
         row = store.get_turn(user['id'], identifier(turn_id))
@@ -255,22 +286,45 @@ def create_app(config=None):
         user_id = user['id']
         if request.method in ('GET', 'HEAD'):
             config = store.model(user_id)
-            public = dict(provider=config['provider'], model=config['model'], has_key=True) if config else None
-            return jsonify(model=public, providers=[{'id': key, 'label': item['label']}
-                                                  for key, item in providers.items()])
+            public = (dict(provider=config['provider'], model=config['model'], has_key=True,
+                           endpoint=config['endpoint'], has_search_key=config['search_ciphertext'] is not None)
+                      if config else None)
+            options = [{'id': key, 'label': item['label']} for key, item in providers.items()]
+            options.append({'id': 'custom', 'label': '自定义 OpenAI 兼容服务'})
+            return jsonify(model=public, providers=options)
         if request.method == 'DELETE':
             store.delete_model(user_id)
             return '', 204
-        payload = document(('provider', 'model', 'api_key'))
+        payload = document(('provider', 'model', 'api_key'), ('endpoint', 'search_api_key'))
         provider, name, key = (payload[field] for field in ('provider', 'model', 'api_key'))
-        if (not isinstance(provider, str) or provider not in providers
+        if (not isinstance(provider, str) or (provider != 'custom' and provider not in providers)
                 or not isinstance(name, str) or not 0 < len(name.strip()) <= 128 or len(name) > 128
                 or any(ord(char) < 32 for char in name)
                 or not isinstance(key, str) or not re.fullmatch(r'[!-~]{8,4096}', key)
                 or key in name):
             raise invalid()
-        store.put_model(user_id, provider, name.strip(), cipher.encrypt(key.encode()))
-        return jsonify(model={'provider': provider, 'model': name.strip(), 'has_key': True})
+        endpoint = payload.get('endpoint')
+        if provider == 'custom':
+            try:
+                endpoint = normalize_endpoint(endpoint, blocked_hosts=blocked_model_hosts)
+            except ValueError:
+                raise BoundaryError('INVALID_MODEL_ENDPOINT', 400) from None
+        elif endpoint is not None:
+            raise invalid()
+        if endpoint and key in endpoint:
+            raise invalid()
+        search_ciphertext = PRESERVE_SEARCH_KEY
+        if 'search_api_key' in payload:
+            search_key = payload['search_api_key']
+            if not isinstance(search_key, str) or (search_key and (
+                not re.fullmatch(r'[!-~]{8,4096}', search_key) or search_key in name
+                or search_key in (endpoint or '')
+            )):
+                raise invalid()
+            search_ciphertext = search_cipher.encrypt(search_key.encode()) if search_key else None
+        saved = store.put_model(user_id, provider, name.strip(), cipher.encrypt(key.encode()),
+                                endpoint=endpoint, search_ciphertext=search_ciphertext)
+        return jsonify(model={**saved, 'has_key': True})
 
     @blueprint.post(API + '/attachments')
     def upload():
@@ -320,7 +374,7 @@ def create_app(config=None):
             return response_receipt(readable_receipt(store, user, client, row['receipt']))
         body = process_input()
         receipt = {'version': 1, 'turn_id': str(uuid4()), 'status': 'processing',
-                   'summary': '正在处理。', 'actions': [], 'next_step': None, 'attachments': []}
+                   'summary': '正在处理。', 'actions': [], 'next_step': None, 'attachments': [], 'tools': []}
         hashed = fingerprint(current_app.config['SECRET_KEY'], body)
         row, claimed = store.claim(user['id'], body['request_id'], hashed, receipt)
         if not claimed:
@@ -330,7 +384,9 @@ def create_app(config=None):
         runner = TurnRunner(store, user, client, receipt, body['attachment_ids'], None)
         try:
             attachments = store.attachments(user['id'], body['attachment_ids']) if body['attachment_ids'] else []
-            receipt['attachments'] = [{**item, 'state': 'staged', 'available': True} for item in attachments]
+            share = body.get('attachment_content', False)
+            receipt['attachments'] = [{**item, 'state': 'staged', 'available': True,
+                                       **({'content_shared': True} if share else {})} for item in attachments]
             previous = None
             if body['previous_turn_id']:
                 row = find_turn(user, body['previous_turn_id'])
@@ -339,9 +395,24 @@ def create_app(config=None):
             if config is None:
                 raise BoundaryError('MODEL_NOT_CONFIGURED', 409)
             key = cipher.decrypt(config['ciphertext']).decode()
-            payload = {'message': body['message'], 'attachments': attachments, 'previous': previous, 'login': user['login']}
-            allowed = {item['id'] for item in attachments + (previous or {}).get('attachments', [])}
-            plan = validate_plan(model.propose(config, key, body['context'], payload), allowed)
+            mode = body.get('web_search', 'off')
+            web_key = None
+            if mode != 'off':
+                if config.get('search_ciphertext'):
+                    try:
+                        web_key = search_cipher.decrypt(config['search_ciphertext']).decode()
+                    except InvalidToken:
+                        pass
+                elif model.uses_deepseek(config):
+                    web_key = key
+            past_attachments = (previous or {}).get('attachments', [])
+            allowed = {item['id'] for item in attachments + past_attachments}
+            shared = ({item['id'] for item in attachments}
+                      | {item['id'] for item in past_attachments if item.get('content_shared') is True}) if share else set()
+            payload = {'message': body['message'], 'attachments': attachments, 'previous': previous,
+                       'login': user['login'], 'readable_attachment_ids': sorted(shared), 'web_search_mode': mode}
+            plan = Agent(model, web, runner, config=config, key=key, web_key=web_key, mode=mode,
+                         shared=shared).run(body['context'], payload, allowed)
         except (BoundaryError, InvalidToken, MissingAttachment, GiteaError) as exc:
             code = ('MODEL_KEY_REJECTED' if isinstance(exc, InvalidToken) else
                     'ATTACHMENT_NOT_FOUND' if isinstance(exc, MissingAttachment) else exc.code)
@@ -350,7 +421,8 @@ def create_app(config=None):
             return response_receipt(runner.save('needs_input', '需要补充信息。',
                                                 {'type': 'clarify', 'message': plan['question'].strip()}))
         if 'reply' in plan:
-            recorded = runner.save('succeeded', '已回复。')
+            failed = any(tool['status'] != 'succeeded' for tool in receipt['tools'])
+            recorded = runner.save('partial' if failed else 'succeeded', '已回复，部分工具未完成。' if failed else '已回复。')
             return response_receipt({**recorded, 'reply': plan['reply'].strip()})
         explicit = next((item['name'] for item in plan['actions'] if item['type'] == 'create_repository'
                          and is_explicit_create(body['message'], item['name'])), None)

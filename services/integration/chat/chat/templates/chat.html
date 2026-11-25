@@ -4,22 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#002554">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <title>AI 聊天 · 珞珈开源</title>
   <link rel="stylesheet" href="/chat/static/chat.css">
   <script src="/chat/static/chat.js" defer></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>珞珈开源</div>
-    <div id="workspace-controls" class="top-actions" hidden>
-      <button id="new-chat" type="button">新对话</button>
-      <button id="open-settings" type="button">模型设置</button>
-    </div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">珞珈开源</span></div>
+    <nav class="top-actions" aria-label="工作台导航">
+      <a class="home-link button-link" href="/"><span aria-hidden="true">←</span> 返回主页</a>
+      <div id="workspace-controls" class="top-actions" hidden>
+        <button id="new-chat" type="button">新对话</button>
+        <button id="open-settings" type="button">模型设置</button>
+      </div>
+    </nav>
   </header>
 
   <main id="main" class="workspace">
     <section id="welcome" class="welcome" aria-labelledby="welcome-heading">
-      <h1 id="welcome-heading">AI 聊天</h1>
+      <span class="chat-mark" aria-hidden="true"></span>
+      <h1 id="welcome-heading">AI 工作台</h1>
       <p id="welcome-text" role="status">正在检查登录状态…</p>
       <a id="sign-in" class="primary button-link" href="/chat/login" hidden>使用现有账号登录</a>
       <button id="retry-session" type="button" hidden>重新连接</button>
@@ -32,19 +38,38 @@
       <div id="empty-state" class="empty-state">
         <span class="chat-mark" aria-hidden="true"></span>
         <h1>你想做什么？</h1>
-        <p>查找仓库、创建私有仓库，或比较两个版本。</p>
+        <p>查仓库、读附件、搜资料，在对话里接着做。</p>
+        <div class="starters" aria-label="快速开始">
+          <button type="button" data-starter="repositories">查找我的仓库</button>
+          <button type="button" data-starter="attachment">阅读附件</button>
+          <button type="button" data-starter="search">联网查资料</button>
+        </div>
       </div>
 
       <div class="composer-area">
         <form id="composer" class="composer" autocomplete="off">
           <ul id="draft-attachments" class="file-list draft-files" aria-label="待发送附件" hidden></ul>
+          <label class="content-sharing" id="attachment-content-label" hidden>
+            <input type="checkbox" id="attachment-content" checked>
+            读取附件内容并发给所选模型
+          </label>
           <label for="message" class="sr-only">给 AI 发送消息</label>
-          <textarea id="message" rows="2" maxlength="4000" placeholder="输入你想做的事…" enterkeyhint="send"></textarea>
+          <textarea id="message" rows="2" maxlength="4000" placeholder="描述你想完成的任务…" enterkeyhint="send"></textarea>
           <div class="composer-actions">
-            <input id="file-input" type="file" multiple hidden>
-            <button id="add-file" class="attach-button" type="button" aria-label="添加附件">
-              <span aria-hidden="true">＋</span> 附件
-            </button>
+            <div class="composer-tools">
+              <input id="file-input" type="file" multiple hidden>
+              <button id="add-file" class="attach-button" type="button" aria-label="添加附件">
+                <span aria-hidden="true">＋</span> 附件
+              </button>
+              <label class="search-control">
+                <span class="sr-only">联网模式</span>
+                <select id="web-search">
+                  <option value="auto">自动联网</option>
+                  <option value="on">本轮搜索</option>
+                  <option value="off">关闭联网</option>
+                </select>
+              </label>
+            </div>
             <button id="send" class="primary send-button" type="submit" disabled>发送 <span aria-hidden="true">↑</span></button>
           </div>
         </form>
@@ -59,14 +84,29 @@
         <h2 id="settings-heading">模型设置</h2>
         <button id="close-settings" class="icon-button" type="button" aria-label="关闭模型设置">×</button>
       </div>
-      <p class="muted">聊天消息和必要的仓库信息会发送给所选模型提供方。</p>
+      <p class="muted">聊天消息、必要的仓库信息和你允许读取的附件内容会发给所选模型提供方。</p>
       <div id="settings-fields" class="settings-fields">
         <label for="provider">提供方</label>
         <select id="provider" required></select>
+        <div id="endpoint-fields" class="settings-fields" hidden>
+          <label for="model-endpoint">模型服务 URL</label>
+          <input id="model-endpoint" type="url" inputmode="url" maxlength="512" spellcheck="false" autocomplete="off"
+                 placeholder="https://api.example.com/v1" aria-describedby="endpoint-note" disabled>
+          <p id="endpoint-note" class="field-note">填写公网 HTTPS 地址，支持 OpenAI 兼容的基础 URL 或完整的 Chat Completions URL。</p>
+        </div>
         <label for="model-name">模型名</label>
         <input id="model-name" type="text" maxlength="128" spellcheck="false" autocomplete="off" required>
         <label for="model-key">API Key</label>
         <input id="model-key" type="password" minlength="8" maxlength="4096" autocomplete="new-password" spellcheck="false" required>
+        <div class="settings-fields search-settings">
+          <label for="search-key">DeepSeek 搜索 Key <span class="muted">（选填）</span></label>
+          <input id="search-key" type="password" minlength="8" maxlength="4096" autocomplete="new-password" spellcheck="false"
+                 aria-describedby="search-key-note">
+          <p id="search-key-note" class="field-note">联网查询发给 DeepSeek。使用其他模型时，可以单独填写 DeepSeek Key 开通搜索。</p>
+          <label id="remove-search-key-label" class="content-sharing" hidden>
+            <input id="remove-search-key" type="checkbox"> 清除已保存的搜索 Key
+          </label>
+        </div>
       </div>
       <p id="settings-notice" class="notice" role="status"></p>
       <div class="settings-actions">

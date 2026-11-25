@@ -41,11 +41,37 @@ class PostgreSQLStoreTests(unittest.TestCase):
         self.store.put_model(1, 'first', 'one', b'ciphertext-1')
         self.store.put_model(2, 'second', 'two', b'ciphertext-2')
         self.store.put_model(1, 'first', 'three', b'ciphertext-3')
-        self.assertEqual(self.store.model(1), {'provider': 'first', 'model': 'three', 'ciphertext': b'ciphertext-3'})
+        self.assertEqual(self.store.model(1), {'provider': 'first', 'model': 'three', 'ciphertext': b'ciphertext-3',
+                                              'endpoint': None, 'search_ciphertext': None})
         self.store.delete_model(1)
         self.store.delete_model(1)
         self.assertIsNone(self.store.model(1))
         self.assertEqual(self.store.model(2)['ciphertext'], b'ciphertext-2')
+
+    def test_existing_model_table_migrates_and_search_key_updates_stay_account_scoped(self):
+        with self.store.connect() as conn:
+            conn.execute('ALTER TABLE chat_model_configs DROP COLUMN endpoint, DROP COLUMN search_ciphertext')
+            conn.execute('INSERT INTO chat_model_configs VALUES (%s, %s, %s, %s)',
+                         (1, 'deepseek', 'existing', b'old-model-key'))
+        self.store.migrate()
+        self.store.migrate()
+        self.assertEqual(self.store.model(1), {'provider': 'deepseek', 'model': 'existing',
+                                              'ciphertext': b'old-model-key', 'endpoint': None,
+                                              'search_ciphertext': None})
+        endpoint = 'https://gateway.example/v1/chat/completions'
+        self.store.put_model(1, 'custom', 'm1', b'm1-key', endpoint=endpoint,
+                             search_ciphertext=b'separate-key')
+        self.store.put_model(2, 'custom', 'm2', b'm2-key', endpoint=endpoint,
+                             search_ciphertext=b'another-key')
+        self.assertEqual(self.store.model(1)['endpoint'], endpoint)
+        saved = self.store.put_model(1, 'deepseek', 'new-name', b'new-model-key')
+        self.assertEqual(saved, {'provider': 'deepseek', 'model': 'new-name', 'endpoint': None,
+                                 'has_search_key': True})
+        self.assertEqual(self.store.model(1)['search_ciphertext'], b'separate-key')
+        cleared = self.store.put_model(1, 'deepseek', 'new-name', b'new-model-key', search_ciphertext=None)
+        self.assertFalse(cleared['has_search_key'])
+        self.assertIsNone(self.store.model(1)['search_ciphertext'])
+        self.assertEqual(self.store.model(2)['search_ciphertext'], b'another-key')
 
     def test_attachments_preserve_original_contents_and_expire_with_links(self):
         first, second = self.store.upload(1, [('课程笔记.txt', b'plain'), ('empty.txt', b'')])

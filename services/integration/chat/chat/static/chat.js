@@ -11,6 +11,8 @@ const settings = byId("settings");
 const fileInput = byId("file-input");
 const draftAttachments = byId("draft-attachments");
 const send = byId("send");
+const webSearch = byId("web-search");
+const attachmentContent = byId("attachment-content");
 const labels = {
   processing: "处理中",
   needs_input: "需要补充",
@@ -31,6 +33,14 @@ const actionLabels = {
   associate_attachments: "关联暂存附件",
   compare_versions: "版本比较",
 };
+const toolLabels = {
+  web_search: "联网搜索",
+  search_web: "联网搜索",
+  web_fetch: "读取网页",
+  read_web: "读取网页",
+  read_attachment: "读取附件",
+  attachment_read: "读取附件",
+};
 const errorLabels = {
   attachments_invalid: "请检查附件是否过期，或先移除无效附件。",
   attachment_not_found: "附件已过期或不可访问。",
@@ -39,6 +49,8 @@ const errorLabels = {
   request_too_large: "发送内容超过了大小限制。",
   model_not_configured: "请先配置模型。",
   invalid_model: "请检查提供方、模型名和 API Key。",
+  invalid_endpoint: "请填写可公开访问的 HTTPS 模型服务 URL。",
+  invalid_model_endpoint: "请填写可公开访问的 HTTPS 模型服务 URL。",
   forbidden: "你目前没有权限执行此操作。",
   invalid_request: "请检查输入和附件。",
 };
@@ -175,6 +187,8 @@ function updateControls() {
   const locked = busy || Boolean(pending);
   message.readOnly = locked;
   byId("add-file").disabled = locked;
+  webSearch.disabled = locked;
+  attachmentContent.disabled = locked;
   byId("new-chat").disabled = busy || Boolean(pending);
   send.disabled = busy || (!pending && (waiting || (!message.value.trim() && !files.length)));
   send.firstChild.nodeValue = pending && !busy ? "重试发送 " : "发送 ";
@@ -190,6 +204,8 @@ function clearConversation() {
   busy = false;
   composing = false;
   message.value = "";
+  webSearch.value = "auto";
+  attachmentContent.checked = true;
   thread.replaceChildren();
   removedAttachments.clear();
   byId("thread-announcement").textContent = "";
@@ -234,6 +250,7 @@ function renderFiles() {
     draftAttachments.append(chip);
   });
   draftAttachments.hidden = !files.length;
+  byId("attachment-content-label").hidden = !files.length;
   updateControls();
 }
 
@@ -450,6 +467,53 @@ function actionCard(action, index, receipt) {
   return card;
 }
 
+function sourceRow(source) {
+  const row = element("li", "source");
+  let url;
+  try {
+    const candidate = new URL(source.url);
+    if (["https:", "http:"].includes(candidate.protocol) && !candidate.username && !candidate.password) {
+      url = candidate;
+    }
+  } catch {
+    // Non-URLs remain plain text.
+  }
+  const title = typeof source.title === "string" && source.title.trim() ? source.title : url?.hostname ?? "未命名来源";
+  if (url) {
+    const link = element("a", "source-title", title);
+    link.href = url.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    row.append(link, element("span", "source-domain", url.hostname));
+  } else {
+    row.append(element("span", "source-title", title));
+  }
+  if (typeof source.snippet === "string" && source.snippet) row.append(element("p", "source-snippet", source.snippet));
+  return row;
+}
+
+function toolCard(tool, receipt) {
+  const card = element("section", "action-card tool-card");
+  const heading = element("div", "action-heading");
+  const title = Object.hasOwn(toolLabels, tool.type) ? toolLabels[tool.type] :
+    Object.hasOwn(actionLabels, tool.type) ? actionLabels[tool.type] : "任务步骤";
+  const status = statusTag(tool.status);
+  heading.append(element("h3", "", title), status);
+  card.append(heading);
+  if (tool.summary) card.append(element("p", "action-summary", tool.summary));
+  const sources = element("ul", "sources");
+  if (Array.isArray(tool.sources)) {
+    for (const source of tool.sources) {
+      if (source && typeof source === "object") sources.append(sourceRow(source));
+    }
+  }
+  if (sources.childElementCount) card.append(sources);
+  const resultText = () => [title + " · " + status.textContent, tool.summary,
+    ...Array.from(sources.children, (row) => row.textContent)].filter(Boolean).join("\n");
+  card.append(copyControls(resultText, { version: receipt.version, turn_id: receipt.turn_id, tool }));
+  return card;
+}
+
 function copyDetails(fields) {
   const copy = fields.cloneNode(true);
   for (const control of copy.querySelectorAll("button")) control.remove();
@@ -498,6 +562,11 @@ function renderReceipt(exchange, receipt) {
   const reply = exchange.querySelector(".response");
   if (receipt.reply && receipt.reply !== receipt.summary) {
     reply.append(element("p", "model-reply", receipt.reply));
+  }
+  if (Array.isArray(receipt.tools)) {
+    for (const tool of receipt.tools) {
+      if (tool && typeof tool === "object") reply.append(toolCard(tool, receipt));
+    }
   }
   receipt.actions.forEach((action, index) => reply.append(actionCard(action, index, receipt)));
   const associated = new Set(receipt.actions.flatMap((action) => (action.attachments ?? []).map((item) => item.id)));
@@ -604,6 +673,8 @@ async function sendMessage(event) {
         request_id: crypto.randomUUID(),
         message: text,
         attachment_ids: attachments.map((item) => item.id),
+        attachment_content: attachments.length > 0 && attachmentContent.checked,
+        web_search: webSearch.value,
         context: context.slice(-6),
       };
       if (previousTurn) body.previous_turn_id = previousTurn;
@@ -621,6 +692,7 @@ async function sendMessage(event) {
     if (current !== generation) return;
     pending = null;
     storeInFlight(null);
+    if (body.web_search === "on") webSearch.value = "auto";
     if (body.message) context.push({ role: "user", content: body.message.slice(0, 1000) });
     const answer = receipt.reply ?? receipt.summary;
     if (answer) context.push({ role: "assistant", content: answer.slice(0, 1000) });
@@ -656,6 +728,14 @@ async function sendMessage(event) {
   }
 }
 
+function updateEndpointField() {
+  const custom = byId("provider").value === "custom";
+  byId("endpoint-fields").hidden = !custom;
+  const endpoint = byId("model-endpoint");
+  endpoint.disabled = !custom;
+  endpoint.required = custom;
+}
+
 function updateSettings() {
   const select = byId("provider");
   select.replaceChildren();
@@ -664,11 +744,19 @@ function updateSettings() {
     option.value = provider.id;
     select.append(option);
   }
-  if (model) select.value = model.provider;
+  if (model && providers.some((provider) => provider.id === model.provider)) select.value = model.provider;
+  byId("model-endpoint").value = model?.endpoint ?? "";
+  updateEndpointField();
   byId("model-name").value = model?.model ?? "";
   const key = byId("model-key");
   key.value = "";
   key.placeholder = model ? "填写新的 Key 以替换" : "";
+  const searchKey = byId("search-key");
+  searchKey.value = "";
+  searchKey.placeholder = model?.has_search_key ? "已保存 · 可填写新 Key 替换" : "";
+  searchKey.disabled = false;
+  byId("remove-search-key").checked = false;
+  byId("remove-search-key-label").hidden = !model?.has_search_key;
   byId("account").textContent = user?.login ?? "";
   byId("delete-model").hidden = !model;
   byId("save-model").disabled = settingsBusy || !providers.length;
@@ -690,19 +778,24 @@ async function loadModel() {
 
 async function changeModel(method, body) {
   if (settingsBusy) return;
+  const current = generation;
   settingsBusy = true;
   byId("save-model").disabled = true;
   byId("delete-model").disabled = true;
   feedback("settings-notice", "");
   try {
-    await request("/model", { method, body });
-    model = method === "PUT" ? { provider: body.provider, model: body.model } : null;
+    const data = await request("/model", { method, body });
+    if (current !== generation) return;
+    model = method === "PUT" ? data?.model ?? {
+      provider: body.provider, model: body.model, endpoint: body.endpoint,
+      has_search_key: body.search_api_key === undefined ? model?.has_search_key : Boolean(body.search_api_key),
+    } : null;
     byId("model-key").value = "";
     settings.close();
     feedback("notice", method === "PUT" ? "模型设置已保存。" : "已移除模型设置。");
     if (!pending) message.focus();
   } catch (error) {
-    feedback("settings-notice", errorText(error, "无法更新模型设置，请重试。"), true);
+    if (current === generation) feedback("settings-notice", errorText(error, "无法更新模型设置，请重试。"), true);
   } finally {
     settingsBusy = false;
     byId("save-model").disabled = !providers.length;
@@ -774,14 +867,26 @@ byId("new-chat").addEventListener("click", () => {
 });
 byId("open-settings").addEventListener("click", showSettings);
 byId("close-settings").addEventListener("click", () => settings.close());
-settings.addEventListener("close", () => { byId("model-key").value = ""; });
+byId("provider").addEventListener("change", updateEndpointField);
+byId("remove-search-key").addEventListener("change", (event) => {
+  byId("search-key").disabled = event.target.checked;
+});
+settings.addEventListener("close", () => {
+  byId("model-key").value = "";
+  byId("search-key").value = "";
+});
 byId("model-form").addEventListener("submit", (event) => {
   event.preventDefault();
-  void changeModel("PUT", {
+  const body = {
     provider: byId("provider").value,
     model: byId("model-name").value.trim(),
     api_key: byId("model-key").value.trim(),
-  });
+  };
+  if (body.provider === "custom") body.endpoint = byId("model-endpoint").value.trim();
+  const searchKey = byId("search-key").value.trim();
+  if (byId("remove-search-key").checked) body.search_api_key = "";
+  else if (searchKey) body.search_api_key = searchKey;
+  void changeModel("PUT", body);
 });
 byId("delete-model").addEventListener("click", () => changeModel("DELETE"));
 byId("sign-out").addEventListener("click", async () => {
@@ -795,6 +900,22 @@ byId("sign-out").addEventListener("click", async () => {
 byId("retry-session").addEventListener("click", initialize);
 byId("add-file").addEventListener("click", () => fileInput.click());
 fileInput.addEventListener("change", selectFiles);
+const starterMessages = {
+  repositories: "列出我的仓库。",
+  attachment: "总结这份附件的主要内容。",
+  search: "查找最新的 Gitea 发布说明，并列出来源。",
+};
+for (const control of document.querySelectorAll("[data-starter]")) {
+  control.addEventListener("click", () => {
+    if (busy || pending) return;
+    const choice = control.dataset.starter;
+    if (!message.value.trim()) message.value = starterMessages[choice];
+    if (choice === "search") webSearch.value = "on";
+    if (choice === "attachment" && !files.length) fileInput.click();
+    message.focus();
+    updateControls();
+  });
+}
 byId("composer").addEventListener("submit", sendMessage);
 message.addEventListener("input", updateControls);
 message.addEventListener("compositionstart", () => { composing = true; });

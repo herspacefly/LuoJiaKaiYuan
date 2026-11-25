@@ -13,6 +13,7 @@ MAX_STORED_FILES = 5000
 MAX_STORED_BYTES = 1024 * 1024 * 1024
 PROCESSING_LEASE = '5 minutes'
 CONFIRMATION_LIFETIME = '15 minutes'
+PRESERVE_SEARCH_KEY = object()
 
 ABANDONED_RECEIPT = {
     'status': 'unknown',
@@ -32,6 +33,9 @@ CREATE TABLE IF NOT EXISTS chat_model_configs (
     model text NOT NULL,
     ciphertext bytea NOT NULL
 );
+
+ALTER TABLE chat_model_configs ADD COLUMN IF NOT EXISTS endpoint text;
+ALTER TABLE chat_model_configs ADD COLUMN IF NOT EXISTS search_ciphertext bytea;
 
 CREATE TABLE IF NOT EXISTS chat_turns (
     id uuid PRIMARY KEY,
@@ -108,17 +112,23 @@ class Store:
     def model(self, user_id):
         with self.connect() as conn:
             return conn.execute(
-                'SELECT provider, model, ciphertext FROM chat_model_configs WHERE user_id = %s', (user_id,),
+                '''SELECT provider, model, ciphertext, endpoint, search_ciphertext
+                   FROM chat_model_configs WHERE user_id = %s''', (user_id,),
             ).fetchone()
 
-    def put_model(self, user_id, provider, model, ciphertext):
+    def put_model(self, user_id, provider, model, ciphertext, *, endpoint=None, search_ciphertext=PRESERVE_SEARCH_KEY):
+        update_search = search_ciphertext is not PRESERVE_SEARCH_KEY
         with self.connect() as conn:
-            conn.execute('''
-                INSERT INTO chat_model_configs (user_id, provider, model, ciphertext)
-                VALUES (%s, %s, %s, %s)
+            return conn.execute('''
+                INSERT INTO chat_model_configs (user_id, provider, model, ciphertext, endpoint, search_ciphertext)
+                VALUES (%s, %s, %s, %s, %s, %s)
                 ON CONFLICT (user_id) DO UPDATE
-                SET provider = EXCLUDED.provider, model = EXCLUDED.model, ciphertext = EXCLUDED.ciphertext
-            ''', (user_id, provider, model, ciphertext))
+                SET provider = EXCLUDED.provider, model = EXCLUDED.model, ciphertext = EXCLUDED.ciphertext,
+                    endpoint = EXCLUDED.endpoint, search_ciphertext = CASE WHEN %s THEN EXCLUDED.search_ciphertext
+                                                                       ELSE chat_model_configs.search_ciphertext END
+                RETURNING provider, model, endpoint, search_ciphertext IS NOT NULL AS has_search_key
+            ''', (user_id, provider, model, ciphertext, endpoint,
+                  search_ciphertext if update_search else None, update_search)).fetchone()
 
     def delete_model(self, user_id):
         with self.connect() as conn:
