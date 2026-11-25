@@ -21,11 +21,11 @@ compose=(docker compose --project-name "<现役项目名>" --env-file "<现役�
 
 ## 珞珈开源现役实例
 
-2026-11-25 已在[现役 HTTPS 站点](https://121.199.46.119:18443/chat/)启用，部署代码为 `796647a0343bc7bf055b104fdad529de3e874850`。Gitea 登录前首页和普通账号仪表板的共用导航提供入口，站点沿用内部 CA。
+2026-11-25 已在[现役 HTTPS 站点](https://121.199.46.119:18443/chat/)启用，现役代码为 `e7f98391afe629bbd79d5a360932ed2d7af84898`。Gitea 登录前首页和普通账号仪表板的共用导航提供入口，站点沿用内部 CA。
 
-实际 Compose 项目为 `luojia-b02-a8a11e8d`。维护时保留 `pr43-onboarding.override.json`，并使用现役目录中的 `chat.override.json` 挂载聊天套接字。聊天服务与清理计时器均已启用。Python 3.12.16 使用与服务器 glibc 兼容的锁定 wheels。发布回执、部署日志和变更前的主题及代理配置快照保存在服务器 `/opt/luojia/chat-release-34064f695be2/`。
+实际 Compose 项目为 `luojia-b02-a8a11e8d`。维护时保留 `pr43-onboarding.override.json`，并使用现役目录中的 `chat.override.json` 挂载聊天套接字。聊天服务与清理计时器均已启用。现役源码、发布回执和升级前的 systemd 单元快照位于 `/opt/luojia/chat-release-e7f98391afe6/`。该版本复用 `/opt/luojia/chat-release-34064f695be2/` 的锁定 Python 3.12.16 运行时和依赖。
 
-现役检查覆盖普通账号 OAuth、私有仓库创建、附件原字节下载、重复请求、提交比较及 Diff 下载。外部 Chromium 点击首页入口后加载了聊天页。测试使用服务器内的 HTTPS 模型协议替身，结束后清理临时仓库、账号和模型配置。现役模型预设为 DeepSeek，商业模型 API 调用待使用有效的个人 Key 验证。
+初次启用时验证了普通账号 OAuth、建库、附件下载、重复请求和真实 Diff。此次升级验证了普通账号登录、自定义 URL 保存、独立搜索 Key 设置和密钥隐藏，测试账号及配置已移除。隔离的 Gitea 和 Chromium 联调验证了附件授权后模型取得正文。模型及搜索测试使用协议替身。服务器已通过 TLS 访问 DeepSeek 搜索端点并收到未认证响应。商业模型及搜索调用待使用有效的个人 Key 验证。
 
 ## 隔离 HTTPS 冒烟
 
