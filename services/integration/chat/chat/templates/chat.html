@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light dark">
+  <title>AI 聊天 · 珞珈开源</title>
+  <link rel="stylesheet" href="/chat/static/chat.css">
+  <script src="/chat/static/chat.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>珞珈开源</div>
+    <div id="workspace-controls" class="top-actions" hidden>
+      <button id="new-chat" type="button">新对话</button>
+      <button id="open-settings" type="button">模型设置</button>
+    </div>
+  </header>
+
+  <main id="main" class="workspace">
+    <section id="welcome" class="welcome" aria-labelledby="welcome-heading">
+      <h1 id="welcome-heading">AI 聊天</h1>
+      <p id="welcome-text" role="status">正在检查登录状态…</p>
+      <a id="sign-in" class="primary button-link" href="/chat/login" hidden>使用现有账号登录</a>
+      <button id="retry-session" type="button" hidden>重新连接</button>
+      <noscript>请启用 JavaScript 后打开聊天工作台。</noscript>
+    </section>
+
+    <section id="chat" class="chat" aria-label="AI 聊天" data-empty="true" hidden>
+      <div id="thread" class="thread" tabindex="0" aria-label="聊天记录" hidden></div>
+      <div id="thread-announcement" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+      <div id="empty-state" class="empty-state">
+        <span class="chat-mark" aria-hidden="true"></span>
+        <h1>你想做什么？</h1>
+        <p>查找仓库、创建私有仓库，或比较两个版本。</p>
+      </div>
+
+      <div class="composer-area">
+        <form id="composer" class="composer" autocomplete="off">
+          <ul id="draft-attachments" class="file-list draft-files" aria-label="待发送附件" hidden></ul>
+          <label for="message" class="sr-only">给 AI 发送消息</label>
+          <textarea id="message" rows="2" maxlength="4000" placeholder="输入你想做的事…" enterkeyhint="send"></textarea>
+          <div class="composer-actions">
+            <input id="file-input" type="file" multiple hidden>
+            <button id="add-file" class="attach-button" type="button" aria-label="添加附件">
+              <span aria-hidden="true">＋</span> 附件
+            </button>
+            <button id="send" class="primary send-button" type="submit" disabled>发送 <span aria-hidden="true">↑</span></button>
+          </div>
+        </form>
+        <p id="notice" class="notice" role="status" aria-atomic="true"></p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="settings" aria-labelledby="settings-heading">
+    <form id="model-form" class="settings-form">
+      <div class="settings-heading">
+        <h2 id="settings-heading">模型设置</h2>
+        <button id="close-settings" class="icon-button" type="button" aria-label="关闭模型设置">×</button>
+      </div>
+      <p class="muted">聊天消息和必要的仓库信息会发送给所选模型提供方。</p>
+      <div id="settings-fields" class="settings-fields">
+        <label for="provider">提供方</label>
+        <select id="provider" required></select>
+        <label for="model-name">模型名</label>
+        <input id="model-name" type="text" maxlength="128" spellcheck="false" autocomplete="off" required>
+        <label for="model-key">API Key</label>
+        <input id="model-key" type="password" minlength="8" maxlength="4096" autocomplete="new-password" spellcheck="false" required>
+      </div>
+      <p id="settings-notice" class="notice" role="status"></p>
+      <div class="settings-actions">
+        <button id="delete-model" class="quiet" type="button" hidden>移除模型</button>
+        <button id="save-model" class="primary" type="submit">保存设置</button>
+      </div>
+      <div class="session-actions">
+        <span id="account" class="muted"></span>
+        <button id="sign-out" class="quiet" type="button">退出聊天</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

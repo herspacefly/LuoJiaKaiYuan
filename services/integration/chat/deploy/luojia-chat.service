@@ -1,0 +1,31 @@
+[Unit]
+Description=Luojia AI chat workbench
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=luojia-chat
+Group=luojia-chat
+WorkingDirectory=/srv/luojia
+EnvironmentFile=/etc/luojia-chat/service.env
+Environment=PYTHONPATH=/srv/luojia/services/integration:/srv/luojia/services/integration/c03:/srv/luojia/services/integration/chat
+ExecStartPre=/srv/luojia/services/integration/.local/chat-venv/bin/flask --app chat.app migrate
+ExecStart=/srv/luojia/services/integration/.local/chat-venv/bin/gunicorn --bind unix:/run/luojia-chat/chat.sock --umask 0o007 --workers 2 --threads 4 --timeout 90 'chat.app:create_app()'
+Restart=on-failure
+UMask=0077
+StateDirectory=luojia-chat
+StateDirectoryMode=0700
+RuntimeDirectory=luojia-chat
+RuntimeDirectoryMode=0750
+# Keep the directory inode stable while the proxy bind mount exists.
+RuntimeDirectoryPreserve=yes
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

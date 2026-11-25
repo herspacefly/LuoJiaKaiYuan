@@ -1,0 +1,417 @@
+"""Opt-in chat workbench mounted on the platform origin."""
+from copy import deepcopy
+import hashlib
+import hmac
+from io import BytesIO
+import json
+import os
+from pathlib import PurePath
+import re
+from uuid import UUID, uuid4
+
+import click
+from cryptography.fernet import Fernet, InvalidToken
+from flask import Blueprint, current_app, g, jsonify, render_template, request, send_file, session
+import psycopg
+from sqlalchemy.engine import make_url
+
+from c03.app import AuthMount, BoundaryError, create_app as create_auth_app, identity
+from luojia_gitea.client import GiteaError, repository_segment, segment, validate_json_value
+
+from .gitea import RepositoryClient
+from .model import Model, read_providers
+from .store import MissingAttachment, QuotaExceeded, StaleTurn, Store
+from .turns import TurnRunner, error_message, is_explicit_create, validate_plan
+
+API = '/platform/api/v1/chat'
+SCOPES = 'write:user write:repository'
+ATTACHMENT_LIMIT = 10 * 1024 * 1024
+MAX_JSON = 48 * 1024
+ENV = ('SECRET_KEY', 'DATABASE_URL', 'TOKEN_KEY', 'MODEL_KEY', 'PUBLIC_ORIGIN', 'GITEA_ORIGIN',
+       'CLIENT_ID', 'CLIENT_SECRET', 'CA_FILE', 'SESSION_DIR', 'PROVIDERS', 'MODEL_CA_FILE')
+CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+       "connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+
+
+def invalid():
+    return BoundaryError('INVALID_REQUEST', 400)
+
+
+def document(required, optional=()):
+    request.max_content_length = MAX_JSON
+    try:
+        body = validate_json_value(request.get_json())
+    except (ValueError, UnicodeError, RecursionError):
+        raise invalid() from None
+    if not isinstance(body, dict) or not set(required) <= set(body) <= set(required) | set(optional):
+        raise invalid()
+    return body
+
+
+def uuid_str(value):
+    try:
+        if not isinstance(value, str) or str(UUID(value)) != value:
+            raise ValueError()
+    except ValueError:
+        raise invalid() from None
+    return value
+
+
+def identifier(value):
+    try:
+        return uuid_str(value)
+    except BoundaryError:
+        raise BoundaryError('NOT_FOUND', 404) from None
+
+
+def principal():
+    user_id, client = identity()
+    return {'id': user_id, 'login': segment(g.c03_user.get('login'))}, client
+
+
+def fingerprint(secret, body):
+    encoded = json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
+    return hmac.new(secret.encode() if isinstance(secret, str) else secret,
+                    encoded, hashlib.sha256).hexdigest()
+
+
+def process_input():
+    body = document(('request_id', 'message', 'attachment_ids'), ('previous_turn_id', 'context'))
+    uuid_str(body['request_id'])
+    message = body['message']
+    ids = body['attachment_ids']
+    previous = body.get('previous_turn_id')
+    context = body.get('context', [])
+    if (not isinstance(message, str) or not 0 < len(message.strip()) <= 4000
+            or len(message) > 4000 or not isinstance(ids, list) or len(ids) > 5
+            or not isinstance(context, list) or len(context) > 6):
+        raise invalid()
+    if len({uuid_str(value) for value in ids}) != len(ids):
+        raise invalid()
+    if previous is not None:
+        uuid_str(previous)
+    for item in context:
+        if (not isinstance(item, dict) or set(item) != {'role', 'content'}
+                or item['role'] not in ('user', 'assistant') or not isinstance(item['content'], str)
+                or not 0 < len(item['content']) <= 1000):
+            raise invalid()
+    return {'request_id': body['request_id'], 'message': message.strip(), 'attachment_ids': ids,
+            'previous_turn_id': previous, 'context': context}
+
+
+def response_receipt(receipt):
+    return jsonify(receipt), 202 if receipt['status'] == 'processing' else 200
+
+
+def readable_receipt(store, user, client, receipt):
+    """Recheck recorded repository access and availability before exposing a receipt."""
+    result = deepcopy(receipt)
+    live_ids = {item['id'] for action in result['actions'] for item in action.get('attachments', [])}
+    live_ids.update(item['id'] for item in result.get('attachments', []))
+    live = {item['id'] for item in store.visible_attachments(user['id'], list(live_ids))} if live_ids else set()
+    result['attachments'] = [{**item, 'available': item['id'] in live}
+                             for item in result.get('attachments', [])]
+    repos = {}
+
+    def accessible(repo):
+        if repo['id'] not in repos:
+            try:
+                repos[repo['id']] = client.repo_by_id(repo['id'])
+            except BoundaryError as exc:
+                if exc.status != 404:
+                    raise
+                repos[repo['id']] = None
+        return repos[repo['id']]
+
+    for index, action in enumerate(result['actions']):
+        if 'repositories' in action:
+            # Recheck the current bounded listing in one Gitea request.
+            candidates = client.get('/user/repos', limit=20, page=1)
+            if not isinstance(candidates, list):
+                raise GiteaError('INVALID_REPOSITORY_LIST')
+            listed = [client.repo_info(candidate) for candidate in candidates]
+            wanted = {repo['id'] for repo in action['repositories']}
+            allowed = {repo['id']: repo for repo in listed if repo['id'] in wanted}
+            action['repositories'] = [allowed[repo['id']] for repo in action['repositories'] if repo['id'] in allowed]
+            if len(allowed) != len(wanted):
+                action['summary'] = f'当前可查看 {len(allowed)} 个查询结果。'
+        if 'repository' not in action:
+            continue
+        repo = accessible(action['repository'])
+        if repo is None:
+            result['actions'][index] = {'type': action['type'], 'status': 'unavailable',
+                                        'summary': '当前账号已无法访问这一项。', 'code': 'NOT_FOUND'}
+            continue
+        action['repository'] = repo
+        if 'attachments' in action:
+            action['attachments'] = [{**item, 'available': item['id'] in live} for item in action['attachments']]
+    return result
+
+
+def conversation_references(receipt):
+    targets = {action['repository']['id'] for action in receipt['actions'] if 'repository' in action}
+    repositories = {repo['id']: repo for action in receipt['actions']
+                    for repo in ([action['repository']] if 'repository' in action else action.get('repositories', []))}
+    if not targets:
+        targets = set(repositories)
+    hints = []
+    for action in receipt['actions']:
+        if 'repository' not in action:
+            continue
+        hint = {'repository': f"{action['repository']['owner']}/{action['repository']['name']}"}
+        if 'branches' in action:
+            hint['branches'] = action['branches']
+        if 'commits' in action:
+            hint['commits'] = [commit['sha'] for commit in action['commits']]
+        if 'comparison' in action:
+            hint.update({key: action['comparison'][key] for key in ('base_sha', 'head_sha')})
+        hints.append(hint)
+    attachments = {item['id']: item for item in receipt['attachments'] if item['available']}
+    for action in receipt['actions']:
+        attachments.update({item['id']: item for item in action.get('attachments', []) if item['available']})
+    return (next(iter(targets)) if len(targets) == 1 else None,
+            {'repositories': list(repositories.values()), 'versions': hints, 'attachments': list(attachments.values())})
+
+
+def download_bytes(data, name):
+    return send_file(BytesIO(data), mimetype='application/octet-stream', as_attachment=True,
+                     download_name=name, conditional=False, etag=False)
+
+
+def create_app(config=None):
+    settings = {f'CHAT_{key}': os.environ.get(f'CHAT_{key}') for key in ENV}
+    settings.update(config or {})
+    providers = read_providers(settings['CHAT_PROVIDERS'])
+    dsn = settings['CHAT_DATABASE_URL'] or ''
+    parsed = make_url(dsn)
+    if (parsed.drivername != 'postgresql+psycopg'
+            or not (parsed.database == 'integration' or (parsed.database or '').startswith('luojia_chat_'))
+            or not (parsed.username == 'integration' or (parsed.username or '').startswith('luojia_chat_'))
+            or not parsed.password):
+        raise ValueError('CHAT_DATABASE_URL must use a dedicated integration database and role')
+    if not settings['CHAT_TOKEN_KEY'] or settings['CHAT_TOKEN_KEY'] == settings['CHAT_MODEL_KEY']:
+        raise ValueError('Use distinct chat session-token and model encryption keys')
+    cipher = Fernet(settings['CHAT_MODEL_KEY'])
+    auth_config = {
+        'SECRET_KEY': settings['CHAT_SECRET_KEY'],
+        'SQLALCHEMY_DATABASE_URI': dsn,
+        'SESSION_COOKIE_NAME': '__Host-luojia-chat',
+        'MAX_CONTENT_LENGTH': ATTACHMENT_LIMIT + 128 * 1024,
+        'MAX_FORM_PARTS': 8,
+        'C03_CONTENT_SECURITY_POLICY': CSP,
+        'TESTING': settings.get('TESTING', False),
+    }
+    for key in ('TOKEN_KEY', 'PUBLIC_ORIGIN', 'GITEA_ORIGIN', 'CLIENT_ID', 'CLIENT_SECRET', 'CA_FILE', 'SESSION_DIR'):
+        auth_config[f'C03_{key}'] = settings[f'CHAT_{key}']
+    if settings.get('TESTING') and settings.get('CHAT_GITEA_TRANSPORT'):
+        auth_config['C03_TRANSPORT'] = settings['CHAT_GITEA_TRANSPORT']
+    if settings['CHAT_GITEA_ORIGIN'] != settings['CHAT_PUBLIC_ORIGIN']:
+        raise ValueError('Chat and Gitea must share the public HTTPS origin')
+    app = create_auth_app(auth_config, mount=AuthMount(
+        login='/chat/login', callback='/chat/oauth/callback', logout='/chat/logout',
+        landing='/chat/', scopes=SCOPES, client_class=RepositoryClient, expose_c03_api=False,
+        dedicated_db_prefix='luojia_chat_', database_schema='chat_auth', ordinary_only=True,
+    ))
+    blueprint = Blueprint('chat', __name__, static_url_path='/chat/static', static_folder='static',
+                          template_folder='templates')
+    store = Store(dsn)
+    model = Model(providers, settings['CHAT_MODEL_CA_FILE'],
+                  settings.get('CHAT_MODEL_TRANSPORT') if settings.get('TESTING') else None)
+
+    def find_turn(user, turn_id):
+        row = store.get_turn(user['id'], identifier(turn_id))
+        if row is None:
+            raise BoundaryError('NOT_FOUND', 404)
+        return row
+
+    @app.errorhandler(psycopg.Error)
+    def storage_error(exc):
+        return jsonify(error={'code': 'STORAGE_UNAVAILABLE', 'request_id': g.request_id}), 503
+
+    @app.errorhandler(StaleTurn)
+    def stale_turn(exc):
+        return jsonify(error={'code': 'TURN_STATE_CHANGED', 'request_id': g.request_id}), 409
+
+    @app.errorhandler(GiteaError)
+    def gitea_failure(exc):
+        return jsonify(error={'code': 'GITEA_UNAVAILABLE', 'request_id': g.request_id}), 503
+
+    @blueprint.get('/chat/')
+    def page():
+        return render_template('chat.html')
+
+    @blueprint.get('/chat/healthz')
+    def health():
+        return jsonify(status='alive')
+
+    @blueprint.get(API + '/session')
+    def whoami():
+        user, _ = principal()
+        return jsonify(user=user, csrf_token=session['csrf'])
+
+    @blueprint.route(API + '/model', methods=['GET', 'PUT', 'DELETE'])
+    def model_settings():
+        user, _ = principal()
+        user_id = user['id']
+        if request.method == 'GET':
+            config = store.model(user_id)
+            public = dict(provider=config['provider'], model=config['model'], has_key=True) if config else None
+            return jsonify(model=public, providers=[{'id': key, 'label': item['label']}
+                                                  for key, item in providers.items()])
+        if request.method == 'DELETE':
+            store.delete_model(user_id)
+            return '', 204
+        payload = document(('provider', 'model', 'api_key'))
+        provider, name, key = (payload[field] for field in ('provider', 'model', 'api_key'))
+        if (not isinstance(provider, str) or provider not in providers
+                or not isinstance(name, str) or not 0 < len(name.strip()) <= 128 or len(name) > 128
+                or any(ord(char) < 32 for char in name)
+                or not isinstance(key, str) or not re.fullmatch(r'[!-~]{8,4096}', key)
+                or key in name):
+            raise invalid()
+        store.put_model(user_id, provider, name.strip(), cipher.encrypt(key.encode()))
+        return jsonify(model={'provider': provider, 'model': name.strip(), 'has_key': True})
+
+    @blueprint.post(API + '/attachments')
+    def upload():
+        user, _ = principal()
+        files = request.files.getlist('files')
+        if (request.mimetype != 'multipart/form-data' or request.form
+                or set(request.files) != {'files'} or not 1 <= len(files) <= 5):
+            raise invalid()
+        total, payload = 0, []
+        for item in files:
+            name = PurePath((item.filename or '').replace('\\', '/')).name
+            if (not 0 < len(name) <= 255 or name in ('.', '..')
+                    or any(ord(char) < 32 or ord(char) == 127 for char in name)):
+                raise invalid()
+            data = item.stream.read(ATTACHMENT_LIMIT - total + 1)
+            total += len(data)
+            if total > ATTACHMENT_LIMIT:
+                raise BoundaryError('ATTACHMENT_LIMIT', 413)
+            payload.append((name, data))
+        try:
+            return jsonify(attachments=store.upload(user['id'], payload)), 201
+        except QuotaExceeded:
+            raise BoundaryError('ATTACHMENT_QUOTA', 409) from None
+
+    @blueprint.route(API + '/attachments/<attachment_id>', methods=['GET', 'DELETE'])
+    def attachment(attachment_id):
+        user, _ = principal()
+        attachment_id = identifier(attachment_id)
+        if request.method == 'DELETE':
+            if not store.remove(user['id'], attachment_id):
+                raise BoundaryError('NOT_FOUND', 404)
+            return '', 204
+        item = store.download(user['id'], attachment_id)
+        if item is None:
+            raise BoundaryError('NOT_FOUND', 404)
+        return download_bytes(item[1], item[0])
+
+    @blueprint.route(API + '/turns', methods=['GET', 'POST'])
+    def turns():
+        user, client = principal()
+        if request.method == 'GET':
+            if set(request.args) != {'request_id'} or len(request.args.getlist('request_id')) != 1:
+                raise invalid()
+            row = store.get_request(user['id'], identifier(request.args['request_id']))
+            if row is None:
+                raise BoundaryError('NOT_FOUND', 404)
+            return response_receipt(readable_receipt(store, user, client, row['receipt']))
+        body = process_input()
+        receipt = {'version': 1, 'turn_id': str(uuid4()), 'status': 'processing',
+                   'summary': '正在处理。', 'actions': [], 'next_step': None, 'attachments': []}
+        hashed = fingerprint(current_app.config['SECRET_KEY'], body)
+        row, claimed = store.claim(user['id'], body['request_id'], hashed, receipt)
+        if not claimed:
+            if not hmac.compare_digest(row['fingerprint'], hashed):
+                raise BoundaryError('REQUEST_ID_CONFLICT', 409)
+            return response_receipt(readable_receipt(store, user, client, row['receipt']))
+        runner = TurnRunner(store, user, client, receipt, body['attachment_ids'], None)
+        try:
+            attachments = store.attachments(user['id'], body['attachment_ids']) if body['attachment_ids'] else []
+            receipt['attachments'] = [{**item, 'state': 'staged', 'available': True} for item in attachments]
+            previous = None
+            if body['previous_turn_id']:
+                row = find_turn(user, body['previous_turn_id'])
+                runner.previous, previous = conversation_references(readable_receipt(store, user, client, row['receipt']))
+            config = store.model(user['id'])
+            if config is None:
+                raise BoundaryError('MODEL_NOT_CONFIGURED', 409)
+            key = cipher.decrypt(config['ciphertext']).decode()
+            payload = {'message': body['message'], 'attachments': attachments, 'previous': previous, 'login': user['login']}
+            allowed = {item['id'] for item in attachments + (previous or {}).get('attachments', [])}
+            plan = validate_plan(model.propose(config, key, body['context'], payload), allowed)
+        except (BoundaryError, InvalidToken, MissingAttachment, GiteaError) as exc:
+            code = ('MODEL_KEY_REJECTED' if isinstance(exc, InvalidToken) else
+                    'ATTACHMENT_NOT_FOUND' if isinstance(exc, MissingAttachment) else exc.code)
+            return response_receipt(runner.save('failed', error_message(code), {'type': 'error', 'code': code}))
+        if 'question' in plan:
+            return response_receipt(runner.save('needs_input', '需要补充信息。',
+                                                {'type': 'clarify', 'message': plan['question'].strip()}))
+        if 'reply' in plan:
+            recorded = runner.save('succeeded', '已回复。')
+            return response_receipt({**recorded, 'reply': plan['reply'].strip()})
+        explicit = next((item['name'] for item in plan['actions'] if item['type'] == 'create_repository'
+                         and is_explicit_create(body['message'], item['name'])), None)
+        return response_receipt(runner.run(plan['actions'], explicit_name=explicit))
+
+    @blueprint.get(API + '/turns/<turn_id>')
+    def turn(turn_id):
+        user, client = principal()
+        row = find_turn(user, turn_id)
+        return response_receipt(readable_receipt(store, user, client, row['receipt']))
+
+    @blueprint.post(API + '/turns/<turn_id>/confirm')
+    def confirm(turn_id):
+        user, client = principal()
+        name = document(('name',))['name']
+        try:
+            repository_segment(name)
+        except GiteaError:
+            raise invalid() from None
+        find_turn(user, turn_id)
+        row = store.claim_confirmation(user['id'], turn_id, name)
+        if row is None:
+            current = find_turn(user, turn_id)['receipt']
+            if current['status'] == 'needs_confirmation':
+                raise BoundaryError('CONFIRMATION_MISMATCH', 409)
+            return response_receipt(readable_receipt(store, user, client, current))
+        pending = row['pending']
+        runner = TurnRunner(store, user, client, row['receipt'], pending['attachment_ids'], pending['previous'])
+        return response_receipt(runner.run(pending['actions'], confirmed_name=name))
+
+    @blueprint.get(API + '/turns/<turn_id>/diff')
+    def diff(turn_id):
+        user, client = principal()
+        index = request.args.get('action', '0')
+        if (set(request.args) - {'action', 'download'} or len(request.args.getlist('action')) > 1
+                or len(request.args.getlist('download')) > 1 or index not in ('0', '1', '2', '3')
+                or request.args.get('download', '0') not in ('0', '1')):
+            raise invalid()
+        actions = find_turn(user, turn_id)['receipt']['actions']
+        if int(index) >= len(actions) or 'comparison' not in actions[int(index)]:
+            raise BoundaryError('NOT_FOUND', 404)
+        action = actions[int(index)]
+        repo = client.repo_by_id(action['repository']['id'])
+        comparison = action['comparison']
+        data = client.diff(repo, comparison['base_sha'], comparison['head_sha'])
+        if request.args.get('download') == '1':
+            return download_bytes(data, f"{repo['name']}.diff")
+        return jsonify(diff=data.decode('utf-8', 'backslashreplace'))
+
+    @app.cli.command('migrate')
+    @click.pass_context
+    def migrate(ctx):
+        ctx.invoke(app.cli.commands['init-db'])
+        store.migrate()
+        click.echo('Chat schema v1 ready')
+
+    @app.cli.command('purge')
+    @click.pass_context
+    def purge(ctx):
+        ctx.invoke(app.cli.commands['purge-expired'])
+        click.echo(f'Expired chat attachments removed: {store.purge()}')
+
+    app.register_blueprint(blueprint)
+    return app

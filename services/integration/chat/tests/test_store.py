@@ -1,0 +1,185 @@
+"""Run against an isolated PostgreSQL database via CHAT_TEST_DATABASE_URL."""
+
+from concurrent.futures import ThreadPoolExecutor
+import os
+from threading import Barrier
+import unittest
+from unittest.mock import patch
+from uuid import uuid4
+
+from psycopg import sql
+from psycopg.conninfo import make_conninfo
+
+from chat.store import MissingAttachment, QuotaExceeded, StaleTurn, Store
+
+
+def processing_receipt():
+    return {
+        'version': 1, 'turn_id': str(uuid4()), 'status': 'processing',
+        'summary': '', 'actions': [], 'next_step': None,
+    }
+
+
+@unittest.skipUnless(os.environ.get('CHAT_TEST_DATABASE_URL'), 'requires isolated PostgreSQL')
+class PostgreSQLStoreTests(unittest.TestCase):
+    def setUp(self):
+        base = Store(os.environ['CHAT_TEST_DATABASE_URL'])
+        schema = 'chat_test_' + uuid4().hex
+        with base.connect() as conn:
+            conn.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(schema)))
+        self.addCleanup(self._drop_schema, base, schema)
+        self.store = Store(make_conninfo(base.dsn, options=f'-c search_path={schema}'))
+        self.store.migrate()
+
+    @staticmethod
+    def _drop_schema(base, schema):
+        with base.connect() as conn:
+            conn.execute(sql.SQL('DROP SCHEMA {} CASCADE').format(sql.Identifier(schema)))
+
+    def test_migration_and_model_replace_are_idempotent_and_account_scoped(self):
+        self.store.migrate()
+        self.store.put_model(1, 'first', 'one', b'ciphertext-1')
+        self.store.put_model(2, 'second', 'two', b'ciphertext-2')
+        self.store.put_model(1, 'first', 'three', b'ciphertext-3')
+        self.assertEqual(self.store.model(1), {'provider': 'first', 'model': 'three', 'ciphertext': b'ciphertext-3'})
+        self.store.delete_model(1)
+        self.store.delete_model(1)
+        self.assertIsNone(self.store.model(1))
+        self.assertEqual(self.store.model(2)['ciphertext'], b'ciphertext-2')
+
+    def test_attachments_preserve_original_contents_and_expire_with_links(self):
+        first, second = self.store.upload(1, [('课程笔记.txt', b'plain'), ('empty.txt', b'')])
+        foreign, = self.store.upload(2, [('foreign.txt', b'foreign')])
+        ids = [second['id'], first['id']]
+        self.assertEqual(self.store.attachments(1, ids), [second, first])
+        self.assertEqual(self.store.visible_attachments(1, [second['id'], foreign['id'], first['id']]), [second, first])
+        self.assertEqual(self.store.attachments(1, [first['id'].upper()]), [first])
+        with self.assertRaises(MissingAttachment):
+            self.store.attachments(1, ['invalid'])
+        self.assertEqual(self.store.download(1, first['id']), ('课程笔记.txt', b'plain'))
+        self.assertIsNone(self.store.download(2, first['id']))
+        self.assertFalse(self.store.remove(2, first['id']))
+        with self.assertRaises(MissingAttachment):
+            self.store.associate(1, [first['id'], foreign['id']], 7)
+        with self.store.connect() as conn:
+            self.assertEqual(conn.execute('SELECT count(*) FROM chat_attachment_repositories').fetchone()['count'], 0)
+        self.assertEqual(self.store.associate(1, ids, 7), [dict(second, repository_id=7), dict(first, repository_id=7)])
+        self.store.associate(1, ids, 7)
+        self.store.associate(1, [first['id']], 8)
+        with self.store.connect() as conn:
+            self.assertEqual(conn.execute('SELECT count(*) FROM chat_attachment_repositories').fetchone()['count'], 3)
+            conn.execute("UPDATE chat_attachments SET expires_at = now() - interval '1 second' WHERE id = %s", (first['id'],))
+        self.assertIsNone(self.store.download(1, first['id']))
+        self.assertEqual(self.store.visible_attachments(1, ids), [second])
+        with self.assertRaises(MissingAttachment):
+            self.store.associate(1, ids, 9)
+        self.assertEqual(self.store.purge(), 1)
+        self.assertTrue(self.store.remove(1, second['id']))
+        self.assertIsNone(self.store.download(1, second['id']))
+        with self.store.connect() as conn:
+            self.assertEqual(conn.execute('SELECT count(*) FROM chat_attachment_repositories').fetchone()['count'], 0)
+
+    def test_account_quota_applies_across_concurrent_uploads(self):
+        barrier = Barrier(2)
+
+        def upload():
+            barrier.wait(timeout=10)
+            try:
+                return self.store.upload(1, [('file.txt', b'some')])
+            except QuotaExceeded:
+                return None
+
+        with patch.multiple('chat.store', MAX_LIVE_FILES=2, MAX_LIVE_BYTES=4):
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                futures = [pool.submit(upload) for _ in range(2)]
+                winners = [result for future in futures if (result := future.result()) is not None]
+            self.assertEqual(len(winners), 1)
+            self.store.upload(1, [('empty.txt', b'')])
+            with self.assertRaises(QuotaExceeded):
+                self.store.upload(1, [('another-empty.txt', b'')])
+            self.store.upload(2, [('independent.txt', b'some')])
+            self.store.remove(1, winners[0][0]['id'])
+            self.store.upload(1, [('replacement.txt', b'some')])
+
+    def test_concurrent_retries_share_a_single_turn(self):
+        barrier = Barrier(2)
+
+        def claim():
+            barrier.wait(timeout=10)
+            return self.store.claim(1, 'same-request', 'first-fingerprint', processing_receipt())
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [pool.submit(claim) for _ in range(2)]
+            (first, first_won), (second, second_won) = [future.result() for future in futures]
+        self.assertNotEqual(first_won, second_won)
+        self.assertEqual(first, second)
+        existing, created = self.store.claim(1, 'same-request', 'different-fingerprint', processing_receipt())
+        self.assertFalse(created)
+        self.assertEqual(existing['fingerprint'], 'first-fingerprint')
+        self.assertEqual(self.store.get_request(1, 'same-request'), existing)
+        self.assertIsNone(self.store.get_request(2, 'same-request'))
+        self.assertIsNone(self.store.get_turn(2, existing['receipt']['turn_id']))
+        _, created = self.store.claim(2, 'same-request', 'first-fingerprint', processing_receipt())
+        self.assertTrue(created)
+
+    def test_confirmation_is_exact_and_concurrently_consumed_once(self):
+        receipt = processing_receipt()
+        turn_id = receipt['turn_id']
+        self.store.claim(1, 'confirm-request', 'f', receipt)
+        pending = {'name': 'course-notes'}
+        self.store.save_turn(1, dict(receipt, status='needs_confirmation'), pending)
+        self.assertIsNone(self.store.claim_confirmation(2, turn_id, 'course-notes'))
+        self.assertIsNone(self.store.claim_confirmation(1, turn_id, 'Course-notes'))
+        barrier = Barrier(2)
+
+        def confirm():
+            barrier.wait(timeout=10)
+            return self.store.claim_confirmation(1, turn_id, 'course-notes')
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [pool.submit(confirm) for _ in range(2)]
+            winners = [result for future in futures if (result := future.result()) is not None]
+        self.assertEqual(len(winners), 1)
+        self.assertEqual(winners[0]['pending'], pending)
+        self.assertEqual(winners[0]['receipt']['status'], 'processing')
+        self.assertIsNone(self.store.get_turn(1, turn_id)['pending'])
+        self.store.save_turn(1, dict(receipt, status='succeeded'))
+        self.assertIsNone(self.store.claim_confirmation(1, turn_id, 'course-notes'))
+
+    def test_expired_confirmations_cannot_execute_and_drop_the_pending_action(self):
+        for index in range(2):
+            receipt = processing_receipt()
+            self.store.claim(1, 'confirm-' + str(index), 'f', receipt)
+            self.store.save_turn(1, dict(receipt, status='needs_confirmation'), {'name': 'course-notes'})
+        with self.store.connect() as conn:
+            conn.execute("UPDATE chat_turns SET updated_at = now() - interval '16 minutes'")
+        self.assertIsNone(self.store.claim_confirmation(1, receipt['turn_id'], 'course-notes'))
+        self.assertEqual(self.store.get_turn(1, receipt['turn_id'])['receipt']['status'], 'failed')
+        self.assertEqual(self.store.purge(), 0)
+        with self.store.connect() as conn:
+            rows = conn.execute('SELECT receipt, pending FROM chat_turns').fetchall()
+        self.assertEqual(len(rows), 2)
+        for row in rows:
+            self.assertIsNone(row['pending'])
+            self.assertEqual(row['receipt']['status'], 'failed')
+
+    def test_abandoned_turn_keeps_checkpoint_and_disallows_late_updates(self):
+        receipt = processing_receipt()
+        turn_id = receipt['turn_id']
+        self.store.claim(1, 'interrupted-request', 'f', receipt)
+        actions = [{'type': 'create_private_repository', 'status': 'succeeded', 'repository_id': 10}]
+        self.store.save_turn(1, dict(receipt, actions=actions))
+        with self.store.connect() as conn:
+            conn.execute("UPDATE chat_turns SET updated_at = now() - interval '6 minutes' WHERE id = %s", (turn_id,))
+        with self.assertRaises(StaleTurn):
+            self.store.save_turn(1, dict(receipt, status='succeeded'))
+        existing, created = self.store.claim(1, 'interrupted-request', 'f', processing_receipt())
+        self.assertFalse(created)
+        self.assertEqual(existing['receipt']['status'], 'unknown')
+        self.assertEqual(existing['receipt']['actions'], actions)
+        with self.assertRaises(StaleTurn):
+            self.store.save_turn(1, dict(receipt, status='succeeded'))
+
+
+if __name__ == '__main__':
+    unittest.main()
