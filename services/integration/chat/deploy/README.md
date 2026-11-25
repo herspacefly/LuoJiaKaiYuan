@@ -19,6 +19,14 @@ compose=(docker compose --project-name "<现役项目名>" --env-file "<现役�
 
 回退时移除开关，或用上述命令重建 Caddy 时仅省略 `-f "<chat.compose.yaml>"`。核对传统站点可达、聊天路由返回 404、首页入口消失。路由回退保留数据卷和聊天表。若需停用聊天进程，先停止清理计时器，再停止聊天服务。
 
+## 珞珈开源现役实例
+
+2026-11-25 已在[现役 HTTPS 站点](https://121.199.46.119:18443/chat/)启用，部署代码为 `796647a0343bc7bf055b104fdad529de3e874850`。Gitea 登录前首页和普通账号仪表板的共用导航提供入口，站点沿用内部 CA。
+
+实际 Compose 项目为 `luojia-b02-a8a11e8d`。维护时保留 `pr43-onboarding.override.json`，并使用现役目录中的 `chat.override.json` 挂载聊天套接字。聊天服务与清理计时器均已启用。Python 3.12.16 使用与服务器 glibc 兼容的锁定 wheels。发布回执、部署日志和变更前的主题及代理配置快照保存在服务器 `/opt/luojia/chat-release-34064f695be2/`。
+
+现役检查覆盖普通账号 OAuth、私有仓库创建、附件原字节下载、重复请求、提交比较及 Diff 下载。外部 Chromium 点击首页入口后加载了聊天页。测试使用服务器内的 HTTPS 模型协议替身，结束后清理临时仓库、账号和模型配置。现役模型预设为 DeepSeek，商业模型 API 调用待使用有效的个人 Key 验证。
+
 ## 隔离 HTTPS 冒烟
 
 脚本使用随机回环端口和临时目录，启动 Gitea 28.3.0 原生二进制、锁定的 Caddy 2.11.9、PostgreSQL 和 Chromium。Gitea 实例使用独立 SQLite，聊天服务使用真实 PostgreSQL，模型由 HTTPS 协议替身响应。测试退出时停止并清理临时实例。测试报告只保留检查名称和状态。
