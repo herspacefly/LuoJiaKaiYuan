@@ -253,7 +253,7 @@ def create_app(config=None):
     def model_settings():
         user, _ = principal()
         user_id = user['id']
-        if request.method == 'GET':
+        if request.method in ('GET', 'HEAD'):
             config = store.model(user_id)
             public = dict(provider=config['provider'], model=config['model'], has_key=True) if config else None
             return jsonify(model=public, providers=[{'id': key, 'label': item['label']}
@@ -311,7 +311,7 @@ def create_app(config=None):
     @blueprint.route(API + '/turns', methods=['GET', 'POST'])
     def turns():
         user, client = principal()
-        if request.method == 'GET':
+        if request.method in ('GET', 'HEAD'):
             if set(request.args) != {'request_id'} or len(request.args.getlist('request_id')) != 1:
                 raise invalid()
             row = store.get_request(user['id'], identifier(request.args['request_id']))

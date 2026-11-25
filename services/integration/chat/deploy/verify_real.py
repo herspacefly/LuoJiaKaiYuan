@@ -20,7 +20,7 @@ import sys
 import tempfile
 import threading
 import time
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 from cryptography.fernet import Fernet
 import psycopg
@@ -47,6 +47,7 @@ class Form(HTMLParser):
     def __init__(self, markup):
         super().__init__()
         self.values = {}
+        self.client_credentials = {}
         self.feed(markup)
 
     def handle_starttag(self, tag, attrs):
@@ -55,6 +56,9 @@ class Form(HTMLParser):
             self.values['_csrf'] = attrs.get('content', '')
         if tag == 'input' and attrs.get('name') and attrs.get('type') not in ('submit', 'password'):
             self.values[attrs['name']] = attrs.get('value', '')
+        if (tag == 'input' and attrs.get('id') in ('client-id', 'client-secret')
+                and attrs.get('type') != 'password' and 'readonly' in attrs):
+            self.client_credentials[attrs['id'].replace('-', '_')] = attrs.get('value', '')
 
 
 def check(cases, name, condition):
@@ -129,13 +133,17 @@ def api(session, origin, method, path, *, token=None, auth=None, data=None):
     return response.json() if response.content else None
 
 
-def grant(session, origin, login, password, location):
+def sign_in(session, origin, login, password):
     login_page = session.get(origin + '/user/login', timeout=8)
     form = Form(login_page.text).values
     form.update(user_name=login, password=password)
     logged_in = session.post(origin + '/user/login', data=form, allow_redirects=False, timeout=8)
     if logged_in.status_code not in (302, 303):
         raise RuntimeError('native-gitea-login-failed')
+
+
+def grant(session, origin, login, password, location):
+    sign_in(session, origin, login, password)
     response = session.get(location, allow_redirects=False, timeout=8)
     if response.status_code == 200:
         form = Form(response.text).values
@@ -150,6 +158,32 @@ def register(session, origin, token, name, callback):
     return api(session, origin, 'POST', '/user/applications/oauth2', token=token, data={
         'name': name, 'redirect_uris': [callback], 'confidential_client': True,
     })
+
+
+def register_sitewide(session, origin, login, password, name, callback):
+    """Register through Gitea's native admin page with an in-memory session."""
+    sign_in(session, origin, login, password)
+    path = origin + '/-/admin/applications'
+    page = session.get(path, timeout=8, allow_redirects=False)
+    if page.status_code != 200:
+        raise RuntimeError('sitewide-oauth-page-unavailable')
+    form = Form(page.text).values
+    fields = {'application_name': name, 'redirect_uris': callback, 'confidential_client': 'on'}
+    if form.get('_csrf'):
+        fields['_csrf'] = form['_csrf']
+    response = session.post(path + '/oauth2', timeout=8, allow_redirects=False, data=fields,
+                            headers={'Origin': origin, 'Referer': path})
+    if response.status_code in (302, 303):
+        target = urljoin(path, response.headers['Location'])
+        if not re.fullmatch(re.escape(path) + r'/oauth2/[0-9]+', target):
+            raise RuntimeError('sitewide-oauth-redirect-rejected')
+        response = session.get(target, timeout=8, allow_redirects=False)
+    if response.status_code != 200:
+        raise RuntimeError('sitewide-oauth-registration-failed')
+    credentials = Form(response.text).client_credentials
+    if not all(credentials.get(key) for key in ('client_id', 'client_secret')):
+        raise RuntimeError('sitewide-oauth-credentials-unavailable')
+    return credentials
 
 
 def scoped_token(stack, session, ca, origin, token, password, scope, name):
@@ -319,8 +353,7 @@ def browser_run(cases, args, settings, stage):
     return result
 
 
-def setup_chat(cases, stack, folder, args, origin, ca, unix_socket, session, fixture_token, model_port):
-    application = register(session, origin, fixture_token, 'Chat disposable browser', origin + '/chat/oauth/callback')
+def setup_chat(cases, stack, folder, args, origin, ca, unix_socket, application, model_port):
     db = postgres(stack, folder, args.pg_bin, args.pg_port)
     env = dict(os.environ, PYTHONPATH=os.pathsep.join(map(str, (
         SERVICE, SERVICE.parent / 'c03', SERVICE.parent,
@@ -415,7 +448,10 @@ def verify(args, report):
                                 upload=UPLOAD, changed=CHANGED, createMessage=CREATE_MESSAGE,
                                 compareMessage=COMPARE_MESSAGE, outsideMessage=OUTSIDE_MESSAGE)
         browser_run(cases, args, browser_settings, 'disabled')
-        chat = setup_chat(cases, stack, folder, args, origin, ca, unix_socket, session, fixture_token, model_tls)
+        application = register_sitewide(client(stack, ca), origin, 'chat-bootstrap', passwords['chat-bootstrap'],
+                                        'Chat disposable browser', origin + '/chat/oauth/callback')
+        check(cases, 'sitewide-confidential-oauth-app-registration', bool(application))
+        chat = setup_chat(cases, stack, folder, args, origin, ca, unix_socket, application, model_tls)
         wait_until('chat-socket-ready', chat, unix_socket.is_socket)
         stop(caddy)
         caddy = start(stack, folder, 'caddy-on', caddy_args, {**caddy_env, 'LUOJIA_CHAT_ENABLED': 'true'})

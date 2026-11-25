@@ -1,5 +1,6 @@
 /* Browser driver for the disposable loopback stack in verify_real.py. */
 const assert = require('node:assert/strict');
+const {randomUUID} = require('node:crypto');
 const fs = require('node:fs/promises');
 
 const api = '/platform/api/v1/chat';
@@ -98,6 +99,35 @@ async function downloadText(page, button) {
   return fs.readFile(await download.path(), 'utf8');
 }
 
+async function checkConcurrentRefresh(page) {
+  const turnId = randomUUID();
+  const processing = {version: 1, turn_id: turnId, status: 'processing', summary: '正在处理。', actions: []};
+  const completed = {...processing, status: 'succeeded', summary: '处理已完成。'};
+  let reads = 0;
+  await page.route('**' + api + '/turns', (route) =>
+    route.fulfill({status: 202, json: processing}), {times: 1});
+  await page.route('**' + api + '/turns/' + turnId, async (route) => {
+    if (++reads === 1) {
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      await route.fulfill({status: 202, json: processing});
+    } else {
+      await route.fulfill({status: 200, json: completed});
+    }
+  });
+  await page.locator('#message').fill('查询处理状态');
+  await page.locator('#send').click();
+  await page.getByRole('button', {name: '查看处理状态'}).waitFor();
+  const statuses = await page.evaluate(async (id) => {
+    const exchange = document.getElementById('thread').lastElementChild;
+    const results = await Promise.all([refreshReceipt(exchange, id), refreshReceipt(exchange, id)]);
+    return results.map((receipt) => receipt.status);
+  }, turnId);
+  assert.deepEqual(statuses, ['processing', 'processing']);
+  assert.equal(reads, 1);
+  await page.getByRole('heading', {name: completed.summary}).waitFor();
+  await page.locator('#new-chat').click();
+}
+
 async function create(context, page, settings) {
   await check('enabled-homepage-entry', async () => {
     await page.goto(settings.origin + '/');
@@ -108,6 +138,7 @@ async function create(context, page, settings) {
   await check('enabled-ordinary-user-dashboard-entry', () => dashboard(page, settings, true));
   const session = await check('browser-native-ordinary-user-oauth', () => login(page, settings, settings.username, settings.password, true));
   await check('browser-configure-model-key-never-returned', () => configureModel(page, settings));
+  await check('browser-coalesces-concurrent-receipt-refresh', () => checkConcurrentRefresh(page));
   await check('narrow-composer-and-ime-enter-does-not-submit', async () => {
     await page.setViewportSize({width: 390, height: 840});
     const horizontal = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -133,8 +164,29 @@ async function create(context, page, settings) {
       {name: 'schedule.txt', mimeType: 'text/plain', buffer: Buffer.from('offline fixture schedule\n')},
     ]);
   });
+  let uploadRequests = 0;
+  const observeUpload = (request) => {
+    if (new URL(request.url()).pathname === api + '/attachments' && request.method() === 'POST') uploadRequests += 1;
+  };
+  page.on('request', observeUpload);
+  const stagedIds = await check('browser-keeps-staged-attachments-after-rejected-send', async () => {
+    await page.route('**' + api + '/turns', (route) =>
+      route.fulfill({status: 413, json: {error: {code: 'INVALID_REQUEST'}}}), {times: 1});
+    await page.locator('#message').fill(settings.createMessage);
+    const [rejected] = await Promise.all([
+      page.waitForResponse((reply) => new URL(reply.url()).pathname === api + '/turns' && reply.status() === 413),
+      page.locator('#send').click(),
+    ]);
+    await page.getByRole('heading', {name: '本次发送失败'}).waitFor();
+    assert.equal(await page.locator('#message').inputValue(), settings.createMessage);
+    assert.equal(await page.locator('#draft-attachments li').count(), 2);
+    assert.equal(await page.getByRole('heading', {name: '已暂存，未提交到仓库'}).count(), 1);
+    return rejected.request().postDataJSON().attachment_ids;
+  });
   const {receipt, request} = await check('one-instruction-create-private-and-associate-two-staged-files', async () => {
     const sent = await send(page, settings.createMessage);
+    assert.deepEqual(sent.request.attachment_ids, stagedIds);
+    assert.equal(uploadRequests, 1);
     assert.equal(sent.receipt.status, 'succeeded');
     assert.deepEqual(sent.receipt.actions.map((row) => [row.type, row.status]), [
       ['create_repository', 'succeeded'], ['associate_attachments', 'succeeded'],
@@ -146,8 +198,9 @@ async function create(context, page, settings) {
     await page.getByText('2 个附件已暂存，未提交到仓库。', {exact: true}).waitFor();
     return sent;
   });
+  page.off('request', observeUpload);
   await check('browser-download-original-staged-file', async () => {
-    const item = page.locator('.attachment-row').filter({hasText: '课程笔记.txt'});
+    const item = page.locator('.response').last().locator('.attachment-row').filter({hasText: '课程笔记.txt'});
     assert.equal(await downloadText(page, item.getByRole('button', {name: '下载', exact: true})), settings.upload);
   });
   await check('browser-repeat-request-returns-same-receipt', async () => {

@@ -13,6 +13,8 @@ Environment=PYTHONPATH=/srv/luojia/services/integration:/srv/luojia/services/int
 ExecStartPre=/srv/luojia/services/integration/.local/chat-venv/bin/flask --app chat.app migrate
 ExecStart=/srv/luojia/services/integration/.local/chat-venv/bin/gunicorn --bind unix:/run/luojia-chat/chat.sock --umask 0o007 --workers 2 --threads 4 --timeout 90 'chat.app:create_app()'
 Restart=on-failure
+RestartSec=15s
+TimeoutStartSec=60s
 UMask=0077
 StateDirectory=luojia-chat
 StateDirectoryMode=0700

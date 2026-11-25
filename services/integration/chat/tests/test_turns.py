@@ -38,15 +38,27 @@ class ExecutorTests(unittest.TestCase):
                                                     payload={'name': REPO['name'], 'private': True, 'auto_init': False})
         self.store.associate.assert_not_called()
 
-    def test_uncertain_create_with_readback_reports_observed_state(self):
+    def test_uncertain_create_with_readback_reports_observed_state_without_association(self):
         self.client.request.side_effect = GiteaError('UPSTREAM_TIMEOUT')
+        self.client.repo_by_id.return_value = REPO
+        self.store.associate.return_value = []
         self.client.repository.side_effect = [
             GiteaError('NOT_FOUND', 404), {'owner': {'id': USER['id']}, 'empty': True},
         ]
-        result = self.runner.run([CREATE], explicit_name=REPO['name'])
+        result = self.runner.run([CREATE, ASSOCIATE], explicit_name=REPO['name'])
         self.assertEqual(result['actions'][0]['verification'], 'observed')
-        self.assertEqual(result['status'], 'succeeded')
+        self.assertEqual(result['actions'][0]['repository'], REPO)
+        self.assertEqual(result['status'], 'unknown')
+        self.assertEqual(result['actions'][1]['status'], 'skipped')
         self.assertEqual(self.client.request.call_count, 1)
+        self.store.associate.assert_not_called()
+
+    def test_unknown_create_check_takes_priority_over_a_separate_clarification(self):
+        self.client.request.side_effect = GiteaError('UPSTREAM_TIMEOUT')
+        result = self.runner.run([CREATE, {'type': 'list_branches', 'repository': 'previous'}],
+                                 explicit_name=REPO['name'])
+        self.assertEqual(result['status'], 'unknown')
+        self.assertEqual(result['next_step']['type'], 'check_repository')
 
     def test_no_write_when_confirmation_needed_or_name_exists(self):
         result = self.runner.run([CREATE, ASSOCIATE])
@@ -95,9 +107,19 @@ class ExecutorTests(unittest.TestCase):
 class PlanTests(unittest.TestCase):
     def test_explicit_creation_targets_the_exact_name(self):
         self.assertTrue(is_explicit_create('创建私有仓库 course-notes', 'course-notes'))
+        self.assertTrue(is_explicit_create('请创建私有仓库 course-notes，并关联这两个附件。', 'course-notes'))
         self.assertTrue(is_explicit_create('新建一个叫 course-notes 的私有仓库，把附件关联上。', 'course-notes'))
         self.assertFalse(is_explicit_create('不要创建私有仓库 course-notes', 'course-notes'))
         self.assertFalse(is_explicit_create('创建私有仓库 course-notes-archive', 'course-notes'))
+
+    def test_ambiguous_create_suffixes_require_confirmation(self):
+        messages = ('创建私有仓库 course-notes 吗？',
+                    '创建私有仓库 course-notes 之前先问我',
+                    '新建一个叫 course-notes 的私有仓库，先等我确认。',
+                    'create a private repo course-notes if I confirm later')
+        for message in messages:
+            with self.subTest(message=message):
+                self.assertFalse(is_explicit_create(message, REPO['name']))
 
     def test_invalid_plan_is_rejected_before_any_action(self):
         for actions in ([CREATE] * 2, [CREATE] * 5, [ASSOCIATE, CREATE],

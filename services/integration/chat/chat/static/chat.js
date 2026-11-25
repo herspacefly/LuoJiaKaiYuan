@@ -229,7 +229,8 @@ function renderFiles() {
       byId("add-file").focus();
     }, "icon-button");
     remove.setAttribute("aria-label", "移除 " + file.name);
-    chip.append(element("span", "", file.name + " · " + humanSize(file.size)), remove);
+    const label = file.name + " · " + humanSize(file.size) + (file.id ? " · 已暂存" : "");
+    chip.append(element("span", "", label), remove);
     draftAttachments.append(chip);
   });
   draftAttachments.hidden = !files.length;
@@ -334,6 +335,11 @@ function receiptAttachments(receipt) {
 
 function markAttachmentRemoved(id) {
   removedAttachments.add(id);
+  const retained = files.filter((item) => item.id !== id);
+  if (retained.length !== files.length) {
+    files = retained;
+    renderFiles();
+  }
   for (const exchange of thread.children) {
     const entries = [...(exchange.stagedAttachments ?? []), ...receiptAttachments(exchange.receipt)];
     for (const item of entries) {
@@ -464,7 +470,7 @@ function stagedCard(attachments, receipt) {
   const list = dataList(attachments, attachmentLine);
   card.append(element("h3", "", title), list,
     copyControls(() => title + "\n" + copyDetails(list), {
-      version: receipt.version, turn_id: receipt.turn_id, attachments,
+      version: receipt?.version, turn_id: receipt?.turn_id, attachments,
     }));
   return card;
 }
@@ -518,16 +524,17 @@ function renderReceipt(exchange, receipt) {
   updateControls();
 }
 
-async function refreshReceipt(exchange, turnId) {
+function refreshReceipt(exchange, turnId) {
   const current = generation;
-  try {
-    const receipt = checkedReceipt(await request(receiptPath(turnId)));
-    if (current === generation) renderReceipt(exchange, receipt);
-    return receipt;
-  } catch (error) {
-    if (current === generation) feedback("notice", errorText(error, "暂时无法读取处理状态。"), true);
-    return null;
-  }
+  exchange.refreshPromise ??= request(receiptPath(turnId)).then(checkedReceipt)
+    .then((receipt) => {
+      if (current === generation) renderReceipt(exchange, receipt);
+      return receipt;
+    }).catch((error) => {
+      if (current === generation) feedback("notice", errorText(error, "暂时无法读取处理状态。"), true);
+      return null;
+    }).finally(() => { exchange.refreshPromise = null; });
+  return exchange.refreshPromise;
 }
 
 async function poll(exchange, receipt) {
@@ -535,7 +542,7 @@ async function poll(exchange, receipt) {
   for (let count = 0; receipt?.status === "processing" && count < 30; count += 1) {
     await new Promise((resolve) => setTimeout(resolve, 1500));
     if (current !== generation || exchange.dataset.status !== "processing") return;
-    receipt = await refreshReceipt(exchange, receipt.turn_id);
+    receipt = await refreshReceipt(exchange, receipt.turn_id) ?? receipt;
   }
 }
 
@@ -569,7 +576,7 @@ async function confirmCreate(exchange, receipt, name, control) {
 async function sendMessage(event) {
   event.preventDefault();
   if (busy || send.disabled) return;
-  if (!model) {
+  if (!model && !pending) {
     showSettings();
     return;
   }
@@ -579,14 +586,17 @@ async function sendMessage(event) {
   feedback("notice", "");
   try {
     if (!pending) {
-      let attachments = [];
-      if (files.length) {
+      const localFiles = files.filter((item) => !item.id);
+      let uploaded = [];
+      if (localFiles.length) {
         feedback("notice", "正在暂存附件…");
         const form = new FormData();
-        for (const file of files) form.append("files", file);
-        attachments = (await request("/attachments", { method: "POST", body: form })).attachments;
+        for (const file of localFiles) form.append("files", file);
+        uploaded = (await request("/attachments", { method: "POST", body: form })).attachments;
       }
       if (current !== generation) return;
+      let uploadedIndex = 0;
+      const attachments = files.map((item) => item.id ? item : uploaded[uploadedIndex++]);
       const text = message.value.trim() || "暂存这些附件。";
       const exchange = makeExchange(text, files.map((file) => file.name));
       exchange.stagedAttachments = attachments;
@@ -623,9 +633,12 @@ async function sendMessage(event) {
     if (pending) {
       if ([400, 403, 404, 413, 422].includes(error.status)) {
         renderWaiting(pending.exchange, "本次发送失败", "failed");
+        files = pending.exchange.stagedAttachments.filter((item) => item.available !== false);
+        if (files.length) pending.exchange.querySelector(".response").append(stagedCard([...files]));
         message.value = pending.body.message;
         pending = null;
         storeInFlight(null);
+        renderFiles();
         feedback("notice", errorText(error, "请检查输入后再发送。"), true);
       } else {
         renderWaiting(pending.exchange, "暂未收到回执", "unknown");

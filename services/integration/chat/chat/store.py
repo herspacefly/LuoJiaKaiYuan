@@ -9,6 +9,8 @@ from psycopg.types.json import Jsonb
 
 MAX_LIVE_FILES = 100
 MAX_LIVE_BYTES = 50 * 1024 * 1024
+MAX_STORED_FILES = 5000
+MAX_STORED_BYTES = 1024 * 1024 * 1024
 PROCESSING_LEASE = '5 minutes'
 CONFIRMATION_LIFETIME = '15 minutes'
 
@@ -125,12 +127,17 @@ class Store:
     def upload(self, user_id, files):
         incoming_bytes = sum(len(content) for _, content in files)
         with self.connect() as conn:
-            conn.execute("SELECT pg_advisory_xact_lock(hashtextextended('luojia_chat_upload:' || %s::text, 0))", (user_id,))
+            conn.execute("SELECT pg_advisory_xact_lock(hashtext('luojia_chat_upload_v1'))")
             usage = conn.execute('''
-                SELECT count(*) AS files, COALESCE(sum(size), 0) AS bytes FROM chat_attachments
-                WHERE user_id = %s AND expires_at > statement_timestamp()
+                SELECT count(*) AS stored_files, COALESCE(sum(size), 0) AS stored_bytes,
+                    count(*) FILTER (WHERE live) AS files,
+                    COALESCE(sum(size) FILTER (WHERE live), 0) AS bytes
+                FROM (SELECT size, user_id = %s AND expires_at > statement_timestamp() AS live
+                      FROM chat_attachments) AS staged
             ''', (user_id,)).fetchone()
-            if usage['files'] + len(files) > MAX_LIVE_FILES or usage['bytes'] + incoming_bytes > MAX_LIVE_BYTES:
+            if (usage['files'] + len(files) > MAX_LIVE_FILES or usage['bytes'] + incoming_bytes > MAX_LIVE_BYTES
+                    or usage['stored_files'] + len(files) > MAX_STORED_FILES
+                    or usage['stored_bytes'] + incoming_bytes > MAX_STORED_BYTES):
                 raise QuotaExceeded
             return [attachment_metadata(conn.execute('''
                 INSERT INTO chat_attachments (id, user_id, name, content) VALUES (%s, %s, %s, %s)

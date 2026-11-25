@@ -1,6 +1,6 @@
 [Unit]
 Description=Expire Luojia chat session and attachment records
-Requires=luojia-chat.service
+Requisite=luojia-chat.service
 After=luojia-chat.service
 
 [Service]

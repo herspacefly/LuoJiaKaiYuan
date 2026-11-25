@@ -101,6 +101,30 @@ class PostgreSQLStoreTests(unittest.TestCase):
             self.store.remove(1, winners[0][0]['id'])
             self.store.upload(1, [('replacement.txt', b'some')])
 
+    def test_global_quota_includes_concurrent_accounts_and_unpurged_files(self):
+        barrier = Barrier(2)
+
+        def upload(user_id):
+            barrier.wait(timeout=10)
+            try:
+                return self.store.upload(user_id, [('notes.txt', b'test')])
+            except QuotaExceeded:
+                return None
+
+        with patch.multiple('chat.store', MAX_STORED_FILES=2, MAX_STORED_BYTES=4):
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                results = list(pool.map(upload, (1, 2)))
+            self.assertEqual(sum(result is not None for result in results), 1)
+            self.store.upload(3, [('empty.txt', b'')])
+            with self.assertRaises(QuotaExceeded):
+                self.store.upload(4, [('another-empty.txt', b'')])
+            with self.store.connect() as conn:
+                conn.execute("UPDATE chat_attachments SET expires_at = now() - interval '1 second'")
+            with self.assertRaises(QuotaExceeded):
+                self.store.upload(4, [('after-expiry.txt', b'test')])
+            self.assertEqual(self.store.purge(), 2)
+            self.assertEqual(len(self.store.upload(4, [('after-purge.txt', b'test')])), 1)
+
     def test_concurrent_retries_share_a_single_turn(self):
         barrier = Barrier(2)
 

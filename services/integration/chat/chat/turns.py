@@ -40,11 +40,14 @@ EXPLICIT_CREATE = (
     re.compile(CREATE_PREFIX + r'(?:一个\s*)?(?:叫|名为)\s*[“"`「]?\s*' + NAME + r'\s*[”"`」]?\s*的?\s*私有仓库'),
     re.compile(r'^\s*(?:please\s+)?create\s+(?:a\s+)?private\s+(?:repository|repo)\s+(?:named\s+)?' + NAME + r'(?=$|\s|[,;])', re.I),
 )
+ATTACHMENTS = r'(?:(?:这|那)?(?:些|[0-9一二两三四五]+个)?|所选|已选)附件'
+ASSOCIATION_COMMAND = fr'(?:关联{ATTACHMENTS}|把{ATTACHMENTS}关联(?:上|起来)?)'
+CREATE_END = re.compile(fr'\s*[”"`」]?\s*(?:[，,；;]\s*(?:并(?:且)?\s*)?{ASSOCIATION_COMMAND})?[。！!]?')
 
 
 def is_explicit_create(message, name):
     message = message.strip()
-    return any((match := pattern.match(message)) and match[1] == name
+    return any((match := pattern.match(message)) and match[1] == name and CREATE_END.fullmatch(message[match.end():])
                for pattern in EXPLICIT_CREATE)
 
 
@@ -169,7 +172,7 @@ class TurnRunner:
         next_step = None
         if status == 'unknown':
             next_step = {'type': 'check_repository', 'message': '请先查询仓库，核对结果后再发送新的建库指令。'}
-        if any(result.get('code') == 'REPOSITORY_REFERENCE_REQUIRED' for result in self.receipt['actions']):
+        elif any(result.get('code') == 'REPOSITORY_REFERENCE_REQUIRED' for result in self.receipt['actions']):
             next_step = {'type': 'clarify', 'message': '你想操作哪个仓库？请提供所有者和仓库名称。'}
         return self.save(status, summary, next_step)
 
@@ -269,6 +272,8 @@ class TurnRunner:
         except (BoundaryError, GiteaError):
             return action_result(kind, 'unknown', f'暂时无法核实私有仓库 {name} 的创建结果。',
                                  name=name, code='CREATE_UNVERIFIED')
-        summary = '已创建并核实私有空仓库。' if returned_id else '已查到符合要求的私有空仓库。'
-        return action_result(kind, 'succeeded', summary, repository=repo,
-                             verification='confirmed' if returned_id else 'observed')
+        if returned_id is None:
+            return action_result(kind, 'unknown', '已查到同名私有空仓库，暂时无法确认它是否由本次操作创建。',
+                                 name=name, repository=repo, code='CREATE_UNVERIFIED', verification='observed')
+        return action_result(kind, 'succeeded', '已创建并核实私有空仓库。', repository=repo,
+                             verification='confirmed')
