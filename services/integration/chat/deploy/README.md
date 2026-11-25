@@ -3,7 +3,7 @@
 聊天由平台同一 HTTPS 站点提供 `/chat/` 和 `/platform/api/v1/chat/`。默认路由返回 404。Gitea 登录前首页和普通账号仪表板在健康检查成功后显示入口。
 
 1. 在 Gitea 站点管理 `/-/admin/applications` 注册专用 confidential OAuth 应用，精确回调为 `https://<站点>/chat/oauth/callback`，保留二次授权。创建页的客户端密钥写入服务环境文件。站点级应用独立于管理员或普通验收账号。保持 C03 的应用和配置独立。聊天请求 `write:user write:repository`。Gitea 28.3.0 的普通账号 OAuth 实测中，使用 `read:user write:repository` 调用建库返回 403，改用上述两个写 scope 返回 201。
-2. 在 Linux 平台主机准备专用 `luojia-chat` 服务用户与组，以及 root 所有、权限为 0600 的 `/etc/luojia-chat/service.env`。按 [配置示例](../config.env.example) 填写站点、OAuth、数据库、加密密钥和模型提供方预设。用服务主机经实际出站路径验证同一个 HTTPS 站点及其 CA。使用私有 CA 时将核对过的公开根证书路径填入 `CHAT_CA_FILE`。另核实服务用户可以通过内部地址连接现有 `integration` 数据库及独立角色，保留 PostgreSQL 内网配置。
+2. 在 Linux 平台主机准备专用 `luojia-chat` 服务用户与组，以及 root 所有、权限为 0600 的 `/etc/luojia-chat/service.env`。按 [配置示例](../config.env.example) 填写站点、OAuth、数据库、加密密钥和模型提供方预设。用服务主机经实际出站路径验证同一个 HTTPS 站点及其 CA。使用私有 CA 时将核对过的公开根证书路径填入 `CHAT_CA_FILE`。证书可放在 `root:luojia-chat`、权限为 0750 的配置目录中，启动前用 `runuser -u luojia-chat -- test -r <证书路径>` 检查服务用户可读。另核实服务用户可以通过内部地址连接现有 `integration` 数据库及独立角色，保留 PostgreSQL 内网配置。
 3. 使用 Python 3.12 建立服务虚拟环境，按 [C03 requirements.lock](../../c03/requirements.lock) 安装锁定依赖。解释器、虚拟环境和源码需位于服务用户可读取且 `ProtectHome=true` 仍可访问的位置。安装本目录三个 systemd 单元，按实际安装位置调整单元路径，然后启动 `luojia-chat.service` 和 `luojia-chat-purge.timer`。服务启动时迁移聊天表，然后在 `/run/luojia-chat/chat.sock` 接收代理请求。为 Caddy 配置访问这个套接字的组权限。
 4. 在同一个 HTTPS 站点加入 [Caddy 配置](../../../../infra/platform/Caddyfile) 的聊天路由，保留实际 Gitea 上游、证书设置和其他路由。使用原生 Caddy 时，在站点进程环境设置 `LUOJIA_CHAT_ENABLED=true` 后验证并加载配置。原生 Caddy 的服务账号须能访问 `luojia-chat` 组的套接字。把聊天入口相关模板改动合入现有 Gitea custom 树，再按实际服务的模板加载方式应用。
 
