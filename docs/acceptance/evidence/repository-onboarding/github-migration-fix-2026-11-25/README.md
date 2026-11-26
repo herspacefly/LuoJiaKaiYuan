@@ -20,6 +20,10 @@
 - 原生迁移 API 初次验收请求误用数值 service，服务正确返回 422；调整为字符串 github 后请求在 120 秒时发生 UPSTREAM_TIMEOUT，没有记成功。容器内公开来源 git ls-remote 在 25 秒超时，见 git-network-report.json；与此同时 GitHub API HTTPS 仍返回 200，见 network-final.json。DNS 恢复没有解决全部 Git 拉取连通性。
 - 用户指定的私有 GitHub 来源没有提供限定仓库的临时读取令牌，未进行真实私源迁移。不得将公开源测试或 DNS 修复描述成私源迁移验收。
 
+## 后续状态
+
+2026-11-26 用户调整服务器网络后，已重新完成 GitHub/GitLab 原生迁移 API 、GitHub 网页真实迁移及 GitLab 网页 HTTP/1.1 传输验收，见[后续现役复验](../live-migration-2026-11-26/README.md)。本记录的失败与当时未完成项保留为历史结果，不由后续成功改记。
+
 ## 使用与恢复
 
 私有源需自行在 GitHub 生成限定该仓库、Contents 只读的短期 fine-grained PAT，在本站迁移表单的高级选项填写 Access Token，并勾选目标仓库为私有。只迁移代码时不勾选额外元数据项目。旧失败任务不会自动获得新凭据；若旧占位占用名称，使用新目标名称，不自动删库。一次性迁移成功后撤销令牌。

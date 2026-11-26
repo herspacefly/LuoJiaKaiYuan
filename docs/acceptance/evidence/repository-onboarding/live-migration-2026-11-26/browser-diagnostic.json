@@ -1,0 +1,69 @@
+{
+  "checks": [
+    {
+      "id": "live-native-login",
+      "result": "PASS"
+    },
+    {
+      "id": "fill-login",
+      "result": "PASS"
+    },
+    {
+      "id": "submit-login",
+      "result": "PASS"
+    },
+    {
+      "id": "github-specific-service-selected",
+      "result": "PASS"
+    },
+    {
+      "id": "public-github-without-access-token",
+      "result": "PASS"
+    },
+    {
+      "id": "destination-private-selected",
+      "result": "PASS"
+    },
+    {
+      "id": "pending-resources",
+      "resources": [
+        {
+          "host": "121.199.46.119:18443",
+          "path": "/assets/js/user-events.sharedworker.A-P3BCSd.js",
+          "type": "script"
+        },
+        {
+          "host": "121.199.46.119:18443",
+          "path": "/assets/js/user-events.sharedworker.A-P3BCSd.js",
+          "type": "script"
+        },
+        {
+          "host": "121.199.46.119:18443",
+          "path": "/assets/js/user-events.sharedworker.A-P3BCSd.js",
+          "type": "script"
+        }
+      ]
+    },
+    {
+      "id": "page-diagnostic",
+      "path": "/githubcheck-57e261b5/github-api-check",
+      "script": 1,
+      "forms": 0,
+      "buttons": [
+        "",
+        "",
+        " Confirm",
+        "Delete Repository",
+        " Yes"
+      ],
+      "alerts": []
+    },
+    {
+      "id": "github-adapter-migration-completes",
+      "result": "FAIL",
+      "error_type": "TimeoutError",
+      "detail": "locator.waitFor: Timeout 120000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('a[href*=\"/src/branch/\"]').filter({ hasText: 'README' }).first() to be visible\u001b[22m\n"
+    }
+  ],
+  "scope": "live HTTPS GitHub adapter service_type=2; public source; private destination"
+}

@@ -1,0 +1,33 @@
+{
+  "checks": [
+    {
+      "id": "live-native-login",
+      "result": "PASS"
+    },
+    {
+      "id": "fill-login",
+      "result": "PASS"
+    },
+    {
+      "id": "submit-login",
+      "result": "PASS"
+    },
+    {
+      "id": "gitlab-specific-service-selected",
+      "result": "PASS"
+    },
+    {
+      "id": "public-gitlab-without-access-token",
+      "result": "PASS"
+    },
+    {
+      "id": "destination-private-selected",
+      "result": "PASS"
+    },
+    {
+      "id": "gitlab-adapter-migration-completes",
+      "result": "PASS"
+    }
+  ],
+  "scope": "live HTTPS GitLab native link; public source; private destination; Chromium HTTP/1.1"
+}

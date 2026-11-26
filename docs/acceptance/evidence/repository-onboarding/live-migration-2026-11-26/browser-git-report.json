@@ -1,0 +1,22 @@
+{
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "github-browser-final",
+      "private": true,
+      "nonempty": true,
+      "git_fsck": "PASS",
+      "all_heads_tags_identical": true,
+      "ref_count": 3
+    },
+    {
+      "name": "gitlab-browser-corrected",
+      "private": true,
+      "nonempty": true,
+      "git_fsck": "PASS",
+      "all_heads_tags_identical": true,
+      "ref_count": 1
+    }
+  ],
+  "checked_at": "2026-11-26T15:54:43.334583+00:00"
+}

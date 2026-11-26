@@ -24,7 +24,7 @@ Gitea 增加到项目自有非内部 `ingress` 网络，以访问公网来源；
 
 Git `fetch.fsckObjects / transfer.fsckObjects / receive.fsckObjects=true` 校验 Git 数据完整性。**这不等于 secret/SAST/SCA 安全扫描，也不提供可信合并授权。** 当前 B08/D08 仅支持固定样例，不能直接为任意导入仓库出具放行证据。正式开放仍须按项目安全基线补齐导入暂存、确定性扫描、首写保护及可信发布接线；本 PR 是功能准备，不授权跳过这些门禁，不宣称任意不可信仓库已获安全验收。不运行导入仓库的安装脚本、测试、工作流或其他代码。
 
-原生同步迁移 API 对不存在的来源返回失败，但可能保留空仓库占位。占位不是成功导入；原生网页迁移任务的失败状态按其任务记录展示。不要自动删除或覆盖用户已有同名仓库。2026-11-24 作者复测已补齐隔离 PostgreSQL 与真实 Chromium 的原生登录、创建、迁移队列、错误提示及跨站拒绝检查；见[作者自测](../../docs/acceptance/evidence/repository-onboarding/author-selftest-2026-11-24/README.md)。现役 HTTPS/定制主题已在后续[部署验收](../../docs/acceptance/evidence/repository-onboarding/live-deployment-2026-11-24/README.md)通过；真实私有 GitHub 来源仍未验收。
+原生同步迁移 API 对不存在的来源返回失败，但可能保留空仓库占位。占位不是成功导入；原生网页迁移任务的失败状态按其任务记录展示。不要自动删除或覆盖用户已有同名仓库。2026-11-24 作者复测已补齐隔离 PostgreSQL 与真实 Chromium 的原生登录、创建、迁移队列、错误提示及跨站拒绝检查；见[作者自测](../../docs/acceptance/evidence/repository-onboarding/author-selftest-2026-11-24/README.md)。现役 HTTPS/定制主题已在后续[部署验收](../../docs/acceptance/evidence/repository-onboarding/live-deployment-2026-11-24/README.md)通过；2026-11-26 已补充 GitHub 与 GitLab 原生适配器、普通 Git 方式的现役迁移 API 验证，GitHub 网页单次提交及 GitLab 网页 HTTP/1.1 传输验收也已完成，见[现役外部迁移复验](../../docs/acceptance/evidence/repository-onboarding/live-migration-2026-11-26/README.md)。真实私有 GitHub 来源仍未验收。
 
 ## 既有实例升级（维护者一次操作）
 
