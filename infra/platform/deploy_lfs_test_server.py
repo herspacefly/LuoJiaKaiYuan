@@ -7,6 +7,7 @@ configuration change and a Compose override; the operator separately reviews
 """
 import argparse
 import base64
+import configparser
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -17,9 +18,6 @@ import secrets
 import shutil
 import stat
 from urllib.parse import urlsplit
-
-from repository_onboarding import render
-
 
 LFS_SETTINGS = {
     'server': {
@@ -53,6 +51,45 @@ CSS_DELTA = CSS_MARKER + '''
 
 class Refused(RuntimeError):
     pass
+
+
+def _render(original, settings):
+    """Update only owned INI keys while preserving unrelated secrets/comments."""
+    checked = configparser.ConfigParser(interpolation=None, strict=True)
+    checked.read_string('[DEFAULT]\n' + original)
+    lines = original.splitlines(keepends=True)
+    for section, values in settings.items():
+        section_pattern = re.compile(r'^\s*\[' + re.escape(section) + r'\]\s*$', re.I)
+        start = next((index for index, line in enumerate(lines)
+                      if section_pattern.match(line.strip())), None)
+        if start is None:
+            if lines and not lines[-1].endswith('\n'):
+                lines[-1] += '\n'
+            lines.extend(['\n[' + section + ']\n'])
+            start = len(lines) - 1
+        end = next((index for index in range(start + 1, len(lines))
+                    if lines[index].lstrip().startswith('[')), len(lines))
+        body = lines[start + 1:end]
+        for key, value in values.items():
+            key_pattern = re.compile(r'^\s*' + re.escape(key) + r'\s*=', re.I)
+            position = next((index for index, line in enumerate(body)
+                             if key_pattern.match(line)), None)
+            replacement = key + ' = ' + value + '\n'
+            if position is None:
+                if body and not body[-1].endswith('\n'):
+                    body[-1] += '\n'
+                body.append(replacement)
+            else:
+                body[position] = replacement
+        lines[start + 1:end] = body
+    result = ''.join(lines)
+    verified = configparser.ConfigParser(interpolation=None, strict=True)
+    verified.read_string('[DEFAULT]\n' + result)
+    for section, values in settings.items():
+        for key, value in values.items():
+            if verified.get(section, key) != value:
+                raise Refused('configuration verification failed')
+    return result
 
 
 def _regular(path, *, private=False):
@@ -157,7 +194,7 @@ def apply(platform_root, assets_source, public_origin, *, stamp=None):
     settings = {section: dict(values) for section, values in LFS_SETTINGS.items()}
     settings['server'].update({'ROOT_URL': origin, 'DOMAIN': hostname, 'SSH_DOMAIN': hostname})
     original = app_ini.read_text()
-    candidate = render(original, settings)
+    candidate = _render(original, settings)
     _atomic(app_ini, candidate, uid=app_info.st_uid, gid=app_info.st_gid)
 
     secret_file = root / '.local/secrets/lfs_jwt_secret'
