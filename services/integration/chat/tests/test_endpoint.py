@@ -106,6 +106,7 @@ class ModelSettingsTests(TestCase):
     def setUp(self):
         sessions = self.enterContext(TemporaryDirectory())
         self.store = self.enterContext(patch('chat.app.Store')).return_value
+        self.store.model.return_value = None
         self.enterContext(patch('chat.app.identity', side_effect=self._identity))
         self.enterContext(patch('c03.app.identity', side_effect=self._identity))
         self.origin = 'https://platform.example'
@@ -146,7 +147,10 @@ class ModelSettingsTests(TestCase):
             response = self._put(payload)
             lookup.assert_not_called()
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json['model'], {**self.store.put_model.return_value, 'has_key': True})
+        self.assertEqual(response.json['model']['endpoint'], normalized)
+        self.assertTrue(response.json['model']['has_key'])
+        self.assertTrue(response.json['model']['has_search_key'])
+        self.assertEqual(response.json['model']['search_provider'], 'deepseek')
         saved = self.store.put_model.call_args
         self.assertEqual(saved.args[:3], (17, 'custom', 'test-model'))
         self.assertEqual(saved.kwargs['endpoint'], normalized)

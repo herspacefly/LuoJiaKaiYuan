@@ -1,14 +1,30 @@
 """Repository operations for chat's current-user Gitea credential."""
+import base64
 import codecs
 import json
 import re
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 from c03.app import BoundaryError
 from luojia_gitea.client import Client, GiteaError, repository_segment, segment, validate_json_value
 
 SHA = re.compile(r'[a-f0-9]{40}(?:[a-f0-9]{24})?')
 MAX_DIFF = 1024 * 1024
+MAX_REPOSITORY_FILE = 128 * 1024
+MAX_REPOSITORY_RESPONSE = 512 * 1024
+REPOSITORY_TEXT_WINDOW = 4096
+REPOSITORY_DIRECTORY_WINDOW = 30
+_SECRET_PATHS = {'.git', '.ssh', '.gnupg', '.aws', '.azure', '.kube', '.docker', '.netrc', '.git-credentials',
+                 '.npmrc', '.pypirc', 'credentials.json', 'secrets.json', 'secrets.yml', 'secrets.yaml',
+                 'id_rsa', 'id_dsa', 'id_ecdsa', 'id_ed25519'}
+_SECRET_EXTENSIONS = ('.pem', '.key', '.p12', '.pfx', '.jks', '.keystore')
+_SECRET_CONTENT = re.compile(
+    r'-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----'
+    r'|\b(?:gh[pousr]_[A-Za-z0-9_]{24,}|github_pat_[A-Za-z0-9_]{24,}|(?:AKIA|ASIA)[0-9A-Z]{16})\b'
+    r'|\b(?:sk-(?:proj-|svcacct-|ant-api[0-9]+-|or-v1-)?[A-Za-z0-9_-]{24,}|xox[baprs]-[A-Za-z0-9-]{16,})\b'
+    r'|\b(?:[A-Z][A-Z0-9_]*_)?(?:SECRET|TOKEN|API_KEY|PASSWORD)\s*[:=]\s*[\'"][A-Za-z0-9_.+/=-]{24,}[\'"]',
+    re.IGNORECASE,
+)
 
 
 class RepositoryClient(Client):
@@ -41,10 +57,14 @@ class RepositoryClient(Client):
             raise BoundaryError('NOT_FOUND', 404)
         return repo
 
-    def _git_read(self, path, *, query, accept, limit):
-        url = self._url(path, {}) + '?' + urlencode(query)
+    def _git_read(self, path, *, query, accept, limit, path_segments=()):
+        url = self._url(path, {}) + ''.join('/' + quote(part, safe='') for part in path_segments)
+        url += '?' + urlencode(query)
+        token = self._token_provider()
+        if not isinstance(token, str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,4096}', token):
+            raise GiteaError('INVALID_CREDENTIAL')
         response = self._transport('GET', url, {
-            'Authorization': 'Bearer ' + self._token_provider(), 'Accept': accept,
+            'Authorization': 'Bearer ' + token, 'Accept': accept,
             'User-Agent': 'luojia-chat/1',
         }, None, self.timeout, limit)
         if response.status in (403, 404):
@@ -78,6 +98,30 @@ class RepositoryClient(Client):
         return self._git_read(repo_path(repo) + f'/compare/{base}..{head}',
                               query={'output': 'diff'}, accept='text/plain', limit=MAX_DIFF)
 
+    def read_repository(self, repo, ref='HEAD', path='', offset=0):
+        """Read an authorized repository's Git tree at the resolved commit."""
+        segments = repository_content_path(path)
+        if type(offset) is not int or not 0 <= offset <= MAX_REPOSITORY_FILE:
+            raise BoundaryError('REPOSITORY_INVALID_OFFSET', 422)
+        commit = self.resolve(repo, ref)
+        if SHA.fullmatch(ref) and commit != ref:
+            raise GiteaError('INVALID_COMMIT')
+        try:
+            raw = self._git_read(repo_path(repo) + '/contents', path_segments=segments,
+                                 query={'ref': commit}, accept='application/json', limit=MAX_REPOSITORY_RESPONSE)
+        except GiteaError as exc:
+            if exc.code == 'RESPONSE_TOO_LARGE':
+                raise BoundaryError('REPOSITORY_CONTENT_TOO_LARGE', 422) from None
+            raise
+        try:
+            value = validate_json_value(json.loads(raw))
+        except (ValueError, RecursionError):
+            raise GiteaError('INVALID_REPOSITORY_CONTENT') from None
+        common = {'path': path, 'commit': commit, 'offset': offset}
+        if isinstance(value, list):
+            return {**common, 'type': 'directory', **repository_directory(value, path, offset)}
+        return {**common, 'type': 'file', **repository_text(value, path, offset)}
+
 
 def valid_ref(ref):
     return (isinstance(ref, str) and 0 < len(ref) <= 254 and ref != '@'
@@ -88,6 +132,83 @@ def valid_ref(ref):
 
 def repo_path(repo):
     return f"/repos/{segment(repo['owner'])}/{repository_segment(repo['name'])}"
+
+
+def repository_content_path(path):
+    if path == '':
+        return ()
+    if (not isinstance(path, str) or not path.isprintable() or '\\' in path or '%' in path
+            or len(path.encode()) > 384):
+        raise BoundaryError('REPOSITORY_INVALID_PATH', 422)
+    parts = path.split('/')
+    for part in parts:
+        if part in ('', '.', '..') or len(part.encode()) > 128:
+            raise BoundaryError('REPOSITORY_INVALID_PATH', 422)
+        name = part.casefold()
+        if (name in _SECRET_PATHS or name.endswith(_SECRET_EXTENSIONS) or _SECRET_CONTENT.search(part)
+                or (name == '.env' or name.startswith('.env.'))
+                and not name.endswith(('.example', '.sample', '.template'))):
+            raise BoundaryError('REPOSITORY_CONTENT_DENIED', 403)
+    return parts
+
+
+def repository_directory(value, path, offset):
+    entries, seen = [], set()
+    prefix = path + '/' if path else ''
+    for item in value:
+        if not isinstance(item, dict):
+            raise GiteaError('INVALID_REPOSITORY_CONTENT')
+        name, kind, size = item.get('name'), item.get('type'), item.get('size')
+        if kind not in ('dir', 'file'):
+            continue
+        if (not isinstance(name, str) or not name or '/' in name or item.get('path') != prefix + name or name in seen
+                or type(size) is not int or not 0 <= size <= 2**63 - 1):
+            raise GiteaError('INVALID_REPOSITORY_CONTENT')
+        try:
+            repository_content_path(prefix + name)
+        except BoundaryError:
+            continue
+        entries.append({'name': name, 'type': kind, 'size': size})
+        seen.add(name)
+    if offset > len(entries):
+        raise BoundaryError('REPOSITORY_INVALID_OFFSET', 422)
+    end = offset + REPOSITORY_DIRECTORY_WINDOW
+    return {'entries': entries[offset:end], 'next_offset': end if end < len(entries) else None}
+
+
+def repository_text(value, path, offset):
+    if not path or not isinstance(value, dict) or value.get('path') != path:
+        raise GiteaError('INVALID_REPOSITORY_CONTENT')
+    if (value.get('type') != 'file' or value.get('mode') not in (None, '100644', '100755')
+            or value.get('target') or value.get('submodule_git_url') or value.get('lfs_oid')):
+        raise BoundaryError('REPOSITORY_CONTENT_UNSUPPORTED', 422)
+    size = value.get('size')
+    if type(size) is not int or size < 0:
+        raise GiteaError('INVALID_REPOSITORY_CONTENT')
+    if size > MAX_REPOSITORY_FILE:
+        raise BoundaryError('REPOSITORY_CONTENT_TOO_LARGE', 422)
+    encoded = value.get('content')
+    if value.get('encoding') != 'base64' or not isinstance(encoded, str):
+        raise GiteaError('INVALID_REPOSITORY_CONTENT')
+    try:
+        data = base64.b64decode(encoded, validate=True)
+        if len(data) != size:
+            raise ValueError()
+    except ValueError:
+        raise GiteaError('INVALID_REPOSITORY_CONTENT') from None
+    try:
+        content = data.decode('utf-8-sig')
+    except UnicodeError:
+        raise BoundaryError('REPOSITORY_CONTENT_UNSUPPORTED', 422) from None
+    if (content.startswith('version https://git-lfs.github.com/spec/v1\n')
+            or re.search(r'[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]', content)):
+        raise BoundaryError('REPOSITORY_CONTENT_UNSUPPORTED', 422)
+    if _SECRET_CONTENT.search(content):
+        raise BoundaryError('REPOSITORY_CONTENT_DENIED', 403)
+    if offset > len(content):
+        raise BoundaryError('REPOSITORY_INVALID_OFFSET', 422)
+    end = offset + REPOSITORY_TEXT_WINDOW
+    return {'content': content[offset:end], 'size': size, 'next_offset': end if end < len(content) else None}
 
 
 HUNK = re.compile(rb'^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@')

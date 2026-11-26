@@ -46,6 +46,7 @@ class AgentHttpTests(TestCase):
         self.preset = Mock()
         self.web = Mock()
         self.saved = []
+        self.store.model.return_value = None
         self.store.put_model.side_effect = self.save_config
         self.store.claim.return_value = (None, True)
         self.store.save_turn.side_effect = lambda user, receipt, pending: self.saved.append(deepcopy(receipt))
@@ -80,14 +81,18 @@ class AgentHttpTests(TestCase):
         g.c03_user = {'login': 'student'}
         return USER_ID, Mock()
 
-    def save_config(self, user, provider, name, ciphertext, *, endpoint, search_ciphertext):
+    def save_config(self, user, provider, name, ciphertext, *, endpoint, search_ciphertext, settings,
+                    expected_ciphertext):
         self.assertEqual(user, USER_ID)
+        prior = self.store.model.return_value
         if search_ciphertext is PRESERVE_SEARCH_KEY:
-            search_ciphertext = None
+            search_ciphertext = (prior['search_ciphertext'] if prior and
+                                 prior['settings']['search_provider'] == settings['search_provider'] else None)
         self.store.model.return_value = {'provider': provider, 'model': name, 'endpoint': endpoint,
-                                         'ciphertext': ciphertext, 'search_ciphertext': search_ciphertext}
+                                         'ciphertext': ciphertext, 'search_ciphertext': search_ciphertext,
+                                         'settings': settings}
         return {'provider': provider, 'model': name, 'endpoint': endpoint,
-                'has_search_key': search_ciphertext is not None}
+                'has_search_key': search_ciphertext is not None, 'settings': settings}
 
     def configure(self, *, provider='custom', **extras):
         config = {'provider': provider, 'model': 'fixture-model', 'api_key': MODEL_KEY, **extras}
@@ -196,3 +201,52 @@ class AgentHttpTests(TestCase):
         self.assertEqual(receipt['tools'], [])
         self.assertNotIn('web_search', self.model_payload(self.preset.call_args)['available_tools'])
         self.web.assert_not_called()
+
+    def test_discovery_reuses_only_same_destination_without_saving(self):
+        self.configure(provider='custom')
+        self.store.put_model.reset_mock()
+        self.custom.return_value = response({'data': [{'id': 'sample-model'}]})
+        params = {'provider': 'custom', 'endpoint': 'https://model.example/v1', 'protocol': 'chat_completions'}
+        routes = (('/models/discover', params, 200),
+                  ('/models/discover', {**params, 'endpoint': 'https://other.example/v1'}, 400),
+                  ('/models/discover', {**params, 'protocol': 'responses'}, 400))
+        for path, payload, expected in routes:
+            result = self.client.post(API + path, json=payload, headers=self.headers, base_url=ORIGIN)
+            self.assertEqual(result.status_code, expected, result.json)
+            if expected == 200:
+                self.assertEqual(result.json, {'models': [{'id': 'sample-model', 'label': 'sample-model'}]})
+        self.custom.assert_called_once()
+        method, endpoint, headers, *_ = self.custom.call_args.args
+        self.assertEqual((method, endpoint, headers['Authorization']),
+                         ('GET', 'https://model.example/v1/models', 'Bearer ' + MODEL_KEY))
+        self.store.put_model.assert_not_called()
+
+    def test_json_generation_options_reach_model_and_cannot_override_agent_controls(self):
+        model = self.configure(request_options={'temperature': 0.3, 'top_p': 0.8})
+        self.assertEqual(model['request_options'], {'temperature': 0.3, 'top_p': 0.8})
+        self.custom.return_value = model_response({'reply': '回答。'})
+        self.send_turn('试用模型。')
+        upstream = json.loads(self.custom.call_args.args[3])
+        self.assertEqual((upstream['temperature'], upstream['top_p']), (0.3, 0.8))
+        for options in ({'tools': []}, {'temperature': True}, {'stop': MODEL_KEY}):
+            reply = self.client.put(API + '/model', json={'provider': 'custom', 'model': 'fixture-model',
+                                                          'endpoint': CUSTOM_URL, 'request_options': options},
+                                    headers=self.headers, base_url=ORIGIN)
+            self.assertEqual(reply.status_code, 400, reply.json)
+            self.assertNotIn(MODEL_KEY, reply.text)
+
+    def test_openai_native_search_reuses_key_without_sending_model_context(self):
+        self.configure(provider='openai')
+        self.custom.return_value = response({'output': [{'type': 'message', 'content': [
+            {'type': 'output_text', 'text': '{"reply":"已检查"}'}]}]})
+        self.web.return_value = response({'output': [
+            {'type': 'web_search_call', 'status': 'completed', 'action': {'sources': []}},
+            {'type': 'message', 'content': [{'type': 'output_text', 'text': '公开搜索结果'}]},
+        ]})
+        self.send_turn(QUERY, web_search='on', attachments=(self.attachment['id'],), attachment_content=True)
+        method, endpoint, headers, body, *_ = self.web.call_args.args
+        self.assertEqual((method, endpoint, headers['Authorization']),
+                         ('POST', 'https://api.openai.com/v1/responses', 'Bearer ' + MODEL_KEY))
+        self.assertNotIn(self.attachment['id'], body.decode())
+        self.assertNotIn(FILE_CONTENT, body.decode())
+        self.store.record_usage.assert_called_once_with(USER_ID, 'openai', 'fixture-model', None)

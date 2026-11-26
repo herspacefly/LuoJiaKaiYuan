@@ -68,19 +68,92 @@ async function login(page, settings, username, password, fromDashboard = false) 
   return session;
 }
 
+async function saveModel(page, settings) {
+  await page.locator('#save-model').click();
+  await page.locator('#settings').waitFor({state: 'hidden'});
+  const result = await read(page, api + '/model');
+  assert.equal(result.status, 200);
+  assert.equal(result.body.includes(settings.modelKey), false);
+  const {model} = JSON.parse(result.body);
+  assert.equal(model.has_key, true);
+  assert.equal(model.provider, 'fixture');
+  assert.equal(model.model, settings.modelName);
+  return model;
+}
+
 async function configureModel(page, settings) {
   await page.locator('#open-settings').click();
   await page.locator('#provider').selectOption('fixture');
-  await page.locator('#model-name').fill('fixture-model');
+  await page.locator('#model-name').fill(settings.modelName);
   await page.locator('#model-key').fill(settings.modelKey);
-  await page.locator('#save-model').click();
-  await page.locator('#settings').waitFor({state: 'hidden'});
-  let result = await read(page, api + '/model');
-  assert.equal(result.status, 200);
-  assert.equal(result.body.includes(settings.modelKey), false);
-  assert.equal(JSON.parse(result.body).model.has_key, true);
+  await saveModel(page, settings);
+}
+
+async function discoverModel(page, settings) {
+  await page.locator('#open-settings').click();
+  await page.locator('#provider-filter').fill('本地协议替身');
+  await page.locator('#provider-catalog').getByRole('button', {name: '本地协议替身', exact: true}).click();
+  await page.locator('#model-key').fill(settings.modelKey);
+  const [catalog] = await Promise.all([
+    page.waitForResponse((reply) => new URL(reply.url()).pathname === api + '/models/discover' &&
+      reply.request().method() === 'POST'),
+    page.locator('#discover-models').click(),
+  ]);
+  assert.equal(catalog.status(), 200);
+  const result = await catalog.text();
+  assert.equal(result.includes(settings.modelKey), false);
+  assert.deepEqual(JSON.parse(result).models.map((item) => item.id).sort(), ['fixture-alternative', settings.modelName]);
+  const unsaved = await read(page, api + '/model');
+  assert.equal(unsaved.status, 200);
+  assert.equal(JSON.parse(unsaved.body).model, null);
+  const modelList = page.locator('#model-list');
+  await modelList.waitFor();
+  await modelList.selectOption(settings.modelName);
+  assert.equal(await page.locator('#model-name').inputValue(), settings.modelName);
+}
+
+async function saveModelJSON(page, settings) {
+  await page.locator('#settings-json-tab').click();
+  const editor = page.locator('#model-json');
+  const preview = await editor.inputValue();
+  assert.equal(preview.includes(settings.modelKey), false);
+  const draft = JSON.parse(preview);
+  assert.equal(draft.model, settings.modelName);
+  draft.max_output_tokens = settings.modelOutputLimit;
+  draft.request_options = settings.modelOptions;
+  await editor.fill(JSON.stringify(draft));
+  const saved = await saveModel(page, settings);
+  assert.equal(saved.max_output_tokens, settings.modelOutputLimit);
+  assert.deepEqual(saved.request_options, settings.modelOptions);
   await page.locator('#open-settings').click();
   assert.equal(await page.locator('#model-key').inputValue(), '');
+  await page.locator('#settings-json-tab').click();
+  const current = await editor.inputValue();
+  assert.equal(current.includes(settings.modelKey), false);
+  const restored = JSON.parse(current);
+  assert.equal(restored.max_output_tokens, settings.modelOutputLimit);
+  assert.deepEqual(restored.request_options, settings.modelOptions);
+  await page.locator('#close-settings').click();
+}
+
+async function checkUsage(page, settings, calls) {
+  await page.locator('#open-settings').click();
+  const [response] = await Promise.all([
+    page.waitForResponse((reply) => new URL(reply.url()).pathname === api + '/usage'),
+    page.locator('#settings-usage-tab').click(),
+  ]);
+  assert.equal(response.status(), 200);
+  const input = calls * settings.modelUsage.prompt_tokens;
+  const output = calls * settings.modelUsage.completion_tokens;
+  const {rows} = await response.json();
+  assert.deepEqual(rows, [{provider: 'fixture', model: settings.modelName, calls,
+    input_tokens: input, output_tokens: output, reported_calls: calls}]);
+  const table = page.locator('#usage-table');
+  await table.waitFor();
+  const row = table.locator('tbody tr');
+  assert.equal(await row.locator('th').textContent(), `本地协议替身 / ${settings.modelName}`);
+  const numbers = new Intl.NumberFormat(await page.locator('html').getAttribute('lang'));
+  assert.deepEqual(await row.locator('td').allTextContents(), [calls, input, output, calls].map(numbers.format));
   await page.locator('#close-settings').click();
 }
 
@@ -137,7 +210,8 @@ async function create(context, page, settings) {
   });
   await check('enabled-ordinary-user-dashboard-entry', () => dashboard(page, settings, true));
   const session = await check('browser-native-ordinary-user-oauth', () => login(page, settings, settings.username, settings.password, true));
-  await check('browser-configure-model-key-never-returned', () => configureModel(page, settings));
+  await check('browser-discover-and-select-model-before-saving', () => discoverModel(page, settings));
+  await check('browser-save-model-json-without-exposing-key', () => saveModelJSON(page, settings));
   await check('browser-coalesces-concurrent-receipt-refresh', () => checkConcurrentRefresh(page));
   await check('narrow-composer-and-ime-enter-does-not-submit', async () => {
     await page.setViewportSize({width: 390, height: 840});
@@ -271,16 +345,42 @@ async function compare(browser, context, page, settings) {
     await page.locator('#notice').filter({hasText: '已复制完整回执 JSON。'}).waitFor();
     assert.deepEqual(JSON.parse(await readClipboard()), receipt);
   });
-  await check('different-ordinary-account-can-not-read-attachment-or-receipt', async () => {
+  const draft = await check('browser-reads-real-repository-and-downloads-generated-draft', async () => {
+    const consent = page.locator('#repository-content');
+    assert.equal(await consent.isChecked(), false);
+    await consent.check();
+    const sent = await send(page, settings.readRepoMessage);
+    assert.equal(sent.request.repository_content, true);
+    assert.equal(sent.receipt.status, 'succeeded');
+    assert.deepEqual(sent.receipt.tools.map((tool) => [tool.type, tool.status]), [
+      ['read_repository', 'succeeded'], ['draft_file', 'succeeded'],
+    ]);
+    assert.equal(JSON.stringify(sent.receipt).includes(settings.changed.trim()), false);
+    const artifact = sent.receipt.tools[1].artifact;
+    assert.equal(artifact.name, settings.draftName);
+    assert.equal(artifact.available, true);
+    const file = page.locator('.tool-card .attachment-row').filter({hasText: settings.draftName});
+    assert.equal(await downloadText(page, file.getByRole('button', {name: '下载', exact: true})), settings.draftContents);
+    assert.equal(await consent.isChecked(), false);
+    return {artifactId: artifact.id, turnId: sent.receipt.turn_id};
+  });
+  await check('different-ordinary-account-cannot-read-private-repository-draft-or-receipt', async () => {
     const outsider = await browser.newContext();
     const stranger = await outsider.newPage();
     await login(stranger, settings, settings.outsider, settings.outsiderPassword);
     assert.equal((await read(stranger, api + '/attachments/' + created.actions[1].attachments[0].id)).status, 404);
+    assert.equal((await read(stranger, api + '/attachments/' + draft.artifactId)).status, 404);
+    assert.equal((await read(stranger, api + '/turns/' + draft.turnId)).status, 404);
     assert.equal((await read(stranger, api + '/turns/' + receipt.turn_id + '/diff')).status, 404);
     await configureModel(stranger, settings);
     const rejected = await send(stranger, settings.outsideMessage);
     assert.equal(rejected.receipt.status, 'failed');
     assert.equal(rejected.receipt.actions[0].code, 'NOT_FOUND');
+    await stranger.locator('#repository-content').check();
+    const readRejected = await send(stranger, settings.outsideReadMessage);
+    assert.equal(readRejected.receipt.status, 'partial');
+    assert.equal(readRejected.receipt.tools[0].code, 'NOT_FOUND');
+    await checkUsage(stranger, settings, 3);
     await outsider.close();
   });
   await check('browser-agent-reads-staged-attachment-after-consent', async () => {
@@ -294,6 +394,7 @@ async function compare(browser, context, page, settings) {
     assert.equal(Object.hasOwn(sent.receipt.tools[0], 'content'), false);
     await page.getByText(sent.receipt.reply, {exact: true}).waitFor();
   });
+  await check('browser-shows-per-account-usage-and-reported-tokens', () => checkUsage(page, settings, 7));
   await check('new-chat-clears-local-receipt-context', async () => {
     await page.locator('#new-chat').click();
     await page.locator('#thread').waitFor({state: 'hidden'});

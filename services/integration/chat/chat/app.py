@@ -7,7 +7,6 @@ from io import BytesIO
 import json
 import os
 from pathlib import PurePath
-import re
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
@@ -20,18 +19,23 @@ from sqlalchemy.engine import make_url
 from c03.app import AuthMount, BoundaryError, create_app as create_auth_app, identity
 from luojia_gitea.client import GiteaError, repository_segment, segment, validate_json_value
 
-from .endpoint import normalize_endpoint, PublicModelTransport
 from .agent import Agent, WEB_MODES
+from .balance import ProviderBalance
+from .catalog import presets, public_presets
+from .configuration import (existing_ciphertext, flatten, model_destination, model_parameters,
+                            public_model, public_search_backends, request_option_text, valid_name, validate_key)
+from .endpoint import PublicModelTransport
 from .gitea import RepositoryClient
 from .model import Model, read_providers
+from .search import SearchHub
 from .store import MissingAttachment, PRESERVE_SEARCH_KEY, QuotaExceeded, StaleTurn, Store
 from .turns import TurnRunner, error_message, is_explicit_create
-from .webtools import WebTools
 
 API = '/platform/api/v1/chat'
 SCOPES = 'write:user write:repository'
 ATTACHMENT_LIMIT = 10 * 1024 * 1024
 MAX_JSON = 48 * 1024
+MODEL_OPTIONS = ('endpoint', 'protocol', 'auth', 'api_key')
 ENV = ('SECRET_KEY', 'DATABASE_URL', 'TOKEN_KEY', 'MODEL_KEY', 'PUBLIC_ORIGIN', 'GITEA_ORIGIN',
        'CLIENT_ID', 'CLIENT_SECRET', 'CA_FILE', 'SESSION_DIR', 'PROVIDERS', 'MODEL_CA_FILE')
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
@@ -87,7 +91,7 @@ def fingerprint(secret, body):
 
 def process_input():
     body = document(('request_id', 'message', 'attachment_ids'),
-                    ('previous_turn_id', 'context', 'attachment_content', 'web_search'))
+                    ('previous_turn_id', 'context', 'attachment_content', 'repository_content', 'web_search'))
     uuid_str(body['request_id'])
     message = body['message']
     ids = body['attachment_ids']
@@ -112,6 +116,10 @@ def process_input():
         if type(body['attachment_content']) is not bool:
             raise invalid()
         normalized['attachment_content'] = body['attachment_content']
+    if 'repository_content' in body:
+        if type(body['repository_content']) is not bool:
+            raise invalid()
+        normalized['repository_content'] = body['repository_content']
     if 'web_search' in body:
         if body['web_search'] not in WEB_MODES:
             raise invalid()
@@ -128,9 +136,13 @@ def readable_receipt(store, user, client, receipt):
     result = deepcopy(receipt)
     live_ids = {item['id'] for action in result['actions'] for item in action.get('attachments', [])}
     live_ids.update(item['id'] for item in result.get('attachments', []))
+    live_ids.update(tool['artifact']['id'] for tool in result.get('tools', []) if 'artifact' in tool)
     live = {item['id'] for item in store.visible_attachments(user['id'], list(live_ids))} if live_ids else set()
     result['attachments'] = [{**item, 'available': item['id'] in live}
                              for item in result.get('attachments', [])]
+    for tool in result.get('tools', []):
+        if 'artifact' in tool:
+            tool['artifact']['available'] = tool['artifact']['id'] in live
     repos = {}
 
     def accessible(repo):
@@ -187,6 +199,10 @@ def conversation_references(receipt):
             hint.update({key: action['comparison'][key] for key in ('base_sha', 'head_sha')})
         hints.append(hint)
     attachments = {item['id']: item for item in receipt['attachments'] if item['available']}
+    for tool in receipt.get('tools', []):
+        item = tool.get('artifact')
+        if item and item['available']:
+            attachments[item['id']] = item
     for action in receipt['actions']:
         for item in action.get('attachments', []):
             if item['available']:
@@ -203,7 +219,7 @@ def download_bytes(data, name):
 def create_app(config=None):
     settings = {f'CHAT_{key}': os.environ.get(f'CHAT_{key}') for key in ENV}
     settings.update(config or {})
-    providers = read_providers(settings['CHAT_PROVIDERS'])
+    providers = {**presets(), **read_providers(settings['CHAT_PROVIDERS'] or '{}')}
     dsn = settings['CHAT_DATABASE_URL'] or ''
     parsed = make_url(dsn)
     if (parsed.drivername != 'postgresql+psycopg'
@@ -246,8 +262,31 @@ def create_app(config=None):
                   settings.get('CHAT_MODEL_TRANSPORT') if settings.get('TESTING') else None,
                   custom_transport=custom_transport)
 
-    web = WebTools(settings.get('CHAT_WEB_TRANSPORT') if settings.get('TESTING') else None,
-                   blocked_hosts=(urlsplit(settings['CHAT_PUBLIC_ORIGIN']).hostname,))
+    search = SearchHub(settings.get('CHAT_WEB_TRANSPORT') if settings.get('TESTING') else None,
+                       blocked_hosts=blocked_model_hosts)
+    balances = ProviderBalance(settings.get('CHAT_BALANCE_TRANSPORT') if settings.get('TESTING') else None)
+
+    def saved_config(user_id):
+        current = store.model(user_id)
+        return flatten(providers, current) if current else None
+
+    def model_key(config):
+        try:
+            return cipher.decrypt(config['ciphertext']).decode()
+        except InvalidToken:
+            raise BoundaryError('MODEL_KEY_REJECTED', 409) from None
+
+    def search_key(config):
+        try:
+            return search_cipher.decrypt(config['search_ciphertext']).decode()
+        except InvalidToken:
+            return None
+
+    def model_view(config):
+        public = public_model(providers, config)
+        if public is not None:
+            public['provider_balance'] = model.balance_provider(public)
+        return public
 
     def find_turn(user, turn_id):
         row = store.get_turn(user['id'], identifier(turn_id))
@@ -285,46 +324,77 @@ def create_app(config=None):
         user, _ = principal()
         user_id = user['id']
         if request.method in ('GET', 'HEAD'):
-            config = store.model(user_id)
-            public = (dict(provider=config['provider'], model=config['model'], has_key=True,
-                           endpoint=config['endpoint'], has_search_key=config['search_ciphertext'] is not None)
-                      if config else None)
-            options = [{'id': key, 'label': item['label']} for key, item in providers.items()]
-            options.append({'id': 'custom', 'label': '自定义 OpenAI 兼容服务'})
-            return jsonify(model=public, providers=options)
+            return jsonify(model=model_view(store.model(user_id)),
+                           providers=public_presets(providers), search_providers=public_search_backends())
         if request.method == 'DELETE':
             store.delete_model(user_id)
             return '', 204
-        payload = document(('provider', 'model', 'api_key'), ('endpoint', 'search_api_key'))
-        provider, name, key = (payload[field] for field in ('provider', 'model', 'api_key'))
-        if (not isinstance(provider, str) or (provider != 'custom' and provider not in providers)
-                or not isinstance(name, str) or not 0 < len(name.strip()) <= 128 or len(name) > 128
-                or any(ord(char) < 32 for char in name)
-                or not isinstance(key, str) or not re.fullmatch(r'[!-~]{8,4096}', key)
-                or key in name):
+        payload = document(('provider', 'model'), (*MODEL_OPTIONS, 'search_provider', 'search_model',
+                                                   'search_api_key', 'reasoning_effort', 'max_output_tokens',
+                                                   'request_options'))
+        target = model_destination(providers, payload, blocked_model_hosts)
+        name = payload['model']
+        if not valid_name(name):
             raise invalid()
-        endpoint = payload.get('endpoint')
-        if provider == 'custom':
-            try:
-                endpoint = normalize_endpoint(endpoint, blocked_hosts=blocked_model_hosts)
-            except ValueError:
-                raise BoundaryError('INVALID_MODEL_ENDPOINT', 400) from None
-        elif endpoint is not None:
-            raise invalid()
-        if endpoint and key in endpoint:
+        prior = saved_config(user_id)
+        expected = None
+        if 'api_key' in payload:
+            key = validate_key(payload['api_key'])
+            ciphertext = cipher.encrypt(key.encode())
+        else:
+            expected = ciphertext = existing_ciphertext(prior, target)
+            key = model_key(prior)
+        settings = model_parameters(payload, target, prior)
+        exposed = (name, target['endpoint'] or '', settings['search_model'] or '',
+                   *request_option_text(settings['request_options']))
+        if any(key in value for value in exposed):
             raise invalid()
         search_ciphertext = PRESERVE_SEARCH_KEY
         if 'search_api_key' in payload:
             search_key = payload['search_api_key']
-            if not isinstance(search_key, str) or (search_key and (
-                not re.fullmatch(r'[!-~]{8,4096}', search_key) or search_key in name
-                or search_key in (endpoint or '')
-            )):
-                raise invalid()
+            if search_key != '':
+                validate_key(search_key)
+                if settings['search_provider'] == 'auto' or any(search_key in value for value in exposed):
+                    raise invalid()
             search_ciphertext = search_cipher.encrypt(search_key.encode()) if search_key else None
-        saved = store.put_model(user_id, provider, name.strip(), cipher.encrypt(key.encode()),
-                                endpoint=endpoint, search_ciphertext=search_ciphertext)
-        return jsonify(model={**saved, 'has_key': True})
+        elif prior and prior.get('search_ciphertext') and settings['search_provider'] == prior['search_provider']:
+            retained = search_key(prior)
+            if retained and any(retained in value for value in exposed):
+                raise invalid()
+        saved = store.put_model(user_id, target['provider'], name.strip(), ciphertext, endpoint=target['endpoint'],
+                                search_ciphertext=search_ciphertext, settings=settings, expected_ciphertext=expected)
+        if saved is None:
+            raise BoundaryError('MODEL_SETTINGS_CHANGED', 409)
+        return jsonify(model=model_view({**saved, 'settings': settings}))
+
+    @blueprint.post(API + '/models/discover')
+    def discover_models():
+        user, _ = principal()
+        payload = document(('provider',), MODEL_OPTIONS)
+        target = model_destination(providers, payload, blocked_model_hosts)
+        if 'api_key' in payload:
+            key = validate_key(payload['api_key'])
+        else:
+            prior = saved_config(user['id'])
+            existing_ciphertext(prior, target)
+            key = model_key(prior)
+        if key in (target['endpoint'] or ''):
+            raise invalid()
+        return jsonify(models=model.discover(target, key))
+
+    @blueprint.get(API + '/usage')
+    def usage():
+        user, _ = principal()
+        return jsonify(days=30, rows=store.usage(user['id']))
+
+    @blueprint.get(API + '/usage/provider')
+    def provider_usage():
+        user, _ = principal()
+        config = saved_config(user['id'])
+        provider = model.balance_provider(config) if config else None
+        if provider is None:
+            raise BoundaryError('BALANCE_UNAVAILABLE', 422)
+        return jsonify(balances.query(provider, model_key(config)))
 
     @blueprint.post(API + '/attachments')
     def upload():
@@ -391,20 +461,23 @@ def create_app(config=None):
             if body['previous_turn_id']:
                 row = find_turn(user, body['previous_turn_id'])
                 runner.previous, previous = conversation_references(readable_receipt(store, user, client, row['receipt']))
-            config = store.model(user['id'])
+            config = saved_config(user['id'])
             if config is None:
                 raise BoundaryError('MODEL_NOT_CONFIGURED', 409)
-            key = cipher.decrypt(config['ciphertext']).decode()
+            key = model_key(config)
             mode = body.get('web_search', 'off')
+            web = None
             web_key = None
             if mode != 'off':
-                if config.get('search_ciphertext'):
-                    try:
-                        web_key = search_cipher.decrypt(config['search_ciphertext']).decode()
-                    except InvalidToken:
-                        pass
-                elif model.uses_deepseek(config):
+                official = model.official_provider(config)
+                selected = config['search_provider']
+                backend = official if selected == 'auto' else selected
+                if backend in ('openai', 'anthropic', 'deepseek') and backend == official:
                     web_key = key
+                if selected != 'auto' and config.get('search_ciphertext'):
+                    web_key = search_key(config)
+                if backend and backend != 'gemini':
+                    web = search.backend(backend, config.get('search_model'))
             past_attachments = (previous or {}).get('attachments', [])
             allowed = {item['id'] for item in attachments + past_attachments}
             shared = ({item['id'] for item in attachments}
@@ -412,7 +485,9 @@ def create_app(config=None):
             payload = {'message': body['message'], 'attachments': attachments, 'previous': previous,
                        'login': user['login'], 'readable_attachment_ids': sorted(shared), 'web_search_mode': mode}
             plan = Agent(model, web, runner, config=config, key=key, web_key=web_key, mode=mode,
-                         shared=shared).run(body['context'], payload, allowed)
+                         shared=shared, repository_content=body.get('repository_content', False),
+                         on_usage=lambda usage: store.record_usage(user['id'], config['provider'],
+                                                                  config['model'], usage)).run(body['context'], payload, allowed)
         except (BoundaryError, InvalidToken, MissingAttachment, GiteaError) as exc:
             code = ('MODEL_KEY_REJECTED' if isinstance(exc, InvalidToken) else
                     'ATTACHMENT_NOT_FOUND' if isinstance(exc, MissingAttachment) else exc.code)

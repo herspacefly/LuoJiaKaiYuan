@@ -1,4 +1,4 @@
-"""Direct, bounded HTTPS for account-configured OpenAI-compatible endpoints."""
+"""Direct, bounded HTTPS for account-configured model endpoints."""
 from concurrent.futures import ThreadPoolExecutor
 import http.client
 from ipaddress import ip_address, ip_network
@@ -14,6 +14,13 @@ from luojia_gitea.client import GiteaError, Response
 
 _LABEL = re.compile(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?')
 _PATH_SEGMENT = re.compile(r'[A-Za-z0-9._~-]+')
+_GEMINI_MODEL = r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}'
+_GEMINI_METHOD = re.compile(_GEMINI_MODEL + ':generateContent')
+_PROTOCOL_SUFFIXES = {'chat_completions': '/chat/completions', 'responses': '/responses', 'messages': '/messages'}
+PROTOCOLS = (*_PROTOCOL_SUFFIXES, 'gemini')
+AUTH_MODES = ('default', 'bearer', 'azure_api_key')
+_REQUEST_HEADERS = {'authorization', 'api-key', 'x-api-key', 'x-goog-api-key', 'anthropic-version',
+                    'content-type', 'accept', 'user-agent'}
 _IPV6_AUTHORITY = re.compile(r'\[[0-9A-Fa-f:.]+\](?::443)?')
 _LOCAL_SUFFIXES = ('.localhost', '.local', '.internal', '.lan', '.home.arpa', '.onion', '.test', '.invalid')
 _SPECIAL_IPV4 = (ip_network('192.0.0.0/24'), ip_network('192.88.99.0/24'))
@@ -43,8 +50,53 @@ def _host_name(host):
     return host.rstrip('.').lower()
 
 
-def normalize_endpoint(value, *, blocked_hosts=()):
-    """Accept a public HTTPS API base or full Chat Completions URL."""
+def valid_model_options(protocol, auth):
+    return (protocol in PROTOCOLS and auth in AUTH_MODES
+            and (auth != 'azure_api_key' or protocol in ('chat_completions', 'responses')))
+
+
+def gemini_model_id(value):
+    """Convert a Gemini model name into a single safe URL segment."""
+    if not isinstance(value, str) or not re.fullmatch(_GEMINI_MODEL, value.removeprefix('models/')):
+        raise ValueError('Invalid Gemini model name')
+    return value.removeprefix('models/')
+
+
+def _path(value):
+    path = value.rstrip('/')
+    if not path:
+        return ''
+    segments = path[1:].split('/')
+    for index, segment in enumerate(segments):
+        gemini_method = (index == len(segments) - 1 and index > 0 and segments[index - 1] == 'models'
+                         and _GEMINI_METHOD.fullmatch(segment))
+        if segment in ('.', '..') or not (_PATH_SEGMENT.fullmatch(segment) or gemini_method):
+            raise ValueError('Invalid model endpoint path')
+    return path
+
+
+def protocol_path(value, protocol, host):
+    """Resolve the request path for a protocol without changing its origin."""
+    path = _path(value)
+    for other, suffix in _PROTOCOL_SUFFIXES.items():
+        if path.endswith(suffix) and protocol != other:
+            raise ValueError('Endpoint path does not match the selected model protocol')
+    if protocol == 'gemini':
+        if _GEMINI_METHOD.fullmatch(path.rsplit('/', 1)[-1]):
+            raise ValueError('Enter the Gemini API base URL and set the model separately')
+        return path.removesuffix('/models') or '/v1beta'
+    suffix = _PROTOCOL_SUFFIXES.get(protocol)
+    if suffix is None or _GEMINI_METHOD.fullmatch(path.rsplit('/', 1)[-1]):
+        raise ValueError('Invalid model protocol')
+    if path.endswith(suffix):
+        return path
+    if not path and host in ('api.openai.com', 'api.anthropic.com'):
+        path = '/v1'
+    return path + suffix
+
+
+def normalize_destination(value, *, blocked_hosts=()):
+    """Validate a transport URL without supplying or rewriting its API path."""
     if (not isinstance(value, str) or not 0 < len(value) <= 512
             or any(ord(char) <= 32 or ord(char) == 127 or char in '\\%?#' for char in value)):
         raise ValueError('Invalid model endpoint')
@@ -68,14 +120,14 @@ def normalize_endpoint(value, *, blocked_hosts=()):
     if host in blocked or address is not None and address in {_ip_or_none(item) for item in blocked}:
         raise ValueError('Platform host is outside the model connection boundary')
 
-    path = parts.path.rstrip('/')
-    if path and any(segment in ('.', '..') or not _PATH_SEGMENT.fullmatch(segment)
-                    for segment in path[1:].split('/')):
-        raise ValueError('Invalid model endpoint path')
-    if not path.endswith('/chat/completions'):
-        path += '/chat/completions'
     authority = f'[{address}]' if address is not None and address.version == 6 else str(address or host)
-    return 'https://' + authority + path
+    return 'https://' + authority + _path(parts.path)
+
+
+def normalize_endpoint(value, *, protocol='chat_completions', blocked_hosts=()):
+    """Accept a public HTTPS API base or a matching full request URL."""
+    parts = urlsplit(normalize_destination(value, blocked_hosts=blocked_hosts))
+    return 'https://' + parts.netloc + protocol_path(parts.path, protocol, parts.hostname)
 
 
 def _remaining(deadline):
@@ -142,12 +194,15 @@ class PublicModelTransport:
 
     def __call__(self, method, url, headers, body, timeout, max_bytes):
         try:
-            parts = urlsplit(normalize_endpoint(url, blocked_hosts=self.blocked_hosts))
+            parts = urlsplit(normalize_destination(url, blocked_hosts=self.blocked_hosts))
         except ValueError:
             raise GiteaError('MODEL_ENDPOINT_REJECTED') from None
-        if method != 'POST' or not isinstance(body, bytes) or len(body) > 512 * 1024:
+        post = method == 'POST' and isinstance(body, bytes) and len(body) <= 512 * 1024
+        catalog = method == 'GET' and body is None and parts.path.endswith('/models')
+        if not (post or catalog):
             raise GiteaError('MODEL_INVALID_REQUEST')
-        if not set(headers) <= {'Authorization', 'Content-Type', 'Accept', 'User-Agent'}:
+        names = {name.lower() for name in headers}
+        if len(names) != len(headers) or not names <= _REQUEST_HEADERS:
             raise GiteaError('MODEL_INVALID_REQUEST')
 
         deadline = monotonic() + min(timeout, 60)
@@ -168,7 +223,7 @@ class PublicModelTransport:
             timer = Timer(_remaining(deadline), _interrupt, args=(connection.sock,))
             timer.daemon = True
             timer.start()
-            connection.request('POST', parts.path, body=body, headers={
+            connection.request(method, parts.path or '/', body=body, headers={
                 **headers, 'Accept-Encoding': 'identity', 'Connection': 'close',
             })
             with connection.getresponse() as response:

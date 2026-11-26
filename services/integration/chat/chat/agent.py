@@ -4,9 +4,10 @@ import re
 import time
 
 from c03.app import BoundaryError
-from luojia_gitea.client import GiteaError
+from luojia_gitea.client import GiteaError, repository_segment, segment
 
 from .attachments import MAX_TEXT, extract_text
+from .store import QuotaExceeded
 from .turns import validate_plan
 
 MAX_STEPS = 4
@@ -14,21 +15,26 @@ ROUND_SECONDS = 70
 READ_ACTIONS = {'list_repositories', 'list_branches', 'list_commits', 'compare_versions'}
 WEB_MODES = ('auto', 'on', 'off')
 TOOL_LABELS = {'web_search': '联网搜索', 'web_fetch': '读取网页', 'read_attachment': '读取附件',
-               'inspect_repository': '查询仓库'}
+               'inspect_repository': '查询仓库', 'read_repository': '读取仓库文件', 'draft_file': '生成文件'}
 TOOL_ERRORS = {
     'ATTACHMENT_UNSUPPORTED': '这个附件格式或编码暂时无法读取正文。',
     'ATTACHMENT_CONTENT_TOO_LARGE': '附件正文超过了单个文件的读取上限。',
     'ATTACHMENT_INVALID_OFFSET': '附件正文的读取位置无效。',
     'ATTACHMENT_NOT_SHARED': '本轮没有授权读取这个附件的正文。',
     'ATTACHMENT_NOT_FOUND': '附件已过期或被移除。',
-    'WEB_KEY_REQUIRED': '请在模型设置中配置 DeepSeek 搜索 Key。',
-    'WEB_KEY_REJECTED': '搜索服务拒绝了当前 DeepSeek Key。',
-    'WEB_BALANCE_REQUIRED': 'DeepSeek 搜索服务账户余额不足。',
+    'WEB_KEY_REQUIRED': '请在模型设置中选择搜索服务并检查其 API Key。',
+    'WEB_KEY_REJECTED': '搜索服务拒绝了当前 API Key。',
+    'WEB_BALANCE_REQUIRED': '搜索服务账户余额不足。',
     'WEB_RATE_LIMITED': '搜索服务请求太频繁。',
     'WEB_INVALID_QUERY': '搜索词应取自本轮输入。请在消息中写明要搜索的主题。',
     'WEB_INVALID_URL': '请提供公开网页链接，或选择搜索结果中的链接。',
     'WEB_FETCH_DENIED': '搜索服务无法读取这个网页。',
     'WEB_TIMEOUT': '联网操作超时。',
+    'REPOSITORY_REFERENCE_REQUIRED': '请在本轮消息中写明要读取的所有者/仓库。',
+    'REPOSITORY_CONTENT_DENIED': '这个路径可能包含敏感配置。',
+    'REPOSITORY_CONTENT_UNSUPPORTED': '这个路径没有可读取的文本。',
+    'REPOSITORY_CONTENT_TOO_LARGE': '文件或目录超过了读取上限。',
+    'ATTACHMENT_QUOTA': '暂存空间已满，无法生成文件。',
     'TOOL_ALREADY_USED': '本轮已经执行了这一步。',
 }
 
@@ -38,7 +44,8 @@ def compact(text):
 
 
 class Agent:
-    def __init__(self, model, web, runner, *, config, key, web_key, mode, shared):
+    def __init__(self, model, web, runner, *, config, key, web_key, mode, shared,
+                 repository_content=False, on_usage=None):
         self.model = model
         self.web = web
         self.runner = runner
@@ -47,21 +54,26 @@ class Agent:
         self.web_key = web_key
         self.mode = mode
         self.shared = shared
+        self.on_usage = on_usage
         self.trace = runner.receipt['tools']
         self.observations = []
         self.seen = set()
         self.message = ''
         self.urls = set()
-        self.available = {'inspect_repository'}
+        self.available = {'inspect_repository', 'draft_file'}
+        if repository_content:
+            self.available.add('read_repository')
         if shared:
             self.available.add('read_attachment')
         if mode != 'off':
-            self.available.update(('web_search', 'web_fetch'))
+            self.available.add('web_search')
+            if web is not None and getattr(web, 'can_fetch', True) is not False:
+                self.available.add('web_fetch')
 
     def run(self, context, payload, allowed):
         deadline = time.monotonic() + ROUND_SECONDS
         self.message = compact(payload['message'])
-        if self.mode != 'off':
+        if 'web_fetch' in self.available:
             for url in re.findall(r'https?://[^\s<>"\u3000，。；）】]+', self.message)[:8]:
                 try:
                     self.urls.add(self.web.url(url.rstrip(').,;!?')))
@@ -72,13 +84,19 @@ class Agent:
         while time.monotonic() < deadline:
             request = {**payload, 'available_tools': sorted(self.available) if len(self.trace) < MAX_STEPS else [],
                        'observations': self.observations}
-            proposal = self.model.propose(self.config, self.key, context, request,
-                                          timeout=min(18, max(0.2, deadline - time.monotonic())))
+            options = {'timeout': min(18, max(0.2, deadline - time.monotonic()))}
+            if self.on_usage is not None:
+                options['on_usage'] = self.on_usage
+            proposal = self.model.propose(self.config, self.key, context, request, **options)
             if set(proposal) != {'tool'}:
                 return validate_plan(proposal, allowed)
-            if len(self.trace) >= MAX_STEPS or deadline - time.monotonic() < 8:
+            tool = proposal['tool']
+            timeout = getattr(self.web, 'request_timeout', 8) if (
+                isinstance(tool, dict) and tool.get('type') in ('web_search', 'web_fetch')) else 8
+            needed = timeout if type(timeout) is int else 8
+            if len(self.trace) >= MAX_STEPS or deadline - time.monotonic() < needed:
                 break
-            self.observe(proposal['tool'])
+            self.observe(tool)
         raise BoundaryError('AGENT_STEP_LIMIT', 422)
 
     def observe(self, tool):
@@ -91,8 +109,8 @@ class Agent:
                 raise BoundaryError('TOOL_ALREADY_USED', 422)
             self.seen.add(signature)
             result, public = self.perform(tool)
-        except (BoundaryError, GiteaError) as exc:
-            code = exc.code
+        except (BoundaryError, GiteaError, QuotaExceeded) as exc:
+            code = 'ATTACHMENT_QUOTA' if isinstance(exc, QuotaExceeded) else exc.code
             result = public = {'type': kind, 'status': 'failed', 'code': code,
                               'summary': TOOL_ERRORS.get(code, TOOL_LABELS[kind] + '暂时无法完成。')}
         self.trace.append(public)
@@ -126,11 +144,27 @@ class Agent:
             result = self.runner.perform(action)
             summary = '已读取仓库信息。' if result['status'] == 'succeeded' else result['summary']
             return {'type': kind, 'result': result}, {'type': kind, 'status': result['status'], 'summary': summary}
+        if kind == 'read_repository':
+            return self.read_repository(tool, fields)
+        if kind == 'draft_file':
+            if fields != {'type', 'name', 'content'}:
+                raise BoundaryError('MODEL_INVALID_RESPONSE', 502)
+            name, content = tool['name'], tool['content']
+            if (not isinstance(name, str) or not 0 < len(name) <= 160 or name in ('.', '..')
+                    or any(not char.isprintable() or char in '/\\' for char in name)
+                    or not isinstance(content, str) or not 0 < len(content.encode()) <= 16 * 1024):
+                raise BoundaryError('MODEL_INVALID_RESPONSE', 502)
+            item, = self.runner.store.upload(self.runner.user['id'], [(name, content.encode())])
+            public = {'type': kind, 'status': 'succeeded', 'summary': '已暂存生成的文件。',
+                      'artifact': {**item, 'state': 'staged', 'available': True, 'content_shared': True}}
+            return public, public
         if kind == 'web_search':
             value = tool.get('query')
             query = compact(value) if isinstance(value, str) else ''
             if fields != {'type', 'query'} or not 0 < len(query) <= 128 or query.casefold() not in self.message.casefold():
                 raise BoundaryError('WEB_INVALID_QUERY', 422)
+            if self.web is None or not self.web_key:
+                raise BoundaryError('WEB_KEY_REQUIRED', 409)
             result = self.web.search(self.web_key, query)
             self.urls.update(source['url'] for source in result['sources'])
             result = dict(result, query=query)
@@ -146,3 +180,22 @@ class Agent:
         public['sources'] = [{key: value for key, value in source.items() if key != 'excerpt'}
                              for source in result['sources']]
         return result, public
+
+    def read_repository(self, tool, fields):
+        required = {'type', 'repository', 'path'}
+        target = tool.get('repository')
+        if not required <= fields <= required | {'ref', 'offset'} or not isinstance(target, str):
+            raise BoundaryError('MODEL_INVALID_RESPONSE', 502)
+        client = self.runner.client
+        if target == 'previous' and self.runner.previous is not None and re.search(
+                r'刚才|上一轮|之前的仓库|previous repo', self.message, re.I):
+            repo = client.repo_by_id(self.runner.previous)
+        elif re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', target) and re.search(
+                rf'(?<![\w./-]){re.escape(target)}(?![\w.-])', self.message, re.I | re.ASCII):
+            owner, name = target.split('/')
+            repo = client.allowed_repo(client.repository(segment(owner), repository_segment(name)))
+        else:
+            raise BoundaryError('REPOSITORY_REFERENCE_REQUIRED', 422)
+        contents = client.read_repository(repo, tool.get('ref', 'HEAD'), tool['path'], tool.get('offset', 0))
+        public = {'type': 'read_repository', 'status': 'succeeded', 'summary': '已读取指定仓库的内容。'}
+        return {**public, 'result': contents}, public

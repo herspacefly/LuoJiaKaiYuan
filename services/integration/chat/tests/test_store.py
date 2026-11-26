@@ -42,7 +42,7 @@ class PostgreSQLStoreTests(unittest.TestCase):
         self.store.put_model(2, 'second', 'two', b'ciphertext-2')
         self.store.put_model(1, 'first', 'three', b'ciphertext-3')
         self.assertEqual(self.store.model(1), {'provider': 'first', 'model': 'three', 'ciphertext': b'ciphertext-3',
-                                              'endpoint': None, 'search_ciphertext': None})
+                                              'endpoint': None, 'search_ciphertext': None, 'settings': {}})
         self.store.delete_model(1)
         self.store.delete_model(1)
         self.assertIsNone(self.store.model(1))
@@ -50,14 +50,14 @@ class PostgreSQLStoreTests(unittest.TestCase):
 
     def test_existing_model_table_migrates_and_search_key_updates_stay_account_scoped(self):
         with self.store.connect() as conn:
-            conn.execute('ALTER TABLE chat_model_configs DROP COLUMN endpoint, DROP COLUMN search_ciphertext')
+            conn.execute('ALTER TABLE chat_model_configs DROP COLUMN endpoint, DROP COLUMN search_ciphertext, DROP COLUMN settings')
             conn.execute('INSERT INTO chat_model_configs VALUES (%s, %s, %s, %s)',
                          (1, 'deepseek', 'existing', b'old-model-key'))
         self.store.migrate()
         self.store.migrate()
         self.assertEqual(self.store.model(1), {'provider': 'deepseek', 'model': 'existing',
                                               'ciphertext': b'old-model-key', 'endpoint': None,
-                                              'search_ciphertext': None})
+                                              'search_ciphertext': None, 'settings': {}})
         endpoint = 'https://gateway.example/v1/chat/completions'
         self.store.put_model(1, 'custom', 'm1', b'm1-key', endpoint=endpoint,
                              search_ciphertext=b'separate-key')
@@ -66,12 +66,36 @@ class PostgreSQLStoreTests(unittest.TestCase):
         self.assertEqual(self.store.model(1)['endpoint'], endpoint)
         saved = self.store.put_model(1, 'deepseek', 'new-name', b'new-model-key')
         self.assertEqual(saved, {'provider': 'deepseek', 'model': 'new-name', 'endpoint': None,
-                                 'has_search_key': True})
+                                 'has_search_key': True, 'settings': {}})
         self.assertEqual(self.store.model(1)['search_ciphertext'], b'separate-key')
         cleared = self.store.put_model(1, 'deepseek', 'new-name', b'new-model-key', search_ciphertext=None)
         self.assertFalse(cleared['has_search_key'])
         self.assertIsNone(self.store.model(1)['search_ciphertext'])
         self.assertEqual(self.store.model(2)['search_ciphertext'], b'another-key')
+
+    def test_keyless_edit_cannot_recreate_revoked_key_and_switching_search_clears_key(self):
+        self.store.put_model(1, 'openai', 'first', b'first', search_ciphertext=b'search',
+                             settings={'search_provider': 'brave'})
+        saved = self.store.put_model(1, 'openai', 'second', b'first', expected_ciphertext=b'first',
+                                     settings={'search_provider': 'tavily'})
+        self.assertFalse(saved['has_search_key'])
+        self.assertIsNone(self.store.put_model(1, 'openai', 'third', b'old', expected_ciphertext=b'old'))
+        self.store.delete_model(1)
+        self.assertIsNone(self.store.put_model(1, 'openai', 'third', b'first', expected_ciphertext=b'first'))
+
+    def test_usage_counts_successes_with_or_without_token_totals_and_expires_daily_rows(self):
+        self.store.record_usage(1, 'openai', 'model-a', {'input_tokens': 11, 'output_tokens': 13})
+        self.store.record_usage(1, 'openai', 'model-a', None)
+        self.store.record_usage(2, 'openai', 'model-a', {'input_tokens': 30, 'output_tokens': 40})
+        self.store.record_usage(1, 'openai', 'old', {'input_tokens': 1, 'output_tokens': 1})
+        with self.store.connect() as conn:
+            conn.execute("UPDATE chat_model_usage SET day = CURRENT_DATE - 90 WHERE model = 'old'")
+        self.assertEqual(self.store.usage(1), [{'provider': 'openai', 'model': 'model-a', 'calls': 2,
+                                                'reported_calls': 1, 'input_tokens': 11, 'output_tokens': 13}])
+        self.assertEqual(self.store.usage(2)[0]['calls'], 1)
+        self.store.purge()
+        with self.store.connect() as conn:
+            self.assertEqual(conn.execute("SELECT count(*) FROM chat_model_usage WHERE model = 'old'").fetchone()['count'], 0)
 
     def test_attachments_preserve_original_contents_and_expire_with_links(self):
         first, second = self.store.upload(1, [('课程笔记.txt', b'plain'), ('empty.txt', b'')])

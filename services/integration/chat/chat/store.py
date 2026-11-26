@@ -36,6 +36,20 @@ CREATE TABLE IF NOT EXISTS chat_model_configs (
 
 ALTER TABLE chat_model_configs ADD COLUMN IF NOT EXISTS endpoint text;
 ALTER TABLE chat_model_configs ADD COLUMN IF NOT EXISTS search_ciphertext bytea;
+ALTER TABLE chat_model_configs ADD COLUMN IF NOT EXISTS settings jsonb NOT NULL DEFAULT '{}';
+
+CREATE TABLE IF NOT EXISTS chat_model_usage (
+    user_id bigint NOT NULL,
+    day date NOT NULL DEFAULT CURRENT_DATE,
+    provider text NOT NULL,
+    model text NOT NULL,
+    calls bigint NOT NULL DEFAULT 0,
+    reported_calls bigint NOT NULL DEFAULT 0,
+    input_tokens bigint NOT NULL DEFAULT 0,
+    output_tokens bigint NOT NULL DEFAULT 0,
+    PRIMARY KEY (user_id, day, provider, model)
+);
+CREATE INDEX IF NOT EXISTS chat_model_usage_day ON chat_model_usage(day);
 
 CREATE TABLE IF NOT EXISTS chat_turns (
     id uuid PRIMARY KEY,
@@ -112,26 +126,73 @@ class Store:
     def model(self, user_id):
         with self.connect() as conn:
             return conn.execute(
-                '''SELECT provider, model, ciphertext, endpoint, search_ciphertext
+                '''SELECT provider, model, ciphertext, endpoint, search_ciphertext, settings
                    FROM chat_model_configs WHERE user_id = %s''', (user_id,),
             ).fetchone()
 
-    def put_model(self, user_id, provider, model, ciphertext, *, endpoint=None, search_ciphertext=PRESERVE_SEARCH_KEY):
+    def put_model(self, user_id, provider, model, ciphertext, *, endpoint=None,
+                  search_ciphertext=PRESERVE_SEARCH_KEY, settings=None, expected_ciphertext=None):
         update_search = search_ciphertext is not PRESERVE_SEARCH_KEY
+        parameters = (user_id, provider, model, ciphertext, endpoint, search_ciphertext if update_search else None,
+                      Jsonb(settings) if settings is not None else None, update_search)
         with self.connect() as conn:
+            # Serialize writes for this account. An edit that reuses credentials must still refer to the current row.
+            self.lock_model(conn, user_id)
+            if expected_ciphertext is not None:
+                current = conn.execute('SELECT ciphertext FROM chat_model_configs WHERE user_id = %s',
+                                       (user_id,)).fetchone()
+                if current is None or current['ciphertext'] != expected_ciphertext:
+                    return None
             return conn.execute('''
-                INSERT INTO chat_model_configs (user_id, provider, model, ciphertext, endpoint, search_ciphertext)
-                VALUES (%s, %s, %s, %s, %s, %s)
+                WITH incoming AS (SELECT %s::bigint AS user_id, %s::text AS provider, %s::text AS model,
+                    %s::bytea AS ciphertext, %s::text AS endpoint, %s::bytea AS search_ciphertext,
+                    %s::jsonb AS settings, %s::boolean AS replace_search)
+                INSERT INTO chat_model_configs (user_id, provider, model, ciphertext, endpoint, search_ciphertext, settings)
+                SELECT user_id, provider, model, ciphertext, endpoint, search_ciphertext, COALESCE(settings, '{}')
+                FROM incoming WHERE TRUE
                 ON CONFLICT (user_id) DO UPDATE
                 SET provider = EXCLUDED.provider, model = EXCLUDED.model, ciphertext = EXCLUDED.ciphertext,
-                    endpoint = EXCLUDED.endpoint, search_ciphertext = CASE WHEN %s THEN EXCLUDED.search_ciphertext
-                                                                       ELSE chat_model_configs.search_ciphertext END
-                RETURNING provider, model, endpoint, search_ciphertext IS NOT NULL AS has_search_key
-            ''', (user_id, provider, model, ciphertext, endpoint,
-                  search_ciphertext if update_search else None, update_search)).fetchone()
+                    endpoint = EXCLUDED.endpoint,
+                    settings = COALESCE((SELECT settings FROM incoming), chat_model_configs.settings),
+                    search_ciphertext = CASE WHEN (SELECT replace_search FROM incoming) THEN EXCLUDED.search_ciphertext
+                        WHEN (SELECT settings FROM incoming) IS NULL OR EXCLUDED.settings->>'search_provider' =
+                         COALESCE(chat_model_configs.settings->>'search_provider',
+                           CASE WHEN chat_model_configs.search_ciphertext IS NOT NULL THEN 'deepseek' ELSE 'auto' END)
+                        THEN chat_model_configs.search_ciphertext ELSE NULL END
+                RETURNING provider, model, endpoint, settings, search_ciphertext IS NOT NULL AS has_search_key
+            ''', parameters).fetchone()
+
+    @staticmethod
+    def lock_model(conn, user_id):
+        conn.execute("SELECT pg_advisory_xact_lock(hashtextextended('luojia_chat_model:' || %s::text, 0))", (user_id,))
+
+    def record_usage(self, user_id, provider, model, usage):
+        keys = ('input_tokens', 'output_tokens')
+        counts = [usage.get(key) for key in keys] if isinstance(usage, dict) else []
+        reported = len(counts) == 2 and all(type(count) is int and 0 <= count <= 10_000_000 for count in counts)
+        with self.connect() as conn:
+            conn.execute('''
+                INSERT INTO chat_model_usage (user_id, provider, model, calls, reported_calls, input_tokens, output_tokens)
+                VALUES (%s, %s, %s, 1, %s, %s, %s)
+                ON CONFLICT (user_id, day, provider, model) DO UPDATE SET
+                    calls = chat_model_usage.calls + 1,
+                    reported_calls = chat_model_usage.reported_calls + EXCLUDED.reported_calls,
+                    input_tokens = chat_model_usage.input_tokens + EXCLUDED.input_tokens,
+                    output_tokens = chat_model_usage.output_tokens + EXCLUDED.output_tokens
+            ''', (user_id, provider, model, int(reported), *(counts if reported else (0, 0))))
+
+    def usage(self, user_id):
+        with self.connect() as conn:
+            return conn.execute('''
+                SELECT provider, model, sum(calls)::bigint AS calls, sum(reported_calls)::bigint AS reported_calls,
+                       sum(input_tokens)::bigint AS input_tokens, sum(output_tokens)::bigint AS output_tokens
+                FROM chat_model_usage WHERE user_id = %s AND day >= CURRENT_DATE - 29
+                GROUP BY provider, model ORDER BY sum(calls) DESC, provider, model LIMIT 100
+            ''', (user_id,)).fetchall()
 
     def delete_model(self, user_id):
         with self.connect() as conn:
+            self.lock_model(conn, user_id)
             conn.execute('DELETE FROM chat_model_configs WHERE user_id = %s', (user_id,))
 
     def upload(self, user_id, files):
@@ -206,6 +267,7 @@ class Store:
 
     def purge(self):
         with self.connect() as conn:
+            conn.execute('DELETE FROM chat_model_usage WHERE day < CURRENT_DATE - 89')
             conn.execute('''
                 UPDATE chat_turns SET receipt = receipt || %s, pending = NULL, updated_at = clock_timestamp()
                 WHERE pending IS NOT NULL AND updated_at <= statement_timestamp() - %s::interval
