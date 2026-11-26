@@ -17,15 +17,17 @@ compose=(docker compose --project-name "<现役项目名>" --env-file "<现役�
 
 检查原站点、`/chat/healthz` 和首页入口，再用普通账号完成 OAuth 和一轮聊天。服务使用同站 HTTPS 和精确回调地址，代理配置应避免记录回调查询参数。生产数据库和公共服务的启用由平台维护者在已授权窗口执行。
 
+升级后应通过同站代理验证 `POST /platform/api/v1/chat/turns/stream` 返回 `text/event-stream`，并用浏览器确认首段文字在最终回执前显示。沿用当前 Caddy 反代，保持 SSE 响应的事件逐段送达。数据库迁移是增量变更。需要回退版本时，恢复上一个聊天服务的 systemd 单元和源码路径，保留新增表和旧有数据。
+
 回退时移除开关，或用上述命令重建 Caddy 时仅省略 `-f "<chat.compose.yaml>"`。核对传统站点可达、聊天路由返回 404、首页入口消失。路由回退保留数据卷和聊天表。若需停用聊天进程，先停止清理计时器，再停止聊天服务。
 
 ## 珞珈开源现役实例
 
-2026-11-25 在[现役 HTTPS 站点](https://121.199.46.119:18443/chat/)启用。2026-11-26 升级至 `8921483a612819764dca4a3eea26ac70888033c8`。Gitea 登录前首页和普通账号仪表板的共用导航提供入口，站点沿用内部 CA。
+2026-11-25 在现役 HTTPS 站点启用。2026-11-26 升级至 `ebc22fc5902744a9d30772cf78ec8eda517a6ff2`。Gitea 登录前首页和普通账号仪表板的共用导航提供入口，站点沿用内部 CA。 [现役工作台](https://121.199.46.119:18443/chat/)
 
-实际 Compose 项目为 `luojia-b02-a8a11e8d`。维护时保留 `pr43-onboarding.override.json`，并使用现役目录中的 `chat.override.json` 挂载聊天套接字。聊天服务与清理计时器均已启用。现役源码、发布回执和升级前的 systemd 单元快照位于 `/opt/luojia/chat-release-8921483a6128/`。该版本复用 `/opt/luojia/chat-release-34064f695be2/` 的锁定 Python 3.12.16 运行时和依赖。本次切换只更新聊天服务的 systemd 单元和聊天数据库中的增量表结构。
+实际 Compose 项目为 `luojia-b02-a8a11e8d`。维护时保留 `pr43-onboarding.override.json`，并使用现役目录中的 `chat.override.json` 挂载聊天套接字。聊天服务与清理计时器均已启用。现役源码、`deployed.json` 和上一版 systemd 单元快照位于 `/opt/luojia/chat-release-ebc22fc59027/`。上一版源码位于 `/opt/luojia/chat-release-8921483a6128/`。现役版本复用 `/opt/luojia/chat-release-34064f695be2/` 的锁定 Python 3.12.16 运行时和依赖。本次切换只更新了聊天服务的 systemd 单元和聊天数据库中的增量表结构。
 
-现役升级验证了普通账号 OAuth、供应商与搜索目录、自定义 URL 与 JSON 参数、密钥隐藏、原连接复用已保存密钥、更换地址拒绝复用密钥、用量接口及传统 Gitea 健康状态。验证用账号、授权和配置已移除。隔离的 Gitea、Chromium 与 PostgreSQL 联调通过 44 项，覆盖模型发现、附件与仓库正文、生成文件、Diff、跨账号访问限制和用量。模型使用 HTTPS 协议替身。真实商业账号的模型、联网搜索和余额请求待使用有效的个人 Key 验证。
+现役升级通过 21 项检查，覆盖普通账号 OAuth、SSE 响应格式、未配置模型时的结构化回执、请求 ID 恢复、对话保存和传统 Gitea 健康。临时账号、授权和对话数据已移除。隔离的 Gitea、Chromium、Caddy 与 PostgreSQL 联调通过 48 项，覆盖首段回复先于最终回执、停止、对话分支、归档恢复、模型发现、附件、Diff 与跨账号访问限制。模型使用 HTTPS 协议替身。真实商业模型、联网搜索和余额请求仍需有效的个人 Key 实测。
 
 ## 隔离 HTTPS 冒烟
 
@@ -40,4 +42,4 @@ python services/integration/chat/deploy/verify_real.py \
   --report /tmp/luojia-chat-report.json
 ```
 
-加 `--scope-only` 可仅运行 Gitea OAuth scope 和禁用路由检查，此时无需传入 PostgreSQL、Chromium 和 Playwright。完整冒烟还覆盖站点级 OAuth 应用注册、网页入口、登录和配置、附件与建库、Diff、复制 JSON 和路由回退。Compose 运行与商业模型 API 冒烟需在相应环境单独验证。
+加 `--scope-only` 可仅运行 Gitea OAuth scope 和禁用路由检查，此时无需传入 PostgreSQL、Chromium 和 Playwright。完整冒烟还覆盖站点级 OAuth 应用注册、网页入口、模型配置、流式回复及停止、对话分支及归档、附件与建库、Diff、复制 JSON 和路由回退。Compose 运行与商业模型 API 冒烟需在相应环境单独验证。
