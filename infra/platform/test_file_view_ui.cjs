@@ -1,7 +1,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  OFFICE_EXTENSIONS, extension, encodePath, parseFileContext,
+  OFFICE_EXTENSIONS, extension, encodePath, parseFileContext, parseBranch,
 } = require('./gitea-custom/public/assets/luojia-file-view.js');
 
 test('recognizes only supported Office formats regardless of case', () => {
@@ -38,4 +38,18 @@ test('pins the media URL to the commit represented by the file page', () => {
 test('ignores pages without an immutable file permalink', () => {
   const doc = {querySelector: () => null};
   assert.equal(parseFileContext(doc), null);
+});
+
+test('uses the native branch breadcrumb for Office saves', () => {
+  const doc = {
+    defaultView: {location: {href: 'https://example.edu/git/alice/course/src/branch/feature/docs/课件/答辩.pptx'}},
+    querySelector(selector) {
+      if (selector.includes('/src/branch/')) {
+        return {href: 'https://example.edu/git/alice/course/src/branch/feature/docs'};
+      }
+      return null;
+    },
+  };
+  assert.equal(parseBranch(doc), 'feature/docs');
+  assert.equal(parseBranch({querySelector: () => null}), null);
 });

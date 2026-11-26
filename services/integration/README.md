@@ -1,6 +1,6 @@
 # 集成服务（C）
 
-T-C02 提供标准库 Gitea REST 客户端、受控 API 探针及可复跑的独立真实测试实例。C01 的 W1 文档已经完成，但基础接口冻结与 worker 待决项不因本客户端出现而自动通过。[T-C03](c03/README.md)已提供Flask/Authlib会话Web服务、独立PostgreSQL授权存储及逐请求仓库ACL，并完成受限演示真实复验；[证据与评审](../../docs/acceptance/evidence/T-C03/README.md)记录范围。[C04](c04/README.md)任务/事件账本和[C09](c09/README.md)举报处置已完成各自明示受限演示，实际状态分别见交接；C08可信合并仍按自身前置推进。
+T-C02 提供标准库 Gitea REST 客户端、受控 API 探针及可复跑的独立真实测试实例。C01 的 W1 文档已经完成，但基础接口冻结与 worker 待决项不因本客户端出现而自动通过。[T-C03](c03/README.md)已提供Flask/Authlib会话Web服务、独立PostgreSQL授权存储及逐请求仓库ACL，并完成受限演示真实复验；[证据与评审](../../docs/acceptance/evidence/T-C03/README.md)记录范围。[Office 薄集成层](office/README.md)提供 DOCX/XLSX/PPTX 的受控预览和编辑服务代码，当前尚未部署或连接真实 Document Server。[C04](c04/README.md)任务/事件账本和[C09](c09/README.md)举报处置已完成各自明示受限演示，实际状态分别见交接；C08可信合并仍按自身前置推进。
 
 服务边界继续有效：通过Gitea正式API和独立integration数据库角色集成，不读写Gitea内部表，不重写账号/Git服务；输入限用户明确请求或已授权签名事件。C08 的可信台账、评审与本地引用事务组件见 [运行说明](c08/README.md)，平台最终合并仍关闭。后续合并控制身份必须与用户/worker分离，同名status不是可信证据，最终ref不可控即受阻。C03会话服务采用Flask/Authlib，未来其他业务框架不由本次自动决定。安全验收沿用[安全方案](../../docs/security/code-security-plan.md)，不因本地客户端测试而放宽。
 

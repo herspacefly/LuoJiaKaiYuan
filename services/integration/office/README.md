@@ -2,7 +2,9 @@
 
 该目录实现 DOCX、XLSX、PPTX 与 ONLYOFFICE Document Server 之间的最小安全边界。文件内容和版本仍属于 Gitea/Git/LFS；此处不解析 Office 二进制，也不创建第二套文档版本系统。
 
-当前 `office/core.py` 已实现并可独立执行检查的规则包括：
+当前 `office/app.py`、`core.py`、`workflow.py` 和 `adapters.py` 已组成可启动的薄服务。仓库文件页只在 `/platform/api/v1/office/health` 可用时显示“在线编辑 Office”，服务不可用时仍保留原件下载和历史，不提供会失败的假按钮。
+
+核心规则包括：
 
 - 只接受 DOCX、XLSX、PPTX，单文件最大为十进制 100,000,000 字节；
 - 校验仓库 ID、分支、仓库内相对路径和 Git blob SHA；
@@ -15,24 +17,41 @@
 
 `office/adapters.py` 已实现固定 HTTPS origin、禁止自动重定向、响应大小受限的 Gitea/Document Server 适配器。Gitea 读取使用 `/media` 取得真实 LFS 内容，保存使用 Contents API 的 `branch + sha + content`，并从响应的 `content.sha` 取得下一版本；API 错误正文不会返回给用户。
 
-HTTP 和持久化适配层必须完成以下步骤后才能上线：
+HTTP 和持久化层当前已经完成：独立 Gitea confidential OAuth、服务端加密访问令牌、现有 integration PostgreSQL 中的短时编辑会话、只读/可写编辑器配置、带 outbox JWT 的原件下载、幂等回调、保存冲突和过期清理。上线前仍必须完成的外部接线如下：
 
-1. 通过 Gitea OAuth 取得当前用户的 `read:user write:repository`，访问令牌只以服务端加密形式短时保存。
-2. 每次打开、原件下载和保存前重新读取仓库权限；没有 `pull` 时返回 404，没有 `push` 时只能预览。
-3. 编辑会话保存在现有 integration PostgreSQL，最长一小时；只存仓库 ID、分支、路径、打开时 blob SHA、加密授权引用和随机 capability 摘要。
-4. Document Server 通过一次性短期地址读取 `/media` 返回的真实 LFS 内容；地址中不放 OAuth Token。
-5. 回调下载时禁止重定向，限制为已配置 Document Server 的 HTTPS origin，并流式限制到 100,000,000 字节。
-6. 写回前重新取得当前 blob SHA；与打开时不同就返回冲突，绝不覆盖别人已保存的版本。
-7. 使用 Gitea Contents API 写回同一分支并带原 blob SHA，提交信息为用户可见的文档保存说明；`.gitattributes` 让 Gitea 继续把 Office 文件存入 LFS。
-8. 回调成功按 ONLYOFFICE 协议返回 `{"error": 0}`；任何权限、版本、大小或来源错误均不伪装成功。
+1. 注册 Gitea OAuth 应用，精确回调为 `OFFICE_PUBLIC_ORIGIN/platform/api/v1/office/auth/callback`，授权范围固定为 `read:user write:repository`。
+2. 在现有 integration PostgreSQL 运行一次 `flask --app office.app:create_app init-db`，不创建独立 Office 数据库。
+3. 配置 Document Server 的 browser/inbox/outbox JWT secret 为同一随机密钥，并启用 outbox token；反向代理必须把 `/platform/office/*` 和 `/platform/api/v1/office/*` 路由到本服务，且这些规则排在 Gitea 之前。
+4. 注入 [配置模板](config.env.example)中的真实值；环境文件、TLS 私钥、Fernet key 和 JWT secret 均为服务用户 0600 文件，不写仓库。
+5. 按目标主机路径安装 [`deploy/`](deploy/) 下的服务和每分钟过期清理模板；它们只监听 loopback TLS，不会自行修改现役 Caddy。
+6. 启动服务后先检查 `/health`、数据库 `/readiness` 和 Document Server API 脚本，再让文件页显示入口。
+7. 在具备足够资源的真实 Document Server 上完成 DOCX/XLSX/PPTX 打开、保存、冲突和 100 MB 边界；当前协议测试不能代替真实编辑器。
 
 Document Server 必须部署在独立资源足够的节点或扩容后的平台节点。当前已盘点服务器约 3.5 GiB 内存，不应在尚未测量余量时把 Document Server 直接塞进现役 Gitea 主机。
 
-运行纯规则测试：
+本地安装和测试复用 C03 已锁定且带哈希的依赖闭包：
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/office \
-  python3 -m unittest discover -s services/integration/office/tests -v
+python3 -m venv services/integration/.local/office-venv
+services/integration/.local/office-venv/bin/pip install --require-hashes \
+  -r services/integration/c03/requirements.lock
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/office:services/integration \
+  services/integration/.local/office-venv/bin/python -m unittest \
+  discover -s services/integration/office/tests -v
 ```
+
+开发启动时先从 `config.env.example` 注入配置，再运行：
+
+```bash
+PYTHONPATH=services/integration/office:services/integration \
+  services/integration/.local/office-venv/bin/flask --app office.app:create_app init-db
+PYTHONPATH=services/integration/office:services/integration \
+  services/integration/.local/office-venv/bin/gunicorn --bind 127.0.0.1:8094 \
+  --workers 2 --certfile /etc/luojia-office/tls.crt \
+  --keyfile /etc/luojia-office/tls.key --access-logfile /dev/null \
+  'office.app:create_app()'
+```
+
+正式代理必须保留公共 `Host`，通过 TLS 连接 `127.0.0.1:8094`，按服务证书的名称和 CA 验证上游；不要使用 `tls_insecure_skip_verify`。OAuth callback query 可能含一次性 code，代理访问日志须对 Office 路径关闭或脱敏。若代理与服务不在同一台主机，先改为专用内网地址和双向受控网络，再相应调整 systemd 监听地址，不能直接公开 8094。
 
 依据为 ONLYOFFICE 官方的 [Callback handler](https://api.onlyoffice.com/docs/docs-api/usage-api/callback-handler)、[JWT security](https://api.onlyoffice.com/docs/docs-api/get-started/how-it-works/security/) 和 [document permissions](https://api.onlyoffice.com/docs/docs-api/usage-api/config/document/permissions)。

@@ -62,26 +62,37 @@ class OfficeCoreTests(unittest.TestCase):
         return body
 
     def test_final_and_force_save_are_distinct(self):
-        action, url = parse_callback(self.callback(2), expected_key=self.target().document_key,
+        action, url, status = parse_callback(self.callback(2), expected_key=self.target().document_key,
             jwt_secret=SECRET, document_server_origin='https://office.example.edu', clock=lambda: 1_000)
-        self.assertEqual((action, url), (CallbackAction.SAVE_FINAL, 'https://office.example.edu/cache/edited.pptx'))
-        action, _ = parse_callback(self.callback(6), expected_key=self.target().document_key,
+        self.assertEqual((action, url, status),
+                         (CallbackAction.SAVE_FINAL, 'https://office.example.edu/cache/edited.pptx', 2))
+        action, _, status = parse_callback(self.callback(6), expected_key=self.target().document_key,
             jwt_secret=SECRET, document_server_origin='https://office.example.edu', clock=lambda: 1_000)
-        self.assertEqual(action, CallbackAction.SAVE_FORCE)
+        self.assertEqual((action, status), (CallbackAction.SAVE_FORCE, 6))
 
     def test_no_change_callback_needs_no_download_url(self):
-        action, url = parse_callback(self.callback(4), expected_key=self.target().document_key,
+        action, url, status = parse_callback(self.callback(4), expected_key=self.target().document_key,
             jwt_secret=SECRET, document_server_origin='https://office.example.edu', clock=lambda: 1_000)
-        self.assertEqual((action, url), (CallbackAction.ACK, None))
+        self.assertEqual((action, url, status), (CallbackAction.ACK, None, 4))
 
     def test_official_outbox_shape_without_exp_is_accepted(self):
         payload = {'payload': {'key': self.target().document_key, 'status': 4},
                    'operation': 'callback'}
         body = {'key': self.target().document_key, 'status': 4}
-        action, url = parse_callback(body, expected_key=self.target().document_key,
+        action, url, status = parse_callback(body, expected_key=self.target().document_key,
             jwt_secret=SECRET, document_server_origin='https://office.example.edu',
             authorization_token=sign_jwt(payload, SECRET), clock=lambda: 1_000)
-        self.assertEqual((action, url), (CallbackAction.ACK, None))
+        self.assertEqual((action, url, status), (CallbackAction.ACK, None, 4))
+
+    def test_token_only_outbox_body_uses_signed_payload(self):
+        claims = {'payload': {'key': self.target().document_key, 'status': 2,
+                              'url': 'https://office.example.edu/cache/edited.pptx'},
+                  'operation': 'callback'}
+        body = {'token': sign_jwt(claims, SECRET)}
+        action, url, status = parse_callback(body, expected_key=self.target().document_key,
+            jwt_secret=SECRET, document_server_origin='https://office.example.edu', clock=lambda: 1_000)
+        self.assertEqual((action, url, status),
+                         (CallbackAction.SAVE_FINAL, 'https://office.example.edu/cache/edited.pptx', 2))
 
     def test_callback_tampering_wrong_key_and_save_errors_fail_closed(self):
         body = self.callback(2)

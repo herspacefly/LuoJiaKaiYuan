@@ -252,14 +252,18 @@ def parse_callback(body, *, expected_key, jwt_secret, document_server_origin,
     for field in ('key', 'status', 'url'):
         if field in body and signed.get(field) != body[field]:
             _fail('CALLBACK_SIGNATURE_MISMATCH')
-    if body.get('key') != expected_key or signed.get('key') != expected_key:
+    # With outbox.inBody enabled ONLYOFFICE may send only {token: ...}; the
+    # signed payload then is the authoritative request.  If clear parameters
+    # are also present they must match, as checked above.
+    effective = {**signed, **{key: value for key, value in body.items() if key != 'token'}}
+    if effective.get('key') != expected_key or signed.get('key') != expected_key:
         _fail('DOCUMENT_KEY_MISMATCH')
-    status = body.get('status')
+    status = effective.get('status')
     if type(status) is not int or status not in (1, 2, 3, 4, 6, 7):
         _fail('INVALID_CALLBACK_STATUS')
     if status in (1, 4):
-        return CallbackAction.ACK, None
+        return CallbackAction.ACK, None, status
     if status in (3, 7):
         _fail('DOCUMENT_SERVER_SAVE_FAILED')
-    url = validate_document_server_url(body.get('url'), document_server_origin)
-    return (CallbackAction.SAVE_FINAL if status == 2 else CallbackAction.SAVE_FORCE), url
+    url = validate_document_server_url(effective.get('url'), document_server_origin)
+    return (CallbackAction.SAVE_FINAL if status == 2 else CallbackAction.SAVE_FORCE), url, status

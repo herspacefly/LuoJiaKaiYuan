@@ -149,8 +149,8 @@ Gitea 继续负责仓库、Git 历史、账号、权限和 LFS 协议。薄集�
 | UPLOAD-01 | 简单网页上传和自动 `.gitattributes` | 进行中 | 已实现单文件/100 MB 浏览器拦截和保存前规则准备；等待真实页面联调 |
 | VIEW-01 | 文件预览、原件下载和历史 | 进行中 | 已复用原生文本/Markdown/图片/历史，新增固定 commit 的真实原件下载和 PDF 内嵌预览；待真实页面与 Office 联调 |
 | EDIT-01 | Markdown、文本基础编辑 | 进行中 | 已把原生 Gitea 编辑能力改为明确的“在线编辑”入口；待真实页面联调和保存冲突检查 |
-| OFFICE-01 | ONLYOFFICE 基础预览与编辑 | 进行中 | 已实现文件/分支/100 MB 边界、版本 key、JWT、回调校验、同源下载、权限复核、blob SHA 冲突和 Gitea API 适配器；待 HTTP/数据库接线与真实 Document Server |
-| DEPLOY-01 | 备份、部署和使用说明 | 待开始 | 保持当前主题、账号、权限和 HTTPS 入口 |
+| OFFICE-01 | ONLYOFFICE 基础预览与编辑 | 进行中 | 已实现独立 OAuth、加密授权、PostgreSQL 短会话、编辑器页、原件下载、幂等回调、权限/100 MB/blob SHA 冲突和文件页入口；待反向代理与真实 Document Server |
+| DEPLOY-01 | 备份、部署和使用说明 | 进行中 | 已同步 LFS 备份清单、Office 配置模板、服务与过期清理单元；待确定 Document Server 节点和反向代理后部署 |
 
 ## 6. 当前已经完成的工作
 
@@ -164,7 +164,7 @@ Gitea 继续负责仓库、Git 历史、账号、权限和 LFS 协议。薄集�
 - 已增加不修改源文件的现役配置升级准备工具 `infra/platform/lfs_upgrade.py`。
 - 已开始原生上传页增强：一次一个文件、浏览器精确大小拦截、LFS 文件判定和保存前自动维护 `.gitattributes`。
 - 已开始文件页增强：真实 LFS 原件下载、固定当前 commit 的 PDF 内嵌预览，以及更明确的原生文本/Markdown 在线编辑入口。
-- 已实现 Office 薄集成核心和 Gitea/Document Server 适配器：只读/可写模式、LFS 实际大小、版本 key、JWT、回调状态、权限撤销、blob SHA 冲突、精确同源下载和 Contents API `sha` 前置条件均有可执行检查；HTTP/数据库接线及真实 Document Server 尚未完成。
+- 已实现 Office 薄集成 HTTP 服务和 Gitea/Document Server 适配器：独立 OAuth、加密授权、PostgreSQL 短会话、只读/可写模式、LFS 实际大小、JWT、幂等回调、权限撤销、blob SHA 冲突和 Contents API `sha` 前置条件均有可执行检查；配置与 systemd 模板已提供，真实 Document Server、反向代理和部署尚未完成。
 - Git LFS 官方客户端首次下载超时后已通过断点续传完成，发布包 SHA-256 与官方清单一致；未安装到系统。标准 `git-lfs 3.8.1` 隔离往返已通过。
 - 生产服务器没有启用 LFS，没有修改配置，也没有上传测试文件。
 

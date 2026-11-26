@@ -1,0 +1,32 @@
+# Office 在线预览与编辑接口契约
+
+状态：代码已实现，尚未部署或连接真实 ONLYOFFICE Document Server。公共 origin 与 Gitea 相同，反向代理必须优先转发下列路径，不能落入 Gitea 404。
+
+## 浏览器接口
+
+| 方法与路径 | 输入 | 成功 | 失败 |
+| --- | --- | --- | --- |
+| `GET /platform/api/v1/office/health` | 无 | `200 {"status":"alive"}` | 服务不可达时文件页不显示 Office 按钮 |
+| `GET /platform/api/v1/office/readiness` | 无 | schema v1 存在时 `200` | 数据库未初始化为 `503 MIGRATION_REQUIRED` |
+| `GET /platform/office/editor` | `repository_id`、`branch`、`path` 各一个 | 已登录时返回带 nonce/JWT 的编辑器页；只读用户为 view | 未登录跳转 OAuth；无权/文件错误不返回仓库细节 |
+| `GET /platform/api/v1/office/auth/login` | 不接受 query | 跳转 Gitea OAuth，S256 PKCE | 多余参数 400、尝试过多 429 |
+| `GET /platform/api/v1/office/auth/callback` | Gitea 返回的单次 state/code | 建立 30 分钟内的服务端会话并回到原文件 | state 重放/错配 400，授权失败 401 |
+| `GET /platform/api/v1/office/session` | `__Host-luojia-office` Cookie | 当前用户 ID 和 CSRF token | 未登录或令牌撤销 401 |
+| `POST /platform/api/v1/office/auth/logout` | 同源 `Origin`、服务端 Cookie、`X-CSRF-Token` | 删除本服务授权和编辑会话，204 | 缺少/错误 CSRF 403 |
+
+OAuth scope 固定为 `read:user write:repository`。访问令牌以 Fernet 密文存入 integration PostgreSQL，浏览器、编辑器配置、URL和日志都不返回令牌。每次打开重新读取 Gitea 用户、仓库权限和文件元数据；没有 push 时仍可预览但不能保存。
+
+## Document Server 接口
+
+| 方法与路径 | 鉴权 | 行为 |
+| --- | --- | --- |
+| `GET /platform/api/v1/office/file/{session}?cap=…` | 随机会话 capability + ONLYOFFICE outbox `operation=download` HS256 JWT | 固定打开时 blob SHA，通过 Gitea `/media` 返回真实 LFS 文件，最大 100,000,000 字节 |
+| `POST /platform/api/v1/office/callback/{session}` | ONLYOFFICE outbox `operation=callback` HS256 JWT；不使用浏览器 CSRF | status 1/4 确认；2 最终保存；6 强制保存；3/7 拒绝。成功统一 `200 {"error":0}`，失败 `200 {"error":1}` |
+
+保存回调只从配置的 Document Server HTTPS origin 下载，拒绝重定向和跨 origin；再次检查用户 push 权限、当前 blob SHA 和准确字节数。Gitea 更新同时发送 `branch`、打开时或上次强制保存后的 `sha` 和 base64 内容，版本变化返回冲突，不覆盖他人提交。相同回调摘要只执行一次。
+
+## 数据与过期
+
+`office_grants` 保存短时加密 OAuth 授权；`office_oauth_attempts` 保存 5 分钟一次性 state/PKCE；`office_edits` 保存仓库 ID、分支、路径、打开/当前 blob SHA、document key、capability 摘要和回调幂等摘要；`office_schema_revision` 当前为 v1。表位于现有 integration 数据库，不接触 Gitea 数据库。
+
+定时执行 `flask --app office.app:create_app purge-expired` 删除过期授权、登录尝试和编辑会话。恢复后应清空这些短时表并轮换服务会话密钥、Fernet key 和 Document Server JWT secret，要求用户重新授权；Git、LFS 对象和历史不受影响。
