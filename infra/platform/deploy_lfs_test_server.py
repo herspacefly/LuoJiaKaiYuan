@@ -96,8 +96,13 @@ def _regular(path, *, private=False):
     if path.is_symlink() or not path.is_file():
         raise Refused('missing or unsafe file: ' + path.name)
     info = path.stat()
-    if private and (stat.S_IMODE(info.st_mode) & 0o077 or info.st_uid not in (0, os.getuid())):
-        raise Refused('private file ownership or mode rejected: ' + path.name)
+    if private:
+        parent = path.parent
+        if parent.is_symlink() or not parent.is_dir():
+            raise Refused('private file parent rejected: ' + path.name)
+        allowed_owners = {0, os.getuid(), parent.stat().st_uid}
+        if stat.S_IMODE(info.st_mode) & 0o077 or info.st_uid not in allowed_owners:
+            raise Refused('private file ownership or mode rejected: ' + path.name)
     return info
 
 
