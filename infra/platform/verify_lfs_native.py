@@ -100,6 +100,8 @@ DISABLE_REGISTRATION = true
 PASSWORD_COMPLEXITY = off
 [actions]
 ENABLED = false
+[oauth2]
+JWT_SECRET = {secrets.token_urlsafe(32)}
 [git]
 HOME_PATH = /var/lib/gitea/git-home
 [log]
@@ -113,14 +115,15 @@ LEVEL = Warn
                  '--tmpfs', '/tmp:size=128m,mode=1777',
                  '--tmpfs', '/var/lib/gitea:size=768m,uid=1000,gid=1000,mode=0700',
                  '-p', f'127.0.0.1:{host_port}:3000', '-v', str(config)+':/etc/gitea/app.ini:ro',
-                 '--entrypoint', '/usr/local/bin/gitea', image, '-c', '/etc/gitea/app.ini', 'web'])
+                 '--entrypoint', '/bin/sh', image, '-ec',
+                 'mkdir -p /tmp/gitea; exec /usr/local/bin/gitea -c /etc/gitea/app.ini web'])
             created = True
             run(['docker', 'start', name])
             port = run(['docker', 'port', name, '3000/tcp']).split(':')[-1]
             origin = 'http://127.0.0.1:' + port
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
             def request(method, path, payload=None, token=None):
-                headers = {'Accept': 'application/json'}
+                headers = {'Accept': 'application/vnd.git-lfs+json' if 'info/lfs' in path else 'application/json'}
                 if token:
                     headers['Authorization'] = 'token ' + token
                     if 'info/lfs' in path:
@@ -200,8 +203,20 @@ LEVEL = Warn
             batch={'operation':'download','transfers':['basic'],'objects':[{'oid':oid,'size':MAX_FILE_BYTES}]}
             if protocol_only:
                 status, raw=request('POST',batch_path,dict(batch,operation='upload'),token)
+                try:
+                    batch_reply = json.loads(raw)
+                    first = (batch_reply.get('objects') or [{}])[0]
+                    report['observations']['batch_upload'] = {
+                        'status': status,
+                        'has_upload_action': 'upload' in first.get('actions', {}),
+                        'object_error': first.get('error'),
+                        'message': batch_reply.get('message'),
+                    }
+                except (ValueError, TypeError):
+                    report['observations']['batch_upload'] = {
+                        'status': status, 'json': False, 'body_size': len(raw)}
                 check('native-batch-upload',status==200)
-                obj=json.loads(raw)['objects'][0]
+                obj=batch_reply['objects'][0]
                 action=obj['actions']['upload']
                 url=urllib.parse.urlsplit(action['href'])
                 check('upload-action-same-origin',url.scheme=='http' and url.hostname=='127.0.0.1' and url.port==int(port))
@@ -209,6 +224,13 @@ LEVEL = Warn
                 target=urllib.parse.urlunsplit(('', '', url.path, url.query, ''))
                 conn.putrequest('PUT',target)
                 headers=dict(action.get('header',{}))
+                report['observations']['upload_action_header_names'] = sorted(headers)
+                # Content framing belongs to this client.  Never replay a
+                # transfer-encoding hint from a batch action alongside the
+                # exact Content-Length, which would make the server parse the
+                # raw fixture bytes as HTTP chunks.
+                headers.pop('Transfer-Encoding', None)
+                headers.pop('transfer-encoding', None)
                 headers.setdefault('Authorization','Basic '+base64.b64encode(('lfs-owner:'+token).encode()).decode())
                 headers['Content-Length']=str(MAX_FILE_BYTES)
                 for k,v in headers.items(): conn.putheader(k,v)
@@ -249,6 +271,12 @@ LEVEL = Warn
                         received.update(chunk); total+=len(chunk)
                 check('native-download-size-and-hash',total==MAX_FILE_BYTES and received.hexdigest()==oid)
             else:
+                # The probe deliberately disables the user's global Git config,
+                # so a fresh clone cannot inherit globally installed LFS filter
+                # definitions.  Install them in this clone only, then exercise
+                # the standard pull path without changing the host config.
+                git('lfs', 'install', '--local', cwd=clone)
+                git('lfs', 'pull', cwd=clone)
                 with (clone/'sample.bin').open('rb') as f:
                     for chunk in iter(lambda:f.read(1024*1024), b''):
                         received.update(chunk)

@@ -64,8 +64,9 @@ class GiteaCustomTests(unittest.TestCase):
         header = (CUSTOM / 'templates/custom/header.tmpl').read_text()
         self.assertIn('nonce="{{ctx.CspScriptNonce}}"', header)
         footer = (CUSTOM / 'templates/custom/footer.tmpl').read_text()
-        self.assertEqual(footer.count('nonce="{{ctx.CspScriptNonce}}"'), 2)
+        self.assertEqual(footer.count('nonce="{{ctx.CspScriptNonce}}"'), 3)
         self.assertIn('luojia-lfs.js', footer)
+        self.assertIn('luojia-file-view.js', footer)
 
 
 if __name__ == '__main__':

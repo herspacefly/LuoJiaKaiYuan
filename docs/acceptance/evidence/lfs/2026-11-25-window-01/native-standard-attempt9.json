@@ -1,0 +1,15 @@
+{
+  "scope": "local disposable native LFS capability; NOT security acceptance",
+  "image": "docker.gitea.com/gitea:28.3.0-rootless@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+  "container": "luojia-lfs-9c0fac0c6adc",
+  "checks": [],
+  "observations": {},
+  "production_changed": false,
+  "transport": "loopback HTTP",
+  "database": "disposable SQLite",
+  "result": "FAIL",
+  "client_mode": "standard git-lfs",
+  "probe_sha256": "6b77749a458c67847c32a75f3ad56ad8552e8a82656df1b9dc566982e6637325",
+  "failure": "PermissionError",
+  "checked_at_utc": "2026-11-26T02:17:17.610567+00:00"
+}

@@ -13,6 +13,7 @@
 | `templates/custom/header.tmpl`、`footer.tmpl` | 注入珞珈样式与脚本（带 CSP nonce） | 手写 |
 | `public/assets/css/luojia.css`、`public/assets/js/luojia.js` | 全站样式与渐进增强动效（无 JS 也能正常显示） | 手写 |
 | `public/assets/luojia-lfs.js` | 原生上传页的单文件/100 MB 限制、LFS 规则准备和简明提示 | 手写，仍由 Gitea API、权限和提交表单执行写入 |
+| `public/assets/luojia-file-view.js` | 文件页的原件下载、PDF 内嵌预览和明确的文本编辑入口 | 手写，使用固定到当前 commit 的 Gitea media API |
 | `theme-overrides.json` | 浅色/深色主题配色（武大标准色与辅助色） | 手写 |
 | `public/assets/css/theme-luojia-*.css`、`public/assets/img/**` | 主题文件、校徽/校训/辅助图形 SVG、favicon | `build.py` 生成 |
 
@@ -29,4 +30,4 @@ uv venv .venv && uv pip install --python .venv/bin/python pymupdf
 
 ## 检查
 
-`python3 -m unittest test_gitea_custom`（在 `infra/platform` 下运行）检查主题完整、引用资源存在、无开发标注、只读挂载和脚本 nonce；`node --test test_lfs_ui.cjs` 检查精确大小边界、LFS 文件判定、规则合并和原生页面上下文解析。
+`python3 -m unittest test_gitea_custom`（在 `infra/platform` 下运行）检查主题完整、引用资源存在、无开发标注、只读挂载和脚本 nonce；`node --test test_lfs_ui.cjs test_file_view_ui.cjs` 检查精确大小边界、LFS 文件判定、规则合并、文件上下文和固定版本下载地址。

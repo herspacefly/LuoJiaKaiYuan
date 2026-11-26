@@ -44,6 +44,7 @@ def verify(report_path, *, database='sqlite', browser=False):
               'source_sha256': {path: hashlib.sha256((manage.ROOT / path).read_bytes()).hexdigest()
                   for path in ('verify_repository_onboarding.py', 'repository_onboarding.py',
                       'gitea-custom/public/assets/luojia-repositories.js',
+                      'gitea-custom/public/assets/luojia-file-view.js',
                       'gitea-custom/templates/custom/footer.tmpl')}}
     created = False
     pg_created = False
@@ -227,8 +228,11 @@ LEVEL = Warn
             # The native API can retain an empty placeholder for a failed clone.
             # It must never contain imported code or be counted as a success.
             check('missing-source-no-imported-code', status == 404 or (status == 200 and json.loads(raw)['empty'] is True))
-            check('native-page-loads-custom-footer', b'/assets/luojia-repositories.js' in request('GET', '/user/login')[1])
+            footer = request('GET', '/user/login')[1]
+            check('native-page-loads-custom-footer', b'/assets/luojia-repositories.js' in footer)
+            check('native-page-loads-file-view-enhancer', b'/assets/luojia-file-view.js' in footer)
             check('custom-script-served', request('GET', '/assets/luojia-repositories.js')[0] == 200)
+            check('file-view-script-served', request('GET', '/assets/luojia-file-view.js')[0] == 200)
             check('fetch-integrity-enabled', run(['docker', 'exec', name, 'git', 'config', '--file', '/var/lib/gitea/git-home/.gitconfig', '--get', 'fetch.fsckObjects']) == 'true')
             if browser:
                 script = manage.ROOT / 'verify_repository_browser.cjs'
