@@ -1,5 +1,6 @@
 """Validate model plans and persist outcomes from actual platform operations."""
 import re
+import time
 
 from c03.app import BoundaryError
 from luojia_gitea.client import GiteaError, repository_segment, segment
@@ -140,14 +141,38 @@ def completed_status(actions):
     return 'failed', '本轮操作未完成，请查看逐项回执。'
 
 
+class TurnStopped(Exception):
+    """The account requested a stop before the next step."""
+
+
 class TurnRunner:
-    def __init__(self, store, user, client, receipt, attachment_ids, previous):
+    def __init__(self, store, user, client, receipt, attachment_ids, previous, *, emit=None):
         self.store = store
         self.user = user
         self.client = client
         self.receipt = receipt
         self.attachment_ids = attachment_ids
         self.previous = previous
+        self.emit = emit
+        self.next_stop_check = 0
+
+    def check_active(self, *, delta=False):
+        now = time.monotonic()
+        if delta and now < self.next_stop_check:
+            return
+        if self.store.stop_requested(self.user['id'], self.receipt['turn_id']) is True:
+            raise TurnStopped
+        self.next_stop_check = now + 0.5
+
+    def stop(self):
+        actions = self.receipt['actions']
+        statuses = {item['status'] for item in actions + self.receipt.get('tools', [])}
+        if 'unknown' in statuses:
+            return self.save('unknown', '已停止后续步骤，存在尚未核实的操作。',
+                             {'type': 'check_repository', 'message': '请先查询目标仓库核实结果。'})
+        if 'succeeded' in statuses:
+            return self.save('partial', '已停止后续步骤。已完成的操作保留在回执中。')
+        return self.save('stopped', '已停止。')
 
     def save(self, status, summary, next_step=None, pending=None):
         self.receipt.update(status=status, summary=summary, next_step=next_step)
@@ -158,6 +183,7 @@ class TurnRunner:
         creation = next((action['name'] for action in actions if action['type'] == 'create_repository'), None)
         created_target = (self.user['login'] + '/' + creation).casefold() if creation else None
         for index, action in enumerate(actions):
+            self.check_active()
             kind = action['type']
             if kind == 'create_repository' and action['name'] not in (explicit_name, confirmed_name):
                 name = action['name']
@@ -168,9 +194,14 @@ class TurnRunner:
             if created_target and action.get('repository', '').casefold() == created_target:
                 action = {**action, 'repository': 'created'}
             self.save('processing', '正在处理。')
+            if self.emit is not None:
+                self.emit('tool', action_result(kind, 'processing', f'正在{ACTION_NAMES[kind]}。'))
+            self.check_active()
             result = self.perform(action)
             self.receipt['actions'].append(result)
             self.save('processing', '正在处理。')
+            if self.emit is not None:
+                self.emit('tool', {key: result[key] for key in ('type', 'status', 'summary')})
         status, summary = completed_status(self.receipt['actions'])
         if status == 'succeeded' and any(tool['status'] != 'succeeded' for tool in self.receipt.get('tools', [])):
             status, summary = 'partial', '平台操作已完成，部分工具未完成。'

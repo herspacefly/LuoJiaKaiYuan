@@ -190,3 +190,23 @@ class ProtocolEndpointTests(TestCase):
             transport('GET', 'https://gateway.example/v1/models', {'x-api-key': KEY}, None, 5, 256)
             self.assertEqual(connection.request.call_args.args, ('GET', '/v1/models'))
             self.assertIsNone(connection.request.call_args.kwargs['body'])
+
+    def test_pinned_stream_only_allows_the_internal_gemini_query(self):
+        transport = PublicModelTransport()
+        connection, upstream = MagicMock(), Mock(status=200)
+        connection.getresponse.return_value.__enter__.return_value = upstream
+        base = 'https://gateway.example/v1beta/models/fixture:streamGenerateContent'
+        with patch('chat.endpoint._resolve', return_value=(ip_address('93.184.215.14'),)), \
+                patch('chat.endpoint._PinnedHTTPSConnection', return_value=connection), \
+                patch('chat.endpoint.Timer'):
+            for url in (base, base + '?alt=sse&api_key=unexpected', base + '?key=unexpected',
+                        'https://gateway.example/v1/chat/completions?alt=sse'):
+                with self.subTest(url=url), self.assertRaisesRegex(GiteaError, 'MODEL_INVALID_REQUEST'):
+                    with transport.stream(url, {}, b'{}', 5):
+                        self.fail('Invalid query reached the model')
+            connection.connect.assert_not_called()
+            with transport.stream(base + '?alt=sse', {'x-goog-api-key': KEY}, b'{}', 5) as response:
+                self.assertIs(response, upstream)
+            self.assertEqual(connection.request.call_args.args,
+                             ('POST', '/v1beta/models/fixture:streamGenerateContent?alt=sse'))
+            connection.close.assert_called_once()

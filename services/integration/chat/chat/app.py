@@ -7,6 +7,7 @@ from io import BytesIO
 import json
 import os
 from pathlib import PurePath
+from threading import BoundedSemaphore
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
@@ -24,12 +25,14 @@ from .balance import ProviderBalance
 from .catalog import presets, public_presets
 from .configuration import (existing_ciphertext, flatten, model_destination, model_parameters,
                             public_model, public_search_backends, request_option_text, valid_name, validate_key)
+from .conversations import register_conversations
 from .endpoint import PublicModelTransport
 from .gitea import RepositoryClient
 from .model import Model, read_providers
 from .search import SearchHub
-from .store import MissingAttachment, PRESERVE_SEARCH_KEY, QuotaExceeded, StaleTurn, Store
-from .turns import TurnRunner, error_message, is_explicit_create
+from .store import ConversationError, MissingAttachment, PRESERVE_SEARCH_KEY, QuotaExceeded, StaleTurn, Store
+from .stream import TurnStream, event_response, frame
+from .turns import TurnRunner, TurnStopped, error_message, is_explicit_create
 
 API = '/platform/api/v1/chat'
 SCOPES = 'write:user write:repository'
@@ -91,7 +94,8 @@ def fingerprint(secret, body):
 
 def process_input():
     body = document(('request_id', 'message', 'attachment_ids'),
-                    ('previous_turn_id', 'context', 'attachment_content', 'repository_content', 'web_search'))
+                    ('previous_turn_id', 'context', 'attachment_content', 'repository_content', 'web_search',
+                     'conversation_id'))
     uuid_str(body['request_id'])
     message = body['message']
     ids = body['attachment_ids']
@@ -112,6 +116,8 @@ def process_input():
             raise invalid()
     normalized = {'request_id': body['request_id'], 'message': message.strip(), 'attachment_ids': ids,
                   'previous_turn_id': previous, 'context': context}
+    if 'conversation_id' in body:
+        normalized['conversation_id'] = uuid_str(body['conversation_id'])
     if 'attachment_content' in body:
         if type(body['attachment_content']) is not bool:
             raise invalid()
@@ -131,7 +137,7 @@ def response_receipt(receipt):
     return jsonify(receipt), 202 if receipt['status'] == 'processing' else 200
 
 
-def readable_receipt(store, user, client, receipt):
+def readable_receipt(store, user, client, receipt, *, repositories=None):
     """Recheck recorded repository access and availability before exposing a receipt."""
     result = deepcopy(receipt)
     live_ids = {item['id'] for action in result['actions'] for item in action.get('attachments', [])}
@@ -143,7 +149,7 @@ def readable_receipt(store, user, client, receipt):
     for tool in result.get('tools', []):
         if 'artifact' in tool:
             tool['artifact']['available'] = tool['artifact']['id'] in live
-    repos = {}
+    repos = {} if repositories is None else repositories
 
     def accessible(repo):
         if repo['id'] not in repos:
@@ -158,12 +164,13 @@ def readable_receipt(store, user, client, receipt):
     for index, action in enumerate(result['actions']):
         if 'repositories' in action:
             # Recheck the current bounded listing in one Gitea request.
-            candidates = client.get('/user/repos', limit=20, page=1)
-            if not isinstance(candidates, list):
-                raise GiteaError('INVALID_REPOSITORY_LIST')
-            listed = [client.repo_info(candidate) for candidate in candidates]
+            if 'listing' not in repos:
+                candidates = client.get('/user/repos', limit=20, page=1)
+                if not isinstance(candidates, list):
+                    raise GiteaError('INVALID_REPOSITORY_LIST')
+                repos['listing'] = [client.repo_info(candidate) for candidate in candidates]
             wanted = {repo['id'] for repo in action['repositories']}
-            allowed = {repo['id']: repo for repo in listed if repo['id'] in wanted}
+            allowed = {repo['id']: repo for repo in repos['listing'] if repo['id'] in wanted}
             action['repositories'] = [allowed[repo['id']] for repo in action['repositories'] if repo['id'] in allowed]
             if len(allowed) != len(wanted):
                 action['summary'] = f'当前可查看 {len(allowed)} 个查询结果。'
@@ -254,6 +261,8 @@ def create_app(config=None):
     blueprint = Blueprint('chat', __name__, static_url_path='/chat/static', static_folder='static',
                           template_folder='templates')
     store = Store(dsn)
+    # Keep one of the four deployment worker threads free for API calls such as Stop.
+    stream_slots = BoundedSemaphore(3)
     blocked_model_hosts = (urlsplit(settings['CHAT_PUBLIC_ORIGIN']).hostname,)
     custom_transport = PublicModelTransport(blocked_hosts=blocked_model_hosts)
     if settings.get('TESTING') and settings.get('CHAT_CUSTOM_MODEL_TRANSPORT'):
@@ -301,6 +310,13 @@ def create_app(config=None):
     @app.errorhandler(StaleTurn)
     def stale_turn(exc):
         return jsonify(error={'code': 'TURN_STATE_CHANGED', 'request_id': g.request_id}), 409
+
+    @app.errorhandler(ConversationError)
+    def conversation_failure(exc):
+        code, = exc.args
+        return jsonify(error={'code': code, 'request_id': g.request_id}), 404 if code == 'NOT_FOUND' else 409
+
+    register_conversations(blueprint, API, store, principal, document, identifier, uuid_str, readable_receipt)
 
     @app.errorhandler(GiteaError)
     def gitea_failure(exc):
@@ -432,27 +448,10 @@ def create_app(config=None):
             raise BoundaryError('NOT_FOUND', 404)
         return download_bytes(item[1], item[0])
 
-    @blueprint.route(API + '/turns', methods=['GET', 'POST'])
-    def turns():
-        user, client = principal()
-        if request.method in ('GET', 'HEAD'):
-            if set(request.args) != {'request_id'} or len(request.args.getlist('request_id')) != 1:
-                raise invalid()
-            row = store.get_request(user['id'], identifier(request.args['request_id']))
-            if row is None:
-                raise BoundaryError('NOT_FOUND', 404)
-            return response_receipt(readable_receipt(store, user, client, row['receipt']))
-        body = process_input()
-        receipt = {'version': 1, 'turn_id': str(uuid4()), 'status': 'processing',
-                   'summary': '正在处理。', 'actions': [], 'next_step': None, 'attachments': [], 'tools': []}
-        hashed = fingerprint(current_app.config['SECRET_KEY'], body)
-        row, claimed = store.claim(user['id'], body['request_id'], hashed, receipt)
-        if not claimed:
-            if not hmac.compare_digest(row['fingerprint'], hashed):
-                raise BoundaryError('REQUEST_ID_CONFLICT', 409)
-            return response_receipt(readable_receipt(store, user, client, row['receipt']))
-        runner = TurnRunner(store, user, client, receipt, body['attachment_ids'], None)
+    def execute_turn(user, client, body, receipt, *, emit=None):
+        runner = TurnRunner(store, user, client, receipt, body['attachment_ids'], None, emit=emit)
         try:
+            runner.check_active()
             attachments = store.attachments(user['id'], body['attachment_ids']) if body['attachment_ids'] else []
             share = body.get('attachment_content', False)
             receipt['attachments'] = [{**item, 'state': 'staged', 'available': True,
@@ -484,29 +483,79 @@ def create_app(config=None):
                       | {item['id'] for item in past_attachments if item.get('content_shared') is True}) if share else set()
             payload = {'message': body['message'], 'attachments': attachments, 'previous': previous,
                        'login': user['login'], 'readable_attachment_ids': sorted(shared), 'web_search_mode': mode}
-            plan = Agent(model, web, runner, config=config, key=key, web_key=web_key, mode=mode,
-                         shared=shared, repository_content=body.get('repository_content', False),
-                         on_usage=lambda usage: store.record_usage(user['id'], config['provider'],
-                                                                  config['model'], usage)).run(body['context'], payload, allowed)
+            def record_usage(value):
+                store.record_usage(user['id'], config['provider'], config['model'], value)
+
+            agent = Agent(model, web, runner, config=config, key=key, web_key=web_key, mode=mode,
+                          shared=shared, repository_content=body.get('repository_content', False),
+                          on_usage=record_usage, emit=emit)
+            plan = agent.run(body['context'], payload, allowed)
+            if 'question' in plan:
+                return runner.save('needs_input', '需要补充信息。',
+                                   {'type': 'clarify', 'message': plan['question'].strip()})
+            if 'reply' in plan:
+                failed = any(tool['status'] != 'succeeded' for tool in receipt['tools'])
+                receipt['reply'] = plan['reply'].strip()
+                return runner.save('partial' if failed else 'succeeded', '已回复，部分工具未完成。' if failed else '已回复。')
+            explicit = next((item['name'] for item in plan['actions'] if item['type'] == 'create_repository'
+                             and is_explicit_create(body['message'], item['name'])), None)
+            return runner.run(plan['actions'], explicit_name=explicit)
+        except TurnStopped:
+            return runner.stop()
         except (BoundaryError, InvalidToken, MissingAttachment, GiteaError) as exc:
             code = ('MODEL_KEY_REJECTED' if isinstance(exc, InvalidToken) else
                     'ATTACHMENT_NOT_FOUND' if isinstance(exc, MissingAttachment) else exc.code)
-            return response_receipt(runner.save('failed', error_message(code), {'type': 'error', 'code': code}))
-        if 'question' in plan:
-            return response_receipt(runner.save('needs_input', '需要补充信息。',
-                                                {'type': 'clarify', 'message': plan['question'].strip()}))
-        if 'reply' in plan:
-            failed = any(tool['status'] != 'succeeded' for tool in receipt['tools'])
-            recorded = runner.save('partial' if failed else 'succeeded', '已回复，部分工具未完成。' if failed else '已回复。')
-            return response_receipt({**recorded, 'reply': plan['reply'].strip()})
-        explicit = next((item['name'] for item in plan['actions'] if item['type'] == 'create_repository'
-                         and is_explicit_create(body['message'], item['name'])), None)
-        return response_receipt(runner.run(plan['actions'], explicit_name=explicit))
+            return runner.save('failed', error_message(code), {'type': 'error', 'code': code})
+
+    @blueprint.post(API + '/turns/stream', defaults={'streamed': True})
+    @blueprint.route(API + '/turns', methods=['GET', 'POST'])
+    def turns(streamed=False):
+        user, client = principal()
+        if request.method in ('GET', 'HEAD'):
+            if set(request.args) != {'request_id'} or len(request.args.getlist('request_id')) != 1:
+                raise invalid()
+            row = store.get_request(user['id'], identifier(request.args['request_id']))
+            if row is None:
+                raise BoundaryError('NOT_FOUND', 404)
+            return response_receipt(readable_receipt(store, user, client, row['receipt']))
+        body = process_input()
+        receipt = {'version': 1, 'turn_id': str(uuid4()), 'status': 'processing',
+                   'summary': '正在处理。', 'actions': [], 'next_step': None, 'attachments': [], 'tools': []}
+        hashed = fingerprint(current_app.config['SECRET_KEY'], body)
+        claim_options = ({key: body[key] for key in ('conversation_id', 'message', 'previous_turn_id')}
+                         if 'conversation_id' in body else {})
+        if streamed and not stream_slots.acquire(blocking=False):
+            raise BoundaryError('STREAM_CAPACITY_REACHED', 429)
+        handed_off = False
+        try:
+            row, claimed = store.claim(user['id'], body['request_id'], hashed, receipt, **claim_options)
+            if not claimed:
+                if not hmac.compare_digest(row['fingerprint'], hashed):
+                    raise BoundaryError('REQUEST_ID_CONFLICT', 409)
+                previous = readable_receipt(store, user, client, row['receipt'])
+                return event_response(frame('receipt', previous)) if streamed else response_receipt(previous)
+            if not streamed:
+                return response_receipt(execute_turn(user, client, body, receipt))
+            result = TurnStream().response(lambda stream: execute_turn(user, client, body, receipt, emit=stream.emit),
+                                           receipt, g.request_id, stream_slots.release, current_app.logger)
+            handed_off = True
+            return result
+        finally:
+            if streamed and not handed_off:
+                stream_slots.release()
 
     @blueprint.get(API + '/turns/<turn_id>')
     def turn(turn_id):
         user, client = principal()
         row = find_turn(user, turn_id)
+        return response_receipt(readable_receipt(store, user, client, row['receipt']))
+
+    @blueprint.post(API + '/turns/<turn_id>/stop')
+    def stop_turn(turn_id):
+        user, client = principal()
+        row = store.request_stop(user['id'], identifier(turn_id))
+        if row is None:
+            raise BoundaryError('NOT_FOUND', 404)
         return response_receipt(readable_receipt(store, user, client, row['receipt']))
 
     @blueprint.post(API + '/turns/<turn_id>/confirm')
@@ -526,7 +575,11 @@ def create_app(config=None):
             return response_receipt(readable_receipt(store, user, client, current))
         pending = row['pending']
         runner = TurnRunner(store, user, client, row['receipt'], pending['attachment_ids'], pending['previous'])
-        return response_receipt(runner.run(pending['actions'], confirmed_name=name))
+        try:
+            result = runner.run(pending['actions'], confirmed_name=name)
+        except TurnStopped:
+            result = runner.stop()
+        return response_receipt(result)
 
     @blueprint.get(API + '/turns/<turn_id>/diff')
     def diff(turn_id):

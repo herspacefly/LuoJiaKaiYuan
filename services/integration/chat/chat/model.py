@@ -4,9 +4,11 @@ import re
 from urllib.parse import urlsplit, urlunsplit
 
 from c03.app import BoundaryError
+from luojia_gitea.client import GiteaError, validate_json_value
+
 from .configuration import validate_request_options
-from .endpoint import gemini_model_id, normalize_endpoint, protocol_path, valid_model_options
-from luojia_gitea.client import GiteaError, UrllibTransport, validate_json_value
+from .endpoint import ConfiguredModelTransport, gemini_model_id, normalize_endpoint, protocol_path, valid_model_options
+from .model_stream import MAX_MODEL_JSON_BYTES, ModelStream, ReplyPreview
 
 INSTRUCTIONS = """你是珞珈开源聊天助手。用中文回应，且只输出一个 JSON 对象。
 需要执行平台操作时，返回 {"actions":[动作,...]}，最多四步，最多创建一个仓库。
@@ -150,10 +152,48 @@ def _report_usage(callback, usage, input_field, output_field):
     callback({'input_tokens': input_tokens, 'output_tokens': output_tokens} if known else None)
 
 
+def _check_status(status, *, catalog=False):
+    if status in (401, 403):
+        raise BoundaryError('MODEL_KEY_REJECTED', 502)
+    if status == 429:
+        raise BoundaryError('MODEL_RATE_LIMITED', 502)
+    if catalog and 300 <= status < 400:
+        raise BoundaryError('MODEL_ENDPOINT_REDIRECT', 502)
+    if status != 200:
+        raise BoundaryError('MODEL_DISCOVERY_UNAVAILABLE' if catalog else 'MODEL_UNAVAILABLE', 502)
+
+
+def _transport_error(exc, *, catalog=False):
+    if exc.code in ('MODEL_ENDPOINT_REJECTED', 'MODEL_ENDPOINT_REDIRECT'):
+        return BoundaryError(exc.code, 502)
+    return BoundaryError('MODEL_DISCOVERY_UNAVAILABLE' if catalog else 'MODEL_UNAVAILABLE', 502)
+
+
+def _json_object(value):
+    data = json.loads(value)
+    if not isinstance(data, dict):
+        raise ValueError()
+    return data
+
+
+def _has_credential(value, key):
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, str) and key in item:
+            return True
+        if isinstance(item, dict):
+            pending.extend(item)
+            pending.extend(item.values())
+        elif isinstance(item, list):
+            pending.extend(item)
+    return False
+
+
 class Model:
     def __init__(self, providers, ca_file=None, transport=None, *, custom_transport=None):
         self.providers = providers
-        self.transport = transport or UrllibTransport(ca_file)
+        self.transport = transport if transport is not None else ConfiguredModelTransport(ca_file)
         self.custom_transport = custom_transport
 
     def _resolve(self, config):
@@ -207,26 +247,31 @@ class Model:
         catalog = method == 'GET'
         try:
             response = transport(method, endpoint, headers, body, timeout,
-                                 512 * 1024 if catalog else 128 * 1024)
+                                 512 * 1024 if catalog else MAX_MODEL_JSON_BYTES)
         except GiteaError as exc:
-            if exc.code in ('MODEL_ENDPOINT_REJECTED', 'MODEL_ENDPOINT_REDIRECT'):
-                raise BoundaryError(exc.code, 502) from None
-            raise BoundaryError('MODEL_DISCOVERY_UNAVAILABLE' if catalog else 'MODEL_UNAVAILABLE', 502) from None
-        if response.status in (401, 403):
-            raise BoundaryError('MODEL_KEY_REJECTED', 502)
-        if response.status == 429:
-            raise BoundaryError('MODEL_RATE_LIMITED', 502)
-        if catalog and 300 <= response.status < 400:
-            raise BoundaryError('MODEL_ENDPOINT_REDIRECT', 502)
-        if response.status != 200:
-            raise BoundaryError('MODEL_DISCOVERY_UNAVAILABLE' if catalog else 'MODEL_UNAVAILABLE', 502)
+            raise _transport_error(exc, catalog=catalog) from None
+        _check_status(response.status, catalog=catalog)
         try:
-            value = json.loads(response.body)
-            if not isinstance(value, dict):
-                raise ValueError()
-            return value
+            return _json_object(response.body)
         except (TypeError, ValueError, RecursionError):
             raise BoundaryError('MODEL_DISCOVERY_INVALID' if catalog else 'MODEL_INVALID_RESPONSE', 502) from None
+
+    def _stream_result(self, transport, endpoint, headers, body, timeout, protocol, preview):
+        headers['Accept'] = 'text/event-stream'
+        try:
+            with transport.stream(endpoint, headers, body, timeout) as response:
+                _check_status(response.status)
+                media = response.getheader('Content-Type', '').split(';', 1)[0].strip().lower()
+                if media == 'text/event-stream':
+                    return ModelStream(protocol, preview).read(response)
+                if media == 'application/json':
+                    # Some compatible gateways accept the request but reply with one JSON result.
+                    data = response.read(MAX_MODEL_JSON_BYTES + 1)
+                    if len(data) <= MAX_MODEL_JSON_BYTES:
+                        return _content_and_usage(_json_object(data), protocol)
+                raise ValueError()
+        except GiteaError as exc:
+            raise _transport_error(exc) from None
 
     def discover(self, config, key, *, timeout=12):
         _, protocol, auth, endpoint, transport = self._resolve(config)
@@ -263,8 +308,10 @@ class Model:
                 break
         return [{'id': model_id, 'label': label} for model_id, label in results.items()]
 
-    def propose(self, config, key, context, payload, *, timeout=20, on_usage=None):
+    def propose(self, config, key, context, payload, *, timeout=20, on_usage=None, on_delta=None):
         provider, protocol, auth, endpoint, transport = self._resolve(config)
+        preview = ReplyPreview(on_delta, key) if on_delta is not None else None
+        stream = preview is not None and callable(getattr(type(transport), 'stream', None))
         messages = [*context, {'role': 'user', 'content': json.dumps(payload, ensure_ascii=False)}]
         model = config['model']
         limit = config.get('max_output_tokens')
@@ -274,20 +321,20 @@ class Model:
         options = validate_request_options(config.get('request_options', {}), protocol).copy()
         if protocol == 'responses':
             request = {'model': model, 'instructions': INSTRUCTIONS, 'input': messages,
-                       'max_output_tokens': limit, 'store': False, 'stream': False}
+                       'max_output_tokens': limit, 'store': False, 'stream': stream}
             if config.get('reasoning_effort') in ('low', 'medium', 'high'):
                 request['reasoning'] = {'effort': config['reasoning_effort']}
             if 'verbosity' in options:
                 request['text'] = {'verbosity': options.pop('verbosity')}
         elif protocol == 'messages':
             request = {'model': model, 'system': INSTRUCTIONS, 'messages': messages,
-                       'max_tokens': limit, 'stream': False}
+                       'max_tokens': limit, 'stream': stream}
         elif protocol == 'gemini':
             try:
                 model_id = gemini_model_id(model)
             except ValueError:
                 raise BoundaryError('MODEL_PROVIDER_UNAVAILABLE', 409) from None
-            endpoint += '/models/' + model_id + ':generateContent'
+            endpoint += '/models/' + model_id + (':streamGenerateContent?alt=sse' if stream else ':generateContent')
             request = {
                 'systemInstruction': {'parts': [{'text': INSTRUCTIONS}]},
                 'contents': [{'role': 'model' if entry['role'] == 'assistant' else 'user',
@@ -297,10 +344,12 @@ class Model:
             if provider.get('json_mode') is False:
                 del request['generationConfig']['responseMimeType']
         else:
-            token_field = ('max_completion_tokens' if _official_provider(endpoint, protocol, auth) == 'openai'
-                           else 'max_tokens')
+            official = _official_provider(endpoint, protocol, auth)
+            token_field = 'max_completion_tokens' if official == 'openai' else 'max_tokens'
             request = {'model': model, 'messages': [{'role': 'system', 'content': INSTRUCTIONS}, *messages],
-                       token_field: limit, 'stream': False}
+                       token_field: limit, 'stream': stream}
+            if stream and official == 'openai':
+                request['stream_options'] = {'include_usage': True}
             if json_mode:
                 request['response_format'] = {'type': 'json_object'}
         if protocol == 'gemini':
@@ -309,18 +358,24 @@ class Model:
             request.update(options)
         headers = _headers(protocol, auth, key)
         headers['Content-Type'] = 'application/json'
-        value = self._request(transport, 'POST', endpoint, headers, json.dumps(request, ensure_ascii=False).encode(),
-                              timeout)
+        body = json.dumps(request, ensure_ascii=False).encode()
         try:
-            content, usage, input_field, output_field = _content_and_usage(value, protocol)
+            if stream:
+                result = self._stream_result(transport, endpoint, headers, body, timeout, protocol, preview)
+            else:
+                value = self._request(transport, 'POST', endpoint, headers, body, timeout)
+                result = _content_and_usage(value, protocol)
+            content, usage, input_field, output_field = result
             if not isinstance(content, str) or key in content:
                 raise ValueError()
             if block := _FENCED_JSON.fullmatch(content):
                 content = block[1]
             plan = validate_json_value(json.loads(content))
-            if not isinstance(plan, dict) or key in json.dumps(plan, ensure_ascii=False):
+            if not isinstance(plan, dict) or _has_credential(plan, key):
                 raise ValueError()
         except (AttributeError, KeyError, IndexError, TypeError, ValueError, RecursionError):
             raise BoundaryError('MODEL_INVALID_RESPONSE', 502) from None
+        if preview is not None:
+            preview.finish(plan)
         _report_usage(on_usage, usage, input_field, output_field)
         return plan

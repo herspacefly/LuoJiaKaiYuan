@@ -45,7 +45,7 @@ def compact(text):
 
 class Agent:
     def __init__(self, model, web, runner, *, config, key, web_key, mode, shared,
-                 repository_content=False, on_usage=None):
+                 repository_content=False, on_usage=None, emit=None):
         self.model = model
         self.web = web
         self.runner = runner
@@ -55,6 +55,7 @@ class Agent:
         self.mode = mode
         self.shared = shared
         self.on_usage = on_usage
+        self.emit = emit
         self.trace = runner.receipt['tools']
         self.observations = []
         self.seen = set()
@@ -82,12 +83,16 @@ class Agent:
         if self.mode == 'on':
             self.observe({'type': 'web_search', 'query': self.message[:128]})
         while time.monotonic() < deadline:
+            self.runner.check_active()
             request = {**payload, 'available_tools': sorted(self.available) if len(self.trace) < MAX_STEPS else [],
                        'observations': self.observations}
             options = {'timeout': min(18, max(0.2, deadline - time.monotonic()))}
             if self.on_usage is not None:
                 options['on_usage'] = self.on_usage
+            if self.emit is not None:
+                options['on_delta'] = self.on_delta
             proposal = self.model.propose(self.config, self.key, context, request, **options)
+            self.runner.check_active()
             if set(proposal) != {'tool'}:
                 return validate_plan(proposal, allowed)
             tool = proposal['tool']
@@ -99,11 +104,19 @@ class Agent:
             self.observe(tool)
         raise BoundaryError('AGENT_STEP_LIMIT', 422)
 
+    def on_delta(self, text):
+        self.runner.check_active(delta=True)
+        if text:
+            self.emit('delta', {'text': text})
+
     def observe(self, tool):
         if not isinstance(tool, dict) or not isinstance(tool.get('type'), str) or tool['type'] not in self.available:
             raise BoundaryError('MODEL_INVALID_RESPONSE', 502)
         kind = tool['type']
         signature = json.dumps(tool, ensure_ascii=False, sort_keys=True)
+        if self.emit is not None:
+            self.emit('tool', {'type': kind, 'status': 'processing', 'summary': f'正在{TOOL_LABELS[kind]}。'})
+        self.runner.check_active()
         try:
             if signature in self.seen:
                 raise BoundaryError('TOOL_ALREADY_USED', 422)
@@ -116,6 +129,8 @@ class Agent:
         self.trace.append(public)
         self.observations.append(result)
         self.runner.save('processing', public['summary'])
+        if self.emit is not None:
+            self.emit('tool', public)
 
     def perform(self, tool):
         kind = tool['type']

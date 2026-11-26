@@ -11,6 +11,7 @@ const settings = byId("settings");
 const fileInput = byId("file-input");
 const draftAttachments = byId("draft-attachments");
 const send = byId("send");
+const stop = byId("stop-stream");
 const webSearch = byId("web-search");
 const attachmentContent = byId("attachment-content");
 const repositoryContent = byId("repository-content");
@@ -22,6 +23,7 @@ const labels = {
   partial: "部分成功",
   failed: "失败",
   unknown: "结果未知",
+  stopped: "已停止",
   skipped: "已跳过",
   clarify: "需要补充",
   unavailable: "当前不可访问",
@@ -59,6 +61,10 @@ const errorLabels = {
   model_key_required: "请为当前模型服务填写 API Key。",
   model_key_rejected: "模型服务未接受此 API Key，请检查后重试。",
   model_settings_changed: "模型设置已在其他窗口更新。请刷新页面后重试。",
+  stream_capacity_reached: "工作台正在处理其他消息，请稍后重试发送。",
+  conversation_limit: "保存中的对话已达到上限。归档旧对话后可创建新的对话。",
+  conversation_turn_limit: "这个对话已达到消息上限。请开始新对话。",
+  conversation_archived: "这个对话已归档。恢复后可继续发送。",
   balance_key_rejected: "供应商未接受已保存的 API Key。",
   balance_rate_limited: "供应商限制了查询频率，请稍后重试。",
   forbidden: "你目前没有权限执行此操作。",
@@ -71,13 +77,18 @@ let model = null;
 let providers = [];
 let searchProviders = [];
 let files = [];
-let context = [];
 let previousTurn = null;
 let pending = null;
+let activeStream = null;
 let busy = false;
 let settingsBusy = false;
 let composing = false;
 let generation = 0;
+let conversation = null;
+let conversations = [];
+let conversationBusy = false;
+let conversationListRequest = 0;
+let archiveView = false;
 const removedAttachments = new Set();
 
 class ApiError extends Error {
@@ -115,21 +126,75 @@ function errorText(error, fallback) {
   return fallback;
 }
 
-async function request(path, { method = "GET", body, download = false, absolute = false } = {}) {
+async function fetchChat(path, { method = "GET", body, absolute = false, signal, accept } = {}) {
   const headers = new Headers();
   if (method !== "GET") headers.set("X-CSRF-Token", csrfToken);
+  if (accept) headers.set("Accept", accept);
   if (body !== undefined && !(body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
     body = JSON.stringify(body);
   }
   const response = await fetch(absolute ? path : api + path, {
-    method, headers, body, cache: "no-store", credentials: "same-origin",
+    method, headers, body, signal, cache: "no-store", credentials: "same-origin",
   });
   if (response.status === 401) showSignedOut();
-  if (download && response.ok) return response.blob();
-  const data = await response.json().catch(() => null);
-  if (!response.ok) throw new ApiError(response.status, data?.error?.code);
-  return data;
+  if (!response.ok) {
+    const failure = await response.json().catch(() => null);
+    throw new ApiError(response.status, failure?.error?.code);
+  }
+  return response;
+}
+
+async function request(path, options = {}) {
+  const response = await fetchChat(path, options);
+  return options.download ? response.blob() : response.json().catch(() => null);
+}
+
+async function streamTurn(body, signal, onEvent) {
+  const response = await fetchChat("/turns/stream", { method: "POST", body, signal, accept: "text/event-stream" });
+  if (response.headers.get("content-type")?.split(";", 1)[0] !== "text/event-stream" || !response.body) {
+    throw new ApiError(502, "invalid_stream");
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let name = "message";
+  let eventData = "";
+  const maxFrame = 1024 * 1024;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let boundary;
+      let remaining = 0;
+      while ((boundary = buffer.indexOf("\n", remaining)) !== -1) {
+        const line = buffer.slice(remaining, boundary).replace(/\r$/, "");
+        remaining = boundary + 1;
+        if (!line) {
+          if (eventData) {
+            const data = JSON.parse(eventData);
+            if (name === "receipt") return checkedReceipt(data);
+            if (name === "error") throw new ApiError(502, data?.code);
+            onEvent(name, data);
+          }
+          name = "message";
+          eventData = "";
+        } else if (line.startsWith("event:")) {
+          name = line.slice(6).replace(/^ /, "");
+        } else if (line.startsWith("data:")) {
+          eventData += line.slice(5).replace(/^ /, "") + "\n";
+          if (eventData.length > maxFrame) throw new ApiError(502, "invalid_stream");
+        }
+      }
+      buffer = buffer.slice(remaining);
+      if (buffer.length > maxFrame) throw new ApiError(502, "invalid_stream");
+    }
+    throw new ApiError(502, "stream_interrupted");
+  } finally {
+    void reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
 }
 
 function receiptPath(turnId) {
@@ -170,7 +235,7 @@ function storeTurns(ids) {
 
 function inFlightRequest() {
   try {
-    return sessionStorage.getItem(storageKey() + ":pending");
+    return sessionStorage.getItem(storageKey() + ":pending" + (conversation ? ":" + conversation.id : ""));
   } catch {
     return null;
   }
@@ -178,11 +243,223 @@ function inFlightRequest() {
 
 function storeInFlight(id) {
   try {
-    const key = storageKey() + ":pending";
+    const key = storageKey() + ":pending" + (conversation ? ":" + conversation.id : "");
     if (id) sessionStorage.setItem(key, id);
     else sessionStorage.removeItem(key);
   } catch {
     // Sending and retrying still work while the page stays open.
+  }
+}
+
+function setView(view) {
+  const desktop = view === "desktop";
+  document.body.dataset.view = desktop ? "desktop" : "compact";
+  const control = byId("view-switch");
+  control.setAttribute("aria-pressed", String(desktop));
+  control.textContent = desktop ? "简洁视图" : "桌面视图";
+  control.title = desktop ? "切换到简洁工作台" : "切换到桌面工作台";
+  showConversationRail(false);
+  try { localStorage.setItem("luojia-chat-view", document.body.dataset.view); } catch { /* Optional preference. */ }
+}
+
+function showConversationRail(open) {
+  byId("workspace-layout").dataset.conversationsOpen = String(open);
+  byId("conversation-toggle").setAttribute("aria-expanded", String(open));
+}
+
+function conversationPath(id) {
+  return "/conversations/" + encodeURIComponent(id);
+}
+
+function selectedConversationId() {
+  try { return localStorage.getItem(storageKey() + ":conversation"); } catch { return null; }
+}
+
+function selectConversation(entry) {
+  conversation = entry;
+  if (user) {
+    try {
+      const key = storageKey() + ":conversation";
+      if (entry) localStorage.setItem(key, entry.id);
+      else localStorage.removeItem(key);
+    } catch { /* The server still retains the conversation. */ }
+  }
+  byId("conversation-title").textContent = entry?.title || "新对话";
+  byId("conversation-menu").hidden = !entry;
+  byId("conversation-menu").open = false;
+  byId("unread-conversation").textContent = entry?.unread ? "标为已读" : "标为未读";
+  renderConversations();
+}
+
+function renderConversations() {
+  const list = byId("conversation-list");
+  const filter = byId("conversation-search").value.trim().toLocaleLowerCase();
+  const items = conversations.filter((item) => item.title.toLocaleLowerCase().includes(filter));
+  const locked = busy || conversationBusy || Boolean(pending);
+  list.replaceChildren(...items.map((item) => {
+    const row = element("li");
+    const control = archiveView
+      ? button("", () => void unarchiveConversation(item.id), "conversation-card")
+      : button("", () => void openConversation(item.id), "conversation-card");
+    control.disabled = locked;
+    control.title = archiveView ? `恢复「${item.title}」` : item.title;
+    control.setAttribute("aria-current", String(!archiveView && conversation?.id === item.id));
+    control.setAttribute("aria-label", archiveView ? control.title : item.unread ? `${item.title}（未读）` : item.title);
+    control.dataset.unread = String(Boolean(item.unread));
+    const indicator = element("span", "conversation-indicator");
+    indicator.setAttribute("aria-hidden", "true");
+    control.append(indicator, element("span", "conversation-card-label", item.title));
+    row.append(control);
+    return row;
+  }));
+  feedback("conversation-list-notice", items.length ? "" : filter ? "没有匹配的对话。" : archiveView ? "还没有归档的对话。" : "还没有保存的对话。");
+}
+
+function updateConversationList(entry) {
+  if (!archiveView) conversations = [entry, ...conversations.filter((item) => item.id !== entry.id)];
+}
+
+async function loadConversations() {
+  const currentUser = user;
+  const requestId = ++conversationListRequest;
+  try {
+    const data = await request(archiveView ? "/conversations?archived=1" : "/conversations");
+    if (currentUser !== user || requestId !== conversationListRequest) return;
+    conversations = Array.isArray(data?.conversations) ? data.conversations : [];
+    const selected = !archiveView && conversations.find((item) => item.id === conversation?.id);
+    if (selected && selected.title !== conversation.title) {
+      selectConversation(selected);
+      return;
+    }
+    renderConversations();
+  } catch (error) {
+    if (currentUser === user && requestId === conversationListRequest) {
+      feedback("conversation-list-notice", errorText(error, "暂时无法读取对话记录。"), true);
+    }
+  }
+}
+
+function setArchiveView(show) {
+  archiveView = show;
+  conversations = [];
+  const toggle = byId("archive-toggle");
+  toggle.textContent = show ? "返回对话列表" : "查看归档";
+  toggle.setAttribute("aria-pressed", String(show));
+  byId("conversation-search").value = "";
+  byId("conversation-list").replaceChildren();
+  feedback("conversation-list-notice", "正在读取对话…");
+  if (user) void loadConversations();
+}
+
+async function unarchiveConversation(id) {
+  if (busy || pending || conversationBusy) return;
+  const current = generation;
+  conversationBusy = true;
+  updateControls();
+  try {
+    await request(conversationPath(id), { method: "PATCH", body: { archived: false } });
+    if (current === generation) await loadConversations();
+  } catch (error) {
+    if (current === generation) feedback("conversation-list-notice", errorText(error, "对话恢复失败，请重试。"), true);
+  } finally {
+    conversationBusy = false;
+    updateControls();
+  }
+}
+
+function restoreConversation(detail) {
+  updateConversationList(detail);
+  selectConversation(detail);
+  for (const { message: prompt, receipt, inherited } of detail.turns ?? []) {
+    const exchange = makeExchange(prompt, receipt.attachments?.map((item) => item.name));
+    exchange.inherited = inherited;
+    renderReceipt(exchange, checkedReceipt(receipt));
+  }
+  const latest = thread.lastElementChild;
+  if (latest?.receipt?.status === "processing" && !latest.inherited) void poll(latest, latest.receipt);
+  scrollToEnd();
+}
+
+async function openConversation(id) {
+  if (busy || pending || conversationBusy) return;
+  const current = generation;
+  conversationBusy = true;
+  updateControls();
+  try {
+    const detail = await request(conversationPath(id));
+    if (current !== generation) return;
+    if (detail.unread && id !== conversation?.id) {
+      try {
+        await request(conversationPath(id), { method: "PATCH", body: { unread: false } });
+        detail.unread = false;
+      } catch { /* Keep the unread mark if the update did not succeed. */ }
+      if (current !== generation) return;
+    }
+    if (detail.archived) {
+      void loadConversations();
+      feedback("notice", errorLabels.conversation_archived, true);
+      return;
+    }
+    clearConversation();
+    restoreConversation(detail);
+    showConversationRail(false);
+    message.focus();
+  } catch (error) {
+    if (current === generation) feedback("notice", errorText(error, "暂时无法打开此对话。"), true);
+  } finally {
+    conversationBusy = false;
+    updateControls();
+  }
+}
+
+async function patchConversation(changes, errorRegion = "notice") {
+  if (!conversation || busy || pending || conversationBusy) return false;
+  const current = generation;
+  conversationBusy = true;
+  updateControls();
+  try {
+    const detail = await request(conversationPath(conversation.id), { method: "PATCH", body: changes });
+    if (current !== generation) return false;
+    if (changes.archived) {
+      conversations = conversations.filter((item) => item.id !== detail.id);
+      newConversation();
+      void loadConversations();
+    } else {
+      updateConversationList(detail);
+      selectConversation(detail);
+    }
+    return true;
+  } catch (error) {
+    if (current === generation) feedback(errorRegion, errorText(error, "对话更新失败，请重试。"), true);
+    return false;
+  } finally {
+    conversationBusy = false;
+    updateControls();
+  }
+}
+
+async function forkConversation(exchange, editing) {
+  if (busy || pending || conversationBusy || !conversation || !exchange.receipt) return;
+  const current = generation;
+  conversationBusy = true;
+  updateControls();
+  try {
+    const fork = await request("/conversations", {
+      method: "POST", body: { fork_from: conversation.id, before_turn_id: exchange.receipt.turn_id },
+    });
+    if (current !== generation) return;
+    const detail = await request(conversationPath(fork.id));
+    if (current !== generation) return;
+    clearConversation();
+    restoreConversation(detail);
+    message.value = exchange.prompt;
+    feedback("notice", editing ? "已在新对话中载入这条消息。编辑后发送。" : "已在新对话中退回到这条消息。可修改后重新发送。");
+    message.focus();
+  } catch (error) {
+    if (current === generation) feedback("notice", errorText(error, "暂时无法从这条消息创建新对话。"), true);
+  } finally {
+    conversationBusy = false;
+    updateControls();
   }
 }
 
@@ -224,7 +501,9 @@ function updateTurnNavigation() {
 
 function updateActiveModel() {
   const control = byId("active-model");
-  control.replaceChildren(element("span", "active-model-label", model?.model || "配置模型"));
+  const label = model?.model || "配置模型";
+  control.replaceChildren(element("span", "active-model-label", label));
+  byId("desktop-model").textContent = label;
   if (model) {
     control.append(element("span", "active-model-provider", providers.find((item) => item.id === model.provider)?.label || model.provider));
   }
@@ -232,7 +511,7 @@ function updateActiveModel() {
 
 function updateControls() {
   const waiting = thread.lastElementChild?.dataset.status === "processing";
-  const locked = busy || Boolean(pending);
+  const locked = busy || conversationBusy || Boolean(pending);
   message.readOnly = locked;
   byId("add-file").disabled = locked;
   webSearch.disabled = locked;
@@ -240,16 +519,27 @@ function updateControls() {
   repositoryContent.disabled = locked;
   byId("new-chat").disabled = locked;
   byId("rail-new-chat").disabled = locked;
-  send.disabled = busy || (!pending && (waiting || (!message.value.trim() && !files.length)));
+  byId("desktop-new-chat").disabled = locked;
+  for (const control of byId("conversation-list").querySelectorAll("button")) control.disabled = locked;
+  for (const control of byId("conversation-menu").querySelectorAll("button")) control.disabled = locked;
+  byId("archive-conversation").disabled = locked || waiting;
+  byId("save-conversation-name").disabled = conversationBusy;
+  for (const control of thread.querySelectorAll(".user-message-actions button")) control.disabled = locked || waiting;
+  send.disabled = busy || conversationBusy || (!pending && (waiting || (!message.value.trim() && !files.length)));
   send.firstChild.nodeValue = pending && !busy ? "重试发送 " : "发送 ";
+  const live = stoppingTarget();
+  stop.hidden = !live;
+  stop.disabled = Boolean(live?.stopRequested);
+  stop.firstChild.nodeValue = live?.stopRequested ? "停止中 " : "停止 ";
   for (const remove of draftAttachments.querySelectorAll("button")) remove.disabled = locked;
 }
 
 function clearConversation() {
   generation += 1;
+  activeStream?.controller.abort();
+  activeStream = null;
   pending = null;
   previousTurn = null;
-  context = [];
   files = [];
   busy = false;
   composing = false;
@@ -268,11 +558,17 @@ function clearConversation() {
 
 function showSignedOut() {
   if (settings.open) settings.close();
+  if (byId("conversation-rename").open) byId("conversation-rename").close();
   user = null;
   csrfToken = "";
   model = null;
   providers = [];
   searchProviders = [];
+  conversation = null;
+  conversations = [];
+  setArchiveView(false);
+  conversationBusy = false;
+  showConversationRail(false);
   clearConversation();
   byId("workspace-controls").hidden = true;
   byId("chat").hidden = true;
@@ -329,11 +625,21 @@ function statusTag(status) {
 
 function makeExchange(text, names) {
   const exchange = element("section", "exchange");
+  exchange.prompt = text;
   if (text || names?.length) {
     const bubble = element("div", "user-message");
     bubble.setAttribute("aria-label", "你的消息");
     if (text) bubble.append(element("p", "", text));
     if (names?.length) bubble.append(element("p", "message-files", "附件 · " + names.join("、")));
+    if (conversation && text) {
+      const actions = element("div", "user-message-actions");
+      const edit = button("编辑并分支", () => void forkConversation(exchange, true));
+      edit.dataset.branchAction = "edit";
+      const retract = button("撤回到新对话", () => void forkConversation(exchange, false));
+      retract.dataset.branchAction = "retract";
+      actions.append(edit, retract);
+      bubble.append(actions);
+    }
     exchange.append(bubble);
   }
   const reply = element("article", "response");
@@ -346,6 +652,94 @@ function makeExchange(text, names) {
 
 function scrollToEnd() {
   thread.scrollTop = thread.scrollHeight;
+}
+
+function appendInlineMarkdown(node, text) {
+  const tokens = /`([^`\n]+)`|\*\*([^*\n]+)\*\*|\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/gu;
+  let cursor = 0;
+  for (const match of text.matchAll(tokens)) {
+    const [raw, code, strong, label, url] = match;
+    node.append(text.slice(cursor, match.index));
+    if (code) node.append(element("code", "", code));
+    else if (strong) node.append(element("strong", "", strong));
+    else {
+      let safeUrl;
+      try { safeUrl = new URL(url); } catch { /* Display a malformed link as text. */ }
+      if (safeUrl && !safeUrl.username && !safeUrl.password && ["http:", "https:"].includes(safeUrl.protocol)) {
+        const link = element("a", "", label);
+        link.href = safeUrl.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        node.append(link);
+      } else node.append(raw);
+    }
+    cursor = match.index + raw.length;
+  }
+  node.append(text.slice(cursor));
+}
+
+function modelReply(text) {
+  const reply = element("div", "model-reply");
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  let block = null;
+  let list = null;
+  let paragraph = null;
+  for (const line of lines) {
+    const fence = /^\s*```([\w.+-]*)\s*$/.exec(line);
+    if (block) {
+      if (fence && !fence[1]) block = null;
+      else block.append(line + "\n");
+      continue;
+    }
+    const heading = /^\s*(#{1,6})\s+(.+)$/.exec(line);
+    const item = /^\s*([-+*]|\d+\.)\s+(.+)$/.exec(line);
+    if (!item) list = null;
+    if (fence || heading || item || !line.trim()) paragraph = null;
+    if (fence) {
+      const pre = element("pre", "reply-code");
+      block = element("code");
+      pre.append(block);
+      reply.append(pre);
+    } else if (heading) {
+      const title = element(`h${Math.min(6, heading[1].length + 2)}`);
+      appendInlineMarkdown(title, heading[2]);
+      reply.append(title);
+    } else if (item) {
+      const tag = /^\d/.test(item[1]) ? "OL" : "UL";
+      if (list?.tagName !== tag) {
+        list = element(tag);
+        reply.append(list);
+      }
+      const entry = element("li");
+      appendInlineMarkdown(entry, item[2]);
+      list.append(entry);
+    } else if (line.trim()) {
+      if (!paragraph) {
+        paragraph = element("p");
+        reply.append(paragraph);
+      } else paragraph.append("\n");
+      appendInlineMarkdown(paragraph, line);
+    }
+  }
+  return reply;
+}
+
+function isFollowingThread() {
+  return thread.scrollHeight - thread.scrollTop - thread.clientHeight < 100;
+}
+
+function modelContext() {
+  const context = [];
+  for (const exchange of thread.children) {
+    if (!exchange.receipt || ["processing", "stopped"].includes(exchange.dataset.status)) continue;
+    if (exchange.prompt) context.push({ role: "user", content: Array.from(exchange.prompt).slice(0, 1000).join("") });
+    const hasSharedContent = exchange.receipt.tools?.some((tool) =>
+      tool.status === "succeeded" && ["read_attachment", "read_repository"].includes(tool.type));
+    if (hasSharedContent) continue;
+    const answer = exchange.receipt.reply ?? exchange.receipt.summary;
+    if (answer) context.push({ role: "assistant", content: Array.from(answer).slice(0, 1000).join("") });
+  }
+  return context.slice(-6);
 }
 
 async function copy(text, label) {
@@ -599,6 +993,7 @@ function stagedCard(attachments, receipt) {
 
 function renderWaiting(exchange, summary, status = "processing") {
   exchange.dataset.status = status;
+  exchange.live = null;
   const reply = exchange.querySelector(".response");
   const row = element("div", "response-heading");
   row.append(element("h2", "", summary), statusTag(status));
@@ -611,16 +1006,63 @@ function renderWaiting(exchange, summary, status = "processing") {
   }
 }
 
+function showStreamEvent(exchange, name, data) {
+  if (name === "status") {
+    if (typeof data?.turn_id !== "string") return;
+    exchange.turnId = data.turn_id;
+    if (exchange.stopRequested) void sendStop(exchange);
+    return;
+  }
+  if (name !== "delta" && name !== "tool") return;
+  const wasFollowing = isFollowingThread();
+  if (!exchange.live) {
+    const contents = element("div", "stream-output");
+    const tools = element("div", "stream-tools");
+    tools.hidden = true;
+    exchange.live = { contents, tools, currentText: null };
+    exchange.querySelector(".response").append(contents);
+  }
+  const live = exchange.live;
+  if (name === "delta" && typeof data?.text === "string") {
+    if (!live.currentText) {
+      const paragraph = element("p", "stream-text");
+      live.currentText = document.createTextNode("");
+      paragraph.append(live.currentText);
+      live.contents.append(paragraph);
+    }
+    live.currentText.appendData(data.text);
+  }
+  if (name === "tool" && typeof data?.type === "string") {
+    if (!live.tools.isConnected) live.contents.append(live.tools);
+    const label = toolLabels[data.type] ?? actionLabels[data.type] ?? "工具调用";
+    const state = data.status ? labels[data.status] ?? data.status : "处理中";
+    live.tools.hidden = false;
+    live.tools.append(element("span", "stream-tool", `${label} · ${state}`));
+    live.currentText = null;
+  }
+  if (wasFollowing) scrollToEnd();
+}
+
 function renderReceipt(exchange, receipt) {
   exchange.receipt = receipt;
+  exchange.turnId = receipt.turn_id;
   for (const item of receiptAttachments(receipt)) {
     if (removedAttachments.has(item.id)) item.available = false;
   }
-  const wasFollowing = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 100;
+  const wasFollowing = isFollowingThread();
+  const live = exchange.live;
+  const stoppedPreview = !receipt.reply && (receipt.status === "stopped" || (exchange.stopRequested && ["partial", "unknown"].includes(receipt.status)));
   renderWaiting(exchange, receipt.summary, receipt.status);
   const reply = exchange.querySelector(".response");
   if (receipt.reply && receipt.reply !== receipt.summary) {
-    reply.append(element("p", "model-reply", receipt.reply));
+    reply.append(modelReply(receipt.reply));
+  }
+  if (live && (receipt.status === "processing" || (stoppedPreview && live.contents.querySelector(".stream-text")))) {
+    if (stoppedPreview && !live.contents.querySelector(".stream-hint")) {
+      live.contents.prepend(element("p", "stream-hint", "停止前已显示的内容"));
+    }
+    reply.append(live.contents);
+    exchange.live = live;
   }
   if (Array.isArray(receipt.tools)) {
     for (const tool of receipt.tools) {
@@ -645,11 +1087,40 @@ function renderReceipt(exchange, receipt) {
   if (receipt.status === "processing") {
     links.append(button("查看处理状态", () => refreshReceipt(exchange, receipt.turn_id)));
   }
+  if (receipt.reply) links.append(button("复制回复", () => copy(receipt.reply, "回复")));
   links.append(button("复制完整回执 JSON", () => copy(JSON.stringify(receipt, null, 2), "完整回执 JSON")));
   reply.append(links);
   if (exchange === thread.lastElementChild) previousTurn = receipt.turn_id;
   if (wasFollowing) scrollToEnd();
   updateControls();
+}
+
+function stoppingTarget() {
+  if (activeStream) return activeStream.exchange;
+  const latest = thread.lastElementChild;
+  return latest?.dataset.status === "processing" && latest.turnId && !latest.inherited ? latest : null;
+}
+
+async function sendStop(exchange) {
+  if (!exchange.turnId || exchange.stopPending) return;
+  const current = generation;
+  exchange.stopPending = true;
+  try {
+    const receipt = checkedReceipt(await request(receiptPath(exchange.turnId) + "/stop", { method: "POST" }));
+    if (current === generation && !activeStream && receipt.status !== "processing") renderReceipt(exchange, receipt);
+  } catch (error) {
+    if (current !== generation) return;
+    exchange.stopRequested = false;
+    feedback("notice", errorText(error, "没有收到停止确认，请重试或查看处理状态。"), true);
+  } finally {
+    exchange.stopPending = false;
+    if (current === generation) updateControls();
+  }
+}
+
+async function recoverReceipt(exchange, requestId) {
+  const path = exchange.turnId ? receiptPath(exchange.turnId) : "/turns?request_id=" + encodeURIComponent(requestId);
+  try { return checkedReceipt(await request(path)); } catch { return null; }
 }
 
 function refreshReceipt(exchange, turnId) {
@@ -666,11 +1137,17 @@ function refreshReceipt(exchange, turnId) {
 }
 
 async function poll(exchange, receipt) {
+  if (exchange.polling) return;
   const current = generation;
-  for (let count = 0; receipt?.status === "processing" && count < 30; count += 1) {
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    if (current !== generation || exchange.dataset.status !== "processing") return;
-    receipt = await refreshReceipt(exchange, receipt.turn_id) ?? receipt;
+  exchange.polling = true;
+  try {
+    for (let count = 0; receipt?.status === "processing" && count < 30; count += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      if (current !== generation || exchange.dataset.status !== "processing") return;
+      receipt = await refreshReceipt(exchange, receipt.turn_id) ?? receipt;
+    }
+  } finally {
+    exchange.polling = false;
   }
 }
 
@@ -714,6 +1191,19 @@ async function sendMessage(event) {
   feedback("notice", "");
   try {
     if (!pending) {
+      const text = message.value.trim() || "暂存这些附件。";
+      if (!conversation && !thread.childElementCount) {
+        let entry;
+        try {
+          entry = await request("/conversations", { method: "POST", body: {} });
+        } catch (error) {
+          if (current === generation) feedback("notice", errorText(error, "暂时无法创建对话。你的草稿仍然保留。"), true);
+          return;
+        }
+        if (current !== generation) return;
+        updateConversationList(entry);
+        selectConversation(entry);
+      }
       const localFiles = files.filter((item) => !item.id);
       let uploaded = [];
       if (localFiles.length) {
@@ -725,7 +1215,6 @@ async function sendMessage(event) {
       if (current !== generation) return;
       let uploadedIndex = 0;
       const attachments = files.map((item) => item.id ? item : uploaded[uploadedIndex++]);
-      const text = message.value.trim() || "暂存这些附件。";
       const exchange = makeExchange(text, files.map((file) => file.name));
       exchange.stagedAttachments = attachments;
       const body = {
@@ -734,8 +1223,9 @@ async function sendMessage(event) {
         attachment_ids: attachments.map((item) => item.id),
         attachment_content: attachments.length > 0 && attachmentContent.checked,
         web_search: webSearch.value,
-        context: context.slice(-6),
+        context: modelContext(),
       };
+      if (conversation) body.conversation_id = conversation.id;
       if (repositoryContent.checked) body.repository_content = true;
       if (previousTurn) body.previous_turn_id = previousTurn;
       pending = { body, exchange };
@@ -748,24 +1238,38 @@ async function sendMessage(event) {
     renderWaiting(exchange, "正在处理你的指令…");
     feedback("notice", "");
     scrollToEnd();
-    const receipt = checkedReceipt(await request("/turns", { method: "POST", body }));
+    const stream = { controller: new AbortController(), exchange };
+    activeStream = stream;
+    updateControls();
+    let receipt;
+    try {
+      receipt = await streamTurn(body, stream.controller.signal, (name, data) => {
+        if (current === generation) showStreamEvent(exchange, name, data);
+      });
+    } catch (error) {
+      if (current !== generation) return;
+      const mayHaveStarted = exchange.turnId || !error.status || error.status >= 500;
+      if (mayHaveStarted) receipt = await recoverReceipt(exchange, body.request_id);
+      if (!receipt) throw error;
+    } finally {
+      if (activeStream === stream) activeStream = null;
+    }
     if (current !== generation) return;
     pending = null;
     storeInFlight(null);
     if (body.web_search === "on") webSearch.value = "auto";
     repositoryContent.checked = false;
     byId("repository-content-note").hidden = true;
-    if (body.message) context.push({ role: "user", content: body.message.slice(0, 1000) });
-    const answer = receipt.reply ?? receipt.summary;
-    if (answer) context.push({ role: "assistant", content: answer.slice(0, 1000) });
-    context = context.slice(-6);
-    storeTurns([...recentTurns().filter((id) => id !== receipt.turn_id), receipt.turn_id]);
+    if (conversation) void loadConversations();
+    else storeTurns([...recentTurns().filter((id) => id !== receipt.turn_id), receipt.turn_id]);
     renderReceipt(exchange, receipt);
+    if (receipt.status === "processing" && exchange.stopRequested) void sendStop(exchange);
     void poll(exchange, receipt);
   } catch (error) {
     if (current !== generation) return;
     if (pending) {
-      if ([400, 403, 404, 413, 422].includes(error.status)) {
+      if ([400, 403, 404, 413, 422].includes(error.status) ||
+          ["conversation_archived", "conversation_turn_limit"].includes(error.message.toLowerCase())) {
         renderWaiting(pending.exchange, "本次发送失败", "failed");
         files = pending.exchange.stagedAttachments.filter((item) => item.available !== false);
         if (files.length) pending.exchange.querySelector(".response").append(stagedCard([...files]));
@@ -1386,6 +1890,46 @@ async function restoreTurns() {
   scrollToEnd();
 }
 
+async function restoreWorkspace() {
+  const current = generation;
+  void loadConversations();
+  const id = selectedConversationId();
+  if (id) {
+    try {
+      const detail = await request(conversationPath(id));
+      if (current !== generation) return;
+      if (detail.archived) {
+        selectConversation(null);
+        feedback("notice", errorLabels.conversation_archived, true);
+        return;
+      }
+      restoreConversation(detail);
+      const pendingId = inFlightRequest();
+      if (pendingId) {
+        const receipt = await recoverReceipt({}, pendingId);
+        if (current !== generation) return;
+        if (receipt) {
+          const exchange = [...thread.children].find((item) => item.turnId === receipt.turn_id) ?? makeExchange();
+          renderReceipt(exchange, receipt);
+          void poll(exchange, receipt);
+          storeInFlight(null);
+        } else {
+          feedback("notice", "上一次发送暂未查到回执，可稍后刷新再查。", true);
+        }
+      }
+      return;
+    } catch (error) {
+      if (current !== generation) return;
+      if (error.status !== 404) {
+        feedback("notice", errorText(error, "暂时无法恢复上次打开的对话。"), true);
+        return;
+      }
+      selectConversation(null);
+    }
+  }
+  await restoreTurns();
+}
+
 async function initialize() {
   const current = ++generation;
   byId("retry-session").hidden = true;
@@ -1394,7 +1938,7 @@ async function initialize() {
     const session = await request("/session");
     user = session.user;
     csrfToken = session.csrf_token;
-    await Promise.all([loadModel(), restoreTurns()]);
+    await Promise.all([loadModel(), restoreWorkspace()]);
     if (!user || current !== generation) return;
     byId("welcome").hidden = true;
     byId("workspace-layout").hidden = false;
@@ -1417,15 +1961,61 @@ async function initialize() {
 
 function newConversation() {
   clearConversation();
+  selectConversation(null);
   storeTurns([]);
   storeInFlight(null);
+  showConversationRail(false);
   message.focus();
 }
 
 byId("new-chat").addEventListener("click", newConversation);
 byId("rail-new-chat").addEventListener("click", newConversation);
+byId("desktop-new-chat").addEventListener("click", newConversation);
+byId("view-switch").addEventListener("click", () => {
+  setView(document.body.dataset.view === "desktop" ? "compact" : "desktop");
+});
+byId("conversation-toggle").addEventListener("click", () => {
+  const open = byId("workspace-layout").dataset.conversationsOpen !== "true";
+  showConversationRail(open);
+  if (open) {
+    byId("conversation-search").focus();
+    void loadConversations();
+  }
+});
+byId("close-conversations").addEventListener("click", () => {
+  showConversationRail(false);
+  byId("conversation-toggle").focus();
+});
+byId("conversation-rail").addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && byId("workspace-layout").dataset.conversationsOpen === "true") byId("close-conversations").click();
+});
+byId("archive-toggle").addEventListener("click", () => setArchiveView(!archiveView));
+byId("conversation-search").addEventListener("input", renderConversations);
+byId("rename-conversation").addEventListener("click", () => {
+  if (!conversation) return;
+  byId("conversation-menu").open = false;
+  byId("conversation-name").value = conversation.title;
+  feedback("rename-notice", "");
+  byId("conversation-rename").showModal();
+  byId("conversation-name").select();
+});
+byId("conversation-rename-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const title = byId("conversation-name").value.trim();
+  if (!title) {
+    feedback("rename-notice", "请输入对话名称。", true);
+    return;
+  }
+  if (await patchConversation({ title }, "rename-notice")) byId("conversation-rename").close();
+});
+byId("cancel-rename").addEventListener("click", () => byId("conversation-rename").close());
+byId("unread-conversation").addEventListener("click", () => {
+  if (conversation) void patchConversation({ unread: !conversation.unread });
+});
+byId("archive-conversation").addEventListener("click", () => void patchConversation({ archived: true }));
 byId("open-settings").addEventListener("click", showSettings);
 byId("active-model").addEventListener("click", showSettings);
+byId("desktop-model").addEventListener("click", showSettings);
 byId("close-settings").addEventListener("click", () => settings.close());
 byId("provider").addEventListener("change", () => updateProvider());
 byId("provider-filter").addEventListener("input", renderProviderCatalog);
@@ -1520,6 +2110,13 @@ for (const control of document.querySelectorAll("[data-starter]")) {
   });
 }
 byId("composer").addEventListener("submit", sendMessage);
+stop.addEventListener("click", () => {
+  const target = stoppingTarget();
+  if (!target || target.stopRequested) return;
+  target.stopRequested = true;
+  updateControls();
+  void sendStop(target);
+});
 repositoryContent.addEventListener("change", () => {
   byId("repository-content-note").hidden = !repositoryContent.checked;
 });
@@ -1531,4 +2128,5 @@ message.addEventListener("keydown", (event) => {
   event.preventDefault();
   if (!event.repeat && !send.disabled) byId("composer").requestSubmit(send);
 });
+try { setView(localStorage.getItem("luojia-chat-view")); } catch { /* Default to the compact workspace. */ }
 void initialize();

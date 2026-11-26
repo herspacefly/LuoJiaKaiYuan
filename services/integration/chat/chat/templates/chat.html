@@ -10,12 +10,14 @@
   <link rel="stylesheet" href="/chat/static/chat.css">
   <script src="/chat/static/chat.js" defer></script>
 </head>
-<body>
+<body data-view="compact">
   <header class="topbar">
     <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">珞珈开源</span><span class="brand-section">AI 工作台</span></div>
     <nav class="top-actions" aria-label="工作台导航">
       <a class="home-link button-link" href="/"><span aria-hidden="true">←</span> 返回主页</a>
       <div id="workspace-controls" class="top-actions" hidden>
+        <button id="view-switch" type="button" aria-pressed="false" title="切换到桌面工作台">桌面视图</button>
+        <button id="conversation-toggle" type="button" aria-expanded="false" aria-controls="conversation-rail">对话记录</button>
         <button id="new-chat" type="button">新对话</button>
         <button id="open-settings" type="button">模型设置</button>
       </div>
@@ -33,9 +35,21 @@
     </section>
 
     <div id="workspace-layout" class="workspace-layout" hidden>
+      <aside id="conversation-rail" class="conversation-rail" aria-labelledby="conversation-rail-heading">
+        <div class="conversation-rail-heading">
+          <h2 id="conversation-rail-heading">对话记录</h2>
+          <button id="close-conversations" class="icon-button" type="button" aria-label="关闭对话记录">×</button>
+        </div>
+        <button id="desktop-new-chat" class="primary desktop-new-chat" type="button"><span aria-hidden="true">＋</span> 新对话</button>
+        <label for="conversation-search" class="sr-only">筛选对话</label>
+        <input id="conversation-search" type="search" maxlength="100" placeholder="筛选对话" autocomplete="off">
+        <button id="archive-toggle" class="quiet archive-toggle" type="button" aria-pressed="false">查看归档</button>
+        <p id="conversation-list-notice" class="field-note" role="status" aria-atomic="true"></p>
+        <ul id="conversation-list" class="conversation-list" aria-label="已保存的对话"></ul>
+      </aside>
       <aside class="workspace-rail" aria-labelledby="workspace-rail-heading">
         <div class="rail-heading">
-          <h2 id="workspace-rail-heading">当前对话</h2>
+          <h2 id="workspace-rail-heading">对话索引</h2>
           <button id="rail-new-chat" class="quiet rail-new-chat" type="button" title="开始新会话" aria-label="开始新会话">＋</button>
         </div>
         <p id="rail-empty" class="field-note">发送消息后可在这里定位问题和回执。</p>
@@ -43,6 +57,23 @@
         <button id="active-model" class="active-model" type="button" title="打开模型设置"></button>
       </aside>
       <section id="chat" class="chat" aria-label="AI 聊天" data-empty="true" hidden>
+        <div id="conversation-header" class="conversation-header">
+          <div class="conversation-header-title">
+            <span class="workspace-symbol" aria-hidden="true"></span>
+            <h2 id="conversation-title">新对话</h2>
+          </div>
+          <div class="conversation-header-actions">
+            <button id="desktop-model" class="workspace-model" type="button" title="打开模型设置">配置模型</button>
+            <details id="conversation-menu" class="conversation-menu" hidden>
+              <summary aria-label="对话操作" title="对话操作">⋯</summary>
+              <div class="conversation-menu-items">
+                <button id="rename-conversation" type="button">重命名对话</button>
+                <button id="unread-conversation" type="button">标为未读</button>
+                <button id="archive-conversation" type="button">归档对话</button>
+              </div>
+            </details>
+          </div>
+        </div>
         <div id="thread" class="thread" tabindex="0" aria-label="聊天记录" hidden></div>
         <div id="thread-announcement" class="sr-only" aria-live="polite" aria-atomic="true"></div>
         <div id="empty-state" class="empty-state">
@@ -84,7 +115,10 @@
                   读取仓库文件
                 </label>
               </div>
-              <button id="send" class="primary send-button" type="submit" disabled>发送 <span aria-hidden="true">↑</span></button>
+              <div class="composer-buttons">
+                <button id="stop-stream" class="send-button stop-button" type="button" hidden>停止 <span aria-hidden="true">■</span></button>
+                <button id="send" class="primary send-button" type="submit" disabled>发送 <span aria-hidden="true">↑</span></button>
+              </div>
             </div>
             <p id="repository-content-note" class="field-note repository-content-note" hidden>本轮可将有权访问的仓库文件发送给所选模型。</p>
           </form>
@@ -93,6 +127,19 @@
       </section>
     </div>
   </main>
+
+  <dialog id="conversation-rename" class="conversation-rename" aria-labelledby="rename-heading">
+    <form id="conversation-rename-form" class="conversation-rename-form">
+      <h2 id="rename-heading">重命名对话</h2>
+      <label for="conversation-name">对话名称</label>
+      <input id="conversation-name" type="text" maxlength="100" required autocomplete="off">
+      <p id="rename-notice" class="notice" role="status"></p>
+      <div class="settings-actions">
+        <button id="cancel-rename" type="button" class="quiet">取消</button>
+        <button id="save-conversation-name" type="submit" class="primary">保存</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="settings" aria-labelledby="settings-heading">
     <form id="model-form" class="settings-form" novalidate autocomplete="off">

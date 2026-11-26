@@ -1,5 +1,6 @@
 """Direct, bounded HTTPS for account-configured model endpoints."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 import http.client
 from ipaddress import ip_address, ip_network
 import re
@@ -9,13 +10,13 @@ from threading import BoundedSemaphore, Timer
 from time import monotonic
 from urllib.parse import urlsplit
 
-from luojia_gitea.client import GiteaError, Response
+from luojia_gitea.client import GiteaError, Response, UrllibTransport
 
 
 _LABEL = re.compile(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?')
 _PATH_SEGMENT = re.compile(r'[A-Za-z0-9._~-]+')
 _GEMINI_MODEL = r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}'
-_GEMINI_METHOD = re.compile(_GEMINI_MODEL + ':generateContent')
+_GEMINI_METHOD = re.compile(_GEMINI_MODEL + ':(?:generateContent|streamGenerateContent)')
 _PROTOCOL_SUFFIXES = {'chat_completions': '/chat/completions', 'responses': '/responses', 'messages': '/messages'}
 PROTOCOLS = (*_PROTOCOL_SUFFIXES, 'gemini')
 AUTH_MODES = ('default', 'bearer', 'azure_api_key')
@@ -182,21 +183,74 @@ def _interrupt(sock):
         pass
 
 
+@contextmanager
+def _connected_response(connection, method, target, headers, body, deadline):
+    timer = None
+    try:
+        connection.connect()
+        timer = Timer(_remaining(deadline), _interrupt, args=(connection.sock,))
+        timer.daemon = True
+        timer.start()
+        connection.request(method, target, body=body, headers={
+            **headers, 'Accept-Encoding': 'identity', 'Connection': 'close',
+        })
+        with connection.getresponse() as response:
+            if 300 <= response.status < 400:
+                raise GiteaError('MODEL_ENDPOINT_REDIRECT')
+            yield response
+            _remaining(deadline)
+    except ssl.SSLCertVerificationError:
+        raise GiteaError('TLS_VERIFICATION_FAILED') from None
+    except (OSError, http.client.HTTPException) as exc:
+        code = 'UPSTREAM_TIMEOUT' if isinstance(exc, TimeoutError) or monotonic() >= deadline else 'UPSTREAM_UNAVAILABLE'
+        raise GiteaError(code) from None
+    finally:
+        if timer is not None:
+            timer.cancel()
+        connection.close()
+
+
+def _ssl_context(ca_file):
+    try:
+        return ssl.create_default_context(cafile=ca_file)
+    except (OSError, ValueError):
+        raise GiteaError('INVALID_CA_CONFIGURATION') from None
+
+
+class ConfiguredModelTransport(UrllibTransport):
+    """Call operator-configured HTTPS URLs with the configured CA."""
+
+    def __init__(self, ca_file=None):
+        super().__init__(ca_file)
+        self._context = _ssl_context(ca_file)
+
+    def stream(self, url, headers, body, timeout):
+        parts = urlsplit(url)
+        deadline = monotonic() + min(timeout, 60)
+        connection = http.client.HTTPSConnection(parts.hostname, parts.port, timeout=_remaining(deadline),
+                                                 context=self._context)
+        target = parts.path + ('?' + parts.query if parts.query else '')
+        return _connected_response(connection, 'POST', target, headers, body, deadline)
+
+
 class PublicModelTransport:
     """Pin DNS-validated addresses and retain the URL hostname for TLS and HTTP."""
 
     def __init__(self, blocked_hosts=(), ca_file=None):
         self.blocked_hosts = tuple(_host_name(host) for host in blocked_hosts)
-        try:
-            self._context = ssl.create_default_context(cafile=ca_file)
-        except (OSError, ValueError):
-            raise GiteaError('INVALID_CA_CONFIGURATION') from None
+        self._context = _ssl_context(ca_file)
 
-    def __call__(self, method, url, headers, body, timeout, max_bytes):
+    @contextmanager
+    def _open(self, method, url, headers, body, timeout, *, stream=False):
+        url, query_separator, query = url.partition('?') if stream else (url, '', '')
         try:
             parts = urlsplit(normalize_destination(url, blocked_hosts=self.blocked_hosts))
         except ValueError:
             raise GiteaError('MODEL_ENDPOINT_REJECTED') from None
+        gemini_stream = parts.path.endswith(':streamGenerateContent')
+        if ((query_separator and (query != 'alt=sse' or not gemini_stream))
+                or gemini_stream and query != 'alt=sse'):
+            raise GiteaError('MODEL_INVALID_REQUEST')
         post = method == 'POST' and isinstance(body, bytes) and len(body) <= 512 * 1024
         catalog = method == 'GET' and body is None and parts.path.endswith('/models')
         if not (post or catalog):
@@ -206,7 +260,6 @@ class PublicModelTransport:
             raise GiteaError('MODEL_INVALID_REQUEST')
 
         deadline = monotonic() + min(timeout, 60)
-        connection = timer = None
         try:
             addresses = _resolve(parts.hostname, deadline)
             # A mixed DNS answer can otherwise route to an unverified network.
@@ -219,30 +272,21 @@ class PublicModelTransport:
 
             address = min(addresses, key=lambda item: item.version)
             connection = _PinnedHTTPSConnection(parts.hostname, address, deadline, self._context)
-            connection.connect()
-            timer = Timer(_remaining(deadline), _interrupt, args=(connection.sock,))
-            timer.daemon = True
-            timer.start()
-            connection.request(method, parts.path or '/', body=body, headers={
-                **headers, 'Accept-Encoding': 'identity', 'Connection': 'close',
-            })
-            with connection.getresponse() as response:
-                if 300 <= response.status < 400:
-                    raise GiteaError('MODEL_ENDPOINT_REDIRECT')
-                if response.length is not None and response.length > max_bytes:
-                    raise GiteaError('RESPONSE_TOO_LARGE')
-                response_data = response.read(max_bytes + 1)
-                _remaining(deadline)
-                if len(response_data) > max_bytes:
-                    raise GiteaError('RESPONSE_TOO_LARGE')
-                return Response(response.status, dict(response.getheaders()), response_data)
-        except ssl.SSLCertVerificationError:
-            raise GiteaError('TLS_VERIFICATION_FAILED') from None
-        except (TimeoutError, OSError, http.client.HTTPException, RuntimeError, ValueError) as exc:
-            code = 'UPSTREAM_TIMEOUT' if isinstance(exc, TimeoutError) or monotonic() >= deadline else 'UPSTREAM_UNAVAILABLE'
+        except (OSError, RuntimeError, ValueError) as exc:
+            code = 'UPSTREAM_TIMEOUT' if isinstance(exc, TimeoutError) else 'UPSTREAM_UNAVAILABLE'
             raise GiteaError(code) from None
-        finally:
-            if timer is not None:
-                timer.cancel()
-            if connection is not None:
-                connection.close()
+        target = (parts.path or '/') + ('?' + query if query_separator else '')
+        with _connected_response(connection, method, target, headers, body, deadline) as response:
+            yield response
+
+    def __call__(self, method, url, headers, body, timeout, max_bytes):
+        with self._open(method, url, headers, body, timeout) as response:
+            if response.length is not None and response.length > max_bytes:
+                raise GiteaError('RESPONSE_TOO_LARGE')
+            data = response.read(max_bytes + 1)
+            if len(data) > max_bytes:
+                raise GiteaError('RESPONSE_TOO_LARGE')
+            return Response(response.status, dict(response.getheaders()), data)
+
+    def stream(self, url, headers, body, timeout):
+        return self._open('POST', url, headers, body, timeout, stream=True)

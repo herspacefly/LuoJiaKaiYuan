@@ -13,6 +13,9 @@ MAX_STORED_FILES = 5000
 MAX_STORED_BYTES = 1024 * 1024 * 1024
 PROCESSING_LEASE = '5 minutes'
 CONFIRMATION_LIFETIME = '15 minutes'
+MAX_ACTIVE_CONVERSATIONS = 100
+MAX_CONVERSATION_TURNS = 100
+DEFAULT_CONVERSATION_TITLE = '新对话'
 PRESERVE_SEARCH_KEY = object()
 
 ABANDONED_RECEIPT = {
@@ -65,6 +68,34 @@ CREATE TABLE IF NOT EXISTS chat_turns (
 
 CREATE INDEX IF NOT EXISTS chat_turns_pending_expiry ON chat_turns (updated_at) WHERE pending IS NOT NULL;
 
+ALTER TABLE chat_turns ADD COLUMN IF NOT EXISTS message text;
+ALTER TABLE chat_turns ADD COLUMN IF NOT EXISTS stop_requested boolean NOT NULL DEFAULT false;
+CREATE UNIQUE INDEX IF NOT EXISTS chat_turns_owner_id ON chat_turns (user_id, id);
+
+CREATE TABLE IF NOT EXISTS chat_conversations (
+    user_id bigint NOT NULL CHECK (user_id > 0),
+    id uuid NOT NULL,
+    title text NOT NULL,
+    unread boolean NOT NULL DEFAULT false,
+    archived boolean NOT NULL DEFAULT false,
+    updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    PRIMARY KEY (user_id, id)
+);
+
+CREATE INDEX IF NOT EXISTS chat_conversations_recent ON chat_conversations (user_id, archived, updated_at DESC, id);
+
+CREATE TABLE IF NOT EXISTS chat_conversation_turns (
+    user_id bigint NOT NULL,
+    conversation_id uuid NOT NULL,
+    turn_id uuid NOT NULL,
+    position integer NOT NULL CHECK (position > 0),
+    inherited boolean NOT NULL DEFAULT false,
+    PRIMARY KEY (user_id, conversation_id, position),
+    UNIQUE (user_id, conversation_id, turn_id),
+    FOREIGN KEY (user_id, conversation_id) REFERENCES chat_conversations (user_id, id),
+    FOREIGN KEY (user_id, turn_id) REFERENCES chat_turns (user_id, id)
+);
+
 CREATE TABLE IF NOT EXISTS chat_attachments (
     id uuid PRIMARY KEY,
     user_id bigint NOT NULL CHECK (user_id > 0),
@@ -97,6 +128,14 @@ class QuotaExceeded(Exception):
 
 class StaleTurn(Exception):
     """A worker lost the right to update its processing receipt."""
+
+
+class ConversationError(Exception):
+    """A conversation does not accept the requested change."""
+
+
+def conversation_metadata(row):
+    return dict(row, id=str(row['id']), updated_at=row['updated_at'].isoformat())
 
 
 def attachment_metadata(row):
@@ -275,6 +314,120 @@ class Store:
             return conn.execute('DELETE FROM chat_attachments WHERE expires_at <= statement_timestamp()').rowcount
 
     @staticmethod
+    def _conversation(conn, user_id, conversation_id):
+        row = conn.execute('''
+            SELECT id, title, unread, archived, updated_at FROM chat_conversations
+            WHERE user_id = %s AND id = %s FOR UPDATE
+        ''', (user_id, conversation_id)).fetchone()
+        if row is None:
+            raise ConversationError('NOT_FOUND')
+        return row
+
+    @staticmethod
+    def _require_conversation_space(conn, user_id):
+        active = conn.execute('''
+            SELECT count(*) FROM chat_conversations WHERE user_id = %s AND NOT archived
+        ''', (user_id,)).fetchone()['count']
+        if active >= MAX_ACTIVE_CONVERSATIONS:
+            raise ConversationError('CONVERSATION_LIMIT')
+
+    @staticmethod
+    def _lock_conversations(conn, user_id):
+        conn.execute("SELECT pg_advisory_xact_lock(hashtextextended('chat/conversations/' || %s::text, 0))", (user_id,))
+
+    def conversations(self, user_id, *, archived=False):
+        with self.connect() as conn:
+            rows = conn.execute('''
+                SELECT id, title, unread, archived, updated_at FROM chat_conversations
+                WHERE user_id = %s AND archived = %s
+                ORDER BY updated_at DESC, id LIMIT %s
+            ''', (user_id, archived, MAX_ACTIVE_CONVERSATIONS)).fetchall()
+        return [conversation_metadata(row) for row in rows]
+
+    def create_conversation(self, user_id, title=None, *, fork_from=None, before_turn_id=None):
+        conversation_id = uuid4()
+        with self.connect() as conn:
+            self._lock_conversations(conn, user_id)
+            self._require_conversation_space(conn, user_id)
+            if fork_from is not None:
+                source = self._conversation(conn, user_id, fork_from)
+                selected = conn.execute('''
+                    SELECT position FROM chat_conversation_turns
+                    WHERE user_id = %s AND conversation_id = %s AND turn_id = %s
+                ''', (user_id, fork_from, before_turn_id)).fetchone()
+                if selected is None:
+                    raise ConversationError('NOT_FOUND')
+                if title is None:
+                    title = source['title'][:75] + '（分支）'
+            row = conn.execute('''
+                INSERT INTO chat_conversations (user_id, id, title) VALUES (%s, %s, %s)
+                RETURNING id, title, unread, archived, updated_at
+            ''', (user_id, conversation_id, title or DEFAULT_CONVERSATION_TITLE)).fetchone()
+            if fork_from is not None:
+                conn.execute('''
+                    INSERT INTO chat_conversation_turns (user_id, conversation_id, turn_id, position, inherited)
+                    SELECT user_id, %s, turn_id, position, true FROM chat_conversation_turns
+                    WHERE user_id = %s AND conversation_id = %s AND position < %s
+                ''', (conversation_id, user_id, fork_from, selected['position']))
+        return conversation_metadata(row)
+
+    def get_conversation(self, user_id, conversation_id):
+        with self.connect() as conn:
+            row = self._conversation(conn, user_id, conversation_id)
+            items = conn.execute('''
+                SELECT t.id, t.message, t.receipt, ct.inherited
+                FROM chat_conversation_turns ct JOIN chat_turns t ON (ct.user_id, ct.turn_id) = (t.user_id, t.id)
+                WHERE ct.user_id = %s AND ct.conversation_id = %s ORDER BY ct.position
+            ''', (user_id, conversation_id)).fetchall()
+            for item in items:
+                if item['receipt']['status'] in ('processing', 'needs_confirmation'):
+                    item['receipt'] = self._get_turn(conn, user_id, item['id'])['receipt']
+            turns = [{'message': item['message'], 'receipt': item['receipt'], 'inherited': item['inherited']}
+                     for item in items]
+        return dict(conversation_metadata(row), turns=turns)
+
+    def update_conversation(self, user_id, conversation_id, *, title=None, unread=None, archived=None):
+        with self.connect() as conn:
+            if archived is not None:
+                self._lock_conversations(conn, user_id)
+            previous = self._conversation(conn, user_id, conversation_id)
+            if archived is False and previous['archived']:
+                self._require_conversation_space(conn, user_id)
+            row = conn.execute('''
+                UPDATE chat_conversations SET title = COALESCE(%s, title), unread = COALESCE(%s, unread),
+                    archived = COALESCE(%s, archived)
+                WHERE user_id = %s AND id = %s RETURNING id, title, unread, archived, updated_at
+            ''', (title, unread, archived, user_id, conversation_id)).fetchone()
+        return conversation_metadata(row)
+
+    def _add_conversation_turn(self, conn, user_id, conversation_id, turn_id, message, previous_turn_id):
+        current = self._conversation(conn, user_id, conversation_id)
+        if current['archived']:
+            raise ConversationError('CONVERSATION_ARCHIVED')
+        if previous_turn_id is not None and not conn.execute('''
+            SELECT 1 FROM chat_conversation_turns WHERE user_id = %s AND conversation_id = %s AND turn_id = %s
+        ''', (user_id, conversation_id, previous_turn_id)).fetchone():
+            raise ConversationError('NOT_FOUND')
+        tail = conn.execute('''
+            SELECT COALESCE(max(position), 0) AS position FROM chat_conversation_turns
+            WHERE user_id = %s AND conversation_id = %s
+        ''', (user_id, conversation_id)).fetchone()['position']
+        if tail >= MAX_CONVERSATION_TURNS:
+            raise ConversationError('CONVERSATION_TURN_LIMIT')
+        conn.execute('''
+            INSERT INTO chat_conversation_turns (user_id, conversation_id, turn_id, position)
+            VALUES (%s, %s, %s, %s)
+        ''', (user_id, conversation_id, turn_id, tail + 1))
+        title = None
+        if not tail and current['title'] == DEFAULT_CONVERSATION_TITLE:
+            preview = ''.join(char for char in message if char.isprintable() or char.isspace())
+            title = ' '.join(preview.split())[:80] or None
+        conn.execute('''
+            UPDATE chat_conversations SET title = COALESCE(%s, title), updated_at = clock_timestamp()
+            WHERE user_id = %s AND id = %s
+        ''', (title, user_id, conversation_id))
+
+    @staticmethod
     def _get_turn(conn, user_id, turn_id):
         # Reconcile an abandoned worker without repeating an external action.
         conn.execute('''
@@ -296,15 +449,20 @@ class Store:
         ''', (user_id, request_id)).fetchone()
         return self._get_turn(conn, user_id, existing['id']) if existing else None
 
-    def claim(self, user_id, request_id, fingerprint, initial_receipt):
+    def claim(self, user_id, request_id, fingerprint, initial_receipt, *,
+              conversation_id=None, message=None, previous_turn_id=None):
         with self.connect() as conn:
             new_turn = conn.execute('''
-                INSERT INTO chat_turns (id, user_id, request_id, fingerprint, receipt)
-                VALUES (%s, %s, %s, %s, %s)
+                INSERT INTO chat_turns (id, user_id, request_id, fingerprint, receipt, message)
+                VALUES (%s, %s, %s, %s, %s, %s)
                 ON CONFLICT (user_id, request_id) DO NOTHING
                 RETURNING receipt, pending, fingerprint
-            ''', (initial_receipt['turn_id'], user_id, request_id, fingerprint, Jsonb(initial_receipt))).fetchone()
+            ''', (initial_receipt['turn_id'], user_id, request_id, fingerprint, Jsonb(initial_receipt),
+                  message if conversation_id is not None else None)).fetchone()
             if new_turn:
+                if conversation_id is not None:
+                    self._add_conversation_turn(conn, user_id, conversation_id, initial_receipt['turn_id'],
+                                                message, previous_turn_id)
                 return new_turn, True
             return self._get_request(conn, user_id, request_id), False
 
@@ -315,6 +473,22 @@ class Store:
     def get_turn(self, user_id, turn_id):
         with self.connect() as conn:
             return self._get_turn(conn, user_id, turn_id)
+
+    def request_stop(self, user_id, turn_id):
+        with self.connect() as conn:
+            conn.execute('''
+                UPDATE chat_turns SET stop_requested = true
+                WHERE user_id = %s AND id = %s AND receipt->>'status' = 'processing'
+                  AND updated_at > clock_timestamp() - %s::interval AND NOT stop_requested
+            ''', (user_id, turn_id, PROCESSING_LEASE))
+            return self._get_turn(conn, user_id, turn_id)
+
+    def stop_requested(self, user_id, turn_id):
+        with self.connect() as conn:
+            row = conn.execute('''
+                SELECT stop_requested FROM chat_turns WHERE user_id = %s AND id = %s
+            ''', (user_id, turn_id)).fetchone()
+            return row is not None and row['stop_requested']
 
     def save_turn(self, user_id, receipt, pending=None):
         with self.connect() as conn:
@@ -339,7 +513,8 @@ class Store:
                 return None
             receipt = dict(row['receipt'], status='processing', summary='正在执行已确认的操作。', next_step=None)
             claimed = conn.execute('''
-                UPDATE chat_turns SET receipt = %s, pending = NULL, updated_at = clock_timestamp()
+                UPDATE chat_turns SET receipt = %s, pending = NULL, stop_requested = false,
+                    updated_at = clock_timestamp()
                 WHERE user_id = %s AND id = %s AND updated_at > clock_timestamp() - %s::interval
             ''', (Jsonb(receipt), user_id, turn_id, CONFIRMATION_LIFETIME)).rowcount
             if claimed != 1:

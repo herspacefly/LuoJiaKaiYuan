@@ -4,6 +4,7 @@ const {randomUUID} = require('node:crypto');
 const fs = require('node:fs/promises');
 
 const api = '/platform/api/v1/chat';
+const streamPath = api + '/turns/stream';
 const cases = [];
 let step;
 
@@ -19,6 +20,24 @@ async function read(page, path) {
     const response = await fetch(url);
     return {status: response.status, body: await response.text()};
   }, path);
+}
+
+async function observeStreams(context) {
+  // The DevTools body endpoint does not retain event-stream bodies. Observe a
+  // second reader inside the test browser without altering the application reader.
+  await context.addInitScript((path) => {
+    const fetchPage = window.fetch.bind(window);
+    window.chatTestStreams = new Map();
+    window.fetch = async (input, options) => {
+      const response = await fetchPage(input, options);
+      if (typeof input === 'string' && new URL(input, location.href).pathname === path && response.ok) {
+        const {request_id: id} = JSON.parse(options.body);
+        response.clone().text().then((body) => window.chatTestStreams.set(id, body),
+          () => window.chatTestStreams.set(id, ''));
+      }
+      return response;
+    };
+  }, streamPath);
 }
 
 async function post(page, path, data, csrf) {
@@ -160,11 +179,30 @@ async function checkUsage(page, settings, calls) {
 async function send(page, message) {
   await page.locator('#message').fill(message);
   const [response] = await Promise.all([
-    page.waitForResponse((reply) => new URL(reply.url()).pathname === api + '/turns' && reply.request().method() === 'POST'),
+    page.waitForResponse((reply) => new URL(reply.url()).pathname === streamPath),
     page.locator('#send').click(),
   ]);
+  return terminalReceipt(page, response);
+}
+
+async function terminalReceipt(page, response) {
   assert.equal(response.status(), 200);
-  return {receipt: await response.json(), request: response.request().postDataJSON()};
+  assert.match(response.headers()['content-type'], /^text\/event-stream(?:;|$)/);
+  const request = response.request().postDataJSON();
+  await page.waitForFunction((id) => window.chatTestStreams.has(id), request.request_id);
+  const body = await page.evaluate((id) => {
+    const result = window.chatTestStreams.get(id);
+    window.chatTestStreams.delete(id);
+    return result;
+  }, request.request_id);
+  const events = body.split(/\r?\n\r?\n/).flatMap((frame) => {
+    const event = frame.match(/^event: (.+)$/m);
+    const data = frame.match(/^data: (.+)$/m);
+    return event && data ? [[event[1], JSON.parse(data[1])]] : [];
+  });
+  assert.equal(events[0][0], 'status');
+  assert.equal(events.at(-1)[0], 'receipt');
+  return {receipt: events.at(-1)[1], request, events};
 }
 
 async function downloadText(page, button) {
@@ -177,8 +215,9 @@ async function checkConcurrentRefresh(page) {
   const processing = {version: 1, turn_id: turnId, status: 'processing', summary: '正在处理。', actions: []};
   const completed = {...processing, status: 'succeeded', summary: '处理已完成。'};
   let reads = 0;
-  await page.route('**' + api + '/turns', (route) =>
-    route.fulfill({status: 202, json: processing}), {times: 1});
+  await page.route('**' + streamPath, (route) =>
+    route.fulfill({status: 200, contentType: 'text/event-stream', body:
+      `event: status\ndata: ${JSON.stringify(processing)}\n\nevent: receipt\ndata: ${JSON.stringify(processing)}\n\n`}), {times: 1});
   await page.route('**' + api + '/turns/' + turnId, async (route) => {
     if (++reads === 1) {
       await new Promise((resolve) => setTimeout(resolve, 150));
@@ -244,11 +283,11 @@ async function create(context, page, settings) {
   };
   page.on('request', observeUpload);
   const stagedIds = await check('browser-keeps-staged-attachments-after-rejected-send', async () => {
-    await page.route('**' + api + '/turns', (route) =>
+    await page.route('**' + streamPath, (route) =>
       route.fulfill({status: 413, json: {error: {code: 'INVALID_REQUEST'}}}), {times: 1});
     await page.locator('#message').fill(settings.createMessage);
     const [rejected] = await Promise.all([
-      page.waitForResponse((reply) => new URL(reply.url()).pathname === api + '/turns' && reply.status() === 413),
+      page.waitForResponse((reply) => new URL(reply.url()).pathname === streamPath && reply.status() === 413),
       page.locator('#send').click(),
     ]);
     await page.getByRole('heading', {name: '本次发送失败'}).waitFor();
@@ -282,17 +321,18 @@ async function create(context, page, settings) {
     assert.equal(repeated.status, 200);
     assert.deepEqual(repeated.body, receipt);
   });
-  return {state: await context.storageState(), receipt};
+  assert.equal(typeof request.conversation_id, 'string');
+  return {state: await context.storageState(), receipt, conversationId: request.conversation_id};
 }
 
 async function compare(browser, context, page, settings) {
   const created = await check('reload-restores-structured-receipt', async () => {
     await page.goto(settings.origin + '/chat/');
     await page.getByText('2 个附件已暂存，未提交到仓库。', {exact: true}).waitFor();
-    const ids = await page.evaluate(() => JSON.parse(Object.entries(localStorage).find(([key]) =>
-      key.startsWith('luojia-chat-receipts:'))[1]));
-    const restored = JSON.parse((await read(page, api + '/turns/' + ids[0])).body);
+    const saved = JSON.parse((await read(page, api + '/conversations/' + settings.conversationId)).body);
+    const restored = saved.turns[0].receipt;
     assert.deepEqual(restored, settings.receipt);
+    assert.equal(saved.turns[0].message, settings.createMessage);
     return restored;
   });
   const receipt = await check('followup-uses-previous-repository-and-resolves-real-commits', async () => {
@@ -366,11 +406,13 @@ async function compare(browser, context, page, settings) {
   });
   await check('different-ordinary-account-cannot-read-private-repository-draft-or-receipt', async () => {
     const outsider = await browser.newContext();
+    await observeStreams(outsider);
     const stranger = await outsider.newPage();
     await login(stranger, settings, settings.outsider, settings.outsiderPassword);
     assert.equal((await read(stranger, api + '/attachments/' + created.actions[1].attachments[0].id)).status, 404);
     assert.equal((await read(stranger, api + '/attachments/' + draft.artifactId)).status, 404);
     assert.equal((await read(stranger, api + '/turns/' + draft.turnId)).status, 404);
+    assert.equal((await read(stranger, api + '/conversations/' + settings.conversationId)).status, 404);
     assert.equal((await read(stranger, api + '/turns/' + receipt.turn_id + '/diff')).status, 404);
     await configureModel(stranger, settings);
     const rejected = await send(stranger, settings.outsideMessage);
@@ -386,15 +428,76 @@ async function compare(browser, context, page, settings) {
   await check('browser-agent-reads-staged-attachment-after-consent', async () => {
     await page.locator('#file-input').setInputFiles({name: 'read-notes.txt', mimeType: 'text/plain', buffer: Buffer.from(settings.upload)});
     await page.locator('#attachment-content').check();
-    const sent = await send(page, settings.readMessage);
+    let finished = false;
+    const sending = send(page, settings.readMessage).then((value) => {
+      finished = true;
+      return value;
+    });
+    await page.locator('.stream-text').filter({hasText: '已读取'}).waitFor({timeout: 5000});
+    assert.equal(finished, false);
+    const sent = await sending;
     assert.equal(sent.request.attachment_content, true);
     assert.equal(sent.receipt.status, 'succeeded');
     assert.equal(sent.receipt.reply, '已读取并核对附件标记。');
     assert.equal(sent.receipt.tools[0].type, 'read_attachment');
     assert.equal(Object.hasOwn(sent.receipt.tools[0], 'content'), false);
+    assert.deepEqual(sent.events.filter(([event]) => event === 'tool').map(([, data]) => data.status),
+      ['processing', 'succeeded']);
+    assert.equal(sent.events.filter(([event]) => event === 'delta').map(([, data]) => data.text).join(''), sent.receipt.reply);
     await page.getByText(sent.receipt.reply, {exact: true}).waitFor();
   });
   await check('browser-shows-per-account-usage-and-reported-tokens', () => checkUsage(page, settings, 7));
+  await check('desktop-view-persists-and-conversation-branch-keeps-original', async () => {
+    await page.locator('#view-switch').click();
+    await page.locator('body[data-view="desktop"]').waitFor();
+    await page.reload();
+    await page.locator('body[data-view="desktop"]').waitFor();
+    await page.getByText('已读取并核对附件标记。', {exact: true}).waitFor();
+    await page.locator('#conversation-menu summary').click();
+    await page.locator('#rename-conversation').click();
+    await page.locator('#conversation-name').fill('课程协作记录');
+    await page.locator('#save-conversation-name').click();
+    await page.locator('#conversation-title').filter({hasText: '课程协作记录'}).waitFor();
+    await page.locator('#conversation-menu summary').click();
+    await page.locator('#unread-conversation').click();
+    const original = page.locator('#conversation-list .conversation-card').filter({hasText: '课程协作记录'});
+    await original.and(page.locator('[data-unread="true"]')).waitFor();
+    const edit = page.locator('.user-message-actions [data-branch-action="edit"]').last();
+    await edit.click();
+    await page.locator('#conversation-title').filter({hasText: '分支'}).waitFor();
+    assert.equal(await page.locator('#message').inputValue(), settings.readMessage);
+    assert.equal(await page.getByText('已读取并核对附件标记。', {exact: true}).count(), 0);
+    const source = JSON.parse((await read(page, api + '/conversations/' + settings.conversationId)).body);
+    assert.equal(source.turns.at(-1).receipt.reply, '已读取并核对附件标记。');
+  });
+  await check('desktop-archives-and-restores-without-losing-turns', async () => {
+    const branch = page.locator('#conversation-list .conversation-card').filter({hasText: '课程协作记录（分支）'});
+    await page.locator('#conversation-menu summary').click();
+    await page.locator('#archive-conversation').click();
+    await branch.waitFor({state: 'hidden'});
+    await page.locator('#archive-toggle').click();
+    await branch.click();
+    await branch.waitFor({state: 'hidden'});
+    await page.locator('#archive-toggle').click();
+    await branch.click();
+    await page.getByText(settings.compareMessage, {exact: true}).waitFor();
+  });
+  await check('browser-stop-stream-remains-durable-by-request-id', async () => {
+    await page.locator('#desktop-new-chat').click();
+    await page.locator('#message').fill(settings.stopMessage);
+    const response = page.waitForResponse((reply) => new URL(reply.url()).pathname === streamPath);
+    await page.locator('#send').click();
+    await page.locator('.stream-text').filter({hasText: '首段已经'}).waitFor({timeout: 5000});
+    await page.locator('#stop-stream').click();
+    const {receipt, request, events} = await terminalReceipt(page, await response);
+    assert.equal(receipt.status, 'stopped');
+    assert.ok(events.every(([event, body]) => event !== 'delta' || !body.text.includes('不应完成')));
+    const durable = await read(page, api + '/turns?request_id=' + request.request_id);
+    assert.equal(durable.status, 200);
+    assert.deepEqual(JSON.parse(durable.body), receipt);
+    await page.locator('#view-switch').click();
+    await page.locator('body:not([data-view="desktop"])').waitFor();
+  });
   await check('new-chat-clears-local-receipt-context', async () => {
     await page.locator('#new-chat').click();
     await page.locator('#thread').waitFor({state: 'hidden'});
@@ -415,6 +518,7 @@ async function main(settings) {
     browser = await chromium.launch({executablePath: settings.browser, headless: true,
       args: [`--ignore-certificate-errors-spki-list=${settings.pin}`]});
     const context = await browser.newContext({storageState: settings.state});
+    await observeStreams(context);
     const page = await context.newPage();
     page.setDefaultTimeout(12000);
     let output;
@@ -435,7 +539,8 @@ async function main(settings) {
     console.log(JSON.stringify({cases, ...output}));
   } catch (error) {
     // Browser errors can contain credentials and OAuth URLs. Emit only the failing check.
-    cases.push({case: step || 'browser-startup', result: 'FAIL', error: error.name});
+    const line = error.stack?.match(/verify_browser\.cjs:(\d+)/)?.[1];
+    cases.push({case: step || 'browser-startup', result: 'FAIL', error: error.name, line});
     console.log(JSON.stringify({cases}));
   } finally {
     if (browser) await browser.close();

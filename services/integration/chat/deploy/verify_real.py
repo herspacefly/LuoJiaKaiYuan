@@ -48,6 +48,7 @@ OUTSIDE_MESSAGE = '比较 chat-owner/course-notes 的 base 和 main。'
 READ_MESSAGE = '请读取这份附件并核对其中的标记。'
 READ_REPO_MESSAGE = f'读取 {OWNER}/{REPOSITORY} 的 notes.txt 并生成报告草稿。'
 OUTSIDE_READ_MESSAGE = f'读取私有仓库 {OWNER}/{REPOSITORY} 的 notes.txt 并告诉我结果。'
+STOP_MESSAGE = '请演示停止流式生成。'
 DRAFT_NAME = 'repo-note.md'
 DRAFT_HEADING = '# 仓库文件核对\n\n'
 
@@ -311,6 +312,31 @@ def model_double(stack, key):
             self.end_headers()
             self.wfile.write(body)
 
+        def stream(self, proposal):
+            content = json.dumps(proposal, ensure_ascii=False)
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/event-stream')
+            self.end_headers()
+
+            def frame(value):
+                self.wfile.write(f'data: {value}\n\n'.encode())
+                self.wfile.flush()
+
+            def chunk(delta, reason=None):
+                frame(json.dumps({'choices': [{'index': 0, 'delta': delta, 'finish_reason': reason}]}, ensure_ascii=False))
+
+            first = content.index(proposal['reply']) + 6 if 'reply' in proposal else len(content) // 2
+            try:
+                chunk({'content': content[:first]})
+                if 'reply' in proposal:
+                    time.sleep(1.25)
+                chunk({'content': content[first:]})
+                chunk({}, 'stop')
+                frame(json.dumps({'choices': [], 'usage': MODEL_USAGE}))
+                frame('[DONE]')
+            except (BrokenPipeError, ConnectionResetError):
+                return
+
         def do_GET(self):
             if not self.authorized('/models'):
                 self.send_error(401)
@@ -331,7 +357,8 @@ def model_double(stack, key):
             message = request['message']
             prompt = raw.decode()
             seen.append({'message': message, 'attachment_body': UPLOAD.strip() in prompt, 'repository_body': CHANGED.strip() in prompt,
-                         'max_tokens': payload.get('max_tokens'), 'temperature': payload.get('temperature')})
+                         'max_tokens': payload.get('max_tokens'), 'temperature': payload.get('temperature'),
+                         'stream': payload.get('stream') is True})
             if message == CREATE_MESSAGE:
                 actions = [{'type': 'create_repository', 'name': REPOSITORY},
                            {'type': 'associate_attachments', 'repository': 'created'}]
@@ -348,8 +375,9 @@ def model_double(stack, key):
                     assert request['observations'][0]['content'] == UPLOAD
                     proposal = {'reply': '已读取并核对附件标记。'}
                 else:
-                    proposal = {'tool': {'type': 'read_attachment',
-                                         'attachment_id': request['readable_attachment_ids'][0]}}
+                    file_id = request['attachments'][0]['id']
+                    assert file_id in request['readable_attachment_ids']
+                    proposal = {'tool': {'type': 'read_attachment', 'attachment_id': file_id}}
             elif message in (READ_REPO_MESSAGE, OUTSIDE_READ_MESSAGE):
                 observations = request['observations']
                 if not observations:
@@ -366,7 +394,12 @@ def model_double(stack, key):
                 else:
                     assert observations[1]['artifact']['name'] == DRAFT_NAME
                     proposal = {'reply': '已读取仓库文件并生成可下载的报告。'}
-            self.respond({'choices': [{'message': {'content': json.dumps(proposal)}}], 'usage': MODEL_USAGE})
+            elif message == STOP_MESSAGE:
+                proposal = {'reply': '首段已经送达，第二段在停止后不应完成。'}
+            if payload.get('stream') is True:
+                self.stream(proposal)
+            else:
+                self.respond({'choices': [{'message': {'content': json.dumps(proposal)}}], 'usage': MODEL_USAGE})
 
         def log_message(self, *_args):
             pass
@@ -502,7 +535,7 @@ def verify(args, report):
                                 upload=UPLOAD, changed=CHANGED, createMessage=CREATE_MESSAGE,
                                 compareMessage=COMPARE_MESSAGE, outsideMessage=OUTSIDE_MESSAGE, readMessage=READ_MESSAGE,
                                 readRepoMessage=READ_REPO_MESSAGE, outsideReadMessage=OUTSIDE_READ_MESSAGE,
-                                draftName=DRAFT_NAME, draftContents=DRAFT_HEADING + CHANGED)
+                                stopMessage=STOP_MESSAGE, draftName=DRAFT_NAME, draftContents=DRAFT_HEADING + CHANGED)
         browser_run(cases, args, browser_settings, 'disabled')
         application = register_sitewide(client(stack, ca), origin, 'chat-bootstrap', passwords['chat-bootstrap'],
                                         'Chat disposable browser', origin + '/chat/oauth/callback')
@@ -526,18 +559,19 @@ def verify(args, report):
         check(cases, 'actual-gitea-private-empty-repository', repo['private'] and repo['empty'] and repo['owner']['login'] == OWNER)
         base, head = fixture_commits(session, origin, fixture_token)
         browser_run(cases, args, {**browser_settings, 'base': base, 'head': head, 'state': created['state'],
-                                 'receipt': created['receipt']}, 'compare')
+                                 'receipt': created['receipt'], 'conversationId': created['conversationId']}, 'compare')
         check(cases, 'provider-only-observed-expected-turns', [entry['message'] for entry in model_seen] == [
             CREATE_MESSAGE, COMPARE_MESSAGE, READ_REPO_MESSAGE, READ_REPO_MESSAGE, READ_REPO_MESSAGE,
-            OUTSIDE_MESSAGE, OUTSIDE_READ_MESSAGE, OUTSIDE_READ_MESSAGE, READ_MESSAGE, READ_MESSAGE,
+            OUTSIDE_MESSAGE, OUTSIDE_READ_MESSAGE, OUTSIDE_READ_MESSAGE, READ_MESSAGE, READ_MESSAGE, STOP_MESSAGE,
         ])
+        check(cases, 'provider-received-native-stream-flag-for-all-browser-turns', all(entry['stream'] for entry in model_seen))
         check(cases, 'provider-used-generation-settings-from-saved-json',
               all(entry['max_tokens'] == MODEL_OUTPUT_LIMIT and entry['temperature'] == MODEL_OPTIONS['temperature']
                   for entry in model_seen if entry['message'] not in (OUTSIDE_MESSAGE, OUTSIDE_READ_MESSAGE)))
         check(cases, 'body-only-reached-provider-after-explicit-attachment-tool',
-              [entry['attachment_body'] for entry in model_seen] == [False] * (len(model_seen) - 1) + [True])
+              [entry['attachment_body'] for entry in model_seen] == [False] * (len(model_seen) - 2) + [True, False])
         check(cases, 'repository-bytes-only-in-owner-observations-after-read',
-              [entry['repository_body'] for entry in model_seen] == [False, False, False, True, True] + [False] * 5)
+              [entry['repository_body'] for entry in model_seen] == [False, False, False, True, True] + [False] * 6)
         stop(caddy)
         caddy = start(stack, folder, 'caddy-rollback', caddy_args, caddy_env)
         wait_until('rollback-gitea-ready', caddy, lambda: session.get(origin + '/api/healthz', timeout=2).ok)

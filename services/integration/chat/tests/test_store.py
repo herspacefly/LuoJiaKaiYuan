@@ -10,7 +10,7 @@ from uuid import uuid4
 from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
-from chat.store import MissingAttachment, QuotaExceeded, StaleTurn, Store
+from chat.store import ConversationError, MissingAttachment, QuotaExceeded, StaleTurn, Store
 
 
 def processing_receipt():
@@ -47,6 +47,20 @@ class PostgreSQLStoreTests(unittest.TestCase):
         self.store.delete_model(1)
         self.assertIsNone(self.store.model(1))
         self.assertEqual(self.store.model(2)['ciphertext'], b'ciphertext-2')
+
+    def test_stop_request_is_account_scoped_and_survives_progress_save(self):
+        receipt = processing_receipt()
+        turn_id = receipt['turn_id']
+        self.store.claim(1, str(uuid4()), 'fixture', receipt)
+        self.assertIsNone(self.store.request_stop(2, turn_id))
+        self.assertFalse(self.store.stop_requested(1, turn_id))
+        self.assertEqual(self.store.request_stop(1, turn_id)['receipt'], receipt)
+        self.store.save_turn(1, dict(receipt, summary='完成了一步。'))
+        self.assertTrue(self.store.stop_requested(1, turn_id))
+        self.assertFalse(self.store.stop_requested(2, turn_id))
+        terminal = dict(receipt, status='stopped', summary='已停止。')
+        self.store.save_turn(1, terminal)
+        self.assertEqual(self.store.request_stop(1, turn_id)['receipt'], terminal)
 
     def test_existing_model_table_migrates_and_search_key_updates_stay_account_scoped(self):
         with self.store.connect() as conn:
@@ -195,6 +209,53 @@ class PostgreSQLStoreTests(unittest.TestCase):
         self.assertIsNone(self.store.get_turn(2, existing['receipt']['turn_id']))
         _, created = self.store.claim(2, 'same-request', 'first-fingerprint', processing_receipt())
         self.assertTrue(created)
+
+    def test_conversation_fork_uses_read_only_prefix_and_preserves_original(self):
+        origin = self.store.create_conversation(1)['id']
+        first, second, third = (processing_receipt() for _ in range(3))
+        for number, receipt in enumerate((first, second, third), 1):
+            self.store.claim(1, str(number), 'f', receipt, conversation_id=origin, message=f'草稿 {number}')
+            self.store.save_turn(1, dict(receipt, status='succeeded', reply=f'答复 {number}'))
+        snapshot = self.store.get_conversation(1, origin)
+        self.assertEqual(snapshot['title'], '草稿 1')
+        self.assertEqual(self.store.conversations(2), [])
+        with self.assertRaisesRegex(ConversationError, 'NOT_FOUND'):
+            self.store.create_conversation(2, fork_from=origin, before_turn_id=second['turn_id'])
+        fork = self.store.create_conversation(1, fork_from=origin, before_turn_id=second['turn_id'])
+        fork_id = fork['id']
+        self.assertEqual(fork['title'], '草稿 1（分支）')
+        inherited = self.store.get_conversation(1, fork_id)['turns']
+        self.assertEqual(inherited, [dict(snapshot['turns'][0], inherited=True)])
+        with self.assertRaisesRegex(ConversationError, 'NOT_FOUND'):
+            self.store.claim(1, 'forked', 'f', processing_receipt(), conversation_id=fork_id, message='分支',
+                             previous_turn_id=second['turn_id'])
+        self.assertIsNone(self.store.get_request(1, 'forked'))
+        self.store.claim(1, 'forked', 'f', processing_receipt(), conversation_id=fork_id, message='已编辑',
+                         previous_turn_id=first['turn_id'])
+        self.assertEqual(self.store.get_conversation(1, origin), snapshot)
+        self.assertEqual([item['message'] for item in self.store.get_conversation(1, fork_id)['turns']],
+                         ['草稿 1', '已编辑'])
+
+    def test_conversation_archive_and_duplicate_request_are_account_scoped(self):
+        origin = self.store.create_conversation(1, '原始标题')['id']
+        with self.assertRaisesRegex(ConversationError, 'NOT_FOUND'):
+            self.store.update_conversation(2, origin, unread=True)
+        receipt = processing_receipt()
+        self.store.claim(1, 'first', 'f', receipt, conversation_id=origin, message='新消息')
+        saved = self.store.update_conversation(1, origin, title='已重命名', unread=True, archived=True)
+        self.assertTrue(saved['unread'])
+        self.assertEqual(saved['title'], '已重命名')
+        self.assertEqual(self.store.conversations(1), [])
+        self.assertEqual(self.store.conversations(1, archived=True), [saved])
+        row, claimed = self.store.claim(1, 'first', 'f', processing_receipt(),
+                                        conversation_id=origin, message='新消息')
+        self.assertFalse(claimed)
+        self.assertEqual(row['receipt'], receipt)
+        with self.assertRaisesRegex(ConversationError, 'CONVERSATION_ARCHIVED'):
+            self.store.claim(1, 'new', 'f', processing_receipt(), conversation_id=origin, message='另一条消息')
+        self.assertIsNone(self.store.get_request(1, 'new'))
+        self.assertFalse(self.store.update_conversation(1, origin, archived=False)['archived'])
+        self.assertEqual(len(self.store.get_conversation(1, origin)['turns']), 1)
 
     def test_confirmation_is_exact_and_concurrently_consumed_once(self):
         receipt = processing_receipt()
