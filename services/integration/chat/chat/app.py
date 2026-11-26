@@ -276,7 +276,7 @@ def create_app(config=None):
         except InvalidToken:
             raise BoundaryError('MODEL_KEY_REJECTED', 409) from None
 
-    def search_key(config):
+    def saved_search_key(config):
         try:
             return search_cipher.decrypt(config['search_ciphertext']).decode()
         except InvalidToken:
@@ -358,7 +358,7 @@ def create_app(config=None):
                     raise invalid()
             search_ciphertext = search_cipher.encrypt(search_key.encode()) if search_key else None
         elif prior and prior.get('search_ciphertext') and settings['search_provider'] == prior['search_provider']:
-            retained = search_key(prior)
+            retained = saved_search_key(prior)
             if retained and any(retained in value for value in exposed):
                 raise invalid()
         saved = store.put_model(user_id, target['provider'], name.strip(), ciphertext, endpoint=target['endpoint'],
@@ -475,7 +475,7 @@ def create_app(config=None):
                 if backend in ('openai', 'anthropic', 'deepseek') and backend == official:
                     web_key = key
                 if selected != 'auto' and config.get('search_ciphertext'):
-                    web_key = search_key(config)
+                    web_key = saved_search_key(config)
                 if backend and backend != 'gemini':
                     web = search.backend(backend, config.get('search_model'))
             past_attachments = (previous or {}).get('attachments', [])

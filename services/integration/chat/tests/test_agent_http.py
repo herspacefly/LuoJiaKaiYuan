@@ -235,6 +235,17 @@ class AgentHttpTests(TestCase):
             self.assertEqual(reply.status_code, 400, reply.json)
             self.assertNotIn(MODEL_KEY, reply.text)
 
+    def test_model_name_change_preserves_both_keys_and_json_options(self):
+        self.configure(search_provider='tavily', search_api_key=SEARCH_KEY, request_options={'temperature': 0.3})
+        prior = self.store.model.return_value
+        result = self.client.put(API + '/model', json={'provider': 'custom', 'endpoint': CUSTOM_URL,
+                                                       'model': 'next-model'}, headers=self.headers, base_url=ORIGIN)
+        self.assertEqual(result.status_code, 200, result.json)
+        self.assertTrue(result.json['model']['has_search_key'])
+        self.assertEqual(result.json['model']['request_options'], {'temperature': 0.3})
+        self.assertEqual(self.store.model.return_value['ciphertext'], prior['ciphertext'])
+        self.assertEqual(self.store.model.return_value['search_ciphertext'], prior['search_ciphertext'])
+
     def test_openai_native_search_reuses_key_without_sending_model_context(self):
         self.configure(provider='openai')
         self.custom.return_value = response({'output': [{'type': 'message', 'content': [
