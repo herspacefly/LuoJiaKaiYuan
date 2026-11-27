@@ -1,0 +1,8 @@
+{
+  "files": {
+    "services/repository_import/service.py": "dec170c772f30fd560fd12f6258ab77bb218c0d55cb64362123a12a0d2d63a61",
+    "services/repository_import/tests/test_service.py": "37865ac7dae3bdcfd3104b27561df5be402fc9362dae00f720446b7655103d89",
+    "services/repository_import/tests/verify_https_gitea.py": "5c060b002cc477c767f9f7585d10b0ef3e964140a1c000f3ac5cbc33b7322395",
+    ".github/workflows/private-repository-import.yml": "b6d9f0e0b10e7d8748b2eb3ff82f941b4f92d0a368c136da0e06f1305e87568d"
+  }
+}

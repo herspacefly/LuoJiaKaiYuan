@@ -43,7 +43,7 @@ GitHub PAT 通过 GIT_ASKPASS 返回给 Git，仅出现在该子进程的环境/
 ## 调用前置条件
 
 1. 用平台原生创建接口创建空目标库，并检查当前调用者对其有导入/写入权限。用户私库默认应创建私有目标。模块不使用管理员 Token，不直接操作 Gitea 底层裸仓库目录或数据库。
-2. 调用期间必须持有平台级独占导入预留/冻结目标写入，含多实例及普通用户推送。ls-remote 的空库预检与 push 存在竞态，不能把它说成并发权限门禁。--mirror 具有强制更新/删除引用语义，不能用本模块覆盖现有用户仓库。
+2. 空库预检只是快速检查。真正推送使用全部源引用的显式 refspec、逐引用“原先不存在”的 force-with-lease 和 atomic，由目标 Git 服务端检查；禁用 clone 带来的 remote.origin.mirror 配置，不使用会删除并发引用的 push --mirror。并发创建同名不同 OID 引用会拒绝原子推送；新增其他引用不会被删除，最终对照不一致返回失败。调用方仍应串行化同一目标的导入以改善体验，但数据保护不依赖进程内锁或文档约定。不对现有库执行覆盖导入。
 3. 在隔离 worker 中运行，使用专用工作盘、磁盘/CPU/内存/PID 配额，不挂载 Docker socket 或平台数据目录。不执行源库安装脚本、工作流、子模块更新或 hooks。Git 二进制及 Python 需由维护者更新。
 4. GitHub 读取令牌至少授予指定源库 Contents: Read-only，Metadata 默认读取；目标使用仅有该库写入能力的普通凭据。若平台 PAT 作用域较宽，调用方还须验证用户与目标的授权关系。
 5. 使用 HTTPS 和受信任 CA。ca_file 是后端配置，不是请求参数。默认不继承宿主机 Git 配置、代理、trace 或凭据助手；需要出站代理时在隔离 worker 的受控网络层提供，不能依赖用户 shell 的代理环境变量。
@@ -52,7 +52,7 @@ GitHub PAT 通过 GIT_ASKPASS 返回给 Git，仅出现在该子进程的环境/
 
 ## 流程及返回
 
-先检查目标空库，再 clone --mirror（无 Token URL），fsck --full --strict，remote set-url origin，然后 push --atomic --mirror，最后比较全部 refs 的 OID。临时 HOME、镜像和配置位于随机 0700 TemporaryDirectory，成功、普通异常、命令超时均清理。超时/输出超限会杀死整个进程组并等待退出。单条 stdout+stderr 合计上限 256 KiB，避免错误日志无限占用内存。
+先检查目标空库，再 clone --mirror（无 Token URL），fsck --full --strict，remote set-url origin，然后原子创建全部源引用，最后比较全部 refs 的 OID。对确实为空的目标，结果与 mirror 相同；显式 create-only 推送避免 mirror 对并发引用的强制覆盖/删除。临时 HOME、镜像和配置位于随机 0700 TemporaryDirectory，成功、普通异常、命令超时均清理。超时/输出超限会杀死整个进程组并等待退出。单条 stdout+stderr 合计上限 256 KiB，避免错误日志无限占用内存。
 
 ```json
 {"ok": true, "code": "OK", "stage": "done", "message": "代码及全部 Git 引用导入并校验成功。", "error_log": "", "target_may_have_changed": true}
@@ -65,6 +65,7 @@ GitHub PAT 通过 GIT_ASKPASS 返回给 Git，仅出现在该子进程的环境/
 | PERMISSION_DENIED | 403、读写权限不足 |
 | NOT_FOUND_OR_NO_ACCESS | 404、源不存在或令牌无权读取，不能仅凭 404 区分 |
 | TARGET_NOT_EMPTY | 目标已有引用，未克隆/推送 |
+| TARGET_CHANGED | 推送时源引用对应的目标已有不同内容，拒绝覆盖 |
 | TIMEOUT / NETWORK_ERROR | 命令超时 / DNS、连接或 TLS 错误 |
 | OUTPUT_LIMIT | 命令输出超过内存上限 |
 | PUSH_REJECTED | 保护分支、隐藏引用、原子推送不支持等目标拒绝 |
@@ -87,6 +88,18 @@ error_log 是长度受限且脱敏的 Git stderr；替换原始/URL 编码 PAT�
 python3 -m unittest discover -s services/repository_import/tests -v
 ```
 
-测试涵盖输入约束、401/403/404/网络分类、脱敏、目标非空拒绝、超时/进程组清理、输出限制、凭据通道、正常/失败路径临时目录清理，以及真实 Git 对象和分支/标签的镜像往返。真实 Git 测试仅将网络传输替换为本地临时裸库，不是 GitHub/Gitea HTTPS 集成测试；本轮未使用真实私库 PAT，未执行生产部署。
+测试涵盖输入约束、401/403/404/网络分类、脱敏、目标非空拒绝、超时/进程组清理、输出限制、凭据通道、正常/失败路径临时目录清理，以及真实 Git 对象和分支/标签的镜像往返。真实 Git 单元测试以本地裸库验证并发分支/标签/notes 不被删除及同名分支不被覆盖，并覆盖 URL/哈希中状态码数字的误判回归。
+
+另有实际 HTTPS 协议及真实 Gitea 集成测试：
+
+```sh
+# Docker/openssl/Git 可用，已缓存或允许拉取 images.lock.json 指定的 Gitea 镜像。
+# 控制进程需 UID1000，或以 root 准备 UID1000 的受限 Gitea 容器：
+sudo python3 -m services.repository_import.tests.verify_https_gitea
+```
+
+该测试使用本地受验证 TLS 的私有 GitHub 协议夹具、随机读写凭据及一次性真实 Gitea 容器，验证 Git 自身调用 ASKPASS、凭据不串用、目标私有/非空、分支标签、401/403/404、CA 验证及平台专有引用的完整导入或原子拒绝。Gitea 元数据由 post-receive 异步更新，验收轮询非空状态，不将刚完成推送时的短暂空标志当作最终结果。失败会返回非零并清理本轮容器。该夹具不是 github.com 的真实私库，不证明 GitHub PAT 实际授权、SSO 或出口网络已验收；真实私库验收仍需专用来源及限定读取 PAT。
+
+GitHub Actions 工作流在隔离的 hosted VM 上运行同样检查，只给 contents:read，不注入平台或 GitHub 私库凭据。工作流不修改分支保护，也不代替已批准评审。本轮未执行生产部署。
 
 官方依据：[Git 凭据输入](https://git-scm.com/docs/gitcredentials)、[Git mirror/atomic 推送](https://git-scm.com/docs/git-push)、[GitHub 私有资源的 404 语义](https://docs.github.com/en/rest/using-the-rest-api/troubleshooting-the-rest-api#404-not-found-for-an-existing-resource)。

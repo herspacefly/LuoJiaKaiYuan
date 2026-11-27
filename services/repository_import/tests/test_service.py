@@ -38,6 +38,7 @@ class ImportTests(unittest.TestCase):
         cases=[('HTTP 401 authentication failed','AUTH_FAILED'),
                ('HTTP 403 permission denied','PERMISSION_DENIED'),
                ('Repository not found HTTP 404','NOT_FOUND_OR_NO_ACCESS'),
+               ("fatal: repository 'https://github.com/o/course401.git/' not found",'NOT_FOUND_OR_NO_ACCESS'),
                ('Could not resolve host','NETWORK_ERROR'),
                ('SSL_read: unexpected EOF','NETWORK_ERROR'),
                ('Connection timed out','TIMEOUT')]
@@ -115,7 +116,7 @@ class ImportTests(unittest.TestCase):
             self.assertEqual(list(work.iterdir()),[])
             push=[entry for entry in seen if 'push' in entry[0]][0]
             self.assertEqual(push[1]['LJ_GIT_TOKEN'],'platform-synthetic-secret')
-            self.assertIn('--mirror',push[0]);self.assertIn('--atomic',push[0])
+            self.assertIn('--no-mirror',push[0]);self.assertIn('--atomic',push[0])
             self.assertNotIn('ghp_synthetic_secret',str(push))
 
     def test_push_rejection_and_verification_mismatch_are_not_success(self):
@@ -136,6 +137,38 @@ class ImportTests(unittest.TestCase):
             self.assertEqual(result['code'],'INTERNAL_ERROR')
             self.assertNotIn('ghp_synthetic_secret',str(result))
             self.assertEqual(list(Path(root).iterdir()),[])
+
+    def test_status_codes_are_not_matched_inside_urls_or_hashes(self):
+        for number in ['401', '403', '404']:
+            text=f"fatal: unable to access 'https://github.com/o/course{number}.git/': Could not resolve host: github.com"
+            self.assertEqual(s._classify(text,'clone'),'NETWORK_ERROR')
+            self.assertEqual(s._classify(f'remote: rejected commit abc{number}def: protected branch','push'),'PUSH_REJECTED')
+            self.assertEqual(s._classify('The requested URL returned error: '+number,'clone'),
+                             {'401':'AUTH_FAILED','403':'PERMISSION_DENIED','404':'NOT_FOUND_OR_NO_ACCESS'}[number])
+
+    def test_concurrent_target_writes_are_never_overwritten_or_deleted(self):
+        for ref in ['refs/heads/main','refs/heads/user-work','refs/tags/existing','refs/notes/review']:
+            with self.subTest(ref=ref),tempfile.TemporaryDirectory() as root:
+                src=Path(root)/'source.git';dst=Path(root)/'destination.git';work=Path(root)/'tasks';work.mkdir()
+                def git(*args):return subprocess.check_output(['git',*map(str,args)],stderr=subprocess.DEVNULL).decode().strip()
+                git('init','--bare',src);git('init','--bare',dst)
+                tree=git('--git-dir='+str(src),'mktree')
+                oid=git('-c','user.name=Fixture','-c','user.email=f@example.invalid','--git-dir='+str(src),'commit-tree',tree,'-m','source')
+                other=git('-c','user.name=Fixture','-c','user.email=f@example.invalid','--git-dir='+str(src),'commit-tree',tree,'-m','concurrent')
+                git('--git-dir='+str(src),'update-ref','refs/heads/main',oid)
+                original=s._run
+                def transport(cmd,env,timeout):
+                    if 'clone' in cmd:
+                        git('--git-dir='+str(dst),'fetch',src,other)
+                        git('--git-dir='+str(dst),'update-ref',ref,other)
+                    cmd=[str(src) if x=='https://github.com/example/private.git' else str(dst) if x=='https://gitea.internal/owner/destination.git' else x for x in cmd]
+                    cmd.insert(1,'-c');cmd.insert(2,'protocol.file.allow=always')
+                    cmd[cmd.index('protocol.allow=never')]='protocol.allow=always'
+                    return original(cmd,env,timeout)
+                with patch.object(s,'_run',side_effect=transport):result=s.import_repository(**self.args(work))
+                self.assertFalse(result['ok'],result)
+                self.assertEqual(git('--git-dir='+str(dst),'rev-parse',ref),other)
+                self.assertEqual(list(work.iterdir()),[])
 
     def test_askpass(self):
         helper=str(Path(s.__file__).with_name('askpass.py'))

@@ -1,0 +1,28 @@
+name: Private repository import
+on:
+  pull_request:
+    paths:
+      - 'services/repository_import/**'
+      - 'infra/platform/images.lock.json'
+      - '.github/workflows/private-repository-import.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  import-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Unit, real Git race and process cleanup regression
+        run: python3 -m unittest discover -s services/repository_import/tests -v
+      - name: Private HTTPS protocol fixture to real isolated Gitea
+        # Root is only the disposable test controller on a fresh hosted VM.
+        # Gitea runs uid1000, no capabilities/socket mounts; no external secrets.
+        run: sudo -n python3 -m services.repository_import.tests.verify_https_gitea
+      - name: Compile and whitespace
+        run: |
+          python3 -m compileall -q services/repository_import
+          git diff --check

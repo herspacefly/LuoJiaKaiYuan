@@ -1,4 +1,4 @@
-"""POSIX/Python 3.11+ mirror worker. Caller must reserve an empty authorized target."""
+"""POSIX/Python 3.11+ mirror worker with create-only, atomic target updates."""
 import base64
 import os
 from pathlib import Path
@@ -71,16 +71,21 @@ def _run(command, env, timeout):
 
 def _classify(detail, stage):
     text = detail.lower()
-    if '401' in text or 'authentication failed' in text or 'invalid username or token' in text:
+    # A URL/ref/OID can contain 401/403/404 without being an HTTP status.
+    status = re.search(r'(?:\bhttp(?:/[0-9.]+)?(?:\s+(?:error|status(?: code)?))?[\s:]+|\breturned error:\s*)(401|403|404)\b', text)
+    status = status.group(1) if status else None
+    if status == '401' or 'authentication failed' in text or 'invalid username or token' in text:
         return 'AUTH_FAILED'
-    if '403' in text or 'permission denied' in text or 'write access' in text:
+    if status == '403' or 'permission denied' in text or 'write access' in text:
         return 'PERMISSION_DENIED'
-    if '404' in text or 'repository not found' in text:
+    if status == '404' or re.search(r'''\brepository\s+(?:['"][^\r\n]*?['"]\s+)?not found\b''', text):
         return 'NOT_FOUND_OR_NO_ACCESS'
     if 'timed out' in text or 'timeout' in text:
         return 'TIMEOUT'
     if any(s in text for s in ('could not resolve', 'unable to access', 'ssl_', 'ssl ', 'connection reset', 'unexpected eof')):
         return 'NETWORK_ERROR'
+    if stage == 'push' and 'stale info' in text:
+        return 'TARGET_CHANGED'
     return 'PUSH_REJECTED' if stage == 'push' else 'GIT_ERROR'
 
 
@@ -92,6 +97,7 @@ MESSAGES = {
     'PERMISSION_DENIED': '权限不足，请检查源库读取权限或目标库写入权限。',
     'NOT_FOUND_OR_NO_ACCESS': '仓库不存在或当前令牌无权访问；GitHub 私库未授权也可能返回 404。',
     'TARGET_NOT_EMPTY': '目标仓库不是空库，已停止以免覆盖现有数据。',
+    'TARGET_CHANGED': '目标在导入期间发生变化，已拒绝覆盖；请检查并发写入。',
     'TIMEOUT': 'Git 操作超时，请检查网络或调整任务时限。',
     'NETWORK_ERROR': '网络、DNS 或 TLS 连接失败。',
     'OUTPUT_LIMIT': 'Git 输出超过任务限制，已终止。',
@@ -133,7 +139,7 @@ def import_repository(source_url, github_pat, target_path, *, platform_url,
                       ca_file=None):
     """Synchronous worker, not an HTTP route. platform_url/work_root are server config.
 
-    Target must be created, authorized and exclusively reserved by the caller.
+    Target must be created and authorized by the caller; existing refs are never overwritten.
     Each Git command has its own timeout. Never log function arguments or env.
     """
     stage, code, detail, temporary, changed = 'validate', 'OK', '', None, False
@@ -183,8 +189,19 @@ def import_repository(source_url, github_pat, target_path, *, platform_url,
         stage = 'remote'
         run(['--git-dir=' + str(mirror), 'remote', 'set-url', 'origin', target])
         stage = 'push'
-        changed = True  # Even a timeout can occur after the remote accepted a push.
-        run(['--git-dir=' + str(mirror), 'push', '--atomic', '--mirror', '--quiet', 'origin'], target_username, target_token)
+        # A raw --mirror push deletes refs created after the empty preflight,
+        # even when combined with --force-with-lease. For an initially empty
+        # target, explicit create-only refspecs produce the same complete ref
+        # set without deletion. The receive side atomically checks each zero
+        # old-OID lease; no process-local lock or advisory caller flag is needed.
+        source_refs = [line.split() for line in refs.splitlines() if line.strip()]
+        if source_refs:
+            changed = True  # A timeout may happen after the remote accepted it.
+            leases = ['--force-with-lease=' + ref + ':' for oid, ref in source_refs]
+            refspecs = [oid + ':' + ref for oid, ref in source_refs]
+            run(['-c', 'remote.origin.mirror=false', '--git-dir=' + str(mirror),
+                 'push', '--atomic', '--no-mirror', '--quiet',
+                 *leases, 'origin', *refspecs], target_username, target_token)
         stage = 'verify'
         remote = run(['ls-remote', '--refs', target], target_username, target_token)
         normalize = lambda text: {tuple(line.split()) for line in text.splitlines() if line.strip()}
