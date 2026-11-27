@@ -233,7 +233,9 @@ def build_editor_config(target, *, title, user_id, user_name, session_id,
             'user': {'id': str(user_id), 'name': user_name},
             'customization': {'forcesave': True, 'help': False},
         },
+        'height': '100%',
         'type': 'desktop',
+        'width': '100%',
     }
     config['token'] = sign_jwt({**config, 'exp': expires}, jwt_secret)
     return config
@@ -256,8 +258,9 @@ def validate_document_server_url(value, document_server_origin):
 def parse_callback(body, *, expected_key, jwt_secret, document_server_origin,
                    authorization_token=None, clock=time.time):
     if not isinstance(body, dict) or set(body) - {
-            'actions', 'changeshistory', 'changesurl', 'filetype', 'forcesavetype',
-            'formsdataurl', 'history', 'key', 'status', 'token', 'url', 'userdata', 'users'}:
+            'actions', 'changeshistory', 'changesurl', 'encrypted', 'filetype', 'forcesavetype',
+            'formsdataurl', 'history', 'key', 'lastsave', 'notmodified', 'status',
+            'token', 'url', 'userdata', 'users'}:
         _fail('INVALID_CALLBACK')
     token = body.get('token') or authorization_token
     # ONLYOFFICE outbox tokens do not contain exp by default.  Their lifetime is
@@ -275,6 +278,15 @@ def parse_callback(body, *, expected_key, jwt_secret, document_server_origin,
     # signed payload then is the authoritative request.  If clear parameters
     # are also present they must match, as checked above.
     effective = {**signed, **{key: value for key, value in body.items() if key != 'token'}}
+    lastsave = effective.get('lastsave')
+    if lastsave is not None and (not isinstance(lastsave, str) or not lastsave
+            or len(lastsave) > 64 or any(ord(char) < 32 for char in lastsave)):
+        _fail('INVALID_CALLBACK')
+    if ('notmodified' in effective and effective['notmodified'] is not None
+            and type(effective['notmodified']) is not bool):
+        _fail('INVALID_CALLBACK')
+    if ('encrypted' in effective and type(effective['encrypted']) is not bool):
+        _fail('INVALID_CALLBACK')
     if effective.get('key') != expected_key or signed.get('key') != expected_key:
         _fail('DOCUMENT_KEY_MISMATCH')
     status = effective.get('status')

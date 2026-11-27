@@ -52,6 +52,8 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertNotIn('token=', config['document']['url'])
         self.assertFalse(config['document']['permissions']['chat'])
         self.assertFalse(config['document']['permissions']['review'])
+        self.assertEqual(config['height'], '100%')
+        self.assertEqual(config['width'], '100%')
         self.assertIn('token', config)
 
     def test_editor_config_can_use_a_narrow_internal_storage_origin(self):
@@ -102,6 +104,31 @@ class OfficeCoreTests(unittest.TestCase):
             jwt_secret=SECRET, document_server_origin='https://office.example.edu',
             authorization_token=sign_jwt(payload, SECRET), clock=lambda: 1_000)
         self.assertEqual((action, url, status), (CallbackAction.ACK, None, 4))
+
+    def test_real_force_save_metadata_is_accepted_but_type_checked(self):
+        payload = {'key': self.target().document_key, 'status': 6,
+                   'url': 'https://office.example.edu/cache/edited.pptx',
+                   'changesurl': 'https://office.example.edu/cache/changes.zip',
+                   'encrypted': False, 'filetype': 'pptx', 'forcesavetype': 1,
+                   'lastsave': '2026-11-27T03:11:29.000Z', 'notmodified': False,
+                   'users': ['9']}
+        claims = {'payload': payload, 'operation': 'callback'}
+        body = {**payload, 'token': sign_jwt(claims, SECRET)}
+        action, url, status = parse_callback(body,
+            expected_key=self.target().document_key, jwt_secret=SECRET,
+            document_server_origin='https://office.example.edu', clock=lambda: 1_000)
+        self.assertEqual((action, url, status),
+                         (CallbackAction.SAVE_FORCE,
+                          'https://office.example.edu/cache/edited.pptx', 6))
+        for field, value in (('lastsave', 'bad\nvalue'), ('notmodified', 'false'),
+                             ('encrypted', 'false')):
+            with self.subTest(field=field), self.assertRaisesRegex(
+                    OfficeBoundaryError, 'INVALID_CALLBACK'):
+                invalid = {**payload, field: value}
+                parse_callback({**invalid, 'token': sign_jwt(
+                    {'payload': invalid, 'operation': 'callback'}, SECRET)},
+                    expected_key=self.target().document_key, jwt_secret=SECRET,
+                    document_server_origin='https://office.example.edu', clock=lambda: 1_000)
 
     def test_token_only_outbox_body_uses_signed_payload(self):
         claims = {'payload': {'key': self.target().document_key, 'status': 2,

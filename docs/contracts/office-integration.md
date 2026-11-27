@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | `GET /platform/api/v1/office/health` | 无 | `200 {"status":"alive"}` | 服务不可达时文件页不显示 Office 按钮 |
 | `GET /platform/api/v1/office/readiness` | 无 | schema v1 存在时 `200` | 数据库未初始化为 `503 MIGRATION_REQUIRED` |
-| `GET /platform/office/editor` | 文件页使用 `owner`、`repo`、`branch`、`path`；内部调用可使用 `repository_id`、`branch`、`path`，参数各一个 | 后端用当前 OAuth 授权解析仓库 ID，再返回带 nonce/JWT 的编辑器页；只读用户为 view | 未登录跳转 OAuth；名称与响应不一致、无权或文件错误不返回仓库细节；文档脚本加载失败时显示检查入口而不是空白页 |
+| `GET /platform/office/editor` | 文件页使用 `owner`、`repo`、`branch`、`path`；内部调用可使用 `repository_id`、`branch`、`path`，参数各一个 | 后端用当前 OAuth 授权解析仓库 ID，再返回带 nonce/JWT 的编辑器页；宿主容器和编辑器配置均使用 100% 浏览器视口；只读用户为 view | 未登录跳转 OAuth；名称与响应不一致、无权或文件错误不返回仓库细节；文档脚本加载失败时显示检查入口而不是空白页 |
 | `GET /platform/api/v1/office/auth/login` | 不接受 query | 跳转 Gitea OAuth，S256 PKCE | 多余参数 400、尝试过多 429 |
 | `GET /platform/api/v1/office/auth/callback` | Gitea 返回的单次 state/code | 建立 30 分钟内的服务端会话并回到原文件 | state 重放/错配 400，授权失败 401 |
 | `GET /platform/api/v1/office/session` | `__Host-luojia-office` Cookie | 当前用户 ID 和 CSRF token | 未登录或令牌撤销 401 |
@@ -27,9 +27,9 @@ OAuth scope 固定为 `read:user write:repository`。访问令牌以 Fernet 密�
 | 方法与路径 | 鉴权 | 行为 |
 | --- | --- | --- |
 | `GET /platform/api/v1/office/file/{session}?cap=…` | 随机会话 capability + ONLYOFFICE inbox `operation=download` HS256 JWT | 重新确认打开时 blob SHA，使用元数据中的不可变 `last_commit_sha` 通过 Gitea `/media` 返回真实 LFS 文件，最大 100,000,000 字节 |
-| `POST /platform/api/v1/office/callback/{session}` | ONLYOFFICE outbox `operation=callback` HS256 JWT；不使用浏览器 CSRF | status 1/4 确认；2 最终保存；6 强制保存；3/7 拒绝。成功统一 `200 {"error":0}`，失败 `200 {"error":1}` |
+| `POST /platform/api/v1/office/callback/{session}` | ONLYOFFICE outbox `operation=callback` HS256 JWT；不使用浏览器 CSRF | status 1/4 确认；2 最终保存；6 强制保存；3/7 拒绝。兼容 v10 的 `lastsave` 字符串、可空 `notmodified` 布尔值和 `encrypted` 布尔值；未知字段或错误类型仍拒绝。成功统一 `200 {"error":0}`，失败 `200 {"error":1}` |
 
-保存回调只从配置的 Document Server HTTPS origin 下载，拒绝重定向和跨 origin；再次检查用户 push 权限、当前 blob SHA 和准确字节数。网页上传先为精确文件路径写入 `.gitattributes`，随后把原始文件交给 Gitea Contents API，由 Gitea 原生 clean filter 只生成一层 LFS 指针；保存更新同样发送 `branch`、打开时或上次强制保存后的 `sha` 和原始内容。版本变化返回冲突，不覆盖他人提交，相同回调摘要只执行一次。
+保存回调只从配置的 Document Server HTTPS origin 下载，拒绝重定向和跨 origin；再次检查用户 push 权限、当前 blob SHA 和准确字节数。回调中的兼容元数据只参与严格结构校验，不改变下载地址、仓库目标或权限判断。网页上传先为精确文件路径写入 `.gitattributes`，随后把原始文件交给 Gitea Contents API，由 Gitea 原生 clean filter 只生成一层 LFS 指针；保存更新同样发送 `branch`、打开时或上次强制保存后的 `sha` 和原始内容。版本变化返回冲突，不覆盖他人提交，相同回调摘要只执行一次。
 
 2026-11-27 的测试服务器实测已经覆盖 OAuth、网页 DOCX 上传、单层 LFS 指针、标准 Git LFS 下载摘要一致、编辑页配置、Document Server 签名原件下载和内部取文档通道。最终保存回调的真实服务器演练和浏览器可视化操作须以[本轮证据](../acceptance/evidence/lfs/2026-11-27-server/README.md)的最新状态为准；协议替身测试不能冒充人工界面验收。
 

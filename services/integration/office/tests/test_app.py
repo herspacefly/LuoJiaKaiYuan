@@ -117,6 +117,12 @@ class OfficeAppTests(unittest.TestCase):
         self.assertIn('文档编辑器未能加载', response.text)
         self.assertIn('source.onerror', response.text)
         self.assertIn('new DocsAPI.DocEditor', response.text)
+        self.assertIn('html,body{width:100%;height:100%;margin:0;overflow:hidden}',
+                      response.text)
+        self.assertIn('#editor{position:fixed;inset:0;width:100vw;height:100vh;',
+                      response.text)
+        self.assertIn('"height":"100%"', response.text)
+        self.assertIn('"width":"100%"', response.text)
         self.assertNotIn(self.access, response.text)
         self.assertIn("script-src 'nonce-", response.headers['Content-Security-Policy'])
         with self.app.app_context():
@@ -186,6 +192,27 @@ class OfficeAppTests(unittest.TestCase):
             edit = db.session.get(Edit, session_id)
             self.assertEqual(edit.current_blob_sha, 'b' * 40)
             self.assertTrue(edit.closed)
+
+    def test_force_save_accepts_document_server_metadata_and_keeps_session_open(self):
+        self.editor()
+        with self.app.app_context():
+            edit = db.session.scalar(select(Edit)); session_id, key = edit.id, edit.document_key
+        payload = {'key': key, 'status': 6,
+                   'url': self.document_origin + '/cache/edited.pptx',
+                   'encrypted': False, 'filetype': 'pptx', 'forcesavetype': 1,
+                   'lastsave': '2026-11-27T03:11:29.000Z',
+                   'notmodified': False, 'users': ['9']}
+        claims = {'payload': payload, 'operation': 'callback'}
+        response = self.client.post(PREFIX + '/callback/' + session_id,
+            base_url=self.origin, json={**payload, 'token': sign_jwt(
+                claims, self.jwt_secret.encode())})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json, {'error': 0})
+        self.assertEqual(self.gitea.updated[0][0], b'edited-office-file')
+        with self.app.app_context():
+            edit = db.session.get(Edit, session_id)
+            self.assertEqual(edit.current_blob_sha, 'b' * 40)
+            self.assertFalse(edit.closed)
 
     def test_conflict_returns_only_onlyoffice_error_contract(self):
         self.editor()

@@ -10,7 +10,9 @@
 - 校验仓库 ID、分支、仓库内相对路径和 Git blob SHA；
 - 使用仓库、分支、路径和 blob SHA 生成版本固定的 ONLYOFFICE document key；
 - 生成中文、关闭聊天/评论/审阅的轻量编辑配置和 HS256 JWT；
-- 区分无修改、最终保存和强制保存回调；
+- 编辑器宿主和 ONLYOFFICE 配置都固定为 100% 浏览器视口，避免 iframe 回退到约 300 px 默认高度；
+- 区分无修改、最终保存和强制保存回调；兼容 Document Server v10 实际附带的
+  `lastsave`、`notmodified` 和 `encrypted` 元数据，但仍逐项限制类型并拒绝未知字段；
 - 校验回调签名、文档 key 和编辑后文件下载地址，下载地址必须与配置的 Document Server 精确同源。
 
 `office/workflow.py` 已实现与 Web 框架无关的打开/保存流程：只读用户得到预览配置；可写用户保存前重新检查 push 权限和当前 blob SHA；最终写入仍把打开时/上次保存后的 blob SHA 作为 Gitea 更新前置条件，版本变化时拒绝覆盖。对 LFS 文件使用接口的 `lfs_size` 而不是约百字节的指针大小判断 100 MB 上限。

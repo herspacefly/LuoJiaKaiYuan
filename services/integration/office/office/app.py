@@ -483,8 +483,10 @@ def create_app(config=None):
         page_html = (f'<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
                 f'<meta name="viewport" content="width=device-width,initial-scale=1">'
                 f'<title>{"编辑" if edit.editable else "预览"} Office 文件</title>'
-                '<style>body{font:16px/1.65 system-ui,sans-serif;color:#1f2937}'
-                '#editor{position:fixed;inset:0}.status{max-width:680px;margin:12vh auto;padding:28px;'
+                '<style>html,body{width:100%;height:100%;margin:0;overflow:hidden}'
+                'body{font:16px/1.65 system-ui,sans-serif;color:#1f2937}'
+                '#editor{position:fixed;inset:0;width:100vw;height:100vh;min-height:100vh;overflow:hidden}'
+                '.status{max-width:680px;margin:12vh auto;padding:28px;'
                 'border:1px solid #d1d5db;border-radius:14px;background:#fff}'
                 '.status a{display:inline-block;margin-top:10px;padding:9px 14px;border-radius:8px;'
                 'background:#7b1f2b;color:#fff;text-decoration:none}</style>'
@@ -610,6 +612,7 @@ button{{margin-top:22px;padding:10px 18px;background:#7b1f2b;color:white;border:
 
     @app.post(PREFIX + '/callback/<session_id>')
     def callback(session_id):
+        body = None
         try:
             row, _, token = edit_grant(session_id)
             body = request.get_json(force=False, silent=True)
@@ -652,8 +655,11 @@ button{{margin-top:22px;padding:10px 18px;background:#7b1f2b;color:white;border:
             db.session.rollback()
             code = (exc.code if isinstance(exc, BoundaryError) else str(exc)
                     if isinstance(exc, OfficeBoundaryError) else 'STORAGE_UNAVAILABLE')
-            app.logger.warning('Office callback rejected: code=%s request_id=%s',
-                               code, g.request_id)
+            fields = ('unavailable' if not isinstance(body, dict) else ','.join(
+                f'{key}:{type(value).__name__}' for key, value in sorted(body.items())
+                if key != 'token') or 'token-only')
+            app.logger.warning('Office callback rejected: code=%s fields=%s request_id=%s',
+                               code, fields, g.request_id)
             return jsonify(error=1)
 
     @app.cli.command('init-db')
