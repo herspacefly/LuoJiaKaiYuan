@@ -470,6 +470,13 @@ def create_app(config=None):
             session['lfs_pending'] = target
             return redirect(public + PREFIX + '/auth/login')
         session.pop('lfs_pending', None)
+        adapter = gitea_adapter(token)
+        repository = adapter.repository_by_name(target['owner'], target['repo'])
+        permissions = repository.get('permissions', {}) if isinstance(repository, dict) else {}
+        if (repository.get('name') != target['repo']
+                or repository.get('owner', {}).get('login') != target['owner']
+                or permissions.get('push') is not True):
+            raise BoundaryError('REPOSITORY_NOT_FOUND', 404)
         if request.method == 'GET':
             title = html.escape(target['directory'] or '仓库根目录')
             action = html.escape(public + '/platform/lfs/upload?' + urlencode(target), quote=True)
@@ -502,13 +509,6 @@ button{{margin-top:22px;padding:10px 18px;background:#7b1f2b;color:white;border:
             upload.close()
         if len(content) > file_limit:
             raise BoundaryError('FILE_TOO_LARGE', 413)
-        adapter = gitea_adapter(token)
-        repository = adapter.repository_by_name(target['owner'], target['repo'])
-        permissions = repository.get('permissions', {}) if isinstance(repository, dict) else {}
-        if (repository.get('name') != target['repo']
-                or repository.get('owner', {}).get('login') != target['owner']
-                or permissions.get('push') is not True):
-            raise BoundaryError('REPOSITORY_NOT_FOUND', 404)
         message = request.form.get('message', '').strip()
         if not message or len(message) > 100 or any(ord(char) < 32 for char in message):
             raise BoundaryError('INVALID_MESSAGE', 400)

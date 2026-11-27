@@ -164,7 +164,7 @@ Gitea 继续负责仓库、Git 历史、账号、权限和 LFS 协议。薄集�
 - 已部署独立网页上传页：一次一个 DOCX/XLSX/PPTX、CSRF、精确大小限制、服务端 OAuth、push 权限复核和精确路径 `.gitattributes`；浏览器不接触 Gitea Token。
 - 已完成 DOCX 真实上传联调：Gitea 原生 clean filter 生成单层 LFS 指针，标准 Git LFS 客户端取回原件后 SHA-256 一致；曾发现的原样网页上传普通 blob 和双重指针问题均已修复。
 - 已完成 Office 薄服务、真实 Document Server、反向代理和数据库接线；编辑页返回可编辑 Word 配置，Document Server 使用签名 URL 下载不可变提交中的原件并通过摘要检查。
-- 服务端最终保存回调已在真实服务器生成 `docs: 在线保存 lfs-acceptance-v2.docx` 提交；最终候选复验的新指针声明 1,027 字节修改版 DOCX，标准 Git LFS 下载摘要一致。冲突、权限撤销和 100 MB 边界另有 36 项单元测试；人工浏览器编辑尚未签署。
+- 服务端最终保存回调已在真实服务器生成 `docs: 在线保存 lfs-acceptance-v2.docx` 提交；最终候选复验的新指针声明 1,027 字节修改版 DOCX，标准 Git LFS 下载摘要一致。冲突、权限撤销、上传前 push 权限和 100 MB 边界另有 37 项单元测试；人工浏览器编辑尚未签署。
 - Git LFS 官方客户端首次下载超时后已通过断点续传完成，发布包 SHA-256 与官方清单一致；未安装到系统。标准 `git-lfs 3.8.1` 隔离往返已通过。
 - 本轮只修改用户明确指定的测试实例；没有修改 GitHub 默认分支、仓库保护、生产数据或正式发布配置。
 

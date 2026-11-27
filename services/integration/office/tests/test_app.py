@@ -287,6 +287,14 @@ class OfficeAppTests(unittest.TestCase):
         self.assertTrue(response.location.endswith(
             '/alice/course/src/branch/main/%E8%AF%BE%E4%BB%B6/%E7%AD%94%E8%BE%A9.pptx'))
 
+    def test_lfs_upload_page_rejects_read_only_user_before_receiving_file(self):
+        self.gitea.repo = {**self.gitea.repo,
+            'permissions': {**self.gitea.repo['permissions'], 'push': False}}
+        query = '/platform/lfs/upload?owner=alice&repo=course&branch=main&directory='
+        page = self.get(query)
+        self.assertEqual(page.status_code, 404)
+        self.assertEqual(self.gitea.created, [])
+
     def test_lfs_upload_rejects_unsupported_and_oversized_files(self):
         query = '/platform/lfs/upload?owner=alice&repo=course&branch=main&directory='
         duplicate = self.get(query + '&owner=mallory')
