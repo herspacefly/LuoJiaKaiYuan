@@ -6,9 +6,15 @@
 
 - 新建：进入右上角“＋ → 新建仓库”，填写名称，点击“一键创建仓库”。默认初始化 README；所有者和可见性始终可见，其他选项可展开调整。
 - 迁移：进入“＋ → 迁移仓库”，选择来源、粘贴 HTTP(S) clone 地址，名称自动填写，点击“一键迁移仓库”。自动拉取代码、分支和标签；原生任务页显示进度、失败与完成状态。不默认开启持续镜像。
-- 私有来源需要有读取权限的凭据，可在高级选项填写；用户名和凭据不得嵌入 URL。GitHub Issues/PR 等元数据是否迁移仍由所选来源适配器、选项和权限决定，不保证仅凭 Git URL 完整复制所有 GitHub 数据。
+- 私有来源需要有读取权限的凭据，可在高级选项填写；GitHub 私库应生成只授权该仓库、短期有效的 fine-grained PAT，迁移代码至少授予 Contents: Read-only（Metadata 为默认读取），粘贴到 Access Token，并勾选目标仓库的私有可见性。仅迁移代码时不勾选 Issues/PR 等额外项目，一次性迁移成功后撤销令牌，不把令牌发到聊天或写入 URL。用户名和凭据不得嵌入 URL。GitHub Issues/PR 等元数据是否迁移仍由所选来源适配器、选项和权限决定，不保证仅凭 Git URL 完整复制所有 GitHub 数据。
 
 系统自动验证仓库名、重名、当前用户/所有者权限、来源及迁移错误，Git 拉取启用对象完整性检查。用户手工修改的仓库名不会因更改 URL 被覆盖；浏览器前端防止重复点击，后端依靠原生同所有者同名唯一性防止重复创建。禁止 JavaScript 时保留原生表单，用户仍可手动填写并提交。
+
+## 迁移故障定位
+
+出现 `lookup api.github.com on 127.0.0.11:53: server misbehaving` 时，先检查 Gitea 容器的实际网络、默认路由与容器内域名解析；127.0.0.11 是 Docker 内置 DNS，报错不等于应直接替换公共 DNS。若宿主机解析成功而容器仅连接内部网络，应恢复项目已有的非内部 `ingress` 网络，并让基础 Compose 持久保存配置，随后检查容器内 HTTPS GitHub API 与实际迁移。不要关闭 TLS 或开放数据库端口。
+
+网络正常后，私有来源无凭据通常仍返回 404/鉴权失败。重新打开迁移表单填写新令牌；旧任务重试不会自动获得新凭据。失败任务可能占用目标名称，可用新名称迁移；不自动删除用户仓库或失败任务。
 
 ## 配额及安全边界
 
@@ -18,7 +24,7 @@ Gitea 增加到项目自有非内部 `ingress` 网络，以访问公网来源；
 
 Git `fetch.fsckObjects / transfer.fsckObjects / receive.fsckObjects=true` 校验 Git 数据完整性。**这不等于 secret/SAST/SCA 安全扫描，也不提供可信合并授权。** 当前 B08/D08 仅支持固定样例，不能直接为任意导入仓库出具放行证据。正式开放仍须按项目安全基线补齐导入暂存、确定性扫描、首写保护及可信发布接线；本 PR 是功能准备，不授权跳过这些门禁，不宣称任意不可信仓库已获安全验收。不运行导入仓库的安装脚本、测试、工作流或其他代码。
 
-原生同步迁移 API 对不存在的来源返回失败，但可能保留空仓库占位。占位不是成功导入；原生网页迁移任务的失败状态按其任务记录展示。不要自动删除或覆盖用户已有同名仓库。2026-11-24 作者复测已补齐隔离 PostgreSQL 与真实 Chromium 的原生登录、创建、迁移队列、错误提示及跨站拒绝检查；见[作者自测](../../docs/acceptance/evidence/repository-onboarding/author-selftest-2026-11-24/README.md)。现役 HTTPS/定制主题已在后续[部署验收](../../docs/acceptance/evidence/repository-onboarding/live-deployment-2026-11-24/README.md)通过；真实私有 GitHub 来源仍未验收。
+原生同步迁移 API 对不存在的来源返回失败，但可能保留空仓库占位。占位不是成功导入；原生网页迁移任务的失败状态按其任务记录展示。不要自动删除或覆盖用户已有同名仓库。2026-11-24 作者复测已补齐隔离 PostgreSQL 与真实 Chromium 的原生登录、创建、迁移队列、错误提示及跨站拒绝检查；见[作者自测](../../docs/acceptance/evidence/repository-onboarding/author-selftest-2026-11-24/README.md)。现役 HTTPS/定制主题已在后续[部署验收](../../docs/acceptance/evidence/repository-onboarding/live-deployment-2026-11-24/README.md)通过；2026-11-26 已补充 GitHub 与 GitLab 原生适配器、普通 Git 方式的现役迁移 API 验证，GitHub 网页单次提交及 GitLab 网页 HTTP/1.1 传输验收也已完成，见[现役外部迁移复验](../../docs/acceptance/evidence/repository-onboarding/live-migration-2026-11-26/README.md)。真实私有 GitHub 来源仍未验收。
 
 ## 既有实例升级（维护者一次操作）
 
@@ -34,7 +40,7 @@ Git `fetch.fsckObjects / transfer.fsckObjects / receive.fsckObjects=true` 校验
    ```
 
    输出目录 0700，`app.ini` 与 `app.ini.before` 均 0600，内容含私有配置，不能提交或复制到聊天。工具保留不相关设置和凭据，只更新本功能的配额、迁移和 Git 完整性选项。以配置属主身份运行；若由 root 管理 UID1000 配置，应先建立 root 所有、0600 的私有快照，再对该快照运行准备工具，不放宽原文件权限。
-3. 将准备配置部署到已核实挂载源，保留 uid/gid/mode；使用当前实例实际的 Compose/override 重建 Gitea，使配置、两项只读 custom 文件挂载和 `ingress` 网络同时生效。Compose 已声明这两项文件挂载；已有定制主题无需整目录覆盖。若实例已存在 `templates/custom/footer.tmpl`，先合并原 footer 中的功能与本次脚本引用，避免遮盖已有定制。不得向代理添加直接访问后端的旁路。当前实例保留已有 custom 整目录只读挂载，并以 `pr43-onboarding.override.json` 添加网络；后续重建必须继续带上该 override。实例另设置 `default_sni 121.199.46.119` 修正 IP 访问证书名称，沿用内部 CA。
+3. 将准备配置部署到已核实挂载源，保留 uid/gid/mode；使用当前实例实际的 Compose/override 重建 Gitea，使配置、两项只读 custom 文件挂载和 `ingress` 网络同时生效。Compose 已声明这两项文件挂载；已有定制主题无需整目录覆盖。若实例已存在 `templates/custom/footer.tmpl`，先合并原 footer 中的功能与本次脚本引用，避免遮盖已有定制。不得向代理添加直接访问后端的旁路。当前实例保留已有 custom 整目录只读挂载。2026-11-25 排查发现单独使用基础 Compose 重建会丢失原 override 提供的出站网络，现已将 `ingress` 持久化到现役基础 Compose 的 Gitea 网络列表；原 override 仍兼容，但不再是保持出站的必要条件。重建时还需保留 `public/assets/luojia-repositories.js` 和 `templates/custom/footer.tmpl`，避免只覆盖主题后丢失页面增强。实例另设置 `default_sni 121.199.46.119` 修正 IP 访问证书名称，沿用内部 CA。
 4. 一次性归一现有账号覆盖项：管理员在私有 0600 文件中提供专用短期 API Token，通过站点自身的已验证 HTTPS origin 调用官方 API。Token 需具备所用版本要求的用户/管理员管理权限，不交给浏览器或扫描 worker。先看计划，再执行：
 
    ```bash
@@ -60,7 +66,7 @@ NODE_PATH=infra/platform/.local/repository-ui-test/node_modules \
   node --test infra/platform/test_repository_ui.cjs
 python3 infra/platform/verify_repository_onboarding.py --report /tmp/new-onboarding-report.json
 # 可选 PostgreSQL + 真实 Chromium；开发依赖准备见下方作者自测说明：
-# python3 infra/platform/verify_repository_onboarding.py --database postgres --browser --report /tmp/new-browser-report.json
+# python3 infra/platform/verify_repository_onboarding.py --database postgres --browser --migration-service github --report /tmp/new-browser-report.json
 git diff --check
 ```
 

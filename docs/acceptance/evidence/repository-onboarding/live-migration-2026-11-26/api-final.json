@@ -1,0 +1,63 @@
+{
+  "scope": "live HTTPS native API, public sources, private destinations; Git data only",
+  "checks": [
+    {
+      "id": "api-github-final-http201",
+      "result": "PASS"
+    },
+    {
+      "id": "api-github-final-nonempty-private",
+      "result": "PASS"
+    },
+    {
+      "id": "api-github-final-git-fsck",
+      "result": "PASS"
+    },
+    {
+      "id": "api-github-final-all-heads-tags-identical",
+      "result": "PASS"
+    },
+    {
+      "id": "api-github-final-anonymous-private-denied",
+      "result": "PASS"
+    },
+    {
+      "id": "api-gitlab-final-http201",
+      "result": "PASS"
+    },
+    {
+      "id": "api-gitlab-final-nonempty-private",
+      "result": "PASS"
+    },
+    {
+      "id": "api-gitlab-final-git-fsck",
+      "result": "PASS"
+    },
+    {
+      "id": "api-gitlab-final-all-heads-tags-identical",
+      "result": "PASS"
+    },
+    {
+      "id": "api-gitlab-final-anonymous-private-denied",
+      "result": "PASS"
+    },
+    {
+      "id": "loopback-source-rejected",
+      "result": "PASS"
+    }
+  ],
+  "source_repositories": [
+    {
+      "url": "https://github.com/octocat/Hello-World.git",
+      "ref_count": 3,
+      "seconds": 6.78
+    },
+    {
+      "url": "https://gitlab.com/gitlab-examples/nodejs.git",
+      "ref_count": 1,
+      "seconds": 7.59
+    }
+  ],
+  "result": "PASS",
+  "checked_at": "2026-11-26T15:42:12.465469+00:00"
+}

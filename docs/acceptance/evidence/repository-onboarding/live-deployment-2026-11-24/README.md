@@ -41,7 +41,7 @@
 
 部署目录：`/opt/luojia/a08-core-0aea2ca.lH7xQY/infra/platform`。用户备份：`/opt/luojia/pr43-backup-20261124-201630`。本轮私有维护记录在其 `ai-continuation/`；包含敏感配置的快照仅留服务器私有目录，不进入 Git。`.local/pr43-backup-path` 保存备份路径。
 
-后续维护该实例必须保留额外网络配置：
+2026-11-25 后续故障修复已将 Gitea 的 `ingress` 网络写入现役基础 Compose，原 override 可继续使用，但不再依赖它维持出站。此次同时恢复了被后续主题部署移除的两个页面文件，见[故障修复记录](../github-migration-fix-2026-11-25/README.md)。以下命令保留原兼容入口：
 
 ```bash
 docker compose \

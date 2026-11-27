@@ -1,0 +1,11 @@
+{
+  "networks": [
+    "luojia-b02-a8a11e8d_data",
+    "luojia-b02-a8a11e8d_edge",
+    "luojia-b02-a8a11e8d_ingress"
+  ],
+  "gitea_running": true,
+  "github_https_exit": 0,
+  "github_http_status": "200",
+  "source": "public octocat/Hello-World"
+}

@@ -1,0 +1,27 @@
+{
+  "service_states": {
+    "gitea": {
+      "running": true,
+      "health": "healthy"
+    },
+    "postgres": {
+      "running": true,
+      "health": "healthy"
+    },
+    "caddy": {
+      "running": true,
+      "health": "healthy"
+    }
+  },
+  "https_health_status": 200,
+  "limits": {
+    "MAX_CREATION_LIMIT": "-1",
+    "USER_MAX_CREATION_LIMIT": "-1",
+    "ORG_MAX_CREATION_LIMIT": "-1"
+  },
+  "migrations_disabled": false,
+  "local_imports_disabled": true,
+  "credential_file_absent": true,
+  "checked_at": "2026-11-26T15:55:37.694864+00:00",
+  "result": "PASS"
+}

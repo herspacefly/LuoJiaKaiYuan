@@ -31,7 +31,7 @@ def run(args, timeout=120, *, data=None):
     return result.stdout.decode().strip()
 
 
-def verify(report_path, *, database='sqlite', browser=False):
+def verify(report_path, *, database='sqlite', browser=False, migration_service='git'):
     # Reserve the evidence path before creating any runtime resources.
     fd = os.open(report_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
     os.close(fd)
@@ -39,6 +39,7 @@ def verify(report_path, *, database='sqlite', browser=False):
     checks = []
     report = {'scope': 'disposable ' + database + ' Gitea; Git integrity, not security scanning',
               'database': database, 'real_browser': browser,
+              'browser_migration_service': migration_service if browser else None,
               'image': manage.image_refs(manage.load_lock())['gitea'],
               'checks': checks, 'server_changed': False,
               'source_sha256': {path: hashlib.sha256((manage.ROOT / path).read_bytes()).hexdigest()
@@ -234,7 +235,8 @@ LEVEL = Warn
                 script = manage.ROOT / 'verify_repository_browser.cjs'
                 report['source_sha256'][script.name] = hashlib.sha256(script.read_bytes()).hexdigest()
                 result = subprocess.run(['node', str(script)], input=json.dumps({
-                    'origin': origin, 'username': 'onboarding-user', 'password': passwords['onboarding-user']}).encode(),
+                    'origin': origin, 'username': 'onboarding-user', 'password': passwords['onboarding-user'],
+                    'serviceType': 2 if migration_service == 'github' else 1}).encode(),
                     capture_output=True, timeout=240)
                 try: outcome = json.loads(result.stdout)
                 except ValueError: raise RuntimeError('browser report unavailable') from None
@@ -273,5 +275,6 @@ if __name__ == '__main__':
     parser.add_argument('--report', type=Path, required=True)
     parser.add_argument('--database', choices=('sqlite', 'postgres'), default='sqlite')
     parser.add_argument('--browser', action='store_true')
+    parser.add_argument('--migration-service', choices=('git', 'github'), default='git')
     args = parser.parse_args()
-    raise SystemExit(verify(args.report, database=args.database, browser=args.browser))
+    raise SystemExit(verify(args.report, database=args.database, browser=args.browser, migration_service=args.migration_service))

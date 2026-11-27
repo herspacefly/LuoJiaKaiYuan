@@ -1,0 +1,43 @@
+{
+  "scope": "live HTTPS native API, public sources, private destinations; Git data only",
+  "checks": [
+    {
+      "id": "api-github-http201",
+      "result": "PASS"
+    },
+    {
+      "id": "api-github-nonempty-private",
+      "result": "PASS"
+    },
+    {
+      "id": "api-github-git-fsck",
+      "result": "PASS"
+    },
+    {
+      "id": "api-github-all-heads-tags-identical",
+      "result": "PASS"
+    },
+    {
+      "id": "api-github-anonymous-private-denied",
+      "result": "PASS"
+    },
+    {
+      "id": "api-gitlab-http201",
+      "result": "PASS"
+    },
+    {
+      "id": "api-gitlab-nonempty-private",
+      "result": "PASS"
+    }
+  ],
+  "source_repositories": [
+    {
+      "url": "https://github.com/octocat/Hello-World.git",
+      "ref_count": 3,
+      "seconds": 6.44
+    }
+  ],
+  "result": "FAIL",
+  "failure": "RuntimeError: git verification failed",
+  "checked_at": "2026-11-26T15:41:15.899989+00:00"
+}

@@ -1,0 +1,25 @@
+{
+  "checks": [
+    {
+      "id": "page-diagnostic",
+      "path": "/user/login",
+      "script": 1,
+      "forms": 0,
+      "buttons": [
+        "",
+        "",
+        "\n\t\t\t\t\t\n\t\t\t\t\t\tSign In\n\t\t\t\t\t\n\t\t\t\t"
+      ],
+      "alerts": [
+        "\n\tCould not read your security key.\n\t\n\t\n\t\tYour browser does not currently support WebAuthn.\n\t\tAn unknown error occurred. Please retry.\n\t\tWebAuthn only supports secure connections. For testing over HTTP, you can use the origin \"localhost\".\n\t\tThe server could not process your request.\n\t\tThe security key is not permitted for this request. Please make sure that the key is not already registered.\n\t\tYou must set a name for this key.\n\t\tTimeout reached before your key could be read. Please reload this page and retry.\n\t\n"
+      ]
+    },
+    {
+      "id": "live-native-login",
+      "result": "FAIL",
+      "error_type": "TimeoutError",
+      "detail": "page.goto: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://121.199.46.119:18443/user/login\", waiting until \"domcontentloaded\"\u001b[22m\n"
+    }
+  ],
+  "scope": "live HTTPS GitHub adapter service_type=2; public source; private destination"
+}
