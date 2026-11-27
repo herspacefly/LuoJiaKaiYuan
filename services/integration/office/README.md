@@ -2,7 +2,7 @@
 
 该目录实现 DOCX、XLSX、PPTX 与 ONLYOFFICE Document Server 之间的最小安全边界。文件内容和版本仍属于 Gitea/Git/LFS；此处不解析 Office 二进制，也不创建第二套文档版本系统。
 
-当前 `office/app.py`、`core.py`、`workflow.py` 和 `adapters.py` 已组成可启动的薄服务。仓库文件页只在 `/platform/api/v1/office/health` 可用时显示“在线编辑 Office”，服务不可用时仍保留原件下载和历史，不提供会失败的假按钮。`/platform/lfs/upload` 提供独立的三类 Office 文件上传页，OAuth Token 只保存在服务端。
+当前 `office/app.py`、`core.py`、`workflow.py` 和 `adapters.py` 已组成可启动的薄服务。仓库文件页使用仓库名称、分支和路径生成确定性的“在线预览/编辑 Office”入口；后端再用当前 OAuth 授权解析仓库 ID 并检查读取/写入权限，不依赖浏览器额外调用仓库 API。服务不可用时原件下载和历史仍由 Gitea 独立提供。`/platform/lfs/upload` 提供独立的三类 Office 文件上传页，OAuth Token 只保存在服务端。
 
 核心规则包括：
 

@@ -2,7 +2,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {
   OFFICE_EXTENSIONS, extension, encodePath, supportsNativeEdit,
-  parseFileContext, parseBranch,
+  parseFileContext, parseBranch, officeEditorUrl,
 } = require('./gitea-custom/public/assets/luojia-file-view.js');
 
 test('recognizes only supported Office formats regardless of case', () => {
@@ -60,4 +60,16 @@ test('uses the native branch breadcrumb for Office saves', () => {
   };
   assert.equal(parseBranch(doc), 'feature/docs');
   assert.equal(parseBranch({querySelector: () => null}), null);
+});
+
+test('builds a deterministic Office entry without a browser API lookup', () => {
+  const url = officeEditorUrl('/git', {
+    owner: 'alice', repo: 'course', path: '课件/答辩 v2.pptx',
+  }, 'feature/docs');
+  const parsed = new URL(url, 'https://example.edu');
+  assert.equal(parsed.pathname, '/git/platform/office/editor');
+  assert.deepEqual(Object.fromEntries(parsed.searchParams), {
+    owner: 'alice', repo: 'course', branch: 'feature/docs', path: '课件/答辩 v2.pptx',
+  });
+  assert.equal(url.includes('/api/v1/repos/'), false);
 });

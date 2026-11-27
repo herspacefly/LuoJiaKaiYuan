@@ -103,19 +103,31 @@ def _origin(value, label):
 
 
 def _pending(args):
-    if set(args) != {'repository_id', 'branch', 'path'}:
-        raise BoundaryError('INVALID_REQUEST', 400)
-    try:
-        repository_id = int(args['repository_id'])
-    except (TypeError, ValueError):
-        raise BoundaryError('INVALID_REQUEST', 400) from None
-    if not 0 < repository_id < 2**63:
+    keys = set(args)
+    if (keys not in ({'repository_id', 'branch', 'path'},
+                     {'owner', 'repo', 'branch', 'path'})
+            or any(len(args.getlist(key)) != 1 for key in args)):
         raise BoundaryError('INVALID_REQUEST', 400)
     # Full branch/path validation occurs in open_document before any Gitea write.
     branch, path = args['branch'], args['path']
     if not isinstance(branch, str) or not isinstance(path, str) or len(branch) > 255 or len(path.encode()) > 1024:
         raise BoundaryError('INVALID_REQUEST', 400)
-    return {'repository_id': repository_id, 'branch': branch, 'path': path}
+    if 'repository_id' in keys:
+        try:
+            repository_id = int(args['repository_id'])
+        except (TypeError, ValueError):
+            raise BoundaryError('INVALID_REQUEST', 400) from None
+        if not 0 < repository_id < 2**63:
+            raise BoundaryError('INVALID_REQUEST', 400)
+        return {'repository_id': repository_id, 'branch': branch, 'path': path}
+    owner, repo = args['owner'], args['repo']
+    if (not isinstance(owner, str) or not isinstance(repo, str)
+            or not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}', owner)
+            or not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}', repo)
+            or owner in ('.', '..', '-') or repo in ('.', '..', '-')
+            or '..' in owner or '..' in repo):
+        raise BoundaryError('INVALID_REQUEST', 400)
+    return {'owner': owner, 'repo': repo, 'branch': branch, 'path': path}
 
 
 def _lfs_pending(args):
@@ -443,9 +455,19 @@ def create_app(config=None):
             session['pending'] = target
             return redirect(public + PREFIX + '/auth/login')
         session.pop('pending', None)
+        adapter = gitea_adapter(token)
+        if 'repository_id' not in target:
+            repository = adapter.repository_by_name(target['owner'], target['repo'])
+            repository_id = repository.get('id') if isinstance(repository, dict) else None
+            if (type(repository_id) is not int or not 0 < repository_id < 2**63
+                    or repository.get('name') != target['repo']
+                    or repository.get('owner', {}).get('login') != target['owner']):
+                raise BoundaryError('REPOSITORY_NOT_FOUND', 404)
+            target = {'repository_id': repository_id, 'branch': target['branch'],
+                      'path': target['path']}
         session_id, capability = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
         expires = min(grant.expires, now() + 1800)
-        edit, config_value = open_document(gitea_adapter(token), **target,
+        edit, config_value = open_document(adapter, **target,
             user_id=grant.user_id, user_name=grant.user_name, session_id=session_id,
             read_capability=capability, public_origin=public,
             jwt_secret=jwt_secret, expires=expires, storage_origin=storage_origin)

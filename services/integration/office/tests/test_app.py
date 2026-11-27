@@ -125,6 +125,20 @@ class OfficeAppTests(unittest.TestCase):
             self.assertEqual(edit.opened_blob_sha, 'a' * 40)
             self.assertTrue(edit.editable)
 
+    def test_editor_resolves_repository_name_on_the_server(self):
+        response = self.get('/platform/office/editor?owner=alice&repo=course&branch=main&path='
+                            '%E8%AF%BE%E4%BB%B6/%E7%AD%94%E8%BE%A9.pptx')
+        self.assertEqual(response.status_code, 200, response.text)
+        with self.app.app_context():
+            edit = db.session.scalar(select(Edit))
+            self.assertEqual(edit.repository_id, 7)
+
+    def test_editor_rejects_mismatched_repository_name_response(self):
+        self.gitea.repo = {**self.gitea.repo, 'name': 'other'}
+        response = self.get('/platform/office/editor?owner=alice&repo=course&branch=main&path='
+                            '%E8%AF%BE%E4%BB%B6/%E7%AD%94%E8%BE%A9.pptx')
+        self.assertEqual(response.status_code, 404)
+
     def test_document_server_download_requires_signed_exact_url(self):
         response = self.editor()
         match = re.search(r'"url":"([^"]+/platform/api/v1/office/file/[^"]+)"', response.text)

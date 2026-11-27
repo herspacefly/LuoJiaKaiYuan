@@ -54,6 +54,13 @@
     return link;
   }
 
+  function officeEditorUrl(base, context, branch) {
+    const query = new URLSearchParams({
+      owner: context.owner, repo: context.repo, branch, path: context.path,
+    });
+    return `${base}/platform/office/editor?${query}`;
+  }
+
   function addActions(doc, context) {
     const actions = doc.querySelector('.file-header .file-actions');
     if (!actions || actions.querySelector('.lj-file-action')) return;
@@ -103,29 +110,17 @@
     header.after(note);
   }
 
-  async function addOfficeAction(doc, context) {
+  function addOfficeAction(doc, context) {
     if (!OFFICE_EXTENSIONS.has(extension(context.path))) return;
     const branch = parseBranch(doc);
     const actions = doc.querySelector('.file-header .file-actions');
     if (!branch || !actions || actions.querySelector('.lj-office-action')) return;
     const win = doc.defaultView;
     const base = (win.config && win.config.appSubUrl) || '';
-    try {
-      const health = await win.fetch(`${base}/platform/api/v1/office/health`, {
-        credentials: 'same-origin', headers: {Accept: 'application/json'},
-      });
-      if (!health.ok) return;
-      const response = await win.fetch(`${base}/api/v1/repos/${encodeURIComponent(context.owner)}/${encodeURIComponent(context.repo)}`, {
-        credentials: 'same-origin', headers: {Accept: 'application/json'},
-      });
-      if (!response.ok) return;
-      const repository = await response.json();
-      if (!Number.isSafeInteger(repository.id) || repository.id <= 0) return;
-      const query = new URLSearchParams({repository_id: String(repository.id), branch, path: context.path});
-      const link = actionLink(doc, `${base}/platform/office/editor?${query}`, '在线预览/编辑 Office', 'primary lj-office-action');
-      actions.prepend(link);
-      doc.querySelector('.lj-office-note')?.remove();
-    } catch { /* Native download/history remain available when integration is offline. */ }
+    const link = actionLink(doc, officeEditorUrl(base, context, branch),
+      '在线预览/编辑 Office', 'primary lj-office-action');
+    actions.prepend(link);
+    doc.querySelector('.lj-office-note')?.remove();
   }
 
   function enhance(doc) {
@@ -143,6 +138,6 @@
   }
   if (typeof module !== 'undefined') module.exports = {
     OFFICE_EXTENSIONS, extension, encodePath, supportsNativeEdit,
-    parseFileContext, parseBranch, enhance,
+    parseFileContext, parseBranch, officeEditorUrl, enhance,
   };
 })();
