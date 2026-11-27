@@ -18,6 +18,8 @@
 
 OAuth scope 固定为 `read:user write:repository`。访问令牌以 Fernet 密文存入 integration PostgreSQL，浏览器、编辑器配置、URL和日志都不返回令牌。每次打开重新读取 Gitea 用户、仓库权限和文件元数据；没有 push 时仍可预览但不能保存。
 
+上传页使用 `Referrer-Policy: same-origin`，使浏览器的同源 HTML 表单提交保留可校验的 `Origin`；其他 Office 接口继续使用 `no-referrer`。这不会替代 CSRF Token：POST 必须同时具备服务端会话、匹配的 Token 和准确同源 `Origin`，缺少任一项仍返回 403。
+
 ## Document Server 接口
 
 | 方法与路径 | 鉴权 | 行为 |

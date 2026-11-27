@@ -277,6 +277,12 @@ class OfficeAppTests(unittest.TestCase):
         page = self.get(query)
         self.assertEqual(page.status_code, 200, page.text)
         self.assertIn('最大 100 MB', page.text)
+        self.assertEqual(page.headers['Referrer-Policy'], 'same-origin')
+        missing_origin = self.client.post(query, base_url=self.origin,
+            data={'_csrf': 'csrf', 'message': 'docs: 不应提交',
+                  'file': (io.BytesIO(b'valid-office-fixture'), '拒绝.docx')},
+            content_type='multipart/form-data')
+        self.assertEqual(missing_origin.status_code, 403)
         response = self.client.post(query, base_url=self.origin,
             data={'_csrf': 'csrf', 'message': 'docs: 上传答辩',
                   'file': (io.BytesIO(b'valid-office-fixture'), '答辩.pptx')},

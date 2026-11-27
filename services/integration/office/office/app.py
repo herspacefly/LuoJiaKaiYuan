@@ -295,7 +295,9 @@ def create_app(config=None):
     @app.after_request
     def secure_headers(response):
         response.headers.update({'Cache-Control': 'no-store', 'Pragma': 'no-cache',
-            'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff',
+            'Referrer-Policy': ('same-origin' if request.endpoint == 'lfs_upload'
+                                else 'no-referrer'),
+            'X-Content-Type-Options': 'nosniff',
             'Strict-Transport-Security': 'max-age=31536000'})
         if request.endpoint == 'editor':
             response.headers['Content-Security-Policy'] = (
