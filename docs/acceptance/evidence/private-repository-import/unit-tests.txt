@@ -1,0 +1,19 @@
+test_askpass (test_service.ImportTests.test_askpass) ... ok
+test_auth_failures_redaction_and_cleanup (test_service.ImportTests.test_auth_failures_redaction_and_cleanup) ... ok
+test_cleanup_failure_is_not_success (test_service.ImportTests.test_cleanup_failure_is_not_success) ... ok
+test_concurrent_target_writes_are_never_overwritten_or_deleted (test_service.ImportTests.test_concurrent_target_writes_are_never_overwritten_or_deleted) ... ok
+test_internal_exception_hides_details_and_cleans (test_service.ImportTests.test_internal_exception_hides_details_and_cleans) ... ok
+test_nonempty_target_never_clone_or_push (test_service.ImportTests.test_nonempty_target_never_clone_or_push) ... ok
+test_push_rejection_and_verification_mismatch_are_not_success (test_service.ImportTests.test_push_rejection_and_verification_mismatch_are_not_success) ... ok
+test_real_git_mirror_data_via_local_transport_substitution (test_service.ImportTests.test_real_git_mirror_data_via_local_transport_substitution) ... ok
+test_runner_output_limit (test_service.ImportTests.test_runner_output_limit) ... ok
+test_runner_timeout_kills_descendants (test_service.ImportTests.test_runner_timeout_kills_descendants) ... ok
+test_secret_variants (test_service.ImportTests.test_secret_variants) ... ok
+test_status_codes_are_not_matched_inside_urls_or_hashes (test_service.ImportTests.test_status_codes_are_not_matched_inside_urls_or_hashes) ... ok
+test_timeout_output_limit_and_cleanup (test_service.ImportTests.test_timeout_output_limit_and_cleanup) ... ok
+test_validation_never_launches_git (test_service.ImportTests.test_validation_never_launches_git) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 1.535s
+
+OK
