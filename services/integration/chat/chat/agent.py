@@ -13,7 +13,7 @@ from .turns import validate_plan
 
 MAX_STEPS = 4
 ROUND_SECONDS = 70
-READ_ACTIONS = {'list_repositories', 'list_branches', 'list_commits', 'compare_versions'}
+READ_ACTIONS = {'list_repositories', 'list_branches', 'list_commits', 'compare_versions', 'list_ci_workflows'}
 WEB_MODES = ('auto', 'on', 'off')
 TOOL_LABELS = {'web_search': '联网搜索', 'web_fetch': '读取网页', 'read_attachment': '读取附件',
                'inspect_repository': '查询仓库', 'read_repository': '读取仓库文件', 'draft_file': '生成文件',

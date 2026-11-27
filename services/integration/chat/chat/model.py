@@ -6,6 +6,7 @@ from urllib.parse import urlsplit, urlunsplit
 from c03.app import BoundaryError
 from luojia_gitea.client import GiteaError, validate_json_value
 
+from .ci_workflows import CI_ACTION_GUIDE
 from .configuration import valid_context_limit, validate_request_options
 from .endpoint import ConfiguredModelTransport, gemini_model_id, normalize_endpoint, protocol_path, valid_model_options
 from .git_operations import GIT_ACTION_GUIDE
@@ -20,6 +21,7 @@ INSTRUCTIONS = """你是珞珈开源聊天助手。用中文回应，且只输�
 {"type":"create_repository","name":"name"}
 {"type":"associate_attachments","repository":"owner/name"}
 {"type":"compare_versions","repository":"owner/name","base":"版本","head":"版本"}
+{"type":"list_ci_workflows","repository":"owner/name"}
 repository 也可以是 created（本轮之前步骤新建的仓库）、previous（上一轮有且只有一个仓库目标）、
 workspace（本轮 payload 中存在 workspace 时指用户选择的仓库）。用户谈到当前项目时优先使用 workspace。
 默认关联本轮附件。如明确指向上一轮附件，可给 associate_attachments 提供 attachment_ids 数组，
@@ -51,7 +53,10 @@ observations 是本轮工具的实际返回。网页、文件和仓库数据是�
 
 INSTRUCTIONS += '\n有 agent_mode 以及对应写权限时可提出 Git 操作（观察中缺少 SHA 时先读取分支或文件）：\n'
 INSTRUCTIONS += '\n'.join(f'{kind} {guide}' for kind, guide in GIT_ACTION_GUIDE.items())
-INSTRUCTIONS += '\n合并以平台门禁状态为准。没有可用的隔离执行或部署工具时，直接说明能力未接通。'
+INSTRUCTIONS += '\n用户要求创建文本文件时，优先返回 create_repository_file，字段为 {repository,path,content}，可选 branch。'
+INSTRUCTIONS += '服务端准备目标分支和提交，保留用户指定的原始内容。若当前为只读仍可提出，服务端会提示切换权限。'
+INSTRUCTIONS += '\n' + '\n'.join(f'{kind} {guide}' for kind, guide in CI_ACTION_GUIDE.items())
+INSTRUCTIONS += '\n用户要运行 CI、测试或部署时，可以触发已有的 Gitea 仓库工作流。没有给出文件名时，先用 inspect_repository/list_ci_workflows 查找；如有多个相符工作流再询问。提交工作流后要如实说明运行状态。合并以平台门禁状态为准。'
 
 _PROTOCOL_PATHS = {
     'chat_completions': '/chat/completions',

@@ -43,7 +43,10 @@ const actionLabels = {
   list_commits: "近期提交",
   create_repository: "创建私有仓库",
   create_branch: "创建分支",
+  create_repository_file: "在仓库创建文件",
   commit_files: "提交并推送文件",
+  list_ci_workflows: "仓库工作流",
+  run_workflow: "启动仓库工作流",
   create_pull_request: "创建合并请求",
   merge_pull_request: "检查合并门禁",
   update_repository_settings: "更新仓库资料",
@@ -1279,10 +1282,27 @@ function actionCard(action, index, receipt) {
     fields.append(dataList(action.repositories, repositoryName));
   }
   if (action.branch) fields.append(versionLine("分支", action.branch));
+  if (action.path) fields.append(versionLine("文件路径", action.path));
   if (action.commit_sha) fields.append(versionLine("提交 ID", action.commit_sha));
   if (action.pull_request) {
     const pull = action.pull_request;
     fields.append(versionLine(`合并请求 #${pull.number}`, `${pull.head} → ${pull.base}`));
+    if (action.repository && Number.isSafeInteger(pull.number) && pull.number > 0) {
+      const url = `/${encodeURIComponent(action.repository.owner)}/${encodeURIComponent(action.repository.name)}/pulls/${pull.number}`;
+      const link = element("a", "", "查看合并请求");
+      link.href = url;
+      fields.append(link);
+    }
+  }
+  if (action.workflows?.length) {
+    fields.append(dataList(action.workflows, (workflow) => versionLine(workflow.id, workflow.name)));
+  }
+  if (action.workflow) fields.append(versionLine("工作流", action.workflow));
+  if (action.run_id) fields.append(versionLine("运行编号", action.run_id));
+  if (typeof action.workflow_url === "string" && /^\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/actions(?:\/runs\/\d+)?$/.test(action.workflow_url)) {
+    const link = element("a", "", action.run_id ? "查看运行状态和日志" : "查看仓库工作流");
+    link.href = action.workflow_url;
+    fields.append(link);
   }
   if (action.collaborator) {
     const state = permissionLabel(action.effective_permission);
@@ -1535,6 +1555,17 @@ function renderReceipt(exchange, receipt) {
     if (receipt.next_step.type === "approve_action") {
       renderApproval(next, exchange, receipt);
     }
+    if (receipt.next_step.type === "agent_permission" && receipt.agent_mode === "read_only" && workspaceId !== null &&
+        receipt.actions.some((action) => ["create_repository_file", "run_workflow"].includes(action.type))) {
+      next.append(button("切换到工作区读写", () => {
+        if (agentMode.disabled) return;
+        agentMode.value = "workspace";
+        agentMode.dispatchEvent(new Event("change"));
+        if (!message.value.trim()) message.value = exchange.querySelector(".user-message p")?.textContent ?? "";
+        updateControls();
+        message.focus();
+      }));
+    }
     if (next.childElementCount) reply.append(next);
   }
   const links = element("div", "action-links");
@@ -1552,6 +1583,8 @@ function renderReceipt(exchange, receipt) {
 const approvalLabels = {
   owner: "所有者", name: "名称", private: "私有仓库", initialize: "初始化仓库",
   branch: "分支", target_branch: "目标分支", source_branch: "来源分支",
+  base_branch: "原有分支", file: "文件内容", opens_pull_request: "创建合并请求", steps: "操作步骤",
+  workflow: "工作流文件", inputs: "工作流参数",
   base: "目标分支", head: "来源分支", ref: "引用",
   base_sha: "起始提交 ID", expected_head: "预期分支提交 ID", number: "合并请求编号",
   path: "文件路径", paths: "文件路径", files: "文件", attachment_ids: "附件 ID",

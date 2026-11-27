@@ -5,10 +5,12 @@ from pathlib import Path
 import re
 import tempfile
 import unittest
+from uuid import uuid4
 
 from chat.gitea import RepositoryClient
 from chat.git_operations import perform_git_action
 from chat.repository_admin import perform_admin_action, prepare_admin_action
+from chat.repository_file import perform_file_action, prepare_file_action
 from c03.app import BoundaryError
 
 GITEA = os.environ.get('CHAT_GITEA_TEST_BIN')
@@ -118,3 +120,11 @@ class TestNativeGitOperations(unittest.TestCase):
             updated = perform_admin_action(client, repo, share, prepare_admin_action(client, repo, share))
             self.assertEqual(updated['status'], 'succeeded', updated)
             self.assertFalse(updated['direct_access'])
+
+            readme = {'type': 'create_repository_file', 'repository': 'workspace', 'path': 'README.md',
+                      'content': 'HELLO WORLD!'}
+            proposal = prepare_file_action(client, repo, readme, str(uuid4()))
+            result = perform_file_action(client, repo, readme, proposal)
+            self.assertEqual(result['status'], 'succeeded', result)
+            self.assertFalse(result['pull_request']['merged'])
+            self.assertEqual(client.read_repository(repo, result['branch'], 'README.md')['content'], 'HELLO WORLD!')

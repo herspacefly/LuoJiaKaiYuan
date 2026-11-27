@@ -149,3 +149,26 @@ class WorkspaceRoutes(TestCase):
         self.assertEqual(self.transport.call_count, 2)
         self.assertNotIn('content', result.json['tools'][0])
         self.assertEqual(self.model.call_args.args[3]['observations'][0]['result']['content'], '本次仓库测试数据')
+
+    def test_explicit_readme_creates_exact_approval_without_asking_the_model(self):
+        action = {'type': 'create_repository_file', 'repository': 'workspace', 'path': 'README.md',
+                  'content': 'HELLO WORLD!'}
+        self.store.claim.return_value = ({'workspace_id': WORKSPACE['id']}, True)
+        self.transport.return_value = upstream({**RAW_REPOSITORY, 'permissions': {'pull': True, 'push': True}})
+
+        def submit(mode):
+            return self.client.post(API + '/turns', base_url=ORIGIN, headers=self.headers, json={
+                'request_id': str(uuid4()), 'conversation_id': str(uuid4()), 'attachment_ids': [], 'agent_mode': mode,
+                'message': '“请帮我在我的仓库中创建一个内容为HELLO WORLD!的README.md文件“',
+            })
+
+        denied = submit('read_only').json
+        self.assertEqual(denied['actions'][0]['code'], 'AGENT_PERMISSION_DENIED')
+        self.assertEqual(denied['next_step']['type'], 'agent_permission')
+        preview = {'branch': 'main', 'expected_head': None, 'file': {'path': 'README.md', 'content': 'HELLO WORLD!'}}
+        with patch('chat.turns.prepare_file_action', return_value=preview) as prepare:
+            approved = submit('workspace').json
+        self.assertEqual(approved['status'], 'needs_confirmation')
+        self.assertEqual(approved['next_step']['action']['details'], preview)
+        prepare.assert_called_once_with(self.gitea, WORKSPACE, action, approved['turn_id'])
+        self.model.assert_not_called()

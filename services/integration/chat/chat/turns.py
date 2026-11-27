@@ -6,9 +6,12 @@ from uuid import uuid4
 from c03.app import BoundaryError
 from luojia_gitea.client import GiteaError, repository_segment, segment
 
+from .ci_workflows import (CI_ACTION_FIELDS, CI_ACTION_NAMES, CI_ERROR_SUMMARIES, list_ci_workflows,
+                           perform_ci_action, validate_ci_action)
 from .gitea import SHA, repo_path, summarize_diff, valid_ref
 from .git_operations import GIT_ACTION_FIELDS, GIT_ACTION_NAMES, GIT_ERROR_SUMMARIES, perform_git_action, validate_git_action
 from .repository_admin import ADMIN_FIELDS, ADMIN_NAMES, perform_admin_action, prepare_admin_action, validate_admin_action
+from .repository_file import FILE_ERROR_SUMMARIES, perform_file_action, prepare_file_action, validate_file_action
 from .store import MissingAttachment
 
 ACTION_FIELDS = {
@@ -18,17 +21,23 @@ ACTION_FIELDS = {
     'create_repository': {'name'},
     'associate_attachments': {'repository'},
     'compare_versions': {'repository', 'base', 'head'},
+    'create_repository_file': {'repository', 'path', 'content'},
+    'list_ci_workflows': {'repository'},
     **GIT_ACTION_FIELDS,
     **ADMIN_FIELDS,
+    **CI_ACTION_FIELDS,
 }
 ACTION_NAMES = {
     'list_repositories': '查询仓库', 'list_branches': '查询分支', 'list_commits': '查询提交',
     'create_repository': '创建私有仓库', 'associate_attachments': '关联附件', 'compare_versions': '比较版本',
+    'create_repository_file': '在仓库创建文件', 'list_ci_workflows': '列出仓库工作流',
     **GIT_ACTION_NAMES,
     **ADMIN_NAMES,
+    **CI_ACTION_NAMES,
 }
 AGENT_MODES = ('read_only', 'workspace', 'full')
-MUTATIONS = {'create_repository', 'associate_attachments', *GIT_ACTION_FIELDS, *ADMIN_FIELDS}
+MUTATIONS = {'create_repository', 'associate_attachments', 'create_repository_file', *GIT_ACTION_FIELDS, *ADMIN_FIELDS,
+             *CI_ACTION_FIELDS}
 FULL_ONLY = {'create_repository', *ADMIN_FIELDS}
 ERROR_SUMMARIES = {
     'MODEL_UNAVAILABLE': '模型暂时无法响应，请稍后再试。',
@@ -54,6 +63,8 @@ ERROR_SUMMARIES = {
     'REPOSITORY_COLLABORATOR_NOT_DIRECT': '该用户没有可以撤销的直接协作者权限。',
     'REPOSITORY_APPROVAL_STALE': '目标状态已改变，请重新生成并检查操作。',
     **GIT_ERROR_SUMMARIES,
+    **FILE_ERROR_SUMMARIES,
+    **CI_ERROR_SUMMARIES,
 }
 NAME = r'([A-Za-z0-9_.-]{1,100})'
 CREATE_PREFIX = r'^(?:请(?:帮我)?|帮我)?\s*(?:创建|新建|建)\s*'
@@ -65,12 +76,35 @@ EXPLICIT_CREATE = (
 ATTACHMENTS = r'(?:(?:这|那)?(?:些|[0-9一二两三四五]+个)?|所选|已选)附件'
 ASSOCIATION_COMMAND = fr'(?:关联{ATTACHMENTS}|把{ATTACHMENTS}关联(?:上|起来)?)'
 CREATE_END = re.compile(fr'\s*[”"`」]?\s*(?:[，,；;]\s*(?:并(?:且)?\s*)?{ASSOCIATION_COMMAND})?[。！!]?')
+CREATE_FILE_REQUEST = re.compile(
+    r'^[“"「]?\s*(?:(?:请(?:帮我)?|帮我)\s*)?在\s*'
+    r'(?P<repo>我的仓库|当前仓库|当前工作区|这个仓库|所选仓库|`?[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+`?(?:\s*仓库)?)'
+    r'\s*(?:里|中|内)?\s*(?:创建|新建|添加)\s*(?:一个\s*)?内容(?:为|是)\s*'
+    r'(?P<content>.+)的\s*`?(?P<path>[\w./-]+)`?\s*文件\s*[。！!]?[”"“」]?$', re.S,
+)
 
 
 def is_explicit_create(message, name):
     message = message.strip()
     return any((match := pattern.match(message)) and match[1] == name and CREATE_END.fullmatch(message[match.end():])
                for pattern in EXPLICIT_CREATE)
+
+
+def explicit_file_action(message, *, workspace=None, previous=None):
+    match = CREATE_FILE_REQUEST.fullmatch(message)
+    if match is None:
+        return None
+    target, path, content = match.group('repo', 'path', 'content')
+    content = content.strip()
+    if '/' in target:
+        target = target.removesuffix('仓库').strip().strip('`')
+    else:
+        target = 'previous' if target == '我的仓库' and workspace is None and previous is not None else 'workspace'
+    for opening, closing in (('“', '”'), ('「', '」'), ('"', '"'), ('`', '`')):
+        if content.startswith(opening) and content.endswith(closing) and len(content) >= 2:
+            content = content[1:-1]
+            break
+    return {'type': 'create_repository_file', 'repository': target, 'path': path, 'content': content}
 
 
 def error_message(code):
@@ -113,7 +147,8 @@ def validate_plan(plan, attachment_ids):
             kind = action['type']
             fields = ACTION_FIELDS[kind]
             optional = {'associate_attachments': {'attachment_ids'}, 'create_repository': {'initialize'},
-                        'list_repositories': {'page'}}.get(kind, set())
+                        'list_repositories': {'page'}, 'create_repository_file': {'branch'},
+                        'run_workflow': {'inputs'}}.get(kind, set())
             actual = set(action) - {'type'}
             if not fields <= actual <= fields | optional:
                 raise ValueError()
@@ -140,6 +175,10 @@ def validate_plan(plan, attachment_ids):
                 validate_git_action(action)
             if kind in ADMIN_FIELDS:
                 validate_admin_action(action)
+            if kind == 'create_repository_file':
+                validate_file_action(action)
+            if kind in CI_ACTION_FIELDS:
+                validate_ci_action(action)
             if 'attachment_ids' in action:
                 ids = action['attachment_ids']
                 if (not isinstance(ids, list) or not 1 <= len(ids) <= 5
@@ -161,7 +200,7 @@ def completed_status(actions):
         return 'unknown', '有操作结果未知，请查看逐项回执。'
     if states == {'succeeded'}:
         return 'succeeded', f'已完成 {len(actions)} 项操作。'
-    if 'succeeded' in states:
+    if 'succeeded' in states or 'partial' in states:
         return 'partial', '已完成部分操作，请查看逐项回执。'
     if 'clarify' in states:
         return 'needs_input', '需要补充仓库名称。'
@@ -225,7 +264,11 @@ class TurnRunner:
             raise BoundaryError('REPOSITORY_REFERENCE_REQUIRED', 400)
         if self.agent_mode == 'workspace' and repo['id'] != self.workspace:
             raise BoundaryError('WORKSPACE_WRITE_REQUIRED', 403)
-        expected = prepare_admin_action(self.client, repo, action) if kind in ADMIN_FIELDS else None
+        expected = None
+        if kind in ADMIN_FIELDS:
+            expected = prepare_admin_action(self.client, repo, action)
+        elif kind == 'create_repository_file':
+            expected = prepare_file_action(self.client, repo, action, self.receipt['turn_id'])
         return repo, expected
 
     def approval_preview(self, action, repo, expected):
@@ -235,6 +278,8 @@ class TurnRunner:
             details = {'owner': self.user['login'], 'private': True, **details}
         elif kind == 'associate_attachments':
             details = {'attachment_ids': action.get('attachment_ids', self.attachment_ids)}
+        elif kind == 'create_repository_file':
+            details = expected
         elif expected is not None:
             details['before'] = expected
         return {'type': kind, 'summary': ACTION_NAMES[kind], 'details': details,
@@ -284,12 +329,16 @@ class TurnRunner:
             return perform_git_action(self.client, repo, action)
         if kind in ADMIN_FIELDS:
             return perform_admin_action(self.client, repo, action, expected)
+        if kind == 'create_repository_file':
+            return perform_file_action(self.client, repo, action, expected)
+        if kind in CI_ACTION_FIELDS:
+            return perform_ci_action(self.client, repo, action)
         if kind == 'create_repository':
             return self.create(action['name'], initialize=action.get('initialize', False))
         return self.associate(action, repo)
 
     def run(self, actions, *, explicit_name=None, confirmed_name=None):
-        if any(action['type'] in GIT_ACTION_FIELDS or action['type'] in ADMIN_FIELDS or action.get('initialize')
+        if any(action['type'] in MUTATIONS - {'create_repository', 'associate_attachments'} or action.get('initialize')
                for action in actions):
             raise BoundaryError('AGENT_PERMISSION_DENIED', 403)
         creation = next((action['name'] for action in actions if action['type'] == 'create_repository'), None)
@@ -325,7 +374,11 @@ class TurnRunner:
         if status == 'unknown':
             next_step = {'type': 'check_repository', 'message': '请先查询目标仓库，核对结果后再重试。'}
         elif any(result.get('code') == 'REPOSITORY_REFERENCE_REQUIRED' for result in self.receipt['actions']):
-            next_step = {'type': 'clarify', 'message': '你想操作哪个仓库？请提供所有者和仓库名称。'}
+            next_step = {'type': 'clarify', 'message': '请选择工作区，或在完整权限模式下提供所有者/仓库。'}
+        elif any(result.get('code') == 'AGENT_PERMISSION_DENIED' for result in self.receipt['actions']):
+            next_step = {'type': 'agent_permission', 'message': '请在输入框下方选择工作区读写或完整权限，再发一次。'}
+        elif any(result.get('code') == 'WORKSPACE_WRITE_REQUIRED' for result in self.receipt['actions']):
+            next_step = {'type': 'clarify', 'message': '请选择要修改的仓库作为工作区，再发一次。'}
         return self.save(status, summary, next_step)
 
     def perform(self, action):
@@ -363,6 +416,9 @@ class TurnRunner:
         if repo is None:
             return action_result(kind, 'skipped', '建库尚未确认完成，已跳过这一步。', code='DEPENDENCY_INCOMPLETE')
         path = repo_path(repo)
+        if kind == 'list_ci_workflows':
+            return action_result(kind, 'succeeded', '已列出仓库的工作流。', repository=repo,
+                                 **list_ci_workflows(self.client, repo))
         if kind == 'associate_attachments':
             return self.associate(action, repo)
         if kind == 'list_branches':

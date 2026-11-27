@@ -34,7 +34,7 @@ from .public_repository_search import PublicRepositorySearch
 from .search import SearchHub
 from .store import ConversationError, MissingAttachment, PRESERVE_SEARCH_KEY, QuotaExceeded, StaleTurn, Store
 from .stream import TurnStream, event_response, frame
-from .turns import AGENT_MODES, TurnRunner, TurnStopped, error_message, is_explicit_create
+from .turns import AGENT_MODES, TurnRunner, TurnStopped, error_message, explicit_file_action, is_explicit_create, validate_plan
 
 API = '/platform/api/v1/chat'
 SCOPES = 'write:user write:repository'
@@ -498,6 +498,11 @@ def create_app(config=None):
                 runner.previous, previous = conversation_references(previous_receipt)
                 if (previous_receipt.get('next_step') or {}).get('code') == 'REPOSITORY_ACCESS_REVOKED':
                     body = {**body, 'context': [item for item in body['context'] if item['role'] == 'user']}
+            if agent_mode is not None:
+                action = explicit_file_action(body['message'], workspace=workspace_id, previous=runner.previous)
+                if action is not None:
+                    validate_plan({'actions': [action]}, set())
+                    return runner.run_in_mode([action])
             config = saved_config(user['id'])
             if config is None:
                 raise BoundaryError('MODEL_NOT_CONFIGURED', 409)
