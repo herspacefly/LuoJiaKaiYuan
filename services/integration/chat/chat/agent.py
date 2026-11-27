@@ -202,7 +202,9 @@ class Agent:
         if not required <= fields <= required | {'ref', 'offset'} or not isinstance(target, str):
             raise BoundaryError('MODEL_INVALID_RESPONSE', 502)
         client = self.runner.client
-        if target == 'previous' and self.runner.previous is not None and re.search(
+        if target == 'workspace' and self.runner.workspace is not None:
+            repo = client.repo_by_id(self.runner.workspace)
+        elif target == 'previous' and self.runner.previous is not None and re.search(
                 r'刚才|上一轮|之前的仓库|previous repo', self.message, re.I):
             repo = client.repo_by_id(self.runner.previous)
         elif re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', target) and re.search(

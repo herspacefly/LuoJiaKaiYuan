@@ -6,7 +6,7 @@ from urllib.parse import urlsplit, urlunsplit
 from c03.app import BoundaryError
 from luojia_gitea.client import GiteaError, validate_json_value
 
-from .configuration import validate_request_options
+from .configuration import valid_context_limit, validate_request_options
 from .endpoint import ConfiguredModelTransport, gemini_model_id, normalize_endpoint, protocol_path, valid_model_options
 from .model_stream import MAX_MODEL_JSON_BYTES, ModelStream, ReplyPreview
 
@@ -19,7 +19,8 @@ INSTRUCTIONS = """你是珞珈开源聊天助手。用中文回应，且只输�
 {"type":"create_repository","name":"name"}
 {"type":"associate_attachments","repository":"owner/name"}
 {"type":"compare_versions","repository":"owner/name","base":"版本","head":"版本"}
-repository 也可以是 created（本轮之前步骤新建的仓库）、previous（上一轮有且只有一个仓库目标）。
+repository 也可以是 created（本轮之前步骤新建的仓库）、previous（上一轮有且只有一个仓库目标）、
+workspace（本轮 payload 中存在 workspace 时指用户选择的仓库）。用户谈到当前项目时优先使用 workspace。
 默认关联本轮附件。如明确指向上一轮附件，可给 associate_attachments 提供 attachment_ids 数组，
 其中每个 ID 必须出现在当前或上一轮提供的元数据里。永远不要把关联当作 Git 提交。
 版本可以使用分支、标签、提交 ID，也可以使用 refs/heads/ 或 refs/tags/ 前缀。
@@ -31,7 +32,7 @@ repository 也可以是 created（本轮之前步骤新建的仓库）、previou
 可用工具由 available_tools 指定：
 {"type":"read_attachment","attachment_id":"已授权附件 ID","offset":0} 读取附件正文，必要时用返回的 next_offset 继续。涉及文件内容的问题应先读取 readable_attachment_ids 中的对应附件，再据实回答。
 {"type":"inspect_repository","action":{查询动作}} 读取仓库列表、分支、提交或比较统计，查询同上面的只读动作格式。
-{"type":"read_repository","repository":"owner/name","path":"","ref":"HEAD","offset":0} 列出指定仓库目录或读取文本文件（用仓库相对路径）。仅用于本轮指明的仓库。用返回的 commit 和 next_offset 读取后续内容。
+{"type":"read_repository","repository":"owner/name","path":"","ref":"HEAD","offset":0} 列出指定仓库目录或读取文本文件（用仓库相对路径）。仅用于本轮指明或通过 workspace 选择的仓库。用返回的 commit 和 next_offset 读取后续内容。
 {"type":"draft_file","name":"说明.md","content":"要交付的纯文本"} 生成供用户下载的文件。可用于报告和补丁草稿。
 {"type":"web_search","query":"本轮用户消息的一段原文"} 在需要最新或外部资料时主动搜索。
 {"type":"web_fetch","url":"搜索结果 URL 或用户本轮给出的 URL"} 读取网页摘要。
@@ -303,10 +304,14 @@ class Model:
             if (not isinstance(label, str) or not 1 <= len(label.strip()) <= 160
                     or not label.isprintable() or key in label):
                 label = model_id
-            results.setdefault(model_id, label.strip())
+            entry = {'id': model_id, 'label': label.strip()}
+            limit = item.get('inputTokenLimit' if protocol == 'gemini' else 'context_length')
+            if valid_context_limit(limit):
+                entry['context_window_tokens'] = limit
+            results.setdefault(model_id, entry)
             if len(results) == 200:
                 break
-        return [{'id': model_id, 'label': label} for model_id, label in results.items()]
+        return list(results.values())
 
     def propose(self, config, key, context, payload, *, timeout=20, on_usage=None, on_delta=None):
         provider, protocol, auth, endpoint, transport = self._resolve(config)

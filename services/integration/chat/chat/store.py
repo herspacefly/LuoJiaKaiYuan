@@ -15,8 +15,10 @@ PROCESSING_LEASE = '5 minutes'
 CONFIRMATION_LIFETIME = '15 minutes'
 MAX_ACTIVE_CONVERSATIONS = 100
 MAX_CONVERSATION_TURNS = 100
+MAX_CONVERSATION_SEARCH_RESULTS = 30
 DEFAULT_CONVERSATION_TITLE = '新对话'
 PRESERVE_SEARCH_KEY = object()
+PRESERVE_WORKSPACE = object()
 
 ABANDONED_RECEIPT = {
     'status': 'unknown',
@@ -69,6 +71,8 @@ CREATE TABLE IF NOT EXISTS chat_turns (
 CREATE INDEX IF NOT EXISTS chat_turns_pending_expiry ON chat_turns (updated_at) WHERE pending IS NOT NULL;
 
 ALTER TABLE chat_turns ADD COLUMN IF NOT EXISTS message text;
+ALTER TABLE chat_turns ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE chat_turns ALTER COLUMN created_at SET DEFAULT clock_timestamp();
 ALTER TABLE chat_turns ADD COLUMN IF NOT EXISTS stop_requested boolean NOT NULL DEFAULT false;
 CREATE UNIQUE INDEX IF NOT EXISTS chat_turns_owner_id ON chat_turns (user_id, id);
 
@@ -82,6 +86,7 @@ CREATE TABLE IF NOT EXISTS chat_conversations (
     PRIMARY KEY (user_id, id)
 );
 
+ALTER TABLE chat_conversations ADD COLUMN IF NOT EXISTS workspace_id bigint CHECK (workspace_id BETWEEN 1 AND 9007199254740991);
 CREATE INDEX IF NOT EXISTS chat_conversations_recent ON chat_conversations (user_id, archived, updated_at DESC, id);
 
 CREATE TABLE IF NOT EXISTS chat_conversation_turns (
@@ -136,6 +141,14 @@ class ConversationError(Exception):
 
 def conversation_metadata(row):
     return dict(row, id=str(row['id']), updated_at=row['updated_at'].isoformat())
+
+
+def conversation_excerpt(message, offset):
+    if message is None:
+        return None
+    start = max(0, offset - 31)
+    end = start + 160
+    return ('…' if start else '') + message[start:end] + ('…' if end < len(message) else '')
 
 
 def attachment_metadata(row):
@@ -316,7 +329,7 @@ class Store:
     @staticmethod
     def _conversation(conn, user_id, conversation_id):
         row = conn.execute('''
-            SELECT id, title, unread, archived, updated_at FROM chat_conversations
+            SELECT id, title, unread, archived, updated_at, workspace_id FROM chat_conversations
             WHERE user_id = %s AND id = %s FOR UPDATE
         ''', (user_id, conversation_id)).fetchone()
         if row is None:
@@ -338,13 +351,41 @@ class Store:
     def conversations(self, user_id, *, archived=False):
         with self.connect() as conn:
             rows = conn.execute('''
-                SELECT id, title, unread, archived, updated_at FROM chat_conversations
+                SELECT id, title, unread, archived, updated_at, workspace_id FROM chat_conversations
                 WHERE user_id = %s AND archived = %s
                 ORDER BY updated_at DESC, id LIMIT %s
             ''', (user_id, archived, MAX_ACTIVE_CONVERSATIONS)).fetchall()
         return [conversation_metadata(row) for row in rows]
 
-    def create_conversation(self, user_id, title=None, *, fork_from=None, before_turn_id=None):
+    def search_conversations(self, user_id, query):
+        with self.connect() as conn:
+            rows = conn.execute('''
+                WITH term AS (SELECT lower(%s::text) AS needle)
+                SELECT c.id, c.title, c.unread, c.archived, c.updated_at, c.workspace_id,
+                       matched.message, matched.match_offset, matched.turn_id, matched.role
+                FROM chat_conversations c CROSS JOIN term
+                LEFT JOIN LATERAL (
+                    SELECT candidate.body AS message, strpos(lower(candidate.body), term.needle) AS match_offset,
+                           ct.turn_id, candidate.role
+                    FROM chat_conversation_turns ct
+                    JOIN chat_turns t ON (t.user_id, t.id) = (ct.user_id, ct.turn_id)
+                    CROSS JOIN LATERAL (VALUES (1, t.message, 'user'), (2, t.receipt->>'reply', 'assistant'))
+                        AS candidate(priority, body, role)
+                    WHERE ct.user_id = c.user_id AND ct.conversation_id = c.id
+                      AND strpos(lower(candidate.body), term.needle) > 0
+                    ORDER BY ct.position DESC, candidate.priority LIMIT 1
+                ) matched ON true
+                WHERE c.user_id = %s AND (strpos(lower(c.title), term.needle) > 0 OR matched.turn_id IS NOT NULL)
+                ORDER BY c.updated_at DESC, c.id LIMIT %s
+            ''', (query, user_id, MAX_CONVERSATION_SEARCH_RESULTS)).fetchall()
+        results = []
+        for row in rows:
+            excerpt = conversation_excerpt(row.pop('message'), row.pop('match_offset'))
+            turn_id = row.pop('turn_id')
+            results.append(dict(conversation_metadata(row), excerpt=excerpt, turn_id=str(turn_id) if turn_id else None))
+        return results
+
+    def create_conversation(self, user_id, title=None, *, fork_from=None, before_turn_id=None, workspace_id=None):
         conversation_id = uuid4()
         with self.connect() as conn:
             self._lock_conversations(conn, user_id)
@@ -359,10 +400,11 @@ class Store:
                     raise ConversationError('NOT_FOUND')
                 if title is None:
                     title = source['title'][:75] + '（分支）'
+                workspace_id = source['workspace_id']
             row = conn.execute('''
-                INSERT INTO chat_conversations (user_id, id, title) VALUES (%s, %s, %s)
-                RETURNING id, title, unread, archived, updated_at
-            ''', (user_id, conversation_id, title or DEFAULT_CONVERSATION_TITLE)).fetchone()
+                INSERT INTO chat_conversations (user_id, id, title, workspace_id) VALUES (%s, %s, %s, %s)
+                RETURNING id, title, unread, archived, updated_at, workspace_id
+            ''', (user_id, conversation_id, title or DEFAULT_CONVERSATION_TITLE, workspace_id)).fetchone()
             if fork_from is not None:
                 conn.execute('''
                     INSERT INTO chat_conversation_turns (user_id, conversation_id, turn_id, position, inherited)
@@ -386,18 +428,25 @@ class Store:
                      for item in items]
         return dict(conversation_metadata(row), turns=turns)
 
-    def update_conversation(self, user_id, conversation_id, *, title=None, unread=None, archived=None):
+    def update_conversation(self, user_id, conversation_id, *, title=None, unread=None, archived=None,
+                            workspace_id=PRESERVE_WORKSPACE):
         with self.connect() as conn:
             if archived is not None:
                 self._lock_conversations(conn, user_id)
             previous = self._conversation(conn, user_id, conversation_id)
             if archived is False and previous['archived']:
                 self._require_conversation_space(conn, user_id)
+            if workspace_id is PRESERVE_WORKSPACE:
+                workspace_id = previous['workspace_id']
+            elif workspace_id != previous['workspace_id'] and conn.execute('''
+                SELECT 1 FROM chat_conversation_turns WHERE user_id = %s AND conversation_id = %s LIMIT 1
+            ''', (user_id, conversation_id)).fetchone():
+                raise ConversationError('CONVERSATION_WORKSPACE_LOCKED')
             row = conn.execute('''
                 UPDATE chat_conversations SET title = COALESCE(%s, title), unread = COALESCE(%s, unread),
-                    archived = COALESCE(%s, archived)
-                WHERE user_id = %s AND id = %s RETURNING id, title, unread, archived, updated_at
-            ''', (title, unread, archived, user_id, conversation_id)).fetchone()
+                    archived = COALESCE(%s, archived), workspace_id = %s
+                WHERE user_id = %s AND id = %s RETURNING id, title, unread, archived, updated_at, workspace_id
+            ''', (title, unread, archived, workspace_id, user_id, conversation_id)).fetchone()
         return conversation_metadata(row)
 
     def _add_conversation_turn(self, conn, user_id, conversation_id, turn_id, message, previous_turn_id):
@@ -426,6 +475,7 @@ class Store:
             UPDATE chat_conversations SET title = COALESCE(%s, title), updated_at = clock_timestamp()
             WHERE user_id = %s AND id = %s
         ''', (title, user_id, conversation_id))
+        return current['workspace_id']
 
     @staticmethod
     def _get_turn(conn, user_id, turn_id):
@@ -461,8 +511,9 @@ class Store:
                   message if conversation_id is not None else None)).fetchone()
             if new_turn:
                 if conversation_id is not None:
-                    self._add_conversation_turn(conn, user_id, conversation_id, initial_receipt['turn_id'],
-                                                message, previous_turn_id)
+                    new_turn['workspace_id'] = self._add_conversation_turn(
+                        conn, user_id, conversation_id, initial_receipt['turn_id'], message, previous_turn_id,
+                    )
                 return new_turn, True
             return self._get_request(conn, user_id, request_id), False
 

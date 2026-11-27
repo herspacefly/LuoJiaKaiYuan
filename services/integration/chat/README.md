@@ -2,7 +2,11 @@
 
 从 Gitea 首页打开 **AI 聊天**，用现有普通账号登录。工作台顶部可以随时 **返回主页**。在 **模型设置** 中选择供应商并填写个人 API Key。工作台会尝试读取该 Key 可见的模型目录，也可点击 **获取模型列表**。供应商没有开放目录时，仍可手填模型 ID。自定义服务可填写基地址和协议，支持 OpenAI Chat Completions、OpenAI Responses、Anthropic Messages 和 Gemini GenerateContent。对带有固定请求路径的协议，也可以粘贴相匹配的完整接口地址。
 
-顶部的 **桌面视图** 可打开带历史侧栏的 Copilot 工作区，随时可以切回聊天视图。两个视图使用同一个账号、模型和对话，视图选择保存在当前浏览器。新对话在第一条消息发出时保存，之后可以在历史侧栏打开、重命名、标记未读或归档。归档区可以恢复对话。每个账号可同时保留 100 个未归档对话，每个对话最多 100 轮。旧浏览器回执可以继续在原浏览器中查看。已保存的消息支持 **编辑** 和 **撤回到这里**，两者都会新建分支，把该条消息放回输入框，发送前可以重新核对内容和授权。
+顶部的 **桌面视图** 可打开 Copilot 工作区，随时可以切回简洁视图。左侧可以新建对话，用弹窗搜索历史标题、消息和已保存的回复。**工作区** 默认按可访问的 Gitea 仓库分组，点击通知图标切换到未读优先的最近活动列表。输入框左上方选择仓库，首条消息发送后该对话归入所选工作区。已有对话切换仓库时会打开新对话，保留此前历史。选择工作区会把仓库名称用于当前任务，读取文件正文仍需本轮授权，实际操作会重新检查仓库权限。
+
+桌面首页显示当前账号的会话数、消息、活跃记录、模型调用和供应商回传的 Token。输入框右下方可在已保存连接的模型目录里选择模型，也可打开连接设置。旁边的 **上下文** 显示当前草稿和近期续谈文字的估算，以及已知模型容量和本对话最近可用的实报输入。容量可由目录提供，或在设置中填写 `context_window_tokens`。桌面侧栏底部的 **宠物** 可选取 384 KiB 以内、最大 512 × 512 的 GIF、PNG 或 WebP，文件只保存在当前浏览器，显示在输入框右上方。
+
+两个视图使用同一个账号、模型和对话，视图选择保存在当前浏览器。新对话在第一条消息发出时保存，之后可以打开、重命名、标记未读或归档。归档区可以恢复对话。每个账号可同时保留 100 个未归档对话，每个对话最多 100 轮。旧浏览器回执可以继续在原浏览器中查看。已保存的消息支持 **编辑** 和 **撤回到这里**，两者都会新建分支，把该条消息放回输入框。
 
 模型回复通过 SSE 逐段显示，工具开始、完成及最终回执也在同一个连接中送达。点 **停止** 后，工作台会在下一次收到模型数据或开始后续步骤前检查停止状态，正在执行的操作会核实并保留结果。刷新或断网后可以取回已保存的回执。回复正文、澄清问题和行动计划由同一个模型生成，浏览器收到答复正文和工具状态，回执在完整计划校验完成后生成。
 
@@ -36,13 +40,16 @@
 | 接口 | 请求与响应 |
 | --- | --- |
 | `GET /model` | 返回 `providers`、`search_providers` 和当前模型。密钥仅返回是否已配置，`provider_balance` 表示可直接查询余额的供应商 |
-| `PUT /model`、`DELETE /model` | 保存 `provider`、`model`，可附 `endpoint`、`protocol`、`auth`、`api_key`、`search_provider`、`search_model`、`search_api_key`、`reasoning_effort`、`max_output_tokens`、`request_options`。DELETE 移除当前模型与搜索设置 |
-| `POST /models/discover` | 提交 `provider` 及可选 `endpoint`、`protocol`、`auth`、`api_key`，返回 `models` 数组，其中每项有 `id`、`label`。最多返回首批 200 项。相同连接可使用保存的 Key。拉取目录不会保存配置 |
+| `PUT /model`、`DELETE /model` | 保存 `provider`、`model`，可附 `endpoint`、`protocol`、`auth`、`api_key`、`search_provider`、`search_model`、`search_api_key`、`reasoning_effort`、`max_output_tokens`、`context_window_tokens`、`request_options`。DELETE 移除当前模型与搜索设置 |
+| `POST /models/discover` | 提交 `provider` 及可选 `endpoint`、`protocol`、`auth`、`api_key`，返回 `models` 数组，其中每项有 `id`、`label` 和可选 `context_window_tokens`。最多返回首批 200 项。相同连接可使用保存的 Key。拉取目录不会保存配置 |
 | `GET /usage`、`GET /usage/provider` | `usage` 返回最近 `days` 天的 `rows`，包含供应商、模型、响应次数、报告 token 次数及总量。`usage/provider` 查询当前已保存的 DeepSeek 或 OpenRouter 官方连接并返回计价单位 |
+| `GET /metrics?days=all\|30\|7` | 返回当前账号的 `summary`、每日 `activity` 和 `models`。活跃日期按北京时间统计。Token 采用供应商回传数据，最多保留 90 天 |
+| `GET /workspaces?page=1` | 返回当前账号可访问的 Gitea 仓库及 `has_more`。每页最多 50 项 |
 | `POST /attachments` | multipart 重复字段 `files`，返回暂存元数据 |
 | `GET /attachments/{id}`、`DELETE /attachments/{id}` | 当前账号下载或移除暂存文件 |
-| `GET /conversations`、`POST /conversations` | GET 返回账号的 `conversations`，可选 `archived=1` 查询归档。POST 接受可选 `title`，创建分支时同时提供 `fork_from` 和 `before_turn_id`，只继承选中轮次之前的历史，不重执行已有动作 |
-| `GET /conversations/{id}`、`PATCH /conversations/{id}` | GET 返回对话元数据和按序的 `turns`，每轮含 `message`、`receipt` 和 `inherited`。PATCH 接受 `title`、`unread`、`archived` 中的至少一个字段。跨账号 ID 返回 404 |
+| `GET /conversations`、`POST /conversations` | GET 返回账号的 `conversations`，可选 `archived=1` 查询归档。POST 接受可选 `title`、`workspace_id`。分支以 `fork_from`、`before_turn_id` 指定来源，继承源工作区和选中轮次前的历史 |
+| `GET /conversations/search?q=…` | 在当前账号的标题、用户消息和已保存的答复中按字面搜索，最多返回 30 个含匹配摘要的对话 |
+| `GET /conversations/{id}`、`PATCH /conversations/{id}` | GET 返回 `workspace` 和按序的 `turns`，每轮含 `message`、`receipt` 和 `inherited`。PATCH 接受 `title`、`unread`、`archived`，首轮前也可更新 `workspace_id`。跨账号 ID 返回 404 |
 | `POST /turns` | `request_id`（UUID）、`message`、`attachment_ids`，可带 `conversation_id`、`previous_turn_id`、`context`、`attachment_content`、`repository_content`（两者为布尔值）和 `web_search`（`auto`、`on`、`off`）。省略授权选项时关闭正文工具和搜索。重复发送同一请求返回已记录轮次，复用 ID 改请求内容返回 409 |
 | `POST /turns/stream` | 请求体与 `POST /turns` 相同。接受后返回 `text/event-stream`。`status` 包含轮次 ID，`delta` 包含 `text`，`tool` 包含工具类型、状态和摘要，`receipt` 返回最终或已记录的回执，`error` 表示流内基础设施错误。读取心跳注释时可继续等待。重复请求可只返回 `receipt`，接受前的错误仍返回普通 JSON |
 | `POST /turns/{id}/stop` | 记录当前账号对该轮的停止请求，可用返回回执或后续 GET 检查结果。已结束的轮次直接返回已有回执 |

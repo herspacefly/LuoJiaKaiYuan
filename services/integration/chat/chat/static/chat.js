@@ -89,6 +89,15 @@ let conversations = [];
 let conversationBusy = false;
 let conversationListRequest = 0;
 let archiveView = false;
+let notificationOrder = false;
+let workspaceId = null;
+let workspaces = new Map();
+let workspacePage = 0;
+let workspaceHasMore = false;
+let workspaceLoading = false;
+let searchController = null;
+let searchTimer;
+let desktopModelController = null;
 const removedAttachments = new Set();
 
 class ApiError extends Error {
@@ -259,6 +268,12 @@ function setView(view) {
   control.textContent = desktop ? "简洁视图" : "桌面视图";
   control.title = desktop ? "切换到简洁工作台" : "切换到桌面工作台";
   showConversationRail(false);
+  showDesktopOutline(false);
+  renderConversations();
+  if (desktop && user) {
+    updateContextIndicator();
+    void window.chatMetrics?.refresh();
+  }
   try { localStorage.setItem("luojia-chat-view", document.body.dataset.view); } catch { /* Optional preference. */ }
 }
 
@@ -277,6 +292,11 @@ function selectedConversationId() {
 
 function selectConversation(entry) {
   conversation = entry;
+  if (entry) {
+    if (entry.workspace) workspaces.set(entry.workspace.id, entry.workspace);
+    workspaceId = entry.workspace_id ?? null;
+    renderWorkspace();
+  }
   if (user) {
     try {
       const key = storageKey() + ":conversation";
@@ -294,9 +314,16 @@ function selectConversation(entry) {
 function renderConversations() {
   const list = byId("conversation-list");
   const filter = byId("conversation-search").value.trim().toLocaleLowerCase();
-  const items = conversations.filter((item) => item.title.toLocaleLowerCase().includes(filter));
+  const desktop = document.body.dataset.view === "desktop";
+  const items = conversations.filter((item) => desktop || item.title.toLocaleLowerCase().includes(filter));
+  const recent = [...items].sort((left, right) => right.updated_at.localeCompare(left.updated_at));
+  const unreadCount = items.filter((item) => item.unread).length;
+  byId("desktop-notifications-toggle").setAttribute("aria-pressed", String(notificationOrder));
+  byId("desktop-notifications-toggle").title = notificationOrder ? "按工作区分组" : "按通知与最近活动排序";
+  byId("desktop-notifications-toggle").setAttribute("aria-label", byId("desktop-notifications-toggle").title);
+  byId("desktop-notifications-count").textContent = unreadCount ? String(unreadCount) : "";
   const locked = busy || conversationBusy || Boolean(pending);
-  list.replaceChildren(...items.map((item) => {
+  function conversationRow(item) {
     const row = element("li");
     const control = archiveView
       ? button("", () => void unarchiveConversation(item.id), "conversation-card")
@@ -309,10 +336,43 @@ function renderConversations() {
     const indicator = element("span", "conversation-indicator");
     indicator.setAttribute("aria-hidden", "true");
     control.append(indicator, element("span", "conversation-card-label", item.title));
+    if (desktop && item.updated_at) {
+      const timestamp = element("time", "conversation-card-time", relativeTime(item.updated_at));
+      timestamp.dateTime = item.updated_at;
+      control.append(timestamp);
+    }
     row.append(control);
     return row;
-  }));
+  }
+  if (desktop && !archiveView && !notificationOrder) {
+    const groups = new Map();
+    for (const item of recent) {
+      const id = item.workspace_id ?? null;
+      if (!groups.has(id)) groups.set(id, []);
+      groups.get(id).push(item);
+    }
+    list.replaceChildren(...Array.from(groups, ([id, entries]) => {
+      const group = element("li", "conversation-group");
+      const title = element("h3", "conversation-group-title", workspaceLabel(id));
+      title.title = title.textContent;
+      const children = element("ul", "conversation-group-list");
+      children.append(...entries.map(conversationRow));
+      group.append(title, children);
+      return group;
+    }));
+  } else {
+    list.replaceChildren(...(notificationOrder && desktop && !archiveView
+      ? recent.sort((left, right) => Number(right.unread) - Number(left.unread)) : recent).map(conversationRow));
+  }
   feedback("conversation-list-notice", items.length ? "" : filter ? "没有匹配的对话。" : archiveView ? "还没有归档的对话。" : "还没有保存的对话。");
+}
+
+function relativeTime(value) {
+  const minutes = Math.floor((Date.now() - Date.parse(value)) / 60000);
+  if (!Number.isFinite(minutes) || minutes <= 0) return "刚刚";
+  if (minutes < 60) return `${minutes} 分钟`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)} 小时`;
+  return `${Math.floor(minutes / 1440)} 天`;
 }
 
 function updateConversationList(entry) {
@@ -326,6 +386,9 @@ async function loadConversations() {
     const data = await request(archiveView ? "/conversations?archived=1" : "/conversations");
     if (currentUser !== user || requestId !== conversationListRequest) return;
     conversations = Array.isArray(data?.conversations) ? data.conversations : [];
+    for (const item of conversations) {
+      if (item.workspace) workspaces.set(item.workspace.id, item.workspace);
+    }
     const selected = !archiveView && conversations.find((item) => item.id === conversation?.id);
     if (selected && selected.title !== conversation.title) {
       selectConversation(selected);
@@ -337,6 +400,148 @@ async function loadConversations() {
       feedback("conversation-list-notice", errorText(error, "暂时无法读取对话记录。"), true);
     }
   }
+}
+
+function workspaceLabel(id) {
+  if (id === null) return "无工作区";
+  const repo = workspaces.get(id);
+  return repo ? `${repo.owner}/${repo.name}` : "工作区暂不可用";
+}
+
+function renderWorkspace() {
+  byId("desktop-project-label").textContent = workspaceId === null ? "选择工作区" : workspaceLabel(workspaceId);
+  byId("desktop-project-toggle").title = byId("desktop-project-label").textContent;
+}
+
+function renderWorkspaceOptions() {
+  const list = byId("desktop-project-list");
+  const rows = [{ id: null }, ...workspaces.values()].map(({ id }) => {
+    const row = element("li");
+    const control = button(workspaceLabel(id), () => chooseWorkspace(id), "desktop-option");
+    control.setAttribute("aria-current", String(id === workspaceId));
+    row.append(control);
+    return row;
+  });
+  if (workspaceHasMore) {
+    const more = element("li");
+    const control = button("加载更多仓库", () => void loadWorkspaces(), "desktop-option");
+    control.disabled = workspaceLoading;
+    more.append(control);
+    rows.push(more);
+  }
+  list.replaceChildren(...rows);
+}
+
+async function loadWorkspaces() {
+  if (!user || workspaceLoading || (workspacePage > 0 && !workspaceHasMore)) return;
+  const account = user;
+  const page = workspacePage + 1;
+  workspaceLoading = true;
+  renderWorkspaceOptions();
+  feedback("desktop-project-status", "正在读取仓库…");
+  try {
+    const result = await request(`/workspaces?page=${page}`);
+    if (user !== account) return;
+    for (const repo of result.workspaces) workspaces.set(repo.id, repo);
+    workspacePage = page;
+    workspaceHasMore = result.has_more;
+    renderWorkspace();
+    renderConversations();
+    feedback("desktop-project-status", workspaces.size ? "" : "你还没有可访问的仓库。");
+  } catch (error) {
+    if (user === account) feedback("desktop-project-status", errorText(error, "暂时无法读取仓库，重新打开可重试。"), true);
+  } finally {
+    if (user === account) {
+      workspaceLoading = false;
+      renderWorkspaceOptions();
+    }
+  }
+}
+
+function chooseWorkspace(id) {
+  if (busy || pending || conversationBusy) return;
+  byId("desktop-project-menu").open = false;
+  if (workspaceId === id) return;
+  if (conversation || thread.childElementCount) {
+    const draft = message.value;
+    const attachments = files;
+    const share = attachmentContent.checked;
+    newConversation();
+    message.value = draft;
+    files = attachments;
+    attachmentContent.checked = share;
+    renderFiles();
+  }
+  workspaceId = id;
+  renderWorkspace();
+  updateControls();
+  message.focus();
+}
+
+function showDesktopOutline(open) {
+  byId("workspace-layout").dataset.outlineOpen = String(open);
+  byId("desktop-outline-toggle").setAttribute("aria-expanded", String(open));
+}
+
+function showDesktopSearch() {
+  const dialog = byId("desktop-search-dialog");
+  byId("desktop-search-input").value = "";
+  dialog.showModal();
+  updateDesktopSearch();
+  byId("desktop-search-input").focus();
+}
+
+function renderDesktopSearch(items, query) {
+  const list = byId("desktop-search-results");
+  list.replaceChildren(...items.map((item) => {
+    const row = element("li");
+    const control = button("", () => void openSearchResult(item), "desktop-result");
+    const title = element("strong", "", item.title);
+    const meta = element("small", "", [
+      item.workspace_id ? workspaceLabel(item.workspace_id) : null,
+      item.archived ? "恢复归档并打开" : relativeTime(item.updated_at),
+    ].filter(Boolean).join(" · "));
+    control.append(title, meta);
+    if (item.excerpt) control.append(element("span", "desktop-search-excerpt", item.excerpt));
+    row.append(control);
+    return row;
+  }));
+  feedback("desktop-search-status", query
+    ? (items.length ? `${items.length} 条搜索结果` : "没有找到相关对话。")
+    : (items.length ? "最近对话" : "还没有保存的对话。"));
+}
+
+function updateDesktopSearch() {
+  searchController?.abort();
+  clearTimeout(searchTimer);
+  const query = byId("desktop-search-input").value.trim();
+  if (!query) {
+    const recent = [...conversations].sort((left, right) => right.updated_at.localeCompare(left.updated_at));
+    renderDesktopSearch(recent.slice(0, 12), "");
+    return;
+  }
+  const controller = new AbortController();
+  searchController = controller;
+  byId("desktop-search-results").replaceChildren();
+  feedback("desktop-search-status", "正在搜索…");
+  searchTimer = setTimeout(async () => {
+    try {
+      const result = await request(`/conversations/search?q=${encodeURIComponent(query)}`, { signal: controller.signal });
+      if (!controller.signal.aborted) renderDesktopSearch(result.conversations, query);
+    } catch (error) {
+      if (!controller.signal.aborted) feedback("desktop-search-status", errorText(error, "暂时无法搜索对话。"), true);
+    }
+  }, 180);
+}
+
+async function openSearchResult(item) {
+  if (busy || pending || conversationBusy) return;
+  byId("desktop-search-dialog").close();
+  if (item.archived) {
+    if (!await unarchiveConversation(item.id)) return;
+    if (archiveView) setArchiveView(false);
+  }
+  void openConversation(item.id, item.turn_id);
 }
 
 function setArchiveView(show) {
@@ -359,6 +564,7 @@ async function unarchiveConversation(id) {
   try {
     await request(conversationPath(id), { method: "PATCH", body: { archived: false } });
     if (current === generation) await loadConversations();
+    return current === generation;
   } catch (error) {
     if (current === generation) feedback("conversation-list-notice", errorText(error, "对话恢复失败，请重试。"), true);
   } finally {
@@ -380,7 +586,7 @@ function restoreConversation(detail) {
   scrollToEnd();
 }
 
-async function openConversation(id) {
+async function openConversation(id, focusTurn) {
   if (busy || pending || conversationBusy) return;
   const current = generation;
   conversationBusy = true;
@@ -403,7 +609,11 @@ async function openConversation(id) {
     clearConversation();
     restoreConversation(detail);
     showConversationRail(false);
-    message.focus();
+    const match = focusTurn && Array.from(thread.children).find((exchange) => exchange.turnId === focusTurn);
+    if (match) {
+      match.focus({ preventScroll: true });
+      match.scrollIntoView({ block: "center" });
+    } else message.focus();
   } catch (error) {
     if (current === generation) feedback("notice", errorText(error, "暂时无法打开此对话。"), true);
   } finally {
@@ -507,6 +717,135 @@ function updateActiveModel() {
   if (model) {
     control.append(element("span", "active-model-provider", providers.find((item) => item.id === model.provider)?.label || model.provider));
   }
+  updateContextIndicator();
+}
+
+function savedModelDestination(config) {
+  const { provider, protocol, auth, endpoint } = config;
+  return { provider, protocol, auth, ...(endpoint ? { endpoint } : {}) };
+}
+
+async function showDesktopModels() {
+  if (!model) {
+    showSettings();
+    return;
+  }
+  const config = model;
+  const dialog = byId("desktop-model-dialog");
+  const list = byId("desktop-model-list");
+  const controller = new AbortController();
+  desktopModelController = controller;
+  function render(models) {
+    list.replaceChildren(...models.map((candidate) => {
+      const row = element("li");
+      const control = button(candidate.label || candidate.id, () => void selectDesktopModel(candidate), "desktop-result");
+      control.setAttribute("aria-current", String(candidate.id === model?.model));
+      row.append(control);
+      return row;
+    }));
+  }
+  render([{ id: config.model }]);
+  feedback("desktop-model-status", "正在获取当前提供方的模型…");
+  dialog.showModal();
+  try {
+    const data = await request("/models/discover", {
+      method: "POST", body: savedModelDestination(config), signal: controller.signal,
+    });
+    if (controller.signal.aborted || model !== config) return;
+    const models = data.models ?? [];
+    if (!models.some((item) => item.id === config.model)) models.unshift({ id: config.model });
+    render(models);
+    feedback("desktop-model-status", "");
+  } catch (error) {
+    if (!controller.signal.aborted) feedback("desktop-model-status",
+      errorText(error, "无法获取模型列表，可在连接设置中手动填写模型名。"), true);
+  }
+}
+
+async function selectDesktopModel(candidate) {
+  if (!model || settingsBusy || busy || pending) return;
+  const account = user;
+  const list = byId("desktop-model-list");
+  settingsBusy = true;
+  for (const control of list.querySelectorAll("button")) control.disabled = true;
+  try {
+    const payload = { ...savedModelDestination(model), model: candidate.id };
+    if (candidate.context_window_tokens) payload.context_window_tokens = candidate.context_window_tokens;
+    const result = await request("/model", { method: "PUT", body: payload });
+    if (user !== account) return;
+    model = result.model;
+    updateActiveModel();
+    byId("desktop-model-dialog").close();
+    feedback("notice", "已切换模型。");
+    message.focus();
+  } catch (error) {
+    if (user === account) feedback("desktop-model-status", errorText(error, "模型切换失败，请重试。"), true);
+  } finally {
+    settingsBusy = false;
+    for (const control of list.querySelectorAll("button")) control.disabled = false;
+  }
+}
+
+function updateContextIndicator() {
+  if (document.body.dataset.view !== "desktop" || !user) return;
+  const reported = [...thread.children].reverse().map((exchange) => exchange.receipt?.model_usage)
+    .find((usage) => usage?.provider === model?.provider && usage?.model === model?.model);
+  window.chatMetrics?.context({ message: message.value, context: modelContext(), model, reported });
+}
+
+const petPattern = /^data:image\/(?:gif|png|webp);base64,[A-Za-z0-9+/=]+$/u;
+const maxPetBytes = 384 * 1024;
+
+function renderPersonalPet(source) {
+  const pet = byId("desktop-personal-pet");
+  const valid = typeof source === "string" && source.length <= maxPetBytes * 4 / 3 + 32 && petPattern.test(source);
+  if (valid) pet.src = source;
+  else pet.removeAttribute("src");
+  pet.hidden = !valid;
+  byId("desktop-pet-remove").disabled = !valid;
+}
+
+function restorePersonalPet() {
+  try { renderPersonalPet(localStorage.getItem(storageKey() + ":pet")); }
+  catch { renderPersonalPet(null); }
+}
+
+async function loadPersonalPet() {
+  const input = byId("desktop-pet-file");
+  const file = input.files[0];
+  if (!file) return;
+  input.value = "";
+  if (!user || file.size > maxPetBytes || !["image/gif", "image/png", "image/webp"].includes(file.type)) {
+    feedback("desktop-pet-status", "请选择不超过 384 KiB 的 GIF、PNG 或 WebP 图片。", true);
+    return;
+  }
+  const account = user;
+  input.disabled = true;
+  try {
+    const reader = new FileReader();
+    const source = await new Promise((resolve, reject) => {
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    if (!petPattern.test(source)) throw new Error();
+    const probe = new Image();
+    probe.src = source;
+    await probe.decode();
+    if (!probe.naturalWidth || !probe.naturalHeight || probe.naturalWidth > 512 || probe.naturalHeight > 512) throw new Error();
+    if (user !== account) return;
+    renderPersonalPet(source);
+    try {
+      localStorage.setItem(storageKey() + ":pet", source);
+      feedback("desktop-pet-status", "已显示本地宠物。文件只保存在此浏览器。");
+    } catch {
+      feedback("desktop-pet-status", "已显示本地宠物。本次关闭页面后需重新选择。");
+    }
+  } catch {
+    if (user === account) feedback("desktop-pet-status", "图片无法读取，请选择尺寸不超过 512 × 512 的有效图片。", true);
+  } finally {
+    input.disabled = false;
+  }
 }
 
 function updateControls() {
@@ -528,10 +867,15 @@ function updateControls() {
   send.disabled = busy || conversationBusy || (!pending && (waiting || (!message.value.trim() && !files.length)));
   send.firstChild.nodeValue = pending && !busy ? "重试发送 " : "发送 ";
   const live = stoppingTarget();
+  byId("chat").dataset.generating = String(Boolean(live || busy && pending));
+  byId("desktop-project-toggle").setAttribute("aria-disabled", String(locked));
+  byId("desktop-add-project").disabled = locked;
+  byId("desktop-model").disabled = locked;
   stop.hidden = !live;
   stop.disabled = Boolean(live?.stopRequested);
   stop.firstChild.nodeValue = live?.stopRequested ? "停止中 " : "停止 ";
   for (const remove of draftAttachments.querySelectorAll("button")) remove.disabled = locked;
+  updateContextIndicator();
 }
 
 function clearConversation() {
@@ -559,6 +903,9 @@ function clearConversation() {
 function showSignedOut() {
   if (settings.open) settings.close();
   if (byId("conversation-rename").open) byId("conversation-rename").close();
+  for (const id of ["desktop-search-dialog", "desktop-model-dialog", "desktop-pet-dialog"]) {
+    if (byId(id).open) byId(id).close();
+  }
   user = null;
   csrfToken = "";
   model = null;
@@ -566,6 +913,18 @@ function showSignedOut() {
   searchProviders = [];
   conversation = null;
   conversations = [];
+  workspaceId = null;
+  workspaces.clear();
+  workspacePage = 0;
+  workspaceHasMore = false;
+  workspaceLoading = false;
+  notificationOrder = false;
+  renderWorkspace();
+  renderWorkspaceOptions();
+  byId("desktop-search-results").replaceChildren();
+  window.chatMetrics?.reset();
+  byId("desktop-personal-pet").hidden = true;
+  byId("desktop-personal-pet").removeAttribute("src");
   setArchiveView(false);
   conversationBusy = false;
   showConversationRail(false);
@@ -1195,7 +1554,7 @@ async function sendMessage(event) {
       if (!conversation && !thread.childElementCount) {
         let entry;
         try {
-          entry = await request("/conversations", { method: "POST", body: {} });
+          entry = await request("/conversations", { method: "POST", body: workspaceId === null ? {} : { workspace_id: workspaceId } });
         } catch (error) {
           if (current === generation) feedback("notice", errorText(error, "暂时无法创建对话。你的草稿仍然保留。"), true);
           return;
@@ -1263,6 +1622,7 @@ async function sendMessage(event) {
     if (conversation) void loadConversations();
     else storeTurns([...recentTurns().filter((id) => id !== receipt.turn_id), receipt.turn_id]);
     renderReceipt(exchange, receipt);
+    if (document.body.dataset.view === "desktop") void window.chatMetrics?.refresh({ force: true });
     if (receipt.status === "processing" && exchange.stopRequested) void sendStop(exchange);
     void poll(exchange, receipt);
   } catch (error) {
@@ -1308,7 +1668,7 @@ const requestOptionNames = {
 };
 const jsonFields = [
   "provider", "model", "endpoint", "protocol", "auth", "search_provider",
-  "search_model", "reasoning_effort", "max_output_tokens", "request_options",
+  "search_model", "reasoning_effort", "max_output_tokens", "context_window_tokens", "request_options",
 ];
 const nativeSearchEndpoints = {
   openai: "https://api.openai.com/v1",
@@ -1512,6 +1872,7 @@ function updateProvider({ preserveFields = false } = {}) {
     byId("model-auth").value = (sameProvider ? model.auth : null) ?? spec.auth ?? "default";
     byId("reasoning-effort").value = sameProvider ? model.reasoning_effort ?? "default" : "default";
     byId("max-output-tokens").value = sameProvider ? model.max_output_tokens ?? "" : "";
+    byId("context-window-tokens").value = sameProvider ? model.context_window_tokens ?? "" : "";
     byId("settings-advanced").open = Boolean(sameProvider && (model.max_output_tokens || model.reasoning_effort && model.reasoning_effort !== "default"));
   }
   selectedProvider = spec.id;
@@ -1558,7 +1919,11 @@ async function discoverModels(automatic = false) {
     if (current !== discoveryRequest || accountGeneration !== generation || !settings.open) return;
     const models = (data?.models ?? []).filter((entry) => typeof entry?.id === "string" && entry.id);
     const modelList = byId("model-list");
-    modelList.replaceChildren(option("", "选择已发现的模型"), ...models.map((item) => option(item.id, item.label || item.id)));
+    modelList.replaceChildren(option("", "选择已发现的模型"), ...models.map((item) => {
+      const entry = option(item.id, item.label || item.id);
+      if (item.context_window_tokens) entry.dataset.contextWindow = item.context_window_tokens;
+      return entry;
+    }));
     byId("discovered-models").replaceChildren(...models.map((item) => option(item.id, item.label || item.id)));
     const currentModel = byId("model-name");
     modelList.value = models.some((item) => item.id === currentModel.value) ? currentModel.value : "";
@@ -1586,6 +1951,8 @@ function modelFormPayload(includeKeys = false) {
   }
   const output = byId("max-output-tokens");
   if (output.value || model?.max_output_tokens != null) payload.max_output_tokens = output.value ? Number(output.value) : null;
+  const capacity = byId("context-window-tokens").value;
+  if (capacity || model?.context_window_tokens != null) payload.context_window_tokens = capacity ? Number(capacity) : null;
   if (!byId("search-provider").disabled) payload.search_provider = byId("search-provider").value;
   const searchModel = byId("search-model");
   if (!searchModel.disabled && (searchModel.value.trim() || model?.search_model && payload.search_provider === model.search_provider)) {
@@ -1618,6 +1985,10 @@ function loadedJSON() {
     if (name === "max_output_tokens") {
       if (value !== null && (!Number.isSafeInteger(value) || value < 256 || value > 8192)) {
         throw new Error("输出 Token 上限应为 256 至 8192 的整数或 null。");
+      }
+    } else if (name === "context_window_tokens") {
+      if (value !== null && (!Number.isSafeInteger(value) || value < 256 || value > 20_000_000)) {
+        throw new Error("上下文窗口应为 256 至 20000000 的整数或 null。");
       }
     } else if (typeof value !== "string") throw new Error("模型、URL、API Key 等字段必须是字符串。");
   }
@@ -1672,7 +2043,9 @@ function applyJSON() {
     byId("model-auth").value = data.auth || spec.auth || "default";
     byId("reasoning-effort").value = data.reasoning_effort || "default";
     byId("max-output-tokens").value = data.max_output_tokens ?? "";
-    byId("settings-advanced").open = Boolean(data.max_output_tokens || data.reasoning_effort && data.reasoning_effort !== "default");
+    byId("context-window-tokens").value = data.context_window_tokens ?? "";
+    byId("settings-advanced").open = Boolean(data.max_output_tokens || data.context_window_tokens ||
+      data.reasoning_effort && data.reasoning_effort !== "default");
     if (searchProviders.length) byId("search-provider").value = data.search_provider || "auto";
     updateProvider({ preserveFields: true });
     requestOptions = data.request_options ?? {};
@@ -1938,6 +2311,11 @@ async function initialize() {
     const session = await request("/session");
     user = session.user;
     csrfToken = session.csrf_token;
+    byId("desktop-greeting-name").textContent = `，${user.login}`;
+    byId("desktop-account-name").textContent = user.login;
+    try { notificationOrder = localStorage.getItem(storageKey() + ":notifications") === "1"; }
+    catch { /* Use grouping when preferences cannot be stored. */ }
+    restorePersonalPet();
     await Promise.all([loadModel(), restoreWorkspace()]);
     if (!user || current !== generation) return;
     byId("welcome").hidden = true;
@@ -1945,6 +2323,7 @@ async function initialize() {
     byId("chat").hidden = false;
     byId("workspace-controls").hidden = false;
     updateControls();
+    if (document.body.dataset.view === "desktop") void window.chatMetrics?.refresh();
     scrollToEnd();
   } catch (error) {
     if (error.status === 401 || current !== generation) return;
@@ -1971,6 +2350,40 @@ function newConversation() {
 byId("new-chat").addEventListener("click", newConversation);
 byId("rail-new-chat").addEventListener("click", newConversation);
 byId("desktop-new-chat").addEventListener("click", newConversation);
+byId("desktop-search-button").addEventListener("click", showDesktopSearch);
+byId("desktop-search-input").addEventListener("input", updateDesktopSearch);
+byId("desktop-search-close").addEventListener("click", () => byId("desktop-search-dialog").close());
+byId("desktop-search-dialog").addEventListener("close", () => {
+  searchController?.abort();
+  clearTimeout(searchTimer);
+});
+byId("desktop-notifications-toggle").addEventListener("click", () => {
+  notificationOrder = !notificationOrder;
+  if (archiveView) setArchiveView(false);
+  renderConversations();
+  try { localStorage.setItem(storageKey() + ":notifications", notificationOrder ? "1" : "0"); }
+  catch { /* The current sort still applies. */ }
+});
+byId("desktop-add-project").addEventListener("click", () => {
+  showConversationRail(false);
+  byId("desktop-project-menu").open = true;
+  byId("desktop-project-toggle").focus();
+});
+byId("desktop-project-menu").addEventListener("toggle", (event) => {
+  if (!event.currentTarget.open) return;
+  renderWorkspaceOptions();
+  if (!workspacePage) void loadWorkspaces();
+});
+byId("desktop-project-toggle").addEventListener("click", (event) => {
+  if (busy || pending || conversationBusy) event.preventDefault();
+});
+document.addEventListener("click", (event) => {
+  const menu = byId("desktop-project-menu");
+  if (menu.open && !menu.contains(event.target) && !byId("desktop-add-project").contains(event.target)) menu.open = false;
+});
+byId("desktop-outline-toggle").addEventListener("click", (event) => {
+  showDesktopOutline(event.currentTarget.getAttribute("aria-expanded") !== "true");
+});
 byId("view-switch").addEventListener("click", () => {
   setView(document.body.dataset.view === "desktop" ? "compact" : "desktop");
 });
@@ -2015,7 +2428,25 @@ byId("unread-conversation").addEventListener("click", () => {
 byId("archive-conversation").addEventListener("click", () => void patchConversation({ archived: true }));
 byId("open-settings").addEventListener("click", showSettings);
 byId("active-model").addEventListener("click", showSettings);
-byId("desktop-model").addEventListener("click", showSettings);
+byId("desktop-account").addEventListener("click", showSettings);
+byId("desktop-model").addEventListener("click", showDesktopModels);
+byId("desktop-model-dialog").addEventListener("close", () => desktopModelController?.abort());
+byId("desktop-model-close").addEventListener("click", () => byId("desktop-model-dialog").close());
+byId("desktop-model-settings").addEventListener("click", () => {
+  byId("desktop-model-dialog").close();
+  showSettings();
+});
+byId("desktop-pet-settings").addEventListener("click", () => {
+  feedback("desktop-pet-status", "");
+  byId("desktop-pet-dialog").showModal();
+});
+byId("desktop-pet-file").addEventListener("change", loadPersonalPet);
+byId("desktop-pet-remove").addEventListener("click", () => {
+  try { localStorage.removeItem(storageKey() + ":pet"); } catch { /* The current image can still be cleared. */ }
+  renderPersonalPet(null);
+  feedback("desktop-pet-status", "已移除本地宠物。");
+});
+byId("desktop-pet-close").addEventListener("click", () => byId("desktop-pet-dialog").close());
 byId("close-settings").addEventListener("click", () => settings.close());
 byId("provider").addEventListener("change", () => updateProvider());
 byId("provider-filter").addEventListener("input", renderProviderCatalog);
@@ -2033,12 +2464,19 @@ for (const id of ["model-endpoint", "model-auth", "model-key"]) {
 }
 byId("discover-models").addEventListener("click", () => discoverModels());
 byId("model-list").addEventListener("change", (event) => {
-  if (event.target.value) byId("model-name").value = event.target.value;
+  const select = event.target;
+  if (select.value) {
+    byId("model-name").value = select.value;
+    byId("context-window-tokens").value = select.selectedOptions[0].dataset.contextWindow ||
+      (select.value === model?.model ? model.context_window_tokens ?? "" : "");
+  }
 });
 byId("model-name").addEventListener("input", (event) => {
   const select = byId("model-list");
   select.value = event.target.value;
   if (!select.value && !select.hidden) select.selectedIndex = 0;
+  byId("context-window-tokens").value = select.selectedOptions[0]?.dataset.contextWindow ||
+    (event.target.value === model?.model ? model.context_window_tokens ?? "" : "");
 });
 byId("search-provider").addEventListener("change", updateSearch);
 byId("remove-search-key").addEventListener("change", updateSearch);
@@ -2078,7 +2516,7 @@ byId("model-form").addEventListener("submit", (event) => {
   event.preventDefault();
   if (settingsTab === "usage" || (settingsTab === "json" && !applyJSON())) return;
   const form = event.currentTarget;
-  if (!byId("max-output-tokens").validity.valid) byId("settings-advanced").open = true;
+  if (["max-output-tokens", "context-window-tokens"].some((id) => !byId(id).validity.valid)) byId("settings-advanced").open = true;
   if (form.reportValidity()) void changeModel("PUT", modelFormPayload(true));
 });
 byId("delete-model").addEventListener("click", () => changeModel("DELETE"));

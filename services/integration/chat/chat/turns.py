@@ -34,6 +34,7 @@ ERROR_SUMMARIES = {
     'REPOSITORY_EXISTS': '同名仓库已存在。',
     'CREATE_REJECTED': '平台拒绝了建库请求，请核对名称和账号的建库权限。',
     'NOT_FOUND': '目标不存在或当前账号无权访问。',
+    'WORKSPACE_UNAVAILABLE': '当前工作区不可访问。请选择可访问的仓库并开启新对话。',
     'DIFF_TOO_LARGE': '本次变更超出了可显示的大小。',
     'REPOSITORY_REFERENCE_REQUIRED': '请提供明确的仓库名称。',
 }
@@ -107,7 +108,7 @@ def validate_plan(plan, attachment_ids):
                 target = action['repository']
                 if target == 'created' and not created:
                     raise ValueError()
-                if target not in ('created', 'previous'):
+                if target not in ('created', 'previous', 'workspace'):
                     owner, name = target.split('/')
                     segment(owner)
                     repository_segment(name)
@@ -146,13 +147,14 @@ class TurnStopped(Exception):
 
 
 class TurnRunner:
-    def __init__(self, store, user, client, receipt, attachment_ids, previous, *, emit=None):
+    def __init__(self, store, user, client, receipt, attachment_ids, previous, *, workspace=None, emit=None):
         self.store = store
         self.user = user
         self.client = client
         self.receipt = receipt
         self.attachment_ids = attachment_ids
         self.previous = previous
+        self.workspace = workspace
         self.emit = emit
         self.next_stop_check = 0
 
@@ -190,7 +192,8 @@ class TurnRunner:
                 return self.save('needs_confirmation', '请确认要创建的私有仓库。',
                                  {'type': 'confirm_create', 'name': name, 'message': f'创建私有仓库 {name}？'},
                                  {'name': name, 'actions': actions[index:], 'attachment_ids': self.attachment_ids,
-                                  'previous': self.previous})
+                                  'previous': self.previous,
+                                  **({'workspace': self.workspace} if self.workspace is not None else {})})
             if created_target and action.get('repository', '').casefold() == created_target:
                 action = {**action, 'repository': 'created'}
             self.save('processing', '正在处理。')
@@ -245,10 +248,11 @@ class TurnRunner:
             if created is None:
                 return action_result(kind, 'skipped', '建库尚未确认完成，已跳过这一步。', code='DEPENDENCY_INCOMPLETE')
             repo = self.client.repo_by_id(created['id'], write=kind == 'associate_attachments')
-        elif source == 'previous':
-            if self.previous is None:
+        elif source in ('previous', 'workspace'):
+            repository_id = self.previous if source == 'previous' else self.workspace
+            if repository_id is None:
                 raise BoundaryError('REPOSITORY_REFERENCE_REQUIRED', 400)
-            repo = self.client.repo_by_id(self.previous, write=kind == 'associate_attachments')
+            repo = self.client.repo_by_id(repository_id, write=kind == 'associate_attachments')
         else:
             owner, name = source.split('/')
             repo = self.client.allowed_repo(self.client.repository(owner, name), write=kind == 'associate_attachments')

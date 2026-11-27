@@ -25,9 +25,10 @@ from .balance import ProviderBalance
 from .catalog import presets, public_presets
 from .configuration import (existing_ciphertext, flatten, model_destination, model_parameters,
                             public_model, public_search_backends, request_option_text, valid_name, validate_key)
-from .conversations import register_conversations
+from .conversations import accessible_workspace, register_conversations
 from .endpoint import PublicModelTransport
 from .gitea import RepositoryClient
+from .metrics import register_metrics
 from .model import Model, read_providers
 from .search import SearchHub
 from .store import ConversationError, MissingAttachment, PRESERVE_SEARCH_KEY, QuotaExceeded, StaleTurn, Store
@@ -317,6 +318,7 @@ def create_app(config=None):
         return jsonify(error={'code': code, 'request_id': g.request_id}), 404 if code == 'NOT_FOUND' else 409
 
     register_conversations(blueprint, API, store, principal, document, identifier, uuid_str, readable_receipt)
+    register_metrics(blueprint, API, store, principal)
 
     @app.errorhandler(GiteaError)
     def gitea_failure(exc):
@@ -347,7 +349,7 @@ def create_app(config=None):
             return '', 204
         payload = document(('provider', 'model'), (*MODEL_OPTIONS, 'search_provider', 'search_model',
                                                    'search_api_key', 'reasoning_effort', 'max_output_tokens',
-                                                   'request_options'))
+                                                   'context_window_tokens', 'request_options'))
         target = model_destination(providers, payload, blocked_model_hosts)
         name = payload['model']
         if not valid_name(name):
@@ -448,8 +450,8 @@ def create_app(config=None):
             raise BoundaryError('NOT_FOUND', 404)
         return download_bytes(item[1], item[0])
 
-    def execute_turn(user, client, body, receipt, *, emit=None):
-        runner = TurnRunner(store, user, client, receipt, body['attachment_ids'], None, emit=emit)
+    def execute_turn(user, client, body, receipt, *, workspace_id=None, emit=None):
+        runner = TurnRunner(store, user, client, receipt, body['attachment_ids'], None, workspace=workspace_id, emit=emit)
         try:
             runner.check_active()
             attachments = store.attachments(user['id'], body['attachment_ids']) if body['attachment_ids'] else []
@@ -463,6 +465,9 @@ def create_app(config=None):
             config = saved_config(user['id'])
             if config is None:
                 raise BoundaryError('MODEL_NOT_CONFIGURED', 409)
+            workspace = accessible_workspace(client, workspace_id)
+            if workspace_id is not None and workspace is None:
+                raise BoundaryError('WORKSPACE_UNAVAILABLE', 404)
             key = model_key(config)
             mode = body.get('web_search', 'off')
             web = None
@@ -483,8 +488,12 @@ def create_app(config=None):
                       | {item['id'] for item in past_attachments if item.get('content_shared') is True}) if share else set()
             payload = {'message': body['message'], 'attachments': attachments, 'previous': previous,
                        'login': user['login'], 'readable_attachment_ids': sorted(shared), 'web_search_mode': mode}
+            if workspace:
+                payload['workspace'] = {'repository': f"{workspace['owner']}/{workspace['name']}"}
             def record_usage(value):
                 store.record_usage(user['id'], config['provider'], config['model'], value)
+                if value is not None:
+                    receipt['model_usage'] = {'provider': config['provider'], 'model': config['model'], **value}
 
             agent = Agent(model, web, runner, config=config, key=key, web_key=web_key, mode=mode,
                           shared=shared, repository_content=body.get('repository_content', False),
@@ -534,10 +543,13 @@ def create_app(config=None):
                     raise BoundaryError('REQUEST_ID_CONFLICT', 409)
                 previous = readable_receipt(store, user, client, row['receipt'])
                 return event_response(frame('receipt', previous)) if streamed else response_receipt(previous)
+            workspace_id = row['workspace_id'] if 'conversation_id' in body else None
             if not streamed:
-                return response_receipt(execute_turn(user, client, body, receipt))
-            result = TurnStream().response(lambda stream: execute_turn(user, client, body, receipt, emit=stream.emit),
-                                           receipt, g.request_id, stream_slots.release, current_app.logger)
+                return response_receipt(execute_turn(user, client, body, receipt, workspace_id=workspace_id))
+            result = TurnStream().response(
+                lambda stream: execute_turn(user, client, body, receipt, workspace_id=workspace_id, emit=stream.emit),
+                receipt, g.request_id, stream_slots.release, current_app.logger,
+            )
             handed_off = True
             return result
         finally:
@@ -574,7 +586,8 @@ def create_app(config=None):
                 raise BoundaryError('CONFIRMATION_MISMATCH', 409)
             return response_receipt(readable_receipt(store, user, client, current))
         pending = row['pending']
-        runner = TurnRunner(store, user, client, row['receipt'], pending['attachment_ids'], pending['previous'])
+        runner = TurnRunner(store, user, client, row['receipt'], pending['attachment_ids'], pending['previous'],
+                            workspace=pending.get('workspace'))
         try:
             result = runner.run(pending['actions'], confirmed_name=name)
         except TurnStopped:

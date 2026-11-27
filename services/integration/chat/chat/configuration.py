@@ -28,6 +28,7 @@ NUMBER_OPTIONS = {
 }
 INTEGER_OPTIONS = {'seed', 'top_k', 'topK'}
 STOP_OPTIONS = {'chat_completions': 'stop', 'messages': 'stop_sequences', 'gemini': 'stopSequences'}
+CONTEXT_TOKEN_RANGE = (256, 20_000_000)
 
 
 def public_search_backends():
@@ -84,6 +85,7 @@ def public_model(providers, config):
             'search_provider': settings['search_provider'], 'search_model': settings.get('search_model'),
             'reasoning_effort': settings.get('reasoning_effort', 'default'),
             'max_output_tokens': settings.get('max_output_tokens'),
+            'context_window_tokens': settings.get('context_window_tokens'),
             'request_options': settings.get('request_options', {}),
             'has_search_key': config.get('has_search_key', config.get('search_ciphertext') is not None)}
 
@@ -128,6 +130,10 @@ def request_option_text(options):
             yield from value
 
 
+def valid_context_limit(value):
+    return type(value) is int and CONTEXT_TOKEN_RANGE[0] <= value <= CONTEXT_TOKEN_RANGE[1]
+
+
 def model_parameters(payload, target, config):
     previous = config or {}
     destination_unchanged = all(previous.get(field) == value for field, value in target.items())
@@ -149,10 +155,14 @@ def model_parameters(payload, target, config):
         raise invalid()
     if max_tokens is not None and (type(max_tokens) is not int or not 256 <= max_tokens <= 8192):
         raise invalid()
+    same_model = destination_unchanged and payload['model'].strip() == previous.get('model')
+    context_limit = payload.get('context_window_tokens', previous.get('context_window_tokens') if same_model else None)
+    if context_limit is not None and not valid_context_limit(context_limit):
+        raise invalid()
     options = payload.get('request_options', previous.get('request_options', {}) if destination_unchanged else {})
     return {'protocol': target['protocol'], 'auth': target['auth'],
             'search_provider': search_provider, 'search_model': search_model,
-            'reasoning_effort': reasoning, 'max_output_tokens': max_tokens,
+            'reasoning_effort': reasoning, 'max_output_tokens': max_tokens, 'context_window_tokens': context_limit,
             'request_options': validate_request_options(options, target['protocol'])}
 
 

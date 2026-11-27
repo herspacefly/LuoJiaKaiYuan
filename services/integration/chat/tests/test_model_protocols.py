@@ -153,6 +153,21 @@ class ProtocolTests(TestCase):
                 with self.assertRaisesRegex(BoundaryError, code):
                     self.model.discover(config, KEY)
 
+    def test_model_catalog_exposes_only_valid_optional_context_limits(self):
+        for protocol, key, collection, valid, bad in (
+            ('chat_completions', 'context_length', 'data', {'id': 'large'}, {'id': 'invalid'}),
+            ('gemini', 'inputTokenLimit', 'models',
+             {'name': 'models/large', 'supportedGenerationMethods': ['generateContent']},
+             {'name': 'models/invalid', 'supportedGenerationMethods': ['generateContent']}),
+        ):
+            with self.subTest(protocol=protocol):
+                self.pinned.return_value = response({collection: [{**valid, key: 32768}, {**bad, key: True}]})
+                config = {'provider': 'custom', 'endpoint': 'https://gateway.example/v1', 'protocol': protocol}
+                self.assertEqual(self.model.discover(config, KEY), [
+                    {'id': 'large', 'label': 'large', 'context_window_tokens': 32768},
+                    {'id': 'invalid', 'label': 'invalid'},
+                ])
+
     def test_operator_provider_presets_remain_compatible(self):
         payload = {'fixture': {'url': 'https://localhost:9443/v1/chat/completions', 'label': 'Fixture'},
                    'native': {'url': 'https://api.anthropic.com', 'label': 'Native', 'protocol': 'messages'}}

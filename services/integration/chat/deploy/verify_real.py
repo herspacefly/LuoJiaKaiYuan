@@ -37,6 +37,7 @@ OWNER = 'chat-owner'
 OUTSIDER = 'chat-outsider'
 REPOSITORY = 'course-notes'
 MODEL_NAME = 'fixture-model'
+MODEL_CONTEXT_LIMIT = 32768
 MODEL_OUTPUT_LIMIT = 1536
 MODEL_OPTIONS = {'temperature': 0.25}
 MODEL_USAGE = {'prompt_tokens': 145, 'completion_tokens': 23}
@@ -342,7 +343,8 @@ def model_double(stack, key):
                 self.send_error(401)
                 return
             discoveries.append(self.path)
-            self.respond({'data': [{'id': 'fixture-alternative'}, {'id': MODEL_NAME, 'display_name': '浏览器验收模型'}]})
+            self.respond({'data': [{'id': 'fixture-alternative', 'context_length': 65536},
+                                   {'id': MODEL_NAME, 'display_name': '浏览器验收模型', 'context_length': MODEL_CONTEXT_LIMIT}]})
 
         def do_POST(self):
             if not self.authorized('/chat/completions'):
@@ -358,7 +360,8 @@ def model_double(stack, key):
             prompt = raw.decode()
             seen.append({'message': message, 'attachment_body': UPLOAD.strip() in prompt, 'repository_body': CHANGED.strip() in prompt,
                          'max_tokens': payload.get('max_tokens'), 'temperature': payload.get('temperature'),
-                         'stream': payload.get('stream') is True})
+                         'stream': payload.get('stream') is True, 'workspace': request.get('workspace'),
+                         'can_read_repo': 'read_repository' in request['available_tools']})
             if message == CREATE_MESSAGE:
                 actions = [{'type': 'create_repository', 'name': REPOSITORY},
                            {'type': 'associate_attachments', 'repository': 'created'}]
@@ -531,7 +534,7 @@ def verify(args, report):
         browser_settings = dict(origin=origin, pin=cert_pin(origin, ca), username=OWNER, password=passwords[OWNER],
                                 outsider=OUTSIDER, outsiderPassword=passwords[OUTSIDER], modelKey=model_key,
                                 modelName=MODEL_NAME, modelOutputLimit=MODEL_OUTPUT_LIMIT, modelUsage=MODEL_USAGE,
-                                modelOptions=MODEL_OPTIONS,
+                                modelOptions=MODEL_OPTIONS, modelContextLimit=MODEL_CONTEXT_LIMIT,
                                 upload=UPLOAD, changed=CHANGED, createMessage=CREATE_MESSAGE,
                                 compareMessage=COMPARE_MESSAGE, outsideMessage=OUTSIDE_MESSAGE, readMessage=READ_MESSAGE,
                                 readRepoMessage=READ_REPO_MESSAGE, outsideReadMessage=OUTSIDE_READ_MESSAGE,
@@ -565,6 +568,10 @@ def verify(args, report):
             OUTSIDE_MESSAGE, OUTSIDE_READ_MESSAGE, OUTSIDE_READ_MESSAGE, READ_MESSAGE, READ_MESSAGE, STOP_MESSAGE,
         ])
         check(cases, 'provider-received-native-stream-flag-for-all-browser-turns', all(entry['stream'] for entry in model_seen))
+        check(cases, 'selected-workspace-is-sent-without-file-read-grant',
+              not any(item['workspace'] for item in model_seen[:-1]) and
+              model_seen[-1]['workspace'] == {'repository': f'{OWNER}/{REPOSITORY}'} and
+              model_seen[-1]['can_read_repo'] is False)
         check(cases, 'provider-used-generation-settings-from-saved-json',
               all(entry['max_tokens'] == MODEL_OUTPUT_LIMIT and entry['temperature'] == MODEL_OPTIONS['temperature']
                   for entry in model_seen if entry['message'] not in (OUTSIDE_MESSAGE, OUTSIDE_READ_MESSAGE)))

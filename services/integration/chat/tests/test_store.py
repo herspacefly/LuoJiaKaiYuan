@@ -211,7 +211,7 @@ class PostgreSQLStoreTests(unittest.TestCase):
         self.assertTrue(created)
 
     def test_conversation_fork_uses_read_only_prefix_and_preserves_original(self):
-        origin = self.store.create_conversation(1)['id']
+        origin = self.store.create_conversation(1, workspace_id=19)['id']
         first, second, third = (processing_receipt() for _ in range(3))
         for number, receipt in enumerate((first, second, third), 1):
             self.store.claim(1, str(number), 'f', receipt, conversation_id=origin, message=f'草稿 {number}')
@@ -224,6 +224,7 @@ class PostgreSQLStoreTests(unittest.TestCase):
         fork = self.store.create_conversation(1, fork_from=origin, before_turn_id=second['turn_id'])
         fork_id = fork['id']
         self.assertEqual(fork['title'], '草稿 1（分支）')
+        self.assertEqual(fork['workspace_id'], 19)
         inherited = self.store.get_conversation(1, fork_id)['turns']
         self.assertEqual(inherited, [dict(snapshot['turns'][0], inherited=True)])
         with self.assertRaisesRegex(ConversationError, 'NOT_FOUND'):
@@ -256,6 +257,44 @@ class PostgreSQLStoreTests(unittest.TestCase):
         self.assertIsNone(self.store.get_request(1, 'new'))
         self.assertFalse(self.store.update_conversation(1, origin, archived=False)['archived'])
         self.assertEqual(len(self.store.get_conversation(1, origin)['turns']), 1)
+
+    def test_workspace_changes_only_before_first_turn_and_is_captured_on_claim(self):
+        conversation = self.store.create_conversation(1, workspace_id=19)['id']
+        self.assertEqual(self.store.update_conversation(1, conversation, workspace_id=None)['workspace_id'], None)
+        self.assertEqual(self.store.update_conversation(1, conversation, workspace_id=27)['workspace_id'], 27)
+        row, claimed = self.store.claim(1, 'first', 'fixture', processing_receipt(), conversation_id=conversation,
+                                       message='开始工作')
+        self.assertTrue(claimed)
+        self.assertEqual(row['workspace_id'], 27)
+        with self.assertRaisesRegex(ConversationError, 'CONVERSATION_WORKSPACE_LOCKED'):
+            self.store.update_conversation(1, conversation, workspace_id=19)
+        self.assertEqual(self.store.update_conversation(1, conversation, unread=True)['workspace_id'], 27)
+
+    def test_conversation_search_is_literal_bounded_and_private_across_archives(self):
+        first = self.store.create_conversation(1, '办事流程', workspace_id=19)
+        foreign = self.store.create_conversation(2, '同学纪要')
+        for user, conversation in ((1, first), (2, foreign)):
+            receipt = processing_receipt()
+            self.store.claim(user, f'request-{user}', 'fixture', receipt, conversation_id=conversation['id'],
+                             message='开始' * 100 + ' TEST_% ' + '尾' * 200)
+            self.store.save_turn(user, dict(receipt, status='succeeded', reply='这里的回答是参加答辩'))
+        self.store.update_conversation(1, first['id'], archived=True)
+        result, = self.store.search_conversations(1, 'test_%')
+        self.assertTrue(result['archived'])
+        self.assertEqual(result['workspace_id'], 19)
+        self.assertEqual(result['id'], first['id'])
+        self.assertEqual(result['role'], 'user')
+        self.assertIn(' TEST_% ', result['excerpt'])
+        self.assertEqual(len(result['excerpt']), 162)
+        self.assertEqual(self.store.search_conversations(1, '_%foo'), [])
+        by_reply, = self.store.search_conversations(1, '参加答辩')
+        self.assertEqual(by_reply['role'], 'assistant')
+        self.assertEqual(by_reply['turn_id'], result['turn_id'])
+        by_title, = self.store.search_conversations(1, '办事')
+        self.assertIsNone(by_title['excerpt'])
+        self.assertIsNone(by_title['turn_id'])
+        self.assertEqual([item['id'] for item in self.store.search_conversations(2, 'test_%')], [foreign['id']])
+        self.assertEqual(self.store.search_conversations(3, 'test_%'), [])
 
     def test_confirmation_is_exact_and_concurrently_consumed_once(self):
         receipt = processing_receipt()
