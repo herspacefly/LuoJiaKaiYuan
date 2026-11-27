@@ -452,14 +452,34 @@ def create_app(config=None):
             editable=edit.editable, expires=edit.expires, closed=False))
         db.session.commit()
         script = document_origin + '/web-apps/apps/api/documents/api.js'
+        check = document_origin + '/healthcheck'
         raw = json.dumps(config_value, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-        html = (f'<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
+        page_html = (f'<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
                 f'<meta name="viewport" content="width=device-width,initial-scale=1">'
                 f'<title>{"编辑" if edit.editable else "预览"} Office 文件</title>'
-                f'<div id="editor" style="position:fixed;inset:0"></div>'
-                f'<script nonce="{g.csp_nonce}" src="{script}"></script>'
-                f'<script nonce="{g.csp_nonce}">new DocsAPI.DocEditor("editor",{raw});</script></html>')
-        return Response(html, content_type='text/html; charset=utf-8')
+                '<style>body{font:16px/1.65 system-ui,sans-serif;color:#1f2937}'
+                '#editor{position:fixed;inset:0}.status{max-width:680px;margin:12vh auto;padding:28px;'
+                'border:1px solid #d1d5db;border-radius:14px;background:#fff}'
+                '.status a{display:inline-block;margin-top:10px;padding:9px 14px;border-radius:8px;'
+                'background:#7b1f2b;color:#fff;text-decoration:none}</style>'
+                '<div id="editor"><div id="loading" class="status">正在加载文档编辑器……</div>'
+                '<div id="load-error" class="status" hidden><h1>文档编辑器未能加载</h1>'
+                '<p>测试环境的文档服务使用独立 HTTPS 主机。请先打开检查页并信任本项目测试 CA，'
+                '看到 <code>true</code> 后回到这里刷新。</p>'
+                f'<a href="{html.escape(check, quote=True)}" target="_blank" rel="noreferrer">'
+                '打开文档服务检查页</a></div></div>'
+                f'<script nonce="{g.csp_nonce}">const editor=document.getElementById("editor");'
+                'const loading=document.getElementById("loading");'
+                'const failure=document.getElementById("load-error");'
+                'const showFailure=()=>{loading.hidden=true;failure.hidden=false};'
+                'const source=document.createElement("script");'
+                f'source.src={json.dumps(script)};'
+                'const timer=setTimeout(showFailure,10000);'
+                'source.onerror=()=>{clearTimeout(timer);showFailure()};'
+                'source.onload=()=>{clearTimeout(timer);failure.hidden=true;loading.remove();'
+                f'new DocsAPI.DocEditor("editor",{raw})}};'
+                'document.head.append(source);</script></html>')
+        return Response(page_html, content_type='text/html; charset=utf-8')
 
     @app.route('/platform/lfs/upload', methods=['GET', 'POST'])
     def lfs_upload():
