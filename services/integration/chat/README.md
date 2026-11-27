@@ -2,7 +2,7 @@
 
 从 Gitea 首页打开 **AI 聊天**，用现有普通账号登录。工作台顶部可以随时 **返回主页**。在 **模型设置** 中选择供应商并填写个人 API Key。工作台会尝试读取该 Key 可见的模型目录，也可点击 **获取模型列表**。供应商没有开放目录时，仍可手填模型 ID。自定义服务可填写基地址和协议，支持 OpenAI Chat Completions、OpenAI Responses、Anthropic Messages 和 Gemini GenerateContent。对带有固定请求路径的协议，也可以粘贴相匹配的完整接口地址。
 
-顶部的 **桌面视图** 可打开 Copilot 工作区，随时可以切回简洁视图。左侧可以新建对话，用弹窗搜索历史标题、消息和已保存的回复。**工作区** 默认按可访问的 Gitea 仓库分组，点击通知图标切换到未读优先的最近活动列表。输入框左上方选择仓库，首条消息发送后该对话归入所选工作区。已有对话切换仓库时会打开新对话，保留此前历史。选择工作区会把仓库名称用于当前任务，读取文件正文仍需本轮授权，实际操作会重新检查仓库权限。
+顶部的 **桌面视图** 可打开 Copilot 工作区，随时可以切回简洁视图。左侧可以新建对话，用弹窗搜索历史标题、消息和可索引的回复。**工作区** 默认按可访问的 Gitea 仓库分组，点击通知图标切换到未读优先的最近活动列表。输入框上方选择仓库，首条消息发送后该对话归入所选工作区。已有对话切换仓库时会打开新对话，保留此前历史。
 
 桌面首页显示当前账号的会话数、消息、活跃记录、模型调用和供应商回传的 Token。输入框右下方可在已保存连接的模型目录里选择模型，也可打开连接设置。旁边的 **上下文** 显示当前草稿和近期续谈文字的估算，以及已知模型容量和本对话最近可用的实报输入。容量可由目录提供，或在设置中填写 `context_window_tokens`。桌面侧栏底部的 **宠物** 可选取 384 KiB 以内、最大 512 × 512 的 GIF、PNG 或 WebP，文件只保存在当前浏览器，显示在输入框右上方。
 
@@ -14,14 +14,25 @@
 
 - 上传文件后，在发送区保留「读取附件内容并发给所选模型」即可让模型读取并总结文件。支持 UTF-8、带 BOM 的 UTF-16、GB18030 文本，以及 DOCX、XLSX、PPTX 的文字内容。单文件读取上限 2 MiB，每次读取最多 8000 字符。取消勾选仍可暂存和关联文件。PDF、图片和旧版 Office 二进制文件可暂存和下载。
 - 「自动联网」让模型按任务决定是否搜索，「本轮搜索」先查再答，「关闭联网」在该轮关闭网页工具。OpenAI、Anthropic、DeepSeek 官方连接可用同一个模型 Key 搜索。自定义网关可选 OpenAI、Anthropic、DeepSeek、Brave、Tavily、Exa、Firecrawl、Parallel 或 Perplexity，填写对应搜索服务的 Key。搜索词须来自本轮输入。支持网页读取的后端可读取本轮输入或搜索结果中的公开链接。来源随结构化回执返回。[OpenAI Web Search](https://developers.openai.com/api/docs/guides/tools-web-search) · [Anthropic Web Search](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool) · [DeepSeek 搜索和网页读取](https://api-docs.deepseek.com/guides/search/)
-- 发送「新建一个叫 course-notes 的私有仓库，把这些附件关联上」。工作台核实空仓库归属和可见性，并给出每个附件的下载入口。附件在聊天中暂存 24 小时，回执标明「已暂存，未提交到仓库」。
+- 发送「找 GitHub 上 README 提到 vector database、Star 较多的公开仓库」或「列一下 GitHub Star 最高的公开仓库」。结果卡包含仓库链接、Star 数、分支和简介，并标出 GitHub 返回的部分结果。关键词来自当前消息。此工具在允许联网时可用，使用 GitHub 的公开索引，无需另配 GitHub Key。[GitHub 仓库搜索 API](https://docs.github.com/en/rest/search/search) · [README 搜索](https://docs.github.com/en/search-github/searching-on-github/searching-for-repositories#search-based-on-the-contents-of-a-repository)
 - 发送「列出我的仓库」「看看刚才那个仓库有哪些分支」「比较刚才那个仓库的 base 和 main」。比较将两端解析为提交 ID，默认显示变更文件及增删行数。原始 Diff 可以展开或下载。
-- 勾选仓库内容授权并在消息里写明 `所有者/仓库`，助手可读取该仓库的目录和文本文件。读取固定到具体提交，账户权限由 Gitea 检查。可让助手生成报告或补丁草稿，点击回执里的文件下载。草稿暂存 24 小时。
+- 发送「读取这个项目的 README 并总结」或指定 `所有者/仓库`。助手可按任务读取当前账号有权访问的公开和私有仓库目录、普通文本文件，并生成可下载的报告或补丁草稿。读取得到具体提交和文件版本。单文件上限 128 KiB，分段读取。疑似密钥、二进制、符号链接、子模块和 LFS 指针会被过滤。草稿暂存 24 小时。
 - 对话侧栏可以定位消息和执行过的步骤。操作卡可以复制文本和 JSON，整轮也有结构化 JSON 回执。选择 **新对话** 清空输入区和续谈上下文，已有对话留在历史侧栏。
 
-每轮最多四次工具调用和四个最终平台动作，其中最多一次建库。模型可先读附件、查网页和查仓库，再发出平台动作。明确的私有建库指令可直接执行，其他建库提议需要点击带目标名称的确认卡。上一轮出现多个仓库时，请指定 `所有者/仓库`。列表分别最多展示 20 个仓库、20 个分支、10 条近期提交。单次上传最多 5 个文件、合计 10 MiB。每个账号最多保留 100 个有效附件、合计 50 MiB。全站最多暂存 5000 个文件、合计 1 GiB，已到期的文件在清理前仍计入全站额度。
+每轮最多四次工具调用和四个最终平台动作，其中最多一次建库。模型可先读附件、查网页和查仓库，再发出平台动作。上一轮出现多个仓库时，请指定 `所有者/仓库`。每页最多展示 20 个仓库，单次最多展示 20 个分支或 10 条近期提交。单次上传最多 5 个文件、合计 10 MiB。每个账号最多保留 100 个有效附件、合计 50 MiB。全站最多暂存 5000 个文件、合计 1 GiB，已到期的文件在清理前仍计入全站额度。
 
-选定模型会收到本轮消息、最多六条对话中的近期消息、必要元数据，以及本轮实际读取的已授权附件、仓库正文和工具结果。搜索服务只接收本轮查询词或待取的公开 URL，并使用自身的凭据。已登录账号的对话历史保存在平台，包括用户消息、模型答复、处理状态和来源链接。工具读取的附件、仓库和网页正文只直接进入本轮工具上下文。由私有文件读取产生的历史答复不会作为近期助手消息自动重发。原始 Diff 和 Gitea 授权凭据留在平台侧。
+选定模型会收到本轮消息、最多六条对话中的近期消息、必要元数据，以及本轮实际读取的已授权附件、仓库正文和工具结果。搜索服务只接收本轮查询词或待取的公开 URL，并使用自身的凭据。已登录账号的对话历史保存在平台，包括用户消息、模型答复、处理状态和来源链接。工具读取的附件、仓库和网页正文只直接进入本轮工具上下文。搜索或查看由仓库工具生成的历史答复时，会重新核对仓库访问权。原始 Diff 和 Gitea 授权凭据留在平台侧。
+
+## Agent 权限与仓库操作
+
+**只读** 是工作台默认模式。**工作区读写** 允许修改本对话指定的仓库。**完整权限** 允许在当前账号的 Gitea 权限内操作多个仓库，并执行建库或仓库管理。三个模式都允许按需读取账号可访问的仓库。浏览器按账号记住选择，每次发送把当前模式绑定到本轮。选择完整权限也要在操作卡上确认具体改动。
+
+- 可以创建私有仓库、从已核实的提交创建分支、添加或修改或删除文本文件，并一次性提交并推送到分支。单次提交最多 6 个文件、合计 24 KiB。已有仓库的默认分支和受保护分支通过合并请求处理。空仓库支持首次提交。Gitea 写入后回读提交和分支。如果并发改变了分支父节点，回执保留可观察的提交并显示待核实。
+- 可以创建同仓库合并请求。最终合并依赖 C08 受信写入适配器。适配器尚未在生产启用时，回执显示门禁不可用。[C08 当前可运行边界](../c08/README.md#当前可运行边界)
+- 仓库管理员可修改简介和网站地址，以及授予或撤销直接协作者的读写权限。组织继承权限、仓库可见性、所有者和管理员授权、分支保护设置由现有管理入口处理。
+- 还可以查询指定提交已上报的 CI 状态，并检查 Diff 中新增的行尾空白、缩进空格后接制表符和冲突标记。平台现有 Runner 只接收已审查的固定作业，聊天尚未接入任意命令、仓库测试或应用部署。[Runner 工作流准入](../../../infra/runner/actions.md)
+
+待批准操作有独立确认号和 15 分钟有效期。服务端保存完整请求并在确认后重新读取当前权限和关键目标状态，确认号只能使用一次。拒绝操作会取消它及后续步骤，之前已确认且成功的操作仍留在回执中。
 
 ## 与参考项目的功能差距
 
@@ -50,14 +61,14 @@
 | `GET /conversations`、`POST /conversations` | GET 返回账号的 `conversations`，可选 `archived=1` 查询归档。POST 接受可选 `title`、`workspace_id`。分支以 `fork_from`、`before_turn_id` 指定来源，继承源工作区和选中轮次前的历史 |
 | `GET /conversations/search?q=…` | 在当前账号的标题、用户消息和已保存的答复中按字面搜索，最多返回 30 个含匹配摘要的对话 |
 | `GET /conversations/{id}`、`PATCH /conversations/{id}` | GET 返回 `workspace` 和按序的 `turns`，每轮含 `message`、`receipt` 和 `inherited`。PATCH 接受 `title`、`unread`、`archived`，首轮前也可更新 `workspace_id`。跨账号 ID 返回 404 |
-| `POST /turns` | `request_id`（UUID）、`message`、`attachment_ids`，可带 `conversation_id`、`previous_turn_id`、`context`、`attachment_content`、`repository_content`（两者为布尔值）和 `web_search`（`auto`、`on`、`off`）。省略授权选项时关闭正文工具和搜索。重复发送同一请求返回已记录轮次，复用 ID 改请求内容返回 409 |
+| `POST /turns` | `request_id`（UUID）、`message`、`attachment_ids`，可带 `conversation_id`、`previous_turn_id`、`context`、`attachment_content`（布尔值）、`agent_mode`（`read_only`、`workspace`、`full`）和 `web_search`（`auto`、`on`、`off`）。新工作台始终发送 `agent_mode`，仓库工具默认开启，设 `repository_content: false` 可对该轮关闭。省略 `agent_mode` 的旧客户端沿用原有建库和正文授权协议。重复发送同一请求返回已记录轮次，复用 ID 改请求内容返回 409 |
 | `POST /turns/stream` | 请求体与 `POST /turns` 相同。接受后返回 `text/event-stream`。`status` 包含轮次 ID，`delta` 包含 `text`，`tool` 包含工具类型、状态和摘要，`receipt` 返回最终或已记录的回执，`error` 表示流内基础设施错误。读取心跳注释时可继续等待。重复请求可只返回 `receipt`，接受前的错误仍返回普通 JSON |
 | `POST /turns/{id}/stop` | 记录当前账号对该轮的停止请求，可用返回回执或后续 GET 检查结果。已结束的轮次直接返回已有回执 |
 | `GET /turns/{id}` 或 `GET /turns?request_id={id}` | 恢复当前账号的回执，重新核对其中的仓库访问权限 |
-| `POST /turns/{id}/confirm` | 用 `{"name":"目标仓库"}` 确认一次待建私有仓库，确认有效期 15 分钟 |
+| `POST /turns/{id}/confirm` | `next_step.type` 为 `approve_action` 时，提交 `{"approval_id":"<UUID>","decision":"approve"}` 或 `"deny"`。操作预览见 `next_step.action`。如果还有下一项待确认，回执返回新的确认号。仅旧版待建库使用 `{"name":"目标仓库"}` |
 | `GET /turns/{id}/diff?action=0` | `action` 为从零开始的操作序号。默认返回 `{"diff":"…"}`，加 `download=1` 下载原始字节，最多 1 MiB |
 
-回执包含 `version`、`turn_id`、`status`、`summary`、`actions`、`next_step` 和 `tools`。普通文本答复保存在 `reply`。轮次状态包括 `processing`、`needs_input`、`needs_confirmation`、`succeeded`、`partial`、`stopped`、`failed` 和 `unknown`。动作另有 `skipped`（依赖未完成）、`unavailable`（访问权发生变化）等状态。断开 SSE 后，已认领的轮次继续处理，可用原 `request_id` 查询。普通 JSON 接口对仍在处理的请求返回 HTTP 202。建库响应丢失时，交付结果为未知，后续依赖动作跳过。同名仓库的回读只能说明它存在，需用户核对后再发新指令。服务被中断的轮次保留已知结果，五分钟后可恢复为结果未知。
+回执包含 `version`、`turn_id`、`status`、`summary`、`actions`、`next_step` 和 `tools`。普通文本答复保存在 `reply`。轮次状态包括 `processing`、`needs_input`、`needs_confirmation`、`succeeded`、`partial`、`stopped`、`cancelled`、`failed` 和 `unknown`。动作另有 `skipped`（依赖未完成）、`unavailable`（访问权发生变化）等状态。断开 SSE 后，已认领的轮次继续处理，可用原 `request_id` 查询。普通 JSON 接口对仍在处理的请求返回 HTTP 202。写入响应丢失时，回执标记待核实，需重新查询仓库。服务被中断的轮次保留已知结果，五分钟后可恢复为结果未知。
 
 ## 安装和检查
 

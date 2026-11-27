@@ -1,11 +1,14 @@
 """Validate model plans and persist outcomes from actual platform operations."""
 import re
 import time
+from uuid import uuid4
 
 from c03.app import BoundaryError
 from luojia_gitea.client import GiteaError, repository_segment, segment
 
 from .gitea import SHA, repo_path, summarize_diff, valid_ref
+from .git_operations import GIT_ACTION_FIELDS, GIT_ACTION_NAMES, GIT_ERROR_SUMMARIES, perform_git_action, validate_git_action
+from .repository_admin import ADMIN_FIELDS, ADMIN_NAMES, perform_admin_action, prepare_admin_action, validate_admin_action
 from .store import MissingAttachment
 
 ACTION_FIELDS = {
@@ -15,11 +18,18 @@ ACTION_FIELDS = {
     'create_repository': {'name'},
     'associate_attachments': {'repository'},
     'compare_versions': {'repository', 'base', 'head'},
+    **GIT_ACTION_FIELDS,
+    **ADMIN_FIELDS,
 }
 ACTION_NAMES = {
     'list_repositories': '查询仓库', 'list_branches': '查询分支', 'list_commits': '查询提交',
     'create_repository': '创建私有仓库', 'associate_attachments': '关联附件', 'compare_versions': '比较版本',
+    **GIT_ACTION_NAMES,
+    **ADMIN_NAMES,
 }
+AGENT_MODES = ('read_only', 'workspace', 'full')
+MUTATIONS = {'create_repository', 'associate_attachments', *GIT_ACTION_FIELDS, *ADMIN_FIELDS}
+FULL_ONLY = {'create_repository', *ADMIN_FIELDS}
 ERROR_SUMMARIES = {
     'MODEL_UNAVAILABLE': '模型暂时无法响应，请稍后再试。',
     'MODEL_KEY_REJECTED': '模型服务拒绝了 API Key，请在模型设置里检查。',
@@ -37,6 +47,13 @@ ERROR_SUMMARIES = {
     'WORKSPACE_UNAVAILABLE': '当前工作区不可访问。请选择可访问的仓库并开启新对话。',
     'DIFF_TOO_LARGE': '本次变更超出了可显示的大小。',
     'REPOSITORY_REFERENCE_REQUIRED': '请提供明确的仓库名称。',
+    'AGENT_PERMISSION_DENIED': '当前权限模式不允许这项操作。',
+    'WORKSPACE_WRITE_REQUIRED': '工作区模式下只能修改本对话选中的仓库。',
+    'REPOSITORY_ADMIN_REQUIRED': '当前账号需要仓库管理员权限。',
+    'REPOSITORY_ADMIN_PERMISSION_PROTECTED': '该用户已有所有者或管理员权限。',
+    'REPOSITORY_COLLABORATOR_NOT_DIRECT': '该用户没有可以撤销的直接协作者权限。',
+    'REPOSITORY_APPROVAL_STALE': '目标状态已改变，请重新生成并检查操作。',
+    **GIT_ERROR_SUMMARIES,
 }
 NAME = r'([A-Za-z0-9_.-]{1,100})'
 CREATE_PREFIX = r'^(?:请(?:帮我)?|帮我)?\s*(?:创建|新建|建)\s*'
@@ -95,7 +112,8 @@ def validate_plan(plan, attachment_ids):
                 raise ValueError()
             kind = action['type']
             fields = ACTION_FIELDS[kind]
-            optional = {'attachment_ids'} if kind == 'associate_attachments' else set()
+            optional = {'associate_attachments': {'attachment_ids'}, 'create_repository': {'initialize'},
+                        'list_repositories': {'page'}}.get(kind, set())
             actual = set(action) - {'type'}
             if not fields <= actual <= fields | optional:
                 raise ValueError()
@@ -103,7 +121,11 @@ def validate_plan(plan, attachment_ids):
                 if created:
                     raise ValueError()
                 repository_segment(action['name'])
+                if 'initialize' in action and type(action['initialize']) is not bool:
+                    raise ValueError()
                 created = True
+            if 'page' in action and (type(action['page']) is not int or not 1 <= action['page'] <= 1000):
+                raise ValueError()
             if 'repository' in fields:
                 target = action['repository']
                 if target == 'created' and not created:
@@ -114,6 +136,10 @@ def validate_plan(plan, attachment_ids):
                     repository_segment(name)
             if kind == 'compare_versions' and not all(valid_ref(action[field]) for field in ('base', 'head')):
                 raise ValueError()
+            if kind in GIT_ACTION_FIELDS:
+                validate_git_action(action)
+            if kind in ADMIN_FIELDS:
+                validate_admin_action(action)
             if 'attachment_ids' in action:
                 ids = action['attachment_ids']
                 if (not isinstance(ids, list) or not 1 <= len(ids) <= 5
@@ -147,7 +173,8 @@ class TurnStopped(Exception):
 
 
 class TurnRunner:
-    def __init__(self, store, user, client, receipt, attachment_ids, previous, *, workspace=None, emit=None):
+    def __init__(self, store, user, client, receipt, attachment_ids, previous, *, workspace=None, emit=None,
+                 agent_mode=None):
         self.store = store
         self.user = user
         self.client = client
@@ -155,6 +182,7 @@ class TurnRunner:
         self.attachment_ids = attachment_ids
         self.previous = previous
         self.workspace = workspace
+        self.agent_mode = agent_mode
         self.emit = emit
         self.next_stop_check = 0
 
@@ -181,7 +209,89 @@ class TurnRunner:
         self.store.save_turn(self.user['id'], self.receipt, pending)
         return self.receipt
 
+    def note_repository(self, repo):
+        repos = self.receipt.setdefault('_source_repositories', [])
+        if repo['id'] not in repos:
+            repos.append(repo['id'])
+
+    def prepare_mutation(self, action):
+        kind = action['type']
+        if self.agent_mode == 'read_only' or (kind in FULL_ONLY and self.agent_mode != 'full'):
+            raise BoundaryError('AGENT_PERMISSION_DENIED', 403)
+        if kind == 'create_repository':
+            return None, None
+        repo = self.action_repository(action, write=True)
+        if repo is None:
+            raise BoundaryError('REPOSITORY_REFERENCE_REQUIRED', 400)
+        if self.agent_mode == 'workspace' and repo['id'] != self.workspace:
+            raise BoundaryError('WORKSPACE_WRITE_REQUIRED', 403)
+        expected = prepare_admin_action(self.client, repo, action) if kind in ADMIN_FIELDS else None
+        return repo, expected
+
+    def approval_preview(self, action, repo, expected):
+        kind = action['type']
+        details = {key: value for key, value in action.items() if key not in ('type', 'repository')}
+        if kind == 'create_repository':
+            details = {'owner': self.user['login'], 'private': True, **details}
+        elif kind == 'associate_attachments':
+            details = {'attachment_ids': action.get('attachment_ids', self.attachment_ids)}
+        elif expected is not None:
+            details['before'] = expected
+        return {'type': kind, 'summary': ACTION_NAMES[kind], 'details': details,
+                **({'repository': repo} if repo is not None else {})}
+
+    def run_in_mode(self, actions, *, approved=None):
+        for index, action in enumerate(actions):
+            self.check_active()
+            kind = action['type']
+            if kind in MUTATIONS:
+                try:
+                    if kind == 'merge_pull_request':
+                        repo, _ = self.prepare_mutation(action)
+                        result = perform_git_action(self.client, repo, action)
+                    elif approved is None:
+                        repo, expected = self.prepare_mutation(action)
+                        approval_id = str(uuid4())
+                        return self.save('needs_confirmation', '请核对并确认此项操作。',
+                                         {'type': 'approve_action', 'approval_id': approval_id,
+                                          'action': self.approval_preview(action, repo, expected)},
+                                         {'approval_id': approval_id, 'action': action, 'remaining': actions[index + 1:],
+                                          'repository': repo, 'expected': expected, 'agent_mode': self.agent_mode,
+                                          'attachment_ids': self.attachment_ids, 'previous': self.previous,
+                                          'workspace': self.workspace})
+                    else:
+                        result = self.execute_approved(action, approved)
+                except (BoundaryError, GiteaError, MissingAttachment) as exc:
+                    result = self.action_failure(kind, exc)
+            else:
+                result = self.perform(action)
+            approved = None
+            self.receipt['actions'].append(result)
+            self.save('processing', '正在处理。')
+            if self.emit is not None:
+                self.emit('tool', {key: result[key] for key in ('type', 'status', 'summary')})
+            if kind in MUTATIONS and result['status'] != 'succeeded':
+                break
+        return self.finish()
+
+    def execute_approved(self, action, approved):
+        kind = action['type']
+        repo, expected = self.prepare_mutation(action)
+        if repo != approved['repository'] or expected != approved['expected']:
+            raise BoundaryError('REPOSITORY_APPROVAL_STALE', 409)
+        self.check_active()
+        if kind in GIT_ACTION_FIELDS:
+            return perform_git_action(self.client, repo, action)
+        if kind in ADMIN_FIELDS:
+            return perform_admin_action(self.client, repo, action, expected)
+        if kind == 'create_repository':
+            return self.create(action['name'], initialize=action.get('initialize', False))
+        return self.associate(action, repo)
+
     def run(self, actions, *, explicit_name=None, confirmed_name=None):
+        if any(action['type'] in GIT_ACTION_FIELDS or action['type'] in ADMIN_FIELDS or action.get('initialize')
+               for action in actions):
+            raise BoundaryError('AGENT_PERMISSION_DENIED', 403)
         creation = next((action['name'] for action in actions if action['type'] == 'create_repository'), None)
         created_target = (self.user['login'] + '/' + creation).casefold() if creation else None
         for index, action in enumerate(actions):
@@ -205,12 +315,15 @@ class TurnRunner:
             self.save('processing', '正在处理。')
             if self.emit is not None:
                 self.emit('tool', {key: result[key] for key in ('type', 'status', 'summary')})
+        return self.finish()
+
+    def finish(self):
         status, summary = completed_status(self.receipt['actions'])
         if status == 'succeeded' and any(tool['status'] != 'succeeded' for tool in self.receipt.get('tools', [])):
             status, summary = 'partial', '平台操作已完成，部分工具未完成。'
         next_step = None
         if status == 'unknown':
-            next_step = {'type': 'check_repository', 'message': '请先查询仓库，核对结果后再发送新的建库指令。'}
+            next_step = {'type': 'check_repository', 'message': '请先查询目标仓库，核对结果后再重试。'}
         elif any(result.get('code') == 'REPOSITORY_REFERENCE_REQUIRED' for result in self.receipt['actions']):
             next_step = {'type': 'clarify', 'message': '你想操作哪个仓库？请提供所有者和仓库名称。'}
         return self.save(status, summary, next_step)
@@ -219,11 +332,15 @@ class TurnRunner:
         kind = action['type']
         try:
             return self.execute(action)
-        except MissingAttachment:
+        except (MissingAttachment, BoundaryError, GiteaError) as exc:
+            return self.action_failure(kind, exc)
+
+    def action_failure(self, kind, exc):
+        if isinstance(exc, MissingAttachment):
             code = 'ATTACHMENT_NOT_FOUND'
-        except BoundaryError as exc:
+        elif isinstance(exc, BoundaryError):
             code = exc.code
-        except GiteaError as exc:
+        else:
             code = exc.code if exc.status not in (403, 404) else 'NOT_FOUND'
             if code == 'RESPONSE_TOO_LARGE' and kind == 'compare_versions':
                 code = 'DIFF_TOO_LARGE'
@@ -235,36 +352,19 @@ class TurnRunner:
         if kind == 'create_repository':
             return self.create(action['name'])
         if kind == 'list_repositories':
-            raw, headers = self.client.request('GET', '/user/repos', params={'limit': 20, 'page': 1})
+            page = action.get('page', 1)
+            raw, headers = self.client.request('GET', '/user/repos', params={'limit': 20, 'page': page})
             if not isinstance(raw, list) or len(raw) > 20:
                 raise GiteaError('INVALID_REPOSITORY_LIST')
             repos = [self.client.repo_info(item) for item in raw]
-            return action_result(kind, 'succeeded', f'找到 {len(repos)} 个可访问的仓库。',
-                                 repositories=repos, more='rel="next"' in headers.get('link', ''))
-        source = action['repository']
-        if source == 'created':
-            created = next((r.get('repository') for r in self.receipt['actions']
-                            if r['type'] == 'create_repository' and r['status'] == 'succeeded'), None)
-            if created is None:
-                return action_result(kind, 'skipped', '建库尚未确认完成，已跳过这一步。', code='DEPENDENCY_INCOMPLETE')
-            repo = self.client.repo_by_id(created['id'], write=kind == 'associate_attachments')
-        elif source in ('previous', 'workspace'):
-            repository_id = self.previous if source == 'previous' else self.workspace
-            if repository_id is None:
-                raise BoundaryError('REPOSITORY_REFERENCE_REQUIRED', 400)
-            repo = self.client.repo_by_id(repository_id, write=kind == 'associate_attachments')
-        else:
-            owner, name = source.split('/')
-            repo = self.client.allowed_repo(self.client.repository(owner, name), write=kind == 'associate_attachments')
+            return action_result(kind, 'succeeded', f'找到 {len(repos)} 个可访问的仓库。', page=page,
+                                 repositories=repos, more='rel="next"' in headers.get('link', '') or len(raw) == 20)
+        repo = self.action_repository(action, write=kind == 'associate_attachments')
+        if repo is None:
+            return action_result(kind, 'skipped', '建库尚未确认完成，已跳过这一步。', code='DEPENDENCY_INCOMPLETE')
         path = repo_path(repo)
         if kind == 'associate_attachments':
-            ids = action.get('attachment_ids', self.attachment_ids)
-            if not ids:
-                raise MissingAttachment()
-            metadata = self.store.associate(self.user['id'], ids, repo['id'])
-            attachments = [{**item, 'state': 'staged', 'available': True} for item in metadata]
-            return action_result(kind, 'succeeded', f'{len(attachments)} 个附件已暂存，未提交到仓库。',
-                                 repository=repo, attachments=attachments)
+            return self.associate(action, repo)
         if kind == 'list_branches':
             raw = self.client.get(path + '/branches', limit=20, page=1)
             branches = version_list(raw, 'branches', 20)
@@ -282,7 +382,33 @@ class TurnRunner:
         return action_result(kind, 'succeeded', f'已比较两个版本，共 {len(comparison["files"])} 个变更文件。',
                              repository=repo, comparison=comparison)
 
-    def create(self, name):
+    def action_repository(self, action, *, write=False):
+        source = action['repository']
+        if source == 'created':
+            created = next((r.get('repository') for r in self.receipt['actions']
+                            if r['type'] == 'create_repository' and r['status'] == 'succeeded'), None)
+            if created is None:
+                return None
+            return self.client.repo_by_id(created['id'], write=write)
+        elif source in ('previous', 'workspace'):
+            repository_id = self.previous if source == 'previous' else self.workspace
+            if repository_id is None:
+                raise BoundaryError('REPOSITORY_REFERENCE_REQUIRED', 400)
+            return self.client.repo_by_id(repository_id, write=write)
+        else:
+            owner, name = source.split('/')
+            return self.client.allowed_repo(self.client.repository(owner, name), write=write)
+
+    def associate(self, action, repo):
+        ids = action.get('attachment_ids', self.attachment_ids)
+        if not ids:
+            raise MissingAttachment()
+        metadata = self.store.associate(self.user['id'], ids, repo['id'])
+        attachments = [{**item, 'state': 'staged', 'available': True} for item in metadata]
+        return action_result(action['type'], 'succeeded', f'{len(attachments)} 个附件已暂存，未提交到仓库。',
+                             repository=repo, attachments=attachments)
+
+    def create(self, name, *, initialize=False):
         kind = 'create_repository'
         login = self.user['login']
         try:
@@ -295,7 +421,7 @@ class TurnRunner:
         returned_id = None
         try:
             raw = self.client.request('POST', '/user/repos',
-                                      payload={'name': name, 'private': True, 'auto_init': False})[0]
+                                      payload={'name': name, 'private': True, 'auto_init': initialize})[0]
             returned_id = self.client.repo_info(raw)['id']
         except GiteaError as exc:
             if exc.status == 409:
@@ -307,7 +433,7 @@ class TurnRunner:
             repo = self.client.allowed_repo(raw, write=True)
             if (repo['private'] is not True or raw['owner'].get('id') != self.user['id']
                     or repo['owner'].casefold() != login.casefold() or repo['name'].casefold() != name.casefold()
-                    or raw.get('empty') is not True or (returned_id is not None and returned_id != repo['id'])):
+                    or raw.get('empty') is not (not initialize) or (returned_id is not None and returned_id != repo['id'])):
                 raise GiteaError('CREATE_READBACK_MISMATCH')
         except (BoundaryError, GiteaError):
             return action_result(kind, 'unknown', f'暂时无法核实私有仓库 {name} 的创建结果。',
@@ -315,5 +441,6 @@ class TurnRunner:
         if returned_id is None:
             return action_result(kind, 'unknown', '已查到同名私有空仓库，暂时无法确认它是否由本次操作创建。',
                                  name=name, repository=repo, code='CREATE_UNVERIFIED', verification='observed')
-        return action_result(kind, 'succeeded', '已创建并核实私有空仓库。', repository=repo,
+        summary = '已创建并初始化私有仓库。' if initialize else '已创建并核实私有空仓库。'
+        return action_result(kind, 'succeeded', summary, repository=repo,
                              verification='confirmed')

@@ -362,15 +362,17 @@ class Store:
             rows = conn.execute('''
                 WITH term AS (SELECT lower(%s::text) AS needle)
                 SELECT c.id, c.title, c.unread, c.archived, c.updated_at, c.workspace_id,
-                       matched.message, matched.match_offset, matched.turn_id, matched.role
+                       matched.message, matched.match_offset, matched.turn_id, matched.role, matched.source_repositories,
+                       strpos(lower(c.title), term.needle) > 0 AS title_matched
                 FROM chat_conversations c CROSS JOIN term
                 LEFT JOIN LATERAL (
                     SELECT candidate.body AS message, strpos(lower(candidate.body), term.needle) AS match_offset,
-                           ct.turn_id, candidate.role
+                           ct.turn_id, candidate.role, candidate.source_repositories
                     FROM chat_conversation_turns ct
                     JOIN chat_turns t ON (t.user_id, t.id) = (ct.user_id, ct.turn_id)
-                    CROSS JOIN LATERAL (VALUES (1, t.message, 'user'), (2, t.receipt->>'reply', 'assistant'))
-                        AS candidate(priority, body, role)
+                    CROSS JOIN LATERAL (VALUES (1, t.message, 'user', NULL::jsonb),
+                        (2, t.receipt->>'reply', 'assistant', t.receipt->'_source_repositories'))
+                        AS candidate(priority, body, role, source_repositories)
                     WHERE ct.user_id = c.user_id AND ct.conversation_id = c.id
                       AND strpos(lower(candidate.body), term.needle) > 0
                     ORDER BY ct.position DESC, candidate.priority LIMIT 1
@@ -382,7 +384,12 @@ class Store:
         for row in rows:
             excerpt = conversation_excerpt(row.pop('message'), row.pop('match_offset'))
             turn_id = row.pop('turn_id')
-            results.append(dict(conversation_metadata(row), excerpt=excerpt, turn_id=str(turn_id) if turn_id else None))
+            sources = row.pop('source_repositories')
+            title_matched = row.pop('title_matched')
+            result = dict(conversation_metadata(row), excerpt=excerpt, turn_id=str(turn_id) if turn_id else None)
+            if sources:
+                result.update(_source_repositories=sources, _title_matched=title_matched)
+            results.append(result)
         return results
 
     def create_conversation(self, user_id, title=None, *, fork_from=None, before_turn_id=None, workspace_id=None):
@@ -570,4 +577,30 @@ class Store:
             ''', (Jsonb(receipt), user_id, turn_id, CONFIRMATION_LIFETIME)).rowcount
             if claimed != 1:
                 return None
+            return dict(row, receipt=receipt)
+
+    def claim_agent_approval(self, user_id, turn_id, approval_id, decision):
+        with self.connect() as conn:
+            row = conn.execute('''
+                SELECT receipt, pending FROM chat_turns
+                WHERE user_id = %s AND id = %s AND receipt->>'status' = 'needs_confirmation'
+                  AND pending->>'approval_id' = %s
+                  AND updated_at > clock_timestamp() - %s::interval
+                FOR UPDATE
+            ''', (user_id, turn_id, approval_id, CONFIRMATION_LIFETIME)).fetchone()
+            if row is None:
+                return None
+            pending = row['pending']
+            receipt = dict(row['receipt'], next_step=None,
+                           approval={'decision': decision, 'type': pending['action']['type']})
+            if decision == 'approve':
+                receipt.update(status='processing', summary='正在执行已确认的操作。')
+            else:
+                receipt['actions'].append({'type': pending['action']['type'], 'status': 'cancelled',
+                                           'summary': '用户拒绝了这项操作。'})
+                receipt.update(status='cancelled', summary='已取消这项操作及后续步骤。')
+            conn.execute('''
+                UPDATE chat_turns SET receipt = %s, pending = NULL, stop_requested = false,
+                    updated_at = clock_timestamp() WHERE user_id = %s AND id = %s
+            ''', (Jsonb(receipt), user_id, turn_id))
             return dict(row, receipt=receipt)

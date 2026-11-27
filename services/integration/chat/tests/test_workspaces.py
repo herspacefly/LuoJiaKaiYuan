@@ -102,6 +102,21 @@ class WorkspaceRoutes(TestCase):
         self.assertEqual(result.json, {'conversations': [{'id': conversation}]})
         self.store.search_conversations.assert_called_once_with(USER, '测试_%')
 
+    def test_search_redacts_repository_reply_when_access_is_revoked(self):
+        conversation, turn = str(uuid4()), str(uuid4())
+        item = {'id': conversation, 'turn_id': turn, 'excerpt': '当前项目的内部摘要', 'role': 'assistant'}
+
+        def search(allowed, title_matched=False):
+            self.transport.return_value = upstream(RAW_REPOSITORY) if allowed else upstream(status=404)
+            self.store.search_conversations.return_value = [dict(item, _source_repositories=[WORKSPACE['id']],
+                                                               _title_matched=title_matched)]
+            result = self.client.get(API + '/conversations/search?q=项目', base_url=ORIGIN)
+            return result.json['conversations']
+
+        self.assertEqual(search(True), [item])
+        self.assertEqual(search(False), [])
+        self.assertEqual(search(False, title_matched=True), [dict(item, turn_id=None, excerpt=None, role=None)])
+
     def test_workspace_metadata_does_not_authorize_contents_and_access_is_rechecked(self):
         self.store.claim.return_value = ({'workspace_id': WORKSPACE['id']}, True)
         self.transport.return_value = upstream(RAW_REPOSITORY)

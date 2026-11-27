@@ -112,7 +112,7 @@
         </div>
 
         <div class="composer-area">
-          <form id="composer" class="composer" autocomplete="off">
+          <form id="composer" class="composer" autocomplete="off" data-agent-mode="read_only">
             <div class="desktop-composer-top desktop-only">
               <details id="desktop-project-menu" class="desktop-project-menu">
                 <summary id="desktop-project-toggle"><span class="project-icon" aria-hidden="true"></span><span id="desktop-project-label">选择工作区</span></summary>
@@ -147,9 +147,13 @@
                     <option value="off">关闭联网</option>
                   </select>
                 </label>
-                <label class="repository-consent" title="授权后本轮可将有权访问的仓库文件发送给所选模型">
-                  <input type="checkbox" id="repository-content">
-                  读取仓库文件
+                <label class="agent-mode-control">
+                  <span class="sr-only">Agent 权限模式</span>
+                  <select id="agent-mode" aria-describedby="agent-mode-note">
+                    <option value="read_only" selected>只读</option>
+                    <option value="workspace">工作区读写</option>
+                    <option value="full">完整权限</option>
+                  </select>
                 </label>
               </div>
               <div class="composer-buttons">
@@ -164,7 +168,7 @@
                 </details>
               </div>
             </div>
-            <p id="repository-content-note" class="field-note repository-content-note" hidden>本轮可将有权访问的仓库文件发送给所选模型。</p>
+            <p id="agent-mode-note" class="field-note agent-mode-note">可查询、读取和比较仓库。任务需要时，账号可读的公开或私有仓库内容会发给所选模型。</p>
           </form>
           <p id="notice" class="notice" role="status" aria-atomic="true"></p>
         </div>

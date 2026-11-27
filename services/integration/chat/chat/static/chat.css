@@ -366,6 +366,28 @@ button:disabled { cursor: default; opacity: .55; }
 .action-links { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 7px; }
 .action-links .quiet { min-height: 34px; padding: 4px 6px; font-size: 13px; }
 .next-step button { margin-top: 10px; }
+.approval-card { border-inline-start: 3px solid var(--attention); overflow-wrap: anywhere; }
+.approval-card h3 { margin: 0; font-size: 14px; }
+.approval-card h3 + p, .approval-card p + p { margin-top: 4px; }
+.approval-fields { margin: 8px 0 0; font-size: 13px; }
+.approval-fields div + div { margin-top: 6px; }
+.approval-fields dt { color: var(--muted); }
+.approval-fields dd { margin: 0; }
+.approval-value {
+  max-height: 15em;
+  margin: 3px 0 0;
+  padding: 6px 8px;
+  overflow: auto;
+  border: 1px solid var(--stroke);
+  border-radius: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--page);
+  font: 12px/1.45 var(--mono);
+}
+.approval-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.public-search-notice, .public-repo-meta { color: var(--muted); font-size: 12px; }
+.public-repo-meta { margin-top: 2px; }
 .diff-block {
   max-height: 24em;
   max-width: 100%;
@@ -411,7 +433,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 13px; }
 .composer-tools { justify-content: flex-start; flex-wrap: wrap; }
 .attach-button { padding: 6px 9px; border-color: transparent; color: var(--muted); }
 .attach-button span { font-size: 17px; vertical-align: -1px; }
-.search-control select {
+.search-control select, .agent-mode-control select {
   min-height: 36px;
   padding: 4px 8px;
   border: 1px solid var(--stroke);
@@ -420,18 +442,13 @@ summary { cursor: pointer; color: var(--accent); font-size: 13px; }
   background: var(--soft);
   font-size: 13px;
 }
-.repository-consent {
-  min-height: 35px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding-inline: 5px;
-  color: var(--muted);
-  font-size: 13px;
-  cursor: pointer;
+.agent-mode-note { margin: 4px 6px 0; font-size: 12px; }
+[data-view="compact"] .composer[data-agent-mode="workspace"] .desktop-composer-top {
+  display: flex;
+  justify-content: flex-start;
+  margin: 0 6px 6px;
 }
-.repository-consent input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
-.repository-content-note { margin: 2px 6px 0; font-size: 12px; }
+[data-view="compact"] .desktop-composer-top .desktop-composer-status { display: none; }
 .send-button { display: inline-flex; align-items: baseline; gap: 8px; padding-inline: 15px; border-radius: 999px; white-space: nowrap; }
 .send-button span { font-size: 17px; line-height: 1; }
 .stop-button { background: var(--soft); }
@@ -971,7 +988,7 @@ dialog::backdrop { background: #001a3b76; }
 [data-view="desktop"] .composer-actions { flex-wrap: wrap; justify-content: flex-start; gap: 5px 9px; margin-block-start: 5px; }
 [data-view="desktop"] .composer-tools { gap: 3px 4px; }
 [data-view="desktop"] .attach-button, [data-view="desktop"] .search-control select,
-[data-view="desktop"] .repository-consent, [data-view="desktop"] .send-button { min-height: 30px; padding: 2px 6px; border-radius: 6px; }
+[data-view="desktop"] .agent-mode-control select, [data-view="desktop"] .send-button { min-height: 30px; padding: 2px 6px; border-radius: 6px; }
 [data-view="desktop"] .composer-buttons { margin-inline-start: auto; }
 [data-view="desktop"] .desktop-composer-top {
   display: flex;

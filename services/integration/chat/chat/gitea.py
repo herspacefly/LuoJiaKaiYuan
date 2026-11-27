@@ -40,6 +40,24 @@ class RepositoryClient(Client):
             raise GiteaError('INVALID_REPOSITORY')
         return repo
 
+    def repo_mutation(self, method, path, payload=None):
+        """Account-bound administrative calls, with no retry after transmission."""
+        if method not in ('PATCH', 'PUT', 'DELETE'):
+            raise GiteaError('METHOD_NOT_SUPPORTED')
+        body = json.dumps(payload, allow_nan=False).encode() if payload is not None else None
+        token = self._token_provider()
+        if not isinstance(token, str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,4096}', token):
+            raise GiteaError('INVALID_CREDENTIAL')
+        response = self._transport(method, self._url(path, {}), {
+            'Authorization': 'Bearer ' + token, 'Accept': 'application/json',
+            'Content-Type': 'application/json', 'User-Agent': 'luojia-chat/1',
+        }, body, self.timeout, self.max_bytes)
+        if response.status == 204 and not response.body:
+            return
+        if response.status != 200:
+            raise GiteaError('REPOSITORY_MUTATION_REJECTED', response.status)
+        # The operation is verified with an independent read, not this body.
+
     @staticmethod
     def repo_info(raw):
         owner = raw.get('owner', {}) if isinstance(raw, dict) else {}
@@ -120,7 +138,11 @@ class RepositoryClient(Client):
         common = {'path': path, 'commit': commit, 'offset': offset}
         if isinstance(value, list):
             return {**common, 'type': 'directory', **repository_directory(value, path, offset)}
-        return {**common, 'type': 'file', **repository_text(value, path, offset)}
+        text = repository_text(value, path, offset)
+        blob = value.get('sha')
+        if isinstance(blob, str) and SHA.fullmatch(blob):
+            text['blob_sha'] = blob
+        return {**common, 'type': 'file', **text}
 
 
 def valid_ref(ref):

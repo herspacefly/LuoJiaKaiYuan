@@ -185,6 +185,22 @@ async function send(page, message) {
   return terminalReceipt(page, response);
 }
 
+async function decide(page, receipt, decision) {
+  assert.equal(receipt.status, 'needs_confirmation');
+  assert.equal(receipt.next_step.type, 'approve_action');
+  const [response] = await Promise.all([
+    page.waitForResponse((reply) => new URL(reply.url()).pathname === `${api}/turns/${receipt.turn_id}/confirm`),
+    page.locator('.approval-card').last().getByRole('button', {
+      name: decision === 'approve' ? '批准执行' : '拒绝', exact: true,
+    }).click(),
+  ]);
+  assert.equal(response.status(), 200);
+  assert.deepEqual(response.request().postDataJSON(), {approval_id: receipt.next_step.approval_id, decision});
+  const next = await response.json();
+  await page.locator(`#thread > [data-status="${next.status}"]`).last().waitFor();
+  return next;
+}
+
 async function terminalReceipt(page, response) {
   assert.equal(response.status(), 200);
   assert.match(response.headers()['content-type'], /^text\/event-stream(?:;|$)/);
@@ -296,21 +312,33 @@ async function create(context, page, settings) {
     assert.equal(await page.getByRole('heading', {name: '已暂存，未提交到仓库'}).count(), 1);
     return rejected.request().postDataJSON().attachment_ids;
   });
-  const {receipt, request} = await check('one-instruction-create-private-and-associate-two-staged-files', async () => {
+  assert.equal(await page.locator('#agent-mode').inputValue(), 'read_only');
+  await page.locator('#agent-mode').selectOption('full');
+  const {receipt, request} = await check('private-create-and-attachment-association-require-separate-approvals', async () => {
     const sent = await send(page, settings.createMessage);
     assert.deepEqual(sent.request.attachment_ids, stagedIds);
+    assert.equal(sent.request.agent_mode, 'full');
     assert.equal(uploadRequests, 1);
-    assert.equal(sent.receipt.status, 'succeeded');
-    assert.deepEqual(sent.receipt.actions.map((row) => [row.type, row.status]), [
+    assert.equal(sent.receipt.next_step.action.type, 'create_repository');
+    const first = await decide(page, sent.receipt, 'approve');
+    assert.equal(first.next_step.action.type, 'associate_attachments');
+    assert.notEqual(first.next_step.approval_id, sent.receipt.next_step.approval_id);
+    const replay = await post(page, `${api}/turns/${sent.receipt.turn_id}/confirm`,
+      {approval_id: sent.receipt.next_step.approval_id, decision: 'approve'}, session.csrf_token);
+    assert.equal(replay.status, 409);
+    const settled = await decide(page, first, 'approve');
+    assert.equal(settled.status, 'succeeded');
+    assert.deepEqual(settled.actions.map((row) => [row.type, row.status]), [
       ['create_repository', 'succeeded'], ['associate_attachments', 'succeeded'],
     ]);
-    assert.equal(sent.receipt.actions[1].attachments.length, 2);
-    assert.equal(sent.receipt.actions[0].repository.owner, settings.username);
-    assert.equal(sent.receipt.actions[0].repository.name, 'course-notes');
-    assert.ok(sent.receipt.actions[1].attachments.every((item) => item.state === 'staged'));
+    assert.equal(settled.actions[1].attachments.length, 2);
+    assert.equal(settled.actions[0].repository.owner, settings.username);
+    assert.equal(settled.actions[0].repository.name, 'course-notes');
+    assert.ok(settled.actions[1].attachments.every((item) => item.state === 'staged'));
     await page.getByText('2 个附件已暂存，未提交到仓库。', {exact: true}).waitFor();
-    return sent;
+    return {request: sent.request, receipt: settled};
   });
+  await page.locator('#agent-mode').selectOption('read_only');
   page.off('request', observeUpload);
   await check('browser-download-original-staged-file', async () => {
     const item = page.locator('.response').last().locator('.attachment-row').filter({hasText: '课程笔记.txt'});
@@ -386,11 +414,10 @@ async function compare(browser, context, page, settings) {
     assert.deepEqual(JSON.parse(await readClipboard()), receipt);
   });
   const draft = await check('browser-reads-real-repository-and-downloads-generated-draft', async () => {
-    const consent = page.locator('#repository-content');
-    assert.equal(await consent.isChecked(), false);
-    await consent.check();
+    assert.equal(await page.locator('#agent-mode').inputValue(), 'read_only');
     const sent = await send(page, settings.readRepoMessage);
-    assert.equal(sent.request.repository_content, true);
+    assert.equal(sent.request.agent_mode, 'read_only');
+    assert.equal(Object.hasOwn(sent.request, 'repository_content'), false);
     assert.equal(sent.receipt.status, 'succeeded');
     assert.deepEqual(sent.receipt.tools.map((tool) => [tool.type, tool.status]), [
       ['read_repository', 'succeeded'], ['draft_file', 'succeeded'],
@@ -401,7 +428,6 @@ async function compare(browser, context, page, settings) {
     assert.equal(artifact.available, true);
     const file = page.locator('.tool-card .attachment-row').filter({hasText: settings.draftName});
     assert.equal(await downloadText(page, file.getByRole('button', {name: '下载', exact: true})), settings.draftContents);
-    assert.equal(await consent.isChecked(), false);
     return {artifactId: artifact.id, turnId: sent.receipt.turn_id};
   });
   await check('different-ordinary-account-cannot-read-private-repository-draft-or-receipt', async () => {
@@ -418,7 +444,6 @@ async function compare(browser, context, page, settings) {
     const rejected = await send(stranger, settings.outsideMessage);
     assert.equal(rejected.receipt.status, 'failed');
     assert.equal(rejected.receipt.actions[0].code, 'NOT_FOUND');
-    await stranger.locator('#repository-content').check();
     const readRejected = await send(stranger, settings.outsideReadMessage);
     assert.equal(readRejected.receipt.status, 'partial');
     assert.equal(readRejected.receipt.tools[0].code, 'NOT_FOUND');
@@ -578,7 +603,7 @@ async function compare(browser, context, page, settings) {
     const project = `${settings.username}/course-notes`;
     await page.locator('#desktop-project-list').getByRole('button', {name: project}).click();
     await page.locator('#desktop-project-label').filter({hasText: project}).waitFor();
-    assert.equal(await page.locator('#repository-content').isChecked(), false);
+    assert.equal(await page.locator('#agent-mode').inputValue(), 'read_only');
     await page.locator('#message').fill(settings.stopMessage);
     const response = page.waitForResponse((reply) => new URL(reply.url()).pathname === streamPath);
     await page.locator('#send').click();
@@ -607,6 +632,41 @@ async function compare(browser, context, page, settings) {
     await page.reload();
     await page.locator('#chat').waitFor();
     assert.equal(await page.locator('#thread').locator('.response').count(), 0);
+  });
+  await check('agent-modes-and-sequential-git-approval-in-desktop-workspace', async () => {
+    await page.locator('#view-switch').click();
+    await page.locator('#desktop-add-project').click();
+    const project = `${settings.username}/course-notes`;
+    await page.locator('#desktop-project-list').getByRole('button', {name: project}).click();
+    await page.locator('#desktop-project-label').filter({hasText: project}).waitFor();
+    const mode = page.locator('#agent-mode');
+    assert.equal(await mode.inputValue(), 'read_only');
+    let turn = (await send(page, settings.gitWriteMessage)).receipt;
+    assert.equal(turn.actions[0].code, 'AGENT_PERMISSION_DENIED');
+    await mode.selectOption('workspace');
+    turn = (await send(page, settings.outsideWorkspaceMessage)).receipt;
+    assert.equal(turn.actions[0].code, 'WORKSPACE_WRITE_REQUIRED');
+    turn = (await send(page, settings.gitWriteMessage)).receipt;
+    assert.equal(turn.next_step.action.type, 'create_branch');
+    assert.equal(turn.next_step.action.repository.name, 'course-notes');
+    turn = await decide(page, turn, 'approve');
+    assert.equal(turn.next_step.action.type, 'commit_files');
+    await page.locator('.approval-card').last().getByText(/Verified browser workflow/).waitFor();
+    turn = await decide(page, turn, 'approve');
+    assert.equal(turn.next_step.action.type, 'create_pull_request');
+    turn = await decide(page, turn, 'approve');
+    assert.equal(turn.status, 'succeeded');
+    assert.deepEqual(turn.actions.map((item) => [item.type, item.status]), [
+      ['create_branch', 'succeeded'], ['commit_files', 'succeeded'], ['create_pull_request', 'succeeded'],
+    ]);
+  });
+  await check('rejecting-exact-repository-settings-proposal-cancels-write', async () => {
+    await page.locator('#agent-mode').selectOption('full');
+    const {receipt} = await send(page, settings.denySettingsMessage);
+    assert.equal(receipt.next_step.action.details.settings.description, 'Disallowed by user');
+    const denied = await decide(page, receipt, 'deny');
+    assert.equal(denied.status, 'cancelled');
+    assert.deepEqual(denied.approval, {decision: 'deny', type: 'update_repository_settings'});
   });
   await check('chat-header-returns-to-platform-homepage', async () => {
     await page.getByRole('link', {name: '返回主页'}).click();

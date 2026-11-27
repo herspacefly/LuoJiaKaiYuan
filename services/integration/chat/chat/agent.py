@@ -7,6 +7,7 @@ from c03.app import BoundaryError
 from luojia_gitea.client import GiteaError, repository_segment, segment
 
 from .attachments import MAX_TEXT, extract_text
+from .repository_jobs import repository_check_status, repository_diff_check
 from .store import QuotaExceeded
 from .turns import validate_plan
 
@@ -15,7 +16,9 @@ ROUND_SECONDS = 70
 READ_ACTIONS = {'list_repositories', 'list_branches', 'list_commits', 'compare_versions'}
 WEB_MODES = ('auto', 'on', 'off')
 TOOL_LABELS = {'web_search': '联网搜索', 'web_fetch': '读取网页', 'read_attachment': '读取附件',
-               'inspect_repository': '查询仓库', 'read_repository': '读取仓库文件', 'draft_file': '生成文件'}
+               'inspect_repository': '查询仓库', 'read_repository': '读取仓库文件', 'draft_file': '生成文件',
+               'search_public_repositories': '搜索 GitHub 公开仓库', 'repository_check_status': '查询检查记录',
+               'repository_diff_check': '检查变更文本'}
 TOOL_ERRORS = {
     'ATTACHMENT_UNSUPPORTED': '这个附件格式或编码暂时无法读取正文。',
     'ATTACHMENT_CONTENT_TOO_LARGE': '附件正文超过了单个文件的读取上限。',
@@ -36,6 +39,9 @@ TOOL_ERRORS = {
     'REPOSITORY_CONTENT_TOO_LARGE': '文件或目录超过了读取上限。',
     'ATTACHMENT_QUOTA': '暂存空间已满，无法生成文件。',
     'TOOL_ALREADY_USED': '本轮已经执行了这一步。',
+    'PUBLIC_REPOSITORY_SEARCH_INVALID_QUERY': '请在本轮消息里写明要公开搜索的关键词。',
+    'PUBLIC_REPOSITORY_SEARCH_TIMEOUT': 'GitHub 公开仓库搜索超时。',
+    'PUBLIC_REPOSITORY_SEARCH_RATE_LIMITED': 'GitHub 暂时限制了公开仓库搜索频率。',
 }
 
 
@@ -45,7 +51,7 @@ def compact(text):
 
 class Agent:
     def __init__(self, model, web, runner, *, config, key, web_key, mode, shared,
-                 repository_content=False, on_usage=None, emit=None):
+                 repository_content=False, on_usage=None, emit=None, public_search=None):
         self.model = model
         self.web = web
         self.runner = runner
@@ -55,6 +61,7 @@ class Agent:
         self.mode = mode
         self.shared = shared
         self.on_usage = on_usage
+        self.public_search = public_search
         self.emit = emit
         self.trace = runner.receipt['tools']
         self.observations = []
@@ -63,11 +70,13 @@ class Agent:
         self.urls = set()
         self.available = {'inspect_repository', 'draft_file'}
         if repository_content:
-            self.available.add('read_repository')
+            self.available.update(('read_repository', 'repository_check_status', 'repository_diff_check'))
         if shared:
             self.available.add('read_attachment')
         if mode != 'off':
             self.available.add('web_search')
+            if public_search is not None:
+                self.available.add('search_public_repositories')
             if web is not None and getattr(web, 'can_fetch', True) is not False:
                 self.available.add('web_fetch')
 
@@ -157,10 +166,19 @@ class Agent:
                 raise BoundaryError('MODEL_INVALID_RESPONSE', 502)
             validate_plan({'actions': [action]}, set())
             result = self.runner.perform(action)
+            if result['status'] == 'succeeded':
+                if 'repository' in result:
+                    self.runner.note_repository(result['repository'])
+                for repo in result.get('repositories', []):
+                    self.runner.note_repository(repo)
             summary = '已读取仓库信息。' if result['status'] == 'succeeded' else result['summary']
             return {'type': kind, 'result': result}, {'type': kind, 'status': result['status'], 'summary': summary}
         if kind == 'read_repository':
             return self.read_repository(tool, fields)
+        if kind in ('repository_check_status', 'repository_diff_check'):
+            return self.repository_check(tool)
+        if kind == 'search_public_repositories':
+            return self.search_public_repositories(tool)
         if kind == 'draft_file':
             if fields != {'type', 'name', 'content'}:
                 raise BoundaryError('MODEL_INVALID_RESPONSE', 502)
@@ -196,23 +214,58 @@ class Agent:
                              for source in result['sources']]
         return result, public
 
+    def search_public_repositories(self, tool):
+        required = {'type', 'query'}
+        if not required <= tool.keys() <= required | {'match', 'sort', 'minimum_stars', 'limit', 'language'}:
+            raise BoundaryError('MODEL_INVALID_RESPONSE', 502)
+        for value in (tool['query'], tool.get('language', '')):
+            if not isinstance(value, str) or compact(value).casefold() not in self.message.casefold():
+                raise BoundaryError('PUBLIC_REPOSITORY_SEARCH_INVALID_QUERY', 422)
+        result = self.public_search.search(tool['query'], **{key: tool[key] for key in tool.keys() - required})
+        return result, result
+
     def read_repository(self, tool, fields):
         required = {'type', 'repository', 'path'}
         target = tool.get('repository')
         if not required <= fields <= required | {'ref', 'offset'} or not isinstance(target, str):
             raise BoundaryError('MODEL_INVALID_RESPONSE', 502)
+        repo = self.read_target(target)
+        contents = self.runner.client.read_repository(repo, tool.get('ref', 'HEAD'), tool['path'], tool.get('offset', 0))
+        self.runner.note_repository(repo)
+        public = {'type': 'read_repository', 'status': 'succeeded', 'summary': '已读取指定仓库的内容。', 'repository': repo}
+        return {**public, 'result': contents}, public
+
+    def repository_check(self, tool):
+        kind = tool['type']
+        required = {'type', 'repository'}
+        if kind == 'repository_diff_check':
+            if set(tool) != required | {'base', 'head'}:
+                raise BoundaryError('MODEL_INVALID_RESPONSE', 502)
+            repo = self.read_target(tool['repository'])
+            result = repository_diff_check(self.runner.client, repo, tool['base'], tool['head'])
+            summary = f'变更文本静态检查发现 {result["total_findings"]} 项问题。'
+        else:
+            if not required <= set(tool) <= required | {'ref'}:
+                raise BoundaryError('MODEL_INVALID_RESPONSE', 502)
+            repo = self.read_target(tool['repository'])
+            result = repository_check_status(self.runner.client, repo, tool.get('ref', 'HEAD'))
+            summary = f'已查询该提交的 {result["total_count"]} 项检查记录。'
+        self.runner.note_repository(repo)
+        public = {'type': kind, 'status': 'succeeded', 'summary': summary, 'repository': repo, 'result': result}
+        return public, public
+
+    def read_target(self, target):
+        if not isinstance(target, str):
+            raise BoundaryError('MODEL_INVALID_RESPONSE', 502)
         client = self.runner.client
         if target == 'workspace' and self.runner.workspace is not None:
-            repo = client.repo_by_id(self.runner.workspace)
-        elif target == 'previous' and self.runner.previous is not None and re.search(
-                r'刚才|上一轮|之前的仓库|previous repo', self.message, re.I):
-            repo = client.repo_by_id(self.runner.previous)
-        elif re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', target) and re.search(
-                rf'(?<![\w./-]){re.escape(target)}(?![\w.-])', self.message, re.I | re.ASCII):
+            return client.repo_by_id(self.runner.workspace)
+        if target == 'previous' and self.runner.previous is not None and (
+                self.runner.agent_mode is not None or re.search(r'刚才|上一轮|之前的仓库|previous repo', self.message, re.I)):
+            return client.repo_by_id(self.runner.previous)
+        if re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', target) and (
+                self.runner.agent_mode is not None or re.search(
+                    rf'(?<![\w./-]){re.escape(target)}(?![\w.-])', self.message, re.I | re.ASCII)):
             owner, name = target.split('/')
-            repo = client.allowed_repo(client.repository(segment(owner), repository_segment(name)))
-        else:
-            raise BoundaryError('REPOSITORY_REFERENCE_REQUIRED', 422)
-        contents = client.read_repository(repo, tool.get('ref', 'HEAD'), tool['path'], tool.get('offset', 0))
-        public = {'type': 'read_repository', 'status': 'succeeded', 'summary': '已读取指定仓库的内容。'}
-        return {**public, 'result': contents}, public
+            return client.allowed_repo(client.repository(segment(owner), repository_segment(name)))
+        raise BoundaryError('REPOSITORY_REFERENCE_REQUIRED', 422)

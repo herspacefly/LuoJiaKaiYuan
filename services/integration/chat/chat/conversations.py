@@ -78,12 +78,27 @@ def register_conversations(blueprint, api, store, principal, document, identifie
 
     @blueprint.get(api + '/conversations/search')
     def search_conversations():
-        user, _ = principal()
+        user, client = principal()
         query = request.args.get('q', '').strip()
         if (set(request.args) != {'q'} or len(request.args.getlist('q')) != 1
                 or not 1 <= len(query) <= 100 or '\x00' in query):
             raise BoundaryError('INVALID_REQUEST', 400)
-        return jsonify(conversations=store.search_conversations(user['id'], query))
+        access = {}
+
+        def can_read(repo_id):
+            if repo_id not in access:
+                access[repo_id] = accessible_workspace(client, repo_id) is not None
+            return access[repo_id]
+
+        results = []
+        for row in store.search_conversations(user['id'], query):
+            sources = row.pop('_source_repositories', ())
+            title_matched = row.pop('_title_matched', False)
+            if all(can_read(repo_id) for repo_id in sources):
+                results.append(row)
+            elif title_matched:
+                results.append(dict(row, excerpt=None, turn_id=None, role=None))
+        return jsonify(conversations=results)
 
     @blueprint.route(api + '/conversations', methods=['GET', 'POST'])
     def conversations():

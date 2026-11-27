@@ -132,6 +132,20 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(len(self.runner.receipt['tools']), 4)
         self.assertEqual(self.requests[-1]['available_tools'], [])
 
+    def test_public_repository_search_uses_only_grounded_keywords(self):
+        matching = {'type': 'search_public_repositories', 'query': 'vector database', 'match': 'readme', 'sort': 'stars'}
+        agent = self.create([{'tool': {**matching, 'query': 'private file text'}},
+                             {'tool': matching}, {'reply': '公开仓库结果'}])
+        search = Mock()
+        search.search.return_value = {'type': matching['type'], 'status': 'succeeded', 'summary': '发现公开项目。',
+                                      'repositories': [], 'sources': []}
+        agent.public_search = search
+        agent.available.add(matching['type'])
+        agent.run([], {'message': '找 GitHub 上 README 提到 vector database 的公开仓库'}, set())
+        search.search.assert_called_once_with('vector database', match='readme', sort='stars')
+        self.assertEqual(self.runner.receipt['tools'][0]['code'], 'PUBLIC_REPOSITORY_SEARCH_INVALID_QUERY')
+        self.assertEqual(self.runner.receipt['tools'][1], search.search.return_value)
+
 
 if __name__ == '__main__':
     unittest.main()

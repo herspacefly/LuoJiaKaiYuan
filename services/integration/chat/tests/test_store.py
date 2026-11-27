@@ -62,6 +62,39 @@ class PostgreSQLStoreTests(unittest.TestCase):
         self.store.save_turn(1, terminal)
         self.assertEqual(self.store.request_stop(1, turn_id)['receipt'], terminal)
 
+    def test_agent_approval_is_account_bound_expiring_and_consumed_once(self):
+        receipt = processing_receipt()
+        turn_id = receipt['turn_id']
+        self.store.claim(1, str(uuid4()), 'fixture', receipt)
+        approval_id = str(uuid4())
+        action = {'type': 'create_repository', 'name': 'student-work'}
+        pending = {'approval_id': approval_id, 'action': action}
+        review = dict(receipt, status='needs_confirmation')
+        self.store.save_turn(1, review, pending)
+        self.assertIsNone(self.store.claim_agent_approval(2, turn_id, approval_id, 'approve'))
+        self.assertIsNone(self.store.claim_agent_approval(1, turn_id, str(uuid4()), 'approve'))
+        gate = Barrier(2)
+
+        def decide():
+            gate.wait(timeout=5)
+            return self.store.claim_agent_approval(1, turn_id, approval_id, 'approve')
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            first, second = (pool.submit(decide), pool.submit(decide))
+            decisions = [future.result() for future in (first, second)]
+        winner, = [result for result in decisions if result is not None]
+        self.assertEqual(winner['pending']['action'], action)
+        self.assertEqual(winner['receipt']['status'], 'processing')
+        self.assertIsNone(self.store.get_turn(1, turn_id)['pending'])
+
+        next_id = str(uuid4())
+        self.store.save_turn(1, review, dict(pending, approval_id=next_id))
+        self.assertIsNone(self.store.claim_agent_approval(1, turn_id, approval_id, 'deny'))
+        with self.store.connect() as conn:
+            conn.execute("UPDATE chat_turns SET updated_at = now() - interval '16 minutes' WHERE id = %s", (turn_id,))
+        self.assertIsNone(self.store.claim_agent_approval(1, turn_id, next_id, 'approve'))
+        self.assertEqual(self.store.get_turn(1, turn_id)['receipt']['status'], 'failed')
+
     def test_existing_model_table_migrates_and_search_key_updates_stay_account_scoped(self):
         with self.store.connect() as conn:
             conn.execute('ALTER TABLE chat_model_configs DROP COLUMN endpoint, DROP COLUMN search_ciphertext, DROP COLUMN settings')

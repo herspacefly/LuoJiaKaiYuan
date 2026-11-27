@@ -50,6 +50,9 @@ READ_MESSAGE = '请读取这份附件并核对其中的标记。'
 READ_REPO_MESSAGE = f'读取 {OWNER}/{REPOSITORY} 的 notes.txt 并生成报告草稿。'
 OUTSIDE_READ_MESSAGE = f'读取私有仓库 {OWNER}/{REPOSITORY} 的 notes.txt 并告诉我结果。'
 STOP_MESSAGE = '请演示停止流式生成。'
+GIT_WRITE_MESSAGE = '在当前工作区创建 feature/agent-notes，提交一份说明，并创建合并请求。'
+OUTSIDE_WORKSPACE_MESSAGE = '在 chat-owner/scope-write-user 创建新分支。'
+DENY_SETTINGS_MESSAGE = '修改当前仓库的项目简介。'
 DRAFT_NAME = 'repo-note.md'
 DRAFT_HEADING = '# 仓库文件核对\n\n'
 
@@ -399,6 +402,30 @@ def model_double(stack, key):
                     proposal = {'reply': '已读取仓库文件并生成可下载的报告。'}
             elif message == STOP_MESSAGE:
                 proposal = {'reply': '首段已经送达，第二段在停止后不应完成。'}
+            elif message == GIT_WRITE_MESSAGE:
+                if not request['observations']:
+                    proposal = {'tool': {'type': 'inspect_repository', 'action': {
+                        'type': 'list_branches', 'repository': 'workspace',
+                    }}}
+                else:
+                    branch = 'feature/agent-notes'
+                    head = request['observations'][0]['result']['branches'][0]['sha']
+                    proposal = {'actions': [
+                        {'type': 'create_branch', 'repository': 'workspace', 'branch': branch,
+                         'base': 'main', 'base_sha': head},
+                        {'type': 'commit_files', 'repository': 'workspace', 'branch': branch, 'expected_head': head,
+                         'message': 'Add verification notes', 'files': [
+                             {'operation': 'create', 'path': 'agent-notes.md', 'content': 'Verified browser workflow\n'},
+                         ]},
+                        {'type': 'create_pull_request', 'repository': 'workspace', 'head': branch, 'base': 'main',
+                         'title': 'Review agent notes'},
+                    ]}
+            elif message == OUTSIDE_WORKSPACE_MESSAGE:
+                proposal = {'actions': [{'type': 'create_branch', 'repository': f'{OWNER}/scope-write-user',
+                                         'branch': 'unauthorized', 'base': 'main', 'base_sha': 'a' * 40}]}
+            elif message == DENY_SETTINGS_MESSAGE:
+                proposal = {'actions': [{'type': 'update_repository_settings', 'repository': 'workspace',
+                                         'settings': {'description': 'Disallowed by user'}}]}
             if payload.get('stream') is True:
                 self.stream(proposal)
             else:
@@ -538,7 +565,9 @@ def verify(args, report):
                                 upload=UPLOAD, changed=CHANGED, createMessage=CREATE_MESSAGE,
                                 compareMessage=COMPARE_MESSAGE, outsideMessage=OUTSIDE_MESSAGE, readMessage=READ_MESSAGE,
                                 readRepoMessage=READ_REPO_MESSAGE, outsideReadMessage=OUTSIDE_READ_MESSAGE,
-                                stopMessage=STOP_MESSAGE, draftName=DRAFT_NAME, draftContents=DRAFT_HEADING + CHANGED)
+                                stopMessage=STOP_MESSAGE, draftName=DRAFT_NAME, draftContents=DRAFT_HEADING + CHANGED,
+                                gitWriteMessage=GIT_WRITE_MESSAGE, outsideWorkspaceMessage=OUTSIDE_WORKSPACE_MESSAGE,
+                                denySettingsMessage=DENY_SETTINGS_MESSAGE)
         browser_run(cases, args, browser_settings, 'disabled')
         application = register_sitewide(client(stack, ca), origin, 'chat-bootstrap', passwords['chat-bootstrap'],
                                         'Chat disposable browser', origin + '/chat/oauth/callback')
@@ -566,19 +595,27 @@ def verify(args, report):
         check(cases, 'provider-only-observed-expected-turns', [entry['message'] for entry in model_seen] == [
             CREATE_MESSAGE, COMPARE_MESSAGE, READ_REPO_MESSAGE, READ_REPO_MESSAGE, READ_REPO_MESSAGE,
             OUTSIDE_MESSAGE, OUTSIDE_READ_MESSAGE, OUTSIDE_READ_MESSAGE, READ_MESSAGE, READ_MESSAGE, STOP_MESSAGE,
+            GIT_WRITE_MESSAGE, GIT_WRITE_MESSAGE, OUTSIDE_WORKSPACE_MESSAGE, GIT_WRITE_MESSAGE,
+            GIT_WRITE_MESSAGE, DENY_SETTINGS_MESSAGE,
         ])
         check(cases, 'provider-received-native-stream-flag-for-all-browser-turns', all(entry['stream'] for entry in model_seen))
-        check(cases, 'selected-workspace-is-sent-without-file-read-grant',
-              not any(item['workspace'] for item in model_seen[:-1]) and
-              model_seen[-1]['workspace'] == {'repository': f'{OWNER}/{REPOSITORY}'} and
-              model_seen[-1]['can_read_repo'] is False)
+        check(cases, 'selected-workspace-is-sent-with-default-account-repository-read',
+              not any(item['workspace'] for item in model_seen[:10]) and
+              all(item['workspace'] == {'repository': f'{OWNER}/{REPOSITORY}'} and item['can_read_repo'] is True
+                  for item in model_seen[10:]))
         check(cases, 'provider-used-generation-settings-from-saved-json',
               all(entry['max_tokens'] == MODEL_OUTPUT_LIMIT and entry['temperature'] == MODEL_OPTIONS['temperature']
                   for entry in model_seen if entry['message'] not in (OUTSIDE_MESSAGE, OUTSIDE_READ_MESSAGE)))
         check(cases, 'body-only-reached-provider-after-explicit-attachment-tool',
-              [entry['attachment_body'] for entry in model_seen] == [False] * (len(model_seen) - 2) + [True, False])
+              [entry['attachment_body'] for entry in model_seen] == [False] * 9 + [True] + [False] * 7)
         check(cases, 'repository-bytes-only-in-owner-observations-after-read',
-              [entry['repository_body'] for entry in model_seen] == [False, False, False, True, True] + [False] * 6)
+              [entry['repository_body'] for entry in model_seen] == [False, False, False, True, True] + [False] * 12)
+        path = f'/repos/{OWNER}/{REPOSITORY}'
+        committed = api(session, origin, 'GET', path + '/contents/agent-notes.md?ref=feature/agent-notes', token=fixture_token)
+        check(cases, 'actual-native-git-push-pr-and-denial',
+              base64.b64decode(committed['content']) == b'Verified browser workflow\n' and
+              api(session, origin, 'GET', path + '/pulls/1', token=fixture_token)['merged'] is False and
+              api(session, origin, 'GET', path, token=fixture_token)['description'] != 'Disallowed by user')
         stop(caddy)
         caddy = start(stack, folder, 'caddy-rollback', caddy_args, caddy_env)
         wait_until('rollback-gitea-ready', caddy, lambda: session.get(origin + '/api/healthz', timeout=2).ok)

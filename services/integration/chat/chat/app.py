@@ -30,10 +30,11 @@ from .endpoint import PublicModelTransport
 from .gitea import RepositoryClient
 from .metrics import register_metrics
 from .model import Model, read_providers
+from .public_repository_search import PublicRepositorySearch
 from .search import SearchHub
 from .store import ConversationError, MissingAttachment, PRESERVE_SEARCH_KEY, QuotaExceeded, StaleTurn, Store
 from .stream import TurnStream, event_response, frame
-from .turns import TurnRunner, TurnStopped, error_message, is_explicit_create
+from .turns import AGENT_MODES, TurnRunner, TurnStopped, error_message, is_explicit_create
 
 API = '/platform/api/v1/chat'
 SCOPES = 'write:user write:repository'
@@ -96,7 +97,7 @@ def fingerprint(secret, body):
 def process_input():
     body = document(('request_id', 'message', 'attachment_ids'),
                     ('previous_turn_id', 'context', 'attachment_content', 'repository_content', 'web_search',
-                     'conversation_id'))
+                     'conversation_id', 'agent_mode'))
     uuid_str(body['request_id'])
     message = body['message']
     ids = body['attachment_ids']
@@ -131,11 +132,19 @@ def process_input():
         if body['web_search'] not in WEB_MODES:
             raise invalid()
         normalized['web_search'] = body['web_search']
+    if 'agent_mode' in body:
+        if body['agent_mode'] not in AGENT_MODES:
+            raise invalid()
+        normalized['agent_mode'] = body['agent_mode']
     return normalized
 
 
 def response_receipt(receipt):
-    return jsonify(receipt), 202 if receipt['status'] == 'processing' else 200
+    return jsonify(public_receipt(receipt)), 202 if receipt['status'] == 'processing' else 200
+
+
+def public_receipt(receipt):
+    return {key: value for key, value in receipt.items() if key != '_source_repositories'}
 
 
 def readable_receipt(store, user, client, receipt, *, repositories=None):
@@ -165,13 +174,14 @@ def readable_receipt(store, user, client, receipt, *, repositories=None):
     for index, action in enumerate(result['actions']):
         if 'repositories' in action:
             # Recheck the current bounded listing in one Gitea request.
-            if 'listing' not in repos:
-                candidates = client.get('/user/repos', limit=20, page=1)
+            listing = ('listing', action.get('page', 1))
+            if listing not in repos:
+                candidates = client.get('/user/repos', limit=20, page=listing[1])
                 if not isinstance(candidates, list):
                     raise GiteaError('INVALID_REPOSITORY_LIST')
-                repos['listing'] = [client.repo_info(candidate) for candidate in candidates]
+                repos[listing] = [client.repo_info(candidate) for candidate in candidates]
             wanted = {repo['id'] for repo in action['repositories']}
-            allowed = {repo['id']: repo for repo in repos['listing'] if repo['id'] in wanted}
+            allowed = {repo['id']: repo for repo in repos[listing] if repo['id'] in wanted}
             action['repositories'] = [allowed[repo['id']] for repo in action['repositories'] if repo['id'] in allowed]
             if len(allowed) != len(wanted):
                 action['summary'] = f'当前可查看 {len(allowed)} 个查询结果。'
@@ -185,6 +195,23 @@ def readable_receipt(store, user, client, receipt, *, repositories=None):
         action['repository'] = repo
         if 'attachments' in action:
             action['attachments'] = [{**item, 'available': item['id'] in live} for item in action['attachments']]
+    for index, tool in enumerate(result.get('tools', [])):
+        if 'repository' in tool:
+            repo = accessible(tool['repository'])
+            if repo is None:
+                result['tools'][index] = {'type': tool['type'], 'status': 'unavailable',
+                                          'summary': '当前账号已无法访问这一项。', 'code': 'NOT_FOUND'}
+            else:
+                tool['repository'] = repo
+    step = result.get('next_step') or {}
+    preview_repo = step.get('action', {}).get('repository') if step.get('type') == 'approve_action' else None
+    unavailable_sources = any(accessible({'id': repo_id}) is None
+                              for repo_id in result.pop('_source_repositories', []))
+    if unavailable_sources or (preview_repo and accessible(preview_repo) is None):
+        result.pop('reply', None)
+        result['next_step'] = (None if result['status'] == 'processing' else
+                               {'type': 'error', 'code': 'REPOSITORY_ACCESS_REVOKED'})
+        result['summary'] = '当前账号已无法访问这一轮所用的仓库内容。'
     return result
 
 
@@ -192,6 +219,8 @@ def conversation_references(receipt):
     targets = {action['repository']['id'] for action in receipt['actions'] if 'repository' in action}
     repositories = {repo['id']: repo for action in receipt['actions']
                     for repo in ([action['repository']] if 'repository' in action else action.get('repositories', []))}
+    tool_repos = [tool['repository'] for tool in receipt.get('tools', []) if 'repository' in tool]
+    repositories.update((repo['id'], repo) for repo in tool_repos)
     if not targets:
         targets = set(repositories)
     hints = []
@@ -274,6 +303,8 @@ def create_app(config=None):
 
     search = SearchHub(settings.get('CHAT_WEB_TRANSPORT') if settings.get('TESTING') else None,
                        blocked_hosts=blocked_model_hosts)
+    public_search = PublicRepositorySearch(settings.get('CHAT_PUBLIC_REPOSITORY_TRANSPORT')
+                                           if settings.get('TESTING') else None)
     balances = ProviderBalance(settings.get('CHAT_BALANCE_TRANSPORT') if settings.get('TESTING') else None)
 
     def saved_config(user_id):
@@ -451,7 +482,9 @@ def create_app(config=None):
         return download_bytes(item[1], item[0])
 
     def execute_turn(user, client, body, receipt, *, workspace_id=None, emit=None):
-        runner = TurnRunner(store, user, client, receipt, body['attachment_ids'], None, workspace=workspace_id, emit=emit)
+        agent_mode = body.get('agent_mode')
+        runner = TurnRunner(store, user, client, receipt, body['attachment_ids'], None, workspace=workspace_id, emit=emit,
+                            agent_mode=agent_mode)
         try:
             runner.check_active()
             attachments = store.attachments(user['id'], body['attachment_ids']) if body['attachment_ids'] else []
@@ -461,7 +494,10 @@ def create_app(config=None):
             previous = None
             if body['previous_turn_id']:
                 row = find_turn(user, body['previous_turn_id'])
-                runner.previous, previous = conversation_references(readable_receipt(store, user, client, row['receipt']))
+                previous_receipt = readable_receipt(store, user, client, row['receipt'])
+                runner.previous, previous = conversation_references(previous_receipt)
+                if (previous_receipt.get('next_step') or {}).get('code') == 'REPOSITORY_ACCESS_REVOKED':
+                    body = {**body, 'context': [item for item in body['context'] if item['role'] == 'user']}
             config = saved_config(user['id'])
             if config is None:
                 raise BoundaryError('MODEL_NOT_CONFIGURED', 409)
@@ -488,6 +524,8 @@ def create_app(config=None):
                       | {item['id'] for item in past_attachments if item.get('content_shared') is True}) if share else set()
             payload = {'message': body['message'], 'attachments': attachments, 'previous': previous,
                        'login': user['login'], 'readable_attachment_ids': sorted(shared), 'web_search_mode': mode}
+            if agent_mode is not None:
+                payload['agent_mode'] = agent_mode
             if workspace:
                 payload['workspace'] = {'repository': f"{workspace['owner']}/{workspace['name']}"}
             def record_usage(value):
@@ -496,8 +534,8 @@ def create_app(config=None):
                     receipt['model_usage'] = {'provider': config['provider'], 'model': config['model'], **value}
 
             agent = Agent(model, web, runner, config=config, key=key, web_key=web_key, mode=mode,
-                          shared=shared, repository_content=body.get('repository_content', False),
-                          on_usage=record_usage, emit=emit)
+                          shared=shared, repository_content=body.get('repository_content', agent_mode is not None),
+                          on_usage=record_usage, emit=emit, public_search=public_search)
             plan = agent.run(body['context'], payload, allowed)
             if 'question' in plan:
                 return runner.save('needs_input', '需要补充信息。',
@@ -506,6 +544,8 @@ def create_app(config=None):
                 failed = any(tool['status'] != 'succeeded' for tool in receipt['tools'])
                 receipt['reply'] = plan['reply'].strip()
                 return runner.save('partial' if failed else 'succeeded', '已回复，部分工具未完成。' if failed else '已回复。')
+            if agent_mode is not None:
+                return runner.run_in_mode(plan['actions'])
             explicit = next((item['name'] for item in plan['actions'] if item['type'] == 'create_repository'
                              and is_explicit_create(body['message'], item['name'])), None)
             return runner.run(plan['actions'], explicit_name=explicit)
@@ -530,6 +570,8 @@ def create_app(config=None):
         body = process_input()
         receipt = {'version': 1, 'turn_id': str(uuid4()), 'status': 'processing',
                    'summary': '正在处理。', 'actions': [], 'next_step': None, 'attachments': [], 'tools': []}
+        if 'agent_mode' in body:
+            receipt['agent_mode'] = body['agent_mode']
         hashed = fingerprint(current_app.config['SECRET_KEY'], body)
         claim_options = ({key: body[key] for key in ('conversation_id', 'message', 'previous_turn_id')}
                          if 'conversation_id' in body else {})
@@ -547,7 +589,8 @@ def create_app(config=None):
             if not streamed:
                 return response_receipt(execute_turn(user, client, body, receipt, workspace_id=workspace_id))
             result = TurnStream().response(
-                lambda stream: execute_turn(user, client, body, receipt, workspace_id=workspace_id, emit=stream.emit),
+                lambda stream: public_receipt(execute_turn(
+                    user, client, body, receipt, workspace_id=workspace_id, emit=stream.emit)),
                 receipt, g.request_id, stream_slots.release, current_app.logger,
             )
             handed_off = True
@@ -573,7 +616,36 @@ def create_app(config=None):
     @blueprint.post(API + '/turns/<turn_id>/confirm')
     def confirm(turn_id):
         user, client = principal()
-        name = document(('name',))['name']
+        body = document((), ('name', 'approval_id', 'decision'))
+        if set(body) == {'approval_id', 'decision'}:
+            approval_id = uuid_str(body['approval_id'])
+            decision = body['decision']
+            if decision not in ('approve', 'deny'):
+                raise invalid()
+            current = find_turn(user, turn_id)['receipt']
+            if current['status'] == 'needs_confirmation' and decision == 'approve':
+                view = readable_receipt(store, user, client, current)
+                if (view.get('next_step') or {}).get('code') == 'REPOSITORY_ACCESS_REVOKED':
+                    raise BoundaryError('REPOSITORY_ACCESS_REVOKED', 409)
+            row = store.claim_agent_approval(user['id'], turn_id, approval_id, decision)
+            if row is None:
+                current = find_turn(user, turn_id)['receipt']
+                if current['status'] == 'needs_confirmation':
+                    raise BoundaryError('CONFIRMATION_MISMATCH', 409)
+                return response_receipt(readable_receipt(store, user, client, current))
+            if decision == 'deny':
+                return response_receipt(readable_receipt(store, user, client, row['receipt']))
+            pending = row['pending']
+            runner = TurnRunner(store, user, client, row['receipt'], pending['attachment_ids'], pending['previous'],
+                                workspace=pending['workspace'], agent_mode=pending['agent_mode'])
+            try:
+                result = runner.run_in_mode([pending['action'], *pending['remaining']], approved=pending)
+            except TurnStopped:
+                result = runner.stop()
+            return response_receipt(result)
+        if set(body) != {'name'}:
+            raise invalid()
+        name = body['name']
         try:
             repository_segment(name)
         except GiteaError:

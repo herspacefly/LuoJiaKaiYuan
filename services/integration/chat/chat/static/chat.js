@@ -14,7 +14,12 @@ const send = byId("send");
 const stop = byId("stop-stream");
 const webSearch = byId("web-search");
 const attachmentContent = byId("attachment-content");
-const repositoryContent = byId("repository-content");
+const agentMode = byId("agent-mode");
+const modeDescriptions = {
+  read_only: "可查询、读取和比较仓库。",
+  workspace: "写入限于所选工作区，执行前需确认。",
+  full: "可在账号权限内跨仓库操作，仓库写入前需确认。",
+};
 const labels = {
   processing: "处理中",
   needs_input: "需要补充",
@@ -24,15 +29,25 @@ const labels = {
   failed: "失败",
   unknown: "结果未知",
   stopped: "已停止",
+  cancelled: "已取消",
   skipped: "已跳过",
   clarify: "需要补充",
   unavailable: "当前不可访问",
 };
 const actionLabels = {
   list_repositories: "可访问的仓库",
+  search_public_repositories: "搜索 GitHub 公开仓库",
+  repository_check_status: "提交检查状态",
+  repository_diff_check: "变更文本静态检查",
   list_branches: "分支",
   list_commits: "近期提交",
   create_repository: "创建私有仓库",
+  create_branch: "创建分支",
+  commit_files: "提交并推送文件",
+  create_pull_request: "创建合并请求",
+  merge_pull_request: "检查合并门禁",
+  update_repository_settings: "更新仓库资料",
+  set_repository_collaborator: "修改仓库协作者权限",
   associate_attachments: "关联暂存附件",
   compare_versions: "版本比较",
 };
@@ -65,6 +80,8 @@ const errorLabels = {
   conversation_limit: "保存中的对话已达到上限。归档旧对话后可创建新的对话。",
   conversation_turn_limit: "这个对话已达到消息上限。请开始新对话。",
   conversation_archived: "这个对话已归档。恢复后可继续发送。",
+  confirmation_mismatch: "待审批操作已变更，正在重新读取回执。",
+  repository_access_revoked: "当前账号已无法访问这一项，正在重新读取回执。",
   balance_key_rejected: "供应商未接受已保存的 API Key。",
   balance_rate_limited: "供应商限制了查询频率，请稍后重试。",
   forbidden: "你目前没有权限执行此操作。",
@@ -223,6 +240,13 @@ function attachmentPath(id) {
 
 function storageKey() {
   return "luojia-chat-receipts:" + user.id;
+}
+
+function setAgentMode(mode) {
+  agentMode.value = Object.hasOwn(modeDescriptions, mode) ? mode : "read_only";
+  byId("composer").dataset.agentMode = agentMode.value;
+  byId("agent-mode-note").textContent = modeDescriptions[agentMode.value] +
+    "任务需要时，账号可读的公开或私有仓库内容会发给所选模型。";
 }
 
 function recentTurns() {
@@ -855,7 +879,7 @@ function updateControls() {
   byId("add-file").disabled = locked;
   webSearch.disabled = locked;
   attachmentContent.disabled = locked;
-  repositoryContent.disabled = locked;
+  agentMode.disabled = locked;
   byId("new-chat").disabled = locked;
   byId("rail-new-chat").disabled = locked;
   byId("desktop-new-chat").disabled = locked;
@@ -890,8 +914,7 @@ function clearConversation() {
   message.value = "";
   webSearch.value = "auto";
   attachmentContent.checked = true;
-  repositoryContent.checked = false;
-  byId("repository-content-note").hidden = true;
+  byId("desktop-project-menu").open = false;
   thread.replaceChildren();
   removedAttachments.clear();
   byId("thread-announcement").textContent = "";
@@ -919,6 +942,7 @@ function showSignedOut() {
   workspaceHasMore = false;
   workspaceLoading = false;
   notificationOrder = false;
+  setAgentMode("read_only");
   renderWorkspace();
   renderWorkspaceOptions();
   byId("desktop-search-results").replaceChildren();
@@ -1249,7 +1273,21 @@ function actionCard(action, index, receipt) {
   if (action.summary) card.append(element("p", "action-summary", action.summary));
   const fields = element("div", "action-details");
   if (action.repository) fields.append(element("p", "", repositoryName(action.repository)));
-  if (action.repositories?.length) fields.append(dataList(action.repositories, repositoryName));
+  if (action.type === "search_public_repositories") {
+    appendPublicRepositories(fields, action);
+  } else if (action.repositories?.length) {
+    fields.append(dataList(action.repositories, repositoryName));
+  }
+  if (action.branch) fields.append(versionLine("分支", action.branch));
+  if (action.commit_sha) fields.append(versionLine("提交 ID", action.commit_sha));
+  if (action.pull_request) {
+    const pull = action.pull_request;
+    fields.append(versionLine(`合并请求 #${pull.number}`, `${pull.head} → ${pull.base}`));
+  }
+  if (action.collaborator) {
+    const state = permissionLabel(action.effective_permission);
+    fields.append(element("p", "", `协作者 ${action.collaborator} · 当前权限 ${state}`));
+  }
   if (action.branches?.length) {
     fields.append(dataList(action.branches, (branch) => versionLine(branch.name, branch.sha)));
   }
@@ -1301,6 +1339,34 @@ function sourceRow(source) {
   return row;
 }
 
+function publicRepositoryRow(repo) {
+  const row = sourceRow({ title: repo.full_name, url: repo.url, snippet: repo.description });
+  const updated = new Date(repo.updated_at);
+  const fields = [
+    typeof repo.stars === "number" && `${repo.stars.toLocaleString("zh-CN")} 星标`,
+    repo.language,
+    repo.default_branch && `默认分支 ${repo.default_branch}`,
+    repo.updated_at && !Number.isNaN(updated.valueOf()) && `更新于 ${updated.toISOString().slice(0, 10)}`,
+  ].filter(Boolean);
+  if (fields.length) row.append(element("p", "public-repo-meta", fields.join(" · ")));
+  return row;
+}
+
+function appendPublicRepositories(fields, result) {
+  const repos = result.repositories ?? [];
+  if (repos.length) {
+    const list = element("ul", "sources");
+    list.append(...repos.map(publicRepositoryRow));
+    fields.append(list);
+  }
+  if (result.total_count > repos.length) {
+    fields.append(element("p", "public-search-notice", `显示 ${repos.length} 项，共匹配 ${result.total_count} 项。`));
+  }
+  if (result.incomplete_results && !result.summary?.includes("部分结果")) {
+    fields.append(element("p", "public-search-notice", "搜索返回的结果可能不完整。"));
+  }
+}
+
 function toolCard(tool, receipt) {
   const card = element("section", "action-card tool-card");
   const heading = element("div", "action-heading");
@@ -1310,17 +1376,37 @@ function toolCard(tool, receipt) {
   heading.append(element("h3", "", title), status);
   card.append(heading);
   if (tool.summary) card.append(element("p", "action-summary", tool.summary));
-  const sources = element("ul", "sources");
-  if (Array.isArray(tool.sources)) {
+  const fields = element("div", "action-details");
+  if (tool.repository) fields.append(element("p", "", repositoryName(tool.repository)));
+  if (tool.type === "repository_check_status" && tool.result) {
+    const states = { pending: "等待中", success: "通过", error: "错误", failure: "失败",
+      warning: "警告", skipped: "已跳过", unreported: "尚无报告", unknown: "结果不完整" };
+    const statusLabel = (value) => Object.hasOwn(states, value) ? states[value] : value;
+    fields.append(versionLine("提交 ID", tool.result.commit), versionLine("汇总状态", statusLabel(tool.result.state)));
+    if (tool.result.checks?.length) {
+      fields.append(dataList(tool.result.checks, (check) => versionLine(check.context, statusLabel(check.state))));
+    }
+  }
+  if (tool.type === "repository_diff_check" && tool.result?.findings?.length) {
+    const codes = { trailing_whitespace: "行尾空白", space_before_tab: "缩进中的空格后接制表符",
+      conflict_marker: "冲突标记" };
+    fields.append(dataList(tool.result.findings, (finding) => versionLine(
+      `${finding.path}:${finding.line}`, Object.hasOwn(codes, finding.code) ? codes[finding.code] : finding.code)));
+  }
+  if (tool.type === "search_public_repositories") {
+    appendPublicRepositories(fields, tool);
+  } else if (Array.isArray(tool.sources)) {
+    const sources = element("ul", "sources");
     for (const source of tool.sources) {
       if (source && typeof source === "object") sources.append(sourceRow(source));
     }
+    if (sources.childElementCount) fields.append(sources);
   }
-  if (sources.childElementCount) card.append(sources);
+  if (fields.childElementCount) card.append(fields);
   if (tool.artifact?.id) card.append(dataList([tool.artifact], attachmentLine));
   const resultText = () => [title + " · " + status.textContent, tool.summary,
     tool.artifact && `${tool.artifact.name} · ${humanSize(tool.artifact.size)}`,
-    ...Array.from(sources.children, (row) => row.textContent)].filter(Boolean).join("\n");
+    copyDetails(fields)].filter(Boolean).join("\n");
   card.append(copyControls(resultText, { version: receipt.version, turn_id: receipt.turn_id, tool }));
   return card;
 }
@@ -1432,13 +1518,22 @@ function renderReceipt(exchange, receipt) {
   const associated = new Set(receipt.actions.flatMap((action) => (action.attachments ?? []).map((item) => item.id)));
   const staged = (receipt.attachments ?? exchange.stagedAttachments ?? []).filter((item) => !associated.has(item.id));
   if (staged.length) reply.append(stagedCard(staged, receipt));
+  if (["approve", "deny"].includes(receipt.approval?.decision)) {
+    const type = receipt.approval.type;
+    const title = Object.hasOwn(actionLabels, type) ? actionLabels[type] : type;
+    const state = receipt.approval.decision === "approve" ? "已批准" : "已拒绝";
+    reply.append(element("p", "action-details", `${state} ${title}`));
+  }
   if (receipt.next_step) {
     const next = element("div", "next-step");
     const detail = receipt.next_step.message;
     if (detail && detail !== receipt.summary) next.append(element("p", "", detail));
     if (receipt.next_step.type === "confirm_create") {
       const name = receipt.next_step.name;
-      next.append(button("确认创建 " + name, (event) => confirmCreate(exchange, receipt, name, event.currentTarget), "primary"));
+      next.append(button("确认创建 " + name, () => confirmTurn(exchange, receipt, { name }, next), "primary"));
+    }
+    if (receipt.next_step.type === "approve_action") {
+      renderApproval(next, exchange, receipt);
     }
     if (next.childElementCount) reply.append(next);
   }
@@ -1452,6 +1547,70 @@ function renderReceipt(exchange, receipt) {
   if (exchange === thread.lastElementChild) previousTurn = receipt.turn_id;
   if (wasFollowing) scrollToEnd();
   updateControls();
+}
+
+const approvalLabels = {
+  owner: "所有者", name: "名称", private: "私有仓库", initialize: "初始化仓库",
+  branch: "分支", target_branch: "目标分支", source_branch: "来源分支",
+  base: "目标分支", head: "来源分支", ref: "引用",
+  base_sha: "起始提交 ID", expected_head: "预期分支提交 ID", number: "合并请求编号",
+  path: "文件路径", paths: "文件路径", files: "文件", attachment_ids: "附件 ID",
+  before: "变更前", after: "变更后", diff: "差异",
+  title: "标题", body: "内容", description: "描述",
+  message: "提交说明", commit_message: "提交说明", commit: "提交", sha: "提交 ID",
+  visibility: "可见性", role: "角色", permission: "权限", user: "账号", settings: "设置",
+};
+
+function permissionLabel(permission) {
+  const permissions = { none: "无", read: "读取", write: "写入", remove: "移除", admin: "管理", owner: "所有者" };
+  return Object.hasOwn(permissions, permission) ? permissions[permission] : permission;
+}
+
+function renderApproval(card, exchange, receipt) {
+  const { approval_id: id, action } = receipt.next_step;
+  card.classList.add("approval-card");
+  if (!action || typeof action.type !== "string" || typeof id !== "string" || !id) {
+    card.append(element("p", "", "无法读取待审批操作，请刷新回执。"));
+    return;
+  }
+  const title = Object.hasOwn(actionLabels, action.type) ? actionLabels[action.type] : action.type;
+  card.prepend(element("h3", "", title));
+  if (action.summary && ![title, receipt.summary, receipt.next_step.message].includes(action.summary)) {
+    card.append(element("p", "", action.summary));
+  }
+  if (action.repository) {
+    const repo = typeof action.repository === "string" ? action.repository : repositoryName(action.repository);
+    card.append(element("p", "", "目标仓库 " + repo));
+  }
+  const fields = element("dl", "approval-fields");
+  for (const [key, value] of Object.entries(action.details ?? {})) {
+    const row = element("div");
+    const caption = Object.hasOwn(approvalLabels, key) ? approvalLabels[key] : key;
+    const description = element("dd");
+    const structured = value !== null && typeof value === "object";
+    const multiline = typeof value === "string" &&
+      (value.includes("\n") || ["before", "after", "diff"].includes(key));
+    if (structured || multiline) {
+      const contents = typeof value === "object" ? JSON.stringify(value, null, 2) : value;
+      const preview = element("pre", "approval-value", contents || "（空）");
+      preview.tabIndex = 0;
+      preview.setAttribute("aria-label", caption);
+      description.append(preview);
+    } else {
+      description.textContent = value === null ? "—" : typeof value === "boolean" ? (value ? "是" : "否") :
+        key === "permission" ? permissionLabel(value) : String(value);
+    }
+    row.append(element("dt", "", caption), description);
+    fields.append(row);
+  }
+  if (fields.childElementCount) card.append(fields);
+  if (receipt.status !== "needs_confirmation") return;
+  const buttons = element("div", "approval-actions");
+  buttons.append(
+    button("批准执行", () => confirmTurn(exchange, receipt, { approval_id: id, decision: "approve" }, buttons), "primary"),
+    button("拒绝", () => confirmTurn(exchange, receipt, { approval_id: id, decision: "deny" }, buttons)),
+  );
+  card.append(buttons);
 }
 
 function stoppingTarget() {
@@ -1510,15 +1669,17 @@ async function poll(exchange, receipt) {
   }
 }
 
-async function confirmCreate(exchange, receipt, name, control) {
-  if (busy || pending) return;
+async function confirmTurn(exchange, receipt, body, controls) {
+  if (busy || pending || conversationBusy || exchange.receipt !== receipt) return;
   const current = generation;
-  control.disabled = true;
+  const buttons = controls.querySelectorAll("button");
+  for (const control of buttons) control.disabled = true;
   busy = true;
   updateControls();
+  feedback("notice", "");
   try {
     const updated = checkedReceipt(await request(receiptPath(receipt.turn_id) + "/confirm", {
-      method: "POST", body: { name },
+      method: "POST", body,
     }));
     if (current === generation) {
       renderReceipt(exchange, updated);
@@ -1527,11 +1688,14 @@ async function confirmCreate(exchange, receipt, name, control) {
   } catch (error) {
     if (current === generation) {
       feedback("notice", errorText(error, "暂未收到确认结果，可重新确认或刷新后查看。"), true);
+      if (["CONFIRMATION_MISMATCH", "REPOSITORY_ACCESS_REVOKED"].includes(error.message)) {
+        void refreshReceipt(exchange, receipt.turn_id);
+      }
     }
   } finally {
     if (current === generation) {
       busy = false;
-      control.disabled = false;
+      for (const control of buttons) control.disabled = false;
       updateControls();
     }
   }
@@ -1581,11 +1745,11 @@ async function sendMessage(event) {
         message: text,
         attachment_ids: attachments.map((item) => item.id),
         attachment_content: attachments.length > 0 && attachmentContent.checked,
+        agent_mode: agentMode.value,
         web_search: webSearch.value,
         context: modelContext(),
       };
       if (conversation) body.conversation_id = conversation.id;
-      if (repositoryContent.checked) body.repository_content = true;
       if (previousTurn) body.previous_turn_id = previousTurn;
       pending = { body, exchange };
       storeInFlight(body.request_id);
@@ -1617,8 +1781,6 @@ async function sendMessage(event) {
     pending = null;
     storeInFlight(null);
     if (body.web_search === "on") webSearch.value = "auto";
-    repositoryContent.checked = false;
-    byId("repository-content-note").hidden = true;
     if (conversation) void loadConversations();
     else storeTurns([...recentTurns().filter((id) => id !== receipt.turn_id), receipt.turn_id]);
     renderReceipt(exchange, receipt);
@@ -2313,6 +2475,8 @@ async function initialize() {
     csrfToken = session.csrf_token;
     byId("desktop-greeting-name").textContent = `，${user.login}`;
     byId("desktop-account-name").textContent = user.login;
+    try { setAgentMode(localStorage.getItem(storageKey() + ":agent-mode")); }
+    catch { setAgentMode("read_only"); }
     try { notificationOrder = localStorage.getItem(storageKey() + ":notifications") === "1"; }
     catch { /* Use grouping when preferences cannot be stored. */ }
     restorePersonalPet();
@@ -2555,8 +2719,12 @@ stop.addEventListener("click", () => {
   updateControls();
   void sendStop(target);
 });
-repositoryContent.addEventListener("change", () => {
-  byId("repository-content-note").hidden = !repositoryContent.checked;
+agentMode.addEventListener("change", () => {
+  setAgentMode(agentMode.value);
+  byId("desktop-project-menu").open = false;
+  if (!user) return;
+  try { localStorage.setItem(storageKey() + ":agent-mode", agentMode.value); }
+  catch { /* The selected mode still applies to the current page. */ }
 });
 message.addEventListener("input", updateControls);
 message.addEventListener("compositionstart", () => { composing = true; });
