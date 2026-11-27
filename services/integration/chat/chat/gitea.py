@@ -12,6 +12,8 @@ SHA = re.compile(r'[a-f0-9]{40}(?:[a-f0-9]{24})?')
 MAX_DIFF = 1024 * 1024
 MAX_REPOSITORY_FILE = 128 * 1024
 MAX_REPOSITORY_RESPONSE = 512 * 1024
+MAX_BINARY_COMMIT_BYTES = 10 * 1024 * 1024
+MAX_BINARY_JSON_BYTES = 4 * ((MAX_BINARY_COMMIT_BYTES + 2) // 3) + MAX_REPOSITORY_RESPONSE
 REPOSITORY_TEXT_WINDOW = 4096
 REPOSITORY_DIRECTORY_WINDOW = 30
 _SECRET_PATHS = {'.git', '.ssh', '.gnupg', '.aws', '.azure', '.kube', '.docker', '.netrc', '.git-credentials',
@@ -57,6 +59,33 @@ class RepositoryClient(Client):
         if response.status != 200:
             raise GiteaError('REPOSITORY_MUTATION_REJECTED', response.status)
         # The operation is verified with an independent read, not this body.
+
+    def post_file_changes(self, repo, payload):
+        """Submit one bounded Gitea contents transaction with this user's grant."""
+        try:
+            body = json.dumps(payload, allow_nan=False).encode()
+        except (TypeError, ValueError, RecursionError):
+            raise GiteaError('INVALID_PAYLOAD') from None
+        if len(body) > MAX_BINARY_JSON_BYTES:
+            raise GiteaError('REQUEST_TOO_LARGE', 413)
+        token = self._token_provider()
+        if not isinstance(token, str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,4096}', token):
+            raise GiteaError('INVALID_CREDENTIAL')
+        response = self._transport('POST', self._url(repo_path(repo) + '/contents', {}), {
+            'Authorization': 'Bearer ' + token, 'Accept': 'application/json',
+            'Content-Type': 'application/json', 'User-Agent': 'luojia-chat/1',
+        }, body, self.timeout, MAX_BINARY_JSON_BYTES)
+        if response.status != 201:
+            raise GiteaError('FILE_CHANGES_REJECTED', response.status)
+        if len(response.body) > MAX_BINARY_JSON_BYTES:
+            raise GiteaError('RESPONSE_TOO_LARGE')
+        content_type = next((value for name, value in response.headers.items() if name.lower() == 'content-type'), '')
+        if content_type.split(';', 1)[0].lower() != 'application/json':
+            raise GiteaError('INVALID_CONTENT_TYPE', response.status)
+        try:
+            return validate_json_value(json.loads(response.body))
+        except (ValueError, RecursionError):
+            raise GiteaError('INVALID_GIT_RESPONSE', response.status) from None
 
     @staticmethod
     def repo_info(raw):

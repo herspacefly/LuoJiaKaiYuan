@@ -1,6 +1,7 @@
 """Focused regression tests for creating a named repository text file."""
 
 import unittest
+from hashlib import sha256
 from unittest.mock import Mock, patch
 
 from c03.app import BoundaryError
@@ -36,18 +37,18 @@ class RepositoryFileTests(unittest.TestCase):
             'files': [{'operation': 'create', 'path': 'README.md', 'content': 'HELLO WORLD!'}],
         })
 
-    @patch('chat.repository_file.git_json')
+    @patch('chat.repository_file.repository_file_metadata')
     @patch('chat.repository_file.branch_state', return_value=(BASE, True))
     def test_existing_readme_stops_before_any_write(self, branch, read):
-        read.return_value = {'type': 'file', 'path': 'README.md'}
+        read.return_value = {'path': 'README.md', 'blob_sha': BASE}
         with self.assertRaisesRegex(BoundaryError, 'GIT_FILE_ALREADY_EXISTS'):
             prepare_file_action(self.client, REPO, CREATE, TURN)
         self.client.request.assert_not_called()
-        self.assertEqual(read.call_args.kwargs['query'], {'ref': BASE})
+        read.assert_called_once_with(self.client, REPO, BASE, 'README.md')
 
     @patch('chat.repository_file.perform_git_action')
     @patch('chat.repository_file.check_ref')
-    @patch('chat.repository_file.git_json', side_effect=BoundaryError('NOT_FOUND', 404))
+    @patch('chat.repository_file.repository_file_metadata', side_effect=BoundaryError('NOT_FOUND', 404))
     @patch('chat.repository_file.branch_state', return_value=(BASE, True))
     def test_default_branch_uses_feature_branch_commit_and_pull_request(self, branch, read, check, perform):
         state = prepare_file_action(self.client, REPO, CREATE, TURN)
@@ -74,3 +75,28 @@ class RepositoryFileTests(unittest.TestCase):
         result = perform_file_action(self.client, REPO, CREATE, state)
         self.assertEqual((result['status'], result['commit_sha'], result['code']),
                          ('partial', COMMIT, 'GIT_WRITE_REJECTED'))
+
+    @patch('chat.repository_file.perform_git_bytes_action')
+    @patch('chat.repository_file.read_repository_file_bytes', return_value=b'\xff\x00\x01\x02')
+    @patch('chat.repository_file.repository_file_metadata', return_value={'blob_sha': COMMIT})
+    @patch('chat.repository_file.branch_state', return_value=(BASE, False))
+    def test_binary_patch_uses_reviewed_exact_bytes_and_old_blob(self, branch, metadata, read, commit):
+        action = {'type': 'update_repository_file', 'repository': 'owner/notes', 'path': 'test.dat',
+                  'branch': 'feature/format', 'byte_patch': {'offset': 1, 'remove': 2, 'content_base64': 'AH8='}}
+        original = b'\xff\x00\x01\x02'
+        after = b'\xff\x00\x7f\x02'
+        state = prepare_file_action(self.client, REPO, action, TURN)
+        self.assertEqual(state['previous_sha'], COMMIT)
+        self.assertEqual(state['file']['binary'], {'size': len(after), 'sha256': sha256(after).hexdigest()})
+        self.assertEqual(state['file']['byte_patch'], {'offset': 1, 'remove': 2, 'insert': 2})
+        read.return_value = original[:-1] + b'\x03'
+        with self.assertRaisesRegex(BoundaryError, 'REPOSITORY_APPROVAL_STALE'):
+            perform_file_action(self.client, REPO, action, state)
+        commit.assert_not_called()
+        read.return_value = original
+        commit.return_value = {'type': 'commit_files', 'status': 'succeeded', 'commit_sha': BASE}
+        result = perform_file_action(self.client, REPO, action, state)
+        self.assertEqual(result['status'], 'succeeded')
+        self.assertEqual(commit.call_args.args[-1]['files'], [
+            {'operation': 'update', 'path': 'test.dat', 'sha': COMMIT, 'content': after},
+        ])

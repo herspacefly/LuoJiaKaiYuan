@@ -464,6 +464,7 @@ summary { cursor: pointer; color: var(--accent); font-size: 13px; }
 .content-sharing { display: flex; align-items: flex-start; gap: 7px; color: var(--muted); font-size: 13px; }
 .composer .content-sharing { margin: 0 6px 8px; }
 .content-sharing input { flex: 0 0 auto; width: 15px; height: 15px; margin: 3px 0 0; accent-color: var(--accent); }
+.composer .attachment-write-note { margin: 0 6px 8px; font-size: 12px; }
 .file-chip {
   max-width: 100%;
   display: inline-flex;

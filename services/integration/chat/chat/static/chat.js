@@ -17,9 +17,10 @@ const attachmentContent = byId("attachment-content");
 const agentMode = byId("agent-mode");
 const modeDescriptions = {
   read_only: "可查询、读取和比较仓库。",
-  workspace: "写入限于所选工作区，执行前需确认。",
-  full: "可在账号权限内跨仓库操作，仓库写入前需确认。",
+  workspace: "可写入所选工作区，执行前需确认。",
+  full: "可在账号有写入权限的仓库中操作。在消息中写明所有者/仓库即可指定目标，执行前需确认。",
 };
+const repositoryFileActions = new Set(["create_repository_file", "update_repository_file"]);
 const labels = {
   processing: "处理中",
   needs_input: "需要补充",
@@ -44,6 +45,7 @@ const actionLabels = {
   create_repository: "创建私有仓库",
   create_branch: "创建分支",
   create_repository_file: "在仓库创建文件",
+  update_repository_file: "修改仓库文件",
   commit_files: "提交并推送文件",
   list_ci_workflows: "仓库工作流",
   run_workflow: "启动仓库工作流",
@@ -250,6 +252,7 @@ function setAgentMode(mode) {
   byId("composer").dataset.agentMode = agentMode.value;
   byId("agent-mode-note").textContent = modeDescriptions[agentMode.value] +
     "任务需要时，账号可读的公开或私有仓库内容会发给所选模型。";
+  updateAttachmentWriteNote();
 }
 
 function recentTurns() {
@@ -971,6 +974,10 @@ function humanSize(size) {
   return (size / (1024 * 1024)).toFixed(1) + " MiB";
 }
 
+function updateAttachmentWriteNote() {
+  byId("attachment-write-note").hidden = !files.length || agentMode.value === "read_only";
+}
+
 function renderFiles() {
   draftAttachments.replaceChildren();
   files.forEach((file, index) => {
@@ -987,6 +994,7 @@ function renderFiles() {
   });
   draftAttachments.hidden = !files.length;
   byId("attachment-content-label").hidden = !files.length;
+  updateAttachmentWriteNote();
   updateControls();
 }
 
@@ -1325,6 +1333,14 @@ function actionCard(action, index, receipt) {
   const resultText = () => [title + " · " + status.textContent, action.summary, copyDetails(fields)]
     .filter(Boolean).join("\n");
   const controls = copyControls(resultText, { version: receipt.version, turn_id: receipt.turn_id, action });
+  if (repositoryFileActions.has(action.type) && ["succeeded", "partial"].includes(action.status)) {
+    const url = repositoryFileUrl(action);
+    if (url) {
+      const link = element("a", "", "查看已提交文件");
+      link.href = url;
+      controls.append(link);
+    }
+  }
   card.append(controls);
   if (comparison) {
     const diff = diffControls(receiptPath(receipt.turn_id), index, action.repository.name);
@@ -1332,6 +1348,16 @@ function actionCard(action, index, receipt) {
     card.append(diff.details);
   }
   return card;
+}
+
+function repositoryFileUrl(action) {
+  const repo = action.repository;
+  if (![repo?.owner, repo?.name].every((name) => typeof name === "string" && /^[A-Za-z0-9_.-]+$/.test(name) &&
+      name !== "." && name !== "..") || typeof action.commit_sha !== "string" ||
+      !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(action.commit_sha) || typeof action.path !== "string") return null;
+  const parts = action.path.split("/");
+  if (parts.some((part) => !part || part === "." || part === "..")) return null;
+  return `/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.name)}/src/commit/${action.commit_sha}/${parts.map(encodeURIComponent).join("/")}`;
 }
 
 function sourceRow(source) {
@@ -1546,7 +1572,9 @@ function renderReceipt(exchange, receipt) {
   }
   if (receipt.next_step) {
     const next = element("div", "next-step");
-    const detail = receipt.next_step.message;
+    const needsFileTarget = receipt.agent_mode === "full" && receipt.actions.some((action) =>
+      action.code === "REPOSITORY_REFERENCE_REQUIRED" && repositoryFileActions.has(action.type));
+    const detail = needsFileTarget ? "请在指令中写明所有者/仓库和目标路径，再发一次。" : receipt.next_step.message;
     if (detail && detail !== receipt.summary) next.append(element("p", "", detail));
     if (receipt.next_step.type === "confirm_create") {
       const name = receipt.next_step.name;
@@ -1555,16 +1583,12 @@ function renderReceipt(exchange, receipt) {
     if (receipt.next_step.type === "approve_action") {
       renderApproval(next, exchange, receipt);
     }
-    if (receipt.next_step.type === "agent_permission" && receipt.agent_mode === "read_only" && workspaceId !== null &&
-        receipt.actions.some((action) => ["create_repository_file", "run_workflow"].includes(action.type))) {
-      next.append(button("切换到工作区读写", () => {
-        if (agentMode.disabled) return;
-        agentMode.value = "workspace";
-        agentMode.dispatchEvent(new Event("change"));
-        if (!message.value.trim()) message.value = exchange.querySelector(".user-message p")?.textContent ?? "";
-        updateControls();
-        message.focus();
-      }));
+    const needsWriteMode = receipt.next_step.type === "agent_permission" && receipt.agent_mode === "read_only" &&
+      receipt.actions.some((action) => repositoryFileActions.has(action.type) || action.type === "run_workflow");
+    if (needsWriteMode && workspaceId !== null) next.append(writeModeButton("workspace", exchange, receipt));
+    if (needsWriteMode || receipt.actions.some((action) =>
+      action.code === "WORKSPACE_WRITE_REQUIRED" && repositoryFileActions.has(action.type))) {
+      next.append(writeModeButton("full", exchange, receipt));
     }
     if (next.childElementCount) reply.append(next);
   }
@@ -1580,14 +1604,30 @@ function renderReceipt(exchange, receipt) {
   updateControls();
 }
 
+function writeModeButton(mode, exchange, receipt) {
+  return button(mode === "full" ? "切换到完整权限" : "切换到工作区读写", () => {
+    if (agentMode.disabled) return;
+    agentMode.value = mode;
+    agentMode.dispatchEvent(new Event("change"));
+    if (!message.value.trim() && !files.length) {
+      message.value = exchange.querySelector(".user-message p")?.textContent ?? "";
+      files = (receipt.attachments ?? exchange.stagedAttachments ?? [])
+        .filter((item) => item.available !== false && !removedAttachments.has(item.id));
+      if (files.length) attachmentContent.checked = false;
+      renderFiles();
+    }
+    message.focus();
+  });
+}
+
 const approvalLabels = {
   owner: "所有者", name: "名称", private: "私有仓库", initialize: "初始化仓库",
   branch: "分支", target_branch: "目标分支", source_branch: "来源分支",
-  base_branch: "原有分支", file: "文件内容", opens_pull_request: "创建合并请求", steps: "操作步骤",
+  base_branch: "原有分支", file: "文件", opens_pull_request: "创建合并请求", steps: "操作步骤",
   workflow: "工作流文件", inputs: "工作流参数",
   base: "目标分支", head: "来源分支", ref: "引用",
   base_sha: "起始提交 ID", expected_head: "预期分支提交 ID", number: "合并请求编号",
-  path: "文件路径", paths: "文件路径", files: "文件", attachment_ids: "附件 ID",
+  path: "文件路径", paths: "文件路径", files: "文件", attachment_ids: "附件 ID", previous_sha: "原文件对象 ID",
   before: "变更前", after: "变更后", diff: "差异",
   title: "标题", body: "内容", description: "描述",
   message: "提交说明", commit_message: "提交说明", commit: "提交", sha: "提交 ID",
@@ -1597,6 +1637,39 @@ const approvalLabels = {
 function permissionLabel(permission) {
   const permissions = { none: "无", read: "读取", write: "写入", remove: "移除", admin: "管理", owner: "所有者" };
   return Object.hasOwn(permissions, permission) ? permissions[permission] : permission;
+}
+
+function appendApprovalFile(description, file) {
+  if (!file || typeof file.path !== "string") return false;
+  const attachment = file.attachment;
+  const binary = attachment ?? file.binary;
+  const isText = typeof file.content === "string";
+  if (!isText && (!binary || typeof binary !== "object")) return false;
+
+  description.append(versionLine("目标路径", file.path));
+  if (isText) {
+    const preview = element("pre", "approval-value", file.content);
+    preview.tabIndex = 0;
+    preview.setAttribute("aria-label", "拟提交的文件内容");
+    description.append(file.content === "" ? element("p", "", "空文件") : preview);
+  } else {
+    if (typeof attachment?.name === "string") {
+      description.append(versionLine("源附件", attachment.name));
+    } else {
+      description.append(element("p", "", "二进制内容"));
+    }
+    if (Number.isSafeInteger(binary.size) && binary.size >= 0) {
+      description.append(versionLine("大小", `${binary.size.toLocaleString()} 字节`));
+    }
+    if (typeof binary.sha256 === "string" && /^[a-f0-9]{64}$/i.test(binary.sha256)) {
+      description.append(versionLine("SHA-256", binary.sha256));
+    }
+    const patch = file.byte_patch;
+    if (patch && [patch.offset, patch.remove, patch.insert].every((size) => Number.isSafeInteger(size) && size >= 0)) {
+      description.append(versionLine("字节修改", `偏移 ${patch.offset}，移除 ${patch.remove} 字节，写入 ${patch.insert} 字节`));
+    }
+  }
+  return true;
 }
 
 function renderApproval(card, exchange, receipt) {
@@ -1620,6 +1693,11 @@ function renderApproval(card, exchange, receipt) {
     const row = element("div");
     const caption = Object.hasOwn(approvalLabels, key) ? approvalLabels[key] : key;
     const description = element("dd");
+    if (key === "file" && appendApprovalFile(description, value)) {
+      row.append(element("dt", "", caption), description);
+      fields.append(row);
+      continue;
+    }
     const structured = value !== null && typeof value === "object";
     const multiline = typeof value === "string" &&
       (value.includes("\n") || ["before", "after", "diff"].includes(key));

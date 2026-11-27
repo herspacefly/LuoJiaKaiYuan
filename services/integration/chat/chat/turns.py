@@ -11,7 +11,8 @@ from .ci_workflows import (CI_ACTION_FIELDS, CI_ACTION_NAMES, CI_ERROR_SUMMARIES
 from .gitea import SHA, repo_path, summarize_diff, valid_ref
 from .git_operations import GIT_ACTION_FIELDS, GIT_ACTION_NAMES, GIT_ERROR_SUMMARIES, perform_git_action, validate_git_action
 from .repository_admin import ADMIN_FIELDS, ADMIN_NAMES, perform_admin_action, prepare_admin_action, validate_admin_action
-from .repository_file import FILE_ERROR_SUMMARIES, perform_file_action, prepare_file_action, validate_file_action
+from .repository_file import (FILE_ACTION_FIELDS, FILE_CONTENT_FIELDS, FILE_ERROR_SUMMARIES, perform_file_action,
+                              prepare_file_action, validate_file_action)
 from .store import MissingAttachment
 
 ACTION_FIELDS = {
@@ -21,7 +22,7 @@ ACTION_FIELDS = {
     'create_repository': {'name'},
     'associate_attachments': {'repository'},
     'compare_versions': {'repository', 'base', 'head'},
-    'create_repository_file': {'repository', 'path', 'content'},
+    **FILE_ACTION_FIELDS,
     'list_ci_workflows': {'repository'},
     **GIT_ACTION_FIELDS,
     **ADMIN_FIELDS,
@@ -30,13 +31,14 @@ ACTION_FIELDS = {
 ACTION_NAMES = {
     'list_repositories': '查询仓库', 'list_branches': '查询分支', 'list_commits': '查询提交',
     'create_repository': '创建私有仓库', 'associate_attachments': '关联附件', 'compare_versions': '比较版本',
-    'create_repository_file': '在仓库创建文件', 'list_ci_workflows': '列出仓库工作流',
+    'create_repository_file': '在仓库创建文件', 'update_repository_file': '更新仓库文件',
+    'list_ci_workflows': '列出仓库工作流',
     **GIT_ACTION_NAMES,
     **ADMIN_NAMES,
     **CI_ACTION_NAMES,
 }
 AGENT_MODES = ('read_only', 'workspace', 'full')
-MUTATIONS = {'create_repository', 'associate_attachments', 'create_repository_file', *GIT_ACTION_FIELDS, *ADMIN_FIELDS,
+MUTATIONS = {'create_repository', 'associate_attachments', *FILE_ACTION_FIELDS, *GIT_ACTION_FIELDS, *ADMIN_FIELDS,
              *CI_ACTION_FIELDS}
 FULL_ONLY = {'create_repository', *ADMIN_FIELDS}
 ERROR_SUMMARIES = {
@@ -76,11 +78,23 @@ EXPLICIT_CREATE = (
 ATTACHMENTS = r'(?:(?:这|那)?(?:些|[0-9一二两三四五]+个)?|所选|已选)附件'
 ASSOCIATION_COMMAND = fr'(?:关联{ATTACHMENTS}|把{ATTACHMENTS}关联(?:上|起来)?)'
 CREATE_END = re.compile(fr'\s*[”"`」]?\s*(?:[，,；;]\s*(?:并(?:且)?\s*)?{ASSOCIATION_COMMAND})?[。！!]?')
-CREATE_FILE_REQUEST = re.compile(
+FILE_REQUEST_TARGET = (
     r'^[“"「]?\s*(?:(?:请(?:帮我)?|帮我)\s*)?在\s*'
     r'(?P<repo>我的仓库|当前仓库|当前工作区|这个仓库|所选仓库|`?[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+`?(?:\s*仓库)?)'
-    r'\s*(?:里|中|内)?\s*(?:创建|新建|添加)\s*(?:一个\s*)?内容(?:为|是)\s*'
-    r'(?P<content>.+)的\s*`?(?P<path>[\w./-]+)`?\s*文件\s*[。！!]?[”"“」]?$', re.S,
+    r'\s*(?:里|中|内)?\s*'
+)
+FILE_REQUEST_PATH = r'(?P<path>`[^`\r\n]+`|[\w./-]+?)'
+CREATE_FILE_REQUEST = re.compile(
+    FILE_REQUEST_TARGET + r'(?:创建|新建|添加)\s*(?:一个\s*)?内容(?:为|是)\s*'
+    r'(?P<content>.+)的\s*' + FILE_REQUEST_PATH + r'\s*文件\s*[。！!]?[”"“」]?$', re.S,
+)
+UPDATE_FILE_REQUEST = re.compile(
+    FILE_REQUEST_TARGET + r'(?:将|把)\s*' + FILE_REQUEST_PATH +
+    r'\s*(?:文件\s*)?(?:的内容\s*)?(?:改成|改为|修改为)\s*(?P<content>.*)$', re.S,
+)
+ATTACHMENT_FILE_REQUEST = re.compile(
+    FILE_REQUEST_TARGET + r'用\s*(?:这个|所选|已选|上传的)?\s*附件\s*'
+    r'(?P<operation>创建|新建|替换|更新)\s*' + FILE_REQUEST_PATH + r'\s*(?:文件)?[。！!]?\s*$',
 )
 
 
@@ -90,21 +104,40 @@ def is_explicit_create(message, name):
                for pattern in EXPLICIT_CREATE)
 
 
-def explicit_file_action(message, *, workspace=None, previous=None):
+def explicit_file_action(message, *, workspace=None, previous=None, mode=None, attachments=()):
+    for opening, closing in (('“', '”'), ('「', '」'), ('"', '"')):
+        if len(message) >= 2 and message.startswith(opening) and message.endswith(closing):
+            message = message[1:-1].strip()
+            break
     match = CREATE_FILE_REQUEST.fullmatch(message)
+    kind = 'create_repository_file'
+    if match is None:
+        kind = 'update_repository_file'
+        match = UPDATE_FILE_REQUEST.fullmatch(message)
+    if match is None and len(attachments) == 1:
+        match = ATTACHMENT_FILE_REQUEST.fullmatch(message)
+        if match is not None and match['operation'] in ('创建', '新建'):
+            kind = 'create_repository_file'
     if match is None:
         return None
-    target, path, content = match.group('repo', 'path', 'content')
-    content = content.strip()
+    target, path = match.group('repo', 'path')
     if '/' in target:
         target = target.removesuffix('仓库').strip().strip('`')
+    elif target == '我的仓库' and workspace is None:
+        target = 'previous' if previous is not None else 'mine' if mode == 'full' else 'workspace'
     else:
-        target = 'previous' if target == '我的仓库' and workspace is None and previous is not None else 'workspace'
+        target = 'workspace'
+    action = {'type': kind, 'repository': target, 'path': path.strip('`')}
+    if 'operation' in match.groupdict():
+        if path in ('文件', '这个文件', '附件'):
+            return None
+        return {**action, 'attachment_id': attachments[0]}
+    content = match['content'].strip()
     for opening, closing in (('“', '”'), ('「', '」'), ('"', '"'), ('`', '`')):
         if content.startswith(opening) and content.endswith(closing) and len(content) >= 2:
             content = content[1:-1]
             break
-    return {'type': 'create_repository_file', 'repository': target, 'path': path, 'content': content}
+    return {**action, 'content': content}
 
 
 def error_message(code):
@@ -146,9 +179,11 @@ def validate_plan(plan, attachment_ids):
                 raise ValueError()
             kind = action['type']
             fields = ACTION_FIELDS[kind]
-            optional = {'associate_attachments': {'attachment_ids'}, 'create_repository': {'initialize'},
-                        'list_repositories': {'page'}, 'create_repository_file': {'branch'},
-                        'run_workflow': {'inputs'}}.get(kind, set())
+            if kind in FILE_ACTION_FIELDS:
+                optional = FILE_CONTENT_FIELDS | {'branch'}
+            else:
+                optional = {'associate_attachments': {'attachment_ids'}, 'create_repository': {'initialize'},
+                            'list_repositories': {'page'}, 'run_workflow': {'inputs'}}.get(kind, set())
             actual = set(action) - {'type'}
             if not fields <= actual <= fields | optional:
                 raise ValueError()
@@ -165,7 +200,9 @@ def validate_plan(plan, attachment_ids):
                 target = action['repository']
                 if target == 'created' and not created:
                     raise ValueError()
-                if target not in ('created', 'previous', 'workspace'):
+                reserved = ('created', 'previous', 'workspace', 'mine') if kind in FILE_ACTION_FIELDS else (
+                    'created', 'previous', 'workspace')
+                if target not in reserved:
                     owner, name = target.split('/')
                     segment(owner)
                     repository_segment(name)
@@ -175,8 +212,10 @@ def validate_plan(plan, attachment_ids):
                 validate_git_action(action)
             if kind in ADMIN_FIELDS:
                 validate_admin_action(action)
-            if kind == 'create_repository_file':
+            if kind in FILE_ACTION_FIELDS:
                 validate_file_action(action)
+                if 'attachment_id' in action and action['attachment_id'] not in attachment_ids:
+                    raise ValueError('unselected file attachment')
             if kind in CI_ACTION_FIELDS:
                 validate_ci_action(action)
             if 'attachment_ids' in action:
@@ -253,7 +292,18 @@ class TurnRunner:
         if repo['id'] not in repos:
             repos.append(repo['id'])
 
-    def prepare_mutation(self, action):
+    def file_attachment(self, action):
+        identifier = action.get('attachment_id')
+        if identifier is None:
+            return None
+        if identifier not in self.attachment_ids:
+            raise MissingAttachment()
+        attachment = self.store.download(self.user['id'], identifier)
+        if attachment is None:
+            raise MissingAttachment()
+        return attachment
+
+    def prepare_mutation(self, action, *, attachment=None):
         kind = action['type']
         if self.agent_mode == 'read_only' or (kind in FULL_ONLY and self.agent_mode != 'full'):
             raise BoundaryError('AGENT_PERMISSION_DENIED', 403)
@@ -267,8 +317,10 @@ class TurnRunner:
         expected = None
         if kind in ADMIN_FIELDS:
             expected = prepare_admin_action(self.client, repo, action)
-        elif kind == 'create_repository_file':
-            expected = prepare_file_action(self.client, repo, action, self.receipt['turn_id'])
+        elif kind in FILE_ACTION_FIELDS:
+            source = self.file_attachment(action) if attachment is None else attachment
+            options = {'attachment': source} if source is not None else {}
+            expected = prepare_file_action(self.client, repo, action, self.receipt['turn_id'], **options)
         return repo, expected
 
     def approval_preview(self, action, repo, expected):
@@ -278,7 +330,7 @@ class TurnRunner:
             details = {'owner': self.user['login'], 'private': True, **details}
         elif kind == 'associate_attachments':
             details = {'attachment_ids': action.get('attachment_ids', self.attachment_ids)}
-        elif kind == 'create_repository_file':
+        elif kind in FILE_ACTION_FIELDS:
             details = expected
         elif expected is not None:
             details['before'] = expected
@@ -321,7 +373,9 @@ class TurnRunner:
 
     def execute_approved(self, action, approved):
         kind = action['type']
-        repo, expected = self.prepare_mutation(action)
+        attachment = self.file_attachment(action) if kind in FILE_ACTION_FIELDS else None
+        options = {'attachment': attachment} if attachment is not None else {}
+        repo, expected = self.prepare_mutation(action, **options)
         if repo != approved['repository'] or expected != approved['expected']:
             raise BoundaryError('REPOSITORY_APPROVAL_STALE', 409)
         self.check_active()
@@ -329,8 +383,8 @@ class TurnRunner:
             return perform_git_action(self.client, repo, action)
         if kind in ADMIN_FIELDS:
             return perform_admin_action(self.client, repo, action, expected)
-        if kind == 'create_repository_file':
-            return perform_file_action(self.client, repo, action, expected)
+        if kind in FILE_ACTION_FIELDS:
+            return perform_file_action(self.client, repo, action, expected, **options)
         if kind in CI_ACTION_FIELDS:
             return perform_ci_action(self.client, repo, action)
         if kind == 'create_repository':
@@ -440,6 +494,17 @@ class TurnRunner:
 
     def action_repository(self, action, *, write=False):
         source = action['repository']
+        if source == 'mine':
+            if self.agent_mode == 'full' and action['type'] in FILE_ACTION_FIELDS:
+                rows, headers = self.client.request('GET', '/user/repos', params={'limit': 2, 'page': 1})
+                if not isinstance(rows, list) or len(rows) > 2:
+                    raise GiteaError('INVALID_REPOSITORY_LIST')
+                if (len(rows) == 1 and headers.get('x-total-count', '1') == '1'
+                        and 'rel="next"' not in headers.get('link', '')):
+                    repo = self.client.allowed_repo(rows[0], write=write)
+                    if repo['owner'].casefold() == self.user['login'].casefold():
+                        return self.client.repo_by_id(repo['id'], write=write)
+            raise BoundaryError('REPOSITORY_REFERENCE_REQUIRED', 400)
         if source == 'created':
             created = next((r.get('repository') for r in self.receipt['actions']
                             if r['type'] == 'create_repository' and r['status'] == 'succeeded'), None)

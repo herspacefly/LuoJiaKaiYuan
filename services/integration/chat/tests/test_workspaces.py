@@ -172,3 +172,41 @@ class WorkspaceRoutes(TestCase):
         self.assertEqual(approved['next_step']['action']['details'], preview)
         prepare.assert_called_once_with(self.gitea, WORKSPACE, action, approved['turn_id'])
         self.model.assert_not_called()
+
+    def test_full_mode_edits_a_named_file_without_a_workspace(self):
+        self.store.claim.return_value = ({}, True)
+        self.transport.return_value = upstream({**RAW_REPOSITORY, 'permissions': {'pull': True, 'push': True}})
+        request = {'request_id': str(uuid4()), 'attachment_ids': [], 'agent_mode': 'full',
+                   'message': '请在 classroom/project 中把 `config file.yaml` 改为 `answer: 42`'}
+        expected = {'file': {'path': 'config file.yaml', 'content': 'answer: 42'}, 'previous_sha': 'b' * 40}
+        with patch('chat.turns.prepare_file_action', return_value=expected) as prepare:
+            response = self.client.post(API + '/turns', base_url=ORIGIN, headers=self.headers, json=request)
+        self.assertEqual(response.json['status'], 'needs_confirmation')
+        preview = response.json['next_step']['action']
+        self.assertEqual((preview['type'], preview['repository'], preview['details']),
+                         ('update_repository_file', WORKSPACE, expected))
+        prepare.assert_called_once_with(self.gitea, WORKSPACE, {
+            'type': 'update_repository_file', 'repository': 'classroom/project',
+            'path': 'config file.yaml', 'content': 'answer: 42',
+        }, response.json['turn_id'])
+        self.model.assert_not_called()
+
+    def test_full_mode_can_use_single_selected_attachment_as_binary_replacement(self):
+        self.store.claim.return_value = ({}, True)
+        asset_id = str(uuid4())
+        self.store.attachments.return_value = [{'id': asset_id, 'name': '上传文件.zip'}]
+        source = ('上传文件.zip', b'PK\x03\x04\xff\x00')
+        self.store.download.return_value = source
+        self.transport.return_value = upstream({**RAW_REPOSITORY, 'permissions': {'pull': True, 'push': True}})
+        request = {'request_id': str(uuid4()), 'attachment_ids': [asset_id], 'agent_mode': 'full',
+                   'message': '请在 classroom/project 中用附件替换 `dist/docs package.zip`'}
+        with patch('chat.turns.prepare_file_action', return_value={'file': {'attachment': {'id': asset_id}}}) as prepare:
+            response = self.client.post(API + '/turns', base_url=ORIGIN, headers=self.headers, json=request)
+        self.assertEqual(response.json['status'], 'needs_confirmation')
+        self.assertEqual(response.json['next_step']['action']['type'], 'update_repository_file')
+        self.store.download.assert_called_once_with(USER, asset_id)
+        prepare.assert_called_once_with(self.gitea, WORKSPACE, {
+            'type': 'update_repository_file', 'repository': 'classroom/project',
+            'path': 'dist/docs package.zip', 'attachment_id': asset_id,
+        }, response.json['turn_id'], attachment=source)
+        self.model.assert_not_called()

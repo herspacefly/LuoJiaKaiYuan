@@ -499,15 +499,16 @@ def create_app(config=None):
                 if (previous_receipt.get('next_step') or {}).get('code') == 'REPOSITORY_ACCESS_REVOKED':
                     body = {**body, 'context': [item for item in body['context'] if item['role'] == 'user']}
             if agent_mode is not None:
-                action = explicit_file_action(body['message'], workspace=workspace_id, previous=runner.previous)
+                action = explicit_file_action(body['message'], workspace=workspace_id, previous=runner.previous,
+                                              mode=agent_mode, attachments=body['attachment_ids'])
                 if action is not None:
-                    validate_plan({'actions': [action]}, set())
+                    validate_plan({'actions': [action]}, set(body['attachment_ids']))
                     return runner.run_in_mode([action])
             config = saved_config(user['id'])
             if config is None:
                 raise BoundaryError('MODEL_NOT_CONFIGURED', 409)
             workspace = accessible_workspace(client, workspace_id)
-            if workspace_id is not None and workspace is None:
+            if workspace_id is not None and workspace is None and agent_mode != 'full':
                 raise BoundaryError('WORKSPACE_UNAVAILABLE', 404)
             key = model_key(config)
             mode = body.get('web_search', 'off')

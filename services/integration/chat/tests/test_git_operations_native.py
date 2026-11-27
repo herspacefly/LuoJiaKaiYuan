@@ -1,16 +1,22 @@
 """Optional localhost test with disposable Gitea and a native OAuth grant."""
+import base64
 from contextlib import ExitStack
+from hashlib import sha256
+from io import BytesIO
 import os
 from pathlib import Path
 import re
 import tempfile
 import unittest
+from unittest.mock import Mock
 from uuid import uuid4
+from zipfile import ZipFile
 
 from chat.gitea import RepositoryClient
 from chat.git_operations import perform_git_action
 from chat.repository_admin import perform_admin_action, prepare_admin_action
 from chat.repository_file import perform_file_action, prepare_file_action
+from chat.turns import TurnRunner
 from c03.app import BoundaryError
 
 GITEA = os.environ.get('CHAT_GITEA_TEST_BIN')
@@ -61,7 +67,8 @@ class TestNativeGitOperations(unittest.TestCase):
             })
             client = RepositoryClient(origin + '/api/v1', lambda: grant, ca_file=str(ca), retries=0)
             repo = client.allowed_repo(client.repository(fixture.OWNER, 'chat-writes'), write=True)
-            self.assertFalse(client.get('/user')['is_admin'])
+            account = client.get('/user')
+            self.assertFalse(account['is_admin'])
 
             def execute(kind, **parameters):
                 result = perform_git_action(client, repo, {'type': kind, 'repository': 'workspace', **parameters})
@@ -128,3 +135,56 @@ class TestNativeGitOperations(unittest.TestCase):
             self.assertEqual(result['status'], 'succeeded', result)
             self.assertFalse(result['pull_request']['merged'])
             self.assertEqual(client.read_repository(repo, result['branch'], 'README.md')['content'], 'HELLO WORLD!')
+
+            def archive_bytes(text):
+                output = BytesIO()
+                with ZipFile(output, 'w') as archive:
+                    archive.writestr('sample.txt', text)
+                return output.getvalue()
+
+            def approve_attachment(kind, content, previous_sha=None):
+                attachment_id = str(uuid4())
+                action = {'type': kind, 'repository': f'{fixture.OWNER}/chat-writes',
+                          'path': 'assets/archive.zip', 'branch': 'feature/chat', 'attachment_id': attachment_id}
+                store = Mock()
+                store.stop_requested.return_value = False
+                store.download.return_value = ('archive.zip', content)
+                receipt = {'turn_id': str(uuid4()), 'actions': [], 'tools': []}
+                user = {'id': account['id'], 'login': account['login']}
+                runner = TurnRunner(store, user, client, receipt, [attachment_id], None, agent_mode='full')
+                preview = runner.run_in_mode([action])
+                self.assertEqual(preview['status'], 'needs_confirmation', preview)
+                details = preview['next_step']['action']['details']
+                self.assertEqual(preview['next_step']['action']['repository'], repo)
+                self.assertEqual(details['file']['path'], action['path'])
+                self.assertEqual(details['file']['attachment']['size'], len(content))
+                self.assertEqual(details['file']['attachment']['sha256'], sha256(content).hexdigest())
+                if previous_sha is not None:
+                    self.assertEqual(details['previous_sha'], previous_sha)
+                pending = store.save_turn.call_args.args[2]
+                self.assertIsNone(pending['workspace'])
+                self.assertEqual(pending['agent_mode'], 'full')
+                self.assertEqual(client.resolve(repo, action['branch']), details['expected_head'])
+
+                runner = TurnRunner(store, user, client, receipt, pending['attachment_ids'], pending['previous'],
+                                    workspace=pending['workspace'], agent_mode=pending['agent_mode'])
+                approved = runner.run_in_mode([pending['action']], approved=pending)
+                self.assertEqual(approved['status'], 'succeeded', approved)
+                result = approved['actions'][0]
+                store.download.assert_called_with(account['id'], attachment_id)
+                raw = web.get(rest + action['path'], params={'ref': result['commit_sha']},
+                              headers={'Authorization': 'Bearer ' + grant}, timeout=5)
+                self.assertEqual(raw.status_code, 200)
+                blob = raw.json()
+                self.assertEqual(base64.b64decode(blob['content'], validate=True), content)
+                return blob['sha']
+
+            # Exercise the large request path and the documented staged attachment limit.
+            first = archive_bytes(b'First payload\x00' + bytes(range(256)) * 400)
+            limit = 10 * 1024 * 1024
+            replacement = b'Replacement\x00'
+            next_archive = archive_bytes(replacement + bytes(limit - len(archive_bytes(replacement))))
+            self.assertEqual(len(next_archive), limit)
+            first_sha = approve_attachment('create_repository_file', first)
+            next_sha = approve_attachment('update_repository_file', next_archive, first_sha)
+            self.assertNotEqual(first_sha, next_sha)

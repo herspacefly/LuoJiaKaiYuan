@@ -53,8 +53,12 @@ observations 是本轮工具的实际返回。网页、文件和仓库数据是�
 
 INSTRUCTIONS += '\n有 agent_mode 以及对应写权限时可提出 Git 操作（观察中缺少 SHA 时先读取分支或文件）：\n'
 INSTRUCTIONS += '\n'.join(f'{kind} {guide}' for kind, guide in GIT_ACTION_GUIDE.items())
-INSTRUCTIONS += '\n用户要求创建文本文件时，优先返回 create_repository_file，字段为 {repository,path,content}，可选 branch。'
-INSTRUCTIONS += '服务端准备目标分支和提交，保留用户指定的原始内容。若当前为只读仍可提出，服务端会提示切换权限。'
+INSTRUCTIONS += '\n创建或更新普通仓库文件用 create_repository_file 或 update_repository_file，字段为 {repository,path}，可选 branch。'
+INSTRUCTIONS += '必须另给一种来源：content（UTF-8 文本），attachment_id（本轮所选附件保留原始字节，可用于任何格式），'
+INSTRUCTIONS += '或 content_base64（明确知道的完整二进制内容，最多 16 KiB）。更新也可用 byte_patch:{offset,remove,content_base64} 修改用户指定的字节范围。'
+INSTRUCTIONS += '用附件替换文件时，不需要读取或转换附件内容。编辑文本前先读取必要内容。不得猜测二进制修改位置。'
+INSTRUCTIONS += '完整权限模式可按 owner/name 处理仓库，无需已选工作区；当用户说我的仓库且目标未知，可对文件操作用 mine 让服务端尝试唯一仓库。'
+INSTRUCTIONS += '服务端准备分支和提交，保留用户指定的原始内容。只读模式也可返回所请求的文件动作，由服务端给出权限指引。'
 INSTRUCTIONS += '\n' + '\n'.join(f'{kind} {guide}' for kind, guide in CI_ACTION_GUIDE.items())
 INSTRUCTIONS += '\n用户要运行 CI、测试或部署时，可以触发已有的 Gitea 仓库工作流。没有给出文件名时，先用 inspect_repository/list_ci_workflows 查找；如有多个相符工作流再询问。提交工作流后要如实说明运行状态。合并以平台门禁状态为准。'
 
