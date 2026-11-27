@@ -47,6 +47,14 @@
     return `${prefix}${marker}${missing.join('\n')}\n`;
   }
 
+  function lfsUploadUrl(context, base = '') {
+    const query = new URLSearchParams({
+      owner: context.owner, repo: context.repo, branch: context.branch,
+      directory: context.treePath || '',
+    });
+    return `${base}/platform/lfs/upload?${query}`;
+  }
+
   function parseUploadContext(doc) {
     const branchLink = doc.querySelector('.repository.file.editor.upload .breadcrumb a.section[href*="/src/branch/"]');
     const treePath = doc.querySelector('.repository.file.editor.upload #tree_path');
@@ -63,60 +71,6 @@
     };
   }
 
-  function encodeBase64(value, win) {
-    const bytes = new win.TextEncoder().encode(value);
-    let binary = '';
-    for (let i = 0; i < bytes.length; i += 0x8000) {
-      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    }
-    return win.btoa(binary);
-  }
-
-  function decodeBase64(value, win) {
-    const binary = win.atob(String(value || '').replace(/\s/g, ''));
-    return new win.TextDecoder().decode(Uint8Array.from(binary, (char) => char.charCodeAt(0)));
-  }
-
-  async function ensureAttributes(doc, context, rules) {
-    if (!rules.length) return {changed: false};
-    const win = doc.defaultView;
-    const base = (win.config && win.config.appSubUrl) || '';
-    const resource = `${base}/api/v1/repos/${encodeURIComponent(context.owner)}/${encodeURIComponent(context.repo)}/contents/.gitattributes`;
-    const headers = {Accept: 'application/json', 'Content-Type': 'application/json'};
-    const csrf = win.config && win.config.csrfToken;
-    if (csrf) headers['X-Csrf-Token'] = csrf;
-    const current = await win.fetch(`${resource}?ref=${encodeURIComponent(context.branch)}`, {
-      credentials: 'same-origin', headers,
-    });
-    let sha = null; let existing = '';
-    if (current.status === 200) {
-      const body = await current.json();
-      sha = body.sha;
-      existing = decodeBase64(body.content, win);
-    } else if (current.status !== 404) {
-      throw new Error(`读取 .gitattributes 失败（HTTP ${current.status}）`);
-    }
-    const merged = mergeAttributes(existing, rules);
-    if (merged === existing) return {changed: false};
-    const payload = {
-      branch: context.branch,
-      message: 'chore: 启用大文件存储',
-      content: encodeBase64(merged, win),
-    };
-    if (sha) payload.sha = sha;
-    const saved = await win.fetch(resource, {
-      method: sha ? 'PUT' : 'POST', credentials: 'same-origin', headers,
-      body: JSON.stringify(payload),
-    });
-    if (!saved.ok) {
-      let detail = '';
-      try { detail = (await saved.json()).message || ''; } catch { /* response is not JSON */ }
-      throw new Error(detail || `保存大文件规则失败（HTTP ${saved.status}）`);
-    }
-    const result = await saved.json();
-    return {changed: true, commitSha: result.commit && result.commit.sha};
-  }
-
   function enhance(doc) {
     const form = doc.querySelector('.repository.file.editor.upload form.repo-file-upload');
     const dropzone = form?.querySelector('.dropzone');
@@ -127,7 +81,13 @@
 
     const help = doc.createElement('div');
     help.className = 'ui info message lj-lfs-help';
-    help.innerHTML = '<strong>上传一个文件（最大 100 MB）</strong><p>Word、PPT、PDF、图片、压缩包和超过 10 MB 的文件会自动使用大文件存储。保存后仍然可以下载和查看以前的版本。</p>';
+    help.innerHTML = '<strong>上传一个文件（最大 100 MB）</strong><p>普通小文件可继续使用下方原生上传；Word、PPT、Excel 和其他大文件请使用专用 LFS 上传，保存后仍可下载和查看历史。</p>';
+    const base = (doc.defaultView.config && doc.defaultView.config.appSubUrl) || '';
+    const lfsLink = doc.createElement('a');
+    lfsLink.className = 'ui primary button lj-lfs-upload-link';
+    lfsLink.href = lfsUploadUrl(context, base);
+    lfsLink.textContent = '使用 LFS 上传 Office 文档';
+    help.append(lfsLink);
     dropzone.before(help);
     const status = doc.createElement('p');
     status.className = 'lj-lfs-status';
@@ -148,11 +108,16 @@
         status.textContent = `${tooLarge.name} 超过 100 MB，未开始上传。`;
         return false;
       }
+      const lfsFile = incoming.find(shouldUseLfs);
+      if (lfsFile) {
+        event.preventDefault(); event.stopImmediatePropagation();
+        status.textContent = `${lfsFile.name} 应使用上方“LFS 上传 Office 文档”入口，未放入普通 Git 历史。`;
+        lfsLink.focus();
+        return false;
+      }
       incoming.forEach((file) => files.set(file.name, {name: file.name, size: file.size}));
       if (incoming[0]) {
-        status.textContent = shouldUseLfs(incoming[0])
-          ? '这个文件会使用大文件存储；点击保存后生成一个新版本。'
-          : '文件大小符合要求；点击保存后生成一个新版本。';
+        status.textContent = '文件大小符合要求；点击保存后生成一个新版本。';
       }
       return true;
     }
@@ -162,41 +127,6 @@
     }, true);
     dropzone.addEventListener('drop', (event) => accept(event.dataTransfer?.files, event), true);
 
-    let prepared = false;
-    form.addEventListener('submit', async (event) => {
-      if (prepared || event.defaultPrevented) return;
-      const rules = rulesForFiles([...files.values()], context.treePath);
-      if (!rules.length) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      const choice = form.querySelector('[name="commit_choice"]:checked');
-      if (choice?.value === 'commit-to-new-branch') {
-        status.textContent = '首次启用大文件存储时，请选择“直接保存到当前分支”；启用后可以再使用新分支。';
-        return;
-      }
-      const button = form.querySelector('#commit-button');
-      if (button) button.disabled = true;
-      form.setAttribute('aria-busy', 'true');
-      status.textContent = '正在准备大文件存储规则…';
-      try {
-        const result = await ensureAttributes(doc, context, rules);
-        if (result.commitSha) {
-          const lastCommit = form.querySelector('[name="last_commit"]');
-          if (lastCommit) lastCommit.value = result.commitSha;
-        }
-        prepared = true;
-        status.textContent = result.changed ? '规则已准备好，正在保存文件…' : '正在保存文件…';
-        if (button) button.disabled = false;
-        form.requestSubmit(button || undefined);
-      } catch (error) {
-        status.textContent = error.message || '大文件规则准备失败，请稍后重试。';
-      } finally {
-        if (!prepared) {
-          if (button) button.disabled = false;
-          form.removeAttribute('aria-busy');
-        }
-      }
-    }, true);
   }
 
   if (typeof document !== 'undefined') {
@@ -205,6 +135,6 @@
   }
   if (typeof module !== 'undefined') module.exports = {
     MAX_FILE_BYTES, LARGE_FILE_BYTES, extension, shouldUseLfs, quoteAttributePattern,
-    rulesForFiles, mergeAttributes, parseUploadContext, enhance,
+    rulesForFiles, mergeAttributes, lfsUploadUrl, parseUploadContext, enhance,
   };
 })();

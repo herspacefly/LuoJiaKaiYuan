@@ -108,7 +108,8 @@ class GiteaOfficeAdapter:
         self._transport = transport or BoundedTransport(ca_file)
 
     def _request(self, method, path, *, query=None, payload=None,
-                 accept='application/json', max_bytes=2 * 1024 * 1024):
+                 accept='application/json', max_bytes=2 * 1024 * 1024,
+                 allowed_statuses=()):
         if not path.startswith('/api/v1/') or '//' in path:
             _fail('INVALID_GITEA_PATH')
         url = self.origin + path
@@ -125,6 +126,8 @@ class GiteaOfficeAdapter:
                 _fail('INVALID_GITEA_REQUEST')
             headers['Content-Type'] = 'application/json'
         response = self._transport(method, url, headers, body, max_bytes)
+        if response.status in allowed_statuses:
+            return response
         if response.status in (401, 403, 404):
             _fail('REPOSITORY_NOT_FOUND')
         if not 200 <= response.status < 300:
@@ -135,6 +138,11 @@ class GiteaOfficeAdapter:
         if type(repository_id) is not int or not 0 < repository_id < 2**63:
             _fail('REPOSITORY_NOT_FOUND')
         return _json(self._request('GET', f'/api/v1/repositories/{repository_id}').body)
+
+    def repository_by_name(self, owner, repository):
+        owner, repository = _name(owner), _name(repository)
+        return _json(self._request('GET',
+            f'/api/v1/repos/{urllib.parse.quote(owner, safe="")}/{urllib.parse.quote(repository, safe="")}').body)
 
     def file_metadata(self, repository, branch, path):
         try:
@@ -158,7 +166,8 @@ class GiteaOfficeAdapter:
             query={'ref': ref}, accept='application/octet-stream', max_bytes=MAX_FILE_BYTES)
         return response.body
 
-    def update_file(self, repository, branch, path, content, *, expected_blob_sha, message):
+    def _write_file(self, method, repository, branch, path, content, *, expected_blob_sha=None,
+                    message):
         if not isinstance(content, bytes) or len(content) > MAX_FILE_BYTES:
             _fail('FILE_TOO_LARGE')
         try:
@@ -166,16 +175,61 @@ class GiteaOfficeAdapter:
             repo = _name(repository['name'])
         except (KeyError, TypeError):
             _fail('INVALID_REPOSITORY_RESPONSE')
-        payload = {'branch': branch, 'message': message, 'sha': expected_blob_sha,
+        payload = {'branch': branch, 'message': message,
                    'content': base64.b64encode(content).decode('ascii')}
+        if expected_blob_sha:
+            payload['sha'] = expected_blob_sha
         # A 100 MB file becomes about 133.4 MB of base64 JSON.  The response is
         # still capped at 2 MiB; request-size admission happens before encoding.
-        response = self._request('PUT',
+        response = self._request(method,
             f'/api/v1/repos/{urllib.parse.quote(owner, safe="")}/{urllib.parse.quote(repo, safe="")}/contents/{_path(path)}',
             payload=payload)
         result = _json(response.body)
         sha = result.get('content', {}).get('sha') if isinstance(result.get('content'), dict) else None
         return {'sha': sha}
+
+    def update_file(self, repository, branch, path, content, *, expected_blob_sha, message):
+        return self._write_file('PUT', repository, branch, path, content,
+            expected_blob_sha=expected_blob_sha, message=message)
+
+    def ensure_lfs_attributes(self, repository, branch, path):
+        try:
+            owner = _name(repository['owner']['login'])
+            repo = _name(repository['name'])
+        except (KeyError, TypeError):
+            _fail('INVALID_REPOSITORY_RESPONSE')
+        resource = (f'/api/v1/repos/{urllib.parse.quote(owner, safe="")}/'
+                    f'{urllib.parse.quote(repo, safe="")}/contents/.gitattributes')
+        response = self._request('GET', resource, query={'ref': branch}, allowed_statuses=(404,))
+        sha = None
+        existing = ''
+        if response.status == 200:
+            current = _json(response.body)
+            sha = current.get('sha')
+            try:
+                existing = base64.b64decode(current.get('content', ''), validate=True).decode()
+            except (ValueError, TypeError, UnicodeError):
+                _fail('INVALID_UPSTREAM_RESPONSE')
+        line = json.dumps(path, ensure_ascii=False) + ' filter=lfs diff=lfs merge=lfs -text'
+        if line in {item.strip() for item in existing.splitlines()}:
+            return
+        prefix = existing + ('\n' if existing and not existing.endswith('\n') else '')
+        marker = '' if '# 珞珈开源：网页大文件规则' in existing else '# 珞珈开源：网页大文件规则\n'
+        content = (prefix + marker + line + '\n').encode()
+        self._write_file('PUT' if sha else 'POST', repository, branch, '.gitattributes',
+            content, expected_blob_sha=sha, message='chore: 启用大文件存储')
+
+    def create_lfs_file(self, repository, branch, path, content, *, message):
+        self.ensure_lfs_attributes(repository, branch, path)
+        # Gitea's Contents API applies the repository's clean filter.  Sending
+        # the original bytes after committing the exact .gitattributes rule
+        # makes Gitea store one LFS object and commit one pointer.  Pre-building
+        # a pointer here would be filtered a second time.
+        return self._write_file('POST', repository, branch, path, content, message=message)
+
+    def update_lfs_file(self, repository, branch, path, content, *, expected_blob_sha, message):
+        return self._write_file('PUT', repository, branch, path, content,
+            expected_blob_sha=expected_blob_sha, message=message)
 
 
 class DocumentServerAdapter:

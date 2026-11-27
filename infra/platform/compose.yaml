@@ -94,6 +94,8 @@ services:
     environment:
       PLATFORM_HOST: ${PLATFORM_HOST:-localhost}
       HTTPS_PORT: ${HTTPS_PORT:-8443}
+      OFFICE_HOST: ${OFFICE_HOST:-office.localhost}
+      OFFICE_PUBLIC_HOST: ${OFFICE_PUBLIC_HOST:-localhost:8443}
     ports:
       - "0.0.0.0:${HTTPS_PORT:-8443}:8443"
     volumes:
@@ -107,7 +109,7 @@ services:
         condition: service_healthy
     # A published port needs a non-internal ingress bridge. Only the proxy joins
     # it; application/database networks remain externally isolated.
-    networks: [ingress, edge]
+    networks: [ingress, edge, office_proxy, document_proxy]
     mem_limit: 256m
     cpus: 0.5
     pids_limit: 64
@@ -127,6 +129,14 @@ networks:
     internal: true
   data:
     internal: true
+  office_proxy:
+    internal: true
+  document_proxy:
+    internal: true
+  office_egress:
+    internal: false
+  document_egress:
+    internal: false
 
 volumes:
   postgres_data:

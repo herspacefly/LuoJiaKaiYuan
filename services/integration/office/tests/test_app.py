@@ -1,3 +1,4 @@
+import io
 import json
 from pathlib import Path
 import re
@@ -20,21 +21,31 @@ class FakeGitea:
         self.repo = {'id': 7, 'name': 'course', 'owner': {'login': 'alice'},
                      'permissions': {'pull': True, 'push': True, 'admin': False}}
         self.meta = {'type': 'file', 'path': '课件/答辩.pptx', 'sha': 'a' * 40,
-                     'size': 128, 'lfs_size': 1000}
+                     'size': 128, 'lfs_size': 1000, 'last_commit_sha': 'c' * 40}
         self.updated = []
+        self.created = []
+        self.downloads = []
 
     def repository(self, repository_id):
+        return self.repo
+
+    def repository_by_name(self, owner, repository):
         return self.repo
 
     def file_metadata(self, repository, branch, path):
         return self.meta
 
     def download_file(self, repository, ref, path):
+        self.downloads.append((ref, path))
         return b'original-office-file'
 
-    def update_file(self, repository, branch, path, content, *, expected_blob_sha, message):
+    def update_lfs_file(self, repository, branch, path, content, *, expected_blob_sha, message):
         self.updated.append((content, expected_blob_sha, message))
         self.meta = {**self.meta, 'sha': 'b' * 40}
+        return {'sha': 'b' * 40}
+
+    def create_lfs_file(self, repository, branch, path, content, *, message):
+        self.created.append((branch, path, content, message))
         return {'sha': 'b' * 40}
 
 
@@ -63,6 +74,7 @@ class OfficeAppTests(unittest.TestCase):
             OFFICE_DOCUMENT_SERVER_ORIGIN=self.document_origin,
             OFFICE_DOCUMENT_JWT_SECRET=self.jwt_secret,
             OFFICE_CLIENT_ID='office-client', OFFICE_CLIENT_SECRET='office-secret',
+            OFFICE_MAX_FILE_BYTES=1024,
             OFFICE_SESSION_DIR=self.temp.name + '/sessions', OFFICE_CA_FILE=None,
             OFFICE_DOCUMENT_CA_FILE=None, OFFICE_IDENTITY_TRANSPORT=identity_transport,
             OFFICE_GITEA_ADAPTER_FACTORY=lambda token: self.gitea,
@@ -117,7 +129,21 @@ class OfficeAppTests(unittest.TestCase):
         downloaded = self.get(path, headers={'Authorization': 'Bearer ' + token})
         self.assertEqual(downloaded.status_code, 200, downloaded.text)
         self.assertEqual(downloaded.data, b'original-office-file')
+        self.assertEqual(self.gitea.downloads, [('c' * 40, '课件/答辩.pptx')])
         self.assertEqual(self.get(path).status_code, 400)
+
+    def test_document_download_rejects_version_changed_after_editor_open(self):
+        response = self.editor()
+        url = re.search(r'"url":"([^"]+/platform/api/v1/office/file/[^"]+)"',
+                        response.text).group(1).replace('\\u0026', '&')
+        token = sign_jwt({'payload': {'url': url}, 'operation': 'download'},
+                         self.jwt_secret.encode())
+        self.gitea.meta = {**self.gitea.meta, 'sha': 'b' * 40,
+                            'last_commit_sha': 'd' * 40}
+        path = urlsplit(url).path + '?' + urlsplit(url).query
+        rejected = self.get(path, headers={'Authorization': 'Bearer ' + token})
+        self.assertEqual(rejected.status_code, 404)
+        self.assertEqual(self.gitea.downloads, [])
 
     def test_callback_saves_once_with_blob_precondition(self):
         self.editor()
@@ -222,6 +248,19 @@ class OfficeAppTests(unittest.TestCase):
         self.assertEqual(self.client.get(PREFIX + '/health',
             base_url='https://attacker.example').status_code, 400)
 
+    def test_proxy_headers_are_trusted_only_in_explicit_isolated_mode(self):
+        forwarded = {'X-Forwarded-Proto': 'https',
+                     'X-Forwarded-Host': 'code.example.edu'}
+        direct = self.client.get(PREFIX + '/health', base_url='http://office:8094',
+                                 headers=forwarded)
+        self.assertEqual(direct.status_code, 400)
+        proxy_app = create_app({**self.config, 'OFFICE_TRUSTED_PROXY': True,
+            'OFFICE_SESSION_DIR': self.temp.name + '/proxy-sessions'})
+        proxied = proxy_app.test_client().get(
+            PREFIX + '/health', base_url='http://office:8094', headers=forwarded)
+        self.assertEqual(proxied.status_code, 200)
+        self.assertEqual(proxied.json, {'status': 'alive'})
+
     def test_logout_requires_same_origin_csrf_and_removes_grant(self):
         path = PREFIX + '/auth/logout'
         self.assertEqual(self.client.post(path, base_url=self.origin).status_code, 403)
@@ -231,6 +270,37 @@ class OfficeAppTests(unittest.TestCase):
         self.assertEqual(self.get(PREFIX + '/session').status_code, 401)
         with self.app.app_context():
             self.assertIsNone(db.session.get(Grant, 'grant'))
+
+    def test_lfs_upload_page_commits_office_file_and_redirects(self):
+        query = ('/platform/lfs/upload?owner=alice&repo=course&branch=main'
+                 '&directory=%E8%AF%BE%E4%BB%B6')
+        page = self.get(query)
+        self.assertEqual(page.status_code, 200, page.text)
+        self.assertIn('最大 100 MB', page.text)
+        response = self.client.post(query, base_url=self.origin,
+            data={'_csrf': 'csrf', 'message': 'docs: 上传答辩',
+                  'file': (io.BytesIO(b'valid-office-fixture'), '答辩.pptx')},
+            headers={'Origin': self.origin}, content_type='multipart/form-data')
+        self.assertEqual(response.status_code, 303, response.text)
+        self.assertEqual(self.gitea.created[0],
+            ('main', '课件/答辩.pptx', b'valid-office-fixture', 'docs: 上传答辩'))
+        self.assertTrue(response.location.endswith(
+            '/alice/course/src/branch/main/%E8%AF%BE%E4%BB%B6/%E7%AD%94%E8%BE%A9.pptx'))
+
+    def test_lfs_upload_rejects_unsupported_and_oversized_files(self):
+        query = '/platform/lfs/upload?owner=alice&repo=course&branch=main&directory='
+        duplicate = self.get(query + '&owner=mallory')
+        self.assertEqual(duplicate.status_code, 400)
+        unsupported = self.client.post(query, base_url=self.origin,
+            data={'_csrf': 'csrf', 'message': 'docs: upload',
+                  'file': (io.BytesIO(b'text'), 'notes.txt')},
+            headers={'Origin': self.origin}, content_type='multipart/form-data')
+        self.assertEqual(unsupported.status_code, 400)
+        oversized = self.client.post(query, base_url=self.origin,
+            data={'_csrf': 'csrf', 'message': 'docs: upload',
+                  'file': (io.BytesIO(b'x' * 1025), 'notes.docx')},
+            headers={'Origin': self.origin}, content_type='multipart/form-data')
+        self.assertEqual(oversized.status_code, 413)
 
 
 if __name__ == '__main__':

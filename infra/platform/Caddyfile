@@ -11,9 +11,23 @@ https://:8443 {
 	tls internal {
 		on_demand
 	}
-	reverse_proxy gitea:3000 {
-		header_up X-Forwarded-Host {http.request.host}
-		header_up X-Forwarded-Proto https
+	@document_server host {$OFFICE_HOST:office.localhost}
+	handle @document_server {
+		reverse_proxy documentserver:80
+	}
+	@office path /platform/office/* /platform/api/v1/office/* /platform/lfs/*
+	handle @office {
+		reverse_proxy office:8094 {
+			header_up Host {$OFFICE_PUBLIC_HOST:localhost:8443}
+			header_up X-Forwarded-Host {$OFFICE_PUBLIC_HOST:localhost:8443}
+			header_up X-Forwarded-Proto https
+		}
+	}
+	handle {
+		reverse_proxy gitea:3000 {
+			header_up X-Forwarded-Host {http.request.host}
+			header_up X-Forwarded-Proto https
+		}
 	}
 }
 

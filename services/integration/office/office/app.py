@@ -1,5 +1,6 @@
 """OAuth-backed HTTP adapter for the LuoJia ONLYOFFICE workflow."""
 from datetime import timedelta
+import html
 import hashlib
 import hmac
 import json
@@ -8,7 +9,7 @@ from pathlib import Path
 import re
 import secrets
 import time
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 
 from authlib.integrations.requests_client import OAuth2Session
 from cachelib import FileSystemCache
@@ -19,11 +20,12 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from luojia_gitea.client import Client, GiteaError, UrllibTransport, validate_base
 from .adapters import DocumentServerAdapter, GiteaOfficeAdapter
 from .core import (CallbackAction, OfficeBoundaryError, parse_callback,
-                   verify_jwt)
+                   safe_branch, safe_file_path, verify_jwt)
 from .workflow import EditSession, open_document, save_document
 
 db = SQLAlchemy()
@@ -115,6 +117,24 @@ def _pending(args):
     return {'repository_id': repository_id, 'branch': branch, 'path': path}
 
 
+def _lfs_pending(args):
+    if (set(args) != {'owner', 'repo', 'branch', 'directory'}
+            or any(len(args.getlist(key)) != 1 for key in args)):
+        raise BoundaryError('INVALID_REQUEST', 400)
+    owner, repo = args['owner'], args['repo']
+    if (not isinstance(owner, str) or not isinstance(repo, str)
+            or not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}', owner)
+            or not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}', repo)
+            or owner in ('.', '..', '-') or repo in ('.', '..', '-')
+            or '..' in owner or '..' in repo):
+        raise BoundaryError('INVALID_REQUEST', 400)
+    branch = safe_branch(args['branch'])
+    directory = args['directory'].strip('/')
+    if directory:
+        safe_file_path(directory + '/upload.docx')
+    return {'owner': owner, 'repo': repo, 'branch': branch, 'directory': directory}
+
+
 def create_app(config=None):
     app = Flask(__name__)
     app.config.update(
@@ -130,15 +150,26 @@ def create_app(config=None):
         OFFICE_CLIENT_SECRET=os.environ.get('OFFICE_CLIENT_SECRET'),
         OFFICE_CA_FILE=os.environ.get('OFFICE_CA_FILE'),
         OFFICE_DOCUMENT_CA_FILE=os.environ.get('OFFICE_DOCUMENT_CA_FILE'),
+        OFFICE_TRUSTED_PROXY=os.environ.get('OFFICE_TRUSTED_PROXY', '0') == '1',
         OFFICE_SESSION_DIR=os.environ.get('OFFICE_SESSION_DIR'),
+        OFFICE_MAX_FILE_BYTES=100_000_000,
         SESSION_TYPE='cachelib', SESSION_COOKIE_NAME='__Host-luojia-office',
         SESSION_COOKIE_SECURE=True, SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE='Lax', SESSION_COOKIE_PATH='/',
         SESSION_PERMANENT=True, PERMANENT_SESSION_LIFETIME=timedelta(minutes=30),
-        SESSION_REFRESH_EACH_REQUEST=False, MAX_CONTENT_LENGTH=1024 * 1024,
+        SESSION_REFRESH_EACH_REQUEST=False, MAX_CONTENT_LENGTH=101 * 1000 * 1000,
     )
     if config:
         app.config.update(config)
+    if type(app.config['OFFICE_TRUSTED_PROXY']) is not bool:
+        raise ValueError('OFFICE_TRUSTED_PROXY must be boolean')
+    file_limit = app.config['OFFICE_MAX_FILE_BYTES']
+    if type(file_limit) is not int or not 0 < file_limit <= 100_000_000:
+        raise ValueError('OFFICE_MAX_FILE_BYTES must be at most 100 MB')
+    if app.config['OFFICE_TRUSTED_PROXY']:
+        # The HTTP listener must then be reachable only from the one Caddy
+        # instance on a dedicated internal Docker network.
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
     if not app.config['SECRET_KEY'] or len(app.config['SECRET_KEY']) < 32:
         raise ValueError('OFFICE_SECRET_KEY must contain at least 32 random characters')
     public = _origin(app.config['OFFICE_PUBLIC_ORIGIN'], 'invalid public origin')
@@ -194,6 +225,7 @@ def create_app(config=None):
 
     def invalidate(*, keep_pending=False):
         pending = session.get('pending') if keep_pending else None
+        lfs_pending = session.get('lfs_pending') if keep_pending else None
         identifier = session.get('grant_id')
         if identifier:
             db.session.execute(delete(Edit).where(Edit.grant_id == identifier))
@@ -202,6 +234,8 @@ def create_app(config=None):
         session.clear()
         if pending:
             session['pending'] = pending
+        if lfs_pending:
+            session['lfs_pending'] = lfs_pending
 
     def identity():
         if hasattr(g, 'office_identity'):
@@ -242,13 +276,18 @@ def create_app(config=None):
                for k in request.headers.keys()):
             raise BoundaryError('UNTRUSTED_IDENTITY_HEADER', 400)
         callback_path = request.path.startswith(PREFIX + '/callback/')
+        lfs_upload = request.path == '/platform/lfs/upload'
+        if (not lfs_upload and request.content_length is not None
+                and request.content_length > 1024 * 1024):
+            raise BoundaryError('REQUEST_TOO_LARGE', 413)
         if request.method not in ('GET', 'HEAD', 'OPTIONS') and not callback_path:
             if request.path == PREFIX + '/auth/logout':
                 if db.session.get(Grant, session.get('grant_id', '')) is None:
                     raise BoundaryError('UNAUTHENTICATED', 401)
             else:
                 identity()
-            expected, supplied = session.get('csrf', ''), request.headers.get('X-CSRF-Token', '')
+            expected = session.get('csrf', '')
+            supplied = request.headers.get('X-CSRF-Token', '') or request.form.get('_csrf', '')
             if (request.headers.get('Origin') != public or not expected
                     or not hmac.compare_digest(expected.encode(), supplied.encode())):
                 raise BoundaryError('CSRF_REJECTED', 403)
@@ -263,6 +302,10 @@ def create_app(config=None):
                 f"default-src 'none'; script-src 'nonce-{g.csp_nonce}' {document_origin}; "
                 f"frame-src {document_origin}; connect-src {document_origin}; img-src data: {document_origin}; "
                 "style-src 'unsafe-inline'; frame-ancestors 'self'")
+        elif request.endpoint == 'lfs_upload':
+            response.headers['Content-Security-Policy'] = (
+                "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; "
+                "frame-ancestors 'self'")
         else:
             response.headers['Content-Security-Policy'] = "default-src 'none'; frame-ancestors 'none'"
         return response
@@ -356,6 +399,7 @@ def create_app(config=None):
             invalidate(keep_pending=True)
             raise BoundaryError('OAUTH_FAILED', 401) from None
         pending = session.get('pending')
+        lfs_pending = session.get('lfs_pending')
         session.clear()
         session['authenticated'] = True
         app.session_interface.regenerate(session)
@@ -368,6 +412,8 @@ def create_app(config=None):
         session['csrf'] = secrets.token_urlsafe(32)
         if pending:
             return redirect(public + '/platform/office/editor?' + urlencode(pending))
+        if lfs_pending:
+            return redirect(public + '/platform/lfs/upload?' + urlencode(lfs_pending))
         return redirect(public + PREFIX + '/session')
 
     @app.get(PREFIX + '/session')
@@ -413,6 +459,66 @@ def create_app(config=None):
                 f'<script nonce="{g.csp_nonce}">new DocsAPI.DocEditor("editor",{raw});</script></html>')
         return Response(html, content_type='text/html; charset=utf-8')
 
+    @app.route('/platform/lfs/upload', methods=['GET', 'POST'])
+    def lfs_upload():
+        target = _lfs_pending(request.args)
+        try:
+            grant, token = identity()
+        except BoundaryError as exc:
+            if exc.status != 401 or request.method != 'GET':
+                raise
+            session['lfs_pending'] = target
+            return redirect(public + PREFIX + '/auth/login')
+        session.pop('lfs_pending', None)
+        if request.method == 'GET':
+            title = html.escape(target['directory'] or '仓库根目录')
+            action = html.escape(public + '/platform/lfs/upload?' + urlencode(target), quote=True)
+            csrf = html.escape(session['csrf'], quote=True)
+            page = f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上传 LFS 文档</title><style>
+body{{font:16px/1.65 system-ui,sans-serif;max-width:720px;margin:8vh auto;padding:24px;color:#1f2937}}
+main{{border:1px solid #d1d5db;border-radius:14px;padding:28px}}label{{display:block;margin:18px 0 8px}}
+input,button{{font:inherit}}input[type=file],input[type=text]{{width:100%;box-sizing:border-box;padding:10px}}
+button{{margin-top:22px;padding:10px 18px;background:#7b1f2b;color:white;border:0;border-radius:8px}}
+.hint{{color:#4b5563}}</style><main><h1>上传 Office 大文件</h1>
+<p>保存到 <strong>{title}</strong>。系统会把 DOCX、XLSX 或 PPTX 原件存入 LFS，并生成可追踪的新版本。</p>
+<form method="post" enctype="multipart/form-data" action="{action}">
+<input type="hidden" name="_csrf" value="{csrf}"><label for="file">选择一个文档（最大 100 MB）</label>
+<input id="file" name="file" type="file" accept=".docx,.xlsx,.pptx" required>
+<label for="message">版本说明</label><input id="message" name="message" type="text" maxlength="100" value="docs: 上传 Office 文档">
+<p class="hint">上传完成后会回到文件页面，可下载原件、查看历史并进入在线预览/编辑。</p>
+<button type="submit">上传并保存版本</button></form></main></html>'''
+            return Response(page, content_type='text/html; charset=utf-8')
+        upload = request.files.get('file')
+        if upload is None or not upload.filename or upload.filename != upload.filename.rsplit('/', 1)[-1] \
+                or '\\' in upload.filename:
+            raise BoundaryError('INVALID_FILE', 400)
+        path = '/'.join(filter(None, (target['directory'], upload.filename)))
+        safe_file_path(path)
+        try:
+            content = upload.stream.read(file_limit + 1)
+        finally:
+            upload.close()
+        if len(content) > file_limit:
+            raise BoundaryError('FILE_TOO_LARGE', 413)
+        adapter = gitea_adapter(token)
+        repository = adapter.repository_by_name(target['owner'], target['repo'])
+        permissions = repository.get('permissions', {}) if isinstance(repository, dict) else {}
+        if (repository.get('name') != target['repo']
+                or repository.get('owner', {}).get('login') != target['owner']
+                or permissions.get('push') is not True):
+            raise BoundaryError('REPOSITORY_NOT_FOUND', 404)
+        message = request.form.get('message', '').strip()
+        if not message or len(message) > 100 or any(ord(char) < 32 for char in message):
+            raise BoundaryError('INVALID_MESSAGE', 400)
+        adapter.create_lfs_file(repository, target['branch'], path, content, message=message)
+        location = (public + '/' + quote(target['owner'], safe='') + '/' +
+                    quote(target['repo'], safe='') + '/src/branch/' +
+                    quote(target['branch'], safe='') + '/' +
+                    '/'.join(quote(part, safe='') for part in path.split('/')))
+        return redirect(location, code=303)
+
     def edit_grant(session_id, capability=None):
         row = db.session.get(Edit, session_id)
         if row is None or row.expires <= now():
@@ -443,7 +549,13 @@ def create_app(config=None):
         repository = adapter.repository(row.repository_id)
         if repository.get('permissions', {}).get('pull') is not True:
             raise BoundaryError('NOT_FOUND', 404)
-        content = adapter.download_file(repository, row.opened_blob_sha, row.path)
+        metadata = adapter.file_metadata(repository, row.branch, row.path)
+        immutable_ref = metadata.get('last_commit_sha') if isinstance(metadata, dict) else None
+        if (not isinstance(metadata, dict) or metadata.get('sha') != row.opened_blob_sha
+                or not isinstance(immutable_ref, str)
+                or not re.fullmatch(r'(?:[0-9a-f]{40}|[0-9a-f]{64})', immutable_ref)):
+            raise BoundaryError('NOT_FOUND', 404)
+        content = adapter.download_file(repository, immutable_ref, row.path)
         return Response(content, content_type='application/octet-stream',
                         headers={'Content-Disposition': 'attachment'})
 

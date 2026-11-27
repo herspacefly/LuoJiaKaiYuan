@@ -24,7 +24,7 @@ PR35/PR37 合入后的最新清理状态见[最终清理记录](governance/audit
 | [协作流程](governance/workflow.md) | 分支、PR、评审、模板、远程操作 | A |
 | [服务器访问约定](governance/server-access.md) | 已购 ECS 的 Workbench 优先入口、CLI 用法与 SSH 备用方式；连通性另验 | A 记录用户约定 |
 | [里程碑](planning/milestones.md) | W1–W4 和交付缓冲；每周退出条件 | A |
-| [LFS 大文件实施方法与进展表](planning/lfs-implementation-plan.md) | 后续阶段设计草案：网页/客户端大文件、权限与准入、版本/恢复、Office 预览及可更新任务表；未实施 | A 协调，B/C/D 对接 |
+| [LFS 大文件实施方法与进展表](planning/lfs-implementation-plan.md) | 原生 LFS、网页 Office 上传、预览/编辑薄服务、测试部署与人工验收入口；测试环境已联调，最终结论见进展表 | A 协调，B/C/D 对接 |
 | [任务清单](planning/backlog.md) | 可认领任务、依赖、交付物、验收、状态 | 各任务所有者 |
 | [C06 当前回归与评审](acceptance/evidence/T-C06/README.md) | 原 PR #38 源码修复、334项本地及原生 API/OAuth/举报回归、版本接续与交接 | C；D09/D07接续 |
 | [D09 当前结果与范围](acceptance/evidence/T-D09/README.md)、[接续入口](acceptance/evidence/T-D09/CONTINUE.md) | PR #41 已通过非作者独立评审并合并；实际结果与历史失败分别保留 | D；A核对验收 |

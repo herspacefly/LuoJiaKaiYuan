@@ -19,7 +19,7 @@ class FakeGitea:
     def file_metadata(self, repository, branch, path):
         return self.meta
 
-    def update_file(self, repository, branch, path, content, *, expected_blob_sha, message):
+    def update_lfs_file(self, repository, branch, path, content, *, expected_blob_sha, message):
         self.updates.append((branch, path, content, expected_blob_sha, message))
         self.meta = {**self.meta, 'sha': 'b' * 40}
         return {'sha': self.meta['sha']}

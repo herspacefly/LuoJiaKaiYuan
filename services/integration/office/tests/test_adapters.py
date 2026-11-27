@@ -62,6 +62,21 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(payload['branch'], 'main')
         self.assertEqual(base64.b64decode(payload['content']), b'new bytes')
 
+    def test_lfs_create_commits_attributes_then_original_content(self):
+        client = GiteaOfficeAdapter('https://code.example.edu', 't' * 40,
+            transport=self.transport)
+        self.transport.queue(404)
+        self.transport.queue(201, json.dumps({'content': {'sha': 'd' * 40}}).encode())
+        self.transport.queue(201, json.dumps({'content': {'sha': 'b' * 40}}).encode())
+        result = client.create_lfs_file(self.repo, 'main', '课件/答辩.pptx', b'new',
+                                        message='docs: upload')
+        self.assertEqual(result, {'sha': 'b' * 40})
+        attrs_payload = json.loads(self.transport.calls[1][3])
+        attrs = base64.b64decode(attrs_payload['content']).decode()
+        self.assertIn('"课件/答辩.pptx" filter=lfs', attrs)
+        committed = base64.b64decode(json.loads(self.transport.calls[2][3])['content'])
+        self.assertEqual(committed, b'new')
+
     def test_gitea_error_body_is_never_returned(self):
         self.transport.queue(403, b'{"message":"private detail"}')
         with self.assertRaisesRegex(OfficeBoundaryError, 'REPOSITORY_NOT_FOUND'):

@@ -1,7 +1,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  MAX_FILE_BYTES, shouldUseLfs, rulesForFiles, mergeAttributes, parseUploadContext,
+  MAX_FILE_BYTES, shouldUseLfs, rulesForFiles, mergeAttributes, lfsUploadUrl, parseUploadContext,
 } = require('./gitea-custom/public/assets/luojia-lfs.js');
 
 test('uses the exact decimal 100 MB product boundary', () => {
@@ -40,4 +40,6 @@ test('derives repository branch and target path from native Gitea controls', () 
   assert.deepEqual(parseUploadContext(doc), {
     owner: 'alice', repo: 'course', branch: 'feature/docs', treePath: '课件/week 1',
   });
+  assert.equal(lfsUploadUrl(parseUploadContext(doc), '/git'),
+    '/git/platform/lfs/upload?owner=alice&repo=course&branch=feature%2Fdocs&directory=%E8%AF%BE%E4%BB%B6%2Fweek+1');
 });

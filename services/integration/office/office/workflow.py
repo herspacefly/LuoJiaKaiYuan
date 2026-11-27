@@ -103,7 +103,10 @@ def save_document(adapter, session, content, action):
                       adapter.file_metadata(repository, session.branch, session.path))
     if current.blob_sha != session.current_blob_sha:
         _fail('VERSION_CONFLICT')
-    updated = adapter.update_file(repository, session.branch, session.path,
+    # Office files entered through the browser LFS path.  Saving must replace
+    # the LFS object and commit a new pointer, never inflate Git history with
+    # the edited binary itself.
+    updated = adapter.update_lfs_file(repository, session.branch, session.path,
         content, expected_blob_sha=session.current_blob_sha,
         message='docs: 在线保存 ' + session.path.rsplit('/', 1)[-1])
     if (not isinstance(updated, dict) or not isinstance(updated.get('sha'), str)
