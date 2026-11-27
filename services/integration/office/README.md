@@ -21,11 +21,11 @@ HTTP 和持久化层当前已经完成：独立 Gitea confidential OAuth、服�
 
 1. 注册 Gitea OAuth 应用，精确回调为 `OFFICE_PUBLIC_ORIGIN/platform/api/v1/office/auth/callback`，授权范围固定为 `read:user write:repository`。
 2. 在现有 integration PostgreSQL 运行一次 `flask --app office.app:create_app init-db`，不创建独立 Office 数据库。
-3. 配置 Document Server 的 browser/inbox/outbox JWT secret 为同一随机密钥，并启用 outbox token；反向代理必须把 `/platform/office/*`、`/platform/api/v1/office/*` 和 `/platform/lfs/*` 路由到本服务，且这些规则排在 Gitea 之前。
+3. 配置 Document Server 的 browser/inbox/outbox JWT secret 为同一随机密钥，并启用 outbox token；反向代理必须把 `/platform/office/*`、`/platform/api/v1/office/*` 和 `/platform/lfs/*` 路由到本服务，且这些规则排在 Gitea 之前。若 Document Server 的封装 Node 运行时不能使用测试 CA，可把 `OFFICE_DOCUMENT_STORAGE_ORIGIN` 配为专用内部 Caddy 地址；内部监听只允许 capability/JWT 保护的文件下载和保存回调路径，其余路径统一 404，不能直接关闭 TLS 校验或开放 Office 服务端口。
 4. 注入 [配置模板](config.env.example)中的真实值；环境文件、TLS 私钥、Fernet key 和 JWT secret 均为服务用户 0600 文件，不写仓库。
 5. 容器测试部署使用 [`Dockerfile`](Dockerfile)、[`office-test.override.yaml`](../../../infra/platform/office-test.override.yaml) 和 [`deploy/container_entrypoint.py`](deploy/container_entrypoint.py)；传统主机部署仍可使用 `deploy/` 下的 systemd 模板。
 6. 启动服务后先检查 `/health`、数据库 `/readiness` 和 Document Server API 脚本，再让文件页显示入口。
-7. 运行 DOCX/XLSX/PPTX 打开、保存、冲突和 100 MB 边界检查，并由人工在浏览器核对界面。2026-11-27 的同机测试部署已验证服务健康、DOCX 网页上传与签名下载；它不是生产容量结论。
+7. 运行 DOCX/XLSX/PPTX 打开、保存、冲突和 100 MB 边界检查，并由人工在浏览器核对界面。2026-11-27 的同机测试部署已验证服务健康、DOCX 网页上传、签名下载和内部取文档链路；它不是生产容量结论。
 
 本地安装和测试复用 C03 已锁定且带哈希的依赖闭包：
 

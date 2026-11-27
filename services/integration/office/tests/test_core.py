@@ -4,7 +4,8 @@ import unittest
 
 from office.core import (CallbackAction, MAX_FILE_BYTES, OfficeBoundaryError,
                          OfficeTarget, build_editor_config, parse_callback,
-                         sign_jwt, validate_document_server_url)
+                         sign_jwt, validate_document_server_url,
+                         validate_storage_origin)
 
 
 SECRET = b's' * 32
@@ -52,6 +53,24 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertFalse(config['document']['permissions']['chat'])
         self.assertFalse(config['document']['permissions']['review'])
         self.assertIn('token', config)
+
+    def test_editor_config_can_use_a_narrow_internal_storage_origin(self):
+        expiry = int(time.time()) + 600
+        config = build_editor_config(self.target(), title='答辩.PPTX', user_id=9,
+            user_name='珞珈同学', session_id='A' * 32, read_capability='B' * 32,
+            public_origin='https://code.example.edu', storage_origin='http://caddy:8081',
+            jwt_secret=SECRET, expires=expiry)
+        self.assertTrue(config['document']['url'].startswith(
+            'http://caddy:8081/platform/api/v1/office/file/'))
+        self.assertTrue(config['editorConfig']['callbackUrl'].startswith(
+            'http://caddy:8081/platform/api/v1/office/callback/'))
+        self.assertEqual(validate_storage_origin('http://caddy:8081'), 'http://caddy:8081')
+        for origin in ('http://127.0.0.1:8081', 'http://localhost:8081',
+                       'http://caddy.example:8081', 'http://caddy',
+                       'http://user@caddy:8081'):
+            with self.subTest(origin=origin), self.assertRaisesRegex(
+                    OfficeBoundaryError, 'INVALID_STORAGE_ORIGIN'):
+                validate_storage_origin(origin)
 
     def callback(self, status=2, url='https://office.example.edu/cache/edited.pptx'):
         body = {'key': self.target().document_key, 'status': status}

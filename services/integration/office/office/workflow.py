@@ -66,7 +66,8 @@ class EditSession:
 
 
 def open_document(adapter, *, repository_id, branch, path, user_id, user_name,
-                  session_id, read_capability, public_origin, jwt_secret, expires):
+                  session_id, read_capability, public_origin, jwt_secret, expires,
+                  storage_origin=None):
     """Revalidate access, read immutable metadata, and return editor config/session."""
     repository = adapter.repository(repository_id)
     editable = _repository(repository, repository_id)
@@ -79,7 +80,8 @@ def open_document(adapter, *, repository_id, branch, path, user_id, user_name,
     config = build_editor_config(target, title=path.rsplit('/', 1)[-1],
         user_id=user_id, user_name=user_name, session_id=session_id,
         read_capability=read_capability, public_origin=public_origin,
-        jwt_secret=jwt_secret, expires=expires, editable=editable)
+        jwt_secret=jwt_secret, expires=expires, editable=editable,
+        storage_origin=storage_origin)
     return session, config
 
 

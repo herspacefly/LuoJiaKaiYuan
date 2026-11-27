@@ -12,7 +12,13 @@ JWT_SECRET="$(tr -d '\r\n' < "${OFFICE_DOCUMENT_JWT_SECRET_FILE}")"
 export JWT_HEADER=Authorization
 export JWT_IN_BODY=true
 
-if [[ -f /usr/local/share/ca-certificates/luojia-root.crt ]]; then
-    update-ca-certificates >/dev/null
+document_ca=/usr/local/share/ca-certificates/luojia-root.crt
+if [[ ! -f "${document_ca}" ]]; then
+    echo "missing Document Server outbound CA" >&2
+    exit 1
 fi
+export NODE_EXTRA_CA_CERTS="${document_ca}"
+export NODE_OPTIONS=--use-openssl-ca
+export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+update-ca-certificates >/dev/null
 exec /app/ds/run-document-server.sh

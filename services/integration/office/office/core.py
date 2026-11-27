@@ -49,6 +49,24 @@ def _origin(value, name):
     return value.rstrip('/')
 
 
+def validate_storage_origin(value):
+    """Allow public HTTPS or one explicit Docker DNS name over internal HTTP."""
+    try:
+        parsed = urlsplit(value)
+        port = parsed.port
+    except (ValueError, TypeError):
+        _fail('INVALID_STORAGE_ORIGIN')
+    if parsed.scheme == 'https':
+        return _origin(value, 'INVALID_STORAGE_ORIGIN')
+    if (parsed.scheme != 'http' or not port
+            or not re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?', parsed.hostname or '')
+            or parsed.hostname in {'localhost', 'localhost.localdomain'}
+            or parsed.username or parsed.password or parsed.path or parsed.query or parsed.fragment
+            or any(c.isspace() for c in value)):
+        _fail('INVALID_STORAGE_ORIGIN')
+    return value.rstrip('/')
+
+
 def _b64url(raw):
     return base64.urlsafe_b64encode(raw).rstrip(b'=').decode('ascii')
 
@@ -173,7 +191,7 @@ class OfficeTarget:
 
 
 def capability_url(public_origin, route, session_id, capability):
-    origin = _origin(public_origin, 'INVALID_PUBLIC_ORIGIN')
+    origin = validate_storage_origin(public_origin)
     if not route.startswith('/') or '//' in route or not _SESSION.fullmatch(session_id):
         _fail('INVALID_SESSION')
     if not isinstance(capability, str) or not re.fullmatch(r'[A-Za-z0-9_-]{32,256}', capability):
@@ -183,7 +201,7 @@ def capability_url(public_origin, route, session_id, capability):
 
 def build_editor_config(target, *, title, user_id, user_name, session_id,
                         read_capability, public_origin, jwt_secret, expires,
-                        editable=True):
+                        editable=True, storage_origin=None):
     if not isinstance(target, OfficeTarget):
         _fail('INVALID_TARGET')
     if (not isinstance(title, str) or not title.strip() or len(title) > 255
@@ -194,8 +212,9 @@ def build_editor_config(target, *, title, user_id, user_name, session_id,
     stamp = int(time.time())
     if not stamp < expires <= stamp + 3600:
         _fail('INVALID_SESSION_EXPIRY')
-    document_url = capability_url(public_origin, '/platform/api/v1/office/file', session_id, read_capability)
-    callback_url = _origin(public_origin, 'INVALID_PUBLIC_ORIGIN') + '/platform/api/v1/office/callback/' + quote(session_id, safe='')
+    storage = validate_storage_origin(storage_origin or public_origin)
+    document_url = capability_url(storage, '/platform/api/v1/office/file', session_id, read_capability)
+    callback_url = storage + '/platform/api/v1/office/callback/' + quote(session_id, safe='')
     config = {
         'document': {
             'fileType': target.extension,

@@ -16,6 +16,7 @@ services:
       OFFICE_PUBLIC_ORIGIN: ${PLATFORM_ORIGIN:?Set the public HTTPS origin}
       OFFICE_GITEA_ORIGIN: ${PLATFORM_ORIGIN:?Set the public HTTPS origin}
       OFFICE_DOCUMENT_SERVER_ORIGIN: ${DOCUMENT_SERVER_ORIGIN:?Set the Document Server HTTPS origin}
+      OFFICE_DOCUMENT_STORAGE_ORIGIN: http://caddy:8081
       OFFICE_CLIENT_ID: ${OFFICE_CLIENT_ID:?Register the Gitea OAuth application}
       OFFICE_SECRET_KEY_FILE: /run/secrets/office_secret_key
       OFFICE_TOKEN_KEY_FILE: /run/secrets/office_token_key
@@ -58,6 +59,9 @@ services:
     entrypoint: [/usr/bin/env, bash, /usr/local/bin/luojia-documentserver-entrypoint]
     environment:
       OFFICE_DOCUMENT_JWT_SECRET_FILE: /run/secrets/office_document_jwt_secret
+      NODE_EXTRA_CA_CERTS: /usr/local/share/ca-certificates/luojia-root.crt
+      NODE_OPTIONS: --use-openssl-ca
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
     secrets: [office_document_jwt_secret]
     volumes:
       - ../../services/integration/office/deploy/documentserver-entrypoint.sh:/usr/local/bin/luojia-documentserver-entrypoint:ro

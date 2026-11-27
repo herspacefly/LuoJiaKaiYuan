@@ -59,6 +59,7 @@ class OfficeAppTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.origin = 'https://code.example.edu'
         self.document_origin = 'https://office.example.edu'
+        self.storage_origin = 'http://caddy:8081'
         self.jwt_secret = 'j' * 32
         self.token_key = Fernet.generate_key()
         self.gitea = FakeGitea()
@@ -72,6 +73,7 @@ class OfficeAppTests(unittest.TestCase):
             OFFICE_TOKEN_KEY=self.token_key, OFFICE_PUBLIC_ORIGIN=self.origin,
             OFFICE_GITEA_ORIGIN=self.origin,
             OFFICE_DOCUMENT_SERVER_ORIGIN=self.document_origin,
+            OFFICE_DOCUMENT_STORAGE_ORIGIN=self.storage_origin,
             OFFICE_DOCUMENT_JWT_SECRET=self.jwt_secret,
             OFFICE_CLIENT_ID='office-client', OFFICE_CLIENT_SECRET='office-secret',
             OFFICE_MAX_FILE_BYTES=1024,
@@ -110,6 +112,8 @@ class OfficeAppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         self.assertIn(self.document_origin + '/web-apps/apps/api/documents/api.js', response.text)
         self.assertIn(self.document_origin + '/healthcheck', response.text)
+        self.assertIn(self.storage_origin + '/platform/api/v1/office/file/', response.text)
+        self.assertIn(self.storage_origin + '/platform/api/v1/office/callback/', response.text)
         self.assertIn('文档编辑器未能加载', response.text)
         self.assertIn('source.onerror', response.text)
         self.assertIn('new DocsAPI.DocEditor', response.text)

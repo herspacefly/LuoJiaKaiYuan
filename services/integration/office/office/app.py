@@ -25,7 +25,8 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from luojia_gitea.client import Client, GiteaError, UrllibTransport, validate_base
 from .adapters import DocumentServerAdapter, GiteaOfficeAdapter
 from .core import (CallbackAction, OfficeBoundaryError, parse_callback,
-                   safe_branch, safe_file_path, verify_jwt)
+                   capability_url, safe_branch, safe_file_path,
+                   validate_storage_origin, verify_jwt)
 from .workflow import EditSession, open_document, save_document
 
 db = SQLAlchemy()
@@ -145,6 +146,7 @@ def create_app(config=None):
         OFFICE_PUBLIC_ORIGIN=os.environ.get('OFFICE_PUBLIC_ORIGIN'),
         OFFICE_GITEA_ORIGIN=os.environ.get('OFFICE_GITEA_ORIGIN'),
         OFFICE_DOCUMENT_SERVER_ORIGIN=os.environ.get('OFFICE_DOCUMENT_SERVER_ORIGIN'),
+        OFFICE_DOCUMENT_STORAGE_ORIGIN=os.environ.get('OFFICE_DOCUMENT_STORAGE_ORIGIN'),
         OFFICE_DOCUMENT_JWT_SECRET=os.environ.get('OFFICE_DOCUMENT_JWT_SECRET'),
         OFFICE_CLIENT_ID=os.environ.get('OFFICE_CLIENT_ID'),
         OFFICE_CLIENT_SECRET=os.environ.get('OFFICE_CLIENT_SECRET'),
@@ -175,6 +177,8 @@ def create_app(config=None):
     public = _origin(app.config['OFFICE_PUBLIC_ORIGIN'], 'invalid public origin')
     gitea_origin = _origin(app.config['OFFICE_GITEA_ORIGIN'], 'invalid Gitea origin')
     document_origin = _origin(app.config['OFFICE_DOCUMENT_SERVER_ORIGIN'], 'invalid document origin')
+    storage_origin = validate_storage_origin(
+        app.config['OFFICE_DOCUMENT_STORAGE_ORIGIN'] or public)
     validate_base(gitea_origin + '/api/v1')
     if not app.config['OFFICE_CLIENT_ID'] or not app.config['OFFICE_CLIENT_SECRET']:
         raise ValueError('OAuth confidential client configuration required')
@@ -444,7 +448,7 @@ def create_app(config=None):
         edit, config_value = open_document(gitea_adapter(token), **target,
             user_id=grant.user_id, user_name=grant.user_name, session_id=session_id,
             read_capability=capability, public_origin=public,
-            jwt_secret=jwt_secret, expires=expires)
+            jwt_secret=jwt_secret, expires=expires, storage_origin=storage_origin)
         db.session.add(Edit(id=edit.id, grant_id=grant.id, user_id=edit.user_id,
             repository_id=edit.repository_id, branch=edit.branch, path=edit.path,
             opened_blob_sha=edit.opened_blob_sha, current_blob_sha=edit.current_blob_sha,
@@ -564,8 +568,9 @@ button{{margin-top:22px;padding:10px 18px;background:#7b1f2b;color:white;border:
         authorization = request.headers.get('Authorization', '')
         signed = authorization.removeprefix('Bearer ') if authorization.startswith('Bearer ') else ''
         claims = verify_jwt(signed, jwt_secret, require_exp=False)
+        expected_url = capability_url(storage_origin, PREFIX + '/file', session_id, capability)
         if (claims.get('operation') != 'download'
-                or claims.get('payload', {}).get('url') != request.url):
+                or claims.get('payload', {}).get('url') != expected_url):
             raise BoundaryError('NOT_FOUND', 404)
         adapter = gitea_adapter(token)
         repository = adapter.repository(row.repository_id)

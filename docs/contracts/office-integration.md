@@ -2,6 +2,8 @@
 
 状态：代码已实现并部署到 `121.199.46.119:18443` 测试环境，已连接真实 ONLYOFFICE Document Server。该环境用于开发联调，不代表生产验收或容量结论。公共 origin 与 Gitea 相同，反向代理必须优先转发下列路径，不能落入 Gitea 404。
 
+浏览器仍通过 HTTPS 加载编辑器。Document Server 获取原件和发送保存回调时，可以使用 `OFFICE_DOCUMENT_STORAGE_ORIGIN` 指定的内部 Caddy 地址；容器部署当前使用未发布到宿主机的 `http://caddy:8081`。该监听只代理下表两个 capability/JWT 保护的路径，其他路径返回 404。内部 HTTP origin 只接受带显式端口的单段 Docker DNS 名，拒绝 localhost、IP、带点域名、用户信息和附加路径；不允许用关闭 TLS 校验代替此边界。
+
 ## 浏览器接口
 
 | 方法与路径 | 输入 | 成功 | 失败 |
@@ -29,7 +31,7 @@ OAuth scope 固定为 `read:user write:repository`。访问令牌以 Fernet 密�
 
 保存回调只从配置的 Document Server HTTPS origin 下载，拒绝重定向和跨 origin；再次检查用户 push 权限、当前 blob SHA 和准确字节数。网页上传先为精确文件路径写入 `.gitattributes`，随后把原始文件交给 Gitea Contents API，由 Gitea 原生 clean filter 只生成一层 LFS 指针；保存更新同样发送 `branch`、打开时或上次强制保存后的 `sha` 和原始内容。版本变化返回冲突，不覆盖他人提交，相同回调摘要只执行一次。
 
-2026-11-27 的测试服务器实测已经覆盖 OAuth、网页 DOCX 上传、单层 LFS 指针、标准 Git LFS 下载摘要一致、编辑页配置及 Document Server 签名原件下载。最终保存回调的真实服务器演练和浏览器可视化操作须以[本轮证据](../acceptance/evidence/lfs/2026-11-27-server/README.md)的最新状态为准；协议替身测试不能冒充人工界面验收。
+2026-11-27 的测试服务器实测已经覆盖 OAuth、网页 DOCX 上传、单层 LFS 指针、标准 Git LFS 下载摘要一致、编辑页配置、Document Server 签名原件下载和内部取文档通道。最终保存回调的真实服务器演练和浏览器可视化操作须以[本轮证据](../acceptance/evidence/lfs/2026-11-27-server/README.md)的最新状态为准；协议替身测试不能冒充人工界面验收。
 
 ## 数据与过期
 
