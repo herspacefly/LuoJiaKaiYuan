@@ -23,11 +23,11 @@ compose=(docker compose --project-name "<现役项目名>" --env-file "<现役�
 
 ## 珞珈开源现役实例
 
-2026-11-25 在现役 HTTPS 站点启用。2026-11-26 升级至 `ebc22fc5902744a9d30772cf78ec8eda517a6ff2`。Gitea 登录前首页和普通账号仪表板的共用导航提供入口，站点沿用内部 CA。 [现役工作台](https://121.199.46.119:18443/chat/)
+2026-11-25 在现役 HTTPS 站点启用。2026-11-27 升级至 `2f5d780d796a476197f859efe1c964ace24f2f39`。Gitea 登录前首页和普通账号仪表板的共用导航提供入口，站点沿用内部 CA。 [现役工作台](https://121.199.46.119:18443/chat/)
 
-实际 Compose 项目为 `luojia-b02-a8a11e8d`。维护时保留 `pr43-onboarding.override.json`，并使用现役目录中的 `chat.override.json` 挂载聊天套接字。聊天服务与清理计时器均已启用。现役源码、`deployed.json` 和上一版 systemd 单元快照位于 `/opt/luojia/chat-release-ebc22fc59027/`。上一版源码位于 `/opt/luojia/chat-release-8921483a6128/`。现役版本复用 `/opt/luojia/chat-release-34064f695be2/` 的锁定 Python 3.12.16 运行时和依赖。本次切换只更新了聊天服务的 systemd 单元和聊天数据库中的增量表结构。
+实际 Compose 项目为 `luojia-b02-a8a11e8d`。维护时保留 `pr43-onboarding.override.json`，并使用现役目录中的 `chat.override.json` 挂载聊天套接字。聊天服务与清理计时器均已启用。现役源码、`deployed.json` 和上一版 systemd 单元快照位于 `/opt/luojia/chat-release-2f5d780d796a/`。上一版源码位于 `/opt/luojia/chat-release-ebc22fc59027/`。现役版本复用 `/opt/luojia/chat-release-34064f695be2/` 的锁定 Python 3.12.16 运行时和依赖。本次迁移为会话增加可选工作区 ID，并为新轮次记录发送时间。旧对话和回执继续保留。
 
-现役升级通过 21 项检查，覆盖普通账号 OAuth、SSE 响应格式、未配置模型时的结构化回执、请求 ID 恢复、对话保存和传统 Gitea 健康。临时账号、授权和对话数据已移除。隔离的 Gitea、Chromium、Caddy 与 PostgreSQL 联调通过 48 项，覆盖首段回复先于最终回执、停止、对话分支、归档恢复、模型发现、附件、Diff 与跨账号访问限制。模型使用 HTTPS 协议替身。真实商业模型、联网搜索和余额请求仍需有效的个人 Key 实测。
+现役升级通过 26 项检查，覆盖普通账号 OAuth、工作区列表、会话搜索、用量统计、SSE 回执和 Gitea 健康。临时账号、授权和对话数据已移除。隔离的 Gitea、Chromium、Caddy 与 PostgreSQL 联调通过 54 项，覆盖仓库分组、通知排序、模型切换、上下文容量、桌面布局、悬浮动效、浏览器本地 GIF、SSE 停止和跨账号限制。模型使用 HTTPS 协议替身。真实商业模型、联网搜索和余额请求仍需有效的个人 Key 实测。
 
 ## 隔离 HTTPS 冒烟
 
