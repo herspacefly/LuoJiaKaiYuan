@@ -13,7 +13,7 @@
 | `templates/custom/header.tmpl`、`footer.tmpl` | 注入珞珈样式与脚本（带 CSP nonce） | 手写 |
 | `public/assets/css/luojia.css`、`public/assets/js/luojia.js` | 全站样式与渐进增强动效（无 JS 也能正常显示） | 手写 |
 | `public/assets/luojia-lfs.js` | 原生上传页的单文件/100 MB 限制、LFS 规则准备和简明提示 | 手写，仍由 Gitea API、权限和提交表单执行写入 |
-| `public/assets/luojia-file-view.js` | 文件页的原件下载、PDF 内嵌预览和明确的文本编辑入口 | 手写，使用固定到当前 commit 的 Gitea media API |
+| `public/assets/luojia-file-view.js` | 文件页的原件下载、PDF 内嵌预览、文本编辑入口和 Office 在线预览/编辑入口；Office 文件不进入 Gitea 原生文本编辑器 | 手写，使用固定到当前 commit 的 Gitea media API |
 | `theme-overrides.json` | 浅色/深色主题配色（武大标准色与辅助色） | 手写 |
 | `public/assets/css/theme-luojia-*.css`、`public/assets/img/**` | 主题文件、校徽/校训/辅助图形 SVG、favicon | `build.py` 生成 |
 

@@ -31,7 +31,7 @@ LFS_SETTINGS = {
 }
 SCRIPT_LINES = (
     '<script nonce="{{ctx.CspScriptNonce}}" src="{{AppSubUrl}}/assets/luojia-lfs.js?v=1" defer></script>',
-    '<script nonce="{{ctx.CspScriptNonce}}" src="{{AppSubUrl}}/assets/luojia-file-view.js?v=1" defer></script>',
+    '<script nonce="{{ctx.CspScriptNonce}}" src="{{AppSubUrl}}/assets/luojia-file-view.js?v=2" defer></script>',
 )
 CSS_MARKER = '/* LuoJia LFS and file preview: managed test-server delta */'
 CSS_DELTA = CSS_MARKER + '''

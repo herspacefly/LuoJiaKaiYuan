@@ -1,7 +1,8 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  OFFICE_EXTENSIONS, extension, encodePath, parseFileContext, parseBranch,
+  OFFICE_EXTENSIONS, extension, encodePath, supportsNativeEdit,
+  parseFileContext, parseBranch,
 } = require('./gitea-custom/public/assets/luojia-file-view.js');
 
 test('recognizes only supported Office formats regardless of case', () => {
@@ -9,6 +10,13 @@ test('recognizes only supported Office formats regardless of case', () => {
   assert.equal(OFFICE_EXTENSIONS.has(extension('报告.docx')), true);
   assert.equal(OFFICE_EXTENSIONS.has(extension('旧格式.doc')), false);
   assert.equal(extension('无扩展名'), '');
+});
+
+test('never sends Office files to the native text editor', () => {
+  assert.equal(supportsNativeEdit('报告.docx'), false);
+  assert.equal(supportsNativeEdit('数据.XLSX'), false);
+  assert.equal(supportsNativeEdit('答辩.pptx'), false);
+  assert.equal(supportsNativeEdit('README.md'), true);
 });
 
 test('encodes each file path component without losing directories', () => {

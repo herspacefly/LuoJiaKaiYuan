@@ -27,6 +27,7 @@
 | 私有仓库匿名访问 | clone 被拒绝 | 真实权限检查 |
 | OAuth 上传页 | 未登录跳转 Gitea 授权，授权后返回 multipart 上传页 | 真实 OAuth/HTTP 联调 |
 | 浏览器 CSRF 来源策略 | 人工提交暴露 `no-referrer` 导致表单 `Origin: null`；v9 改为仅上传页 `same-origin`，公网响应头已复核，缺少来源仍被单元测试拒绝 | 人工发现、标准核对、真实部署与隔离测试 |
+| Office 文件页入口 | 人工验收发现通用“在线编辑”误入 Gitea 原生 LFS 编辑页；v2 脚本对 Office 隐藏原生文本编辑，仅保留“下载原件”和“在线预览/编辑 Office” | 人工发现、10 项 Node 测试、真实部署检查 |
 | DOCX 网页上传 | `303` 回到 `office/lfs-acceptance-v2.docx` 文件页 | 真实网页等价请求 |
 | LFS 存储形态 | Git blob 为单层 129 字节指针，声明原件 1,026 字节 | 真实 Git/LFS 检查 |
 | LFS 原件下载 | `git lfs fetch origin origin/main` 后与上传 DOCX `cmp` 一致 | 标准客户端真实集成 |
@@ -38,7 +39,7 @@
 | Office/LFS 单元测试 | 最终候选 37 项通过；包含同源策略、缺少 Origin 拒绝、上传前 push 权限、冲突、JWT、100 MB、上传和保存；`ResourceWarning` 视为错误 | 服务器 v9 镜像隔离测试 |
 | 其他相关检查 | 前端 Node 9 项、LFS 部署工具 5 项、Compose config、Shell/Python 语法和 `git diff --check` 通过 | 本地检查 |
 
-最终候选把 Office 与 Document Server 的非内部出网网络拆分：Office 只加入 `data`、`office_proxy`、`office_egress`，Document Server 只加入 `document_proxy`、`document_egress`。网络拆分后重新运行公共 health/readiness/API 脚本、签名下载及最终保存，结果仍通过。交付前复核还把仓库与 push 权限检查提前到上传页渲染和文件读取之前，只读用户直接得到统一 404。人工首轮上传发现 `Referrer-Policy: no-referrer` 按 Fetch 标准会把普通表单 POST 的 `Origin` 置为 `null`，与后端严格来源校验冲突；v9 仅为上传页改用 `same-origin`，保留 CSRF Token 与严格同源检查。v9 部署后五个项目容器均为 healthy，公网上传响应头已确认。测试结束后已删除临时个人 API Token（HTTP 204）以及本轮 Cookie、OAuth state、签名 Token 和回调 JSON；保留 OAuth 应用、测试账号、私有测试仓库和无敏感测试文档供人工验收。
+最终候选把 Office 与 Document Server 的非内部出网网络拆分：Office 只加入 `data`、`office_proxy`、`office_egress`，Document Server 只加入 `document_proxy`、`document_egress`。网络拆分后重新运行公共 health/readiness/API 脚本、签名下载及最终保存，结果仍通过。交付前复核还把仓库与 push 权限检查提前到上传页渲染和文件读取之前，只读用户直接得到统一 404。人工首轮上传发现 `Referrer-Policy: no-referrer` 按 Fetch 标准会把普通表单 POST 的 `Origin` 置为 `null`，与后端严格来源校验冲突；v9 仅为上传页改用 `same-origin`，保留 CSRF Token 与严格同源检查。随后文件页验收发现通用“在线编辑”会把 Office LFS 文件误导到 Gitea 原生文本编辑器；v2 文件页脚本已移除此错误入口并通过查询参数强制缓存更新。部署后五个项目容器均为 healthy，公网上传响应头、v2 模板和脚本内容已确认。测试结束后已删除临时个人 API Token（HTTP 204）以及本轮 Cookie、OAuth state、签名 Token 和回调 JSON；保留 OAuth 应用、测试账号、私有测试仓库和无敏感测试文档供人工验收。
 
 联调过程中发现并修复了三项只有真实环境才能暴露的问题：Caddy 漏转发 `/platform/lfs/*`；Gitea LFS Batch 的逐跳 `Transfer-Encoding` 不适合由 Python 客户端原样转发；预先生成指针再调用 Contents API 会被 Gitea clean filter 二次包装。最终实现删除自写上传传输层，改为“先提交精确 `.gitattributes`，再把原件交给 Gitea 原生 clean filter”，真实结果为单层指针。
 

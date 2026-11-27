@@ -14,6 +14,10 @@
     return String(path || '').split('/').map((part) => encodeURIComponent(part)).join('/');
   }
 
+  function supportsNativeEdit(path) {
+    return !OFFICE_EXTENSIONS.has(extension(path));
+  }
+
   function parseFileContext(doc) {
     const permalink = doc.querySelector('.file-actions a[href*="/src/commit/"]');
     if (!permalink) return null;
@@ -59,7 +63,9 @@
     actions.prepend(download);
 
     const nativeEdit = actions.querySelector('a[href*="/_edit/"]');
-    if (nativeEdit) actions.prepend(actionLink(doc, nativeEdit.href, '在线编辑', 'primary'));
+    if (nativeEdit && supportsNativeEdit(context.path)) {
+      actions.prepend(actionLink(doc, nativeEdit.href, '在线编辑文本', 'primary'));
+    }
   }
 
   function showPdf(doc, context) {
@@ -116,7 +122,7 @@
       const repository = await response.json();
       if (!Number.isSafeInteger(repository.id) || repository.id <= 0) return;
       const query = new URLSearchParams({repository_id: String(repository.id), branch, path: context.path});
-      const link = actionLink(doc, `${base}/platform/office/editor?${query}`, '在线编辑 Office', 'primary lj-office-action');
+      const link = actionLink(doc, `${base}/platform/office/editor?${query}`, '在线预览/编辑 Office', 'primary lj-office-action');
       actions.prepend(link);
       doc.querySelector('.lj-office-note')?.remove();
     } catch { /* Native download/history remain available when integration is offline. */ }
@@ -136,6 +142,7 @@
     else enhance(document);
   }
   if (typeof module !== 'undefined') module.exports = {
-    OFFICE_EXTENSIONS, extension, encodePath, parseFileContext, parseBranch, enhance,
+    OFFICE_EXTENSIONS, extension, encodePath, supportsNativeEdit,
+    parseFileContext, parseBranch, enhance,
   };
 })();
