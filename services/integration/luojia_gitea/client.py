@@ -199,6 +199,16 @@ class Client:
     def request(self, method, path, *, params=None, payload=None):
         if method not in ('GET', 'POST'):
             raise GiteaError('METHOD_NOT_SUPPORTED')
+        return self._request(method, path, params=params, payload=payload)
+
+    def set_repository_private(self, owner, repo, private):
+        """PATCH exactly one field: the visibility flag of one repository."""
+        if type(private) is not bool:
+            raise GiteaError('INVALID_PAYLOAD')
+        path = '/repos/%s/%s' % (repository_segment(owner), repository_segment(repo))
+        return self._request('PATCH', path, payload={'private': private})[0]
+
+    def _request(self, method, path, *, params=None, payload=None):
         url = self._url(path, params or {})
         if method == 'GET' and payload is not None:
             raise GiteaError('INVALID_PAYLOAD')

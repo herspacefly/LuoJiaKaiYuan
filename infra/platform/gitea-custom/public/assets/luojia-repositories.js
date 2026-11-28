@@ -54,6 +54,17 @@
         init.checked = true;
         init.dispatchEvent(new Event('change', {bubbles: true}));
       }
+      // 评分要求：仓库名称与简介均为必填项，简介用于检索与审核判断。
+      const description = form.querySelector('[name="description"]');
+      if (description && !description.disabled) {
+        description.required = true;
+        description.setAttribute('aria-required', 'true');
+        const label = description.closest('.field')?.querySelector('label');
+        if (label && !label.dataset.luojiaRequired) {
+          label.dataset.luojiaRequired = 'true';
+          label.insertAdjacentText('beforeend', '（必填）');
+        }
+      }
     }
 
     const advanced = doc.createElement('details');

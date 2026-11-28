@@ -11,9 +11,28 @@ https://:8443 {
 	tls internal {
 		on_demand
 	}
-	reverse_proxy gitea:3000 {
-		header_up X-Forwarded-Host {http.request.host}
-		header_up X-Forwarded-Proto https
+	@review path /review /review/* /platform/api/v1/review /platform/api/v1/review/*
+	handle @review {
+		@enabled expression `"{$LUOJIA_REVIEW_ENABLED:false}" == "true"`
+		handle @enabled {
+			request_body {
+				max_size 131072
+			}
+			reverse_proxy {$LUOJIA_REVIEW_UPSTREAM:unix//run/luojia-review/review.sock} {
+				header_up -X-Forwarded-Protocol
+				header_up -X-Forwarded-SSL
+				header_up X-Forwarded-Proto https
+			}
+		}
+		handle {
+			respond 404
+		}
+	}
+	handle {
+		reverse_proxy gitea:3000 {
+			header_up X-Forwarded-Host {http.request.host}
+			header_up X-Forwarded-Proto https
+		}
 	}
 }
 
