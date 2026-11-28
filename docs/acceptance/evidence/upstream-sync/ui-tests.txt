@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: disabled sessionStorage still allows a complete sync
+ok 1 - disabled sessionStorage still allows a complete sync
+  ---
+  duration_ms: 36.122699
+  type: 'test'
+  ...
+# Subtest: invalid resume metadata is discarded instead of permanently blocking sync
+ok 2 - invalid resume metadata is discarded instead of permanently blocking sync
+  ---
+  duration_ms: 36.670534
+  type: 'test'
+  ...
+# Subtest: failed storage removal uses memory so the next click starts a new sync
+ok 3 - failed storage removal uses memory so the next click starts a new sync
+  ---
+  duration_ms: 14.293647
+  type: 'test'
+  ...
+# Subtest: one click enqueues once, polls to completion and does not store tokens
+ok 4 - one click enqueues once, polls to completion and does not store tokens
+  ---
+  duration_ms: 9.007703
+  type: 'test'
+  ...
+# Subtest: reload resumes existing task, failed task log is text not HTML
+ok 5 - reload resumes existing task, failed task log is text not HTML
+  ---
+  duration_ms: 8.04083
+  type: 'test'
+  ...
+# Subtest: polling failure keeps job record and releases loading state
+ok 6 - polling failure keeps job record and releases loading state
+  ---
+  duration_ms: 9.709368
+  type: 'test'
+  ...
+# Subtest: cross-origin API rejected before credentials and deployed widget matches canonical source
+ok 7 - cross-origin API rejected before credentials and deployed widget matches canonical source
+  ---
+  duration_ms: 3.533264
+  type: 'test'
+  ...
+# Subtest: credential dialog returns values then removes all credential inputs
+ok 8 - credential dialog returns values then removes all credential inputs
+  ---
+  duration_ms: 4.887008
+  type: 'test'
+  ...
+# Subtest: stale or other-account task 404 clears only local resume metadata
+ok 9 - stale or other-account task 404 clears only local resume metadata
+  ---
+  duration_ms: 7.841173
+  type: 'test'
+  ...
+# Subtest: native repository dashboard mounts only for a writable repository
+ok 10 - native repository dashboard mounts only for a writable repository
+  ---
+  duration_ms: 20.167103
+  type: 'test'
+  ...
+# Subtest: server-rendered writable repo ID mounts private repo without a REST-cookie assumption
+ok 11 - server-rendered writable repo ID mounts private repo without a REST-cookie assumption
+  ---
+  duration_ms: 10.393474
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 368.539029

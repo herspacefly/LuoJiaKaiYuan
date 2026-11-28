@@ -30,7 +30,7 @@ def command(args, data=None, timeout=60):
 
 
 @contextmanager
-def fixture():
+def fixture(*,custom_assets=None,extension=None,login_receipt=None):
     if os.getuid() not in (0,1000):
         raise RuntimeError('fixture controller requires uid1000 or root')
     name = 'luojia-import-test-' + secrets.token_hex(6)
@@ -50,6 +50,7 @@ PATH = /var/lib/gitea/gitea.db
 HTTP_ADDR = 0.0.0.0
 HTTP_PORT = 3000
 ROOT_URL = http://localhost:3000/
+LOCAL_ROOT_URL = http://127.0.0.1:3000/
 DISABLE_SSH = true
 LFS_START_SERVER = false
 [repository]
@@ -74,6 +75,11 @@ LEVEL = Error
         if os.getuid() == 0:
             os.chown(data,1000,1000);os.chown(ini,1000,1000)
         ini.chmod(0o600)
+        if custom_assets:
+            for relative,content in custom_assets.items():
+                target=data/'custom'/relative
+                target.parent.mkdir(parents=True,exist_ok=True)
+                target.write_bytes(content)
         image=json.loads((Path(__file__).resolve().parents[3]/'infra/platform/images.lock.json').read_text())['images']['gitea']['ref']
         try:
             command(['docker','create','--name',name,'--label','org.luojia.task=private-import-test',
@@ -90,10 +96,21 @@ LEVEL = Error
                     with opener.open(origin+'/api/healthz',timeout=2) as r:
                         if r.status==200:break
                 except Exception:time.sleep(.5)
-            else:raise RuntimeError('fixture Gitea health timeout')
+            else:
+                captured=subprocess.run(['docker','logs',name],capture_output=True,text=True)
+                logs=(captured.stdout+captured.stderr).lower()
+                hint=next((value for value in ['appsuburl','template','permission denied','database','listen tcp','panic'] if value in logs),'unknown')
+                raise RuntimeError('fixture Gitea health timeout: '+hint)
             def cli(args):return command(['docker','exec',name,'/usr/local/bin/gitea','-c','/var/lib/gitea/app.ini','admin','user',*args])
-            cli(['create','--username','importer','--email','importer@example.invalid','--random-password','--must-change-password=false'])
+            receipt=cli(['create','--username','importer','--email','importer@example.invalid','--random-password','--must-change-password=false'])
+            if login_receipt is not None:
+                import re
+                login_receipt['password']=re.findall(r"^generated random password is '(.*)'$",receipt,re.M)[0]
             platform_token=cli(['generate-access-token','--username','importer','--token-name','fixture','--scopes','write:user,write:repository','--raw'])
+            target_tokens={platform_token}
+            if login_receipt is not None:
+                login_receipt['worker_token']=cli(['generate-access-token','--username','importer','--token-name','sync-worker','--scopes','read:user,write:repository','--raw'])
+                target_tokens.add(login_receipt['worker_token'])
             source_token=secrets.token_hex(24)
             cert=root/'ca.pem';key=root/'key.pem'
             command(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=localhost',
@@ -112,14 +129,27 @@ LEVEL = Error
                 def log_message(self,*args):pass
                 def handle_git(self):
                     body=self.rfile.read(int(self.headers.get('Content-Length','0')))
+                    if extension is not None:
+                        response=extension(self.command,self.path,dict(self.headers),body)
+                        if response is not None:
+                            status,headers,payload=response
+                            self.send_response(status)
+                            for k,v in headers:
+                                if k.lower() not in ('content-length','transfer-encoding','connection'):self.send_header(k,v)
+                            self.send_header('Content-Length',str(len(payload)));self.end_headers();self.wfile.write(payload);return
                     if self.path.startswith('/source.git'):
                         expected='Basic '+base64.b64encode(('x-access-token:'+source_token).encode()).decode()
                         supplied=self.headers.get('Authorization','')
                         # Only booleans are retained; never headers/tokens in reports.
                         if supplied!=expected:
+                            if supplied.startswith('Basic '):
+                                decoded=base64.b64decode(supplied[6:]).decode()
+                                if decoded.partition(':')[2] in target_tokens:observations.append('platform_credential_to_source')
                             observations.append('source_challenge')
                             self.send_response(401);self.send_header('WWW-Authenticate','Basic realm="fixture"');self.send_header('Content-Length','0');self.end_headers();return
                         observations.append('source_authenticated')
+                        if 'git-receive-pack' in self.path:
+                            self.send_response(403);self.send_header('Content-Length','0');self.end_headers();return
                         if source_status[0] is not None:
                             self.send_response(source_status[0]);self.send_header('Content-Length','0');self.end_headers();return
                         path,_,query=self.path.partition('?')
@@ -140,10 +170,18 @@ LEVEL = Error
                     else:
                         authorization=self.headers.get('Authorization','')
                         if authorization:
-                            decoded=base64.b64decode(authorization.split(' ',1)[1]).decode()
-                            observations.append('target_own_credential' if decoded=='importer:'+platform_token else 'target_wrong_credential')
+                            scheme,_,value=authorization.partition(' ')
+                            if scheme.lower()=='basic':
+                                decoded=base64.b64decode(value).decode()
+                                own=decoded.partition(':')[0]=='importer' and decoded.partition(':')[2] in target_tokens
+                            else:
+                                own=scheme.lower() in ('token','bearer') and value in target_tokens
+                            observations.append('target_own_credential' if own else 'target_wrong_credential')
                         conn=http.client.HTTPConnection('127.0.0.1',port,timeout=15)
                         headers={k:v for k,v in self.headers.items() if k.lower() not in ['host','connection','content-length']}
+                        headers['Host']=self.headers.get('Host','')
+                        headers['X-Forwarded-Proto']='https'
+                        headers['X-Forwarded-Host']=self.headers.get('Host','')
                         conn.request(self.command,self.path,body=body,headers=headers)
                         r=conn.getresponse();payload=r.read();self.send_response(r.status)
                         for k,v in r.getheaders():
@@ -151,11 +189,34 @@ LEVEL = Error
                         self.send_header('Content-Length',str(len(payload)));self.end_headers();self.wfile.write(payload);conn.close()
                 do_GET=handle_git
                 do_POST=handle_git
-            server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+                do_PUT=handle_git
+            class FixtureServer(ThreadingHTTPServer):
+                def handle_error(self,request,client_address):
+                    # Browser live connections may reset during fixture reload/teardown.
+                    # Never dump request headers, bodies or token-bearing stack locals.
+                    pass
+            server=FixtureServer(('127.0.0.1',0),Handler)
             context=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);context.load_cert_chain(cert,key)
             server.socket=context.wrap_socket(server.socket,server_side=True)
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
             https=f'https://127.0.0.1:{server.server_port}'
+            if custom_assets:
+                ini.write_text(ini.read_text().replace('ROOT_URL = http://localhost:3000/','ROOT_URL = '+https+'/'))
+                command(['docker','restart',name])
+                # Docker can reassign an automatically published host port on
+                # restart. The test TLS proxy must use the new backend binding.
+                port=int(command(['docker','port',name,'3000/tcp']).rsplit(':',1)[1])
+                origin=https
+                opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),
+                    urllib.request.HTTPSHandler(context=ssl.create_default_context(cafile=cert)))
+                for _ in range(60):
+                    try:
+                        with opener.open(origin+'/api/healthz',timeout=2) as r:
+                            if r.status==200:break
+                    except Exception as error:
+                        if os.environ.get('SYNC_FIXTURE_DEBUG'):print('fixture reload health '+type(error).__name__,file=__import__('sys').stderr)
+                        time.sleep(.5)
+                else:raise RuntimeError('fixture Gitea reload timeout')
             def api(method,path,value=None):
                 req=urllib.request.Request(origin+'/api/v1'+path,data=None if value is None else json.dumps(value).encode(),
                     headers={'Authorization':'token '+platform_token,'Content-Type':'application/json'},method=method)

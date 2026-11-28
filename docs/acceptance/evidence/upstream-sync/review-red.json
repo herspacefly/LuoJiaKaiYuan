@@ -1,0 +1,17 @@
+{
+  "result": "EXPECTED_FAIL_BEFORE_FIX",
+  "input_commit": "31af88fa964973fb726453c0896cca2194060644",
+  "tests_added_before_product_fix": true,
+  "backend": {
+    "selected_tests": 3,
+    "failures": 4,
+    "errors": 5,
+    "cause": "invalid PAT accepted as 202; malformed native API responses raise AttributeError or return wrong error"
+  },
+  "ui": {
+    "selected_tests": 3,
+    "failed": 3,
+    "cause": "sessionStorage getter raises; invalid JSON scalar traps button; failed removal replays terminal task"
+  },
+  "after_fix": "22 backend and 11 UI tests pass; raw local diagnostic files retained in ignored .local"
+}
