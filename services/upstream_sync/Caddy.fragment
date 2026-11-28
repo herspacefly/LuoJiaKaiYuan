@@ -1,0 +1,13 @@
+# Insert BEFORE the generic Gitea handle in the site's authenticated TLS server.
+# Exact extension routes only. Keep existing Gitea/session origin rules intact.
+@syncApi path_regexp sync ^/api/(repos/[0-9]+/sync|tasks/[A-Za-z0-9_-]+/status)$
+handle @syncApi {
+    request_body {
+        max_size 8KB
+    }
+    reverse_proxy sync-api:8000 {
+        header_up -Cookie
+        header_up -X-WEBAUTH-USER
+        header_up -X-Forwarded-User
+    }
+}

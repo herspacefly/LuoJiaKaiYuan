@@ -1,0 +1,10 @@
+{
+  "result": "PASS",
+  "checks": [
+    "gunicorn-factory-two-workers-start",
+    "independent-worker-cli-start",
+    "unauthenticated-status-real-http-401",
+    "shared-private-state-database-created"
+  ],
+  "scope": "real service startup smoke, no external provider or Git execution"
+}

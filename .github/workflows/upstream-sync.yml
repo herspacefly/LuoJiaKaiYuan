@@ -1,0 +1,42 @@
+name: Upstream sync
+on:
+  pull_request:
+    paths:
+      - 'services/upstream_sync/**'
+      - 'services/repository_import/**'
+      - 'services/integration/luojia_gitea/**'
+      - 'infra/platform/images.lock.json'
+      - 'infra/platform/gitea-custom/public/assets/luojia-sync-fork.js'
+      - 'infra/platform/gitea-custom/templates/custom/footer.tmpl'
+      - '.github/workflows/upstream-sync.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sync-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install pinned backend and UI test dependencies
+        run: |
+          python3 -m venv .local/sync-env
+          .local/sync-env/bin/pip install --only-binary=:all: -r services/upstream_sync/requirements.lock
+          npm ci --prefix services/upstream_sync/tests/ui --no-audit --no-fund
+          PLAYWRIGHT_BROWSERS_PATH=$PWD/.local/sync-browsers node services/upstream_sync/tests/ui/node_modules/playwright/cli.js install --with-deps chromium --only-shell
+      - name: API, ACL, durable queue and real Git regressions
+        run: .local/sync-env/bin/python -m unittest discover -s services/upstream_sync/tests -v
+      - name: Button, debounce, polling and token confinement
+        run: NODE_PATH=services/upstream_sync/tests/ui/node_modules node --test services/upstream_sync/tests/test_ui.cjs
+      - name: API to worker to real Gitea over authenticated HTTPS
+        # Fresh hosted VM, no external private PAT, no platform admin credential.
+        run: sudo -n .local/sync-env/bin/python -m services.upstream_sync.tests.verify_https_sync
+      - name: Real Chromium native dashboard sync and conflict
+        run: sudo -n env PATH="$PATH" PLAYWRIGHT_BROWSERS_PATH=$PWD/.local/sync-browsers NODE_PATH=$PWD/services/upstream_sync/tests/ui/node_modules .local/sync-env/bin/python -m services.upstream_sync.tests.verify_browser_sync
+      - name: Compile and whitespace
+        run: |
+          .local/sync-env/bin/python -m compileall -q services/upstream_sync
+          node --check services/upstream_sync/static/sync-fork.js
+          git diff --check
