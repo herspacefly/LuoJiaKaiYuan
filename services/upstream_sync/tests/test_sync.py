@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from cryptography.fernet import Fernet
-from services.upstream_sync.api import create_app
+from services.upstream_sync.api import Gitea, create_app
 from services.upstream_sync.git_sync import SyncError, synchronize, upstream_url
 from services.upstream_sync.queue import Queue
 from services.upstream_sync.worker import run_one
@@ -190,6 +190,17 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(result.json["code"], "CREDENTIAL_HOST_MISMATCH")
         self.assertIsNone(self.queue.claim(60))
 
+    def test_malformed_source_credentials_rejected_before_queueing(self):
+        for token in ("\ud800", "\x7f", "not-a-token-中文"):
+            result = self.call(
+                "POST",
+                "/api/repos/1/sync",
+                json={"upstream_token": token, "upstream_host": "github.com"},
+            )
+            self.assertEqual(result.status_code, 400)
+            self.assertEqual(result.json["code"], "BAD_REQUEST")
+        self.assertIsNone(self.queue.claim(60))
+
     def test_native_migration_original_url_is_discovered(self):
         config = dict(self.config)
         config["upstreams"] = {}
@@ -267,6 +278,36 @@ class ApiTests(unittest.TestCase):
         }
         with self.assertRaises(ValueError):
             create_app(config)
+
+
+class GiteaResponseTests(unittest.TestCase):
+    def test_malformed_identity_is_a_safe_service_error(self):
+        authority = Gitea("https://gitea.example")
+        for value in (None, [], {"id": True}, {"id": 1}):
+            with self.subTest(value=value), patch(
+                "services.upstream_sync.api.Client"
+            ) as client:
+                client.return_value.get.return_value = value
+                with self.assertRaises(SyncError) as error:
+                    authority.identity("fixture-token")
+                self.assertEqual(error.exception.code, "GITEA_UNAVAILABLE")
+
+    def test_malformed_repository_is_a_safe_service_error(self):
+        authority = Gitea("https://gitea.example")
+        actor = {"id": 1, "login": "writer"}
+        for value in (
+            None,
+            [],
+            {"id": 1, "permissions": None},
+            {"id": True, "permissions": {"push": True}},
+        ):
+            with self.subTest(value=value), patch(
+                "services.upstream_sync.api.Client"
+            ) as client:
+                client.return_value.get.return_value = value
+                with self.assertRaises(SyncError) as error:
+                    authority.authorized("fixture-token", 1, user=actor)
+                self.assertEqual(error.exception.code, "GITEA_UNAVAILABLE")
 
 
 class GitTests(unittest.TestCase):

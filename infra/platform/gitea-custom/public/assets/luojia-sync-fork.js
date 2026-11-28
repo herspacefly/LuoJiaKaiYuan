@@ -118,7 +118,12 @@
       creds,
       inflight;
     let fallback = {};
-    const storage = doc.defaultView.sessionStorage;
+    let storage;
+    try {
+      storage = doc.defaultView.sessionStorage;
+    } catch {
+      // Some privacy policies throw on the getter itself, before getItem.
+    }
     const key = `luojia-sync:${repoId}`;
     function safe(value) {
       let text = String(value || "");
@@ -127,23 +132,49 @@
       return text;
     }
     function read() {
+      if (!storage) return fallback;
       try {
-        return JSON.parse(storage.getItem(key)) || fallback;
+        const raw = storage.getItem(key);
+        if (raw === null) return fallback;
+        const value = JSON.parse(raw);
+        if (
+          !value ||
+          typeof value !== "object" ||
+          Array.isArray(value) ||
+          Object.keys(value).some(
+            (name) => !["taskId", "requestKey"].includes(name),
+          ) ||
+          (value.taskId !== undefined &&
+            (typeof value.taskId !== "string" ||
+              !/^[A-Za-z0-9_-]{20,100}$/.test(value.taskId))) ||
+          (value.requestKey !== undefined &&
+            (typeof value.requestKey !== "string" ||
+              !/^[A-Za-z0-9_-]{16,100}$/.test(value.requestKey)))
+        ) {
+          clear();
+          return fallback;
+        }
+        return value;
       } catch {
+        storage = undefined;
         return fallback;
       }
     }
     function save(value) {
       fallback = value;
       try {
-        storage.setItem(key, JSON.stringify(value));
-      } catch {}
+        storage?.setItem(key, JSON.stringify(value));
+      } catch {
+        storage = undefined;
+      }
     }
     function clear() {
       fallback = {};
       try {
-        storage.removeItem(key);
-      } catch {}
+        storage?.removeItem(key);
+      } catch {
+        storage = undefined;
+      }
     }
     async function api(path, options = {}) {
       const controller = new doc.defaultView.AbortController();

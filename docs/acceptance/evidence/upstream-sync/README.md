@@ -1,17 +1,19 @@
 # 一键同步外源仓库：本次验证证据
 
-2026-11-28，在任务副本 `LuoJiaKaiYuan-upstream-sync`、分支 `codex/upstream-sync-PYbCu` 完成本地实现与隔离联调。来源及部署说明见 [服务 README](../../../../services/upstream_sync/README.md)；本次测试文件与产品文件的 SHA-256、基线 SHA、运行版本见 [source-manifest.json](source-manifest.json)。只在这些文件内容不变时适用这些结果，后续提交需按影响复验。
+2026-11-28，在任务副本 `LuoJiaKaiYuan-upstream-sync`、分支 `codex/upstream-sync-PYbCu` 完成本地实现与隔离联调。来源及部署说明见 [服务 README](../../../../services/upstream_sync/README.md)；本轮 PR 审查与修复见 [review.md](review.md)。本次测试文件与产品文件的 SHA-256、基线 SHA、运行版本见 [source-manifest.json](source-manifest.json)。只在这些文件内容不变时适用这些结果，后续提交需按影响复验。
 
 | 层次 | 实际命令（项目根目录） | 结果 | 证据 |
 | --- | --- | --- | --- |
-| 后端单元、权限替身、并发队列和真实本地 Git | `.local/sync-env/bin/python -m unittest discover -s services/upstream_sync/tests -v` | PASS：19 项 | [backend-tests.txt](backend-tests.txt) |
-| jsdom 页面交互 | `NODE_PATH=services/upstream_sync/tests/ui/node_modules node --test services/upstream_sync/tests/test_ui.cjs` | PASS：8 项 | [ui-tests.txt](ui-tests.txt) |
+| 后端单元、权限替身、并发队列和真实本地 Git | `.local/sync-env/bin/python -m unittest discover -s services/upstream_sync/tests -v` | PASS：22 项 | [backend-tests.txt](backend-tests.txt) |
+| jsdom 页面交互 | `NODE_PATH=services/upstream_sync/tests/ui/node_modules node --test services/upstream_sync/tests/test_ui.cjs` | PASS：11 项 | [ui-tests.txt](ui-tests.txt) |
 | 实际 API、加密队列、Worker、HTTPS、真实 Gitea | `.local/sync-env/bin/python -m services.upstream_sync.tests.verify_https_sync` | PASS：13 项 | [https-queue-worker.json](https-queue-worker.json) |
 | Chromium 原生项目页端到端 | `PLAYWRIGHT_BROWSERS_PATH=.local/sync-browsers LD_LIBRARY_PATH=$PWD/.local/browser-libs/extracted/usr/lib/x86_64-linux-gnu NODE_PATH=$PWD/services/upstream_sync/tests/ui/node_modules .local/sync-env/bin/python -m services.upstream_sync.tests.verify_browser_sync` | PASS：浏览器 7 项、平台结果 5 项 | [browser-queue-worker.json](browser-queue-worker.json) |
 | 共用夹具的原私库导入回归 | `python3 -m unittest discover -s services/repository_import/tests -v` | PASS：14 项 | [import-regression.txt](import-regression.txt) |
 | 原私库导入 HTTPS 回归 | `python3 -m services.repository_import.tests.verify_https_gitea` | PASS：17 项 | [import-https-regression.json](import-https-regression.json) |
 | 独立进程启动冒烟 | 两进程 Gunicorn factory + 独立 Worker CLI + 本机 HTTP 未授权查询 | PASS：启动、共享状态、401 | [startup-smoke.json](startup-smoke.json) |
 | 语法、依赖、空白 | `python -m compileall -q services/upstream_sync services/repository_import`、两份 JS 的 `node --check`、`pip check`、`git diff --check` | PASS | 本次执行退出码 0；不是业务验收 |
+
+本轮重新执行表中后端、UI、HTTPS、Chromium 及语法/依赖检查；原私库导入与进程启动证据来自同日初始实现 `31af88f`，对应实现/夹具/启动配置本轮未改变，未将其冒充新增实测。远程 CI 会按新 head 重跑两个工作流。
 
 浏览器流程实际经过：原生 Gitea 登录 → 服务端模板输出写权限仓库 ID → 项目主页按钮 → 授权对话框 → 单次 POST → SQLite 队列 → 独立消费者 → Git fetch/merge/push → GET 轮询 → Toast。验证成功时上游与平台两边历史保留，制造冲突后 abort、无 push、平台引用未变，任务终态清除凭据密文、临时目录清理；只记录布尔结果和固定诊断，不输出随机凭据。
 

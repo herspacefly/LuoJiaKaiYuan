@@ -18,11 +18,13 @@ function setup(
     platformToken: "platform-secret",
     upstreamToken: "source-secret",
   }),
+  configure = () => {},
 ) {
   const dom = new JSDOM('<div id="actions"></div>', {
     url: "https://platform.example/owner/repo",
   });
   const container = dom.window.document.querySelector("#actions");
+  configure(dom.window);
   const dispose = mountSyncFork({
     document: dom.window.document,
     container,
@@ -37,6 +39,89 @@ const response = (body, status = 200) => ({
   ok: status < 400,
   status,
   json: async () => body,
+});
+test("disabled sessionStorage still allows a complete sync", async () => {
+  let posts = 0;
+  const view = setup(
+    async (url, options) => {
+      if (options.method === "POST") {
+        posts++;
+        return response({ task_id: id }, 202);
+      }
+      return response({ status: "Succeeded", message: "同步完成" });
+    },
+    undefined,
+    (window) => {
+      Object.defineProperty(window, "sessionStorage", {
+        get() {
+          throw new window.DOMException("blocked", "SecurityError");
+        },
+      });
+    },
+  );
+  view.button.click();
+  await waitFor(() => !view.button.disabled);
+  assert.equal(posts, 1);
+  assert.match(view.dom.window.document.body.textContent, /同步完成/);
+  view.dispose();
+  view.dom.window.close();
+});
+test("invalid resume metadata is discarded instead of permanently blocking sync", async () => {
+  for (const invalid of [
+    "1",
+    "[]",
+    '{"requestKey":"bad"}',
+    '{"taskId":"invalid/path"}',
+  ]) {
+    let posts = 0;
+    const view = setup(async (url, options) => {
+      if (options.method === "POST") {
+        posts++;
+        return response({ task_id: id }, 202);
+      }
+      return response({ status: "Succeeded", message: "同步完成" });
+    });
+    view.dom.window.sessionStorage.setItem("luojia-sync:1", invalid);
+    view.button.click();
+    await waitFor(() => !view.button.disabled);
+    assert.equal(posts, 1, invalid);
+    assert.equal(view.dom.window.sessionStorage.length, 0);
+    view.dispose();
+    view.dom.window.close();
+  }
+});
+test("failed storage removal uses memory so the next click starts a new sync", async () => {
+  let posts = 0;
+  const view = setup(
+    async (url, options) => {
+      if (options.method === "POST") {
+        posts++;
+        return response({ task_id: id }, 202);
+      }
+      return response({ status: "Succeeded", message: "同步完成" });
+    },
+    undefined,
+    (window) => {
+      window.sessionStorage.setItem(
+        "luojia-sync:1",
+        JSON.stringify({
+          taskId: id,
+          requestKey: "existing-valid-request-key",
+        }),
+      );
+      window.Storage.prototype.removeItem = () => {
+        throw new Error("storage unavailable");
+      };
+    },
+  );
+  view.button.click();
+  await waitFor(() => !view.button.disabled);
+  assert.equal(posts, 0); // Resume the old task once.
+  view.button.click();
+  await waitFor(() => !view.button.disabled);
+  assert.equal(posts, 1); // Do not keep replaying the terminal old task.
+  view.dispose();
+  view.dom.window.close();
 });
 test("one click enqueues once, polls to completion and does not store tokens", async () => {
   const calls = [];
@@ -78,7 +163,7 @@ test("reload resumes existing task, failed task log is text not HTML", async () 
   });
   view.dom.window.sessionStorage.setItem(
     "luojia-sync:1",
-    JSON.stringify({ taskId: id, requestKey: "existing-key" }),
+    JSON.stringify({ taskId: id, requestKey: "existing-valid-request-key" }),
   );
   view.button.click();
   await waitFor(() => !view.button.disabled);
@@ -153,7 +238,7 @@ test("stale or other-account task 404 clears only local resume metadata", async 
   const view = setup(async () => response({ message: "任务不可访问" }, 404));
   view.dom.window.sessionStorage.setItem(
     "luojia-sync:1",
-    JSON.stringify({ taskId: id, requestKey: "old-user-key" }),
+    JSON.stringify({ taskId: id, requestKey: "old-valid-user-request-key" }),
   );
   view.button.click();
   await waitFor(() => !view.button.disabled);

@@ -41,6 +41,7 @@ MESSAGES = {
     "CREDENTIAL_HOST_MISMATCH": "上游凭据域名与实际来源不一致，已停止以免发送到错误平台。",
     "QUEUE_FULL": "任务队列已满，请稍后再试。",
     "RATE_LIMITED": "同步请求过于频繁，请稍后再试。",
+    "BAD_REQUEST": "请求格式或上游 Token 格式不正确，请检查后重试。",
 }
 
 
@@ -65,8 +66,16 @@ class Gitea:
             raise SyncError(
                 "UNAUTHENTICATED" if e.status in (401, 403) else "GITEA_UNAVAILABLE"
             ) from None
-        if type(user.get("id")) is not int or user["id"] <= 0:
-            raise SyncError("UNAUTHENTICATED")
+        # A successful HTTP response can still be malformed (e.g. a bad proxy).
+        # Treat that as service failure, never as a usable identity or raw 500.
+        if (
+            not isinstance(user, dict)
+            or type(user.get("id")) is not int
+            or user["id"] <= 0
+            or not isinstance(user.get("login"), str)
+            or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}", user["login"])
+        ):
+            raise SyncError("GITEA_UNAVAILABLE")
         return user
 
     def authorized(self, token, repo_id, user=None):
@@ -87,19 +96,27 @@ class Gitea:
                 else "NOT_FOUND" if e.status in (403, 404) else "GITEA_UNAVAILABLE"
             ) from None
         if (
+            not isinstance(repo, dict)
+            or type(repo.get("id")) is not int
+            or not isinstance(repo.get("permissions"), dict)
+            or type(repo["permissions"].get("push")) is not bool
+        ):
+            raise SyncError("GITEA_UNAVAILABLE")
+        if (
             type(user.get("id")) is not int
-            or repo.get("id") != repo_id
-            or repo.get("permissions", {}).get("push") is not True
+            or repo["id"] != repo_id
+            or not repo["permissions"]["push"]
         ):
             raise SyncError("NOT_FOUND")
         if repo.get("archived") or repo.get("mirror"):
             raise SyncError("READ_ONLY_REPOSITORY")
         full_name = repo.get("full_name", "")
         if (
-            not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", full_name)
+            not isinstance(full_name, str)
+            or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", full_name)
             or ".." in full_name
         ):
-            raise SyncError("INVALID_REPOSITORY")
+            raise SyncError("GITEA_UNAVAILABLE")
         return user, repo
 
     def origin_url(self, repo):
@@ -270,8 +287,9 @@ def create_app(config):
         source_token = body.get("upstream_token", "")
         if (
             not isinstance(source_token, str)
-            or len(source_token) > 4096
-            or any(c.isspace() or ord(c) < 32 for c in source_token)
+            # PATs for the supported providers are printable ASCII. Reject
+            # controls/lone surrogates before encryption or OS environment use.
+            or not re.fullmatch(r"[\x21-\x7e]{0,4096}", source_token)
         ):
             raise SyncError("BAD_REQUEST")
         if (

@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-28",
+  "versions": {
+    "bandit": "1.9.4",
+    "pip-audit": "2.10.1"
+  },
+  "sast": {
+    "command": ".local/sync-review-tools/bin/bandit -r services/upstream_sync -x services/upstream_sync/tests -f json",
+    "errors": 0,
+    "findings": 0,
+    "loc": 898,
+    "skipped_tests": 0
+  },
+  "python_sca": {
+    "command": ".local/sync-review-tools/bin/pip-audit --disable-pip --no-deps -r services/upstream_sync/requirements.lock -f json",
+    "checked_packages": 11,
+    "skipped_packages": 0,
+    "known_vulnerabilities": 0
+  },
+  "npm_sca": {
+    "command": "npm audit --prefix services/upstream_sync/tests/ui --json",
+    "metadata": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "dependencies": {
+        "prod": 1,
+        "dev": 42,
+        "optional": 1,
+        "peer": 0,
+        "peerOptional": 0,
+        "total": 42
+      }
+    }
+  },
+  "scope": "Supplemental local review; not a production security gate, full secret scan or proof of no vulnerabilities"
+}

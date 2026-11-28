@@ -86,12 +86,12 @@ Running 任务有执行租约（总预算 + 60 秒），崩溃后过期记 Faile
 
 首次点击要求显式配置平台 Token（read:user、write:repository）和可选上游只读 Token，及其**对应域名**。PAT 对应域名必须与后台实际源一致，防止把 GitHub 凭据交给其他平台。公开源无需上游 PAT；GitHub 私源需限定源仓库的 Contents 只读权限。平台 Token 只用于平台，源 Token 只用于 upstream fetch；不使用管理员 Token。
 
-Token 仅在当前页面内存及任务加密载荷中保留，不写 URL、localStorage、sessionStorage 或 Git remote/config。浏览器 sessionStorage 只保存请求键和任务 ID，刷新后重新授权可继续查询；查询网络失败不等于服务端失败，保留任务标识。终态清除该标识和数据库中的凭据密文。页面离开释放内存引用，不声称 Python/浏览器已安全零化内存或 SQLite 已擦除所有旧密文页。
+Token 仅在当前页面内存及任务加密载荷中保留，不写 URL、localStorage、sessionStorage 或 Git remote/config。浏览器 sessionStorage 只保存请求键和任务 ID，刷新后重新授权可继续查询；存储被禁用或读写失败时降级为页面内存，损坏或格式不符的记录被丢弃；查询网络失败不等于服务端失败，保留任务标识。终态清除该标识和数据库中的凭据密文。页面离开释放内存引用，不声称 Python/浏览器已安全零化内存或 SQLite 已擦除所有旧密文页。
 
 若在自有组件中使用而不自动挂载：
 
 ```html
-<script src="/assets/luojia-sync-fork.js?v=1" data-manual defer></script>
+<script src="/assets/luojia-sync-fork.js?v=2" data-manual defer></script>
 <div id="repository-actions"></div>
 <script>
 // 在脚本加载及 DOM ready 后调用；React 可在 useEffect 中调用并返回 dispose。
@@ -139,7 +139,7 @@ Authorization: Bearer <同一任务所有者当前有效的平台PAT>
 
 状态为 Queued/Running/Succeeded/Failed，phase 是真实阶段（clone/fetch/merge/authorize_push/push/verify 等），不伪造字节百分比。查询先认证身份，再核对任务所有者及实时仓库写 ACL；撤权后返回 404。Origin 必须同源，不启用 CORS，不从 Cookie/代理身份头授权，所以不把 Gitea Cookie 当作写入凭据。
 
-重要错误：401 UNAUTHENTICATED；404 NOT_FOUND；409 REPO_BUSY/IDEMPOTENCY_CONFLICT；429 RATE_LIMITED；503 QUEUE_FULL/GITEA_UNAVAILABLE/STATE_UNAVAILABLE。任务内还有 MERGE_CONFLICT、MERGE_FAILED（含无共同历史等）、TARGET_CHANGED、AUTH_FAILED、UPSTREAM_AUTH_REQUIRED、NOT_FOUND_OR_NO_ACCESS、TIMEOUT、NETWORK_ERROR、CLEANUP_FAILED、WORKER_LOST、CANCELLED。诊断只向仍有写权限的任务所有者显示；Git 诊断经过脱敏，其他异常只记录安全类型/阶段，不返回凭据或包含局部变量的原始堆栈。
+重要错误：400 BAD_REQUEST（含控制字符、非 ASCII 或无法安全传入 Git 的上游 Token）；401 UNAUTHENTICATED；404 NOT_FOUND；409 REPO_BUSY/IDEMPOTENCY_CONFLICT；429 RATE_LIMITED；503 QUEUE_FULL/GITEA_UNAVAILABLE/STATE_UNAVAILABLE。任务内还有 MERGE_CONFLICT、MERGE_FAILED（含无共同历史等）、TARGET_CHANGED、AUTH_FAILED、UPSTREAM_AUTH_REQUIRED、NOT_FOUND_OR_NO_ACCESS、TIMEOUT、NETWORK_ERROR、CLEANUP_FAILED、WORKER_LOST、CANCELLED。诊断只向仍有写权限的任务所有者显示；Git 诊断经过脱敏，其他异常只记录安全类型/阶段，不返回凭据或包含局部变量的原始堆栈。
 
 ## Git 细节及失败恢复
 
@@ -169,7 +169,7 @@ NODE_PATH=services/upstream_sync/tests/ui/node_modules node --test services/upst
 sudo .local/sync-env/bin/python -m services.upstream_sync.tests.verify_https_sync
 ```
 
-Python 测试覆盖 ACL/撤权、持久队列/单次 claim、加密/清理、幂等、工作中断、真实 Git clean/conflict/race/master。UI 用 jsdom 验防抖、Loading、轮询、刷新恢复、Token 不入存储、错误不变 HTML 和授权输入清除。HTTPS 集成实际走 API→队列→Worker→真实 Gitea，验证合并及冲突 abort/no-push；源是本地私有 GitHub 协议夹具，不是真实 github.com 私库。另有真实 Chromium 自动化端到端检查，覆盖原生登录、服务端模板按钮、授权输入、单次提交、轮询成功/冲突 Toast、平台两边历史保留、冲突 abort/no-push、凭据不入浏览器存储及临时目录清理；夹具仍不是真实 GitHub 私源。没有现役部署或人工浏览器验收。
+Python 测试覆盖平台 API 异常结构安全返回 503、非法凭据在入队前拒绝、ACL/撤权、持久队列/单次 claim、加密/清理、幂等、工作中断、真实 Git clean/conflict/race/master。UI 用 jsdom 验存储禁用/损坏/删除失败的降级与重试、防抖、Loading、轮询、刷新恢复、Token 不入存储、错误不变 HTML 和授权输入清除。HTTPS 集成实际走 API→队列→Worker→真实 Gitea，验证合并及冲突 abort/no-push；源是本地私有 GitHub 协议夹具，不是真实 github.com 私库。另有真实 Chromium 自动化端到端检查，覆盖原生登录、服务端模板按钮、授权输入、单次提交、轮询成功/冲突 Toast、平台两边历史保留、冲突 abort/no-push、凭据不入浏览器存储及临时目录清理；夹具仍不是真实 GitHub 私源。没有现役部署或人工浏览器验收。
 
 运行真实浏览器检查：
 
