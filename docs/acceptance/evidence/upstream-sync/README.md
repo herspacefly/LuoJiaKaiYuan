@@ -1,5 +1,7 @@
 # 一键同步外源仓库：本次验证证据
 
+本页保存 PR #48 合并前的验证范围；后续真实服务器部署与 GitHub 公开源结果见 [现役部署](live-deployment-2026-11-28/README.md)。原 source-manifest.json 对应合并前文件，部署版本使用新目录的清单。
+
 2026-11-28，在任务副本 `LuoJiaKaiYuan-upstream-sync`、分支 `codex/upstream-sync-PYbCu` 完成本地实现与隔离联调。来源及部署说明见 [服务 README](../../../../services/upstream_sync/README.md)；本轮 PR 审查与修复见 [review.md](review.md)。本次测试文件与产品文件的 SHA-256、基线 SHA、运行版本见 [source-manifest.json](source-manifest.json)。只在这些文件内容不变时适用这些结果，后续提交需按影响复验。
 
 | 层次 | 实际命令（项目根目录） | 结果 | 证据 |

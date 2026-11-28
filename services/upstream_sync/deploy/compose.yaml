@@ -1,0 +1,59 @@
+name: luojia-repository-services
+
+x-runtime: &runtime
+  image: ${REPOSITORY_SERVICES_IMAGE:?Set the verified image ID}
+  user: "1000:1000"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  restart: unless-stopped
+  environment:
+    SYNC_CONFIG: /run/config/config.json
+  volumes:
+    - ${REPOSITORY_CONFIG_DIR:?Set the private config directory}:/run/config:ro
+    - ${REPOSITORY_STATE_DIR:?Set the durable state directory}:/var/lib/luojia-sync/state
+  networks: [egress]
+  pids_limit: 128
+  logging:
+    driver: json-file
+    options:
+      max-size: 5m
+      max-file: "3"
+
+services:
+  sync-api:
+    <<: *runtime
+    # Match the existing proxy's socket-reader group; no access to chat's mount.
+    user: "1000:${REPOSITORY_PROXY_GID:?Set the existing proxy socket group}"
+    environment:
+      SYNC_CONFIG: /run/config/config.json
+      GUNICORN_CMD_ARGS: --no-control-socket
+    mem_limit: 256m
+    cpus: 0.5
+    volumes:
+      - ${REPOSITORY_CONFIG_DIR}:/run/config:ro
+      - ${REPOSITORY_STATE_DIR}:/var/lib/luojia-sync/state
+      # Only this child directory, never the adjacent chat socket or data.
+      - ${REPOSITORY_SOCKET_DIR:?Set proxy-accessible socket directory}:/run/sync
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=16m,mode=1777
+      - /var/lib/luojia-sync/work:rw,nosuid,nodev,noexec,size=1m,uid=1000,gid=1000,mode=0700
+    healthcheck:
+      test: [CMD, python, -c, "import json,socket; from urllib.parse import urlsplit; host=urlsplit(json.load(open('/run/config/config.json'))['public_origin']).netloc; s=socket.socket(socket.AF_UNIX); s.settimeout(3); s.connect('/run/sync/api.sock'); eol=bytes([13,10]); s.sendall(eol.join([('GET /api/tasks/'+'a'*24+'/status HTTP/1.0').encode(),('Host: '+host).encode(),b'',b''])); assert b'401' in s.recv(128).split(eol)[0]"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 6
+  sync-worker:
+    <<: *runtime
+    command: [python, -m, services.upstream_sync.worker]
+    mem_limit: 1g
+    cpus: 1.0
+    stop_grace_period: 30s
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=16m,mode=1777
+      - /var/lib/luojia-sync/work:rw,nosuid,nodev,noexec,size=512m,uid=1000,gid=1000,mode=0700
+
+networks:
+  egress:
+    internal: false

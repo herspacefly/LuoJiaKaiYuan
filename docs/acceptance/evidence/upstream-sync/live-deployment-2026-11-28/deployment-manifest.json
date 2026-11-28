@@ -1,0 +1,77 @@
+{
+  "result": "PASS",
+  "date": "2026-11-28",
+  "origin": "https://121.199.46.119:18443",
+  "application_revision": "1d0c69e189dedeac53fa6a43f024fd0750001b2a",
+  "pr47_merge": "b1fda165f159fc6bec334aa4eec7353b43debddd",
+  "pr48_merge": "1d0c69e189dedeac53fa6a43f024fd0750001b2a",
+  "image_archive_sha256": "c1f04c3804bebf89dd5361ef8fcd852e6f3d451e2ba0fa92478257af7b16325d",
+  "backup": "/opt/luojia/repository-services/backups/before-pr47-pr48-20261128T020238Z",
+  "database_dump_bytes": 381348,
+  "existing_footer_preserved": true,
+  "sync_asset_sha256": "e63dbcc02e66ea6b54297777b07f3f354e08139075f4f23269151d3f18e9962e",
+  "services": [
+    {
+      "name": "/luojia-repository-services-sync-api-1",
+      "image": "sha256:35eb1abce6114e669e7c806f3086cfb0ad650c464b41ca65e1de2f13b7bdc1fa",
+      "user": "1000:991",
+      "state": "running",
+      "health": "healthy",
+      "ports_published": false,
+      "read_only": true,
+      "cap_drop_all": true,
+      "networks": [
+        "luojia-repository-services_egress"
+      ]
+    },
+    {
+      "name": "/luojia-repository-services-sync-worker-1",
+      "image": "sha256:35eb1abce6114e669e7c806f3086cfb0ad650c464b41ca65e1de2f13b7bdc1fa",
+      "user": "1000:1000",
+      "state": "running",
+      "health": null,
+      "ports_published": false,
+      "read_only": true,
+      "cap_drop_all": true,
+      "networks": [
+        "luojia-repository-services_egress"
+      ]
+    },
+    {
+      "name": "/luojia-b02-a8a11e8d-gitea-1",
+      "image": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76",
+      "user": "1000:1000",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "/luojia-b02-a8a11e8d-caddy-1",
+      "image": "sha256:5813f7eb9b94fac4970f9f576695fe1ed1d53d41586fd3eaa350caf7c4627d9c",
+      "user": "",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "/luojia-b02-a8a11e8d-postgres-1",
+      "image": "sha256:018dbecf6a31cfed1f83c218b5e428a52ac389ad46e495f72831641db49d85a9",
+      "user": "1000:1000",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "/luojia-b02-a8a11e8d-office-1",
+      "image": "sha256:990c0e77c63a4aa942f6aebe6a376064cddd61719d2fe146da56e6bed948a83d",
+      "user": "1000:1000",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "/luojia-b02-a8a11e8d-documentserver-1",
+      "image": "sha256:82ba611d7112e642a06c900d6a6ba652f852a21db90ba6524516ed85ebdf655d",
+      "user": "",
+      "state": "running",
+      "health": "healthy"
+    }
+  ],
+  "private_github_acceptance": "NOT_RUN_NO_DEDICATED_SOURCE_OR_PAT"
+}

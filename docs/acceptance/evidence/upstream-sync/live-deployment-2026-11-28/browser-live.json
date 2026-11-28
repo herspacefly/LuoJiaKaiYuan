@@ -1,0 +1,44 @@
+{
+  "result": "PASS",
+  "checks": [
+    {
+      "id": "live-native-ordinary-user-login",
+      "result": "PASS"
+    },
+    {
+      "id": "live-native-button-and-existing-assets-clean",
+      "result": "PASS"
+    },
+    {
+      "id": "live-browser-polling-toast-clean",
+      "result": "PASS"
+    },
+    {
+      "id": "live-merge-preserves-both-histories",
+      "result": "PASS"
+    },
+    {
+      "id": "live-native-button-and-existing-assets-conflict",
+      "result": "PASS"
+    },
+    {
+      "id": "live-browser-polling-toast-conflict",
+      "result": "PASS"
+    },
+    {
+      "id": "live-conflict-preserves-target-ref",
+      "result": "PASS"
+    },
+    {
+      "id": "live-terminal-status-and-no-credential-storage",
+      "result": "PASS"
+    }
+  ],
+  "posts": 2,
+  "polls": 9,
+  "tasks": [
+    "Vld3f9thX4vPvDQLos6z87clgs6OLUIi",
+    "DQdL4b6vcswSrcZ5xSYZB_Inm_WuIPVK"
+  ],
+  "scope": "live ECS website/native login/browser/API/queue/worker/real GitHub public source; not private PAT validation"
+}

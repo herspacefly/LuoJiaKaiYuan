@@ -1,0 +1,49 @@
+{
+  "result": "PASS",
+  "checks": [
+    {
+      "id": "dedicated-ordinary-user",
+      "result": "PASS"
+    },
+    {
+      "id": "pr47-real-github-public-import",
+      "result": "PASS"
+    },
+    {
+      "id": "native-migration-provenance-clean",
+      "result": "PASS"
+    },
+    {
+      "id": "target-branch-ready-clean",
+      "result": "PASS"
+    },
+    {
+      "id": "native-migration-provenance-conflict",
+      "result": "PASS"
+    },
+    {
+      "id": "target-branch-ready-conflict",
+      "result": "PASS"
+    },
+    {
+      "id": "temporary-mirrors-cleaned",
+      "result": "PASS"
+    }
+  ],
+  "source_head": "b8c4db0e7be4546fd7e1477c9d5cacd73ea595e2",
+  "fixtures": {
+    "clean": {
+      "id": 36,
+      "name": "sync-clean-check",
+      "branch": "acceptance-sync",
+      "before": "f6add190a0b40e4f87bc8b0202c6985522ccb009"
+    },
+    "conflict": {
+      "id": 37,
+      "name": "sync-conflict-check",
+      "branch": "acceptance-sync",
+      "before": "1440ea109b9a37aaa5b3da1cf5c49dfc63d18a35"
+    }
+  },
+  "scope": "real GitHub public source, native API and installed PR47; not private PAT validation"
+}
