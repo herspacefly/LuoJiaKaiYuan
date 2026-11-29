@@ -1,0 +1,13 @@
+{% macro hidden(action) %}
+<input type="hidden" name="csrf" value="{{ csrf() }}">
+<input type="hidden" name="action" value="{{ action }}">
+{% endmacro %}
+{% macro field(label, name, limit=100, value="", required=true, type="text") %}
+<label>{{ label }}<input name="{{ name }}" type="{{ type }}" maxlength="{{ limit }}" value="{{ value }}"{% if required %} required{% endif %}></label>
+{% endmacro %}
+{% macro checkbox(name, label, checked=false) %}
+<label class="check"><input type="checkbox" name="{{ name }}" value="1"{% if checked %} checked{% endif %}>{{ label }}</label>
+{% endmacro %}
+{% macro area(label, name, value="", required=false) %}
+<label>{{ label }}<textarea name="{{ name }}" rows="3" maxlength="1600"{% if required %} required{% endif %}>{{ value }}</textarea></label>
+{% endmacro %}

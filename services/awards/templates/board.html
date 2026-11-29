@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block head %}
+<script type="module" src="{{ url_for('static', filename='board.js') }}"></script>
+{% endblock %}
+{% block main %}
+<section class="page-heading">
+  <div>
+    <h1>{% if demo %}获奖看板演示{% else %}获奖看板{% endif %}</h1>
+    {% if demo %}<p>演示作品仅用于体验交互。<a href="{{ url_for('board') }}">返回真实看板</a></p>
+    {% else %}<p>浏览各届赛事中的珞珈开源作品。</p>{% endif %}
+  </div>
+  <a class="button{% if not demo %} primary{% endif %}" href="{{ url_for('repositories') }}">管理仓库获奖</a>
+</section>
+<section id="award-board" data-demo="{{ '1' if demo else '0' }}" aria-label="赛事获奖看板">
+  <div class="toolbar" id="board-toolbar" hidden>
+    <label>赛事届次 <select id="edition-select" aria-label="赛事届次"></select></label>
+    <label class="check"><input type="checkbox" id="verified-only">仅看已核验</label>
+    <div class="view-switch" role="group" aria-label="看板视图">
+      <button type="button" id="view-3d" aria-pressed="true">3D</button>
+      <button type="button" id="view-2d" aria-pressed="false">2D</button>
+    </div>
+  </div>
+  <div class="board-grid" id="board-grid" hidden>
+    <section class="panel stage-panel">
+      <header class="stage-header">
+        <div><p id="edition-unit" class="meta"></p><h2 id="edition-title"></h2></div>
+        <span id="project-count" class="pill"></span>
+      </header>
+      <div id="scene" class="scene" hidden>
+        <div id="scene-hit" class="scene-hit"></div>
+        <div id="scene-labels" class="scene-labels"></div>
+        <div class="scene-help"><span>拖动旋转 · 滚动缩放</span><button type="button" id="reset-view">重置视角</button></div>
+      </div>
+      <div id="award-list" class="award-list"></div>
+    </section>
+    <aside class="panel inspector" id="inspector" aria-live="polite">
+      <h2>作品详情</h2>
+      <p class="meta">选择头像或作品，查看各奖项和核验状态。</p>
+    </aside>
+  </div>
+  <p id="board-message" class="notice" aria-live="polite">正在加载赛事…</p>
+  {% if not demo %}<p id="board-empty-actions" hidden><a class="button" href="{{ url_for('board', demo=1) }}">查看看板演示</a></p>{% endif %}
+</section>
+<template id="project-template">
+  <div class="inspect-heading"><div class="avatar"></div><h2></h2></div>
+  <ul class="award-details"></ul>
+  <a class="button project-link" target="_blank" rel="noopener" hidden>在新标签页访问仓库</a>
+</template>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}获奖功能{% endblock %}
+{% block main %}
+<section class="panel narrow">
+  <h1>{% if status == 401 %}连接 Gitea 账号{% else %}暂时无法继续{% endif %}</h1>
+  <p>{{ description }}</p>
+  {% if status == 401 %}<a class="button primary" href="{{ url_for('login', next=next_page) }}">通过 Gitea 登录</a>{% endif %}
+  <a class="button" href="{{ url_for('board') }}">返回获奖看板</a>
+</section>
+{% endblock %}
