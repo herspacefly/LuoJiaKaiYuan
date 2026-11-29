@@ -1,242 +1,362 @@
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { TrackballControls } from "three/addons/controls/TrackballControls.js";
+import { assignCenters, buildAtlas, connectProjects, layoutProjects } from "./atlas-geometry.js";
+import { makeAvatars } from "./atlas-avatars.js";
 
-const palette = [0xffcd85, 0x84d8ef, 0x77d9b1, 0x96b8eb];
-const target = new THREE.Vector3(0, 1.1, 0);
-
-function tube(parent, points, radius, color, opacity = 1) {
-  const curve = new THREE.CatmullRomCurve3(points.map(point => new THREE.Vector3(...point)));
-  const geometry = new THREE.TubeGeometry(curve, 22, radius, 7, false);
-  const material = new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity });
-  parent.add(new THREE.Mesh(geometry, material));
-}
-
-function orbitRing(parent, radius, height, color, opacity) {
-  const mesh = new THREE.Mesh(new THREE.TorusGeometry(radius, .009, 6, 96),
-    new THREE.MeshBasicMaterial({ color, transparent: true, opacity }));
-  mesh.rotation.x = Math.PI / 2;
-  mesh.position.y = height;
-  parent.add(mesh);
-}
-
-function outlineTree(world, x, z) {
-  const group = new THREE.Group();
-  group.position.set(x, -.5, z);
-  world.add(group);
-  tube(group, [[0, -2.4, 0], [.05, -.7, 0], [0, 2, .1]], .035, 0x7ebad1, .33);
-  for (let level = 0; level < 3; level++) {
-    const h = -.75 + level * 1.12;
-    const r = 1.45 - level * .37;
-    for (const side of [-1, 1]) {
-      for (let offset = -2; offset <= 2; offset++) {
-        tube(group, [[0, h - .48, 0], [r * .5 * side, h - .14, offset * .13],
-          [r * side, h + .35, offset * .24]], .016, 0x72c1d8, .16);
-      }
-    }
-    orbitRing(group, r, h + .32, 0x75acc7, .17);
-  }
-  orbitRing(group, 1.55, -2.45, 0x91cbed, .34);
-}
-
-function atmosphere(world) {
-  const floor = new THREE.GridHelper(50, 32, 0x4585a5, 0x326582);
-  floor.material.transparent = true;
-  floor.material.opacity = .19;
-  floor.position.y = -3.2;
-  world.add(floor);
-  orbitRing(world, 3.7, -3.16, 0x62b7ce, .47);
-  orbitRing(world, 4.05, -3.17, 0x42a4bd, .27);
-  const dots = [];
-  for (let i = 0; i < 130; i++) {
-    dots.push(Math.cos(i * 243.13) * 21, Math.cos(i * 112.35) * 7, Math.sin(i * 193.91) * 14 - 9);
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(dots, 3));
-  world.add(new THREE.Points(geometry, new THREE.PointsMaterial({
-    color: 0x9ad0df, size: .055, transparent: true, opacity: .44,
-  })));
-}
-
-function dispose(world) {
-  world.traverse(object => {
-    object.geometry?.dispose();
-    object.material?.dispose();
-  });
-  world.clear();
-}
+const UP = new THREE.Vector3(0, 1, 0);
+const labelLimit = 12;
 
 export function createScene(container, actions) {
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
-  renderer.domElement.setAttribute("aria-hidden", "true");
-  container.prepend(renderer.domElement);
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  const low = coarse || (navigator.hardwareConcurrency || 8) <= 4;
+  const ratio = Math.min(devicePixelRatio, low ? 1.25 : 1.65);
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !low, powerPreference: "low-power" });
+  renderer.setPixelRatio(ratio);
+  renderer.setClearColor(0x000000, 0);
+  const canvas = renderer.domElement;
+  canvas.setAttribute("aria-hidden", "true");
+  container.prepend(canvas);
   const world = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(44, 1, .1, 75);
-  const orbit = new OrbitControls(camera, renderer.domElement);
-  orbit.target.copy(target);
-  orbit.enablePan = false;
-  orbit.minPolarAngle = .69;
-  orbit.maxPolarAngle = 1.77;
-  orbit.minAzimuthAngle = -1.23;
-  orbit.maxAzimuthAngle = 1.23;
-  orbit.minDistance = 10;
-  orbit.maxDistance = 32;
+  const camera = new THREE.PerspectiveCamera(43, 1, .15, 600);
+  const target = new THREE.Vector3();
+  camera.position.set(0, 2.8, 19.4);
+  camera.lookAt(target);
 
   const labels = container.querySelector("#scene-labels");
-  const backdrop = container.querySelector("#scene-hit");
-  const reset = container.querySelector("#reset-view");
-  const projected = [];
-  let width = 0;
-  let height = 0;
-  let frame;
-  let lastEdition;
+  const tooltip = container.querySelector("#scene-tooltip");
+  const fitButton = container.querySelector("#fit-view");
+  const resetButton = container.querySelector("#reset-view");
+  const controller = new AbortController();
+  const signal = controller.signal;
+  const storedPositions = new Map();
+  const touches = new Set();
+  const projected = new THREE.Vector3();
+  const previousCamera = new THREE.Vector3();
+  const previousUp = new THREE.Vector3();
+  let controls;
+  let width = 0, height = 0;
+  let frame = 0;
+  let destroyed = false;
+  let flight;
+  let groups = [];
+  let catalogKey = "";
+  let active;
+  let background = [];
+  let connection;
+  let avatars;
+  let nodes = [];
+  let nodesSource;
+  let selected;
+  let pointer;
+  let candidate;
 
-  function draw() {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      if (!width || !height) return;
-      renderer.render(world, camera);
-      for (const { element, anchor, bounds } of projected) {
-        const point = anchor.clone().project(camera);
-        element.hidden = point.z < -1 || point.z > 1 || Math.abs(point.x) > 1.15 || Math.abs(point.y) > 1.2;
-        element.style.left = (point.x + 1) * width / 2 + "px";
-        element.style.top = (1 - point.y) * height / 2 + "px";
-        if (bounds) {
-          const corner = bounds.clone().project(camera);
-          element.style.width = Math.max(54, Math.abs(corner.x - point.x) * width) + "px";
-          element.style.height = Math.max(72, Math.abs(corner.y - point.y) * height) + "px";
-        }
-      }
-    });
+  function installControls() {
+    controls?.dispose();
+    controls = new TrackballControls(camera, canvas);
+    controls.target.copy(target);
+    controls.rotateSpeed = 2.05;
+    controls.zoomSpeed = 1.03;
+    controls.panSpeed = .67;
+    controls.dynamicDampingFactor = .29;
+    controls.minDistance = 3.9;
+    controls.maxDistance = 270;
+    controls.staticMoving = reducedMotion.matches;
+    controls.keys = [];
+    controls.handleResize();
   }
 
-  function home() {
-    camera.position.set(width < 550 ? .25 : .6, 4.45, width < 550 ? 19.2 : 15.8);
-    orbit.target.copy(target);
-    orbit.update();
-    draw();
+  function schedule() {
+    if (!frame && !destroyed) frame = requestAnimationFrame(render);
+  }
+
+  function locate(position, result = projected) {
+    const ndc = result.copy(position).project(camera);
+    if (ndc.z <= -1 || ndc.z >= 1) return false;
+    ndc.x = (ndc.x + 1) * width / 2;
+    ndc.y = (1 - ndc.y) * height / 2;
+    return ndc.x > -4 && ndc.x < width + 4 && ndc.y >= 0 && ndc.y <= height;
+  }
+
+  function renderLabels() {
+    spans: for (const { label, center, offset } of groups) {
+      if (!label) continue;
+      label.hidden = true;
+      if (!locate(center) || projected.y > height - 60) continue;
+      const x = projected.x;
+      const y = projected.y + offset;
+      if (x < 42 || x > width - 42 || y < 61 || y > height - 49) continue;
+      for (const node of nodes) {
+        if (node.visible && Math.abs(node.screen.x - x) < 43 && Math.abs(node.screen.y - y - 7) < 20) continue spans;
+      }
+      label.style.left = x + "px";
+      label.style.top = y + "px";
+      label.hidden = false;
+    }
+  }
+
+  function nearestVisible(x, y, isTouch = false) {
+    let best, score = Infinity;
+    const radius = (isTouch ? 26 : 22) * (width < 500 ? .84 : 1);
+    nodes.forEach((node, index) => {
+      if (!node.visible) return;
+      const distance = Math.hypot(node.screen.x - x, node.screen.y - y);
+      const weighted = distance + node.screen.z * 3;
+      if (distance <= radius && weighted < score) {
+        best = { node, index };
+        score = weighted;
+      }
+    });
+    if (best) return best;
+    for (const group of groups) {
+      if (group.id === active?.id || !locate(group.center)) continue;
+      const distance = Math.hypot(projected.x - x, projected.y - y);
+      const area = THREE.MathUtils.clamp(1650 / group.center.distanceTo(camera.position), 19, 66);
+      if (distance < area && distance < score) {
+        best = { group, x: projected.x, y: projected.y };
+        score = distance;
+      }
+    }
+    return best;
+  }
+
+  function highlight() {
+    const hit = pointer && !touches.size && !candidate && !flight ? nearestVisible(pointer.x, pointer.y) : null;
+    canvas.dataset.hover = String(Boolean(hit));
+    if (avatars) avatars.uniforms.highlight.value = hit?.index ?? -1;
+    for (const drawable of background) drawable.material.uniforms.uHover.value = hit?.group?.sector ?? -2;
+    tooltip.hidden = !hit;
+    if (hit) {
+      const { node, group } = hit;
+      tooltip.textContent = node ? node.project.name + " · " + node.project.rank.title : group.event + " · " + group.title;
+      tooltip.style.left = THREE.MathUtils.clamp(node ? node.screen.x : hit.x, Math.min(87, width / 4), width - Math.min(87, width / 4)) + "px";
+      tooltip.style.top = Math.min(height - 64, node ? node.screen.y : hit.y) + "px";
+    }
+  }
+
+  function render(now) {
+    frame = 0;
+    if (destroyed || !width || !height) return;
+    previousCamera.copy(camera.position);
+    previousUp.copy(camera.up);
+    if (flight) {
+      const progress = flight.duration ? Math.min(1, (now - flight.start) / flight.duration) : 1;
+      const eased = 1 - (1 - progress) ** 3;
+      camera.position.lerpVectors(flight.from, flight.to, eased);
+      target.lerpVectors(flight.focusFrom, flight.focusTo, eased);
+      camera.quaternion.slerpQuaternions(flight.angleFrom, flight.angleTo, eased);
+      camera.up.copy(UP).applyQuaternion(camera.quaternion);
+      controls.target.copy(target);
+      if (progress === 1) flight = undefined;
+    } else {
+      controls.update();
+      target.copy(controls.target);
+    }
+    camera.updateMatrixWorld();
+    for (const node of nodes) node.visible = locate(node.position, node.screen);
+    highlight();
+    renderLabels();
+    renderer.render(world, camera);
+    if (flight || camera.position.distanceToSquared(previousCamera) > 0.000002
+        || camera.up.distanceToSquared(previousUp) > 0.00000002) schedule();
+  }
+
+  function fly(point, position, up = camera.up, duration = 710) {
+    flight = undefined;
+    installControls();
+    const view = new THREE.Matrix4().lookAt(position, point, up);
+    flight = { from: camera.position.clone(), to: position, focusFrom: target.clone(), focusTo: point.clone(),
+      angleFrom: camera.quaternion.clone(), angleTo: new THREE.Quaternion().setFromRotationMatrix(view),
+      start: performance.now(), duration: reducedMotion.matches ? 0 : duration };
+    schedule();
+  }
+
+  function focus(reset = false, initial = false) {
+    if (!active) return;
+    const distance = (width < 505 ? 24 : 18.8) * (nodes.length > 24 ? 1.16 : 1);
+    const direction = reset || initial ? new THREE.Vector3(.34, 2.45, 19.7) : camera.position.clone().sub(target);
+    fly(active.center, active.center.clone().add(direction.setLength(distance)), reset || initial ? UP : camera.up, initial ? 0 : 760);
+  }
+
+  function fit() {
+    if (groups.length < 2) return focus(true);
+    const box = new THREE.Box3().setFromPoints(groups.map(group => group.center)).expandByScalar(6.7);
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const halfHeight = Math.max(size.y * .50, size.x * .50 / camera.aspect);
+    const distance = Math.min(260, (halfHeight / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) + size.z * .52);
+    fly(center, center.clone().add(new THREE.Vector3(0, 1.5, distance)), UP);
+  }
+
+  function sizeAvatars() {
+    avatars?.uniforms.viewport.value.set(width, height);
+    if (avatars) avatars.uniforms.size.value = width < 505 ? 33 : 39;
   }
 
   function resize() {
-    const old = width;
+    const wasSized = width && height;
     width = container.clientWidth;
     height = container.clientHeight;
     if (!width || !height) return;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
-    if (!old || (old < 550) !== (width < 550)) home();
-    draw();
+    controls.handleResize();
+    sizeAvatars();
+    if (!wasSized && active) focus(true, true);
+    schedule();
   }
 
-  function label(tag, className, text, anchor, parent = labels, bounds = null) {
-    const element = document.createElement(tag);
-    element.className = className;
-    element.textContent = text;
-    if (tag === "button") element.type = "button";
-    parent.append(element);
-    projected.push({ element, anchor: new THREE.Vector3(...anchor), bounds: bounds && new THREE.Vector3(...bounds) });
-    return element;
+  function dispose(object) {
+    if (!object) return;
+    world.remove(object);
+    object.geometry.dispose();
+    object.material.dispose();
   }
 
+  function changeCatalog(editions) {
+    groups = assignCenters(editions, storedPositions);
+    for (const drawable of background) dispose(drawable);
+    background = buildAtlas(groups, ratio, low);
+    world.add(...background);
+  }
+
+  function labelGroups() {
+    labels.replaceChildren();
+    const ordered = [...groups].sort((a, b) => a.center.distanceToSquared(active.center) - b.center.distanceToSquared(active.center));
+    // Only the closest groups get text labels. Distant clusters remain clickable on the canvas.
+    const labelled = new Set(ordered.slice(0, labelLimit));
+    for (const group of groups) {
+      group.label = null;
+      if (!labelled.has(group)) continue;
+      const current = group.id === active.id;
+      const label = document.createElement("button");
+      label.type = "button";
+      label.className = "cluster-label" + (current ? " active" : "");
+      label.textContent = group.event;
+      label.title = group.event + " · " + group.title;
+      if (current) label.setAttribute("aria-current", "true");
+      label.setAttribute("aria-label", (current ? "当前赛事 " : "切换到 ") + label.title);
+      label.addEventListener("click", () => current ? focus(true) : actions.choose(group.id));
+      labels.append(label);
+      group.label = label;
+      group.offset = current ? Math.min(92, height * .15) : 28;
+    }
+  }
+
+  function chooseVisible(projects, center) {
+    // Avoid building more image tiles or inspecting more pointer targets as an edition grows.
+    const limit = low ? 72 : 128;
+    nodes = layoutProjects(projects.slice(0, limit), center);
+    if (avatars) { world.remove(avatars.mesh); avatars.dispose(); }
+    dispose(connection);
+    avatars = nodes.length ? makeAvatars(nodes, schedule) : null;
+    connection = nodes.length ? connectProjects(nodes, center, ratio) : null;
+    if (connection) world.add(connection);
+    if (avatars) world.add(avatars.mesh);
+    sizeAvatars();
+  }
+
+  function setSelected(projectId) {
+    selected = projectId;
+    if (avatars) avatars.uniforms.selected.value = nodes.findIndex(node => node.project.id === selected);
+    schedule();
+  }
+
+  function show(editions, edition, projects, projectId) {
+    const key = JSON.stringify(editions.map(entry => [entry.id, entry.event, entry.title]));
+    const catalogChanged = key !== catalogKey;
+    const changed = active?.id !== edition.id;
+    const initial = !active;
+    if (catalogChanged) {
+      catalogKey = key;
+      changeCatalog(editions);
+    }
+    active = groups.find(group => group.id === edition.id);
+    if (catalogChanged || changed) {
+      labelGroups();
+      for (const drawable of background) drawable.material.uniforms.uActive.value = active.sector;
+    }
+    if (nodesSource !== projects || changed) {
+      nodesSource = projects;
+      chooseVisible(projects, active.center);
+    }
+    setSelected(projectId);
+    if (changed) focus(false, initial);
+    return nodes.length;
+  }
+
+  function coordinates(event) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  }
+
+  canvas.addEventListener("pointerdown", event => {
+    if (flight) flight = undefined;
+    controls.handleResize();
+    touches.add(event.pointerId);
+    candidate = touches.size === 1 && event.button === 0 ? { ...coordinates(event), id: event.pointerId } : null;
+    pointer = null;
+    schedule();
+  }, { signal });
+  canvas.addEventListener("pointermove", event => {
+    const point = coordinates(event);
+    if (candidate && Math.hypot(point.x - candidate.x, point.y - candidate.y) > (event.pointerType === "touch" ? 10 : 5)) {
+      candidate = null;
+    }
+    if (event.pointerType === "mouse") pointer = point;
+    schedule();
+  }, { signal });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(type, event => {
+    touches.delete(event.pointerId);
+    if (candidate?.id === event.pointerId) {
+      const point = coordinates(event);
+      const limit = event.pointerType === "touch" ? 10 : 5;
+      if (type === "pointerup" && Math.hypot(point.x - candidate.x, point.y - candidate.y) <= limit) {
+        const hit = nearestVisible(point.x, point.y, event.pointerType === "touch");
+        if (hit?.node) actions.inspect(hit.node.project, false);
+        else if (hit?.group) actions.choose(hit.group.id);
+      }
+      candidate = null;
+    }
+    schedule();
+  }, { signal });
+  canvas.addEventListener("pointerleave", () => { pointer = null; schedule(); }, { signal });
+  canvas.addEventListener("wheel", () => { flight = undefined; schedule(); }, { passive: true, signal });
+  canvas.addEventListener("webglcontextlost", event => {
+    event.preventDefault();
+    actions.contextLost();
+  }, { signal });
+
+  fitButton.addEventListener("click", fit, { signal });
+  resetButton.addEventListener("click", () => focus(true), { signal });
   const watcher = new ResizeObserver(resize);
+  installControls();
   watcher.observe(container);
-  orbit.addEventListener("change", draw);
-  reset.addEventListener("click", home);
-  const lost = (event) => { event.preventDefault(); actions.contextLost(); };
-  renderer.domElement.addEventListener("webglcontextlost", lost);
   resize();
 
-  function show(data, tracks, activeProject) {
-    const changed = lastEdition !== data.edition.id;
-    lastEdition = data.edition.id;
-    dispose(world);
-    labels.replaceChildren();
-    backdrop.replaceChildren();
-    projected.length = 0;
-    atmosphere(world);
-    const neighbors = data.editions.filter(edition => edition.id !== data.edition.id).slice(0, 4);
-    neighbors.forEach((edition, index) => {
-      const side = index % 2 === 0 ? -1 : 1;
-      const distance = Math.floor(index / 2);
-      const x = side * (5.25 + distance * 2.4);
-      const z = -4.8 - distance * 5.4;
-      outlineTree(world, x, z);
-      const button = label("button", "background-target", edition.event, [x, -.76, z], backdrop, [x + 1.65, 1.48, z]);
-      button.setAttribute("aria-label", "切换到 " + edition.event + " " + edition.title);
-      button.addEventListener("click", () => actions.choose(edition.id));
-    });
-    const levels = [...new Set(data.projects.map(project => project.rank.priority))].sort((a, b) => a - b);
-    const layerCount = Math.min(levels.length, 8);
-    const lanes = [...tracks.entries()].slice(0, 4);
-    tube(world, [[0, -3.08, 0], [-.12, -1.6, -.15], [0, .3, 0], [.12, 4.18, 0]], .07, 0x83c1ce);
-    for (let i = 0; i < 5; i++) {
-      const a = i / 5 * Math.PI * 2;
-      tube(world, [[0, -2.8, 0], [Math.sin(a) * 1.1, -3.05, Math.cos(a) * 1.1],
-        [Math.sin(a) * 2.55, -3.15, Math.cos(a) * 2.55]], .02, 0x70a5bd, .6);
-    }
-    const yOf = priority => layerCount === 1 ? 1.9 : 3.52 - levels.indexOf(priority) * (5.35 / (layerCount - 1));
-    let truncated = tracks.size > lanes.length || levels.length > layerCount;
-    lanes.forEach(([track, groups], index) => {
-      const lane = (index - (lanes.length - 1) / 2) * (lanes.length > 2 ? 2.38 : 3.65);
-      if (track) label("span", "rank-label", track, [lane + .65, -2.57, .35]);
-      for (const [priority, projects] of groups) {
-        if (levels.indexOf(priority) >= layerCount) continue;
-        const y = yOf(priority);
-        const rankIndex = levels.indexOf(priority);
-        const color = palette[rankIndex % palette.length];
-        const limit = lanes.length > 1 ? 4 : 8;
-        const visible = projects.slice(0, limit);
-        const width = lanes.length === 1 ? 4.15 + rankIndex * .20 : 2.35;
-        const titles = [...new Set(projects.map(project => project.rank.title))].join(" / ");
-        label("span", "rank-label", titles.length > 16 ? titles.slice(0, 15) + "…" : titles,
-          [lane - width * .34, y + .53, .18]).title = titles;
-        const ring = new THREE.Group();
-        ring.position.x = lane;
-        world.add(ring);
-        orbitRing(ring, width * .52, y, color, .41);
-        tube(world, [[0, y - .83, -.12], [lane * .56, y - .45, -.18], [lane, y, 0]], .043, color, .86);
-        visible.forEach((project, position) => {
-          const pitch = visible.length === 1 ? 0 : position / (visible.length - 1) - .5;
-          const x = lane + pitch * width;
-          const z = Math.cos(pitch * Math.PI) * .67 + (position % 2) * .53;
-          tube(world, [[lane, y - .35, -.25], [(lane + x) * .5, y - .12, z * .45], [x, y, z]], .029, color, .9);
-          const knot = new THREE.Mesh(new THREE.SphereGeometry(.12, 14, 10), new THREE.MeshBasicMaterial({ color }));
-          knot.position.set(x, y, z);
-          world.add(knot);
-          const avatar = label("button", "tree-avatar " + project.rank.state, "", [x, y, z]);
-          avatar.dataset.project = project.id;
-          avatar.setAttribute("aria-label", project.name + " · " + project.rank.title);
-          avatar.setAttribute("aria-pressed", String(project.id === activeProject));
-          avatar.title = project.name + " · " + project.rank.title;
-          actions.avatar(avatar, project);
-          avatar.addEventListener("click", () => actions.inspect(project));
-        });
-        if (projects.length > visible.length) truncated = true;
-      }
-    });
-    if (truncated) {
-      const more = label("button", "more", "展开全部奖项与作品", [0, -2.8, 2.1]);
-      more.addEventListener("click", actions.showList);
-    }
-    if (!data.projects.length) label("span", "rank-label", "当前筛选下没有作品", [1.6, 1.5, 0]);
-    if (changed) home();
-    else draw();
-  }
-
   return {
-    show,
+    show, select: setSelected, reset: () => focus(true),
+    focusProject(projectId) {
+      const node = nodes.find(entry => entry.project.id === projectId);
+      if (!node) return;
+      const point = active.center.clone().lerp(node.position, .48);
+      const eye = camera.position.clone().sub(target).clampLength(8.5, 16);
+      fly(point, point.clone().add(eye));
+    },
     destroy() {
+      destroyed = true;
       watcher.disconnect();
-      reset.removeEventListener("click", home);
-      renderer.domElement.removeEventListener("webglcontextlost", lost);
-      orbit.dispose();
+      controller.abort();
+      controls.dispose();
       cancelAnimationFrame(frame);
-      dispose(world);
+      for (const drawable of background) dispose(drawable);
+      dispose(connection);
+      avatars?.dispose();
       renderer.dispose();
-      renderer.domElement.remove();
+      canvas.remove();
       labels.replaceChildren();
-      backdrop.replaceChildren();
+      tooltip.hidden = true;
     },
   };
 }

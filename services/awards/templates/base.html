@@ -12,7 +12,7 @@
   <script defer src="{{ url_for('static', filename='forms.js') }}"></script>
   {% block head %}{% endblock %}
 </head>
-<body>
+<body{% block body_class %}{% endblock %}>
 <header class="topbar">
   <nav aria-label="主导航">
     <a class="brand" href="/"><img src="/assets/img/logo.svg" width="32" height="32" alt=""><strong>珞珈开源</strong></a>

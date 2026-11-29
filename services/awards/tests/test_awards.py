@@ -105,7 +105,9 @@ class AwardsTest(unittest.TestCase):
         self.self_report()
         self.assertEqual(self.sql("SELECT COUNT(*) FROM cases"), [(0,)])
         self.assertEqual(self.sql("SELECT COUNT(*) FROM notices"), [(0,)])
-        self.assertEqual(self.get("anon", "/board.json").json["projects"], [])
+        public = self.get("anon", "/board.json").json
+        self.assertEqual(public["projects"], [])
+        self.assertEqual(public["stats"], {"events": 0, "repositories": 0, "high": 0})
         self.assertEqual(self.get("owner", "/board.json").json["projects"][0]["rank"]["state"], "self")
         self.setup_edition()
         self.assertEqual(self.get("anon", "/board.json").json["projects"], [])
@@ -123,13 +125,19 @@ class AwardsTest(unittest.TestCase):
         self.get("reviewer", "/inbox")
         self.get("reviewer", "/case/1")
         self.post("reviewer", "/case/1", action="verified")
-        project = self.get("anon", "/board.json").json["projects"][0]
+        board = self.get("anon", "/board.json").json
+        self.assertEqual(board["stats"], {"events": 1, "repositories": 1, "high": 2})
+        self.assertEqual(board["edition"]["year"], 2026)
+        self.assertEqual(board["edition"]["verified_count"], 1)
+        project = board["projects"][0]
         self.assertEqual(project["rank"]["priority"], 1)
         self.assertEqual(len(project["awards"]), 2)
         self.assertNotIn("repository_id", project)
         self.post("maintainer", "/repository/100", action="project", project=1, display_name="珞珈项目", track="开发")
         verified = self.get("anon", "/board.json?verified=1").json["projects"][0]
         self.assertEqual((verified["rank"]["priority"], verified["track"]), (2, "设计"))
+        self.assertEqual([entry["state"] for entry in verified["awards"]], ["verified"])
+        self.assertEqual([entry["state"] for entry in verified["all_awards"]], ["self", "verified"])
         self.post("owner", "/claim/2", action="correct", award=3, listed="1", public="1")
         self.assertEqual(self.sql("SELECT state FROM claims ORDER BY id"), [("self",), ("withdrawn",), ("self",)])
         self.assertEqual(self.sql("SELECT outcome FROM cases"), [("verified",)])
