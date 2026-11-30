@@ -28,6 +28,23 @@ https://:8443 {
 			respond 404
 		}
 	}
+	@chat path /chat /chat/* /platform/api/v1/chat /platform/api/v1/chat/*
+	handle @chat {
+		@enabled expression `"{$LUOJIA_CHAT_ENABLED:false}" == "true"`
+		handle @enabled {
+			request_body {
+				max_size 11534336
+			}
+			reverse_proxy {$LUOJIA_CHAT_UPSTREAM:unix//run/luojia-chat/chat.sock} {
+				header_up -X-Forwarded-Protocol
+				header_up -X-Forwarded-SSL
+				header_up X-Forwarded-Proto https
+			}
+		}
+		handle {
+			respond 404
+		}
+	}
 	handle {
 		reverse_proxy gitea:3000 {
 			header_up X-Forwarded-Host {http.request.host}

@@ -6,10 +6,10 @@
 
 | 路径 | 作用 | 来源 |
 | --- | --- | --- |
-| `templates/home.tmpl` | 未登录首页：Hero、终端动画、功能卡片、活跃项目、上手步骤、校训区 | 手写 |
+| `templates/home.tmpl` | 未登录首页及按需显示的 AI 聊天入口 | 手写 |
 | `templates/user/auth/signin.tmpl`、`signup.tmpl`、`custom/auth_aside.tmpl` | 登录、注册页左右分栏 | 手写，表单仍用上游 `*_inner` 模板 |
 | `templates/base/footer_content.tmpl` | 页脚（去掉 Powered by、版本号） | 由上游改写 |
-| `templates/base/head_navbar.tmpl` | 导航栏，删去指向 docs.gitea.com 的“帮助”链接 | 上游 28.3.0 副本，仅删两处 |
+| `templates/base/head_navbar.tmpl` | 导航栏，普通账号仪表板按需显示 AI 聊天入口 | 上游 28.3.0 副本，移除上游帮助链接并新增聊天入口 |
 | `templates/custom/header.tmpl` | 注入 `luojia.css` / `luojia.js`（带 CSP nonce） | 手写 |
 | `public/assets/css/luojia.css`、`public/assets/js/luojia.js` | 全站样式与渐进增强动效（无 JS 也能正常显示） | 手写 |
 | `theme-overrides.json` | 浅色/深色主题配色（武大标准色与辅助色） | 手写 |
