@@ -77,6 +77,23 @@ const actionLabels = {
   delete_repository: "删除仓库",
   read_api: "读取仓库接口",
   call_api: "调用仓库接口",
+  star_repository: "加星标",
+  unstar_repository: "取消星标",
+  get_profile: "账号资料",
+  list_ssh_keys: "SSH 密钥列表",
+  create_ssh_key: "添加 SSH 密钥",
+  delete_ssh_key: "删除 SSH 密钥",
+  list_access_tokens: "访问令牌列表",
+  delete_access_token: "删除访问令牌",
+  list_notifications: "通知列表",
+  mark_notifications_read: "标记通知已读",
+  list_starred: "星标仓库",
+  list_organizations: "组织列表",
+  create_organization: "创建组织",
+  update_profile: "更新账号资料",
+  search_platform: "站内搜索",
+  read_account_api: "读取账号接口",
+  call_account_api: "调用账号接口",
 };
 const toolLabels = {
   web_search: "联网搜索",
@@ -1387,6 +1404,49 @@ function apiDetail(api) {
   return details;
 }
 
+function sshKeyRow(key) {
+  const row = element("span");
+  row.append(element("b", "", key.title ?? "未命名"));
+  if (key.fingerprint) row.append(` · ${key.fingerprint}`);
+  if (key.created_at) row.append(` · ${String(key.created_at).slice(0, 10)}`);
+  return row;
+}
+
+function tokenRow(token) {
+  const row = element("span");
+  row.append(element("b", "", token.name ?? "未命名"), ` · #${token.id}`);
+  if (token.scopes?.length) row.append(` · ${token.scopes.join("、")}`);
+  return row;
+}
+
+function notificationRow(item) {
+  const row = element("span");
+  row.append(item.unread ? "未读 · " : "已读 · ", item.title || "无标题");
+  if (item.repository) row.append(` · ${item.repository}`);
+  return row;
+}
+
+function organizationRow(org) {
+  const row = element("span");
+  row.append(element("b", "", org.name ?? ""));
+  if (org.full_name) row.append(` · ${org.full_name}`);
+  if (org.description) row.append(` · ${org.description}`);
+  return row;
+}
+
+function profileRow(profile) {
+  const parts = [profile.login, profile.full_name, profile.email, profile.website, profile.location]
+    .filter((value) => typeof value === "string" && value);
+  return element("p", "", parts.join(" · ") || "（资料为空）");
+}
+
+function userRow(user) {
+  const row = element("span");
+  row.append(element("b", "", user.login ?? ""));
+  if (user.full_name) row.append(` · ${user.full_name}`);
+  return row;
+}
+
 function actionCard(action, index, receipt) {
   const card = element("section", "action-card");
   const heading = element("div", "action-heading");
@@ -1420,6 +1480,15 @@ function actionCard(action, index, receipt) {
   }
   if (action.fork) fields.append(versionLine("派生到", `${action.fork.owner}/${action.fork.name}`));
   if (action.target) fields.append(element("p", "", `已删除 ${action.target}`));
+  if (action.ssh_keys?.length) fields.append(dataList(action.ssh_keys, sshKeyRow));
+  if (action.ssh_key) fields.append(sshKeyRow(action.ssh_key));
+  if (action.access_tokens?.length) fields.append(dataList(action.access_tokens, tokenRow));
+  if (action.access_token) fields.append(tokenRow(action.access_token));
+  if (action.notifications?.length) fields.append(dataList(action.notifications, notificationRow));
+  if (action.organizations?.length) fields.append(dataList(action.organizations, organizationRow));
+  if (action.organization) fields.append(organizationRow(action.organization));
+  if (action.profile) fields.append(profileRow(action.profile));
+  if (action.users?.length) fields.append(dataList(action.users, userRow));
   if (action.api?.detail) fields.append(apiDetail(action.api));
   if (action.branch) fields.append(versionLine("分支", action.branch));
   if (action.path) fields.append(versionLine("文件路径", action.path));
@@ -1768,6 +1837,8 @@ const approvalLabels = {
   visibility: "可见性", role: "角色", permission: "权限", user: "账号", settings: "设置",
   state: "目标状态", labels: "标签", event: "评审结论", tag: "标签名",
   method: "请求方法", query: "查询参数", target_number: "议题或合并请求编号",
+  id: "编号", key: "公钥", kind: "类型", all: "包含已读", full_name: "全名",
+  location: "所在地", website: "网址",
 };
 const approvalEvents = { approve: "批准", request_changes: "请求修改", comment: "评论" };
 

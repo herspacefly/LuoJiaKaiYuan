@@ -43,7 +43,7 @@ class Fake:
         self.calls = []
         self.state = {'issue': 'open', 'pulls': {5: pull()}, 'releases': [release('v0.9.0')],
                       'delete': False, 'review_status': 201, 'comment_body': None,
-                      'comment_readback': None, 'review_readback': None}
+                      'comment_readback': None, 'review_readback': None, 'starred': False}
         self.admin = True
         self.label_names = ['bug', 'docs']
 
@@ -127,6 +127,11 @@ class Fake:
             return self.json({'id': 88, 'owner': {'login': 'student'}, 'name': 'notes', 'private': True})
         if path == '/repos/student/notes' and method == 'DELETE':
             self.state['delete'] = True
+            return Response(204, {}, b'')
+        if path == '/user/starred/student/notes':
+            if method == 'GET':
+                return Response(204, {}, b'') if self.state['starred'] else Response(404, {}, b'{}')
+            self.state['starred'] = method == 'PUT'
             return Response(204, {}, b'')
         if path == '/repos/student/notes/milestones' and method == 'GET':
             return self.json([{'id': 1, 'title': '期中'}])
@@ -308,6 +313,21 @@ class CollaborationTests(unittest.TestCase):
                             'unknown': True}]}
         with self.assertRaises(BoundaryError):
             validate_plan(bad, set())
+
+    def test_star_and_unstar_are_verified(self):
+        action = {'type': 'star_repository', 'repository': 'student/notes'}
+        expected = prepare_collab_action(self.client, REPO, action)
+        self.assertFalse(expected['starred'])
+        result = perform_collab_action(self.client, REPO, action, expected)
+        self.assertEqual(result['status'], 'succeeded')
+        self.assertTrue(self.fake.state['starred'])
+        with self.assertRaises(BoundaryError) as raised:
+            prepare_collab_action(self.client, REPO, action)
+        self.assertEqual(raised.exception.code, 'STAR_EXISTS')
+        undo = {'type': 'unstar_repository', 'repository': 'student/notes'}
+        expected = prepare_collab_action(self.client, REPO, undo)
+        self.assertEqual(perform_collab_action(self.client, REPO, undo, expected)['status'], 'succeeded')
+        self.assertFalse(self.fake.state['starred'])
 
     def test_runner_confirms_then_executes_issue_creation(self):
         store = Mock()

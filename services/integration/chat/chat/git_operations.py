@@ -19,7 +19,7 @@ GIT_ACTION_FIELDS = {
 }
 GIT_ACTION_NAMES = {
     'create_branch': '创建分支', 'commit_files': '提交并推送文件',
-    'create_pull_request': '创建合并请求', 'merge_pull_request': '检查合并门禁',
+    'create_pull_request': '创建合并请求', 'merge_pull_request': '合并请求',
 }
 GIT_ACTION_GUIDE = {
     'create_branch': '{repository, branch, base, base_sha}。base_sha 必须来自 base 分支的当前提交。',
@@ -39,7 +39,11 @@ GIT_ERROR_SUMMARIES = {
     'GIT_REPOSITORY_READ_ONLY': '归档或镜像仓库只允许读取。',
     'GIT_WRITE_REJECTED': '平台拒绝了写入。请核对分支、文件版本和当前权限。',
     'GIT_FILE_BYTES_TOO_LARGE': '单次提交的文件内容最多为 10 MiB。',
-    'MERGE_GATE_UNAVAILABLE': '平台尚未启用最终合并门禁，本次合并请求未执行。',
+    'MERGE_REJECTED': '平台拒绝合并，通常是存在冲突、审批或分支保护限制。',
+    'MERGE_CONFLICT': '合并请求当前无法合并，请先检查冲突和审批状态。',
+    'PULL_REQUEST_CLOSED': '这个合并请求已关闭。',
+    'PULL_REQUEST_MERGED': '这个合并请求已经合并。',
+    'MERGE_UNVERIFIED': '暂时无法核实合并结果，请先查询合并请求和目标分支。',
 }
 MAX_FILES = 6
 MAX_FILE_BYTES = 24 * 1024
@@ -381,18 +385,47 @@ def create_pull_request(client, repo, path, action):
     return git_result(action, repo, 'succeeded', '已创建并核实合并请求。', pull_request=pull)
 
 
+def merge_pull_request(client, repo, path, action):
+    """Squash-merge one open pull request and verify the base branch moved."""
+    number = action['number']
+    pull = pull_value(client.get(path + '/pulls/' + str(number)), repo, number)
+    if pull['merged']:
+        raise BoundaryError('PULL_REQUEST_MERGED', 409)
+    if pull['state'] != 'open':
+        raise BoundaryError('PULL_REQUEST_CLOSED', 409)
+    base = pull['base']
+    try:
+        raw, _ = client.api_json('POST', path + '/pulls/' + str(number) + '/merge',
+                                 payload={'Do': 'squash', 'merge_when_checks_succeed': False})
+    except GiteaError as exc:
+        if exc.status in (400, 401, 403, 404, 405, 409, 422, 429):
+            raise BoundaryError('MERGE_REJECTED', exc.status) from None
+        return unknown_write(action, repo, 'MERGE_UNVERIFIED', pull_request=pull)
+    merged = isinstance(raw, dict) and raw.get('merged') is True
+    sha = raw.get('sha') if isinstance(raw, dict) else None
+    if not merged:
+        raise BoundaryError('MERGE_CONFLICT', 409)
+    try:
+        after = pull_value(client.get(path + '/pulls/' + str(number)), repo, number)
+        head, _ = branch_state(client, path, base)
+        if after['state'] != 'closed' or after['merged'] is not True:
+            raise GiteaError('MERGE_READBACK_MISMATCH')
+        if not valid_sha(sha) or head != sha:
+            return unknown_write(action, repo, 'MERGE_UNVERIFIED', pull_request=after,
+                                 **({'commit_sha': sha} if valid_sha(sha) else {}))
+    except (BoundaryError, GiteaError, KeyError, TypeError):
+        return unknown_write(action, repo, 'MERGE_UNVERIFIED', pull_request=pull)
+    return git_result(action, repo, 'succeeded', '已以压缩合并方式合并，并核实目标分支。',
+                      pull_request=after, commit_sha=sha, method='squash')
+
+
 def perform_git_action(client, repo, action):
     """Execute one authorized, validated action and retain safe readback details."""
     validate_git_action(action)
     path = repo_path(repo)
     kind = action['type']
     if kind == 'merge_pull_request':
-        number = action['number']
-        pull = pull_value(client.get(path + '/pulls/' + str(number)), repo, number)
-        # Native Gitea merge does not confer a C08 permit. The deployed
-        # production service has no trusted atomic merge adapter.
-        return git_result(action, repo, 'failed', GIT_ERROR_SUMMARIES['MERGE_GATE_UNAVAILABLE'],
-                          code='MERGE_GATE_UNAVAILABLE', pull_request=pull)
+        return merge_pull_request(client, repo, path, action)
     if kind == 'create_pull_request':
         return create_pull_request(client, repo, path, action)
     raw = _writable_repo_state(client, repo)

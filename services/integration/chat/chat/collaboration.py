@@ -9,7 +9,7 @@ import json
 import re
 
 from c03.app import BoundaryError
-from luojia_gitea.client import GiteaError
+from luojia_gitea.client import GiteaError, repository_segment, segment
 
 from .gitea import MAX_REPOSITORY_RESPONSE, SHA, repo_path, valid_ref
 from .git_operations import git_text
@@ -46,6 +46,8 @@ COLLAB_WRITE_FIELDS = {
     'create_release': {'repository', 'tag', 'title'},
     'fork_repository': {'repository'},
     'delete_repository': {'repository'},
+    'star_repository': {'repository'},
+    'unstar_repository': {'repository'},
     'call_api': {'repository', 'method', 'path'},
 }
 COLLAB_ACTION_FIELDS = {**COLLAB_READ_FIELDS, **COLLAB_WRITE_FIELDS}
@@ -69,6 +71,7 @@ COLLAB_ACTION_NAMES = {
     'update_pull_request': '关闭或重开合并请求',
     'list_releases': '发布列表', 'create_release': '创建发布',
     'list_labels': '标签列表', 'fork_repository': '派生仓库', 'delete_repository': '删除仓库',
+    'star_repository': '加星标', 'unstar_repository': '取消星标',
     'read_api': '读取仓库接口', 'call_api': '调用仓库接口',
 }
 COLLAB_GUIDE = {
@@ -89,6 +92,8 @@ COLLAB_GUIDE = {
     'list_labels': '{repository}。列出标签名称，创建议题前可先查询。',
     'fork_repository': '{repository}。把仓库派生到当前账号下。',
     'delete_repository': '{repository}。永久删除整个仓库；只在用户明确要求删除时提出。',
+    'star_repository': '{repository}。把仓库加为当前账号的星标。',
+    'unstar_repository': '{repository}。取消当前账号对仓库的星标。',
     'read_api': '{repository, path, query?}。只读调用仓库内其他接口，path 形如 issues 或 releases；'
                 '不能读取 contents 和 git 路径（文件内容用 read_repository）。',
     'call_api': '{repository, method, path, body?, query?}。调用仓库内其他写接口，method 为 POST、PATCH、'
@@ -112,6 +117,10 @@ COLLAB_ERROR_SUMMARIES = {
     'API_CREATE_UNVERIFIED': '暂时无法核实这次接口调用的结果，请先读取目标状态再决定是否重试。',
     'FORK_UNVERIFIED': '暂时无法核实派生结果，请先查看当前账号下的仓库。',
     'DELETE_UNVERIFIED': '暂时无法核实仓库是否已删除，请先查询仓库状态。',
+    'STAR_EXISTS': '这个仓库已经在星标里。',
+    'STAR_MISSING': '这个仓库还没有加星标。',
+    'STAR_REJECTED': '平台拒绝了星标操作，请核对仓库访问权限。',
+    'STAR_UNVERIFIED': '暂时无法核实星标状态，请先查询星标仓库。',
 }
 SEGMENT = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}\Z')
 
@@ -447,6 +456,13 @@ def prepare_collab_action(client, repo, action):
                 'archived': info['archived'], 'mirror': info['mirror']}
     if kind == 'fork_repository':
         return {'owner': repo['owner'], 'name': repo['name']}
+    if kind in ('star_repository', 'unstar_repository'):
+        starred = is_starred(client, repo)
+        if kind == 'star_repository' and starred:
+            raise BoundaryError('STAR_EXISTS', 409)
+        if kind == 'unstar_repository' and not starred:
+            raise BoundaryError('STAR_MISSING', 409)
+        return {'owner': repo['owner'], 'name': repo['name'], 'starred': starred}
     if kind == 'create_issue':
         return {'labels': resolve_labels(client, repo, action.get('labels', []))}
     if kind == 'create_release':
@@ -489,6 +505,8 @@ def perform_collab_action(client, repo, action, expected, *, login=None):
         return delete_repository(client, repo, action, expected)
     if kind == 'fork_repository':
         return fork_repository(client, repo, action, login)
+    if kind in ('star_repository', 'unstar_repository'):
+        return set_star(client, repo, action, expected)
     if kind == 'create_issue':
         return create_issue(client, repo, action, expected)
     if kind in ('comment_issue', 'comment_pull_request'):
@@ -544,6 +562,36 @@ def fork_repository(client, repo, action, login):
     except (GiteaError, KeyError, TypeError):
         return unverified(repo, action, 'FORK_UNVERIFIED', COLLAB_ERROR_SUMMARIES['FORK_UNVERIFIED'])
     return collab_result(action, 'succeeded', '已派生仓库并核实。', repository=repo, fork=fork)
+
+
+def star_path(repo):
+    return '/user/starred/' + segment(repo['owner']) + '/' + repository_segment(repo['name'])
+
+
+def is_starred(client, repo):
+    try:
+        client.api_json('GET', star_path(repo))
+    except GiteaError as exc:
+        if exc.status == 404:
+            return False
+        raise
+    return True
+
+
+def set_star(client, repo, action, expected):
+    if is_starred(client, repo) != expected['starred']:
+        raise BoundaryError('REPOSITORY_APPROVAL_STALE', 409)
+    method = 'PUT' if action['type'] == 'star_repository' else 'DELETE'
+    try:
+        client.api_json(method, star_path(repo))
+    except GiteaError as exc:
+        if exc.status in (400, 401, 403, 404, 409, 422, 429):
+            raise BoundaryError('STAR_REJECTED', exc.status) from None
+        return unverified(repo, action, 'STAR_UNVERIFIED', COLLAB_ERROR_SUMMARIES['STAR_UNVERIFIED'])
+    if is_starred(client, repo) != (action['type'] == 'star_repository'):
+        return unverified(repo, action, 'STAR_UNVERIFIED', COLLAB_ERROR_SUMMARIES['STAR_UNVERIFIED'])
+    summary = '已加为星标并核实。' if action['type'] == 'star_repository' else '已取消星标并核实。'
+    return collab_result(action, 'succeeded', summary, repository=repo)
 
 
 def create_issue(client, repo, action, expected):
