@@ -15,6 +15,40 @@ https://:8443 {
 	handle @document_server {
 		reverse_proxy documentserver:80
 	}
+	@review path /review /review/* /platform/api/v1/review /platform/api/v1/review/*
+	handle @review {
+		@enabled expression `"{$LUOJIA_REVIEW_ENABLED:false}" == "true"`
+		handle @enabled {
+			request_body {
+				max_size 131072
+			}
+			reverse_proxy {$LUOJIA_REVIEW_UPSTREAM:unix//run/luojia-review/review.sock} {
+				header_up -X-Forwarded-Protocol
+				header_up -X-Forwarded-SSL
+				header_up X-Forwarded-Proto https
+			}
+		}
+		handle {
+			respond 404
+		}
+	}
+	@chat path /chat /chat/* /platform/api/v1/chat /platform/api/v1/chat/*
+	handle @chat {
+		@enabled expression `"{$LUOJIA_CHAT_ENABLED:false}" == "true"`
+		handle @enabled {
+			request_body {
+				max_size 11534336
+			}
+			reverse_proxy {$LUOJIA_CHAT_UPSTREAM:unix//run/luojia-chat/chat.sock} {
+				header_up -X-Forwarded-Protocol
+				header_up -X-Forwarded-SSL
+				header_up X-Forwarded-Proto https
+			}
+		}
+		handle {
+			respond 404
+		}
+	}
 	@office path /platform/office/* /platform/api/v1/office/* /platform/lfs/*
 	handle @office {
 		reverse_proxy office:8094 {

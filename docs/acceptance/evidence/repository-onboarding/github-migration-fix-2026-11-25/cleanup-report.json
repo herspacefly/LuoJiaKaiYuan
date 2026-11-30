@@ -1,0 +1,13 @@
+{
+  "temporary_repositories_removed": 1,
+  "temporary_account_removed": true,
+  "temporary_tokens_revoked": true,
+  "credentials_removed": true,
+  "integrity_checks": [
+    {
+      "id": "destination-private",
+      "result": "PASS"
+    }
+  ],
+  "existing_user_resources_changed": false
+}

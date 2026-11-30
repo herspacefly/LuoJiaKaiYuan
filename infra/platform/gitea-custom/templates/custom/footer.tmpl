@@ -1,3 +1,6 @@
-<script nonce="{{ctx.CspScriptNonce}}" src="{{AppSubUrl}}/assets/luojia-repositories.js?v=1" defer></script>
+<script nonce="{{ctx.CspScriptNonce}}" src="{{AppSubUrl}}/assets/luojia-repositories.js?v=2" defer></script>
 <script nonce="{{ctx.CspScriptNonce}}" src="{{AppSubUrl}}/assets/luojia-lfs.js?v=1" defer></script>
 <script nonce="{{ctx.CspScriptNonce}}" src="{{AppSubUrl}}/assets/luojia-file-view.js?v=3" defer></script>
+{{if and .Repository (.Permission.CanWrite ctx.Consts.RepoUnitTypeCode)}}
+<script src="{{AppSubUrl}}/assets/luojia-sync-fork.js?v=2" data-luojia-sync-repo="{{.Repository.ID}}" data-app-sub-url="{{AppSubUrl}}" data-archived="{{.Repository.IsArchived}}" data-mirror="{{.Repository.IsMirror}}" defer></script>
+{{end}}

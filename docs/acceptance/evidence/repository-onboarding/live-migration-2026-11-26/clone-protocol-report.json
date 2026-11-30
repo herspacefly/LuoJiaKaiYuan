@@ -1,0 +1,10 @@
+[
+  {
+    "version": "HTTP/2",
+    "timeout": true
+  },
+  {
+    "version": "HTTP/1.1",
+    "timeout": true
+  }
+]

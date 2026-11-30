@@ -1,0 +1,59 @@
+{
+  "result": "PASS",
+  "scope": "actual API/queue/worker + private HTTPS source fixture + locked real Gitea; not live GitHub or real browser",
+  "checks": [
+    {
+      "id": "seed-private-target",
+      "result": "PASS"
+    },
+    {
+      "id": "native-gitea-repository-ready",
+      "result": "PASS"
+    },
+    {
+      "id": "authenticated-api-returns-task-immediately",
+      "result": "PASS"
+    },
+    {
+      "id": "queued-status-before-consumer",
+      "result": "PASS"
+    },
+    {
+      "id": "worker-and-polling-status-succeed",
+      "result": "PASS"
+    },
+    {
+      "id": "both-histories-available-on-real-gitea",
+      "result": "PASS"
+    },
+    {
+      "id": "terminal-task-credentials-scrubbed",
+      "result": "PASS"
+    },
+    {
+      "id": "conflict-status-failed-and-friendly",
+      "result": "PASS"
+    },
+    {
+      "id": "native-merge-abort-executed",
+      "result": "PASS"
+    },
+    {
+      "id": "conflict-never-pushes",
+      "result": "PASS"
+    },
+    {
+      "id": "real-platform-refs-unchanged-on-conflict",
+      "result": "PASS"
+    },
+    {
+      "id": "workspaces-cleaned",
+      "result": "PASS"
+    },
+    {
+      "id": "no-upstream-credential-forwarded-to-platform",
+      "result": "PASS"
+    }
+  ],
+  "cleanup": "PASS"
+}

@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#002554">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <title>AI 聊天 · 珞珈开源</title>
+  <link rel="stylesheet" href="/chat/static/chat.css">
+  <script src="/chat/static/chat-metrics.js" defer></script>
+  <script src="/chat/static/chat.js" defer></script>
+</head>
+<body data-view="compact">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">珞珈开源</span><span class="brand-section">AI 工作台</span></div>
+    <nav class="top-actions" aria-label="工作台导航">
+      <a class="home-link button-link" href="/"><span aria-hidden="true">←</span> 返回主页</a>
+      <div id="workspace-controls" class="top-actions" hidden>
+        <button id="view-switch" type="button" aria-pressed="false" title="切换到桌面工作台">桌面视图</button>
+        <button id="conversation-toggle" type="button" aria-expanded="false" aria-controls="conversation-rail">对话记录</button>
+        <button id="new-chat" type="button">新对话</button>
+        <button id="open-settings" type="button">模型设置</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="workspace">
+    <section id="welcome" class="welcome" aria-labelledby="welcome-heading">
+      <span class="chat-mark" aria-hidden="true"></span>
+      <h1 id="welcome-heading">AI 工作台</h1>
+      <p id="welcome-text" role="status">正在检查登录状态…</p>
+      <a id="sign-in" class="primary button-link" href="/chat/login" hidden>使用现有账号登录</a>
+      <button id="retry-session" type="button" hidden>重新连接</button>
+      <noscript>请启用 JavaScript 后打开聊天工作台。</noscript>
+    </section>
+
+    <div id="workspace-layout" class="workspace-layout" hidden>
+      <aside id="conversation-rail" class="conversation-rail" aria-labelledby="conversation-rail-heading">
+        <div class="conversation-rail-heading">
+          <h2 id="conversation-rail-heading">对话记录</h2>
+          <button id="close-conversations" class="icon-button" type="button" aria-label="关闭对话记录">×</button>
+        </div>
+        <nav class="desktop-session-nav" aria-label="会话导航">
+          <button id="desktop-new-chat" class="primary desktop-nav-button" type="button"><span class="desktop-action-icon new-chat-icon" aria-hidden="true"></span>新对话</button>
+          <button id="desktop-search-button" class="desktop-only desktop-nav-button" type="button" aria-haspopup="dialog" aria-controls="desktop-search-dialog"><span class="desktop-action-icon search-icon" aria-hidden="true"></span>搜索</button>
+          <button id="nav-capabilities" class="desktop-only desktop-nav-button" type="button" aria-haspopup="dialog" aria-controls="capabilities"><span class="desktop-action-icon plugin-icon" aria-hidden="true"></span>插件</button>
+          <button id="nav-memory" class="desktop-only desktop-nav-button" type="button" aria-haspopup="dialog" aria-controls="capabilities"><span class="desktop-action-icon memory-icon" aria-hidden="true"></span>记忆系统</button>
+          <button id="nav-free-search" class="desktop-only desktop-nav-button" type="button" aria-haspopup="dialog" aria-controls="capabilities"><span class="desktop-action-icon search-icon" aria-hidden="true"></span>免费搜索</button>
+          <button id="nav-insight" class="desktop-only desktop-nav-button" type="button" aria-controls="pane-context" aria-selected="false"><span class="desktop-action-icon insight-icon" aria-hidden="true"></span>上下文洞察</button>
+        </nav>
+        <div class="compact-session-filter">
+          <label for="conversation-search" class="sr-only">筛选对话</label>
+          <input id="conversation-search" type="search" maxlength="100" placeholder="筛选对话" autocomplete="off">
+        </div>
+        <div class="workspace-selector-heading">
+          <h3 class="desktop-only">工作区</h3>
+          <div class="rail-segments" role="group" aria-label="会话范围">
+            <button id="rail-scope-active" class="rail-segment" type="button" aria-pressed="true">进行中</button>
+            <button id="archive-toggle" class="rail-segment" type="button" aria-pressed="false">已归档</button>
+          </div>
+          <div class="rail-head-tools">
+            <button id="desktop-notifications-toggle" class="desktop-only desktop-rail-action" type="button" aria-pressed="false" aria-controls="conversation-list" aria-label="按通知排列对话" title="按通知排列对话"><span class="notification-icon" aria-hidden="true"></span><span id="desktop-notifications-count" aria-hidden="true"></span></button>
+            <button id="desktop-add-project" class="desktop-only desktop-rail-action" type="button" aria-controls="desktop-project-menu" aria-label="选择工作区" title="选择工作区"><span class="project-icon" aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <p id="conversation-list-notice" class="field-note" role="status" aria-atomic="true"></p>
+        <ul id="conversation-list" class="conversation-list" aria-label="已保存的对话"></ul>
+        <div class="desktop-only desktop-rail-footer">
+          <button id="desktop-account" class="desktop-account" type="button" aria-haspopup="dialog" aria-controls="settings">
+            <span class="desktop-account-mark" aria-hidden="true"></span><span id="desktop-account-name">账户设置</span>
+          </button>
+          <button id="desktop-pet-settings" class="desktop-rail-action" type="button" aria-haspopup="dialog" aria-controls="desktop-pet-dialog">宠物</button>
+        </div>
+      </aside>
+      <aside id="workspace-outline" class="workspace-rail" aria-labelledby="workspace-rail-heading">
+        <div class="rail-heading">
+          <h2 id="workspace-rail-heading">对话索引</h2>
+          <button id="rail-new-chat" class="quiet rail-new-chat" type="button" title="开始新会话" aria-label="开始新会话">＋</button>
+        </div>
+        <p id="rail-empty" class="field-note">发送消息后可在这里定位问题和回执。</p>
+        <ol id="turn-navigation" class="turn-navigation"></ol>
+        <button id="active-model" class="active-model" type="button" title="打开模型设置"></button>
+      </aside>
+      <section id="chat" class="chat" aria-label="AI 聊天" data-empty="true" hidden>
+        <div id="conversation-header" class="conversation-header">
+          <div class="conversation-header-title">
+            <h2 id="conversation-title">新对话</h2>
+            <span id="conversation-mode" class="mode-pill" title="当前 Agent 权限模式"><span class="mode-icon" aria-hidden="true"></span><span id="conversation-mode-label">只读模式</span></span>
+            <button id="cost-detail" class="header-pill" type="button" aria-haspopup="dialog" aria-controls="capabilities">费用明细</button>
+          </div>
+          <nav class="session-tabs" role="tablist" aria-label="会话视图">
+            <button id="tab-thread" class="session-tab" type="button" role="tab" aria-selected="true" aria-controls="thread">对话</button>
+            <button id="tab-trajectory" class="session-tab" type="button" role="tab" aria-selected="false" aria-controls="pane-trajectory">轨迹</button>
+            <button id="tab-context" class="session-tab" type="button" role="tab" aria-selected="false" aria-controls="pane-context">上下文</button>
+            <button id="tab-gallery" class="session-tab" type="button" role="tab" aria-selected="false" aria-controls="pane-gallery">画廊</button>
+          </nav>
+          <div class="conversation-header-actions">
+            <button id="desktop-outline-toggle" class="desktop-only desktop-outline-toggle" type="button" aria-expanded="false"
+                    aria-controls="workspace-outline" aria-label="对话索引" title="对话索引"><span class="outline-icon" aria-hidden="true"></span></button>
+            <details id="conversation-menu" class="conversation-menu" hidden>
+              <summary aria-label="对话操作" title="对话操作">⋯</summary>
+              <div class="conversation-menu-items">
+                <button id="rename-conversation" type="button">重命名对话</button>
+                <button id="unread-conversation" type="button">标为未读</button>
+                <button id="archive-conversation" type="button">归档对话</button>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div id="thread" class="thread" tabindex="0" aria-label="聊天记录" hidden></div>
+        <section id="pane-trajectory" class="chat-pane" aria-label="轨迹" hidden></section>
+        <section id="pane-context" class="chat-pane" aria-label="上下文" hidden></section>
+        <section id="pane-gallery" class="chat-pane" aria-label="画廊" hidden></section>
+        <div id="thread-announcement" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+        <div id="empty-state" class="empty-state">
+          <div class="compact-empty-state">
+            <span class="chat-mark" aria-hidden="true"></span>
+            <h1>你想做什么？</h1>
+            <p>查仓库、读附件、搜资料，在对话里接着做。</p>
+            <div class="starters" aria-label="快速开始">
+              <button type="button" data-starter="repositories">查找我的仓库</button>
+              <button type="button" data-starter="attachment">阅读附件</button>
+              <button type="button" data-starter="search">联网查资料</button>
+            </div>
+          </div>
+          <div class="desktop-empty-state desktop-only">
+            <h1 class="desktop-welcome-heading"><span class="chat-mark" aria-hidden="true"></span><span>下一步想做什么<span id="desktop-greeting-name"></span>？</span></h1>
+            <section id="desktop-usage" class="desktop-usage" aria-label="工作台用量" hidden></section>
+          </div>
+        </div>
+
+        <div class="composer-area">
+          <form id="composer" class="composer" autocomplete="off" data-agent-mode="read_only">
+            <div class="desktop-composer-top desktop-only">
+              <details id="desktop-project-menu" class="desktop-project-menu">
+                <summary id="desktop-project-toggle"><span class="project-icon" aria-hidden="true"></span><span id="desktop-project-label">选择工作区</span></summary>
+                <div class="desktop-project-panel">
+                  <p id="desktop-project-status" class="field-note" role="status"></p>
+                  <ul id="desktop-project-list" class="desktop-result-list" aria-label="可访问的仓库"></ul>
+                </div>
+              </details>
+              <div class="desktop-composer-status">
+                <span id="desktop-generation-indicator" class="desktop-generation-indicator" aria-hidden="true"><i></i><i></i><i></i></span>
+                <img id="desktop-personal-pet" class="desktop-personal-pet" alt="" width="44" height="44" hidden>
+              </div>
+            </div>
+            <ul id="draft-attachments" class="file-list draft-files" aria-label="待发送附件" hidden></ul>
+            <label class="content-sharing" id="attachment-content-label" hidden>
+              <input type="checkbox" id="attachment-content" checked>
+              读取附件内容并发给所选模型
+            </label>
+            <p class="field-note attachment-write-note" id="attachment-write-note" hidden>要用附件替换仓库文件，请在消息中写明目标路径和要用的附件。</p>
+            <div class="composer-box">
+              <label for="message" class="sr-only">给 AI 发送消息</label>
+              <textarea id="message" rows="2" maxlength="4000" placeholder="描述你想完成的任务…" enterkeyhint="send"></textarea>
+              <div class="composer-buttons">
+                <button id="stop-stream" class="send-button stop-button" type="button" hidden aria-label="停止生成">停止 <span aria-hidden="true">■</span></button>
+                <button id="send" class="primary send-button" type="submit" disabled aria-label="发送消息">发送 <span aria-hidden="true">↑</span></button>
+              </div>
+            </div>
+            <div class="composer-actions">
+              <div class="composer-tools">
+                <input id="file-input" type="file" multiple hidden>
+                <button id="add-file" class="attach-button" type="button" aria-label="添加附件">
+                  <span aria-hidden="true">＋</span><span class="chip-label">附件</span>
+                </button>
+                <label class="search-control">
+                  <span class="sr-only">联网模式</span>
+                  <select id="web-search">
+                    <option value="auto">自动联网</option>
+                    <option value="on">本轮搜索</option>
+                    <option value="off">关闭联网</option>
+                  </select>
+                </label>
+                <label class="agent-mode-control">
+                  <span class="sr-only">Agent 权限模式</span>
+                  <select id="agent-mode" aria-describedby="agent-mode-note">
+                    <option value="read_only" selected>只读</option>
+                    <option value="workspace">工作区读写</option>
+                    <option value="full">完整权限</option>
+                  </select>
+                </label>
+              </div>
+              <div class="desktop-composer-metrics desktop-only">
+                <button id="desktop-model" class="workspace-model" type="button" aria-haspopup="dialog" aria-controls="desktop-model-dialog" title="选择模型">配置模型</button>
+                <details id="desktop-context" class="desktop-context">
+                  <summary id="desktop-context-trigger" aria-label="上下文用量" title="上下文用量"></summary>
+                  <div id="desktop-context-details" class="desktop-context-panel" role="status"></div>
+                </details>
+              </div>
+            </div>
+            <p id="agent-mode-note" class="field-note agent-mode-note">可查询、读取和比较仓库。任务需要时，账号可读的公开或私有仓库内容会发给所选模型。</p>
+          </form>
+          <p id="notice" class="notice" role="status" aria-atomic="true"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="desktop-search-dialog" class="desktop-dialog" aria-labelledby="desktop-search-heading">
+    <header class="desktop-dialog-heading">
+      <h2 id="desktop-search-heading">搜索对话</h2>
+      <button id="desktop-search-close" class="icon-button" type="button" aria-label="关闭对话搜索">×</button>
+    </header>
+    <label for="desktop-search-input" class="sr-only">搜索历史对话</label>
+    <input id="desktop-search-input" type="search" placeholder="搜索标题或已发送的消息" maxlength="100"
+           autocomplete="off" aria-controls="desktop-search-results" autofocus>
+    <p id="desktop-search-status" class="desktop-dialog-status field-note" role="status">最近的对话</p>
+    <ul id="desktop-search-results" class="desktop-result-list" aria-label="历史与匹配结果"></ul>
+  </dialog>
+
+  <dialog id="desktop-pet-dialog" class="desktop-dialog desktop-pet-dialog" aria-labelledby="desktop-pet-heading">
+    <header class="desktop-dialog-heading">
+      <h2 id="desktop-pet-heading">个人宠物</h2>
+      <button id="desktop-pet-close" class="icon-button" type="button" aria-label="关闭个人宠物设置">×</button>
+    </header>
+    <p class="field-note">选择你有权使用的 GIF、PNG 或 WebP。图像仅保存在当前浏览器。</p>
+    <label for="desktop-pet-file" class="sr-only">选择个人宠物图片</label>
+    <input id="desktop-pet-file" type="file" accept="image/gif,image/png,image/webp">
+    <p id="desktop-pet-status" class="desktop-dialog-status field-note" role="status"></p>
+    <button id="desktop-pet-remove" class="quiet" type="button">移除个人宠物</button>
+  </dialog>
+
+  <dialog id="desktop-model-dialog" class="desktop-dialog desktop-model-dialog" aria-labelledby="desktop-model-heading">
+    <header class="desktop-dialog-heading">
+      <h2 id="desktop-model-heading">选择模型</h2>
+      <button id="desktop-model-close" class="icon-button" type="button" aria-label="关闭模型选择">×</button>
+    </header>
+    <p id="desktop-model-status" class="desktop-dialog-status field-note" role="status"></p>
+    <ul id="desktop-model-list" class="desktop-result-list" aria-label="可选模型"></ul>
+    <button id="desktop-model-settings" class="quiet desktop-model-settings" type="button">模型设置</button>
+  </dialog>
+
+  <dialog id="capabilities" class="capability-dialog" aria-labelledby="capability-heading">
+    <header class="capability-heading">
+      <h2 id="capability-heading">插件与工具</h2>
+      <button id="capability-close" class="icon-button" type="button" aria-label="关闭插件面板">×</button>
+    </header>
+    <div class="capability-tabs" role="tablist" aria-label="插件面板">
+      <button type="button" role="tab" data-capability="plugins" aria-selected="true">插件</button>
+      <button type="button" role="tab" data-capability="memory" aria-selected="false">记忆</button>
+      <button type="button" role="tab" data-capability="search" aria-selected="false">免费搜索</button>
+      <button type="button" role="tab" data-capability="cost" aria-selected="false">费用</button>
+    </div>
+    <div id="capability-body" class="capability-body" role="tabpanel"></div>
+  </dialog>
+
+  <dialog id="conversation-rename" class="conversation-rename" aria-labelledby="rename-heading">
+    <form id="conversation-rename-form" class="conversation-rename-form">
+      <h2 id="rename-heading">重命名对话</h2>
+      <label for="conversation-name">对话名称</label>
+      <input id="conversation-name" type="text" maxlength="100" required autocomplete="off">
+      <p id="rename-notice" class="notice" role="status"></p>
+      <div class="settings-actions">
+        <button id="cancel-rename" type="button" class="quiet">取消</button>
+        <button id="save-conversation-name" type="submit" class="primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-heading">
+    <form id="model-form" class="settings-form" novalidate autocomplete="off">
+      <div class="settings-heading">
+        <h2 id="settings-heading">模型设置</h2>
+        <button id="close-settings" class="icon-button" type="button" aria-label="关闭模型设置">×</button>
+      </div>
+      <div class="settings-tabs" role="tablist" aria-label="模型设置项目">
+        <button type="button" id="settings-connection-tab" role="tab" aria-controls="settings-fields" aria-selected="true" data-settings-tab="connection">连接配置</button>
+        <button type="button" id="settings-json-tab" role="tab" aria-controls="settings-json" aria-selected="false" data-settings-tab="json" tabindex="-1">JSON</button>
+        <button type="button" id="settings-usage-tab" role="tab" aria-controls="settings-usage" aria-selected="false" data-settings-tab="usage" tabindex="-1">用量</button>
+      </div>
+      <div id="settings-fields" class="settings-columns" role="tabpanel" aria-labelledby="settings-connection-tab">
+        <aside class="provider-catalog" aria-labelledby="provider-catalog-heading">
+          <h3 id="provider-catalog-heading">服务目录</h3>
+          <label for="provider-filter" class="sr-only">筛选模型服务</label>
+          <input id="provider-filter" type="search" maxlength="100" spellcheck="false" autocomplete="off" placeholder="搜索提供方">
+          <p id="provider-match" class="field-note" role="status" hidden></p>
+          <div id="provider-catalog" class="provider-list"></div>
+        </aside>
+        <div class="settings-editor">
+          <section class="settings-pane settings-fields" aria-labelledby="model-service-title">
+            <h3 id="model-service-title">模型服务</h3>
+            <label for="provider">提供方</label>
+            <select id="provider" required></select>
+            <p id="provider-protocol" class="field-note" hidden></p>
+            <div id="protocol-fields" class="settings-fields" hidden>
+              <label for="model-protocol">API 协议</label>
+              <select id="model-protocol" disabled>
+                <option value="chat_completions">OpenAI Chat Completions</option>
+                <option value="responses">OpenAI Responses</option>
+                <option value="messages">Anthropic Messages</option>
+                <option value="gemini">Google Gemini generateContent</option>
+              </select>
+              <label for="model-auth">认证方式</label>
+              <select id="model-auth" disabled>
+                <option value="default">协议默认方式</option>
+                <option value="bearer">Bearer Token</option>
+                <option value="azure_api_key">Azure API Key</option>
+              </select>
+            </div>
+            <div id="endpoint-fields" class="settings-fields" hidden>
+              <label for="model-endpoint">模型服务 URL</label>
+              <input id="model-endpoint" type="url" inputmode="url" maxlength="512" spellcheck="false" autocomplete="off"
+                     placeholder="https://api.example.com/v1" aria-describedby="endpoint-note" disabled>
+              <p id="endpoint-note" class="field-note">填写服务提供方的公网 HTTPS 地址。</p>
+            </div>
+            <label for="model-name">模型名</label>
+            <div class="model-name-controls">
+              <input id="model-name" type="text" maxlength="128" spellcheck="false" autocomplete="off" list="discovered-models" required>
+              <datalist id="discovered-models"></datalist>
+              <button type="button" id="discover-models">获取模型</button>
+            </div>
+            <label for="model-list" id="model-list-label" class="sr-only" hidden>选择已发现的模型</label>
+            <select id="model-list" hidden></select>
+            <p id="discovery-note" class="field-note" role="status" aria-atomic="true"></p>
+            <label for="model-key">API Key</label>
+            <input id="model-key" type="password" minlength="8" maxlength="4096" autocomplete="new-password" spellcheck="false" required>
+            <a id="model-key-link" class="key-link" target="_blank" rel="noopener noreferrer" hidden>前往提供方获取 Key ↗</a>
+            <details class="settings-advanced" id="settings-advanced">
+              <summary>推理和输出限制</summary>
+              <div id="reasoning-fields" class="settings-fields" hidden>
+                <label for="reasoning-effort">推理强度</label>
+                <select id="reasoning-effort" disabled>
+                  <option value="default">模型默认</option>
+                  <option value="low">低</option>
+                  <option value="medium">中</option>
+                  <option value="high">高</option>
+                </select>
+              </div>
+              <div class="settings-fields">
+                <label for="max-output-tokens">输出 Token 上限</label>
+                <input id="max-output-tokens" type="number" min="256" max="8192" step="1" inputmode="numeric" placeholder="服务默认（256–8192）">
+                <label for="context-window-tokens">上下文窗口大小（Token）</label>
+                <input id="context-window-tokens" type="number" min="256" max="20000000" step="1" inputmode="numeric" placeholder="可选，填写模型服务的上限">
+              </div>
+            </details>
+            <p class="field-note">聊天消息、必要的仓库信息和你授权读取的文件内容会发给所选模型。</p>
+          </section>
+          <section class="settings-pane settings-fields search-settings" aria-labelledby="search-service-title">
+            <h3 id="search-service-title">网页搜索</h3>
+            <div id="search-provider-fields" class="settings-fields" hidden>
+              <label for="search-provider">搜索服务</label>
+              <select id="search-provider" disabled></select>
+            </div>
+            <div id="search-model-fields" class="settings-fields" hidden>
+              <label for="search-model">搜索模型</label>
+              <input id="search-model" type="text" maxlength="128" spellcheck="false" autocomplete="off" disabled>
+            </div>
+            <label id="search-key-label" for="search-key">搜索 API Key</label>
+            <input id="search-key" type="password" minlength="8" maxlength="4096" autocomplete="new-password" spellcheck="false"
+                   aria-describedby="search-key-note">
+            <p id="search-key-note" class="field-note" role="status"></p>
+            <label id="remove-search-key-label" class="content-sharing" hidden>
+              <input id="remove-search-key" type="checkbox"> 清除已保存的搜索 Key
+            </label>
+            <a id="search-key-link" class="key-link" target="_blank" rel="noopener noreferrer" hidden>前往搜索服务获取 Key ↗</a>
+          </section>
+        </div>
+      </div>
+      <div id="settings-json" class="settings-panel" role="tabpanel" aria-labelledby="settings-json-tab" hidden>
+        <div class="panel-heading">
+          <label for="model-json">模型配置 JSON</label>
+          <button id="copy-model-json" type="button" class="quiet">复制当前配置</button>
+        </div>
+        <p id="settings-json-hint" class="field-note">可粘贴完整配置，或编辑当前表单对应的 JSON。生成和复制的配置会省略 API Key。粘贴的 Key 会在保存或关闭后清除。</p>
+        <p id="settings-json-options" class="field-note">可加 <code>"request_options": {"temperature": 0.3}</code> 等生成参数。支持的字段随协议而变，具体取值仍由模型服务决定。</p>
+        <textarea id="model-json" class="json-editor" rows="12" maxlength="16000" spellcheck="false" aria-describedby="settings-json-hint settings-json-options" autocapitalize="off"></textarea>
+        <button id="load-model-json" type="button">应用到表单</button>
+      </div>
+      <div id="settings-usage" class="settings-panel" role="tabpanel" aria-labelledby="settings-usage-tab" hidden>
+        <div class="panel-heading">
+          <h3>聊天用量</h3>
+          <button id="refresh-usage" type="button">刷新用量</button>
+        </div>
+        <p id="usage-description" class="field-note"></p>
+        <p id="usage-notice" class="notice" role="status"></p>
+        <div class="usage-table" id="usage-table" hidden>
+          <table>
+            <caption class="sr-only">按提供方和模型统计的聊天用量</caption>
+            <thead><tr><th scope="col">提供方 / 模型</th><th scope="col">调用</th><th scope="col">输入 Token</th><th scope="col">输出 Token</th><th scope="col">已报告 Token 的调用</th></tr></thead>
+            <tbody id="usage-rows"></tbody>
+          </table>
+        </div>
+        <section id="provider-usage" class="provider-usage" aria-labelledby="provider-usage-heading">
+          <div class="panel-heading">
+            <h3 id="provider-usage-heading">供应商额度</h3>
+            <button id="refresh-provider-usage" type="button" hidden>查询供应商余额</button>
+          </div>
+          <p id="provider-usage-note" class="field-note"></p>
+          <p id="provider-usage-notice" class="notice" role="status"></p>
+          <dl id="provider-usage-rows" class="provider-usage-rows" hidden></dl>
+        </section>
+      </div>
+      <p id="settings-notice" class="notice" role="status"></p>
+      <div class="settings-actions">
+        <button id="delete-model" class="quiet" type="button" hidden>移除模型</button>
+        <button id="save-model" class="primary" type="submit">保存设置</button>
+      </div>
+      <div class="session-actions">
+        <span id="account" class="muted"></span>
+        <button id="sign-out" class="quiet" type="button">退出聊天</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

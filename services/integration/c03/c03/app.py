@@ -1,5 +1,6 @@
 """Fixed-origin OAuth, opaque server sessions, and uncached object authorization."""
 from datetime import timedelta
+from dataclasses import dataclass
 import hashlib
 import hmac
 import os
@@ -19,6 +20,7 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import delete, func, select, update, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.schema import CreateSchema
 from werkzeug.exceptions import HTTPException
 
 from luojia_gitea.client import Client, GiteaError, UrllibTransport, validate_base
@@ -26,6 +28,20 @@ from luojia_gitea.client import Client, GiteaError, UrllibTransport, validate_ba
 db = SQLAlchemy()
 PREFIX = '/platform/api/v1'
 SCOPES = 'read:user read:repository'
+
+
+@dataclass(frozen=True)
+class AuthMount:
+    login: str = PREFIX + '/auth/login'
+    callback: str = PREFIX + '/auth/callback'
+    logout: str = PREFIX + '/auth/logout'
+    landing: str = PREFIX + '/session'
+    scopes: str = SCOPES
+    client_class: type = Client
+    expose_c03_api: bool = True
+    dedicated_db_prefix: str = 'luojia_c03'
+    database_schema: str | None = None
+    ordinary_only: bool = False
 
 
 class Grant(db.Model):
@@ -83,9 +99,10 @@ def upstream(token):
             headers['Authorization'] = 'Bearer ' + token
         return transport(method, url, headers, body, timeout, max_bytes)
 
-    return Client(app.config['C03_GITEA_ORIGIN'] + '/api/v1', lambda: token,
-                  transport=bearer, retries=0, timeout=5,
-                  allow_http_loopback=app.config['C03_ALLOW_HTTP_LOOPBACK'])
+    client_class = app.extensions['c03_auth_mount'].client_class
+    return client_class(app.config['C03_GITEA_ORIGIN'] + '/api/v1', lambda: token,
+                        transport=bearer, retries=0, timeout=5,
+                        allow_http_loopback=app.config['C03_ALLOW_HTTP_LOOPBACK'])
 
 
 def identity():
@@ -103,6 +120,9 @@ def identity():
         if not isinstance(user, dict) or type(user.get('id')) is not int or user['id'] != grant.user_id:
             invalidate()
             raise BoundaryError('UNAUTHENTICATED', 401)
+        if current_app.extensions['c03_auth_mount'].ordinary_only and user.get('is_admin') is not False:
+            invalidate()
+            raise BoundaryError('ORDINARY_ACCOUNT_REQUIRED', 403)
     except InvalidToken:
         invalidate()
         raise BoundaryError('UNAUTHENTICATED', 401) from None
@@ -112,6 +132,7 @@ def identity():
             raise BoundaryError('UNAUTHENTICATED', 401) from None
         raise BoundaryError('IDENTITY_UNAVAILABLE', 503) from None
     g.c03_identity = (user['id'], client)
+    g.c03_user = user
     return g.c03_identity
 
 
@@ -137,7 +158,7 @@ def require_repository(repository_id, *, write=False):
             'permissions': {p: permissions.get(p) is True for p in ('pull', 'push', 'admin')}}
 
 
-def create_app(config=None):
+def create_app(config=None, *, mount=AuthMount()):
     app = Flask(__name__)
     app.config.update(
         SECRET_KEY=os.environ.get('C03_SECRET_KEY'),
@@ -155,9 +176,11 @@ def create_app(config=None):
         SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax', SESSION_COOKIE_PATH='/',
         SESSION_PERMANENT=True, PERMANENT_SESSION_LIFETIME=timedelta(minutes=30),
         SESSION_REFRESH_EACH_REQUEST=False, MAX_CONTENT_LENGTH=8192,
+        C03_CONTENT_SECURITY_POLICY="default-src 'none'; frame-ancestors 'none'",
     )
     if config:
         app.config.update(config)
+    app.extensions['c03_auth_mount'] = mount
     if not app.config['SECRET_KEY'] or len(app.config['SECRET_KEY']) < 32:
         raise ValueError('C03_SECRET_KEY must contain at least 32 random characters')
     for key in ('C03_PUBLIC_ORIGIN', 'C03_GITEA_ORIGIN'):
@@ -174,10 +197,14 @@ def create_app(config=None):
     if uri.startswith('postgresql+psycopg://'):
         parsed = make_url(uri)
         if (not parsed.username or not parsed.password or
-                not (parsed.username == 'integration' or parsed.username.startswith('luojia_c03')) or
-                not (parsed.database == 'integration' or (parsed.database or '').startswith('luojia_c03'))):
+                not (parsed.username == 'integration' or parsed.username.startswith(mount.dedicated_db_prefix)) or
+                not (parsed.database == 'integration' or (parsed.database or '').startswith(mount.dedicated_db_prefix))):
             raise ValueError('Dedicated integration database and role required')
         app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {'pool_pre_ping': True, 'connect_args': {'connect_timeout': 5}}
+        if mount.database_schema:
+            app.config['SQLALCHEMY_ENGINE_OPTIONS']['execution_options'] = {
+                'schema_translate_map': {None: mount.database_schema},
+            }
     app.extensions['c03_cipher'] = Fernet(app.config['C03_TOKEN_KEY'])
     app.config['TRUSTED_HOSTS'] = [urlsplit(app.config['C03_PUBLIC_ORIGIN']).hostname]
     db.init_app(app)
@@ -189,11 +216,11 @@ def create_app(config=None):
         raise ValueError('C03_SESSION_DIR must be owned by service user and mode 0700')
     app.config['SESSION_CACHELIB'] = FileSystemCache(str(folder), threshold=1000, mode=0o600)
     Session(app)
-    callback = app.config['C03_PUBLIC_ORIGIN'] + PREFIX + '/auth/callback'
+    callback = app.config['C03_PUBLIC_ORIGIN'] + mount.callback
 
     def oauth(state=None):
         client = OAuth2Session(app.config['C03_CLIENT_ID'], app.config['C03_CLIENT_SECRET'],
-                               scope=SCOPES, redirect_uri=callback, state=state,
+                               scope=mount.scopes, redirect_uri=callback, state=state,
                                code_challenge_method='S256', token_endpoint_auth_method='client_secret_post')
         client.trust_env = False
         client.verify = app.config['C03_CA_FILE'] or True
@@ -210,7 +237,7 @@ def create_app(config=None):
                for k in request.headers.keys()):
             raise BoundaryError('UNTRUSTED_IDENTITY_HEADER', 400)
         if request.method not in ('GET', 'HEAD', 'OPTIONS'):
-            if request.path == PREFIX + '/auth/logout':
+            if request.path == mount.logout:
                 # Revocation must remain available during an identity-provider outage.
                 grant = db.session.get(Grant, session.get('grant_id', ''))
                 if grant is None:
@@ -227,7 +254,7 @@ def create_app(config=None):
     def headers(response):
         response.headers.update({'Cache-Control': 'no-store', 'Pragma': 'no-cache',
                                  'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff',
-                                 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+                                 'Content-Security-Policy': app.config['C03_CONTENT_SECURITY_POLICY'],
                                  'Strict-Transport-Security': 'max-age=31536000'})
         return response
 
@@ -248,11 +275,9 @@ def create_app(config=None):
     def unexpected_error(exc):
         return safe_error(BoundaryError('INTERNAL_ERROR', 500))
 
-    @app.get(PREFIX + '/health')
     def health():
         return jsonify(status='alive')
 
-    @app.get(PREFIX + '/readiness')
     def readiness():
         if db.session.get(Revision, 1) is None:
             raise BoundaryError('MIGRATION_REQUIRED', 503)
@@ -265,7 +290,7 @@ def create_app(config=None):
             raise BoundaryError('IDENTITY_UNAVAILABLE', 503)
         return jsonify(status='ready')
 
-    @app.get(PREFIX + '/auth/login')
+    @app.get(mount.login)
     def login():
         if request.args:
             raise BoundaryError('INVALID_REQUEST', 400)
@@ -289,7 +314,7 @@ def create_app(config=None):
         session['oauth_state'] = state
         return app.redirect(location)
 
-    @app.get(PREFIX + '/auth/callback')
+    @app.get(mount.callback)
     def authorize():
         if request.base_url != callback:
             raise BoundaryError('CALLBACK_REJECTED', 400)
@@ -326,7 +351,7 @@ def create_app(config=None):
             # Exact narrow scopes; Gitea's legacy OIDC/default scopes can grant broad access.
             stage = 'token-scope'
             # RFC6749 section5.1: omitted scope means identical to the requested scope.
-            if set(token.get('scope', SCOPES).split()) != set(SCOPES.split()):
+            if set(token.get('scope', mount.scopes).split()) != set(mount.scopes.split()):
                 raise ValueError()
             stage = 'principal'
             user = upstream(access).get('/user')
@@ -343,6 +368,9 @@ def create_app(config=None):
                     (isinstance(exc, GiteaError) and exc.status not in (401, 403))):
                 raise BoundaryError('IDENTITY_UNAVAILABLE', 503) from None
             raise BoundaryError('OAUTH_FAILED', 401) from None
+        if mount.ordinary_only and user.get('is_admin') is not False:
+            session.clear()
+            raise BoundaryError('ORDINARY_ACCOUNT_REQUIRED', 403)
         session.clear()
         session['authenticated'] = True
         app.session_interface.regenerate(session)
@@ -353,21 +381,25 @@ def create_app(config=None):
         db.session.commit()
         session['grant_id'] = grant.id
         session['csrf'] = secrets.token_urlsafe(32)
-        return app.redirect(app.config['C03_PUBLIC_ORIGIN'] + PREFIX + '/session')
+        return app.redirect(app.config['C03_PUBLIC_ORIGIN'] + mount.landing)
 
-    @app.get(PREFIX + '/session')
     def whoami():
         user_id, _ = identity()
         return jsonify(user_id=user_id, csrf_token=session['csrf'])
 
-    @app.post(PREFIX + '/auth/logout')
+    @app.post(mount.logout)
     def logout():
         invalidate()
         return '', 204
 
-    @app.get(PREFIX + '/repositories/<int:repository_id>/access')
     def access(repository_id):
         return jsonify(require_repository(repository_id))
+
+    if mount.expose_c03_api:
+        app.get(PREFIX + '/health')(health)
+        app.get(PREFIX + '/readiness')(readiness)
+        app.get(PREFIX + '/session')(whoami)
+        app.get(PREFIX + '/repositories/<int:repository_id>/access')(access)
 
     @app.cli.command('init-db')
     def init_db():
@@ -376,6 +408,9 @@ def create_app(config=None):
             role = db.session.execute(text('SELECT rolsuper, rolcreatedb, rolcreaterole, rolreplication FROM pg_roles WHERE rolname=current_user')).one()
             if any(role):
                 raise ValueError('Integration role must not have elevated PostgreSQL privileges')
+            if mount.database_schema:
+                db.session.execute(CreateSchema(mount.database_schema, if_not_exists=True))
+                db.session.commit()
         db.create_all()
         if any(row.id != 1 for row in db.session.scalars(select(Revision))):
             raise ValueError('Unsupported C03 schema revision; refuse implicit downgrade')

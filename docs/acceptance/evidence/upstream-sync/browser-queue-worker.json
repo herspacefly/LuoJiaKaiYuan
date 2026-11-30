@@ -1,0 +1,65 @@
+{
+  "result": "PASS",
+  "browser": {
+    "checks": [
+      {
+        "id": "real-browser-native-login",
+        "result": "PASS"
+      },
+      {
+        "id": "native-dashboard-sync-button",
+        "result": "PASS"
+      },
+      {
+        "id": "credential-dialog-and-single-submit",
+        "result": "PASS"
+      },
+      {
+        "id": "real-browser-clean-sync-toast",
+        "result": "PASS"
+      },
+      {
+        "id": "browser-storage-does-not-contain-credentials",
+        "result": "PASS"
+      },
+      {
+        "id": "prepare-concurrent-platform-upstream-edit",
+        "result": "PASS"
+      },
+      {
+        "id": "real-browser-conflict-toast",
+        "result": "PASS"
+      }
+    ],
+    "runtime": {
+      "node": "v22.23.2",
+      "playwright": "1.56.1",
+      "chromium": "141.0.7390.37"
+    },
+    "scope": "real Chromium/native Gitea UI -> API -> queue -> worker -> Git; local private upstream fixture"
+  },
+  "checks": [
+    {
+      "id": "browser-clean-result-preserves-both-histories",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-conflict-aborts-and-does-not-push",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-conflict-preserves-platform-refs",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-credentials-confined",
+      "result": "PASS"
+    },
+    {
+      "id": "browser-job-directories-cleaned",
+      "result": "PASS"
+    }
+  ],
+  "scope": "real browser/native dashboard/API/queue/worker/verified HTTPS/real Gitea; upstream is private local GitHub protocol fixture",
+  "cleanup": "PASS"
+}

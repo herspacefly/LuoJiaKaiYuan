@@ -203,6 +203,19 @@
     window.addEventListener('scroll', update, {passive: true});
   }
 
+  async function chatEntry() {
+    const entries = document.querySelectorAll('template[data-lj-chat-entry]');
+    if (!entries.length) return;
+    try {
+      const response = await fetch(`${base}/chat/healthz`, {cache: 'no-store', redirect: 'error'});
+      if (response.ok && response.headers.get('content-type')?.includes('application/json')) {
+        entries.forEach((entry) => entry.replaceWith(entry.content.cloneNode(true)));
+      }
+    } catch {
+      // The optional chat service may be disabled or temporarily unavailable.
+    }
+  }
+
   ready(() => {
     document.documentElement.classList.add('lj-js');
     navbarShadow();
@@ -211,5 +224,6 @@
     typewriter();
     searchShortcut();
     landingData();
+    chatEntry();
   });
 })();

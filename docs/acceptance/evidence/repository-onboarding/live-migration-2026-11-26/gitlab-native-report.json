@@ -1,0 +1,38 @@
+{
+  "scope": "live HTTPS native API, public sources, private destinations; Git data only",
+  "checks": [
+    {
+      "id": "api-gitlab-native-http201",
+      "result": "PASS"
+    },
+    {
+      "id": "api-gitlab-native-nonempty-private",
+      "result": "PASS"
+    },
+    {
+      "id": "api-gitlab-native-git-fsck",
+      "result": "PASS"
+    },
+    {
+      "id": "api-gitlab-native-all-heads-tags-identical",
+      "result": "PASS"
+    },
+    {
+      "id": "api-gitlab-native-anonymous-private-denied",
+      "result": "PASS"
+    },
+    {
+      "id": "loopback-source-rejected",
+      "result": "PASS"
+    }
+  ],
+  "source_repositories": [
+    {
+      "url": "https://gitlab.com/gitlab-examples/nodejs.git",
+      "ref_count": 1,
+      "seconds": 8.42
+    }
+  ],
+  "result": "PASS",
+  "checked_at": "2026-11-26T15:43:33.713220+00:00"
+}

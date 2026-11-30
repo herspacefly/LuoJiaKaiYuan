@@ -1,0 +1,27 @@
+test_auth_origin_and_no_arbitrary_urls (test_sync.ApiTests.test_auth_origin_and_no_arbitrary_urls) ... ok
+test_duplicate_repo_and_single_worker_claim (test_sync.ApiTests.test_duplicate_repo_and_single_worker_claim) ... ok
+test_expired_worker_does_not_replay_and_scrubs_credentials (test_sync.ApiTests.test_expired_worker_does_not_replay_and_scrubs_credentials) ... ok
+test_git_failure_marks_failed_and_scrubs (test_sync.ApiTests.test_git_failure_marks_failed_and_scrubs) ... ok
+test_malformed_source_credentials_rejected_before_queueing (test_sync.ApiTests.test_malformed_source_credentials_rejected_before_queueing) ... ok
+test_multiple_process_style_initializers_share_one_schema (test_sync.ApiTests.test_multiple_process_style_initializers_share_one_schema) ... ok
+test_native_migration_original_url_is_discovered (test_sync.ApiTests.test_native_migration_original_url_is_discovered) ... ok
+test_persisted_queue_encrypted_secrets_and_idempotency (test_sync.ApiTests.test_persisted_queue_encrypted_secrets_and_idempotency) ... ok
+test_sensitive_policy_fields_rejected (test_sync.ApiTests.test_sensitive_policy_fields_rejected) ... ok
+test_status_owner_and_revoked_write_acl (test_sync.ApiTests.test_status_owner_and_revoked_write_acl) ... ok
+test_upstream_token_is_bound_to_its_host (test_sync.ApiTests.test_upstream_token_is_bound_to_its_host) ... ok
+test_worker_interruption_is_terminal_and_scrubs_credentials (test_sync.ApiTests.test_worker_interruption_is_terminal_and_scrubs_credentials) ... ok
+test_worker_invokes_live_acl_check_again_before_push (test_sync.ApiTests.test_worker_invokes_live_acl_check_again_before_push) ... ok
+test_worker_rechecks_acl_and_catches_failures (test_sync.ApiTests.test_worker_rechecks_acl_and_catches_failures) ... ok
+test_concurrent_remote_write_is_preserved (test_sync.GitTests.test_concurrent_remote_write_is_preserved) ... ok
+test_conflict_aborts_without_push (test_sync.GitTests.test_conflict_aborts_without_push) ... ok
+test_gitlab_subgroup_url_supported (test_sync.GitTests.test_gitlab_subgroup_url_supported) ... ok
+test_merge_preserves_both_histories_and_detects_master (test_sync.GitTests.test_merge_preserves_both_histories_and_detects_master) ... ok
+test_revoked_write_aborts_before_push (test_sync.GitTests.test_revoked_write_aborts_before_push) ... ok
+test_untrusted_source_and_branch_inputs (test_sync.GitTests.test_untrusted_source_and_branch_inputs) ... ok
+test_malformed_identity_is_a_safe_service_error (test_sync.GiteaResponseTests.test_malformed_identity_is_a_safe_service_error) ... ok
+test_malformed_repository_is_a_safe_service_error (test_sync.GiteaResponseTests.test_malformed_repository_is_a_safe_service_error) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.625s
+
+OK

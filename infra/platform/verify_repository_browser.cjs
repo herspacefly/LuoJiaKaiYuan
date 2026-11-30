@@ -5,7 +5,8 @@ const assert = require('node:assert/strict');
 (async () => {
   let raw = '';
   for await (const chunk of process.stdin) raw += chunk;
-  const {origin, username, password} = JSON.parse(raw);
+  const {origin, username, password, serviceType = 1} = JSON.parse(raw);
+  assert.ok(serviceType === 1 || serviceType === 2);
   const checks = [];
   const runtime = {playwright: require('playwright/package.json').version, node: process.version};
   let browser;
@@ -67,7 +68,7 @@ const assert = require('node:assert/strict');
     pass(step);
 
     step = 'browser-migration-autofill-and-manual-name';
-    await page.goto(origin + '/repo/migrate?service_type=1');
+    await page.goto(origin + '/repo/migrate?service_type=' + serviceType);
     await page.getByRole('button', {name: '一键迁移仓库', exact: true}).waitFor();
     const source = page.locator('[name=clone_addr]');
     await source.fill('https://github.com/octocat/Hello-World.git');
@@ -78,6 +79,7 @@ const assert = require('node:assert/strict');
     await page.locator('[name=repo_name]').pressSequentially('browser-imported');
     await source.fill('https://github.com/octocat/Hello-World');
     assert.equal(await page.locator('[name=repo_name]').inputValue(), 'browser-imported');
+    await page.locator('[name=private]').check();
     pass(step);
 
     step = 'browser-native-migration-single-submit';
@@ -92,7 +94,7 @@ const assert = require('node:assert/strict');
     pass(step);
 
     step = 'browser-forbidden-source-visible-error';
-    await page.goto(origin + '/repo/migrate?service_type=1');
+    await page.goto(origin + '/repo/migrate?service_type=' + serviceType);
     await page.locator('[name=clone_addr]').fill('http://127.0.0.1:3000/a/b.git');
     await page.locator('[name=repo_name]').fill('browser-forbidden-import');
     await page.getByRole('button', {name: '一键迁移仓库', exact: true}).click();

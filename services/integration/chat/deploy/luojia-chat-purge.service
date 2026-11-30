@@ -1,0 +1,21 @@
+[Unit]
+Description=Expire Luojia chat session and attachment records
+Requisite=luojia-chat.service
+After=luojia-chat.service
+
+[Service]
+Type=oneshot
+User=luojia-chat
+Group=luojia-chat
+WorkingDirectory=/srv/luojia
+EnvironmentFile=/etc/luojia-chat/service.env
+Environment=PYTHONPATH=/srv/luojia/services/integration:/srv/luojia/services/integration/c03:/srv/luojia/services/integration/chat
+ExecStart=/srv/luojia/services/integration/.local/chat-venv/bin/flask --app chat.app purge
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/luojia-chat
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

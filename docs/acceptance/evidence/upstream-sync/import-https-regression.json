@@ -1,0 +1,75 @@
+{
+  "scope": "local private HTTPS GitHub protocol fixture -> real locked Gitea over verified TLS; not live GitHub",
+  "checks": [
+    {
+      "id": "authenticated-https-import-to-real-gitea",
+      "result": "PASS"
+    },
+    {
+      "id": "github-protocol-fixture-challenged-and-authenticated",
+      "result": "PASS"
+    },
+    {
+      "id": "target-only-receives-its-own-credential",
+      "result": "PASS"
+    },
+    {
+      "id": "private-target-has-code",
+      "result": "PASS"
+    },
+    {
+      "id": "all-branches-arrived",
+      "result": "PASS"
+    },
+    {
+      "id": "tags-arrived",
+      "result": "PASS"
+    },
+    {
+      "id": "real-https-auth-rejection",
+      "result": "PASS"
+    },
+    {
+      "id": "invalid-secret-redacted",
+      "result": "PASS"
+    },
+    {
+      "id": "real-https-403",
+      "result": "PASS"
+    },
+    {
+      "id": "real-https-404",
+      "result": "PASS"
+    },
+    {
+      "id": "untrusted-ca-not-bypassed",
+      "result": "PASS"
+    },
+    {
+      "id": "real-gitea-concurrent-write-rejected",
+      "result": "PASS"
+    },
+    {
+      "id": "real-gitea-concurrent-data-preserved",
+      "result": "PASS"
+    },
+    {
+      "id": "real-gitea-rejection-is-atomic",
+      "result": "PASS"
+    },
+    {
+      "id": "provider-refs-complete-or-rejected",
+      "result": "PASS"
+    },
+    {
+      "id": "provider-rejection-has-no-partial-refs",
+      "result": "PASS"
+    },
+    {
+      "id": "all-temporary-mirrors-removed",
+      "result": "PASS"
+    }
+  ],
+  "cleanup": "PASS",
+  "result": "PASS"
+}

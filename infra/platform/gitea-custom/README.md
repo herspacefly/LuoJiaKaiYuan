@@ -6,12 +6,13 @@
 
 | 路径 | 作用 | 来源 |
 | --- | --- | --- |
-| `templates/home.tmpl` | 未登录首页：Hero、终端动画、功能卡片、活跃项目、上手步骤、校训区 | 手写 |
+| `templates/home.tmpl` | 未登录首页及按需显示的 AI 聊天入口 | 手写 |
 | `templates/user/auth/signin.tmpl`、`signup.tmpl`、`custom/auth_aside.tmpl` | 登录、注册页左右分栏 | 手写，表单仍用上游 `*_inner` 模板 |
 | `templates/base/footer_content.tmpl` | 页脚（去掉 Powered by、版本号） | 由上游改写 |
-| `templates/base/head_navbar.tmpl` | 导航栏，删去指向 docs.gitea.com 的“帮助”链接 | 上游 28.3.0 副本，仅删两处 |
-| `templates/custom/header.tmpl`、`footer.tmpl` | 注入珞珈样式与脚本（带 CSP nonce） | 手写 |
+| `templates/base/head_navbar.tmpl` | 导航栏，普通账号仪表板按需显示 AI 聊天入口 | 上游 28.3.0 副本，移除上游帮助链接并新增聊天入口 |
+| `templates/custom/header.tmpl`、`footer.tmpl` | 注入珞珈样式及仓库、同步、LFS、文件预览脚本 | 手写 |
 | `public/assets/css/luojia.css`、`public/assets/js/luojia.js` | 全站样式与渐进增强动效（无 JS 也能正常显示） | 手写 |
+| `public/assets/luojia-sync-fork.js` | 在有写权限的仓库页提供上游同步入口 | 手写，服务端仍负责权限复核和异步同步 |
 | `public/assets/luojia-lfs.js` | 原生上传页的单文件/100 MB 限制、LFS 规则准备和简明提示 | 手写，仍由 Gitea API、权限和提交表单执行写入 |
 | `public/assets/luojia-file-view.js` | 文件页的原件下载、PDF 内嵌预览、文本编辑入口和 Office 在线预览/编辑入口；Office 文件不进入 Gitea 原生文本编辑器 | 手写，使用固定到当前 commit 的 Gitea media API |
 | `theme-overrides.json` | 浅色/深色主题配色（武大标准色与辅助色） | 手写 |
