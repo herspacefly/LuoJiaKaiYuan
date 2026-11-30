@@ -27,7 +27,7 @@ async function fixtures() {
     baseURL: base, httpCredentials: { username: 'rankadmin', password: process.env.STAR_ADMIN_PASSWORD, send: 'always' },
   });
   async function repo(client, name, isPrivate, init = false) {
-    const response = await client.post('/api/v1/user/repos', { data: { name, private: isPrivate, auto_init: init } });
+    const response = await client.post('/api/v1/user/repos', { data: { name, private: isPrivate, auto_init: init, description: init ? '榜首仓库简介 & 文本' : '' } });
     assert.equal(response.status(), 201, `fixture repository ${name}`);
   }
   async function star(client, name) {
@@ -152,6 +152,8 @@ async function main() {
     assert.equal(await page.locator(`overflow-menu a[href="${publicBoard}"]`).getAttribute('aria-current'), 'page');
 
     if (!live) {
+      await page.locator('[data-rank="1"] .lj-starboard-description')
+        .filter({ hasText: '榜首仓库简介 & 文本' }).waitFor();
       const podium = page.locator('[data-podium] a');
       assert.deepEqual(await podium.allTextContents(), ['rankalice/zeta', 'rankalice/alpha', 'rankbob/beta']);
       assert.equal(await page.locator('[data-status]').textContent(), '共 52 个仓库上榜');

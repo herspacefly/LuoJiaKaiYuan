@@ -316,3 +316,25 @@
     min-height: 10rem;
   }
 }
+
+.lj-starboard-repo {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.lj-starboard-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  margin: .25rem 0 0;
+  font-size: .92rem;
+  line-height: 1.4;
+  color: var(--color-text-light);
+}
+
+.lj-starboard-card .lj-starboard-description {
+  color: #d4e3f5;
+  text-shadow: 0 1px 5px #020d1f;
+}

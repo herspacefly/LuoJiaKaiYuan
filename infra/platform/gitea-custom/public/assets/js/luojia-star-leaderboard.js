@@ -97,6 +97,38 @@
     });
   }
 
+  const descriptions = new Map();
+
+  function showDescription(repo, name) {
+    if (!descriptions.has(repo.path)) {
+      descriptions.set(repo.path, fetch(repo.path, {
+        cache: 'no-store', credentials: 'same-origin', redirect: 'error',
+        signal: AbortSignal.timeout(8000),
+      }).then(async response => {
+        if (!response.ok) return '';
+        const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const prefix = repo.name.split('/')[1] + ' - ';
+        const metadata = html.querySelector('head meta[name="description"]')?.content;
+        return metadata?.startsWith(prefix) ? metadata.slice(prefix.length).trim() : '';
+      }).catch(() => ''));
+    }
+    descriptions.get(repo.path).then(description => {
+      if (description && name.isConnected) {
+        const paragraph = element('p', 'lj-starboard-description', description);
+        paragraph.title = description;
+        name.append(paragraph);
+      }
+    });
+  }
+
+  const descriptionTargets = new WeakMap();
+  const descriptionObserver = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!target.isConnected || isIntersecting) descriptionObserver.unobserve(target);
+      if (target.isConnected && isIntersecting) showDescription(descriptionTargets.get(target), target);
+    }
+  }, { rootMargin: '100px' });
+
   function createEntry(repo, rank, featured) {
     const entry = element('li', featured ? 'lj-starboard-card' : 'lj-starboard-row');
     entry.dataset.rank = rank;
@@ -104,7 +136,9 @@
     position.setAttribute('aria-label', `第 ${rank} 名`);
     const link = element('a', '', repo.name);
     link.href = repo.path;
-    const name = element('div', '');
+    const name = element('div', 'lj-starboard-repo');
+    descriptionTargets.set(name, repo);
+    descriptionObserver.observe(name);
     name.append(link);
     if (repo.private) {
       const badge = element('span', 'lj-starboard-private');
@@ -190,6 +224,7 @@
     const totalPages = Math.ceil(Math.max(0, repositories.length - podiumSize) / pageSize);
     currentPage = page;
     list.start = first + 1;
+    for (const target of list.querySelectorAll('.lj-starboard-repo')) descriptionObserver.unobserve(target);
     list.replaceChildren(...repositories.slice(first, first + pageSize).map(
       (repo, index) => createEntry(repo, first + index + 1, false),
     ));
