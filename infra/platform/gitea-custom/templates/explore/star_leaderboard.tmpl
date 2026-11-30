@@ -1,6 +1,6 @@
 {{$mine := eq (ctx._req.URL.Query.Get "scope") "mine"}}
-<link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-star-leaderboard.css?v=1">
-<script nonce="{{ctx.CspScriptNonce}}" src="{{AssetUrlPrefix}}/js/luojia-star-leaderboard.js?v=1" defer></script>
+<link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-star-leaderboard.css?v=2">
+<script nonce="{{ctx.CspScriptNonce}}" src="{{AssetUrlPrefix}}/js/luojia-star-leaderboard.js?v=2" defer></script>
 <section class="lj-starboard" aria-labelledby="lj-starboard-title" data-search-url="{{AppSubUrl}}/repo/search" data-repo-prefix="{{AppSubUrl}}/" data-scope="{{if $mine}}mine{{else}}public{{end}}"{{if .IsSigned}} data-owner-id="{{.SignedUser.ID}}" data-owner-name="{{.SignedUser.Name}}"{{end}}>
 	<header class="lj-starboard-hero">
 		<div class="lj-starboard-heading">

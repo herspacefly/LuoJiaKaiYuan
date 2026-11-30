@@ -178,6 +178,13 @@
     requestAnimationFrame(frame);
   }
 
+  function addParticleStar(container) {
+    const canvas = element('canvas', '');
+    canvas.setAttribute('aria-hidden', 'true');
+    container.append(canvas);
+    drawStar(canvas);
+  }
+
   function renderPage(page) {
     const first = podiumSize + page * pageSize;
     const totalPages = Math.ceil(Math.max(0, repositories.length - podiumSize) / pageSize);
@@ -199,22 +206,22 @@
     error.hidden = true;
     results.setAttribute('aria-busy', 'true');
     status.hidden = false;
+    delete status.dataset.empty;
     status.textContent = '正在加载榜单…';
 
     try {
       repositories = await fetchRepositories();
       if (!repositories.length) {
         status.textContent = mine ? '你的名下暂无仓库。' : '暂无获得 Star 的公开仓库。';
+        status.dataset.empty = '';
+        addParticleStar(status);
         return;
       }
 
       const leaders = repositories.slice(0, podiumSize).map((repo, index) => createEntry(repo, index + 1, true));
-      const canvas = element('canvas', '');
-      canvas.setAttribute('aria-hidden', 'true');
-      leaders[0].append(canvas);
       podium.replaceChildren(...leaders);
       podium.hidden = false;
-      drawStar(canvas);
+      addParticleStar(leaders[0]);
       renderPage(0);
       status.textContent = `共 ${numbers.format(repositories.length)} 个仓库上榜`;
     } catch {

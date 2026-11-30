@@ -244,6 +244,8 @@ async function main() {
     await page.getByRole('button', { name: '重试' }).click();
     await ready(page);
     assert.equal(await page.locator('[data-status]').textContent(), '暂无获得 Star 的公开仓库。');
+    await page.locator('[data-status][data-empty] canvas').waitFor();
+    await checkLayout(page);
     assert.deepEqual(pageErrors, []);
     console.log('Star leaderboard navigation, ranking and state checks passed');
   } finally {
