@@ -39,7 +39,7 @@ from .stream import TurnStream, event_response, frame
 from .turns import AGENT_MODES, TurnRunner, TurnStopped, error_message, explicit_file_action, is_explicit_create, validate_plan
 
 API = '/platform/api/v1/chat'
-SCOPES = 'write:user write:repository'
+SCOPES = 'write:user write:repository write:organization write:notification'
 ATTACHMENT_LIMIT = 10 * 1024 * 1024
 MAX_JSON = 48 * 1024
 MODEL_OPTIONS = ('endpoint', 'protocol', 'auth', 'api_key')

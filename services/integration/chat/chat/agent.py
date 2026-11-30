@@ -7,6 +7,7 @@ from c03.app import BoundaryError
 from luojia_gitea.client import GiteaError, repository_segment, segment
 
 from .attachments import MAX_TEXT, extract_text
+from .collaboration import COLLAB_READ_FIELDS
 from .repository_jobs import repository_check_status, repository_diff_check
 from .store import QuotaExceeded
 from .turns import validate_plan
@@ -14,6 +15,7 @@ from .turns import validate_plan
 MAX_STEPS = 4
 ROUND_SECONDS = 70
 READ_ACTIONS = {'list_repositories', 'list_branches', 'list_commits', 'compare_versions', 'list_ci_workflows'}
+READ_ACTIONS |= set(COLLAB_READ_FIELDS)
 WEB_MODES = ('auto', 'on', 'off')
 TOOL_LABELS = {'web_search': '联网搜索', 'web_fetch': '读取网页', 'read_attachment': '读取附件',
                'inspect_repository': '查询仓库', 'read_repository': '读取仓库文件', 'draft_file': '生成文件',
