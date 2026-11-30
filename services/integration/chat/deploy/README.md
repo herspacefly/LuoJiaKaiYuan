@@ -23,11 +23,13 @@ compose=(docker compose --project-name "<现役项目名>" --env-file "<现役�
 
 ## 珞珈开源现役实例
 
-2026-11-25 在现役 HTTPS 站点启用。2026-11-27 升级至 `80267968b7acd35e0f4998037c27da4248843918`。Gitea 登录前首页和普通账号仪表板的共用导航提供入口，站点沿用内部 CA。 [现役工作台](https://121.199.46.119:18443/chat/)
+2026-11-25 在现役 HTTPS 站点启用。2026-11-27 升级至 `80267968b7acd35e0f4998037c27da4248843918`，2026-11-30 升级至 `b1c3008781c23d0043e302b15155e54fa6b8ac32`（集成基线合并聊天工作台分支后的版本）。Gitea 登录前首页和普通账号仪表板的共用导航提供入口，站点沿用内部 CA。 [现役工作台](https://121.199.46.119:18443/chat/)
 
-实际 Compose 项目为 `luojia-b02-a8a11e8d`。维护时保留 `pr43-onboarding.override.json`，并使用现役目录中的 `chat.override.json` 挂载聊天套接字。聊天服务与清理计时器均已启用。现役源码、`deployed.json` 和上一版 systemd 单元快照位于 `/opt/luojia/chat-release-80267968b7ac/`。上一版源码位于 `/opt/luojia/chat-release-77d16a5a791e/`。现役版本复用 `/opt/luojia/chat-release-34064f695be2/` 的锁定 Python 3.12.16 运行时和依赖。Agent 模式和审批记录使用现有轮次表，旧对话和回执继续保留。
+实际 Compose 项目为 `luojia-b02-a8a11e8d`。维护时保留 `pr43-onboarding.override.json`，并使用现役目录中的 `chat.override.json` 挂载聊天套接字。聊天服务与清理计时器均已启用。现役源码、`deployed.json` 和上一版 systemd 单元快照位于 `/opt/luojia/chat-release-b1c3008781c2/`；上一版在 `/opt/luojia/chat-release-80267968b7ac/`，更早的 `77d16a5a791e` 保留为历史参照。所有版本复用 `/opt/luojia/chat-release-34064f695be2/` 的锁定 Python 3.12.16 运行时和依赖，本次未新增 Python 依赖。Agent 模式和审批记录使用现有轮次表，旧对话和回执继续保留。
 
-本次升级通过聊天服务健康与线上静态文件检查。隔离 Gitea 以普通账号和完整权限模式验证了无需选择工作区即可创建和替换仓库文件，并逐字节回读 10 MiB ZIP。专项用例共 25 项，包含原 README 创建、权限路由、版本绑定和二进制字节修改。上次发布验证了工作流已派发至 `queued`，实际 CI、测试和部署作业由仓库关联的 Runner 执行。
+2026-11-30 的升级带来三项新能力与桌面视图重做：记忆系统（新表 `chat_memory`）、免费搜索（新表 `chat_search_usage` 计每日配额）、费用明细（按单价表估算，新增 `turn_usage` 累计整轮 token）。迁移由 `ExecStartPre` 的 `flask --app chat.app migrate` 在启动时幂等执行，日志出现 `Chat schema v1 ready`。升级后核对：`/chat/healthz` 与站点首页 200；线上 `chat.js`/`chat.css` 含新入口（`showCapability`、`capability-dialog`）；`/platform/api/v1/chat/cost`、`/memory`、`/search` 返回 401（路由已挂载，未登录拒绝）；`chat_memory` 与 `chat_search_usage` 已建；Gitea 首页 200；`luojia-chat-purge.timer` 处于 active。浏览器登录后的完整聊天流程本次 **NOT_RUN**，商业模型调用 **NOT_RUN**。回退时把 `rollback/` 的两份 unit 装回 `/etc/systemd/system`、`daemon-reload` 并重启服务，新增表和既有数据保留。
+
+此前 11-27 的升级通过聊天服务健康与线上静态文件检查。隔离 Gitea 以普通账号和完整权限模式验证了无需选择工作区即可创建和替换仓库文件，并逐字节回读 10 MiB ZIP。专项用例共 25 项，包含原 README 创建、权限路由、版本绑定和二进制字节修改。上次发布验证了工作流已派发至 `queued`，实际 CI、测试和部署作业由仓库关联的 Runner 执行。
 
 ## 隔离 HTTPS 冒烟
 
