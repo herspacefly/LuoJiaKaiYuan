@@ -517,12 +517,24 @@ function chooseWorkspace(id) {
 function showDesktopOutline(open) {
   byId("workspace-layout").dataset.outlineOpen = String(open);
   byId("desktop-outline-toggle").setAttribute("aria-expanded", String(open));
-  byId("tab-thread").setAttribute("aria-selected", String(!open));
-  byId("tab-outline").setAttribute("aria-selected", String(open));
 }
 
-function selectSessionTab(name) {
-  showDesktopOutline(name === "outline");
+function selectViewPane(name) {
+  const pane = ["trajectory", "context", "gallery"].includes(name) ? name : "thread";
+  viewPane = pane;
+  for (const key of ["thread", "trajectory", "context", "gallery"]) {
+    const tab = byId("tab-" + key);
+    if (tab) tab.setAttribute("aria-selected", String(key === pane));
+  }
+  if (pane !== "thread") showDesktopOutline(false);
+  const empty = !thread.childElementCount;
+  for (const key of ["trajectory", "context", "gallery"]) byId("pane-" + key).hidden = pane !== key;
+  thread.hidden = pane !== "thread" || empty;
+  byId("empty-state").hidden = !(pane === "thread" && empty);
+  byId("chat").dataset.pane = pane;
+  if (pane === "trajectory") renderTrajectoryPane();
+  if (pane === "context") void renderContextPane();
+  if (pane === "gallery") renderGalleryPane();
 }
 
 function showDesktopSearch() {
@@ -716,9 +728,10 @@ async function forkConversation(exchange, editing) {
 
 function updateLayout() {
   const empty = !thread.childElementCount;
+  const showThread = viewPane === "thread";
   byId("chat").dataset.empty = String(empty);
-  byId("empty-state").hidden = !empty;
-  thread.hidden = empty;
+  byId("empty-state").hidden = !(showThread && empty);
+  thread.hidden = !showThread || empty;
   updateTurnNavigation();
 }
 
@@ -1613,6 +1626,7 @@ function renderReceipt(exchange, receipt) {
   if (receipt.reply) links.append(button("复制回复", () => copy(receipt.reply, "回复")));
   links.append(button("复制完整回执 JSON", () => copy(JSON.stringify(receipt, null, 2), "完整回执 JSON")));
   reply.append(links);
+  updateCostLine(exchange);
   if (exchange === thread.lastElementChild) previousTurn = receipt.turn_id;
   if (wasFollowing) scrollToEnd();
   updateControls();
@@ -2612,7 +2626,10 @@ async function initialize() {
     byId("chat").hidden = false;
     byId("workspace-controls").hidden = false;
     updateControls();
-    if (document.body.dataset.view === "desktop") void window.chatMetrics?.refresh();
+    if (document.body.dataset.view === "desktop") {
+      void window.chatMetrics?.refresh();
+      void loadPrices();
+    }
     scrollToEnd();
   } catch (error) {
     if (error.status === 401 || current !== generation) return;
@@ -2634,6 +2651,319 @@ function newConversation() {
   storeInFlight(null);
   showConversationRail(false);
   message.focus();
+}
+
+let priceTable = null;
+let viewPane = "thread";
+let capabilityView = "plugins";
+let memorySnapshot = null;
+
+function money(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? "¥" + number.toFixed(4) : "—";
+}
+
+function priceEntry(modelName) {
+  if (!priceTable || typeof modelName !== "string") return null;
+  const name = modelName.toLowerCase();
+  return (priceTable.models ?? []).find((row) => name.startsWith(row.prefix)) ?? null;
+}
+
+function turnCost(receipt) {
+  const usage = receipt?.turn_usage ?? receipt?.model_usage;
+  const entry = priceEntry(usage?.model);
+  if (!usage || !entry) return null;
+  const input = Number(entry.input_cny) * (usage.input_tokens ?? 0) / 1e6;
+  const output = Number(entry.output_cny) * (usage.output_tokens ?? 0) / 1e6;
+  return input + output;
+}
+
+async function loadPrices() {
+  if (priceTable) return priceTable;
+  try {
+    const state = await request("/cost?days=7");
+    priceTable = state?.prices ?? null;
+  } catch { priceTable = null; }
+  for (const exchange of thread.querySelectorAll(".exchange")) updateCostLine(exchange);
+  return priceTable;
+}
+
+function updateCostLine(exchange) {
+  const receipt = exchange.receipt;
+  const reply = exchange.querySelector(".response");
+  if (!receipt || !reply) return;
+  let line = exchange.costLine;
+  if (!line || !line.isConnected) {
+    line = element("p", "receipt-cost");
+    exchange.costLine = line;
+    reply.append(line);
+  }
+  const cost = turnCost(receipt);
+  line.hidden = cost === null;
+  line.title = cost === null ? "该模型没有收录单价，无法估算" : "按供应商回传的 token 与维护的单价表估算";
+  if (cost !== null) line.textContent = `本轮费用 ≈ ${money(cost)}`;
+}
+
+function paneRow(label, value) {
+  const row = element("div", "pane-detail");
+  row.append(element("dt", "", label), element("dd", "", value));
+  return row;
+}
+
+function renderTrajectoryPane() {
+  const pane = byId("pane-trajectory");
+  const list = element("ol", "pane-list");
+  [...thread.querySelectorAll(".exchange")].forEach((exchange, index) => {
+    const receipt = exchange.receipt;
+    const item = element("li", "pane-row");
+    const title = exchange.querySelector(".user-message p")?.textContent?.trim() || "（没有用户消息）";
+    item.append(element("p", "pane-row-title", `${index + 1}. ${title}`));
+    item.append(element("p", "pane-row-meta",
+      `状态 ${labels[receipt?.status] ?? "未知"} · 工具 ${receipt?.tools?.length ?? 0} · 动作 ${receipt?.actions?.length ?? 0}`));
+    for (const tool of receipt?.tools ?? []) {
+      item.append(element("p", "pane-row-line",
+        `↳ ${toolLabels[tool.type] ?? tool.type} · ${labels[tool.status] ?? tool.status}`));
+    }
+    for (const action of receipt?.actions ?? []) {
+      item.append(element("p", "pane-row-line",
+        `↳ ${actionLabels[action.type] ?? action.type} · ${labels[action.status] ?? action.status}`));
+    }
+    list.append(item);
+  });
+  pane.replaceChildren(...(list.childElementCount ? [list] : [element("p", "pane-empty", "还没有可展示的轮次。")]));
+}
+
+async function renderContextPane() {
+  const pane = byId("pane-context");
+  const draft = message.value.trim();
+  const context = modelContext();
+  const estimate = (text) => {
+    let ascii = 0, other = 0;
+    for (const char of text) char.codePointAt(0) < 128 ? ascii += 1 : other += 1;
+    return Math.ceil(ascii / 4 + other);
+  };
+  const draftTokens = estimate(draft);
+  const contextTokens = context.reduce((total, item) => total + estimate(item.content), 0);
+  const capacity = model?.context_window_tokens;
+  let memoryText = "未读取";
+  try {
+    memorySnapshot = await request("/memory");
+    memoryText = `${memorySnapshot.injection.entries} 条 / ${memorySnapshot.injection.chars} 字符`;
+  } catch { memoryText = "读取失败"; }
+  const list = element("dl", "pane-details");
+  list.append(
+    paneRow("当前草稿", draft ? `${draftTokens} Token` : "空"),
+    paneRow("续谈上下文", `${context.length} 条 · ${contextTokens} Token`),
+    paneRow("模型容量", capacity ? `${capacity.toLocaleString("zh-CN")} Token` : "模型目录未提供"),
+    paneRow("随本轮发送的记忆", memoryText),
+    paneRow("待发送附件", files.length ? `${files.length} 个` : "无"),
+    paneRow("模型", model?.model ?? "未配置"),
+  );
+  pane.replaceChildren(
+    element("p", "pane-note", "下面是本轮请求会带上的上下文构成；估算按字符数折算，实际以供应商回传为准。"),
+    list,
+  );
+}
+
+function renderGalleryPane() {
+  const pane = byId("pane-gallery");
+  const items = [];
+  [...thread.querySelectorAll(".exchange")].forEach((exchange) => {
+    for (const item of exchange.receipt?.attachments ?? []) items.push(item);
+  });
+  for (const item of files) if (item.id) items.push(item);
+  const seen = new Set();
+  const grid = element("ul", "pane-grid");
+  for (const item of items) {
+    if (!item?.id || seen.has(item.id)) continue;
+    seen.add(item.id);
+    const cell = element("li", "pane-card");
+    cell.append(element("p", "pane-row-title", item.name ?? "附件"));
+    cell.append(element("p", "pane-row-meta", item.size ? humanSize(item.size) : "大小未知"));
+    const link = element("a", "pane-link", "下载");
+    link.href = "/platform/api/v1/chat/attachments/" + encodeURIComponent(item.id);
+    link.rel = "noopener";
+    link.download = item.name ?? "";
+    cell.append(link);
+    grid.append(cell);
+  }
+  pane.replaceChildren(...(grid.childElementCount ? [grid]
+    : [element("p", "pane-empty", "本轮对话还没有附件；在输入框里添加文件后会出现在这里。")]));
+}
+
+async function showCapability(tab) {
+  capabilityView = tab ?? capabilityView;
+  if (!byId("capabilities").open) byId("capabilities").showModal();
+  await renderCapability();
+}
+
+async function renderCapability() {
+  for (const item of document.querySelectorAll(".capability-tabs [role=\"tab\"]")) {
+    item.setAttribute("aria-selected", String(item.dataset.capability === capabilityView));
+  }
+  const body = byId("capability-body");
+  body.replaceChildren(element("p", "pane-empty", "正在读取…"));
+  try {
+    if (capabilityView === "plugins") body.replaceChildren(pluginList());
+    else if (capabilityView === "memory") await renderMemory(body);
+    else if (capabilityView === "search") renderSearch(body);
+    else await renderCost(body);
+  } catch (error) {
+    body.replaceChildren(element("p", "pane-empty", errorText(error, "读取失败，请重试。")));
+  }
+}
+
+function pluginList() {
+  const searchReady = Boolean(model?.search_provider && model?.has_search_key) || Boolean(model?.has_search_key);
+  const rows = [
+    ["记忆系统", memorySnapshot ? `已内置 · ${memorySnapshot.entries.length} 条` : "已内置", "手动维护的事实、偏好和背景，随每轮请求发送给当前模型。"],
+    ["免费搜索", "已内置 · 无需 Key", "DuckDuckGo 即时回答与维基百科，每天最多 60 次。"],
+    ["联网搜索", searchReady ? "已配置搜索服务" : "未配置搜索服务", "让模型在回答前检索网页；需要搜索服务的 Key。"],
+    ["费用明细", "已内置 · 单价估算", "按供应商回传的 token 与维护的单价表估算，不代表账单。"],
+    ["仓库读写", "已内置", "读取账号可访问的仓库、创建分支与合并请求，写操作需逐项确认。"],
+    ["附件分析", "已内置", "读取 UTF-8、Office 文档等文本内容；单文件上限 2 MiB。"],
+  ];
+  const list = element("ul", "pane-list");
+  for (const [name, status, detail] of rows) {
+    const item = element("li", "pane-row");
+    item.append(element("p", "pane-row-title", name));
+    item.append(element("p", "pane-row-meta", status));
+    item.append(element("p", "pane-row-line", detail));
+    list.append(item);
+  }
+  return list;
+}
+
+async function renderMemory(body) {
+  const state = await request("/memory");
+  memorySnapshot = state;
+  const form = element("form", "capability-form");
+  const input = element("textarea", "capability-input");
+  input.rows = 3;
+  input.maxLength = state.limits.content;
+  input.placeholder = "例如：回答先给结论，再给依据。";
+  const kind = element("select", "capability-select");
+  for (const [value, label] of [["fact", "事实"], ["preference", "偏好"], ["context", "背景"]]) {
+    const option = element("option", "", label);
+    option.value = value;
+    kind.append(option);
+  }
+  const submit = element("button", "primary", "添加记忆");
+  submit.type = "submit";
+  const status = element("p", "pane-row-meta",
+    `最多 ${state.limits.entries} 条、单条 ${state.limits.content} 字符；每轮最多发送 ${state.limits.injected_entries} 条 / ${state.limits.injected_chars} 字符。`);
+  form.append(input, kind, submit);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!input.value.trim()) return;
+    submit.disabled = true;
+    try {
+      await request("/memory", { method: "POST", body: { content: input.value, kind: kind.value } });
+      await renderMemory(body);
+    } catch (error) {
+      status.textContent = errorText(error, "添加失败，请重试。");
+      submit.disabled = false;
+    }
+  });
+  const list = element("ul", "pane-list");
+  if (!state.entries.length) list.append(element("li", "pane-empty", "还没有记忆。添加后会随每轮请求发送。"));
+  for (const entry of state.entries) {
+    const item = element("li", "pane-row");
+    item.append(element("p", "pane-row-title", entry.content));
+    item.append(element("p", "pane-row-meta",
+      `${entry.kind === "preference" ? "偏好" : entry.kind === "fact" ? "事实" : "背景"}${entry.pinned ? " · 置顶" : ""}`));
+    const actions = element("div", "pane-actions");
+    actions.append(button(entry.pinned ? "取消置顶" : "置顶", async () => {
+      await request("/memory/" + entry.id, { method: "PATCH", body: { pinned: !entry.pinned } });
+      await renderMemory(body);
+    }, "quiet"));
+    actions.append(button("删除", async () => {
+      await request("/memory/" + entry.id, { method: "DELETE" });
+      await renderMemory(body);
+    }, "quiet"));
+    item.append(actions);
+    list.append(item);
+  }
+  body.replaceChildren(form, status, list);
+}
+
+function renderSearch(body) {
+  const form = element("form", "capability-form");
+  const input = element("input", "capability-input");
+  input.type = "search";
+  input.maxLength = 200;
+  input.placeholder = "输入要检索的关键词";
+  const submit = element("button", "primary", "搜索");
+  submit.type = "submit";
+  const status = element("p", "pane-row-meta", "无需配置 Key，每天最多 60 次；需要全网结果请在模型设置里配置搜索服务。");
+  const list = element("ul", "pane-list");
+  form.append(input, submit);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const query = input.value.trim();
+    if (!query) return;
+    submit.disabled = true;
+    status.textContent = "正在检索…";
+    list.replaceChildren();
+    try {
+      const result = await request("/search?q=" + encodeURIComponent(query) + "&count=6");
+      status.textContent = result.note;
+      if (!result.results.length) list.append(element("li", "pane-empty", "没有检索到结果，换个关键词试试。"));
+      for (const item of result.results) {
+        const row = element("li", "pane-row");
+        const link = element("a", "pane-link", item.title || item.url);
+        link.href = item.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        row.append(link, element("p", "pane-row-line", item.snippet || ""), element("p", "pane-row-meta", item.source));
+        list.append(row);
+      }
+    } catch (error) {
+      status.textContent = errorText(error, "检索失败，请稍后再试。");
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  body.replaceChildren(form, status, list);
+}
+
+async function renderCost(body) {
+  const state = await request("/cost?days=7");
+  priceTable = state.prices ?? priceTable;
+  const periods = element("div", "capability-segments");
+  const table = element("table", "pane-table");
+  const summary = element("p", "pane-note", state.prices?.note ?? "金额按模型单价估算。");
+  const rows = element("tbody");
+  const load = async (days) => {
+    const next = await request("/cost?days=" + days);
+    priceTable = next.prices ?? priceTable;
+    rows.replaceChildren();
+    if (!next.rows.length) rows.append(element("tr", "", ""));
+    for (const row of next.rows) {
+      const line = element("tr");
+      line.append(element("td", "", `${row.provider} / ${row.model}`));
+      line.append(element("td", "", String(row.calls)));
+      line.append(element("td", "", row.priced ? money(row.total_cny) : "未收录单价"));
+      rows.append(line);
+    }
+    current.textContent = next.calls ? `${next.calls} 次调用 · ≈ ${money(next.total_cny)}` : "这段时间还没有调用记录。";
+    for (const button of periods.children) button.setAttribute("aria-pressed", String(button.dataset.days === days));
+  };
+  for (const [days, label] of [["all", "全部"], ["30", "30 天"], ["7", "7 天"]]) {
+    const control = element("button", "", label);
+    control.type = "button";
+    control.dataset.days = days;
+    control.setAttribute("aria-pressed", String(priceTable.period === days));
+    control.addEventListener("click", () => void load(days));
+    periods.append(control);
+  }
+  table.append(element("thead", "", ""), rows);
+  const head = table.querySelector("thead");
+  for (const title of ["提供方 / 模型", "调用", "估算费用"]) head.append(element("th", "", title));
+  const current = element("p", "pane-note",
+    `${state.calls} 次调用 · ≈ ${money(state.total_cny)}`);
+  body.replaceChildren(periods, table, current, summary);
+  await load(state.period ?? "7");
 }
 
 byId("new-chat").addEventListener("click", newConversation);
@@ -2695,8 +3025,22 @@ byId("archive-toggle").addEventListener("click", () => setArchiveView(!archiveVi
 byId("rail-scope-active").addEventListener("click", () => {
   if (archiveView) setArchiveView(false);
 });
-byId("tab-thread").addEventListener("click", () => selectSessionTab("thread"));
-byId("tab-outline").addEventListener("click", () => selectSessionTab("outline"));
+byId("tab-thread").addEventListener("click", () => selectViewPane("thread"));
+byId("tab-trajectory").addEventListener("click", () => selectViewPane("trajectory"));
+byId("tab-context").addEventListener("click", () => selectViewPane("context"));
+byId("tab-gallery").addEventListener("click", () => selectViewPane("gallery"));
+byId("nav-insight").addEventListener("click", () => selectViewPane("context"));
+byId("nav-capabilities").addEventListener("click", () => void showCapability("plugins"));
+byId("nav-memory").addEventListener("click", () => void showCapability("memory"));
+byId("nav-free-search").addEventListener("click", () => void showCapability("search"));
+byId("cost-detail").addEventListener("click", () => void showCapability("cost"));
+byId("capability-close").addEventListener("click", () => byId("capabilities").close());
+for (const item of document.querySelectorAll(".capability-tabs [role=\"tab\"]")) {
+  item.addEventListener("click", () => {
+    capabilityView = item.dataset.capability;
+    void renderCapability();
+  });
+}
 byId("conversation-search").addEventListener("input", renderConversations);
 byId("rename-conversation").addEventListener("click", () => {
   if (!conversation) return;

@@ -28,6 +28,8 @@ from .configuration import (existing_ciphertext, flatten, model_destination, mod
 from .conversations import accessible_workspace, register_conversations
 from .endpoint import PublicModelTransport
 from .gitea import RepositoryClient
+from . import keyless, pricing
+from .memory import register_memory
 from .metrics import register_metrics
 from .model import Model, read_providers
 from .public_repository_search import PublicRepositorySearch
@@ -350,6 +352,7 @@ def create_app(config=None):
 
     register_conversations(blueprint, API, store, principal, document, identifier, uuid_str, readable_receipt)
     register_metrics(blueprint, API, store, principal)
+    register_memory(blueprint, API, store, principal, document, identifier)
 
     @app.errorhandler(GiteaError)
     def gitea_failure(exc):
@@ -530,14 +533,25 @@ def create_app(config=None):
                       | {item['id'] for item in past_attachments if item.get('content_shared') is True}) if share else set()
             payload = {'message': body['message'], 'attachments': attachments, 'previous': previous,
                        'login': user['login'], 'readable_attachment_ids': sorted(shared), 'web_search_mode': mode}
+            memories = store.injected_memories(user['id'])
+            if memories:
+                payload['memories'] = memories
             if agent_mode is not None:
                 payload['agent_mode'] = agent_mode
             if workspace:
                 payload['workspace'] = {'repository': f"{workspace['owner']}/{workspace['name']}"}
+            turn_usage = {'input_tokens': 0, 'output_tokens': 0, 'steps': 0}
+
             def record_usage(value):
                 store.record_usage(user['id'], config['provider'], config['model'], value)
+                turn_usage['steps'] += 1
                 if value is not None:
                     receipt['model_usage'] = {'provider': config['provider'], 'model': config['model'], **value}
+                    for key in ('input_tokens', 'output_tokens'):
+                        turn_usage[key] += value[key]
+                    receipt['turn_usage'] = {'provider': config['provider'], 'model': config['model'],
+                                             **{key: turn_usage[key] for key in ('input_tokens', 'output_tokens')},
+                                             'steps': turn_usage['steps']}
 
             agent = Agent(model, web, runner, config=config, key=key, web_key=web_key, mode=mode,
                           shared=shared, repository_content=body.get('repository_content', agent_mode is not None),
@@ -561,6 +575,54 @@ def create_app(config=None):
             code = ('MODEL_KEY_REJECTED' if isinstance(exc, InvalidToken) else
                     'ATTACHMENT_NOT_FOUND' if isinstance(exc, MissingAttachment) else exc.code)
             return runner.save('failed', error_message(code), {'type': 'error', 'code': code})
+
+    @blueprint.get(API + '/cost')
+    def cost():
+        user, _ = principal()
+        period = request.args.get('days', 'all')
+        if period not in ('all', '30', '7'):
+            raise invalid()
+        window = None if period == 'all' else int(period)
+        rate = pricing.exchange_rate()
+        rows, total, priced_calls, unpriced = [], pricing.Decimal(0), 0, []
+        for row in store.usage_window(user['id'], window):
+            usage = {'model': row['model'], 'input_tokens': row['input_tokens'],
+                     'output_tokens': row['output_tokens']}
+            priced = row['reported_calls'] > 0 and pricing.estimate(usage, rate)
+            if priced:
+                priced_calls += row['reported_calls']
+                total += priced['total_cny']
+            else:
+                unpriced.append(row['model'])
+            rows.append({'provider': row['provider'], 'model': row['model'],
+                         'calls': row['calls'], 'reported_calls': row['reported_calls'],
+                         'input_tokens': row['input_tokens'], 'output_tokens': row['output_tokens'],
+                         'priced': bool(priced),
+                         'input_cny': str(priced['input_usd'] * rate) if priced else None,
+                         'output_cny': str(priced['output_usd'] * rate) if priced else None,
+                         'total_cny': str(priced['total_cny']) if priced else None})
+        return jsonify(period=period, currency='CNY', exchange_rate=str(rate),
+                       calls=sum(row['calls'] for row in rows), priced_calls=priced_calls,
+                       total_cny=str(total.quantize(pricing.MONEY)), rows=rows,
+                       unpriced_models=sorted(set(unpriced)), prices=pricing.public_prices())
+
+    @blueprint.get(API + '/search')
+    def free_search():
+        user, _ = principal()
+        try:
+            query = keyless.query_value(request.args.get('q', ''))
+        except keyless.KeylessError:
+            raise BoundaryError('SEARCH_INVALID_QUERY', 400) from None
+        count = request.args.get('count', '6')
+        if count not in ('6', '8', '10'):
+            raise invalid()
+        if not store.charge_search(user['id'], 60):
+            raise BoundaryError('SEARCH_LIMIT', 429)
+        try:
+            result = keyless.search(query, int(count))
+        except keyless.KeylessError as error:
+            raise BoundaryError(error.code, error.status) from None
+        return jsonify(provider='free', **result)
 
     @blueprint.post(API + '/turns/stream', defaults={'streamed': True})
     @blueprint.route(API + '/turns', methods=['GET', 'POST'])

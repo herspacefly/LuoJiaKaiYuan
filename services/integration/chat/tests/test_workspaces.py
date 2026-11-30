@@ -29,6 +29,7 @@ class WorkspaceRoutes(TestCase):
     def setUp(self):
         sessions = self.enterContext(TemporaryDirectory())
         self.store = self.enterContext(patch('chat.app.Store')).return_value
+        self.store.injected_memories.return_value = []
         self.transport = Mock()
         self.gitea = RepositoryClient(ORIGIN + '/api/v1', lambda: 'repository-test-token', transport=self.transport)
         self.enterContext(patch('chat.app.identity', side_effect=self.identity))

@@ -14,6 +14,7 @@ class ChatHeadTests(TestCase):
     def setUp(self):
         sessions = self.enterContext(TemporaryDirectory())
         self.store = self.enterContext(patch('chat.app.Store')).return_value
+        self.store.injected_memories.return_value = []
         self.enterContext(patch('chat.app.identity', side_effect=self._identity))
         self.origin = 'https://platform.example'
         self.client = create_app({

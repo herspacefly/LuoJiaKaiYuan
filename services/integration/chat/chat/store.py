@@ -120,6 +120,26 @@ CREATE TABLE IF NOT EXISTS chat_attachment_repositories (
     PRIMARY KEY (user_id, attachment_id, repository_id),
     FOREIGN KEY (user_id, attachment_id) REFERENCES chat_attachments (user_id, id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS chat_memory (
+    user_id bigint NOT NULL CHECK (user_id > 0),
+    id uuid NOT NULL,
+    kind text NOT NULL DEFAULT 'fact' CHECK (kind IN ('fact', 'preference', 'context')),
+    content text NOT NULL CHECK (char_length(content) BETWEEN 1 AND 500),
+    pinned boolean NOT NULL DEFAULT false,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    PRIMARY KEY (user_id, id)
+);
+
+CREATE INDEX IF NOT EXISTS chat_memory_recent ON chat_memory (user_id, pinned DESC, updated_at DESC, id);
+
+CREATE TABLE IF NOT EXISTS chat_search_usage (
+    user_id bigint NOT NULL CHECK (user_id > 0),
+    day date NOT NULL DEFAULT CURRENT_DATE,
+    calls integer NOT NULL DEFAULT 0 CHECK (calls >= 0),
+    PRIMARY KEY (user_id, day)
+);
 """
 
 
@@ -241,6 +261,84 @@ class Store:
                 FROM chat_model_usage WHERE user_id = %s AND day >= CURRENT_DATE - 29
                 GROUP BY provider, model ORDER BY sum(calls) DESC, provider, model LIMIT 100
             ''', (user_id,)).fetchall()
+
+    def usage_window(self, user_id, days=None):
+        """按天窗口读用量；days 为 None 表示全部保留期。"""
+        clause = '' if days is None else 'AND day >= CURRENT_DATE - %s'
+        parameters = (user_id,) if days is None else (user_id, days - 1)
+        with self.connect() as conn:
+            return conn.execute(f"""
+                SELECT provider, model, sum(calls)::bigint AS calls, sum(reported_calls)::bigint AS reported_calls,
+                       sum(input_tokens)::bigint AS input_tokens, sum(output_tokens)::bigint AS output_tokens
+                FROM chat_model_usage WHERE user_id = %s {clause}
+                GROUP BY provider, model ORDER BY sum(calls) DESC, provider, model LIMIT 100
+            """, parameters).fetchall()
+
+    def list_memories(self, user_id, limit=100):
+        with self.connect() as conn:
+            return conn.execute("""
+                SELECT id, kind, content, pinned, created_at, updated_at
+                FROM chat_memory WHERE user_id = %s
+                ORDER BY pinned DESC, updated_at DESC, id LIMIT %s
+            """, (user_id, limit)).fetchall()
+
+    def injected_memories(self, user_id, max_entries=20, max_chars=2000):
+        """注入模型的记忆子集：置顶优先、最近优先，受条数与字符数双重上限。"""
+        rows = self.list_memories(user_id, max_entries)
+        picked, total = [], 0
+        for row in rows:
+            content = row['content']
+            if total + len(content) > max_chars:
+                continue
+            total += len(content)
+            picked.append({'kind': row['kind'], 'content': content})
+            if len(picked) >= max_entries:
+                break
+        return picked
+
+    def count_memories(self, user_id):
+        with self.connect() as conn:
+            return conn.execute('SELECT count(*)::int AS total FROM chat_memory WHERE user_id = %s',
+                                (user_id,)).fetchone()['total']
+
+    def add_memory(self, user_id, kind, content, pinned=False):
+        with self.connect() as conn:
+            return conn.execute("""
+                INSERT INTO chat_memory (user_id, id, kind, content, pinned)
+                VALUES (%s, gen_random_uuid(), %s, %s, %s)
+                RETURNING id, kind, content, pinned, created_at, updated_at
+            """, (user_id, kind, content, pinned)).fetchone()
+
+    def update_memory(self, user_id, memory_id, content=None, pinned=None):
+        with self.connect() as conn:
+            return conn.execute("""
+                UPDATE chat_memory SET
+                    content = COALESCE(%s, content),
+                    pinned = COALESCE(%s, pinned),
+                    updated_at = clock_timestamp()
+                WHERE user_id = %s AND id = %s
+                RETURNING id, kind, content, pinned, created_at, updated_at
+            """, (content, pinned, user_id, memory_id)).fetchone()
+
+    def delete_memory(self, user_id, memory_id):
+        with self.connect() as conn:
+            return conn.execute('DELETE FROM chat_memory WHERE user_id = %s AND id = %s',
+                                (user_id, memory_id)).rowcount == 1
+
+    def clear_memories(self, user_id):
+        with self.connect() as conn:
+            return conn.execute('DELETE FROM chat_memory WHERE user_id = %s', (user_id,)).rowcount
+
+    def charge_search(self, user_id, limit):
+        """原子地占用一次免费搜索配额；超出当日上限返回 False。"""
+        with self.connect() as conn:
+            row = conn.execute("""
+                INSERT INTO chat_search_usage (user_id, day, calls) VALUES (%s, CURRENT_DATE, 1)
+                ON CONFLICT (user_id, day) DO UPDATE SET calls = chat_search_usage.calls + 1
+                    WHERE chat_search_usage.calls < %s
+                RETURNING calls
+            """, (user_id, limit)).fetchone()
+            return row is not None
 
     def delete_model(self, user_id):
         with self.connect() as conn:

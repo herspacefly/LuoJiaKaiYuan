@@ -106,6 +106,7 @@ class ModelSettingsTests(TestCase):
     def setUp(self):
         sessions = self.enterContext(TemporaryDirectory())
         self.store = self.enterContext(patch('chat.app.Store')).return_value
+        self.store.injected_memories.return_value = []
         self.store.model.return_value = None
         self.enterContext(patch('chat.app.identity', side_effect=self._identity))
         self.enterContext(patch('c03.app.identity', side_effect=self._identity))

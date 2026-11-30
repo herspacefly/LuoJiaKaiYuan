@@ -14,6 +14,13 @@
 
 模型回复通过 SSE 逐段显示，工具开始、完成及最终回执也在同一个连接中送达。点 **停止** 后，工作台会在下一次收到模型数据或开始后续步骤前检查停止状态，正在执行的操作会核实并保留结果。刷新或断网后可以取回已保存的回执。回复正文、澄清问题和行动计划由同一个模型生成，浏览器收到答复正文和工具状态，回执在完整计划校验完成后生成。
 
+桌面视图还内置了四个不需要额外部署的能力，入口在左侧栏与「费用明细」：
+
+- **记忆系统**：手动维护的事实、偏好和背景（最多 100 条、单条 500 字符）。每轮按「置顶优先、最近优先」最多发送 20 条 / 2000 字符，界面会显示实际注入量；平台不会从对话里自动抽取记忆。
+- **免费搜索**：DuckDuckGo 即时回答与维基百科，无需配置 Key，每个账号每天 60 次，只覆盖摘要与百科条目；需要全网结果时仍要配置搜索服务。
+- **费用明细**：按供应商回传的 token 与维护的单价表估算，单轮回执下方显示「本轮费用 ≈ ¥…」，面板给出按模型的调用次数与估算合计。单价默认沿用 DeepSeek 官方定价页与 dsh-cost-meter 价目快照（MIT，2026-11-05），按 `CHAT_USD_CNY`（默认 7.2）折算人民币；可用 `CHAT_PRICE_TABLE` 指向 `[["模型前缀", "输入单价 USD", "输出单价 USD"], …]` 覆盖。估算不含峰谷价、缓存折扣与长上下文加价，**不是账单**。
+- **上下文洞察 / 轨迹 / 画廊**：分别展示本轮请求的上下文构成、每轮的工具与动作时间线、对话里的附件；都是既有数据的不同视图，不额外存储。
+
 设置页的 **JSON** 可导入、编辑及复制连接配置。可用 `"request_options": {"temperature": 0.3}` 等配置调整生成参数，具体字段取决于协议和模型。复制的配置不会包含密钥。保存时，只有供应商、地址、协议和认证都一致才可继续使用原模型 Key。搜索服务更换时需重新填写其 Key。**用量** 显示最近 30 天工作台接受的模型响应次数及上游报告的 token，保留 90 天。独立搜索用量未计入。使用 DeepSeek 或 OpenRouter 官方接口时，可另查 DeepSeek 账户余额或 OpenRouter 当前 Key 的用量和额度。
 
 - 上传文件后，在发送区保留「读取附件内容并发给所选模型」即可让模型读取并总结文件。支持 UTF-8、带 BOM 的 UTF-16、GB18030 文本，以及 DOCX、XLSX、PPTX 的文字内容。单文件读取上限 2 MiB，每次读取最多 8000 字符。取消勾选仍可暂存和关联文件。PDF、图片和旧版 Office 二进制文件可暂存和下载。
@@ -25,7 +32,7 @@
 
 每轮最多四次工具调用和四个最终平台动作，其中最多一次建库。模型可先读附件、查网页和查仓库，再发出平台动作。上一轮出现多个仓库时，请指定 `所有者/仓库`。每页最多展示 20 个仓库，单次最多展示 20 个分支或 10 条近期提交。单次上传最多 5 个文件、合计 10 MiB。每个账号最多保留 100 个有效附件、合计 50 MiB。全站最多暂存 5000 个文件、合计 1 GiB，已到期的文件在清理前仍计入全站额度。
 
-选定模型会收到本轮消息、最多六条对话中的近期消息、必要元数据，以及本轮实际读取的已授权附件、仓库正文和工具结果。搜索服务只接收本轮查询词或待取的公开 URL，并使用自身的凭据。已登录账号的对话历史保存在平台，包括用户消息、模型答复、处理状态和来源链接。工具读取的附件、仓库和网页正文只直接进入本轮工具上下文。搜索或查看由仓库工具生成的历史答复时，会重新核对仓库访问权。原始 Diff 和 Gitea 授权凭据留在平台侧。
+选定模型会收到本轮消息、最多六条对话中的近期消息、必要元数据、账号在记忆系统里维护的条目（最多 20 条 / 2000 字符），以及本轮实际读取的已授权附件、仓库正文和工具结果。搜索服务只接收本轮查询词或待取的公开 URL，并使用自身的凭据。已登录账号的对话历史保存在平台，包括用户消息、模型答复、处理状态和来源链接。工具读取的附件、仓库和网页正文只直接进入本轮工具上下文。搜索或查看由仓库工具生成的历史答复时，会重新核对仓库访问权。原始 Diff 和 Gitea 授权凭据留在平台侧。
 
 ## Agent 权限与仓库操作
 
@@ -48,7 +55,7 @@
 | CC Switch 供应商切换、模型发现和原始配置 | 供应商目录、模型发现、可编辑的工作台 JSON，以及每个账号一个正在使用的连接。桌面客户端的多配置同步、订阅 OAuth 和本机配置文件管理仍有差距。 [CC Switch 供应商配置](https://github.com/farion1231/cc-switch/blob/main/docs/user-manual/en/2-providers/2.1-add.md) |
 | CC Switch 用量、额度和订阅查询 | 30 天工作台调用汇总。可查 DeepSeek 账户余额及 OpenRouter Key 用量。其他供应商的组织账单、账户额度和订阅状态未接入。 [DeepSeek 余额接口](https://api-docs.deepseek.com/api/get-user-balance/) · [OpenRouter Key 用量](https://openrouter.ai/docs/api/api-reference/api-keys/get-current-api-key) |
 | DeepSeek Harness 的任务与工具执行 | 工作台采用对话、工具状态、动作和文件回执布局。支持搜索、仓库文件读取、附件分析、建库、比对版本和生成文件。Harness 的终端、分支工作副本、插件和持续任务依赖独立运行环境。 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) |
-| DSH Claude Style 的桌面交互 | 已对齐暖中性视觉、侧栏分段控件与相对时间、标题行模式药丸和标签条、单框输入区与圆形发送、用量卡片与活跃热力图，以及淡入、流式光标、面板缩放等状态动效。仍不复制上游品牌标识与开机动效；插件市场、自动化任务、记忆系统、免费搜索等页面没有对应的平台能力，不设空壳入口。插件的主题引擎、专有字体和角色素材依赖上游。 [DSH Claude Style](https://github.com/Nwflower/dsh-claude-style/blob/master/README.en.md) |
+| DSH Claude Style 的桌面交互 | 已对齐暖中性视觉、侧栏分段控件与相对时间、标题行模式药丸和标签条、单框输入区与圆形发送、用量卡片与活跃热力图，以及淡入、流式光标、面板缩放等状态动效。记忆系统、免费搜索、费用明细与上下文/轨迹/画廊视图已按平台能力原生实现（插件本身是 Cordis/Node 包，只能复用其数据与设计，不能直接装载）。仍不复制上游品牌标识与开机动效；自动化任务（定时执行）与「编队」（多智能体协作）没有对应后端，不设空壳入口。插件的主题引擎、专有字体和角色素材依赖上游。 [DSH Claude Style](https://github.com/Nwflower/dsh-claude-style/blob/master/README.en.md) |
 | Hermes 的工具和提供方设置 | 工作台配置模型及搜索各自的凭据，提供网页搜索与部分后端的网页读取。浏览器控制、消息渠道、计划任务与其他外部工具未集成。 [Hermes 网页工具](https://hermes-agent.nousresearch.com/docs/user-guide/features/web-search) |
 
 ## 接口与状态
@@ -62,6 +69,9 @@
 | `POST /models/discover` | 提交 `provider` 及可选 `endpoint`、`protocol`、`auth`、`api_key`，返回 `models` 数组，其中每项有 `id`、`label` 和可选 `context_window_tokens`。最多返回首批 200 项。相同连接可使用保存的 Key。拉取目录不会保存配置 |
 | `GET /usage`、`GET /usage/provider` | `usage` 返回最近 `days` 天的 `rows`，包含供应商、模型、响应次数、报告 token 次数及总量。`usage/provider` 查询当前已保存的 DeepSeek 或 OpenRouter 官方连接并返回计价单位 |
 | `GET /metrics?days=all\|30\|7` | 返回当前账号的 `summary`、每日 `activity` 和 `models`。活跃日期按北京时间统计。Token 采用供应商回传数据，最多保留 90 天 |
+| `GET /cost?days=all\|30\|7` | 按模型汇总调用与估算费用，返回 `rows`、`total_cny`、`unpriced_models` 与前端用的 `prices`。只统计有回传 token 的调用；未收录单价的模型标记 `priced=false`，不按 0 元计费 |
+| `GET /memory`、`POST /memory`、`PATCH /memory/{id}`、`DELETE /memory/{id}`、`DELETE /memory` | 账号级长期记忆。`POST` 接受 `content`（1–500 字符）、可选 `kind`（`fact`/`preference`/`context`）与 `pinned`；超过 100 条返回 409 `MEMORY_LIMIT`。所有读写按账号隔离 |
+| `GET /search?q=&count=6\|8\|10` | 免费搜索，合并 DuckDuckGo 即时回答与维基百科并按 URL 去重，返回 `results`、`providers` 与说明。每账号每天 60 次，超额 429 `SEARCH_LIMIT`；非法查询 400 `SEARCH_INVALID_QUERY` |
 | `GET /workspaces?page=1` | 返回当前账号可访问的 Gitea 仓库及 `has_more`。每页最多 50 项 |
 | `POST /attachments` | multipart 重复字段 `files`，返回暂存元数据 |
 | `GET /attachments/{id}`、`DELETE /attachments/{id}` | 当前账号下载或移除暂存文件 |

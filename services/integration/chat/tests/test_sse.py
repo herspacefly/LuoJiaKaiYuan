@@ -26,6 +26,7 @@ class StreamTests(TestCase):
     def setUp(self):
         sessions = self.enterContext(TemporaryDirectory())
         self.store = self.enterContext(patch('chat.app.Store')).return_value
+        self.store.injected_memories.return_value = []
         self.model = self.enterContext(patch('chat.app.Model.propose'))
         self.gitea = Mock()
         self.enterContext(patch('chat.app.identity', side_effect=self.identity))
