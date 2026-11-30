@@ -10,6 +10,8 @@
 | `templates/user/auth/signin.tmpl`、`signup.tmpl`、`custom/auth_aside.tmpl` | 登录、注册页左右分栏 | 手写，表单仍用上游 `*_inner` 模板 |
 | `templates/base/footer_content.tmpl` | 页脚（去掉 Powered by、版本号） | 由上游改写 |
 | `templates/base/head_navbar.tmpl` | 导航栏，普通账号仪表板按需显示 AI 聊天入口 | 上游 28.3.0 副本，移除上游帮助链接并新增聊天入口 |
+| `templates/explore/{navbar,repos,star_leaderboard}.tmpl` | 探索入口及 `/explore/repos?view=stars` 榜单，`scope=mine` 切换到个人榜 | 28.3.0 探索模板的局部定制 |
+| `public/assets/{css,js}/luojia-star-leaderboard.*` | 榜单样式、排序与分页、粒子星徽 | 手写 |
 | `templates/custom/header.tmpl` | 注入 `luojia.css` / `luojia.js`（带 CSP nonce） | 手写 |
 | `public/assets/css/luojia.css`、`public/assets/js/luojia.js` | 全站样式与渐进增强动效（无 JS 也能正常显示） | 手写 |
 | `theme-overrides.json` | 浅色/深色主题配色（武大标准色与辅助色） | 手写 |
@@ -24,8 +26,22 @@ uv venv .venv && uv pip install --python .venv/bin/python pymupdf
 .venv/bin/python build.py --brand <武大视觉识别素材目录> --gitea <与线上同版本的 gitea 二进制>
 ```
 
-升级 Gitea 后必须用新版本二进制重跑 `--gitea`，并对比 `templates/base/head_navbar.tmpl` 与新版上游模板（`gitea embedded extract`）。修改 CSS/JS 后递增 `custom/header.tmpl` 中的 `?v=`，避免浏览器缓存。
+升级 Gitea 后必须用新版本二进制重跑 `--gitea`，并对比 `templates/base/head_navbar.tmpl` 及 `templates/explore/{navbar,repos}.tmpl` 与新版上游模板（`gitea embedded extract`）。修改 CSS/JS 后，在引用它的模板中递增 `?v=`，避免浏览器缓存。
+
+## Star 排行榜部署与数据来源
+
+通过现有 custom 挂载部署上表三个探索模板和两个榜单资产，Gitea 重启后加载模板。增量部署前保存已有同路径文件的备份，回滚时恢复原模板和资产，移除本次新增文件并重启 Gitea。无需数据库迁移或新增服务。
+
+榜单使用 Gitea 同源 `GET /repo/search` 和当前网页会话。公开榜传 `private=false&is_private=false`，再排除内部仓库和 0 Star。个人榜以模板传入的登录用户 ID 查询 `private=true&exclusive=true&uid=…`，再校验仓库所有者。客户端按 ID 分页读取，按 Star 和完整仓库名排序，每页列出最多 20 条非前三名记录。读取量随该范围的仓库数增长，适用于目前的平台规模。页面不持久化个人榜数据。
 
 ## 检查
 
 `python3 -m unittest test_gitea_custom`（在 `infra/platform` 下运行）：主题完整、引用资源存在、无开发标注、只读挂载、脚本带 nonce。
+
+榜单端到端检查使用 Gitea 28.3.0 隔离实例和 Playwright Chromium。以空数据库启动实例，挂载此 custom 目录，开启 `REQUIRE_SIGNIN_VIEW`。创建 `rankadmin`（管理员）、`rankalice` 和 `rankbob` 三个测试账号，分别通过环境变量 `STAR_ADMIN_PASSWORD`、`STAR_ALICE_PASSWORD` 和 `STAR_BOB_PASSWORD` 提供密码。设置 `STAR_TEST_URL` 为本机回环上的实例 URL、`STAR_TEST_SEED=1` 运行一次写入测试数据，重复验证时去掉 `STAR_TEST_SEED`。在可解析 `playwright` 且已安装其 Chromium 的环境中执行：
+
+```bash
+node infra/platform/test_star_leaderboard.cjs
+```
+
+`STAR_TEST_LIVE=1` 使用 `STAR_TEST_USER`、`STAR_TEST_PASSWORD` 登录线上做只读检查，测试输出会标记有无可点的审核进度明细。可选 `STAR_TEST_SCREENSHOTS` 指定本地截图目录。

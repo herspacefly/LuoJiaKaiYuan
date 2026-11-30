@@ -1,0 +1,43 @@
+{{$mine := eq (ctx._req.URL.Query.Get "scope") "mine"}}
+<link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-star-leaderboard.css?v=1">
+<script nonce="{{ctx.CspScriptNonce}}" src="{{AssetUrlPrefix}}/js/luojia-star-leaderboard.js?v=1" defer></script>
+<section class="lj-starboard" aria-labelledby="lj-starboard-title" data-search-url="{{AppSubUrl}}/repo/search" data-repo-prefix="{{AppSubUrl}}/" data-scope="{{if $mine}}mine{{else}}public{{end}}"{{if .IsSigned}} data-owner-id="{{.SignedUser.ID}}" data-owner-name="{{.SignedUser.Name}}"{{end}}>
+	<header class="lj-starboard-hero">
+		<div class="lj-starboard-heading">
+			<span class="lj-starboard-emblem" aria-hidden="true">{{svg "octicon-star" 26}}</span>
+			<div>
+				<h1 id="lj-starboard-title">Star 排行榜</h1>
+				<p>按仓库累计 Star 数排名</p>
+			</div>
+		</div>
+		<nav class="lj-starboard-scopes" aria-label="榜单范围">
+			<a href="{{AppSubUrl}}/explore/repos?view=stars"{{if not $mine}} aria-current="page"{{end}}>{{svg "octicon-globe" 16}} 公开仓库</a>
+			<a href="{{AppSubUrl}}/explore/repos?view=stars&amp;scope=mine"{{if $mine}} aria-current="page"{{end}}>{{svg "octicon-person" 16}} 我的仓库</a>
+		</nav>
+	</header>
+
+	{{if and $mine (not .IsSigned)}}
+		<div class="lj-starboard-panel">
+			<p>登录后可查看你名下的公开和私有仓库。</p>
+			<a class="ui primary button" href="{{AppSubUrl}}/user/login?redirect_to={{QueryEscape (print AppSubUrl "/explore/repos?view=stars&scope=mine")}}">登录</a>
+		</div>
+	{{else}}
+		<p class="lj-starboard-status" role="status" data-status hidden></p>
+		<div class="lj-starboard-panel" data-error hidden>
+			<p role="alert">榜单加载失败，请重试。</p>
+			<button type="button" class="ui primary button" data-retry>重试</button>
+		</div>
+		<noscript><p class="lj-starboard-panel">启用 JavaScript 后即可查看 Star 排行榜。</p></noscript>
+		<div data-results aria-busy="false">
+			<ol class="lj-starboard-podium" aria-label="前三名" data-podium hidden></ol>
+			<ol class="lj-starboard-list" start="4" tabindex="-1" aria-label="其余排名" data-list hidden></ol>
+			<nav class="lj-starboard-pagination" aria-label="榜单分页" data-pagination hidden>
+				<button class="ui button" type="button" data-previous>上一页</button>
+				<span role="status" data-page></span>
+				<button class="ui button" type="button" data-next>下一页</button>
+			</nav>
+		</div>
+		<template data-star-icon>{{svg "octicon-star" 16}}</template>
+		<template data-private-icon>{{svg "octicon-lock" 14}}</template>
+	{{end}}
+</section>

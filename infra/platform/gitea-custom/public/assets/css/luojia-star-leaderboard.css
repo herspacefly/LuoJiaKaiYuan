@@ -1,0 +1,290 @@
+.lj-starboard {
+  width: min(100% - 2rem, 70rem);
+  margin: 2rem auto 3rem;
+}
+
+.lj-starboard [hidden] {
+  display: none;
+}
+
+.lj-starboard-hero,
+.lj-starboard-heading,
+.lj-starboard-scopes,
+.lj-starboard-pagination {
+  display: flex;
+  align-items: center;
+}
+
+.lj-starboard-hero {
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  padding: 1.35rem 1.6rem;
+  background: linear-gradient(112deg, var(--color-primary-alpha-10), var(--color-box-body) 66%);
+  border: 1px solid var(--color-secondary);
+  border-radius: var(--lj-radius-lg, 20px);
+}
+
+.lj-starboard-heading {
+  gap: 1rem;
+  min-width: 0;
+}
+
+.lj-starboard-heading h1 {
+  margin: 0;
+  font-size: clamp(1.55rem, 3vw, 2.2rem);
+  line-height: 1.2;
+}
+
+.lj-starboard-heading p {
+  margin: .35rem 0 0;
+  color: var(--color-text-light);
+}
+
+.lj-starboard-emblem {
+  display: grid;
+  place-items: center;
+  flex: 0 0 3.25rem;
+  height: 3.25rem;
+  border: 1px solid var(--color-primary-alpha-30);
+  border-radius: var(--lj-radius, 12px);
+  background: var(--color-primary-alpha-15);
+  color: var(--color-primary);
+}
+
+.lj-starboard-scopes {
+  gap: .25rem;
+  max-width: 100%;
+  padding: .25rem;
+  border: 1px solid var(--color-secondary);
+  border-radius: var(--lj-radius, 12px);
+  background: var(--color-body);
+}
+
+.lj-starboard-scopes a {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .58rem .8rem;
+  border-radius: var(--border-radius);
+  color: var(--color-text-light);
+}
+
+.lj-starboard-scopes a:hover {
+  background: var(--color-hover);
+  text-decoration: none;
+}
+
+.lj-starboard-scopes [aria-current="page"] {
+  background: var(--color-primary-alpha-15);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.lj-starboard-status {
+  margin: 1.2rem 0 .75rem;
+  color: var(--color-text-light);
+}
+
+.lj-starboard-panel,
+.lj-starboard-list {
+  margin: 1rem 0 0;
+  padding: 1.1rem;
+  background: var(--color-box-body);
+  border: 1px solid var(--color-secondary);
+  border-radius: var(--lj-radius, 12px);
+}
+
+.lj-starboard-panel p {
+  margin: 0 0 .75rem;
+}
+
+.lj-starboard-podium,
+.lj-starboard-list {
+  list-style: none;
+}
+
+.lj-starboard-podium {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+}
+
+.lj-starboard-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: .72rem;
+  min-height: 13rem;
+  padding: 1.2rem;
+  overflow: hidden;
+  border: 1px solid rgb(154 201 255 / 27%);
+  border-radius: var(--lj-radius-lg, 20px);
+  color: #eef6ff;
+  background:
+    radial-gradient(ellipse at 90% 8%, var(--lj-starboard-glow), transparent 64%),
+    linear-gradient(150deg, #092244, #05152c);
+  --lj-starboard-medal: #ffdc80;
+  --lj-starboard-glow: rgb(44 123 201 / 45%);
+}
+
+.lj-starboard-card:nth-child(2) {
+  --lj-starboard-medal: #d1e4ff;
+  --lj-starboard-glow: rgb(111 143 222 / 27%);
+}
+
+.lj-starboard-card:nth-child(3) {
+  --lj-starboard-medal: #ffc298;
+  --lj-starboard-glow: rgb(191 119 109 / 24%);
+}
+
+.lj-starboard-card::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: radial-gradient(circle, rgb(150 205 252 / 20%) 1px, transparent 1.5px);
+  background-size: 19px 19px;
+  mask-image: linear-gradient(145deg, transparent 25%, black);
+  content: "";
+}
+
+.lj-starboard-card::after {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, var(--lj-starboard-medal), transparent 82%);
+  content: "";
+}
+
+.lj-starboard-card[data-rank="1"] canvas {
+  position: absolute;
+  z-index: -1;
+  top: .2rem;
+  right: .3rem;
+  width: min(56%, 15rem);
+  height: auto;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.lj-starboard-medal {
+  align-self: flex-start;
+  margin-bottom: auto;
+  padding: .2rem .55rem;
+  border: 1px solid color-mix(in srgb, var(--lj-starboard-medal) 45%, transparent);
+  border-radius: var(--border-radius);
+  color: var(--lj-starboard-medal);
+  background: rgb(3 18 39 / 70%);
+  font-weight: 700;
+}
+
+.lj-starboard-card a,
+.lj-starboard-row a {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+.lj-starboard-card a {
+  font-size: clamp(1rem, 1.45vw, 1.2rem);
+  color: inherit;
+  text-shadow: 0 1px 5px #020d1f, 0 1px 10px #020d1f;
+}
+
+.lj-starboard-count,
+.lj-starboard-private {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+.lj-starboard-count {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.lj-starboard-card .lj-starboard-count {
+  padding: .15rem .45rem;
+  border-radius: var(--border-radius);
+  background: rgb(3 18 39 / 72%);
+  color: var(--lj-starboard-medal);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.lj-starboard-private {
+  font-size: .8rem;
+  opacity: .88;
+}
+
+.lj-starboard-card .lj-starboard-private {
+  padding: .12rem .4rem;
+  border-radius: var(--border-radius);
+  background: #07192e;
+  color: #e3eefc;
+}
+
+.lj-starboard-list {
+  padding: 0 .95rem;
+  scroll-margin-top: 5rem;
+}
+
+.lj-starboard-row {
+  display: grid;
+  grid-template-columns: minmax(2.4rem, max-content) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  padding: .78rem .2rem;
+}
+
+.lj-starboard-row + .lj-starboard-row {
+  border-top: 1px solid var(--color-secondary);
+}
+
+.lj-starboard-row .lj-starboard-private {
+  margin-inline-start: .55rem;
+  color: var(--color-text-light);
+}
+
+.lj-starboard-rank {
+  color: var(--color-text-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.lj-starboard-pagination {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin: 1rem 0;
+}
+
+@media (max-width: 660px) {
+  .lj-starboard {
+    margin-top: 1rem;
+  }
+
+  .lj-starboard-hero {
+    padding: 1rem;
+  }
+
+  .lj-starboard-podium {
+    grid-template-columns: 1fr;
+    gap: .65rem;
+  }
+
+  .lj-starboard-card {
+    min-height: 7.75rem;
+    padding: 1rem;
+  }
+
+  .lj-starboard-card[data-rank="1"] {
+    min-height: 10rem;
+  }
+}
