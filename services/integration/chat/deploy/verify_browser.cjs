@@ -560,6 +560,29 @@ async function compare(browser, context, page, settings) {
     assert.ok(Math.abs(usage.x - composer.x) < 16 && usage.y < project.y && project.y < composer.y);
     assert.ok(model.y > composer.y && contextUsage.x > model.x);
   });
+  await check('desktop-session-tabs-scope-segments-and-mode-pill-drive-real-state', async () => {
+    await page.setViewportSize({width: 1280, height: 750});
+    await page.locator('#conversation-list .conversation-card').first().click();
+    await page.locator('#thread .exchange').first().waitFor();
+    await page.locator('#tab-outline').click();
+    assert.equal(await page.locator('#workspace-layout').getAttribute('data-outline-open'), 'true');
+    assert.equal(await page.locator('#tab-outline').getAttribute('aria-selected'), 'true');
+    assert.equal(await page.locator('#tab-thread').getAttribute('aria-selected'), 'false');
+    await page.locator('#tab-thread').click();
+    assert.equal(await page.locator('#workspace-layout').getAttribute('data-outline-open'), 'false');
+    assert.equal(await page.locator('#tab-thread').getAttribute('aria-selected'), 'true');
+    assert.equal(await page.locator('#rail-scope-active').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#archive-toggle').getAttribute('aria-pressed'), 'false');
+    assert.equal(await page.locator('#conversation-mode-label').textContent(), '只读模式');
+    await page.locator('#agent-mode').selectOption('full');
+    assert.equal(await page.locator('#conversation-mode-label').textContent(), '完整权限');
+    await page.locator('#agent-mode').selectOption('read_only');
+    assert.equal(await page.locator('#conversation-mode-label').textContent(), '只读模式');
+    assert.equal(await page.locator('#conversation-rail-heading').isVisible(), false);
+    const send = await page.locator('#send').boundingBox();
+    assert.ok(Math.abs(send.width - send.height) < 1.5);
+  });
+
   await check('desktop-new-and-search-icons-animate-on-hover', async () => {
     for (const id of ['desktop-new-chat', 'desktop-search-button']) {
       await page.locator('#' + id).hover();

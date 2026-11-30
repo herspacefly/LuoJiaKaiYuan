@@ -21,8 +21,6 @@
         <button id="conversation-toggle" type="button" aria-expanded="false" aria-controls="conversation-rail">对话记录</button>
         <button id="new-chat" type="button">新对话</button>
         <button id="open-settings" type="button">模型设置</button>
-        <button id="desktop-outline-toggle" class="desktop-only desktop-outline-toggle" type="button" aria-expanded="false"
-                aria-controls="workspace-outline" aria-label="对话索引" title="对话索引"><span class="outline-icon" aria-hidden="true"></span></button>
       </div>
     </nav>
   </header>
@@ -53,9 +51,14 @@
         </div>
         <div class="workspace-selector-heading">
           <h3 class="desktop-only">工作区</h3>
-          <button id="desktop-notifications-toggle" class="desktop-only desktop-rail-action" type="button" aria-pressed="false" aria-controls="conversation-list" aria-label="按通知排列对话" title="按通知排列对话"><span class="notification-icon" aria-hidden="true"></span><span id="desktop-notifications-count" aria-hidden="true"></span></button>
-          <button id="archive-toggle" class="quiet archive-toggle" type="button" aria-pressed="false">查看归档</button>
-          <button id="desktop-add-project" class="desktop-only desktop-rail-action" type="button" aria-controls="desktop-project-menu" aria-label="选择工作区" title="选择工作区"><span class="project-icon" aria-hidden="true"></span></button>
+          <div class="rail-segments" role="group" aria-label="会话范围">
+            <button id="rail-scope-active" class="rail-segment" type="button" aria-pressed="true">进行中</button>
+            <button id="archive-toggle" class="rail-segment" type="button" aria-pressed="false">已归档</button>
+          </div>
+          <div class="rail-head-tools">
+            <button id="desktop-notifications-toggle" class="desktop-only desktop-rail-action" type="button" aria-pressed="false" aria-controls="conversation-list" aria-label="按通知排列对话" title="按通知排列对话"><span class="notification-icon" aria-hidden="true"></span><span id="desktop-notifications-count" aria-hidden="true"></span></button>
+            <button id="desktop-add-project" class="desktop-only desktop-rail-action" type="button" aria-controls="desktop-project-menu" aria-label="选择工作区" title="选择工作区"><span class="project-icon" aria-hidden="true"></span></button>
+          </div>
         </div>
         <p id="conversation-list-notice" class="field-note" role="status" aria-atomic="true"></p>
         <ul id="conversation-list" class="conversation-list" aria-label="已保存的对话"></ul>
@@ -78,10 +81,16 @@
       <section id="chat" class="chat" aria-label="AI 聊天" data-empty="true" hidden>
         <div id="conversation-header" class="conversation-header">
           <div class="conversation-header-title">
-            <span class="workspace-symbol" aria-hidden="true"></span>
             <h2 id="conversation-title">新对话</h2>
+            <span id="conversation-mode" class="mode-pill" title="当前 Agent 权限模式"><span class="mode-icon" aria-hidden="true"></span><span id="conversation-mode-label">只读模式</span></span>
           </div>
+          <nav class="session-tabs" role="tablist" aria-label="会话视图">
+            <button id="tab-thread" class="session-tab" type="button" role="tab" aria-selected="true" aria-controls="thread">对话</button>
+            <button id="tab-outline" class="session-tab" type="button" role="tab" aria-selected="false" aria-controls="workspace-outline">索引</button>
+          </nav>
           <div class="conversation-header-actions">
+            <button id="desktop-outline-toggle" class="desktop-only desktop-outline-toggle" type="button" aria-expanded="false"
+                    aria-controls="workspace-outline" aria-label="对话索引" title="对话索引"><span class="outline-icon" aria-hidden="true"></span></button>
             <details id="conversation-menu" class="conversation-menu" hidden>
               <summary aria-label="对话操作" title="对话操作">⋯</summary>
               <div class="conversation-menu-items">
@@ -132,13 +141,19 @@
               读取附件内容并发给所选模型
             </label>
             <p class="field-note attachment-write-note" id="attachment-write-note" hidden>要用附件替换仓库文件，请在消息中写明目标路径和要用的附件。</p>
-            <label for="message" class="sr-only">给 AI 发送消息</label>
-            <textarea id="message" rows="2" maxlength="4000" placeholder="描述你想完成的任务…" enterkeyhint="send"></textarea>
+            <div class="composer-box">
+              <label for="message" class="sr-only">给 AI 发送消息</label>
+              <textarea id="message" rows="2" maxlength="4000" placeholder="描述你想完成的任务…" enterkeyhint="send"></textarea>
+              <div class="composer-buttons">
+                <button id="stop-stream" class="send-button stop-button" type="button" hidden aria-label="停止生成">停止 <span aria-hidden="true">■</span></button>
+                <button id="send" class="primary send-button" type="submit" disabled aria-label="发送消息">发送 <span aria-hidden="true">↑</span></button>
+              </div>
+            </div>
             <div class="composer-actions">
               <div class="composer-tools">
                 <input id="file-input" type="file" multiple hidden>
                 <button id="add-file" class="attach-button" type="button" aria-label="添加附件">
-                  <span aria-hidden="true">＋</span> 附件
+                  <span aria-hidden="true">＋</span><span class="chip-label">附件</span>
                 </button>
                 <label class="search-control">
                   <span class="sr-only">联网模式</span>
@@ -156,10 +171,6 @@
                     <option value="full">完整权限</option>
                   </select>
                 </label>
-              </div>
-              <div class="composer-buttons">
-                <button id="stop-stream" class="send-button stop-button" type="button" hidden>停止 <span aria-hidden="true">■</span></button>
-                <button id="send" class="primary send-button" type="submit" disabled>发送 <span aria-hidden="true">↑</span></button>
               </div>
               <div class="desktop-composer-metrics desktop-only">
                 <button id="desktop-model" class="workspace-model" type="button" aria-haspopup="dialog" aria-controls="desktop-model-dialog" title="选择模型">配置模型</button>

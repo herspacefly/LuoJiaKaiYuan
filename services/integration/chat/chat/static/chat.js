@@ -20,6 +20,11 @@ const modeDescriptions = {
   workspace: "可写入所选工作区，执行前需确认。",
   full: "可在账号有写入权限的仓库中操作。在消息中写明所有者/仓库即可指定目标，执行前需确认。",
 };
+const modeNames = {
+  read_only: "只读模式",
+  workspace: "工作区读写",
+  full: "完整权限",
+};
 const repositoryFileActions = new Set(["create_repository_file", "update_repository_file"]);
 const labels = {
   processing: "处理中",
@@ -252,6 +257,7 @@ function setAgentMode(mode) {
   byId("composer").dataset.agentMode = agentMode.value;
   byId("agent-mode-note").textContent = modeDescriptions[agentMode.value] +
     "任务需要时，账号可读的公开或私有仓库内容会发给所选模型。";
+  byId("conversation-mode-label").textContent = modeNames[agentMode.value];
   updateAttachmentWriteNote();
 }
 
@@ -511,6 +517,12 @@ function chooseWorkspace(id) {
 function showDesktopOutline(open) {
   byId("workspace-layout").dataset.outlineOpen = String(open);
   byId("desktop-outline-toggle").setAttribute("aria-expanded", String(open));
+  byId("tab-thread").setAttribute("aria-selected", String(!open));
+  byId("tab-outline").setAttribute("aria-selected", String(open));
+}
+
+function selectSessionTab(name) {
+  showDesktopOutline(name === "outline");
 }
 
 function showDesktopSearch() {
@@ -577,9 +589,8 @@ async function openSearchResult(item) {
 function setArchiveView(show) {
   archiveView = show;
   conversations = [];
-  const toggle = byId("archive-toggle");
-  toggle.textContent = show ? "返回对话列表" : "查看归档";
-  toggle.setAttribute("aria-pressed", String(show));
+  byId("archive-toggle").setAttribute("aria-pressed", String(show));
+  byId("rail-scope-active").setAttribute("aria-pressed", String(!show));
   byId("conversation-search").value = "";
   byId("conversation-list").replaceChildren();
   feedback("conversation-list-notice", "正在读取对话…");
@@ -895,7 +906,10 @@ function updateControls() {
   byId("save-conversation-name").disabled = conversationBusy;
   for (const control of thread.querySelectorAll(".user-message-actions button")) control.disabled = locked || waiting;
   send.disabled = busy || conversationBusy || (!pending && (waiting || (!message.value.trim() && !files.length)));
+  const sendLabel = pending && !busy ? "重试发送" : "发送消息";
   send.firstChild.nodeValue = pending && !busy ? "重试发送 " : "发送 ";
+  send.setAttribute("aria-label", sendLabel);
+  send.title = sendLabel;
   const live = stoppingTarget();
   byId("chat").dataset.generating = String(Boolean(live || busy && pending));
   byId("desktop-project-toggle").setAttribute("aria-disabled", String(locked));
@@ -2678,6 +2692,11 @@ byId("conversation-rail").addEventListener("keydown", (event) => {
   if (event.key === "Escape" && byId("workspace-layout").dataset.conversationsOpen === "true") byId("close-conversations").click();
 });
 byId("archive-toggle").addEventListener("click", () => setArchiveView(!archiveView));
+byId("rail-scope-active").addEventListener("click", () => {
+  if (archiveView) setArchiveView(false);
+});
+byId("tab-thread").addEventListener("click", () => selectSessionTab("thread"));
+byId("tab-outline").addEventListener("click", () => selectSessionTab("outline"));
 byId("conversation-search").addEventListener("input", renderConversations);
 byId("rename-conversation").addEventListener("click", () => {
   if (!conversation) return;
