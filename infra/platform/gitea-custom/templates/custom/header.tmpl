@@ -6,3 +6,6 @@
 <link rel="stylesheet" href="{{AssetUrlPrefix}}/app/luojia.css?v=7">
 <script nonce="{{ctx.CspScriptNonce}}" type="module" src="{{AssetUrlPrefix}}/app/luojia.js?v=7"></script>
 {{end}}
+{{if .PageIsSettingsAccount}}
+{{template "custom/password_visibility" .}}
+{{end}}
