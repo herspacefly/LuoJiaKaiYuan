@@ -8,6 +8,10 @@ from luojia_gitea.client import GiteaError, repository_segment, segment
 
 from .ci_workflows import (CI_ACTION_FIELDS, CI_ACTION_NAMES, CI_ERROR_SUMMARIES, list_ci_workflows,
                            perform_ci_action, validate_ci_action)
+from .collaboration import (COLLAB_ACTION_FIELDS, COLLAB_ACTION_NAMES, COLLAB_ADMIN_ONLY,
+                            COLLAB_ERROR_SUMMARIES, COLLAB_MUTATIONS, COLLAB_OPTIONAL, COLLAB_READ_FIELDS,
+                            perform_collab_action, prepare_collab_action, read_collab_action,
+                            validate_collab_action)
 from .gitea import SHA, repo_path, summarize_diff, valid_ref
 from .git_operations import GIT_ACTION_FIELDS, GIT_ACTION_NAMES, GIT_ERROR_SUMMARIES, perform_git_action, validate_git_action
 from .repository_admin import ADMIN_FIELDS, ADMIN_NAMES, perform_admin_action, prepare_admin_action, validate_admin_action
@@ -27,6 +31,7 @@ ACTION_FIELDS = {
     **GIT_ACTION_FIELDS,
     **ADMIN_FIELDS,
     **CI_ACTION_FIELDS,
+    **COLLAB_ACTION_FIELDS,
 }
 ACTION_NAMES = {
     'list_repositories': '查询仓库', 'list_branches': '查询分支', 'list_commits': '查询提交',
@@ -36,11 +41,12 @@ ACTION_NAMES = {
     **GIT_ACTION_NAMES,
     **ADMIN_NAMES,
     **CI_ACTION_NAMES,
+    **COLLAB_ACTION_NAMES,
 }
 AGENT_MODES = ('read_only', 'workspace', 'full')
 MUTATIONS = {'create_repository', 'associate_attachments', *FILE_ACTION_FIELDS, *GIT_ACTION_FIELDS, *ADMIN_FIELDS,
-             *CI_ACTION_FIELDS}
-FULL_ONLY = {'create_repository', *ADMIN_FIELDS}
+             *CI_ACTION_FIELDS, *COLLAB_MUTATIONS}
+FULL_ONLY = {'create_repository', *ADMIN_FIELDS, *COLLAB_ADMIN_ONLY}
 ERROR_SUMMARIES = {
     'MODEL_UNAVAILABLE': '模型暂时无法响应，请稍后再试。',
     'MODEL_KEY_REJECTED': '模型服务拒绝了 API Key，请在模型设置里检查。',
@@ -64,6 +70,7 @@ ERROR_SUMMARIES = {
     'REPOSITORY_ADMIN_PERMISSION_PROTECTED': '该用户已有所有者或管理员权限。',
     'REPOSITORY_COLLABORATOR_NOT_DIRECT': '该用户没有可以撤销的直接协作者权限。',
     'REPOSITORY_APPROVAL_STALE': '目标状态已改变，请重新生成并检查操作。',
+    **COLLAB_ERROR_SUMMARIES,
     **GIT_ERROR_SUMMARIES,
     **FILE_ERROR_SUMMARIES,
     **CI_ERROR_SUMMARIES,
@@ -182,8 +189,9 @@ def validate_plan(plan, attachment_ids):
             if kind in FILE_ACTION_FIELDS:
                 optional = FILE_CONTENT_FIELDS | {'branch'}
             else:
-                optional = {'associate_attachments': {'attachment_ids'}, 'create_repository': {'initialize'},
-                            'list_repositories': {'page'}, 'run_workflow': {'inputs'}}.get(kind, set())
+                optional = ({'associate_attachments': {'attachment_ids'}, 'create_repository': {'initialize'},
+                             'list_repositories': {'page'}, 'run_workflow': {'inputs'}}.get(kind, set())
+                            | COLLAB_OPTIONAL.get(kind, set()))
             actual = set(action) - {'type'}
             if not fields <= actual <= fields | optional:
                 raise ValueError()
@@ -218,6 +226,8 @@ def validate_plan(plan, attachment_ids):
                     raise ValueError('unselected file attachment')
             if kind in CI_ACTION_FIELDS:
                 validate_ci_action(action)
+            if kind in COLLAB_ACTION_FIELDS:
+                validate_collab_action(action)
             if 'attachment_ids' in action:
                 ids = action['attachment_ids']
                 if (not isinstance(ids, list) or not 1 <= len(ids) <= 5
@@ -309,13 +319,15 @@ class TurnRunner:
             raise BoundaryError('AGENT_PERMISSION_DENIED', 403)
         if kind == 'create_repository':
             return None, None
-        repo = self.action_repository(action, write=True)
+        repo = self.action_repository(action, write=kind != 'fork_repository')
         if repo is None:
             raise BoundaryError('REPOSITORY_REFERENCE_REQUIRED', 400)
         if self.agent_mode == 'workspace' and repo['id'] != self.workspace:
             raise BoundaryError('WORKSPACE_WRITE_REQUIRED', 403)
         expected = None
-        if kind in ADMIN_FIELDS:
+        if kind in COLLAB_MUTATIONS:
+            expected = prepare_collab_action(self.client, repo, action)
+        elif kind in ADMIN_FIELDS:
             expected = prepare_admin_action(self.client, repo, action)
         elif kind in FILE_ACTION_FIELDS:
             source = self.file_attachment(action) if attachment is None else attachment
@@ -379,6 +391,8 @@ class TurnRunner:
         if repo != approved['repository'] or expected != approved['expected']:
             raise BoundaryError('REPOSITORY_APPROVAL_STALE', 409)
         self.check_active()
+        if kind in COLLAB_MUTATIONS:
+            return perform_collab_action(self.client, repo, action, expected, login=self.user['login'])
         if kind in GIT_ACTION_FIELDS:
             return perform_git_action(self.client, repo, action)
         if kind in ADMIN_FIELDS:
@@ -469,6 +483,8 @@ class TurnRunner:
         repo = self.action_repository(action, write=kind == 'associate_attachments')
         if repo is None:
             return action_result(kind, 'skipped', '建库尚未确认完成，已跳过这一步。', code='DEPENDENCY_INCOMPLETE')
+        if kind in COLLAB_READ_FIELDS:
+            return read_collab_action(self.client, repo, action)
         path = repo_path(repo)
         if kind == 'list_ci_workflows':
             return action_result(kind, 'succeeded', '已列出仓库的工作流。', repository=repo,

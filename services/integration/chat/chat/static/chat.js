@@ -60,6 +60,23 @@ const actionLabels = {
   set_repository_collaborator: "修改仓库协作者权限",
   associate_attachments: "关联暂存附件",
   compare_versions: "版本比较",
+  list_issues: "议题列表",
+  get_issue: "读取议题",
+  create_issue: "创建议题",
+  comment_issue: "评论议题",
+  update_issue: "更新议题",
+  list_pull_requests: "合并请求列表",
+  get_pull_request: "读取合并请求",
+  comment_pull_request: "评论合并请求",
+  review_pull_request: "评审合并请求",
+  update_pull_request: "关闭或重开合并请求",
+  list_releases: "发布列表",
+  create_release: "创建发布",
+  list_labels: "标签列表",
+  fork_repository: "派生仓库",
+  delete_repository: "删除仓库",
+  read_api: "读取仓库接口",
+  call_api: "调用仓库接口",
 };
 const toolLabels = {
   web_search: "联网搜索",
@@ -1301,6 +1318,75 @@ function diffControls(path, index, name) {
   return { details, download: button("下载 Diff", () => downloadFile(diffPath + "&download=1", name + ".diff")) };
 }
 
+function repositoryHref(repo, suffix) {
+  const parts = [repo?.owner, repo?.name];
+  if (!parts.every((part) => typeof part === "string" && /^[A-Za-z0-9_.-]+$/.test(part))) return null;
+  return `/${encodeURIComponent(parts[0])}/${encodeURIComponent(parts[1])}${suffix}`;
+}
+
+function repositoryLink(repo, suffix, text, fallback) {
+  const href = repositoryHref(repo, suffix);
+  if (!href) return element("span", "", fallback ?? text);
+  const link = element("a", "", text);
+  link.href = href;
+  return link;
+}
+
+function issueRow(issue, repo) {
+  const row = element("span");
+  row.append(repositoryLink(repo, `/issues/${issue.number}`, `#${issue.number} ${issue.title}`,
+    `#${issue.number} ${issue.title}`), ` · ${issue.state === "closed" ? "已关闭" : "打开"}`);
+  if (issue.labels?.length) row.append(" · ", issue.labels.join("、"));
+  if (issue.comments) row.append(` · ${issue.comments} 条评论`);
+  return row;
+}
+
+function issueDetail(issue, repo) {
+  const wrap = element("div");
+  wrap.append(issueRow(issue, repo));
+  if (issue.body) wrap.append(element("p", "action-summary", issue.body));
+  return wrap;
+}
+
+function pullRequestRow(pull, repo) {
+  const row = element("span");
+  const state = pull.state === "closed" ? (pull.merged ? "已合并" : "已关闭") : "打开";
+  row.append(repositoryLink(repo, `/pulls/${pull.number}`, `#${pull.number} ${pull.title}`,
+    `#${pull.number} ${pull.title}`), ` · ${state} · ${pull.head} → ${pull.base}`);
+  if (pull.draft) row.append(" · 草稿");
+  return row;
+}
+
+function releaseRow(release, repo) {
+  const row = element("span");
+  const tag = typeof release.tag === "string" ? release.tag : "";
+  row.append(/^[A-Za-z0-9_.-]+$/.test(tag)
+    ? repositoryLink(repo, `/releases/tag/${encodeURIComponent(tag)}`, tag, tag)
+    : element("code", "", tag));
+  if (release.name && release.name !== release.tag) row.append(` · ${release.name}`);
+  if (release.draft) row.append(" · 草稿");
+  if (release.prerelease) row.append(" · 预发布");
+  return row;
+}
+
+function reviewRow(review) {
+  const states = { APPROVED: "批准", REQUEST_CHANGES: "请求修改", COMMENT: "评论", PENDING: "待定" };
+  const row = element("span");
+  row.append(element("b", "", review.author ?? "未知"), ` · ${Object.hasOwn(states, review.state) ? states[review.state] : review.state}`);
+  if (review.body) row.append(` · ${review.body}`);
+  return row;
+}
+
+function apiDetail(api) {
+  const details = element("details");
+  details.append(element("summary", "", `接口返回 · ${api.method} ${api.path}`));
+  const block = element("pre", "diff-block", typeof api.detail === "string" ? api.detail : "");
+  block.tabIndex = 0;
+  block.setAttribute("aria-label", "接口返回");
+  details.append(block);
+  return details;
+}
+
 function actionCard(action, index, receipt) {
   const card = element("section", "action-card");
   const heading = element("div", "action-heading");
@@ -1316,12 +1402,32 @@ function actionCard(action, index, receipt) {
   } else if (action.repositories?.length) {
     fields.append(dataList(action.repositories, repositoryName));
   }
+  if (action.issues?.length) fields.append(dataList(action.issues, (issue) => issueRow(issue, action.repository)));
+  if (action.issue) fields.append(issueDetail(action.issue, action.repository));
+  if (action.pull_requests?.length) {
+    fields.append(dataList(action.pull_requests, (pull) => pullRequestRow(pull, action.repository)));
+  }
+  if (action.releases?.length) {
+    fields.append(dataList(action.releases, (item) => releaseRow(item, action.repository)));
+  }
+  if (action.release) fields.append(releaseRow(action.release, action.repository));
+  if (action.labels?.length) {
+    fields.append(element("p", "", action.labels.map((label) => label.name ?? label).join("、")));
+  }
+  if (action.reviews?.length) fields.append(dataList(action.reviews, reviewRow));
+  if (action.comment) {
+    fields.append(element("p", "", `${action.comment.author ?? "我"}：${action.comment.body}`));
+  }
+  if (action.fork) fields.append(versionLine("派生到", `${action.fork.owner}/${action.fork.name}`));
+  if (action.target) fields.append(element("p", "", `已删除 ${action.target}`));
+  if (action.api?.detail) fields.append(apiDetail(action.api));
   if (action.branch) fields.append(versionLine("分支", action.branch));
   if (action.path) fields.append(versionLine("文件路径", action.path));
   if (action.commit_sha) fields.append(versionLine("提交 ID", action.commit_sha));
   if (action.pull_request) {
     const pull = action.pull_request;
     fields.append(versionLine(`合并请求 #${pull.number}`, `${pull.head} → ${pull.base}`));
+    if (pull.title) fields.append(element("p", "", `${pull.title} · ${pull.state === "closed" ? (pull.merged ? "已合并" : "已关闭") : "打开"}`));
     if (action.repository && Number.isSafeInteger(pull.number) && pull.number > 0) {
       const url = `/${encodeURIComponent(action.repository.owner)}/${encodeURIComponent(action.repository.name)}/pulls/${pull.number}`;
       const link = element("a", "", "查看合并请求");
@@ -1660,7 +1766,10 @@ const approvalLabels = {
   title: "标题", body: "内容", description: "描述",
   message: "提交说明", commit_message: "提交说明", commit: "提交", sha: "提交 ID",
   visibility: "可见性", role: "角色", permission: "权限", user: "账号", settings: "设置",
+  state: "目标状态", labels: "标签", event: "评审结论", tag: "标签名",
+  method: "请求方法", query: "查询参数", target_number: "议题或合并请求编号",
 };
+const approvalEvents = { approve: "批准", request_changes: "请求修改", comment: "评论" };
 
 function permissionLabel(permission) {
   const permissions = { none: "无", read: "读取", write: "写入", remove: "移除", admin: "管理", owner: "所有者" };
@@ -1719,7 +1828,8 @@ function renderApproval(card, exchange, receipt) {
   const fields = element("dl", "approval-fields");
   for (const [key, value] of Object.entries(action.details ?? {})) {
     const row = element("div");
-    const caption = Object.hasOwn(approvalLabels, key) ? approvalLabels[key] : key;
+    const caption = key === "path" && action.type.endsWith("_api") ? "接口路径" :
+      Object.hasOwn(approvalLabels, key) ? approvalLabels[key] : key;
     const description = element("dd");
     if (key === "file" && appendApprovalFile(description, value)) {
       row.append(element("dt", "", caption), description);
@@ -1737,7 +1847,9 @@ function renderApproval(card, exchange, receipt) {
       description.append(preview);
     } else {
       description.textContent = value === null ? "—" : typeof value === "boolean" ? (value ? "是" : "否") :
-        key === "permission" ? permissionLabel(value) : String(value);
+        key === "permission" ? permissionLabel(value) :
+        key === "state" ? (value === "closed" ? "关闭" : "打开") :
+        key === "event" ? (approvalEvents[value] ?? String(value)) : String(value);
     }
     row.append(element("dt", "", caption), description);
     fields.append(row);

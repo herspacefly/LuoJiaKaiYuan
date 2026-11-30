@@ -7,6 +7,7 @@ from c03.app import BoundaryError
 from luojia_gitea.client import GiteaError, validate_json_value
 
 from .ci_workflows import CI_ACTION_GUIDE
+from .collaboration import COLLAB_GUIDE
 from .configuration import valid_context_limit, validate_request_options
 from .endpoint import ConfiguredModelTransport, gemini_model_id, normalize_endpoint, protocol_path, valid_model_options
 from .git_operations import GIT_ACTION_GUIDE
@@ -60,6 +61,8 @@ INSTRUCTIONS += '用附件替换文件时，不需要读取或转换附件内容
 INSTRUCTIONS += '完整权限模式可按 owner/name 处理仓库，无需已选工作区；当用户说我的仓库且目标未知，可对文件操作用 mine 让服务端尝试唯一仓库。'
 INSTRUCTIONS += '服务端准备分支和提交，保留用户指定的原始内容。只读模式也可返回所请求的文件动作，由服务端给出权限指引。'
 INSTRUCTIONS += '\n' + '\n'.join(f'{kind} {guide}' for kind, guide in CI_ACTION_GUIDE.items())
+INSTRUCTIONS += '\n' + '\n'.join(f'{kind} {guide}' for kind, guide in COLLAB_GUIDE.items())
+INSTRUCTIONS += ('\n议题、合并请求、发布和标签都用这些动作读写；评论、评审、关闭或删除前先用 get_issue、get_pull_request、list_releases 读取当前状态。只有用户明确要求时才删除仓库、派生仓库或调用通用接口。')
 INSTRUCTIONS += '\n用户要运行 CI、测试或部署时，可以触发已有的 Gitea 仓库工作流。没有给出文件名时，先用 inspect_repository/list_ci_workflows 查找；如有多个相符工作流再询问。提交工作流后要如实说明运行状态。合并以平台门禁状态为准。'
 
 _PROTOCOL_PATHS = {
