@@ -7,7 +7,9 @@
 
   const results = board.querySelector('[data-results]');
   const error = board.querySelector('[data-error]');
+  const stage = board.querySelector('[data-stage]');
   const podium = board.querySelector('[data-podium]');
+  const listPanel = board.querySelector('[data-list-panel]');
   const list = board.querySelector('[data-list]');
   const pagination = board.querySelector('[data-pagination]');
   const previous = pagination.querySelector('[data-previous]');
@@ -80,6 +82,8 @@
         }
         collected.push({
           name: repo.full_name,
+          owner: parts[0],
+          shortName: parts[1],
           path: board.dataset.repoPrefix + parts.map(encodeURIComponent).join('/'),
           stars: repo.stars_count,
           private: repo.private === true || repo.internal === true,
@@ -97,109 +101,277 @@
     });
   }
 
-  const descriptions = new Map();
+  function createAvatar(owner, size) {
+    const avatar = element('img', 'lj-starboard-avatar');
+    avatar.alt = owner;
+    avatar.loading = 'lazy';
+    avatar.draggable = false;
+    avatar.src = `${board.dataset.repoPrefix}user/avatar/${encodeURIComponent(owner)}/${size}`;
+    return avatar;
+  }
 
-  function showDescription(repo, name) {
-    if (!descriptions.has(repo.path)) {
-      descriptions.set(repo.path, fetch(repo.path, {
-        cache: 'no-store', credentials: 'same-origin', redirect: 'error',
-        signal: AbortSignal.timeout(8000),
-      }).then(async response => {
-        if (!response.ok) return '';
-        const html = new DOMParser().parseFromString(await response.text(), 'text/html');
-        const prefix = repo.name.split('/')[1] + ' - ';
-        const metadata = html.querySelector('head meta[name="description"]')?.content;
-        return metadata?.startsWith(prefix) ? metadata.slice(prefix.length).trim() : '';
-      }).catch(() => ''));
+  function repoLink(repo) {
+    const link = element('a', 'lj-starboard-repo-link', repo.name);
+    link.href = repo.path;
+    link.title = repo.name;
+    return link;
+  }
+
+  function starCount(stars) {
+    const count = element('span', 'lj-starboard-count');
+    count.append(board.querySelector('[data-star-icon]').content.cloneNode(true), numbers.format(stars));
+    count.append(element('span', 'lj-starboard-sr-only', ' Star'));
+    return count;
+  }
+
+  // Read the same permission-checked pages used by the native repository UI.
+  // Limit concurrent requests when scrolling or paging through a populated board.
+  const requests = [];
+  let activeRequests = 0;
+  function drainRequests() {
+    while (activeRequests < 4 && requests.length) {
+      activeRequests += 1;
+      requests.shift()().finally(() => {
+        activeRequests -= 1;
+        drainRequests();
+      });
     }
-    descriptions.get(repo.path).then(description => {
-      if (description && name.isConnected) {
-        const paragraph = element('p', 'lj-starboard-description', description);
-        paragraph.title = description;
-        name.append(paragraph);
-        if (name.closest('.lj-starboard-card')) {
-          const toggle = element('button', 'lj-starboard-description-toggle', '简介');
-          toggle.type = 'button';
-          toggle.setAttribute('aria-expanded', 'false');
-          paragraph.id = `lj-starboard-description-${name.closest('li').dataset.rank}`;
-          toggle.setAttribute('aria-controls', paragraph.id);
-          toggle.addEventListener('click', () => {
-            const expanded = name.classList.toggle('lj-starboard-description-open');
-            toggle.setAttribute('aria-expanded', String(expanded));
+  }
+
+  function readPage(path, parse) {
+    return new Promise((resolve, reject) => {
+      requests.push(async () => {
+        try {
+          const response = await fetch(path, {
+            cache: 'no-store', credentials: 'same-origin', redirect: 'error',
+            signal: AbortSignal.timeout(8000),
           });
-          paragraph.before(toggle);
+          resolve(await parse(response));
+        } catch (failure) {
+          reject(failure);
         }
+      });
+      drainRequests();
+    });
+  }
+
+  function inertMarkup(markup) {
+    const template = document.createElement('template');
+    template.innerHTML = markup;
+    return template.content;
+  }
+
+  const descriptions = new Map();
+  const followers = new Map();
+  const contributors = new Map();
+  function memoized(cache, key, read) {
+    if (!cache.has(key)) cache.set(key, read().catch(() => null));
+    return cache.get(key);
+  }
+
+  async function readDescription(repo) {
+    return readPage(repo.path, async response => {
+      if (!response.ok) return null;
+      const prefix = repo.shortName + ' - ';
+      const metadata = inertMarkup(await response.text()).querySelector('meta[name="description"]')?.content;
+      return metadata?.startsWith(prefix) ? metadata.slice(prefix.length).trim() : null;
+    });
+  }
+
+  async function readFollowers(ownerPath) {
+    return readPage(ownerPath, async response => {
+      if (!response.ok) return null;
+      const profile = inertMarkup(await response.text());
+      const anchor = Array.from(profile.querySelectorAll('#profile-avatar-card a'))
+        .find(link => link.getAttribute('href') === ownerPath + '?tab=followers');
+      const match = anchor?.textContent.trim().match(/^([0-9]+)\b/);
+      if (!match) return null;
+      const count = Number(match[1]);
+      return Number.isSafeInteger(count) ? count : null;
+    });
+  }
+
+  async function readContributors(repo) {
+    const path = repo.path + '/activity/contributors/data';
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const data = await readPage(path, response => {
+        if (response.status === 202) return undefined;
+        return response.ok ? response.json() : null;
+      });
+      if (data === undefined) {
+        if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 900));
+        continue;
+      }
+      if (!data || typeof data !== 'object') return null;
+      const accounts = new Map();
+      for (const { login, home_link: homeLink, total_commits: total, weeks } of Object.values(data)) {
+        // Ignore anonymous commit identities and never render the response's email keys.
+        if (!homeLink?.startsWith(board.dataset.repoPrefix)) continue;
+        const handle = login || homeLink.slice(board.dataset.repoPrefix.length);
+        if (!/^[a-z0-9][a-z0-9._-]*$/i.test(handle)) continue;
+        const count = total ?? Object.values(weeks ?? {}).reduce((sum, week) => sum + (week.commits || 0), 0);
+        const key = handle.toLowerCase();
+        accounts.set(key, (accounts.get(key) || 0) + count);
+      }
+      if (!accounts.size || (accounts.size === 1 && accounts.has(repo.owner.toLowerCase()))) return null;
+      return [...accounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([handle]) => handle);
+    }
+    return null;
+  }
+
+  function fillRow(row, repo) {
+    const details = row.querySelector('.lj-starboard-repo');
+    memoized(descriptions, repo.path, () => readDescription(repo)).then(description => {
+      if (!description || !row.isConnected) return;
+      const paragraph = element('p', 'lj-starboard-description', description);
+      paragraph.title = description;
+      details.append(paragraph);
+    });
+
+    const ownerPath = board.dataset.repoPrefix + encodeURIComponent(repo.owner);
+    memoized(followers, ownerPath, () => readFollowers(ownerPath)).then(count => {
+      if (count === null || !row.isConnected) return;
+      const summary = element('p', 'lj-starboard-followers', `${repo.owner} · ${numbers.format(count)} 位关注者`);
+      summary.title = summary.textContent;
+      details.querySelector('.lj-starboard-row-title').after(summary);
+    });
+
+    memoized(contributors, repo.path, () => readContributors(repo)).then(accounts => {
+      if (!accounts || !row.isConnected) return;
+      const group = row.querySelector('.lj-starboard-contributors');
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', '代码贡献者');
+      for (const account of accounts.slice(0, 3)) {
+        const avatar = createAvatar(account, 32);
+        avatar.title = account;
+        group.append(avatar);
+      }
+      if (accounts.length > 3) {
+        const extra = element('span', 'lj-starboard-contributor-extra', `+${numbers.format(accounts.length - 3)}`);
+        extra.title = `另有 ${numbers.format(accounts.length - 3)} 位贡献者`;
+        group.append(extra);
       }
     });
   }
 
-  const descriptionTargets = new WeakMap();
-  const descriptionObserver = new IntersectionObserver(entries => {
+  const rowRepositories = new WeakMap();
+  const rowObserver = new IntersectionObserver(entries => {
     for (const { target, isIntersecting } of entries) {
-      if (!target.isConnected || isIntersecting) descriptionObserver.unobserve(target);
-      if (target.isConnected && isIntersecting) showDescription(descriptionTargets.get(target), target);
+      if (!target.isConnected || isIntersecting) rowObserver.unobserve(target);
+      if (target.isConnected && isIntersecting) fillRow(target, rowRepositories.get(target));
     }
   }, { rootMargin: '100px' });
 
-  function enablePress(target) {
-    target.addEventListener('pointermove', event => {
-      if (event.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const bounds = target.getBoundingClientRect();
-      const x = Math.max(-1, Math.min(1, (event.clientX - bounds.left) / bounds.width * 2 - 1));
-      const y = Math.max(-1, Math.min(1, (event.clientY - bounds.top) / bounds.height * 2 - 1));
-      target.style.setProperty('--press-x', `${x * 8}deg`);
-      target.style.setProperty('--press-y', `${-y * 8}deg`);
-      target.style.setProperty('--press-light', `${(x + 1) * 50}%`);
-    });
-    target.addEventListener('pointerleave', () => {
-      target.style.removeProperty('--press-x');
-      target.style.removeProperty('--press-y');
-      target.style.removeProperty('--press-light');
-    });
-  }
-
-  function createEntry(repo, rank, featured) {
-    const entry = element('li', featured ? 'lj-starboard-place' : 'lj-starboard-row');
-    entry.dataset.rank = rank;
-    const position = element('span', featured ? 'lj-starboard-medal' : 'lj-starboard-rank', `#${rank}`);
-    position.setAttribute('aria-label', `第 ${rank} 名`);
-    const link = element('a', '', repo.name);
-    link.href = repo.path;
-    link.title = repo.name;
-    const name = element('div', 'lj-starboard-repo');
-    descriptionTargets.set(name, repo);
-    descriptionObserver.observe(name);
-    name.append(link);
+  function createRow(repo, rank) {
+    const row = element('li', 'lj-starboard-row');
+    row.dataset.rank = rank;
+    const identity = element('div', 'lj-starboard-identity');
+    const details = element('div', 'lj-starboard-repo');
+    const title = element('div', 'lj-starboard-row-title');
+    title.append(repoLink(repo));
+    details.append(title);
     if (repo.private) {
       const badge = element('span', 'lj-starboard-private');
       badge.append(board.querySelector('[data-private-icon]').content.cloneNode(true), '私有');
-      name.append(badge);
+      title.append(badge);
     }
-    const count = element('span', 'lj-starboard-count');
-    count.setAttribute('aria-label', `${numbers.format(repo.stars)} Star`);
-    count.append(board.querySelector('[data-star-icon]').content.cloneNode(true), numbers.format(repo.stars));
-    const owner = repo.name.split('/')[0];
-    const avatar = element('img', 'lj-starboard-avatar');
-    avatar.alt = owner;
-    avatar.loading = 'lazy';
-    avatar.src = `${board.dataset.repoPrefix}user/avatar/${encodeURIComponent(owner)}/${featured ? 96 : 40}`;
-    if (featured) {
-      const card = element('div', 'lj-starboard-card');
-      card.dataset.rank = rank;
-      card.append(position, name, count);
-      const avatarSurface = element('div', 'lj-starboard-avatar-surface');
-      avatarSurface.append(avatar);
-      const cardSurface = element('div', 'lj-starboard-card-surface');
-      cardSurface.append(card);
-      entry.append(avatarSurface, cardSurface);
-      enablePress(avatarSurface);
-      enablePress(cardSurface);
-    } else {
-      const identity = element('div', 'lj-starboard-identity');
-      identity.append(avatar, name);
-      entry.append(position, identity, count);
+    identity.append(createAvatar(repo.owner, 48), details);
+    row.append(
+      element('span', 'lj-starboard-rank', `#${rank}`),
+      identity,
+      element('div', 'lj-starboard-contributors'),
+      starCount(repo.stars),
+    );
+    rowRepositories.set(row, repo);
+    rowObserver.observe(row);
+    return row;
+  }
+
+  function engrave(name, surface) {
+    const chars = Array.from(name);
+    if (chars.length > 26) chars.splice(25, chars.length - 25, '…');
+    const spacing = Math.min(10, 104 / Math.max(1, chars.length - 1));
+    surface.style.setProperty('--engraving-size', `${Math.min(12, 190 / chars.length)}cqw`);
+    chars.forEach((letter, index) => {
+      const angle = (index - (chars.length - 1) / 2) * spacing;
+      const rad = angle * Math.PI / 180;
+      const glyph = element('span', '', letter);
+      glyph.style.left = `${50 + Math.sin(rad) * 39}%`;
+      glyph.style.top = `${70 - Math.cos(rad) * 37}%`;
+      glyph.style.rotate = `${angle}deg`;
+      surface.append(glyph);
+    });
+  }
+
+  function enableRotation(ball) {
+    let angle = 0;
+    let drag = null;
+    let suppressClick = false;
+    function rotate(value) {
+      angle = ((value % 360) + 360) % 360;
+      ball.dataset.side = angle > 90 && angle < 270 ? 'back' : 'front';
+      ball.style.setProperty('--ball-angle', `${angle}deg`);
     }
-    return entry;
+    ball.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      suppressClick = false;
+      drag = { pointer: event.pointerId, x: event.clientX, angle, width: ball.clientWidth, moved: false };
+      ball.setPointerCapture(event.pointerId);
+    });
+    ball.addEventListener('pointermove', event => {
+      if (!drag || drag.pointer !== event.pointerId) return;
+      const distance = event.clientX - drag.x;
+      if (Math.abs(distance) > 4) drag.moved = true;
+      if (drag.moved) rotate(drag.angle + distance / drag.width * 360);
+    });
+    function stop(event) {
+      if (!drag || drag.pointer !== event.pointerId) return;
+      suppressClick = drag.moved;
+      drag = null;
+    }
+    ball.addEventListener('pointerup', stop);
+    ball.addEventListener('pointercancel', stop);
+    ball.addEventListener('lostpointercapture', stop);
+    ball.addEventListener('click', event => {
+      if (!suppressClick || event.detail === 0) rotate(angle + 180);
+      suppressClick = false;
+    });
+    ball.addEventListener('keydown', event => {
+      const movement = { ArrowLeft: -30, ArrowRight: 30 };
+      if (event.key in movement) {
+        event.preventDefault();
+        rotate(angle + movement[event.key]);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        rotate(0);
+      }
+    });
+  }
+
+  function createPodiumPlace(repo, rank) {
+    const place = element('li', 'lj-starboard-place');
+    place.dataset.rank = rank;
+    const ball = element('button', 'lj-starboard-ball');
+    ball.type = 'button';
+    ball.title = '拖动旋转头像球';
+    ball.dataset.side = 'front';
+    ball.setAttribute('aria-label', `旋转 ${repo.owner} 的头像球`);
+    const portrait = createAvatar(repo.owner, 144);
+    portrait.alt = '';
+    const engraving = element('span', 'lj-starboard-ball-print');
+    engraving.setAttribute('aria-hidden', 'true');
+    engrave(repo.shortName, engraving);
+    const backing = element('span', 'lj-starboard-ball-back');
+    backing.setAttribute('aria-hidden', 'true');
+    ball.append(portrait, backing, engraving);
+    enableRotation(ball);
+
+    const plinth = element('div', 'lj-starboard-plinth');
+    const face = element('div', 'lj-starboard-plinth-face');
+    face.append(element('span', 'lj-starboard-place-number', String(rank)), starCount(repo.stars));
+    plinth.append(face);
+    place.append(ball, repoLink(repo), plinth);
+    return place;
   }
 
   function drawStar(canvas) {
@@ -270,15 +442,15 @@
   }
 
   function renderPage(page) {
-    const first = podiumSize + page * pageSize;
-    const totalPages = Math.ceil(Math.max(0, repositories.length - podiumSize) / pageSize);
+    const first = page * pageSize;
+    const totalPages = Math.ceil(repositories.length / pageSize);
     currentPage = page;
     list.start = first + 1;
-    for (const target of list.querySelectorAll('.lj-starboard-repo')) descriptionObserver.unobserve(target);
+    for (const row of list.children) rowObserver.unobserve(row);
     list.replaceChildren(...repositories.slice(first, first + pageSize).map(
-      (repo, index) => createEntry(repo, first + index + 1, false),
+      (repo, index) => createRow(repo, first + index + 1),
     ));
-    list.hidden = !list.children.length;
+    listPanel.hidden = !list.children.length;
     pagination.hidden = totalPages <= 1;
     previous.disabled = page === 0;
     next.disabled = page + 1 >= totalPages;
@@ -303,15 +475,14 @@
         return;
       }
 
-      const leaders = repositories.slice(0, podiumSize).map((repo, index) => createEntry(repo, index + 1, true));
+      const leaders = repositories.slice(0, podiumSize).map((repo, index) => createPodiumPlace(repo, index + 1));
       podium.replaceChildren(...leaders);
-      podium.hidden = false;
-      addParticleStar(leaders[0].querySelector('.lj-starboard-card'));
+      stage.hidden = false;
       renderPage(0);
       status.textContent = `共 ${numbers.format(repositories.length)} 个仓库上榜`;
     } catch {
       repositories = [];
-      podium.hidden = list.hidden = pagination.hidden = true;
+      stage.hidden = listPanel.hidden = pagination.hidden = true;
       podium.replaceChildren();
       list.replaceChildren();
       status.hidden = true;
@@ -325,8 +496,8 @@
   board.querySelector('[data-retry]').addEventListener('click', load);
   function changePage(offset) {
     renderPage(currentPage + offset);
-    list.focus({ preventScroll: true });
-    list.scrollIntoView({ block: 'start' });
+    listPanel.querySelector('h2').focus({ preventScroll: true });
+    listPanel.scrollIntoView({ block: 'start' });
   }
   previous.addEventListener('click', () => changePage(-1));
   next.addEventListener('click', () => changePage(1));

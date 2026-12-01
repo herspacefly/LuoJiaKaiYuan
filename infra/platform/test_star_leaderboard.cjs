@@ -35,6 +35,15 @@ async function fixtures() {
   }
   try {
     await repo(alice, 'zeta', false, true);
+    assert.equal((await bob.put('/api/v1/user/following/rankalice')).status(), 204);
+    for (const handle of ['rankbob', 'rankadmin', 'rankcarol']) {
+      assert.equal((await alice.post(`/api/v1/repos/rankalice/zeta/contents/${handle}.txt`, {
+        data: {
+          content: Buffer.from(handle).toString('base64'), message: 'Add test contribution',
+          author: { name: handle, email: `${handle}@example.invalid` },
+        },
+      })).status(), 201);
+    }
     await repo(bob, 'beta', false);
     await repo(alice, 'alpha', false);
     await repo(alice, 'secret', true);
@@ -76,12 +85,11 @@ async function checkLayout(page) {
       const rect = node.getBoundingClientRect();
       return rect.width > 0 && (rect.left < 0 || rect.right > innerWidth);
     }),
-    overlapping: [...document.querySelectorAll('.lj-starboard-card')].some(node => {
-      const items = [...node.querySelectorAll('a, .lj-starboard-medal, .lj-starboard-count')];
-      return items.some((item, index) => items.slice(index + 1).some(other => {
-        const a = item.getBoundingClientRect(), b = other.getBoundingClientRect();
-        return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-      }));
+    overlapping: [...document.querySelectorAll('.lj-starboard-place')].some(node => {
+      const ball = node.querySelector('.lj-starboard-ball').getBoundingClientRect();
+      const name = node.querySelector('.lj-starboard-repo-link').getBoundingClientRect();
+      const stage = node.querySelector('.lj-starboard-plinth').getBoundingClientRect();
+      return ball.bottom > name.top || name.bottom > stage.top;
     }),
   }));
   if (geometry.overflow) console.error(await page.evaluate(() => ({
@@ -93,50 +101,73 @@ async function checkLayout(page) {
   assert.deepEqual(geometry, { overflow: false, clipping: false, overlapping: false });
 }
 
-async function checkPodium(page) {
+async function checkPodium(page, screenshot) {
   const podium = page.locator('[data-podium]');
   const first = podium.locator('li[data-rank="1"]');
-  const avatar = first.locator('.lj-starboard-avatar-surface');
-  const card = first.locator('.lj-starboard-card-surface');
-  const readTilt = node => node.evaluate(el =>
-    ['--press-x', '--press-y'].map(key => parseFloat(el.style.getPropertyValue(key))),
-  );
-  await card.hover({ position: { x: 12, y: 9 } });
-  const [x, y] = await readTilt(card);
-  assert.ok(x < 0 && y > 0, 'upper-left corner presses inward');
-  assert.ok((await readTilt(avatar)).every(Number.isNaN), 'card does not tilt avatar');
-  await avatar.hover({ position: { x: 12, y: 9 } });
-  assert.ok((await readTilt(card)).every(Number.isNaN), 'avatar does not tilt card');
-  assert.ok((await readTilt(avatar)).every(Number.isFinite), 'avatar responds to pointer');
-  await page.mouse.move(0, 0);
-  assert.ok((await readTilt(avatar)).every(Number.isNaN), 'leaving avatar resets tilt');
+  const ball = first.locator('.lj-starboard-ball');
+  const stage = first.locator('.lj-starboard-plinth');
+  const initialStage = await stage.evaluate(el => getComputedStyle(el).transform);
+  assert.equal(await ball.getAttribute('data-side'), 'front');
+  assert.equal(await ball.locator('.lj-starboard-ball-print').textContent(), 'zeta');
+  await ball.scrollIntoViewIfNeeded();
+  const bounds = await ball.boundingBox();
+  const y = bounds.y + bounds.height / 2;
+  await page.mouse.move(bounds.x + bounds.width / 4, y);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width * .75, y, { steps: 8 });
+  await page.mouse.up();
+  assert.equal(await ball.getAttribute('data-side'), 'back');
+  assert.equal(await stage.evaluate(el => getComputedStyle(el).transform), initialStage);
+  assert.equal(await ball.locator('.lj-starboard-ball-back').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(13, 43, 76)');
+  if (screenshot) await page.screenshot({ path: `${screenshot}/fixture-ball-back.png` });
+  await ball.focus();
+  await page.keyboard.press('Home');
+  assert.equal(await ball.getAttribute('data-side'), 'front');
+  await page.keyboard.press('Space');
+  assert.equal(await ball.getAttribute('data-side'), 'back');
+  await page.keyboard.press('Home');
+  await ball.blur();
 
-  const avatars = podium.locator('img');
-  assert.deepEqual(await avatars.evaluateAll(images => images.map(img => img.alt)), ['rankalice', 'rankalice', 'rankbob']);
   await page.waitForFunction(() => [...document.querySelectorAll('[data-podium] img')].every(img => img.naturalWidth > 0));
-
   for (const width of [1366, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await checkLayout(page);
-    const order = await podium.locator('li').evaluateAll(items => items
-      .map(item => [Number(item.dataset.rank), item.getBoundingClientRect().left])
-      .sort((a, b) => a[1] - b[1]).map(([rank]) => rank));
-    assert.deepEqual(order, [2, 1, 3]);
+    const positions = await podium.locator('li').evaluateAll(items => items.map(item => [
+      Number(item.dataset.rank), item.getBoundingClientRect().left, item.getBoundingClientRect().bottom,
+    ]));
+    assert.deepEqual(positions.sort((a, b) => a[1] - b[1]).map(([rank]) => rank), [2, 1, 3]);
+    assert.ok(positions.every(item => Math.abs(item[2] - positions[0][2]) < 1), 'tiers share a floor');
     const rows = page.locator('[data-list] li');
     assert.equal(await rows.evaluateAll(items => new Set(items.map(item => item.offsetHeight)).size), 1);
   }
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  const description = first.locator('.lj-starboard-description');
-  const toggle = first.getByRole('button', { name: '简介' });
-  assert.equal(await description.isVisible(), false);
-  await toggle.click();
-  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
-  assert.equal(await description.isVisible(), true);
-  await checkLayout(page);
-  await toggle.click();
-  assert.equal(await description.isVisible(), false);
   await page.setViewportSize({ width: 1366, height: 768 });
+}
+
+async function checkTouch(browser) {
+  const context = await browser.newContext({
+    baseURL: base, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 },
+  });
+  try {
+    const page = await context.newPage();
+    await login(page, 'rankalice', process.env.STAR_ALICE_PASSWORD);
+    await page.goto(publicBoard);
+    await ready(page);
+    const ball = page.locator('[data-podium] [data-rank="1"] .lj-starboard-ball');
+    const bounds = await ball.boundingBox();
+    const client = await context.newCDPSession(page);
+    const y = bounds.y + bounds.height / 2;
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchStart', touchPoints: [{ x: bounds.x + bounds.width / 4, y }],
+    });
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchMove', touchPoints: [{ x: bounds.x + bounds.width * .75, y }],
+    });
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    assert.equal(await ball.getAttribute('data-side'), 'back');
+    await checkLayout(page);
+  } finally {
+    await context.close();
+  }
 }
 
 async function checkLivePaths(page) {
@@ -207,12 +238,21 @@ async function main() {
     assert.equal(await page.locator(`overflow-menu a[href="${publicBoard}"]`).getAttribute('aria-current'), 'page');
 
     if (!live) {
-      await page.locator('[data-rank="1"] .lj-starboard-description')
-        .filter({ hasText: '榜首仓库简介 & 文本' }).waitFor();
-      await checkPodium(page);
-      const rowDescription = page.locator('[data-list] li').first().locator('.lj-starboard-description');
+      assert.equal(await page.locator('[data-list] li').first().getAttribute('data-rank'), '1');
+      const firstRow = page.locator('[data-list] [data-rank="1"]');
+      await firstRow.scrollIntoViewIfNeeded();
+      await firstRow.locator('.lj-starboard-description').filter({ hasText: '榜首仓库简介 & 文本' }).waitFor();
+      await firstRow.locator('.lj-starboard-followers').filter({ hasText: 'rankalice · 1 位关注者' }).waitFor();
+      await firstRow.locator('.lj-starboard-contributor-extra').filter({ hasText: '+1' }).waitFor();
+      assert.equal(await firstRow.locator('.lj-starboard-contributors img').count(), 3);
+      const fourthRow = page.locator('[data-list] [data-rank="4"]');
+      await fourthRow.scrollIntoViewIfNeeded();
+      const rowDescription = fourthRow.locator('.lj-starboard-description');
       await rowDescription.waitFor();
       assert.ok(await rowDescription.evaluate(el => el.scrollHeight > el.clientHeight));
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await checkPodium(page, screenshotDir);
+      await checkTouch(browser);
       const podium = page.locator('[data-podium] a');
       assert.deepEqual(await podium.allTextContents(), ['rankalice/zeta', 'rankalice/alpha', 'rankbob/beta']);
       assert.equal(await page.locator('[data-status]').textContent(), '共 52 个仓库上榜');
@@ -220,7 +260,7 @@ async function main() {
         assert.equal(await page.locator(`.lj-starboard a[href$="/${label}"]`).count(), 0);
       }
       await page.getByRole('button', { name: '下一页' }).click();
-      assert.equal(await page.locator('[data-list] li').first().getAttribute('data-rank'), '24');
+      assert.equal(await page.locator('[data-list] li').first().getAttribute('data-rank'), '21');
       await page.getByRole('button', { name: '下一页' }).click();
       assert.equal(await page.locator('[data-list] a').last().textContent(), 'rankbob/extra-49');
       await page.getByRole('button', { name: '上一页' }).click();
@@ -243,9 +283,6 @@ async function main() {
       await page.reload();
       await ready(page);
       await checkLayout(page);
-      const rendered = await page.locator('[data-podium] canvas').evaluate(canvas =>
-        canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(value => value !== 0));
-      assert.ok(rendered, 'static particle star renders with reduced motion');
       if (screenshotDir) await page.screenshot({ path: `${screenshotDir}/fixture-dark-1366.png` });
     }
     for (const link of await page.locator('.lj-starboard li a').evaluateAll(links => links.map(link => link.href))) {
@@ -263,18 +300,18 @@ async function main() {
     await ready(page, 'mine');
     if (!live) {
       assert.deepEqual(
-        await page.locator('[data-podium] a, [data-list] a').allTextContents(),
+        await page.locator('[data-list] a').allTextContents(),
         ['rankalice/zeta', 'rankalice/alpha', 'rankalice/secret', 'rankalice/own-zero', 'rankalice/zero'],
       );
-      assert.equal(await page.locator('[data-podium] .lj-starboard-private').textContent(), '私有');
+      assert.equal(await page.locator('[data-list] .lj-starboard-private').textContent(), '私有');
 
       const other = await browser.newContext({ baseURL: base });
       const otherPage = await other.newPage();
       await login(otherPage, 'rankbob', process.env.STAR_BOB_PASSWORD);
       await otherPage.goto(`${publicBoard}&scope=mine&uid=1`);
       await ready(otherPage, 'mine');
-      assert.equal(await otherPage.locator('.lj-starboard a[href="/rankalice/secret"]').count(), 0);
-      assert.equal(await otherPage.locator('.lj-starboard a[href="/rankbob/collab-secret"]').count(), 1);
+      assert.equal(await otherPage.locator('[data-list] a[href="/rankalice/secret"]').count(), 0);
+      assert.equal(await otherPage.locator('[data-list] a[href="/rankbob/collab-secret"]').count(), 1);
       await other.close();
 
       const guest = await browser.newContext({ baseURL: base });

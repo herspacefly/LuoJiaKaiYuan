@@ -1,6 +1,6 @@
 {{$mine := eq (ctx._req.URL.Query.Get "scope") "mine"}}
-<link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-star-leaderboard.css?v=4">
-<script nonce="{{ctx.CspScriptNonce}}" src="{{AssetUrlPrefix}}/js/luojia-star-leaderboard.js?v=4" defer></script>
+<link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-star-leaderboard.css?v=5">
+<script nonce="{{ctx.CspScriptNonce}}" src="{{AssetUrlPrefix}}/js/luojia-star-leaderboard.js?v=5" defer></script>
 <section class="lj-starboard" aria-labelledby="lj-starboard-title" data-search-url="{{AppSubUrl}}/repo/search" data-repo-prefix="{{AppSubUrl}}/" data-scope="{{if $mine}}mine{{else}}public{{end}}"{{if .IsSigned}} data-owner-id="{{.SignedUser.ID}}" data-owner-name="{{.SignedUser.Name}}"{{end}}>
 	<header class="lj-starboard-hero">
 		<div class="lj-starboard-heading">
@@ -29,8 +29,16 @@
 		</div>
 		<noscript><p class="lj-starboard-panel">启用 JavaScript 后即可查看 Star 排行榜。</p></noscript>
 		<div data-results aria-busy="false">
-			<ol class="lj-starboard-podium" aria-label="前三名" data-podium hidden></ol>
-			<ol class="lj-starboard-list" start="4" tabindex="-1" aria-label="其余排名" data-list hidden></ol>
+			<section class="lj-starboard-stage" aria-label="前三名领奖台" data-stage hidden>
+				<ol class="lj-starboard-podium" aria-label="前三名" data-podium></ol>
+			</section>
+			<section class="lj-starboard-list-panel" aria-labelledby="lj-starboard-list-title" data-list-panel hidden>
+				<h2 id="lj-starboard-list-title" tabindex="-1">完整榜单</h2>
+				<div class="lj-starboard-list-head" aria-hidden="true">
+					<span>名次</span><span>仓库</span><span>贡献者</span><span>Star</span>
+				</div>
+				<ol class="lj-starboard-list" aria-labelledby="lj-starboard-list-title" data-list></ol>
+			</section>
 			<nav class="lj-starboard-pagination" aria-label="榜单分页" data-pagination hidden>
 				<button class="ui button" type="button" data-previous>上一页</button>
 				<span role="status" data-page></span>
