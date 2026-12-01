@@ -117,6 +117,18 @@
         const paragraph = element('p', 'lj-starboard-description', description);
         paragraph.title = description;
         name.append(paragraph);
+        if (name.closest('.lj-starboard-card')) {
+          const toggle = element('button', 'lj-starboard-description-toggle', '简介');
+          toggle.type = 'button';
+          toggle.setAttribute('aria-expanded', 'false');
+          paragraph.id = `lj-starboard-description-${name.closest('li').dataset.rank}`;
+          toggle.setAttribute('aria-controls', paragraph.id);
+          toggle.addEventListener('click', () => {
+            const expanded = name.classList.toggle('lj-starboard-description-open');
+            toggle.setAttribute('aria-expanded', String(expanded));
+          });
+          paragraph.before(toggle);
+        }
       }
     });
   }
@@ -129,13 +141,31 @@
     }
   }, { rootMargin: '100px' });
 
+  function enablePress(target) {
+    target.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const bounds = target.getBoundingClientRect();
+      const x = Math.max(-1, Math.min(1, (event.clientX - bounds.left) / bounds.width * 2 - 1));
+      const y = Math.max(-1, Math.min(1, (event.clientY - bounds.top) / bounds.height * 2 - 1));
+      target.style.setProperty('--press-x', `${x * 8}deg`);
+      target.style.setProperty('--press-y', `${-y * 8}deg`);
+      target.style.setProperty('--press-light', `${(x + 1) * 50}%`);
+    });
+    target.addEventListener('pointerleave', () => {
+      target.style.removeProperty('--press-x');
+      target.style.removeProperty('--press-y');
+      target.style.removeProperty('--press-light');
+    });
+  }
+
   function createEntry(repo, rank, featured) {
-    const entry = element('li', featured ? 'lj-starboard-card' : 'lj-starboard-row');
+    const entry = element('li', featured ? 'lj-starboard-place' : 'lj-starboard-row');
     entry.dataset.rank = rank;
     const position = element('span', featured ? 'lj-starboard-medal' : 'lj-starboard-rank', `#${rank}`);
     position.setAttribute('aria-label', `第 ${rank} 名`);
     const link = element('a', '', repo.name);
     link.href = repo.path;
+    link.title = repo.name;
     const name = element('div', 'lj-starboard-repo');
     descriptionTargets.set(name, repo);
     descriptionObserver.observe(name);
@@ -148,7 +178,27 @@
     const count = element('span', 'lj-starboard-count');
     count.setAttribute('aria-label', `${numbers.format(repo.stars)} Star`);
     count.append(board.querySelector('[data-star-icon]').content.cloneNode(true), numbers.format(repo.stars));
-    entry.append(position, name, count);
+    const owner = repo.name.split('/')[0];
+    const avatar = element('img', 'lj-starboard-avatar');
+    avatar.alt = owner;
+    avatar.loading = 'lazy';
+    avatar.src = `${board.dataset.repoPrefix}user/avatar/${encodeURIComponent(owner)}/${featured ? 96 : 40}`;
+    if (featured) {
+      const card = element('div', 'lj-starboard-card');
+      card.dataset.rank = rank;
+      card.append(position, name, count);
+      const avatarSurface = element('div', 'lj-starboard-avatar-surface');
+      avatarSurface.append(avatar);
+      const cardSurface = element('div', 'lj-starboard-card-surface');
+      cardSurface.append(card);
+      entry.append(avatarSurface, cardSurface);
+      enablePress(avatarSurface);
+      enablePress(cardSurface);
+    } else {
+      const identity = element('div', 'lj-starboard-identity');
+      identity.append(avatar, name);
+      entry.append(position, identity, count);
+    }
     return entry;
   }
 
@@ -256,7 +306,7 @@
       const leaders = repositories.slice(0, podiumSize).map((repo, index) => createEntry(repo, index + 1, true));
       podium.replaceChildren(...leaders);
       podium.hidden = false;
-      addParticleStar(leaders[0]);
+      addParticleStar(leaders[0].querySelector('.lj-starboard-card'));
       renderPage(0);
       status.textContent = `共 ${numbers.format(repositories.length)} 个仓库上榜`;
     } catch {

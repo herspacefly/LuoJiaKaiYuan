@@ -27,7 +27,7 @@ async function fixtures() {
     baseURL: base, httpCredentials: { username: 'rankadmin', password: process.env.STAR_ADMIN_PASSWORD, send: 'always' },
   });
   async function repo(client, name, isPrivate, init = false) {
-    const response = await client.post('/api/v1/user/repos', { data: { name, private: isPrivate, auto_init: init, description: init ? '榜首仓库简介 & 文本' : '' } });
+    const response = await client.post('/api/v1/user/repos', { data: { name, private: isPrivate, auto_init: init, description: init ? '榜首仓库简介 & 文本' : name === 'extra-01' ? '这是一段用于验证截断的长仓库简介。'.repeat(10) : '' } });
     assert.equal(response.status(), 201, `fixture repository ${name}`);
   }
   async function star(client, name) {
@@ -67,6 +67,9 @@ async function ready(page, scope = 'public') {
 }
 
 async function checkLayout(page) {
+  // Gitea moves excess navigation links into its overflow menu after resizing.
+  await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth, null, { timeout: 1200 })
+    .catch(() => {});
   const geometry = await page.evaluate(() => ({
     overflow: document.documentElement.scrollWidth > innerWidth,
     clipping: [...document.querySelectorAll('.lj-starboard a, .lj-starboard button')].some(node => {
@@ -81,7 +84,59 @@ async function checkLayout(page) {
       }));
     }),
   }));
+  if (geometry.overflow) console.error(await page.evaluate(() => ({
+    viewport: innerWidth, width: document.documentElement.scrollWidth,
+    overflowing: [...document.querySelectorAll('body *')]
+      .filter(node => node.getBoundingClientRect().right > innerWidth + 1 && node.getBoundingClientRect().width)
+      .slice(0, 12).map(node => [node.className, node.parentElement.className, node.getBoundingClientRect().right]),
+  })));
   assert.deepEqual(geometry, { overflow: false, clipping: false, overlapping: false });
+}
+
+async function checkPodium(page) {
+  const podium = page.locator('[data-podium]');
+  const first = podium.locator('li[data-rank="1"]');
+  const avatar = first.locator('.lj-starboard-avatar-surface');
+  const card = first.locator('.lj-starboard-card-surface');
+  const readTilt = node => node.evaluate(el =>
+    ['--press-x', '--press-y'].map(key => parseFloat(el.style.getPropertyValue(key))),
+  );
+  await card.hover({ position: { x: 12, y: 9 } });
+  const [x, y] = await readTilt(card);
+  assert.ok(x < 0 && y > 0, 'upper-left corner presses inward');
+  assert.ok((await readTilt(avatar)).every(Number.isNaN), 'card does not tilt avatar');
+  await avatar.hover({ position: { x: 12, y: 9 } });
+  assert.ok((await readTilt(card)).every(Number.isNaN), 'avatar does not tilt card');
+  assert.ok((await readTilt(avatar)).every(Number.isFinite), 'avatar responds to pointer');
+  await page.mouse.move(0, 0);
+  assert.ok((await readTilt(avatar)).every(Number.isNaN), 'leaving avatar resets tilt');
+
+  const avatars = podium.locator('img');
+  assert.deepEqual(await avatars.evaluateAll(images => images.map(img => img.alt)), ['rankalice', 'rankalice', 'rankbob']);
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-podium] img')].every(img => img.naturalWidth > 0));
+
+  for (const width of [1366, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await checkLayout(page);
+    const order = await podium.locator('li').evaluateAll(items => items
+      .map(item => [Number(item.dataset.rank), item.getBoundingClientRect().left])
+      .sort((a, b) => a[1] - b[1]).map(([rank]) => rank));
+    assert.deepEqual(order, [2, 1, 3]);
+    const rows = page.locator('[data-list] li');
+    assert.equal(await rows.evaluateAll(items => new Set(items.map(item => item.offsetHeight)).size), 1);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const description = first.locator('.lj-starboard-description');
+  const toggle = first.getByRole('button', { name: '简介' });
+  assert.equal(await description.isVisible(), false);
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(await description.isVisible(), true);
+  await checkLayout(page);
+  await toggle.click();
+  assert.equal(await description.isVisible(), false);
+  await page.setViewportSize({ width: 1366, height: 768 });
 }
 
 async function checkLivePaths(page) {
@@ -154,6 +209,10 @@ async function main() {
     if (!live) {
       await page.locator('[data-rank="1"] .lj-starboard-description')
         .filter({ hasText: '榜首仓库简介 & 文本' }).waitFor();
+      await checkPodium(page);
+      const rowDescription = page.locator('[data-list] li').first().locator('.lj-starboard-description');
+      await rowDescription.waitFor();
+      assert.ok(await rowDescription.evaluate(el => el.scrollHeight > el.clientHeight));
       const podium = page.locator('[data-podium] a');
       assert.deepEqual(await podium.allTextContents(), ['rankalice/zeta', 'rankalice/alpha', 'rankbob/beta']);
       assert.equal(await page.locator('[data-status]').textContent(), '共 52 个仓库上榜');
