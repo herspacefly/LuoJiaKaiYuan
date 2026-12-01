@@ -7,9 +7,14 @@ reviewer's own token, so no privileged bot credential exists.
 import os
 import re
 
-from flask import Blueprint, current_app, g, jsonify, render_template, request, session
+import time
 
-from c03.app import AuthMount, BoundaryError, create_app as create_auth_app, identity
+from flask import (Blueprint, current_app, g, jsonify, make_response, redirect,
+                   render_template, request, session)
+from sqlalchemy import delete
+
+from c03.app import (Attempt, AuthMount, BoundaryError, Grant, create_app as create_auth_app,
+                     db, identity)
 from luojia_gitea.client import GiteaError, segment, validate_json_value
 
 from . import store
@@ -131,9 +136,37 @@ def create_app(config=None):
             raise BoundaryError('NOT_FOUND', 404)
         return user, client, row
 
+    def purge_expired():
+        stamp = int(time.time())
+        db.session.execute(delete(Grant).where(Grant.expires <= stamp))
+        db.session.execute(delete(Attempt).where(Attempt.expires <= stamp))
+        db.session.commit()
+
     @blueprint.get('/review/')
     def page():
-        return render_template('review.html')
+        # The review session keeps its own Gitea OAuth token, and switching the
+        # site account does not revoke it. Entering the page therefore always runs
+        # one silent authorization round-trip, which rebinds the review session to
+        # whoever is logged into the site right now. The marker is a one-shot
+        # cookie because the C03 callback clears the Flask session; the callback
+        # hop consumes it, so a fresh entry (or a refresh) synchronizes again.
+        if request.cookies.get('review_sync') != '1':
+            response = redirect('/review/login')
+            response.set_cookie('review_sync', '1', max_age=60, secure=True,
+                                httponly=True, samesite='Lax', path='/review')
+            return response
+        purge_expired()
+        response = make_response(render_template('review.html'))
+        response.delete_cookie('review_sync', path='/review')
+        return response
+
+    @blueprint.get('/review/switch')
+    def switch_account():
+        """Leave both the review session and the site session, then come back."""
+        session.clear()
+        response = redirect(current_app.config['C03_GITEA_ORIGIN'] + '/user/logout?redirect_to=/review/')
+        response.delete_cookie('review_sync', path='/review')
+        return response
 
     @blueprint.get('/review/healthz')
     def health():
