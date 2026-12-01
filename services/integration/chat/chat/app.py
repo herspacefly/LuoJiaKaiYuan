@@ -23,7 +23,7 @@ from luojia_gitea.client import GiteaError, repository_segment, segment, validat
 from .agent import Agent, WEB_MODES
 from .balance import ProviderBalance
 from .catalog import presets, public_presets
-from .composer import EFFORTS, register_composer
+from .composer import EFFORTS, compacted_context, register_composer
 from .configuration import (existing_ciphertext, flatten, model_destination, model_parameters,
                             public_model, public_search_backends, request_option_text, valid_name, validate_key)
 from .conversations import accessible_workspace, register_conversations
@@ -496,10 +496,12 @@ def create_app(config=None):
 
     def execute_turn(user, client, body, receipt, *, workspace_id=None, emit=None):
         agent_mode = body.get('agent_mode')
-        if body.get('plan') is True:
+        planning = body.get('plan') is True
+        if planning:
             # 计划模式只做分析和阅读，不改动任何内容。
             agent_mode = 'read_only'
             receipt['plan_mode'] = True
+            receipt['agent_mode'] = agent_mode
         if body.get('effort'):
             receipt['effort'] = body['effort']
         runner = TurnRunner(store, user, client, receipt, body['attachment_ids'], None, workspace=workspace_id, emit=emit,
@@ -517,7 +519,7 @@ def create_app(config=None):
                 runner.previous, previous = conversation_references(previous_receipt)
                 if (previous_receipt.get('next_step') or {}).get('code') == 'REPOSITORY_ACCESS_REVOKED':
                     body = {**body, 'context': [item for item in body['context'] if item['role'] == 'user']}
-            if agent_mode is not None:
+            if agent_mode is not None and not planning:
                 action = explicit_file_action(body['message'], workspace=workspace_id, previous=runner.previous,
                                               mode=agent_mode, attachments=body['attachment_ids'])
                 if action is not None:
@@ -556,7 +558,7 @@ def create_app(config=None):
                 payload['agent_mode'] = agent_mode
             if body.get('effort'):
                 payload['reasoning_effort'] = body['effort']
-            if body.get('plan') is True:
+            if planning:
                 payload['plan_mode'] = ('PLAN_ONLY：只输出分步计划与需要确认的点，不要执行任何写操作，'
                                         '也不要在计划里附带可直接执行的 action。')
             if workspace:
@@ -579,7 +581,12 @@ def create_app(config=None):
             agent = Agent(model, web, runner, config=config, key=key, web_key=web_key, mode=mode,
                           shared=shared, repository_content=body.get('repository_content', agent_mode is not None),
                           on_usage=record_usage, emit=emit, public_search=public_search)
-            plan = agent.run(body['context'], payload, allowed)
+            context = body['context']
+            if body.get('conversation_id'):
+                summary = compacted_context(store, user, client, body['conversation_id'], readable_receipt)
+                if summary:
+                    context = summary + context[-7:]
+            plan = agent.run(context, payload, allowed)
             if 'question' in plan:
                 return runner.save('needs_input', '需要补充信息。',
                                    {'type': 'clarify', 'message': plan['question'].strip()})

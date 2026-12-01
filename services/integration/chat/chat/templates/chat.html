@@ -9,16 +9,14 @@
   <title>AI 聊天 · 珞珈开源</title>
   <link rel="stylesheet" href="/chat/static/chat.css">
   <link rel="stylesheet" href="/chat/static/composer.css">
-  <link rel="stylesheet" href="/chat/static/dsh.css">
   <link rel="stylesheet" href="/chat/static/mascot.css">
   <script src="/chat/static/chat-metrics.js" defer></script>
   <script src="/chat/static/markdown.js" defer></script>
   <script src="/chat/static/mascot.js" defer></script>
-  <script src="/chat/static/chat.js" defer></script>
   <script src="/chat/static/composer.js" defer></script>
+  <script src="/chat/static/chat.js" defer></script>
 </head>
-<body data-view="compact">
-
+<body>
   <main id="main" class="workspace">
     <section id="welcome" class="welcome" aria-labelledby="welcome-heading">
       <span class="chat-mark" aria-hidden="true"></span>
@@ -26,268 +24,207 @@
       <p id="welcome-text" role="status">正在检查登录状态…</p>
       <a id="sign-in" class="primary button-link" href="/chat/login" hidden>使用现有账号登录</a>
       <button id="retry-session" type="button" hidden>重新连接</button>
+      <a class="button-link quiet" href="/">返回珞珈开源</a>
       <noscript>请启用 JavaScript 后打开聊天工作台。</noscript>
     </section>
 
     <div id="workspace-layout" class="workspace-layout" hidden>
-      <aside id="conversation-rail" class="conversation-rail" aria-labelledby="conversation-rail-heading">
-    <header class="topbar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">珞珈开源</span><span class="brand-section">AI 工作台</span></div>
-      <nav class="top-actions" aria-label="工作台导航">
-        <a class="home-link button-link" href="/"><span aria-hidden="true">←</span> 返回主页</a>
-        <div id="workspace-controls" class="top-actions" hidden>
-          <button id="view-switch" type="button" aria-pressed="false" title="切换到桌面工作台">桌面视图</button>
-          <button id="conversation-toggle" type="button" aria-expanded="false" aria-controls="conversation-rail">对话记录</button>
-          <button id="new-chat" type="button">新对话</button>
-          <button id="open-settings" type="button">模型设置</button>
+      <aside id="conversation-rail" class="conversation-rail" aria-label="工作台导航">
+        <div class="rail-brand-row">
+          <a class="rail-brand" href="/" aria-label="返回珞珈开源主页">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>珞珈开源<small>AI 工作台</small></span>
+          </a>
+          <button id="close-conversations" class="icon-button mobile-rail-button" type="button" aria-label="关闭侧栏">×</button>
         </div>
-      </nav>
-    </header>
-        <div class="conversation-rail-heading">
-          <h2 id="conversation-rail-heading">对话记录</h2>
-          <button id="close-conversations" class="icon-button" type="button" aria-label="关闭对话记录">×</button>
-        </div>
-        <nav class="desktop-session-nav" aria-label="会话导航">
-          <button id="desktop-new-chat" class="primary desktop-nav-button" type="button"><span class="desktop-action-icon new-chat-icon" aria-hidden="true"></span>新对话</button>
-          <button id="desktop-search-button" class="desktop-only desktop-nav-button" type="button" aria-haspopup="dialog" aria-controls="desktop-search-dialog"><span class="desktop-action-icon search-icon" aria-hidden="true"></span>搜索</button>
-          <button id="nav-capabilities" class="desktop-only desktop-nav-button" type="button" aria-haspopup="dialog" aria-controls="capabilities"><span class="desktop-action-icon plugin-icon" aria-hidden="true"></span>插件</button>
-          <button id="nav-memory" class="desktop-only desktop-nav-button" type="button" aria-haspopup="dialog" aria-controls="capabilities"><span class="desktop-action-icon memory-icon" aria-hidden="true"></span>记忆系统</button>
-          <button id="nav-free-search" class="desktop-only desktop-nav-button" type="button" aria-haspopup="dialog" aria-controls="capabilities"><span class="desktop-action-icon search-icon" aria-hidden="true"></span>免费搜索</button>
-          <button id="nav-insight" class="desktop-only desktop-nav-button" type="button" aria-controls="pane-context" aria-selected="false"><span class="desktop-action-icon insight-icon" aria-hidden="true"></span>上下文洞察</button>
+        <nav class="rail-actions" aria-label="工作台">
+          <button id="new-chat" class="primary" type="button"><span class="icon icon-plus" aria-hidden="true"></span>新对话</button>
+          <button id="nav-capabilities" class="quiet" type="button" aria-controls="capabilities" aria-pressed="false"><span class="icon icon-grid" aria-hidden="true"></span>工具与用量</button>
         </nav>
-        <div class="compact-session-filter">
-          <label for="conversation-search" class="sr-only">筛选对话</label>
-          <input id="conversation-search" type="search" maxlength="100" placeholder="筛选对话" autocomplete="off">
-        </div>
-        <div class="workspace-selector-heading">
-          <h3 class="desktop-only">工作区</h3>
-          <div class="rail-segments" role="group" aria-label="会话范围">
-            <button id="rail-scope-active" class="rail-segment" type="button" aria-pressed="true">进行中</button>
-            <button id="archive-toggle" class="rail-segment" type="button" aria-pressed="false">已归档</button>
+        <div class="rail-history">
+          <div class="rail-search">
+            <span class="icon icon-search" aria-hidden="true"></span>
+            <label for="conversation-search" class="sr-only">搜索对话标题或内容</label>
+            <input id="conversation-search" type="search" maxlength="100" placeholder="搜索对话内容" autocomplete="off">
           </div>
-          <div class="rail-head-tools">
-            <button id="desktop-notifications-toggle" class="desktop-only desktop-rail-action" type="button" aria-pressed="false" aria-controls="conversation-list" aria-label="按通知排列对话" title="按通知排列对话"><span class="notification-icon" aria-hidden="true"></span><span id="desktop-notifications-count" aria-hidden="true"></span></button>
-            <button id="desktop-add-project" class="desktop-only desktop-rail-action" type="button" aria-controls="desktop-project-menu" aria-label="选择工作区" title="选择工作区"><span class="project-icon" aria-hidden="true"></span></button>
+          <div class="workspace-selector-heading">
+            <div class="rail-segments" role="group" aria-label="对话范围">
+              <button id="rail-scope-active" type="button" aria-pressed="true">对话</button>
+              <button id="archive-toggle" type="button" aria-pressed="false">已归档</button>
+            </div>
+            <button id="desktop-notifications-toggle" class="icon-button rail-sort" type="button" aria-pressed="false" aria-label="未读优先" title="未读优先"><span class="icon icon-sort" aria-hidden="true"></span></button>
           </div>
+          <p id="conversation-list-notice" class="field-note" role="status"></p>
+          <ul id="conversation-list" class="conversation-list" aria-label="已保存的对话"></ul>
         </div>
-        <p id="conversation-list-notice" class="field-note" role="status" aria-atomic="true"></p>
-        <ul id="conversation-list" class="conversation-list" aria-label="已保存的对话"></ul>
-        <div class="desktop-only desktop-rail-footer">
-          <button id="desktop-account" class="desktop-account" type="button" aria-haspopup="dialog" aria-controls="settings">
-            <span class="desktop-account-mark" aria-hidden="true"></span><span id="desktop-account-name">账户设置</span>
+        <div class="rail-footer">
+          <button id="open-settings" class="quiet" type="button" aria-haspopup="dialog" aria-controls="settings">
+            <span class="account-avatar" aria-hidden="true"></span><span class="account-caption"><strong id="desktop-account-name"></strong><small>账号与模型设置</small></span>
+            <span class="icon icon-settings" aria-hidden="true"></span>
           </button>
-          <button id="desktop-pet-settings" class="desktop-rail-action" type="button" aria-haspopup="dialog" aria-controls="desktop-pet-dialog">宠物</button>
         </div>
       </aside>
-      <aside id="workspace-outline" class="workspace-rail" aria-labelledby="workspace-rail-heading">
-        <div class="rail-heading">
-          <h2 id="workspace-rail-heading">对话索引</h2>
-          <button id="rail-new-chat" class="quiet rail-new-chat" type="button" title="开始新会话" aria-label="开始新会话">＋</button>
-        </div>
-        <p id="rail-empty" class="field-note">发送消息后可在这里定位问题和回执。</p>
-        <ol id="turn-navigation" class="turn-navigation"></ol>
-        <button id="active-model" class="active-model" type="button" title="打开模型设置"></button>
-      </aside>
+      <button id="rail-backdrop" type="button" tabindex="-1" aria-hidden="true" hidden></button>
       <section id="chat" class="chat" aria-label="AI 聊天" data-empty="true" hidden>
-        <div id="conversation-header" class="conversation-header">
-          <div class="conversation-header-title">
-            <h2 id="conversation-title">新对话</h2>
-            <span id="conversation-mode" class="mode-pill" title="当前 Agent 权限模式"><span class="mode-icon" aria-hidden="true"></span><span id="conversation-mode-label">只读模式</span></span>
-            <button id="cost-detail" class="header-pill" type="button" aria-haspopup="dialog" aria-controls="capabilities">费用明细</button>
-          </div>
-          <nav class="session-tabs" role="tablist" aria-label="会话视图">
-            <button id="tab-thread" class="session-tab" type="button" role="tab" aria-selected="true" aria-controls="thread">对话</button>
-            <button id="tab-trajectory" class="session-tab" type="button" role="tab" aria-selected="false" aria-controls="pane-trajectory">轨迹</button>
-            <button id="tab-context" class="session-tab" type="button" role="tab" aria-selected="false" aria-controls="pane-context">上下文</button>
-            <button id="tab-gallery" class="session-tab" type="button" role="tab" aria-selected="false" aria-controls="pane-gallery">画廊</button>
-          </nav>
-          <div class="conversation-header-actions">
-            <button id="desktop-outline-toggle" class="desktop-only desktop-outline-toggle" type="button" aria-expanded="false"
-                    aria-controls="workspace-outline" aria-label="对话索引" title="对话索引"><span class="outline-icon" aria-hidden="true"></span></button>
+        <header id="conversation-header" class="conversation-header">
+          <div class="conversation-heading">
+            <button id="conversation-toggle" class="icon-button mobile-rail-button" type="button" aria-expanded="false" aria-controls="conversation-rail" aria-label="打开侧栏"><span class="icon icon-sidebar" aria-hidden="true"></span></button>
+            <div class="conversation-heading-text">
+              <p class="conversation-breadcrumb" id="conversation-location">AI 工作台</p>
+              <h2 id="conversation-title">新对话</h2>
+            </div>
+            <button id="leave-tools" class="quiet" type="button" hidden>返回对话</button>
+            <button id="restore-conversation" type="button" hidden>恢复对话</button>
             <details id="conversation-menu" class="conversation-menu" hidden>
               <summary aria-label="对话操作" title="对话操作">⋯</summary>
               <div class="conversation-menu-items">
-                <button id="rename-conversation" type="button">重命名对话</button>
+                <button id="rename-conversation" type="button">重命名</button>
                 <button id="unread-conversation" type="button">标为未读</button>
-                <button id="archive-conversation" type="button">归档对话</button>
+                <button id="archive-conversation" type="button">归档</button>
               </div>
             </details>
           </div>
-        </div>
-        <div id="thread" class="thread" tabindex="0" aria-label="聊天记录" hidden></div>
-        <section id="pane-trajectory" class="chat-pane" aria-label="轨迹" hidden></section>
-        <section id="pane-context" class="chat-pane" aria-label="上下文" hidden></section>
-        <section id="pane-gallery" class="chat-pane" aria-label="画廊" hidden></section>
+          <nav id="session-tabs" class="session-tabs" role="tablist" aria-label="对话视图" hidden>
+            <button id="tab-thread" type="button" role="tab" aria-selected="true" aria-controls="thread">对话</button>
+            <button id="tab-trajectory" type="button" role="tab" aria-selected="false" aria-controls="pane-trajectory" tabindex="-1">执行记录</button>
+            <button id="tab-context" type="button" role="tab" aria-selected="false" aria-controls="pane-context" tabindex="-1">上下文</button>
+            <button id="tab-gallery" type="button" role="tab" aria-selected="false" aria-controls="pane-gallery" tabindex="-1">附件</button>
+          </nav>
+        </header>
+
+        <div id="thread" class="thread" tabindex="0" role="tabpanel" aria-labelledby="tab-thread" hidden></div>
+        <section id="pane-trajectory" class="chat-pane" role="tabpanel" aria-labelledby="tab-trajectory" tabindex="0" hidden></section>
+        <section id="pane-context" class="chat-pane" role="tabpanel" aria-labelledby="tab-context" tabindex="0" hidden></section>
+        <section id="pane-gallery" class="chat-pane" role="tabpanel" aria-labelledby="tab-gallery" tabindex="0" hidden></section>
         <div id="thread-announcement" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
         <div id="empty-state" class="empty-state">
-          <div class="compact-empty-state">
-            <span class="chat-mark" aria-hidden="true"></span>
-            <h1>你想做什么？</h1>
-            <p>查仓库、读附件、搜资料，在对话里接着做。</p>
-            <div class="starters" aria-label="快速开始">
-              <button type="button" data-starter="repositories">查找我的仓库</button>
-              <button type="button" data-starter="attachment">阅读附件</button>
-              <button type="button" data-starter="search">联网查资料</button>
+          <div class="starter-content">
+            <header class="starter-heading">
+              <div class="hero-mark" aria-hidden="true"><i></i><i></i><span class="icon icon-sparkle"></span></div>
+              <h1>今天想完成什么？</h1>
+              <p>用日常语言管理仓库、处理协作任务，或从一个例子开始。</p>
+            </header>
+            <div class="starters" aria-label="常用任务">
+              <button type="button" data-starter="repositories"><span class="starter-icon"><span class="icon icon-folder" aria-hidden="true"></span></span><span><strong>查找我的仓库</strong><small>列出项目并给出用途摘要</small></span><span class="starter-arrow" aria-hidden="true">↗</span></button>
+              <button type="button" data-starter="issues"><span class="starter-icon"><span class="icon icon-list" aria-hidden="true"></span></span><span><strong>查看待处理议题</strong><small>了解项目里还有哪些事情要做</small></span><span class="starter-arrow" aria-hidden="true">↗</span></button>
+              <button type="button" data-starter="review"><span class="starter-icon"><span class="icon icon-branch" aria-hidden="true"></span></span><span><strong>了解待合并的改动</strong><small>看懂其他人改了什么</small></span><span class="starter-arrow" aria-hidden="true">↗</span></button>
+              <button type="button" data-starter="attachment"><span class="starter-icon"><span class="icon icon-clip" aria-hidden="true"></span></span><span><strong>阅读附件</strong><small>上传文件并提取重点</small></span><span class="starter-arrow" aria-hidden="true">↗</span></button>
             </div>
-          </div>
-          <div class="desktop-empty-state desktop-only">
-            <h1 class="desktop-welcome-heading"><span class="chat-mark" aria-hidden="true"></span><span>下一步想做什么<span id="desktop-greeting-name"></span>？</span></h1>
-            <section id="desktop-usage" class="desktop-usage" aria-label="工作台用量" hidden></section>
+            <button id="show-task-examples" class="quiet example-link" type="button">查看所有任务示例 <span aria-hidden="true">→</span></button>
           </div>
         </div>
 
-        <div class="composer-area">
+        <section id="capabilities" class="tools-page" aria-label="工具与用量" hidden>
+          <div class="capability-tabs" role="tablist" aria-label="工具与用量">
+            <button id="tools-examples" type="button" role="tab" data-capability="examples" aria-controls="capability-body" aria-selected="true">任务示例</button>
+            <button id="tools-memory" type="button" role="tab" data-capability="memory" aria-controls="capability-body" aria-selected="false" tabindex="-1">记忆</button>
+            <button id="tools-search" type="button" role="tab" data-capability="search" aria-controls="capability-body" aria-selected="false" tabindex="-1">免费搜索</button>
+            <button id="tools-cost" type="button" role="tab" data-capability="cost" aria-controls="capability-body" aria-selected="false" tabindex="-1">用量与费用</button>
+          </div>
+          <div id="capability-body" class="capability-body" role="tabpanel" aria-labelledby="tools-examples" tabindex="0"></div>
+          <section id="desktop-usage" class="desktop-usage" aria-label="模型用量统计" hidden></section>
+        </section>
+
+        <div id="composer-area" class="composer-area">
+          <button id="jump-to-approval" type="button" hidden>有操作等待确认 <span aria-hidden="true">→</span></button>
           <div id="cc-dock" class="cc-dock">
-            <div id="cc-pet" class="cc-pet" role="button" tabindex="0" hidden
-                 aria-label="像素宠物，点一下和它玩，按 R 换一只">
+            <div id="cc-pet" class="cc-pet" aria-label="工作台宠物">
               <img id="desktop-personal-pet" class="cc-personal-pet" alt="" hidden>
-              <div id="cc-mascot" class="cc-mascot" aria-hidden="true"></div>
-            </div>
-            <div id="cc-chips" class="cc-chips" hidden>
-              <button id="cc-chip-project" class="cc-chip-pill" type="button" aria-haspopup="menu" aria-controls="cc-add-menu">
-                <span class="cc-pill-icon" aria-hidden="true"></span><span id="cc-chip-project-label">选择工作区</span>
-              </button>
-              <span id="cc-chip-mode" class="cc-chip-pill">
-                <span class="cc-pill-icon" aria-hidden="true"></span><span id="cc-chip-mode-label">标准模式</span>
-              </span>
+              <div class="cc-mascot" data-pet="crab" aria-hidden="true"></div>
+              <div class="cc-mascot" data-pet="deepy" aria-hidden="true" hidden></div>
+              <div class="cc-mascot" data-pet="whalegirl" aria-hidden="true" hidden></div>
+              <button id="cc-spark" type="button" hidden aria-label="和小星玩"><span aria-hidden="true">✦</span></button>
             </div>
             <form id="composer" class="cc-card" autocomplete="off" data-agent-mode="read_only">
-              <div id="cc-compact" class="cc-compact" hidden>
+              <div id="cc-compaction-banner" class="cc-compact" hidden>
                 <span id="cc-compact-text"></span>
-                <button id="cc-compact-clear" type="button">取消压缩</button>
               </div>
               <ul id="draft-attachments" class="cc-rail" aria-label="待发送附件" hidden></ul>
-              <label class="content-sharing sr-only" id="attachment-content-label" hidden>
+              <label class="content-sharing" id="attachment-content-label" hidden>
                 <input type="checkbox" id="attachment-content" checked>
-                读取附件内容并发给所选模型
+                允许所选模型读取这些附件
               </label>
-              <p class="field-note attachment-write-note sr-only" id="attachment-write-note" hidden>要用附件替换仓库文件，请在消息中写明目标路径和要用的附件。</p>
+              <p class="field-note attachment-write-note" id="attachment-write-note" hidden>用附件替换仓库文件时，请在消息里写明文件路径。</p>
               <div class="cc-editor">
                 <label for="message" class="sr-only">给 AI 发送消息</label>
-                <textarea id="message" rows="1" maxlength="4000" placeholder="描述你想完成的任务…" enterkeyhint="send"></textarea>
-                <div class="cc-editor-actions">
-                  <button id="stop-stream" class="cc-stop" type="button" hidden aria-label="停止生成">停止</button>
-                  <button id="send" class="cc-send" type="submit" disabled aria-label="发送消息" title="发送消息">
-                    <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.2h9.4a2.4 2.4 0 0 1 0 4.8H6.2"/><path d="M8.2 8.6 5.8 11l2.4 2.4"/></svg>
-                  </button>
+                <textarea id="message" rows="2" maxlength="4000" placeholder="描述你想完成的任务…" enterkeyhint="send"></textarea>
+              </div>
+              <div class="cc-bar">
+                <div class="cc-tools">
+                  <button id="add-file" class="cc-control" type="button" title="添加附件" aria-label="添加附件"><span class="icon icon-clip" aria-hidden="true"></span></button>
+                  <details id="desktop-project-menu" class="cc-disclosure">
+                    <summary id="desktop-project-toggle" class="cc-control" title="选择仓库"><span class="icon icon-folder" aria-hidden="true"></span><span id="desktop-project-label">选择仓库</span><span class="chevron" aria-hidden="true"></span></summary>
+                    <div class="cc-popover desktop-project-panel">
+                      <h3>选择对话要操作的仓库</h3>
+                      <p id="workspace-switch-note" class="field-note" hidden>切换仓库会开启新对话，当前历史仍然保留。</p>
+                      <label class="sr-only" for="workspace-query">筛选仓库</label>
+                      <input id="workspace-query" type="search" maxlength="100" placeholder="输入仓库名或所有者" autocomplete="off">
+                      <p id="desktop-project-status" class="field-note" role="status"></p>
+                      <ul id="desktop-project-list" class="desktop-result-list" aria-label="可访问的仓库"></ul>
+                    </div>
+                  </details>
+                  <details id="composer-options" class="cc-disclosure">
+                    <summary class="cc-control" id="composer-options-toggle"><span class="icon icon-sliders" aria-hidden="true"></span><span id="cc-permission-label">只读</span><span class="chevron" aria-hidden="true"></span></summary>
+                    <div class="cc-popover cc-options">
+                      <label for="agent-mode">操作权限</label>
+                      <select id="agent-mode" aria-describedby="agent-mode-note">
+                        <option value="read_only" selected>只读</option>
+                        <option value="workspace">所选仓库可写</option>
+                        <option value="full">账号授权范围内可写</option>
+                      </select>
+                      <p id="agent-mode-note" class="field-note"></p>
+                      <label class="content-sharing"><input id="cc-plan" type="checkbox">只制定计划</label>
+                      <label for="web-search">联网搜索</label>
+                      <select id="web-search">
+                        <option value="auto">需要时搜索</option>
+                        <option value="on">本轮使用搜索</option>
+                        <option value="off">关闭</option>
+                      </select>
+                    </div>
+                  </details>
+                </div>
+                <div class="cc-actions">
+                  <details class="cc-disclosure cc-effort">
+                    <summary class="cc-control"><span>推理</span><span id="cc-effort-label">高</span><span class="chevron" aria-hidden="true"></span></summary>
+                    <div class="cc-popover">
+                      <label for="cc-effort">推理强度</label>
+                      <input id="cc-effort" type="range" min="0" max="4" value="3" step="1">
+                      <div class="cc-effort-labels" aria-hidden="true"><span>最低</span><span>低</span><span>中</span><span>高</span><span>最高</span></div>
+                      <p class="field-note">随消息发送。实际推理方式取决于模型协议和供应商。</p>
+                    </div>
+                  </details>
+                  <button id="cc-context-ring" class="cc-control cc-context-ring" type="button" aria-label="查看上下文用量"><span aria-hidden="true"></span></button>
+                  <button id="desktop-model" class="cc-control cc-model" type="button" aria-haspopup="dialog" aria-controls="desktop-model-dialog">配置模型</button>
+                  <button id="stop-stream" class="cc-stop" type="button" hidden>停止</button>
+                  <button id="send" class="cc-send" type="submit" disabled aria-label="发送消息" title="发送消息"><span class="icon icon-send" aria-hidden="true">↑</span></button>
                 </div>
               </div>
+              <input id="file-input" type="file" multiple hidden>
             </form>
-            <div class="cc-bar">
-              <div class="cc-lead">
-                <span id="desktop-generation-indicator" class="cc-status" aria-hidden="true"><i></i><i></i><i></i></span>
-                <button id="cc-target" class="cc-chip" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="cc-target-menu" data-mode="computer">
-                  <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.9" y="3" width="12.2" height="8.2" rx="1.4"/><path d="M5.6 13.4h4.8"/><path d="M8 11.2v2.2"/></svg>
-                  <span id="cc-target-label">AI 控制电脑</span>
-                </button>
-                <button id="cc-permission" class="cc-chip cc-permission" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="cc-permission-menu"><span id="cc-permission-label">完全权限</span></button>
-                <button id="cc-add" class="cc-add" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="cc-add-menu" aria-label="更多">+</button>
-              </div>
-              <div class="cc-trail">
-                <button id="desktop-model" class="cc-model" type="button" aria-haspopup="dialog" aria-controls="desktop-model-dialog" title="选择模型">配置模型</button>
-                <span id="cc-model-tag" class="cc-tag" hidden></span>
-                <button id="cc-effort" class="cc-effort" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="cc-effort-menu" data-effort="high">High</button>
-                <details id="desktop-context" class="cc-context">
-                  <summary id="desktop-context-trigger" aria-label="上下文用量" title="上下文用量">上下文</summary>
-                  <div id="desktop-context-details" class="cc-context-panel" role="status"></div>
-                </details>
-              </div>
-            </div>
-            <p id="cc-stats" class="cc-stats" role="status" hidden></p>
-
-            <div id="cc-target-menu" class="cc-menu" role="menu" aria-label="目标模式" hidden>
-              <p class="cc-menu-title">目标模式</p>
-              <button class="cc-menu-item" type="button" role="menuitemradio" aria-checked="true" data-value="computer">AI 控制电脑</button>
-              <button class="cc-menu-item" type="button" role="menuitemradio" aria-checked="false" data-value="workspace">只改工作区</button>
-              <button class="cc-menu-item" type="button" role="menuitemradio" aria-checked="false" data-value="chat">只对话</button>
-              <p class="cc-menu-hint" id="cc-target-hint">控制本机在当前环境不可用；选择它时按“只改工作区”处理。</p>
-            </div>
-
-            <div id="cc-permission-menu" class="cc-menu" role="menu" aria-label="权限与计划" hidden>
-              <p class="cc-menu-title">权限</p>
-              <button class="cc-menu-item" type="button" role="menuitemradio" aria-checked="false" data-value="read_only">只读</button>
-              <button class="cc-menu-item" type="button" role="menuitemradio" aria-checked="false" data-value="workspace">工作区读写</button>
-              <button class="cc-menu-item" type="button" role="menuitemradio" aria-checked="true" data-value="full">完全权限</button>
-              <div class="cc-menu-sep" role="separator"></div>
-              <button id="cc-plan" class="cc-menu-item" type="button" role="menuitemcheckbox" aria-checked="false">计划模式</button>
-              <p class="cc-menu-hint">计划模式只读仓库并给出步骤，不改动任何内容。</p>
-            </div>
-
-            <div id="cc-add-menu" class="cc-menu" role="menu" aria-label="更多操作" hidden>
-              <button id="add-file" class="cc-menu-item" type="button" role="menuitem">添加附件</button>
-              <div class="cc-menu-sep" role="separator"></div>
-              <p class="cc-menu-title">联网</p>
-              <button class="cc-menu-item" type="button" role="menuitemradio" aria-checked="true" data-web="auto">自动联网</button>
-              <button class="cc-menu-item" type="button" role="menuitemradio" aria-checked="false" data-web="on">本轮搜索</button>
-              <button class="cc-menu-item" type="button" role="menuitemradio" aria-checked="false" data-web="off">关闭联网</button>
-              <div class="cc-menu-sep" role="separator"></div>
-              <button id="cc-compact" class="cc-menu-item" type="button" role="menuitem">压缩上下文</button>
-              <button id="cc-pick-pet" class="cc-menu-item" type="button" role="menuitem">更换宠物</button>
-              <div class="cc-menu-sep" role="separator"></div>
-              <details id="desktop-project-menu" class="cc-project-menu">
-                <summary id="desktop-project-toggle" class="cc-menu-item"><span class="project-icon" aria-hidden="true"></span><span id="desktop-project-label">选择工作区</span></summary>
-                <div class="desktop-project-panel">
-                  <p id="desktop-project-status" class="field-note" role="status"></p>
-                  <ul id="desktop-project-list" class="desktop-result-list" aria-label="可访问的仓库"></ul>
-                </div>
-              </details>
-            </div>
-
-            <div id="cc-effort-menu" class="cc-menu" role="menu" aria-label="推理深度" hidden>
-              <p class="cc-menu-title">推理深度</p>
-              <button class="cc-menu-item" type="button" role="menuitemradio" aria-checked="false" data-value="minimal">Minimal</button>
-              <button class="cc-menu-item" type="button" role="menuitemradio" aria-checked="false" data-value="low">Low</button>
-              <button class="cc-menu-item" type="button" role="menuitemradio" aria-checked="false" data-value="medium">Medium</button>
-              <button class="cc-menu-item" type="button" role="menuitemradio" aria-checked="true" data-value="high">High</button>
-              <button class="cc-menu-item" type="button" role="menuitemradio" aria-checked="false" data-value="maximal">Max</button>
-            </div>
-
-            <div id="cc-pet-menu" class="cc-menu" role="menu" aria-label="宠物" hidden>
-              <p class="cc-menu-title">宠物</p>
-              <button class="cc-menu-item" type="button" role="menuitemradio" aria-checked="true" data-value="crab">像素螃蟹</button>
-              <button class="cc-menu-item" type="button" role="menuitemradio" aria-checked="false" data-value="deepy">Deepy</button>
-              <button class="cc-menu-item" type="button" role="menuitemradio" aria-checked="false" data-value="whalegirl">鲸鱼少女</button>
-              <button class="cc-menu-item" type="button" role="menuitemradio" aria-checked="false" data-value="off">不显示</button>
-              <div class="cc-menu-sep" role="separator"></div>
-              <button id="cc-pet-upload" class="cc-menu-item" type="button" role="menuitem">用我的图片…</button>
-            </div>
-
-            <input id="file-input" type="file" multiple hidden>
-            <select id="web-search" hidden aria-hidden="true" tabindex="-1">
-              <option value="auto">自动联网</option>
-              <option value="on">本轮搜索</option>
-              <option value="off">关闭联网</option>
-            </select>
-            <select id="agent-mode" hidden aria-hidden="true" tabindex="-1" aria-describedby="agent-mode-note">
-              <option value="read_only" selected>只读</option>
-              <option value="workspace">工作区读写</option>
-              <option value="full">完全权限</option>
-            </select>
-            <p id="agent-mode-note" class="sr-only">可查询、读取和比较仓库。任务需要时，账号可读的公开或私有仓库内容会发给所选模型。</p>
           </div>
-          <p id="notice" class="notice" role="status" aria-atomic="true"></p>
+          <div class="composer-footer">
+            <span id="composer-hint">Enter 发送 <span aria-hidden="true">·</span> Shift + Enter 换行</span>
+            <p id="notice" class="notice" role="status" aria-atomic="true"></p>
+          </div>
         </div>
       </section>
     </div>
   </main>
-
-  <dialog id="desktop-search-dialog" class="desktop-dialog" aria-labelledby="desktop-search-heading">
-    <header class="desktop-dialog-heading">
-      <h2 id="desktop-search-heading">搜索对话</h2>
-      <button id="desktop-search-close" class="icon-button" type="button" aria-label="关闭对话搜索">×</button>
-    </header>
-    <label for="desktop-search-input" class="sr-only">搜索历史对话</label>
-    <input id="desktop-search-input" type="search" placeholder="搜索标题或已发送的消息" maxlength="100"
-           autocomplete="off" aria-controls="desktop-search-results" autofocus>
-    <p id="desktop-search-status" class="desktop-dialog-status field-note" role="status">最近的对话</p>
-    <ul id="desktop-search-results" class="desktop-result-list" aria-label="历史与匹配结果"></ul>
-  </dialog>
 
   <dialog id="desktop-pet-dialog" class="desktop-dialog desktop-pet-dialog" aria-labelledby="desktop-pet-heading">
     <header class="desktop-dialog-heading">
       <h2 id="desktop-pet-heading">个人宠物</h2>
       <button id="desktop-pet-close" class="icon-button" type="button" aria-label="关闭个人宠物设置">×</button>
     </header>
+    <label for="pet-choice">内置宠物</label>
+    <select id="pet-choice">
+      <option value="crab">像素螃蟹</option>
+      <option value="deepy">Deepy</option>
+      <option value="whalegirl">鲸鱼少女</option>
+      <option value="spark">小星</option>
+      <option value="off">关闭</option>
+    </select>
     <p class="field-note">选择你有权使用的 GIF、PNG 或 WebP。图像仅保存在当前浏览器。</p>
     <label for="desktop-pet-file" class="sr-only">选择个人宠物图片</label>
     <input id="desktop-pet-file" type="file" accept="image/gif,image/png,image/webp">
@@ -303,20 +240,6 @@
     <p id="desktop-model-status" class="desktop-dialog-status field-note" role="status"></p>
     <ul id="desktop-model-list" class="desktop-result-list" aria-label="可选模型"></ul>
     <button id="desktop-model-settings" class="quiet desktop-model-settings" type="button">模型设置</button>
-  </dialog>
-
-  <dialog id="capabilities" class="capability-dialog" aria-labelledby="capability-heading">
-    <header class="capability-heading">
-      <h2 id="capability-heading">插件与工具</h2>
-      <button id="capability-close" class="icon-button" type="button" aria-label="关闭插件面板">×</button>
-    </header>
-    <div class="capability-tabs" role="tablist" aria-label="插件面板">
-      <button type="button" role="tab" data-capability="plugins" aria-selected="true">插件</button>
-      <button type="button" role="tab" data-capability="memory" aria-selected="false">记忆</button>
-      <button type="button" role="tab" data-capability="search" aria-selected="false">免费搜索</button>
-      <button type="button" role="tab" data-capability="cost" aria-selected="false">费用</button>
-    </div>
-    <div id="capability-body" class="capability-body" role="tabpanel"></div>
   </dialog>
 
   <dialog id="conversation-rename" class="conversation-rename" aria-labelledby="rename-heading">
@@ -335,13 +258,13 @@
   <dialog id="settings" aria-labelledby="settings-heading">
     <form id="model-form" class="settings-form" novalidate autocomplete="off">
       <div class="settings-heading">
-        <h2 id="settings-heading">模型设置</h2>
+        <h2 id="settings-heading">账号与模型设置</h2>
         <button id="close-settings" class="icon-button" type="button" aria-label="关闭模型设置">×</button>
       </div>
       <div class="settings-tabs" role="tablist" aria-label="模型设置项目">
         <button type="button" id="settings-connection-tab" role="tab" aria-controls="settings-fields" aria-selected="true" data-settings-tab="connection">连接配置</button>
         <button type="button" id="settings-json-tab" role="tab" aria-controls="settings-json" aria-selected="false" data-settings-tab="json" tabindex="-1">JSON</button>
-        <button type="button" id="settings-usage-tab" role="tab" aria-controls="settings-usage" aria-selected="false" data-settings-tab="usage" tabindex="-1">用量</button>
+        <button type="button" id="settings-usage-tab" role="tab" aria-controls="settings-usage" aria-selected="false" data-settings-tab="usage" tabindex="-1">供应商额度</button>
       </div>
       <div id="settings-fields" class="settings-columns" role="tabpanel" aria-labelledby="settings-connection-tab">
         <aside class="provider-catalog" aria-labelledby="provider-catalog-heading">
@@ -442,19 +365,6 @@
         <button id="load-model-json" type="button">应用到表单</button>
       </div>
       <div id="settings-usage" class="settings-panel" role="tabpanel" aria-labelledby="settings-usage-tab" hidden>
-        <div class="panel-heading">
-          <h3>聊天用量</h3>
-          <button id="refresh-usage" type="button">刷新用量</button>
-        </div>
-        <p id="usage-description" class="field-note"></p>
-        <p id="usage-notice" class="notice" role="status"></p>
-        <div class="usage-table" id="usage-table" hidden>
-          <table>
-            <caption class="sr-only">按提供方和模型统计的聊天用量</caption>
-            <thead><tr><th scope="col">提供方 / 模型</th><th scope="col">调用</th><th scope="col">输入 Token</th><th scope="col">输出 Token</th><th scope="col">已报告 Token 的调用</th></tr></thead>
-            <tbody id="usage-rows"></tbody>
-          </table>
-        </div>
         <section id="provider-usage" class="provider-usage" aria-labelledby="provider-usage-heading">
           <div class="panel-heading">
             <h3 id="provider-usage-heading">供应商额度</h3>
@@ -472,6 +382,7 @@
       </div>
       <div class="session-actions">
         <span id="account" class="muted"></span>
+        <button id="desktop-pet-settings" class="quiet" type="button">桌面宠物</button>
         <button id="sign-out" class="quiet" type="button">退出聊天</button>
       </div>
     </form>

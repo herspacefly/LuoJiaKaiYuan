@@ -13,7 +13,7 @@ from uuid import uuid4
 from zipfile import ZipFile
 
 from chat.gitea import RepositoryClient
-from chat.git_operations import perform_git_action
+from chat.git_operations import perform_git_action, prepare_merge
 from chat.repository_admin import perform_admin_action, prepare_admin_action
 from chat.repository_file import perform_file_action, prepare_file_action
 from chat.turns import TurnRunner
@@ -105,10 +105,13 @@ class TestNativeGitOperations(unittest.TestCase):
                         message='Stale edit', files=files)
             pull = execute('create_pull_request', head=branch['branch'], base='main', title='Review notes')
             self.assertEqual(pull['status'], 'succeeded', pull)
-            merge = execute('merge_pull_request', number=pull['pull_request']['number'])
-            self.assertEqual(merge['code'], 'MERGE_GATE_UNAVAILABLE')
-            self.assertFalse(merge['pull_request']['merged'])
-            self.assertEqual(client.resolve(repo, 'main'), initial['commit_sha'])
+            merge_action = {'type': 'merge_pull_request', 'repository': 'workspace',
+                            'number': pull['pull_request']['number']}
+            expected = prepare_merge(client, repo, merge_action)
+            merge = perform_git_action(client, repo, merge_action, expected=expected)
+            self.assertEqual(merge['status'], 'succeeded', merge)
+            self.assertTrue(merge['pull_request']['merged'])
+            self.assertEqual(client.resolve(repo, 'main'), merge['commit_sha'])
 
             settings = {'type': 'update_repository_settings', 'repository': 'workspace',
                         'settings': {'description': 'Disposable description', 'website': 'https://example.org/'}}

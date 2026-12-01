@@ -149,6 +149,13 @@ def api_segments(value):
     return parts
 
 
+def write_api_path(value):
+    parts = api_segments(value)
+    if parts[0].lower() == 'pulls' and 'merge' in (part.lower() for part in parts[1:]):
+        raise BoundaryError('MERGE_GATE_UNAVAILABLE', 409)
+    return '/'.join(parts)
+
+
 def valid_query(value):
     if not isinstance(value, dict) or not 0 < len(value) <= 6:
         return False
@@ -443,6 +450,8 @@ def read_collab_action(client, repo, action):
 
 def prepare_collab_action(client, repo, action):
     kind = action['type']
+    if kind == 'call_api':
+        write_api_path(action['path'])
     if kind == 'delete_repository':
         info = client.repository(repo['owner'], repo['name'])
         if client.allowed_repo(info, write=True) != repo:
@@ -733,7 +742,7 @@ def create_release(client, repo, action, expected):
 
 
 def call_api(client, repo, action):
-    method, path = action['method'], action['path']
+    method, path = action['method'], write_api_path(action['path'])
     query = action.get('query')
     body = action.get('body')
     try:

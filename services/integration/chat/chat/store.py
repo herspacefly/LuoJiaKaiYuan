@@ -273,14 +273,15 @@ class Store:
                 'SELECT settings FROM chat_composer_settings WHERE user_id = %s', (user_id,)).fetchone()
         return row['settings'] if row else None
 
-    def save_composer_settings(self, user_id, settings):
+    def save_composer_settings(self, user_id, patch):
         with self.connect() as conn:
             row = conn.execute("""
                 INSERT INTO chat_composer_settings (user_id, settings) VALUES (%s, %s)
                 ON CONFLICT (user_id) DO UPDATE
-                SET settings = EXCLUDED.settings, updated_at = clock_timestamp()
+                SET settings = chat_composer_settings.settings || EXCLUDED.settings,
+                    updated_at = clock_timestamp()
                 RETURNING settings
-            """, (user_id, Jsonb(settings))).fetchone()
+            """, (user_id, Jsonb(patch))).fetchone()
         return row['settings']
 
     def compaction(self, user_id, conversation_id):

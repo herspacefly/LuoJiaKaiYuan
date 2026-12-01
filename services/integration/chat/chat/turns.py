@@ -16,7 +16,7 @@ from .collaboration import (COLLAB_ACTION_FIELDS, COLLAB_ACTION_NAMES, COLLAB_AD
                             perform_collab_action, prepare_collab_action, read_collab_action,
                             validate_collab_action)
 from .gitea import SHA, repo_path, summarize_diff, valid_ref
-from .git_operations import GIT_ACTION_FIELDS, GIT_ACTION_NAMES, GIT_ERROR_SUMMARIES, perform_git_action, validate_git_action
+from .git_operations import GIT_ACTION_FIELDS, GIT_ACTION_NAMES, GIT_ERROR_SUMMARIES, perform_git_action, prepare_merge, validate_git_action
 from .repository_admin import ADMIN_FIELDS, ADMIN_NAMES, perform_admin_action, prepare_admin_action, validate_admin_action
 from .repository_file import (FILE_ACTION_FIELDS, FILE_CONTENT_FIELDS, FILE_ERROR_SUMMARIES, perform_file_action,
                               prepare_file_action, validate_file_action)
@@ -335,7 +335,9 @@ class TurnRunner:
         if self.agent_mode == 'workspace' and repo['id'] != self.workspace:
             raise BoundaryError('WORKSPACE_WRITE_REQUIRED', 403)
         expected = None
-        if kind in COLLAB_MUTATIONS:
+        if kind == 'merge_pull_request':
+            expected = prepare_merge(self.client, repo, action)
+        elif kind in COLLAB_MUTATIONS:
             expected = prepare_collab_action(self.client, repo, action)
         elif kind in ADMIN_FIELDS:
             expected = prepare_admin_action(self.client, repo, action)
@@ -403,7 +405,7 @@ class TurnRunner:
         if kind in COLLAB_MUTATIONS:
             return perform_collab_action(self.client, repo, action, expected, login=self.user['login'])
         if kind in GIT_ACTION_FIELDS:
-            return perform_git_action(self.client, repo, action)
+            return perform_git_action(self.client, repo, action, expected=expected)
         if kind in ADMIN_FIELDS:
             return perform_admin_action(self.client, repo, action, expected)
         if kind in FILE_ACTION_FIELDS:
@@ -453,7 +455,10 @@ class TurnRunner:
         elif any(result.get('code') == 'REPOSITORY_REFERENCE_REQUIRED' for result in self.receipt['actions']):
             next_step = {'type': 'clarify', 'message': '请选择工作区，或在完整权限模式下提供所有者/仓库。'}
         elif any(result.get('code') == 'AGENT_PERMISSION_DENIED' for result in self.receipt['actions']):
-            next_step = {'type': 'agent_permission', 'message': '请在输入框下方选择工作区读写或完整权限，再发一次。'}
+            if self.receipt.get('plan_mode'):
+                next_step = {'type': 'agent_permission', 'message': '本轮采用计划模式，操作未执行。可继续询问计划步骤。'}
+            else:
+                next_step = {'type': 'agent_permission', 'message': '如需继续，请在输入框下方选择本次需要的操作权限。'}
         elif any(result.get('code') == 'WORKSPACE_WRITE_REQUIRED' for result in self.receipt['actions']):
             next_step = {'type': 'clarify', 'message': '请选择要修改的仓库作为工作区，再发一次。'}
         return self.save(status, summary, next_step)

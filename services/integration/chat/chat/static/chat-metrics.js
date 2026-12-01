@@ -2,8 +2,6 @@
   "use strict";
 
   const panel = document.getElementById("desktop-usage");
-  const trigger = document.getElementById("desktop-context-trigger");
-  const details = document.getElementById("desktop-context-details");
   const integer = new Intl.NumberFormat(document.documentElement.lang);
   const compact = new Intl.NumberFormat(document.documentElement.lang, { notation: "compact", maximumFractionDigits: 1 });
   const safeNumber = (value) => Number.isSafeInteger(value) && value >= 0;
@@ -140,9 +138,8 @@
   }
 
   async function refresh({ force = false } = {}) {
-    if (!panel || document.body.dataset.view !== "desktop") return;
+    if (!panel || panel.hidden) return;
     updateControls();
-    panel.hidden = false;
     if (!force && (metrics?.period === period || loading?.period === period)) return;
     loading?.controller.abort();
     const current = { controller: new AbortController(), period };
@@ -151,9 +148,7 @@
     status.hidden = false;
     status.replaceChildren("正在读取使用情况…");
     try {
-      const response = await fetch("/platform/api/v1/chat/metrics?days=" + period, { signal: current.controller.signal });
-      if (!response.ok) throw new Error("usage request failed");
-      const result = await response.json();
+      const result = await request("/metrics?days=" + current.period, { signal: current.controller.signal });
       if (loading !== current) return;
       metrics = result;
       status.hidden = true;
@@ -169,75 +164,6 @@
     }
   }
 
-  function estimate(text) {
-    let ascii = 0;
-    let other = 0;
-    for (const char of text) {
-      if (char.codePointAt(0) < 128) ascii += 1;
-      else other += 1;
-    }
-    return Math.ceil(ascii / 4 + other);
-  }
-
-  const SVG_NS = "http://www.w3.org/2000/svg";
-
-  /* 上下文圆环：灰盘加一段绿色弧，和输入框右侧的百分比一起读。 */
-  function ring(percent) {
-    const svg = document.createElementNS(SVG_NS, "svg");
-    svg.setAttribute("viewBox", "0 0 16 16");
-    svg.setAttribute("aria-hidden", "true");
-    const plate = document.createElementNS(SVG_NS, "circle");
-    plate.setAttribute("cx", "8");
-    plate.setAttribute("cy", "8");
-    plate.setAttribute("r", "6.4");
-    plate.setAttribute("fill", "#e8e6e5");
-    svg.append(plate);
-    const arc = document.createElementNS(SVG_NS, "circle");
-    arc.setAttribute("cx", "8");
-    arc.setAttribute("cy", "8");
-    arc.setAttribute("r", "6.4");
-    arc.setAttribute("fill", "none");
-    arc.setAttribute("stroke", "#46784e");
-    arc.setAttribute("stroke-width", "4.2");
-    arc.setAttribute("transform", "rotate(-90 8 8)");
-    const circumference = 2 * Math.PI * 6.4;
-    const used = Math.max(0, Math.min(100, percent)) / 100;
-    arc.setAttribute("stroke-dasharray", (circumference * used) + " " + (circumference * (1 - used)));
-    svg.append(arc);
-    return svg;
-  }
-
-  let sessionStats = null;
-
-  function context({ message = "", context = [], model = null, reported = null } = {}) {
-    if (!trigger || !details) return;
-    const tokens = estimate(message) + context.reduce((total, entry) => total + estimate(entry.content), 0);
-    const bounded = model && safeNumber(model.context_window_tokens) && model.context_window_tokens > 0;
-    const percent = bounded ? Math.min(100, Math.round(tokens * 100 / model.context_window_tokens)) : 0;
-    trigger.replaceChildren(ring(percent), node("span", null, bounded ? percent + "%" : "—"));
-    trigger.setAttribute("aria-label", bounded
-      ? `上下文已用 ${percent}%，当前草稿与续谈约 ${count(tokens)} Token`
-      : "上下文用量");
-    if (!model) {
-      details.replaceChildren(node("p", null, "配置模型后可查看上下文用量。"));
-      return;
-    }
-    details.replaceChildren(node("p", null, `当前草稿及续谈文本约 ${count(tokens)} Token`));
-    if (bounded) {
-      const progress = node("progress");
-      progress.max = model.context_window_tokens;
-      progress.value = Math.min(tokens, model.context_window_tokens);
-      progress.setAttribute("aria-label", "当前文本占已知模型容量的比例");
-      details.append(progress, node("p", null, `已知模型容量 ${count(model.context_window_tokens)} Token`));
-    } else {
-      details.append(node("p", null, "当前模型的容量未提供。"));
-    }
-    if (reported?.provider === model.provider && reported.model === model.model && safeNumber(reported.input_tokens)) {
-      details.append(node("p", null, `本对话中模型最近实报输入 ${count(reported.input_tokens)} Token`));
-    }
-    details.append(node("p", "usage-note", "系统提示、附件和工具结果会在发送后计入实报用量。"));
-  }
-
   function reset() {
     loading?.controller.abort();
     loading = null;
@@ -247,19 +173,9 @@
     if (panel) panel.hidden = true;
     content.replaceChildren();
     status.replaceChildren();
-    if (trigger?.parentElement?.tagName === "DETAILS") trigger.parentElement.open = false;
-    context();
     updateControls();
   }
 
-  function reported(stats) {
-    sessionStats = stats && typeof stats === "object" ? stats : null;
-    if (!details || !sessionStats) return;
-    const summary = node("p", "usage-note",
-      `本会话累计输入 ${count(sessionStats.input_tokens)} Token，其中缓存 ${count(sessionStats.cached_tokens)}，输出 ${count(sessionStats.output_tokens)}。`);
-    details.append(summary);
-  }
-
   reset();
-  window.chatMetrics = { refresh, context, reset, reported };
+  window.chatMetrics = { refresh, reset };
 })();

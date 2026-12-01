@@ -3,8 +3,8 @@
 import pytest
 
 from c03.app import BoundaryError
-from chat.composer import (DEFAULTS, composer_patch, composer_view, digest_of, session_stats, sniff_image,
-                           text_tokens)
+from chat.composer import (COMPACT_DIGEST_LIMIT, DEFAULTS, composer_patch, composer_view, digest_of,
+                           session_stats, sniff_image)
 
 
 PNG = b'\x89PNG\r\n\x1a\n' + b'\x00' * 32
@@ -45,13 +45,6 @@ def test_composer_patch_accepts_known_fields_only():
         assert raised.value.status == 400
 
 
-def test_text_tokens_matches_the_frontend_estimate():
-    assert text_tokens('') == 0
-    assert text_tokens('abcd') == 1
-    assert text_tokens('中') == 1
-    assert text_tokens('中abcde') == 3
-
-
 def test_digest_keeps_the_shape_of_the_compacted_turns():
     turns = [
         {'message': '  帮我看看仓库  ', 'receipt': {'reply': '这个仓库用 Flask。'}},
@@ -65,6 +58,7 @@ def test_digest_keeps_the_shape_of_the_compacted_turns():
     assert '2. 用户：再补一个测试' in digest
     assert '助手：已经补好。' in digest
     assert '…' in digest
+    assert len(digest_of(turns * 20)) == COMPACT_DIGEST_LIMIT
 
 
 def test_session_stats_sums_turns_and_reports_cache_hit():
@@ -88,4 +82,19 @@ def test_session_stats_ignores_unreported_usage():
     stats = session_stats({'turns': [{'receipt': {'summary': '没有用量'}}]})
     assert stats['input_tokens'] == 0
     assert stats['cache_hit'] is None
+    assert stats['cost_cny'] is None
+
+
+def test_new_account_starts_read_only_and_keeps_saved_choices():
+    assert composer_view(None)['permission'] == 'read_only'
+    assert composer_view({'permission': 'full'})['permission'] == 'full'
+    assert composer_view({'permission': 'workspace'})['permission'] == 'workspace'
+
+
+def test_session_stats_accepts_usage_without_a_model_record():
+    stats = session_stats({'turns': [{
+        'receipt': {'turn_usage': {'input_tokens': 100, 'output_tokens': 20}, 'model_usage': None},
+    }]})
+    assert stats['calls'] == 1
+    assert stats['input_tokens'] == 100
     assert stats['cost_cny'] is None
