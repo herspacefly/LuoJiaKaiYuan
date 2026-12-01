@@ -66,7 +66,7 @@
 
 三、现状与任务0
 任务状态：2026-11-12 负责人已确认 T-A01 完成，仅限原 W1 文档、Schema/示例与静态检查范围。本卡保留历史定义，默认只核对已有交接并交接下一任务；没有新的复核/修复指令时不重复实施，也不补造旧审批或解锁后续验收。
-运行 git status --short --branch、git log -1 --oneline、git ls-files，核对真实实现/规则与本任务所在阶段；2026-11-01 原起点是37任务/115矩阵、无应用/Compose/锁文件，后续合法新增不回退。核对 origin 的 fetch/push 都是 herspacefly/LuoJiaKaiYuan，当前基线 ZhiXieYunShu(Zhang)，每人独立副本与唯一任务分支。
+运行 git status --short --branch、git log -1 --oneline、git ls-files，核对真实实现/规则与本任务所在阶段；2026-11-01 原起点是37任务/115矩阵、无应用/Compose/锁文件，后续合法新增不回退。核对 origin 的 fetch/push 都是 herspacefly/LuoJiaKaiYuan，当前基线 main，每人独立副本与唯一任务分支。
 开发条件：无。
 联调前置：无。
 验收前置：无；还需本任务实际检查和独立评审。
@@ -84,7 +84,7 @@
 AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检查待推全部提交和范围，先 fetch 核对远端；纯文档按 workflow.md 分类与同步要求检查后自动提交并正常推默认分支，代码/配置/重要改动及混合改动走任务分支与 PR；不得夹带任务分支未合并实现，不向 `MVP` 提交当前开发、不强推（含 force-with-lease）、删远程分支、mirror/all/tags 推送或自批自合。不匹配 origin/认证失败就保留本地并写受阻，不重写远端或重复索要已有授权。已公开的本人任务分支以 merge 同步基线并复验，不重写公开历史。
 
 六、完成条件
-只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。PR 显式目标 herspacefly/LuoJiaKaiYuan、基线 ZhiXieYunShu(Zhang)，记录依赖 PR/SHA、分层就绪状态和实际证据。交付 SHA、分支/PR、命令/结果、handoff.json、未完成项和下一角色输入；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
+只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。PR 显式目标 herspacefly/LuoJiaKaiYuan、基线 main，记录依赖 PR/SHA、分层就绪状态和实际证据。交付 SHA、分支/PR、命令/结果、handoff.json、未完成项和下一角色输入；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
 ```
 
 ## T-A02
@@ -137,7 +137,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 
 三、现状与任务0
 任务状态：2026-11-12 负责人已确认 T-A02 完成，仅限原 W1 文档、Schema/示例与静态检查范围。本卡保留历史定义，默认只核对已有交接并交接下一任务；没有新的复核/修复指令时不重复实施，也不补造旧审批或解锁后续验收。
-运行 git status --short --branch、git log -1 --oneline、git ls-files，核对真实实现/规则与本任务所在阶段；2026-11-01 原起点是37任务/115矩阵、无应用/Compose/锁文件，后续合法新增不回退。核对 origin 的 fetch/push 都是 herspacefly/LuoJiaKaiYuan，当前基线 ZhiXieYunShu(Zhang)，每人独立副本与唯一任务分支。
+运行 git status --short --branch、git log -1 --oneline、git ls-files，核对真实实现/规则与本任务所在阶段；2026-11-01 原起点是37任务/115矩阵、无应用/Compose/锁文件，后续合法新增不回退。核对 origin 的 fetch/push 都是 herspacefly/LuoJiaKaiYuan，当前基线 main，每人独立副本与唯一任务分支。
 开发条件：无。
 联调前置：无。
 验收前置：无；还需本任务实际检查和独立评审。
@@ -155,7 +155,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检查待推全部提交和范围，先 fetch 核对远端；纯文档按 workflow.md 分类与同步要求检查后自动提交并正常推默认分支，代码/配置/重要改动及混合改动走任务分支与 PR；不得夹带任务分支未合并实现，不向 `MVP` 提交当前开发、不强推（含 force-with-lease）、删远程分支、mirror/all/tags 推送或自批自合。不匹配 origin/认证失败就保留本地并写受阻，不重写远端或重复索要已有授权。已公开的本人任务分支以 merge 同步基线并复验，不重写公开历史。
 
 六、完成条件
-只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。PR 显式目标 herspacefly/LuoJiaKaiYuan、基线 ZhiXieYunShu(Zhang)，记录依赖 PR/SHA、分层就绪状态和实际证据。交付 SHA、分支/PR、命令/结果、handoff.json、未完成项和下一角色输入；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
+只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。PR 显式目标 herspacefly/LuoJiaKaiYuan、基线 main，记录依赖 PR/SHA、分层就绪状态和实际证据。交付 SHA、分支/PR、命令/结果、handoff.json、未完成项和下一角色输入；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
 ```
 
 ## T-A04
@@ -209,7 +209,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 
 三、现状与任务0
 任务状态：2026-11-12 负责人已确认 T-A04 完成，仅限原 W1 文档、Schema/示例与静态检查范围。本卡保留历史定义，默认只核对已有交接并交接下一任务；没有新的复核/修复指令时不重复实施，也不补造旧审批或解锁后续验收。
-运行 git status --short --branch、git log -1 --oneline、git ls-files，核对真实实现/规则与本任务所在阶段；2026-11-01 原起点是37任务/115矩阵、无应用/Compose/锁文件，后续合法新增不回退。核对 origin 的 fetch/push 都是 herspacefly/LuoJiaKaiYuan，当前基线 ZhiXieYunShu(Zhang)，每人独立副本与唯一任务分支。
+运行 git status --short --branch、git log -1 --oneline、git ls-files，核对真实实现/规则与本任务所在阶段；2026-11-01 原起点是37任务/115矩阵、无应用/Compose/锁文件，后续合法新增不回退。核对 origin 的 fetch/push 都是 herspacefly/LuoJiaKaiYuan，当前基线 main，每人独立副本与唯一任务分支。
 开发条件：无。
 联调前置：无。
 验收前置：无；模板生效需 PR 合入默认分支；还需本任务实际检查和独立评审。
@@ -227,7 +227,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检查待推全部提交和范围，先 fetch 核对远端；纯文档按 workflow.md 分类与同步要求检查后自动提交并正常推默认分支，代码/配置/重要改动及混合改动走任务分支与 PR；不得夹带任务分支未合并实现，不向 `MVP` 提交当前开发、不强推（含 force-with-lease）、删远程分支、mirror/all/tags 推送或自批自合。不匹配 origin/认证失败就保留本地并写受阻，不重写远端或重复索要已有授权。已公开的本人任务分支以 merge 同步基线并复验，不重写公开历史。
 
 六、完成条件
-只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。PR 显式目标 herspacefly/LuoJiaKaiYuan、基线 ZhiXieYunShu(Zhang)，记录依赖 PR/SHA、分层就绪状态和实际证据。交付 SHA、分支/PR、命令/结果、handoff.json、未完成项和下一角色输入；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
+只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。PR 显式目标 herspacefly/LuoJiaKaiYuan、基线 main，记录依赖 PR/SHA、分层就绪状态和实际证据。交付 SHA、分支/PR、命令/结果、handoff.json、未完成项和下一角色输入；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
 ```
 
 ## T-A10
@@ -279,7 +279,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 
 三、现状与任务0
 任务状态：2026-11-12 负责人已确认 T-A10 完成，仅限原 W1 文档、Schema/示例与静态检查范围。本卡保留历史定义，默认只核对已有交接并交接下一任务；没有新的复核/修复指令时不重复实施，也不补造旧审批或解锁后续验收。
-运行 git status --short --branch、git log -1 --oneline、git ls-files，核对真实实现/规则与本任务所在阶段；2026-11-01 原起点是37任务/115矩阵、无应用/Compose/锁文件，后续合法新增不回退。核对 origin 的 fetch/push 都是 herspacefly/LuoJiaKaiYuan，当前基线 ZhiXieYunShu(Zhang)，每人独立副本与唯一任务分支。
+运行 git status --short --branch、git log -1 --oneline、git ls-files，核对真实实现/规则与本任务所在阶段；2026-11-01 原起点是37任务/115矩阵、无应用/Compose/锁文件，后续合法新增不回退。核对 origin 的 fetch/push 都是 herspacefly/LuoJiaKaiYuan，当前基线 main，每人独立副本与唯一任务分支。
 开发条件：无。
 联调前置：无。
 验收前置：无；还需本任务实际检查和独立评审。
@@ -297,7 +297,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检查待推全部提交和范围，先 fetch 核对远端；纯文档按 workflow.md 分类与同步要求检查后自动提交并正常推默认分支，代码/配置/重要改动及混合改动走任务分支与 PR；不得夹带任务分支未合并实现，不向 `MVP` 提交当前开发、不强推（含 force-with-lease）、删远程分支、mirror/all/tags 推送或自批自合。不匹配 origin/认证失败就保留本地并写受阻，不重写远端或重复索要已有授权。已公开的本人任务分支以 merge 同步基线并复验，不重写公开历史。
 
 六、完成条件
-只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。PR 显式目标 herspacefly/LuoJiaKaiYuan、基线 ZhiXieYunShu(Zhang)，记录依赖 PR/SHA、分层就绪状态和实际证据。交付 SHA、分支/PR、命令/结果、handoff.json、未完成项和下一角色输入；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
+只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。PR 显式目标 herspacefly/LuoJiaKaiYuan、基线 main，记录依赖 PR/SHA、分层就绪状态和实际证据。交付 SHA、分支/PR、命令/结果、handoff.json、未完成项和下一角色输入；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
 ```
 
 ## T-A03
@@ -350,7 +350,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 
 三、现状与任务0
 任务状态：2026-11-12 负责人已确认 T-A03 完成，仅限原 W1 文档、Schema/示例与静态检查范围。本卡保留历史定义，默认只核对已有交接并交接下一任务；没有新的复核/修复指令时不重复实施，也不补造旧审批或解锁后续验收。
-运行 git status --short --branch、git log -1 --oneline、git ls-files，核对真实实现/规则与本任务所在阶段；2026-11-01 原起点是37任务/115矩阵、无应用/Compose/锁文件，后续合法新增不回退。核对 origin 的 fetch/push 都是 herspacefly/LuoJiaKaiYuan，当前基线 ZhiXieYunShu(Zhang)，每人独立副本与唯一任务分支。
+运行 git status --short --branch、git log -1 --oneline、git ls-files，核对真实实现/规则与本任务所在阶段；2026-11-01 原起点是37任务/115矩阵、无应用/Compose/锁文件，后续合法新增不回退。核对 origin 的 fetch/push 都是 herspacefly/LuoJiaKaiYuan，当前基线 main，每人独立副本与唯一任务分支。
 开发条件：无（先准备决策稿）。
 联调前置：T-B01、T-C01、T-D01。
 验收前置：T-B01、T-C01、T-D01；还需本任务实际检查和独立评审。
@@ -368,7 +368,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检查待推全部提交和范围，先 fetch 核对远端；纯文档按 workflow.md 分类与同步要求检查后自动提交并正常推默认分支，代码/配置/重要改动及混合改动走任务分支与 PR；不得夹带任务分支未合并实现，不向 `MVP` 提交当前开发、不强推（含 force-with-lease）、删远程分支、mirror/all/tags 推送或自批自合。不匹配 origin/认证失败就保留本地并写受阻，不重写远端或重复索要已有授权。已公开的本人任务分支以 merge 同步基线并复验，不重写公开历史。
 
 六、完成条件
-只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。PR 显式目标 herspacefly/LuoJiaKaiYuan、基线 ZhiXieYunShu(Zhang)，记录依赖 PR/SHA、分层就绪状态和实际证据。交付 SHA、分支/PR、命令/结果、handoff.json、未完成项和下一角色输入；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
+只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。PR 显式目标 herspacefly/LuoJiaKaiYuan、基线 main，记录依赖 PR/SHA、分层就绪状态和实际证据。交付 SHA、分支/PR、命令/结果、handoff.json、未完成项和下一角色输入；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
 ```
 
 ## T-A05
@@ -437,7 +437,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 写入：docs/acceptance/evidence/T-A06/、docs/planning/backlog.md 的本任务记录、milestones 中真实阶段结论。 以及 docs/planning/ai-handoffs/T-A06/ 的 PROGRESS.md、BLOCKED.md、handoff.json；实际证据放 docs/acceptance/evidence/T-A06/。按 team 核对职责与预授权协作文件：授权范围内主动修复配套，不逐文件重复问；无授权的跨模块缺陷先交复现/可应用补丁和待确认文件清单，不覆盖他人改动。
 
 三、现状与任务0
-运行 git status --short --branch、git log -1 --oneline、git ls-files 与 git worktree list --porcelain，先核对已有改动、origin 的 fetch/push、分支归属与真实产物。公共基线 ZhiXieYunShu(Zhang)，已完成 13 项见 README；不重做已交模块、不覆盖他人改动，已有本任务 PR 就继续原分支。
+运行 git status --short --branch、git log -1 --oneline、git ls-files 与 git worktree list --porcelain，先核对已有改动、origin 的 fetch/push、分支归属与真实产物。公共基线 main，已完成 13 项见 README；不重做已交模块、不覆盖他人改动，已有本任务 PR 就继续原分支。
 开发条件：无（先写演示与证据计划）。
 联调前置：T-B03、T-B04、T-C02、T-C03、T-D02、T-C07。
 验收前置：T-B03、T-B04、T-C02、T-C03、T-D02、T-C07；还需本任务实际检查和独立评审。
@@ -456,7 +456,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 已有本任务分支/PR 时继续在原处提交和更新，不另开重复 PR；按 workflow 进行其他未来任务的正常协作。AI 已获授权正常推自己的任务分支及维护本任务 PR。检查待推全部提交和范围，先 fetch 核对远端；纯文档按 workflow.md 分类与同步要求检查后自动提交并正常推默认分支，代码/配置/重要改动及混合改动走任务分支与 PR；不得夹带任务分支未合并实现，不向 `MVP` 提交当前开发、不强推（含 force-with-lease）、删远程分支、mirror/all/tags 推送或自批自合。不匹配 origin/认证失败就保留本地并写受阻，不重写远端或重复索要已有授权。已公开的本人任务分支以 merge 同步基线并复验，不重写公开历史。
 
 六、完成条件
-只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。已有本任务 PR 原处更新，不改变其目标来混入他人工作；公共集成目标 herspacefly/LuoJiaKaiYuan / ZhiXieYunShu(Zhang)，记录依赖 PR/SHA、分层就绪状态和实际证据。交付本轮演示的源码/配置摘要、分支/已有 PR、命令/结果、原三份交接、真实未完成项和下一角色接口/操作；依赖、实测及独立评审齐备后可在本轮受限范围 Done，不扩大为生产通过；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
+只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。已有本任务 PR 原处更新，不改变其目标来混入他人工作；公共集成目标 herspacefly/LuoJiaKaiYuan / main，记录依赖 PR/SHA、分层就绪状态和实际证据。交付本轮演示的源码/配置摘要、分支/已有 PR、命令/结果、原三份交接、真实未完成项和下一角色接口/操作；依赖、实测及独立评审齐备后可在本轮受限范围 Done，不扩大为生产通过；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
 ```
 
 ## T-A07
@@ -507,7 +507,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 写入：docs/acceptance/evidence/T-A07/、docs/planning/milestones.md、backlog 本任务和明确选择的 P1 记录。 以及 docs/planning/ai-handoffs/T-A07/ 的 PROGRESS.md、BLOCKED.md、handoff.json；实际证据放 docs/acceptance/evidence/T-A07/。按 team 核对职责与预授权协作文件：授权范围内主动修复配套，不逐文件重复问；无授权的跨模块缺陷先交复现/可应用补丁和待确认文件清单，不覆盖他人改动。
 
 三、现状与任务0
-运行 git status --short --branch、git log -1 --oneline、git ls-files 与 git worktree list --porcelain，先核对已有改动、origin 的 fetch/push、分支归属与真实产物。公共基线 ZhiXieYunShu(Zhang)，已完成 13 项见 README；不重做已交模块、不覆盖他人改动，已有本任务 PR 就继续原分支。
+运行 git status --short --branch、git log -1 --oneline、git ls-files 与 git worktree list --porcelain，先核对已有改动、origin 的 fetch/push、分支归属与真实产物。公共基线 main，已完成 13 项见 README；不重做已交模块、不覆盖他人改动，已有本任务 PR 就继续原分支。
 开发条件：无（先准备证据审计）。
 联调前置：T-B05、T-D04、T-B08、T-C08。
 验收前置：T-B05、T-D04、T-B08、T-C08；还需本任务实际检查和独立评审。
@@ -526,7 +526,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 已有本任务分支/PR 时继续在原处提交和更新，不另开重复 PR；按 workflow 进行其他未来任务的正常协作。AI 已获授权正常推自己的任务分支及维护本任务 PR。检查待推全部提交和范围，先 fetch 核对远端；纯文档按 workflow.md 分类与同步要求检查后自动提交并正常推默认分支，代码/配置/重要改动及混合改动走任务分支与 PR；不得夹带任务分支未合并实现，不向 `MVP` 提交当前开发、不强推（含 force-with-lease）、删远程分支、mirror/all/tags 推送或自批自合。不匹配 origin/认证失败就保留本地并写受阻，不重写远端或重复索要已有授权。已公开的本人任务分支以 merge 同步基线并复验，不重写公开历史。
 
 六、完成条件
-只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。已有本任务 PR 原处更新，不改变其目标来混入他人工作；公共集成目标 herspacefly/LuoJiaKaiYuan / ZhiXieYunShu(Zhang)，记录依赖 PR/SHA、分层就绪状态和实际证据。交付本轮演示的源码/配置摘要、分支/已有 PR、命令/结果、原三份交接、真实未完成项和下一角色接口/操作；依赖、实测及独立评审齐备后可在本轮受限范围 Done，不扩大为生产通过；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
+只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。已有本任务 PR 原处更新，不改变其目标来混入他人工作；公共集成目标 herspacefly/LuoJiaKaiYuan / main，记录依赖 PR/SHA、分层就绪状态和实际证据。交付本轮演示的源码/配置摘要、分支/已有 PR、命令/结果、原三份交接、真实未完成项和下一角色接口/操作；依赖、实测及独立评审齐备后可在本轮受限范围 Done，不扩大为生产通过；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
 ```
 
 ## T-A08
@@ -580,7 +580,7 @@ AI 已获授权正常推自己的任务分支及创建/更新本任务 PR。检�
 写入：README.md、docs/ 中发布/维护/限制的实质交接说明、docs/acceptance/evidence/T-A08/。 以及 docs/planning/ai-handoffs/T-A08/ 的 PROGRESS.md、BLOCKED.md、handoff.json；实际证据放 docs/acceptance/evidence/T-A08/。按 team 核对职责与预授权协作文件：授权范围内主动修复配套，不逐文件重复问；无授权的跨模块缺陷先交复现/可应用补丁和待确认文件清单，不覆盖他人改动。
 
 三、现状与任务0
-运行 git status --short --branch、git log -1 --oneline、git ls-files 与 git worktree list --porcelain，先核对已有改动、origin 的 fetch/push、分支归属与真实产物。公共基线 ZhiXieYunShu(Zhang)，已完成 13 项见 README；不重做已交模块、不覆盖他人改动，已有本任务 PR 就继续原分支。
+运行 git status --short --branch、git log -1 --oneline、git ls-files 与 git worktree list --porcelain，先核对已有改动、origin 的 fetch/push、分支归属与真实产物。公共基线 main，已完成 13 项见 README；不重做已交模块、不覆盖他人改动，已有本任务 PR 就继续原分支。
 开发条件：无（先整理已交付资料）。
 联调前置：T-B07。
 验收前置：T-B07；还需本任务实际检查和独立评审。
@@ -599,7 +599,7 @@ AC-RELEASE 仅就本轮受限演示范围核验，保留真实未完成项；打
 已有本任务分支/PR 时继续在原处提交和更新，不另开重复 PR；按 workflow 进行其他未来任务的正常协作。AI 已获授权正常推自己的任务分支及维护本任务 PR。检查待推全部提交和范围，先 fetch 核对远端；纯文档按 workflow.md 分类与同步要求检查后自动提交并正常推默认分支，代码/配置/重要改动及混合改动走任务分支与 PR；不得夹带任务分支未合并实现，不向 `MVP` 提交当前开发、不强推（含 force-with-lease）、删远程分支、mirror/all/tags 推送或自批自合。不匹配 origin/认证失败就保留本地并写受阻，不重写远端或重复索要已有授权。已公开的本人任务分支以 merge 同步基线并复验，不重写公开历史。
 
 六、完成条件
-只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。已有本任务 PR 原处更新，不改变其目标来混入他人工作；公共集成目标 herspacefly/LuoJiaKaiYuan / ZhiXieYunShu(Zhang)，记录依赖 PR/SHA、分层就绪状态和实际证据。交付本轮演示的源码/配置摘要、分支/已有 PR、命令/结果、原三份交接、真实未完成项和下一角色接口/操作；依赖、实测及独立评审齐备后可在本轮受限范围 Done，不扩大为生产通过；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
+只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。已有本任务 PR 原处更新，不改变其目标来混入他人工作；公共集成目标 herspacefly/LuoJiaKaiYuan / main，记录依赖 PR/SHA、分层就绪状态和实际证据。交付本轮演示的源码/配置摘要、分支/已有 PR、命令/结果、原三份交接、真实未完成项和下一角色接口/操作；依赖、实测及独立评审齐备后可在本轮受限范围 Done，不扩大为生产通过；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
 ```
 
 ## T-A09
@@ -650,7 +650,7 @@ AC-RELEASE 仅就本轮受限演示范围核验，保留真实未完成项；打
 写入：本任务缺陷/证据记录、docs/planning/backlog.md、docs/planning/milestones.md 和发布限制。 以及 docs/planning/ai-handoffs/T-A09/ 的 PROGRESS.md、BLOCKED.md、handoff.json；实际证据放 docs/acceptance/evidence/T-A09/。按 team 核对职责与预授权协作文件：授权范围内主动修复配套，不逐文件重复问；无授权的跨模块缺陷先交复现/可应用补丁和待确认文件清单，不覆盖他人改动。
 
 三、现状与任务0
-运行 git status --short --branch、git log -1 --oneline、git ls-files 与 git worktree list --porcelain，先核对已有改动、origin 的 fetch/push、分支归属与真实产物。公共基线 ZhiXieYunShu(Zhang)，已完成 13 项见 README；不重做已交模块、不覆盖他人改动，已有本任务 PR 就继续原分支。
+运行 git status --short --branch、git log -1 --oneline、git ls-files 与 git worktree list --porcelain，先核对已有改动、origin 的 fetch/push、分支归属与真实产物。公共基线 main，已完成 13 项见 README；不重做已交模块、不覆盖他人改动，已有本任务 PR 就继续原分支。
 开发条件：无（先维护真实缺陷清单）。
 联调前置：T-A08。
 验收前置：T-A08；还需本任务实际检查和独立评审。
@@ -669,5 +669,5 @@ AC-RELEASE 仅就本轮受限演示范围核验，保留真实未完成项；打
 已有本任务分支/PR 时继续在原处提交和更新，不另开重复 PR；按 workflow 进行其他未来任务的正常协作。AI 已获授权正常推自己的任务分支及维护本任务 PR。检查待推全部提交和范围，先 fetch 核对远端；纯文档按 workflow.md 分类与同步要求检查后自动提交并正常推默认分支，代码/配置/重要改动及混合改动走任务分支与 PR；不得夹带任务分支未合并实现，不向 `MVP` 提交当前开发、不强推（含 force-with-lease）、删远程分支、mirror/all/tags 推送或自批自合。不匹配 origin/认证失败就保留本地并写受阻，不重写远端或重复索要已有授权。已公开的本人任务分支以 merge 同步基线并复验，不重写公开历史。
 
 六、完成条件
-只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。已有本任务 PR 原处更新，不改变其目标来混入他人工作；公共集成目标 herspacefly/LuoJiaKaiYuan / ZhiXieYunShu(Zhang)，记录依赖 PR/SHA、分层就绪状态和实际证据。交付本轮演示的源码/配置摘要、分支/已有 PR、命令/结果、原三份交接、真实未完成项和下一角色接口/操作；依赖、实测及独立评审齐备后可在本轮受限范围 Done，不扩大为生产通过；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
+只提交本任务与明确依赖，先检查暂存差异/敏感信息并运行 git diff --cached --check；纯文档按 workflow.md 自动提交并正常推默认分支；其余可独立部分通过后正常推任务分支，联调未齐或已知失败用 Draft；套餐明确不支持时用标题带 [WIP]、说明禁止合并的普通 PR，记录真实模式，不标 Done。已有本任务 PR 原处更新，不改变其目标来混入他人工作；公共集成目标 herspacefly/LuoJiaKaiYuan / main，记录依赖 PR/SHA、分层就绪状态和实际证据。交付本轮演示的源码/配置摘要、分支/已有 PR、命令/结果、原三份交接、真实未完成项和下一角色接口/操作；依赖、实测及独立评审齐备后可在本轮受限范围 Done，不扩大为生产通过；BLOCKED 无项写“无”。推送/合并不等于验收，最终评审不可由作者 AI 冒签。
 ```

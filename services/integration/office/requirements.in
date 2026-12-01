@@ -1,0 +1,9 @@
+# Reuse ../c03/requirements.lock: this service intentionally has the same runtime closure.
+Flask==3.1.3
+Authlib==1.9.5
+Flask-Session==0.8.0
+Flask-SQLAlchemy==3.1.1
+cryptography==50.0.2
+psycopg[binary]==3.3.9
+requests==2.34.2
+gunicorn==27.0.1

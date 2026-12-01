@@ -96,10 +96,21 @@ class ReviewTests(TestCase):
         with self.app.app_context():
             return db.session.get(PublishRequest, request_id).updated_at
 
-    def test_page_renders_without_identity(self):
-        response = self.http.get(ORIGIN + '/review/')
-        self.assertEqual(response.status_code, 200)
-        self.assertIn('发布审核', response.get_data(as_text=True))
+    def test_page_refreshes_identity_once_then_renders(self):
+        first = self.http.get(ORIGIN + '/review/')
+        self.assertEqual(first.status_code, 302)
+        self.assertTrue(first.headers['Location'].endswith('/review/login'))
+        self.assertIn('review_sync=1', first.headers.get('Set-Cookie', ''))
+        second = self.http.get(ORIGIN + '/review/')
+        self.assertEqual(second.status_code, 200)
+        self.assertIn('发布审核', second.get_data(as_text=True))
+        third = self.http.get(ORIGIN + '/review/')
+        self.assertEqual(third.status_code, 302, 'each fresh entry re-verifies identity')
+
+    def test_switch_account_leaves_site_session(self):
+        response = self.http.get(ORIGIN + '/review/switch')
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('/user/logout?redirect_to=/review/', response.headers['Location'])
 
     def test_session_reports_role_and_csrf(self):
         payload = self.get(API + '/session', user_id=REVIEWER, admin=True).get_json()

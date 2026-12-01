@@ -151,8 +151,10 @@ class Rehearsal:
         sec = local / 'secrets'; sec.mkdir(mode=0o700)
         values = {name: secrets.token_hex(32) for name in (
             'postgres_admin_password', 'gitea_db_password', 'integration_db_password',
-            'gitea_secret_key', 'gitea_internal_token', 'oauth2_jwt_secret')}
+            'gitea_secret_key', 'gitea_internal_token', 'oauth2_jwt_secret',
+            'lfs_jwt_secret')}
         values['oauth2_jwt_secret'] = base64.urlsafe_b64encode(secrets.token_bytes(32)).rstrip(b'=').decode()
+        values['lfs_jwt_secret'] = base64.urlsafe_b64encode(secrets.token_bytes(32)).rstrip(b'=').decode()
         for name, value in values.items():
             recovery.write_private(sec / name, (value + '\n').encode())
         lock = recovery.load_json(ROOT / 'infra/platform/images.lock.json')

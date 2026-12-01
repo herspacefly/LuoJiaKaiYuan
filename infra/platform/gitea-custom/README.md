@@ -12,8 +12,11 @@
 | `templates/base/head_navbar.tmpl` | 导航栏，普通账号仪表板按需显示 AI 聊天入口 | 上游 28.3.0 副本，移除上游帮助链接并新增聊天入口 |
 | `templates/explore/{navbar,repos,star_leaderboard}.tmpl` | 探索入口及 `/explore/repos?view=stars` 榜单，`scope=mine` 切换到个人榜 | 28.3.0 探索模板的局部定制 |
 | `public/assets/{css,js}/luojia-star-leaderboard.*` | 榜单样式、排序与分页、粒子星徽 | 手写 |
-| `templates/custom/header.tmpl` | 注入 `luojia.css` / `luojia.js`（带 CSP nonce） | 手写 |
+| `templates/custom/header.tmpl`、`footer.tmpl` | 注入珞珈样式及仓库、同步、LFS、文件预览脚本 | 手写 |
 | `public/assets/css/luojia.css`、`public/assets/js/luojia.js` | 全站样式与渐进增强动效（无 JS 也能正常显示） | 手写 |
+| `public/assets/luojia-sync-fork.js` | 在有写权限的仓库页提供上游同步入口 | 手写，服务端仍负责权限复核和异步同步 |
+| `public/assets/luojia-lfs.js` | 原生上传页的单文件/100 MB 限制、LFS 规则准备和简明提示 | 手写，仍由 Gitea API、权限和提交表单执行写入 |
+| `public/assets/luojia-file-view.js` | 文件页的原件下载、PDF 内嵌预览、文本编辑入口和 Office 在线预览/编辑入口；Office 文件不进入 Gitea 原生文本编辑器 | 手写，使用固定到当前 commit 的 Gitea media API |
 | `theme-overrides.json` | 浅色/深色主题配色（武大标准色与辅助色） | 手写 |
 | `public/assets/css/theme-luojia-*.css`、`public/assets/img/**` | 主题文件、校徽/校训/辅助图形 SVG、favicon | `build.py` 生成 |
 
@@ -36,7 +39,7 @@ uv venv .venv && uv pip install --python .venv/bin/python pymupdf
 
 ## 检查
 
-`python3 -m unittest test_gitea_custom`（在 `infra/platform` 下运行）：主题完整、引用资源存在、无开发标注、只读挂载、脚本带 nonce。
+`python3 -m unittest test_gitea_custom`（在 `infra/platform` 下运行）检查主题完整、引用资源存在、无开发标注、只读挂载和脚本 nonce；`node --test test_lfs_ui.cjs test_file_view_ui.cjs` 检查精确大小边界、LFS 文件判定、规则合并、文件上下文和固定版本下载地址。
 
 榜单端到端检查使用 Gitea 28.3.0 隔离实例和 Playwright Chromium。以空数据库启动实例，挂载此 custom 目录，开启 `REQUIRE_SIGNIN_VIEW`。创建 `rankadmin`（管理员）、`rankalice` 和 `rankbob` 三个测试账号，分别通过环境变量 `STAR_ADMIN_PASSWORD`、`STAR_ALICE_PASSWORD` 和 `STAR_BOB_PASSWORD` 提供密码。设置 `STAR_TEST_URL` 为本机回环上的实例 URL、`STAR_TEST_SEED=1` 运行一次写入测试数据，重复验证时去掉 `STAR_TEST_SEED`。在可解析 `playwright` 且已安装其 Chromium 的环境中执行：
 

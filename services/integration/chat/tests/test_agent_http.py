@@ -9,6 +9,7 @@ from uuid import uuid4
 from cryptography.fernet import Fernet
 from flask import g
 
+from c03.app import BoundaryError
 from chat.app import API, create_app
 from chat.store import PRESERVE_SEARCH_KEY
 from chat.webtools import FETCH_URL, SEARCH_URL
@@ -114,6 +115,48 @@ class AgentHttpTests(TestCase):
     @staticmethod
     def model_payload(call):
         return json.loads(json.loads(call.args[3])['messages'][-1]['content'])
+
+    def test_planning_reaches_the_model_and_rejects_a_write_proposal(self):
+        self.configure()
+        self.custom.return_value = model_response({
+            'actions': [{'type': 'create_repository', 'name': 'planned-repository'}],
+        })
+        receipt = self.send_turn('请创建私有仓库 planned-repository。', agent_mode='full', plan=True)
+        self.assertTrue(receipt['plan_mode'])
+        self.assertEqual(receipt['agent_mode'], 'read_only')
+        self.assertEqual(receipt['actions'][0]['code'], 'AGENT_PERMISSION_DENIED')
+        self.assertNotEqual(receipt['next_step']['type'], 'approve_action')
+        self.assertIn('PLAN_ONLY', self.model_payload(self.custom.call_args)['plan_mode'])
+
+    def test_compacted_context_rechecks_old_repository_access_before_model_call(self):
+        self.configure()
+        self.custom.return_value = model_response({'reply': '继续。'})
+        conversation_id = str(uuid4())
+        self.store.claim.return_value = ({'workspace_id': None}, True)
+        self.store.compaction.return_value = {'turn_count': 2, 'digest': '旧版未经授权的摘要'}
+        earlier = [
+            {'message': '请整理课程安排。', 'receipt': {'actions': [], 'reply': '周三开会。'}},
+            {'message': '请读另一项目。', 'receipt': {'actions': [], 'status': 'succeeded', 'reply': '私有项目内容',
+                                                       '_source_repositories': [61]}},
+        ]
+        recent = [{'message': '继续。', 'receipt': {'actions': []}}] * 4
+        self.store.get_conversation.return_value = {'turns': earlier + recent}
+        repository = Mock()
+        repository.repo_by_id.side_effect = BoundaryError('NOT_FOUND', 404)
+
+        def identity():
+            g.c03_user = {'login': 'student'}
+            return USER_ID, repository
+
+        with patch('chat.app.identity', side_effect=identity):
+            self.send_turn('请继续。', conversation_id=conversation_id, agent_mode='read_only')
+
+        self.assertEqual(repository.repo_by_id.call_args.args, (61,))
+        sent = json.loads(self.custom.call_args.args[3])['messages']
+        summary, = [row['content'] for row in sent if row['content'].startswith('此前对话摘要')]
+        self.assertIn('周三开会。', summary)
+        self.assertNotIn('私有项目内容', summary)
+        self.assertNotIn('旧版未经授权的摘要', summary)
 
     def test_custom_model_uses_separate_search_key_and_redacts_persisted_tool_result(self):
         model = self.configure(search_api_key=SEARCH_KEY)

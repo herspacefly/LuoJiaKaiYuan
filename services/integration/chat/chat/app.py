@@ -23,6 +23,7 @@ from luojia_gitea.client import GiteaError, repository_segment, segment, validat
 from .agent import Agent, WEB_MODES
 from .balance import ProviderBalance
 from .catalog import presets, public_presets
+from .composer import EFFORTS, compacted_context, register_composer
 from .configuration import (existing_ciphertext, flatten, model_destination, model_parameters,
                             public_model, public_search_backends, request_option_text, valid_name, validate_key)
 from .conversations import accessible_workspace, register_conversations
@@ -39,7 +40,7 @@ from .stream import TurnStream, event_response, frame
 from .turns import AGENT_MODES, TurnRunner, TurnStopped, error_message, explicit_file_action, is_explicit_create, validate_plan
 
 API = '/platform/api/v1/chat'
-SCOPES = 'write:user write:repository'
+SCOPES = 'write:user write:repository write:organization write:notification'
 ATTACHMENT_LIMIT = 10 * 1024 * 1024
 MAX_JSON = 48 * 1024
 MODEL_OPTIONS = ('endpoint', 'protocol', 'auth', 'api_key')
@@ -99,7 +100,7 @@ def fingerprint(secret, body):
 def process_input():
     body = document(('request_id', 'message', 'attachment_ids'),
                     ('previous_turn_id', 'context', 'attachment_content', 'repository_content', 'web_search',
-                     'conversation_id', 'agent_mode'))
+                     'conversation_id', 'agent_mode', 'effort', 'plan'))
     uuid_str(body['request_id'])
     message = body['message']
     ids = body['attachment_ids']
@@ -107,7 +108,7 @@ def process_input():
     context = body.get('context', [])
     if (not isinstance(message, str) or not 0 < len(message.strip()) <= 4000
             or len(message) > 4000 or not isinstance(ids, list) or len(ids) > 5
-            or not isinstance(context, list) or len(context) > 6):
+            or not isinstance(context, list) or len(context) > 8):
         raise invalid()
     if len({uuid_str(value) for value in ids}) != len(ids):
         raise invalid()
@@ -138,6 +139,14 @@ def process_input():
         if body['agent_mode'] not in AGENT_MODES:
             raise invalid()
         normalized['agent_mode'] = body['agent_mode']
+    if 'effort' in body:
+        if body['effort'] not in EFFORTS:
+            raise invalid()
+        normalized['effort'] = body['effort']
+    if 'plan' in body:
+        if type(body['plan']) is not bool:
+            raise invalid()
+        normalized['plan'] = body['plan']
     return normalized
 
 
@@ -353,6 +362,7 @@ def create_app(config=None):
     register_conversations(blueprint, API, store, principal, document, identifier, uuid_str, readable_receipt)
     register_metrics(blueprint, API, store, principal)
     register_memory(blueprint, API, store, principal, document, identifier)
+    register_composer(blueprint, API, store, principal, identifier)
 
     @app.errorhandler(GiteaError)
     def gitea_failure(exc):
@@ -486,6 +496,14 @@ def create_app(config=None):
 
     def execute_turn(user, client, body, receipt, *, workspace_id=None, emit=None):
         agent_mode = body.get('agent_mode')
+        planning = body.get('plan') is True
+        if planning:
+            # 计划模式只做分析和阅读，不改动任何内容。
+            agent_mode = 'read_only'
+            receipt['plan_mode'] = True
+            receipt['agent_mode'] = agent_mode
+        if body.get('effort'):
+            receipt['effort'] = body['effort']
         runner = TurnRunner(store, user, client, receipt, body['attachment_ids'], None, workspace=workspace_id, emit=emit,
                             agent_mode=agent_mode)
         try:
@@ -501,7 +519,7 @@ def create_app(config=None):
                 runner.previous, previous = conversation_references(previous_receipt)
                 if (previous_receipt.get('next_step') or {}).get('code') == 'REPOSITORY_ACCESS_REVOKED':
                     body = {**body, 'context': [item for item in body['context'] if item['role'] == 'user']}
-            if agent_mode is not None:
+            if agent_mode is not None and not planning:
                 action = explicit_file_action(body['message'], workspace=workspace_id, previous=runner.previous,
                                               mode=agent_mode, attachments=body['attachment_ids'])
                 if action is not None:
@@ -538,9 +556,14 @@ def create_app(config=None):
                 payload['memories'] = memories
             if agent_mode is not None:
                 payload['agent_mode'] = agent_mode
+            if body.get('effort'):
+                payload['reasoning_effort'] = body['effort']
+            if planning:
+                payload['plan_mode'] = ('PLAN_ONLY：只输出分步计划与需要确认的点，不要执行任何写操作，'
+                                        '也不要在计划里附带可直接执行的 action。')
             if workspace:
                 payload['workspace'] = {'repository': f"{workspace['owner']}/{workspace['name']}"}
-            turn_usage = {'input_tokens': 0, 'output_tokens': 0, 'steps': 0}
+            turn_usage = {'input_tokens': 0, 'output_tokens': 0, 'cached_tokens': 0, 'steps': 0}
 
             def record_usage(value):
                 store.record_usage(user['id'], config['provider'], config['model'], value)
@@ -549,14 +572,21 @@ def create_app(config=None):
                     receipt['model_usage'] = {'provider': config['provider'], 'model': config['model'], **value}
                     for key in ('input_tokens', 'output_tokens'):
                         turn_usage[key] += value[key]
+                    turn_usage['cached_tokens'] += value.get('cached_tokens', 0)
                     receipt['turn_usage'] = {'provider': config['provider'], 'model': config['model'],
-                                             **{key: turn_usage[key] for key in ('input_tokens', 'output_tokens')},
+                                             **{key: turn_usage[key]
+                                                for key in ('input_tokens', 'output_tokens', 'cached_tokens')},
                                              'steps': turn_usage['steps']}
 
             agent = Agent(model, web, runner, config=config, key=key, web_key=web_key, mode=mode,
                           shared=shared, repository_content=body.get('repository_content', agent_mode is not None),
                           on_usage=record_usage, emit=emit, public_search=public_search)
-            plan = agent.run(body['context'], payload, allowed)
+            context = body['context']
+            if body.get('conversation_id'):
+                summary = compacted_context(store, user, client, body['conversation_id'], readable_receipt)
+                if summary:
+                    context = summary + context[-7:]
+            plan = agent.run(context, payload, allowed)
             if 'question' in plan:
                 return runner.save('needs_input', '需要补充信息。',
                                    {'type': 'clarify', 'message': plan['question'].strip()})

@@ -1,0 +1,75 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  OFFICE_EXTENSIONS, extension, encodePath, supportsNativeEdit,
+  parseFileContext, parseBranch, officeEditorUrl,
+} = require('./gitea-custom/public/assets/luojia-file-view.js');
+
+test('recognizes only supported Office formats regardless of case', () => {
+  assert.equal(OFFICE_EXTENSIONS.has(extension('答辩.PPTX')), true);
+  assert.equal(OFFICE_EXTENSIONS.has(extension('报告.docx')), true);
+  assert.equal(OFFICE_EXTENSIONS.has(extension('旧格式.doc')), false);
+  assert.equal(extension('无扩展名'), '');
+});
+
+test('never sends Office files to the native text editor', () => {
+  assert.equal(supportsNativeEdit('报告.docx'), false);
+  assert.equal(supportsNativeEdit('数据.XLSX'), false);
+  assert.equal(supportsNativeEdit('答辩.pptx'), false);
+  assert.equal(supportsNativeEdit('README.md'), true);
+});
+
+test('encodes each file path component without losing directories', () => {
+  assert.equal(encodePath('课程 资料/第一讲/答辩#.pdf'),
+    '%E8%AF%BE%E7%A8%8B%20%E8%B5%84%E6%96%99/%E7%AC%AC%E4%B8%80%E8%AE%B2/%E7%AD%94%E8%BE%A9%23.pdf');
+});
+
+test('pins the media URL to the commit represented by the file page', () => {
+  const doc = {
+    defaultView: {
+      location: {href: 'https://example.edu/git/alice/course/src/branch/main/docs/demo.pdf'},
+      config: {appSubUrl: '/git'},
+    },
+    querySelector(selector) {
+      if (selector.includes('/src/commit/')) {
+        return {href: 'https://example.edu/git/alice/course/src/commit/abc123/docs/%E7%AD%94%E8%BE%A9%20%E6%9D%90%E6%96%99.pdf'};
+      }
+      return null;
+    },
+  };
+  assert.deepEqual(parseFileContext(doc), {
+    owner: 'alice', repo: 'course', commit: 'abc123', path: 'docs/答辩 材料.pdf',
+    mediaUrl: '/git/api/v1/repos/alice/course/media/docs/%E7%AD%94%E8%BE%A9%20%E6%9D%90%E6%96%99.pdf?ref=abc123',
+  });
+});
+
+test('ignores pages without an immutable file permalink', () => {
+  const doc = {querySelector: () => null};
+  assert.equal(parseFileContext(doc), null);
+});
+
+test('uses the native branch breadcrumb for Office saves', () => {
+  const doc = {
+    defaultView: {location: {href: 'https://example.edu/git/alice/course/src/branch/feature/docs/课件/答辩.pptx'}},
+    querySelector(selector) {
+      if (selector.includes('/src/branch/')) {
+        return {href: 'https://example.edu/git/alice/course/src/branch/feature/docs'};
+      }
+      return null;
+    },
+  };
+  assert.equal(parseBranch(doc), 'feature/docs');
+  assert.equal(parseBranch({querySelector: () => null}), null);
+});
+
+test('builds a deterministic Office entry without a browser API lookup', () => {
+  const url = officeEditorUrl('/git', {
+    owner: 'alice', repo: 'course', path: '课件/答辩 v2.pptx',
+  }, 'feature/docs');
+  const parsed = new URL(url, 'https://example.edu');
+  assert.equal(parsed.pathname, '/git/platform/office/editor');
+  assert.deepEqual(Object.fromEntries(parsed.searchParams), {
+    owner: 'alice', repo: 'course', branch: 'feature/docs', path: '课件/答辩 v2.pptx',
+  });
+  assert.equal(url.includes('/api/v1/repos/'), false);
+});

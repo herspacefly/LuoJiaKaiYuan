@@ -20,7 +20,7 @@ function el(tag, attrs = {}, ...children) {
   for (const [key, value] of Object.entries(attrs)) {
     if (key === 'class') node.className = value;
     else if (key === 'dataset') Object.assign(node.dataset, value);
-    else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+    else if (key.startsWith('on')) node.addEventListener(key.slice(2).toLowerCase(), value);
     else node.setAttribute(key, value);
   }
   for (const child of children) {
@@ -88,7 +88,7 @@ async function boot() {
   } catch (error) {
     return;
   }
-  document.getElementById('whoami').textContent = user.login + (user.is_admin ? '（审核员）' : '');
+  document.getElementById('whoami').textContent = '当前账号：' + user.login + (user.is_admin ? '（审核员）' : '');
   if (user.is_admin) {
     document.getElementById('tab-review').hidden = false;
     document.getElementById('reviewer-name').textContent = user.login;

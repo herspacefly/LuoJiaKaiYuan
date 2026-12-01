@@ -48,6 +48,23 @@ class PostgreSQLStoreTests(unittest.TestCase):
         self.assertIsNone(self.store.model(1))
         self.assertEqual(self.store.model(2)['ciphertext'], b'ciphertext-2')
 
+    def test_disjoint_composer_patches_survive_concurrent_updates(self):
+        self.store.save_composer_settings(1, {'pet': 'deepy'})
+        gate = Barrier(2)
+
+        def save(patch):
+            gate.wait(timeout=5)
+            self.store.save_composer_settings(1, patch)
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            plan = pool.submit(save, {'plan': True})
+            permission = pool.submit(save, {'permission': 'workspace'})
+            plan.result()
+            permission.result()
+        self.assertEqual(self.store.composer_settings(1),
+                         {'pet': 'deepy', 'plan': True, 'permission': 'workspace'})
+        self.assertIsNone(self.store.composer_settings(2))
+
     def test_stop_request_is_account_scoped_and_survives_progress_save(self):
         receipt = processing_receipt()
         turn_id = receipt['turn_id']

@@ -14,6 +14,7 @@ MAX_REPOSITORY_FILE = 128 * 1024
 MAX_REPOSITORY_RESPONSE = 512 * 1024
 MAX_BINARY_COMMIT_BYTES = 10 * 1024 * 1024
 MAX_BINARY_JSON_BYTES = 4 * ((MAX_BINARY_COMMIT_BYTES + 2) // 3) + MAX_REPOSITORY_RESPONSE
+MAX_API_BODY = 16 * 1024
 REPOSITORY_TEXT_WINDOW = 4096
 REPOSITORY_DIRECTORY_WINDOW = 30
 _SECRET_PATHS = {'.git', '.ssh', '.gnupg', '.aws', '.azure', '.kube', '.docker', '.netrc', '.git-credentials',
@@ -86,6 +87,55 @@ class RepositoryClient(Client):
             return validate_json_value(json.loads(response.body))
         except (ValueError, RecursionError):
             raise GiteaError('INVALID_GIT_RESPONSE', response.status) from None
+
+    def api_json(self, method, path, *, query=None, payload=None, limit=MAX_REPOSITORY_RESPONSE):
+        """One account-bound JSON call with caller-validated path and query.
+
+        Only GET, POST, PATCH, PUT and DELETE are accepted. The caller owns
+        path and query validation (constants from this package, never model
+        text). Responses stay bounded and must be JSON when non-empty.
+        """
+        if method not in ('GET', 'POST', 'PATCH', 'PUT', 'DELETE'):
+            raise GiteaError('METHOD_NOT_SUPPORTED')
+        url = self._url(path, {})
+        if query:
+            url += '?' + urlencode(query)
+        body = None
+        if payload is not None:
+            if method == 'GET':
+                raise GiteaError('INVALID_PAYLOAD')
+            try:
+                body = json.dumps(payload, allow_nan=False, ensure_ascii=False).encode()
+            except (TypeError, ValueError, RecursionError):
+                raise GiteaError('INVALID_PAYLOAD') from None
+            if len(body) > MAX_API_BODY:
+                raise GiteaError('REQUEST_TOO_LARGE', 413)
+        token = self._token_provider()
+        if not isinstance(token, str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,4096}', token):
+            raise GiteaError('INVALID_CREDENTIAL')
+        headers = {'Authorization': 'Bearer ' + token, 'Accept': 'application/json',
+                   'User-Agent': 'luojia-chat/1'}
+        if body is not None:
+            headers['Content-Type'] = 'application/json'
+        response = self._transport(method, url, headers, body, self.timeout, limit)
+        normalized = {key.lower(): value for key, value in response.headers.items()}
+        status = response.status
+        if status in (401, 403, 404, 409, 422, 429) or status >= 500:
+            raise GiteaError({401: 'UNAUTHENTICATED', 403: 'FORBIDDEN', 404: 'NOT_FOUND',
+                              409: 'CONFLICT', 422: 'REJECTED', 429: 'RATE_LIMITED'}.get(status, 'UPSTREAM_FAILURE'),
+                             status)
+        if not 200 <= status < 300:
+            raise GiteaError('UPSTREAM_FAILURE', status)
+        if not response.body:
+            return None, normalized
+        content_type = normalized.get('content-type', '').split(';')[0].strip().lower()
+        if content_type != 'application/json':
+            raise GiteaError('INVALID_CONTENT_TYPE', status)
+        try:
+            data = validate_json_value(json.loads(response.body))
+        except (ValueError, UnicodeError, RecursionError):
+            raise GiteaError('INVALID_JSON', status) from None
+        return data, normalized
 
     @staticmethod
     def repo_info(raw):
