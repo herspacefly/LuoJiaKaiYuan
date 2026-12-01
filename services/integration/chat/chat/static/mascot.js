@@ -641,6 +641,8 @@
       current = { key: next.key, mode: next.mode, priority: next.priority, start: at, done: false }
       if (reaction !== null && reaction.key === next.key) reaction.fresh = false
       paintSheet(next.key)
+      // 台上有哪支动画，宿主的 CSS/调试都能直接看到（同主题的 data-animation）。
+      if (root.getAttribute('data-animation') !== next.key) root.setAttribute('data-animation', next.key)
       if (!root.hasAttribute('data-ready')) root.setAttribute('data-ready', '')
       paint(at)
     }
