@@ -1067,6 +1067,27 @@ body[data-view="desktop"] .desktop-search-excerpt {
   color: var(--ds-muted);
 }
 
+.model-reply li.task {
+  list-style: none;
+  margin-left: -18px;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.model-reply li.task input[type="checkbox"] {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--ds-ink-2);
+  cursor: default;
+}
+
+.model-reply li.task.checked {
+  color: var(--ds-muted);
+}
+
 .model-reply a {
   color: #2f6f9f;
   text-decoration: underline;
