@@ -54,6 +54,48 @@
 
 待批准操作有独立确认号和 15 分钟有效期。服务端保存完整请求并在确认后重新读取当前权限和关键目标状态，确认号只能使用一次。拒绝操作会取消它及后续步骤，之前已确认且成功的操作仍留在回执中。
 
+## 输入框（Claude 风格）
+
+输入框按 DSH（DeepSeek Harness）在 claude-style 主题下的实测样式重建：825px 卡片、
+14px 圆角、`#D5D5D4` 细描边，附件缩略图在输入行上方，工具条在卡片下方，会话统计居中。
+样式在 `chat/static/composer.css`，交互在 `chat/static/composer.js`，宠物在
+`chat/static/mascot.js`。
+
+| 控件 | 作用 | 存储 |
+| --- | --- | --- |
+| 目标模式 | AI 控制电脑 / 只改工作区 / 只对话 | `chat_composer_settings` |
+| 权限 | 只读 / 工作区读写 / 完全权限，与 `agent_mode` 双向同步 | `chat_composer_settings` |
+| 计划模式 | 强制只读，并要求模型只给分步计划 | `chat_composer_settings`，随轮次记入回执 `plan_mode` |
+| 推理深度 | Minimal/Low/Medium/High/Max，随请求作为 `reasoning_effort` 指令下发 | `chat_composer_settings` |
+| 模型 | 复用模型配置对话框；右侧 tag 显示上下文窗口（千 Token） | 模型配置 |
+| 上下文圆环 | 草稿与续谈文本占模型容量的比例，点开看明细 | 前端估算 |
+| 附件 | 选择或直接粘贴，图片显示缩略图 | `chat_attachments` |
+| 压缩上下文 | 把较早的轮次压成本地摘要，后续提问带上摘要 | `chat_conversations.compacted` |
+| 宠物 | 螃蟹 / Deepy / 鲸鱼少女 / 不显示，也可换成自己的 GIF | `chat_composer_settings`（自定义图片只存本地） |
+
+新增接口：
+
+- `GET|PUT /platform/api/v1/chat/composer`：读取与局部更新输入框设置，PUT 只接受
+  `effort`、`plan`、`target`、`permission`、`pet` 五个字段。
+- `GET /platform/api/v1/chat/attachments/<id>/preview`：按文件头返回图片预览；非图片返回
+  `NOT_AN_IMAGE`（415）。
+- `GET /platform/api/v1/chat/conversations/<id>/stats`：本会话累计输入/缓存/输出 Token、
+  缓存命中率与费用估算，附带当前压缩状态。
+- `POST|DELETE /platform/api/v1/chat/conversations/<id>/compaction`：生成或取消本地压缩摘要，
+  少于 5 轮时返回 `NOTHING_TO_COMPACT`（409）。
+
+需要说明的边界：
+
+- “AI 控制电脑”在自托管平台上没有执行桌面操作的通路，选择它时按“只改工作区”处理，
+  界面上如实标注。
+- 推理深度目前作为 `reasoning_effort` 放进模型请求载荷；是否真正生效取决于所接模型服务，
+  没有做协议层的换算。
+- 上下文压缩是**本地确定性摘要**，不调用模型，因此不额外计费；摘要按序号保留每轮的
+  用户诉求与助手结论。
+- 会话用量里的 `cached_tokens` 只在模型服务回传缓存用量时才有值（DeepSeek 的
+  `prompt_cache_hit_tokens`、Anthropic 的 `cache_read_input_tokens`、OpenAI 的
+  `prompt_tokens_details.cached_tokens`），否则命中率显示为空。
+
 ## 与 GitHub CLI 的能力对照
 
 工作台的目标是让用户不打开网页、不安装 `gh` 也能完成日常协作。下表按 `gh` 的命令组列出当前覆盖范围；「部分」表示主流程可用，但仍有明确缺口。

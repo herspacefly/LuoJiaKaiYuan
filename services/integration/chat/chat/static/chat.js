@@ -362,6 +362,7 @@ function selectedConversationId() {
 
 function selectConversation(entry) {
   conversation = entry;
+  window.composerUI?.conversationChanged?.(entry?.id ?? null);
   if (entry) {
     if (entry.workspace) workspaces.set(entry.workspace.id, entry.workspace);
     workspaceId = entry.workspace_id ?? null;
@@ -983,6 +984,7 @@ function clearConversation() {
   attachmentContent.checked = true;
   byId("desktop-project-menu").open = false;
   thread.replaceChildren();
+  window.composerUI?.conversationChanged?.(null);
   removedAttachments.clear();
   byId("thread-announcement").textContent = "";
   renderFiles();
@@ -1042,15 +1044,28 @@ function updateAttachmentWriteNote() {
 function renderFiles() {
   draftAttachments.replaceChildren();
   files.forEach((file, index) => {
-    const chip = element("li", "file-chip");
+    const image = Boolean(file.id) || Boolean(file.type && file.type.startsWith("image/"));
+    const chip = element("li", image ? "cc-thumb" : "cc-thumb cc-thumb-file");
+    const source = window.composerUI?.previewFor?.(file);
+    if (image && source) {
+      const picture = element("img");
+      picture.alt = file.name || "附件预览";
+      picture.src = source;
+      chip.append(picture);
+    } else if (image) {
+      window.composerUI?.rememberPreview?.(file);
+      chip.append(element("span", "field-note", "正在读取预览…"));
+    } else {
+      chip.append(element("strong", "", file.name || "附件"),
+        element("span", "", humanSize(file.size) + (file.id ? " · 已暂存" : "")));
+    }
     const remove = button("×", () => {
       files.splice(index, 1);
       renderFiles();
       byId("add-file").focus();
-    }, "icon-button");
-    remove.setAttribute("aria-label", "移除 " + file.name);
-    const label = file.name + " · " + humanSize(file.size) + (file.id ? " · 已暂存" : "");
-    chip.append(element("span", "", label), remove);
+    }, "cc-thumb-remove");
+    remove.setAttribute("aria-label", "移除 " + (file.name || "这个附件"));
+    chip.append(remove);
     draftAttachments.append(chip);
   });
   draftAttachments.hidden = !files.length;
@@ -1058,6 +1073,8 @@ function renderFiles() {
   updateAttachmentWriteNote();
   updateControls();
 }
+
+window.chatAttachments = { redraw: () => renderFiles() };
 
 function selectFiles() {
   const selected = [...fileInput.files];
@@ -1194,7 +1211,9 @@ function modelContext() {
     const answer = exchange.receipt.reply ?? exchange.receipt.summary;
     if (answer) context.push({ role: "assistant", content: Array.from(answer).slice(0, 1000).join("") });
   }
-  return context.slice(-6);
+  const digest = window.composerUI?.compaction?.digest;
+  const recent = context.slice(-6);
+  return digest ? [{ role: "assistant", content: String(digest).slice(0, 1000) }, ...recent] : recent;
 }
 
 async function copy(text, label) {
@@ -1737,6 +1756,9 @@ function showStreamEvent(exchange, name, data) {
 }
 
 function renderReceipt(exchange, receipt) {
+  window.composerUI?.pet?.(receipt.status === "failed" ? "error"
+    : receipt.status === "needs_confirmation" ? "notification"
+    : receipt.status === "processing" ? "thinking" : "happy");
   exchange.receipt = receipt;
   exchange.turnId = receipt.turn_id;
   for (const item of receiptAttachments(receipt)) {
@@ -2070,6 +2092,8 @@ async function sendMessage(event) {
         agent_mode: agentMode.value,
         web_search: webSearch.value,
         context: modelContext(),
+        effort: window.composerUI?.effort ?? null,
+        plan: window.composerUI?.plan === true,
       };
       if (conversation) body.conversation_id = conversation.id;
       if (previousTurn) body.previous_turn_id = previousTurn;
@@ -2080,6 +2104,7 @@ async function sendMessage(event) {
       renderFiles();
     }
     const { body, exchange } = pending;
+    window.composerUI?.pet("thinking");
     renderWaiting(exchange, "正在处理你的指令…");
     feedback("notice", "");
     scrollToEnd();

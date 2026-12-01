@@ -173,13 +173,35 @@ def _content_and_usage(value, protocol):
     return choice['message']['content'], usage, 'prompt_tokens', 'completion_tokens'
 
 
+def _cached_tokens(usage):
+    """模型服务回传的缓存命中用量；各协议字段名不同，认不出来就不报。"""
+    for key in ('prompt_cache_hit_tokens', 'cache_read_input_tokens', 'cached_tokens'):
+        value = usage.get(key)
+        if type(value) is int and 0 <= value <= 10_000_000:
+            return value
+    for key in ('prompt_tokens_details', 'input_tokens_details'):
+        details = usage.get(key)
+        if isinstance(details, dict):
+            value = details.get('cached_tokens')
+            if type(value) is int and 0 <= value <= 10_000_000:
+                return value
+    return None
+
+
 def _report_usage(callback, usage, input_field, output_field):
     if callback is None:
         return
     usage = usage if isinstance(usage, dict) else {}
     input_tokens, output_tokens = usage.get(input_field), usage.get(output_field)
     known = all(type(value) is int and 0 <= value <= 10_000_000 for value in (input_tokens, output_tokens))
-    callback({'input_tokens': input_tokens, 'output_tokens': output_tokens} if known else None)
+    if not known:
+        callback(None)
+        return
+    value = {'input_tokens': input_tokens, 'output_tokens': output_tokens}
+    cached = _cached_tokens(usage)
+    if cached is not None:
+        value['cached_tokens'] = cached
+    callback(value)
 
 
 def _check_status(status, *, catalog=False):
