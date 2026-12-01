@@ -9,25 +9,15 @@
   <title>AI 聊天 · 珞珈开源</title>
   <link rel="stylesheet" href="/chat/static/chat.css">
   <link rel="stylesheet" href="/chat/static/composer.css">
+  <link rel="stylesheet" href="/chat/static/dsh.css">
   <link rel="stylesheet" href="/chat/static/mascot.css">
   <script src="/chat/static/chat-metrics.js" defer></script>
+  <script src="/chat/static/markdown.js" defer></script>
   <script src="/chat/static/mascot.js" defer></script>
   <script src="/chat/static/chat.js" defer></script>
   <script src="/chat/static/composer.js" defer></script>
 </head>
 <body data-view="compact">
-  <header class="topbar">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">珞珈开源</span><span class="brand-section">AI 工作台</span></div>
-    <nav class="top-actions" aria-label="工作台导航">
-      <a class="home-link button-link" href="/"><span aria-hidden="true">←</span> 返回主页</a>
-      <div id="workspace-controls" class="top-actions" hidden>
-        <button id="view-switch" type="button" aria-pressed="false" title="切换到桌面工作台">桌面视图</button>
-        <button id="conversation-toggle" type="button" aria-expanded="false" aria-controls="conversation-rail">对话记录</button>
-        <button id="new-chat" type="button">新对话</button>
-        <button id="open-settings" type="button">模型设置</button>
-      </div>
-    </nav>
-  </header>
 
   <main id="main" class="workspace">
     <section id="welcome" class="welcome" aria-labelledby="welcome-heading">
@@ -41,6 +31,18 @@
 
     <div id="workspace-layout" class="workspace-layout" hidden>
       <aside id="conversation-rail" class="conversation-rail" aria-labelledby="conversation-rail-heading">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">珞珈开源</span><span class="brand-section">AI 工作台</span></div>
+      <nav class="top-actions" aria-label="工作台导航">
+        <a class="home-link button-link" href="/"><span aria-hidden="true">←</span> 返回主页</a>
+        <div id="workspace-controls" class="top-actions" hidden>
+          <button id="view-switch" type="button" aria-pressed="false" title="切换到桌面工作台">桌面视图</button>
+          <button id="conversation-toggle" type="button" aria-expanded="false" aria-controls="conversation-rail">对话记录</button>
+          <button id="new-chat" type="button">新对话</button>
+          <button id="open-settings" type="button">模型设置</button>
+        </div>
+      </nav>
+    </header>
         <div class="conversation-rail-heading">
           <h2 id="conversation-rail-heading">对话记录</h2>
           <button id="close-conversations" class="icon-button" type="button" aria-label="关闭对话记录">×</button>
@@ -140,6 +142,14 @@
                  aria-label="像素宠物，点一下和它玩，按 R 换一只">
               <img id="desktop-personal-pet" class="cc-personal-pet" alt="" hidden>
               <div id="cc-mascot" class="cc-mascot" aria-hidden="true"></div>
+            </div>
+            <div id="cc-chips" class="cc-chips" hidden>
+              <button id="cc-chip-project" class="cc-chip-pill" type="button" aria-haspopup="menu" aria-controls="cc-add-menu">
+                <span class="cc-pill-icon" aria-hidden="true"></span><span id="cc-chip-project-label">选择工作区</span>
+              </button>
+              <span id="cc-chip-mode" class="cc-chip-pill">
+                <span class="cc-pill-icon" aria-hidden="true"></span><span id="cc-chip-mode-label">标准模式</span>
+              </span>
             </div>
             <form id="composer" class="cc-card" autocomplete="off" data-agent-mode="read_only">
               <div id="cc-compact" class="cc-compact" hidden>

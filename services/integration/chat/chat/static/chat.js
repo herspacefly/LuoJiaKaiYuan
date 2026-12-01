@@ -1152,6 +1152,14 @@ function appendInlineMarkdown(node, text) {
 
 function modelReply(text) {
   const reply = element("div", "model-reply");
+  if (window.LuoJiaMarkdown?.renderInto) {
+    try {
+      window.LuoJiaMarkdown.renderInto(reply, text);
+      return reply;
+    } catch {
+      /* 渲染器异常时退回下面的简单解析，正文不能丢。 */
+    }
+  }
   const lines = text.replace(/\r\n?/g, "\n").split("\n");
   let block = null;
   let list = null;

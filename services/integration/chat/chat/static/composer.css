@@ -622,3 +622,98 @@ body[data-view="desktop"] .composer-area {
     animation: none;
   }
 }
+
+
+/* ── 加号菜单的图标 ─────────────────────────────────────────────────────────
+   与 DSH 一致：每一项前面一枚 14px 的线性图标，选中态用右侧圆点表示。 */
+
+#cc-add-menu .cc-menu-item::before,
+#cc-permission-menu .cc-menu-item::before,
+#cc-target-menu .cc-menu-item::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin-right: 2px;
+  background: currentColor;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  opacity: 0.75;
+}
+
+#cc-add-menu .cc-menu-item::before {
+  -webkit-mask-image: var(--cc-icon-dot);
+  mask-image: var(--cc-icon-dot);
+}
+
+#add-file::before {
+  -webkit-mask-image: var(--cc-icon-clip) !important;
+  mask-image: var(--cc-icon-clip) !important;
+}
+
+#cc-compact::before {
+  -webkit-mask-image: var(--cc-icon-compress) !important;
+  mask-image: var(--cc-icon-compress) !important;
+}
+
+#cc-pick-pet::before {
+  -webkit-mask-image: var(--cc-icon-paw) !important;
+  mask-image: var(--cc-icon-paw) !important;
+}
+
+#cc-add-menu button[data-web]::before {
+  -webkit-mask-image: var(--cc-icon-globe) !important;
+  mask-image: var(--cc-icon-globe) !important;
+}
+
+#desktop-project-toggle::before {
+  -webkit-mask-image: var(--cc-icon-folder) !important;
+  mask-image: var(--cc-icon-folder) !important;
+}
+
+#cc-plan::before {
+  -webkit-mask-image: var(--cc-icon-list) !important;
+  mask-image: var(--cc-icon-list) !important;
+}
+
+#cc-permission-menu button[data-value]::before {
+  -webkit-mask-image: var(--cc-icon-shield) !important;
+  mask-image: var(--cc-icon-shield) !important;
+}
+
+#cc-target-menu button[data-value]::before {
+  -webkit-mask-image: var(--cc-icon-target) !important;
+  mask-image: var(--cc-icon-target) !important;
+}
+
+#cc-add-menu .cc-menu-item,
+#cc-permission-menu .cc-menu-item,
+#cc-target-menu .cc-menu-item {
+  justify-content: flex-start;
+  gap: 9px;
+}
+
+#cc-add-menu .cc-menu-item::after,
+#cc-permission-menu .cc-menu-item::after,
+#cc-target-menu .cc-menu-item::after {
+  margin-left: auto;
+}
+
+/* 菜单图标 */
+@media all {
+  .cc-dock {
+    --cc-icon-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3C/svg%3E");
+    --cc-icon-clip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M10.5 4.6 5.4 9.7a2.1 2.1 0 0 0 3 3l5.4-5.4a3.5 3.5 0 0 0-5-5L3.5 7.6'/%3E%3C/svg%3E");
+    --cc-icon-compress: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2v4H2M10 14v-4h4M2 6l4 0M14 10l-4 0'/%3E%3Cpath d='M2.6 2.6 6 6M13.4 13.4 10 10'/%3E%3C/svg%3E");
+    --cc-icon-paw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Ccircle cx='5' cy='5.6' r='1.5'/%3E%3Ccircle cx='11' cy='5.6' r='1.5'/%3E%3Ccircle cx='2.9' cy='9.2' r='1.3'/%3E%3Ccircle cx='13.1' cy='9.2' r='1.3'/%3E%3Cpath d='M8 8.4c1.9 0 3.4 1.5 3.4 3.1S9.9 14 8 14s-3.4-.9-3.4-2.5S6.1 8.4 8 8.4z'/%3E%3C/svg%3E");
+    --cc-icon-globe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.3'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M2 8h12M8 2c1.8 2 1.8 10 0 12M8 2c-1.8 2-1.8 10 0 12'/%3E%3C/svg%3E");
+    --cc-icon-folder: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Cpath d='M2 4.2h4l1.4 1.6H14v6.6H2z'/%3E%3C/svg%3E");
+    --cc-icon-list: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M6 4h7M6 8h7M6 12h7M3 4h.01M3 8h.01M3 12h.01'/%3E%3C/svg%3E");
+    --cc-icon-shield: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Cpath d='M8 1.8 13 4v4.2c0 3-2 5.2-5 6-3-.8-5-3-5-6V4z'/%3E%3C/svg%3E");
+    --cc-icon-target: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Ccircle cx='8' cy='8' r='5.6'/%3E%3Ccircle cx='8' cy='8' r='1.6'/%3E%3C/svg%3E");
+  }
+}

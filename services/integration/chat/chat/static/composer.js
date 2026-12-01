@@ -547,10 +547,35 @@
     rememberPreview,
   };
 
+  /* 就绪页才显示项目与模式胶囊；两者都跟着既有控件走。 */
+  function syncChips() {
+    const box = byId("cc-chips");
+    if (!box) return;
+    box.hidden = byId("chat")?.dataset.empty !== "true";
+    const project = byId("desktop-project-label")?.textContent?.trim();
+    byId("cc-chip-project-label").textContent = project || "选择工作区";
+    const mode = byId("cc-permission-label")?.textContent?.trim();
+    byId("cc-chip-mode-label").textContent = state.plan ? "计划模式" : mode || "标准模式";
+  }
+
+  byId("cc-chip-project").addEventListener("click", () => {
+    const panel = menus.add.panel;
+    panel.hidden = false;
+    addButton.setAttribute("aria-expanded", "true");
+    closeMenus("add");
+  });
+
+  whitenChips();
+  function whitenChips() {
+    const chat = byId("chat");
+    if (chat) new MutationObserver(syncChips).observe(chat, { attributes: true, attributeFilter: ["data-empty"] });
+  }
+
   bindMenus();
   bindComposer();
   watchPersonalPet();
   syncWebSearch();
+  syncChips();
   void load();
   window.addEventListener("beforeunload", () => state.player?.destroy?.());
 })();
