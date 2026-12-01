@@ -16,7 +16,7 @@ from .collaboration import (COLLAB_ACTION_FIELDS, COLLAB_ACTION_NAMES, COLLAB_AD
                             perform_collab_action, prepare_collab_action, read_collab_action,
                             validate_collab_action)
 from .gitea import SHA, repo_path, summarize_diff, valid_ref
-from .git_operations import GIT_ACTION_FIELDS, GIT_ACTION_NAMES, GIT_ERROR_SUMMARIES, perform_git_action, validate_git_action
+from .git_operations import GIT_ACTION_FIELDS, GIT_ACTION_NAMES, GIT_ERROR_SUMMARIES, perform_git_action, prepare_merge, validate_git_action
 from .repository_admin import ADMIN_FIELDS, ADMIN_NAMES, perform_admin_action, prepare_admin_action, validate_admin_action
 from .repository_file import (FILE_ACTION_FIELDS, FILE_CONTENT_FIELDS, FILE_ERROR_SUMMARIES, perform_file_action,
                               prepare_file_action, validate_file_action)
@@ -335,7 +335,9 @@ class TurnRunner:
         if self.agent_mode == 'workspace' and repo['id'] != self.workspace:
             raise BoundaryError('WORKSPACE_WRITE_REQUIRED', 403)
         expected = None
-        if kind in COLLAB_MUTATIONS:
+        if kind == 'merge_pull_request':
+            expected = prepare_merge(self.client, repo, action)
+        elif kind in COLLAB_MUTATIONS:
             expected = prepare_collab_action(self.client, repo, action)
         elif kind in ADMIN_FIELDS:
             expected = prepare_admin_action(self.client, repo, action)
@@ -365,12 +367,7 @@ class TurnRunner:
             kind = action['type']
             if kind in MUTATIONS:
                 try:
-                    if kind == 'merge_pull_request':
-                        repo = self.action_repository(action)
-                        if repo is None:
-                            raise BoundaryError('REPOSITORY_REFERENCE_REQUIRED', 400)
-                        result = perform_git_action(self.client, repo, action)
-                    elif approved is None:
+                    if approved is None:
                         repo, expected = self.prepare_mutation(action)
                         approval_id = str(uuid4())
                         return self.save('needs_confirmation', '请核对并确认此项操作。',
@@ -408,7 +405,7 @@ class TurnRunner:
         if kind in COLLAB_MUTATIONS:
             return perform_collab_action(self.client, repo, action, expected, login=self.user['login'])
         if kind in GIT_ACTION_FIELDS:
-            return perform_git_action(self.client, repo, action)
+            return perform_git_action(self.client, repo, action, expected=expected)
         if kind in ADMIN_FIELDS:
             return perform_admin_action(self.client, repo, action, expected)
         if kind in FILE_ACTION_FIELDS:

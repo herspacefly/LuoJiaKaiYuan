@@ -19,7 +19,7 @@ GIT_ACTION_FIELDS = {
 }
 GIT_ACTION_NAMES = {
     'create_branch': '创建分支', 'commit_files': '提交并推送文件',
-    'create_pull_request': '创建合并请求', 'merge_pull_request': '检查合并门禁',
+    'create_pull_request': '创建合并请求', 'merge_pull_request': '合并请求',
 }
 GIT_ACTION_GUIDE = {
     'create_branch': '{repository, branch, base, base_sha}。base_sha 必须来自 base 分支的当前提交。',
@@ -29,7 +29,7 @@ GIT_ACTION_GUIDE = {
                     '{operation:"update",path,sha,content} 或 {operation:"delete",path,sha}。'
                     'sha 是已读到的文件 blob SHA，content 用未编码的 UTF-8 文本。最多 6 个文件。',
     'create_pull_request': '{repository, head, base, title}。在同一仓库的两个分支间创建合并请求。',
-    'merge_pull_request': '{repository, number}。检查合并请求和平台门禁状态。',
+    'merge_pull_request': '{repository, number}。以当前账号申请压缩合并，执行前需要确认。',
 }
 GIT_ERROR_SUMMARIES = {
     'GIT_BRANCH_EXISTS': '同名分支已存在。',
@@ -40,7 +40,9 @@ GIT_ERROR_SUMMARIES = {
     'GIT_WRITE_REJECTED': '平台拒绝了写入。请核对分支、文件版本和当前权限。',
     'GIT_FILE_BYTES_TOO_LARGE': '单次提交的文件内容最多为 10 MiB。',
     'MERGE_REJECTED': '平台拒绝合并，通常是存在冲突、审批或分支保护限制。',
-    'MERGE_GATE_UNAVAILABLE': '平台尚未启用可信合并门禁，合并请求保持原状。',
+    'MERGE_GATE_UNAVAILABLE': '受保护分支需要可信合并门禁，合并请求保持原状。',
+    'MERGE_REJECTED': '平台拒绝了合并，请检查目标分支的规则以及合并请求状态。',
+    'MERGE_UNVERIFIED': '暂时无法核实合并，请先查询合并请求和目标分支。',
 }
 MAX_FILES = 6
 MAX_FILE_BYTES = 24 * 1024
@@ -382,16 +384,53 @@ def create_pull_request(client, repo, path, action):
     return git_result(action, repo, 'succeeded', '已创建并核实合并请求。', pull_request=pull)
 
 
-def perform_git_action(client, repo, action):
+def prepare_merge(client, repo, action):
+    path = repo_path(repo)
+    number = action['number']
+    pull = pull_value(client.get(path + '/pulls/' + str(number)), repo, number)
+    if pull['merged'] or pull['state'] != 'open':
+        raise BoundaryError('MERGE_REJECTED', 409)
+    base_sha, protected = branch_state(client, path, pull['base'])
+    if protected:
+        raise BoundaryError('MERGE_GATE_UNAVAILABLE', 409)
+    return {**pull, 'base_sha': base_sha}
+
+
+def merge_pull_request(client, repo, action, expected):
+    if expected is None or prepare_merge(client, repo, action) != expected:
+        raise BoundaryError('REPOSITORY_APPROVAL_STALE', 409)
+    path = repo_path(repo)
+    resource = path + '/pulls/' + str(action['number'])
+    try:
+        client.api_json('POST', resource + '/merge', payload={
+            'Do': 'squash', 'head_commit_id': expected['head_sha'],
+            'force_merge': False, 'merge_when_checks_succeed': False,
+        })
+    except GiteaError as exc:
+        if exc.status in (400, 401, 403, 404, 405, 409, 422, 423, 429):
+            raise BoundaryError('MERGE_REJECTED', exc.status) from None
+        return unknown_write(action, repo, 'MERGE_UNVERIFIED')
+    try:
+        raw = client.get(resource)
+        pull = pull_value(raw, repo, action['number'])
+        merged_sha = raw.get('merge_commit_sha')
+        head, _ = branch_state(client, path, expected['base'])
+        if (not pull['merged'] or pull['state'] != 'closed' or pull['base'] != expected['base']
+                or not valid_sha(merged_sha) or head != merged_sha):
+            return unknown_write(action, repo, 'MERGE_UNVERIFIED', pull_request=pull)
+    except (BoundaryError, GiteaError):
+        return unknown_write(action, repo, 'MERGE_UNVERIFIED')
+    return git_result(action, repo, 'succeeded', '已压缩合并并核实目标分支。',
+                      pull_request=pull, method='squash', commit_sha=merged_sha)
+
+
+def perform_git_action(client, repo, action, *, expected=None):
     """Execute one authorized, validated action and retain safe readback details."""
     validate_git_action(action)
     path = repo_path(repo)
     kind = action['type']
     if kind == 'merge_pull_request':
-        number = action['number']
-        pull = pull_value(client.get(path + '/pulls/' + str(number)), repo, number)
-        return git_result(action, repo, 'failed', GIT_ERROR_SUMMARIES['MERGE_GATE_UNAVAILABLE'],
-                          code='MERGE_GATE_UNAVAILABLE', pull_request=pull)
+        return merge_pull_request(client, repo, action, expected)
     if kind == 'create_pull_request':
         return create_pull_request(client, repo, path, action)
     raw = _writable_repo_state(client, repo)

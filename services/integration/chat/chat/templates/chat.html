@@ -129,9 +129,12 @@
         <div id="composer-area" class="composer-area">
           <button id="jump-to-approval" type="button" hidden>有操作等待确认 <span aria-hidden="true">→</span></button>
           <div id="cc-dock" class="cc-dock">
-            <div id="cc-pet" class="cc-pet" hidden>
+            <div id="cc-pet" class="cc-pet" aria-label="工作台宠物">
               <img id="desktop-personal-pet" class="cc-personal-pet" alt="" hidden>
-              <div id="cc-mascot" class="cc-mascot" aria-hidden="true"></div>
+              <div class="cc-mascot" data-pet="crab" aria-hidden="true"></div>
+              <div class="cc-mascot" data-pet="deepy" aria-hidden="true" hidden></div>
+              <div class="cc-mascot" data-pet="whalegirl" aria-hidden="true" hidden></div>
+              <button id="cc-spark" type="button" hidden aria-label="和小星玩"><span aria-hidden="true">✦</span></button>
             </div>
             <form id="composer" class="cc-card" autocomplete="off" data-agent-mode="read_only">
               <div id="cc-compaction-banner" class="cc-compact" hidden>
@@ -182,6 +185,16 @@
                   </details>
                 </div>
                 <div class="cc-actions">
+                  <details class="cc-disclosure cc-effort">
+                    <summary class="cc-control"><span>推理</span><span id="cc-effort-label">高</span><span class="chevron" aria-hidden="true"></span></summary>
+                    <div class="cc-popover">
+                      <label for="cc-effort">推理强度</label>
+                      <input id="cc-effort" type="range" min="0" max="4" value="3" step="1">
+                      <div class="cc-effort-labels" aria-hidden="true"><span>最低</span><span>低</span><span>中</span><span>高</span><span>最高</span></div>
+                      <p class="field-note">随消息发送。实际推理方式取决于模型协议和供应商。</p>
+                    </div>
+                  </details>
+                  <button id="cc-context-ring" class="cc-control cc-context-ring" type="button" aria-label="查看上下文用量"><span aria-hidden="true"></span></button>
                   <button id="desktop-model" class="cc-control cc-model" type="button" aria-haspopup="dialog" aria-controls="desktop-model-dialog">配置模型</button>
                   <button id="stop-stream" class="cc-stop" type="button" hidden>停止</button>
                   <button id="send" class="cc-send" type="submit" disabled aria-label="发送消息" title="发送消息"><span class="icon icon-send" aria-hidden="true">↑</span></button>
@@ -206,8 +219,11 @@
     </header>
     <label for="pet-choice">内置宠物</label>
     <select id="pet-choice">
-      <option value="off">关闭</option><option value="crab">像素螃蟹</option>
-      <option value="deepy">Deepy</option><option value="whalegirl">鲸鱼少女</option>
+      <option value="crab">像素螃蟹</option>
+      <option value="deepy">Deepy</option>
+      <option value="whalegirl">鲸鱼少女</option>
+      <option value="spark">小星</option>
+      <option value="off">关闭</option>
     </select>
     <p class="field-note">选择你有权使用的 GIF、PNG 或 WebP。图像仅保存在当前浏览器。</p>
     <label for="desktop-pet-file" class="sr-only">选择个人宠物图片</label>

@@ -379,7 +379,9 @@ class Model:
             request = {'model': model, 'instructions': INSTRUCTIONS, 'input': messages,
                        'max_output_tokens': limit, 'store': False, 'stream': stream}
             if config.get('reasoning_effort') in ('low', 'medium', 'high'):
-                request['reasoning'] = {'effort': config['reasoning_effort']}
+                levels = {'minimal': 'low', 'maximal': 'high'}
+                selected = payload.get('reasoning_effort', config['reasoning_effort'])
+                request['reasoning'] = {'effort': levels.get(selected, selected)}
             if 'verbosity' in options:
                 request['text'] = {'verbosity': options.pop('verbosity')}
         elif protocol == 'messages':

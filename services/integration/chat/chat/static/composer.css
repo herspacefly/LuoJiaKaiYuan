@@ -116,3 +116,20 @@
 @media (prefers-reduced-motion: reduce) {
   .cc-personal-pet { display: none; }
 }
+
+.cc-context-ring > span {
+  display: block; width: 16px; height: 16px; border-radius: 50%;
+  background: conic-gradient(var(--accent) var(--context-percent, 0%), var(--stroke) 0);
+  mask-image: radial-gradient(circle, transparent 47%, #000 52%);
+}
+.cc-effort .cc-popover { left: auto; right: 6px; }
+.cc-effort input[type="range"] { padding: 0; accent-color: var(--accent); }
+.cc-effort-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+.cc-pet { display: flex; align-items: end; transform: none; gap: 4px; }
+.cc-mascot { display: flex; align-items: end; justify-content: end; width: 36px; height: 39px; }
+.cc-mascot .mascot-layer { flex: none; transform: scale(.44); transform-origin: bottom right; }
+#cc-spark {
+  width: 27px; height: 27px; min-height: 0; margin: 0 1px 4px; padding: 0;
+  color: var(--on-accent); background: var(--accent); border-radius: 11px; pointer-events: auto;
+}
+.cc-personal-pet { width: 34px; height: 34px; }

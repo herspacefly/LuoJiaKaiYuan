@@ -17,13 +17,13 @@ EFFORT_LABELS = {
     'high': 'High',
     'maximal': 'Max',
 }
-PETS = ('crab', 'deepy', 'whalegirl', 'off')
-PET_LABELS = {'crab': '像素螃蟹', 'deepy': 'Deepy', 'whalegirl': '鲸鱼少女', 'off': '不显示'}
+PETS = ('crab', 'deepy', 'whalegirl', 'spark', 'off')
+PET_LABELS = {'crab': '像素螃蟹', 'deepy': 'Deepy', 'whalegirl': '鲸鱼少女', 'spark': '小星', 'off': '不显示'}
 TARGETS = ('computer', 'workspace', 'chat')
 TARGET_LABELS = {'computer': 'AI 控制电脑', 'workspace': '只改工作区', 'chat': '只对话'}
 PERMISSIONS = ('read_only', 'workspace', 'full')
 PERMISSION_LABELS = {'read_only': '只读', 'workspace': '工作区读写', 'full': '完全权限'}
-DEFAULTS = {'effort': 'high', 'plan': False, 'target': 'chat', 'permission': 'read_only', 'pet': 'off'}
+DEFAULTS = {'effort': 'high', 'plan': False, 'target': 'chat', 'permission': 'read_only', 'pet': 'crab'}
 COMPACT_KEEP_TURNS = 4
 COMPACT_DIGEST_LIMIT = 1000
 IMAGE_SIGNATURES = (

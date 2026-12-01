@@ -55,7 +55,7 @@ const actionLabels = {
   list_ci_workflows: "仓库工作流",
   run_workflow: "启动仓库工作流",
   create_pull_request: "创建合并请求",
-  merge_pull_request: "检查合并门禁",
+  merge_pull_request: "压缩合并请求",
   update_repository_settings: "更新仓库资料",
   set_repository_collaborator: "修改仓库协作者权限",
   associate_attachments: "关联暂存附件",
@@ -730,7 +730,7 @@ function updateLayout() {
   const tools = viewPane === "tools";
   const showThread = viewPane === "thread";
   const archived = Boolean(conversation?.archived);
-  const showTabs = Boolean(conversation || !empty) && !tools;
+  const showTabs = Boolean(conversation || !empty || !showThread) && !tools;
   byId("chat").dataset.empty = String(empty);
   byId("chat").dataset.pane = viewPane;
   const location = workspaceId === null ? "AI 工作台" : workspaceLabel(workspaceId);
@@ -762,6 +762,7 @@ function updateActiveModel() {
   control.textContent = model?.model || "配置模型";
   control.title = model?.model || "配置模型";
   control.setAttribute("aria-label", model ? `选择模型，当前是 ${model.model}` : "配置模型");
+  updateContextRing();
 }
 
 function savedModelDestination(config) {
@@ -902,7 +903,7 @@ function updateControls() {
   const locked = busy || conversationBusy || Boolean(pending);
   const archived = Boolean(conversation?.archived);
   message.readOnly = locked || archived;
-  for (const id of ["add-file", "web-search", "attachment-content", "agent-mode", "desktop-model", "cc-plan"]) {
+  for (const id of ["add-file", "web-search", "attachment-content", "agent-mode", "desktop-model", "cc-plan", "cc-effort"]) {
     byId(id).disabled = message.readOnly;
   }
   for (const id of ["new-chat", "restore-conversation"]) byId(id).disabled = locked;
@@ -926,6 +927,7 @@ function updateControls() {
   stop.disabled = Boolean(live?.stopRequested);
   stop.textContent = live?.stopRequested ? "停止中" : "停止";
   updateApprovalShortcut();
+  updateContextRing();
   for (const remove of draftAttachments.querySelectorAll("button")) remove.disabled = message.readOnly;
 }
 
@@ -2083,6 +2085,7 @@ async function sendMessage(event) {
         web_search: webSearch.value,
         context: modelContext(),
         plan: window.composerUI.plan,
+        effort: window.composerUI.effort,
       };
       if (conversation) body.conversation_id = conversation.id;
       if (previousTurn) body.previous_turn_id = previousTurn;
@@ -2905,21 +2908,39 @@ function renderTrajectoryPane() {
   pane.replaceChildren(...(list.childElementCount ? [list] : [element("p", "pane-empty", "还没有可展示的轮次。")]));
 }
 
+function estimateTokens(text) {
+  let ascii = 0, other = 0;
+  for (const char of text) char.codePointAt(0) < 128 ? ascii += 1 : other += 1;
+  return Math.ceil(ascii / 4 + other);
+}
+
+function updateContextRing() {
+  const ring = byId("cc-context-ring");
+  const capacity = model?.context_window_tokens;
+  const tokens = estimateTokens(message.value) +
+    modelContext().reduce((total, item) => total + estimateTokens(item.content), 0);
+  const percent = capacity ? Math.min(100, Math.round(100 * tokens / capacity)) : null;
+  ring.style.setProperty("--context-percent", (percent ?? 0) + "%");
+  const label = percent === null ? "查看上下文：模型容量未知" : `查看上下文：约占 ${percent}%`;
+  ring.title = label;
+  ring.setAttribute("aria-label", label);
+}
+
+byId("cc-context-ring").addEventListener("click", () => {
+  selectViewPane("context");
+  byId("tab-context").focus();
+});
+
 async function renderContextPane() {
   const pane = byId("pane-context");
-  const estimate = (text) => {
-    let ascii = 0, other = 0;
-    for (const char of text) char.codePointAt(0) < 128 ? ascii += 1 : other += 1;
-    return Math.ceil(ascii / 4 + other);
-  };
   const draft = message.value.trim();
   const context = modelContext();
-  const contextTokens = context.reduce((total, item) => total + estimate(item.content), 0);
+  const contextTokens = context.reduce((total, item) => total + estimateTokens(item.content), 0);
   const capacity = model?.context_window_tokens;
   const memoryRow = paneRow("随本轮发送的记忆", "正在读取…");
   const list = element("dl", "pane-details");
   list.append(
-    paneRow("当前草稿", draft ? `${estimate(draft)} Token` : "空"),
+    paneRow("当前草稿", draft ? `${estimateTokens(draft)} Token` : "空"),
     paneRow("续谈上下文", `${context.length} 条 · 约 ${contextTokens} Token${window.composerUI.compaction ? "，另附早期摘要" : ""}`),
     paneRow("模型容量", capacity ? `${capacity.toLocaleString("zh-CN")} Token` : "模型目录未提供"),
     memoryRow,

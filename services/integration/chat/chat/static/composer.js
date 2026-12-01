@@ -3,34 +3,46 @@
 
   const id = (name) => document.getElementById(name);
   const message = id("message");
-  const petImage = id("desktop-personal-pet");
-  const petHost = id("cc-mascot");
+  const petHosts = [...document.querySelectorAll(".cc-mascot[data-pet]")];
+  const effort = id("cc-effort");
+  const efforts = ["minimal", "low", "medium", "high", "maximal"];
+  const effortLabels = ["最低", "低", "中", "高", "最高"];
   const plan = id("cc-plan");
   const compactBanner = id("cc-compaction-banner");
   const disclosures = Array.from(document.querySelectorAll(".cc-disclosure"));
   const previews = new WeakMap();
+  const petImage = id("desktop-personal-pet");
+  const spark = id("cc-spark");
+  const petSelector = id("pet-choice");
+  let petChoice = "crab";
   let player;
-  let petChoice = "off";
+  let mountedHost;
   let activeConversation = null;
   let compaction = null;
   let compactionVersion = 0;
 
   function mountPet() {
-    const personal = !petImage.hidden && petImage.hasAttribute("src");
-    id("cc-pet").hidden = !personal && petChoice === "off";
-    if (personal || petChoice === "off") {
+    const custom = !petImage.hidden && petImage.hasAttribute("src");
+    const selected = custom ? null : petHosts.find((host) => host.dataset.pet === petChoice);
+    for (const host of petHosts) host.hidden = host !== selected;
+    spark.hidden = custom || petChoice !== "spark";
+    id("cc-pet").hidden = !custom && petChoice === "off";
+    if (selected !== mountedHost) {
       player?.destroy();
-      player = null;
-    } else if (player) {
-      player.setPet(petChoice);
-    } else {
-      player = window.LuoJiaMascot?.create(petHost, { pet: petChoice });
+      player = selected ? window.LuoJiaMascot?.create(selected, { pet: petChoice }) : null;
+      mountedHost = selected;
     }
-    id("pet-choice").value = petChoice;
+    petSelector.value = petChoice;
   }
 
   function pet(name) {
     player?.setState(name);
+  }
+
+  function renderEffort() {
+    const label = effortLabels[Number(effort.value)];
+    id("cc-effort-label").textContent = label;
+    effort.setAttribute("aria-valuetext", label);
   }
 
   async function save(patch) {
@@ -45,13 +57,18 @@
   }
 
   async function load(account) {
+    mountPet();
     try {
       const data = await request("/composer");
       if (account !== user) return;
       setAgentMode(data.settings.permission);
       plan.checked = data.settings.plan === true;
-      petChoice = ["off", "crab", "deepy", "whalegirl"].includes(data.settings.pet) ? data.settings.pet : "off";
-      mountPet();
+      if (Array.from(petSelector.options).some((option) => option.value === data.settings.pet)) {
+        petChoice = data.settings.pet;
+        mountPet();
+      }
+      effort.value = efforts.includes(data.settings.effort) ? efforts.indexOf(data.settings.effort) : 3;
+      renderEffort();
       updateControls();
     } catch {
       // The workbench still works with the read-only defaults.
@@ -160,14 +177,28 @@
     setAgentMode(id("agent-mode").value);
     void save({ plan: plan.checked });
   });
-  id("pet-choice").addEventListener("change", (event) => {
-    petChoice = event.currentTarget.value;
+  effort.addEventListener("input", renderEffort);
+  effort.addEventListener("change", () => void save({ effort: efforts[Number(effort.value)] }));
+  petSelector.addEventListener("change", () => {
+    petChoice = petSelector.value;
+    if (!petImage.hidden) {
+      try { localStorage.removeItem(storageKey() + ":pet"); } catch { /* Current selection still applies. */ }
+      renderPersonalPet(null);
+    }
     mountPet();
     void save({ pet: petChoice });
   });
   new MutationObserver(mountPet).observe(petImage, { attributes: true, attributeFilter: ["src", "hidden"] });
+  spark.addEventListener("click", (event) => {
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      event.currentTarget.animate([{ transform: "scale(1)" }, { transform: "scale(1.3) rotate(20deg)" },
+        { transform: "scale(1)" }], { duration: 360 });
+    }
+  });
+  renderEffort();
 
   window.composerUI = {
+    get effort() { return efforts[Number(effort.value)]; },
     get plan() { return plan.checked; },
     get compaction() { return compaction; },
     closeDisclosures,
@@ -180,8 +211,12 @@
     previewFor,
     reset() {
       plan.checked = false;
-      petChoice = "off";
-      mountPet();
+      effort.value = "3";
+      renderEffort();
+      petChoice = "crab";
+      player?.destroy();
+      player = null;
+      mountedHost = undefined;
       closeDisclosures();
       void conversationChanged(null);
     },

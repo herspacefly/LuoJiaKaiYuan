@@ -294,6 +294,26 @@ async function create(context, page, settings) {
     assert.equal(result, true);
     assert.equal(await page.locator('#thread').locator('.response').count(), 0);
   });
+  await check('default-pets-context-ring-and-effort-slider-on-mobile', async () => {
+    await page.locator('#cc-pet .mascot-layer').last().waitFor();
+    assert.equal(await page.locator('#cc-pet .mascot-layer').count(), 1);
+    assert.equal(await page.locator('#cc-spark').isVisible(), false);
+    await page.locator('#cc-context-ring').click();
+    await page.locator('#pane-context').waitFor();
+    await page.locator('#tab-thread').click();
+    await page.locator('.cc-effort summary').click();
+    const slider = page.locator('#cc-effort');
+    assert.equal(await slider.getAttribute('aria-valuetext'), '高');
+    await slider.focus();
+    const [saved] = await Promise.all([
+      page.waitForResponse((response) => response.url().endsWith('/composer') && response.request().method() === 'PUT'),
+      page.keyboard.press('ArrowRight'),
+    ]);
+    assert.equal(saved.status(), 200);
+    assert.equal(await slider.getAttribute('aria-valuetext'), '最高');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  });
   await check('add-and-remove-unsent-attachment', async () => {
     await page.locator('#file-input').setInputFiles({name: 'draft.txt', mimeType: 'text/plain', buffer: Buffer.from('remove me')});
     await page.getByRole('button', {name: '移除 draft.txt'}).click();
@@ -328,6 +348,7 @@ async function create(context, page, settings) {
     const sent = await send(page, settings.createMessage);
     assert.deepEqual(sent.request.attachment_ids, stagedIds);
     assert.equal(sent.request.agent_mode, 'full');
+    assert.equal(sent.request.effort, 'maximal');
     assert.equal(uploadRequests, 1);
     assert.equal(sent.receipt.next_step.action.type, 'create_repository');
     const first = await decide(page, sent.receipt, 'approve');
@@ -639,6 +660,18 @@ async function compare(browser, context, page, settings) {
     await page.locator('#desktop-pet-remove').click();
     await page.locator('#desktop-pet-close').click();
     await pet.waitFor({state: 'hidden'});
+    await page.locator('#open-settings').click();
+    await page.locator('#desktop-pet-settings').click();
+    const [petChoice] = await Promise.all([
+      page.waitForResponse((response) => response.url().endsWith('/composer') && response.request().method() === 'PUT'),
+      page.locator('#pet-choice').selectOption('spark'),
+    ]);
+    assert.equal(petChoice.status(), 200);
+    await page.locator('#desktop-pet-close').click();
+    await page.locator('#cc-spark').waitFor();
+    assert.equal(await page.locator('#cc-pet .mascot-layer').count(), 0);
+    await page.reload();
+    await page.locator('#cc-spark').waitFor();
     await page.setViewportSize({width: 375, height: 750});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.setViewportSize({width: 1280, height: 750});
