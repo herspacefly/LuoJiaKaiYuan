@@ -1028,6 +1028,7 @@ body[data-view="desktop"] .desktop-search-excerpt {
   margin-bottom: 0;
 }
 
+.model-reply h1,
 .model-reply h2,
 .model-reply h3,
 .model-reply h4,
@@ -1039,6 +1040,7 @@ body[data-view="desktop"] .desktop-search-excerpt {
   letter-spacing: -0.01em;
 }
 
+.model-reply h1 { font-size: 24px; }
 .model-reply h2 { font-size: 21px; }
 .model-reply h3 { font-size: 18px; }
 .model-reply h4 { font-size: 16px; }
