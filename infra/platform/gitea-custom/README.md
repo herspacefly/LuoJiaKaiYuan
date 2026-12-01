@@ -10,8 +10,11 @@
 | `templates/user/auth/signin.tmpl`、`signup.tmpl`、`custom/auth_aside.tmpl` | 登录、注册页左右分栏 | 手写，表单仍用上游 `*_inner` 模板 |
 | `templates/base/footer_content.tmpl` | 页脚（去掉 Powered by、版本号） | 由上游改写 |
 | `templates/base/head_navbar.tmpl` | 导航栏，普通账号仪表板按需显示 AI 聊天入口 | 上游 28.3.0 副本，移除上游帮助链接并新增聊天入口 |
-| `templates/custom/header.tmpl` | 注入 `luojia.css` / `luojia.js`（带 CSP nonce） | 手写 |
+| `templates/custom/header.tmpl`、`footer.tmpl` | 注入珞珈样式及仓库、同步、LFS、文件预览脚本 | 手写 |
 | `public/assets/css/luojia.css`、`public/assets/js/luojia.js` | 全站样式与渐进增强动效（无 JS 也能正常显示） | 手写 |
+| `public/assets/luojia-sync-fork.js` | 在有写权限的仓库页提供上游同步入口 | 手写，服务端仍负责权限复核和异步同步 |
+| `public/assets/luojia-lfs.js` | 原生上传页的单文件/100 MB 限制、LFS 规则准备和简明提示 | 手写，仍由 Gitea API、权限和提交表单执行写入 |
+| `public/assets/luojia-file-view.js` | 文件页的原件下载、PDF 内嵌预览、文本编辑入口和 Office 在线预览/编辑入口；Office 文件不进入 Gitea 原生文本编辑器 | 手写，使用固定到当前 commit 的 Gitea media API |
 | `theme-overrides.json` | 浅色/深色主题配色（武大标准色与辅助色） | 手写 |
 | `public/assets/css/theme-luojia-*.css`、`public/assets/img/**` | 主题文件、校徽/校训/辅助图形 SVG、favicon | `build.py` 生成 |
 
@@ -28,4 +31,4 @@ uv venv .venv && uv pip install --python .venv/bin/python pymupdf
 
 ## 检查
 
-`python3 -m unittest test_gitea_custom`（在 `infra/platform` 下运行）：主题完整、引用资源存在、无开发标注、只读挂载、脚本带 nonce。
+`python3 -m unittest test_gitea_custom`（在 `infra/platform` 下运行）检查主题完整、引用资源存在、无开发标注、只读挂载和脚本 nonce；`node --test test_lfs_ui.cjs test_file_view_ui.cjs` 检查精确大小边界、LFS 文件判定、规则合并、文件上下文和固定版本下载地址。

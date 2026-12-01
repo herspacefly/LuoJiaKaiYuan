@@ -1,6 +1,6 @@
 # 集成服务（C）
 
-T-C02 提供标准库 Gitea REST 客户端、受控 API 探针及可复跑的独立真实测试实例。C01 的 W1 文档已经完成，但基础接口冻结与 worker 待决项不因本客户端出现而自动通过。[T-C03](c03/README.md)已提供Flask/Authlib会话Web服务、独立PostgreSQL授权存储及逐请求仓库ACL，并完成受限演示真实复验；[证据与评审](../../docs/acceptance/evidence/T-C03/README.md)记录范围。[C04](c04/README.md)任务/事件账本和[C09](c09/README.md)举报处置已完成各自明示受限演示，实际状态分别见交接；C08可信合并仍按自身前置推进。
+T-C02 提供标准库 Gitea REST 客户端、受控 API 探针及可复跑的独立真实测试实例。C01 的 W1 文档已经完成，但基础接口冻结与 worker 待决项不因本客户端出现而自动通过。[T-C03](c03/README.md)已提供Flask/Authlib会话Web服务、独立PostgreSQL授权存储及逐请求仓库ACL，并完成受限演示真实复验；[证据与评审](../../docs/acceptance/evidence/T-C03/README.md)记录范围。[Office 薄集成层](office/README.md)提供 DOCX/XLSX/PPTX 的受控预览和编辑服务代码，当前尚未部署或连接真实 Document Server。[C04](c04/README.md)任务/事件账本和[C09](c09/README.md)举报处置已完成各自明示受限演示，实际状态分别见交接；C08可信合并仍按自身前置推进。
 
 [AI 聊天工作台](chat/README.md)提供同站 `/chat/`，复用 C03 会话机制，使用独立 OAuth 应用和数据库 schema。启用、回退、模型设置和回执接口见工作台说明。
 

@@ -1,0 +1,10 @@
+[Unit]
+Description=Expire LuoJia Office sessions every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+Unit=luojia-office-purge.service
+
+[Install]
+WantedBy=timers.target

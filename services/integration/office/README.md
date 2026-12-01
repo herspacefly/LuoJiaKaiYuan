@@ -1,0 +1,59 @@
+# Office 文件薄集成层
+
+该目录实现 DOCX、XLSX、PPTX 与 ONLYOFFICE Document Server 之间的最小安全边界。文件内容和版本仍属于 Gitea/Git/LFS；此处不解析 Office 二进制，也不创建第二套文档版本系统。
+
+当前 `office/app.py`、`core.py`、`workflow.py` 和 `adapters.py` 已组成可启动的薄服务。仓库文件页使用仓库名称、分支和路径生成确定性的“在线预览/编辑 Office”入口；后端再用当前 OAuth 授权解析仓库 ID 并检查读取/写入权限，不依赖浏览器额外调用仓库 API。服务不可用时原件下载和历史仍由 Gitea 独立提供。`/platform/lfs/upload` 提供独立的三类 Office 文件上传页，OAuth Token 只保存在服务端。
+
+核心规则包括：
+
+- 只接受 DOCX、XLSX、PPTX，单文件最大为十进制 100,000,000 字节；
+- 校验仓库 ID、分支、仓库内相对路径和 Git blob SHA；
+- 使用仓库、分支、路径和 blob SHA 生成版本固定的 ONLYOFFICE document key；
+- 生成中文、关闭聊天/评论/审阅的轻量编辑配置和 HS256 JWT；
+- 编辑器宿主和 ONLYOFFICE 配置都固定为 100% 浏览器视口，避免 iframe 回退到约 300 px 默认高度；
+- 区分无修改、最终保存和强制保存回调；兼容 Document Server v10 实际附带的
+  `lastsave`、`notmodified` 和 `encrypted` 元数据，但仍逐项限制类型并拒绝未知字段；
+- 校验回调签名、文档 key 和编辑后文件下载地址，下载地址必须与配置的 Document Server 精确同源。
+
+`office/workflow.py` 已实现与 Web 框架无关的打开/保存流程：只读用户得到预览配置；可写用户保存前重新检查 push 权限和当前 blob SHA；最终写入仍把打开时/上次保存后的 blob SHA 作为 Gitea 更新前置条件，版本变化时拒绝覆盖。对 LFS 文件使用接口的 `lfs_size` 而不是约百字节的指针大小判断 100 MB 上限。
+
+`office/adapters.py` 已实现固定 HTTPS origin、禁止自动重定向、响应大小受限的 Gitea/Document Server 适配器。Gitea 读取先核对当前 blob，再使用 `last_commit_sha` 这个不可变提交通过 `/media` 取得真实 LFS 内容；上传先写精确 `.gitattributes` 规则，再把原件交给 Gitea 原生 clean filter。保存使用 Contents API 的 `branch + sha + content`，并从响应的 `content.sha` 取得下一版本；API 错误正文不会返回给用户。
+
+HTTP 和持久化层当前已经完成：独立 Gitea confidential OAuth、服务端加密访问令牌、现有 integration PostgreSQL 中的短时编辑会话、只读/可写编辑器配置、带 inbox JWT 的原件下载、幂等回调、保存冲突和过期清理。测试部署需要按以下步骤接线：
+
+1. 注册 Gitea OAuth 应用，精确回调为 `OFFICE_PUBLIC_ORIGIN/platform/api/v1/office/auth/callback`，授权范围固定为 `read:user write:repository`。
+2. 在现有 integration PostgreSQL 运行一次 `flask --app office.app:create_app init-db`，不创建独立 Office 数据库。
+3. 配置 Document Server 的 browser/inbox/outbox JWT secret 为同一随机密钥，并启用 outbox token；反向代理必须把 `/platform/office/*`、`/platform/api/v1/office/*` 和 `/platform/lfs/*` 路由到本服务，且这些规则排在 Gitea 之前。若 Document Server 的封装 Node 运行时不能使用测试 CA，可把 `OFFICE_DOCUMENT_STORAGE_ORIGIN` 配为专用内部 Caddy 地址；内部监听只允许 capability/JWT 保护的文件下载和保存回调路径，其余路径统一 404，不能直接关闭 TLS 校验或开放 Office 服务端口。
+4. 注入 [配置模板](config.env.example)中的真实值；环境文件、TLS 私钥、Fernet key 和 JWT secret 均为服务用户 0600 文件，不写仓库。
+5. 容器测试部署使用 [`Dockerfile`](Dockerfile)、[`office-test.override.yaml`](../../../infra/platform/office-test.override.yaml) 和 [`deploy/container_entrypoint.py`](deploy/container_entrypoint.py)；传统主机部署仍可使用 `deploy/` 下的 systemd 模板。
+6. 启动服务后先检查 `/health`、数据库 `/readiness` 和 Document Server API 脚本，再让文件页显示入口。
+7. 运行 DOCX/XLSX/PPTX 打开、保存、冲突和 100 MB 边界检查，并由人工在浏览器核对界面。2026-11-27 的同机测试部署已验证服务健康、DOCX 网页上传、签名下载和内部取文档链路；它不是生产容量结论。
+
+本地安装和测试复用 C03 已锁定且带哈希的依赖闭包：
+
+```bash
+python3 -m venv services/integration/.local/office-venv
+services/integration/.local/office-venv/bin/pip install --require-hashes \
+  -r services/integration/c03/requirements.lock
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=services/integration/office:services/integration \
+  services/integration/.local/office-venv/bin/python -m unittest \
+  discover -s services/integration/office/tests -v
+```
+
+开发启动时先从 `config.env.example` 注入配置，再运行：
+
+```bash
+PYTHONPATH=services/integration/office:services/integration \
+  services/integration/.local/office-venv/bin/flask --app office.app:create_app init-db
+PYTHONPATH=services/integration/office:services/integration \
+  services/integration/.local/office-venv/bin/gunicorn --bind 127.0.0.1:8094 \
+  --workers 2 --certfile /etc/luojia-office/tls.crt \
+  --keyfile /etc/luojia-office/tls.key --access-logfile /dev/null \
+  'office.app:create_app()'
+```
+
+正式代理必须保留公共 `Host`，通过 TLS 连接 `127.0.0.1:8094`，按服务证书的名称和 CA 验证上游；不要使用 `tls_insecure_skip_verify`。OAuth callback query 可能含一次性 code，代理访问日志须对 Office 路径关闭或脱敏。若代理与服务不在同一台主机，先改为专用内网地址和双向受控网络，再相应调整 systemd 监听地址，不能直接公开 8094。
+
+容器化部署可以把 `OFFICE_TRUSTED_PROXY=1` 作为例外：Office HTTP 监听必须只加入一个由该服务和单个 Caddy 实例组成的专用 `internal` 网络，不发布端口；Caddy 负责外部 TLS并传入一跳 `X-Forwarded-Host`/`X-Forwarded-Proto`。没有这层网络隔离时保持 `0`，服务自行终止 TLS。该开关不会信任用户身份头，`X-User-*` 等伪造身份仍统一拒绝。
+
+依据为 ONLYOFFICE 官方的 [Callback handler](https://api.onlyoffice.com/docs/docs-api/usage-api/callback-handler)、[JWT security](https://api.onlyoffice.com/docs/docs-api/get-started/how-it-works/security/) 和 [document permissions](https://api.onlyoffice.com/docs/docs-api/usage-api/config/document/permissions)。

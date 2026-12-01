@@ -1,0 +1,29 @@
+[Unit]
+Description=LuoJia Office preview and editing boundary
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=luojia-office
+Group=luojia-office
+WorkingDirectory=/srv/luojia
+EnvironmentFile=/etc/luojia-office/service.env
+Environment=PYTHONPATH=/srv/luojia/services/integration/office:/srv/luojia/services/integration
+ExecStartPre=/srv/luojia/services/integration/.local/office-venv/bin/flask --app office.app:create_app init-db
+ExecStart=/srv/luojia/services/integration/.local/office-venv/bin/gunicorn --bind 127.0.0.1:8094 --workers 2 --timeout 180 --certfile /etc/luojia-office/tls.crt --keyfile /etc/luojia-office/tls.key --access-logfile /dev/null office.app:create_app()
+Restart=on-failure
+RestartSec=5s
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/luojia-office
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+TasksMax=128
+LimitNOFILE=1024
+
+[Install]
+WantedBy=multi-user.target
