@@ -52,6 +52,16 @@ PYTHONPATH=<site>:$PWD/../integration:$PWD/../integration/c03:$PWD \
   python3 -m unittest discover -s tests -t .
 ```
 
+页面交互另有 DOM 级回归测试（jsdom 仅作开发依赖，不进入运行环境）：
+
+```bash
+# 首次准备：npm install --prefix /tmp/review-ui-test jsdom@26.1.0 --no-audit --no-fund
+NODE_PATH=/tmp/review-ui-test/node_modules node --test services/review/tests/test_review_ui.cjs
+```
+
+该测试会真实渲染页面、点击「申请发布」「提交审核」「发布审核 → 通过」，覆盖动态按钮的事件绑定
+（曾出现把事件名拼成 `Click` 导致按钮无响应的缺陷，见测试文件头注释）。
+
 单元测试覆盖：提交权限、公开仓库拒绝、重复提交、审核员校验、驳回必填意见、驳回后重新提交的
 历史保留、通过后可见性切换与版本失效、自审拒绝、按仓库查询记录、未登录 401。
 

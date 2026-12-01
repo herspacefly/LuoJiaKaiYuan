@@ -1,0 +1,145 @@
+/**
+ * DOM-level regression test for the publish-review page.
+ *
+ * Run with jsdom available on NODE_PATH:
+ *   NODE_PATH=/tmp/review-ui-test/node_modules node --test services/review/tests/test_review_ui.cjs
+ *
+ * The bug this guards: buttons are created with `{onClick: ...}`; the event
+ * helper must lower-case the event type or the listener is registered as
+ * "Click" and never fires.
+ */
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const { JSDOM } = require('jsdom');
+
+const ROOT = path.resolve(__dirname, '..');
+const ORIGIN = 'https://platform.example';
+
+function pageHtml() {
+  const raw = fs.readFileSync(path.join(ROOT, 'review/templates/review.html'), 'utf8');
+  return raw
+    .replace(/\{\{\s*url_for\('review\.static',\s*filename='review\.css'\s*\)\s*\}\}/g, '/review/static/review.css')
+    .replace(/\{\{\s*url_for\('review\.static',\s*filename='review\.js'\s*\)\s*\}\}/g, '/review/static/review.js');
+}
+
+function jsonResponse(status, payload) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => payload,
+  };
+}
+
+function repository() {
+  return {
+    id: 7, owner: 'student', name: 'course-lab', private: true,
+    can_admin: true, description: '', updated_at: '2026-11-30T00:00:00Z',
+    review: null,
+  };
+}
+
+function harness({ admin = false } = {}) {
+  const dom = new JSDOM(pageHtml(), { url: ORIGIN + '/review/', runScripts: 'outside-only' });
+  const { window } = dom;
+  const calls = [];
+  window.prompt = () => '同意发布';
+  window.alert = (message) => { calls.push(['alert', message]); };
+  window.fetch = async (url, init = {}) => {
+    calls.push(['fetch', url, init.method || 'GET', init.body ? JSON.parse(init.body) : null]);
+    if (url.endsWith('/platform/api/v1/review/session')) {
+      return jsonResponse(200, { user: { id: 1, login: admin ? 'reviewer' : 'student', is_admin: admin }, csrf_token: 'csrf' });
+    }
+    if (url.endsWith('/platform/api/v1/review/repositories')) {
+      return jsonResponse(200, { user: { login: admin ? 'reviewer' : 'student' }, repositories: [repository()] });
+    }
+    if (url.endsWith('/platform/api/v1/review/pending')) {
+      return jsonResponse(200, {
+        reviewer: 'reviewer',
+        requests: [{
+          id: 'req-1', repo: { owner: 'student', name: 'course-lab', id: 7 },
+          submitter: { login: 'student' }, summary: '首版', status: 'pending',
+          attempts: 1, created_at: 1796000000, updated_at: 1796000000,
+          decided_by: null, decided_at: null, decision_note: null,
+          published: false, published_at: null,
+        }],
+      });
+    }
+    if (url.includes('/platform/api/v1/review/requests') && (init.method || 'GET') === 'POST') {
+      return jsonResponse(201, {
+        request: {
+          id: 'req-2', repo: { owner: 'student', name: 'course-lab', id: 7 },
+          submitter: { login: 'student' }, summary: '首版', status: 'pending',
+          attempts: 1, created_at: 1796000000, updated_at: 1796000000,
+          decided_by: null, decided_at: null, decision_note: null,
+          published: false, published_at: null, events: [{ stage: 'submitted', actor: 'student', note: '首版', created_at: 1796000000 }],
+        },
+      });
+    }
+    if (url.endsWith('/review/static/review.css')) return jsonResponse(200, {});
+    return jsonResponse(200, {
+      id: 'req-1', repo: { owner: 'student', name: 'course-lab', id: 7 },
+      submitter: { login: 'student' }, summary: '首版', status: 'pending',
+      attempts: 1, created_at: 1796000000, updated_at: 1796000000,
+      decided_by: null, decided_at: null, decision_note: null,
+      published: false, published_at: null,
+      events: [{ stage: 'submitted', actor: 'student', note: '首版', created_at: 1796000000 }],
+    });
+  };
+  window.eval(fs.readFileSync(path.join(ROOT, 'review/static/review.js'), 'utf8'));
+  window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+  return { dom, window, calls };
+}
+
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+function buttonByText(window, text) {
+  return [...window.document.querySelectorAll('button')].find((node) => node.textContent.trim() === text);
+}
+
+test('申请发布 opens the submit form and submits a request', async () => {
+  const { window, calls } = harness();
+  await tick();
+  await tick();
+  const apply = buttonByText(window, '申请发布');
+  assert.ok(apply, '申请发布 button rendered');
+  apply.dispatchEvent(new window.Event('click', { bubbles: true }));
+  const form = window.document.getElementById('submit-form');
+  assert.equal(form.hidden, false, 'submit form becomes visible after clicking 申请发布');
+
+  window.document.getElementById('submit-summary').value = '首版发布说明';
+  const confirm = buttonByText(window, '提交审核');
+  confirm.dispatchEvent(new window.Event('click', { bubbles: true }));
+  await tick();
+  await tick();
+  const posted = calls.find((call) => call[0] === 'fetch' && call[2] === 'POST'
+    && String(call[1]).endsWith('/platform/api/v1/review/requests'));
+  assert.ok(posted, '提交审核 posts to the review API');
+  assert.deepEqual(posted[3], { owner: 'student', name: 'course-lab', summary: '首版发布说明' });
+});
+
+test('审核员 sees the pending request and can approve it', async () => {
+  const { window, calls } = harness({ admin: true });
+  await tick();
+  await tick();
+  const tab = [...window.document.querySelectorAll('.tab')].find((node) => node.dataset.tab === 'review');
+  assert.equal(tab.hidden, false, 'review tab visible for administrators');
+  tab.dispatchEvent(new window.Event('click', { bubbles: true }));
+  await tick();
+  await tick();
+
+  const approve = buttonByText(window, '通过');
+  assert.ok(approve, '通过 button rendered in the pending list');
+  approve.dispatchEvent(new window.Event('click', { bubbles: true }));
+  await tick();
+  await tick();
+
+  const decision = calls.find((call) => call[0] === 'fetch' && call[2] === 'POST'
+    && String(call[1]).includes('/decision'));
+  assert.ok(decision, 'decision posted');
+  assert.equal(decision[3].decision, 'approved');
+  assert.equal(decision[3].version, 1796000000);
+});
