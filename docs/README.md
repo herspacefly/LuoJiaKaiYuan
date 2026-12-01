@@ -1,6 +1,6 @@
 # 文档索引
 
-PR35/PR37 合入后的最新清理状态见[最终清理记录](governance/audits/2026-11-18-final-cleanup.md)。
+PR35/PR37 合入后的历史清理记录见[最终清理记录](governance/audits/2026-11-18-final-cleanup.md)。
 
 阅读顺序：[项目入口](../README.md) → [项目规则](../AGENTS.md) → [开发指南](onboarding/development.md) → [分工](governance/team.md) → [任务](planning/backlog.md) → [验收](acceptance/criteria.md)。当前完成范围、任务数量和运行入口统一见[项目当前事实](../README.md#范围与当前事实)及各任务交接，避免在索引复制易过期的统计。
 
@@ -10,7 +10,7 @@ PR35/PR37 合入后的最新清理状态见[最终清理记录](governance/audit
 
 | 文档 | 内容 | 维护角色 |
 | --- | --- | --- |
-| [T-A08 单服务器演示交接包](releases/single-server-demo/README.md) | 精确源码/配置、受审样例、复现及维护；D07 已取消；真实复现及独立评审未运行，AC-RELEASE 未通过 · [三份交接](planning/ai-handoffs/T-A08/handoff.json) | A |
+| [T-A08 单服务器演示交接包](releases/single-server-demo/README.md) | 精确源码/配置、受审样例、复现及维护；D07 已取消；核心实例启动、重启及 HTTPS 健康曾实测；完整复现及独立评审未运行，AC-RELEASE 未通过 · [三份交接](planning/ai-handoffs/T-A08/handoff.json) | A |
 | [功能矩阵](research/github-feature-matrix.md) | 长期 GitHub 对标、差距、优先级、逐项验收 | A，B/C/D 核对各自领域 |
 | [官方来源](research/sources.md) | 调研日期、版本、资料链接与证据限制 | A |
 | [代码安全方案](security/code-security-plan.md) | 24 项逐项覆盖、推送/合并强度、攻击绕过与处置边界 | A/D，B/C 协同 |
@@ -26,7 +26,7 @@ PR35/PR37 合入后的最新清理状态见[最终清理记录](governance/audit
 | [里程碑](planning/milestones.md) | W1–W4 和交付缓冲；每周退出条件 | A |
 | [LFS 大文件实施方法与进展表](planning/lfs-implementation-plan.md) | 原生 LFS、网页 Office 上传、预览/编辑薄服务、测试部署与人工验收入口；测试环境已联调，最终结论见进展表 | A 协调，B/C/D 对接 |
 | [任务清单](planning/backlog.md) | 可认领任务、依赖、交付物、验收、状态 | 各任务所有者 |
-| [C06 当前回归与评审](acceptance/evidence/T-C06/README.md) | 原 PR #38 源码修复、334项本地及原生 API/OAuth/举报回归、版本接续与交接 | C；D09/D07接续 |
+| [C06 当前回归与评审](acceptance/evidence/T-C06/README.md) | 原 PR #38 源码修复、334项本地及原生 API/OAuth/举报回归、版本接续与交接 | C；后续回归参考 |
 | [D09 当前结果与范围](acceptance/evidence/T-D09/README.md)、[接续入口](acceptance/evidence/T-D09/CONTINUE.md) | PR #41 已通过非作者独立评审并合并；实际结果与历史失败分别保留 | D；A核对验收 |
 | [执行矩阵](planning/task-execution.md) | 逐任务开发、真实联调、最终验收条件 | A 协调，各角色核对 |
 | [AI 开工入口](planning/ai-prompts/README.md) | 按角色选择一个阶段的完整消息 | A |
@@ -45,7 +45,7 @@ PR35/PR37 合入后的最新清理状态见[最终清理记录](governance/audit
 | [初始化计划（历史）](history/2026-10-29-foundation.md) | 已被后续事实替代的首次范围、调查与检查计划 | A |
 | [新成员指南](onboarding/development.md) | 本周文档环境和后续开发准备 | B |
 | [验收标准](acceptance/criteria.md) | 文档门禁、后续真实集成/隔离/恢复验收 | A/D |
-| [安全专项验收](acceptance/security-cases.md) | 43 个接收/门禁/隔离/供应链/平台/处置场景，当前未运行 | D，B/C 执行各自领域 |
+| [安全专项验收](acceptance/security-cases.md) | 43 个接收/门禁/隔离/供应链/平台/处置场景，具体运行范围以各任务证据为准 | D，B/C 执行各自领域 |
 | [证据模板](acceptance/evidence-template.md) | 记录命令、版本、身份、结果和限制 | D |
 | [环境与文档复核](acceptance/environment-review-2026-10-31.md) | 2026-10-31 工具排查的历史快照 | A/B，D 核验证据 |
 | [协作复核记录](acceptance/collaboration-review-2026-11-01.md) | 提示词/前置/交接的历史检查及 PR 快照 | A |
