@@ -1562,8 +1562,9 @@ button.cc-chip-pill:hover {
 
 /* ── 输入区 ───────────────────────────────────────────────────────────────── */
 
-.composer-area {
-  width: min(100% - 2 * var(--ds-gutter), var(--ds-column));
+.composer-area,
+body[data-view="desktop"] .composer-area {
+  width: min(100% - 2 * var(--ds-gutter), 772px);
   padding-bottom: 14px;
 }
 
