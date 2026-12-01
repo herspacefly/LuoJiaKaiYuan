@@ -2,7 +2,7 @@
 
 ## 仓库、集成基线与授权
 
-唯一协作远端为 [herspacefly/LuoJiaKaiYuan](https://github.com/herspacefly/LuoJiaKaiYuan)。GitHub 默认分支及 `git ls-remote --symref origin HEAD` 均指向 `ZhiXieYunShu(Zhang)`。当前集成基线采用 `ZhiXieYunShu(Zhang)`；`MVP` 保存历史 MVP 实现，不是默认分支且不接收当前开发提交。每位成员在独立工作副本中工作，并核对 `origin` 的 fetch/push 地址与该仓库一致。
+唯一协作远端为 [herspacefly/LuoJiaKaiYuan](https://github.com/herspacefly/LuoJiaKaiYuan)。GitHub 默认分支及 `git ls-remote --symref origin HEAD` 均指向 `main`。当前集成基线采用 `main`；`MVP` 保存历史 MVP 实现，不是默认分支且不接收当前开发提交。每位成员在独立工作副本中工作，并核对 `origin` 的 fetch/push 地址与该仓库一致。
 
 2026-11-01 负责人明确授权：四名成员在各自电脑副本协作；AI 可自主创建任务分支、本地提交、向上述仓库推送自己的任务分支，并创建或更新本任务 PR，无需重复索取同范围授权。纯文档修改（包括本次工作准则和成员信息同步）检查通过后自动提交并正常推送现场核实的默认分支，无需再次确认；代码、配置、依赖、数据库、CI、权限/安全策略及重要架构或验收标准变更，即使只修改 Markdown，也走独立任务分支与 PR。混合改动按 PR 处理，不将他人提交或未合并功能夹带到默认分支。推送不等于业务验收；PR 合并仍需非作者评审及适用检查。未授权自动合并、修改默认分支/保护/可见性/成员权限、创建大批远程任务、发布版本或操作生产。
 
@@ -10,7 +10,7 @@
 
 | 分支 | 用途 | 规则 |
 | --- | --- | --- |
-| `ZhiXieYunShu(Zhang)` | 当前公共集成基线 | 纯文档检查后自动提交并正常 push；其他改动经评审 PR 合入 |
+| `main` | 当前公共集成基线 | 纯文档检查后自动提交并正常 push；其他改动经评审 PR 合入 |
 | `MVP` | 历史 MVP 实现 | 只作历史参照；不是默认分支，不接收当前开发提交，不覆盖或合并历史 |
 | `codex/<task-id>-<member>-<topic>` | AI 实现的任务分支 | 每任务一个主责；成员标识避免撞名；只推自己拥有的分支 |
 | `docs/`、`feat/`、`fix/` 等任务前缀 | 人工或其他工具任务分支 | 同样按任务、成员和主题唯一命名，不复用别人的分支 |
@@ -30,11 +30,11 @@
 2. 完成当前已解锁部分的实现、服务内测试、配置与操作说明。缺真实环境仍完成可独立部分，区分 `implementation_ready`、`integration_ready`、`acceptance_ready`，见[执行矩阵](../planning/task-execution.md)。
 3. 选择本任务文件暂存，检查暂存差异、敏感信息和 `git diff --cached --check`。使用 Conventional Commits，不用 `git add .` 混入他人文件，不把删测试/跳过/假成功当修复。
 4. 本地提交后再次核对完整推送范围：纯文档按上述授权正常推默认分支，其余检查通过后正常推本任务分支。联调未解锁的实现可作为 Draft 分享；已知失败、未运行项与原因必须写清，不能转为可合并状态。
-5. 走任务分支的改动创建或更新本任务 PR，显式指定目标仓库和基线 `ZhiXieYunShu(Zhang)`，附上任务 ID、依赖 PR/SHA、分层状态、实际验证及交接记录。只补充本任务说明，不冒用其他人批准。
+5. 走任务分支的改动创建或更新本任务 PR，显式指定目标仓库和基线 `main`，附上任务 ID、依赖 PR/SHA、分层状态、实际验证及交接记录。只补充本任务说明，不冒用其他人批准。
 6. 已有远程同名分支先检查归属与历史；非快进拒绝说明远端有新提交，先 fetch、检查差异、合并自己的合法进展再验证。禁止 `--force`、`--force-with-lease`、mirror/all/tags 推送、删除远程分支、绕过 hook/保护或“重置再推”。
 7. 只有独立评审和适用检查实际通过才由被授权合并者处理 PR。AI 不能自批自合、开启自动合并或把推送成功写成业务验收通过。认证/网络不足时保留本地成果和精确受阻项，不重复要求已经给出的推送授权。
 
-纯文档直推前先 fetch（不 prune），确认远端默认分支和全部待推提交；仅在本地基于最新远端且只含已检查文档改动时，执行正常快进 push，例如 `git push origin HEAD:refs/heads/"ZhiXieYunShu(Zhang)"`。如当前在含未合并实现的任务分支，应从最新默认分支隔离整理纯文档提交；非快进拒绝时重新 fetch、保留并兼容远端更新后复验，不强推；保护或权限拒绝时改走 PR 并如实报告，不绕过。任务分支的 push 目标格式是 `git push -u origin HEAD:refs/heads/<本任务分支>`，分支名由 AI 在现场确定并检查，尖括号不是可原样执行参数。本次实际推送与 PR 状态另在交付中记录，不把本文示意当已执行命令。
+纯文档直推前先 fetch（不 prune），确认远端默认分支和全部待推提交；仅在本地基于最新远端且只含已检查文档改动时，执行正常快进 push，例如 `git push origin HEAD:refs/heads/"main"`。如当前在含未合并实现的任务分支，应从最新默认分支隔离整理纯文档提交；非快进拒绝时重新 fetch、保留并兼容远端更新后复验，不强推；保护或权限拒绝时改走 PR 并如实报告，不绕过。任务分支的 push 目标格式是 `git push -u origin HEAD:refs/heads/<本任务分支>`，分支名由 AI 在现场确定并检查，尖括号不是可原样执行参数。本次实际推送与 PR 状态另在交付中记录，不把本文示意当已执行命令。
 
 ## PR 准入与独立评审
 
@@ -66,7 +66,7 @@ D04/C04 已有受限演示的真实结果链，PR #35 另有精确候选的原�
 
 GitHub/Gitea 的三类 Issue 与一份 PR 模板成对维护。W1 使用 Markdown 预填模板：`name/about/title/labels/assignees` 五个元数据字段成对一致；PR 使用纯 Markdown。元数据中的 labels/assignees 暂为空数组，避免引用尚未同步到两平台的标签或账号。Markdown 不强制必填，也不是权限或合并门禁。平台格式依据分别见 [GitHub Issue 配置](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/configuring-issue-templates-for-your-repository)及 [Gitea 1.25 模板文档](https://docs.gitea.com/1.25/usage/issues-prs/issue-pull-request-templates/)；1.25 仅用于草案对照，不是选型冻结。
 
-两平台分别使用 `.github/ISSUE_TEMPLATE/*.md`、`.github/PULL_REQUEST_TEMPLATE.md` 与 `.gitea/ISSUE_TEMPLATE/*.md`、`.gitea/PULL_REQUEST_TEMPLATE.md`。必须合入各自目标仓库的实际默认分支，再验证新 Issue/PR 的预填表现；把 `.gitea/` 推到 GitHub 不会使自托管 Gitea 同步生效。本协作库的默认分支仍是 `ZhiXieYunShu(Zhang)`，不填 `MVP`。GitHub PR 的默认分支条件见[官方说明](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository)。不添加固定 ref 字段或平台专有表单字段，以免两平台误指分支。
+两平台分别使用 `.github/ISSUE_TEMPLATE/*.md`、`.github/PULL_REQUEST_TEMPLATE.md` 与 `.gitea/ISSUE_TEMPLATE/*.md`、`.gitea/PULL_REQUEST_TEMPLATE.md`。必须合入各自目标仓库的实际默认分支，再验证新 Issue/PR 的预填表现；把 `.gitea/` 推到 GitHub 不会使自托管 Gitea 同步生效。本协作库的默认分支仍是 `main`，不填 `MVP`。GitHub PR 的默认分支条件见[官方说明](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository)。不添加固定 ref 字段或平台专有表单字段，以免两平台误指分支。
 
 本轮的[配置示例与 Schema](../acceptance/evidence/T-A04/README.md)准备同名标签、M1–M5 日期与账号映射；它们不是 API 请求，也没有执行器。保留已有标签，按名称核对后补缺，不重复批量创建、不把本地 T-ID 当远端编号；只有明确获准后才落远程管理配置。GitHub 当前已有 bug/enhancement/documentation 等标签、无里程碑；Gitea 清单未知。四人的 GitHub 权限 API 已返回 A admin、B/C/D write，详见 [team 账号字段](team.md#已确认账号字段t-a042026-11-01)与[本次只读证据](../acceptance/evidence/T-A04/remote-facts.json)，不等于各成员推送演练通过。
 

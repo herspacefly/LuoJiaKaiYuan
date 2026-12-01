@@ -76,7 +76,7 @@ W1 的设计任务仍不安装运行依赖、启服务或调用模型；进入�
 
 ## 同一个 GitHub 仓库，各电脑独立协作
 
-唯一远端是 [herspacefly/LuoJiaKaiYuan](https://github.com/herspacefly/LuoJiaKaiYuan)，操作前核对 origin 的 fetch/push。当前公共集成基线仍为 `ZhiXieYunShu(Zhang)`；`MVP` 仅保存历史实现。各人独立副本、各任务唯一工作分支，评审合入后复用同一套演示代码/配置，不要求创建长期交付分支。
+唯一远端是 [herspacefly/LuoJiaKaiYuan](https://github.com/herspacefly/LuoJiaKaiYuan)，操作前核对 origin 的 fetch/push。当前公共集成基线仍为 `main`；`MVP` 仅保存历史实现。各人独立副本、各任务唯一工作分支，评审合入后复用同一套演示代码/配置，不要求创建长期交付分支。
 
 已有本任务分支/PR 时在原处分步提交、正常推送并更新说明，不能为了范围修订另开重复 PR；提示词编制 PR #19 已完成；当前实施任务延续各自已有 PR。其他成员未来实施任务仍按现有 workflow 的任务分支与目录归属协作，本次指令不授权在 PR #19 夹带未来全部功能或覆盖他人工作。缺评审/生产权限时保持真实状态，不强推、不自批自合。
 
