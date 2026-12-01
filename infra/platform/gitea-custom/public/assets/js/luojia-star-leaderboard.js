@@ -303,47 +303,77 @@
     });
   }
 
-  function enableRotation(ball) {
-    let angle = 0;
+  function enableRotation(ball, freeRotation) {
+    let orientation = new DOMMatrix();
     let drag = null;
     let suppressClick = false;
-    function rotate(value) {
-      angle = ((value % 360) + 360) % 360;
-      ball.dataset.side = angle > 90 && angle < 270 ? 'back' : 'front';
-      ball.style.setProperty('--ball-angle', `${angle}deg`);
+
+    function showOrientation() {
+      ball.dataset.side = orientation.m33 < 0 ? 'back' : 'front';
+      ball.style.setProperty('--ball-orientation', orientation.toString());
     }
+
+    function turn(x, y, z, degrees) {
+      orientation = new DOMMatrix().rotateAxisAngleSelf(x, y, z, degrees).multiplySelf(orientation);
+      showOrientation();
+    }
+
     ball.addEventListener('pointerdown', event => {
       if (!event.isPrimary || event.button !== 0) return;
       suppressClick = false;
-      drag = { pointer: event.pointerId, x: event.clientX, angle, width: ball.clientWidth, moved: false };
+      const bounds = ball.getBoundingClientRect();
+      drag = {
+        pointer: event.pointerId, x: event.clientX, y: event.clientY,
+        width: bounds.width, centerX: bounds.x + bounds.width / 2, centerY: bounds.y + bounds.height / 2,
+        moved: false,
+      };
       ball.setPointerCapture(event.pointerId);
     });
+
     ball.addEventListener('pointermove', event => {
       if (!drag || drag.pointer !== event.pointerId) return;
-      const distance = event.clientX - drag.x;
-      if (Math.abs(distance) > 4) drag.moved = true;
-      if (drag.moved) rotate(drag.angle + distance / drag.width * 360);
+      const dx = event.clientX - drag.x;
+      const verticalDistance = event.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, verticalDistance) <= 4) return;
+      drag.moved = true;
+      const dy = freeRotation ? verticalDistance : 0;
+      const distance = Math.hypot(dx, dy);
+      if (!distance) return;
+      // Near the rim, a tangential drag also spins the ball in the plane of the screen.
+      const spin = freeRotation
+        ? ((drag.x - drag.centerX) * dy - (drag.y - drag.centerY) * dx) / drag.width
+        : 0;
+      turn(-dy, dx, spin, distance / drag.width * 360);
+      drag.x = event.clientX;
+      drag.y = event.clientY;
     });
+
     function stop(event) {
       if (!drag || drag.pointer !== event.pointerId) return;
       suppressClick = drag.moved;
       drag = null;
     }
+
     ball.addEventListener('pointerup', stop);
     ball.addEventListener('pointercancel', stop);
     ball.addEventListener('lostpointercapture', stop);
     ball.addEventListener('click', event => {
-      if (!suppressClick || event.detail === 0) rotate(angle + 180);
+      if (!suppressClick || event.detail === 0) turn(0, 1, 0, 180);
       suppressClick = false;
     });
     ball.addEventListener('keydown', event => {
-      const movement = { ArrowLeft: -30, ArrowRight: 30 };
-      if (event.key in movement) {
+      const horizontal = { ArrowLeft: -30, ArrowRight: 30 };
+      const vertical = { ArrowUp: 30, ArrowDown: -30 };
+      if (event.key in horizontal) {
         event.preventDefault();
-        rotate(angle + movement[event.key]);
+        turn(0, 1, 0, horizontal[event.key]);
+      } else if (freeRotation && event.key in vertical) {
+        event.preventDefault();
+        turn(1, 0, 0, vertical[event.key]);
       } else if (event.key === 'Home') {
         event.preventDefault();
-        rotate(0);
+        orientation = new DOMMatrix();
+        showOrientation();
       }
     });
   }
@@ -353,7 +383,9 @@
     place.dataset.rank = rank;
     const ball = element('button', 'lj-starboard-ball');
     ball.type = 'button';
-    ball.title = '拖动旋转头像球';
+    const freeRotation = rank !== 3;
+    ball.dataset.rotation = freeRotation ? 'free' : 'horizontal';
+    ball.title = freeRotation ? '任意方向拖动旋转' : '左右拖动旋转';
     ball.dataset.side = 'front';
     ball.setAttribute('aria-label', `旋转 ${repo.owner} 的头像球`);
     const portrait = createAvatar(repo.owner, 144);
@@ -363,8 +395,10 @@
     engrave(repo.shortName, engraving);
     const backing = element('span', 'lj-starboard-ball-back');
     backing.setAttribute('aria-hidden', 'true');
-    ball.append(portrait, backing, engraving);
-    enableRotation(ball);
+    const inner = element('span', 'lj-starboard-ball-inner');
+    inner.append(portrait, backing, engraving);
+    ball.append(inner);
+    enableRotation(ball, freeRotation);
 
     const plinth = element('div', 'lj-starboard-plinth');
     const face = element('div', 'lj-starboard-plinth-face');

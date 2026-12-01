@@ -101,6 +101,17 @@ async function checkLayout(page) {
   assert.deepEqual(geometry, { overflow: false, clipping: false, overlapping: false });
 }
 
+async function dragBall(page, ball, moveX, moveY) {
+  await ball.scrollIntoViewIfNeeded();
+  const bounds = await ball.boundingBox();
+  const x = bounds.x + bounds.width * (.5 - moveX / 2);
+  const y = bounds.y + bounds.height * (.5 - moveY / 2);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + bounds.width * moveX, y + bounds.height * moveY, { steps: 8 });
+  await page.mouse.up();
+}
+
 async function checkPodium(page, screenshot) {
   const podium = page.locator('[data-podium]');
   const first = podium.locator('li[data-rank="1"]');
@@ -109,13 +120,10 @@ async function checkPodium(page, screenshot) {
   const initialStage = await stage.evaluate(el => getComputedStyle(el).transform);
   assert.equal(await ball.getAttribute('data-side'), 'front');
   assert.equal(await ball.locator('.lj-starboard-ball-print').textContent(), 'zeta');
-  await ball.scrollIntoViewIfNeeded();
-  const bounds = await ball.boundingBox();
-  const y = bounds.y + bounds.height / 2;
-  await page.mouse.move(bounds.x + bounds.width / 4, y);
-  await page.mouse.down();
-  await page.mouse.move(bounds.x + bounds.width * .75, y, { steps: 8 });
-  await page.mouse.up();
+  const scene = page.locator('[data-stage]');
+  assert.equal(await scene.evaluate(node => getComputedStyle(node).backgroundColor), 'rgba(0, 0, 0, 0)');
+  assert.equal(await scene.evaluate(node => getComputedStyle(node).borderTopWidth), '0px');
+  await dragBall(page, ball, .5, 0);
   assert.equal(await ball.getAttribute('data-side'), 'back');
   assert.equal(await stage.evaluate(el => getComputedStyle(el).transform), initialStage);
   assert.equal(await ball.locator('.lj-starboard-ball-back').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(13, 43, 76)');
@@ -127,6 +135,26 @@ async function checkPodium(page, screenshot) {
   assert.equal(await ball.getAttribute('data-side'), 'back');
   await page.keyboard.press('Home');
   await ball.blur();
+
+  await dragBall(page, ball, 0, .5);
+  assert.equal(await ball.getAttribute('data-side'), 'back', 'first place supports vertical rotation');
+  await ball.press('Home');
+  await ball.blur();
+
+  const second = podium.locator('li[data-rank="2"] button');
+  await dragBall(page, second, .19, .19);
+  const rotation = await second.evaluate(el => new DOMMatrix(el.style.getPropertyValue('--ball-orientation')).toJSON());
+  assert.ok(Math.abs(rotation.m13) > .1 && Math.abs(rotation.m23) > .1, 'second place supports diagonal rotation');
+  await second.press('Home');
+  await second.blur();
+
+  const third = podium.locator('li[data-rank="3"] button');
+  await dragBall(page, third, 0, .5);
+  assert.equal(await third.getAttribute('data-side'), 'front', 'third place keeps horizontal drag');
+  await dragBall(page, third, .5, 0);
+  assert.equal(await third.getAttribute('data-side'), 'back');
+  await third.press('Home');
+  await third.blur();
 
   await page.waitForFunction(() => [...document.querySelectorAll('[data-podium] img')].every(img => img.naturalWidth > 0));
   for (const width of [1366, 390, 320]) {
@@ -155,12 +183,12 @@ async function checkTouch(browser) {
     const ball = page.locator('[data-podium] [data-rank="1"] .lj-starboard-ball');
     const bounds = await ball.boundingBox();
     const client = await context.newCDPSession(page);
-    const y = bounds.y + bounds.height / 2;
+    const x = bounds.x + bounds.width / 2;
     await client.send('Input.dispatchTouchEvent', {
-      type: 'touchStart', touchPoints: [{ x: bounds.x + bounds.width / 4, y }],
+      type: 'touchStart', touchPoints: [{ x, y: bounds.y + bounds.height / 4 }],
     });
     await client.send('Input.dispatchTouchEvent', {
-      type: 'touchMove', touchPoints: [{ x: bounds.x + bounds.width * .75, y }],
+      type: 'touchMove', touchPoints: [{ x, y: bounds.y + bounds.height * .75 }],
     });
     await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     assert.equal(await ball.getAttribute('data-side'), 'back');

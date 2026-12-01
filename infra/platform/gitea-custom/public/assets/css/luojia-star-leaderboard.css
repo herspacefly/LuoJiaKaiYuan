@@ -132,32 +132,12 @@
 
 .lj-starboard-stage {
   --floor-depth: 2.35rem;
-  --stage-edge: #072241;
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  padding: 2rem clamp(.75rem, 9%, 6.9rem) var(--floor-depth);
-  border: 1px solid #19314b;
-  border-radius: var(--lj-radius-lg, 20px);
-  background:
-    radial-gradient(ellipse 55% 41% at 50% 76%, #103963aa 0%, #0a1d35ad 58%, transparent 100%),
-    radial-gradient(ellipse 83% 78% at 50% 100%, #0f4675 0%, #091a2e 49%, transparent 100%),
-    linear-gradient(180deg, #050912 0%, #081320 100%);
-}
-
-.lj-starboard-stage::before {
-  position: absolute;
-  z-index: -1;
-  inset: auto 0 0;
-  height: calc(var(--floor-depth) + 8px);
-  background:
-    radial-gradient(ellipse 55% 75% at 50% 0%, #3784ac52, transparent 100%),
-    linear-gradient(180deg, #02050a 0%, #0b1928 45%, #060b13 100%);
-  content: "";
+  padding: 1.5rem clamp(.75rem, 9%, 6.9rem) var(--floor-depth);
 }
 
 .lj-starboard-podium {
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
@@ -165,6 +145,16 @@
   margin: 0 auto;
   padding: 0;
   list-style: none;
+}
+
+.lj-starboard-podium::before {
+  position: absolute;
+  z-index: -1;
+  inset: auto -3% -1.25rem;
+  height: 2.7rem;
+  background: radial-gradient(ellipse at center, #32658d45, #466e9323 48%, transparent 73%);
+  pointer-events: none;
+  content: "";
 }
 
 .lj-starboard-place {
@@ -204,7 +194,7 @@
 }
 
 .lj-starboard-ball {
-  --ball-angle: 0deg;
+  --ball-orientation: rotateY(0deg);
   --ball-size: clamp(3.45rem, 10.5vw, 7rem);
   appearance: none;
   position: relative;
@@ -218,7 +208,7 @@
     radial-gradient(circle at 50% 42%, #294a6752 0%, #091b2e91 61%, #050d18ba 91%);
   box-shadow:
     inset 3px 3px 8px #b2e5ff45, inset -4px -5px 10px #02050dc4,
-    inset 0 0 0 1px #80bee65c, 0 12px 20px #01030ab8;
+    inset 0 0 0 1px #80bee65c, 0 10px 19px #0b224739;
   border: 1px solid #6dabd071;
   border-radius: 50%;
   color: #e5f6ff;
@@ -230,6 +220,7 @@
   -webkit-user-select: none;
 }
 
+.lj-starboard-ball[data-rotation="free"] { touch-action: none; }
 .lj-starboard-ball:active { cursor: grabbing; }
 
 .lj-starboard-ball::before,
@@ -255,6 +246,32 @@
     radial-gradient(ellipse 36% 14% at 66% 92%, #5cbafc61, transparent 100%);
 }
 
+.lj-starboard-ball-inner {
+  position: absolute;
+  inset: 0;
+  transform: var(--ball-orientation);
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.lj-starboard-ball-inner::before,
+.lj-starboard-ball-inner::after {
+  position: absolute;
+  background: #719abb;
+  border-radius: 50%;
+  content: "";
+}
+
+.lj-starboard-ball-inner::before {
+  inset: 15% 47.8%;
+  transform: rotateY(90deg);
+}
+
+.lj-starboard-ball-inner::after {
+  inset: 47.8% 15%;
+  transform: rotateX(90deg);
+}
+
 .lj-starboard-ball .lj-starboard-avatar,
 .lj-starboard-ball-back,
 .lj-starboard-ball-print {
@@ -275,13 +292,13 @@
 
 .lj-starboard-ball .lj-starboard-avatar {
   object-fit: cover;
-  background: var(--stage-edge);
-  transform: rotateY(var(--ball-angle));
+  background: #072241;
+  transform: translateZ(2.2cqw);
 }
 
 .lj-starboard-ball-back {
   background: #0d2b4c;
-  transform: rotateY(calc(var(--ball-angle) + 180deg));
+  transform: rotateY(180deg) translateZ(2.2cqw);
 }
 
 .lj-starboard-ball-print {
@@ -290,7 +307,7 @@
   font-weight: 700;
   color: #e4f5ff;
   text-shadow: 0 1px 1px #021326, 0 0 3px #bbeaff5e;
-  transform: rotateY(calc(var(--ball-angle) + 180deg)) translateZ(.35rem);
+  transform: rotateY(180deg) translateZ(5cqw);
 }
 
 .lj-starboard-ball-print span {
@@ -305,12 +322,11 @@
   padding-inline: .3rem;
   margin: .55rem 0 .95rem;
   overflow: hidden;
-  color: #e9f4ff;
+  color: var(--color-text);
   font-size: clamp(.85rem, 1.6vw, 1.14rem);
   font-weight: 700;
   text-align: center;
   text-overflow: ellipsis;
-  text-shadow: 0 1px 6px #000;
   white-space: nowrap;
 }
 
@@ -336,8 +352,7 @@
   top: 100%;
   inset-inline: -4%;
   height: var(--floor-depth);
-  background: linear-gradient(180deg, #4290bc38, #14253b1c 50%, transparent);
-  clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%);
+  background: radial-gradient(ellipse 62% 115% at 50% 0%, #4e9ecc55, #30557521 59%, transparent 85%);
   content: "";
 }
 
