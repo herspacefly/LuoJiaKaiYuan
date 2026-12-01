@@ -15,6 +15,17 @@ async function check(name, operation) {
   return result;
 }
 
+async function selectMode(page, mode) {
+  await page.locator('#composer-options-toggle').click();
+  const [saved] = await Promise.all([
+    page.waitForResponse((response) => response.url().endsWith('/composer') && response.request().method() === 'PUT'),
+    page.locator('#agent-mode').selectOption(mode),
+  ]);
+  assert.equal(saved.status(), 200);
+  assert.equal((await saved.json()).settings.permission, mode);
+  await page.keyboard.press('Escape');
+}
+
 async function read(page, path) {
   return page.evaluate(async (url) => {
     const response = await fetch(url);
@@ -156,24 +167,23 @@ async function saveModelJSON(page, settings) {
 }
 
 async function checkUsage(page, settings, calls) {
-  await page.locator('#open-settings').click();
-  const [response] = await Promise.all([
-    page.waitForResponse((reply) => new URL(reply.url()).pathname === api + '/usage'),
-    page.locator('#settings-usage-tab').click(),
-  ]);
-  assert.equal(response.status(), 200);
+  const response = await read(page, api + '/usage');
+  assert.equal(response.status, 200);
   const input = calls * settings.modelUsage.prompt_tokens;
   const output = calls * settings.modelUsage.completion_tokens;
-  const {rows} = await response.json();
+  const {rows} = JSON.parse(response.body);
   assert.deepEqual(rows, [{provider: 'fixture', model: settings.modelName, calls,
     input_tokens: input, output_tokens: output, reported_calls: calls}]);
-  const table = page.locator('#usage-table');
-  await table.waitFor();
-  const row = table.locator('tbody tr');
-  assert.equal(await row.locator('th').textContent(), `本地协议替身 / ${settings.modelName}`);
+  await page.locator('#nav-capabilities').click();
+  await page.locator('#tools-cost').click();
+  const panel = page.locator('#desktop-usage');
+  await panel.getByRole('button', {name: '30 天'}).click();
+  await panel.getByRole('button', {name: '模型', exact: true}).click();
+  const row = panel.locator('tbody tr').filter({hasText: settings.modelName});
+  await row.waitFor();
   const numbers = new Intl.NumberFormat(await page.locator('html').getAttribute('lang'));
-  assert.deepEqual(await row.locator('td').allTextContents(), [calls, input, output, calls].map(numbers.format));
-  await page.locator('#close-settings').click();
+  assert.deepEqual(await row.locator('td').allTextContents(), [calls, input, output].map(numbers.format));
+  await page.locator('#leave-tools').click();
 }
 
 async function send(page, message) {
@@ -306,14 +316,14 @@ async function create(context, page, settings) {
       page.waitForResponse((reply) => new URL(reply.url()).pathname === streamPath && reply.status() === 413),
       page.locator('#send').click(),
     ]);
-    await page.getByRole('heading', {name: '本次发送失败'}).waitFor();
+    await page.locator('#notice[data-error="true"]').waitFor();
     assert.equal(await page.locator('#message').inputValue(), settings.createMessage);
     assert.equal(await page.locator('#draft-attachments li').count(), 2);
-    assert.equal(await page.getByRole('heading', {name: '已暂存，未提交到仓库'}).count(), 1);
+    assert.equal(await page.locator('#thread .exchange').count(), 0);
     return rejected.request().postDataJSON().attachment_ids;
   });
   assert.equal(await page.locator('#agent-mode').inputValue(), 'read_only');
-  await page.locator('#agent-mode').selectOption('full');
+  await selectMode(page, 'full');
   const {receipt, request} = await check('private-create-and-attachment-association-require-separate-approvals', async () => {
     const sent = await send(page, settings.createMessage);
     assert.deepEqual(sent.request.attachment_ids, stagedIds);
@@ -338,7 +348,7 @@ async function create(context, page, settings) {
     await page.getByText('2 个附件已暂存，未提交到仓库。', {exact: true}).waitFor();
     return {request: sent.request, receipt: settled};
   });
-  await page.locator('#agent-mode').selectOption('read_only');
+  await selectMode(page, 'read_only');
   page.off('request', observeUpload);
   await check('browser-download-original-staged-file', async () => {
     const item = page.locator('.response').last().locator('.attachment-row').filter({hasText: '课程笔记.txt'});
@@ -409,8 +419,8 @@ async function compare(browser, context, page, settings) {
     await card.getByRole('button', {name: '复制 JSON', exact: true}).click();
     await page.locator('#notice').filter({hasText: '已复制JSON。'}).waitFor();
     assert.deepEqual(JSON.parse(await readClipboard()).action, receipt.actions[0]);
-    await page.getByRole('button', {name: '复制完整回执 JSON'}).last().click();
-    await page.locator('#notice').filter({hasText: '已复制完整回执 JSON。'}).waitFor();
+    await page.getByRole('button', {name: '复制回执'}).last().click();
+    await page.locator('#notice').filter({hasText: '已复制回执。'}).waitFor();
     assert.deepEqual(JSON.parse(await readClipboard()), receipt);
   });
   const draft = await check('browser-reads-real-repository-and-downloads-generated-draft', async () => {
@@ -472,11 +482,8 @@ async function compare(browser, context, page, settings) {
     await page.getByText(sent.receipt.reply, {exact: true}).waitFor();
   });
   await check('browser-shows-per-account-usage-and-reported-tokens', () => checkUsage(page, settings, 7));
-  await check('desktop-view-persists-and-conversation-branch-keeps-original', async () => {
-    await page.locator('#view-switch').click();
-    await page.locator('body[data-view="desktop"]').waitFor();
+  await check('conversation-reopens-and-branch-keeps-original', async () => {
     await page.reload();
-    await page.locator('body[data-view="desktop"]').waitFor();
     await page.getByText('已读取并核对附件标记。', {exact: true}).waitFor();
     await page.locator('#conversation-menu summary').click();
     await page.locator('#rename-conversation').click();
@@ -495,32 +502,29 @@ async function compare(browser, context, page, settings) {
     const source = JSON.parse((await read(page, api + '/conversations/' + settings.conversationId)).body);
     assert.equal(source.turns.at(-1).receipt.reply, '已读取并核对附件标记。');
   });
-  await check('desktop-archives-and-restores-without-losing-turns', async () => {
+  await check('archived-history-opens-without-restoring-and-keeps-draft', async () => {
     const branch = page.locator('#conversation-list .conversation-card').filter({hasText: '课程协作记录（分支）'});
     await page.locator('#conversation-menu summary').click();
     await page.locator('#archive-conversation').click();
     await branch.waitFor({state: 'hidden'});
     await page.locator('#archive-toggle').click();
     await branch.click();
-    await branch.waitFor({state: 'hidden'});
-    await page.locator('#archive-toggle').click();
-    await branch.click();
+    await page.locator('#restore-conversation').waitFor();
+    assert.equal(await page.locator('#composer').isVisible(), false);
+    assert.equal(await branch.isVisible(), true);
     await page.getByText(settings.compareMessage, {exact: true}).waitFor();
+    await page.locator('#restore-conversation').click();
+    await page.locator('#composer').waitFor();
+    assert.equal(await page.locator('#message').inputValue(), settings.readMessage);
   });
-  await check('desktop-search-opens-history-and-matches-stored-reply', async () => {
-    await page.locator('#desktop-search-button').click();
-    const results = page.locator('#desktop-search-results');
-    await results.getByText('课程协作记录', {exact: true}).waitFor();
-    await page.locator('#desktop-search-input').fill('核对附件标记');
-    await results.locator('.desktop-search-excerpt').filter({hasText: '核对附件标记'}).waitFor();
+  await check('sidebar-search-matches-and-focuses-the-stored-reply', async () => {
+    const results = page.locator('#conversation-list');
+    await page.locator('#conversation-search').fill('核对附件标记');
+    await results.locator('.conversation-card-excerpt').filter({hasText: '核对附件标记'}).waitFor();
     await results.getByText('课程协作记录', {exact: true}).click();
-    await page.locator('#desktop-search-dialog').waitFor({state: 'hidden'});
     await page.locator('#thread').getByText('已读取并核对附件标记。', {exact: true}).waitFor();
     assert.equal(await page.locator('#thread > :focus .model-reply').textContent(), '已读取并核对附件标记。');
-    await page.locator('#desktop-context-trigger').click();
-    const details = page.locator('#desktop-context-details');
-    await details.getByText(/实报输入.*145/).waitFor();
-    await page.locator('#desktop-context-trigger').click();
+    await page.locator('#conversation-search').fill('');
     await page.locator('#conversation-menu summary').click();
     await page.locator('#unread-conversation').click();
   });
@@ -541,10 +545,16 @@ async function compare(browser, context, page, settings) {
     assert.equal(original.context_window_tokens, settings.modelContextLimit);
     assert.deepEqual(original.request_options, settings.modelOptions);
   });
-  await check('desktop-usage-panel-uses-real-data-and-controls-keep-reference-placement', async () => {
+  await check('tools-and-cost-open-in-place-with-real-usage', async () => {
     await page.setViewportSize({width: 1280, height: 750});
-    await page.locator('#desktop-new-chat').click();
+    await page.locator('#message').fill('保留的草稿');
+    await page.locator('#nav-capabilities').click();
+    assert.equal(await page.locator('#capabilities').isVisible(), true);
+    assert.equal(await page.locator('dialog[open]').count(), 0);
+    await page.locator('#tools-cost').click();
     const panel = page.locator('#desktop-usage');
+    await panel.getByRole('button', {name: '全部'}).click();
+    await panel.getByRole('button', {name: '概览'}).click();
     await panel.locator('.usage-stat').filter({hasText: 'Token 总量'}).waitFor();
     assert.equal(await panel.locator('.usage-day[data-level]').count(), 182);
     await panel.getByRole('button', {name: '7 天'}).click();
@@ -553,53 +563,57 @@ async function compare(browser, context, page, settings) {
     await panel.getByRole('button', {name: '模型', exact: true}).click();
     const modelRow = panel.locator('tbody tr').filter({hasText: settings.modelName});
     assert.equal(await modelRow.locator('td').first().textContent(), '7');
-    const [search, usage, project, composer, model, contextUsage] = await Promise.all(
-      ['desktop-search-button', 'desktop-usage', 'desktop-project-toggle', 'message', 'desktop-model', 'desktop-context-trigger']
-        .map((id) => page.locator('#' + id).boundingBox()));
-    assert.ok(search.x + search.width < composer.x);
-    assert.ok(Math.abs(usage.x - composer.x) < 16 && usage.y < project.y && project.y < composer.y);
-    assert.ok(model.y > composer.y && contextUsage.x > model.x);
+    await page.locator('#leave-tools').click();
+    assert.equal(await page.locator('#message').inputValue(), '保留的草稿');
+    await page.locator('#message').fill('');
   });
-  await check('desktop-session-tabs-scope-segments-and-mode-pill-drive-real-state', async () => {
-    await page.setViewportSize({width: 1280, height: 750});
-    await page.locator('#conversation-list .conversation-card').first().click();
-    await page.locator('#thread .exchange').first().waitFor();
-    await page.locator('#desktop-outline-toggle').click();
-    assert.equal(await page.locator('#workspace-layout').getAttribute('data-outline-open'), 'true');
-    await page.locator('#desktop-outline-toggle').click();
-    assert.equal(await page.locator('#workspace-layout').getAttribute('data-outline-open'), 'false');
-    await page.locator('#tab-trajectory').click();
+  await check('session-tabs-keyboard-navigation-and-generated-attachment', async () => {
+    await page.locator('#tab-thread').focus();
+    await page.keyboard.press('ArrowRight');
     assert.equal(await page.locator('#pane-trajectory').isVisible(), true);
     assert.equal(await page.locator('#thread').isVisible(), false);
-    await page.locator('#tab-context').click();
-    assert.equal(await page.locator('#pane-context').isVisible(), true);
-    await page.locator('#tab-gallery').click();
-    assert.equal(await page.locator('#pane-gallery').isVisible(), true);
-    await page.locator('#tab-thread').click();
+    await page.locator('#pane-trajectory').getByRole('button', {name: '定位到对话'}).last().click();
     assert.equal(await page.locator('#thread').isVisible(), true);
+    await page.locator('#tab-context').click();
+    await page.locator('#pane-context').getByText('32,768 Token').waitFor();
+    await page.locator('#tab-gallery').click();
+    await page.locator('#pane-gallery').getByText(settings.draftName, {exact:true}).waitFor();
+    await page.locator('#tab-thread').click();
     assert.equal(await page.locator('#tab-thread').getAttribute('aria-selected'), 'true');
     assert.equal(await page.locator('#rail-scope-active').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('#archive-toggle').getAttribute('aria-pressed'), 'false');
-    assert.equal(await page.locator('#conversation-mode-label').textContent(), '只读模式');
-    await page.locator('#agent-mode').selectOption('full');
-    assert.equal(await page.locator('#conversation-mode-label').textContent(), '完整权限');
-    await page.locator('#agent-mode').selectOption('read_only');
-    assert.equal(await page.locator('#conversation-mode-label').textContent(), '只读模式');
-    assert.equal(await page.locator('#conversation-rail-heading').isVisible(), false);
-    const send = await page.locator('#send').boundingBox();
-    assert.ok(Math.abs(send.width - send.height) < 1.5);
+    assert.equal(await page.locator('#cc-permission-label').textContent(), '只读');
+    await selectMode(page, 'full');
+    await page.reload();
+    await page.locator('#cc-permission-label').filter({hasText: '账号范围可写'}).waitFor();
+    await selectMode(page, 'read_only');
+  });
+  await check('mobile-navigation-draft-preservation-and-reduced-motion', async () => {
+    await page.setViewportSize({width: 375, height: 750});
+    await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
+    await page.locator('#message').fill('切换对话后仍然保留');
+    await page.locator('#conversation-toggle').click();
+    assert.equal(await page.locator('#chat').evaluate((node) => node.inert), true);
+    await page.locator('#new-chat').click();
+    assert.equal(await page.locator('#chat').evaluate((node) => node.inert), false);
+    await page.getByRole('button', {name: /查找我的仓库/}).click();
+    assert.match(await page.locator('#message').inputValue(), /我能访问的仓库/);
+    assert.equal(await page.locator('.hero-mark i').first().evaluate((node) =>
+      getComputedStyle(node).animationDuration), '0s');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    await page.locator('#conversation-toggle').click();
+    await page.locator('#conversation-list').getByText('课程协作记录', {exact: true}).click();
+    await page.locator('#conversation-title').filter({hasText: '课程协作记录'}).waitFor();
+    assert.equal(await page.locator('#message').inputValue(), '切换对话后仍然保留');
+    await page.locator('#message').fill('');
+    await page.locator('#conversation-toggle').click();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#conversation-toggle').getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.locator('#conversation-toggle').evaluate((node) => document.activeElement === node), true);
+    await page.emulateMedia({colorScheme: 'light', reducedMotion: 'no-preference'});
+    await page.setViewportSize({width: 1280, height: 750});
   });
 
-  await check('desktop-new-and-search-icons-animate-on-hover', async () => {
-    for (const id of ['desktop-new-chat', 'desktop-search-button']) {
-      await page.locator('#' + id).hover();
-      await page.waitForFunction((buttonId) => {
-        const icon = document.querySelector('#' + buttonId + ' .desktop-action-icon');
-        const style = getComputedStyle(icon);
-        return style.transform !== 'none' && parseFloat(style.transitionDuration) > 0;
-      }, id);
-    }
-  });
   await check('desktop-local-pet-is-private-and-restored-after-reload', async () => {
     // Two one-pixel frames, generated solely for the browser test.
     const gif = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH/C05FVFNDQVBFMi4wAwEAAAAh+QQEDwAAACwAAAAAAQABAAACAkQBACH5BAQPAAAALAAAAAABAAEAAAICTAEAOw==', 'base64');
@@ -608,6 +622,7 @@ async function compare(browser, context, page, settings) {
       if (request.method() !== 'GET') uploads += 1;
     };
     page.on('request', watch);
+    await page.locator('#open-settings').click();
     await page.locator('#desktop-pet-settings').click();
     await page.locator('#desktop-pet-file').setInputFiles({name: 'personal.gif', mimeType: 'image/gif', buffer: gif});
     const pet = page.locator('#desktop-personal-pet');
@@ -619,6 +634,7 @@ async function compare(browser, context, page, settings) {
     await page.reload();
     await pet.waitFor();
     assert.match(await pet.getAttribute('src'), /^data:image\/gif;base64,/);
+    await page.locator('#open-settings').click();
     await page.locator('#desktop-pet-settings').click();
     await page.locator('#desktop-pet-remove').click();
     await page.locator('#desktop-pet-close').click();
@@ -628,8 +644,11 @@ async function compare(browser, context, page, settings) {
     await page.setViewportSize({width: 1280, height: 750});
   });
   await check('browser-stop-stream-remains-durable-by-request-id', async () => {
-    await page.locator('#desktop-new-chat').click();
-    await page.locator('#desktop-add-project').click();
+    await page.locator('#conversation-menu summary').click();
+    await page.locator('#unread-conversation').click();
+    await page.locator('#conversation-list [data-unread="true"]').filter({hasText: '课程协作记录'}).waitFor();
+    await page.locator('#new-chat').click();
+    await page.locator('#desktop-project-toggle').click();
     const project = `${settings.username}/course-notes`;
     await page.locator('#desktop-project-list').getByRole('button', {name: project}).click();
     await page.locator('#desktop-project-label').filter({hasText: project}).waitFor();
@@ -653,19 +672,17 @@ async function compare(browser, context, page, settings) {
     assert.equal(await items.first().getAttribute('data-unread'), 'true');
     await page.locator('#desktop-notifications-toggle').click();
     await group.getByText(settings.stopMessage, {exact: true}).waitFor();
-    await page.locator('#view-switch').click();
-    await page.locator('body:not([data-view="desktop"])').waitFor();
   });
   await check('new-chat-clears-local-receipt-context', async () => {
     await page.locator('#new-chat').click();
+    await page.locator('#message').fill('');
     await page.locator('#thread').waitFor({state: 'hidden'});
     await page.reload();
     await page.locator('#chat').waitFor();
     assert.equal(await page.locator('#thread').locator('.response').count(), 0);
   });
   await check('agent-modes-and-sequential-git-approval-in-desktop-workspace', async () => {
-    await page.locator('#view-switch').click();
-    await page.locator('#desktop-add-project').click();
+    await page.locator('#desktop-project-toggle').click();
     const project = `${settings.username}/course-notes`;
     await page.locator('#desktop-project-list').getByRole('button', {name: project}).click();
     await page.locator('#desktop-project-label').filter({hasText: project}).waitFor();
@@ -673,12 +690,19 @@ async function compare(browser, context, page, settings) {
     assert.equal(await mode.inputValue(), 'read_only');
     let turn = (await send(page, settings.gitWriteMessage)).receipt;
     assert.equal(turn.actions[0].code, 'AGENT_PERMISSION_DENIED');
-    await mode.selectOption('workspace');
+    await page.getByRole('button', {name: '打开权限设置并准备重试'}).click();
+    assert.equal(await page.locator('#message').inputValue(), settings.gitWriteMessage);
+    assert.equal(await mode.inputValue(), 'read_only');
+    await page.keyboard.press('Escape');
+    await selectMode(page, 'workspace');
     turn = (await send(page, settings.outsideWorkspaceMessage)).receipt;
     assert.equal(turn.actions[0].code, 'WORKSPACE_WRITE_REQUIRED');
     turn = (await send(page, settings.gitWriteMessage)).receipt;
     assert.equal(turn.next_step.action.type, 'create_branch');
     assert.equal(turn.next_step.action.repository.name, 'course-notes');
+    await page.locator('#tab-trajectory').click();
+    await page.locator('#jump-to-approval').click();
+    await page.locator('#thread').waitFor();
     turn = await decide(page, turn, 'approve');
     assert.equal(turn.next_step.action.type, 'commit_files');
     await page.locator('.approval-card').last().getByText(/Verified browser workflow/).waitFor();
@@ -691,15 +715,48 @@ async function compare(browser, context, page, settings) {
     ]);
   });
   await check('rejecting-exact-repository-settings-proposal-cancels-write', async () => {
-    await page.locator('#agent-mode').selectOption('full');
+    await selectMode(page, 'full');
     const {receipt} = await send(page, settings.denySettingsMessage);
     assert.equal(receipt.next_step.action.details.settings.description, 'Disallowed by user');
     const denied = await decide(page, receipt, 'deny');
     assert.equal(denied.status, 'cancelled');
     assert.deepEqual(denied.approval, {decision: 'deny', type: 'update_repository_settings'});
   });
+  await check('compaction-and-plan-use-authenticated-controls', async () => {
+    await page.locator('#composer-options-toggle').click();
+    const [preference] = await Promise.all([
+      page.waitForResponse((response) => response.url().endsWith('/composer') && response.request().method() === 'PUT'),
+      page.locator('#cc-plan').check(),
+    ]);
+    assert.equal(preference.status(), 200);
+    await page.keyboard.press('Escape');
+    const planned = await send(page, settings.gitWriteMessage);
+    assert.equal(planned.request.plan, true);
+    assert.equal(planned.receipt.plan_mode, true);
+    assert.equal(planned.receipt.agent_mode, 'read_only');
+    assert.notEqual(planned.receipt.next_step?.type, 'approve_action');
+    await page.locator('#tab-context').click();
+    const [compact] = await Promise.all([
+      page.waitForResponse((response) => response.url().endsWith('/compaction') && response.request().method() === 'POST'),
+      page.getByRole('button', {name: '压缩较早的对话'}).click(),
+    ]);
+    assert.equal(compact.status(), 200);
+    const data = await compact.json();
+    assert.equal(data.compaction.turn_count, 1);
+    assert.equal(Object.hasOwn(data.compaction, 'digest'), false);
+    await page.locator('#tab-thread').click();
+    await page.locator('#cc-compaction-banner').waitFor();
+    await page.locator('#tab-context').click();
+    const [cleared] = await Promise.all([
+      page.waitForResponse((response) => response.url().endsWith('/compaction') && response.request().method() === 'DELETE'),
+      page.getByRole('button', {name: '取消压缩', exact: true}).click(),
+    ]);
+    assert.equal(cleared.status(), 204);
+    await page.locator('#tab-thread').click();
+    await page.locator('#cc-compaction-banner').waitFor({state:'hidden'});
+  });
   await check('chat-header-returns-to-platform-homepage', async () => {
-    await page.getByRole('link', {name: '返回主页'}).click();
+    await page.getByRole('link', {name: '返回珞珈开源主页'}).click();
     await page.waitForURL(settings.origin + '/');
   });
 }

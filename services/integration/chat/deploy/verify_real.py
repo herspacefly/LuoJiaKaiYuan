@@ -402,6 +402,8 @@ def model_double(stack, key):
                     proposal = {'reply': '已读取仓库文件并生成可下载的报告。'}
             elif message == STOP_MESSAGE:
                 proposal = {'reply': '首段已经送达，第二段在停止后不应完成。'}
+            elif message == GIT_WRITE_MESSAGE and request.get('plan_mode'):
+                proposal = {'reply': '先核对目标分支，再准备文件变更和合并请求。'}
             elif message == GIT_WRITE_MESSAGE:
                 if not request['observations']:
                     proposal = {'tool': {'type': 'inspect_repository', 'action': {
@@ -596,7 +598,7 @@ def verify(args, report):
             CREATE_MESSAGE, COMPARE_MESSAGE, READ_REPO_MESSAGE, READ_REPO_MESSAGE, READ_REPO_MESSAGE,
             OUTSIDE_MESSAGE, OUTSIDE_READ_MESSAGE, OUTSIDE_READ_MESSAGE, READ_MESSAGE, READ_MESSAGE, STOP_MESSAGE,
             GIT_WRITE_MESSAGE, GIT_WRITE_MESSAGE, OUTSIDE_WORKSPACE_MESSAGE, GIT_WRITE_MESSAGE,
-            GIT_WRITE_MESSAGE, DENY_SETTINGS_MESSAGE,
+            GIT_WRITE_MESSAGE, DENY_SETTINGS_MESSAGE, GIT_WRITE_MESSAGE,
         ])
         check(cases, 'provider-received-native-stream-flag-for-all-browser-turns', all(entry['stream'] for entry in model_seen))
         check(cases, 'selected-workspace-is-sent-with-default-account-repository-read',
@@ -607,9 +609,9 @@ def verify(args, report):
               all(entry['max_tokens'] == MODEL_OUTPUT_LIMIT and entry['temperature'] == MODEL_OPTIONS['temperature']
                   for entry in model_seen if entry['message'] not in (OUTSIDE_MESSAGE, OUTSIDE_READ_MESSAGE)))
         check(cases, 'body-only-reached-provider-after-explicit-attachment-tool',
-              [entry['attachment_body'] for entry in model_seen] == [False] * 9 + [True] + [False] * 7)
+              [entry['attachment_body'] for entry in model_seen] == [False] * 9 + [True] + [False] * 8)
         check(cases, 'repository-bytes-only-in-owner-observations-after-read',
-              [entry['repository_body'] for entry in model_seen] == [False, False, False, True, True] + [False] * 12)
+              [entry['repository_body'] for entry in model_seen] == [False, False, False, True, True] + [False] * 13)
         path = f'/repos/{OWNER}/{REPOSITORY}'
         committed = api(session, origin, 'GET', path + '/contents/agent-notes.md?ref=feature/agent-notes', token=fixture_token)
         check(cases, 'actual-native-git-push-pr-and-denial',

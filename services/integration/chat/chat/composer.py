@@ -1,13 +1,4 @@
-"""输入框的偏好设置、附件预览、会话用量与上下文压缩。
-
-界面上的输入框沿用 Claude 风格的设置项：目标模式、权限、计划模式、推理深度、
-上下文与宠物。它们只影响"下一次发送"的行为，因此存在一张按账号的记录表里，
-而不是塞进模型配置。会话用量与压缩状态属于对话本身，跟随对话保存。
-
-压缩采用本地摘要：把较早的若干轮提炼成一段按序号的简要记录，随后续对话一起
-发给模型，从而释放上下文。它不调用模型，因此结果确定、可测试，也不会产生额外
-费用；界面上明确标注为"本地压缩"。
-"""
+"""Account preferences, attachment previews and per-conversation context."""
 
 from decimal import Decimal, InvalidOperation
 
@@ -32,9 +23,9 @@ TARGETS = ('computer', 'workspace', 'chat')
 TARGET_LABELS = {'computer': 'AI 控制电脑', 'workspace': '只改工作区', 'chat': '只对话'}
 PERMISSIONS = ('read_only', 'workspace', 'full')
 PERMISSION_LABELS = {'read_only': '只读', 'workspace': '工作区读写', 'full': '完全权限'}
-DEFAULTS = {'effort': 'high', 'plan': False, 'target': 'computer', 'permission': 'full', 'pet': 'crab'}
+DEFAULTS = {'effort': 'high', 'plan': False, 'target': 'chat', 'permission': 'read_only', 'pet': 'off'}
 COMPACT_KEEP_TURNS = 4
-COMPACT_DIGEST_LIMIT = 6000
+COMPACT_DIGEST_LIMIT = 1000
 IMAGE_SIGNATURES = (
     (b'\x89PNG\r\n\x1a\n', 'image/png'),
     (b'\xff\xd8\xff', 'image/jpeg'),
@@ -95,17 +86,6 @@ def composer_patch(body):
     return patch
 
 
-def text_tokens(text):
-    """与前端 chat-metrics 相同的粗略估算，用于说明压缩前后的规模。"""
-    ascii_count = other_count = 0
-    for char in str(text or ''):
-        if ord(char) < 128:
-            ascii_count += 1
-        else:
-            other_count += 1
-    return -(-ascii_count // 4) + other_count
-
-
 def clip(text, limit):
     line = ' '.join(str(text or '').split())
     return line if len(line) <= limit else line[:limit - 1] + '…'
@@ -122,10 +102,39 @@ def digest_of(turns):
         if reply:
             entry += f'\n   助手：{reply}'
         lines.append(entry)
+    prefix = f'此前对话摘要（本地压缩，共 {len(turns)} 轮）：\n'
     body = '\n'.join(lines)
-    if len(body) > COMPACT_DIGEST_LIMIT:
-        body = body[:COMPACT_DIGEST_LIMIT - 1] + '…'
-    return f'此前对话摘要（本地压缩，共 {len(turns)} 轮）：\n{body}'
+    limit = COMPACT_DIGEST_LIMIT - len(prefix)
+    if len(body) > limit:
+        body = body[:limit - 1] + '…'
+    return prefix + body
+
+
+def compaction_view(value):
+    count = value.get('turn_count') if isinstance(value, dict) else None
+    if type(count) is not int or count < 1:
+        return None
+    return {'turn_count': count, 'kept': COMPACT_KEEP_TURNS}
+
+
+def compacted_context(store, user, client, conversation_id, readable_receipt):
+    """Rebuild old context against current access; never trust stored summary text."""
+    setting = compaction_view(store.compaction(user['id'], conversation_id))
+    if setting is None:
+        return []
+    turns = store.get_conversation(user['id'], conversation_id)['turns']
+    older = turns[:min(setting['turn_count'], max(0, len(turns) - COMPACT_KEEP_TURNS))]
+    if not older:
+        return []
+    checked = []
+    repositories = {}
+    for turn in older:
+        receipt = readable_receipt(store, user, client, turn['receipt'], repositories=repositories)
+        if ((receipt.get('next_step') or {}).get('code') == 'REPOSITORY_ACCESS_REVOKED'
+                or any(tool.get('type') in ('read_attachment', 'read_repository') for tool in receipt.get('tools', []))):
+            receipt = {}
+        checked.append({'message': turn['message'], 'receipt': receipt})
+    return [{'role': 'assistant', 'content': digest_of(checked)}]
 
 
 def turn_usage(receipt):
@@ -160,11 +169,13 @@ def session_stats(conversation):
         output_tokens += usage.get('output_tokens', 0)
         cached_tokens += usage.get('cached_tokens', 0)
         calls += usage.get('steps', 1)
-        model_name = receipt.get('model_usage', {}).get('model') or model_name
-        if usage.get('input_tokens') is not None:
+        reported = receipt.get('model_usage')
+        turn_model = reported.get('model') if isinstance(reported, dict) else None
+        model_name = turn_model or model_name
+        if turn_model and usage.get('input_tokens') is not None:
             priced = estimate({'input_tokens': usage.get('input_tokens', 0),
                                'output_tokens': usage.get('output_tokens', 0),
-                               'model': model_name})
+                               'model': turn_model})
             if priced is not None:
                 try:
                     cost += Decimal(str(priced['total_cny']))
@@ -205,9 +216,7 @@ def register_composer(blueprint, api, store, principal, identifier):
     def save_composer_settings():
         user, _ = principal()
         patch = composer_patch(request.get_json(silent=True))
-        current = composer_view(store.composer_settings(user['id']))
-        current.update(patch)
-        return jsonify(settings=composer_view(store.save_composer_settings(user['id'], current)))
+        return jsonify(settings=composer_view(store.save_composer_settings(user['id'], patch)))
 
     @blueprint.get(api + '/attachments/<attachment_id>/preview')
     def attachment_preview(attachment_id):
@@ -228,26 +237,20 @@ def register_composer(blueprint, api, store, principal, identifier):
     def conversation_stats(conversation_id):
         user, _ = principal()
         conversation = store.get_conversation(user['id'], identifier(conversation_id))
-        return jsonify(session_stats(conversation), compaction=store.compaction(user['id'], conversation['id']))
+        return jsonify(session_stats(conversation),
+                       compaction=compaction_view(store.compaction(user['id'], conversation['id'])))
 
     @blueprint.route(api + '/conversations/<conversation_id>/compaction', methods=['POST', 'DELETE'])
     def compaction(conversation_id):
         user, _ = principal()
         conversation = store.get_conversation(user['id'], identifier(conversation_id))
+        if conversation['archived']:
+            raise BoundaryError('CONVERSATION_ARCHIVED', 409)
         if request.method == 'DELETE':
             store.clear_compaction(user['id'], conversation['id'])
             return '', 204
         turns = conversation['turns']
         if len(turns) <= COMPACT_KEEP_TURNS:
             raise BoundaryError('NOTHING_TO_COMPACT', 409)
-        older = turns[:-COMPACT_KEEP_TURNS]
-        digest = digest_of(older)
-        before = text_tokens(''.join(str(turn.get('message') or '') for turn in older))
-        value = {
-            'digest': digest,
-            'turn_count': len(older),
-            'kept': COMPACT_KEEP_TURNS,
-            'tokens_before': before,
-            'tokens_after': text_tokens(digest),
-        }
+        value = {'turn_count': len(turns) - COMPACT_KEEP_TURNS, 'kept': COMPACT_KEEP_TURNS}
         return jsonify(compaction=store.save_compaction(user['id'], conversation['id'], value))

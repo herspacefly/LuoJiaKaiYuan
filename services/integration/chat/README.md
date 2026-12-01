@@ -1,6 +1,6 @@
 # 珞珈开源 AI 聊天工作台
 
-从 Gitea 首页打开 **AI 聊天**，用现有普通账号登录。工作台顶部可以随时 **返回主页**。在 **模型设置** 中选择供应商并填写个人 API Key。工作台会尝试读取该 Key 可见的模型目录，也可点击 **获取模型列表**。供应商没有开放目录时，仍可手填模型 ID。自定义服务可填写基地址和协议，支持 OpenAI Chat Completions、OpenAI Responses、Anthropic Messages 和 Gemini GenerateContent。对带有固定请求路径的协议，也可以粘贴相匹配的完整接口地址。
+从 Gitea 首页打开 **AI 聊天**，用现有普通账号登录。侧栏的珞珈开源标志可返回主页。首次使用时，点击输入框下方的 **配置模型**，选择供应商并填写个人 API Key。工作台会尝试读取该 Key 可见的模型目录，也可点击 **获取模型列表**。供应商没有开放目录时，仍可手填模型 ID。自定义服务可填写基地址和协议，支持 OpenAI Chat Completions、OpenAI Responses、Anthropic Messages 和 Gemini GenerateContent。对带有固定请求路径的协议，也可以粘贴相匹配的完整接口地址。
 
 顶部的 **桌面视图** 可打开 Copilot 工作区，随时可以切回简洁视图。桌面视图采用与参考产品一致的暖中性底、发丝分隔线和留白节奏：左侧栏自上而下是新对话、搜索、**进行中 / 已归档** 分段控件（右侧通知排序与工作区选择）和按 Gitea 仓库分组的会话列表，每行显示相对时间，当前会话以浅灰底高亮，底部的账号行打开模型设置。主区顶部一行是会话标题、当前 **Agent 权限模式** 药丸和 **对话 / 索引** 标签条；索引标签与右侧的索引按钮打开同一个抽屉，选中态由 `aria-selected` 驱动，窄屏下标签条隐藏、侧栏改为抽屉。输入框上方选择仓库，首条消息发送后该对话归入所选工作区。已有对话切换仓库时会打开新对话，保留此前历史。
 
@@ -21,7 +21,7 @@
 - **费用明细**：按供应商回传的 token 与维护的单价表估算，单轮回执下方显示「本轮费用 ≈ ¥…」，面板给出按模型的调用次数与估算合计。单价默认沿用 DeepSeek 官方定价页与 dsh-cost-meter 价目快照（MIT，2026-11-05），按 `CHAT_USD_CNY`（默认 7.2）折算人民币；可用 `CHAT_PRICE_TABLE` 指向 `[["模型前缀", "输入单价 USD", "输出单价 USD"], …]` 覆盖。估算不含峰谷价、缓存折扣与长上下文加价，**不是账单**。
 - **上下文洞察 / 轨迹 / 画廊**：分别展示本轮请求的上下文构成、每轮的工具与动作时间线、对话里的附件；都是既有数据的不同视图，不额外存储。
 
-设置页的 **JSON** 可导入、编辑及复制连接配置。可用 `"request_options": {"temperature": 0.3}` 等配置调整生成参数，具体字段取决于协议和模型。复制的配置不会包含密钥。保存时，只有供应商、地址、协议和认证都一致才可继续使用原模型 Key。搜索服务更换时需重新填写其 Key。**用量** 显示最近 30 天工作台接受的模型响应次数及上游报告的 token，保留 90 天。独立搜索用量未计入。使用 DeepSeek 或 OpenRouter 官方接口时，可另查 DeepSeek 账户余额或 OpenRouter 当前 Key 的用量和额度。
+设置页的 **JSON** 可导入、编辑及复制连接配置。可用 `"request_options": {"temperature": 0.3}` 等配置调整生成参数，具体字段取决于协议和模型。复制的配置不会包含密钥。保存时，只有供应商、地址、协议和认证都一致才可继续使用原模型 Key。搜索服务更换时需重新填写其 Key。在 **工具与用量** 查看调用、模型回传的 Token 及费用估算。Token 数据保留 90 天。独立搜索用量未计入。使用 DeepSeek 或 OpenRouter 官方接口时，可另查 DeepSeek 账户余额或 OpenRouter 当前 Key 的用量和额度。
 
 - 上传文件后，在发送区保留「读取附件内容并发给所选模型」即可让模型读取并总结文件。支持 UTF-8、带 BOM 的 UTF-16、GB18030 文本，以及 DOCX、XLSX、PPTX 的文字内容。单文件读取上限 2 MiB，每次读取最多 8000 字符。取消勾选仍可暂存和关联文件。PDF、图片和旧版 Office 二进制文件可暂存和下载。
 - 「自动联网」让模型按任务决定是否搜索，「本轮搜索」先查再答，「关闭联网」在该轮关闭网页工具。OpenAI、Anthropic、DeepSeek 官方连接可用同一个模型 Key 搜索。自定义网关可选 OpenAI、Anthropic、DeepSeek、Brave、Tavily、Exa、Firecrawl、Parallel 或 Perplexity，填写对应搜索服务的 Key。搜索词须来自本轮输入。支持网页读取的后端可读取本轮输入或搜索结果中的公开链接。来源随结构化回执返回。[OpenAI Web Search](https://developers.openai.com/api/docs/guides/tools-web-search) · [Anthropic Web Search](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool) · [DeepSeek 搜索和网页读取](https://api-docs.deepseek.com/guides/search/)
@@ -36,17 +36,16 @@
 
 ## Agent 权限与仓库操作
 
-**只读** 是工作台默认模式。**工作区读写** 允许修改本对话指定的仓库。**完整权限** 允许在当前账号的 Gitea 权限内操作多个仓库，并执行建库或仓库管理。完整权限下可在指令中直接写 `所有者/仓库`。三个模式都允许按需读取账号可访问的仓库。浏览器按账号记住选择，每次发送把当前模式绑定到本轮。具体远端变更在操作卡上确认。
+**只读** 是工作台默认模式。**所选仓库可写** 允许修改本对话指定的仓库。**账号授权范围内可写** 允许在当前账号的 Gitea 权限内操作多个仓库，并执行建库或仓库管理。完整权限下可在指令中直接写 `所有者/仓库`。三个模式都允许按需读取账号可访问的仓库。服务器按账号保存权限偏好，每次发送把当前模式绑定到本轮。具体远端变更在操作卡上确认。
 
 - 可以创建私有仓库、从已核实的提交创建分支、添加或修改或删除文本文件，并一次性提交并推送到分支。单次提交最多 6 个文件、合计 24 KiB。已有仓库的默认分支和受保护分支通过合并请求处理。空仓库支持首次提交。Gitea 写入后回读提交和分支。如果并发改变了分支父节点，回执保留可观察的提交并显示待核实。
-- 选择仓库并使用 **工作区读写**，或在 **完整权限** 下直接说「请在 `所有者/仓库` 中把 `config.yaml` 改为 `enabled: true`」。工作台可以创建和改写普通文本文件，文件名可以没有扩展名。简单的明确指令可直接出审批卡。空仓库直接提交，已有仓库默认创建功能分支、提交并开合并请求。创建遇到同名文件时，可以明确要求修改原文件。
+- 选择仓库并使用 **所选仓库可写**，或在 **账号授权范围内可写** 下直接说「请在 `所有者/仓库` 中把 `config.yaml` 改为 `enabled: true`」。工作台可以创建和改写普通文本文件，文件名可以没有扩展名。简单的明确指令可直接出审批卡。空仓库直接提交，已有仓库默认创建功能分支、提交并开合并请求。创建遇到同名文件时，可以明确要求修改原文件。
 - 图片、PDF、Office 文档、音视频或压缩包等可以按原始字节新增和替换。上传一份文件后，可说「请在 `所有者/仓库` 中用附件替换 `assets/logo.png`」。单次附件提交最多 10 MiB。高级操作支持最多 16 KiB 的 Base64 内容，也可按明确的偏移量替换字节区间。确认卡会列出路径、原 blob ID、字节数及 SHA-256。格式专用的语义编辑需对应的编辑器，Git LFS、符号链接和子模块需通过相应 Git 工具处理。
-- 可以创建同仓库合并请求。最终合并依赖 C08 受信写入适配器。适配器尚未在生产启用时，回执显示门禁不可用。[C08 当前可运行边界](../c08/README.md#当前可运行边界)
 - 仓库管理员可修改简介和网站地址，以及授予或撤销直接协作者的读写权限。组织继承权限、仓库可见性、所有者和管理员授权、分支保护设置由现有管理入口处理。
 - 在工作台说「在当前仓库运行 `test.yml`」或「运行 `deploy.yml` 并给我运行链接」，可触发该仓库自己的 Gitea Actions 工作流。工作流需要声明 `workflow_dispatch`。省略分支时可用默认分支，必要时先列出仓库工作流。工作台按当前账号的仓库权限提交任务，沿用一次确认，回执提供运行编号和日志链接。工作台还可查询提交的 CI 状态，或检查 Diff 文本。
 - 议题与合并请求都能在对话里完成：列出、读取（含最近评论和评审）、创建、评论、关闭或重开；合并请求还能提交「批准」「请求修改」或普通评审评论。设置标签前会先查询仓库标签，不存在的标签不会发送写入请求。
-- 合并请求可由工作台直接合并：确认后按压缩合并（squash）执行，并回读合并状态与目标分支指向。合并前只核对合并请求状态和分支，不再要求 C08 受信门禁的审批与检查绑定。
-- 账号级动作不需要工作区：读取资料，查看和增删 SSH 公钥，查看和删除访问令牌，查看通知并标记已读，查看星标仓库并加/取消星标，查看和创建组织，更新昵称、简介、所在地和网址。写操作只在 **完整权限** 下可用，并要求一次确认。访问令牌只显示名称、范围和签发时间，不显示令牌内容。
+- 工作台可以查询合并请求状态。最终合并等待接入 C08 可信门禁，相关请求会收到门禁未启用的回执。见 [C08 当前可运行边界](../c08/README.md#当前可运行边界)。
+- 账号级动作不需要工作区：读取资料，查看和增删 SSH 公钥，查看和删除访问令牌，查看通知并标记已读，查看星标仓库并加/取消星标，查看和创建组织，更新昵称、简介、所在地和网址。写操作只在 **账号授权范围内可写** 下可用，并要求一次确认。访问令牌只显示名称、范围和签发时间，不显示令牌内容。
 - 站内搜索 `search_platform` 覆盖仓库、账号、议题与合并请求三类，结果来自平台自身索引；仓库与账号搜索受当前账号可见范围限制。
 - 可以列出和创建发布，标签必须已在仓库中存在。完整权限下还能派生仓库或删除整个仓库；删除会先核对管理员权限，执行后回读确认仓库已无法访问。
 - 仓库内的长尾接口用 **读取仓库接口** 与 **调用仓库接口** 覆盖：前者只读，例如 `milestones`；后者可发 POST、PATCH、PUT、DELETE。两者都限定在仓库内路径，不能读写 `contents` 与 `git` 路径（文件内容仍走仓库文件工具，避免绕过密钥路径过滤），写操作同样需要一次确认。
@@ -54,68 +53,35 @@
 
 待批准操作有独立确认号和 15 分钟有效期。服务端保存完整请求并在确认后重新读取当前权限和关键目标状态，确认号只能使用一次。拒绝操作会取消它及后续步骤，之前已确认且成功的操作仍留在回执中。
 
-## 界面（Claude 风格工作台）
+## 工作台操作
 
-工作台外壳按 DSH 搭配 dsh-claude-style 的实际渲染重建，`chat/static/dsh.css` 是这一层：
+1. 从首页选择任务示例，或直接描述要完成的事情。示例会填入输入框，发送前仍可编辑。查询仓库内容可以先选仓库；如果还不确定仓库名，先发「请列出我能访问的仓库」。
+2. 默认使用 **只读**。需要改动时，在输入框下方设置权限。对单个仓库写入时选择 **所选仓库可写**；新建仓库、组织或跨仓库操作使用 **账号授权范围内可写**。勾选 **只制定计划** 后，本轮以只读权限运行。
+3. 在对话中阅读结果及审批预览。待确认提示可以定位到具体操作；同一任务有多个写入步骤时逐项确认。**执行记录** 可按轮次定位消息和回执，**附件** 汇总发送或生成的文件。
+4. 在侧栏搜索标题及消息正文。搜索结果会定位到匹配的轮次。归档可直接打开阅读，点击 **恢复对话** 后可继续发送。切换对话后可返回本次页面里未发送的草稿和附件。
+5. **工具与用量** 提供任务示例、记忆、免费搜索和用量与费用。设置中的桌面宠物为可选项，自定义图片保存在当前浏览器。移动端从标题旁按钮打开侧栏；标签支持方向键切换。颜色跟随系统明暗偏好，减少动态效果时关闭装饰性动画。
 
-- **侧栏 270px**：品牌（米字花标）、新会话 / 搜索 / 插件 / 自动化任务 / 更多、工作区分组标题、按工作区分组的会话列表、底部账户行；窄屏改成抽屉。
-- **主区头部**：会话标题、模式胶囊、对话/轨迹/上下文/画廊标签（选中项带鲑色下划线）、会话菜单与右侧索引浮层。
-- **对话列 760px 居中**：用户消息右对齐气泡（`#F4F2F3`）与下方编辑/撤回图标；回执标题行（摘要 + 分隔线，成功状态不占位）；Markdown 正文（标题、列表、任务清单、表格、代码块带语言标签与复制定时反馈、引用、行内代码）；工具卡、动作卡、待确认卡；回执底部动作行与用量。
-- **就绪页**：花标标题 + 用量面板（概览/模型、全部/30 天/7 天、六格统计、热力图），输入框上方是项目与模式胶囊。
-- **动效**：新回合淡入、状态点呼吸、侧栏/索引抽屉滑入、统计格依次入场；`prefers-reduced-motion` 下全部关闭。
+**上下文** 显示草稿和续谈的 Token 估算、待发送附件、模型容量及记忆数量。至少 5 轮后可将较早的内容整理为确定性摘要。服务端保存覆盖轮数，发送时重新核对历史回执权限后生成摘要。压缩本身无需模型调用。输入区的附件复选框控制是否允许模型读取本次附件内容。
 
-## 输入框（Claude 风格）
+输入框相关接口保留在 `/platform/api/v1/chat` 下。
 
-输入框按 DSH（DeepSeek Harness）在 claude-style 主题下的实测样式重建：825px 卡片、
-14px 圆角、`#D5D5D4` 细描边，附件缩略图在输入行上方，工具条在卡片下方，会话统计居中。
-样式在 `chat/static/composer.css`，交互在 `chat/static/composer.js`，宠物在
-`chat/static/mascot.js`。
-
-| 控件 | 作用 | 存储 |
-| --- | --- | --- |
-| 目标模式 | AI 控制电脑 / 只改工作区 / 只对话 | `chat_composer_settings` |
-| 权限 | 只读 / 工作区读写 / 完全权限，与 `agent_mode` 双向同步 | `chat_composer_settings` |
-| 计划模式 | 强制只读，并要求模型只给分步计划 | `chat_composer_settings`，随轮次记入回执 `plan_mode` |
-| 推理深度 | Minimal/Low/Medium/High/Max，随请求作为 `reasoning_effort` 指令下发 | `chat_composer_settings` |
-| 模型 | 复用模型配置对话框；右侧 tag 显示上下文窗口（千 Token） | 模型配置 |
-| 上下文圆环 | 草稿与续谈文本占模型容量的比例，点开看明细 | 前端估算 |
-| 附件 | 选择或直接粘贴，图片显示缩略图 | `chat_attachments` |
-| 压缩上下文 | 把较早的轮次压成本地摘要，后续提问带上摘要 | `chat_conversations.compacted` |
-| 宠物 | 螃蟹 / Deepy / 鲸鱼少女 / 不显示，也可换成自己的 GIF | `chat_composer_settings`（自定义图片只存本地） |
-
-新增接口：
-
-- `GET|PUT /platform/api/v1/chat/composer`：读取与局部更新输入框设置，PUT 只接受
-  `effort`、`plan`、`target`、`permission`、`pet` 五个字段。
-- `GET /platform/api/v1/chat/attachments/<id>/preview`：按文件头返回图片预览；非图片返回
-  `NOT_AN_IMAGE`（415）。
-- `GET /platform/api/v1/chat/conversations/<id>/stats`：本会话累计输入/缓存/输出 Token、
-  缓存命中率与费用估算，附带当前压缩状态。
-- `POST|DELETE /platform/api/v1/chat/conversations/<id>/compaction`：生成或取消本地压缩摘要，
-  少于 5 轮时返回 `NOTHING_TO_COMPACT`（409）。
-
-需要说明的边界：
-
-- “AI 控制电脑”在自托管平台上没有执行桌面操作的通路，选择它时按“只改工作区”处理，
-  界面上如实标注。
-- 推理深度目前作为 `reasoning_effort` 放进模型请求载荷；是否真正生效取决于所接模型服务，
-  没有做协议层的换算。
-- 上下文压缩是**本地确定性摘要**，不调用模型，因此不额外计费；摘要按序号保留每轮的
-  用户诉求与助手结论。
-- 会话用量里的 `cached_tokens` 只在模型服务回传缓存用量时才有值（DeepSeek 的
-  `prompt_cache_hit_tokens`、Anthropic 的 `cache_read_input_tokens`、OpenAI 的
-  `prompt_tokens_details.cached_tokens`），否则命中率显示为空。
+| 接口 | 请求与响应 |
+| --- | --- |
+| `GET /composer`、`PUT /composer` | 按账号读取和更新偏好。PUT 接受 `plan`、`permission`、`pet`，同时兼容旧客户端的 `effort`、`target` |
+| `GET /attachments/{id}/preview` | 按文件头返回受支持的图片格式。非图片返回 415 `NOT_AN_IMAGE` |
+| `GET /conversations/{id}/stats` | 返回会话用量与压缩覆盖范围 `turn_count`、`kept` |
+| `POST /conversations/{id}/compaction`、`DELETE /conversations/{id}/compaction` | 开启或取消压缩。少于 5 轮返回 409 `NOTHING_TO_COMPACT`，归档对话返回 409 `CONVERSATION_ARCHIVED` |
 
 ## 与 GitHub CLI 的能力对照
 
-工作台的目标是让用户不打开网页、不安装 `gh` 也能完成日常协作。下表按 `gh` 的命令组列出当前覆盖范围；「部分」表示主流程可用，但仍有明确缺口。
+日常协作可在对话中发起及确认。下表按 `gh` 的命令组列出覆盖范围与仍需原管理入口完成的操作。
 
 | gh 命令组 | 工作台 | 覆盖与缺口 |
 | --- | --- | --- |
 | `gh auth` | 部分 | 用现有平台账号 OAuth 登录；可查看和删除访问令牌、增删 SSH 公钥；签发新令牌需要密码再验证，仍在账号设置页完成 |
 | `gh repo` | 部分 | 创建（私有）、列出、查看分支与提交、改简介与网站、派生、删除；不能重命名、转移、归档、改默认分支或可见性 |
 | `gh issue` | 是 | 列表、查看、创建、评论、关闭或重开、设置标签 |
-| `gh pr` | 是 | 列表、查看、创建、评论、评审、关闭或重开、压缩合并 |
+| `gh pr` | 部分 | 列表、查看、创建、评论、评审、关闭或重开。最终合并等待接入可信门禁 |
 | `gh release` | 部分 | 列表、创建；不能上传附件、编辑或删除 |
 | `gh workflow` / `gh run` | 部分 | 列工作流、触发；不能查看、取消或重跑运行 |
 | `gh label` / `gh milestone` | 部分 | 标签可列出并在议题上使用；创建与修改走通用接口 |
@@ -132,7 +98,6 @@
 | CC Switch 供应商切换、模型发现和原始配置 | 供应商目录、模型发现、可编辑的工作台 JSON，以及每个账号一个正在使用的连接。桌面客户端的多配置同步、订阅 OAuth 和本机配置文件管理仍有差距。 [CC Switch 供应商配置](https://github.com/farion1231/cc-switch/blob/main/docs/user-manual/en/2-providers/2.1-add.md) |
 | CC Switch 用量、额度和订阅查询 | 30 天工作台调用汇总。可查 DeepSeek 账户余额及 OpenRouter Key 用量。其他供应商的组织账单、账户额度和订阅状态未接入。 [DeepSeek 余额接口](https://api-docs.deepseek.com/api/get-user-balance/) · [OpenRouter Key 用量](https://openrouter.ai/docs/api/api-reference/api-keys/get-current-api-key) |
 | DeepSeek Harness 的任务与工具执行 | 工作台采用对话、工具状态、动作和文件回执布局。支持搜索、仓库文件读取、附件分析、建库、比对版本和生成文件。Harness 的终端、分支工作副本、插件和持续任务依赖独立运行环境。 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) |
-| DSH Claude Style 的桌面交互 | 已对齐暖中性视觉、侧栏分段控件与相对时间、标题行模式药丸和标签条、单框输入区与圆形发送、用量卡片与活跃热力图，以及淡入、流式光标、面板缩放等状态动效。记忆系统、免费搜索、费用明细与上下文/轨迹/画廊视图已按平台能力原生实现（插件本身是 Cordis/Node 包，只能复用其数据与设计，不能直接装载）。仍不复制上游品牌标识与开机动效；自动化任务（定时执行）与「编队」（多智能体协作）没有对应后端，不设空壳入口。插件的主题引擎、专有字体和角色素材依赖上游。 [DSH Claude Style](https://github.com/Nwflower/dsh-claude-style/blob/master/README.en.md) |
 | Hermes 的工具和提供方设置 | 工作台配置模型及搜索各自的凭据，提供网页搜索与部分后端的网页读取。浏览器控制、消息渠道、计划任务与其他外部工具未集成。 [Hermes 网页工具](https://hermes-agent.nousresearch.com/docs/user-guide/features/web-search) |
 
 ## 接口与状态
@@ -155,7 +120,7 @@
 | `GET /conversations`、`POST /conversations` | GET 返回账号的 `conversations`，可选 `archived=1` 查询归档。POST 接受可选 `title`、`workspace_id`。分支以 `fork_from`、`before_turn_id` 指定来源，继承源工作区和选中轮次前的历史 |
 | `GET /conversations/search?q=…` | 在当前账号的标题、用户消息和已保存的答复中按字面搜索，最多返回 30 个含匹配摘要的对话 |
 | `GET /conversations/{id}`、`PATCH /conversations/{id}` | GET 返回 `workspace` 和按序的 `turns`，每轮含 `message`、`receipt` 和 `inherited`。PATCH 接受 `title`、`unread`、`archived`，首轮前也可更新 `workspace_id`。跨账号 ID 返回 404 |
-| `POST /turns` | `request_id`（UUID）、`message`、`attachment_ids`，可带 `conversation_id`、`previous_turn_id`、`context`、`attachment_content`（布尔值）、`agent_mode`（`read_only`、`workspace`、`full`）和 `web_search`（`auto`、`on`、`off`）。新工作台始终发送 `agent_mode`，仓库工具默认开启，设 `repository_content: false` 可对该轮关闭。省略 `agent_mode` 的旧客户端沿用原有建库和正文授权协议。重复发送同一请求返回已记录轮次，复用 ID 改请求内容返回 409 |
+| `POST /turns` | `request_id`（UUID）、`message`、`attachment_ids`，可带 `conversation_id`、`previous_turn_id`、`context`、`attachment_content`（布尔值）、`agent_mode`（`read_only`、`workspace`、`full`）、`web_search`（`auto`、`on`、`off`）和 `plan`（布尔值）。`plan: true` 时回执记录 `plan_mode: true`，本轮有效权限为 `read_only`。新工作台始终发送 `agent_mode`，仓库工具默认开启，设 `repository_content: false` 可对该轮关闭。省略 `agent_mode` 的旧客户端沿用原有建库和正文授权协议。重复发送同一请求返回已记录轮次，复用 ID 改请求内容返回 409 |
 | `POST /turns/stream` | 请求体与 `POST /turns` 相同。接受后返回 `text/event-stream`。`status` 包含轮次 ID，`delta` 包含 `text`，`tool` 包含工具类型、状态和摘要，`receipt` 返回最终或已记录的回执，`error` 表示流内基础设施错误。读取心跳注释时可继续等待。重复请求可只返回 `receipt`，接受前的错误仍返回普通 JSON |
 | `POST /turns/{id}/stop` | 记录当前账号对该轮的停止请求，可用返回回执或后续 GET 检查结果。已结束的轮次直接返回已有回执 |
 | `GET /turns/{id}` 或 `GET /turns?request_id={id}` | 恢复当前账号的回执，重新核对其中的仓库访问权限 |
@@ -170,7 +135,7 @@
 
 本服务复用 C03 的 OAuth/PKCE、服务器会话、CSRF 和权限请求机制。独立的 OAuth 应用、Cookie、密钥和 `chat_auth` 数据库 schema 将聊天与 C03 会话隔离。现有 integration PostgreSQL 增加 `chat_*` 表，附件字节及元数据在同一事务内暂存。迁移幂等，不触及 Gitea 数据库。Gitea 28.3.0 实测普通账号建库所需 scope 为 `write:user write:repository`；账号级动作另需 `write:organization`（组织）与 `write:notification`（通知），工作台现在申请这四个范围。授权范围在登录时确定，已有会话需要重新登录一次才能使用新增的账号级写入；C03 保留原有只读 scope。
 
-升级时先运行 `flask --app chat.app migrate`。本次迁移新增对话和轮次关联表及停止字段，保留旧回执和已加密的模型及搜索 Key。四种模型协议沿用原来的 Key，兼容网关如直接返回完整 JSON，工作台仍可正常处理。内置预设和自定义模型出站使用公网 HTTPS 443。发送凭据前检查 DNS 并固定连接 IP，同时验证 URL 中的证书名称。指向内网或本站的连接和 HTTP 重定向会被拒绝。
+部署时运行 `flask --app chat.app migrate`。此版工作台继续使用已有的偏好、对话及回执表。四种模型协议沿用原来的 Key，兼容网关如直接返回完整 JSON，工作台仍可正常处理。内置预设和自定义模型出站使用公网 HTTPS 443。发送凭据前检查 DNS 并固定连接 IP，同时验证 URL 中的证书名称。指向内网或本站的连接和 HTTP 重定向会被拒绝。
 
 锁定依赖使用 [C03 requirements.lock](../c03/requirements.lock)。在仓库根目录运行下列命令，统一使用 Python 3.12 虚拟环境。运行 PostgreSQL 存储测试时，由操作者通过 `CHAT_TEST_DATABASE_URL` 指向独立测试库。
 

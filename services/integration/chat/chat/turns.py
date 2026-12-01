@@ -365,7 +365,12 @@ class TurnRunner:
             kind = action['type']
             if kind in MUTATIONS:
                 try:
-                    if approved is None:
+                    if kind == 'merge_pull_request':
+                        repo = self.action_repository(action)
+                        if repo is None:
+                            raise BoundaryError('REPOSITORY_REFERENCE_REQUIRED', 400)
+                        result = perform_git_action(self.client, repo, action)
+                    elif approved is None:
                         repo, expected = self.prepare_mutation(action)
                         approval_id = str(uuid4())
                         return self.save('needs_confirmation', '请核对并确认此项操作。',
@@ -453,7 +458,10 @@ class TurnRunner:
         elif any(result.get('code') == 'REPOSITORY_REFERENCE_REQUIRED' for result in self.receipt['actions']):
             next_step = {'type': 'clarify', 'message': '请选择工作区，或在完整权限模式下提供所有者/仓库。'}
         elif any(result.get('code') == 'AGENT_PERMISSION_DENIED' for result in self.receipt['actions']):
-            next_step = {'type': 'agent_permission', 'message': '请在输入框下方选择工作区读写或完整权限，再发一次。'}
+            if self.receipt.get('plan_mode'):
+                next_step = {'type': 'agent_permission', 'message': '本轮采用计划模式，操作未执行。可继续询问计划步骤。'}
+            else:
+                next_step = {'type': 'agent_permission', 'message': '如需继续，请在输入框下方选择本次需要的操作权限。'}
         elif any(result.get('code') == 'WORKSPACE_WRITE_REQUIRED' for result in self.receipt['actions']):
             next_step = {'type': 'clarify', 'message': '请选择要修改的仓库作为工作区，再发一次。'}
         return self.save(status, summary, next_step)
