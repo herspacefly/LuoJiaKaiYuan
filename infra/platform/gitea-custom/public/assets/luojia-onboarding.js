@@ -220,10 +220,12 @@
       clearLayer('welcome');
       if (choice === 'experienced') {
         persist({status: 'completed', profile: choice, step: null});
+        restoreFocus?.focus?.();
         return;
       }
       if (choice === 'later') {
         persist({status: 'paused', profile: null, step: null});
+        restoreFocus?.focus?.();
         return;
       }
       const steps = PROFILE_STEPS[choice] || PROFILE_STEPS.novice;
@@ -300,15 +302,23 @@
     function attachAdvance(target, stepId) {
       const eventName = ['repository-form', 'upload-form'].includes(stepId) ? 'submit' : 'click';
       const handler = (event) => {
-        if (eventName === 'submit' && event.defaultPrevented) return;
-        if (eventName === 'click') win.setTimeout(() => move(1), 0);
-        else move(1);
+        if (eventName === 'click') {
+          win.setTimeout(() => move(1), 0);
+          return;
+        }
+        // Wait until every native/custom submit listener has run. A validation or
+        // server-side helper may cancel the event; cancelled submissions must not
+        // make the teaching state pretend that the operation succeeded.
+        win.queueMicrotask(() => {
+          if (!event.defaultPrevented) move(1);
+        });
       };
       target.addEventListener(eventName, handler, {once: true});
       return () => target.removeEventListener(eventName, handler);
     }
 
     function position(target, spotlight, popover) {
+      popover.classList.remove('lj-onboarding-popover-centered');
       if (!target) {
         spotlight.hidden = true;
         popover.classList.add('lj-onboarding-popover-centered');
@@ -326,8 +336,12 @@
       spotlight.style.setProperty('--lj-tour-width', `${Math.min(win.innerWidth - 16, rect.width + 12)}px`);
       spotlight.style.setProperty('--lj-tour-height', `${rect.height + 12}px`);
       const popWidth = Math.min(360, win.innerWidth - 24);
+      const popHeight = popover.getBoundingClientRect().height || 280;
       const below = rect.bottom + 18;
-      const top = below + 260 < win.innerHeight ? below : Math.max(12, rect.top - 250);
+      const above = rect.top - popHeight - 18;
+      const top = below + popHeight + 12 <= win.innerHeight
+        ? below
+        : Math.max(12, Math.min(above, win.innerHeight - popHeight - 12));
       const left = Math.min(Math.max(12, rect.left), win.innerWidth - popWidth - 12);
       popover.style.left = `${left}px`;
       popover.style.top = `${top}px`;
@@ -359,13 +373,21 @@
       const title = element(doc, 'h2', '', copy.title);
       title.id = 'lj-onboarding-step-title';
       const body = element(doc, 'p', '', copy.body);
+      body.id = 'lj-onboarding-step-body';
       const instruction = element(doc, 'p', 'lj-onboarding-action', target ? copy.action : copy.fallback);
+      instruction.id = 'lj-onboarding-step-action';
+      popover.setAttribute('aria-describedby', `${body.id} ${instruction.id}`);
       const controls = element(doc, 'div', 'lj-onboarding-controls');
       const previous = button(doc, '上一步', 'lj-onboarding-secondary');
       previous.disabled = index === 0;
       previous.addEventListener('click', () => move(-1));
       const skip = button(doc, '跳过教学', 'lj-onboarding-link-button');
-      skip.addEventListener('click', () => { persist({...state, status: 'skipped', step: null}); cleanupStep(); clearLayer('step'); });
+      skip.addEventListener('click', () => {
+        persist({...state, status: 'skipped', step: null});
+        cleanupStep();
+        clearLayer('step');
+        restoreFocus?.focus?.();
+      });
       const next = button(doc, index === steps.length - 1 ? '完成' : '下一步', 'lj-onboarding-primary');
       next.addEventListener('click', () => move(1));
       controls.append(previous, skip, next);

@@ -105,6 +105,17 @@ test('route normalization resumes after successful create, upload and file navig
   assert.ok(PROFILE_STEPS.basic.includes('upload-form'));
 });
 
+test('route normalization is persisted before rendering the resumed step', () => {
+  const dom = page('/alice/demo');
+  saveState(dom.window.localStorage, 'new-student', {
+    status: 'active', profile: 'novice', step: 'repository-form',
+  });
+  const controller = init(dom.window.document);
+  assert.equal(controller.getState().step, 'upload-entry');
+  assert.equal(loadState(dom.window.localStorage, 'new-student').step, 'upload-entry');
+  dom.window.close();
+});
+
 test('storage failure does not stop sign-in pages from working', () => {
   const dom = page();
   Object.defineProperty(dom.window, 'localStorage', {configurable: true, get() { throw new Error('disabled'); }});
@@ -138,5 +149,21 @@ test('clicking a highlighted target advances without changing the native action'
   await new Promise((resolve) => dom.window.setTimeout(resolve, 0));
   assert.equal(controller.getState().step, 'create-repository');
   assert.ok(dom.window.document.querySelector('[data-lj-onboarding-layer="step"]'));
+  dom.window.close();
+});
+
+test('a cancelled form submission does not advance the teaching state', async () => {
+  const dom = page('/repo/create');
+  const form = dom.window.document.createElement('form');
+  form.dataset.ljOnboardingTarget = 'repository-form';
+  dom.window.document.body.append(form);
+  saveState(dom.window.localStorage, 'new-student', {
+    status: 'active', profile: 'novice', step: 'repository-form',
+  });
+  const controller = init(dom.window.document);
+  form.addEventListener('submit', (event) => event.preventDefault());
+  form.dispatchEvent(new dom.window.Event('submit', {bubbles: true, cancelable: true}));
+  await Promise.resolve();
+  assert.equal(controller.getState().step, 'repository-form');
   dom.window.close();
 });
