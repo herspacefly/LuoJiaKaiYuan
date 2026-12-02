@@ -8,8 +8,10 @@
   <link rel="icon" href="/assets/img/favicon.png">
   <link rel="stylesheet" href="/assets/css/theme-luojia-auto.css">
   <link rel="stylesheet" href="/assets/css/ark-pixel.css?v=1">
+  <link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=1">
   <link rel="stylesheet" href="{{ url_for('static', filename='awards.css') }}">
   <script defer src="{{ url_for('static', filename='forms.js') }}"></script>
+  <script defer src="/assets/js/luojia-assistant.js?v=1"></script>
   {% block head %}{% endblock %}
 </head>
 <body{% block body_class %}{% endblock %}>
@@ -20,6 +22,7 @@
     <a href="{{ url_for('repositories') }}">我的获奖</a>
     <a href="{{ url_for('inbox') }}">获奖待办{% if unread %} <span class="unread" aria-label="{{ unread }} 条未读提醒">{{ '99+' if unread > 99 else unread }}</span>{% endif %}</a>
     <a href="{{ url_for('manage') }}">赛事管理</a>
+    <div data-luojia-assistant{% if repo is defined %} data-assistant-repository-id="{{ repo.id }}"{% endif %}></div>
     {% if g.actor %}
       <form method="post" action="{{ url_for('logout') }}" class="nav-account">
         <input name="csrf" value="{{ csrf() }}" type="hidden">

@@ -28,6 +28,49 @@ def owners(claim_id):
     """, claim_id, claim_id)}
 
 
+CASE_ACTIONS = ("take", "release", "verified", "supplement", "removed", "dismissed")
+
+
+def decide_case(case, claim, action, reason):
+    if case["closed"] or claim["state"] not in ACTIVE:
+        abort(409, "该待办已经处理。")
+    user_id = g.actor["id"]
+    case_id = case["id"]
+    if action == "take":
+        if not claim["review_group"] or case["claimant"] not in (None, user_id):
+            abort(409, "这条共享待办已被领取。")
+        write("UPDATE cases SET claimant=? WHERE id=?", user_id, case_id)
+    elif action == "release":
+        if not claim["review_group"] or case["claimant"] != user_id:
+            abort(409, "你没有领取该待办。")
+        write("UPDATE cases SET claimant=NULL WHERE id=?", case_id)
+    else:
+        if claim["review_group"] and case["claimant"] != user_id:
+            abort(409, "请先领取共享待办。")
+        allowed = ("verified", "supplement", "removed") if case["kind"] == "verify" else ("dismissed", "removed")
+        if action not in allowed:
+            abort(400)
+        if action in ("supplement", "removed") and not reason:
+            abort(400, "请填写审核意见。")
+        if action == "removed":
+            write("UPDATE claims SET state='removed',listed=0,public_consent=0 WHERE id=?", claim["id"])
+            close_cases(claim["id"], action)
+        else:
+            if case["kind"] == "verify":
+                write("UPDATE claims SET state=? WHERE id=?", action, claim["id"])
+            write("UPDATE cases SET closed=CURRENT_TIMESTAMP,outcome=? WHERE id=?", action, case_id)
+        record(claim["id"], {"verified": "核验通过", "supplement": "要求补充材料",
+                             "removed": "确认申报不实并下架", "dismissed": "举报结案"}[action], reason)
+        if action != "dismissed":
+            for recipient in owners(claim["id"]):
+                notice(recipient, claim["id"], action, case_id)
+        for report in all_rows("""
+            SELECT DISTINCT r.actor FROM reports r JOIN cases ca ON ca.id=r.case_id
+            WHERE ca.claim_id=? AND (ca.id=? OR (?='removed' AND ca.outcome='removed'))
+        """, claim["id"], case_id, action):
+            notice(report["actor"], claim["id"], "dismissed", case_id)
+
+
 def register_workflow(app):
     @app.get(PREFIX + "/repositories")
     def repositories():
@@ -233,42 +276,10 @@ def register_workflow(app):
         case = load("SELECT * FROM cases WHERE id=?", case_id)
         claim = claim_context(case["claim_id"])
         require_reviewer(claim)
-        if case["closed"] or claim["state"] not in ACTIVE:
-            abort(409, "该待办已经处理。")
-        action = choice("action", ("take", "release", "verified", "supplement", "removed", "dismissed"))
-        user_id = g.actor["id"]
-        if action == "take":
-            if not claim["review_group"] or case["claimant"] not in (None, user_id):
-                abort(409, "这条共享待办已被领取。")
-            write("UPDATE cases SET claimant=? WHERE id=?", user_id, case_id)
-        elif action == "release":
-            if not claim["review_group"] or case["claimant"] != user_id:
-                abort(409, "你没有领取该待办。")
-            write("UPDATE cases SET claimant=NULL WHERE id=?", case_id)
-        else:
-            if claim["review_group"] and case["claimant"] != user_id:
-                abort(409, "请先领取共享待办。")
-            allowed = ("verified", "supplement", "removed") if case["kind"] == "verify" else ("dismissed", "removed")
-            if action not in allowed:
-                abort(400)
-            reason = text_field("reason", 1600, required=action in ("supplement", "removed"))
-            if action == "removed":
-                write("UPDATE claims SET state='removed',listed=0,public_consent=0 WHERE id=?", claim["id"])
-                close_cases(claim["id"], action)
-            else:
-                if case["kind"] == "verify":
-                    write("UPDATE claims SET state=? WHERE id=?", action, claim["id"])
-                write("UPDATE cases SET closed=CURRENT_TIMESTAMP,outcome=? WHERE id=?", action, case_id)
-            record(claim["id"], {"verified": "核验通过", "supplement": "要求补充材料",
-                                 "removed": "确认申报不实并下架", "dismissed": "举报结案"}[action], reason)
-            if action != "dismissed":
-                for recipient in owners(claim["id"]):
-                    notice(recipient, claim["id"], action, case_id)
-            for report in all_rows("""
-                SELECT DISTINCT r.actor FROM reports r JOIN cases ca ON ca.id=r.case_id
-                WHERE ca.claim_id=? AND (ca.id=? OR (?='removed' AND ca.outcome='removed'))
-            """, claim["id"], case_id, action):
-                notice(report["actor"], claim["id"], "dismissed", case_id)
+        action = choice("action", CASE_ACTIONS)
+        reason = text_field("reason", 1600, required=False)
+        decide_case(case, claim, action, reason)
+        if action not in ("take", "release"):
             flash("审核结果已保存。")
         return redirect(url_for("case_page", case_id=case_id), code=303)
 

@@ -21,6 +21,7 @@ class AwardsTest(unittest.TestCase):
             "DATABASE": str(Path(self.temp.name) / "awards.sqlite3"),
             "TOKEN_KEY": Fernet.generate_key(), "GITEA_ORIGIN": "https://gitea.invalid",
             "CLIENT_ID": "test", "CLIENT_SECRET": "test",
+            "ASSISTANT_LINK_KEY": "a" * 64,
         })
         with self.app.app_context():
             init_db()
@@ -35,7 +36,7 @@ class AwardsTest(unittest.TestCase):
             "id": 100, "name": "project", "full_name": "org/project", "private": True,
             "owner": {"id": 99, "type": "Organization", "avatar_url": self.origin + "/avatars/ordinary-avatar"},
         }
-        for module in ("app", "board", "manage", "workflow"):
+        for module in ("app", "board", "manage", "workflow", "assistant"):
             p = patch("services.awards." + module + ".upstream", side_effect=self.gitea)
             p.start()
             self.addCleanup(p.stop)
@@ -79,6 +80,41 @@ class AwardsTest(unittest.TestCase):
                                            headers={"Origin": self.origin}, data={"csrf": "test-csrf", **data})
         self.assertEqual(response.status_code, expected, response.get_data(as_text=True)[:1200])
         return response
+
+    def test_site_assistant_is_available_across_awards_pages(self):
+        landing = self.get("anon", "/")
+        self.assertIn('data-luojia-assistant', landing.get_data(as_text=True))
+        self.assertIn('/assets/js/luojia-assistant.js', landing.get_data(as_text=True))
+        self.assertIn("frame-src 'self'", landing.headers["Content-Security-Policy"])
+        repository = self.get("owner", "/repository/100")
+        self.assertIn('data-assistant-repository-id="100"', repository.get_data(as_text=True))
+        health = self.get("anon", "/health.json")
+        self.assertNotIn("frame-src", health.headers["Content-Security-Policy"])
+
+    def test_workbench_claims_and_review_use_live_acl_and_bound_preview(self):
+        calls = self.clients["anon"]
+        path = self.origin + "/awards/assistant/repository/100/award/1.json"
+
+        def headers(actor):
+            return {"X-Awards-Link": "a" * 64, "Authorization": f"Bearer {actor}", "Origin": self.origin}
+
+        self.assertEqual(calls.get(path).status_code, 404)
+        self.assertEqual(calls.get(path, headers=headers("other")).status_code, 403)
+        self.setup_edition()
+        target = calls.get(path, headers=headers("owner")).json
+        data = {"display_name": "珞珈项目", "listed": False, "public": False, "expected": target}
+        self.assertEqual(calls.post(path, headers=headers("owner"), json=data).status_code, 201)
+        self.assertEqual(calls.post(path, headers=headers("owner"), json=data).status_code, 409)
+        self.post("owner", "/claim/1", action="proof", link="https://example.edu/results")
+        review = self.origin + "/awards/assistant/case/1.json"
+        self.assertEqual(calls.get(review, headers=headers("admin")).status_code, 403)
+        state = calls.get(review, headers=headers("reviewer")).json
+        result = calls.post(review, headers=headers("reviewer"), json={"action": "verified", "expected": state})
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json["state"], "verified")
+        self.assertEqual(calls.post(review, headers=headers("reviewer"), json={
+            "action": "verified", "expected": state,
+        }).status_code, 409)
 
     def configure_catalog(self):
         self.post("admin", "/manage", action="unit", name="赛事组")
