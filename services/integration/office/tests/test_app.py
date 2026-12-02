@@ -125,6 +125,9 @@ class OfficeAppTests(unittest.TestCase):
         self.assertIn('"width":"100%"', response.text)
         self.assertNotIn(self.access, response.text)
         self.assertIn("script-src 'nonce-", response.headers['Content-Security-Policy'])
+        self.assertIn("frame-src 'self' " + self.document_origin, response.headers['Content-Security-Policy'])
+        self.assertIn('data-luojia-assistant data-assistant-repository-id="7"', response.text)
+        self.assertIn('/assets/js/luojia-assistant.js', response.text)
         with self.app.app_context():
             edit = db.session.scalar(select(Edit))
             self.assertEqual(edit.repository_id, 7)
@@ -325,6 +328,8 @@ class OfficeAppTests(unittest.TestCase):
         page = self.get(query)
         self.assertEqual(page.status_code, 200, page.text)
         self.assertIn('最大 100 MB', page.text)
+        self.assertIn('data-luojia-assistant data-assistant-repository-id="7"', page.text)
+        self.assertIn("frame-src 'self'", page.headers['Content-Security-Policy'])
         self.assertEqual(page.headers['Referrer-Policy'], 'same-origin')
         missing_origin = self.client.post(query, base_url=self.origin,
             data={'_csrf': 'csrf', 'message': 'docs: 不应提交',

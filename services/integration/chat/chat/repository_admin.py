@@ -3,9 +3,10 @@
 from urllib.parse import urlsplit
 
 from c03.app import BoundaryError
-from luojia_gitea.client import GiteaError, segment
+from luojia_gitea.client import GiteaError, repository_segment, segment
 
 from .gitea import repo_path
+from .git_operations import branch_state, git_branch
 
 
 ADMIN_FIELDS = {
@@ -13,10 +14,11 @@ ADMIN_FIELDS = {
     'set_repository_collaborator': {'repository', 'user', 'permission'},
 }
 ADMIN_NAMES = {
-    'update_repository_settings': '更新仓库资料',
+    'update_repository_settings': '更新仓库设置',
     'set_repository_collaborator': '修改仓库协作者权限',
 }
 SHARE_PERMISSIONS = {'read', 'write', 'remove'}
+SETTINGS_FIELDS = {'description', 'website', 'name', 'archived', 'default_branch'}
 
 
 def validate_admin_action(action):
@@ -26,9 +28,20 @@ def validate_admin_action(action):
             raise ValueError('invalid permission')
         return
     settings = action['settings']
-    if not isinstance(settings, dict) or not settings or not settings.keys() <= {'description', 'website'}:
+    if not isinstance(settings, dict) or not settings or not settings.keys() <= SETTINGS_FIELDS:
         raise ValueError('invalid settings')
     for field, value in settings.items():
+        if field == 'name':
+            repository_segment(value)
+            continue
+        if field == 'archived':
+            if type(value) is not bool:
+                raise ValueError('invalid archived state')
+            continue
+        if field == 'default_branch':
+            if not git_branch(value):
+                raise ValueError('invalid default branch')
+            continue
         if not isinstance(value, str) or len(value) > 255 or (value and not value.isprintable()):
             raise ValueError('invalid setting value')
         if field == 'website' and value:
@@ -40,7 +53,7 @@ def validate_admin_action(action):
 
 def repository_admin_view(client, repo):
     raw = client.get('/repositories/' + str(repo['id']))
-    current = client.allowed_repo(raw, write=True)
+    current = client.allowed_repo(raw)
     if current != repo or raw['permissions'].get('admin') is not True:
         raise BoundaryError('REPOSITORY_ADMIN_REQUIRED', 403)
     return raw
@@ -72,7 +85,22 @@ def collaborator_info(client, repo, login):
 def prepare_admin_action(client, repo, action):
     raw = repository_admin_view(client, repo)
     if action['type'] == 'update_repository_settings':
-        return {field: raw.get(field, '') for field in action['settings']}
+        settings = action['settings']
+        before = {field: raw.get(field, '') for field in settings}
+        if 'archived' in settings and type(before['archived']) is not bool:
+            raise GiteaError('INVALID_REPOSITORY')
+        if 'default_branch' in settings and before['default_branch'] != settings['default_branch']:
+            current = before['default_branch']
+            if not git_branch(current):
+                raise GiteaError('INVALID_REPOSITORY')
+            path = repo_path(repo)
+            _, current_protected = branch_state(client, path, current)
+            destination_sha, destination_protected = branch_state(client, path, settings['default_branch'])
+            if current_protected and not destination_protected:
+                raise BoundaryError('DEFAULT_BRANCH_PROTECTION_REQUIRED', 409)
+            before['target_branch_sha'] = destination_sha
+            before['target_branch_protected'] = destination_protected
+        return before
     current = collaborator_info(client, repo, action['user'])
     if current['permission'] in ('admin', 'owner'):
         raise BoundaryError('REPOSITORY_ADMIN_PERMISSION_PROTECTED', 409)
@@ -95,8 +123,10 @@ def perform_admin_action(client, repo, action, expected):
         method, value = ('DELETE', None) if remove else ('PUT', {'permission': action['permission']})
     try:
         client.repo_mutation(method, path, value)
+        result_repo = repo
         if kind == 'update_repository_settings':
-            actual = repository_admin_view(client, repo)
+            result_repo = {**repo, 'name': value.get('name', repo['name'])}
+            actual = repository_admin_view(client, result_repo)
             verified = all(actual.get(field, '') == setting for field, setting in value.items())
         else:
             actual = collaborator_info(client, repo, current['user'])
@@ -108,7 +138,7 @@ def perform_admin_action(client, repo, action, expected):
                 'direct_access': actual['direct'],
             }
             return {'type': kind, 'status': 'succeeded', 'summary': '已应用并核实仓库设置。',
-                    'repository': repo, **details}
+                    'repository': result_repo, **details}
     except GiteaError as exc:
         if exc.code == 'REPOSITORY_MUTATION_REJECTED' and exc.status in (400, 401, 403, 404, 409, 422):
             raise

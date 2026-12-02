@@ -70,7 +70,12 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .submit-form { margin-top: 1rem; border: 1px solid var(--line); border-radius: 8px; padding: 1rem; background: var(--soft); }
 .submit-form h3 { margin: 0 0 .6rem; font-size: 1rem; }
 .submit-form label { display: block; font-size: .9rem; color: var(--muted); }
+.review-model-settings { margin: 0 0 1rem; }
+.review-model-settings summary { cursor: pointer; font-weight: 600; }
+.review-model-settings form { display: grid; gap: .65rem; margin-top: .65rem; }
+.review-model-toggle input { width: auto; vertical-align: middle; }
 textarea, input { font: inherit; width: 100%; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: 6px; margin-top: .3rem; }
+.review-model-settings select { font: inherit; width: 100%; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: 6px; margin-top: .3rem; }
 .inline { display: flex; align-items: center; gap: .4rem; }
 .inline input { width: auto; margin: 0; }
 .actions { display: flex; align-items: center; gap: .6rem; margin-top: .75rem; }

@@ -154,7 +154,8 @@ class Agent:
                 raise BoundaryError('ATTACHMENT_NOT_SHARED', 403)
             if type(offset) is not int or not 0 <= offset <= MAX_TEXT:
                 raise BoundaryError('ATTACHMENT_INVALID_OFFSET', 422)
-            file = self.runner.store.download(self.runner.user['id'], identifier)
+            file = self.runner.store.download(self.runner.user['id'], identifier,
+                                              authorize=self.runner.authorize_attachment_source)
             if file is None:
                 raise BoundaryError('ATTACHMENT_NOT_FOUND', 404)
             result = extract_text(file[0], file[1], offset)
@@ -189,7 +190,10 @@ class Agent:
                     or any(not char.isprintable() or char in '/\\' for char in name)
                     or not isinstance(content, str) or not 0 < len(content.encode()) <= 16 * 1024):
                 raise BoundaryError('MODEL_INVALID_RESPONSE', 502)
-            item, = self.runner.store.upload(self.runner.user['id'], [(name, content.encode())])
+            item, = self.runner.store.upload(
+                self.runner.user['id'], [(name, content.encode())],
+                source_repository_ids=self.runner.receipt.get('_source_repositories', ()),
+            )
             public = {'type': kind, 'status': 'succeeded', 'summary': '已暂存生成的文件。',
                       'artifact': {**item, 'state': 'staged', 'available': True, 'content_shared': True}}
             return public, public

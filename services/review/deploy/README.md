@@ -11,7 +11,7 @@
    把已核对的公开根证书放到 `/etc/luojia-review/ca.crt`（`root:luojia-review`、`0640`）。
    `REVIEW_SESSION_DIR` 由 systemd `StateDirectory` 创建，属主服务用户、权限 `0700`。
 3. 复用现役锁定 Python 3.12 运行时与 C03 依赖安装本服务源码，安装
-   [systemd 单元](luojia-review.service)，启动前会执行幂等的 `init-db`（建 `review` schema 与两张表），
+   [systemd 单元](luojia-review.service)，启动前会执行幂等的 `init-db`（建立和升级 `review` schema），
    随后在 `/run/luojia-review/review.sock` 接收代理请求。
 4. 在同一 HTTPS 站点加入 `infra/platform/Caddyfile` 中的审核路由，保留 Gitea 上游、证书设置和其他路由。
    使用原生 Caddy 时，在站点进程环境设置 `LUOJIA_REVIEW_ENABLED=true` 后验证并加载配置；
@@ -30,10 +30,25 @@ REVIEW_PROXY_GID=<luojia-review gid> "${compose[@]}" -f "<review.compose.yaml>" 
 检查原站点、`/review/healthz` 与登录后入口，再用普通账号和审核员账号各完成一次流程。
 生产数据库和公共服务的启用由平台维护者在已授权窗口执行。
 
+## 自动静态审查与工作台接线
+
+在审核服务的发布目录中保留同版的聊天协议适配源码。复制并按现役安装位置调整
+[`luojia-review-ai.service`](luojia-review-ai.service) 和 [`luojia-review-ai.timer`](luojia-review-ai.timer)。
+审核服务数据库迁移通过后，执行 `systemctl enable --now luojia-review-ai.timer`。站点管理员在
+「发布审核 → 自动静态审查设置」保存模型 API。用合成仓库提交一次申请并明确选择静态审查，核对审核详情里的提交 SHA、覆盖和任务终态。
+
+工作台的发布审核动作直接使用本机审核服务套接字。将同一随机 32 字节的小写十六进制密钥写入两个 root 专属环境文件，
+审核用 `REVIEW_LINK_KEY`，聊天用 `CHAT_REVIEW_LINK_KEY`。在聊天 systemd drop-in 的
+`[Service]` 段加 `SupplementaryGroups=luojia-review`。默认套接字为
+`/run/luojia-review/review.sock`，路径不同时设置 `CHAT_REVIEW_SOCKET`。
+保持 `/_internal/review/*` 仅通过本机套接字访问。更新后通过审核服务公开路径验证 401，
+再以普通账号和管理员分别在聊天中验证可用的发布审核动作。
+
 升级后应通过同站代理验证 `GET /review/healthz` 返回 `{"status":"alive"}`、
 `GET /platform/api/v1/review/session` 未登录返回 401，并用浏览器确认导航入口与审核时间线。
 数据库迁移是增量变更（`CREATE TABLE IF NOT EXISTS`）。回退时恢复上一版 systemd 单元与源码路径，
 保留新增表与既有数据。
 
 回退时移除开关或省略 `-f "<review.compose.yaml>"` 重建 Caddy，核对传统站点可达、审核路由返回 404、
-首页入口消失；路由回退不删除数据卷和审核表。停用服务先停 `luojia-review.service`。
+首页入口消失；路由回退保留数据卷和审核表。停用时先停止 `luojia-review-ai.timer`，等待进行中的任务完成，
+再停止审核服务。回退工作台接线时移除对应 drop-in 和两端接线密钥。

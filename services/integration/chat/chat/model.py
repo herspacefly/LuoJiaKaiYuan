@@ -7,12 +7,17 @@ from c03.app import BoundaryError
 from luojia_gitea.client import GiteaError, validate_json_value
 
 from .account import ACCOUNT_GUIDE
+from .award_actions import AWARD_GUIDE
 from .ci_workflows import CI_ACTION_GUIDE
 from .collaboration import COLLAB_GUIDE
 from .configuration import valid_context_limit, validate_request_options
 from .endpoint import ConfiguredModelTransport, gemini_model_id, normalize_endpoint, protocol_path, valid_model_options
 from .git_operations import GIT_ACTION_GUIDE
 from .model_stream import MAX_MODEL_JSON_BYTES, ModelStream, ReplyPreview
+from .publish_review import REVIEW_GUIDE
+from .site_admin import SITE_ADMIN_GUIDE
+from .upstream_actions import SYNC_GUIDE
+from .office_actions import OFFICE_GUIDE
 
 INSTRUCTIONS = """你是珞珈开源聊天助手。用中文回应，且只输出一个 JSON 对象。
 需要执行平台操作时，返回 {"actions":[动作,...]}，最多四步，最多创建一个仓库。
@@ -32,7 +37,8 @@ workspace（本轮 payload 中存在 workspace 时指用户选择的仓库）。
 有 agent_mode 时，read_only 可读取账号有权访问的仓库。workspace 只能提出对当前工作区仓库的写操作，
 full 可以提出对账号拥有相应权限的仓库的写操作。用户需要确认一次具体的远端写入。
 创建私有仓库和仓库管理只在 full 模式。create_repository 可以附带 initialize:true 以初始化仓库。
-管理支持 {"type":"update_repository_settings","repository":"owner/name","settings":{"description":"新简介","website":"https://example.org"}}
+管理支持 {"type":"update_repository_settings","repository":"owner/name","settings":{"description":"新简介","website":"https://example.org","name":"新仓库名","archived":true,"default_branch":"main"}}
+只提供用户指定的设置字段。重命名用 name，归档或解除归档用 archived，切换到已有分支用 default_branch。发布公开仓库走发布审核流程。
 和 {"type":"set_repository_collaborator","repository":"owner/name","user":"用户名","permission":"read|write|remove"}。
 只有用户明确要求才提出写操作或变更访问权限。不要将私有文件的内容写入仓库介绍、提交消息、PR 标题或其他仓库。
 没有 agent_mode 时，仅可使用上面最初列出的旧动作，系统负责判断建库是否需要确认。
@@ -67,6 +73,11 @@ INSTRUCTIONS += '\n' + '\n'.join(f'{kind} {guide}' for kind, guide in ACCOUNT_GU
 INSTRUCTIONS += ('\n账号级动作不需要工作区：SSH 密钥、访问令牌、通知、星标、组织和资料都按当前账号处理，写操作只在完整权限下可用并需要一次确认。站内搜索用 search_platform，kind 为 repositories、users 或 issues。')
 INSTRUCTIONS += ('\n议题、合并请求、发布和标签都用这些动作读写；评论、评审、关闭或删除前先用 get_issue、get_pull_request、list_releases 读取当前状态。只有用户明确要求时才删除仓库、派生仓库或调用通用接口。')
 INSTRUCTIONS += '\n用户要运行 CI、测试或部署时，可以触发已有的 Gitea 仓库工作流。没有给出文件名时，先用 inspect_repository/list_ci_workflows 查找；如有多个相符工作流再询问。提交工作流后要如实说明运行状态。合并以平台门禁状态为准。'
+INSTRUCTIONS += '\n' + REVIEW_GUIDE
+INSTRUCTIONS += '\n' + AWARD_GUIDE
+INSTRUCTIONS += '\n' + SITE_ADMIN_GUIDE
+INSTRUCTIONS += '\n' + SYNC_GUIDE
+INSTRUCTIONS += '\n' + OFFICE_GUIDE
 
 _PROTOCOL_PATHS = {
     'chat_completions': '/chat/completions',
@@ -364,7 +375,8 @@ class Model:
                 break
         return list(results.values())
 
-    def propose(self, config, key, context, payload, *, timeout=20, on_usage=None, on_delta=None):
+    def propose(self, config, key, context, payload, *, timeout=20, on_usage=None, on_delta=None,
+                instructions=INSTRUCTIONS):
         provider, protocol, auth, endpoint, transport = self._resolve(config)
         preview = ReplyPreview(on_delta, key) if on_delta is not None else None
         stream = preview is not None and callable(getattr(type(transport), 'stream', None))
@@ -376,7 +388,7 @@ class Model:
         json_mode = provider.get('json_mode', config['provider'] != 'custom')
         options = validate_request_options(config.get('request_options', {}), protocol).copy()
         if protocol == 'responses':
-            request = {'model': model, 'instructions': INSTRUCTIONS, 'input': messages,
+            request = {'model': model, 'instructions': instructions, 'input': messages,
                        'max_output_tokens': limit, 'store': False, 'stream': stream}
             if config.get('reasoning_effort') in ('low', 'medium', 'high'):
                 levels = {'minimal': 'low', 'maximal': 'high'}
@@ -385,7 +397,7 @@ class Model:
             if 'verbosity' in options:
                 request['text'] = {'verbosity': options.pop('verbosity')}
         elif protocol == 'messages':
-            request = {'model': model, 'system': INSTRUCTIONS, 'messages': messages,
+            request = {'model': model, 'system': instructions, 'messages': messages,
                        'max_tokens': limit, 'stream': stream}
         elif protocol == 'gemini':
             try:
@@ -394,7 +406,7 @@ class Model:
                 raise BoundaryError('MODEL_PROVIDER_UNAVAILABLE', 409) from None
             endpoint += '/models/' + model_id + (':streamGenerateContent?alt=sse' if stream else ':generateContent')
             request = {
-                'systemInstruction': {'parts': [{'text': INSTRUCTIONS}]},
+                'systemInstruction': {'parts': [{'text': instructions}]},
                 'contents': [{'role': 'model' if entry['role'] == 'assistant' else 'user',
                               'parts': [{'text': entry['content']}]} for entry in messages],
                 'generationConfig': {'maxOutputTokens': limit, 'responseMimeType': 'application/json'},
@@ -404,7 +416,7 @@ class Model:
         else:
             official = _official_provider(endpoint, protocol, auth)
             token_field = 'max_completion_tokens' if official == 'openai' else 'max_tokens'
-            request = {'model': model, 'messages': [{'role': 'system', 'content': INSTRUCTIONS}, *messages],
+            request = {'model': model, 'messages': [{'role': 'system', 'content': instructions}, *messages],
                        token_field: limit, 'stream': stream}
             if stream and official == 'openai':
                 request['stream_options'] = {'include_usage': True}

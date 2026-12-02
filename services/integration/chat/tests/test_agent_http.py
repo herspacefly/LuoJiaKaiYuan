@@ -3,7 +3,7 @@ from copy import deepcopy
 import json
 from tempfile import TemporaryDirectory
 from unittest import TestCase
-from unittest.mock import Mock, patch
+from unittest.mock import ANY, Mock, patch
 from uuid import uuid4
 
 from cryptography.fernet import Fernet
@@ -121,12 +121,26 @@ class AgentHttpTests(TestCase):
         self.custom.return_value = model_response({
             'actions': [{'type': 'create_repository', 'name': 'planned-repository'}],
         })
-        receipt = self.send_turn('请创建私有仓库 planned-repository。', agent_mode='full', plan=True)
+        receipt = self.send_turn('执行：请创建私有仓库 planned-repository。', agent_mode='full', plan=True)
         self.assertTrue(receipt['plan_mode'])
         self.assertEqual(receipt['agent_mode'], 'read_only')
         self.assertEqual(receipt['actions'][0]['code'], 'AGENT_PERMISSION_DENIED')
         self.assertNotEqual(receipt['next_step']['type'], 'approve_action')
         self.assertIn('PLAN_ONLY', self.model_payload(self.custom.call_args)['plan_mode'])
+
+    def test_explicit_execution_command_applies_only_to_its_turn(self):
+        self.configure()
+        self.custom.return_value = model_response({
+            'actions': [{'type': 'create_repository', 'name': 'command-repository'}],
+        })
+        prompt = '请创建私有仓库 command-repository。'
+        receipt = self.send_turn('执行：' + prompt, agent_mode='read_only')
+        self.assertEqual(receipt['agent_mode'], 'full')
+        self.assertEqual(receipt['status'], 'needs_confirmation')
+        self.assertEqual(receipt['next_step']['action']['type'], 'create_repository')
+        self.assertEqual(self.model_payload(self.custom.call_args)['message'], prompt)
+        self.assertEqual(self.send_turn(prompt, agent_mode='read_only')['actions'][0]['code'],
+                         'AGENT_PERMISSION_DENIED')
 
     def test_compacted_context_rechecks_old_repository_access_before_model_call(self):
         self.configure()
@@ -179,7 +193,7 @@ class AgentHttpTests(TestCase):
         self.assertEqual([entry['status'] for entry in receipt['tools']], ['succeeded'] * 3)
         self.assertEqual(receipt['tools'][0]['sources'][0]['url'], PAGE_URL)
         self.assertTrue(receipt['attachments'][0]['content_shared'])
-        self.store.download.assert_called_once_with(USER_ID, attachment_id)
+        self.store.download.assert_called_once_with(USER_ID, attachment_id, authorize=ANY)
 
         self.preset.assert_not_called()
         self.assertEqual(self.custom.call_count, 4)

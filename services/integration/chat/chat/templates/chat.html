@@ -10,28 +10,29 @@
   <link rel="stylesheet" href="/chat/static/chat.css">
   <link rel="stylesheet" href="/chat/static/composer.css">
   <link rel="stylesheet" href="/chat/static/mascot.css">
+  <script src="/assets/js/luojia-assistant.js?v=1" defer></script>
   <script src="/chat/static/chat-metrics.js" defer></script>
   <script src="/chat/static/markdown.js" defer></script>
   <script src="/chat/static/mascot.js" defer></script>
   <script src="/chat/static/composer.js" defer></script>
   <script src="/chat/static/chat.js" defer></script>
 </head>
-<body>
+<body{% if panel %} data-chat-panel{% endif %}>
   <main id="main" class="workspace">
     <section id="welcome" class="welcome" aria-labelledby="welcome-heading">
       <span class="chat-mark" aria-hidden="true"></span>
       <h1 id="welcome-heading">AI 工作台</h1>
       <p id="welcome-text" role="status">正在检查登录状态…</p>
-      <a id="sign-in" class="primary button-link" href="/chat/login" hidden>使用现有账号登录</a>
+      <a id="sign-in" class="primary button-link" href="/chat/login"{% if panel %} target="_top"{% endif %} hidden>使用现有账号登录</a>
       <button id="retry-session" type="button" hidden>重新连接</button>
-      <a class="button-link quiet" href="/">返回珞珈开源</a>
+      <a class="button-link quiet" href="/"{% if panel %} target="_top"{% endif %}>返回珞珈开源</a>
       <noscript>请启用 JavaScript 后打开聊天工作台。</noscript>
     </section>
 
     <div id="workspace-layout" class="workspace-layout" hidden>
       <aside id="conversation-rail" class="conversation-rail" aria-label="工作台导航">
         <div class="rail-brand-row">
-          <a class="rail-brand" href="/" aria-label="返回珞珈开源主页">
+          <a class="rail-brand" href="/"{% if panel %} target="_top"{% endif %} aria-label="返回珞珈开源主页">
             <span class="brand-mark" aria-hidden="true"></span>
             <span>珞珈开源<small>AI 工作台</small></span>
           </a>
@@ -127,6 +128,7 @@
         </section>
 
         <div id="composer-area" class="composer-area">
+          <button id="use-page-repository" class="quiet page-repository" type="button" hidden></button>
           <button id="jump-to-approval" type="button" hidden>有操作等待确认 <span aria-hidden="true">→</span></button>
           <div id="cc-dock" class="cc-dock">
             <div id="cc-pet" class="cc-pet" aria-label="工作台宠物">

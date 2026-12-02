@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import sqlite3
+import time
 from werkzeug.exceptions import HTTPException
 from urllib.parse import urlsplit
 from flask import Flask, jsonify, request, send_from_directory
@@ -248,6 +249,7 @@ def create_app(config):
             "BAD_ORIGIN": 403,
             "REPO_BUSY": 409,
             "IDEMPOTENCY_CONFLICT": 409,
+            "POLICY_CHANGED": 409,
             "RATE_LIMITED": 429,
             "QUEUE_FULL": 503,
             "GITEA_UNAVAILABLE": 503,
@@ -268,6 +270,30 @@ def create_app(config):
             raise SyncError("UNAUTHENTICATED")
         return value
 
+    def sync_manifest(repo, policy):
+        return {
+            "origin": gitea.origin_url(repo),
+            "branch": branch(repo["default_branch"]),
+            "upstream": policy,
+        }
+
+    def manifest_fingerprint(manifest):
+        encoded = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
+        return hashlib.sha256(encoded).hexdigest()
+
+    @app.get("/api/repos/<int:repo_id>/sync")
+    def preview(repo_id):
+        _, repo = gitea.authorized(token(), repo_id)
+        policy = policy_for(repo, config, registry)
+        manifest = sync_manifest(repo, policy)
+        return jsonify(
+            repository_id=repo_id,
+            upstream_url=policy["url"],
+            upstream_branch=policy["branch"],
+            target_branch=manifest["branch"],
+            expected_config=manifest_fingerprint(manifest),
+        )
+
     @app.post("/api/repos/<int:repo_id>/sync")
     def enqueue(repo_id):
         access = token()
@@ -282,6 +308,8 @@ def create_app(config):
         if not isinstance(body, dict) or set(body) - {
             "upstream_token",
             "upstream_host",
+            "expected_config",
+            "grant_expires",
         }:
             raise SyncError("BAD_REQUEST")
         source_token = body.get("upstream_token", "")
@@ -300,17 +328,26 @@ def create_app(config):
         key = request.headers.get("Idempotency-Key", "")
         if not re.fullmatch(r"[A-Za-z0-9_-]{16,100}", key):
             raise SyncError("IDEMPOTENCY_REQUIRED")
-        manifest = {
-            "origin": gitea.origin_url(repo),
-            "branch": branch(repo["default_branch"]),
-            "upstream": policy,
-        }
+        manifest = sync_manifest(repo, policy)
+        if "expected_config" in body:
+            expected = body["expected_config"]
+            if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
+                raise SyncError("BAD_REQUEST")
+            if expected != manifest_fingerprint(manifest):
+                raise SyncError("POLICY_CHANGED")
+        credentials = {"platform_token": access, "upstream_token": source_token}
+        if "grant_expires" in body:
+            expires = body["grant_expires"]
+            now = int(time.time())
+            if type(expires) is not int or not now < expires <= now + 1800:
+                raise SyncError("BAD_REQUEST")
+            credentials["grant_expires"] = expires
         identifier = queue.enqueue(
             actor["id"],
             repo_id,
             hashlib.sha256(key.encode()).hexdigest(),
             manifest,
-            {"platform_token": access, "upstream_token": source_token},
+            credentials,
         )
         return jsonify(task_id=identifier, status="Queued"), 202
 

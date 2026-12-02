@@ -68,6 +68,16 @@ class GiteaCustomTests(unittest.TestCase):
         self.assertIn('luojia-lfs.js', footer)
         self.assertIn('luojia-file-view.js', footer)
 
+    def test_assistant_mount_is_shared_by_admin_and_regular_pages(self):
+        header = (CUSTOM / 'templates/custom/header.tmpl').read_text()
+        footer = (CUSTOM / 'templates/custom/footer.tmpl').read_text()
+        navbar = (CUSTOM / 'templates/base/head_navbar.tmpl').read_text()
+        self.assertIn('name="luojia-assistant-account"', header)
+        self.assertIn('{{.SignedUser.ID}}', header)
+        self.assertIn('data-luojia-assistant', footer)
+        self.assertIn('data-assistant-repository-id="{{.Repository.ID}}"', footer)
+        self.assertNotIn('data-lj-chat-entry', navbar)
+
 
 if __name__ == '__main__':
     unittest.main()

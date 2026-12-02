@@ -99,6 +99,13 @@ button:disabled { cursor: default; opacity: .55; }
 }
 .primary:hover { background: var(--accent-hover); }
 .quiet { background: transparent; border-color: transparent; color: var(--muted); }
+.chat-session-checking .workspace-layout { visibility: hidden; }
+[data-chat-panel] { --gutter: 12px; }
+[data-chat-panel] .hero-mark { display: none; }
+[data-chat-panel] .starter-heading { margin-bottom: 12px; }
+[data-chat-panel] .starter-heading h1 { margin-top: 0; font-size: 24px; }
+[data-chat-panel] .starters > button { min-height: 52px; }
+.page-repository { max-width: calc(100% - 50px); min-height: 29px; margin-bottom: 5px; padding: 3px 8px; color: var(--accent); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .muted { color: var(--muted); }
 .sr-only {
   position: absolute;

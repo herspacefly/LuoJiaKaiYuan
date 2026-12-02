@@ -73,23 +73,36 @@ async function dashboard(page, settings, enabled) {
     page.waitForResponse((reply) => new URL(reply.url()).pathname === '/chat/healthz'),
     submitNativeCredentials(page, settings.username, settings.password),
   ]);
-  const entry = page.locator('#navbar').getByRole('link', {name: 'AI 聊天工作台'});
+  const entry = page.getByRole('button', {name: 'AI 助手'});
   assert.equal(health.status(), enabled ? 200 : 404);
   if (enabled) {
     await entry.waitFor();
-    assert.equal(await entry.getAttribute('href'), '/chat/');
+    assert.equal(await entry.getAttribute('aria-expanded'), 'false');
   } else {
     assert.equal(await entry.count(), 0);
   }
 }
 
 async function login(page, settings, username, password, fromDashboard = false) {
-  if (fromDashboard) await page.locator('#navbar').getByRole('link', {name: 'AI 聊天工作台'}).click();
-  else await page.goto(settings.origin + '/chat/');
-  await page.locator('#sign-in').click();
+  if (fromDashboard) {
+    await page.getByRole('button', {name: 'AI 助手'}).click();
+    await page.getByRole('link', {name: '授权 AI 工作台'}).click();
+  } else {
+    await page.goto(settings.origin + '/chat/');
+    await page.locator('#sign-in').click();
+  }
   if (!fromDashboard) await submitNativeCredentials(page, username, password);
   await page.locator('#authorize-app').click();
-  await page.waitForURL(`${settings.origin}/chat/`);
+  if (fromDashboard) {
+    await page.waitForURL(`${settings.origin}/`);
+    const panel = page.frameLocator('.lj-assistant-frame');
+    await panel.locator('#chat').waitFor();
+    await panel.locator('#message').focus();
+    await page.keyboard.press('Escape');
+    await page.locator('#lj-assistant-drawer').waitFor({state: 'hidden'});
+    assert.equal(await page.getByRole('button', {name: 'AI 助手'}).evaluate((node) => node === document.activeElement), true);
+    await page.goto(settings.origin + '/chat/');
+  } else await page.waitForURL(`${settings.origin}/chat/`);
   await page.locator('#chat').waitFor();
   const result = await read(page, api + '/session');
   assert.equal(result.status, 200);
@@ -195,12 +208,15 @@ async function send(page, message) {
   return terminalReceipt(page, response);
 }
 
-async function decide(page, receipt, decision) {
+async function decide(page, receipt, decision, typed = false) {
   assert.equal(receipt.status, 'needs_confirmation');
   assert.equal(receipt.next_step.type, 'approve_action');
+  const approval = page.locator('.approval-card').last();
+  await approval.waitFor();
+  if (typed) await page.locator('#message').fill(decision === 'approve' ? '确认' : '取消');
   const [response] = await Promise.all([
     page.waitForResponse((reply) => new URL(reply.url()).pathname === `${api}/turns/${receipt.turn_id}/confirm`),
-    page.locator('.approval-card').last().getByRole('button', {
+    typed ? page.locator('#send').click() : approval.getByRole('button', {
       name: decision === 'approve' ? '批准执行' : '拒绝', exact: true,
     }).click(),
   ]);
@@ -269,12 +285,57 @@ async function checkConcurrentRefresh(page) {
 async function create(context, page, settings) {
   await check('enabled-homepage-entry', async () => {
     await page.goto(settings.origin + '/');
-    const entry = page.getByRole('link', {name: 'AI 聊天工作台'});
-    await entry.waitFor();
-    assert.equal(await entry.getAttribute('href'), '/chat/');
+    await page.getByRole('button', {name: 'AI 助手'}).click();
+    await page.getByRole('link', {name: '授权 AI 工作台'}).waitFor();
+    assert.equal(await page.locator('.lj-assistant-frame').count(), 0);
   });
   await check('enabled-ordinary-user-dashboard-entry', () => dashboard(page, settings, true));
   const session = await check('browser-native-ordinary-user-oauth', () => login(page, settings, settings.username, settings.password, true));
+  await check('assistant-settings-mobile-and-account-binding', async () => {
+    const navigation = await context.newPage();
+    try {
+      await navigation.setViewportSize({width: 390, height: 840});
+      await navigation.goto(settings.origin + '/user/settings');
+      await navigation.getByRole('button', {name: 'AI 助手'}).click();
+      const frame = navigation.frameLocator('.lj-assistant-frame');
+      await frame.locator('#chat').waitFor();
+      assert.equal(await navigation.locator('#lj-assistant-drawer').evaluate((node) => node.matches(':modal')), true);
+      await navigation.getByRole('button', {name: '关闭 AI 助手'}).click();
+      await navigation.locator('#lj-assistant-drawer').waitFor({state: 'hidden'});
+      await navigation.goto(`${settings.origin}/chat/panel/?account=${session.user.id + 1}`);
+      await navigation.locator('#sign-in').waitFor();
+      assert.equal(await navigation.locator('#chat').isVisible(), false);
+    } finally {
+      await navigation.close();
+    }
+  });
+  await check('open-assistant-relocks-after-native-account-switch', async () => {
+    const browser = context.browser();
+    const isolated = await browser.newContext({storageState: await context.storageState()});
+    const native = await browser.newContext();
+    try {
+      const host = await isolated.newPage();
+      await host.goto(settings.origin + '/');
+      await host.getByRole('button', {name: 'AI 助手'}).click();
+      await host.frameLocator('.lj-assistant-frame').locator('#chat').waitFor();
+      const account = await native.newPage();
+      await account.goto(settings.origin + '/user/login');
+      await submitNativeCredentials(account, settings.outsider, settings.outsiderPassword);
+      await account.waitForURL(settings.origin + '/');
+      const cookies = await native.cookies(settings.origin);
+      assert.ok(cookies.length > 0);
+      // Simulate the browser's native Gitea cookie changing while the Chat OAuth
+      // grant remains attached to the previous user.
+      await isolated.addCookies(cookies);
+      await host.bringToFront();
+      await host.evaluate(() => dispatchEvent(new Event('focus')));
+      await host.getByRole('link', {name: '授权 AI 工作台'}).waitFor();
+      assert.equal(await host.locator('.lj-assistant-frame').count(), 0);
+    } finally {
+      await isolated.close();
+      await native.close();
+    }
+  });
   await check('browser-discover-and-select-model-before-saving', () => discoverModel(page, settings));
   await check('browser-save-model-json-without-exposing-key', () => saveModelJSON(page, settings));
   await check('browser-coalesces-concurrent-receipt-refresh', () => checkConcurrentRefresh(page));
@@ -351,7 +412,7 @@ async function create(context, page, settings) {
     assert.equal(sent.request.effort, 'maximal');
     assert.equal(uploadRequests, 1);
     assert.equal(sent.receipt.next_step.action.type, 'create_repository');
-    const first = await decide(page, sent.receipt, 'approve');
+    const first = await decide(page, sent.receipt, 'approve', true);
     assert.equal(first.next_step.action.type, 'associate_attachments');
     assert.notEqual(first.next_step.approval_id, sent.receipt.next_step.approval_id);
     const replay = await post(page, `${api}/turns/${sent.receipt.turn_id}/confirm`,
@@ -393,6 +454,23 @@ async function compare(browser, context, page, settings) {
     assert.deepEqual(restored, settings.receipt);
     assert.equal(saved.turns[0].message, settings.createMessage);
     return restored;
+  });
+  await check('repository-sidebar-shares-history-and-explicitly-selects-page-repository', async () => {
+    const isolated = await browser.newContext({storageState: await context.storageState()});
+    try {
+      const host = await isolated.newPage();
+      await host.goto(settings.origin + settings.repositoryPath);
+      await host.getByRole('button', {name: 'AI 助手'}).click();
+      const sidebar = host.frameLocator('.lj-assistant-frame');
+      await sidebar.getByText('2 个附件已暂存，未提交到仓库。', {exact: true}).waitFor();
+      const expand = host.getByRole('link', {name: '打开完整工作台'});
+      assert.equal(await expand.getAttribute('href'), `/chat/?conversation=${settings.conversationId}`);
+      const contextControl = sidebar.getByRole('button', {name: '使用当前仓库 · ' + settings.repositoryPath.slice(1)});
+      await contextControl.click();
+      await sidebar.locator('#desktop-project-label').filter({hasText: settings.repositoryPath.slice(1)}).waitFor();
+    } finally {
+      await isolated.close();
+    }
   });
   const receipt = await check('followup-uses-previous-repository-and-resolves-real-commits', async () => {
     const sent = await send(page, settings.compareMessage);
@@ -811,7 +889,7 @@ async function main(settings) {
           page.waitForResponse((reply) => new URL(reply.url()).pathname === '/chat/healthz' && reply.status() === 404),
           page.goto(settings.origin + '/'),
         ]);
-        assert.equal(await page.getByRole('link', {name: 'AI 聊天工作台'}).count(), 0);
+        assert.equal(await page.getByRole('button', {name: 'AI 助手'}).count(), 0);
       });
       await check('disabled-ordinary-user-dashboard-hides-chat-link', () => dashboard(page, settings, false));
     } else if (settings.stage === 'create') {
