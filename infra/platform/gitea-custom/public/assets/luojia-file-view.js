@@ -64,6 +64,7 @@
   function addActions(doc, context) {
     const actions = doc.querySelector('.file-header .file-actions');
     if (!actions || actions.querySelector('.lj-file-action')) return;
+    actions.dataset.ljOnboardingTarget = 'file-actions';
     const download = actionLink(doc, context.mediaUrl, '下载原件');
     download.setAttribute('download', context.path.split('/').pop() || 'file');
     download.setAttribute('data-tooltip-content', '下载当前版本的真实文件，不会下载 LFS 指针');
@@ -115,6 +116,7 @@
     const branch = parseBranch(doc);
     const actions = doc.querySelector('.file-header .file-actions');
     if (!branch || !actions || actions.querySelector('.lj-office-action')) return;
+    actions.dataset.ljOnboardingTarget = 'file-actions';
     const win = doc.defaultView;
     const base = (win.config && win.config.appSubUrl) || '';
     const link = actionLink(doc, officeEditorUrl(base, context, branch),

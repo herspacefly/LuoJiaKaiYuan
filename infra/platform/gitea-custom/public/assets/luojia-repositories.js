@@ -22,6 +22,9 @@
     const submit = form.querySelector('button[type="submit"]');
     if (!name || !submit) return;
     form.dataset.luojiaRepositories = 'true';
+    form.dataset.ljOnboardingTarget = 'repository-form';
+    name.dataset.ljOnboardingTarget = 'repository-name';
+    submit.dataset.ljOnboardingTarget = 'repository-submit';
     const failed = Boolean(page.querySelector('.negative.message:not(.tw-hidden), .field.error'));
 
     const hint = doc.createElement('p');
@@ -57,6 +60,7 @@
       // 评分要求：仓库名称与简介均为必填项，简介用于检索与审核判断。
       const description = form.querySelector('[name="description"]');
       if (description && !description.disabled) {
+        description.dataset.ljOnboardingTarget = 'repository-description';
         description.required = true;
         description.setAttribute('aria-required', 'true');
         const label = description.closest('.field')?.querySelector('label');

@@ -26,6 +26,7 @@ PR35/PR37 合入后的历史清理记录见[最终清理记录](governance/audit
 | [里程碑](planning/milestones.md) | W1–W4 和交付缓冲；每周退出条件 | A |
 | [LFS 大文件实施方法与进展表](planning/lfs-implementation-plan.md) | 原生 LFS、网页 Office 上传、预览/编辑薄服务、测试部署与人工验收入口；测试环境已联调，最终结论见进展表 | A 协调，B/C/D 对接 |
 | [新用户视觉引导与帮助文档开发计划](planning/new-user-onboarding-plan.md) | 首次登录熟悉程度选择、分步高亮、帮助入口、零基础文档、测试与人工验收流程；当前仅完成计划 | 待认领，界面与文档协同 |
+| [零基础用户入门](guides/beginner-guide.md) | 不要求 Git 或命令行基础，讲解注册、建库、上传、预览/编辑、版本历史和求助方式 | 界面与文档协同 |
 | [任务清单](planning/backlog.md) | 可认领任务、依赖、交付物、验收、状态 | 各任务所有者 |
 | [C06 当前回归与评审](acceptance/evidence/T-C06/README.md) | 原 PR #38 源码修复、334项本地及原生 API/OAuth/举报回归、版本接续与交接 | C；后续回归参考 |
 | [D09 当前结果与范围](acceptance/evidence/T-D09/README.md)、[接续入口](acceptance/evidence/T-D09/CONTINUE.md) | PR #41 已通过非作者独立评审并合并；实际结果与历史失败分别保留 | D；A核对验收 |

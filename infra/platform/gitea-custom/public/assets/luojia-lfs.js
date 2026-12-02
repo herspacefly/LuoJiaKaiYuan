@@ -77,6 +77,8 @@
     const context = form && parseUploadContext(doc);
     if (!form || !dropzone || !context || form.dataset.luojiaLfs) return;
     form.dataset.luojiaLfs = 'true';
+    form.dataset.ljOnboardingTarget = 'upload-form';
+    dropzone.dataset.ljOnboardingTarget = 'upload-dropzone';
     const files = new Map();
 
     const help = doc.createElement('div');
@@ -85,6 +87,7 @@
     const base = (doc.defaultView.config && doc.defaultView.config.appSubUrl) || '';
     const lfsLink = doc.createElement('a');
     lfsLink.className = 'ui primary button lj-lfs-upload-link';
+    lfsLink.dataset.ljOnboardingTarget = 'upload-lfs';
     lfsLink.href = lfsUploadUrl(context, base);
     lfsLink.textContent = '使用 LFS 上传 Office 文档';
     help.append(lfsLink);
