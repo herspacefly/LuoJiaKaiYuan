@@ -1,15 +1,18 @@
 """Unit tests for the publish-review service (SQLite, no live Gitea)."""
+from base64 import b64encode
+import json
 from tempfile import TemporaryDirectory
 from unittest import TestCase
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from cryptography.fernet import Fernet
 from flask import g
 
-from c03.app import BoundaryError, db
-from luojia_gitea.client import GiteaError
+from c03.app import BoundaryError, Grant, db, digest, now
+from luojia_gitea.client import GiteaError, Response
+from review import ai_review
 from review.app import API, create_app
-from review.models import PublishEvent, PublishRequest
+from review.models import PublishEvent, PublishRequest, StaticReview, StaticReviewSettings
 
 
 PRIVATE = {'id': 7, 'owner': {'login': 'student'}, 'name': 'course-lab',
@@ -21,6 +24,9 @@ READ_ONLY = {'id': 9, 'owner': {'login': 'other'}, 'name': 'readonly',
 ORIGIN = 'https://platform.example'
 STUDENT = 41
 REVIEWER = 42
+HEAD = 'a' * 40
+MODEL_SETTINGS = {'endpoint': 'https://api.example.com/v1', 'model': 'site-review',
+                  'api_key': 'harmless-review-key', 'enabled': True}
 
 
 class FakeClient:
@@ -35,7 +41,23 @@ class FakeClient:
         return repo
 
     def get(self, path, **params):
+        if path.startswith('/repositories/'):
+            repo_id = int(path.split('/')[-1])
+            for repo in self.repos.values():
+                if repo['id'] == repo_id:
+                    return repo
+            raise GiteaError('not_found', 404)
+        if path == '/user':
+            return {'id': STUDENT, 'is_admin': False}
         return list(self.repos.values())
+
+    def resolve(self, repo, ref):
+        return HEAD
+
+    def repo_by_id(self, repo_id, *, write=False):
+        repo = self.get('/repositories/' + str(repo_id))
+        return {'id': repo_id, 'owner': repo['owner']['login'], 'name': repo['name'],
+                'private': repo['private']}
 
     def set_repository_private(self, owner, repo, private):
         path = f'/repos/{owner}/{repo}'
@@ -70,6 +92,21 @@ class ReviewTests(TestCase):
         with self.http.session_transaction() as session:
             session['csrf'] = 'csrf-token'
             session['grant_id'] = 'grant'
+
+    def configure_ai(self, payload=None):
+        self.as_user(REVIEWER, True)
+        return self.http.put(ORIGIN + API + '/ai-review/settings', json=payload or MODEL_SETTINGS,
+                             headers={'Origin': ORIGIN, 'X-CSRF-Token': 'csrf-token'})
+
+    def opted_in(self):
+        self.assertEqual(self.configure_ai().status_code, 200)
+        preview = self.get(API + '/repositories/student/course-lab/submission-preview').get_json()
+        self.assertEqual(preview['commit_sha'], HEAD)
+        payload = {'owner': 'student', 'name': 'course-lab', 'summary': '复查安全访问',
+                   'expected_commit_sha': HEAD, 'ai_review_consent': preview['ai_review']['consent_id']}
+        response = self.post(API + '/requests', payload)
+        self.assertEqual(response.status_code, 201, response.get_json())
+        return response.get_json()['request']['id'], payload
 
     def _identity(self):
         user_id, admin = self.identity_mode
@@ -169,6 +206,21 @@ class ReviewTests(TestCase):
         self.assertEqual([event['stage'] for event in payload['events']],
                          ['submitted', 'rejected', 'resubmitted'])
         self.assertEqual(payload['events'][1]['note'], '请补充单元测试')
+        self.assertIsNone(payload['decision_note'])
+        self.assertGreater(payload['updated_at'], rejected.get_json()['request']['updated_at'])
+
+    def test_another_contributor_gets_their_own_request(self):
+        previous_request = self.submit().get_json()['request']
+        previous_id = previous_request['id']
+        self.post(f'{API}/requests/{previous_id}/decision',
+                  {'decision': 'rejected', 'note': '旧申请的意见', 'version': self.version(previous_id)},
+                  user_id=REVIEWER, admin=True)
+        another = self.post(API + '/requests', {'owner': 'student', 'name': 'course-lab'}, user_id=43)
+        request = another.get_json()['request']
+        self.assertNotEqual(request['id'], previous_id)
+        self.assertIsNone(request['decision_note'])
+        self.assertEqual(self.get(f"{API}/requests/{request['id']}", user_id=43).status_code, 200)
+        self.assertEqual(self.get(f'{API}/requests/{previous_id}', user_id=43).status_code, 404)
 
     def test_approval_publishes_repository_and_stales_versions(self):
         request_id = self.submit().get_json()['request']['id']
@@ -196,6 +248,14 @@ class ReviewTests(TestCase):
         self.assertEqual(response.status_code, 403)
         self.assertEqual(response.get_json()['error']['code'], 'SELF_REVIEW_FORBIDDEN')
 
+    def test_stale_pending_approval_causes_no_external_writes(self):
+        request_id = self.submit().get_json()['request']['id']
+        response = self.post(f'{API}/requests/{request_id}/decision',
+                             {'decision': 'approved', 'version': self.version(request_id) - 1},
+                             user_id=REVIEWER, admin=True)
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(self.gitea.calls, [])
+
     def test_history_is_kept_per_repository(self):
         request_id = self.submit().get_json()['request']['id']
         self.post(f'{API}/requests/{request_id}/decision',
@@ -210,6 +270,202 @@ class ReviewTests(TestCase):
         self.assertEqual(rows[0]['decision_note'], '说明不足')
         with self.app.app_context():
             self.assertEqual(db.session.query(PublishEvent).count(), 2)
+
+    def test_history_and_repo_listing_keep_other_submitters_notes_private(self):
+        self.submit(summary='private fixture')
+        history = self.get(f'{API}/repositories/student/course-lab/history', user_id=43)
+        self.assertEqual(history.get_json()['requests'], [])
+        repos = self.get(API + '/repositories', user_id=43).get_json()['repositories']
+        private_row = next(row for row in repos if row['id'] == PRIVATE['id'])
+        self.assertNotIn('request_id', private_row['review'])
+        self.assertNotIn('decision_note', private_row['review'])
+        read_only = next(row for row in repos if row['id'] == READ_ONLY['id'])
+        self.assertFalse(read_only['can_submit'])
+
+    def test_ai_config_is_admin_only_encrypted_and_cannot_forward_key_to_new_destination(self):
+        self.assertEqual(self.get(API + '/ai-review/settings').status_code, 403)
+        payload = self.configure_ai().get_json()['settings']
+        self.assertTrue(payload['has_key'])
+        self.assertNotIn('api_key', payload)
+        with self.app.app_context():
+            row = db.session.get(StaticReviewSettings, 1)
+            self.assertNotIn(MODEL_SETTINGS['api_key'].encode(), row.encrypted_key)
+        changed = self.configure_ai({'endpoint': 'https://other.example.com/v1',
+                                     'model': 'site-review', 'enabled': True})
+        self.assertEqual(changed.get_json()['error']['code'], 'REVIEW_AI_KEY_REQUIRED')
+        local = self.configure_ai({**MODEL_SETTINGS, 'endpoint': 'https://127.0.0.1/v1'})
+        self.assertEqual(local.get_json()['error']['code'], 'INVALID_REVIEW_AI_ENDPOINT')
+
+    def test_ai_consent_binds_model_destination_and_commit(self):
+        _, payload = self.opted_in()
+        self.assertEqual(self.post(API + '/requests', payload).status_code, 409)
+        with self.app.app_context():
+            self.assertEqual(db.session.query(StaticReview).count(), 1)
+        moved = self.post(API + '/requests', {**payload, 'expected_commit_sha': 'b' * 40})
+        self.assertEqual(moved.get_json()['error']['code'], 'REVIEW_REPOSITORY_CHANGED')
+        self.assertEqual(self.configure_ai({**MODEL_SETTINGS, 'model': 'new-model'}).status_code, 200)
+        changed = self.post(API + '/requests', payload)
+        self.assertEqual(changed.get_json()['error']['code'], 'REVIEW_AI_CONSENT_CHANGED')
+
+    def test_automatic_worker_filters_source_and_saves_admin_report_without_deciding(self):
+        request_id, _ = self.opted_in()
+        status = f'{API}/requests/{request_id}/ai-review'
+        self.assertEqual(self.get(status).status_code, 403)
+        self.assertEqual(self.get(status, user_id=REVIEWER, admin=True).get_json()['status'], 'queued')
+        code = b'def work():\n    return 1\n'
+        secret = b'API_KEY = "fixture-token-should-stay-local"\n'
+        directory = [{'name': path, 'type': 'file', 'path': path, 'size': len(data)}
+                     for path, data in (('good.py', code), ('.env', secret), ('photo.png', b'abc'))]
+        file_data = {path: {'type': 'file', 'path': path, 'size': len(data), 'encoding': 'base64',
+                            'content': b64encode(data).decode()}
+                     for path, data in (('good.py', code),)}
+        reads = []
+
+        def git_read(client, repo, path, commit):
+            self.assertEqual(commit, HEAD)
+            reads.append(path)
+            return file_data[path] if path else directory
+
+        finding = {'file': 'F1', 'line': 2, 'severity': 'low', 'title': '完善返回值',
+                   'recommendation': '补充函数说明。'}
+        output = {'choices': [{'message': {'content': json.dumps({'findings': [finding]})}}]}
+        transport = Mock(return_value=Response(200, {}, json.dumps(output).encode()))
+        self.app.config['REVIEW_AI_TEST_TRANSPORT'] = transport
+        with self.app.app_context():
+            db.session.add(Grant(id='grant', user_id=STUDENT, instance_digest=digest(ORIGIN + '|review-client'),
+                                 token=self.app.extensions['c03_cipher'].encrypt(b'fixture-token'),
+                                 expires=now() + 60))
+            db.session.commit()
+            with patch.object(ai_review, 'upstream', return_value=self.gitea), \
+                    patch.object(ai_review, 'read_contents', side_effect=git_read):
+                self.assertTrue(ai_review.work_once())
+                self.assertFalse(ai_review.work_once())
+            row = db.session.get(StaticReview, (request_id, 1))
+            self.assertIsNone(row.grant_id)
+            self.assertNotIn(code.decode(), json.dumps(row.result))
+        self.assertEqual(reads, ['', 'good.py'])
+        transport.assert_called_once()
+        method, destination, headers, batch, _, _ = transport.call_args.args
+        self.assertEqual((method, destination), ('POST', 'https://api.example.com/v1/chat/completions'))
+        self.assertEqual(headers['Authorization'], 'Bearer ' + MODEL_SETTINGS['api_key'])
+        self.assertIn(b'def work()', batch)
+        self.assertNotIn(b'fixture-token-should-stay-local', batch)
+        self.assertNotIn(b'good.py', batch)
+        report = self.get(status, user_id=REVIEWER, admin=True).get_json()
+        self.assertEqual(report['status'], 'succeeded')
+        self.assertEqual(report['result']['findings'][0]['path'], 'good.py')
+        self.assertEqual(self.get(f'{API}/requests/{request_id}').get_json()['status'], 'pending')
+        self.assertEqual(self.gitea.calls, [])
+
+    def test_admin_review_reuses_each_supported_model_protocol(self):
+        result = '{"findings":[]}'
+        cases = (
+            ('responses', '/v1/responses', 'Authorization', {'output': [
+                {'type': 'message', 'content': [{'type': 'output_text', 'text': result}]},
+            ]}),
+            ('messages', '/v1/messages', 'x-api-key', {'content': [{'type': 'text', 'text': result}]}),
+            ('gemini', '/v1', 'x-goog-api-key', {'candidates': [{'content': {'parts': [{'text': result}]}}]}),
+        )
+        for protocol, suffix, auth, output in cases:
+            with self.subTest(protocol=protocol):
+                endpoint = 'https://api.example.com' + suffix
+                response = self.configure_ai({**MODEL_SETTINGS, 'protocol': protocol, 'endpoint': endpoint})
+                self.assertEqual(response.status_code, 200)
+                transport = Mock(return_value=Response(200, {}, json.dumps(output).encode()))
+                self.app.config['REVIEW_AI_TEST_TRANSPORT'] = transport
+                with self.app.app_context():
+                    profile = ai_review.configured_profile()
+                    self.assertEqual(profile.protocol, protocol)
+                    self.assertEqual(ai_review.model_review(profile, [
+                        ('hello.py', {'file': 'F1', 'line_start': 1, 'source': 'print(1)'}),
+                    ]), [])
+                _, destination, headers, body, _, _ = transport.call_args.args
+                self.assertTrue(destination.startswith(endpoint))
+                self.assertIn(auth, headers)
+                self.assertIn(b'print(1)', body)
+                self.assertNotIn(b'hello.py', body)
+
+    def test_new_commit_invalidates_approved_candidate_before_publication(self):
+        submitted = self.submit()
+        self.assertEqual(submitted.status_code, 201)
+        entry = submitted.get_json()['request']
+        self.assertEqual(entry['commit_sha'], HEAD)
+        with patch.object(self.gitea, 'resolve', return_value='b' * 40):
+            rejected = self.post(f"{API}/requests/{entry['id']}/decision",
+                                 {'decision': 'approved', 'version': entry['updated_at']},
+                                 user_id=REVIEWER, admin=True)
+        self.assertEqual(rejected.status_code, 409)
+        self.assertEqual(rejected.get_json()['error']['code'], 'REVIEW_REPOSITORY_CHANGED')
+        self.assertFalse(self.gitea.calls)
+
+    def test_settings_reject_api_key_in_public_model_metadata(self):
+        for field, value in (('model', MODEL_SETTINGS['api_key']),
+                             ('endpoint', 'https://api.example.com/' + MODEL_SETTINGS['api_key'])):
+            with self.subTest(field=field):
+                response = self.configure_ai({**MODEL_SETTINGS, field: value})
+                self.assertEqual(response.status_code, 400)
+
+    def test_sensitive_source_blocks_review_before_any_batch_leaves(self):
+        request_id, _ = self.opted_in()
+        public = b'usable = 1\n'
+        sensitive = b'{"api_key": "fixture-secret-value"}'
+        source = {'app.py': public, 'config.json': sensitive}
+
+        def git_read(client, repo, path, commit):
+            if path:
+                data = source[path]
+                return {'type': 'file', 'path': path, 'size': len(data), 'encoding': 'base64',
+                        'content': b64encode(data).decode()}
+            return [{'name': name, 'type': 'file', 'path': name, 'size': len(data)}
+                    for name, data in source.items()]
+
+        with self.app.app_context(), patch.object(ai_review, 'job_client', return_value=(self.gitea, PRIVATE)), \
+                patch.object(ai_review, 'read_contents', side_effect=git_read), \
+                patch.object(ai_review, 'model_review') as model:
+            self.assertTrue(ai_review.work_once())
+            model.assert_not_called()
+        report = self.get(f'{API}/requests/{request_id}/ai-review', user_id=REVIEWER, admin=True).get_json()
+        self.assertEqual(report['error'], 'REVIEW_AI_SENSITIVE_SOURCE')
+        self.assertEqual(report['result']['coverage']['files'], 1)
+        self.assertEqual(report['result']['coverage']['batches_completed'], 0)
+
+    def test_large_source_is_batched_and_preserves_partial_coverage_on_provider_failure(self):
+        request_id, _ = self.opted_in()
+        source = [('app.py', 'py', ''.join(f'item = {i}\n' for i in range(3600)))]
+        coverage = {'files': 1, 'excluded_entries': 0, 'directories_read': 1, 'coverage': 'eligible_source',
+                    'batches_completed': 0, 'batches_total': 0}
+        sequences = []
+
+        def review_batch(profile, batch):
+            sequences.append(batch)
+            if len(sequences) == 2:
+                raise BoundaryError('MODEL_UNAVAILABLE', 502)
+            return []
+
+        with self.app.app_context(), patch.object(ai_review, 'job_client', return_value=(self.gitea, PRIVATE)), \
+                patch.object(ai_review, 'source_files', return_value=(source, coverage)), \
+                patch.object(ai_review, 'model_review', side_effect=review_batch):
+            self.assertTrue(ai_review.work_once())
+        self.assertGreater(sequences[1][0][1]['line_start'], 1)
+        report = self.get(f'{API}/requests/{request_id}/ai-review', user_id=REVIEWER, admin=True).get_json()
+        self.assertEqual(report['status'], 'partial')
+        self.assertEqual(report['result']['coverage']['batches_completed'], 1)
+        self.assertGreater(report['result']['coverage']['batches_total'], 2)
+
+    def test_expired_authorization_never_calls_model_and_admin_can_retry_once(self):
+        request_id, _ = self.opted_in()
+        status = f'{API}/requests/{request_id}/ai-review'
+        with self.app.app_context(), patch.object(ai_review, 'model_review') as model:
+            self.assertTrue(ai_review.work_once())
+            model.assert_not_called()
+        report = self.get(status, user_id=REVIEWER, admin=True).get_json()
+        self.assertEqual(report['error'], 'REVIEW_AI_AUTH_EXPIRED')
+        self.assertTrue(report['retryable'])
+        self.assertEqual(self.post(status, {}, user_id=REVIEWER, admin=True).status_code, 202)
+        with self.app.app_context():
+            self.assertTrue(ai_review.work_once())
+        self.assertFalse(self.get(status, user_id=REVIEWER, admin=True).get_json()['retryable'])
+        self.assertEqual(self.post(status, {}, user_id=REVIEWER, admin=True).status_code, 409)
 
     def test_unauthenticated_api_returns_401(self):
         with patch('review.app.identity', side_effect=BoundaryError('UNAUTHENTICATED', 401)):

@@ -62,3 +62,44 @@ class PublishEvent(db.Model):
     actor_login = db.Column(db.String(255), nullable=False)
     note = db.Column(db.Text, nullable=False, default='')
     created_at = db.Column(db.BigInteger, nullable=False, index=True)
+
+
+class PublishSnapshot(db.Model):
+    __tablename__ = 'review_publish_snapshots'
+
+    request_id = db.Column(db.String(36),
+                           db.ForeignKey('review_publish_requests.id', ondelete='CASCADE'), primary_key=True)
+    submission = db.Column(db.Integer, primary_key=True)
+    commit_sha = db.Column(db.String(64))
+
+
+class StaticReviewSettings(db.Model):
+    __tablename__ = 'review_static_settings'
+
+    id = db.Column(db.Integer, primary_key=True)
+    endpoint = db.Column(db.String(512), nullable=False)
+    model = db.Column(db.String(128), nullable=False)
+    protocol = db.Column(db.String(32), nullable=False, server_default='chat_completions')
+    encrypted_key = db.Column(db.LargeBinary, nullable=False)
+    enabled = db.Column(db.Boolean, nullable=False)
+
+
+class StaticReview(db.Model):
+    __tablename__ = 'review_static_jobs'
+
+    request_id = db.Column(db.String(36),
+                           db.ForeignKey('review_publish_requests.id', ondelete='CASCADE'),
+                           primary_key=True)
+    submission = db.Column(db.Integer, primary_key=True)
+    commit = db.Column(db.String(64))
+    consent_id = db.Column(db.String(64), nullable=False)
+    grant_id = db.Column(db.String(64))
+    grant_user_id = db.Column(db.BigInteger)
+    status = db.Column(db.String(16), nullable=False, index=True)
+    error = db.Column(db.String(48))
+    lease_id = db.Column(db.String(32))
+    lease_until = db.Column(db.BigInteger)
+    attempts = db.Column(db.Integer, nullable=False, default=0)
+    created_at = db.Column(db.BigInteger, nullable=False)
+    updated_at = db.Column(db.BigInteger, nullable=False)
+    result = db.Column(db.JSON)

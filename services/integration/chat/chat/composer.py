@@ -6,6 +6,7 @@ from flask import Response, jsonify, request
 
 from c03.app import BoundaryError
 
+from .gitea import repository_readable
 from .pricing import estimate
 
 
@@ -220,8 +221,9 @@ def register_composer(blueprint, api, store, principal, identifier):
 
     @blueprint.get(api + '/attachments/<attachment_id>/preview')
     def attachment_preview(attachment_id):
-        user, _ = principal()
-        item = store.download(user['id'], identifier(attachment_id))
+        user, client = principal()
+        item = store.download(user['id'], identifier(attachment_id),
+                              authorize=lambda repo_id: repository_readable(client, repo_id))
         if item is None:
             raise BoundaryError('NOT_FOUND', 404)
         mimetype = sniff_image(item[1])
@@ -229,7 +231,7 @@ def register_composer(blueprint, api, store, principal, identifier):
             raise BoundaryError('NOT_AN_IMAGE', 415)
         return Response(item[1], mimetype=mimetype, headers={
             'Content-Disposition': 'inline',
-            'Cache-Control': 'private, max-age=600',
+            'Cache-Control': 'private, no-store',
             'X-Content-Type-Options': 'nosniff',
         })
 

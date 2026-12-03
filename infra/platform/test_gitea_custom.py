@@ -65,7 +65,7 @@ class GiteaCustomTests(unittest.TestCase):
         self.assertIn('nonce="{{ctx.CspScriptNonce}}"', header)
         self.assertIn('luojia-onboarding.css', header)
         footer = (CUSTOM / 'templates/custom/footer.tmpl').read_text()
-        self.assertEqual(footer.count('nonce="{{ctx.CspScriptNonce}}"'), 4)
+        self.assertEqual(footer.count('nonce="{{ctx.CspScriptNonce}}"'), 5)
         self.assertIn('luojia-lfs.js', footer)
         self.assertIn('luojia-file-view.js', footer)
         self.assertIn('luojia-onboarding.js', footer)
@@ -82,6 +82,16 @@ class GiteaCustomTests(unittest.TestCase):
         self.assertIn('prefers-reduced-motion: reduce', stylesheet)
         self.assertIn("localStorage", script)
         self.assertNotIn('innerHTML', script)
+
+    def test_assistant_mount_is_shared_by_admin_and_regular_pages(self):
+        header = (CUSTOM / 'templates/custom/header.tmpl').read_text()
+        footer = (CUSTOM / 'templates/custom/footer.tmpl').read_text()
+        navbar = (CUSTOM / 'templates/base/head_navbar.tmpl').read_text()
+        self.assertIn('name="luojia-assistant-account"', header)
+        self.assertIn('{{.SignedUser.ID}}', header)
+        self.assertIn('data-luojia-assistant', footer)
+        self.assertIn('data-assistant-repository-id="{{.Repository.ID}}"', footer)
+        self.assertNotIn('data-lj-chat-entry', navbar)
 
 
 if __name__ == '__main__':

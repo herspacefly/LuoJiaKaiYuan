@@ -27,20 +27,10 @@
 				{{end}}
 			{{end}}
 			<a class="item{{if .PageIsExplore}} active{{end}}" href="{{AppSubUrl}}/explore/repos">{{ctx.Locale.Tr "explore_title"}}</a>
-			{{if and .PageIsDashboard (not .IsAdmin)}}
-				<template data-lj-chat-entry>
-					<a class="item" href="{{AppSubUrl}}/chat/">AI 聊天工作台</a>
-				</template>
-			{{end}}
 		{{else if .IsLandingPageOrganizations}}
 			<a class="item{{if .PageIsExplore}} active{{end}}" href="{{AppSubUrl}}/explore/organizations">{{ctx.Locale.Tr "explore_title"}}</a>
 		{{else}}
 			<a class="item{{if .PageIsExplore}} active{{end}}" href="{{AppSubUrl}}/explore/repos">{{ctx.Locale.Tr "explore_title"}}</a>
-		{{end}}
-		{{if and .PageIsHome (not .IsSigned)}}
-			<template data-lj-chat-entry>
-				<a class="item" href="{{AppSubUrl}}/chat/">AI 聊天工作台</a>
-			</template>
 		{{end}}
 
 		{{template "custom/extra_links" .}}

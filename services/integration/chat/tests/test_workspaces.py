@@ -3,7 +3,7 @@
 import json
 from tempfile import TemporaryDirectory
 from unittest import TestCase
-from unittest.mock import Mock, patch
+from unittest.mock import ANY, Mock, patch
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
@@ -205,7 +205,7 @@ class WorkspaceRoutes(TestCase):
             response = self.client.post(API + '/turns', base_url=ORIGIN, headers=self.headers, json=request)
         self.assertEqual(response.json['status'], 'needs_confirmation')
         self.assertEqual(response.json['next_step']['action']['type'], 'update_repository_file')
-        self.store.download.assert_called_once_with(USER, asset_id)
+        self.store.download.assert_called_once_with(USER, asset_id, authorize=ANY)
         prepare.assert_called_once_with(self.gitea, WORKSPACE, {
             'type': 'update_repository_file', 'repository': 'classroom/project',
             'path': 'dist/docs package.zip', 'attachment_id': asset_id,

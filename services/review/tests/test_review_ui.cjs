@@ -18,6 +18,9 @@ const { JSDOM } = require('jsdom');
 
 const ROOT = path.resolve(__dirname, '..');
 const ORIGIN = 'https://platform.example';
+const AI_PROFILE = { destination: 'https://models.example.com/v1/chat/completions',
+  model: 'fixture-model', consent_id: 'c'.repeat(64) };
+const SHA = 'a'.repeat(40);
 
 function pageHtml() {
   const raw = fs.readFileSync(path.join(ROOT, 'review/templates/review.html'), 'utf8');
@@ -37,12 +40,12 @@ function jsonResponse(status, payload) {
 function repository() {
   return {
     id: 7, owner: 'student', name: 'course-lab', private: true,
-    can_admin: true, description: '', updated_at: '2026-11-30T00:00:00Z',
+    can_admin: true, can_submit: true, description: '', updated_at: '2026-11-30T00:00:00Z',
     review: null,
   };
 }
 
-function harness({ admin = false } = {}) {
+function harness({ admin = false, aiEnabled = false } = {}) {
   const dom = new JSDOM(pageHtml(), { url: ORIGIN + '/review/', runScripts: 'outside-only' });
   const { window } = dom;
   const calls = [];
@@ -51,7 +54,11 @@ function harness({ admin = false } = {}) {
   window.fetch = async (url, init = {}) => {
     calls.push(['fetch', url, init.method || 'GET', init.body ? JSON.parse(init.body) : null]);
     if (url.endsWith('/platform/api/v1/review/session')) {
-      return jsonResponse(200, { user: { id: 1, login: admin ? 'reviewer' : 'student', is_admin: admin }, csrf_token: 'csrf' });
+      return jsonResponse(200, { user: { id: 1, login: admin ? 'reviewer' : 'student', is_admin: admin },
+        csrf_token: 'csrf', ai_review: aiEnabled ? AI_PROFILE : null });
+    }
+    if (url.endsWith('/submission-preview')) {
+      return jsonResponse(200, { repo: repository(), commit_sha: SHA, ai_review: AI_PROFILE });
     }
     if (url.endsWith('/platform/api/v1/review/repositories')) {
       return jsonResponse(200, { user: { login: admin ? 'reviewer' : 'student' }, repositories: [repository()] });
@@ -142,4 +149,24 @@ test('审核员 sees the pending request and can approve it', async () => {
   assert.ok(decision, 'decision posted');
   assert.equal(decision[3].decision, 'approved');
   assert.equal(decision[3].version, 1796000000);
+});
+
+test('shows exact model destination before author permits immutable source to leave', async () => {
+  const { window, calls } = harness({ aiEnabled: true });
+  await tick();
+  buttonByText(window, '申请发布').click();
+  await tick();
+  const checkbox = window.document.getElementById('submit-ai-consent');
+  const scope = window.document.getElementById('submit-ai-scope');
+  assert.equal(scope.hidden, false);
+  assert.equal(checkbox.checked, false);
+  assert.ok(scope.textContent.includes(AI_PROFILE.destination));
+  assert.ok(scope.textContent.includes(SHA.slice(0, 12)));
+  checkbox.checked = true;
+  window.document.getElementById('submit-summary').value = '同意审查此提交';
+  buttonByText(window, '提交审核').click();
+  await tick();
+  const posted = calls.find((call) => call[0] === 'fetch' && call[2] === 'POST');
+  assert.equal(posted[3].ai_review_consent, AI_PROFILE.consent_id);
+  assert.equal(posted[3].expected_commit_sha, SHA);
 });

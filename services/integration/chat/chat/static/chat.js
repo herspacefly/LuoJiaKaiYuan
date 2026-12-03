@@ -1,6 +1,12 @@
 "use strict";
 
 const api = "/platform/api/v1/chat";
+const pageParameters = new URLSearchParams(location.search);
+const embedded = document.body.hasAttribute("data-chat-panel");
+const parentAccount = embedded ? pageParameters.get("account") : null;
+const pageRepositoryId = embedded ? pageParameters.get("repository") : null;
+const deepLinkValue = pageParameters.get("conversation") ?? "";
+const deepLink = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(deepLinkValue) ? deepLinkValue : null;
 const maxFiles = 5;
 const maxBytes = 10 * 1024 * 1024;
 const recentLimit = 8;
@@ -16,7 +22,7 @@ const webSearch = byId("web-search");
 const attachmentContent = byId("attachment-content");
 const agentMode = byId("agent-mode");
 const modeDescriptions = {
-  read_only: "可查询、读取和比较仓库。",
+  read_only: "可查询、读取和比较仓库。以「执行：」开头可在本轮申请操作。",
   workspace: "可写入所选工作区，执行前需确认。",
   full: "可在账号有写入权限的仓库中操作。在消息中写明所有者/仓库即可指定目标，执行前需确认。",
 };
@@ -25,7 +31,7 @@ const modeNames = {
   workspace: "工作区读写",
   full: "账号范围可写",
 };
-const repositoryFileActions = new Set(["create_repository_file", "update_repository_file"]);
+const repositoryFileActions = new Set(["create_repository_file", "update_repository_file", "upload_lfs_attachment"]);
 const labels = {
   processing: "处理中",
   needs_input: "需要补充",
@@ -51,12 +57,19 @@ const actionLabels = {
   create_branch: "创建分支",
   create_repository_file: "在仓库创建文件",
   update_repository_file: "修改仓库文件",
+  open_office_document: "定位 Office 文档",
+  open_lfs_upload: "定位 LFS 上传页",
+  upload_lfs_attachment: "上传附件到 LFS",
   commit_files: "提交并推送文件",
   list_ci_workflows: "仓库工作流",
+  list_ci_runs: "工作流运行记录",
+  get_ci_run: "查看工作流运行",
   run_workflow: "启动仓库工作流",
+  cancel_ci_run: "取消工作流运行",
+  rerun_ci_run: "重跑工作流",
   create_pull_request: "创建合并请求",
   merge_pull_request: "压缩合并请求",
-  update_repository_settings: "更新仓库资料",
+  update_repository_settings: "更新仓库设置",
   set_repository_collaborator: "修改仓库协作者权限",
   associate_attachments: "关联暂存附件",
   compare_versions: "版本比较",
@@ -89,7 +102,29 @@ const actionLabels = {
   mark_notifications_read: "标记通知已读",
   list_starred: "星标仓库",
   list_organizations: "组织列表",
+  list_organization_teams: "组织团队列表",
+  list_team_members: "团队成员列表",
+  set_team_membership: "变更团队成员",
   create_organization: "创建组织",
+  list_publish_requests: "我的发布申请",
+  list_pending_publish_requests: "待审核发布申请",
+  get_publish_request: "发布申请",
+  submit_publish_request: "提交发布申请",
+  decide_publish_request: "处理发布申请",
+  get_publish_analysis: "静态审查",
+  retry_publish_analysis: "重试静态审查",
+  list_award_catalog: "可申报奖项",
+  list_repository_awards: "仓库获奖申报",
+  list_award_review_cases: "获奖审核待办",
+  get_award_review_case: "查看获奖待办",
+  submit_award_claim: "申报项目奖项",
+  decide_award_case: "处理获奖待办",
+  start_upstream_sync: "发起上游同步",
+  get_upstream_sync: "上游同步状态",
+  list_site_users: "站点账号",
+  get_site_user: "账号状态",
+  set_site_user_login: "修改账号登录状态",
+  set_site_user_role: "修改站点管理员角色",
   update_profile: "更新账号资料",
   search_platform: "站内搜索",
   read_account_api: "读取账号接口",
@@ -154,6 +189,7 @@ let conversationListRequest = 0;
 let archiveView = false;
 let notificationOrder = false;
 let workspaceId = null;
+let pageRepository = null;
 let workspaces = new Map();
 let workspacePage = 0;
 let workspaceHasMore = false;
@@ -203,6 +239,7 @@ function errorText(error, fallback) {
 
 async function fetchChat(path, { method = "GET", body, absolute = false, signal, accept } = {}) {
   const headers = new Headers();
+  if (user) headers.set("X-Chat-Account-ID", String(user.id));
   if (method !== "GET") headers.set("X-CSRF-Token", csrfToken);
   if (accept) headers.set("Accept", accept);
   if (body !== undefined && !(body instanceof FormData)) {
@@ -215,6 +252,7 @@ async function fetchChat(path, { method = "GET", body, absolute = false, signal,
   if (response.status === 401) showSignedOut();
   if (!response.ok) {
     const failure = await response.json().catch(() => null);
+    if (failure?.error?.code === "CHAT_ACCOUNT_CHANGED") showSignedOut("当前账号已切换，请重新授权 AI 工作台。");
     throw new ApiError(response.status, failure?.error?.code);
   }
   return response;
@@ -357,6 +395,7 @@ function selectedConversationId() {
 
 function selectConversation(entry) {
   conversation = entry;
+  notifyHost("conversation", {id: entry?.id ?? null});
   void window.composerUI.conversationChanged(entry?.id ?? null);
   if (entry) {
     if (entry.workspace) workspaces.set(entry.workspace.id, entry.workspace);
@@ -478,6 +517,11 @@ function renderWorkspace() {
   const label = workspaceId === null ? "选择仓库" : workspaceLabel(workspaceId);
   byId("desktop-project-label").textContent = label;
   byId("desktop-project-toggle").title = label;
+  const pageControl = byId("use-page-repository");
+  if (pageRepository) {
+    pageControl.textContent = `使用当前仓库 · ${pageRepository.owner}/${pageRepository.name}`;
+    pageControl.title = pageControl.textContent;
+  }
   updateLayout();
 }
 
@@ -745,6 +789,7 @@ function updateLayout() {
   byId("capabilities").hidden = !tools;
   byId("composer-area").hidden = tools;
   byId("cc-dock").hidden = archived || !showThread;
+  byId("use-page-repository").hidden = !pageRepository || workspaceId === pageRepository.id || archived || !showThread;
   byId("composer-hint").hidden = archived || !showThread;
   thread.hidden = !showThread || (empty && !archived);
   for (const name of ["thread", "trajectory", "context", "gallery"]) {
@@ -907,6 +952,7 @@ function updateControls() {
     byId(id).disabled = message.readOnly;
   }
   for (const id of ["new-chat", "restore-conversation"]) byId(id).disabled = locked;
+  byId("use-page-repository").disabled = message.readOnly;
   for (const control of byId("conversation-list").querySelectorAll("button")) control.disabled = locked;
   for (const control of byId("conversation-menu").querySelectorAll("button")) control.disabled = locked;
   byId("archive-conversation").disabled = locked || waiting || Boolean(waitingApproval());
@@ -978,7 +1024,7 @@ function clearConversation() {
   feedback("notice", "");
 }
 
-function showSignedOut() {
+function showSignedOut(prompt = "登录后即可使用珞珈开源的聊天工作台。") {
   if (!user && !byId("sign-in").hidden) return;
   for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
   searchController?.abort();
@@ -991,6 +1037,8 @@ function showSignedOut() {
   conversation = null;
   conversations = [];
   workspaceId = null;
+  pageRepository = null;
+  byId("use-page-repository").hidden = true;
   workspaces.clear();
   drafts.clear();
   workspacePage = 0;
@@ -1014,9 +1062,15 @@ function showSignedOut() {
   byId("chat").hidden = true;
   byId("workspace-layout").hidden = true;
   byId("welcome").hidden = false;
-  byId("welcome-text").textContent = "登录后即可使用珞珈开源的聊天工作台。";
+  byId("welcome-text").textContent = prompt;
   byId("sign-in").hidden = false;
   byId("retry-session").hidden = true;
+  document.body.classList.remove("chat-session-checking");
+  notifyHost("reauth");
+}
+
+function notifyHost(type, info = {}) {
+  if (embedded && window.parent !== window) window.parent.postMessage({type: `luojia-assistant:${type}`, ...info}, location.origin);
 }
 
 function humanSize(size) {
@@ -1215,8 +1269,10 @@ async function copy(text, label) {
 }
 
 async function downloadFile(path, name) {
+  const account = user;
   try {
     const blob = await request(path, { download: true });
+    if (user !== account) return;
     const objectUrl = URL.createObjectURL(blob);
     const link = element("a");
     link.href = objectUrl;
@@ -1443,6 +1499,13 @@ function organizationRow(org) {
   return row;
 }
 
+function teamRow(team) {
+  const row = element("span");
+  row.append(element("b", "", `${team.organization}/${team.name}`), ` · #${team.id}`);
+  if (team.permission) row.append(` · ${permissionLabel(team.permission)}`);
+  return row;
+}
+
 function profileRow(profile) {
   const parts = [profile.login, profile.full_name, profile.email, profile.website, profile.location]
     .filter((value) => typeof value === "string" && value);
@@ -1454,6 +1517,83 @@ function userRow(user) {
   row.append(element("b", "", user.login ?? ""));
   if (user.full_name) row.append(` · ${user.full_name}`);
   return row;
+}
+
+function workflowRunRow(run) {
+  const row = element("span");
+  const title = run.display_title || `运行 #${run.number ?? run.id}`;
+  if (typeof run.workflow_url === "string" && /^\/[A-Za-z0-9_.%-]+\/[A-Za-z0-9_.%-]+\/actions(?:\/runs\/[0-9]+)?$/.test(run.workflow_url)) {
+    const link = element("a", "", title);
+    link.href = run.workflow_url;
+    row.append(link);
+  } else {
+    row.append(title);
+  }
+  row.append(` · ${run.conclusion || run.status}`);
+  if (run.attempt > 0) row.append(` · 第 ${run.attempt} 次`);
+  if (run.head_branch) row.append(` · ${run.head_branch}`);
+  return row;
+}
+
+const publicationState = {
+  pending: "待审核", approved: "已通过", rejected: "已驳回",
+};
+const staticReviewState = {
+  not_requested: "未申请", queued: "已排队", running: "进行中", succeeded: "已完成",
+  partial: "部分完成", blocked: "已暂停", failed: "失败", stale: "提交已更新", skipped: "已跳过",
+};
+
+function siteUserRow(user) {
+  const row = element("span");
+  row.append(element("b", "", user.login ?? ""));
+  if (user.is_admin) row.append(" · 站点管理员");
+  if (user.prohibit_login === true) row.append(" · 已禁用登录");
+  else if (user.active === false) row.append(" · 未启用");
+  return row;
+}
+
+function publishRequestRow(item) {
+  const row = element("div");
+  row.append(element("b", "", repositoryName(item.repository)),
+    " · " + (publicationState[item.status] || item.status));
+  row.append(versionLine("申请编号", item.id));
+  if (item.commit_sha) row.append(versionLine("提交", item.commit_sha));
+  if (item.analysis_status) row.append("静态审查 " + (staticReviewState[item.analysis_status] || item.analysis_status));
+  return row;
+}
+
+function publishAnalysisDetail(report) {
+  const details = element("div");
+  details.append(versionLine("静态审查", staticReviewState[report.status] || report.status));
+  if (report.commit) details.append(versionLine("审查提交", report.commit));
+  if (report.error) details.append(element("p", "", String(report.error)));
+  const result = report.result;
+  if (!result) return details;
+  const coverage = result.coverage;
+  if (coverage) details.append(versionLine("文件覆盖", String(coverage.files ?? 0)),
+    versionLine("未覆盖条目", String(coverage.excluded_entries ?? 0)));
+  if (Array.isArray(result.findings) && result.findings.length) {
+    details.append(dataList(result.findings, (finding) => {
+      const item = element("div");
+      item.append(element("b", "", finding.title), versionLine(finding.severity, `${finding.path}:${finding.line}`),
+        element("p", "", finding.recommendation));
+      return item;
+    }));
+  }
+  return details;
+}
+
+function awardsDetail(awards) {
+  const details = element("div");
+  const rows = awards.awards || awards.claims || awards.cases;
+  if (rows?.length) details.append(dataList(rows, (item) => {
+    const description = [item.display_name, item.title, item.edition, item.outcome || item.state].filter(Boolean);
+    return versionLine(`#${item.id}`, description.join(" · "));
+  }));
+  else if (awards.claim) details.append(versionLine("申报编号", awards.claim));
+  else details.append(element("p", "", "暂无记录。"));
+  if (awards.more) details.append(element("p", "", "还有更多奖项，可继续查看下一页。"));
+  return details;
 }
 
 function actionCard(action, index, receipt) {
@@ -1472,6 +1612,7 @@ function actionCard(action, index, receipt) {
     fields.append(dataList(action.repositories, repositoryName));
   }
   if (action.issues?.length) fields.append(dataList(action.issues, (issue) => issueRow(issue, action.repository)));
+  if (action.runs?.length) fields.append(dataList(action.runs, workflowRunRow));
   if (action.issue) fields.append(issueDetail(action.issue, action.repository));
   if (action.pull_requests?.length) {
     fields.append(dataList(action.pull_requests, (pull) => pullRequestRow(pull, action.repository)));
@@ -1496,11 +1637,42 @@ function actionCard(action, index, receipt) {
   if (action.notifications?.length) fields.append(dataList(action.notifications, notificationRow));
   if (action.organizations?.length) fields.append(dataList(action.organizations, organizationRow));
   if (action.organization) fields.append(organizationRow(action.organization));
+  if (action.teams?.length) fields.append(dataList(action.teams, teamRow));
+  if (action.team) fields.append(teamRow(action.team));
+  if (action.members?.length) fields.append(dataList(action.members, userRow));
+  if (action.team_member) fields.append(versionLine(action.member ? "已添加" : "已移除", action.team_member.login));
   if (action.profile) fields.append(profileRow(action.profile));
   if (action.users?.length) fields.append(dataList(action.users, userRow));
+  if (action.site_users?.length) fields.append(dataList(action.site_users, siteUserRow));
+  if (action.code === "SITE_ADMIN_AUTH_REQUIRED") {
+    const link = element("a", "", "连接站点管理权限");
+    link.href = "/chat/admin/login";
+    link.target = "_top";
+    fields.append(link);
+  }
   if (action.api?.detail) fields.append(apiDetail(action.api));
+  if (action.publish_requests?.length) fields.append(dataList(action.publish_requests, publishRequestRow));
+  if (action.publish_analysis) fields.append(publishAnalysisDetail(action.publish_analysis));
+  if (action.awards_data) fields.append(awardsDetail(action.awards_data));
+  if (action.upstream_sync) {
+    const sync = action.upstream_sync;
+    const states = {Queued: "已排队", Running: "同步中", Succeeded: "同步成功", Failed: "同步失败"};
+    fields.append(versionLine("任务编号", sync.task_id),
+      versionLine("任务状态", states[sync.status] ?? sync.status));
+    if (sync.phase) fields.append(versionLine("当前阶段", sync.phase));
+    if (sync.status === "Failed" && sync.code) fields.append(versionLine("失败原因", sync.code));
+    if (sync.code === "UPSTREAM_AUTH_REQUIRED") {
+      fields.append(element("p", "", "请通过仓库页面的一键同步表单提供上游读取凭据。"));
+    }
+    if (sync.status === "Failed" && sync.target_may_have_changed) {
+      fields.append(element("p", "", "目标分支可能已更新，请先检查提交记录。"));
+    }
+  }
   if (action.branch) fields.append(versionLine("分支", action.branch));
   if (action.path) fields.append(versionLine("文件路径", action.path));
+  if (action.type === "open_lfs_upload" && typeof action.directory === "string") {
+    fields.append(versionLine("上传目录", action.directory || "仓库根目录"));
+  }
   if (action.commit_sha) fields.append(versionLine("提交 ID", action.commit_sha));
   if (action.pull_request) {
     const pull = action.pull_request;
@@ -1518,7 +1690,7 @@ function actionCard(action, index, receipt) {
   }
   if (action.workflow) fields.append(versionLine("工作流", action.workflow));
   if (action.run_id) fields.append(versionLine("运行编号", action.run_id));
-  if (typeof action.workflow_url === "string" && /^\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/actions(?:\/runs\/\d+)?$/.test(action.workflow_url)) {
+  if (!action.runs?.length && typeof action.workflow_url === "string" && /^\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/actions(?:\/runs\/\d+)?$/.test(action.workflow_url)) {
     const link = element("a", "", action.run_id ? "查看运行状态和日志" : "查看仓库工作流");
     link.href = action.workflow_url;
     fields.append(link);
@@ -1544,6 +1716,8 @@ function actionCard(action, index, receipt) {
   const resultText = () => [title + " · " + status.textContent, action.summary, copyDetails(fields)]
     .filter(Boolean).join("\n");
   const controls = copyControls(resultText, { version: receipt.version, turn_id: receipt.turn_id, action });
+  const officeLink = officePageLink(action);
+  if (officeLink) controls.append(officeLink);
   if (repositoryFileActions.has(action.type) && ["succeeded", "partial"].includes(action.status)) {
     const url = repositoryFileUrl(action);
     if (url) {
@@ -1559,6 +1733,25 @@ function actionCard(action, index, receipt) {
     card.append(diff.details);
   }
   return card;
+}
+
+function officePageLink(action) {
+  if (action.status !== "succeeded" || typeof action.branch !== "string") return null;
+  let link;
+  if (action.type === "open_office_document" && Number.isSafeInteger(action.repository?.id) &&
+      action.repository.id > 0 && typeof action.path === "string") {
+    const query = new URLSearchParams({ repository_id: action.repository.id, branch: action.branch, path: action.path });
+    link = element("a", "", "打开 Office 文档");
+    link.href = "/platform/office/editor?" + query;
+  } else if (action.type === "open_lfs_upload" && action.repository && typeof action.directory === "string") {
+    const query = new URLSearchParams({
+      owner: action.repository.owner, repo: action.repository.name, branch: action.branch, directory: action.directory,
+    });
+    link = element("a", "", "打开 LFS 上传页");
+    link.href = "/platform/lfs/upload?" + query;
+  }
+  if (link) link.target = "_top";
+  return link ?? null;
 }
 
 function repositoryFileUrl(action) {
@@ -1836,6 +2029,8 @@ function retryOptionsButton(exchange, receipt) {
 }
 
 const approvalLabels = {
+  lfs_attributes: "LFS 规则文件",
+  upstream_url: "上游仓库", upstream_branch: "来源分支",
   owner: "所有者", name: "名称", private: "私有仓库", initialize: "初始化仓库",
   branch: "分支", target_branch: "目标分支", source_branch: "来源分支",
   base_branch: "原有分支", file: "文件", opens_pull_request: "创建合并请求", steps: "操作步骤",
@@ -1850,7 +2045,12 @@ const approvalLabels = {
   state: "目标状态", labels: "标签", event: "评审结论", tag: "标签名",
   method: "请求方法", query: "查询参数", target_number: "议题或合并请求编号",
   id: "编号", key: "公钥", kind: "类型", all: "包含已读", full_name: "全名",
-  location: "所在地", website: "网址",
+  request_id: "申请编号", commit_sha: "提交 ID", ai_review: "将源码发给静态审查模型",
+  review_destination: "源码发送地址", review_model: "静态审查模型", summary: "发布说明",
+  administrator: "设为站点管理员", prohibit_login: "禁止登录",
+  award_id: "奖项编号", case_id: "待办编号", display_name: "作品名",
+  listed: "展示获奖卡片", public: "向访客公开展示", reason: "审核意见",
+  location: "所在地", website: "网址", archived: "归档", default_branch: "默认分支", member: "设为团队成员",
 };
 const approvalEvents = { approve: "批准", request_changes: "请求修改", comment: "评论" };
 
@@ -1945,6 +2145,7 @@ function renderApproval(card, exchange, receipt) {
     button("拒绝", () => confirmTurn(exchange, receipt, { approval_id: id, decision: "deny" }, buttons)),
   );
   card.append(buttons);
+  card.append(element("p", "field-note", "也可以发送「确认」或「取消」。"));
 }
 
 function stoppingTarget() {
@@ -2019,6 +2220,7 @@ async function confirmTurn(exchange, receipt, body, controls) {
     if (current === generation) {
       renderReceipt(exchange, updated);
       void poll(exchange, updated);
+      return true;
     }
   } catch (error) {
     if (current === generation) {
@@ -2039,6 +2241,30 @@ async function confirmTurn(exchange, receipt, body, controls) {
 async function sendMessage(event) {
   event.preventDefault();
   if (busy || send.disabled || viewPane !== "thread") return;
+  const input = message.value.trim();
+  const decision = /^(确认|批准)[。！!]?$/.test(input) ? "approve" :
+    /^(取消|拒绝)[。！!]?$/.test(input) ? "deny" : null;
+  if (!pending && !files.length && decision && waitingApproval()) {
+    const exchange = thread.lastElementChild;
+    const receipt = exchange?.receipt;
+    const approvals = [...thread.children].filter((item) =>
+      !item.inherited && item.receipt?.status === "needs_confirmation");
+    const controls = exchange?.querySelector(".approval-actions");
+    if (approvals.length !== 1 || approvals[0] !== exchange || !controls ||
+        receipt?.next_step?.type !== "approve_action") {
+      feedback("notice", "请先定位要处理的操作，再用该操作卡上的按钮确认。", true);
+      return;
+    }
+    const current = generation;
+    if (await confirmTurn(exchange, receipt, {approval_id: receipt.next_step.approval_id, decision}, controls) &&
+        current === generation) {
+      message.value = "";
+      saveDraft();
+      window.composerUI.resize();
+      updateControls();
+    }
+    return;
+  }
   if (!model && !pending) {
     showSettings();
     return;
@@ -2049,7 +2275,7 @@ async function sendMessage(event) {
   feedback("notice", "");
   try {
     if (!pending) {
-      const text = message.value.trim() || "暂存这些附件。";
+      const text = input || "暂存这些附件。";
       if (!conversation && !thread.childElementCount) {
         let entry;
         try {
@@ -2738,7 +2964,7 @@ async function restoreTurns() {
 async function restoreWorkspace() {
   const current = generation;
   void loadConversations();
-  const id = selectedConversationId();
+  const id = deepLink ?? selectedConversationId();
   if (id) {
     try {
       const detail = await request(conversationPath(id));
@@ -2768,10 +2994,42 @@ async function restoreWorkspace() {
         feedback("notice", errorText(error, "暂时无法恢复上次打开的对话。"), true);
         return;
       }
-      selectConversation(null);
+      if (!deepLink || deepLink === selectedConversationId()) selectConversation(null);
     }
   }
   await restoreTurns();
+}
+
+async function refreshPageRepository() {
+  if (!/^[1-9]\d{0,15}$/.test(pageRepositoryId ?? "")) return;
+  const account = user;
+  try {
+    const result = await request(`/workspaces/${pageRepositoryId}`);
+    if (user !== account) return;
+    pageRepository = result.workspace;
+    workspaces.set(pageRepository.id, pageRepository);
+    renderWorkspace();
+  } catch { /* The authenticated account may have lost access to the page repository. */ }
+}
+
+async function checkCurrentAccount() {
+  const account = user;
+  if (!account) return;
+  document.body.classList.add("chat-session-checking");
+  try {
+    const [native, session] = await Promise.all([window.LuojiaAssistant.readAccount(), request("/session")]);
+    if (user !== account) return;
+    if (native !== String(account.id) || session?.user?.id !== account.id) {
+      showSignedOut("当前账号已切换，请重新授权 AI 工作台。");
+    }
+  } catch {
+    if (user === account) {
+      showSignedOut("暂时无法核对账号，请重新连接。");
+      byId("retry-session").hidden = false;
+    }
+  } finally {
+    document.body.classList.remove("chat-session-checking");
+  }
 }
 
 async function initialize() {
@@ -2780,7 +3038,13 @@ async function initialize() {
   byId("welcome-text").textContent = "正在检查登录状态…";
   try {
     const session = await request("/session");
+    const native = await window.LuojiaAssistant.readAccount();
     if (current !== generation) return;
+    if (native !== String(session.user.id) || (embedded && parentAccount !== native)) {
+      showSignedOut("请授权当前登录的珞珈开源账号使用 AI 工作台。");
+      return;
+    }
+    if (!embedded && window.LuojiaAssistant.resume()) return;
     user = session.user;
     csrfToken = session.csrf_token;
     byId("desktop-account-name").textContent = user.login;
@@ -2799,15 +3063,11 @@ async function initialize() {
     updateControls();
     window.composerUI.resize();
     void loadPrices();
+    void refreshPageRepository();
     scrollToEnd();
   } catch (error) {
     if (error.status === 401 || current !== generation) return;
     clearConversation();
-    if (error.message === "ORDINARY_ACCOUNT_REQUIRED") {
-      byId("welcome-text").textContent = "请使用普通账号登录聊天工作台。";
-      byId("sign-in").hidden = false;
-      return;
-    }
     byId("welcome-text").textContent = "暂时无法连接工作台。";
     byId("retry-session").hidden = false;
   }
@@ -3318,7 +3578,10 @@ function closeRailFromControl() {
 byId("close-conversations").addEventListener("click", closeRailFromControl);
 byId("rail-backdrop").addEventListener("click", closeRailFromControl);
 byId("conversation-rail").addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && byId("workspace-layout").dataset.conversationsOpen === "true") closeRailFromControl();
+  if (event.key === "Escape" && byId("workspace-layout").dataset.conversationsOpen === "true") {
+    event.preventDefault();
+    closeRailFromControl();
+  }
 });
 mobileLayout.addEventListener("change", () => {
   const railFocused = byId("conversation-rail").contains(document.activeElement);
@@ -3346,6 +3609,7 @@ document.addEventListener("click", (event) => {
 document.addEventListener("keydown", (event) => {
   const menu = byId("conversation-menu");
   if (event.key === "Escape" && menu.open) {
+    event.preventDefault();
     menu.open = false;
     menu.querySelector("summary").focus();
   }
@@ -3461,6 +3725,32 @@ byId("sign-out").addEventListener("click", async () => {
   }
 });
 byId("retry-session").addEventListener("click", initialize);
+byId("use-page-repository").addEventListener("click", () => {
+  if (pageRepository) chooseWorkspace(pageRepository.id);
+});
+if (!embedded) {
+  window.addEventListener("pageshow", (event) => { if (event.persisted) void checkCurrentAccount(); });
+  window.addEventListener("focus", () => { if (document.visibilityState === "visible") void checkCurrentAccount(); });
+  document.addEventListener("visibilitychange", () => {
+    if (!user) return;
+    if (document.visibilityState === "hidden") document.body.classList.add("chat-session-checking");
+    else void checkCurrentAccount();
+  });
+}
+document.addEventListener("keydown", (event) => {
+  if (!embedded || event.key !== "Escape" || event.defaultPrevented || document.querySelector("dialog[open]")) return;
+  if (byId("workspace-layout").dataset.conversationsOpen === "true") {
+    closeRailFromControl();
+    return;
+  }
+  notifyHost("close");
+});
+if (embedded) document.addEventListener("click", (event) => {
+  const link = event.target.closest?.("a[href]");
+  if (!link || link.target || link.hasAttribute("download") || link.getAttribute("href").startsWith("#")) return;
+  link.target = "_blank";
+  link.relList.add("noopener");
+});
 byId("add-file").addEventListener("click", () => fileInput.click());
 fileInput.addEventListener("change", () => {
   addFiles([...fileInput.files]);

@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 from cachelib import FileSystemCache
 from requests.exceptions import RequestException
+from typing import Callable
 from urllib.parse import urlsplit
 
 from authlib.integrations.requests_client import OAuth2Session
@@ -42,6 +43,7 @@ class AuthMount:
     dedicated_db_prefix: str = 'luojia_c03'
     database_schema: str | None = None
     ordinary_only: bool = False
+    internal_auth: Callable[[], bool] | None = None
 
 
 class Grant(db.Model):
@@ -131,6 +133,7 @@ def identity():
             invalidate()
             raise BoundaryError('UNAUTHENTICATED', 401) from None
         raise BoundaryError('IDENTITY_UNAVAILABLE', 503) from None
+    client.grant_expires = grant.expires
     g.c03_identity = (user['id'], client)
     g.c03_user = user
     return g.c03_identity
@@ -236,6 +239,8 @@ def create_app(config=None, *, mount=AuthMount()):
         if any(k.lower().startswith(('x-user', 'x-auth', 'x-remote-user')) or k.lower() == 'remote-user'
                for k in request.headers.keys()):
             raise BoundaryError('UNTRUSTED_IDENTITY_HEADER', 400)
+        if mount.internal_auth is not None and mount.internal_auth():
+            return
         if request.method not in ('GET', 'HEAD', 'OPTIONS'):
             if request.path == mount.logout:
                 # Revocation must remain available during an identity-provider outage.
@@ -252,9 +257,11 @@ def create_app(config=None, *, mount=AuthMount()):
 
     @app.after_request
     def headers(response):
+        policy = app.config.get('C03_CONTENT_SECURITY_POLICY_BY_ENDPOINT', {}).get(
+            request.endpoint, app.config['C03_CONTENT_SECURITY_POLICY'])
         response.headers.update({'Cache-Control': 'no-store', 'Pragma': 'no-cache',
                                  'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff',
-                                 'Content-Security-Policy': app.config['C03_CONTENT_SECURITY_POLICY'],
+                                 'Content-Security-Policy': policy,
                                  'Strict-Transport-Security': 'max-age=31536000'})
         return response
 

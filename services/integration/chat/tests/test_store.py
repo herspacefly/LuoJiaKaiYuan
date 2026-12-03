@@ -193,6 +193,27 @@ class PostgreSQLStoreTests(unittest.TestCase):
         with self.store.connect() as conn:
             self.assertEqual(conn.execute('SELECT count(*) FROM chat_attachment_repositories').fetchone()['count'], 0)
 
+    def test_draft_provenance_guards_current_and_previous_release_artifacts(self):
+        new, = self.store.upload(1, [('new.md', b'new')], source_repository_ids=[9, 8, 8])
+        old, = self.store.upload(1, [('old.md', b'old')])
+        receipt = processing_receipt()
+        receipt['tools'] = [{'type': 'draft_file', 'artifact': old}]
+        receipt['_source_repositories'] = [9, 8]
+        self.store.claim(1, str(uuid4()), 'fixture', receipt)
+        self.store.migrate()
+
+        for draft in (new, old):
+            with self.subTest(draft=draft['name']):
+                self.assertIsNone(self.store.download(1, draft['id']))
+                self.assertIsNone(self.store.download(2, draft['id'], authorize=lambda _repo: True))
+                access = {8, 9}
+                self.assertEqual(self.store.download(1, draft['id'], authorize=access.__contains__)[0], draft['name'])
+                access.remove(9)
+                self.assertIsNone(self.store.download(1, draft['id'], authorize=access.__contains__))
+                self.assertEqual(self.store.visible_attachments(1, [draft['id']], authorize=access.__contains__), [])
+                with self.assertRaises(MissingAttachment):
+                    self.store.associate(1, [draft['id']], 4, authorize=access.__contains__)
+
     def test_account_quota_applies_across_concurrent_uploads(self):
         barrier = Barrier(2)
 

@@ -6,6 +6,7 @@
   <title>发布审核 - 珞珈开源</title>
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('review.static', filename='review.css') }}">
+  <link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=1">
 </head>
 <body>
 <header class="topbar">
@@ -45,6 +46,10 @@
       <h3 id="submit-title">提交发布申请</h3>
       <label>发布说明<textarea id="submit-summary" rows="3" maxlength="2000"
         placeholder="说明本次发布的版本要点、自测情况，便于审核员判断。"></textarea></label>
+      <label id="submit-ai-scope" class="hint" hidden>
+        <input type="checkbox" id="submit-ai-consent">
+        <span id="submit-ai-disclosure"></span>
+      </label>
       <div class="actions">
         <button type="button" id="submit-confirm" class="primary">提交审核</button>
         <button type="button" id="submit-cancel" class="ghost">取消</button>
@@ -56,6 +61,27 @@
   <section class="panel" data-panel="review" hidden>
     <div class="panel-head"><h2>待审核申请</h2><button type="button" class="ghost" id="reload-pending">刷新</button></div>
     <p class="hint">审核人：<span id="reviewer-name">—</span>。驳回必须填写意见，作者修改后可重新提交。</p>
+    <details id="review-model-settings" class="submit-form review-model-settings" hidden>
+      <summary>自动静态审查设置</summary>
+      <form id="review-model-form">
+        <label>API 协议
+          <select name="protocol">
+            <option value="chat_completions">OpenAI Chat Completions / 兼容 API</option>
+            <option value="responses">OpenAI Responses</option>
+            <option value="messages">Anthropic Messages</option>
+            <option value="gemini">Gemini GenerateContent</option>
+          </select>
+        </label>
+        <label>模型 API 地址<input name="endpoint" type="url" required></label>
+        <label>模型 ID<input name="model" required maxlength="120"></label>
+        <label>API Key<input name="api_key" type="password" autocomplete="new-password"></label>
+        <label class="review-model-toggle"><input name="enabled" type="checkbox"> 启用自动静态审查</label>
+        <div class="actions">
+          <button type="submit" class="primary" disabled>保存配置</button>
+          <span class="hint" role="status" id="review-model-status"></span>
+        </div>
+      </form>
+    </details>
     <div id="pending-state" class="state" hidden></div>
     <table class="grid" id="pending-table" hidden>
       <thead><tr><th>仓库</th><th>提交人</th><th>提交时间</th><th>说明</th><th>操作</th></tr></thead>
@@ -83,11 +109,15 @@
       <button type="button" class="ghost" id="detail-close">关闭</button>
     </div>
     <p id="detail-meta" class="hint"></p>
+    <div id="detail-ai-review" hidden aria-live="polite"></div>
     <ol class="timeline" id="detail-timeline"></ol>
   </section>
 </main>
 
 <footer class="foot">珞珈开源 · 武汉大学师生代码协作平台</footer>
+<div data-luojia-assistant data-assistant-surface="review"></div>
+<script src="/assets/js/luojia-assistant.js?v=1" defer></script>
 <script src="{{ url_for('review.static', filename='review.js') }}" defer></script>
+<script src="{{ url_for('review.static', filename='review-model-settings.js') }}" defer></script>
 </body>
 </html>

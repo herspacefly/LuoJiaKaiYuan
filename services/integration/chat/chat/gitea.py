@@ -30,6 +30,16 @@ _SECRET_CONTENT = re.compile(
 )
 
 
+def repository_readable(client, repository_id):
+    try:
+        client.repo_by_id(repository_id)
+    except BoundaryError as exc:
+        if exc.status != 404:
+            raise
+        return False
+    return True
+
+
 class RepositoryClient(Client):
     def repo_by_id(self, repo_id, *, write=False):
         try:
