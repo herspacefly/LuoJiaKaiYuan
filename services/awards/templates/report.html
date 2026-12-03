@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "shared.html" import hidden, field, area with context %}
+{% block title %}举报获奖记录{% endblock %}
+{% block main %}
+<section class="panel narrow">
+  <h1>举报获奖记录</h1>
+  <p>{{ claim.display_name }} · {{ claim.event }} · {{ claim.edition }} · {{ claim.award }}</p>
+  <form method="post">
+    {{ hidden('report') }}{{ area('举报理由', 'reason', required=true) }}{{ field('官方公示链接（可选）', 'link', 1500, required=false, type='url') }}
+    <button class="primary">提交举报</button>
+  </form>
+</section>
+{% endblock %}
