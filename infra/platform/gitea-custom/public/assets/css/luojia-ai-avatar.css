@@ -1,0 +1,21 @@
+.lj-ai-avatar {
+  display: inline-block;
+  flex: none;
+  width: var(--lj-ai-avatar-size, 42px);
+  height: var(--lj-ai-avatar-size, 42px);
+  vertical-align: middle;
+  background: url("../img/luojia/ai-avatar.webp") 0 0 / 200% 200% no-repeat;
+}
+
+.lj-ai-avatar[data-ai-expression="welcome"] { background-position: 100% 0; }
+.lj-ai-avatar[data-ai-expression="thinking"] { background-position: 0 100%; }
+.lj-ai-avatar[data-ai-expression="done"] { background-position: 100% 100%; }
+.lj-ai-avatar[data-ai-expression="greet"] {
+  background: url("../img/luojia/ai-greeting.webp") center / contain no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lj-ai-avatar[data-ai-expression="greet"] {
+    background: url("../img/luojia/ai-avatar.webp") 100% 0 / 200% 200% no-repeat;
+  }
+}

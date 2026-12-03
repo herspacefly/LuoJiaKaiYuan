@@ -29,6 +29,17 @@ from .core import (CallbackAction, OfficeBoundaryError, parse_callback,
                    validate_storage_origin, verify_jwt)
 from .workflow import EditSession, open_document, save_document
 
+
+PAGE_STYLES = ('<link rel="stylesheet" href="/assets/css/luojia-ui.css?v=1">'
+               '<link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=4">')
+
+
+def assistant_markup(repository_id, nonce):
+    context = (f' data-assistant-repository-id="{repository_id}"'
+               if type(repository_id) is int and 0 < repository_id < 2**53 else '')
+    return (f'<div data-luojia-assistant{context}></div>'
+            f'<script nonce="{nonce}" src="/assets/js/luojia-assistant.js?v=3" defer></script>')
+
 db = SQLAlchemy()
 PREFIX = '/platform/api/v1/office'
 SCOPES = 'read:user write:repository'
@@ -318,11 +329,12 @@ def create_app(config=None):
         if request.endpoint == 'editor':
             response.headers['Content-Security-Policy'] = (
                 f"default-src 'none'; script-src 'nonce-{g.csp_nonce}' {document_origin}; "
-                f"frame-src {document_origin}; connect-src {document_origin}; img-src data: {document_origin}; "
-                "style-src 'unsafe-inline'; frame-ancestors 'self'")
+                f"frame-src 'self' {document_origin}; connect-src 'self' {document_origin}; img-src data: {document_origin}; "
+                "style-src 'self' 'unsafe-inline'; frame-ancestors 'self'")
         elif request.endpoint == 'lfs_upload':
             response.headers['Content-Security-Policy'] = (
-                "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; "
+                f"default-src 'none'; script-src 'nonce-{g.csp_nonce}'; style-src 'self' 'unsafe-inline'; "
+                "frame-src 'self'; connect-src 'self'; form-action 'self'; "
                 "frame-ancestors 'self'")
         else:
             response.headers['Content-Security-Policy'] = "default-src 'none'; frame-ancestors 'none'"
@@ -483,14 +495,18 @@ def create_app(config=None):
         page_html = (f'<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
                 f'<meta name="viewport" content="width=device-width,initial-scale=1">'
                 f'<title>{"编辑" if edit.editable else "预览"} Office 文件</title>'
+                + PAGE_STYLES +
                 '<style>html,body{width:100%;height:100%;margin:0;overflow:hidden}'
-                'body{font:16px/1.65 system-ui,sans-serif;color:#1f2937}'
+                'body{font:15px/1.6 var(--lj-type,system-ui,sans-serif);'
+                'color:var(--lj-ink,#172c28);background:var(--lj-canvas,#f4f8f7)}'
                 '#editor{position:fixed;inset:0;width:100vw;height:100vh;min-height:100vh;overflow:hidden}'
-                '.status{max-width:680px;margin:12vh auto;padding:28px;'
-                'border:1px solid #d1d5db;border-radius:14px;background:#fff}'
+                '.status{box-sizing:border-box;width:min(100% - 32px,680px);margin:12vh auto;padding:clamp(16px,4vw,28px);'
+                'border:1px solid var(--lj-line,#d8e4df);border-radius:12px;background:var(--lj-surface,#fff)}'
+                '.status h1{font-size:clamp(20px,4vw,26px);margin:0 0 .5em}'
                 '.status a{display:inline-block;margin-top:10px;padding:9px 14px;border-radius:8px;'
-                'background:#7b1f2b;color:#fff;text-decoration:none}</style>'
-                '<div id="editor"><div id="loading" class="status">正在加载文档编辑器……</div>'
+                'background:var(--lj-accent,#116752);color:var(--lj-accent-ink,#fff);text-decoration:none}'
+                ':focus-visible{outline:2px solid var(--lj-focus,#087c73);outline-offset:3px}</style>'
+                '<div id="editor"><div id="loading" class="status" role="status">正在加载文档编辑器……</div>'
                 '<div id="load-error" class="status" hidden><h1>文档编辑器未能加载</h1>'
                 '<p>测试环境的文档服务使用独立 HTTPS 主机。请先打开检查页并信任本项目测试 CA，'
                 '看到 <code>true</code> 后回到这里刷新。</p>'
@@ -506,7 +522,8 @@ def create_app(config=None):
                 'source.onerror=()=>{clearTimeout(timer);showFailure()};'
                 'source.onload=()=>{clearTimeout(timer);failure.hidden=true;loading.remove();'
                 f'new DocsAPI.DocEditor("editor",{raw})}};'
-                'document.head.append(source);</script></html>')
+                'document.head.append(source);</script>'
+                + assistant_markup(edit.repository_id, g.csp_nonce) + '</html>')
         return Response(page_html, content_type='text/html; charset=utf-8')
 
     @app.route('/platform/lfs/upload', methods=['GET', 'POST'])
@@ -531,21 +548,28 @@ def create_app(config=None):
             title = html.escape(target['directory'] or '仓库根目录')
             action = html.escape(public + '/platform/lfs/upload?' + urlencode(target), quote=True)
             csrf = html.escape(session['csrf'], quote=True)
-            page = f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+            page = f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>上传 LFS 文档</title><style>
-body{{font:16px/1.65 system-ui,sans-serif;max-width:720px;margin:8vh auto;padding:24px;color:#1f2937}}
-main{{border:1px solid #d1d5db;border-radius:14px;padding:28px}}label{{display:block;margin:18px 0 8px}}
-input,button{{font:inherit}}input[type=file],input[type=text]{{width:100%;box-sizing:border-box;padding:10px}}
-button{{margin-top:22px;padding:10px 18px;background:#7b1f2b;color:white;border:0;border-radius:8px}}
-.hint{{color:#4b5563}}</style><main><h1>上传 Office 大文件</h1>
-<p>保存到 <strong>{title}</strong>。系统会把 DOCX、XLSX 或 PPTX 原件存入 LFS，并生成可追踪的新版本。</p>
+<title>上传 LFS 文档</title>{PAGE_STYLES}<style>
+*{{box-sizing:border-box}}body{{margin:0;font:15px/1.6 var(--lj-type,system-ui,sans-serif);color:var(--lj-ink,#172c28);background:var(--lj-canvas,#f4f8f7)}}
+.office-header{{display:flex;align-items:center;gap:12px;padding:12px max(16px,calc((100% - 900px)/2));background:var(--lj-surface,#fff);border-bottom:1px solid var(--lj-line,#d8e4df)}}
+.office-header a{{color:inherit;text-decoration:none;font-weight:700}}main{{width:min(100% - 32px,760px);margin:clamp(20px,5vw,52px) auto}}
+.office-heading,.office-form{{border:1px solid var(--lj-line,#d8e4df);border-radius:12px;padding:clamp(12px,3vw,22px)}}
+.office-heading{{margin-bottom:12px;background:var(--lj-raised,#edf5f2);overflow-wrap:anywhere}}.office-form{{background:var(--lj-surface,#fff)}}
+h1{{font-size:clamp(21px,4vw,28px);margin:0}}p{{margin:6px 0 0}}label{{display:block;margin:12px 0 4px;font-weight:620}}
+input,button{{font:inherit}}input[type=file],input[type=text]{{width:100%;min-width:0;padding:7px 9px;color:inherit;background:var(--lj-canvas,#f4f8f7);border:1px solid var(--lj-line,#d8e4df);border-radius:8px}}
+.office-form button{{margin-top:14px;min-height:36px;padding:6px 12px;background:var(--lj-accent,#116752);color:var(--lj-accent-ink,#fff);border:0;border-radius:8px;font-weight:650;cursor:pointer}}
+:focus-visible{{outline:2px solid var(--lj-focus,#087c73);outline-offset:3px}}.hint{{color:var(--lj-muted,#4d6560)}}
+</style></head><body><header class="office-header"><a href="/">珞珈开源</a><span aria-hidden="true">/</span><span>上传文档</span></header>
+<main><header class="office-heading"><h1>上传 Office 大文件</h1>
+<p>保存到 <strong>{title}</strong>。系统会把 DOCX、XLSX 或 PPTX 原件存入 LFS，并生成可追踪的新版本。</p></header>
+<div class="office-form">
 <form method="post" enctype="multipart/form-data" action="{action}">
 <input type="hidden" name="_csrf" value="{csrf}"><label for="file">选择一个文档（最大 100 MB）</label>
 <input id="file" name="file" type="file" accept=".docx,.xlsx,.pptx" required>
 <label for="message">版本说明</label><input id="message" name="message" type="text" maxlength="100" value="docs: 上传 Office 文档">
 <p class="hint">上传完成后会回到文件页面，可下载原件、查看历史并进入在线预览/编辑。</p>
-<button type="submit">上传并保存版本</button></form></main></html>'''
+<button type="submit">上传并保存版本</button></form></div></main>{assistant_markup(repository.get('id'), g.csp_nonce)}</body></html>'''
             return Response(page, content_type='text/html; charset=utf-8')
         upload = request.files.get('file')
         if upload is None or not upload.filename or upload.filename != upload.filename.rsplit('/', 1)[-1] \

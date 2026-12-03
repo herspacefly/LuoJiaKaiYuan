@@ -45,11 +45,12 @@ class Fake:
                       'delete': False, 'review_status': 201, 'comment_body': None,
                       'comment_readback': None, 'review_readback': None, 'starred': False}
         self.admin = True
+        self.push = True
         self.label_names = ['bug', 'docs']
 
     def repo(self):
         return {'id': 7, 'owner': {'login': 'student'}, 'name': 'notes', 'private': True,
-                'permissions': {'pull': True, 'push': True, 'admin': self.admin},
+                'permissions': {'pull': True, 'push': self.push, 'admin': self.admin},
                 'default_branch': 'main', 'empty': False, 'archived': False, 'mirror': False}
 
     def __call__(self, method, url, headers, body, timeout, max_bytes):
@@ -344,6 +345,27 @@ class CollaborationTests(unittest.TestCase):
         self.assertEqual(done['status'], 'succeeded')
         self.assertEqual(done['actions'][0]['type'], 'create_issue')
         self.assertEqual(done['actions'][0]['issue']['number'], 9)
+
+    def test_runner_accepts_native_issue_creation_by_read_only_collaborator(self):
+        self.fake.admin = self.fake.push = False
+        store = Mock()
+        receipt = {'turn_id': '9a1e2c3d-0000-4000-8000-000000000002', 'actions': [], 'tools': []}
+        runner = TurnRunner(store, {'id': 5, 'login': 'guest'}, self.client, receipt, [], None,
+                            workspace=7, agent_mode='workspace')
+        action = {'type': 'create_issue', 'repository': 'workspace', 'title': '协作建议'}
+        self.assertEqual(runner.run_in_mode([action])['status'], 'needs_confirmation')
+        pending = store.save_turn.call_args.args[2]
+        self.assertEqual(runner.run_in_mode([action], approved=pending)['status'], 'succeeded')
+
+    def test_update_pull_request_reopens_unmerged_request(self):
+        self.fake.state['pulls'][5] = pull(state='closed')
+        action = {'type': 'update_pull_request', 'repository': 'student/notes', 'number': 5, 'state': 'open'}
+        pending = prepare_collab_action(self.client, REPO, action)
+        result = perform_collab_action(self.client, REPO, action, pending)
+        self.assertEqual(result['pull_request']['state'], 'open')
+        self.fake.state['pulls'][5] = {**pull(state='closed'), 'merged': True}
+        with self.assertRaisesRegex(BoundaryError, 'PULL_REQUEST_CLOSED'):
+            prepare_collab_action(self.client, REPO, action)
 
     def test_workspace_mode_refuses_collaboration_writes_to_other_repositories(self):
         store = Mock()

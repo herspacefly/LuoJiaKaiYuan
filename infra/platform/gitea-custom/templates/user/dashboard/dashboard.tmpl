@@ -1,0 +1,81 @@
+{{template "base/head" .}}
+{{$personal := not .ContextUser.IsOrganization}}
+<div role="main" aria-label="{{.Title}}" class="page-content dashboard feeds lj-workspace">
+	<div class="lj-workspace-shell">
+		{{if not $personal}}
+		<header class="lj-workspace-header">
+			<div class="lj-workspace-heading">
+				<div>
+					<h1>{{.ContextUser.ShortName 40}}</h1>
+				</div>
+				<div class="lj-workspace-header-actions">
+					<a class="ui primary button" href="{{AppSubUrl}}/repo/create">{{svg "octicon-plus" 16}} 新建仓库</a>
+					{{if not .DisableMigrations}}<a class="ui button" href="{{AppSubUrl}}/repo/migrate">{{svg "octicon-repo-push" 16}} 导入仓库</a>{{end}}
+				</div>
+			</div>
+			{{template "user/dashboard/navbar" .}}
+		</header>
+		{{end}}
+		{{template "base/alert" .}}
+		<div class="lj-workspace-grid">
+			<aside class="lj-workspace-repositories" aria-label="我的仓库与组织">
+				{{if $personal}}
+					<div class="lj-workspace-panel lj-workspace-context">
+						{{template "user/dashboard/navbar" .}}
+					</div>
+				{{end}}
+				{{template "user/dashboard/repolist" .}}
+				<noscript><a href="{{.ContextUser.HomeLink}}?tab=repositories">查看仓库</a></noscript>
+			</aside>
+			<div class="lj-workspace-activity">
+				{{if $personal}}
+					<header class="lj-workspace-personal-heading">
+						<h1>{{.ContextUser.ShortName 40}} 的工作台</h1>
+						<div class="lj-workspace-header-actions">
+							<a class="ui primary button" href="{{AppSubUrl}}/repo/create">{{svg "octicon-plus" 16}} 新建仓库</a>
+							{{if not .DisableMigrations}}<a class="ui button" href="{{AppSubUrl}}/repo/migrate">{{svg "octicon-repo-push" 16}} 导入仓库</a>{{end}}
+						</div>
+					</header>
+					<section class="lj-workspace-panel lj-dashboard-assistant" aria-labelledby="lj-dashboard-assistant-title" data-lj-dashboard-assistant hidden>
+						<div class="lj-workspace-panel-header lj-dashboard-assistant-header">
+							<h2 id="lj-dashboard-assistant-title"><span class="lj-ai-avatar" aria-hidden="true"></span> 珞珈 AI</h2>
+							<a href="{{AppSubUrl}}/chat/" data-lj-dashboard-open-chat>打开完整工作台 {{svg "octicon-arrow-right" 14}}</a>
+						</div>
+					</section>
+					{{template "user/dashboard/work_items" .}}
+				{{end}}
+				<section class="lj-workspace-panel" aria-labelledby="lj-activity-title">
+					<div class="lj-workspace-panel-header">
+						<h2 id="lj-activity-title">{{svg "octicon-pulse" 18}} 协作动态</h2>
+					</div>
+					{{if .Page.Paginator.TotalPages}}
+						{{template "user/dashboard/feeds" .}}
+					{{else}}
+						{{template "user/dashboard/guide" .}}
+					{{end}}
+				</section>
+				{{if .EnableHeatmap}}
+					<details class="lj-workspace-panel lj-workspace-contributions" open>
+						<summary>{{svg "octicon-calendar" 16}} 贡献记录</summary>
+						{{template "user/heatmap" .}}
+					</details>
+				{{end}}
+			</div>
+			<aside class="lj-workspace-panel lj-workspace-tools" aria-labelledby="lj-tools-title">
+				<div class="lj-workspace-panel-header">
+					<h2 id="lj-tools-title">协作工具</h2>
+				</div>
+				<a href="{{AppSubUrl}}/review/" class="lj-workspace-tool">
+					{{svg "octicon-shield-check" 18}} <span>发布审核</span> {{svg "octicon-chevron-right" 14}}
+				</a>
+				<a href="{{AppSubUrl}}/awards/" class="lj-workspace-tool" data-lj-workspace-awards hidden>
+					{{svg "octicon-trophy" 18}} <span>获奖看板</span> {{svg "octicon-chevron-right" 14}}
+				</a>
+				<a href="#lj-help" class="lj-workspace-tool" data-lj-help-open>
+					{{svg "octicon-question" 18}} <span>帮助与新手引导</span> {{svg "octicon-chevron-right" 14}}
+				</a>
+			</aside>
+		</div>
+	</div>
+</div>
+{{template "base/footer" .}}

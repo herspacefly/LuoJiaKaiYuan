@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "shared.html" import hidden, area with context %}
+{% block title %}巡查处理{% endblock %}
+{% block main %}
+<section class="panel narrow">
+  <h1>巡查处理</h1>
+  <p>{{ claim.display_name }} · {{ claim.event }} · {{ claim.edition }} · {{ claim.award }} · {{ states[claim.state] }}</p>
+  <form action="{{ url_for('reviewer_remove', claim_id=claim.id) }}" method="post">
+    {{ hidden('remove') }}{{ area('确认申报与获奖事实不符的依据和下架理由', 'reason', required=true) }}
+    <button class="danger">确认申报不实并下架</button>
+  </form>
+</section>
+{% endblock %}

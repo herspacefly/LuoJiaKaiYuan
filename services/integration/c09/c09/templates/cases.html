@@ -1,1 +1,19 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>受限处置工作台</title><h1>获授权的处置案件</h1>{% for case in cases %}<article><a href="{{ prefix }}/abuse/ui/cases/{{ case.id }}">{{ case.id }}</a><p>仓库 {{ case.repository_id }} · {{ case.state }}</p></article>{% endfor %}</html>
+{% extends "abuse_base.html" %}
+{% block title %}受限处置工作台{% endblock %}
+{% block main %}
+<header class="heading">
+  <h1>获授权的处置案件</h1>
+</header>
+<section class="panel" aria-label="案件列表">
+  <ul class="rows">
+    {% for case in cases %}
+      <li class="row">
+        <a href="{{ prefix }}/abuse/ui/cases/{{ case.id }}">{{ case.id }}</a>
+        <span class="muted">仓库 {{ case.repository_id }} · {{ case.state }}</span>
+      </li>
+    {% else %}
+      <li class="muted">暂无可查看的案件。</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

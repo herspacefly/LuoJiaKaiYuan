@@ -7,31 +7,42 @@
   <meta name="theme-color" content="#002554">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <title>AI 聊天 · 珞珈开源</title>
-  <link rel="stylesheet" href="/chat/static/chat.css">
-  <link rel="stylesheet" href="/chat/static/composer.css">
+  <link rel="stylesheet" href="/assets/css/luojia-ui.css?v=1">
+  <link rel="stylesheet" href="/assets/css/luojia-ai-avatar.css?v=1">
+  <link rel="stylesheet" href="/chat/static/chat.css?v=4">
+  <link rel="stylesheet" href="/chat/static/composer.css?v=4">
   <link rel="stylesheet" href="/chat/static/mascot.css">
+  {% if dashboard %}<link rel="stylesheet" href="/chat/static/dashboard.css?v=2">{% endif %}
+  <script src="/assets/js/luojia-assistant.js?v=3" defer></script>
   <script src="/chat/static/chat-metrics.js" defer></script>
   <script src="/chat/static/markdown.js" defer></script>
   <script src="/chat/static/mascot.js" defer></script>
-  <script src="/chat/static/composer.js" defer></script>
-  <script src="/chat/static/chat.js" defer></script>
+  <script src="/chat/static/composer.js?v=dashboard-2" defer></script>
+  <script src="/chat/static/chat.js?v=mascot-1" defer></script>
 </head>
-<body>
+{% macro view_switch() %}
+<nav class="workspace-view-switch" aria-label="切换操作界面">
+  <a href="/">图形界面</a>
+  <span aria-current="page">AI 工作台</span>
+</nav>
+{% endmacro %}
+<body{% if panel %} data-chat-panel{% endif %}{% if dashboard %} data-chat-dashboard{% endif %}>
   <main id="main" class="workspace">
     <section id="welcome" class="welcome" aria-labelledby="welcome-heading">
-      <span class="chat-mark" aria-hidden="true"></span>
+      <span class="lj-ai-avatar" data-ai-expression="welcome" aria-hidden="true"></span>
       <h1 id="welcome-heading">AI 工作台</h1>
       <p id="welcome-text" role="status">正在检查登录状态…</p>
-      <a id="sign-in" class="primary button-link" href="/chat/login" hidden>使用现有账号登录</a>
+      <a id="sign-in" class="primary button-link" href="/chat/login"{% if panel %} target="_top"{% endif %} hidden>{% if dashboard %}开始使用珞珈 AI{% else %}登录珞珈开源{% endif %}</a>
       <button id="retry-session" type="button" hidden>重新连接</button>
-      <a class="button-link quiet" href="/">返回珞珈开源</a>
+      {% if not panel %}{{ view_switch() }}
+      {% elif not dashboard %}<a class="button-link quiet" href="/" target="_top">返回珞珈开源</a>{% endif %}
       <noscript>请启用 JavaScript 后打开聊天工作台。</noscript>
     </section>
 
     <div id="workspace-layout" class="workspace-layout" hidden>
       <aside id="conversation-rail" class="conversation-rail" aria-label="工作台导航">
         <div class="rail-brand-row">
-          <a class="rail-brand" href="/" aria-label="返回珞珈开源主页">
+          <a class="rail-brand" href="/"{% if panel %} target="_top"{% endif %} aria-label="返回珞珈开源主页">
             <span class="brand-mark" aria-hidden="true"></span>
             <span>珞珈开源<small>AI 工作台</small></span>
           </a>
@@ -69,14 +80,20 @@
         <header id="conversation-header" class="conversation-header">
           <div class="conversation-heading">
             <button id="conversation-toggle" class="icon-button mobile-rail-button" type="button" aria-expanded="false" aria-controls="conversation-rail" aria-label="打开侧栏"><span class="icon icon-sidebar" aria-hidden="true"></span></button>
+            {% if not panel %}<span id="conversation-avatar" class="lj-ai-avatar" aria-hidden="true"></span>{% endif %}
             <div class="conversation-heading-text">
               <p class="conversation-breadcrumb" id="conversation-location">AI 工作台</p>
               <h2 id="conversation-title">新对话</h2>
             </div>
+            {% if not panel %}
+            {{ view_switch() }}
+            <button id="desktop-pet-settings" class="quiet pet-settings-button" type="button" aria-haspopup="dialog" aria-controls="desktop-pet-dialog">宠物设置</button>
+            {% endif %}
             <button id="leave-tools" class="quiet" type="button" hidden>返回对话</button>
             <button id="restore-conversation" type="button" hidden>恢复对话</button>
+            {% if dashboard %}<button id="dashboard-new-chat" class="quiet" type="button">新对话</button>{% endif %}
             <details id="conversation-menu" class="conversation-menu" hidden>
-              <summary aria-label="对话操作" title="对话操作">⋯</summary>
+              <summary><span aria-hidden="true">⋯</span> 对话操作</summary>
               <div class="conversation-menu-items">
                 <button id="rename-conversation" type="button">重命名</button>
                 <button id="unread-conversation" type="button">标为未读</button>
@@ -101,9 +118,11 @@
         <div id="empty-state" class="empty-state">
           <div class="starter-content">
             <header class="starter-heading">
-              <div class="hero-mark" aria-hidden="true"><i></i><i></i><span class="icon icon-sparkle"></span></div>
-              <h1>今天想完成什么？</h1>
-              <p>用日常语言管理仓库、处理协作任务，或从一个例子开始。</p>
+              <span class="hero-mark lj-ai-avatar" data-ai-expression="welcome" aria-hidden="true"></span>
+              <div>
+                <h1>开始一段对话</h1>
+                <p>选择仓库，输入任务，或从下方的常用任务开始。</p>
+              </div>
             </header>
             <div class="starters" aria-label="常用任务">
               <button type="button" data-starter="repositories"><span class="starter-icon"><span class="icon icon-folder" aria-hidden="true"></span></span><span><strong>查找我的仓库</strong><small>列出项目并给出用途摘要</small></span><span class="starter-arrow" aria-hidden="true">↗</span></button>
@@ -127,6 +146,7 @@
         </section>
 
         <div id="composer-area" class="composer-area">
+          <button id="use-page-repository" class="quiet page-repository" type="button" hidden></button>
           <button id="jump-to-approval" type="button" hidden>有操作等待确认 <span aria-hidden="true">→</span></button>
           <div id="cc-dock" class="cc-dock">
             <div id="cc-pet" class="cc-pet" aria-label="工作台宠物">
@@ -134,7 +154,6 @@
               <div class="cc-mascot" data-pet="crab" aria-hidden="true"></div>
               <div class="cc-mascot" data-pet="deepy" aria-hidden="true" hidden></div>
               <div class="cc-mascot" data-pet="whalegirl" aria-hidden="true" hidden></div>
-              <button id="cc-spark" type="button" hidden aria-label="和小星玩"><span aria-hidden="true">✦</span></button>
             </div>
             <form id="composer" class="cc-card" autocomplete="off" data-agent-mode="read_only">
               <div id="cc-compaction-banner" class="cc-compact" hidden>
@@ -214,7 +233,7 @@
 
   <dialog id="desktop-pet-dialog" class="desktop-dialog desktop-pet-dialog" aria-labelledby="desktop-pet-heading">
     <header class="desktop-dialog-heading">
-      <h2 id="desktop-pet-heading">个人宠物</h2>
+      <h2 id="desktop-pet-heading">宠物设置</h2>
       <button id="desktop-pet-close" class="icon-button" type="button" aria-label="关闭个人宠物设置">×</button>
     </header>
     <label for="pet-choice">内置宠物</label>
@@ -222,8 +241,7 @@
       <option value="crab">像素螃蟹</option>
       <option value="deepy">Deepy</option>
       <option value="whalegirl">鲸鱼少女</option>
-      <option value="spark">小星</option>
-      <option value="off">关闭</option>
+      <option value="off">不显示宠物</option>
     </select>
     <p class="field-note">选择你有权使用的 GIF、PNG 或 WebP。图像仅保存在当前浏览器。</p>
     <label for="desktop-pet-file" class="sr-only">选择个人宠物图片</label>
@@ -382,7 +400,6 @@
       </div>
       <div class="session-actions">
         <span id="account" class="muted"></span>
-        <button id="desktop-pet-settings" class="quiet" type="button">桌面宠物</button>
         <button id="sign-out" class="quiet" type="button">退出聊天</button>
       </div>
     </form>

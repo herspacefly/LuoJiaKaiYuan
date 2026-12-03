@@ -11,6 +11,7 @@ import re
 from c03.app import BoundaryError
 from luojia_gitea.client import GiteaError, repository_segment, segment
 
+from .ci_workflows import read_ci_runs, workflow_run_id
 from .gitea import MAX_REPOSITORY_RESPONSE, SHA, repo_path, valid_ref
 from .git_operations import git_text
 
@@ -34,6 +35,8 @@ COLLAB_READ_FIELDS = {
     'get_pull_request': {'repository', 'number'},
     'list_releases': {'repository'},
     'list_labels': {'repository'},
+    'list_ci_runs': {'repository'},
+    'get_ci_run': {'repository', 'run_id'},
     'read_api': {'repository', 'path'},
 }
 COLLAB_WRITE_FIELDS = {
@@ -54,6 +57,7 @@ COLLAB_ACTION_FIELDS = {**COLLAB_READ_FIELDS, **COLLAB_WRITE_FIELDS}
 COLLAB_OPTIONAL = {
     'list_issues': {'state', 'page'},
     'list_pull_requests': {'state', 'page'},
+    'list_ci_runs': {'page'},
     'create_issue': {'body', 'labels'},
     'update_issue': {'labels'},
     'review_pull_request': {'body'},
@@ -63,6 +67,9 @@ COLLAB_OPTIONAL = {
 }
 COLLAB_MUTATIONS = set(COLLAB_WRITE_FIELDS)
 COLLAB_ADMIN_ONLY = {'fork_repository', 'delete_repository', 'call_api'}
+COLLAB_PULL_ACCESS = {'fork_repository', 'star_repository', 'unstar_repository',
+                      'comment_issue', 'comment_pull_request', 'update_issue', 'update_pull_request',
+                      'create_issue', 'review_pull_request'}
 COLLAB_ACTION_NAMES = {
     'list_issues': '议题列表', 'get_issue': '读取议题', 'create_issue': '创建议题',
     'comment_issue': '评论议题', 'update_issue': '更新议题',
@@ -71,6 +78,7 @@ COLLAB_ACTION_NAMES = {
     'update_pull_request': '关闭或重开合并请求',
     'list_releases': '发布列表', 'create_release': '创建发布',
     'list_labels': '标签列表', 'fork_repository': '派生仓库', 'delete_repository': '删除仓库',
+    'list_ci_runs': '工作流运行记录', 'get_ci_run': '查看工作流运行',
     'star_repository': '加星标', 'unstar_repository': '取消星标',
     'read_api': '读取仓库接口', 'call_api': '调用仓库接口',
 }
@@ -90,6 +98,8 @@ COLLAB_GUIDE = {
     'list_releases': '{repository}。列出最近发布。',
     'create_release': '{repository, tag, title, body?, draft?}。标签必须已在仓库中存在。',
     'list_labels': '{repository}。列出标签名称，创建议题前可先查询。',
+    'list_ci_runs': '{repository, page?}。读取近期仓库 Actions 运行的状态和链接。',
+    'get_ci_run': '{repository, run_id}。读取指定运行。run_id 取自运行列表中的 id 或派发回执。',
     'fork_repository': '{repository}。把仓库派生到当前账号下。',
     'delete_repository': '{repository}。永久删除整个仓库；只在用户明确要求删除时提出。',
     'star_repository': '{repository}。把仓库加为当前账号的星标。',
@@ -144,13 +154,15 @@ def api_segments(value):
     parts = value.split('/')
     if not 1 <= len(parts) <= 5 or any(not SEGMENT.fullmatch(part) for part in parts):
         raise BoundaryError('API_PATH_INVALID', 422)
-    if parts[0] in DENIED_API_ROOTS:
+    if parts[0].casefold() in DENIED_API_ROOTS:
         raise BoundaryError('API_PATH_INVALID', 422)
     return parts
 
 
 def write_api_path(value):
     parts = api_segments(value)
+    if parts[0].casefold() == 'branch_protections':
+        raise BoundaryError('MERGE_GATE_UNAVAILABLE', 409)
     if parts[0].lower() == 'pulls' and 'merge' in (part.lower() for part in parts[1:]):
         raise BoundaryError('MERGE_GATE_UNAVAILABLE', 409)
     return '/'.join(parts)
@@ -192,6 +204,8 @@ def validate_collab_action(action):
             raise ValueError()
         if 'number' in action:
             issue_number(action['number'])
+        if 'run_id' in action and not workflow_run_id(action['run_id']):
+            raise ValueError()
         states = LIST_STATES if kind in ('list_issues', 'list_pull_requests') else ISSUE_STATES
         if 'state' in action and action['state'] not in states:
             raise ValueError()
@@ -392,6 +406,9 @@ def resolve_labels(client, repo, names):
 
 def read_collab_action(client, repo, action):
     kind = action['type']
+    if kind in ('list_ci_runs', 'get_ci_run'):
+        summary, result = read_ci_runs(client, repo, action)
+        return collab_result(action, 'succeeded', summary, repository=repo, **result)
     if kind == 'list_issues':
         issues, more = issue_page(client, repo, action)
         return collab_result(action, 'succeeded', f'找到 {len(issues)} 个议题。', repository=repo,
@@ -500,9 +517,9 @@ def prepare_collab_action(client, repo, action):
         return expected
     if kind in ('update_pull_request', 'review_pull_request'):
         pull = current_pull(client, repo, action['number'])
-        if pull['state'] != 'open':
+        if pull['merged'] or (kind == 'review_pull_request' and pull['state'] != 'open'):
             raise BoundaryError('PULL_REQUEST_CLOSED', 409)
-        if kind == 'update_pull_request' and action['state'] == 'open':
+        if kind == 'update_pull_request' and action['state'] == pull['state']:
             raise BoundaryError('PULL_REQUEST_STATE_UNCHANGED', 409)
         return {'number': pull['number'], 'state': pull['state'], 'head_sha': pull['head_sha']}
     return {}
@@ -676,7 +693,7 @@ def update_issue(client, repo, action, expected):
 
 def update_pull_request(client, repo, action, expected):
     pull = current_pull(client, repo, action['number'])
-    if pull['state'] != expected['state'] or pull['head_sha'] != expected['head_sha']:
+    if pull['merged'] or pull['state'] != expected['state'] or pull['head_sha'] != expected['head_sha']:
         raise BoundaryError('PULL_REQUEST_CHANGED', 409)
     call(client, repo, f"/pulls/{action['number']}", payload={'state': action['state']}, method='PATCH')
     found = current_pull(client, repo, action['number'])
@@ -753,11 +770,13 @@ def call_api(client, repo, action):
         return unverified(repo, action, 'API_CREATE_UNVERIFIED',
                           COLLAB_ERROR_SUMMARIES['API_CREATE_UNVERIFIED'],
                           api={'method': method, 'path': path})
-    detail = 'unavailable'
     try:
         found, _ = client.api_json('GET', repo_path(repo) + '/' + path, query=query)
         detail = bounded(found)
     except GiteaError as exc:
-        detail = 'gone' if exc.status == 404 else 'unavailable'
-    return collab_result(action, 'succeeded', '接口调用已执行，并读取了当前状态。', repository=repo,
+        if method != 'DELETE' or exc.status != 404:
+            return unverified(repo, action, 'API_CREATE_UNVERIFIED', COLLAB_ERROR_SUMMARIES['API_CREATE_UNVERIFIED'],
+                              api={'method': method, 'path': path})
+        detail = 'gone'
+    return collab_result(action, 'succeeded', 'Gitea 已受理接口请求，已返回当前可观察的状态。', repository=repo,
                          api={'method': method, 'path': path, 'detail': detail})

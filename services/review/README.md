@@ -3,14 +3,37 @@
 仓库发布审核：作者提交申请 → 待审核 → 审核通过/驳回 → 公开发布。全部环节、处理人与意见长期留档，
 可按仓库查询。服务与平台同源部署，不另建账号体系。
 
+打开有推送权限的私有仓库，在仓库标题栏选择「申请发布审核」。已有可用的审核会话时会直接打开申请表。审核会话缺失或过期时会自动接续主站的 Gitea 会话，并在授权完成后回到当前仓库打开申请表。首次使用按 Gitea 的提示授权。
+填写发布说明，核对待审核提交并提交。只有勾选明确的静态审查授权才会排队执行 AI 审查。
+
 ## 能力与边界
 
 - 身份复用平台 Gitea OAuth（C03 认证挂载），每个请求都用**当前登录人自己的令牌**调用 Gitea，没有特权机器人账号。
 - 审核员 = Gitea 站点管理员（`is_admin`）；审核人不能审核自己的申请。
 - 提交申请要求对仓库有推送权限，且仓库当前为私有；审核通过后由服务把可见性改为公开。
-- 记录写入 `integration` 数据库的 `review` schema，两张表：`review_publish_requests`（申请与结论）、
-  `review_publish_events`（只追加的事件时间线）。
+- 记录写入 `integration` 数据库的 `review` schema。申请与结论写入 `review_publish_requests`，时间线写入
+  `review_publish_events`。每次新申请固定默认分支提交，写入 `review_publish_snapshots`。AI 设置和任务分别写入
+  `review_static_settings` 与 `review_static_jobs`。
 - 不读取或改写 Gitea 自有表；仓库可见性通过 Gitea API（`luojia_gitea.Client.set_repository_private`）完成。
+
+## 自动静态审查
+
+站点管理员可在「发布审核」配置并启用站点专用模型。支持 OpenAI Chat Completions、OpenAI Responses、
+Anthropic Messages 和 Gemini GenerateContent 协议，也支持使用这些协议的兼容 API。服务按固定公网 HTTPS 地址调用，
+加密保存密钥，页面只能查看配置状态。更换服务地址时须填写新密钥；停用或更换地址、模型后，按旧授权
+排队的任务停止外发。
+
+申请人可在提交发布申请时授权静态审查。授权绑定页面显示的默认分支提交 SHA、API 地址与模型。
+申请与审查任务在同一数据库事务登记，后台计时器自动处理。站点管理员在待审核列表点「查看审查」
+可查看源提交、批次进度、覆盖范围和建议。只有审核员能查看建议，失效的任务可由审核员重试一次。
+提交更新后，旧报告仍可查看，但会标明已过期。管理员需要驳回旧申请，由作者基于新提交重新申请。
+
+服务先用当前申请人的仓库授权预检固定提交，读取支持的 UTF-8 源码、代码配置及相关文档。
+二进制文件、生成产物、第三方依赖及常见秘密路径会被排除。命中疑似秘密、读取失败或预检超限时，
+该任务不发送源码。预检上限为 128 个文件、64 个目录、单文件 128 KiB、总计 192 KiB 或 180 秒。
+模型按批收到带行号的内容和局部文件别名。仓库名、原文件路径、提交者、申请说明和 OAuth 凭据留在站内。
+数据库保存结构化的建议与覆盖情况。部分批次失败时，报告保留已经完成的建议和对应批次计数。
+拒绝授权、模型未配置、部分完成和失败各有状态，申请仍由审核员决定通过或驳回。
 
 ## 路由
 
@@ -19,14 +42,18 @@
 | `GET /review/` | 页面（我的发布 / 发布审核 / 审核记录） |
 | `GET /review/login`、`/review/oauth/callback`、`/review/logout` | Gitea OAuth 登录、回调、退出 |
 | `GET /review/healthz` | 存活检查 |
-| `GET /platform/api/v1/review/session` | 当前用户、角色、CSRF 令牌 |
+| `GET /platform/api/v1/review/session` | 当前用户、角色、CSRF 令牌与可用的 AI 授权范围 |
 | `GET /platform/api/v1/review/repositories` | 我有权限的仓库 + 最新审核状态 |
-| `POST /platform/api/v1/review/requests` | 提交发布申请（`owner`、`name`、`summary`） |
+| `GET /platform/api/v1/review/repositories/{owner}/{name}/submission-preview` | 核对提交权限、提交 SHA 与 AI 授权范围 |
+| `POST /platform/api/v1/review/requests` | 提交申请，可附带 `expected_commit_sha` 和 `ai_review_consent` |
 | `GET /platform/api/v1/review/requests` | 我提交过的申请 |
 | `GET /platform/api/v1/review/pending` | 待审核列表（仅审核员） |
 | `GET /platform/api/v1/review/requests/{id}` | 申请详情与事件时间线（作者或审核员） |
 | `POST /platform/api/v1/review/requests/{id}/decision` | 审核（`decision`、`version`、`note`；驳回必须填 `note`） |
-| `GET /platform/api/v1/review/repositories/{owner}/{name}/history` | 按仓库查询全部审核记录 |
+| `GET /platform/api/v1/review/repositories/{owner}/{name}/history` | 按仓库查询当前账号可访问的审核记录 |
+| `GET /platform/api/v1/review/requests/{id}/ai-review` | 查询当前提交轮次的审查状态与报告（仅审核员） |
+| `POST /platform/api/v1/review/requests/{id}/ai-review` | 重试未完成的同一修订（仅审核员，空 JSON 对象） |
+| `GET / PUT /platform/api/v1/review/ai-review/settings` | 读取或设置站点模型（仅审核员） |
 
 所有写请求必须带 `Origin: <站点源>` 与 `X-CSRF-Token`（取自 `session` 接口）。
 
@@ -48,7 +75,7 @@
 ```bash
 # 使用平台锁定运行时（需含 flask/sqlalchemy 等依赖）
 cd services/review
-PYTHONPATH=<site>:$PWD/../integration:$PWD/../integration/c03:$PWD \
+PYTHONPATH=<site>:$PWD/../integration:$PWD/../integration/c03:$PWD/../integration/chat:$PWD \
   python3 -m unittest discover -s tests -t .
 ```
 

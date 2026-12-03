@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN" class="theme-luojia-auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#002554">
+  <title>{% block title %}获奖看板{% endblock %} · 珞珈开源</title>
+  <link rel="icon" href="/assets/img/favicon.png">
+  <link rel="stylesheet" href="/assets/css/theme-luojia-auto.css">
+  <link rel="stylesheet" href="/assets/css/luojia-ui.css?v=1">
+  <link rel="stylesheet" href="/assets/css/ark-pixel.css?v=1">
+  <link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=4">
+  <link rel="stylesheet" href="{{ url_for('static', filename='awards.css', v=2) }}">
+  <script defer src="{{ url_for('static', filename='forms.js') }}"></script>
+  <script defer src="/assets/js/luojia-assistant.js?v=3"></script>
+  {% block head %}{% endblock %}
+</head>
+<body{% block body_class %}{% endblock %}>
+<header class="topbar">
+  <nav aria-label="主导航">
+    <a class="brand" href="/"><img src="/assets/img/logo.svg" width="32" height="32" alt=""><strong>珞珈开源</strong></a>
+    <div class="nav-sections" aria-label="获奖模块">
+      <a href="{{ url_for('board') }}"{% if request.endpoint == 'board' %} aria-current="page"{% endif %}>获奖看板</a>
+      <a href="{{ url_for('repositories') }}"{% if request.endpoint == 'repositories' %} aria-current="page"{% elif request.endpoint == 'repository_page' %} aria-current="location"{% endif %}>我的获奖</a>
+      <a href="{{ url_for('inbox') }}"{% if request.endpoint == 'inbox' %} aria-current="page"{% elif request.endpoint == 'case_page' %} aria-current="location"{% endif %}>获奖待办{% if unread %} <span class="unread" aria-label="{{ unread }} 条未读提醒">{{ '99+' if unread > 99 else unread }}</span>{% endif %}</a>
+      <a href="{{ url_for('manage') }}"{% if request.endpoint == 'manage' %} aria-current="page"{% endif %}>赛事管理</a>
+    </div>
+    <div data-luojia-assistant{% if repo is defined %} data-assistant-repository-id="{{ repo.id }}"{% endif %}></div>
+    {% if g.actor %}
+      <form method="post" action="{{ url_for('logout') }}" class="nav-account">
+        <input name="csrf" value="{{ csrf() }}" type="hidden">
+        <button type="submit">{{ g.actor.login }} · 退出获奖模块</button>
+      </form>
+    {% else %}
+      <a class="nav-account" href="{{ url_for('login', next=request.full_path.rstrip('?')) }}">连接 Gitea</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="wrap">
+  {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+  {% block main %}{% endblock %}
+</main>
+<footer class="foot"><a href="/">珞珈开源</a><a href="{{ url_for('suggest') }}">建议收录赛事</a></footer>
+</body>
+</html>

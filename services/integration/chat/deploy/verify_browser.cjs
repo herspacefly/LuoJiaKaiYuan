@@ -5,6 +5,8 @@ const fs = require('node:fs/promises');
 
 const api = '/platform/api/v1/chat';
 const streamPath = api + '/turns/stream';
+const dashboardMessage = '请确认你已收到工作台首页的消息';
+const dashboardReply = '已从工作台首页收到消息。';
 const cases = [];
 let step;
 
@@ -73,23 +75,41 @@ async function dashboard(page, settings, enabled) {
     page.waitForResponse((reply) => new URL(reply.url()).pathname === '/chat/healthz'),
     submitNativeCredentials(page, settings.username, settings.password),
   ]);
-  const entry = page.locator('#navbar').getByRole('link', {name: 'AI 聊天工作台'});
+  const entry = page.getByRole('button', {name: 'AI 助手'});
   assert.equal(health.status(), enabled ? 200 : 404);
   if (enabled) {
     await entry.waitFor();
-    assert.equal(await entry.getAttribute('href'), '/chat/');
+    assert.equal(await entry.getAttribute('aria-expanded'), 'false');
   } else {
     assert.equal(await entry.count(), 0);
   }
 }
 
+async function dismissWelcome(page, target) {
+  const choice = page.locator('.lj-onboarding-welcome').getByRole('button', {name: /已经熟悉/});
+  await choice.or(target).first().waitFor();
+  if (await choice.isVisible()) await choice.click();
+}
+
 async function login(page, settings, username, password, fromDashboard = false) {
-  if (fromDashboard) await page.locator('#navbar').getByRole('link', {name: 'AI 聊天工作台'}).click();
-  else await page.goto(settings.origin + '/chat/');
-  await page.locator('#sign-in').click();
+  if (fromDashboard) {
+    const dashboard = page.locator('[data-lj-dashboard-assistant]');
+    await dismissWelcome(page, dashboard);
+    await dashboard.frameLocator('iframe').locator('#sign-in').click();
+  } else {
+    await page.goto(settings.origin + '/chat/');
+    await page.locator('#sign-in').click();
+  }
   if (!fromDashboard) await submitNativeCredentials(page, username, password);
-  await page.locator('#authorize-app').click();
-  await page.waitForURL(`${settings.origin}/chat/`);
+  const consent = page.locator('#authorize-app');
+  await dismissWelcome(page, consent);
+  await consent.click();
+  if (fromDashboard) {
+    await page.waitForURL(`${settings.origin}/`);
+    await page.locator('[data-lj-dashboard-assistant]').frameLocator('iframe').locator('#message').waitFor();
+    await page.locator('[data-lj-nav-assistant]').click();
+    await page.waitForURL(settings.origin + '/chat/');
+  } else await page.waitForURL(`${settings.origin}/chat/`);
   await page.locator('#chat').waitFor();
   const result = await read(page, api + '/session');
   assert.equal(result.status, 200);
@@ -195,12 +215,15 @@ async function send(page, message) {
   return terminalReceipt(page, response);
 }
 
-async function decide(page, receipt, decision) {
+async function decide(page, receipt, decision, typed = false) {
   assert.equal(receipt.status, 'needs_confirmation');
   assert.equal(receipt.next_step.type, 'approve_action');
+  const approval = page.locator('.approval-card').last();
+  await approval.waitFor();
+  if (typed) await page.locator('#message').fill(decision === 'approve' ? '确认' : '取消');
   const [response] = await Promise.all([
     page.waitForResponse((reply) => new URL(reply.url()).pathname === `${api}/turns/${receipt.turn_id}/confirm`),
-    page.locator('.approval-card').last().getByRole('button', {
+    typed ? page.locator('#send').click() : approval.getByRole('button', {
       name: decision === 'approve' ? '批准执行' : '拒绝', exact: true,
     }).click(),
   ]);
@@ -269,12 +292,143 @@ async function checkConcurrentRefresh(page) {
 async function create(context, page, settings) {
   await check('enabled-homepage-entry', async () => {
     await page.goto(settings.origin + '/');
-    const entry = page.getByRole('link', {name: 'AI 聊天工作台'});
-    await entry.waitFor();
-    assert.equal(await entry.getAttribute('href'), '/chat/');
+    await page.getByRole('button', {name: 'AI 助手'}).click();
+    await page.getByRole('link', {name: '授权 AI 工作台'}).waitFor();
+    assert.equal(await page.locator('.lj-assistant-frame').count(), 0);
   });
   await check('enabled-ordinary-user-dashboard-entry', () => dashboard(page, settings, true));
   const session = await check('browser-native-ordinary-user-oauth', () => login(page, settings, settings.username, settings.password, true));
+  await check('workbench-reuses-native-sign-in-after-chat-session-expires', async () => {
+    const state = await context.storageState();
+    assert.ok(state.cookies.some((cookie) => cookie.name === '__Host-luojia-chat'));
+    state.cookies = state.cookies.filter((cookie) => cookie.name !== '__Host-luojia-chat');
+    const isolated = await context.browser().newContext({storageState: state});
+    try {
+      const workbench = await isolated.newPage();
+      const authorization = workbench.waitForRequest((request) => new URL(request.url()).pathname === '/chat/login');
+      await workbench.goto(settings.origin + '/chat/');
+      await authorization;
+      await workbench.locator('#chat').waitFor();
+      assert.equal((await read(workbench, api + '/session')).status, 200);
+      assert.equal(await workbench.locator('#conversation-avatar').isVisible(), true);
+      assert.equal(await workbench.locator('#sign-in').isVisible(), false);
+    } finally {
+      await isolated.close();
+    }
+  });
+  await check('desktop-assistant-docks-to-right-and-restores-gui-width-on-collapse', async () => {
+    const host = await context.newPage();
+    await host.setViewportSize({width: 1440, height: 900});
+    try {
+      await host.goto(settings.origin + '/');
+      const launcher = host.locator('.lj-assistant-trigger');
+      await dismissWelcome(host, launcher);
+      await launcher.waitFor();
+      const mascot = launcher.locator('.lj-ai-avatar');
+      assert.match(await mascot.evaluate((avatar) => getComputedStyle(avatar).backgroundImage), /ai-avatar\.webp/);
+      for (const file of ['ai-avatar.webp', 'ai-greeting.webp']) {
+        const asset = await host.evaluate(async (name) => {
+          const path = '/assets/img/luojia/' + name;
+          const response = await fetch(path);
+          const header = String.fromCharCode(...new Uint8Array((await response.arrayBuffer()).slice(0, 128)));
+          const image = new Image();
+          image.src = path;
+          await image.decode();
+          return {status: response.status, header, width: image.naturalWidth};
+        }, file);
+        assert.equal(asset.status, 200);
+        assert.equal(asset.header.slice(8, 12), 'WEBP');
+        assert.equal(asset.width, file === 'ai-avatar.webp' ? 288 : 144);
+        if (file === 'ai-greeting.webp') assert.ok(asset.header.includes('ANIM'));
+      }
+      const before = await launcher.boundingBox();
+      const x = before.x + before.width / 2;
+      const y = before.y + before.height / 2;
+      await host.mouse.move(x, y);
+      assert.equal(await mascot.getAttribute('data-ai-expression'), 'welcome');
+      await host.mouse.down();
+      await host.mouse.move(x - 180, y - 120, {steps: 8});
+      await host.mouse.up();
+      const moved = await launcher.boundingBox();
+      assert.ok(Math.abs(moved.x - before.x + 180) < 2);
+      assert.ok(Math.abs(moved.y - before.y + 120) < 2);
+      assert.equal(await launcher.getAttribute('aria-expanded'), 'false');
+      await host.reload();
+      await launcher.waitFor();
+      const reloaded = await launcher.boundingBox();
+      assert.ok(Math.abs(reloaded.x - moved.x) < 2 && Math.abs(reloaded.y - moved.y) < 2);
+      await launcher.click();
+      await host.locator('.lj-assistant-header .lj-ai-avatar[data-ai-expression="greet"]').waitFor();
+      await host.frameLocator('.lj-assistant-frame').locator('#chat').waitFor();
+      const dimensions = await host.locator('#lj-assistant-drawer').evaluate((drawer) => {
+        const box = drawer.getBoundingClientRect();
+        return [drawer.matches(':modal'), box.top, box.right, box.bottom,
+          innerWidth, innerHeight, parseFloat(getComputedStyle(document.body).paddingInlineEnd),
+          box.width, document.documentElement.scrollWidth];
+      });
+      const [modal, top, right, bottom, width, height, padding, dockWidth, scrollWidth] = dimensions;
+      assert.equal(modal, false);
+      assert.equal(top, 0);
+      assert.equal(Math.round(right), width);
+      assert.equal(Math.round(bottom), height);
+      assert.ok(Math.abs(padding - dockWidth) < 1);
+      assert.equal(scrollWidth, width);
+      assert.equal(await host.locator('.lj-workspace-contributions').getAttribute('open'), '');
+      if (process.env.LUOJIA_ASSISTANT_CAPTURE) {
+        await host.screenshot({path: process.env.LUOJIA_ASSISTANT_CAPTURE});
+      }
+      await host.getByRole('button', {name: '关闭 AI 助手'}).click();
+      await host.locator('#lj-assistant-drawer').waitFor({state: 'hidden'});
+      assert.equal(await host.evaluate(() => parseFloat(getComputedStyle(document.body).paddingInlineEnd)), 0);
+    } finally {
+      await host.close();
+    }
+  });
+  await check('assistant-settings-mobile-and-account-binding', async () => {
+    const navigation = await context.newPage();
+    try {
+      await navigation.setViewportSize({width: 390, height: 840});
+      await navigation.goto(settings.origin + '/user/settings');
+      await navigation.getByRole('button', {name: 'AI 助手'}).click();
+      const frame = navigation.frameLocator('.lj-assistant-frame');
+      await frame.locator('#chat').waitFor();
+      assert.equal(await navigation.locator('#lj-assistant-drawer').evaluate((node) => node.matches(':modal')), true);
+      await navigation.getByRole('button', {name: '关闭 AI 助手'}).click();
+      await navigation.locator('#lj-assistant-drawer').waitFor({state: 'hidden'});
+      await navigation.goto(`${settings.origin}/chat/panel/?account=${session.user.id + 1}`);
+      await navigation.locator('#sign-in').waitFor();
+      assert.equal(await navigation.locator('#chat').isVisible(), false);
+    } finally {
+      await navigation.close();
+    }
+  });
+  await check('open-assistant-relocks-after-native-account-switch', async () => {
+    const browser = context.browser();
+    const isolated = await browser.newContext({storageState: await context.storageState()});
+    const native = await browser.newContext();
+    try {
+      const host = await isolated.newPage();
+      await host.goto(settings.origin + '/');
+      await host.getByRole('button', {name: 'AI 助手'}).click();
+      await host.frameLocator('.lj-assistant-frame').locator('#chat').waitFor();
+      const account = await native.newPage();
+      await account.goto(settings.origin + '/user/login');
+      await submitNativeCredentials(account, settings.outsider, settings.outsiderPassword);
+      await account.waitForURL(settings.origin + '/');
+      const cookies = await native.cookies(settings.origin);
+      assert.ok(cookies.length > 0);
+      // Simulate the browser's native Gitea cookie changing while the Chat OAuth
+      // grant remains attached to the previous user.
+      await isolated.addCookies(cookies);
+      await host.bringToFront();
+      await host.evaluate(() => dispatchEvent(new Event('focus')));
+      await host.getByRole('link', {name: '授权 AI 工作台'}).waitFor();
+      assert.equal(await host.locator('.lj-assistant-frame').count(), 0);
+    } finally {
+      await isolated.close();
+      await native.close();
+    }
+  });
   await check('browser-discover-and-select-model-before-saving', () => discoverModel(page, settings));
   await check('browser-save-model-json-without-exposing-key', () => saveModelJSON(page, settings));
   await check('browser-coalesces-concurrent-receipt-refresh', () => checkConcurrentRefresh(page));
@@ -351,7 +505,7 @@ async function create(context, page, settings) {
     assert.equal(sent.request.effort, 'maximal');
     assert.equal(uploadRequests, 1);
     assert.equal(sent.receipt.next_step.action.type, 'create_repository');
-    const first = await decide(page, sent.receipt, 'approve');
+    const first = await decide(page, sent.receipt, 'approve', true);
     assert.equal(first.next_step.action.type, 'associate_attachments');
     assert.notEqual(first.next_step.approval_id, sent.receipt.next_step.approval_id);
     const replay = await post(page, `${api}/turns/${sent.receipt.turn_id}/confirm`,
@@ -393,6 +547,23 @@ async function compare(browser, context, page, settings) {
     assert.deepEqual(restored, settings.receipt);
     assert.equal(saved.turns[0].message, settings.createMessage);
     return restored;
+  });
+  await check('repository-sidebar-shares-history-and-explicitly-selects-page-repository', async () => {
+    const isolated = await browser.newContext({storageState: await context.storageState()});
+    try {
+      const host = await isolated.newPage();
+      await host.goto(settings.origin + settings.repositoryPath);
+      await host.getByRole('button', {name: 'AI 助手'}).click();
+      const sidebar = host.frameLocator('.lj-assistant-frame');
+      await sidebar.getByText('2 个附件已暂存，未提交到仓库。', {exact: true}).waitFor();
+      const expand = host.getByRole('link', {name: '打开完整工作台'});
+      assert.equal(await expand.getAttribute('href'), `/chat/?conversation=${settings.conversationId}`);
+      const contextControl = sidebar.getByRole('button', {name: '使用当前仓库 · ' + settings.repositoryPath.slice(1)});
+      await contextControl.click();
+      await sidebar.locator('#desktop-project-label').filter({hasText: settings.repositoryPath.slice(1)}).waitFor();
+    } finally {
+      await isolated.close();
+    }
   });
   const receipt = await check('followup-uses-previous-repository-and-resolves-real-commits', async () => {
     const sent = await send(page, settings.compareMessage);
@@ -619,7 +790,7 @@ async function compare(browser, context, page, settings) {
     assert.equal(await page.locator('#chat').evaluate((node) => node.inert), false);
     await page.getByRole('button', {name: /查找我的仓库/}).click();
     assert.match(await page.locator('#message').inputValue(), /我能访问的仓库/);
-    assert.equal(await page.locator('.hero-mark i').first().evaluate((node) =>
+    assert.equal(await page.locator('.starter-content').evaluate((node) =>
       getComputedStyle(node).animationDuration), '0s');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.locator('#conversation-toggle').click();
@@ -643,8 +814,8 @@ async function compare(browser, context, page, settings) {
       if (request.method() !== 'GET') uploads += 1;
     };
     page.on('request', watch);
-    await page.locator('#open-settings').click();
     await page.locator('#desktop-pet-settings').click();
+    assert.equal(await page.locator('#settings').isVisible(), false);
     await page.locator('#desktop-pet-file').setInputFiles({name: 'personal.gif', mimeType: 'image/gif', buffer: gif});
     const pet = page.locator('#desktop-personal-pet');
     await page.locator('#desktop-pet-status').filter({hasText: '只保存在此浏览器'}).waitFor();
@@ -655,23 +826,42 @@ async function compare(browser, context, page, settings) {
     await page.reload();
     await pet.waitFor();
     assert.match(await pet.getAttribute('src'), /^data:image\/gif;base64,/);
-    await page.locator('#open-settings').click();
     await page.locator('#desktop-pet-settings').click();
     await page.locator('#desktop-pet-remove').click();
     await page.locator('#desktop-pet-close').click();
     await pet.waitFor({state: 'hidden'});
-    await page.locator('#open-settings').click();
+    await page.setViewportSize({width: 1440, height: 900});
+    for (const [name, width, height] of [
+      ['deepy', 104 * .88, 104 * .88],
+      ['whalegirl', 138 * .33, 132 * .33],
+      ['crab', 104 * .88, 72 * .88],
+    ]) {
+      await page.locator('#desktop-pet-settings').click();
+      assert.equal(await page.locator('#pet-choice option[value="spark"]').count(), 0);
+      const [petChoice] = await Promise.all([
+        page.waitForResponse((response) => response.url().endsWith('/composer') && response.request().method() === 'PUT'),
+        page.locator('#pet-choice').selectOption(name),
+      ]);
+      assert.equal(petChoice.status(), 200);
+      await page.locator('#desktop-pet-close').click();
+      const sprite = page.locator(`#cc-pet .mascot-layer[data-pet="${name}"][data-ready]`);
+      await sprite.waitFor();
+      const drawn = await sprite.boundingBox();
+      assert.ok(Math.abs(drawn.width - width) < 1 && Math.abs(drawn.height - height) < 1);
+      const composer = await page.locator('#composer').boundingBox();
+      assert.ok(drawn.x >= composer.x && drawn.x + drawn.width <= composer.x + composer.width);
+      assert.ok(drawn.y + drawn.height <= composer.y + 1);
+    }
     await page.locator('#desktop-pet-settings').click();
-    const [petChoice] = await Promise.all([
+    const [disabled] = await Promise.all([
       page.waitForResponse((response) => response.url().endsWith('/composer') && response.request().method() === 'PUT'),
-      page.locator('#pet-choice').selectOption('spark'),
+      page.locator('#pet-choice').selectOption('off'),
     ]);
-    assert.equal(petChoice.status(), 200);
+    assert.equal(disabled.status(), 200);
     await page.locator('#desktop-pet-close').click();
-    await page.locator('#cc-spark').waitFor();
-    assert.equal(await page.locator('#cc-pet .mascot-layer').count(), 0);
     await page.reload();
-    await page.locator('#cc-spark').waitFor();
+    await page.waitForFunction(() => document.querySelector('#pet-choice').value === 'off');
+    await page.locator('#cc-pet').waitFor({state: 'hidden'});
     await page.setViewportSize({width: 375, height: 750});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.setViewportSize({width: 1280, height: 750});
@@ -789,8 +979,35 @@ async function compare(browser, context, page, settings) {
     await page.locator('#cc-compaction-banner').waitFor({state:'hidden'});
   });
   await check('chat-header-returns-to-platform-homepage', async () => {
-    await page.getByRole('link', {name: '返回珞珈开源主页'}).click();
+    const switcher = page.locator('#chat .workspace-view-switch');
+    assert.equal(await switcher.locator('[aria-current="page"]').textContent(), 'AI 工作台');
+    await switcher.getByRole('link', {name: '图形界面'}).click();
     await page.waitForURL(settings.origin + '/');
+  });
+  await check('dashboard-inline-assistant-sends-and-links-saved-conversation', async () => {
+    await page.setViewportSize({width: 1440, height: 1000});
+    const dashboard = page.locator('[data-lj-dashboard-assistant]');
+    const composer = dashboard.frameLocator('iframe');
+    const message = composer.locator('#message');
+    await dismissWelcome(page, dashboard);
+    await message.waitFor();
+    assert.equal(await composer.locator('body').getAttribute('data-chat-dashboard'), '');
+    await message.fill(dashboardMessage);
+    await composer.locator('#send').click();
+    await composer.locator('#thread').getByText(dashboardReply, {exact: true}).waitFor();
+    await dashboard.locator('.lj-ai-avatar[data-ai-expression="done"]').waitFor();
+    await page.locator('.lj-dashboard-assistant-expanded').waitFor();
+    assert.equal(page.url(), settings.origin + '/');
+    const full = dashboard.locator('[data-lj-dashboard-open-chat]');
+    const id = new URL(await full.getAttribute('href')).searchParams.get('conversation');
+    assert.match(id, /^[0-9a-f]{8}-[0-9a-f-]{27}$/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    if (process.env.LUOJIA_DASHBOARD_CAPTURE) {
+      await page.screenshot({path: process.env.LUOJIA_DASHBOARD_CAPTURE});
+    }
+    await full.click();
+    await page.waitForURL(`**/chat/?conversation=${id}`);
+    await page.locator('#thread').getByText(dashboardReply, {exact: true}).waitFor();
   });
 }
 
@@ -811,7 +1028,7 @@ async function main(settings) {
           page.waitForResponse((reply) => new URL(reply.url()).pathname === '/chat/healthz' && reply.status() === 404),
           page.goto(settings.origin + '/'),
         ]);
-        assert.equal(await page.getByRole('link', {name: 'AI 聊天工作台'}).count(), 0);
+        assert.equal(await page.getByRole('button', {name: 'AI 助手'}).count(), 0);
       });
       await check('disabled-ordinary-user-dashboard-hides-chat-link', () => dashboard(page, settings, false));
     } else if (settings.stage === 'create') {

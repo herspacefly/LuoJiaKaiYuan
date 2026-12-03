@@ -63,10 +63,36 @@ class GiteaCustomTests(unittest.TestCase):
     def test_script_uses_csp_nonce(self):
         header = (CUSTOM / 'templates/custom/header.tmpl').read_text()
         self.assertIn('nonce="{{ctx.CspScriptNonce}}"', header)
+        self.assertIn('luojia-onboarding.css', header)
         footer = (CUSTOM / 'templates/custom/footer.tmpl').read_text()
-        self.assertEqual(footer.count('nonce="{{ctx.CspScriptNonce}}"'), 3)
+        self.assertEqual(footer.count('nonce="{{ctx.CspScriptNonce}}"'), 6)
+        self.assertIn('luojia-repo-review.js', footer)
         self.assertIn('luojia-lfs.js', footer)
         self.assertIn('luojia-file-view.js', footer)
+        self.assertIn('luojia-onboarding.js', footer)
+
+    def test_onboarding_has_stable_navigation_targets(self):
+        navbar = (CUSTOM / 'templates/base/head_navbar.tmpl').read_text()
+        for target in ('create-menu', 'create-repository', 'help-entry'):
+            self.assertIn(f'data-lj-onboarding-target="{target}"', navbar)
+        self.assertIn('data-lj-onboarding-user="{{.SignedUser.Name}}"', navbar)
+        self.assertIn('帮助与新手引导', navbar)
+
+        script = (CUSTOM / 'public/assets/luojia-onboarding.js').read_text()
+        stylesheet = (CUSTOM / 'public/assets/css/luojia-onboarding.css').read_text()
+        self.assertIn('prefers-reduced-motion: reduce', stylesheet)
+        self.assertIn("localStorage", script)
+        self.assertNotIn('innerHTML', script)
+
+    def test_assistant_mount_is_shared_by_admin_and_regular_pages(self):
+        header = (CUSTOM / 'templates/custom/header.tmpl').read_text()
+        footer = (CUSTOM / 'templates/custom/footer.tmpl').read_text()
+        navbar = (CUSTOM / 'templates/base/head_navbar.tmpl').read_text()
+        self.assertIn('name="luojia-assistant-account"', header)
+        self.assertIn('{{.SignedUser.ID}}', header)
+        self.assertIn('data-luojia-assistant', footer)
+        self.assertIn('data-assistant-repository-id="{{.Repository.ID}}"', footer)
+        self.assertNotIn('data-lj-chat-entry', navbar)
 
 
 if __name__ == '__main__':

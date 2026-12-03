@@ -1,0 +1,554 @@
+/* Shared site navigation and signed-in dashboard. */
+
+#navbar.lj-navbar {
+  --color-nav-bg: var(--lj-surface);
+  --color-nav-hover-bg: var(--lj-accent-soft);
+  --color-nav-text: var(--lj-ink);
+  gap: 0 12px;
+  padding: 0 clamp(12px, 2vw, 32px);
+  border-color: var(--lj-line);
+}
+
+#navbar.lj-navbar .navbar-left,
+#navbar.lj-navbar .navbar-right {
+  min-height: 51px;
+  gap: 5px;
+}
+
+@media (width > 1150px) {
+  #navbar.lj-navbar .navbar-left {
+    flex-wrap: wrap;
+  }
+}
+
+#navbar.lj-navbar #navbar-logo {
+  flex: none;
+  padding: 4px 8px 4px 0;
+  gap: 8px;
+  color: var(--lj-ink);
+  white-space: nowrap;
+}
+
+#navbar .lj-nav-brand {
+  font-size: 16px;
+  font-weight: 750;
+}
+
+#navbar #navbar-logo img {
+  border-radius: 50%;
+  background: white;
+}
+
+#navbar.lj-navbar .item:not(.dropdown .item) {
+  gap: 6px;
+  border-radius: var(--lj-control-radius);
+  font-size: 14px;
+}
+
+#navbar.lj-navbar .navbar-left > .item:not(#navbar-logo) {
+  min-height: 34px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+#navbar.lj-navbar .navbar-left > .item.active {
+  color: var(--lj-accent);
+  background: var(--lj-accent-soft);
+  font-weight: 650;
+}
+
+#navbar.lj-navbar :is(.lj-nav-action, #navbar-expand-toggle) {
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid var(--lj-line);
+  background: var(--lj-raised);
+  color: var(--lj-ink);
+  white-space: nowrap;
+}
+
+#navbar.lj-navbar .lj-nav-action:is(:hover, .active) {
+  background: var(--lj-accent-soft);
+}
+
+#navbar .lj-nav-assistant[hidden] {
+  display: none !important;
+}
+
+#navbar .lj-nav-assistant {
+  --lj-ai-avatar-size: 23px;
+  cursor: pointer;
+}
+
+#navbar.lj-navbar .lj-nav-action .navbar-avatar {
+  flex: none;
+}
+
+#navbar.lj-navbar .lj-nav-search {
+  min-height: 34px;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--lj-line);
+  background: var(--lj-canvas);
+}
+
+#navbar .lj-nav-search:focus-within {
+  outline: 2px solid var(--lj-focus);
+  outline-offset: 1px;
+}
+
+.lj-nav-search-field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 8px;
+  color: var(--lj-muted);
+}
+
+.lj-nav-search-field input {
+  flex: 1;
+  width: clamp(69px, 9vw, 156px);
+  min-width: 0;
+  padding: 6px 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--lj-ink);
+  font: inherit;
+}
+
+.lj-nav-search-field input::placeholder {
+  color: var(--lj-muted);
+  opacity: 1;
+}
+
+.lj-nav-search-field kbd {
+  padding: 0 4px;
+  border: 1px solid var(--lj-line);
+  border-radius: 4px;
+  color: var(--lj-muted);
+  line-height: 16px;
+}
+
+.lj-nav-search-submit {
+  display: grid;
+  min-height: 32px;
+  width: 30px;
+  place-items: center;
+  border: 0;
+  border-inline-start: 1px solid var(--lj-line);
+  border-radius: 0 var(--lj-control-radius) var(--lj-control-radius) 0;
+  background: transparent;
+  color: var(--lj-muted);
+  cursor: pointer;
+}
+
+.lj-nav-search-submit:hover {
+  background: var(--lj-accent-soft);
+  color: var(--lj-accent);
+}
+
+@media (768px <= width <= 1150px) {
+  #navbar.lj-navbar {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    padding-bottom: 6px;
+  }
+
+  #navbar.lj-navbar .navbar-left {
+    display: contents;
+  }
+
+  #navbar.lj-navbar .navbar-right {
+    margin-inline-start: auto;
+  }
+
+  #navbar.lj-navbar .navbar-left > .item:not(#navbar-logo) {
+    order: 2;
+  }
+
+  #navbar.lj-navbar::after {
+    content: "";
+    order: 1;
+    flex: 0 0 100%;
+  }
+}
+
+@media (width < 768px) {
+  #navbar.lj-navbar .navbar-left {
+    flex-wrap: wrap;
+  }
+
+  #navbar.lj-navbar .navbar-mobile-right {
+    gap: 5px;
+  }
+
+  #navbar.lj-navbar:not(.navbar-menu-open) .navbar-right {
+    min-height: 0;
+  }
+
+  #navbar.lj-navbar.navbar-menu-open .navbar-right {
+    align-items: stretch;
+  }
+
+  #navbar.lj-navbar.navbar-menu-open .navbar-right > .item {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  #navbar.lj-navbar.navbar-menu-open .navbar-right > .not-mobile {
+    display: none;
+  }
+
+  #navbar .lj-nav-search-field kbd {
+    display: none;
+  }
+}
+
+.lj-workspace {
+  margin-top: 0;
+  padding: clamp(16px, 2vw, 27px) 0 40px;
+  background: var(--lj-canvas);
+}
+
+.lj-workspace-shell {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 0 clamp(14px, 3vw, 40px);
+}
+
+.lj-workspace-header,
+.lj-workspace-panel {
+  min-width: 0;
+  border: 1px solid var(--lj-line);
+  border-radius: var(--lj-panel-radius);
+  background: var(--lj-surface);
+}
+
+.lj-workspace-header {
+  margin-bottom: 22px;
+}
+
+.lj-workspace-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: clamp(17px, 2vw, 25px);
+  border-radius: var(--lj-panel-radius) var(--lj-panel-radius) 0 0;
+  background: linear-gradient(112deg, var(--lj-accent-soft), var(--lj-surface) 78%);
+}
+
+.lj-workspace-heading h1 {
+  margin: 0;
+  color: var(--lj-ink);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 740;
+  line-height: 1.24;
+  overflow-wrap: anywhere;
+}
+
+.lj-workspace-heading p {
+  margin: 5px 0 0;
+  color: var(--lj-muted);
+}
+
+.lj-workspace-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lj-workspace-header-actions .ui.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.lj-workspace-header .secondary-nav {
+  padding: 0 10px;
+  border-top: 1px solid var(--lj-line);
+  border-bottom: 0;
+}
+
+.lj-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(224px, 277px) minmax(0, 1fr) minmax(180px, 229px);
+  gap: clamp(14px, 2vw, 25px);
+  align-items: start;
+}
+
+.lj-workspace-activity,
+.lj-workspace-repositories {
+  min-width: 0;
+}
+
+.lj-workspace-activity {
+  display: grid;
+  gap: 16px;
+}
+
+.lj-workspace-personal-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.lj-workspace-personal-heading h1 {
+  margin: 0;
+  font-size: clamp(22px, 2.3vw, 30px);
+  color: var(--lj-ink);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.lj-workspace-context {
+  margin-bottom: 14px;
+}
+
+.lj-workspace-context .secondary-nav {
+  padding-inline: 6px;
+  background: var(--lj-surface);
+  border: 0;
+  border-radius: inherit;
+}
+
+.lj-dashboard-assistant {
+  border-top: 3px solid var(--lj-accent);
+}
+
+.lj-dashboard-assistant-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  background: var(--lj-raised);
+  border-radius: 9px 9px 0 0;
+}
+
+.lj-dashboard-assistant-header a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--lj-accent);
+  font-weight: 600;
+}
+
+.lj-dashboard-assistant-header .lj-ai-avatar {
+  --lj-ai-avatar-size: 34px;
+}
+
+.lj-dashboard-assistant-frame {
+  display: block;
+  width: 100%;
+  height: 156px;
+  border: 0;
+  border-radius: 0 0 var(--lj-panel-radius) var(--lj-panel-radius);
+}
+
+.lj-dashboard-assistant-expanded .lj-dashboard-assistant-frame {
+  height: 440px;
+}
+
+.lj-work-items {
+  display: grid;
+  gap: 16px;
+}
+
+.lj-work-items-panel {
+  min-width: 0;
+  border: 1px solid var(--lj-line);
+  border-radius: var(--lj-panel-radius);
+  background: var(--lj-surface);
+}
+
+.lj-work-items-panel .lj-workspace-panel-header,
+.lj-work-items-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.lj-work-items-panel .lj-workspace-panel-header {
+  justify-content: space-between;
+  background: var(--lj-raised);
+  border-radius: var(--lj-panel-radius) var(--lj-panel-radius) 0 0;
+}
+
+.lj-work-items-filter {
+  min-height: 31px;
+  padding-inline: 7px;
+  border: 1px solid var(--lj-line);
+  border-radius: var(--lj-control-radius);
+  background: var(--lj-surface);
+  color: var(--lj-ink);
+}
+
+.lj-work-items-link {
+  color: var(--lj-accent);
+  font-weight: 600;
+}
+
+.lj-work-item-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lj-work-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 10px;
+  min-height: 53px;
+  padding: 8px 15px;
+}
+
+.lj-work-item + .lj-work-item {
+  border-top: 1px solid var(--lj-line);
+}
+
+.lj-work-item:is(:hover, :focus-within) {
+  background: var(--lj-raised);
+}
+
+.lj-work-item-title {
+  color: var(--lj-ink);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.lj-work-item-meta, .lj-work-item-status {
+  color: var(--lj-muted);
+  font-size: 12px;
+}
+
+.lj-work-item-status {
+  margin: 0;
+  padding: 13px 15px;
+}
+
+.lj-workspace-repositories #dashboard-repo-list {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.lj-workspace-panel-header {
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--lj-line);
+}
+
+.lj-workspace-panel-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.lj-workspace-panel-header svg {
+  color: var(--lj-accent);
+}
+
+.lj-workspace #activity-feed {
+  padding: 0 15px;
+  gap: 0;
+}
+
+.lj-workspace #activity-feed > .item {
+  padding: 13px 0;
+}
+
+.lj-workspace #activity-feed > .item .item-main {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lj-workspace #activity-feed > .item .item-trailing svg {
+  width: 18px;
+  height: 18px;
+}
+
+.lj-workspace-tool {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  margin: 3px 6px;
+  padding: 8px;
+  border-radius: var(--lj-control-radius);
+  color: var(--lj-ink);
+}
+
+.lj-workspace-tool[hidden] {
+  display: none;
+}
+
+.lj-workspace-tool:hover {
+  background: var(--lj-accent-soft);
+  color: var(--lj-accent);
+  text-decoration: none;
+}
+
+.lj-workspace-tool svg:first-child {
+  color: var(--lj-accent);
+}
+
+.lj-workspace-tool svg:last-child {
+  margin-inline-start: auto;
+  color: var(--lj-muted);
+}
+
+.lj-workspace-contributions {
+  padding: 12px 15px;
+}
+
+.lj-workspace-contributions #user-heatmap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.lj-workspace-contributions summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.lj-workspace-contributions summary svg {
+  margin-inline-end: 3px;
+  vertical-align: text-bottom;
+}
+
+@media (width < 1120px) {
+  .lj-workspace-grid {
+    grid-template-columns: minmax(224px, 255px) minmax(0, 1fr);
+  }
+
+  .lj-workspace-tools {
+    grid-column: 2;
+  }
+}
+
+@media (width < 768px) {
+  .lj-workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lj-workspace-tools {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #navbar.lj-navbar .item,
+  .lj-workspace-tool {
+    transition: color .15s ease, background-color .15s ease;
+  }
+}

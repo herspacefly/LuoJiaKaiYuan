@@ -6,12 +6,14 @@ from io import BytesIO
 import os
 from pathlib import Path
 import re
+import secrets
 import tempfile
 import unittest
 from unittest.mock import Mock
 from uuid import uuid4
 from zipfile import ZipFile
 
+from chat.account import perform_account_action, prepare_account_action, read_account_action
 from chat.gitea import RepositoryClient
 from chat.git_operations import perform_git_action, prepare_merge
 from chat.repository_admin import perform_admin_action, prepare_admin_action
@@ -34,6 +36,10 @@ class TestNativeGitOperations(unittest.TestCase):
             main, health, upstream = fixture.free_ports(3)
             origin = f'https://localhost:{main}'
             config = fixture.gitea_config(folder, upstream, origin)
+            config.write_text(config.read_text().replace(
+                'DISABLE_SSH = true',
+                'DISABLE_SSH = true\nLFS_START_SERVER = true\nLFS_JWT_SECRET = ' + secrets.token_urlsafe(32),
+            ))
             command = [Path(GITEA).resolve(), '--work-path', folder / 'gitea', '--custom-path',
                        fixture.PLATFORM / 'gitea-custom', '--config', config]
             gitea = fixture.start(resources, folder, 'gitea', [*command, 'web'])
@@ -61,7 +67,7 @@ class TestNativeGitOperations(unittest.TestCase):
                                     'name': 'Disposable setup', 'scopes': ['write:user', 'write:repository'],
                                 })['sha1']
             grant = fixture.scoped_token(resources, web, ca, origin, token, password,
-                                         'write:user write:repository', 'Disposable chat Git writes')
+                                         'write:user write:repository write:organization', 'Disposable chat Git writes')
             fixture.api(web, origin, 'POST', '/user/repos', token=token, data={
                 'name': 'chat-writes', 'private': True, 'auto_init': False,
             })
@@ -174,7 +180,7 @@ class TestNativeGitOperations(unittest.TestCase):
                 approved = runner.run_in_mode([pending['action']], approved=pending)
                 self.assertEqual(approved['status'], 'succeeded', approved)
                 result = approved['actions'][0]
-                store.download.assert_called_with(account['id'], attachment_id)
+                store.download.assert_called_with(account['id'], attachment_id, authorize=runner.authorize_attachment_source)
                 raw = web.get(rest + action['path'], params={'ref': result['commit_sha']},
                               headers={'Authorization': 'Bearer ' + grant}, timeout=5)
                 self.assertEqual(raw.status_code, 200)
@@ -191,3 +197,68 @@ class TestNativeGitOperations(unittest.TestCase):
             first_sha = approve_attachment('create_repository_file', first)
             next_sha = approve_attachment('update_repository_file', next_archive, first_sha)
             self.assertNotEqual(first_sha, next_sha)
+
+            # The chat approval commits the nested attributes and LFS pointer
+            # together. Read the ordinary user's original bytes through Gitea.
+            identifier = str(uuid4())
+            attachment = archive_bytes('Disposable LFS document')
+            lfs_path = '课件/作业 & 反馈.docx'
+            lfs_action = {'type': 'upload_lfs_attachment', 'repository': 'workspace',
+                          'path': lfs_path, 'attachment_id': identifier}
+            store = Mock()
+            store.stop_requested.return_value = False
+            store.download.return_value = ('upload.docx', attachment)
+            receipt = {'turn_id': str(uuid4()), 'actions': [], 'tools': []}
+            runner = TurnRunner(store, account, client, receipt, [identifier], None,
+                                workspace=repo['id'], agent_mode='workspace')
+            proposal = runner.run_in_mode([lfs_action])
+            self.assertEqual(proposal['status'], 'needs_confirmation', proposal)
+            details = proposal['next_step']['action']['details']
+            self.assertTrue(details['opens_pull_request'])
+            self.assertEqual(details['file']['attachment']['sha256'], sha256(attachment).hexdigest())
+            upload_approval = store.save_turn.call_args.args[2]
+            uploaded = runner.run_in_mode([lfs_action], approved=upload_approval)
+            self.assertEqual(uploaded['status'], 'succeeded', uploaded)
+            completed = uploaded['actions'][0]
+            self.assertEqual(completed['pull_request']['base'], 'main')
+            self.assertFalse(completed['pull_request']['merged'])
+            self.assertEqual(client.resolve(repo, 'main'), details['expected_head'])
+            with self.assertRaisesRegex(BoundaryError, 'NOT_FOUND'):
+                client.read_repository(repo, 'main', lfs_path)
+            from urllib.parse import quote
+            file_url = f'{origin}/api/v1/repos/{fixture.OWNER}/chat-writes/media/{quote(lfs_path)}'
+            media = web.get(file_url, params={'ref': completed['commit_sha']},
+                            headers={'Authorization': 'Bearer ' + grant}, timeout=8)
+            self.assertEqual(media.status_code, 200)
+            self.assertEqual(media.content, attachment)
+            document = runner.execute({'type': 'open_office_document', 'repository': 'workspace',
+                                       'path': lfs_path, 'branch': completed['branch']})
+            self.assertEqual(document['path'], lfs_path)
+            self.assertEqual(document['branch'], completed['branch'])
+
+            for change in ({'default_branch': 'feature/chat'}, {'archived': True}, {'archived': False},
+                           {'name': 'chat-writes-renamed'}):
+                action = {**settings, 'settings': change}
+                preview = prepare_admin_action(client, repo, action)
+                updated = perform_admin_action(client, repo, action, preview)
+                self.assertEqual(updated['status'], 'succeeded', updated)
+                raw = client.get('/repositories/' + str(repo['id']))
+                self.assertEqual({key: raw[key] for key in change}, change)
+
+            org = {'type': 'create_organization', 'name': 'chat-team-fixture'}
+            created = perform_account_action(client, org, prepare_account_action(client, org, account['login']),
+                                             account['login'])
+            self.assertEqual(created['status'], 'succeeded', created)
+            client.api_json('POST', '/orgs/chat-team-fixture/teams',
+                            payload={'name': 'Students', 'permission': 'read', 'units_map': {'repo.code': 'read'}})
+            teams = read_account_action(client, {'type': 'list_organization_teams',
+                                                 'organization': 'chat-team-fixture'}, account['login'])['teams']
+            team_id = next(team['id'] for team in teams if team['name'] == 'Students')
+            for member in (True, False):
+                action = {'type': 'set_team_membership', 'id': team_id, 'user': fixture.OUTSIDER, 'member': member}
+                preview = prepare_account_action(client, action, account['login'])
+                updated = perform_account_action(client, action, preview, account['login'])
+                self.assertEqual(updated['status'], 'succeeded', updated)
+                members = read_account_action(client, {'type': 'list_team_members', 'id': team_id},
+                                              account['login'])['members']
+                self.assertIs(any(user['login'] == fixture.OUTSIDER for user in members), member)

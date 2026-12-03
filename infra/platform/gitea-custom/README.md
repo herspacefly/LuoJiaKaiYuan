@@ -6,17 +6,23 @@
 
 | 路径 | 作用 | 来源 |
 | --- | --- | --- |
-| `templates/home.tmpl` | 未登录首页及按需显示的 AI 聊天入口 | 手写 |
-| `templates/user/auth/signin.tmpl`、`signup.tmpl`、`custom/auth_aside.tmpl` | 登录、注册页左右分栏 | 手写，表单仍用上游 `*_inner` 模板 |
+| `templates/home.tmpl`、`public/assets/js/luojia.js` | 原版访客首页、仓库搜索与展示 | 手写，搜索表单在 JavaScript 关闭时仍可提交 |
+| `templates/user/auth/signin.tmpl`、`signup.tmpl`、`custom/auth_aside.tmpl` | 登录与注册保留原有分栏及 `luojia.css` 样式 | 手写，表单使用上游 `*_inner` 模板 |
 | `templates/base/footer_content.tmpl` | 页脚（去掉 Powered by、版本号） | 由上游改写 |
-| `templates/base/head_navbar.tmpl` | 导航栏，普通账号仪表板按需显示 AI 聊天入口 | 上游 28.3.0 副本，移除上游帮助链接并新增聊天入口 |
+| `templates/base/head_navbar*.tmpl`、`templates/user/dashboard/dashboard.tmpl` | 中文导航、仓库搜索和登录后的协作工作台 | 在 Gitea 28.3.0 模板上扩展，保留原生仓库列表、活动流和权限判断 |
+| `templates/custom/header.tmpl`、`footer.tmpl` | 注入珞珈样式及仓库、同步、LFS、文件预览和新手引导脚本，挂载全站 AI 侧栏 | 手写 |
+| `public/assets/js/luojia-assistant.js`、`public/assets/css/luojia-assistant.css` | Gitea、发布审核和 Office 共用的 AI 侧栏，按本次 Gitea 登录身份复核聊天账号 | 手写 |
+| `public/assets/css/luojia-ui.css`、`luojia-shell.css` | 主站和独立服务使用的浅色与深色变量、登录后的基础控件 | 手写 |
+| `public/assets/css/luojia-native.css`、`templates/explore/navbar.tmpl` | 仓库、议题、合并请求、探索、设置和通知的内容布局 | 保留原生筛选和表单；登录后在探索类别间切换时保留查询 |
+| `public/assets/css/luojia-workspace.css`、`public/assets/js/luojia-workspace.js` | 顶栏、工作台、首页 AI 对话与完整 AI 工作台入口 | AI 对话使用同源聊天面板并核对当前账号 |
+| `templates/user/dashboard/work_items.tmpl`、`public/assets/js/luojia-work-items.js` | 个人工作台上的开放议题与 PR | 从当前账号可访问的 Gitea 原生列表载入 |
+| `public/assets/js/luojia-repo-review.js`、`public/assets/css/luojia-repo-review.css` | 仓库内申请发布审核 | 通过审核服务验证仓库、授权、提交 SHA 和 AI 审核同意 |
 | `templates/explore/{navbar,repos,star_leaderboard}.tmpl` | 探索入口及 `/explore/repos?view=stars` 榜单，`scope=mine` 切换到个人榜 | 28.3.0 探索模板的局部定制 |
 | `public/assets/{css,js}/luojia-star-leaderboard.*` | 榜单样式、排序与分页、立体领奖台和可拖动头像球 | 手写 |
-| `templates/custom/header.tmpl`、`footer.tmpl` | 注入珞珈样式及仓库、同步、LFS、文件预览脚本 | 手写 |
-| `public/assets/css/luojia.css`、`public/assets/js/luojia.js` | 全站样式与渐进增强动效（无 JS 也能正常显示） | 手写 |
 | `public/assets/luojia-sync-fork.js` | 在有写权限的仓库页提供上游同步入口 | 手写，服务端仍负责权限复核和异步同步 |
 | `public/assets/luojia-lfs.js` | 原生上传页的单文件/100 MB 限制、LFS 规则准备和简明提示 | 手写，仍由 Gitea API、权限和提交表单执行写入 |
 | `public/assets/luojia-file-view.js` | 文件页的原件下载、PDF 内嵌预览、文本编辑入口和 Office 在线预览/编辑入口；Office 文件不进入 Gitea 原生文本编辑器 | 手写，使用固定到当前 commit 的 Gitea media API |
+| `public/assets/luojia-onboarding.js`、`public/assets/css/luojia-onboarding.css` | 登录后的经验选择、跨页面新手教学、目标高亮、帮助抽屉、跳过与重播；进度只保存在当前浏览器 | 手写，渐进增强且不采集仓库内容 |
 | `theme-overrides.json` | 浅色/深色主题配色（武大标准色与辅助色） | 手写 |
 | `public/assets/css/theme-luojia-*.css`、`public/assets/img/**` | 主题文件、校徽/校训/辅助图形 SVG、favicon | `build.py` 生成 |
 
@@ -39,7 +45,11 @@ uv venv .venv && uv pip install --python .venv/bin/python pymupdf
 
 ## 检查
 
-`python3 -m unittest test_gitea_custom`（在 `infra/platform` 下运行）检查主题完整、引用资源存在、无开发标注、只读挂载和脚本 nonce；`node --test test_lfs_ui.cjs test_file_view_ui.cjs` 检查精确大小边界、LFS 文件判定、规则合并、文件上下文和固定版本下载地址。
+`python3 -m unittest test_gitea_custom`（在 `infra/platform` 下运行）检查主题完整、引用资源存在、无开发标注、只读挂载、引导目标和脚本 nonce。设置项目测试依赖后运行 `node --test test_workspace_ui.cjs test_onboarding_ui.cjs test_repository_ui.cjs test_lfs_ui.cjs test_file_view_ui.cjs`，覆盖搜索快捷键、全站入口、首次显示、用户状态隔离、跨页续接、缺目标降级、仓库创建、LFS 边界和文件上下文。
+
+在隔离实例用普通、管理员及需修改密码的测试账号检查导航。在桌面检查访客首页、账号入口、工作台、仓库文件、议题和 PR Diff、探索、设置及通知。先验证工作台内授权及发消息，再切换到完整 AI 工作台并打开刚才的对话。打开主站右侧助手后验证主界面仍可操作，收起后恢复宽度。
+
+现役实例若有额外的密码显示、榜单或荣誉入口，发布时按文件比较现役 custom 目录与待发布版本，并将相关模板钩子合入候选目录。重新加载模板后核对上述入口和静态资源，再确认部署完成。
 
 榜单端到端检查使用 Gitea 28.3.0 隔离实例和 Playwright Chromium。以空数据库启动实例，挂载此 custom 目录，开启 `REQUIRE_SIGNIN_VIEW`。创建 `rankadmin`（管理员）、`rankalice`、`rankbob` 和 `rankcarol` 四个测试账号。前三个账号分别通过环境变量 `STAR_ADMIN_PASSWORD`、`STAR_ALICE_PASSWORD` 和 `STAR_BOB_PASSWORD` 提供密码。`rankcarol` 作为额外的提交作者，无需登录。设置 `STAR_TEST_URL` 为本机回环上的实例 URL、`STAR_TEST_SEED=1` 运行一次写入测试数据，重复验证时去掉 `STAR_TEST_SEED`。在可解析 `playwright` 且已安装其 Chromium 的环境中执行：
 

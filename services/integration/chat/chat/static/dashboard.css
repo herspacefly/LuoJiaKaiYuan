@@ -1,0 +1,82 @@
+/* The dashboard frame keeps the same composer and conversation model. */
+[data-chat-dashboard] {
+  --gutter: 12px;
+  --column: 100%;
+  background: var(--surface);
+}
+
+[data-chat-dashboard] .workspace-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-chat-dashboard] :is(.conversation-rail, #conversation-toggle, #cc-pet, #empty-state) {
+  display: none;
+}
+
+[data-chat-dashboard] .chat[data-empty="true"][data-pane="thread"] {
+  background: var(--surface);
+}
+
+[data-chat-dashboard]:not([data-dashboard-expanded]) .chat {
+  grid-template-rows: 0 0 auto;
+  align-content: center;
+}
+
+[data-chat-dashboard]:not([data-dashboard-expanded]) .conversation-header {
+  display: none;
+}
+
+[data-chat-dashboard] .conversation-header {
+  padding: 7px var(--gutter) 0;
+}
+
+[data-chat-dashboard] .conversation-heading {
+  min-height: 40px;
+  gap: 8px;
+  padding-bottom: 6px;
+}
+
+[data-chat-dashboard] .conversation-breadcrumb {
+  display: none;
+}
+
+[data-chat-dashboard] .thread {
+  padding-block: 16px;
+}
+
+[data-chat-dashboard] .composer-area {
+  padding: 4px 0;
+}
+
+[data-chat-dashboard] .cc-card {
+  box-shadow: none;
+}
+
+[data-chat-dashboard] .cc-editor textarea {
+  min-height: 54px;
+  max-height: max(54px, min(25dvh, 140px));
+  font-size: 15px;
+}
+
+[data-chat-dashboard] .welcome {
+  align-content: center;
+  width: 100%;
+  min-height: 100%;
+  padding: 12px;
+  transform: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+[data-chat-dashboard] .welcome :is(.lj-ai-avatar, h1) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+[data-chat-dashboard] .welcome p {
+  margin: 0 0 8px;
+}

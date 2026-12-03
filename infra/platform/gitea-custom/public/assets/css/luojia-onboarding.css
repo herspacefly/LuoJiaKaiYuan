@@ -1,0 +1,260 @@
+/* LuoJia first-use guidance. It must never change native page layout. */
+.lj-onboarding-backdrop,
+.lj-help-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(3 17 34 / 72%);
+  backdrop-filter: blur(3px);
+}
+
+.lj-onboarding-welcome,
+.lj-onboarding-popover,
+.lj-help-panel {
+  color: var(--color-text, #182230);
+  background: var(--lj-surface, #fff);
+  border: 1px solid var(--lj-line, #d8e4df);
+  border-radius: var(--lj-panel-radius, 12px);
+  box-shadow: 0 24px 70px rgb(0 17 45 / 28%);
+}
+
+.lj-onboarding-welcome {
+  width: min(680px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  padding: clamp(24px, 5vw, 44px);
+}
+
+.lj-onboarding-kicker {
+  display: block;
+  color: var(--lj-accent, #116752);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.lj-onboarding-welcome h2,
+.lj-onboarding-popover h2,
+.lj-help-panel h2 {
+  margin: 8px 0 10px;
+  color: var(--color-text, #152238);
+  line-height: 1.3;
+}
+
+.lj-onboarding-lead,
+.lj-onboarding-popover p,
+.lj-help-panel p {
+  color: var(--color-text-light-2, #536276);
+  line-height: 1.7;
+}
+
+.lj-onboarding-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 26px 0 18px;
+}
+
+.lj-onboarding-button {
+  appearance: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lj-onboarding-choice {
+  display: flex;
+  min-height: 132px;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  color: var(--color-text, #172235);
+  text-align: left;
+  background: var(--color-box-body, #f7f9fc);
+  border: 1px solid var(--lj-line, #d8e4df);
+  border-radius: 14px;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.lj-onboarding-choice:hover,
+.lj-onboarding-choice:focus-visible {
+  border-color: var(--lj-accent, #116752);
+  box-shadow: 0 10px 24px rgb(17 103 82 / 14%);
+  transform: translateY(-2px);
+}
+
+.lj-onboarding-choice strong { font-size: 1.05rem; }
+.lj-onboarding-choice span { color: var(--color-text-light-2, #5d6b7d); line-height: 1.55; }
+
+.lj-onboarding-primary,
+.lj-onboarding-secondary,
+.lj-onboarding-go {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 15px;
+  border-radius: 9px;
+  font-weight: 700;
+}
+
+.lj-onboarding-primary {
+  color: var(--lj-accent-ink, #fff);
+  background: var(--lj-accent, #116752);
+}
+
+.lj-onboarding-primary:hover,
+.lj-onboarding-primary:focus-visible { filter: brightness(.92); }
+
+.lj-onboarding-secondary,
+.lj-onboarding-go {
+  color: var(--color-text, #172235);
+  background: var(--color-box-body, #f4f6f9);
+  border: 1px solid var(--lj-line, #d8e4df);
+}
+
+.lj-onboarding-secondary:disabled { cursor: not-allowed; opacity: 0.45; }
+
+.lj-onboarding-link-button {
+  padding: 8px 4px;
+  color: var(--color-text-light-2, #5d6b7d);
+  background: transparent;
+}
+
+.lj-onboarding-tour {
+  position: fixed;
+  inset: 0;
+  z-index: 11900;
+  pointer-events: none;
+}
+
+.lj-onboarding-spotlight {
+  position: fixed;
+  top: var(--lj-tour-top);
+  left: var(--lj-tour-left);
+  width: var(--lj-tour-width);
+  height: var(--lj-tour-height);
+  border: 3px solid #f5c451;
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgb(3 17 34 / 72%), 0 0 0 6px rgb(245 196 81 / 20%);
+  pointer-events: none;
+  animation: lj-onboarding-pulse 1.8s ease-in-out infinite;
+}
+
+.lj-onboarding-popover {
+  position: fixed;
+  width: min(360px, calc(100vw - 24px));
+  padding: 20px;
+  pointer-events: auto;
+}
+
+.lj-onboarding-popover-centered {
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%);
+}
+
+.lj-onboarding-popover-header,
+.lj-help-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.lj-onboarding-progress {
+  margin-left: auto;
+  color: var(--color-text-light-2, #647286);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.lj-onboarding-close {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  color: var(--color-text-light-2, #5b6879);
+  font-size: 1.45rem;
+  line-height: 1;
+  background: transparent;
+  border-radius: 50%;
+}
+
+.lj-onboarding-close:hover,
+.lj-onboarding-close:focus-visible { background: var(--color-box-body, #eef1f5); }
+
+.lj-onboarding-action {
+  padding: 10px 12px;
+  color: var(--color-text, #172235) !important;
+  font-weight: 700;
+  background: rgb(245 196 81 / 18%);
+  border-left: 3px solid #d4a51d;
+  border-radius: 0 8px 8px 0;
+}
+
+.lj-onboarding-controls,
+.lj-help-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 18px;
+}
+
+.lj-onboarding-controls .lj-onboarding-link-button { margin-right: auto; }
+
+.lj-help-backdrop { place-items: stretch end; padding: 0; }
+
+.lj-help-panel {
+  width: min(480px, 100vw);
+  height: 100vh;
+  overflow: auto;
+  padding: clamp(24px, 5vw, 38px);
+  border-radius: var(--lj-panel-radius, 12px) 0 0 var(--lj-panel-radius, 12px);
+  animation: lj-help-in 180ms ease-out;
+}
+
+.lj-help-content { display: grid; gap: 12px; margin-top: 22px; }
+
+.lj-help-section {
+  padding: 16px 18px;
+  background: var(--color-box-body, #f7f9fc);
+  border: 1px solid var(--color-secondary, #dfe4ec);
+  border-radius: 12px;
+}
+
+.lj-help-section h3 { margin: 0 0 5px; }
+.lj-help-section p { margin: 0; }
+
+@keyframes lj-onboarding-pulse {
+  0%, 100% { border-color: #f5c451; box-shadow: 0 0 0 9999px rgb(3 17 34 / 72%), 0 0 0 5px rgb(245 196 81 / 17%); }
+  50% { border-color: #fff2b8; box-shadow: 0 0 0 9999px rgb(3 17 34 / 72%), 0 0 0 10px rgb(245 196 81 / 8%); }
+}
+
+@keyframes lj-help-in { from { opacity: 0; transform: translateX(24px); } }
+
+@media (max-width: 680px) {
+  .lj-onboarding-backdrop { padding: 12px; }
+  .lj-onboarding-welcome { max-height: calc(100vh - 24px); padding: 24px 18px; border-radius: 14px; }
+  .lj-onboarding-choices { grid-template-columns: 1fr; }
+  .lj-onboarding-choice { min-height: 0; }
+  .lj-onboarding-popover:not(.lj-onboarding-popover-centered) {
+    top: auto !important;
+    right: 8px;
+    bottom: 8px;
+    left: 8px !important;
+    width: auto;
+  }
+  .lj-onboarding-controls { flex-wrap: wrap; }
+  .lj-onboarding-controls .lj-onboarding-link-button { order: 3; width: 100%; }
+  .lj-help-panel { border-radius: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lj-onboarding-choice,
+  .lj-onboarding-spotlight,
+  .lj-help-panel { animation: none !important; transition: none !important; }
+}
