@@ -39,9 +39,28 @@ compose=(docker compose --project-name "<现役项目名>" --env-file "<现役�
 
 ## 珞珈开源现役实例
 
+2026-12-03，生产通过 Workbench 发布 `990213fb16febd6789da1e6b6cb2960d0a1d98bb`（PR #64，含 #57 与 #63）。
+Chat 与 Review 从 `/opt/luojia/sitewide-ai-990213f/source` 运行，使用各自 systemd 的 `80-sitewide-ai.conf`。
+Gitea custom 保留现役的新手引导、密码显示及获奖入口，叠加共享侧栏。Office 与上游同步镜像标签为
+`luojia/sitewide-office:990213f` 与 `luojia/sitewide-sync:990213f`。获奖源码从
+`/opt/luojia/awards/releases/sitewide-990213f` 挂载。
+
+固定站点 CA 的生产探测验证了主站与获奖看板挂载侧栏、聊天面板与相关服务可达、静态脚本与合并源码一致，
+以及未登录情况下审核设置和同步状态拒绝访问。普通账号与管理员均完成真实 Gitea OAuth 冒烟，独立管理员授权
+流程通过。发布审核计时器已激活，空队列运行成功。隔离 HTTPS 验证通过 77 项（包含新手引导与侧栏共存）。
+管理员需在发布审核页面配置模型。商业 API 的真实审查调用未运行。
+
+回退材料存放于该发布目录的 `rollback/`。Chat 与 Review 回退时，先停审核 worker 计时器，再撤下上述
+两份服务 drop-in，重载 systemd，并恢复先前服务。Gitea custom 恢复 `rollback/custom/` 对应文件。
+Office 使用现役 Compose 参数加 `/opt/luojia/sitewide-ai-990213f/office.yaml`。同步使用原 Compose 配置，
+通过 `REPOSITORY_SERVICES_IMAGE` 指定现役镜像。回退镜像 ID 见 `rollback/`，原获奖容器暂存为
+`luojia-awards-before-990213f`。回退均保留生产数据库、队列和证明文件。
+
+## PR #61 工作台改版（历史）
+
 2026-12-01，PR #61 合并后通过 Workbench 部署 `1592befec4621cdcfeea673b605a6ecf4b983a8d`。新版工作台提供统一的响应式界面、默认显示单只宠物、上下文圆环和推理滑杆；普通未受保护目标分支支持确认后压缩合并。 [现役工作台](https://121.199.46.119:18443/chat/)
 
-当前聊天服务的工作目录为 `/opt/luojia/chat-release-1592befec462/source`。同一发布目录的 `revision`、`deployed.json`、`systemd-candidate/` 和 `rollback/` 记录版本及回退单元。此前现役版本 `2738f4ebf187` 保留作回退。聊天服务复用 `chat-release-34064f695be2` 的 Python 运行时和依赖，清理任务仍从 `chat-release-83e945e2b9e3/source` 启动。这些目录仍有用途。
+当时聊天服务的工作目录为 `/opt/luojia/chat-release-1592befec462/source`。同一发布目录的 `revision`、`deployed.json`、`systemd-candidate/` 和 `rollback/` 记录版本及回退单元。此前现役版本 `2738f4ebf187` 保留作回退。聊天服务复用 `chat-release-34064f695be2` 的 Python 运行时和依赖，清理任务仍从 `chat-release-83e945e2b9e3/source` 启动。这些目录仍有用途。
 
 发布后核对了 systemd 实际进程的工作目录，聊天服务与清理计时器均为 active。平台首页、`/api/healthz`、`/chat/healthz` 和工作台页面返回 200，未登录会话接口返回 401。线上模板及主要静态文件与发布包内容一致。登录后聊天、商业模型调用及真实仓库写入在现网均为 **NOT_RUN**。相同源码在隔离 HTTPS 环境通过 60 项验证，使用真实 Gitea、PostgreSQL、Chromium 和本地模型协议替身。
 
