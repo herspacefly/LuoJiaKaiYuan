@@ -303,7 +303,7 @@
     });
   }
 
-  function enableRotation(ball, freeRotation) {
+  function enableRotation(ball) {
     let orientation = new DOMMatrix();
     let drag = null;
     let suppressClick = false;
@@ -333,16 +333,12 @@
     ball.addEventListener('pointermove', event => {
       if (!drag || drag.pointer !== event.pointerId) return;
       const dx = event.clientX - drag.x;
-      const verticalDistance = event.clientY - drag.y;
-      if (!drag.moved && Math.hypot(dx, verticalDistance) <= 4) return;
-      drag.moved = true;
-      const dy = freeRotation ? verticalDistance : 0;
+      const dy = event.clientY - drag.y;
       const distance = Math.hypot(dx, dy);
-      if (!distance) return;
+      if (!distance || (!drag.moved && distance <= 4)) return;
+      drag.moved = true;
       // Near the rim, a tangential drag also spins the ball in the plane of the screen.
-      const spin = freeRotation
-        ? ((drag.x - drag.centerX) * dy - (drag.y - drag.centerY) * dx) / drag.width
-        : 0;
+      const spin = ((drag.x - drag.centerX) * dy - (drag.y - drag.centerY) * dx) / drag.width;
       turn(-dy, dx, spin, distance / drag.width * 360);
       drag.x = event.clientX;
       drag.y = event.clientY;
@@ -367,7 +363,7 @@
       if (event.key in horizontal) {
         event.preventDefault();
         turn(0, 1, 0, horizontal[event.key]);
-      } else if (freeRotation && event.key in vertical) {
+      } else if (event.key in vertical) {
         event.preventDefault();
         turn(1, 0, 0, vertical[event.key]);
       } else if (event.key === 'Home') {
@@ -383,9 +379,7 @@
     place.dataset.rank = rank;
     const ball = element('button', 'lj-starboard-ball');
     ball.type = 'button';
-    const freeRotation = rank !== 3;
-    ball.dataset.rotation = freeRotation ? 'free' : 'horizontal';
-    ball.title = freeRotation ? '任意方向拖动旋转' : '左右拖动旋转';
+    ball.title = '任意方向拖动旋转';
     ball.dataset.side = 'front';
     ball.setAttribute('aria-label', `旋转 ${repo.owner} 的头像球`);
     const portrait = createAvatar(repo.owner, 144);
@@ -398,7 +392,7 @@
     const inner = element('span', 'lj-starboard-ball-inner');
     inner.append(portrait, backing, engraving);
     ball.append(inner);
-    enableRotation(ball, freeRotation);
+    enableRotation(ball);
 
     const plinth = element('div', 'lj-starboard-plinth');
     const face = element('div', 'lj-starboard-plinth-face');

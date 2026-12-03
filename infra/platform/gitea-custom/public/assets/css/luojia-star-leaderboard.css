@@ -215,12 +215,11 @@
   container-type: inline-size;
   perspective: calc(var(--ball-size) * 4);
   cursor: grab;
-  touch-action: pan-y;
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.lj-starboard-ball[data-rotation="free"] { touch-action: none; }
 .lj-starboard-ball:active { cursor: grabbing; }
 
 .lj-starboard-ball::before,

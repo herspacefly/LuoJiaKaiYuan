@@ -14,6 +14,9 @@ async function login(page, username, password) {
     page.waitForURL(url => url.pathname !== '/user/login'),
     page.locator('form[action$="/user/login"] button[type="submit"]').click(),
   ]);
+  await page.waitForLoadState('load');
+  const later = page.locator('[data-lj-onboarding-layer="welcome"]').getByRole('button', { name: '稍后再说' });
+  if (await later.isVisible()) await later.click();
 }
 
 async function fixtures() {
@@ -150,7 +153,8 @@ async function checkPodium(page, screenshot) {
 
   const third = podium.locator('li[data-rank="3"] button');
   await dragBall(page, third, 0, .5);
-  assert.equal(await third.getAttribute('data-side'), 'front', 'third place keeps horizontal drag');
+  assert.equal(await third.getAttribute('data-side'), 'back', 'third place also supports vertical rotation');
+  await third.press('Home');
   await dragBall(page, third, .5, 0);
   assert.equal(await third.getAttribute('data-side'), 'back');
   await third.press('Home');
@@ -180,7 +184,7 @@ async function checkTouch(browser) {
     await login(page, 'rankalice', process.env.STAR_ALICE_PASSWORD);
     await page.goto(publicBoard);
     await ready(page);
-    const ball = page.locator('[data-podium] [data-rank="1"] .lj-starboard-ball');
+    const ball = page.locator('[data-podium] [data-rank="3"] .lj-starboard-ball');
     const bounds = await ball.boundingBox();
     const client = await context.newCDPSession(page);
     const x = bounds.x + bounds.width / 2;
@@ -258,12 +262,12 @@ async function main() {
     }
     await page.locator('#navbar a[href="/explore/repos"]').first().click();
     await page.locator('input[name="q"]').first().waitFor();
-    const boardLink = page.locator(`overflow-menu a[href="${publicBoard}"]`);
+    const boardLink = page.getByRole('link', { name: 'Star 排行榜', exact: true });
     assert.equal(await boardLink.count(), 1);
     assert.equal(await page.locator('.lj-starboard').count(), 0);
     await boardLink.click();
     await ready(page);
-    assert.equal(await page.locator(`overflow-menu a[href="${publicBoard}"]`).getAttribute('aria-current'), 'page');
+    assert.equal(await boardLink.getAttribute('aria-current'), 'page');
 
     if (!live) {
       assert.equal(await page.locator('[data-list] li').first().getAttribute('data-rank'), '1');
