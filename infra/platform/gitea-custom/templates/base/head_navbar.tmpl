@@ -1,4 +1,4 @@
-{{$accountEntry := or .PageIsSignIn .PageIsSignUp}}
+{{$accountEntry := or (not .IsSigned) .PageIsSignIn .PageIsSignUp}}
 <nav id="navbar"{{if not $accountEntry}} class="lj-navbar"{{end}} aria-label="{{ctx.Locale.Tr "aria.navbar"}}">
 	<div class="navbar-left">
 		<!-- the logo -->
@@ -80,6 +80,9 @@
 			</div><!-- end dropdown avatar menu -->
 		{{else if .IsSigned}}
 			{{template "base/head_navbar_icons" dict "ItemExtraClass" "not-mobile" "PageGlobalData" .PageGlobalData}}
+			<a class="item lj-nav-action lj-nav-assistant not-mobile" href="{{AppSubUrl}}/chat/" data-lj-nav-assistant data-tooltip-content="切换到 AI 工作台" hidden>
+				{{svg "octicon-comment-discussion"}} <span>AI 工作台</span>
+			</a>
 			<div class="ui dropdown jump item lj-nav-action" aria-label="新建" data-tooltip-content="新建仓库或组织" data-lj-onboarding-target="create-menu">
 				<span class="flex-text-block">
 					{{svg "octicon-plus"}}

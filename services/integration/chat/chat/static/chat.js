@@ -3,6 +3,8 @@
 const api = "/platform/api/v1/chat";
 const pageParameters = new URLSearchParams(location.search);
 const embedded = document.body.hasAttribute("data-chat-panel");
+const dashboard = document.body.hasAttribute("data-chat-dashboard");
+const dashboardReturnKey = "luojia-chat:dashboard-return";
 const parentAccount = embedded ? pageParameters.get("account") : null;
 const pageRepositoryId = embedded ? pageParameters.get("repository") : null;
 const deepLinkValue = pageParameters.get("conversation") ?? "";
@@ -238,6 +240,9 @@ function errorText(error, fallback) {
 }
 
 async function fetchChat(path, { method = "GET", body, absolute = false, signal, accept } = {}) {
+  if (dashboard && method !== "GET" && !(await checkCurrentAccount({cover: false}))) {
+    throw new ApiError(401, "CHAT_ACCOUNT_CHANGED");
+  }
   const headers = new Headers();
   if (user) headers.set("X-Chat-Account-ID", String(user.id));
   if (method !== "GET") headers.set("X-CSRF-Token", csrfToken);
@@ -402,7 +407,7 @@ function selectConversation(entry) {
     workspaceId = entry.workspace_id ?? null;
     renderWorkspace();
   }
-  if (user) {
+  if (user && !dashboard) {
     try {
       const key = storageKey() + ":conversation";
       if (entry) localStorage.setItem(key, entry.id);
@@ -952,6 +957,7 @@ function updateControls() {
     byId(id).disabled = message.readOnly;
   }
   for (const id of ["new-chat", "restore-conversation"]) byId(id).disabled = locked;
+  if (dashboard) byId("dashboard-new-chat").disabled = locked;
   byId("use-page-repository").disabled = message.readOnly;
   for (const control of byId("conversation-list").querySelectorAll("button")) control.disabled = locked;
   for (const control of byId("conversation-menu").querySelectorAll("button")) control.disabled = locked;
@@ -1071,6 +1077,42 @@ function showSignedOut(prompt = "登录后即可使用珞珈开源的聊天工�
 
 function notifyHost(type, info = {}) {
   if (embedded && window.parent !== window) window.parent.postMessage({type: `luojia-assistant:${type}`, ...info}, location.origin);
+}
+
+function resumeDashboard() {
+  let expires;
+  try {
+    expires = Number(sessionStorage.getItem(dashboardReturnKey));
+    sessionStorage.removeItem(dashboardReturnKey);
+  } catch {
+    return false;
+  }
+  if (!Number.isFinite(expires) || expires <= Date.now()) return false;
+  location.replace("/");
+  return true;
+}
+
+function initializeDashboardPanel() {
+  const chat = byId("chat");
+  const interactive = [...document.querySelectorAll("dialog, details")];
+  const attachments = byId("draft-attachments");
+  let expanded = false;
+  const observer = new MutationObserver(() => {
+    const next = !chat.hidden && (chat.dataset.empty === "false" || chat.dataset.pane !== "thread" ||
+      !attachments.hidden || interactive.some((element) => element.open));
+    if (expanded === next) return;
+    expanded = next;
+    document.body.toggleAttribute("data-dashboard-expanded", expanded);
+    notifyHost("dashboard-size", {expanded});
+  });
+  observer.observe(chat, {attributes: true, attributeFilter: ["data-empty", "data-pane", "hidden"]});
+  observer.observe(attachments, {attributes: true, attributeFilter: ["hidden"]});
+  for (const element of interactive) observer.observe(element, {attributes: true, attributeFilter: ["open"]});
+  byId("dashboard-new-chat").addEventListener("click", newConversation);
+  byId("sign-in").addEventListener("click", () => {
+    try { sessionStorage.setItem(dashboardReturnKey, String(Date.now() + 5 * 60_000)); }
+    catch { /* Authorization can continue in the full workbench when storage is disabled. */ }
+  });
 }
 
 function humanSize(size) {
@@ -3012,23 +3054,26 @@ async function refreshPageRepository() {
   } catch { /* The authenticated account may have lost access to the page repository. */ }
 }
 
-async function checkCurrentAccount() {
+async function checkCurrentAccount({cover = true} = {}) {
   const account = user;
-  if (!account) return;
-  document.body.classList.add("chat-session-checking");
+  if (!account) return false;
+  if (cover) document.body.classList.add("chat-session-checking");
   try {
     const [native, session] = await Promise.all([window.LuojiaAssistant.readAccount(), request("/session")]);
-    if (user !== account) return;
+    if (user !== account) return false;
     if (native !== String(account.id) || session?.user?.id !== account.id) {
       showSignedOut("当前账号已切换，请重新授权 AI 工作台。");
+      return false;
     }
+    return true;
   } catch {
     if (user === account) {
       showSignedOut("暂时无法核对账号，请重新连接。");
       byId("retry-session").hidden = false;
     }
+    return false;
   } finally {
-    document.body.classList.remove("chat-session-checking");
+    if (cover) document.body.classList.remove("chat-session-checking");
   }
 }
 
@@ -3044,7 +3089,7 @@ async function initialize() {
       showSignedOut("请授权当前登录的珞珈开源账号使用 AI 工作台。");
       return;
     }
-    if (!embedded && window.LuojiaAssistant.resume()) return;
+    if (!embedded && (resumeDashboard() || window.LuojiaAssistant.resume())) return;
     user = session.user;
     csrfToken = session.csrf_token;
     byId("desktop-account-name").textContent = user.login;
@@ -3053,7 +3098,11 @@ async function initialize() {
     try { notificationOrder = localStorage.getItem(storageKey() + ":notifications") === "1"; }
     catch { /* Use grouping when preferences cannot be stored. */ }
     restorePersonalPet();
-    await Promise.all([loadModel(), restoreWorkspace(), window.composerUI.load(user)]);
+    await Promise.all([
+      loadModel(),
+      dashboard ? null : restoreWorkspace(),
+      window.composerUI.load(user, {readOnly: dashboard}),
+    ]);
     if (!user || current !== generation) return;
     byId("welcome").hidden = true;
     byId("workspace-layout").hidden = false;
@@ -3081,7 +3130,7 @@ function newConversation() {
   selectViewPane("thread");
   applyDraft(drafts.get(null));
   renderWorkspace();
-  storeTurns([]);
+  if (!dashboard) storeTurns([]);
   if (archiveView) setArchiveView(false);
   showConversationRail(false);
   message.focus();
@@ -3644,9 +3693,8 @@ byId("desktop-model-settings").addEventListener("click", () => {
   byId("desktop-model-dialog").close();
   showSettings();
 });
-byId("desktop-pet-settings").addEventListener("click", () => {
+byId("desktop-pet-settings")?.addEventListener("click", () => {
   feedback("desktop-pet-status", "");
-  settings.close();
   byId("desktop-pet-dialog").showModal();
 });
 byId("desktop-pet-file").addEventListener("change", loadPersonalPet);
@@ -3728,9 +3776,11 @@ byId("retry-session").addEventListener("click", initialize);
 byId("use-page-repository").addEventListener("click", () => {
   if (pageRepository) chooseWorkspace(pageRepository.id);
 });
-if (!embedded) {
+if (!embedded || dashboard) {
   window.addEventListener("pageshow", (event) => { if (event.persisted) void checkCurrentAccount(); });
-  window.addEventListener("focus", () => { if (document.visibilityState === "visible") void checkCurrentAccount(); });
+  window.addEventListener("focus", () => {
+    if (document.visibilityState === "visible") void checkCurrentAccount({cover: !dashboard});
+  });
   document.addEventListener("visibilitychange", () => {
     if (!user) return;
     if (document.visibilityState === "hidden") document.body.classList.add("chat-session-checking");
@@ -3782,4 +3832,5 @@ message.addEventListener("keydown", (event) => {
   event.preventDefault();
   if (!event.repeat && !send.disabled) byId("composer").requestSubmit(send);
 });
+if (dashboard) initializeDashboardPanel();
 void initialize();

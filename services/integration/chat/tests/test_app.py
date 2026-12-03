@@ -59,6 +59,19 @@ class ChatHeadTests(TestCase):
         self.assertIn("frame-ancestors 'self'", panel.headers['Content-Security-Policy'])
         self.assertIn("frame-ancestors 'none'", full.headers['Content-Security-Policy'])
 
+    def test_dashboard_surface_uses_the_embedded_chat_boundary(self):
+        dashboard = self.client.get('/chat/panel/?surface=dashboard&account=17', base_url=self.origin)
+        ambiguous = self.client.get('/chat/panel/?surface=dashboard&surface=other', base_url=self.origin)
+        full = self.client.get('/chat/?surface=dashboard', base_url=self.origin)
+        self.assertEqual((dashboard.status_code, ambiguous.status_code, full.status_code), (200, 200, 200))
+        self.assertIn(b'<body data-chat-panel data-chat-dashboard>', dashboard.data)
+        self.assertIn(b'id="message"', dashboard.data)
+        self.assertIn(b'href="/chat/login" target="_top"', dashboard.data)
+        self.assertIn("frame-ancestors 'self'", dashboard.headers['Content-Security-Policy'])
+        self.assertNotIn(b'data-chat-dashboard', ambiguous.data)
+        self.assertNotIn(b'data-chat-dashboard', full.data)
+        self.assertIn("frame-ancestors 'none'", full.headers['Content-Security-Policy'])
+
     def test_head_turn_looks_up_request_without_claiming(self):
         request_id = str(uuid4())
         self.store.get_request.return_value = {

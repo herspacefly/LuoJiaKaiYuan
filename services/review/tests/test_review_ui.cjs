@@ -170,3 +170,85 @@ test('shows exact model destination before author permits immutable source to le
   assert.equal(posted[3].ai_review_consent, AI_PROFILE.consent_id);
   assert.equal(posted[3].expected_commit_sha, SHA);
 });
+
+function repositoryPage() {
+  const dom = new JSDOM('<div class="repository"><div class="repo-header"><div class="flex-text-block"></div>' +
+    '<div class="flex-text-block"></div></div></div>' +
+    '<script data-lj-review-owner="student" data-lj-review-repo="course-lab" data-lj-review-account="1"></script>',
+  { url: ORIGIN + '/student/course-lab', runScripts: 'outside-only' });
+  const {window} = dom;
+  const model = {nativeAccount: '1', reviewAccount: 1};
+  const calls = [];
+  window.LuojiaAssistant = {readAccount: async () => model.nativeAccount};
+  window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  Object.defineProperty(window.document, 'currentScript', {get: () => window.document.querySelector('script')});
+  window.fetch = async (url, init) => {
+    calls.push([url, init]);
+    if (url.endsWith('/session')) {
+      return jsonResponse(200, {user: {id: model.reviewAccount}, csrf_token: 'review-csrf'});
+    }
+    if (url.endsWith('/submission-preview')) {
+      return jsonResponse(200, {repo: repository(), commit_sha: SHA, ai_review: AI_PROFILE});
+    }
+    return jsonResponse(201, {request: {status: 'pending'}});
+  };
+  const script = path.resolve(ROOT, '../../infra/platform/gitea-custom/public/assets/js/luojia-repo-review.js');
+  window.eval(fs.readFileSync(script, 'utf8'));
+  const dialog = window.document.querySelector('dialog');
+  function submit() {
+    dialog.querySelector('textarea').value = '仓库页面的申请说明';
+    dialog.querySelector('form').dispatchEvent(new window.Event('submit', {cancelable: true}));
+  }
+  return {window, dialog, calls, model, submit};
+}
+
+test('private repository submits in place with the fixed commit, CSRF and consent off by default', async () => {
+  const {window, dialog, calls, submit} = repositoryPage();
+  buttonByText(window, '申请发布审核').click();
+  await tick();
+  assert.equal(dialog.open, true);
+  assert.equal(dialog.querySelector('input[type="checkbox"]').checked, false);
+  assert.ok(dialog.textContent.includes(AI_PROFILE.destination));
+  submit();
+  submit();
+  await tick();
+  const posts = calls.filter(([, init]) => init.method === 'POST');
+  assert.equal(posts.length, 1);
+  const [[url, init]] = posts;
+  assert.equal(url, '/platform/api/v1/review/requests');
+  assert.equal(init.headers['X-CSRF-Token'], 'review-csrf');
+  assert.deepEqual(JSON.parse(init.body), {
+    owner: 'student', name: 'course-lab', summary: '仓库页面的申请说明', expected_commit_sha: SHA,
+  });
+  assert.ok(dialog.textContent.includes('申请已提交，等待审核。'));
+  assert.equal(window.location.pathname, '/student/course-lab');
+});
+
+test('repository blocks submission after native account changes', async () => {
+  const {window, dialog, model, calls, submit} = repositoryPage();
+  buttonByText(window, '申请发布审核').click();
+  await tick();
+  model.nativeAccount = '2';
+  submit();
+  await tick();
+  assert.equal(calls.some(([, init]) => init.method === 'POST'), false);
+  assert.match(dialog.querySelector('[role="status"]').textContent, /站点账号已切换/);
+});
+
+test('a mismatched review grant offers normal authorization without previewing or posting', async () => {
+  const {window, dialog, model, calls, submit} = repositoryPage();
+  model.reviewAccount = 2;
+  buttonByText(window, '申请发布审核').click();
+  await tick();
+  const authorize = dialog.querySelector('a[href="/review/"]');
+  assert.equal(authorize.hidden, false);
+  authorize.addEventListener('click', (event) => event.preventDefault());
+  authorize.click();
+  const saved = JSON.parse(window.sessionStorage.getItem('luojia-review:repository-submission'));
+  assert.deepEqual({account: saved.account, owner: saved.owner, name: saved.name},
+    {account: '1', owner: 'student', name: 'course-lab'});
+  submit();
+  await tick();
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0][0].endsWith('/session'));
+});

@@ -30,7 +30,7 @@
     const hint = doc.createElement('p');
     hint.textContent = source
       ? '粘贴源仓库地址后点击迁移。系统自动获取代码、分支和标签，并显示迁移结果。私有仓库请在高级选项中填写凭据。新仓库一律以私有创建，公开需通过发布审核。'
-      : '填写仓库名称后点击创建。默认初始化 README。新仓库一律以私有创建，公开需通过“发布审核”由审核员发布。';
+      : '填写仓库名称和描述后创建。默认初始化 README。新仓库以私有创建，可从仓库页申请发布审核。';
     form.prepend(hint);
     const status = doc.createElement('p');
     status.setAttribute('role', 'status');
@@ -62,6 +62,7 @@
       if (description && !description.disabled) {
         description.dataset.ljOnboardingTarget = 'repository-description';
         description.required = true;
+        description.placeholder = '简要说明项目用途';
         description.setAttribute('aria-required', 'true');
         const label = description.closest('.field')?.querySelector('label');
         if (label && !label.dataset.luojiaRequired) {

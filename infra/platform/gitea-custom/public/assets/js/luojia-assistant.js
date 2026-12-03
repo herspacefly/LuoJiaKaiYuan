@@ -81,7 +81,7 @@
   expand.href = '/chat/';
   expand.target = '_blank';
   expand.rel = 'noopener';
-  const close = element('button', 'lj-assistant-close', '×');
+  const close = element('button', 'lj-assistant-close', mount.hasAttribute('data-assistant-dock') ? '收起' : '×');
   close.type = 'button';
   close.setAttribute('aria-label', '关闭 AI 助手');
   header.append(title, expand, close);

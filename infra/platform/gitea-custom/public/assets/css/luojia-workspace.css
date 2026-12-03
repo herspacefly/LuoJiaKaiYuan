@@ -70,6 +70,14 @@
   background: var(--lj-accent-soft);
 }
 
+#navbar .lj-nav-assistant[hidden] {
+  display: none !important;
+}
+
+#navbar .lj-nav-assistant {
+  cursor: pointer;
+}
+
 #navbar.lj-navbar .lj-nav-action .navbar-avatar {
   flex: none;
 }
@@ -277,6 +285,150 @@
   min-width: 0;
 }
 
+.lj-workspace-activity {
+  display: grid;
+  gap: 16px;
+}
+
+.lj-workspace-personal-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.lj-workspace-personal-heading h1 {
+  margin: 0;
+  font-size: clamp(22px, 2.3vw, 30px);
+  color: var(--lj-ink);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.lj-workspace-context {
+  margin-bottom: 14px;
+}
+
+.lj-workspace-context .secondary-nav {
+  padding-inline: 6px;
+  background: var(--lj-surface);
+  border: 0;
+  border-radius: inherit;
+}
+
+.lj-dashboard-assistant {
+  border-top: 3px solid var(--lj-accent);
+}
+
+.lj-dashboard-assistant-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  background: var(--lj-raised);
+  border-radius: 9px 9px 0 0;
+}
+
+.lj-dashboard-assistant-header a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--lj-accent);
+  font-weight: 600;
+}
+
+.lj-dashboard-assistant-frame {
+  display: block;
+  width: 100%;
+  height: 156px;
+  border: 0;
+  border-radius: 0 0 var(--lj-panel-radius) var(--lj-panel-radius);
+}
+
+.lj-dashboard-assistant-expanded .lj-dashboard-assistant-frame {
+  height: 440px;
+}
+
+.lj-work-items {
+  display: grid;
+  gap: 16px;
+}
+
+.lj-work-items-panel {
+  min-width: 0;
+  border: 1px solid var(--lj-line);
+  border-radius: var(--lj-panel-radius);
+  background: var(--lj-surface);
+}
+
+.lj-work-items-panel .lj-workspace-panel-header,
+.lj-work-items-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.lj-work-items-panel .lj-workspace-panel-header {
+  justify-content: space-between;
+  background: var(--lj-raised);
+  border-radius: var(--lj-panel-radius) var(--lj-panel-radius) 0 0;
+}
+
+.lj-work-items-filter {
+  min-height: 31px;
+  padding-inline: 7px;
+  border: 1px solid var(--lj-line);
+  border-radius: var(--lj-control-radius);
+  background: var(--lj-surface);
+  color: var(--lj-ink);
+}
+
+.lj-work-items-link {
+  color: var(--lj-accent);
+  font-weight: 600;
+}
+
+.lj-work-item-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lj-work-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 10px;
+  min-height: 53px;
+  padding: 8px 15px;
+}
+
+.lj-work-item + .lj-work-item {
+  border-top: 1px solid var(--lj-line);
+}
+
+.lj-work-item:is(:hover, :focus-within) {
+  background: var(--lj-raised);
+}
+
+.lj-work-item-title {
+  color: var(--lj-ink);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.lj-work-item-meta, .lj-work-item-status {
+  color: var(--lj-muted);
+  font-size: 12px;
+}
+
+.lj-work-item-status {
+  margin: 0;
+  padding: 13px 15px;
+}
+
 .lj-workspace-repositories #dashboard-repo-list {
   width: 100%;
   min-width: 0;
@@ -351,7 +503,6 @@
 }
 
 .lj-workspace-contributions {
-  margin-top: 16px;
   padding: 12px 15px;
 }
 

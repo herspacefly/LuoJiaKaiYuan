@@ -726,6 +726,24 @@ button:not(:disabled):active { transform: translateY(1px); }
 .conversation-heading-text { flex: 1; min-width: 0; }
 .conversation-breadcrumb { margin: 0 0 2px; color: var(--muted); font-size: 11.5px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .conversation-heading h2 { margin: 0; color: var(--text); font-size: 16px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-view-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  background: var(--bar);
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 650;
+}
+.workspace-view-switch > * { padding: 3px 8px; border-radius: 7px; }
+.workspace-view-switch a { color: var(--text); text-decoration: none; }
+.workspace-view-switch a:hover { background: var(--surface); }
+.workspace-view-switch [aria-current="page"] { color: var(--accent); background: var(--tint); }
+.welcome .workspace-view-switch { margin-top: 12px; }
+.pet-settings-button { min-height: 34px; white-space: nowrap; font-size: 13px; }
 .session-tabs, .capability-tabs { display: flex; gap: 17px; align-items: center; overflow-x: auto; }
 .session-tabs button, .capability-tabs button { position: relative; min-height: 38px; padding: 5px 3px 8px; border-color: transparent; border-radius: 6px 6px 0 0; background: transparent; color: var(--muted); white-space: nowrap; font-size: 13px; }
 .session-tabs button:hover, .capability-tabs button:hover { color: var(--text); background: var(--soft); }
@@ -843,7 +861,7 @@ dialog[open] { animation: reveal .18s var(--ease) both; }
   .mobile-rail-button { display: inline-grid; place-items: center; }
   .rail-brand-row { min-height: 70px; }
   .conversation-header { padding: 7px 12px 0; }
-  .conversation-heading { gap: 7px; }
+  .conversation-heading { flex-wrap: wrap; gap: 7px; }
   .thread { padding-top: 16px; }
   .conversation-heading h2 { font-size: 14px; }
   .session-tabs { gap: 15px; }

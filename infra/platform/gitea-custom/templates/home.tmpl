@@ -1,46 +1,133 @@
-{{template "base/head_impersonate_banner"}}
-{{template "base/head_banner"}}
 {{template "base/head" .}}
 {{$img := printf "%s/img/luojia" AssetUrlPrefix}}
-<div role="main" aria-labelledby="lj-home-title" class="page-content home lj-home">
-	<div class="lj-home-grid">
-		<section class="lj-home-intro">
-			<img class="lj-home-emblem" src="{{$img}}/emblem-white.svg" alt="" width="56" height="56">
-			<h1 id="lj-home-title">{{AppName}}</h1>
-			<p>武汉大学师生的代码协作平台。托管课程与科研项目，和团队一起跟踪问题、评审代码。</p>
-			<form class="lj-search" action="{{AppSubUrl}}/explore/repos" method="get" role="search" aria-label="公开仓库">
-				{{svg "octicon-search" 18}}
-				<input type="search" name="q" placeholder="搜索公开仓库" aria-label="搜索公开仓库" autocomplete="off">
-				<kbd aria-hidden="true">/</kbd>
-				<button type="submit">搜索</button>
-			</form>
-			<div class="lj-home-actions">
-				<a class="lj-home-action lj-home-action-primary" href="{{AppSubUrl}}/user/login">{{svg "octicon-sign-in" 16}} 登录</a>
+<div role="main" aria-label="{{ctx.Locale.Tr "home_title"}}" class="page-content home lj-home">
+	<section class="lj-hero" data-lj-spotlight>
+		<div class="lj-hero-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+		<div class="lj-hero-grid" aria-hidden="true"></div>
+		<div class="lj-hero-spot" aria-hidden="true"></div>
+		<img class="lj-hero-cloud lj-hero-cloud-l" src="{{$img}}/pattern-xiangyun.svg" alt="" aria-hidden="true">
+		<img class="lj-hero-cloud lj-hero-cloud-r" src="{{$img}}/pattern-xiangyun.svg" alt="" aria-hidden="true">
+		<div class="lj-hero-inner">
+			<div class="lj-hero-copy">
+				<a class="lj-pill" href="{{AppSubUrl}}/explore/repos">
+					<span class="lj-pill-dot"></span>
+					<span>武汉大学师生的代码协作平台</span>
+					{{svg "octicon-arrow-right" 14}}
+				</a>
+				<h1 class="lj-hero-title"><span>{{AppName}}</span></h1>
+				<p class="lj-hero-lead">托管代码、评审合并、跟踪问题、自动构建与发布软件包。<br class="not-mobile">课程作业、科研项目和社团开源，都能在珞珈山下协同完成。</p>
+				<form class="lj-search" action="{{AppSubUrl}}/explore/repos" method="get" role="search">
+					{{svg "octicon-search" 18}}
+					<input type="search" name="q" placeholder="搜索仓库、课程项目、实验代码…" aria-label="搜索仓库" autocomplete="off">
+					<kbd>/</kbd>
+					<button type="submit">搜索</button>
+				</form>
+				<div class="lj-hero-cta">
+					{{if .ShowRegistrationButton}}
+					<a class="lj-btn lj-btn-primary" href="{{AppSubUrl}}/user/sign_up"><span>免费注册</span>{{svg "octicon-arrow-right" 16}}</a>
+					{{end}}
+					<a class="lj-btn lj-btn-ghost" href="{{AppSubUrl}}/user/login">{{svg "octicon-sign-in" 16}}<span>登录</span></a>
+					<a class="lj-btn lj-btn-link" href="{{AppSubUrl}}/explore/repos">浏览公开项目 {{svg "octicon-chevron-right" 14}}</a>
+				</div>
+			</div>
+			<div class="lj-terminal" aria-hidden="true">
+				<div class="lj-terminal-bar"><i></i><i></i><i></i><span>~/luojia</span></div>
+				<pre class="lj-terminal-body"><code data-lj-type></code><span class="lj-caret"></span></pre>
+			</div>
+		</div>
+		<div class="lj-hero-stats" data-lj-stats>
+			<div><b data-lj-count="repos">—</b><span>公开仓库</span></div>
+			<div><b data-lj-count="users">—</b><span>注册师生</span></div>
+			<div><b data-lj-count="orgs">—</b><span>学院与团队</span></div>
+		</div>
+		<img class="lj-hero-eave" src="{{$img}}/pattern-xieshan.svg" alt="" aria-hidden="true">
+	</section>
+
+	<section class="lj-section">
+		<header class="lj-section-head lj-reveal">
+			<span class="lj-eyebrow">一站式协作</span>
+			<h2>从第一次提交，到正式发布</h2>
+			<p>与 GitHub 一致的工作方式，学习成本低；数据存放在校内自托管服务器上。</p>
+		</header>
+		<div class="lj-bento">
+			<article class="lj-card lj-card-wide lj-reveal" data-lj-spotlight>
+				<div class="lj-card-icon">{{svg "octicon-repo" 22}}</div>
+				<h3>代码托管</h3>
+				<p>支持 HTTPS 与 SSH 访问 Git 仓库，提供分支、标签、Release、Wiki，在线浏览和编辑文件，代码高亮与 Markdown 渲染。</p>
+				<div class="lj-card-code"><span class="lj-c-mute">$</span> git push origin <span class="lj-c-green">main</span><br><span class="lj-c-mute">→ 提交已同步，团队成员即时可见</span></div>
+			</article>
+			<article class="lj-card lj-reveal" data-lj-spotlight>
+				<div class="lj-card-icon lj-i-lake">{{svg "octicon-git-pull-request" 22}}</div>
+				<h3>Pull Request 评审</h3>
+				<p>逐行评论、建议修改、审批合并，适合助教批改与组内互审。</p>
+				<div class="lj-review">
+					<div class="lj-review-row"><span class="lj-review-avatar">助</span><span>第 42 行可以提前返回，减少一层嵌套。</span></div>
+					<div class="lj-review-ok">{{svg "octicon-check-circle-fill" 14}} 已批准，可以合并</div>
+				</div>
+			</article>
+			<article class="lj-card lj-reveal" data-lj-spotlight>
+				<div class="lj-card-icon lj-i-sakura">{{svg "octicon-issue-opened" 22}}</div>
+				<h3>Issue 与项目看板</h3>
+				<p>标签、里程碑和看板统一管理任务进度，课程迭代一目了然。</p>
+			</article>
+			<article class="lj-card lj-reveal" data-lj-spotlight>
+				<div class="lj-card-icon lj-i-gold">{{svg "octicon-play" 22}}</div>
+				<h3>Actions 自动化</h3>
+				<p>兼容 GitHub Actions 语法，推送即触发构建与测试。</p>
+			</article>
+			<article class="lj-card lj-reveal" data-lj-spotlight>
+				<div class="lj-card-icon lj-i-purple">{{svg "octicon-package" 22}}</div>
+				<h3>软件包仓库</h3>
+				<p>npm、PyPI、Maven、容器镜像等格式，课题组共享依赖。</p>
+			</article>
+			<article class="lj-card lj-card-wide lj-reveal" data-lj-spotlight>
+				<div class="lj-card-icon lj-i-teal">{{svg "octicon-organization" 22}}</div>
+				<h3>组织与团队权限</h3>
+				<p>按学院、课程、课题组或社团建立组织，团队按读、写、管理分级授权，成员变动随时调整。</p>
+				<div class="lj-chips"><span>计算机学院</span><span>数据结构课程组</span><span>遥感实验室</span><span>开源社团</span></div>
+			</article>
+			<article class="lj-card lj-reveal" data-lj-spotlight>
+				<div class="lj-card-icon lj-i-lake">{{svg "octicon-book" 22}}</div>
+				<h3>Wiki 与文档</h3>
+				<p>每个仓库自带 Wiki，实验指导、接口文档和组会记录与代码放在一起。</p>
+			</article>
+		</div>
+	</section>
+
+	<section class="lj-section lj-section-repos" data-lj-repos hidden>
+		<header class="lj-section-head lj-reveal">
+			<span class="lj-eyebrow">正在发生</span>
+			<h2>最近活跃的公开项目</h2>
+		</header>
+		<div class="lj-repo-rail"><div class="lj-repo-track" data-lj-repo-track></div></div>
+		<div class="lj-center"><a class="lj-btn lj-btn-outline" href="{{AppSubUrl}}/explore/repos">查看全部项目 {{svg "octicon-arrow-right" 16}}</a></div>
+	</section>
+
+	<section class="lj-section">
+		<header class="lj-section-head lj-reveal">
+			<span class="lj-eyebrow">三步上手</span>
+			<h2>几分钟就能开始协作</h2>
+		</header>
+		<ol class="lj-steps">
+			<li class="lj-reveal"><b>01</b><h3>注册账号</h3><p>使用用户名和邮箱注册，建议填写学校邮箱，方便同学和老师找到你。</p></li>
+			<li class="lj-reveal"><b>02</b><h3>创建仓库或加入组织</h3><p>新建个人仓库，或请课程、课题组的管理员把你加入组织团队。</p></li>
+			<li class="lj-reveal"><b>03</b><h3>推送第一行代码</h3><p>复制仓库地址，用 Git 推送代码，再发起一个 Pull Request 请同伴评审。</p></li>
+		</ol>
+	</section>
+
+	<section class="lj-motto">
+		<img class="lj-motto-eave" src="{{$img}}/pattern-xieshan.svg" alt="" aria-hidden="true">
+		<div class="lj-motto-inner lj-reveal">
+			<img class="lj-motto-img" src="{{$img}}/motto-white.svg" alt="自强 弘毅 求是 拓新">
+			<div class="lj-motto-text">
+				<p>以校训为底色，为武大师生提供一个可靠的代码协作空间。</p>
 				{{if .ShowRegistrationButton}}
-				<a class="lj-home-action" href="{{AppSubUrl}}/user/sign_up">创建账号 {{svg "octicon-arrow-right" 16}}</a>
+				<a class="lj-btn lj-btn-light" href="{{AppSubUrl}}/user/sign_up"><span>加入珞珈开源</span>{{svg "octicon-arrow-right" 16}}</a>
+				{{else}}
+				<a class="lj-btn lj-btn-light" href="{{AppSubUrl}}/user/login"><span>登录珞珈开源</span>{{svg "octicon-arrow-right" 16}}</a>
 				{{end}}
 			</div>
-		</section>
-		<section class="lj-home-projects" aria-labelledby="lj-home-projects-title">
-			<header>
-				<h2 id="lj-home-projects-title">{{svg "octicon-repo" 18}} 最近更新的公开仓库</h2>
-				<a href="{{AppSubUrl}}/explore/repos">浏览全部 {{svg "octicon-arrow-right" 14}}</a>
-			</header>
-			<ul class="lj-public-repos" data-lj-public-repos hidden></ul>
-			<p class="lj-public-repos-status" data-lj-public-repos-status>也可以在探索页面按名称或主题查找仓库。</p>
-		</section>
-		<nav class="lj-home-destinations" aria-label="探索社区">
-			<a href="{{AppSubUrl}}/explore/repos">
-				<span class="lj-destination-icon">{{svg "octicon-repo" 20}}</span>
-				<span><strong>探索仓库</strong><small>课程项目、科研代码与开源作品</small></span>
-				{{svg "octicon-chevron-right" 16}}
-			</a>
-			<a href="{{AppSubUrl}}/explore/organizations">
-				<span class="lj-destination-icon">{{svg "octicon-organization" 20}}</span>
-				<span><strong>探索组织</strong><small>学院、课题组与学生团队</small></span>
-				{{svg "octicon-chevron-right" 16}}
-			</a>
-		</nav>
-	</div>
+		</div>
+	</section>
 </div>
 {{template "base/footer" .}}

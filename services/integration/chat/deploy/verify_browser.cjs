@@ -5,6 +5,8 @@ const fs = require('node:fs/promises');
 
 const api = '/platform/api/v1/chat';
 const streamPath = api + '/turns/stream';
+const dashboardMessage = '请确认你已收到工作台首页的消息';
+const dashboardReply = '已从工作台首页收到消息。';
 const cases = [];
 let step;
 
@@ -91,10 +93,9 @@ async function dismissWelcome(page, target) {
 
 async function login(page, settings, username, password, fromDashboard = false) {
   if (fromDashboard) {
-    const entry = page.getByRole('button', {name: 'AI 助手'});
-    await dismissWelcome(page, entry);
-    await entry.click();
-    await page.getByRole('link', {name: '授权 AI 工作台'}).click();
+    const dashboard = page.locator('[data-lj-dashboard-assistant]');
+    await dismissWelcome(page, dashboard);
+    await dashboard.frameLocator('iframe').locator('#sign-in').click();
   } else {
     await page.goto(settings.origin + '/chat/');
     await page.locator('#sign-in').click();
@@ -105,13 +106,9 @@ async function login(page, settings, username, password, fromDashboard = false) 
   await consent.click();
   if (fromDashboard) {
     await page.waitForURL(`${settings.origin}/`);
-    const panel = page.frameLocator('.lj-assistant-frame');
-    await panel.locator('#chat').waitFor();
-    await panel.locator('#message').focus();
-    await page.keyboard.press('Escape');
-    await page.locator('#lj-assistant-drawer').waitFor({state: 'hidden'});
-    assert.equal(await page.getByRole('button', {name: 'AI 助手'}).evaluate((node) => node === document.activeElement), true);
-    await page.goto(settings.origin + '/chat/');
+    await page.locator('[data-lj-dashboard-assistant]').frameLocator('iframe').locator('#message').waitFor();
+    await page.locator('[data-lj-nav-assistant]').click();
+    await page.waitForURL(settings.origin + '/chat/');
   } else await page.waitForURL(`${settings.origin}/chat/`);
   await page.locator('#chat').waitFor();
   const result = await read(page, api + '/session');
@@ -301,6 +298,35 @@ async function create(context, page, settings) {
   });
   await check('enabled-ordinary-user-dashboard-entry', () => dashboard(page, settings, true));
   const session = await check('browser-native-ordinary-user-oauth', () => login(page, settings, settings.username, settings.password, true));
+  await check('desktop-assistant-docks-to-right-and-restores-gui-width-on-collapse', async () => {
+    const host = await context.newPage();
+    await host.setViewportSize({width: 1440, height: 900});
+    try {
+      await host.goto(settings.origin + '/');
+      await dismissWelcome(host, host.locator('.lj-assistant-trigger'));
+      await host.locator('.lj-assistant-trigger').click();
+      await host.frameLocator('.lj-assistant-frame').locator('#chat').waitFor();
+      const dimensions = await host.locator('#lj-assistant-drawer').evaluate((drawer) => {
+        const box = drawer.getBoundingClientRect();
+        return [drawer.matches(':modal'), box.top, box.right, box.bottom,
+          innerWidth, innerHeight, parseFloat(getComputedStyle(document.body).paddingInlineEnd),
+          box.width, document.documentElement.scrollWidth];
+      });
+      const [modal, top, right, bottom, width, height, padding, dockWidth, scrollWidth] = dimensions;
+      assert.equal(modal, false);
+      assert.equal(top, 0);
+      assert.equal(Math.round(right), width);
+      assert.equal(Math.round(bottom), height);
+      assert.ok(Math.abs(padding - dockWidth) < 1);
+      assert.equal(scrollWidth, width);
+      assert.equal(await host.locator('.lj-workspace-contributions').getAttribute('open'), '');
+      await host.getByRole('button', {name: '关闭 AI 助手'}).click();
+      await host.locator('#lj-assistant-drawer').waitFor({state: 'hidden'});
+      assert.equal(await host.evaluate(() => parseFloat(getComputedStyle(document.body).paddingInlineEnd)), 0);
+    } finally {
+      await host.close();
+    }
+  });
   await check('assistant-settings-mobile-and-account-binding', async () => {
     const navigation = await context.newPage();
     try {
@@ -731,8 +757,8 @@ async function compare(browser, context, page, settings) {
       if (request.method() !== 'GET') uploads += 1;
     };
     page.on('request', watch);
-    await page.locator('#open-settings').click();
     await page.locator('#desktop-pet-settings').click();
+    assert.equal(await page.locator('#settings').isVisible(), false);
     await page.locator('#desktop-pet-file').setInputFiles({name: 'personal.gif', mimeType: 'image/gif', buffer: gif});
     const pet = page.locator('#desktop-personal-pet');
     await page.locator('#desktop-pet-status').filter({hasText: '只保存在此浏览器'}).waitFor();
@@ -743,23 +769,41 @@ async function compare(browser, context, page, settings) {
     await page.reload();
     await pet.waitFor();
     assert.match(await pet.getAttribute('src'), /^data:image\/gif;base64,/);
-    await page.locator('#open-settings').click();
     await page.locator('#desktop-pet-settings').click();
     await page.locator('#desktop-pet-remove').click();
     await page.locator('#desktop-pet-close').click();
     await pet.waitFor({state: 'hidden'});
-    await page.locator('#open-settings').click();
+    await page.setViewportSize({width: 1440, height: 900});
+    for (const [name, width, height] of [
+      ['deepy', 104 * 3.52, 104 * 3.52],
+      ['whalegirl', 138 * 1.32, 132 * 1.32],
+      ['crab', 104 * 3.52, 72 * 3.52],
+    ]) {
+      await page.locator('#desktop-pet-settings').click();
+      assert.equal(await page.locator('#pet-choice option[value="spark"]').count(), 0);
+      const [petChoice] = await Promise.all([
+        page.waitForResponse((response) => response.url().endsWith('/composer') && response.request().method() === 'PUT'),
+        page.locator('#pet-choice').selectOption(name),
+      ]);
+      assert.equal(petChoice.status(), 200);
+      await page.locator('#desktop-pet-close').click();
+      const sprite = page.locator(`#cc-pet .mascot-layer[data-pet="${name}"][data-ready]`);
+      await sprite.waitFor();
+      const drawn = await sprite.boundingBox();
+      assert.ok(Math.abs(drawn.width - width) < 1 && Math.abs(drawn.height - height) < 1);
+      const composer = await page.locator('#composer').boundingBox();
+      assert.ok(drawn.x >= composer.x + composer.width && drawn.x + drawn.width <= 1440);
+    }
     await page.locator('#desktop-pet-settings').click();
-    const [petChoice] = await Promise.all([
+    const [disabled] = await Promise.all([
       page.waitForResponse((response) => response.url().endsWith('/composer') && response.request().method() === 'PUT'),
-      page.locator('#pet-choice').selectOption('spark'),
+      page.locator('#pet-choice').selectOption('off'),
     ]);
-    assert.equal(petChoice.status(), 200);
+    assert.equal(disabled.status(), 200);
     await page.locator('#desktop-pet-close').click();
-    await page.locator('#cc-spark').waitFor();
-    assert.equal(await page.locator('#cc-pet .mascot-layer').count(), 0);
     await page.reload();
-    await page.locator('#cc-spark').waitFor();
+    await page.waitForFunction(() => document.querySelector('#pet-choice').value === 'off');
+    await page.locator('#cc-pet').waitFor({state: 'hidden'});
     await page.setViewportSize({width: 375, height: 750});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.setViewportSize({width: 1280, height: 750});
@@ -877,8 +921,34 @@ async function compare(browser, context, page, settings) {
     await page.locator('#cc-compaction-banner').waitFor({state:'hidden'});
   });
   await check('chat-header-returns-to-platform-homepage', async () => {
-    await page.getByRole('link', {name: '返回珞珈开源主页'}).click();
+    const switcher = page.locator('#chat .workspace-view-switch');
+    assert.equal(await switcher.locator('[aria-current="page"]').textContent(), 'AI 工作台');
+    await switcher.getByRole('link', {name: '图形界面'}).click();
     await page.waitForURL(settings.origin + '/');
+  });
+  await check('dashboard-inline-assistant-sends-and-links-saved-conversation', async () => {
+    await page.setViewportSize({width: 1440, height: 1000});
+    const dashboard = page.locator('[data-lj-dashboard-assistant]');
+    const composer = dashboard.frameLocator('iframe');
+    const message = composer.locator('#message');
+    await dismissWelcome(page, dashboard);
+    await message.waitFor();
+    assert.equal(await composer.locator('body').getAttribute('data-chat-dashboard'), '');
+    await message.fill(dashboardMessage);
+    await composer.locator('#send').click();
+    await composer.locator('#thread').getByText(dashboardReply, {exact: true}).waitFor();
+    await page.locator('.lj-dashboard-assistant-expanded').waitFor();
+    assert.equal(page.url(), settings.origin + '/');
+    const full = dashboard.locator('[data-lj-dashboard-open-chat]');
+    const id = new URL(await full.getAttribute('href')).searchParams.get('conversation');
+    assert.match(id, /^[0-9a-f]{8}-[0-9a-f-]{27}$/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    if (process.env.LUOJIA_DASHBOARD_CAPTURE) {
+      await page.screenshot({path: process.env.LUOJIA_DASHBOARD_CAPTURE});
+    }
+    await full.click();
+    await page.waitForURL(`**/chat/?conversation=${id}`);
+    await page.locator('#thread').getByText(dashboardReply, {exact: true}).waitFor();
   });
 }
 
