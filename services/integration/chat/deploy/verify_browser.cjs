@@ -83,16 +83,26 @@ async function dashboard(page, settings, enabled) {
   }
 }
 
+async function dismissWelcome(page, target) {
+  const choice = page.locator('.lj-onboarding-welcome').getByRole('button', {name: /已经熟悉/});
+  await choice.or(target).first().waitFor();
+  if (await choice.isVisible()) await choice.click();
+}
+
 async function login(page, settings, username, password, fromDashboard = false) {
   if (fromDashboard) {
-    await page.getByRole('button', {name: 'AI 助手'}).click();
+    const entry = page.getByRole('button', {name: 'AI 助手'});
+    await dismissWelcome(page, entry);
+    await entry.click();
     await page.getByRole('link', {name: '授权 AI 工作台'}).click();
   } else {
     await page.goto(settings.origin + '/chat/');
     await page.locator('#sign-in').click();
   }
   if (!fromDashboard) await submitNativeCredentials(page, username, password);
-  await page.locator('#authorize-app').click();
+  const consent = page.locator('#authorize-app');
+  await dismissWelcome(page, consent);
+  await consent.click();
   if (fromDashboard) {
     await page.waitForURL(`${settings.origin}/`);
     const panel = page.frameLocator('.lj-assistant-frame');
