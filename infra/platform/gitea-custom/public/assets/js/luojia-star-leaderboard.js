@@ -374,6 +374,17 @@
     });
   }
 
+  function createPortraitRim() {
+    const rim = element('span', 'lj-starboard-ball-rim');
+    rim.setAttribute('aria-hidden', 'true');
+    for (let angle = 0; angle < 360; angle += 15) {
+      const facet = document.createElement('span');
+      facet.style.setProperty('--rim-angle', `${angle}deg`);
+      rim.append(facet);
+    }
+    return rim;
+  }
+
   function createPodiumPlace(repo, rank) {
     const place = element('li', 'lj-starboard-place');
     place.dataset.rank = rank;
@@ -390,7 +401,7 @@
     const backing = element('span', 'lj-starboard-ball-back');
     backing.setAttribute('aria-hidden', 'true');
     const inner = element('span', 'lj-starboard-ball-inner');
-    inner.append(portrait, backing, engraving);
+    inner.append(createPortraitRim(), portrait, backing, engraving);
     ball.append(inner);
     enableRotation(ball);
 
