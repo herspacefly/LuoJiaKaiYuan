@@ -19,6 +19,7 @@
 | `public/assets/luojia-lfs.js` | 原生上传页的单文件/100 MB 限制、LFS 规则准备和简明提示 | 手写，仍由 Gitea API、权限和提交表单执行写入 |
 | `public/assets/luojia-file-view.js` | 文件页的原件下载、PDF 内嵌预览、文本编辑入口和 Office 在线预览/编辑入口；Office 文件不进入 Gitea 原生文本编辑器 | 手写，使用固定到当前 commit 的 Gitea media API |
 | `public/assets/luojia-onboarding.js`、`public/assets/css/luojia-onboarding.css` | 登录后的经验选择、跨页面新手教学、目标高亮、帮助抽屉、跳过与重播；进度只保存在当前浏览器 | 手写，渐进增强且不采集仓库内容 |
+| `public/assets/css/luojia-collaborators-menu-fix.css` | 修复协作者权限菜单裁剪 | 仅在协作者设置页加载，添加、改权和移除确认沿用 Gitea 原生交互 |
 | `theme-overrides.json` | 浅色/深色主题配色（武大标准色与辅助色） | 手写 |
 | `public/assets/css/theme-luojia-*.css`、`public/assets/img/**` | 主题文件、校徽/校训/辅助图形 SVG、favicon | `build.py` 生成 |
 
@@ -38,5 +39,7 @@ uv venv .venv && uv pip install --python .venv/bin/python pymupdf
 `python3 -m unittest test_gitea_custom`（在 `infra/platform` 下运行）检查主题完整、引用资源存在、无开发标注、只读挂载、引导目标和脚本 nonce。设置项目测试依赖后运行 `node --test test_workspace_ui.cjs test_onboarding_ui.cjs test_repository_ui.cjs test_lfs_ui.cjs test_file_view_ui.cjs`，覆盖搜索快捷键、全站入口、首次显示、用户状态隔离、跨页续接、缺目标降级、仓库创建、LFS 边界和文件上下文。
 
 在隔离实例用普通、管理员及需修改密码的测试账号检查导航。在桌面与窄屏检查公开首页、登录注册、工作台、仓库文件、议题和 PR Diff、探索、账号设置及通知。切换浅色与深色主题，检查菜单和搜索焦点可见、表格可读，长代码在自己的容器内滚动。
+
+协作者页面可用 `python3 tests/integration/personal_collaborators/run.py --allow-disposable-write --suite browser --report .local/collaborators-browser.json` 在临时 Gitea 实例复测。浏览器依赖由 `tests/e2e/collaborators/package-lock.json` 锁定。
 
 现役实例若有额外的密码显示、榜单或荣誉入口，发布时按文件比较现役 custom 目录与待发布版本，并将相关模板钩子合入候选目录。重新加载模板后核对上述入口和静态资源，再确认部署完成。
