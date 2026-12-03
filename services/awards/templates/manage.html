@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% from "shared.html" import hidden, field, checkbox, area with context %}
+{% block title %}赛事管理{% endblock %}
+{% macro unit_select() %}
+<label>所属单位<select name="unit" required><option value="">请选择</option>{% for u in units %}<option value="{{ u.id }}">{{ u.name }}</option>{% endfor %}</select></label>
+{% endmacro %}
+{% macro edition_id() %}<input type="hidden" name="edition" value="{{ selected.id }}">{% endmacro %}
+{% block main %}
+<section class="page-heading"><div><h1>赛事管理</h1><p>发布赛事与奖项，配置该届展示和核验流程。</p></div></section>
+{% if admin %}
+<section class="panel">
+  <h2>单位与授权</h2>
+  <details{% if not units %} open{% endif %}><summary>新增单位</summary>
+    <form method="post" action="{{ url_for('manage_action') }}">{{ hidden('unit') }}{{ field('单位名称', 'name') }}<button>新增单位</button></form>
+  </details>
+  {% if units %}
+  <details><summary>设置账号资格</summary>
+    <p class="meta">按 Gitea 用户名设置获奖模块权限。取消对应选项可撤销资格。</p>
+    <form method="post" action="{{ url_for('manage_action') }}">
+      {{ hidden('member') }}{{ unit_select() }}{{ field('Gitea 用户名', 'login') }}
+      {{ checkbox('publish','赛事发布资格') }}{{ checkbox('review','证明审核资格') }}
+      <button>保存资格</button>
+    </form>
+    {% for member in members %}
+    <div class="item-row"><span>{{ member.unit }} · {{ member.login }}</span><span>{{ '可发布' if member.publish else '' }} {{ '可审核' if member.review else '' }}</span></div>
+    {% endfor %}
+  </details>
+  <details><summary>新增共享审核组</summary>
+    <form method="post" action="{{ url_for('manage_action') }}">
+      {{ hidden('group') }}{{ unit_select() }}{{ field('审核组名称', 'name') }}<button>新建审核组</button>
+    </form>
+  </details>
+  {% for group in groups %}
+  <details><summary>{{ group.unit }} · {{ group.name }}</summary>
+    <form method="post" action="{{ url_for('manage_action') }}">
+      {{ hidden('group_members') }}<input name="group" value="{{ group.id }}" type="hidden">
+      {% for member in members if member.unit_id == group.unit_id and member.review %}
+      <label class="check"><input type="checkbox" name="members" value="{{ member.user_id }}"{% if (group.id,member.user_id) in memberships %} checked{% endif %}>{{ member.login }}</label>
+      {% else %}<p>该单位暂无具备审核资格的成员。</p>{% endfor %}
+      <button>保存组员</button>
+    </form>
+  </details>
+  {% endfor %}
+  {% endif %}
+</section>
+{% endif %}
+<section class="panel">
+  <h2>赛事届次</h2>
+  {% for edition in editions %}
+  <div class="item-row"><a href="{{ url_for('manage', edition=edition.id) }}">{{ edition.event }} · {{ edition.title }}</a><span class="meta">{{ edition.starts }} · {{ edition.unit }}</span></div>
+  {% else %}<p>暂无可管理的届次。</p>{% endfor %}
+  {% if units %}
+  <details{% if not editions %} open{% endif %}><summary>发布新届次</summary>
+    <form method="post" action="{{ url_for('manage_action') }}">
+      {{ hidden('edition') }}{{ unit_select() }}
+      {{ field('赛事名称', 'event') }}{{ field('届次名称', 'title') }}{{ field('开赛日期', 'starts', type='date') }}
+      <label>初始审核人<select name="initial_reviewer">
+        <option value="">由我审核（需要该单位的审核资格）</option>
+        {% for member in members if member.review %}<option value="{{ member.user_id }}">{{ member.unit }} · {{ member.login }}</option>{% endfor %}
+      </select></label>
+      <p class="meta">同单位使用相同赛事名称可创建下一届。默认仅登录用户可见。</p>
+      <button class="primary">发布届次</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+{% if selected %}
+<section class="panel">
+  <div class="item-row"><h2>{{ selected.event }} · {{ selected.title }}</h2><a href="{{ url_for('board', edition=selected.id) }}">查看该届看板</a></div>
+  {% if admin %}
+  <form method="post" action="{{ url_for('manage_action') }}" class="actions">
+    {{ hidden('recommend') }}{{ edition_id() }}
+    {% if recommendation == selected.id %}<input type="hidden" name="clear" value="1">{% endif %}
+    <button>{{ '取消首页推荐' if recommendation == selected.id else '设为首页推荐' }}</button>
+  </form>
+  {% endif %}
+  <details open><summary>奖项与顺序</summary>
+    <p class="meta">数字越小，奖项越靠上。按赛道分支时，相同赛道名称归为同一分支。</p>
+    {% for a in awards %}
+    <form class="item-row compact" method="post" action="{{ url_for('manage_action') }}">
+      {{ hidden('rank') }}{{ edition_id() }}<input name="award_id" value="{{ a.id }}" type="hidden">
+      <strong>{{ a.track ~ ' · ' if a.track else '' }}{{ a.title }}</strong>
+      <label>顺序<input aria-label="{{ a.title }}顺序" name="priority" type="number" min="1" value="{{ a.priority }}" required></label><button>保存顺序</button>
+    </form>
+    {% else %}<p>暂无奖项。添加后即可被仓库所有者搜索。</p>{% endfor %}
+    <form method="post" action="{{ url_for('manage_action') }}">
+      {{ hidden('award') }}{{ edition_id() }}
+      <div class="form-grid">
+        {{ field('奖项名称', 'award') }}{{ field('赛道名称（可选）', 'track', 80, required=false) }}
+        <label>顺序<input name="priority" type="number" min="1" required></label>
+      </div>
+      <button class="primary">添加奖项</button>
+    </form>
+  </details>
+  <details><summary>看板受众、证明与审核分派</summary>
+    <form method="post" action="{{ url_for('manage_action') }}">
+      {{ hidden('settings') }}{{ edition_id() }}
+      <div class="form-grid">
+        <label>看板受众<select name="audience">
+          <option value="signed"{% if selected.audience == 'signed' %} selected{% endif %}>仅登录用户</option>
+          <option value="public"{% if selected.audience == 'public' %} selected{% endif %}>所有人</option>
+        </select></label>
+        <label>赛事树布局<select name="layout">
+          <option value="rank"{% if selected.layout == 'rank' %} selected{% endif %}>统一排序</option>
+          <option value="track"{% if selected.layout == 'track' %} selected{% endif %}>按赛道分支</option>
+        </select></label>
+        <label>证明要求<select name="evidence">
+          {% for value, label in [('either','公示或证书，至少一种'),('link','必须提供官方公示'),('file','必须上传证书'),('both','公示与证书都要提供')] %}
+          <option value="{{ value }}"{% if selected.evidence == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></label>
+      </div>
+      {{ area('材料补充要求（可选）','requirements', selected.requirements) }}
+      <label>审核模式<select name="mode">
+        <option value="direct"{% if not selected.review_group %} selected{% endif %}>指定审核人</option>
+        <option value="group"{% if selected.review_group %} selected{% endif %}>共享待办</option>
+      </select></label>
+      <fieldset><legend>指定审核人（指定模式）</legend>
+        {% for member in members if member.review and (admin or member.unit_id == selected.unit_id) %}
+        <label class="check"><input name="reviewers" type="checkbox" value="{{ member.unit_id }}:{{ member.user_id }}"{% if (member.unit_id,member.user_id) in assigned %} checked{% endif %}>{{ member.unit }} · {{ member.login }}</label>
+        {% endfor %}
+      </fieldset>
+      <label>审核组（共享模式）<select name="group">
+        <option value="">请选择</option>
+        {% for group in groups if admin or group.unit_id == selected.unit_id %}
+        <option value="{{ group.id }}"{% if selected.review_group == group.id %} selected{% endif %}>{{ group.unit }} · {{ group.name }}</option>
+        {% endfor %}
+      </select></label>
+      {% if admin %}
+      <label>交接发布人<select name="publisher">
+        <option value="">保持当前发布人</option>
+        {% for member in members if member.publish and member.unit_id == selected.unit_id and member.user_id != selected.publisher %}
+        <option value="{{ member.user_id }}">{{ member.login }}</option>{% endfor %}
+      </select></label>
+      {% endif %}
+      <p class="meta">受众扩大时，已有卡片仍仅登录可见，直到仓库方确认公开。审核分派更新后，未处理待办由当前审核人接手。</p>
+      <button class="primary">保存该届设置</button>
+    </form>
+  </details>
+</section>
+{% endif %}
+<section class="panel">
+  <h2>赛事收录建议</h2>
+  {% for entry in suggestions %}
+  <details><summary>{{ entry.name }}</summary>
+    <p class="note-text">{{ entry.details }}</p>
+    {% if selected %}
+    <form method="post" action="{{ url_for('manage_action') }}">
+      {{ hidden('accept') }}{{ edition_id() }}<input name="suggestion" value="{{ entry.id }}" type="hidden"><button>用当前届次受理该建议</button>
+    </form>
+    {% else %}<p class="meta">发布或选中对应届次并设置奖项后，可以受理该建议。</p>{% endif %}
+  </details>
+  {% else %}<p>暂无待受理建议。</p>{% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "shared.html" import hidden with context %}
+{% block title %}获奖待办{% endblock %}
+{% block main %}
+<section class="page-heading"><div><h1>获奖待办</h1><p>处理赛事核验、举报和站内提醒。</p></div></section>
+<section class="panel">
+  <h2>待处理</h2>
+  {% for case in cases %}
+  <div class="item-row">
+    <div><a href="{{ url_for('case_page', case_id=case.id) }}">{{ case.display_name }} · {{ case.award }}</a>
+    <p class="meta">{{ case.event }} · {{ case.edition }} · {{ '核验申请' if case.kind == 'verify' else '举报' }}</p></div>
+    {% if case.review_group %}<span class="pill">{{ '我已领取' if case.claimant == g.actor.id else ('已领取' if case.claimant else '共享 · 待领取') }}</span>{% endif %}
+  </div>
+  {% else %}<p>你当前没有待审核的事项。</p>{% endfor %}
+</section>
+<section class="panel">
+  <h2>站内提醒</h2>
+  {% for notice in notices %}
+  <div class="item-row">
+    <div>{% if not notice.seen %}<span class="pill">未读</span> {% endif %}{{ notice_titles[notice.kind] }}
+      {% if notice.kind in ['verify','report'] and notice.case_id and may_review(notice) %}
+      <a href="{{ url_for('case_page', case_id=notice.case_id) }}">查看待办</a>
+      {% elif notice.kind in ['verified','removed','supplement'] %}
+      <a href="{{ url_for('repository_page', repo_id=notice.repository_id) }}">查看结果</a>
+      {% endif %}
+    </div>
+    <small>{{ notice.created|local_time }}</small>
+  </div>
+  {% else %}<p>暂无提醒。</p>{% endfor %}
+  {% if notices %}<form method="post" action="{{ url_for('mark_seen') }}">{{ hidden('seen') }}<button>全部标为已读</button></form>{% endif %}
+</section>
+{% endblock %}

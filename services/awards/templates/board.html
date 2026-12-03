@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}赛事荣誉星图{% endblock %}
+{% block body_class %} class="atlas-page"{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='atlas.css', v=1) }}">
+<script type="module" src="{{ url_for('static', filename='board.js', v='atlas1') }}"></script>
+{% endblock %}
+{% block main %}
+<section class="atlas-heading">
+  <div>
+    <p class="atlas-kicker"><span></span>Academic Cosmic Atlas</p>
+    <h1>{% if demo %}赛事荣誉星图 <small>演示</small>{% else %}赛事荣誉星图{% endif %}</h1>
+    <p>{% if demo %}示例赛事和作品仅用于体验交互。<a href="{{ url_for('board') }}">返回正式看板</a>{% else %}探索珞珈开源的赛事与获奖作品。{% endif %}</p>
+  </div>
+  <a class="button atlas-primary" href="{{ url_for('repositories') }}">管理仓库获奖 <span aria-hidden="true">↗</span></a>
+</section>
+<section id="award-board" class="atlas-grid" data-demo="{{ '1' if demo else '0' }}" aria-label="赛事荣誉星图">
+  <aside class="atlas-panel atlas-catalog" aria-labelledby="catalog-title">
+    <header class="atlas-panel-head"><h2 id="catalog-title">赛事索引</h2><span id="edition-count" class="atlas-count">—</span></header>
+    <dl class="atlas-stats" aria-label="当前可见荣誉统计">
+      <div><dt>赛事</dt><dd id="stat-events">—</dd></div>
+      <div><dt>获奖仓库</dt><dd id="stat-repositories">—</dd></div>
+      <div><dt title="按该届赛事配置的最高顺序统计，分赛道时按赛道计算">首档奖项</dt><dd id="stat-high">—</dd></div>
+    </dl>
+    <div class="atlas-filters">
+      <label>赛事搜索<input type="search" id="event-search" placeholder="搜索赛事或届次"></label>
+      <div class="atlas-filter-row">
+        <label>年份<select id="year-filter"><option value="">全部年份</option></select></label>
+        <label>奖项<select id="rank-filter"><option value="">全部奖项</option></select></label>
+      </div>
+      <label class="check"><input type="checkbox" id="verified-only">仅看已核验</label>
+    </div>
+    <div id="edition-list" class="edition-list" aria-label="可见赛事届次"></div>
+  </aside>
+  <section class="atlas-panel atlas-stage" aria-labelledby="stage-label">
+    <header class="atlas-panel-head">
+      <div class="atlas-stage-caption"><span class="stage-dot" aria-hidden="true"></span><h2 id="stage-label">荣誉空间</h2></div>
+      <div class="atlas-views" role="group" aria-label="看板视图">
+        <button type="button" id="view-3d" aria-pressed="true">3D 星图</button>
+        <button type="button" id="view-2d" aria-pressed="false">2D 列表</button>
+      </div>
+    </header>
+    <div id="scene" class="atlas-scene" hidden>
+      <div id="scene-labels" class="atlas-labels"></div>
+      <div id="scene-tooltip" class="atlas-tooltip" hidden></div>
+      <div class="atlas-scene-controls" aria-label="相机控制">
+        <button type="button" id="fit-view">全景</button>
+        <button type="button" id="reset-view">重置视角</button>
+      </div>
+      <div class="atlas-scene-key" aria-hidden="true"><i></i>项目节点 <i></i>同届关联</div>
+    </div>
+    <div id="award-list" class="atlas-flat" hidden></div>
+    <div id="board-message" class="atlas-empty" role="status">
+      <div class="atlas-empty-mark" aria-hidden="true"></div>
+      <p id="board-message-text">正在加载荣誉星图…</p>
+      {% if not demo %}<a id="board-empty-actions" class="button atlas-primary" href="{{ url_for('board', demo=1) }}" hidden>查看看板演示</a>{% endif %}
+      <a id="board-sign-in" class="button" href="{{ url_for('login', next=request.full_path.rstrip('?')) }}" hidden>连接 Gitea</a>
+    </div>
+    <footer class="atlas-stage-footer">
+      <span id="scene-gestures">左键旋转 · 滚轮缩放 · 右键平移</span><span id="scene-capacity" role="status"></span>
+    </footer>
+  </section>
+  <aside class="atlas-panel atlas-details" aria-labelledby="detail-label">
+    <header class="atlas-panel-head"><h2 id="detail-label">赛事详情</h2><span class="atlas-detail-icon" aria-hidden="true">◇</span></header>
+    <div class="atlas-edition">
+      <p id="edition-unit" class="atlas-kicker"></p>
+      <h3 id="edition-title">选择一届赛事</h3>
+      <p id="edition-description" class="atlas-meta"></p>
+      <div id="edition-meta" class="atlas-edition-meta"></div>
+    </div>
+    <div class="atlas-project-heading"><h3>获奖作品</h3><span id="project-count" class="atlas-count">—</span></div>
+    <div id="project-list" class="atlas-projects"></div>
+    <section id="inspector" class="atlas-inspector" aria-live="polite" hidden></section>
+  </aside>
+</section>
+<template id="project-template">
+  <div class="inspect-heading"><div class="avatar"></div><h3></h3><button type="button" class="dismiss-project" aria-label="关闭作品详情">×</button></div>
+  <ul class="award-details"></ul>
+  <a class="button project-link" target="_blank" rel="noopener" hidden>访问仓库 ↗</a>
+</template>
+{% endblock %}

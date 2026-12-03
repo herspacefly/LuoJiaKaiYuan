@@ -1,0 +1,7 @@
+@luojia_awards path /awards /awards/*
+handle @luojia_awards {
+	request_body {
+		max_size 5308416
+	}
+	reverse_proxy awards:8095
+}

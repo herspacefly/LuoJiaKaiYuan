@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "name": "luojia-awards",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild scene.js --bundle --format=esm --minify --legal-comments=inline --outfile=static/dist/scene.js && cp node_modules/three/LICENSE static/dist/THREE-LICENSE.txt"
+  }
+}
