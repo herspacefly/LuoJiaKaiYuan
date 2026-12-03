@@ -1,0 +1,9 @@
+{
+  "name": "luojia-collaborators-verification",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Browser regression for collaborator menu clipping",
+  "devDependencies": {
+    "playwright": "1.58.0"
+  }
+}
