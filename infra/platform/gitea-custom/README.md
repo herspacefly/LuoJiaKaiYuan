@@ -40,6 +40,6 @@ uv venv .venv && uv pip install --python .venv/bin/python pymupdf
 
 在隔离实例用普通、管理员及需修改密码的测试账号检查导航。在桌面与窄屏检查公开首页、登录注册、工作台、仓库文件、议题和 PR Diff、探索、账号设置及通知。切换浅色与深色主题，检查菜单和搜索焦点可见、表格可读，长代码在自己的容器内滚动。
 
-协作者页面可用 `python3 tests/integration/personal_collaborators/run.py --allow-disposable-write --suite browser --report .local/collaborators-browser.json` 在临时 Gitea 实例复测。浏览器依赖由 `tests/e2e/collaborators/package-lock.json` 锁定。
+协作者菜单的浏览器回归使用曾导致裁剪的样式快照。复测命令及上线记录见[菜单修复验收](../../../docs/acceptance/evidence/collaborators-menu-fix/README.md)。
 
 现役实例若有额外的密码显示、榜单或荣誉入口，发布时按文件比较现役 custom 目录与待发布版本，并将相关模板钩子合入候选目录。重新加载模板后核对上述入口和静态资源，再确认部署完成。
