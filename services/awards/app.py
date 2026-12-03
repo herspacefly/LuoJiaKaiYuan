@@ -261,8 +261,12 @@ def new_claim(repo, award_id, name, listed, public):
           VALUES (?,?,?,?) ON CONFLICT(edition_id,repository_id) DO NOTHING""",
           edition["id"], repo["id"], name, avatar_for(repo))
     project = one("SELECT * FROM projects WHERE edition_id=? AND repository_id=?", edition["id"], repo["id"])
-    if one("SELECT 1 FROM claims WHERE project_id=? AND award_id=? AND state='removed'", project["id"], award_id):
-        abort(409, "该奖项已被确认申报不实并下架。如需复核，请联系赛事负责方。")
+    prior = one("SELECT state FROM claims WHERE project_id=? AND award_id=? AND state!='withdrawn'",
+                project["id"], award_id)
+    if prior:
+        if prior["state"] == "removed":
+            abort(409, "该奖项已被确认申报不实并下架。如需复核，请联系赛事负责方。")
+        abort(409, "该项目已经申报过此奖项。")
     if project["display_name"] != name and one(
             "SELECT 1 FROM claims WHERE project_id=? AND state NOT IN ('withdrawn','removed')", project["id"]):
         abort(400, "同届赛事共用作品名，请使用已有的作品名，或先在作品设置中修改。")
@@ -291,6 +295,7 @@ def create_app(config=None):
         DATABASE=os.getenv("AWARDS_DB", "/data/awards.sqlite3"),
         ORIGIN=os.getenv("AWARDS_ORIGIN"), GITEA_ORIGIN=os.getenv("AWARDS_GITEA_ORIGIN"),
         CLIENT_ID=os.getenv("AWARDS_CLIENT_ID"), CLIENT_SECRET=os.getenv("AWARDS_CLIENT_SECRET"),
+        ASSISTANT_LINK_KEY=os.getenv("AWARDS_ASSISTANT_LINK_KEY"),
         SESSION_COOKIE_NAME="__Secure-luojia-awards", SESSION_COOKIE_SECURE=True,
         SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_PATH=PREFIX,
         MAX_CONTENT_LENGTH=PROOF_LIMIT + 64 * 1024, MAX_FORM_PARTS=100,
@@ -306,6 +311,8 @@ def create_app(config=None):
     def boundary():
         if request.host != urlsplit(app.config["ORIGIN"]).netloc:
             abort(400)
+        if request.blueprint == "awards_assistant":
+            return
         if request.method == "POST":
             if request.headers.get("Origin") != app.config["ORIGIN"]:
                 abort(403, "提交来源无效，请从获奖页重试。")
@@ -340,6 +347,7 @@ def create_app(config=None):
             "default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; "
             "img-src 'self'; connect-src 'self'; font-src 'self'; "
             "form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+            + ("; frame-src 'self'" if response.mimetype == "text/html" else "")
         )
         return response
 
@@ -429,9 +437,11 @@ def create_app(config=None):
     from .board import register_board
     from .manage import register_management
     from .workflow import register_workflow
+    from .assistant import assistant
 
     register_board(app)
     register_management(app)
     register_workflow(app)
+    app.register_blueprint(assistant)
     app.cli.command("init-db")(init_db)
     return app
