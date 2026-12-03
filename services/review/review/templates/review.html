@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>发布审核 - 珞珈开源</title>
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('review.static', filename='review.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">珞珈开源</a>
+  <nav class="crumbs"><a href="/">首页</a><span>/</span><strong>发布审核</strong></nav>
+  <div class="who"><span id="whoami">加载中…</span>
+    <a class="switch" href="/review/switch" title="退出当前账号并重新登录">切换账号</a>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>代码发布审核</h1>
+    <p>仓库默认私有。作者提交发布申请后，由审核员审核；审核通过才切换为公开可见，全部环节与意见长期留档。</p>
+    <ol class="stages" aria-label="审核环节">
+      <li id="stage-submitted">提交申请</li>
+      <li id="stage-pending">待审核</li>
+      <li id="stage-decision">通过 / 驳回</li>
+      <li id="stage-published">公开发布</li>
+    </ol>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" class="tab active" data-tab="mine">我的发布</button>
+    <button type="button" role="tab" class="tab" data-tab="review" id="tab-review" hidden>发布审核</button>
+    <button type="button" role="tab" class="tab" data-tab="records">审核记录</button>
+  </nav>
+
+  <section class="panel active" data-panel="mine">
+    <div class="panel-head"><h2>我的仓库</h2><button type="button" class="ghost" id="reload-mine">刷新</button></div>
+    <div id="mine-state" class="state" hidden></div>
+    <table class="grid" id="mine-table" hidden>
+      <thead><tr><th>仓库</th><th>可见性</th><th>发布状态</th><th>操作</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="submit-form" id="submit-form" hidden>
+      <h3 id="submit-title">提交发布申请</h3>
+      <label>发布说明<textarea id="submit-summary" rows="3" maxlength="2000"
+        placeholder="说明本次发布的版本要点、自测情况，便于审核员判断。"></textarea></label>
+      <div class="actions">
+        <button type="button" id="submit-confirm" class="primary">提交审核</button>
+        <button type="button" id="submit-cancel" class="ghost">取消</button>
+        <span class="hint" id="submit-hint"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="review" hidden>
+    <div class="panel-head"><h2>待审核申请</h2><button type="button" class="ghost" id="reload-pending">刷新</button></div>
+    <p class="hint">审核人：<span id="reviewer-name">—</span>。驳回必须填写意见，作者修改后可重新提交。</p>
+    <div id="pending-state" class="state" hidden></div>
+    <table class="grid" id="pending-table" hidden>
+      <thead><tr><th>仓库</th><th>提交人</th><th>提交时间</th><th>说明</th><th>操作</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="panel" data-panel="records" hidden>
+    <div class="panel-head">
+      <h2>按仓库查询审核记录</h2>
+      <form id="records-form" class="inline">
+        <input id="records-owner" placeholder="所有者" size="12" required>
+        <span>/</span>
+        <input id="records-name" placeholder="仓库名" size="16" required>
+        <button type="submit" class="ghost">查询</button>
+      </form>
+    </div>
+    <div id="records-state" class="state" hidden></div>
+    <div id="records-list"></div>
+  </section>
+
+  <section class="detail" id="detail" hidden>
+    <div class="panel-head">
+      <h2 id="detail-title">审核记录</h2>
+      <button type="button" class="ghost" id="detail-close">关闭</button>
+    </div>
+    <p id="detail-meta" class="hint"></p>
+    <ol class="timeline" id="detail-timeline"></ol>
+  </section>
+</main>
+
+<footer class="foot">珞珈开源 · 武汉大学师生代码协作平台</footer>
+<script src="{{ url_for('review.static', filename='review.js') }}" defer></script>
+</body>
+</html>

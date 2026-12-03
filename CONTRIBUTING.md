@@ -5,7 +5,7 @@
 ## 一次任务的最短路径
 
 1. 选择 [backlog](docs/planning/backlog.md) 的任务 ID，核对前置条件，填写负责人、范围、预期交付与验收方法。远程 Issue 尚未创建时，在本地清单记录认领即可。
-2. 检查 `git status --short --branch`，保护其他人的已有改动。核对远端是 herspacefly/LuoJiaKaiYuan；当前集成基线为 `ZhiXieYunShu(Zhang)`，不自行改名或转到 `MVP`。
+2. 检查 `git status --short --branch`，保护其他人的已有改动。核对远端是 herspacefly/LuoJiaKaiYuan；当前集成基线为 `main`，不自行改名或转到 `MVP`。
 3. 从团队确认的集成基线建短分支：`<type>/<task-id>-<topic>`；Codex 创建的分支使用 `codex/<task-id>-<topic>`。
 4. 仅改任务范围和本人负责目录。跨目录修改先列出文件、接口影响及原因，由对应所有者同意；无账号映射时负责人协调。
 5. 运行与变更相称的检查，记录命令、环境、结果和未运行项。纯文档检查链接、字段和 Git 差异即可。

@@ -1,0 +1,96 @@
+services:
+  caddy:
+    volumes:
+      - ./.local/office.Caddyfile:/etc/caddy/Caddyfile:ro
+
+  office:
+    image: ${OFFICE_IMAGE:?Build and select the Office integration image}
+    platform: linux/amd64
+    user: "1000:1000"
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      HOME: /tmp
+      OFFICE_PUBLIC_ORIGIN: ${PLATFORM_ORIGIN:?Set the public HTTPS origin}
+      OFFICE_GITEA_ORIGIN: ${PLATFORM_ORIGIN:?Set the public HTTPS origin}
+      OFFICE_DOCUMENT_SERVER_ORIGIN: ${DOCUMENT_SERVER_ORIGIN:?Set the Document Server HTTPS origin}
+      OFFICE_DOCUMENT_STORAGE_ORIGIN: http://caddy:8081
+      OFFICE_CLIENT_ID: ${OFFICE_CLIENT_ID:?Register the Gitea OAuth application}
+      OFFICE_SECRET_KEY_FILE: /run/secrets/office_secret_key
+      OFFICE_TOKEN_KEY_FILE: /run/secrets/office_token_key
+      OFFICE_DOCUMENT_JWT_SECRET_FILE: /run/secrets/office_document_jwt_secret
+      OFFICE_CLIENT_SECRET_FILE: /run/secrets/office_client_secret
+      OFFICE_DATABASE_PASSWORD_FILE: /run/secrets/integration_db_password
+      OFFICE_SESSION_DIR: /var/lib/luojia-office/sessions
+      OFFICE_CA_FILE: /etc/ssl/luojia/root.crt
+      OFFICE_DOCUMENT_CA_FILE: /etc/ssl/luojia/root.crt
+      OFFICE_TRUSTED_PROXY: "1"
+    secrets:
+      - office_secret_key
+      - office_token_key
+      - office_document_jwt_secret
+      - office_client_secret
+      - integration_db_password
+    volumes:
+      - ./.local/ca.crt:/etc/ssl/luojia/root.crt:ro
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+      - /var/lib/luojia-office:uid=1000,gid=1000,mode=0700
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [data, office_proxy, office_egress]
+    healthcheck:
+      test: [CMD, python, -c, "import os,urllib.parse,urllib.request; h=urllib.parse.urlsplit(os.environ['OFFICE_PUBLIC_ORIGIN']).netloc; r=urllib.request.Request('http://127.0.0.1:8094/platform/api/v1/office/health',headers={'Host':h,'X-Forwarded-Host':h,'X-Forwarded-Proto':'https'}); assert urllib.request.urlopen(r,timeout=3).status == 200"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 15s
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+
+  documentserver:
+    image: ${DOCUMENT_SERVER_IMAGE:?Select the pinned ONLYOFFICE image digest}
+    platform: linux/amd64
+    restart: "no"
+    entrypoint: [/usr/bin/env, bash, /usr/local/bin/luojia-documentserver-entrypoint]
+    environment:
+      OFFICE_DOCUMENT_JWT_SECRET_FILE: /run/secrets/office_document_jwt_secret
+      NODE_EXTRA_CA_CERTS: /usr/local/share/ca-certificates/luojia-root.crt
+      NODE_OPTIONS: --use-openssl-ca
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+    secrets: [office_document_jwt_secret]
+    volumes:
+      - ../../services/integration/office/deploy/documentserver-entrypoint.sh:/usr/local/bin/luojia-documentserver-entrypoint:ro
+      - ./.local/ca.crt:/usr/local/share/ca-certificates/luojia-root.crt:ro
+      - documentserver_data:/var/www/onlyoffice/Data
+      - documentserver_logs:/var/log/onlyoffice
+      - documentserver_cache:/var/lib/onlyoffice
+    networks: [document_proxy, document_egress]
+    healthcheck:
+      test: [CMD, curl, --fail, --silent, http://127.0.0.1/healthcheck]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 120s
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+
+volumes:
+  documentserver_data:
+  documentserver_logs:
+  documentserver_cache:
+
+secrets:
+  office_secret_key:
+    file: ./.local/secrets/office_secret_key
+  office_token_key:
+    file: ./.local/secrets/office_token_key
+  office_document_jwt_secret:
+    file: ./.local/secrets/office_document_jwt_secret
+  office_client_secret:
+    file: ./.local/secrets/office_client_secret

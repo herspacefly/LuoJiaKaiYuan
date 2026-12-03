@@ -1,0 +1,6 @@
+{{if .IsSigned}}
+<a class="item{{if eq .Link "review"}} active{{end}}" href="{{AppSubUrl}}/review/">
+	{{svg "octicon-shield-check"}}
+	<span class="tw-ml-1">发布审核</span>
+</a>
+{{end}}

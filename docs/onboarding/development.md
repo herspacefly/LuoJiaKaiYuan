@@ -9,7 +9,7 @@
 ## 第一次加入
 
 1. 安装 [Git](https://git-scm.com/downloads/) 和 [VS Code](https://code.visualstudio.com/docs/setup/windows) 或熟悉的编辑器。WSL 用户在 WSL 窗口打开仓库，终端、Git 和文件指向同一 Linux 副本，参考 [Microsoft 文件系统建议](https://learn.microsoft.com/en-us/windows/wsl/filesystems)。读写文档不依赖 Docker。
-2. 每人独立 clone；核对 `origin` 的 fetch/push 均为 `herspacefly/LuoJiaKaiYuan`，当前集成基线为 `ZhiXieYunShu(Zhang)`，`MVP` 只保存历史实现。
+2. 每人独立 clone；核对 `origin` 的 fetch/push 均为 `herspacefly/LuoJiaKaiYuan`，当前集成基线为 `main`，`MVP` 只保存历史实现。
 
 ```bash
 cd <repository-root>
