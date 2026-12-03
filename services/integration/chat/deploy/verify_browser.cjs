@@ -298,13 +298,67 @@ async function create(context, page, settings) {
   });
   await check('enabled-ordinary-user-dashboard-entry', () => dashboard(page, settings, true));
   const session = await check('browser-native-ordinary-user-oauth', () => login(page, settings, settings.username, settings.password, true));
+  await check('workbench-reuses-native-sign-in-after-chat-session-expires', async () => {
+    const state = await context.storageState();
+    assert.ok(state.cookies.some((cookie) => cookie.name === '__Host-luojia-chat'));
+    state.cookies = state.cookies.filter((cookie) => cookie.name !== '__Host-luojia-chat');
+    const isolated = await context.browser().newContext({storageState: state});
+    try {
+      const workbench = await isolated.newPage();
+      const authorization = workbench.waitForRequest((request) => new URL(request.url()).pathname === '/chat/login');
+      await workbench.goto(settings.origin + '/chat/');
+      await authorization;
+      await workbench.locator('#chat').waitFor();
+      assert.equal((await read(workbench, api + '/session')).status, 200);
+      assert.equal(await workbench.locator('#conversation-avatar').isVisible(), true);
+      assert.equal(await workbench.locator('#sign-in').isVisible(), false);
+    } finally {
+      await isolated.close();
+    }
+  });
   await check('desktop-assistant-docks-to-right-and-restores-gui-width-on-collapse', async () => {
     const host = await context.newPage();
     await host.setViewportSize({width: 1440, height: 900});
     try {
       await host.goto(settings.origin + '/');
-      await dismissWelcome(host, host.locator('.lj-assistant-trigger'));
-      await host.locator('.lj-assistant-trigger').click();
+      const launcher = host.locator('.lj-assistant-trigger');
+      await dismissWelcome(host, launcher);
+      await launcher.waitFor();
+      const mascot = launcher.locator('.lj-ai-avatar');
+      assert.match(await mascot.evaluate((avatar) => getComputedStyle(avatar).backgroundImage), /ai-avatar\.webp/);
+      for (const file of ['ai-avatar.webp', 'ai-greeting.webp']) {
+        const asset = await host.evaluate(async (name) => {
+          const path = '/assets/img/luojia/' + name;
+          const response = await fetch(path);
+          const header = String.fromCharCode(...new Uint8Array((await response.arrayBuffer()).slice(0, 128)));
+          const image = new Image();
+          image.src = path;
+          await image.decode();
+          return {status: response.status, header, width: image.naturalWidth};
+        }, file);
+        assert.equal(asset.status, 200);
+        assert.equal(asset.header.slice(8, 12), 'WEBP');
+        assert.equal(asset.width, file === 'ai-avatar.webp' ? 288 : 144);
+        if (file === 'ai-greeting.webp') assert.ok(asset.header.includes('ANIM'));
+      }
+      const before = await launcher.boundingBox();
+      const x = before.x + before.width / 2;
+      const y = before.y + before.height / 2;
+      await host.mouse.move(x, y);
+      assert.equal(await mascot.getAttribute('data-ai-expression'), 'welcome');
+      await host.mouse.down();
+      await host.mouse.move(x - 180, y - 120, {steps: 8});
+      await host.mouse.up();
+      const moved = await launcher.boundingBox();
+      assert.ok(Math.abs(moved.x - before.x + 180) < 2);
+      assert.ok(Math.abs(moved.y - before.y + 120) < 2);
+      assert.equal(await launcher.getAttribute('aria-expanded'), 'false');
+      await host.reload();
+      await launcher.waitFor();
+      const reloaded = await launcher.boundingBox();
+      assert.ok(Math.abs(reloaded.x - moved.x) < 2 && Math.abs(reloaded.y - moved.y) < 2);
+      await launcher.click();
+      await host.locator('.lj-assistant-header .lj-ai-avatar[data-ai-expression="greet"]').waitFor();
       await host.frameLocator('.lj-assistant-frame').locator('#chat').waitFor();
       const dimensions = await host.locator('#lj-assistant-drawer').evaluate((drawer) => {
         const box = drawer.getBoundingClientRect();
@@ -320,6 +374,9 @@ async function create(context, page, settings) {
       assert.ok(Math.abs(padding - dockWidth) < 1);
       assert.equal(scrollWidth, width);
       assert.equal(await host.locator('.lj-workspace-contributions').getAttribute('open'), '');
+      if (process.env.LUOJIA_ASSISTANT_CAPTURE) {
+        await host.screenshot({path: process.env.LUOJIA_ASSISTANT_CAPTURE});
+      }
       await host.getByRole('button', {name: '关闭 AI 助手'}).click();
       await host.locator('#lj-assistant-drawer').waitFor({state: 'hidden'});
       assert.equal(await host.evaluate(() => parseFloat(getComputedStyle(document.body).paddingInlineEnd)), 0);
@@ -775,9 +832,9 @@ async function compare(browser, context, page, settings) {
     await pet.waitFor({state: 'hidden'});
     await page.setViewportSize({width: 1440, height: 900});
     for (const [name, width, height] of [
-      ['deepy', 104 * 3.52, 104 * 3.52],
-      ['whalegirl', 138 * 1.32, 132 * 1.32],
-      ['crab', 104 * 3.52, 72 * 3.52],
+      ['deepy', 104 * .88, 104 * .88],
+      ['whalegirl', 138 * .33, 132 * .33],
+      ['crab', 104 * .88, 72 * .88],
     ]) {
       await page.locator('#desktop-pet-settings').click();
       assert.equal(await page.locator('#pet-choice option[value="spark"]').count(), 0);
@@ -792,7 +849,8 @@ async function compare(browser, context, page, settings) {
       const drawn = await sprite.boundingBox();
       assert.ok(Math.abs(drawn.width - width) < 1 && Math.abs(drawn.height - height) < 1);
       const composer = await page.locator('#composer').boundingBox();
-      assert.ok(drawn.x >= composer.x + composer.width && drawn.x + drawn.width <= 1440);
+      assert.ok(drawn.x >= composer.x && drawn.x + drawn.width <= composer.x + composer.width);
+      assert.ok(drawn.y + drawn.height <= composer.y + 1);
     }
     await page.locator('#desktop-pet-settings').click();
     const [disabled] = await Promise.all([
@@ -937,6 +995,7 @@ async function compare(browser, context, page, settings) {
     await message.fill(dashboardMessage);
     await composer.locator('#send').click();
     await composer.locator('#thread').getByText(dashboardReply, {exact: true}).waitFor();
+    await dashboard.locator('.lj-ai-avatar[data-ai-expression="done"]').waitFor();
     await page.locator('.lj-dashboard-assistant-expanded').waitFor();
     assert.equal(page.url(), settings.origin + '/');
     const full = dashboard.locator('[data-lj-dashboard-open-chat]');

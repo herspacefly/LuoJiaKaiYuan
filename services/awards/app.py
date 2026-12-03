@@ -283,7 +283,8 @@ def checked(name):
 
 
 def safe_return(value):
-    if value and re.fullmatch(r"/awards(?:/[a-z0-9/_-]*)?(?:\?[a-z0-9=&_-]+)?", value):
+    if (value and not value.startswith(PREFIX + "/auth")
+            and re.fullmatch(r"/awards(?:/[a-z0-9/_-]*)?(?:\?[a-z0-9=&_-]+)?", value)):
         return value
     return PREFIX + "/"
 
@@ -362,7 +363,9 @@ def create_app(config=None):
         if request.path.endswith(".json"):
             return jsonify(error=exc.description), exc.code
         return render_template("error.html", description=exc.description, status=exc.code,
-                               next_page=safe_return(request.path)), exc.code
+                               next_page=safe_return(request.full_path.rstrip("?")),
+                               handoff=(request.method == "GET" and exc.code == 401
+                                        and not session.get("skip_handoff"))), exc.code
 
     @app.errorhandler(sqlite3.IntegrityError)
     def conflict(_exc):
@@ -377,6 +380,9 @@ def create_app(config=None):
 
     @app.get(PREFIX + "/auth/login")
     def login():
+        account = request.args.get("account")
+        if account is not None and not re.fullmatch(r"[1-9][0-9]{0,15}", account):
+            abort(400, "当前账号标识无效，请返回获奖页重试。")
         state, verifier = secrets.token_urlsafe(32), secrets.token_urlsafe(48)
         now = int(time())
         write("DELETE FROM oauth_attempts WHERE expires<=?", now)
@@ -386,7 +392,8 @@ def create_app(config=None):
         if previous := session.get("state"):
             write("DELETE FROM oauth_attempts WHERE state=?", previous)
         write("INSERT INTO oauth_attempts VALUES (?,?)", state, now + 300)
-        session.update(state=state, verifier=verifier, next=safe_return(request.args.get("next")))
+        session.update(state=state, verifier=verifier, next=safe_return(request.args.get("next")),
+                       expected_account=account)
         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
         query = urlencode({"client_id": app.config["CLIENT_ID"], "redirect_uri": app.config["ORIGIN"] + PREFIX + "/auth/callback",
                            "response_type": "code", "scope": SCOPE, "state": state,
@@ -399,6 +406,7 @@ def create_app(config=None):
         supplied = request.args.get("state", "")
         verifier = session.pop("verifier", "")
         target = session.pop("next", PREFIX + "/")
+        account = session.pop("expected_account", None)
         if not (expected and verifier and hmac.compare_digest(expected.encode(), supplied.encode())):
             abort(400, "登录请求已过期，请重新连接 Gitea。")
         edit_lock()
@@ -416,7 +424,12 @@ def create_app(config=None):
         token = grant.get("access_token")
         if not token or set(grant.get("scope", SCOPE).split()) != set(SCOPE.split()):
             abort(403, "Gitea 未授予所需的只读权限。")
-        upstream("/api/v1/user", token=token)
+        user = upstream("/api/v1/user", token=token)
+        if (not isinstance(user, dict) or type(user.get("id")) is not int or user["id"] <= 0
+                or user.get("active") is False or user.get("prohibit_login") is True):
+            abort(403, "当前 Gitea 账号无法使用获奖模块。")
+        if account is not None and str(user["id"]) != account:
+            abort(403, "珞珈开源账号已切换，请返回获奖页重试。")
         old = session.get("sid")
         if old:
             write("DELETE FROM sessions WHERE id=?", old)
@@ -432,6 +445,7 @@ def create_app(config=None):
     def logout():
         write("DELETE FROM sessions WHERE id=?", session.get("sid", ""))
         session.clear()
+        session["skip_handoff"] = True
         return redirect(PREFIX + "/")
 
     from .board import register_board

@@ -101,7 +101,16 @@
       'WRITE_PERMISSION_REQUIRED', 'NOT_FOUND'].includes(error.message);
   }
 
-  async function prepare() {
+  function rememberReturn() {
+    try {
+      sessionStorage.setItem(reviewReturn, JSON.stringify({owner, name, account, until: Date.now() + 5 * 60_000}));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function prepare(resumed = false) {
     const current = ++generation;
     csrf = preview = null;
     field.hidden = false;
@@ -110,10 +119,15 @@
     authorize.hidden = reload.hidden = progress.hidden = consentField.hidden = true;
     consent.checked = false;
     status.textContent = '正在核对当前仓库…';
+    let nativeVerified = false;
     try {
       await verifyAccount();
+      nativeVerified = true;
       const session = await request(api + '/session');
-      if (String(session?.user?.id) !== account || !session.csrf_token) throw new Error('UNAUTHENTICATED');
+      if (String(session?.user?.id) !== account || !session.csrf_token) {
+        nativeVerified = false;
+        throw new Error('UNAUTHENTICATED');
+      }
       const candidate = await request(previewPath);
       if (current !== generation || !dialog.open) return;
       if (candidate?.repo?.owner !== owner || candidate.repo.name !== name || candidate.repo.private !== true ||
@@ -133,17 +147,22 @@
       submit.disabled = false;
       summary.focus();
     } catch (error) {
-      if (current === generation && dialog.open) failure(error);
+      if (current !== generation || !dialog.open) return;
+      failure(error);
+      if (!resumed && nativeVerified && error.message === 'UNAUTHENTICATED' && rememberReturn()) {
+        status.textContent = '正在通过珞珈开源账号连接发布审核…';
+        window.location.assign(authorize.href);
+      }
     }
   }
 
-  function open() {
+  function open(resumed = false) {
     if (!dialog.open) dialog.showModal();
-    void prepare();
+    void prepare(resumed);
   }
 
-  entry.addEventListener('click', open);
-  reload.addEventListener('click', prepare);
+  entry.addEventListener('click', () => open());
+  reload.addEventListener('click', () => prepare());
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('cancel', (event) => { if (sending) event.preventDefault(); });
   dialog.addEventListener('close', () => {
@@ -152,11 +171,7 @@
     summary.value = '';
     entry.focus();
   });
-  authorize.addEventListener('click', () => {
-    try {
-      sessionStorage.setItem(reviewReturn, JSON.stringify({owner, name, account, until: Date.now() + 5 * 60_000}));
-    } catch { /* The review page remains available when tab storage is disabled. */ }
-  });
+  authorize.addEventListener('click', rememberReturn);
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -189,6 +204,6 @@
   if (url.searchParams.get('review') === 'prepare-publication') {
     url.searchParams.delete('review');
     history.replaceState(history.state, '', url);
-    open();
+    open(true);
   }
 })();

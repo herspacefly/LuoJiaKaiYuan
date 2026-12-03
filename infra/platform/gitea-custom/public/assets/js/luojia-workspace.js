@@ -49,8 +49,17 @@
     frame.title = '珞珈 AI 对话';
     frame.referrerPolicy = 'no-referrer';
     frame.loading = 'lazy';
+    const avatar = panel.querySelector('.lj-ai-avatar');
+    let expressionTimeout;
     window.addEventListener('message', (event) => {
       if (!frame.contentWindow || event.origin !== window.location.origin || event.source !== frame.contentWindow) return;
+      if (avatar && event.data?.type === 'luojia-assistant:mascot' && ['thinking', 'done', 'idle'].includes(event.data.state)) {
+        clearTimeout(expressionTimeout);
+        avatar.dataset.aiExpression = event.data.state;
+        if (event.data.state === 'done') {
+          expressionTimeout = setTimeout(() => { avatar.dataset.aiExpression = 'idle'; }, 2000);
+        }
+      }
       if (event.data?.type === 'luojia-assistant:dashboard-size' && typeof event.data.expanded === 'boolean') {
         panel.classList.toggle('lj-dashboard-assistant-expanded', event.data.expanded);
       }

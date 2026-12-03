@@ -55,6 +55,7 @@
 
   const mount = document.querySelector('[data-luojia-assistant]');
   if (!mount) return;
+  const visitor = mount.hasAttribute('data-assistant-visitor');
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -65,8 +66,10 @@
 
   const trigger = element('button', 'lj-assistant-trigger');
   trigger.type = 'button';
-  trigger.append(element('span', 'lj-assistant-mark', '✦'), element('span', '', 'AI 助手'));
-  trigger.firstElementChild.setAttribute('aria-hidden', 'true');
+  if (!visitor) trigger.title = '打开珞珈 AI 助手，可拖动位置';
+  const launcherAvatar = visitor ? element('span', 'lj-assistant-mark', '✦') : element('span', 'lj-ai-avatar');
+  launcherAvatar.setAttribute('aria-hidden', 'true');
+  trigger.append(launcherAvatar, element('span', '', 'AI 助手'));
   trigger.setAttribute('aria-expanded', 'false');
   trigger.setAttribute('aria-controls', 'lj-assistant-drawer');
   trigger.hidden = true;
@@ -77,6 +80,8 @@
   const header = element('header', 'lj-assistant-header');
   const title = element('h2', '', 'AI 助手');
   title.id = 'lj-assistant-title';
+  const panelAvatar = element('span', 'lj-ai-avatar');
+  panelAvatar.setAttribute('aria-hidden', 'true');
   const expand = element('a', 'lj-assistant-expand', '打开完整工作台');
   expand.href = '/chat/';
   expand.target = '_blank';
@@ -84,6 +89,7 @@
   const close = element('button', 'lj-assistant-close', mount.hasAttribute('data-assistant-dock') ? '收起' : '×');
   close.type = 'button';
   close.setAttribute('aria-label', '关闭 AI 助手');
+  if (!visitor) header.append(panelAvatar);
   header.append(title, expand, close);
 
   const notice = element('section', 'lj-assistant-notice');
@@ -105,6 +111,79 @@
   let frame;
   let frameAccount = '';
   let check = 0;
+  let expressionTimer;
+
+  function express(expression) {
+    if (visitor) return;
+    clearTimeout(expressionTimer);
+    for (const avatar of [launcherAvatar, panelAvatar]) avatar.dataset.aiExpression = expression;
+    if (expression === 'greet' || expression === 'done') {
+      expressionTimer = setTimeout(() => express('idle'), 1350);
+    }
+  }
+
+  const positionKey = 'luojia-assistant:position:v1';
+  let position;
+  let drag;
+  let suppressClick = false;
+  function bounds() {
+    return {
+      x: Math.max(1, window.innerWidth - trigger.offsetWidth - 16),
+      y: Math.max(1, window.innerHeight - trigger.offsetHeight - 16),
+    };
+  }
+  function applyPosition() {
+    if (visitor || !position || trigger.hidden) return;
+    const limit = bounds();
+    trigger.style.setProperty('--lj-floating-x', `${8 + position.x * limit.x}px`);
+    trigger.style.setProperty('--lj-floating-y', `${8 + position.y * limit.y}px`);
+    trigger.dataset.floatingPosition = '';
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(positionKey) || 'null');
+    if (saved && [saved.x, saved.y].every((value) => Number.isFinite(value) && value >= 0 && value <= 1)) position = saved;
+  } catch { /* A blocked store still allows dragging in the current page. */ }
+  function place(left, top) {
+    const limit = bounds();
+    position = {
+      x: Math.min(1, Math.max(0, (left - 8) / limit.x)),
+      y: Math.min(1, Math.max(0, (top - 8) / limit.y)),
+    };
+    applyPosition();
+  }
+  function savePosition() {
+    try { localStorage.setItem(positionKey, JSON.stringify(position)); }
+    catch { /* Position is still applied on the current page. */ }
+  }
+  trigger.addEventListener('pointerdown', (event) => {
+    if (visitor || !event.isPrimary || event.button !== 0) return;
+    suppressClick = false;
+    const box = trigger.getBoundingClientRect();
+    drag = {id: event.pointerId, x: event.clientX, y: event.clientY, left: box.left, top: box.top};
+    trigger.setPointerCapture(event.pointerId);
+  });
+  trigger.addEventListener('pointermove', (event) => {
+    if (drag?.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+    drag.moved = true;
+    trigger.dataset.dragging = '';
+    place(drag.left + dx, drag.top + dy);
+  });
+  function finishDrag(event) {
+    if (drag?.id !== event.pointerId) return;
+    suppressClick = Boolean(drag.moved);
+    if (drag.moved) savePosition();
+    drag = undefined;
+    delete trigger.dataset.dragging;
+  }
+  trigger.addEventListener('pointerup', finishDrag);
+  trigger.addEventListener('pointercancel', finishDrag);
+  trigger.addEventListener('lostpointercapture', finishDrag);
+  trigger.addEventListener('pointerenter', () => { if (!drawer.open) express('welcome'); });
+  trigger.addEventListener('pointerleave', () => { if (!drawer.open) express('idle'); });
+  window.addEventListener('resize', applyPosition, {passive: true});
 
   function clearFrame() {
     frame?.remove();
@@ -122,7 +201,7 @@
     notice.hidden = false;
   }
 
-  async function connect() {
+  async function connect(startAuthorization = false) {
     const current = ++check;
     showStatus('正在连接 AI 助手…');
     try {
@@ -139,6 +218,14 @@
       if (current !== check || !drawer.open) return;
       if (response.status === 401 || (session && String(session.user?.id) !== account)) {
         clearFrame();
+        if (startAuthorization && response.status === 401) {
+          const path = relativePage(location.pathname + location.search + location.hash);
+          if (path) {
+            saveState(returnKey, path);
+            location.assign(signIn.href);
+            return;
+          }
+        }
         showStatus('请授权当前账号使用 AI 助手。', 'login');
         return;
       }
@@ -165,20 +252,28 @@
     }
   }
 
-  function open() {
+  function open(startAuthorization = false) {
     if (drawer.open || trigger.hidden) return;
     if (narrow.matches) drawer.showModal();
     else drawer.show();
     trigger.setAttribute('aria-expanded', 'true');
+    express('greet');
     close.focus();
-    void connect();
+    void connect(startAuthorization);
   }
 
-  trigger.addEventListener('click', open);
+  trigger.addEventListener('click', (event) => {
+    if (suppressClick && event.detail > 0) {
+      suppressClick = false;
+      return;
+    }
+    open(true);
+  });
   close.addEventListener('click', () => drawer.close());
   drawer.addEventListener('close', () => {
     ++check;
     trigger.setAttribute('aria-expanded', 'false');
+    express('idle');
     trigger.focus();
   });
   drawer.addEventListener('keydown', (event) => {
@@ -186,6 +281,9 @@
   });
   window.addEventListener('message', (event) => {
     if (event.origin !== origin || event.source !== frame?.contentWindow) return;
+    if (event.data?.type === 'luojia-assistant:mascot' && ['thinking', 'done', 'idle'].includes(event.data.state)) {
+      express(event.data.state);
+    }
     if (event.data?.type === 'luojia-assistant:close' && drawer.open) drawer.close();
     if (event.data?.type === 'luojia-assistant:reauth') void connect();
     if (event.data?.type === 'luojia-assistant:conversation') {
@@ -201,7 +299,7 @@
   retry.addEventListener('click', () => void connect());
   window.addEventListener('pageshow', (event) => { if (event.persisted && drawer.open) void connect(); });
   window.addEventListener('focus', () => { if (drawer.open && document.visibilityState === 'visible') void connect(); });
-  window.addEventListener('luojia:assistant-open', open);
+  window.addEventListener('luojia:assistant-open', () => open(true));
   document.addEventListener('visibilitychange', () => {
     if (!drawer.open) return;
     if (document.visibilityState === 'hidden') panel.inert = true;
@@ -214,6 +312,7 @@
       if (response.status === 404) return;
     } catch { /* Keep the entry available so an unavailable service can be retried. */ }
     trigger.hidden = false;
+    applyPosition();
     if (takeState(openKey) === location.pathname + location.search + location.hash) open();
   }
 

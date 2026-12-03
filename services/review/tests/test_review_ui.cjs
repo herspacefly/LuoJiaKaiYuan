@@ -14,7 +14,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { JSDOM } = require('jsdom');
+const { JSDOM, VirtualConsole } = require('jsdom');
 
 const ROOT = path.resolve(__dirname, '..');
 const ORIGIN = 'https://platform.example';
@@ -171,13 +171,13 @@ test('shows exact model destination before author permits immutable source to le
   assert.equal(posted[3].expected_commit_sha, SHA);
 });
 
-function repositoryPage() {
+function repositoryPage({ query = '', reviewAccount = 1 } = {}) {
   const dom = new JSDOM('<div class="repository"><div class="repo-header"><div class="flex-text-block"></div>' +
     '<div class="flex-text-block"></div></div></div>' +
     '<script data-lj-review-owner="student" data-lj-review-repo="course-lab" data-lj-review-account="1"></script>',
-  { url: ORIGIN + '/student/course-lab', runScripts: 'outside-only' });
+  { url: ORIGIN + '/student/course-lab' + query, runScripts: 'outside-only', virtualConsole: new VirtualConsole() });
   const {window} = dom;
-  const model = {nativeAccount: '1', reviewAccount: 1};
+  const model = {nativeAccount: '1', reviewAccount};
   const calls = [];
   window.LuojiaAssistant = {readAccount: async () => model.nativeAccount};
   window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
@@ -185,6 +185,7 @@ function repositoryPage() {
   window.fetch = async (url, init) => {
     calls.push([url, init]);
     if (url.endsWith('/session')) {
+      if (model.reviewAccount === null) return jsonResponse(401, {});
       return jsonResponse(200, {user: {id: model.reviewAccount}, csrf_token: 'review-csrf'});
     }
     if (url.endsWith('/submission-preview')) {
@@ -251,4 +252,26 @@ test('a mismatched review grant offers normal authorization without previewing o
   await tick();
   assert.equal(calls.length, 1);
   assert.ok(calls[0][0].endsWith('/session'));
+});
+
+test('explicit repository entry starts Gitea authorization and remembers the matching account', async () => {
+  const {window, dialog, calls} = repositoryPage({reviewAccount: null});
+  assert.equal(calls.length, 0);
+  buttonByText(window, '申请发布审核').click();
+  await tick();
+  assert.match(dialog.querySelector('[role="status"]').textContent, /正在通过珞珈开源账号/);
+  const saved = JSON.parse(window.sessionStorage.getItem('luojia-review:repository-submission'));
+  assert.deepEqual({account: saved.account, owner: saved.owner, name: saved.name},
+    {account: '1', owner: 'student', name: 'course-lab'});
+  assert.equal(calls.length, 1);
+});
+
+test('an unsuccessful authorization return offers a fallback without restarting authorization', async () => {
+  const {window, dialog, calls} = repositoryPage({query: '?review=prepare-publication', reviewAccount: null});
+  await tick();
+  assert.equal(dialog.open, true);
+  assert.equal(window.location.search, '');
+  assert.equal(window.sessionStorage.getItem('luojia-review:repository-submission'), null);
+  assert.equal(dialog.querySelector('a[href="/review/"]').hidden, false);
+  assert.equal(calls.length, 1);
 });
