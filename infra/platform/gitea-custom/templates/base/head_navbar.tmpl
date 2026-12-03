@@ -32,10 +32,10 @@
 			{{end}}
 			{{if not (and ctx.Consts.RepoUnitTypeIssues.UnitGlobalDisabled ctx.Consts.RepoUnitTypePullRequests.UnitGlobalDisabled)}}
 				{{if .ShowMilestonesDashboardPage}}
-					<a class="item{{if .PageIsMilestonesDashboard}} active{{end}}" href="{{AppSubUrl}}/milestones">{{ctx.Locale.Tr "milestones"}}</a>
+					<a class="item{{if .PageIsMilestonesDashboard}} active{{end}}" href="{{AppSubUrl}}/milestones">{{svg "octicon-milestone"}} {{ctx.Locale.Tr "milestones"}}</a>
 				{{end}}
 			{{end}}
-			<a class="item{{if .PageIsExplore}} active{{end}}" href="{{AppSubUrl}}/explore/repos">{{ctx.Locale.Tr "explore_title"}}</a>
+			<a class="item{{if .PageIsExplore}} active{{end}}" href="{{AppSubUrl}}/explore/repos">{{svg "octicon-telescope"}} {{ctx.Locale.Tr "explore_title"}}</a>
 		{{else if .IsLandingPageOrganizations}}
 			<a class="item{{if .PageIsExplore}} active{{end}}" href="{{AppSubUrl}}/explore/organizations">{{ctx.Locale.Tr "explore_title"}}</a>
 		{{else}}
@@ -81,7 +81,7 @@
 		{{else if .IsSigned}}
 			{{template "base/head_navbar_icons" dict "ItemExtraClass" "not-mobile" "PageGlobalData" .PageGlobalData}}
 			<a class="item lj-nav-action lj-nav-assistant not-mobile" href="{{AppSubUrl}}/chat/" data-lj-nav-assistant data-tooltip-content="切换到 AI 工作台" hidden>
-				{{svg "octicon-comment-discussion"}} <span>AI 工作台</span>
+				<span class="lj-ai-avatar" aria-hidden="true"></span> <span>AI 工作台</span>
 			</a>
 			<div class="ui dropdown jump item lj-nav-action" aria-label="新建" data-tooltip-content="新建仓库或组织" data-lj-onboarding-target="create-menu">
 				<span class="flex-text-block">

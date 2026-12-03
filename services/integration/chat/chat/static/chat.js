@@ -5,6 +5,7 @@ const pageParameters = new URLSearchParams(location.search);
 const embedded = document.body.hasAttribute("data-chat-panel");
 const dashboard = document.body.hasAttribute("data-chat-dashboard");
 const dashboardReturnKey = "luojia-chat:dashboard-return";
+const reconnectKey = "luojia-chat:reconnect";
 const parentAccount = embedded ? pageParameters.get("account") : null;
 const pageRepositoryId = embedded ? pageParameters.get("repository") : null;
 const deepLinkValue = pageParameters.get("conversation") ?? "";
@@ -254,7 +255,7 @@ async function fetchChat(path, { method = "GET", body, absolute = false, signal,
   const response = await fetch(absolute ? path : api + path, {
     method, headers, body, signal, cache: "no-store", credentials: "same-origin",
   });
-  if (response.status === 401) showSignedOut();
+  if (response.status === 401 && user) showSignedOut();
   if (!response.ok) {
     const failure = await response.json().catch(() => null);
     if (failure?.error?.code === "CHAT_ACCOUNT_CHANGED") showSignedOut("当前账号已切换，请重新授权 AI 工作台。");
@@ -1077,6 +1078,15 @@ function showSignedOut(prompt = "登录后即可使用珞珈开源的聊天工�
 
 function notifyHost(type, info = {}) {
   if (embedded && window.parent !== window) window.parent.postMessage({type: `luojia-assistant:${type}`, ...info}, location.origin);
+}
+
+let avatarTimer;
+function expressAvatar(state) {
+  clearTimeout(avatarTimer);
+  const avatar = byId("conversation-avatar");
+  if (avatar) avatar.dataset.aiExpression = state;
+  if (state === "done") avatarTimer = setTimeout(() => expressAvatar("idle"), 2000);
+  notifyHost("mascot", {state});
 }
 
 function resumeDashboard() {
@@ -1984,6 +1994,9 @@ function renderReceipt(exchange, receipt) {
   window.composerUI?.pet?.(receipt.status === "failed" ? "error"
     : receipt.status === "needs_confirmation" ? "notification"
     : receipt.status === "processing" ? "thinking" : "happy");
+  if (exchange === thread.lastElementChild) {
+    expressAvatar(receipt.status === "processing" ? "thinking" : receipt.status === "succeeded" ? "done" : "idle");
+  }
   exchange.receipt = receipt;
   exchange.turnId = receipt.turn_id;
   for (const item of receiptAttachments(receipt)) {
@@ -2368,6 +2381,7 @@ async function sendMessage(event) {
     }
     const { body, exchange } = pending;
     window.composerUI?.pet("thinking");
+    expressAvatar("thinking");
     renderWaiting(exchange, "正在处理你的指令…");
     feedback("notice", "");
     scrollToEnd();
@@ -2398,6 +2412,7 @@ async function sendMessage(event) {
     void poll(exchange, receipt);
   } catch (error) {
     if (current !== generation) return;
+    expressAvatar("idle");
     if (pending) {
       if ([400, 403, 404, 413, 422].includes(error.status) ||
           ["conversation_archived", "conversation_turn_limit"].includes(error.message.toLowerCase())) {
@@ -3090,6 +3105,7 @@ async function initialize() {
       return;
     }
     if (!embedded && (resumeDashboard() || window.LuojiaAssistant.resume())) return;
+    if (!embedded && resumeWorkbench(native)) return;
     user = session.user;
     csrfToken = session.csrf_token;
     byId("desktop-account-name").textContent = user.login;
@@ -3115,10 +3131,40 @@ async function initialize() {
     void refreshPageRepository();
     scrollToEnd();
   } catch (error) {
-    if (error.status === 401 || current !== generation) return;
+    if (current !== generation) return;
+    if (error.status === 401) {
+      showSignedOut();
+      if (!embedded) await reconnectWorkbench(generation);
+      return;
+    }
     clearConversation();
     byId("welcome-text").textContent = "暂时无法连接工作台。";
     byId("retry-session").hidden = false;
+  }
+}
+
+async function reconnectWorkbench(current) {
+  try {
+    const account = await window.LuojiaAssistant.readAccount();
+    if (!account || current !== generation) return;
+    const attempt = JSON.parse(sessionStorage.getItem(reconnectKey) ?? "null");
+    if (attempt?.account === account && attempt.until > Date.now()) return;
+    sessionStorage.setItem(reconnectKey, JSON.stringify({account, until: Date.now() + 120_000, conversation: deepLink}));
+    byId("welcome-text").textContent = "正在连接当前账号…";
+    location.replace("/chat/login");
+  } catch { /* The explicit sign-in link remains available. */ }
+}
+
+function resumeWorkbench(account) {
+  try {
+    const attempt = JSON.parse(sessionStorage.getItem(reconnectKey) ?? "null");
+    sessionStorage.removeItem(reconnectKey);
+    if (deepLink || attempt?.account !== account || attempt.until <= Date.now()) return false;
+    if (!attempt.conversation || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(attempt.conversation)) return false;
+    location.replace("/chat/?conversation=" + attempt.conversation);
+    return true;
+  } catch {
+    return false;
   }
 }
 

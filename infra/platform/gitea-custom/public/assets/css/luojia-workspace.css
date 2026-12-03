@@ -75,6 +75,7 @@
 }
 
 #navbar .lj-nav-assistant {
+  --lj-ai-avatar-size: 23px;
   cursor: pointer;
 }
 
@@ -337,6 +338,10 @@
   gap: 6px;
   color: var(--lj-accent);
   font-weight: 600;
+}
+
+.lj-dashboard-assistant-header .lj-ai-avatar {
+  --lj-ai-avatar-size: 34px;
 }
 
 .lj-dashboard-assistant-frame {

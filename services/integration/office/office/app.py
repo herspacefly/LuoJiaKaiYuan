@@ -31,14 +31,14 @@ from .workflow import EditSession, open_document, save_document
 
 
 PAGE_STYLES = ('<link rel="stylesheet" href="/assets/css/luojia-ui.css?v=1">'
-               '<link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=2">')
+               '<link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=4">')
 
 
 def assistant_markup(repository_id, nonce):
     context = (f' data-assistant-repository-id="{repository_id}"'
                if type(repository_id) is int and 0 < repository_id < 2**53 else '')
     return (f'<div data-luojia-assistant{context}></div>'
-            f'<script nonce="{nonce}" src="/assets/js/luojia-assistant.js?v=1" defer></script>')
+            f'<script nonce="{nonce}" src="/assets/js/luojia-assistant.js?v=3" defer></script>')
 
 db = SQLAlchemy()
 PREFIX = '/platform/api/v1/office'

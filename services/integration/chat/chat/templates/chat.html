@@ -8,16 +8,17 @@
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <title>AI 聊天 · 珞珈开源</title>
   <link rel="stylesheet" href="/assets/css/luojia-ui.css?v=1">
-  <link rel="stylesheet" href="/chat/static/chat.css?v=3">
-  <link rel="stylesheet" href="/chat/static/composer.css?v=3">
+  <link rel="stylesheet" href="/assets/css/luojia-ai-avatar.css?v=1">
+  <link rel="stylesheet" href="/chat/static/chat.css?v=4">
+  <link rel="stylesheet" href="/chat/static/composer.css?v=4">
   <link rel="stylesheet" href="/chat/static/mascot.css">
-  {% if dashboard %}<link rel="stylesheet" href="/chat/static/dashboard.css?v=1">{% endif %}
-  <script src="/assets/js/luojia-assistant.js?v=1" defer></script>
+  {% if dashboard %}<link rel="stylesheet" href="/chat/static/dashboard.css?v=2">{% endif %}
+  <script src="/assets/js/luojia-assistant.js?v=3" defer></script>
   <script src="/chat/static/chat-metrics.js" defer></script>
   <script src="/chat/static/markdown.js" defer></script>
   <script src="/chat/static/mascot.js" defer></script>
   <script src="/chat/static/composer.js?v=dashboard-2" defer></script>
-  <script src="/chat/static/chat.js?v=dashboard-2" defer></script>
+  <script src="/chat/static/chat.js?v=mascot-1" defer></script>
 </head>
 {% macro view_switch() %}
 <nav class="workspace-view-switch" aria-label="切换操作界面">
@@ -28,10 +29,10 @@
 <body{% if panel %} data-chat-panel{% endif %}{% if dashboard %} data-chat-dashboard{% endif %}>
   <main id="main" class="workspace">
     <section id="welcome" class="welcome" aria-labelledby="welcome-heading">
-      <span class="chat-mark" aria-hidden="true"></span>
+      <span class="lj-ai-avatar" data-ai-expression="welcome" aria-hidden="true"></span>
       <h1 id="welcome-heading">AI 工作台</h1>
       <p id="welcome-text" role="status">正在检查登录状态…</p>
-      <a id="sign-in" class="primary button-link" href="/chat/login"{% if panel %} target="_top"{% endif %} hidden>使用现有账号登录</a>
+      <a id="sign-in" class="primary button-link" href="/chat/login"{% if panel %} target="_top"{% endif %} hidden>{% if dashboard %}开始使用珞珈 AI{% else %}登录珞珈开源{% endif %}</a>
       <button id="retry-session" type="button" hidden>重新连接</button>
       {% if not panel %}{{ view_switch() }}
       {% elif not dashboard %}<a class="button-link quiet" href="/" target="_top">返回珞珈开源</a>{% endif %}
@@ -79,6 +80,7 @@
         <header id="conversation-header" class="conversation-header">
           <div class="conversation-heading">
             <button id="conversation-toggle" class="icon-button mobile-rail-button" type="button" aria-expanded="false" aria-controls="conversation-rail" aria-label="打开侧栏"><span class="icon icon-sidebar" aria-hidden="true"></span></button>
+            {% if not panel %}<span id="conversation-avatar" class="lj-ai-avatar" aria-hidden="true"></span>{% endif %}
             <div class="conversation-heading-text">
               <p class="conversation-breadcrumb" id="conversation-location">AI 工作台</p>
               <h2 id="conversation-title">新对话</h2>
@@ -116,7 +118,7 @@
         <div id="empty-state" class="empty-state">
           <div class="starter-content">
             <header class="starter-heading">
-              <div class="hero-mark" aria-hidden="true"><span class="icon icon-sparkle"></span></div>
+              <span class="hero-mark lj-ai-avatar" data-ai-expression="welcome" aria-hidden="true"></span>
               <div>
                 <h1>开始一段对话</h1>
                 <p>选择仓库，输入任务，或从下方的常用任务开始。</p>

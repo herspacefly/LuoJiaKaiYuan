@@ -1,3 +1,5 @@
+@import url("./luojia-ai-avatar.css?v=1");
+
 [data-luojia-assistant] {
   --lj-assistant-fg: var(--lj-ink, var(--color-text, #172c28));
   --lj-assistant-bg: var(--lj-surface, var(--color-body, #fff));
@@ -35,6 +37,7 @@ body:has(.lj-auth, .lj-home) [data-luojia-assistant] {
 
 .lj-assistant-trigger[aria-expanded="true"] { visibility: hidden; }
 .lj-assistant-trigger:hover { border-color: var(--lj-assistant-accent); }
+[data-luojia-assistant]:not([data-assistant-visitor]) .lj-assistant-trigger { touch-action: none; }
 .lj-assistant-mark {
   display: grid;
   place-items: center;
@@ -45,6 +48,10 @@ body:has(.lj-auth, .lj-home) [data-luojia-assistant] {
   border-radius: 50%;
   font-size: 16px;
 }
+.lj-assistant-trigger .lj-ai-avatar { --lj-ai-avatar-size: 40px; }
+.lj-assistant-trigger[data-floating-position] { inset: auto; left: var(--lj-floating-x); top: var(--lj-floating-y); }
+.lj-assistant-trigger[data-dragging] { cursor: grabbing; user-select: none; }
+.lj-assistant-header .lj-ai-avatar { --lj-ai-avatar-size: 36px; }
 
 .lj-assistant-drawer {
   box-sizing: border-box;

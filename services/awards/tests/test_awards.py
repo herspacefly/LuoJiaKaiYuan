@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 from cryptography.fernet import Fernet
 from flask import abort
@@ -225,12 +226,42 @@ class AwardsTest(unittest.TestCase):
         response = self.clients["owner"].post("/awards/suggest", base_url=self.origin, data={"csrf": "test-csrf"})
         self.assertEqual(response.status_code, 403)
         login = self.get("anon", "/auth/login?next=/awards/repositories", 302)
-        from urllib.parse import parse_qs, urlsplit
         query = parse_qs(urlsplit(login.location).query)
         self.assertEqual(query["code_challenge_method"], ["S256"])
         endpoint = "/auth/callback?code=fake&state=" + query["state"][0]
         self.assertEqual(self.get("anon", endpoint, 302).location, "/awards/repositories")
         self.get("anon", endpoint, 400)
+
+    def test_signed_in_handoff_preserves_return_path_and_guest_modes(self):
+        board = self.get("anon", "/").get_data(as_text=True)
+        self.assertIn("data-awards-login=", board)
+        self.assertIn("award-board", board)
+        demo = self.get("anon", "/?demo=1").get_data(as_text=True)
+        self.assertNotIn("data-awards-login=", demo)
+        protected = self.get("anon", "/manage?edition=1", 401).get_data(as_text=True)
+        self.assertIn("data-awards-login=", protected)
+        self.assertIn("edition%3D1", protected)
+        denied = self.get("anon", "/auth/callback?error=access_denied", 400)
+        self.assertNotIn("data-awards-login=", denied.get_data(as_text=True))
+        self.assertEqual(self.get("anon", "/board.json?edition=1", 401).mimetype, "application/json")
+
+    def test_handoff_binds_current_account_and_honors_explicit_sign_out(self):
+        target = "/awards/repositories?mode=claimed"
+        for account, code in (("2", 403), ("1", 302)):
+            login = self.get("anon", f"/auth/login?account={account}&next={target}", 302)
+            query = parse_qs(urlsplit(login.location).query)
+            callback = self.get("anon", "/auth/callback?code=fake&state=" + query["state"][0], code)
+            if code == 403:
+                self.assertNotIn("data-awards-login=", callback.get_data(as_text=True))
+                self.get("anon", "/repositories", 401)
+            else:
+                self.assertEqual(callback.location, target)
+        self.get("anon", "/repositories")
+        with self.clients["anon"].session_transaction(base_url=self.origin + "/awards/") as session:
+            session["csrf"] = "test-csrf"
+        self.post("anon", "/auth/logout", expected=302)
+        self.assertNotIn("data-awards-login=", self.get("anon", "/").get_data(as_text=True))
+        self.assertNotIn("data-awards-login=", self.get("anon", "/repositories", 401).get_data(as_text=True))
 
 
 if __name__ == "__main__":
