@@ -1,8 +1,9 @@
 {{if .IsSigned}}
+{{$starLeaderboard := and .PageIsExploreRepositories (eq (ctx._req.URL.Query.Get "view") "stars")}}
 <nav class="lj-explore-nav" aria-label="{{ctx.Locale.Tr "explore_title"}}">
 	<h1>{{ctx.Locale.Tr "explore_title"}}</h1>
 	<div class="lj-explore-links">
-		<a href="{{AppSubUrl}}/explore/repos{{with .Keyword}}?q={{.}}{{end}}"{{if .PageIsExploreRepositories}} aria-current="page"{{end}}>
+		<a href="{{AppSubUrl}}/explore/repos{{with .Keyword}}?q={{.}}{{end}}"{{if and .PageIsExploreRepositories (not $starLeaderboard)}} aria-current="page"{{end}}>
 			{{svg "octicon-repo"}} {{ctx.Locale.Tr "explore.repos"}}
 		</a>
 		{{if not .UsersPageIsDisabled}}
@@ -20,12 +21,14 @@
 				{{svg "octicon-code"}} {{ctx.Locale.Tr "explore.code"}}
 			</a>
 		{{end}}
+		<a href="{{AppSubUrl}}/explore/repos?view=stars"{{if $starLeaderboard}} aria-current="page"{{end}}>{{svg "octicon-star"}} Star 排行榜</a>
 	</div>
 </nav>
 {{else}}
+{{$starLeaderboard := and .PageIsExploreRepositories (eq (ctx._req.URL.Query.Get "view") "stars")}}
 <overflow-menu class="ui secondary pointing tabular top attached borderless menu secondary-nav">
 	<div class="overflow-menu-items tw-justify-center">
-		<a class="{{if .PageIsExploreRepositories}}active {{end}}item" href="{{AppSubUrl}}/explore/repos">
+		<a class="{{if and .PageIsExploreRepositories (not $starLeaderboard)}}active {{end}}item" href="{{AppSubUrl}}/explore/repos">
 			{{svg "octicon-repo"}} {{ctx.Locale.Tr "explore.repos"}}
 		</a>
 		{{if not .UsersPageIsDisabled}}
@@ -43,6 +46,9 @@
 			{{svg "octicon-code"}} {{ctx.Locale.Tr "explore.code"}}
 		</a>
 		{{end}}
+		<a class="{{if $starLeaderboard}}active {{end}}item" href="{{AppSubUrl}}/explore/repos?view=stars" {{if $starLeaderboard}}aria-current="page"{{end}}>
+			{{svg "octicon-star"}} Star 排行榜
+		</a>
 	</div>
 </overflow-menu>
 {{end}}
