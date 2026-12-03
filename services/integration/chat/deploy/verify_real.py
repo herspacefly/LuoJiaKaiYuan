@@ -56,6 +56,7 @@ OUTSIDE_WORKSPACE_MESSAGE = '在 chat-owner/scope-write-user 创建新分支。'
 DENY_SETTINGS_MESSAGE = '修改当前仓库的项目简介。'
 DRAFT_NAME = 'repo-note.md'
 DRAFT_HEADING = '# 仓库文件核对\n\n'
+DASHBOARD_MESSAGE = '请确认你已收到工作台首页的消息'
 
 
 class Form(HTMLParser):
@@ -403,6 +404,8 @@ def model_double(stack, key):
                     proposal = {'reply': '已读取仓库文件并生成可下载的报告。'}
             elif message == STOP_MESSAGE:
                 proposal = {'reply': '首段已经送达，第二段在停止后不应完成。'}
+            elif message == DASHBOARD_MESSAGE:
+                proposal = {'reply': '已从工作台首页收到消息。'}
             elif message == GIT_WRITE_MESSAGE and request.get('plan_mode'):
                 proposal = {'reply': '先核对目标分支，再准备文件变更和合并请求。'}
             elif message == GIT_WRITE_MESSAGE:
@@ -726,6 +729,11 @@ def verify(args, report):
         browser_run(cases, args, {**browser_settings, 'base': base, 'head': head, 'state': created['state'],
                                  'receipt': created['receipt'], 'conversationId': created['conversationId'],
                                  'repositoryPath': f'/{OWNER}/{REPOSITORY}'}, 'compare')
+        dashboard_turn = model_seen.pop()
+        check(cases, 'dashboard-emits-one-stream-without-inheriting-another-workspace',
+              dashboard_turn['message'] == DASHBOARD_MESSAGE and dashboard_turn['stream']
+              and not dashboard_turn['workspace'] and not dashboard_turn['repository_body']
+              and not dashboard_turn['attachment_body'])
         check(cases, 'provider-only-observed-expected-turns', [entry['message'] for entry in model_seen] == [
             CREATE_MESSAGE, COMPARE_MESSAGE, READ_REPO_MESSAGE, READ_REPO_MESSAGE, READ_REPO_MESSAGE,
             OUTSIDE_MESSAGE, OUTSIDE_READ_MESSAGE, OUTSIDE_READ_MESSAGE, READ_MESSAGE, READ_MESSAGE, STOP_MESSAGE,

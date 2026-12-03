@@ -88,8 +88,37 @@
   display: flex; justify-content: space-between; align-items: center; gap: 5px; margin: 0 0 4px; padding: 2px 7px;
   border-radius: 8px; background: var(--soft); color: var(--accent); font-size: 12px;
 }
-.cc-pet { position: absolute; right: 10px; bottom: 100%; line-height: 0; pointer-events: none; transform: scale(.72); transform-origin: bottom right; }
-.cc-personal-pet { width: 60px; height: 60px; object-fit: contain; }
+.cc-pet {
+  position: absolute; inset-inline-end: 10px; inset-block-end: 100%;
+  display: flex; align-items: end; line-height: 0; pointer-events: none;
+}
+.cc-mascot { display: flex; align-items: end; justify-content: end; width: 36px; height: 39px; }
+.cc-mascot .mascot-layer { flex: none; transform: scale(var(--chat-pet-scale, .44)); transform-origin: bottom right; }
+.cc-personal-pet { width: 34px; height: 34px; object-fit: contain; }
+
+@media (min-width: 1000px) and (min-height: 620px) {
+  body:not([data-chat-panel]) .chat:has(.composer-area:not([hidden]) .cc-pet[data-built-in]) {
+    --chat-pet-scale: 2;
+    --chat-pet-width: 208px;
+    grid-template-columns: minmax(0, 1fr) calc(var(--chat-pet-width) + 24px);
+  }
+  body:not([data-chat-panel]) .chat:has(.composer-area:not([hidden]) .cc-pet[data-built-in="whalegirl"]) {
+    --chat-pet-scale: 1.32;
+    --chat-pet-width: 182.16px;
+  }
+  .chat:has(.cc-pet[data-built-in]) .conversation-header { grid-column: 1 / -1; }
+  .chat:has(.cc-pet[data-built-in]) > :is(.thread, .empty-state, .chat-pane, .tools-page, .composer-area) { grid-column: 1; }
+  body:not([data-chat-panel]) .cc-pet[data-built-in] {
+    inset-inline-end: calc(-1 * (var(--chat-pet-width, 208px) + 12px));
+    inset-block-end: 0;
+  }
+}
+@media (min-width: 1200px) and (min-height: 700px) {
+  body:not([data-chat-panel]) .chat:has(.composer-area:not([hidden]) .cc-pet[data-built-in]:not([data-built-in="whalegirl"])) {
+    --chat-pet-scale: 3.52;
+    --chat-pet-width: 366.08px;
+  }
+}
 #jump-to-approval {
   display: flex; justify-content: space-between; width: 100%; min-height: 36px; margin-bottom: 6px; padding: 4px 11px;
   color: var(--attention); background: var(--attention-surface); border-color: transparent; font-size: 13px; font-weight: 650;
@@ -125,11 +154,3 @@
 .cc-effort .cc-popover { left: auto; right: 6px; }
 .cc-effort input[type="range"] { padding: 0; accent-color: var(--accent); }
 .cc-effort-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
-.cc-pet { display: flex; align-items: end; transform: none; gap: 4px; }
-.cc-mascot { display: flex; align-items: end; justify-content: end; width: 36px; height: 39px; }
-.cc-mascot .mascot-layer { flex: none; transform: scale(.44); transform-origin: bottom right; }
-#cc-spark {
-  width: 27px; height: 27px; min-height: 0; margin: 0 1px 4px; padding: 0;
-  color: var(--on-accent); background: var(--accent); border-radius: 11px; pointer-events: auto;
-}
-.cc-personal-pet { width: 34px; height: 34px; }

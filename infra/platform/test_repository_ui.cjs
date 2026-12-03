@@ -28,6 +28,8 @@ test('new repository defaults initialize README and retain native CSRF/owner/vis
   assert.equal(doc.querySelector('[name=_csrf]').value, 'synthetic-csrf');
   assert.equal(doc.querySelector('details [name=uid]'), null);
   assert.equal(doc.querySelector('details [name=private]'), null);
+  assert.equal(doc.querySelector('[name=description]').required, true);
+  assert.equal(doc.querySelector('[name=description]').placeholder, '简要说明项目用途');
   assert.equal(doc.querySelector('button').textContent, '一键创建仓库');
   assert.equal(doc.querySelector('details').open, false);
   dom.window.close();

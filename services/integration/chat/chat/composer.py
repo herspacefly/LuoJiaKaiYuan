@@ -18,8 +18,8 @@ EFFORT_LABELS = {
     'high': 'High',
     'maximal': 'Max',
 }
-PETS = ('crab', 'deepy', 'whalegirl', 'spark', 'off')
-PET_LABELS = {'crab': '像素螃蟹', 'deepy': 'Deepy', 'whalegirl': '鲸鱼少女', 'spark': '小星', 'off': '不显示'}
+PETS = ('crab', 'deepy', 'whalegirl', 'off')
+PET_LABELS = {'crab': '像素螃蟹', 'deepy': 'Deepy', 'whalegirl': '鲸鱼少女', 'off': '不显示'}
 TARGETS = ('computer', 'workspace', 'chat')
 TARGET_LABELS = {'computer': 'AI 控制电脑', 'workspace': '只改工作区', 'chat': '只对话'}
 PERMISSIONS = ('read_only', 'workspace', 'full')

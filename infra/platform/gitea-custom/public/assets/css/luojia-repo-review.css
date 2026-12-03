@@ -1,0 +1,46 @@
+.lj-repo-review {
+  width: min(540px, calc(100vw - 32px));
+  padding: 25px;
+  color: var(--lj-ink, var(--color-text));
+  background: var(--lj-surface, var(--color-body));
+  border: 1px solid var(--lj-line, var(--color-secondary));
+  border-radius: var(--lj-panel-radius, 12px);
+  box-shadow: 0 12px 40px #172c2830;
+}
+
+.lj-repo-review::backdrop {
+  background: #172c2878;
+}
+
+.lj-repo-review h2 {
+  margin: 0;
+}
+
+.lj-repo-review :is(.lj-repo-review-repository, .lj-repo-review-status) {
+  margin: 8px 0 15px;
+  color: var(--lj-muted, var(--color-text-light-2));
+}
+
+.lj-repo-review .ui.form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.lj-repo-review-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.lj-repo-review :is(label, button, a)[hidden] {
+  display: none;
+}
+
+.lj-repo-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

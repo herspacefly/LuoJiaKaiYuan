@@ -38,7 +38,9 @@ def test_composer_view_fills_defaults_and_drops_unknown_values():
 
 def test_composer_patch_accepts_known_fields_only():
     assert composer_patch({'plan': True, 'effort': 'maximal'}) == {'plan': True, 'effort': 'maximal'}
-    for body in (None, [], {}, {'unknown': 1}, {'plan': 'yes'}, {'effort': 'huge'}, {'pet': 'cat'},
+    assert composer_view({'pet': 'spark', 'permission': 'workspace'})['pet'] == 'crab'
+    assert composer_view({'pet': 'spark', 'permission': 'workspace'})['permission'] == 'workspace'
+    for body in (None, [], {}, {'unknown': 1}, {'plan': 'yes'}, {'effort': 'huge'}, {'pet': 'cat'}, {'pet': 'spark'},
                  {'target': 'nowhere'}, {'permission': 'root'}):
         with pytest.raises(BoundaryError) as raised:
             composer_patch(body)

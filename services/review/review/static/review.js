@@ -83,12 +83,33 @@ function badge(status) {
   return el('span', { class: 'badge ' + status }, STATUS_TEXT[status] || status);
 }
 
+function resumeRepositorySubmission(user) {
+  const key = 'luojia-review:repository-submission';
+  let target;
+  try {
+    target = JSON.parse(sessionStorage.getItem(key) || 'null');
+    sessionStorage.removeItem(key);
+  } catch {
+    return false;
+  }
+  const name = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
+  if (!target || target.account !== String(user.id) || !Number.isSafeInteger(target.until) ||
+      target.until <= Date.now() || target.until > Date.now() + 5 * 60_000 ||
+      typeof target.owner !== 'string' || typeof target.name !== 'string' ||
+      !name.test(target.owner) || !name.test(target.name)) return false;
+
+  const location = '/' + encodeURIComponent(target.owner) + '/' + encodeURIComponent(target.name);
+  window.location.replace(location + '?review=prepare-publication');
+  return true;
+}
+
 async function boot() {
   try {
     const payload = await call(`${API}/session`);
     user = payload.user;
     csrf = payload.csrf_token;
     aiProfile = payload.ai_review;
+    if (resumeRepositorySubmission(user)) return;
     document.dispatchEvent(new CustomEvent('luojia:review-session', { detail: payload }));
   } catch (error) {
     return;

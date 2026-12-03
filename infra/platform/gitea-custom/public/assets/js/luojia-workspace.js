@@ -12,21 +12,61 @@
   const awards = document.querySelector('[data-lj-workspace-awards]');
   if (awards && menu?.querySelector('[data-awards-nav]')) awards.hidden = false;
 
-  const chat = document.querySelector('[data-lj-workspace-chat]');
-  if (chat) {
+  const assistantLink = document.querySelector('[data-lj-nav-assistant]');
+  const dashboardAssistant = document.querySelector('[data-lj-dashboard-assistant]');
+  if (assistantLink || dashboardAssistant) {
     document.addEventListener('DOMContentLoaded', () => {
       const trigger = document.querySelector('[data-luojia-assistant] .lj-assistant-trigger');
-      if (!trigger || !trigger.hidden) {
-        chat.hidden = !trigger;
+      if (!trigger) return;
+      const enableAssistant = () => {
+        if (assistantLink) assistantLink.hidden = false;
+        if (dashboardAssistant) mountDashboardAssistant(dashboardAssistant);
+      };
+      if (!trigger.hidden) {
+        enableAssistant();
         return;
       }
       const observer = new MutationObserver(() => {
         if (trigger.hidden) return;
-        chat.hidden = false;
         observer.disconnect();
+        enableAssistant();
       });
       observer.observe(trigger, {attributes: true, attributeFilter: ['hidden']});
     }, {once: true});
+  }
+
+  function mountDashboardAssistant(panel) {
+    const account = document.querySelector('meta[name="luojia-assistant-account"]')?.content;
+    const fullWorkbench = panel.querySelector('[data-lj-dashboard-open-chat]');
+    if (!account || !/^[1-9]\d{0,15}$/.test(account) || !Number.isSafeInteger(Number(account)) || !fullWorkbench) return;
+
+    const workbenchUrl = new URL(fullWorkbench.href);
+    if (workbenchUrl.origin !== window.location.origin) return;
+    const embedUrl = new URL('panel/', workbenchUrl);
+    embedUrl.search = new URLSearchParams({surface: 'dashboard', account}).toString();
+    const frame = document.createElement('iframe');
+    frame.className = 'lj-dashboard-assistant-frame';
+    frame.title = '珞珈 AI 对话';
+    frame.referrerPolicy = 'no-referrer';
+    frame.loading = 'lazy';
+    window.addEventListener('message', (event) => {
+      if (!frame.contentWindow || event.origin !== window.location.origin || event.source !== frame.contentWindow) return;
+      if (event.data?.type === 'luojia-assistant:dashboard-size' && typeof event.data.expanded === 'boolean') {
+        panel.classList.toggle('lj-dashboard-assistant-expanded', event.data.expanded);
+      }
+      if (event.data?.type === 'luojia-assistant:conversation') {
+        const {id} = event.data;
+        if (typeof id === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) {
+          workbenchUrl.searchParams.set('conversation', id);
+        } else {
+          workbenchUrl.searchParams.delete('conversation');
+        }
+        fullWorkbench.href = workbenchUrl.href;
+      }
+    });
+    frame.src = embedUrl.href;
+    panel.append(frame);
+    panel.hidden = false;
   }
 
   if (!search || document.querySelector('.lj-home .lj-search input')) return;

@@ -1,4 +1,4 @@
-{{$accountEntry := or .PageIsSignIn .PageIsSignUp}}
+{{$accountEntry := or (not .IsSigned) .PageIsSignIn .PageIsSignUp}}
 <footer class="page-footer lj-footer" role="group" aria-label="{{ctx.Locale.Tr "aria.footer"}}">
 	{{if $accountEntry}}<div class="lj-footer-pattern" aria-hidden="true"></div>{{end}}
 	<div class="left-links" role="contentinfo" aria-label="{{ctx.Locale.Tr "aria.footer.software"}}">

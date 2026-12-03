@@ -443,7 +443,8 @@ def create_app(config=None):
 
     @blueprint.get('/chat/panel/')
     def panel():
-        return render_template('chat.html', panel=True)
+        dashboard = request.args.getlist('surface') == ['dashboard']
+        return render_template('chat.html', panel=True, dashboard=dashboard)
 
     @blueprint.get('/chat/healthz')
     def health():

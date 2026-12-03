@@ -12,7 +12,7 @@
   const disclosures = Array.from(document.querySelectorAll(".cc-disclosure"));
   const previews = new WeakMap();
   const petImage = id("desktop-personal-pet");
-  const spark = id("cc-spark");
+  const petStage = id("cc-pet");
   const petSelector = id("pet-choice");
   let petChoice = "crab";
   let player;
@@ -25,8 +25,9 @@
     const custom = !petImage.hidden && petImage.hasAttribute("src");
     const selected = custom ? null : petHosts.find((host) => host.dataset.pet === petChoice);
     for (const host of petHosts) host.hidden = host !== selected;
-    spark.hidden = custom || petChoice !== "spark";
-    id("cc-pet").hidden = !custom && petChoice === "off";
+    petStage.hidden = !custom && !selected;
+    if (selected) petStage.dataset.builtIn = petChoice;
+    else delete petStage.dataset.builtIn;
     if (selected !== mountedHost) {
       player?.destroy();
       player = selected ? window.LuoJiaMascot?.create(selected, { pet: petChoice }) : null;
@@ -56,13 +57,13 @@
     }
   }
 
-  async function load(account) {
+  async function load(account, {readOnly = false} = {}) {
     mountPet();
     try {
       const data = await request("/composer");
       if (account !== user) return;
-      setAgentMode(data.settings.permission);
       plan.checked = data.settings.plan === true;
+      setAgentMode(readOnly ? "read_only" : data.settings.permission);
       if (Array.from(petSelector.options).some((option) => option.value === data.settings.pet)) {
         petChoice = data.settings.pet;
         mountPet();
@@ -189,12 +190,6 @@
     void save({ pet: petChoice });
   });
   new MutationObserver(mountPet).observe(petImage, { attributes: true, attributeFilter: ["src", "hidden"] });
-  spark.addEventListener("click", (event) => {
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      event.currentTarget.animate([{ transform: "scale(1)" }, { transform: "scale(1.3) rotate(20deg)" },
-        { transform: "scale(1)" }], { duration: 360 });
-    }
-  });
   renderEffort();
 
   window.composerUI = {
