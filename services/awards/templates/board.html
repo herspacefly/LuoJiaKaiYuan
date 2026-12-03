@@ -2,13 +2,12 @@
 {% block title %}赛事荣誉星图{% endblock %}
 {% block body_class %} class="atlas-page"{% endblock %}
 {% block head %}
-<link rel="stylesheet" href="{{ url_for('static', filename='atlas.css', v=1) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='atlas.css', v=2) }}">
 <script type="module" src="{{ url_for('static', filename='board.js', v='atlas1') }}"></script>
 {% endblock %}
 {% block main %}
 <section class="atlas-heading">
   <div>
-    <p class="atlas-kicker"><span></span>Academic Cosmic Atlas</p>
     <h1>{% if demo %}赛事荣誉星图 <small>演示</small>{% else %}赛事荣誉星图{% endif %}</h1>
     <p>{% if demo %}示例赛事和作品仅用于体验交互。<a href="{{ url_for('board') }}">返回正式看板</a>{% else %}探索珞珈开源的赛事与获奖作品。{% endif %}</p>
   </div>

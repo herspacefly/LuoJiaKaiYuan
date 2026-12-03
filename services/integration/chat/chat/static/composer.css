@@ -9,7 +9,7 @@
 .cc-card {
   padding: 10px 10px 8px;
   border: 1px solid var(--stroke);
-  border-radius: 18px;
+  border-radius: 12px;
   background: var(--surface);
   box-shadow: 0 13px 28px -21px #00255469;
   transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
@@ -24,7 +24,7 @@
 }
 .cc-editor textarea::placeholder { color: var(--muted); opacity: 1; }
 .cc-bar, .cc-tools, .cc-actions { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.cc-bar { justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
+.cc-bar { justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; border-top: 1px solid var(--stroke); padding-top: 6px; }
 .cc-tools { flex: 1 1 auto; flex-wrap: wrap; }
 .cc-actions { max-width: 100%; margin-inline-start: auto; }
 .cc-control {
@@ -100,7 +100,7 @@
 #context-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-block: 14px; }
 @media (max-width: 480px) {
   .composer-area { width: calc(100% - 20px); }
-  .cc-card { padding: 8px 7px 6px; border-radius: 15px; }
+  .cc-card { padding: 8px 7px 6px; }
   .cc-editor textarea { min-height: 50px; }
   .cc-tools, .cc-actions { gap: 1px; }
   .cc-control { padding-inline: 4px; min-width: 28px; }

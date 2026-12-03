@@ -7,6 +7,7 @@ from flask import request,session,jsonify,render_template,redirect,url_for
 from jinja2 import ChoiceLoader,FileSystemLoader
 from sqlalchemy import select
 from c03.app import db,identity,require_repository,PREFIX
+from c03.platform_panel import register_platform_panel
 from c04.app import create_app as create_c04,private_json
 from c04.ledger import require,strict_json
 from .native import AssignedLedger, dispatch
@@ -22,6 +23,7 @@ def create_app(config=None):
         path=os.environ['C08_POLICY_FILE'];config['C08_POLICY']=private_json(path);config['C08_POLICY_LOADER']=lambda:private_json(path)
     policy(config['C08_POLICY']);app=create_c04(config, ledger_class=AssignedLedger)
     app.jinja_loader=ChoiceLoader([FileSystemLoader(str(Path(__file__).parent/'templates')),app.jinja_loader]);svc=app.extensions['c08']=Service(app)
+    register_platform_panel(app, 'ui')
     def form_token():
         if request.method=='POST' and request.path.startswith(PREFIX+'/gate/ui/') and request.mimetype=='application/x-www-form-urlencoded' and not request.headers.get('X-CSRF-Token'):
             request.environ['HTTP_X_CSRF_TOKEN']=request.form.get('csrf','')

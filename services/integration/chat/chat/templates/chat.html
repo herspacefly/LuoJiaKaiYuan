@@ -7,8 +7,9 @@
   <meta name="theme-color" content="#002554">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <title>AI 聊天 · 珞珈开源</title>
-  <link rel="stylesheet" href="/chat/static/chat.css">
-  <link rel="stylesheet" href="/chat/static/composer.css">
+  <link rel="stylesheet" href="/assets/css/luojia-ui.css?v=1">
+  <link rel="stylesheet" href="/chat/static/chat.css?v=2">
+  <link rel="stylesheet" href="/chat/static/composer.css?v=2">
   <link rel="stylesheet" href="/chat/static/mascot.css">
   <script src="/assets/js/luojia-assistant.js?v=1" defer></script>
   <script src="/chat/static/chat-metrics.js" defer></script>
@@ -77,7 +78,7 @@
             <button id="leave-tools" class="quiet" type="button" hidden>返回对话</button>
             <button id="restore-conversation" type="button" hidden>恢复对话</button>
             <details id="conversation-menu" class="conversation-menu" hidden>
-              <summary aria-label="对话操作" title="对话操作">⋯</summary>
+              <summary><span aria-hidden="true">⋯</span> 对话操作</summary>
               <div class="conversation-menu-items">
                 <button id="rename-conversation" type="button">重命名</button>
                 <button id="unread-conversation" type="button">标为未读</button>
@@ -102,9 +103,11 @@
         <div id="empty-state" class="empty-state">
           <div class="starter-content">
             <header class="starter-heading">
-              <div class="hero-mark" aria-hidden="true"><i></i><i></i><span class="icon icon-sparkle"></span></div>
-              <h1>今天想完成什么？</h1>
-              <p>用日常语言管理仓库、处理协作任务，或从一个例子开始。</p>
+              <div class="hero-mark" aria-hidden="true"><span class="icon icon-sparkle"></span></div>
+              <div>
+                <h1>开始一段对话</h1>
+                <p>选择仓库，输入任务，或从下方的常用任务开始。</p>
+              </div>
             </header>
             <div class="starters" aria-label="常用任务">
               <button type="button" data-starter="repositories"><span class="starter-icon"><span class="icon icon-folder" aria-hidden="true"></span></span><span><strong>查找我的仓库</strong><small>列出项目并给出用途摘要</small></span><span class="starter-arrow" aria-hidden="true">↗</span></button>

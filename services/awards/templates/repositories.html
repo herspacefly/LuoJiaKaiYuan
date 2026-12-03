@@ -2,7 +2,8 @@
 {% block title %}我的获奖{% endblock %}
 {% block main %}
 <section class="page-heading"><div><h1>我的获奖</h1><p>选择你拥有或有管理权限的仓库。</p></div></section>
-<section class="panel">
+<section class="panel" aria-labelledby="owned-repositories">
+  <h2 id="owned-repositories" class="panel-title">可管理的仓库</h2>
   {% for repo in repos %}
   <div class="item-row"><a href="{{ url_for('repository_page', repo_id=repo.id) }}">{{ repo.full_name }}</a><span class="pill">{{ '私有' if repo.private else '公开' }}</span></div>
   {% else %}<p>这一页没有可以管理获奖的仓库。</p>{% endfor %}

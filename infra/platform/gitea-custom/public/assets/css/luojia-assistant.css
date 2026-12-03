@@ -1,8 +1,13 @@
 [data-luojia-assistant] {
-  --lj-assistant-fg: var(--color-text, #10283d);
-  --lj-assistant-bg: var(--color-body, #fff);
-  --lj-assistant-border: var(--color-secondary, #dbe5ee);
-  --lj-assistant-blue: var(--color-primary, #1b5688);
+  --lj-assistant-fg: var(--lj-ink, var(--color-text, #172c28));
+  --lj-assistant-bg: var(--lj-surface, var(--color-body, #fff));
+  --lj-assistant-border: var(--lj-line, var(--color-secondary, #d8e4df));
+  --lj-assistant-accent: var(--lj-accent, #116752);
+  --lj-assistant-on-accent: var(--lj-accent-ink, #fff);
+}
+
+body:has(.lj-auth) [data-luojia-assistant] {
+  --lj-assistant-accent: #235986;
 }
 
 .lj-assistant-trigger[hidden], .lj-assistant-notice[hidden], .lj-assistant-panel[hidden], .lj-assistant-login[hidden] {
@@ -29,14 +34,14 @@
 }
 
 .lj-assistant-trigger[aria-expanded="true"] { visibility: hidden; }
-.lj-assistant-trigger:hover { border-color: var(--lj-assistant-blue); }
+.lj-assistant-trigger:hover { border-color: var(--lj-assistant-accent); }
 .lj-assistant-mark {
   display: grid;
   place-items: center;
   width: 25px;
   height: 25px;
-  color: #fff;
-  background: #235986;
+  color: var(--lj-assistant-on-accent);
+  background: var(--lj-assistant-accent);
   border-radius: 50%;
   font-size: 16px;
 }
@@ -81,7 +86,7 @@
 }
 
 .lj-assistant-header h2 { margin: 0 auto 0 0; font: 700 15px/1.4 system-ui, sans-serif; }
-.lj-assistant-expand { color: var(--lj-assistant-blue); font-size: 13px; }
+.lj-assistant-expand { color: var(--lj-assistant-accent); font-size: 13px; }
 .lj-assistant-close {
   display: grid;
   place-items: center;
@@ -102,14 +107,14 @@
   display: inline-flex;
   margin: 0;
   padding: 8px 12px;
-  color: #fff;
-  background: #235986;
+  color: var(--lj-assistant-on-accent);
+  background: var(--lj-assistant-accent);
   border: 0;
   border-radius: 8px;
   font: inherit;
   cursor: pointer;
 }
-.lj-assistant-login:hover { color: #fff; }
+.lj-assistant-login:hover { color: var(--lj-assistant-on-accent); filter: brightness(.92); }
 .lj-assistant-panel, .lj-assistant-frame { width: 100%; height: 100%; min-height: 0; }
 .lj-assistant-frame { display: block; border: 0; }
 

@@ -400,14 +400,30 @@ async function queryRecords(event) {
 }
 
 function bindTabs() {
-  for (const tab of document.querySelectorAll('.tab')) {
+  const tabs = [...document.querySelectorAll('.tab')];
+  for (const tab of tabs) {
     tab.addEventListener('click', () => {
-      for (const other of document.querySelectorAll('.tab')) other.classList.toggle('active', other === tab);
+      for (const other of tabs) {
+        const selected = other === tab;
+        other.classList.toggle('active', selected);
+        other.setAttribute('aria-selected', String(selected));
+        other.tabIndex = selected ? 0 : -1;
+      }
       for (const panel of document.querySelectorAll('.panel')) {
         panel.classList.toggle('active', panel.dataset.panel === tab.dataset.tab);
         panel.hidden = panel.dataset.panel !== tab.dataset.tab;
       }
       if (tab.dataset.tab === 'review') loadPending();
+    });
+    tab.addEventListener('keydown', (event) => {
+      const visible = tabs.filter((item) => !item.hidden);
+      const current = visible.indexOf(tab);
+      const next = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: visible.length - 1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      const target = visible[(next + visible.length) % visible.length];
+      target.focus();
+      if (target !== tab) target.click();
     });
   }
 }

@@ -5,6 +5,7 @@ from jinja2 import ChoiceLoader,FileSystemLoader
 from flask import request,session,jsonify,render_template,redirect,url_for
 from sqlalchemy import select
 from c03.app import db,identity,PREFIX
+from c03.platform_panel import register_platform_panel
 from c04.app import create_app as create_c04,private_json
 from c04.ledger import require,strict_json,sha
 from .service import Service,Target,Case
@@ -21,6 +22,7 @@ def create_app(config=None):
     validate(config['C09_POLICY'])
     app=create_c04(config,ledger_class=ModeratedLedger)
     app.jinja_loader=ChoiceLoader([FileSystemLoader(str(Path(__file__).parent/'templates')),app.jinja_loader])
+    register_platform_panel(app, 'ui', 'ui_report', 'ui_cases', 'ui_case', 'ui_appeals')
     svc=app.extensions['c09']=Service(app)
 
     def form_token():

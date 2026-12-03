@@ -3,6 +3,7 @@
 {% block title %}获奖待办{% endblock %}
 {% block main %}
 <section class="page-heading"><div><h1>获奖待办</h1><p>处理赛事核验、举报和站内提醒。</p></div></section>
+<div class="awards-inbox-layout">
 <section class="panel">
   <h2>待处理</h2>
   {% for case in cases %}
@@ -29,4 +30,5 @@
   {% else %}<p>暂无提醒。</p>{% endfor %}
   {% if notices %}<form method="post" action="{{ url_for('mark_seen') }}">{{ hidden('seen') }}<button>全部标为已读</button></form>{% endif %}
 </section>
+</div>
 {% endblock %}

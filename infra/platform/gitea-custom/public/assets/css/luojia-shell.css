@@ -1,0 +1,248 @@
+/* Shared Gitea presentation and public homepage. */
+
+:root {
+  --lj-radius: var(--lj-panel-radius);
+  --border-radius: var(--lj-control-radius);
+  --border-radius-medium: var(--lj-panel-radius);
+  --fonts-proportional: var(--lj-type);
+  --fonts-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  background: var(--lj-canvas);
+  font-size: 14px;
+  line-height: 1.5;
+}
+::selection { background: var(--lj-accent-soft); color: var(--lj-ink); }
+:focus-visible { outline: 2px solid var(--lj-focus); outline-offset: 2px; }
+a { text-underline-offset: 3px; }
+
+.ui.button, .ui.input input, .ui.form input, .ui.form textarea, .ui.selection.dropdown {
+  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.ui.form input:focus, .ui.form textarea:focus, .ui.input input:focus, .ui.selection.dropdown.active {
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 3px var(--color-primary-alpha-20) !important;
+}
+.ui.segment, .ui.attached.segment, .ui.attached.header, .ui.menu, .ui.card, .ui.cards > .card {
+  border-color: var(--color-secondary);
+}
+.ui.top.attached.header, .ui.attached.segment:first-child {
+  border-top-left-radius: var(--lj-radius);
+  border-top-right-radius: var(--lj-radius);
+}
+.ui.attached.segment:last-child, .ui.bottom.attached.segment {
+  border-bottom-left-radius: var(--lj-radius);
+  border-bottom-right-radius: var(--lj-radius);
+}
+.ui.segment:not(.attached), .ui.message { border-radius: var(--lj-radius); }
+.ui.dropdown .menu, .ui.menu .dropdown.item .menu, .tippy-box {
+  border-radius: 10px !important;
+  box-shadow: 0 12px 32px -8px var(--color-shadow), 0 2px 6px -2px var(--color-shadow) !important;
+}
+
+.page-footer.lj-footer {
+  background: var(--lj-surface);
+  color: var(--lj-muted);
+  border-top: 1px solid var(--lj-line);
+  padding: 14px max(18px, calc((100% - 1320px) / 2));
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.lj-footer .left-links, .lj-footer .right-links {
+  gap: 14px !important;
+  flex-wrap: wrap;
+  justify-content: flex-start !important;
+}
+.lj-footer .right-links > a { border-left: 0 !important; padding-left: 0 !important; }
+.lj-footer-brand { display: inline-flex; align-items: center; gap: 8px; }
+.lj-footer-brand img { border-radius: 50%; }
+.lj-footer-motto { font-family: "Songti SC", "Noto Serif SC", "SimSun", serif; }
+
+.page-content.lj-home {
+  background: var(--lj-canvas);
+  color: var(--lj-ink);
+  margin: 0;
+}
+.full.height:has(> .lj-home) { padding-bottom: 0; }
+
+.lj-home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px;
+  max-width: 1220px;
+  margin-inline: auto;
+  padding: clamp(28px, 5vw, 68px) clamp(16px, 4vw, 40px);
+}
+.lj-home-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 330px;
+  padding: clamp(26px, 4vw, 46px);
+  border-radius: var(--lj-panel-radius);
+  color: #fff;
+  background: linear-gradient(116deg, #123d35, #10564b);
+}
+.lj-home-emblem { margin-bottom: 18px; }
+.lj-home-intro h1 {
+  margin: 0;
+  font: 700 clamp(38px, 5.2vw, 64px)/1.12 "Songti SC", "Noto Serif SC", "SimSun", var(--lj-type);
+  letter-spacing: .05em;
+  color: inherit;
+}
+.lj-home-intro p {
+  margin: 14px 0 22px;
+  max-width: 28em;
+  color: #dbefe8;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+.lj-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 4px 4px 12px;
+  border: 1px solid #b5d6ca;
+  border-radius: var(--lj-control-radius);
+  background: #fff;
+  color: #355950;
+}
+.lj-search:focus-within { outline: 2px solid #a8e6d0; outline-offset: 2px; }
+.lj-search input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  color: #172c28;
+  border: 0;
+  padding: 7px 0;
+  outline: none;
+  box-shadow: none;
+}
+.lj-search input::placeholder { color: #4d6560; }
+.lj-search kbd { padding: 1px 5px; border: 1px solid #d8e4df; border-radius: 4px; }
+.lj-search button {
+  min-height: 34px;
+  padding: 0 15px;
+  color: #fff;
+  background: #116752;
+  border: 0;
+  border-radius: 5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lj-search button:hover { background: #0b4e3e; }
+.lj-home-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.lj-home-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #8abeb0;
+  border-radius: var(--lj-control-radius);
+  color: #f4fffa;
+  font-weight: 600;
+}
+.lj-home-action:hover { background: #ffffff1c; color: #fff; text-decoration: none; }
+.lj-home-action-primary { background: #ecfaf5; border-color: #ecfaf5; color: #123d35; }
+.lj-home-action-primary:hover { background: #d7f3e9; color: #123d35; }
+
+.lj-home-projects, .lj-home-destinations a {
+  border: 1px solid var(--lj-line);
+  border-radius: var(--lj-panel-radius);
+  background: var(--lj-surface);
+}
+.lj-home-projects { min-width: 0; }
+.lj-home-projects > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--lj-line);
+  border-radius: var(--lj-panel-radius) var(--lj-panel-radius) 0 0;
+  background: var(--lj-raised);
+}
+.lj-home-projects h2, .lj-home-projects header a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+}
+.lj-home-projects h2 { font-size: 15px; color: var(--lj-ink); }
+.lj-home-projects header a { font-size: 13px; color: var(--lj-accent); white-space: nowrap; }
+.lj-public-repos { list-style: none; padding: 0; margin: 0; }
+.lj-public-repos li { padding: 11px 18px; }
+.lj-public-repos li + li { border-top: 1px solid var(--lj-line); }
+.lj-public-repos li > a { color: var(--lj-accent); font-weight: 650; overflow-wrap: anywhere; }
+.lj-public-repos li > p {
+  margin: 3px 0;
+  color: var(--lj-ink);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.lj-public-repo-meta { display: block; color: var(--lj-muted); font-size: 12px; margin-top: 4px; }
+.lj-public-repos-status { margin: 0; padding: 16px 18px; color: var(--lj-muted); }
+
+.lj-home-destinations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  grid-column: 1 / -1;
+}
+.lj-home-destinations a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+  color: var(--lj-ink);
+  transition: background-color .16s ease, border-color .16s ease;
+}
+.lj-home-destinations a:hover { background: var(--lj-raised); border-color: var(--lj-accent); text-decoration: none; }
+.lj-home-destinations small { display: block; margin-top: 3px; color: var(--lj-muted); }
+.lj-destination-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--lj-control-radius);
+  background: var(--lj-accent-soft);
+  color: var(--lj-accent);
+}
+
+.repository.file.editor.upload .lj-lfs-help { margin: 0 0 14px !important; }
+.repository.file.editor.upload .lj-lfs-help p { margin: 6px 0 0; }
+.repository.file.editor.upload .lj-lfs-status { min-height: 1.5em; margin: 10px 0 0; color: var(--color-text-light-2); }
+.repository .file-actions .lj-file-action { white-space: nowrap; }
+.repository .lj-pdf-preview { display: block; width: 100%; min-height: min(78vh, 920px); border: 0; background: var(--color-box-body); }
+.repository .lj-preview-fallback { margin: 24px !important; }
+.repository .lj-office-note { padding: 10px 14px; color: var(--color-text-light-2); background: var(--color-info-bg); border: 1px solid var(--color-info-border); border-top: 0; }
+
+@media (max-width: 767.98px) {
+  .page-content > .ui.container > .ui.grid { margin-inline: 0 !important; }
+  .lj-home-grid { grid-template-columns: minmax(0, 1fr); }
+  .lj-home-intro { min-height: 0; }
+  .lj-home-destinations { gap: 10px; }
+  .repository .file-actions .lj-file-action { padding-inline: 10px; }
+  .repository .lj-pdf-preview { min-height: 68vh; }
+}
+
+@media (max-width: 470px) {
+  .lj-home-destinations { grid-template-columns: minmax(0, 1fr); }
+  .lj-search kbd, .lj-footer-motto { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui.button, .ui.input input, .ui.form input, .ui.form textarea,
+  .ui.selection.dropdown, .lj-home-destinations a { transition: none; }
+}

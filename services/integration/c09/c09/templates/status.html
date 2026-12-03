@@ -1,1 +1,11 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>举报状态</title><h1>本人举报状态</h1><dl><dt>编号</dt><dd>{{ report.id }}</dd><dt>状态</dt><dd>{{ report.status }}</dd></dl><p>举报不自动限制仓库；处置由授权人员复核。</p></html>
+{% extends "abuse_base.html" %}
+{% block title %}举报状态{% endblock %}
+{% block main %}
+<header class="heading narrow">
+  <h1>本人举报状态</h1>
+  <p>举报不自动限制仓库；处置由授权人员复核。</p>
+</header>
+<section class="panel narrow" aria-label="举报详细状态">
+  <dl><dt>编号</dt><dd>{{ report.id }}</dd><dt>状态</dt><dd>{{ report.status }}</dd></dl>
+</section>
+{% endblock %}
