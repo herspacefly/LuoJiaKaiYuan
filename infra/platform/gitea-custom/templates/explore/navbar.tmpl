@@ -1,0 +1,23 @@
+<nav class="lj-explore-nav" aria-label="{{ctx.Locale.Tr "explore_title"}}">
+	<h1>{{ctx.Locale.Tr "explore_title"}}</h1>
+	<div class="lj-explore-links">
+		<a href="{{AppSubUrl}}/explore/repos"{{if .PageIsExploreRepositories}} aria-current="page"{{end}}>
+			{{svg "octicon-repo"}} {{ctx.Locale.Tr "explore.repos"}}
+		</a>
+		{{if not .UsersPageIsDisabled}}
+			<a href="{{AppSubUrl}}/explore/users"{{if .PageIsExploreUsers}} aria-current="page"{{end}}>
+				{{svg "octicon-person"}} {{ctx.Locale.Tr "explore.users"}}
+			</a>
+		{{end}}
+		{{if not .OrganizationsPageIsDisabled}}
+			<a href="{{AppSubUrl}}/explore/organizations"{{if .PageIsExploreOrganizations}} aria-current="page"{{end}}>
+				{{svg "octicon-organization"}} {{ctx.Locale.Tr "explore.organizations"}}
+			</a>
+		{{end}}
+		{{if and (not ctx.Consts.RepoUnitTypeCode.UnitGlobalDisabled) .IsRepoIndexerEnabled (not .CodePageIsDisabled)}}
+			<a href="{{AppSubUrl}}/explore/code"{{if .PageIsExploreCode}} aria-current="page"{{end}}>
+				{{svg "octicon-code"}} {{ctx.Locale.Tr "explore.code"}}
+			</a>
+		{{end}}
+	</div>
+</nav>

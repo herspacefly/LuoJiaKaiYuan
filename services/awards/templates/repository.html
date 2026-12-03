@@ -6,6 +6,8 @@
   <div><h1>仓库获奖</h1><p>{{ repo.full_name }} · {{ '私有仓库' if repo.private else '公开仓库' }}</p></div>
   <a class="button" href="{{ repo_url }}">返回仓库</a>
 </section>
+<div class="repository-awards-layout">
+<div>
 <section class="panel">
   <h2>申报奖项</h2>
   {% if catalog %}
@@ -53,6 +55,8 @@
   <form method="post">{{ hidden('unlist_all') }}<button class="danger">撤下此仓库的全部获奖卡片</button></form>
 </section>
 {% endif %}
+</div>
+<div>
 <section class="panel">
   <h2>获奖记录</h2>
   {% for claim in claims %}
@@ -119,4 +123,6 @@
   {% endfor %}
 </section>
 {% endif %}
+</div>
+</div>
 {% endblock %}

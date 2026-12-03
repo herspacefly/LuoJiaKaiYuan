@@ -707,7 +707,7 @@ async function compare(browser, context, page, settings) {
     assert.equal(await page.locator('#chat').evaluate((node) => node.inert), false);
     await page.getByRole('button', {name: /查找我的仓库/}).click();
     assert.match(await page.locator('#message').inputValue(), /我能访问的仓库/);
-    assert.equal(await page.locator('.hero-mark i').first().evaluate((node) =>
+    assert.equal(await page.locator('.starter-content').evaluate((node) =>
       getComputedStyle(node).animationDuration), '0s');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.locator('#conversation-toggle').click();

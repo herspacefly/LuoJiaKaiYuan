@@ -1,25 +1,34 @@
-<nav id="navbar" aria-label="{{ctx.Locale.Tr "aria.navbar"}}">
+{{$accountEntry := or .PageIsSignIn .PageIsSignUp}}
+<nav id="navbar"{{if not $accountEntry}} class="lj-navbar"{{end}} aria-label="{{ctx.Locale.Tr "aria.navbar"}}">
 	<div class="navbar-left">
 		<!-- the logo -->
 		<a class="item" id="navbar-logo" href="{{AppSubUrl}}/" aria-label="{{if .IsSigned}}{{ctx.Locale.Tr "dashboard"}}{{else}}{{ctx.Locale.Tr "home_title"}}{{end}}">
 			<img width="30" height="30" src="{{AssetUrlPrefix}}/img/logo.svg" alt="{{ctx.Locale.Tr "logo"}}" aria-hidden="true">
+			{{if not $accountEntry}}<span class="lj-nav-brand">{{AppName}}</span>{{end}}
 		</a>
 
 		<!-- mobile right menu, it must be here because in mobile view, each item is a flex column, the first item is a full row column -->
 		<div class="ui secondary menu navbar-mobile-right only-mobile">
 			{{template "base/head_navbar_icons" dict "PageGlobalData" .PageGlobalData}}
+			{{if $accountEntry}}
 			<button type="button" class="item ui icon mini button tw-m-0" id="navbar-expand-toggle" aria-label="{{ctx.Locale.Tr "home.nav_menu"}}">{{svg "octicon-three-bars"}}</button>
+			{{else}}
+			<button type="button" class="item ui mini button tw-m-0" id="navbar-expand-toggle" aria-label="导航菜单" aria-expanded="false">
+				{{svg "octicon-three-bars"}}<span>菜单</span>
+			</button>
+			{{end}}
 		</div>
 
 		<!-- navbar links non-mobile -->
 		{{if and .IsSigned .MustChangePassword}}
 			{{/* No links */}}
 		{{else if .IsSigned}}
+			<a class="item{{if .PageIsNews}} active{{end}}" href="{{AppSubUrl}}/">{{svg "octicon-home"}} {{ctx.Locale.Tr "dashboard"}}</a>
 			{{if not ctx.Consts.RepoUnitTypeIssues.UnitGlobalDisabled}}
-				<a class="item{{if .PageIsIssues}} active{{end}}" href="{{AppSubUrl}}/issues">{{ctx.Locale.Tr "issues"}}</a>
+				<a class="item{{if .PageIsIssues}} active{{end}}" href="{{AppSubUrl}}/issues">{{svg "octicon-issue-opened"}} {{ctx.Locale.Tr "issues"}}</a>
 			{{end}}
 			{{if not ctx.Consts.RepoUnitTypePullRequests.UnitGlobalDisabled}}
-				<a class="item{{if .PageIsPulls}} active{{end}}" href="{{AppSubUrl}}/pulls">{{ctx.Locale.Tr "pull_requests"}}</a>
+				<a class="item{{if .PageIsPulls}} active{{end}}" href="{{AppSubUrl}}/pulls">{{svg "octicon-git-pull-request"}} {{ctx.Locale.Tr "pull_requests"}}</a>
 			{{end}}
 			{{if not (and ctx.Consts.RepoUnitTypeIssues.UnitGlobalDisabled ctx.Consts.RepoUnitTypePullRequests.UnitGlobalDisabled)}}
 				{{if .ShowMilestonesDashboardPage}}
@@ -33,16 +42,27 @@
 			<a class="item{{if .PageIsExplore}} active{{end}}" href="{{AppSubUrl}}/explore/repos">{{ctx.Locale.Tr "explore_title"}}</a>
 		{{end}}
 
-		{{template "custom/extra_links" .}}
+		{{if not .MustChangePassword}}{{template "custom/extra_links" .}}{{end}}
 
 	</div>
 
 	<!-- the full dropdown menus -->
 	<div class="navbar-right">
+		{{if and (not .MustChangePassword) (not $accountEntry)}}
+			<form class="item lj-nav-search" action="{{AppSubUrl}}/explore/repos" method="get" role="search" aria-label="全站仓库搜索">
+				<label class="lj-nav-search-field">
+					{{svg "octicon-search" 16}}
+					<input type="search" name="q" placeholder="搜索仓库" aria-label="搜索仓库" data-lj-nav-search>
+					<kbd aria-hidden="true">/</kbd>
+				</label>
+				<button class="lj-nav-search-submit" type="submit" aria-label="搜索" title="搜索">{{svg "octicon-arrow-right" 16}}</button>
+			</form>
+		{{end}}
 		{{if and .IsSigned .MustChangePassword}}
-			<div class="ui dropdown jump item" data-tooltip-content="{{ctx.Locale.Tr "user_profile_and_more"}}">
+			<div class="ui dropdown jump item lj-nav-action" aria-label="账户菜单" data-tooltip-content="账户菜单">
 				<span class="flex-text-block">
 					{{ctx.AvatarUtils.Avatar .SignedUser 24}}
+					<span>账户</span>
 					<span class="only-mobile">{{.SignedUser.Name}}</span>
 					<span class="not-mobile flex-text-block">{{svg "octicon-triangle-down"}}</span>
 				</span>
@@ -60,11 +80,11 @@
 			</div><!-- end dropdown avatar menu -->
 		{{else if .IsSigned}}
 			{{template "base/head_navbar_icons" dict "ItemExtraClass" "not-mobile" "PageGlobalData" .PageGlobalData}}
-			<div class="ui dropdown jump item" data-tooltip-content="{{ctx.Locale.Tr "create_new"}}" data-lj-onboarding-target="create-menu">
+			<div class="ui dropdown jump item lj-nav-action" aria-label="新建" data-tooltip-content="新建仓库或组织" data-lj-onboarding-target="create-menu">
 				<span class="flex-text-block">
 					{{svg "octicon-plus"}}
+					<span>新建</span>
 					<span class="not-mobile flex-text-block">{{svg "octicon-triangle-down"}}</span>
-					<span class="only-mobile">{{ctx.Locale.Tr "create_new"}}</span>
 				</span>
 				<div class="menu">
 					<a class="item" href="{{AppSubUrl}}/repo/create" data-lj-onboarding-target="create-repository">
@@ -83,12 +103,13 @@
 				</div><!-- end content create new menu -->
 			</div><!-- end dropdown menu create new -->
 
-			<div class="ui dropdown jump item" data-tooltip-content="{{ctx.Locale.Tr "user_profile_and_more"}}" data-signed-in-username="{{.SignedUser.Name}}" data-lj-onboarding-user="{{.SignedUser.Name}}">
+			<div class="ui dropdown jump item lj-nav-action" aria-label="账户菜单" data-tooltip-content="账户菜单" data-signed-in-username="{{.SignedUser.Name}}" data-lj-onboarding-user="{{.SignedUser.Name}}">
 				<span class="flex-text-block">
 					<span class="navbar-avatar">
 						{{ctx.AvatarUtils.Avatar .SignedUser 24}}
 						{{if .IsAdmin}}{{svg "octicon-shield-check" 16 "navbar-admin-badge"}}{{end}}
 					</span>
+					<span>账户</span>
 					<span class="only-mobile">{{.SignedUser.Name}}</span>
 					<span class="not-mobile flex-text-block">{{svg "octicon-triangle-down"}}</span>
 				</span>

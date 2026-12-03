@@ -15,9 +15,9 @@
 .lj-onboarding-popover,
 .lj-help-panel {
   color: var(--color-text, #182230);
-  background: var(--color-body, #fff);
-  border: 1px solid var(--color-secondary, #d8dee8);
-  border-radius: 18px;
+  background: var(--lj-surface, #fff);
+  border: 1px solid var(--lj-line, #d8e4df);
+  border-radius: var(--lj-panel-radius, 12px);
   box-shadow: 0 24px 70px rgb(0 17 45 / 28%);
 }
 
@@ -30,7 +30,7 @@
 
 .lj-onboarding-kicker {
   display: block;
-  color: #8b1e2d;
+  color: var(--lj-accent, #116752);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -75,15 +75,15 @@
   color: var(--color-text, #172235);
   text-align: left;
   background: var(--color-box-body, #f7f9fc);
-  border: 1px solid var(--color-secondary, #d8dee8);
+  border: 1px solid var(--lj-line, #d8e4df);
   border-radius: 14px;
   transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .lj-onboarding-choice:hover,
 .lj-onboarding-choice:focus-visible {
-  border-color: #8b1e2d;
-  box-shadow: 0 10px 24px rgb(139 30 45 / 14%);
+  border-color: var(--lj-accent, #116752);
+  box-shadow: 0 10px 24px rgb(17 103 82 / 14%);
   transform: translateY(-2px);
 }
 
@@ -103,18 +103,18 @@
 }
 
 .lj-onboarding-primary {
-  color: #fff;
-  background: #8b1e2d;
+  color: var(--lj-accent-ink, #fff);
+  background: var(--lj-accent, #116752);
 }
 
 .lj-onboarding-primary:hover,
-.lj-onboarding-primary:focus-visible { background: #6f1724; }
+.lj-onboarding-primary:focus-visible { filter: brightness(.92); }
 
 .lj-onboarding-secondary,
 .lj-onboarding-go {
   color: var(--color-text, #172235);
   background: var(--color-box-body, #f4f6f9);
-  border: 1px solid var(--color-secondary, #d8dee8);
+  border: 1px solid var(--lj-line, #d8e4df);
 }
 
 .lj-onboarding-secondary:disabled { cursor: not-allowed; opacity: 0.45; }
@@ -213,7 +213,7 @@
   height: 100vh;
   overflow: auto;
   padding: clamp(24px, 5vw, 38px);
-  border-radius: 18px 0 0 18px;
+  border-radius: var(--lj-panel-radius, 12px) 0 0 var(--lj-panel-radius, 12px);
   animation: lj-help-in 180ms ease-out;
 }
 
