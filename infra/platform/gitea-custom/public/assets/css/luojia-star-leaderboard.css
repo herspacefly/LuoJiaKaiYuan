@@ -253,22 +253,25 @@
   pointer-events: none;
 }
 
-.lj-starboard-ball-inner::before,
-.lj-starboard-ball-inner::after {
+.lj-starboard-ball-rim,
+.lj-starboard-ball-rim > span {
   position: absolute;
-  background: #719abb;
-  border-radius: 50%;
-  content: "";
+  transform-style: preserve-3d;
 }
 
-.lj-starboard-ball-inner::before {
-  inset: 15% 47.8%;
-  transform: rotateY(90deg);
+.lj-starboard-ball-rim {
+  inset: 0;
 }
 
-.lj-starboard-ball-inner::after {
-  inset: 47.8% 15%;
-  transform: rotateX(90deg);
+/* 24 tangent faces form the outside wall of the 70%-diameter avatar disc. */
+.lj-starboard-ball-rim > span {
+  top: 50%;
+  left: 50%;
+  width: 9.4cqw;
+  height: 4.4cqw;
+  transform: translate(-50%, -50%) rotateZ(var(--rim-angle)) translateY(-34.6cqw) rotateX(90deg);
+  backface-visibility: hidden;
+  background: linear-gradient(#7ba5c5, #254764);
 }
 
 .lj-starboard-ball .lj-starboard-avatar,

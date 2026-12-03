@@ -115,6 +115,35 @@ async function dragBall(page, ball, moveX, moveY) {
   await page.mouse.up();
 }
 
+async function checkAvatarRim(page, balls) {
+  const hideEdges = `
+    .lj-starboard-ball-rim, .lj-starboard-ball-inner::before, .lj-starboard-ball-inner::after {
+      visibility: hidden !important;
+    }
+  `;
+  for (const ball of await balls.all()) {
+    await ball.scrollIntoViewIfNeeded();
+    const bounds = await ball.boundingBox();
+    const clip = {
+      x: Math.round(bounds.x + bounds.width * .39),
+      y: Math.round(bounds.y + bounds.height * .39),
+      width: Math.round(bounds.width * .22),
+      height: Math.round(bounds.height * .22),
+    };
+    for (const angle of [0, 15, 30, 150, 180]) {
+      await ball.evaluate((el, value) => el.style.setProperty('--ball-orientation', `rotateY(${value}deg)`), angle);
+      const normal = await page.screenshot({ clip });
+      const withoutEdge = await page.screenshot({ clip, style: hideEdges });
+      assert.ok(normal.equals(withoutEdge), `Avatar disc edge must not cross the face at ${angle}°`);
+    }
+    await ball.evaluate(el => el.style.setProperty('--ball-orientation', 'rotateY(90deg)'));
+    const side = await page.screenshot({ clip });
+    const sideWithoutEdge = await page.screenshot({ clip, style: hideEdges });
+    assert.ok(!side.equals(sideWithoutEdge), 'The side of the portrait disc still has visible thickness');
+    await ball.evaluate(el => el.style.removeProperty('--ball-orientation'));
+  }
+}
+
 async function checkPodium(page, screenshot) {
   const podium = page.locator('[data-podium]');
   const first = podium.locator('li[data-rank="1"]');
@@ -161,6 +190,7 @@ async function checkPodium(page, screenshot) {
   await third.blur();
 
   await page.waitForFunction(() => [...document.querySelectorAll('[data-podium] img')].every(img => img.naturalWidth > 0));
+  await checkAvatarRim(page, podium.locator('.lj-starboard-ball'));
   for (const width of [1366, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await checkLayout(page);
@@ -249,7 +279,7 @@ async function main() {
   }
   const browser = await chromium.launch();
   try {
-    const context = await browser.newContext({ baseURL: base, ignoreHTTPSErrors: live, locale: 'zh-CN' });
+    const context = await browser.newContext({ baseURL: base, ignoreHTTPSErrors: live, locale: 'zh-CN', deviceScaleFactor: 2 });
     const page = await context.newPage();
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
