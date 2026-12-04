@@ -29,6 +29,7 @@
 
 .lj-onboarding-welcome h2,
 .lj-onboarding-inline h2,
+.lj-onboarding-popover h2,
 .lj-help-panel h2 {
   margin: 8px 0 10px;
   color: var(--color-text, #152238);
@@ -37,6 +38,7 @@
 
 .lj-onboarding-lead,
 .lj-onboarding-inline p,
+.lj-onboarding-popover p,
 .lj-help-panel p {
   color: var(--color-text-light-2, #536276);
   line-height: 1.7;
@@ -136,9 +138,74 @@
   font-weight: 700;
 }
 
-.lj-onboarding-highlight {
-  outline: 2px solid var(--lj-accent, #116752);
-  outline-offset: 3px;
+.lj-onboarding-tour {
+  position: fixed;
+  inset: 0;
+  z-index: 11900;
+  pointer-events: none;
+}
+
+.lj-onboarding-mask {
+  position: absolute;
+  background: rgb(3 17 34 / 72%);
+  pointer-events: auto;
+}
+
+.lj-onboarding-mask-top { inset: 0 0 auto; height: var(--lj-tour-top); }
+.lj-onboarding-mask-bottom { inset: var(--lj-tour-bottom) 0 0; }
+.lj-onboarding-mask-left { inset: var(--lj-tour-top) auto calc(100% - var(--lj-tour-bottom)) 0; width: var(--lj-tour-left); }
+.lj-onboarding-mask-right { inset: var(--lj-tour-top) 0 calc(100% - var(--lj-tour-bottom)) var(--lj-tour-right); }
+
+.lj-onboarding-no-target .lj-onboarding-mask-top { inset: 0; height: auto; }
+.lj-onboarding-no-target .lj-onboarding-mask:not(.lj-onboarding-mask-top) { display: none; }
+
+.lj-onboarding-spotlight {
+  position: absolute;
+  inset: var(--lj-tour-top) calc(100% - var(--lj-tour-right)) calc(100% - var(--lj-tour-bottom)) var(--lj-tour-left);
+  border: 3px solid #f5c451;
+  border-radius: 12px;
+  pointer-events: none;
+  animation: lj-onboarding-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes lj-onboarding-pulse {
+  from, to { box-shadow: 0 0 0 3px rgb(245 196 81 / 27%); }
+  50% { box-shadow: 0 0 14px 6px rgb(255 222 133 / 70%); }
+}
+
+.lj-onboarding-popover {
+  position: absolute;
+  width: min(310px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  padding: 16px 18px;
+  color: var(--color-text, var(--text, #182230));
+  background: var(--lj-surface, var(--surface, #fff));
+  border: 1px solid var(--lj-line, #d8e4df);
+  border-radius: 12px;
+  box-shadow: 0 18px 48px rgb(0 17 45 / 30%);
+  pointer-events: auto;
+}
+
+.lj-onboarding-no-target .lj-onboarding-popover {
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%);
+}
+
+.lj-onboarding-popover-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lj-onboarding-close {
+  font-size: 1.4rem;
+  line-height: 1;
+  width: 30px;
+  height: 30px;
+  color: inherit;
+  background: transparent;
 }
 
 .lj-onboarding-controls,
@@ -185,5 +252,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .lj-onboarding-choice,
+  .lj-onboarding-spotlight,
   .lj-help-panel { animation: none !important; transition: none !important; }
 }
