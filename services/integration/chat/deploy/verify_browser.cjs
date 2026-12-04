@@ -193,7 +193,6 @@ async function checkUsage(page, settings, calls) {
   const {rows} = JSON.parse(response.body);
   assert.deepEqual(rows, [{provider: 'fixture', model: settings.modelName, calls,
     input_tokens: input, output_tokens: output, reported_calls: calls}]);
-  await page.locator('#nav-capabilities').click();
   await page.locator('#tools-cost').click();
   const panel = page.locator('#desktop-usage');
   await panel.getByRole('button', {name: '30 天'}).click();
@@ -824,7 +823,12 @@ async function compare(browser, context, page, settings) {
   await check('tools-and-cost-open-in-place-with-real-usage', async () => {
     await page.setViewportSize({width: 1280, height: 750});
     await page.locator('#message').fill('保留的草稿');
-    await page.locator('#nav-capabilities').click();
+    await page.locator('#tools-examples').click();
+    assert.equal(await page.locator('#tools-examples').getAttribute('aria-pressed'), 'true');
+    await page.locator('#tools-memory').click();
+    await page.getByRole('button', {name: '添加记忆'}).waitFor();
+    assert.equal(await page.locator('#tools-memory').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#tools-search').count(), 0);
     assert.equal(await page.locator('#capabilities').isVisible(), true);
     assert.equal(await page.locator('dialog[open]').count(), 0);
     await page.locator('#tools-cost').click();
