@@ -1,4 +1,28 @@
 const submit = document.querySelector("#award-submit");
+const editionForm = document.querySelector("[data-awards-edition-form]");
+if (editionForm) {
+  const {unit, initial_reviewer: reviewer} = editionForm.elements;
+  const status = editionForm.querySelector("#initial-reviewer-status");
+  const publish = editionForm.querySelector("button[type='submit'], button:not([type])");
+  const [placeholder, ...reviewers] = reviewer.options;
+
+  function showUnitReviewers() {
+    const selected = reviewer.value;
+    const available = reviewers.filter(option => option.dataset.reviewUnit === unit.value);
+    reviewer.replaceChildren(placeholder, ...available);
+    reviewer.disabled = publish.disabled = !available.length;
+    reviewer.value = available.some(option => option.value === selected)
+      ? selected
+      : available.find(option => option.value === editionForm.dataset.currentReviewer)?.value || "";
+    status.textContent = !unit.value ? "请先选择所属单位。"
+      : available.length ? "" : "该单位暂无审核人。请联系站点管理员设置审核资格。";
+  }
+
+  unit.addEventListener("change", showUnitReviewers);
+  window.addEventListener("pageshow", showUnitReviewers);
+  showUnitReviewers();
+}
+
 if (submit) {
   const search = document.querySelector("#award-search");
   const select = document.querySelector("#award-select");

@@ -16,12 +16,16 @@
   <link rel="stylesheet" href="/chat/static/mascot.css">
   {% if dashboard %}<link rel="stylesheet" href="/chat/static/dashboard.css?v=4">{% endif %}
   <script src="/assets/js/luojia-assistant.js?v=5" defer></script>
-  {% if not panel %}<script src="/assets/js/luojia-site-nav.js?v=1" defer></script>{% endif %}
+  {% if not panel %}
+  <link rel="stylesheet" href="/assets/css/luojia-onboarding.css?v=4">
+  <script src="/assets/luojia-onboarding.js?v=3" defer></script>
+  <script src="/assets/js/luojia-site-nav.js?v=1" defer></script>
+  {% endif %}
   <script src="/chat/static/chat-metrics.js" defer></script>
   <script src="/chat/static/markdown.js" defer></script>
   <script src="/chat/static/mascot.js" defer></script>
   <script src="/chat/static/composer.js?v=workbench-3" defer></script>
-  <script src="/chat/static/chat.js?v=workbench-3" defer></script>
+  <script src="/chat/static/chat.js?v=workbench-4" defer></script>
 </head>
 {% macro view_switch() %}
 <nav class="workspace-view-switch" aria-label="切换操作界面">
@@ -54,6 +58,7 @@
         <nav class="rail-actions" aria-label="工作台">
           <button id="new-chat" class="primary" type="button"><span class="icon icon-plus" aria-hidden="true"></span>新对话</button>
           <button id="nav-capabilities" class="quiet" type="button" aria-controls="capabilities" aria-pressed="false"><span class="icon icon-grid" aria-hidden="true"></span>工具与用量</button>
+          {% if not panel %}<button class="quiet" type="button" data-chat-help-open>帮助与新手引导</button>{% endif %}
         </nav>
         <div class="rail-history">
           <div class="rail-search">
