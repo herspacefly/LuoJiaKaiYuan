@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh the public landing snapshot every five minutes
+
+[Timer]
+OnBootSec=90s
+OnUnitActiveSec=300s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

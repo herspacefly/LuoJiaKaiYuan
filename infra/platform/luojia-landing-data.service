@@ -1,0 +1,7 @@
+[Unit]
+Description=Refresh the public landing snapshot for 珞珈开源
+
+[Service]
+Type=oneshot
+Environment=LUOJIA_LANDING_OUTPUT=/opt/luojia/platform/gitea-custom/public/assets/app/landing.json
+ExecStart=/usr/bin/python3 /usr/local/lib/luojia/landing_data.py ${LUOJIA_LANDING_OUTPUT}

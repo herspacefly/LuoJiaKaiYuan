@@ -52,3 +52,12 @@ REVIEW_PROXY_GID=<luojia-review gid> "${compose[@]}" -f "<review.compose.yaml>" 
 回退时移除开关或省略 `-f "<review.compose.yaml>"` 重建 Caddy，核对传统站点可达、审核路由返回 404、
 首页入口消失；路由回退保留数据卷和审核表。停用时先停止 `luojia-review-ai.timer`，等待进行中的任务完成，
 再停止审核服务。回退工作台接线时移除对应 drop-in 和两端接线密钥。
+
+## 2026-12-04 现网发布：多级审核与分支更新
+
+- 源码：`main` 上的本次提交（多级审核链、角色管理、分支更新、首页公开快照）。
+- 审部署对象：`/opt/luojia/sitewide-ai-990213f/source/services/review`，重启 `luojia-review.service`。
+- 数据库：`integration` 库 `review` schema 由 `flask --app review.app init-db` 增量创建 `review_roles` 与 `review_request_stages`；不修改 Gitea 自有表。
+- 回退：`/opt/luojia/review-before-20261204-rubric/review.tgz`，覆盖回 `services/review` 后重启服务；新增表保留，不影响旧代码。
+- 实测：33 项审核单元测试、9 项 DOM 回归通过；现网临时账号完成“发布”三段链和“分支更新”四段链，分支合入后文件可从默认分支读取；测试账号与演示仓库已删除。
+- 风险：分团委/分党委为全局角色；分支更新需要提交人以外的写权限协作者作为原创者。

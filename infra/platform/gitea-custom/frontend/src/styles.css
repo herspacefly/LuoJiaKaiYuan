@@ -1,0 +1,77 @@
+/* No preflight (it would restyle Gitea's navbar/footer on the same page).
+   Utilities are marked `important`: Gitea's CSS is unlayered, and unlayered normal
+   rules beat layered ones, so without it Gitea's `.home a { color }` wins over
+   text-white. Important layered declarations beat unlayered normal ones. */
+@import 'tailwindcss/theme.css' layer(theme);
+@layer theme, base, utilities;
+@import 'tailwindcss/utilities.css' layer(utilities) important;
+
+/* Base resets limited to our islands. */
+@layer base {
+  [data-lj-app] { font-family: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif; }
+  [data-lj-app] *, [data-lj-app] *::before, [data-lj-app] *::after { box-sizing: border-box; }
+  [data-lj-app] img, [data-lj-app] svg { display: block; }
+  [data-lj-app] a { text-decoration: none; }
+}
+
+@theme {
+  --color-navy: #002554;
+  --color-navy-2: #0a3570;
+  --color-ink: #001431;
+  --color-green: #115740;
+  --color-mint: #1f9d74;
+  --color-teal: #00797c;
+  --color-lake: #41b6e6;
+  --color-sakura: #f8a3bc;
+  --color-gold: #ffa300;
+  --color-plum: #33058d;
+  --font-serif-cn: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+}
+
+.lj-font-serif { font-family: var(--font-serif-cn); }
+
+/* While React hydrates, hide the non-JS fallback once the island mounts. */
+.lj-react [data-lj-fallback] { display: none; }
+
+@keyframes lj-marquee { to { transform: translateX(calc(-50% - .5rem)); } }
+@keyframes lj-aurora { 0% { background-position: 50% 50%, 50% 50%; } 100% { background-position: 350% 50%, 350% 50%; } }
+@keyframes lj-spin { to { --lj-angle: 360deg; } }
+@keyframes lj-shimmer { to { background-position: 200% center; } }
+@keyframes lj-meteor { 0% { transform: rotate(215deg) translateX(0); opacity: 1; } 70% { opacity: 1; } 100% { transform: rotate(215deg) translateX(-500px); opacity: 0; } }
+@property --lj-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes lj-spin-rot { to { transform: rotate(360deg); } }
+
+.lj-aurora {
+  --white-gradient: repeating-linear-gradient(100deg, #fff 0%, #fff 7%, transparent 10%, transparent 12%, #fff 16%);
+  --aurora: repeating-linear-gradient(100deg, #1f9d74 10%, #41b6e6 15%, #00797c 20%, #f8a3bc 25%, #41b6e6 30%);
+  background-image: var(--white-gradient), var(--aurora);
+  background-size: 300%, 200%;
+  background-position: 50% 50%, 50% 50%;
+  filter: blur(10px) invert(0);
+  animation: lj-aurora 60s linear infinite;
+}
+.lj-aurora::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: var(--white-gradient), var(--aurora);
+  background-size: 200%, 100%;
+  background-attachment: fixed;
+  mix-blend-mode: difference;
+}
+
+.lj-beam-border::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from var(--lj-angle), transparent 0 70%, #41b6e6 80%, #8be0c3 88%, transparent 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: lj-spin 6s linear infinite;
+}
+
+.lj-shimmer {
+  background: linear-gradient(110deg, #ffffff 35%, #bfe8ff 50%, #8be0c3 60%, #ffffff 75%);
+  background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: lj-shimmer 8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-lj-app] *, [data-lj-app] *::before, [data-lj-app] *::after { animation: none !important; transition: none !important; }
+}

@@ -1,4 +1,4 @@
-"""Durable publish-request ledger.
+"""Durable publish/update request ledger.
 
 Every row belongs to the review schema of the shared integration database, so
 the table set can be created and migrated idempotently by `flask init-db`
@@ -12,12 +12,36 @@ APPROVED = 'approved'
 REJECTED = 'rejected'
 STATUSES = (PENDING, APPROVED, REJECTED)
 
+# Workflow stages. A publish request walks 分团委 → 分党委 → 智慧校园部; a
+# branch update inserts the repository originator before 智慧校园部.
+LEAGUE = 'league'
+PARTY = 'party'
+ORIGINATOR = 'originator'
+CAMPUS = 'campus'
+ROLE_LABELS = {LEAGUE: '分团委', PARTY: '分党委', CAMPUS: '智慧校园部'}
+STAGE_LABELS = {
+    LEAGUE: '分团委审核',
+    PARTY: '分党委审核',
+    ORIGINATOR: '原创者审核',
+    CAMPUS: '智慧校园部审核',
+}
+STAGE_SEQUENCES = {
+    'publish': (LEAGUE, PARTY, CAMPUS),
+    'branch_update': (LEAGUE, PARTY, ORIGINATOR, CAMPUS),
+}
+KINDS = tuple(STAGE_SEQUENCES)
+
 STAGES = (
-    'submitted',    # 提交申请
-    'resubmitted',  # 驳回后修改并重新提交
-    'approved',     # 审核通过
-    'published',    # 公开发布（可见性已切换）
-    'rejected',     # 审核驳回
+    'submitted',        # 提交申请
+    'resubmitted',      # 驳回后修改并重新提交
+    'league_approved',  # 分团委通过
+    'party_approved',   # 分党委通过
+    'originator_approved',  # 原创者通过
+    'campus_approved',  # 智慧校园部通过
+    'approved',         # 审核通过
+    'published',        # 公开发布（可见性已切换）
+    'merged',           # 分支更新已合入默认分支
+    'rejected',         # 审核驳回
 )
 
 
@@ -70,6 +94,38 @@ class PublishSnapshot(db.Model):
     request_id = db.Column(db.String(36),
                            db.ForeignKey('review_publish_requests.id', ondelete='CASCADE'), primary_key=True)
     submission = db.Column(db.Integer, primary_key=True)
+    commit_sha = db.Column(db.String(64))
+
+
+class ReviewRole(db.Model):
+    """Explicit 分团委/分党委 reviewer assignment.
+
+    Site administrators act as 智慧校园部; the two middle review stages need an
+    explicit grant so a normal account cannot approve them by guessing an id.
+    """
+
+    __tablename__ = 'review_roles'
+
+    user_id = db.Column(db.BigInteger, primary_key=True)
+    login = db.Column(db.String(255), nullable=False, unique=True)
+    role = db.Column(db.String(16), nullable=False)
+    granted_by_login = db.Column(db.String(255), nullable=False)
+    updated_at = db.Column(db.BigInteger, nullable=False)
+
+
+class ReviewStage(db.Model):
+    """Current workflow position and branch-update target for one request."""
+
+    __tablename__ = 'review_request_stages'
+
+    request_id = db.Column(db.String(36),
+                           db.ForeignKey('review_publish_requests.id', ondelete='CASCADE'),
+                           primary_key=True)
+    kind = db.Column(db.String(16), nullable=False, default='publish')
+    stage = db.Column(db.String(24), nullable=False, default=LEAGUE)
+    originator_login = db.Column(db.String(255))
+    branch = db.Column(db.String(255))
+    base_branch = db.Column(db.String(255))
     commit_sha = db.Column(db.String(64))
 
 
