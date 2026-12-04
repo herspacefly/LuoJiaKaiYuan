@@ -9,7 +9,7 @@ from c03.app import db
 
 from .models import (APPROVED, CAMPUS, LEAGUE, ORIGINATOR, PARTY, PENDING, REJECTED, STAGE_LABELS,
                      STAGE_SEQUENCES, PublishEvent, PublishRequest, PublishSnapshot,
-                     ReviewRole, ReviewStage)
+                     ReviewRole, ReviewRoleClaim, ReviewStage)
 
 
 class ReviewConflict(Exception):
@@ -86,6 +86,25 @@ def role_for(user_id):
 
 def role_list():
     return list(db.session.scalars(select(ReviewRole).order_by(ReviewRole.role, ReviewRole.login)))
+
+
+def role_record(user_id):
+    return db.session.get(ReviewRole, user_id)
+
+
+def claim_for(user_id):
+    return db.session.get(ReviewRoleClaim, user_id)
+
+
+def claim_role(user_id, login, role):
+    row = db.session.get(ReviewRoleClaim, user_id)
+    if row is None:
+        row = ReviewRoleClaim(user_id=user_id, login=login, role=role, claimed_at=now())
+        db.session.add(row)
+    else:
+        row.login, row.role, row.claimed_at = login, role, now()
+    db.session.commit()
+    return row
 
 
 def assign_role(login, user_id, role, actor_login):

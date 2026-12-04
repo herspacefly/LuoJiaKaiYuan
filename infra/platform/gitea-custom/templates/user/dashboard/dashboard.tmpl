@@ -44,10 +44,14 @@
 					<a href="{{AppSubUrl}}/awards/" class="lj-workspace-tool" data-lj-workspace-awards hidden>
 						{{svg "octicon-trophy" 18}} <span>获奖看板</span> {{svg "octicon-chevron-right" 14}}
 					</a>
+					<a href="{{AppSubUrl}}/review/role" class="lj-workspace-tool">
+						{{svg "octicon-person" 18}} <span>身份设置</span> {{svg "octicon-chevron-right" 14}}
+					</a>
 					<a href="#lj-help" class="lj-workspace-tool" data-lj-help-open data-lj-onboarding-target="help-entry">
 						{{svg "octicon-question" 18}} <span>帮助与新手引导</span> {{svg "octicon-chevron-right" 14}}
 					</a>
 				</section>
+				{{template "user/dashboard/rankings" .}}
 				{{if .EnableHeatmap}}
 					{{template "user/dashboard/contributions" .}}
 				{{end}}

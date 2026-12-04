@@ -113,6 +113,17 @@ class ReviewRole(db.Model):
     updated_at = db.Column(db.BigInteger, nullable=False)
 
 
+class ReviewRoleClaim(db.Model):
+    """One-time self-declared identity from the signup/identity page."""
+
+    __tablename__ = 'review_role_claims'
+
+    user_id = db.Column(db.BigInteger, primary_key=True)
+    login = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.String(16), nullable=False)
+    claimed_at = db.Column(db.BigInteger, nullable=False)
+
+
 class ReviewStage(db.Model):
     """Current workflow position and branch-update target for one request."""
 

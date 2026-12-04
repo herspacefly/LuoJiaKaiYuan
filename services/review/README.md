@@ -23,6 +23,15 @@
 - 记录写入 `integration` 数据库 `review` schema：申请、事件、提交快照、角色和当前环节分别持久化。
 - 不读取或改写 Gitea 自有表。发布使用 `luojia_gitea.Client.set_repository_private`，分支更新使用 Gitea 的 pull request + merge API（Gitea 28.3 没有直接分支合并 API）。
 
+## 注册时选择身份
+
+注册页增加“身份”选择：学生、分团委审核员、分党委审核员。提交注册时把选择带到 `/review/role`，用户确认一次后写入 `review_role_claims`；分团委/分党委同时写入 `review_roles`，学生不写角色行。
+
+- 每人只能确认一次；确认后页面显示已锁定，需智慧校园部管理员在「审核角色管理」中调整。
+- 管理员已分配角色的账号不能自助覆盖。
+- 站点管理员固定为智慧校园部，不参与自助选择。
+- 这是注册引导，不是强身份认证；学校如要求严格授权，应把 `granted_by_login=self-signup` 的角色改为人工审核后生效。
+
 ## 页面与角色管理
 
 `GET /review/` 提供三个页签：
@@ -48,7 +57,10 @@
 | `GET /review/` | 页面（我的发布 / 发布审核 / 审核记录） |
 | `GET /review/login`、`/review/oauth/callback`、`/review/logout` | Gitea OAuth 登录、回调、退出 |
 | `GET /review/healthz` | 存活检查 |
+| `GET /review/role` | 注册后的身份确认/设置页 |
 | `GET /platform/api/v1/review/session` | 当前用户、角色、CSRF、是否可审核 |
+| `GET /platform/api/v1/review/self-role` | 当前身份、是否已确认、是否可自助修改 |
+| `POST /platform/api/v1/review/self-role` | 确认一次身份（`role=student|league|party`） |
 | `GET /platform/api/v1/review/repositories` | 我有权限的仓库 + 最新审核状态 |
 | `GET /platform/api/v1/review/repositories/{owner}/{name}/branches` | 可提交审核的非默认分支 |
 | `GET /platform/api/v1/review/repositories/{owner}/{name}/submission-preview` | 核对发布提交、提交 SHA 与 AI 授权范围 |
@@ -84,6 +96,8 @@
 | `PUBLICATION_FAILED` / `PUBLICATION_UNVERIFIED` | 可见性切换失败 / 回读未确认 |
 | `MERGE_FAILED` | 分支更新合并请求创建或合入失败 |
 | `USER_NOT_FOUND` | 授予角色时用户名不存在 |
+| `ROLE_LOCKED` | 身份已由管理员分配或账号为站点管理员 |
+| `ROLE_ALREADY_CLAIMED` | 身份已确认，不能自行改选 |
 
 ## 测试
 

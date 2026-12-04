@@ -13,4 +13,47 @@
 		</div>
 	</div>
 </div>
+<script nonce="{{ctx.CspScriptNonce}}">
+(() => {
+  const form = document.querySelector('form[action$="/user/sign_up"]');
+  if (!form || form.querySelector('#luojia-signup-role')) return;
+  const select = document.createElement('select');
+  select.id = 'luojia-signup-role';
+  select.name = 'luojia_role';
+  for (const [value, label] of [
+    ['student', '学生'],
+    ['league', '分团委审核员'],
+    ['party', '分党委审核员'],
+  ]) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    select.append(option);
+  }
+  const field = document.createElement('div');
+  field.className = 'field';
+  const label = document.createElement('label');
+  label.htmlFor = 'luojia-signup-role';
+  label.textContent = '身份';
+  const help = document.createElement('p');
+  help.className = 'help';
+  help.textContent = '学生默认只能发布自己的代码；分团委/分党委审核员可处理对应审核环节。注册后可在“身份设置”中确认一次，管理员仍可调整。';
+  field.append(label, select, help);
+  const submit = form.querySelector('button[type="submit"]');
+  const anchor = (submit && (submit.closest('.field') || submit)) || null;
+  if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(field, anchor);
+  else form.append(field);
+
+  form.addEventListener('submit', () => {
+    let redirect = form.querySelector('input[name="redirect_to"]');
+    if (!redirect) {
+      redirect = document.createElement('input');
+      redirect.type = 'hidden';
+      redirect.name = 'redirect_to';
+      form.append(redirect);
+    }
+    redirect.value = '/review/role?role=' + encodeURIComponent(select.value);
+  });
+})();
+</script>
 {{template "base/footer" .}}
