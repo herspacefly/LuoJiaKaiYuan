@@ -84,7 +84,7 @@
     form.hidden = true;
     const search = input("search");
     search.placeholder = "按赛事、奖项或主办单位筛选";
-    const select = element("select", "", "ui dropdown");
+    const select = element("select");
     select.name = "award";
     select.required = true;
     const name = input("text", "display_name", 100);
