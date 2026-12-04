@@ -1,0 +1,8 @@
+{
+  "result": "PASS",
+  "temporary_repositories_removed": 3,
+  "temporary_user_removed": true,
+  "temporary_tokens_revoked": true,
+  "credential_files_removed": true,
+  "existing_user_repositories_changed": false
+}

@@ -1,0 +1,23 @@
+{
+  "result": "PASS",
+  "tasks": [
+    {
+      "id": "Vld3f9thX4vPvDQLos6z87clgs6OLUIi",
+      "state": "Succeeded",
+      "phase": "done",
+      "code": "OK",
+      "credentials_scrubbed": 1,
+      "changed": 1,
+      "workspace_removed": true
+    },
+    {
+      "id": "DQdL4b6vcswSrcZ5xSYZB_Inm_WuIPVK",
+      "state": "Failed",
+      "phase": "merge",
+      "code": "MERGE_CONFLICT",
+      "credentials_scrubbed": 1,
+      "changed": 0,
+      "workspace_removed": true
+    }
+  ]
+}

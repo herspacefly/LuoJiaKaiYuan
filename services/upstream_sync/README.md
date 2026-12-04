@@ -2,7 +2,7 @@
 
 完整代码闭环：原生 Gitea 项目页按钮 → 同源 Flask API → 加密持久队列 → 独立 Worker → 临时 Git 工作副本 → Gitea 原生 Git 推送 → 状态轮询与 Toast。不会操作平台裸仓库目录、修改上游核心或执行仓库代码；不新建账号系统。
 
-本实现是代码及隔离集成成果，不是现役部署。现有 C03 OAuth 只申请只读范围，本模块不扩大该登录的权限；当前 API 使用用户明确提供的 Gitea PAT 验证身份/实时写 ACL。它不是 Gitea Cookie 或只读 OAuth 登录后便自动拥有写授权。
+2026-11-28 已在现役服务器部署，公开来源的导入及同步浏览器闭环已通过；见 [部署与回退](deploy/README.md) 及[现役证据](../../docs/acceptance/evidence/upstream-sync/live-deployment-2026-11-28/README.md)。真实私源 PAT 验收尚未运行。现有 C03 OAuth 只申请只读范围，本模块不扩大该登录的权限；当前 API 使用用户明确提供的 Gitea PAT 验证身份/实时写 ACL。它不是 Gitea Cookie 或只读 OAuth 登录后便自动拥有写授权。
 
 ## 代码入口
 
@@ -174,7 +174,7 @@ NODE_PATH=services/upstream_sync/tests/ui/node_modules node --test services/upst
 sudo .local/sync-env/bin/python -m services.upstream_sync.tests.verify_https_sync
 ```
 
-Python 测试覆盖平台 API 异常结构安全返回 503、非法凭据在入队前拒绝、ACL/撤权、持久队列/单次 claim、加密/清理、幂等、工作中断、真实 Git clean/conflict/race/master。UI 用 jsdom 验存储禁用/损坏/删除失败的降级与重试、防抖、Loading、轮询、刷新恢复、Token 不入存储、错误不变 HTML 和授权输入清除。HTTPS 集成实际走 API→队列→Worker→真实 Gitea，验证合并及冲突 abort/no-push；源是本地私有 GitHub 协议夹具，不是真实 github.com 私库。另有真实 Chromium 自动化端到端检查，覆盖原生登录、服务端模板按钮、授权输入、单次提交、轮询成功/冲突 Toast、平台两边历史保留、冲突 abort/no-push、凭据不入浏览器存储及临时目录清理；夹具仍不是真实 GitHub 私源。没有现役部署或人工浏览器验收。
+Python 测试覆盖平台 API 异常结构安全返回 503、非法凭据在入队前拒绝、ACL/撤权、持久队列/单次 claim、加密/清理、幂等、工作中断、真实 Git clean/conflict/race/master。UI 用 jsdom 验存储禁用/损坏/删除失败的降级与重试、防抖、Loading、轮询、刷新恢复、Token 不入存储、错误不变 HTML 和授权输入清除。HTTPS 集成实际走 API→队列→Worker→真实 Gitea，验证合并及冲突 abort/no-push；源是本地私有 GitHub 协议夹具，不是真实 github.com 私库。另有真实 Chromium 自动化端到端检查，覆盖原生登录、服务端模板按钮、授权输入、单次提交、轮询成功/冲突 Toast、平台两边历史保留、冲突 abort/no-push、凭据不入浏览器存储及临时目录清理；夹具仍不是真实 GitHub 私源。此前的隔离验证不等于生产结果；本轮现役自动化验收另见部署证据，人工验收未运行。
 
 运行真实浏览器检查：
 

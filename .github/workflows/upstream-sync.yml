@@ -30,6 +30,8 @@ jobs:
         run: .local/sync-env/bin/python -m unittest discover -s services/upstream_sync/tests -v
       - name: Button, debounce, polling and token confinement
         run: NODE_PATH=services/upstream_sync/tests/ui/node_modules node --test services/upstream_sync/tests/test_ui.cjs
+      - name: Deployment health probe and live-change preservation
+        run: .local/sync-env/bin/python -m unittest discover -s services/upstream_sync/deploy -p 'test_*.py' -v
       - name: API to worker to real Gitea over authenticated HTTPS
         # Fresh hosted VM, no external private PAT, no platform admin credential.
         run: sudo -n .local/sync-env/bin/python -m services.upstream_sync.tests.verify_https_sync

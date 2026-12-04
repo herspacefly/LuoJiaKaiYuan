@@ -66,7 +66,7 @@ class GiteaCustomTests(unittest.TestCase):
         self.assertIn('nonce="{{ctx.CspScriptNonce}}"', header)
         self.assertIn('luojia-onboarding.css', header)
         footer = (CUSTOM / 'templates/custom/footer.tmpl').read_text()
-        self.assertEqual(footer.count('nonce="{{ctx.CspScriptNonce}}"'), 6)
+        self.assertEqual(footer.count('nonce="{{ctx.CspScriptNonce}}"'), 7)
         self.assertIn('luojia-repo-review.js', footer)
         self.assertIn('luojia-lfs.js', footer)
         self.assertIn('luojia-file-view.js', footer)

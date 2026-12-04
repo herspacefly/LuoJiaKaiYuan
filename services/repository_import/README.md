@@ -1,6 +1,6 @@
 # GitHub 私库镜像导入核心模块
 
-Python 3.11+、Linux/WSL（POSIX）和系统 Git；仅标准库，无 pip 运行依赖。独立模块不修改上游 Gitea，也不自行启动 HTTP 接口。本轮只实现可供后端任务队列调用的服务，没有连接网页或部署生产。凭据通道参考本仓库 C07 的 ASKPASS 模式，但不继承其历史验收。
+Python 3.11+、Linux/WSL（POSIX）和系统 Git；仅标准库，无 pip 运行依赖。独立模块不修改上游 Gitea，也不自行启动 HTTP 接口。本模块可供后端调用，不自带新网页接口。2026-11-28 已随仓库服务部署到现役，并完成真实 GitHub 公开源调用验收；网页迁移仍使用 Gitea 原生表单，见[部署记录](../../docs/acceptance/evidence/upstream-sync/live-deployment-2026-11-28/README.md)。真实私库 PAT 验收未运行。凭据通道参考本仓库 C07 的 ASKPASS 模式，但不继承其历史验收。
 
 ## 安装与调用
 
@@ -100,6 +100,6 @@ sudo python3 -m services.repository_import.tests.verify_https_gitea
 
 该测试使用本地受验证 TLS 的私有 GitHub 协议夹具、随机读写凭据及一次性真实 Gitea 容器，验证 Git 自身调用 ASKPASS、凭据不串用、目标私有/非空、分支标签、401/403/404、CA 验证及平台专有引用的完整导入或原子拒绝。Gitea 元数据由 post-receive 异步更新，验收轮询非空状态，不将刚完成推送时的短暂空标志当作最终结果。失败会返回非零并清理本轮容器。该夹具不是 github.com 的真实私库，不证明 GitHub PAT 实际授权、SSO 或出口网络已验收；真实私库验收仍需专用来源及限定读取 PAT。
 
-GitHub Actions 工作流在隔离的 hosted VM 上运行同样检查，只给 contents:read，不注入平台或 GitHub 私库凭据。工作流不修改分支保护，也不代替已批准评审。本轮未执行生产部署。
+GitHub Actions 工作流在隔离的 hosted VM 上运行同样检查，只给 contents:read，不注入平台或 GitHub 私库凭据。工作流不修改分支保护，也不代替已批准评审。原始隔离检查不代替生产验收；现役范围另见上述部署记录。
 
 官方依据：[Git 凭据输入](https://git-scm.com/docs/gitcredentials)、[Git mirror/atomic 推送](https://git-scm.com/docs/git-push)、[GitHub 私有资源的 404 语义](https://docs.github.com/en/rest/using-the-rest-api/troubleshooting-the-rest-api#404-not-found-for-an-existing-resource)。

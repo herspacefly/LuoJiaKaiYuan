@@ -1,0 +1,21 @@
+{
+  "application_revision": "1d0c69e189dedeac53fa6a43f024fd0750001b2a",
+  "deployment_files_sha256": {
+    ".github/workflows/upstream-sync.yml": "6b80880e9454f5c03cb2eb3e898a31c0a2b40ac3f3a2ada77add3dad74593542",
+    "infra/platform/gitea-custom/templates/custom/footer.tmpl": "4b8f2d1898df3f27427ad0ecb5ef059b0d22305f7003b621f5df98ec1022f043",
+    "services/upstream_sync/deploy/Dockerfile": "0b84a20b00d36ed2a8087ec892c925026149e58da792da4f0cb8b1bf6df3c26e",
+    "services/upstream_sync/deploy/README.md": "15a0794bbe6112c0e3ba99857f14e30d09555de78124ddca02e553bd838494c1",
+    "services/upstream_sync/deploy/browser_live.cjs": "913e7bc1a3eb8757f4a7bca97a5d075b5a553d459d2aee9163e6dc068997757f",
+    "services/upstream_sync/deploy/build.py": "1820466f337640625baf0fd8b450664b0aa590cdd9f58dc2750caf274f084a07",
+    "services/upstream_sync/deploy/compose.yaml": "1895c07529465ef433fe4abdc6cf9af81a10c540244f05a1ebfc3a7262e8a5d4",
+    "services/upstream_sync/deploy/enable_server.py": "fb2c4a02e692f649ff92a2a29db356792d7522e1d313f329aa76ed40ff190c05",
+    "services/upstream_sync/deploy/entrypoint.sh": "7a8366bbdba4f005b51b74d61e08cfcbd021c06cb48d17eb0c98914e2f39038f",
+    "services/upstream_sync/deploy/prepare_server.py": "c81447f09093485e7a518007a02f146c4f98ed06d8c7c8763c043684f256fc0a",
+    "services/upstream_sync/deploy/seed_live_acceptance.py": "c60db0e62ddc225c282b80349497dff3d93a9f74bdcd0548f9d9ea24516f4dba",
+    "services/upstream_sync/deploy/test_deployment.py": "6fb6ac9f72ec3daeb4734059d2cdd92455233fb3b3c48f3cc64ef916de6cfc74"
+  },
+  "runtime_base": "docker.io/library/python:3.12-slim-bookworm@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d",
+  "python": "3.12.16",
+  "git": "2.39.5",
+  "scope": "Live deployment operations and evidence; no private source PAT validation"
+}
