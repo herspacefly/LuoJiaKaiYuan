@@ -27,7 +27,7 @@ SCOPES = 'read:user read:repository write:repository'
 ENV = ('SECRET_KEY', 'DATABASE_URL', 'TOKEN_KEY', 'PUBLIC_ORIGIN', 'GITEA_ORIGIN',
        'CLIENT_ID', 'CLIENT_SECRET', 'CA_FILE', 'SESSION_DIR', 'LINK_KEY')
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
-       "connect-src 'self'; form-action 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+       "connect-src 'self'; font-src 'self'; form-action 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'")
 NAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$')
 MAX_SUMMARY = 2000
 MAX_NOTE = 2000

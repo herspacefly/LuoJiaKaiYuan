@@ -366,7 +366,7 @@
 
 .lj-dashboard-assistant-slot {
   position: relative;
-  height: 226px;
+  height: var(--lj-dashboard-composer-height, 174px);
 }
 
 .lj-dashboard-assistant-frame {

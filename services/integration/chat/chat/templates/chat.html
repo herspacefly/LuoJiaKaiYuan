@@ -11,17 +11,17 @@
   <link rel="stylesheet" href="/assets/css/ark-pixel.css?v=2">
   {% if panel %}<link rel="stylesheet" href="/assets/css/luojia-ai-avatar.css?v=2">
   {% else %}<link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=6">{% endif %}
-  <link rel="stylesheet" href="/chat/static/chat.css?v=workbench-2">
-  <link rel="stylesheet" href="/chat/static/composer.css?v=workbench-2">
+  <link rel="stylesheet" href="/chat/static/chat.css?v=workbench-3">
+  <link rel="stylesheet" href="/chat/static/composer.css?v=workbench-3">
   <link rel="stylesheet" href="/chat/static/mascot.css">
-  {% if dashboard %}<link rel="stylesheet" href="/chat/static/dashboard.css?v=3">{% endif %}
+  {% if dashboard %}<link rel="stylesheet" href="/chat/static/dashboard.css?v=4">{% endif %}
   <script src="/assets/js/luojia-assistant.js?v=5" defer></script>
   {% if not panel %}<script src="/assets/js/luojia-site-nav.js?v=1" defer></script>{% endif %}
   <script src="/chat/static/chat-metrics.js" defer></script>
   <script src="/chat/static/markdown.js" defer></script>
   <script src="/chat/static/mascot.js" defer></script>
-  <script src="/chat/static/composer.js?v=workbench-2" defer></script>
-  <script src="/chat/static/chat.js?v=workbench-2" defer></script>
+  <script src="/chat/static/composer.js?v=workbench-3" defer></script>
+  <script src="/chat/static/chat.js?v=workbench-3" defer></script>
 </head>
 {% macro view_switch() %}
 <nav class="workspace-view-switch" aria-label="切换操作界面">
@@ -35,7 +35,7 @@
       <span class="lj-ai-avatar" data-ai-expression="welcome" aria-hidden="true"></span>
       <h1 id="welcome-heading">AI 工作台</h1>
       <p id="welcome-text" role="status">正在检查登录状态…</p>
-      <a id="sign-in" class="primary button-link" href="/chat/login"{% if panel %} target="_top"{% endif %} hidden>{% if dashboard %}开始对话{% else %}登录珞珈开源{% endif %}</a>
+      <a id="sign-in" class="primary button-link" href="/chat/login"{% if panel %} target="_top"{% endif %} hidden>登录珞珈开源</a>
       <button id="retry-session" type="button" hidden>重新连接</button>
       {% if not panel %}{{ view_switch() }}
       {% elif not dashboard %}<a class="button-link quiet" href="/" target="_top">返回珞珈开源</a>{% endif %}
