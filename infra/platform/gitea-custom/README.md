@@ -11,6 +11,7 @@
 | `templates/base/footer_content.tmpl` | 页脚（去掉 Powered by、版本号） | 由上游改写 |
 | `templates/base/head_navbar*.tmpl`、`templates/user/dashboard/dashboard.tmpl` | 中文导航、仓库搜索和登录后的协作工作台 | 在 Gitea 28.3.0 模板上扩展，保留原生仓库列表、活动流和权限判断 |
 | `templates/custom/header.tmpl`、`footer.tmpl` | 注入珞珈样式及仓库、同步、LFS、文件预览和新手引导脚本，挂载全站 AI 侧栏 | 手写 |
+| `templates/custom/password_visibility.tmpl`、`public/assets/{css,js}/luojia-password.*` | 账号设置页的密码显示切换与最小长度提示 | 手写，复用 Gitea 图标和翻译 |
 | `public/assets/js/luojia-assistant.js`、`public/assets/css/luojia-assistant.css` | Gitea、发布审核和 Office 共用的 AI 侧栏，按本次 Gitea 登录身份复核聊天账号 | 手写 |
 | `public/assets/css/luojia-ui.css`、`luojia-shell.css` | 主站和独立服务使用的浅色与深色变量、登录后的基础控件 | 手写 |
 | `public/assets/css/luojia-native.css`、`templates/explore/navbar.tmpl` | 仓库、问题、合并请求、探索、设置和通知的内容布局 | 保留原生筛选和表单；登录后在探索类别间切换时保留查询 |
@@ -46,6 +47,12 @@ uv venv .venv && uv pip install --python .venv/bin/python pymupdf
 
 榜单使用 Gitea 同源 `GET /repo/search` 和当前网页会话。公开榜传 `private=false&is_private=false`，再排除内部仓库和 0 Star。个人榜以模板传入的登录用户 ID 查询 `private=true&exclusive=true&uid=…`，再校验仓库所有者。客户端按 ID 分页读取，按 Star 和完整仓库名排序，完整榜单从第 1 名开始，每页最多 20 条。读取量随该范围的仓库数增长，适用于目前的平台规模。页面不持久化个人榜数据。可见行按需读取原生仓库页简介、个人主页关注者数和仓库默认分支贡献者统计。贡献者仅展示站内账号，统计未就绪或当前会话无法读取时省略。
 
+## 账号设置中的密码输入
+
+打开「用户设置 → 账号 → 修改密码」。当前密码、新密码和确认新密码默认遮盖，点击各自的眼睛按钮可切换显示。新密码下方会在提交前提示最少 8 个字符。
+
+提示使用 Gitea 28.3.0 的 `[security] MIN_PASSWORD_LENGTH` 默认值。部署配置调整此值时，同步更新 `templates/custom/password_visibility.tmpl` 和浏览器测试里的长度边界。Gitea 负责执行密码校验。部署时同步模板和资源到现有的 Gitea custom 挂载目录，重启 Gitea 以加载模板。
+
 ## 检查
 
 `python3 -m unittest test_gitea_custom`（在 `infra/platform` 下运行）检查主题完整、引用资源存在、无开发标注、只读挂载、引导目标和脚本 nonce。设置项目测试依赖后运行 `node --test test_workspace_ui.cjs test_work_items_ui.cjs test_contributions_ui.cjs test_onboarding_ui.cjs test_repository_ui.cjs test_lfs_ui.cjs test_file_view_ui.cjs`，覆盖工作台分栏、问题筛选、贡献日期筛选、搜索快捷键、全站入口、首次显示、用户状态隔离、跨页续接、缺目标降级、仓库创建、LFS 边界和文件上下文。
@@ -63,3 +70,5 @@ node infra/platform/test_star_leaderboard.cjs
 ```
 
 `STAR_TEST_LIVE=1` 使用 `STAR_TEST_USER`、`STAR_TEST_PASSWORD` 登录线上做只读检查，测试输出会标记有无可点的审核进度明细。可选 `STAR_TEST_SCREENSHOTS` 指定本地截图目录。
+
+`verify_password_browser.cjs` 使用 Playwright Chromium 验证独立切换、键盘操作、提交前提示和服务端长度边界。在隔离的 Gitea 实例创建一次性本地账号，将实例 URL、账号和初始密码分别通过 `PASSWORD_TEST_URL`、`PASSWORD_TEST_USER` 和 `PASSWORD_TEST_INITIAL` 注入环境，从 `infra/platform` 运行 `node verify_password_browser.cjs`。测试会用该账号提交一次无效密码和一次有效密码，并实际更换密码。重跑前重置测试账号的初始密码。

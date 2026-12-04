@@ -25,3 +25,7 @@
 {{if .PageIsSettingsCollaboration}}
 <link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-collaborators-menu-fix.css?v=1">
 {{end}}
+
+{{if .PageIsSettingsAccount}}
+{{template "custom/password_visibility" .}}
+{{end}}
