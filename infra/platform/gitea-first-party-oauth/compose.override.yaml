@@ -1,0 +1,9 @@
+services:
+  gitea:
+    volumes:
+      - type: bind
+        source: ${LUOJIA_GITEA_FIRST_PARTY_BINARY:?Set the verified first-party Gitea binary path}
+        target: /app/gitea/gitea
+        read_only: true
+        bind:
+          create_host_path: false
