@@ -656,6 +656,12 @@ button:not(:disabled):active { transform: translateY(1px); }
 .icon-plus::before, .icon-plus::after { width: 13px; height: 1.5px; border-radius: 1px; background: currentColor; }
 .icon-plus::after { transform: rotate(90deg); }
 .icon-grid::before { width: 6px; height: 6px; left: 1px; top: 1px; background: currentColor; border-radius: 2px; box-shadow: 8px 0, 0 8px, 8px 8px; }
+.icon-memory::before { inset: 2px 3px; border: 1.5px solid; border-radius: 3px; }
+.icon-memory::after { left: 6px; right: 6px; top: 6px; height: 1.5px; background: currentColor; box-shadow: 0 3px; }
+.icon-usage::before { left: 1px; bottom: 1px; width: 14px; height: 14px; border-left: 1.5px solid; border-bottom: 1.5px solid; border-radius: 0 0 0 2px; }
+.icon-usage::after { left: 5px; bottom: 4px; width: 2px; height: 5px; background: currentColor; box-shadow: 4px -2px, 8px -5px; }
+.icon-help::before { inset: 0; border: 1.5px solid; border-radius: 50%; }
+.icon-help::after { content: "?"; inset: 0; font-size: 11px; line-height: 16px; text-align: center; font-weight: 700; }
 .icon-search::before { inset: 1px 5px 5px 1px; border: 1.5px solid; border-radius: 50%; }
 .icon-search::after { width: 6px; height: 1.5px; background: currentColor; transform: rotate(45deg); right: 0; bottom: 3px; }
 .icon-sort::before, .icon-list::before { left: 2px; right: 2px; top: 3px; height: 1.5px; background: currentColor; box-shadow: 0 5px, 0 10px; }
@@ -744,11 +750,11 @@ button:not(:disabled):active { transform: translateY(1px); }
 .workspace-view-switch [aria-current="page"] { color: var(--accent); background: var(--tint); }
 .welcome .workspace-view-switch { margin-top: 12px; }
 .pet-settings-button { min-height: 34px; white-space: nowrap; font-size: 13px; }
-.session-tabs, .capability-tabs { display: flex; gap: 17px; align-items: center; overflow-x: auto; }
-.session-tabs button, .capability-tabs button { position: relative; min-height: 38px; padding: 5px 3px 8px; border-color: transparent; border-radius: 6px 6px 0 0; background: transparent; color: var(--muted); white-space: nowrap; font-size: 13px; }
-.session-tabs button:hover, .capability-tabs button:hover { color: var(--text); background: var(--soft); }
-:is(.session-tabs, .capability-tabs) button[aria-selected="true"] { color: var(--accent); font-weight: 700; }
-:is(.session-tabs, .capability-tabs) button[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 2px -1px; height: 2px; border-radius: 3px; background: var(--accent); }
+.session-tabs { display: flex; gap: 17px; align-items: center; overflow-x: auto; }
+.session-tabs button { position: relative; min-height: 38px; padding: 5px 3px 8px; border-color: transparent; border-radius: 6px 6px 0 0; background: transparent; color: var(--muted); white-space: nowrap; font-size: 13px; }
+.session-tabs button:hover { color: var(--text); background: var(--soft); }
+:is(.session-tabs) button[aria-selected="true"] { color: var(--accent); font-weight: 700; }
+:is(.session-tabs) button[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 2px -1px; height: 2px; border-radius: 3px; background: var(--accent); }
 .conversation-menu summary { color: var(--muted); }
 .conversation-menu-items { z-index: 4; transform-origin: top right; }
 .conversation-menu[open] .conversation-menu-items { animation: picker-reveal .18s var(--ease) both; }
@@ -830,7 +836,6 @@ button:hover .starter-arrow { transform: translate(2px, -2px); color: var(--acce
 
 .chat-pane, .tools-page { padding: 23px max(var(--gutter), calc((100% - var(--column)) / 2)) 30px; }
 .chat-pane:not([hidden]), .tools-page:not([hidden]) { animation: reveal .2s var(--ease) both; }
-.capability-tabs { gap: 14px; border-bottom: 1px solid var(--stroke); margin-bottom: 18px; }
 .capability-body { min-width: 0; }
 .capability-form { display: flex; align-items: start; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .capability-input { flex: 1 1 230px; min-width: 0; }

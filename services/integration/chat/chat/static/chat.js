@@ -797,8 +797,10 @@ function updateLayout() {
   byId("chat").dataset.pane = viewPane;
   const location = workspaceId === null ? "AI 工作台" : workspaceLabel(workspaceId);
   byId("conversation-location").textContent = tools ? "AI 工作台" : archived ? "已归档 · " + location : location;
-  byId("conversation-title").textContent = tools ? "工具与用量" : conversation?.title || "新对话";
-  byId("nav-capabilities").setAttribute("aria-pressed", String(tools));
+  byId("conversation-title").textContent = tools ? byId("tools-" + capabilityView).textContent.trim() : conversation?.title || "新对话";
+  for (const control of document.querySelectorAll("[data-capability]")) {
+    control.setAttribute("aria-pressed", String(tools && control.dataset.capability === capabilityView));
+  }
   byId("conversation-menu").hidden = tools || !conversation || archived;
   byId("restore-conversation").hidden = tools || !archived;
   byId("leave-tools").hidden = !tools;
@@ -3430,12 +3432,13 @@ function renderGalleryPane() {
     : [element("p", "pane-empty", "这个对话还没有已发送或生成的附件。")]));
 }
 
-function showCapability(tab = capabilityView) {
+function showCapability(tab) {
   if (viewPane !== "tools") previousPane = viewPane;
+  capabilityView = tab;
   selectViewPane("tools");
   showConversationRail(false);
   void renderCapability(tab);
-  byId("tools-" + tab).focus();
+  byId("capability-body").focus();
 }
 
 function leaveTools() {
@@ -3446,21 +3449,12 @@ function leaveTools() {
 }
 
 async function renderCapability(tab) {
-  capabilityView = tab;
-  const usage = byId("desktop-usage");
-  usage.hidden = tab !== "cost";
-  for (const item of document.querySelectorAll(".capability-tabs [role=\"tab\"]")) {
-    const selected = item.dataset.capability === tab;
-    item.setAttribute("aria-selected", String(selected));
-    item.tabIndex = selected ? 0 : -1;
-  }
+  byId("desktop-usage").hidden = tab !== "cost";
   const panel = byId("capability-body");
-  panel.setAttribute("aria-labelledby", "tools-" + tab);
   const body = element("div");
   panel.replaceChildren(body);
   try {
     if (tab === "examples") renderExamples(body);
-    else if (tab === "search") renderSearch(body);
     else {
       body.append(element("p", "pane-empty", "正在读取…"));
       if (tab === "memory") await renderMemory(body);
@@ -3609,48 +3603,6 @@ async function renderMemory(body) {
   body.replaceChildren(form, status, list);
 }
 
-function renderSearch(body) {
-  const form = element("form", "capability-form");
-  const input = element("input", "capability-input");
-  input.type = "search";
-  input.maxLength = 200;
-  input.placeholder = "输入要检索的关键词";
-  input.setAttribute("aria-label", "搜索关键词");
-  const submit = element("button", "primary", "搜索");
-  submit.type = "submit";
-  const status = element("p", "pane-row-meta", "无需配置 Key，每天最多 60 次；需要全网结果请在模型设置里配置搜索服务。");
-  const list = element("ul", "pane-list");
-  status.setAttribute("role", "status");
-  form.append(input, submit);
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const query = input.value.trim();
-    if (!query) return;
-    submit.disabled = true;
-    status.textContent = "正在检索…";
-    list.replaceChildren();
-    try {
-      const result = await request("/search?q=" + encodeURIComponent(query) + "&count=6");
-      status.textContent = result.note;
-      if (!result.results.length) list.append(element("li", "pane-empty", "没有检索到结果，换个关键词试试。"));
-      for (const item of result.results) {
-        const row = element("li", "pane-row");
-        const link = element("a", "pane-link", item.title || item.url);
-        link.href = item.url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        row.append(link, element("p", "pane-row-line", item.snippet || ""), element("p", "pane-row-meta", item.source));
-        list.append(row);
-      }
-    } catch (error) {
-      status.textContent = errorText(error, "检索失败，请稍后再试。");
-    } finally {
-      submit.disabled = false;
-    }
-  });
-  body.replaceChildren(form, status, list);
-}
-
 async function renderCost(body) {
   const periods = element("div", "capability-segments");
   periods.setAttribute("role", "group");
@@ -3759,8 +3711,9 @@ mobileLayout.addEventListener("change", () => {
 byId("archive-toggle").addEventListener("click", () => setArchiveView(true));
 byId("rail-scope-active").addEventListener("click", () => setArchiveView(false));
 bindTabs([...byId("session-tabs").querySelectorAll("[role=tab]")], (tab) => selectViewPane(tab.id.slice(4)));
-bindTabs([...document.querySelectorAll("[data-capability]")], (tab) => void renderCapability(tab.dataset.capability));
-byId("nav-capabilities").addEventListener("click", () => showCapability());
+for (const control of document.querySelectorAll("[data-capability]")) {
+  control.addEventListener("click", () => showCapability(control.dataset.capability));
+}
 byId("show-task-examples").addEventListener("click", () => showCapability("examples"));
 byId("leave-tools").addEventListener("click", leaveTools);
 byId("conversation-search").addEventListener("input", updateHistorySearch);
