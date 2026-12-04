@@ -10,6 +10,7 @@ Workflow:
 """
 import os
 import re
+from urllib.parse import quote
 
 import time
 
@@ -34,6 +35,7 @@ ENV = ('SECRET_KEY', 'DATABASE_URL', 'TOKEN_KEY', 'PUBLIC_ORIGIN', 'GITEA_ORIGIN
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
        "connect-src 'self'; font-src 'self'; form-action 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'")
 NAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$')
+BRANCH = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._/-]{0,253}$')
 MAX_SUMMARY = 2000
 MAX_NOTE = 2000
 
@@ -60,6 +62,14 @@ def text(value, limit):
     if len(value) > limit:
         raise invalid()
     return value
+
+
+def branch_path(value):
+    if (not isinstance(value, str) or not BRANCH.fullmatch(value)
+            or '..' in value or '//' in value or value.endswith('/')
+            or value.endswith('.lock')):
+        raise invalid('INVALID_BRANCH')
+    return quote(value, safe='')
 
 
 def principal():
@@ -449,10 +459,10 @@ def create_app(config=None):
             if 'ai_review_consent' in payload:
                 raise invalid('AI_REVIEW_UNAVAILABLE')
             branch = text(payload.get('branch', ''), 255)
-            if not branch or branch == repo['default_branch'] or not NAME.fullmatch(branch):
+            if not branch or branch == repo['default_branch'] or not BRANCH.fullmatch(branch):
                 raise invalid('INVALID_BRANCH')
             try:
-                data = client.get(f'/repos/{segment(repo["owner"])}/{segment(repo["name"])}/branches/{segment(branch)}')
+                data = client.get(f'/repos/{segment(repo["owner"])}/{segment(repo["name"])}/branches/{branch_path(branch)}')
             except GiteaError as exc:
                 if exc.status in (403, 404):
                     raise BoundaryError('INVALID_BRANCH', 404) from None
@@ -535,7 +545,7 @@ def create_app(config=None):
                     raise BoundaryError('REVIEW_REPOSITORY_CHANGED', 409)
             elif stage is not None:
                 try:
-                    data = client.get(f'/repos/{segment(owner)}/{segment(name)}/branches/{segment(stage.branch)}')
+                    data = client.get(f'/repos/{segment(owner)}/{segment(name)}/branches/{branch_path(stage.branch)}')
                 except GiteaError:
                     raise BoundaryError('REVIEW_REPOSITORY_CHANGED', 409) from None
                 commit = data.get('commit') if isinstance(data, dict) else None
@@ -560,7 +570,7 @@ def create_app(config=None):
                 try:
                     compared = client.get(
                         f'/repos/{segment(owner)}/{segment(name)}/compare/'
-                        f'{segment(base)}...{segment(stage.branch)}')
+                        f'{branch_path(base)}...{branch_path(stage.branch)}')
                 except GiteaError:
                     return False
                 return isinstance(compared, dict) and compared.get('total_commits') == 0
