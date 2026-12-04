@@ -1,18 +1,18 @@
-# Office 文件薄集成层
+# Office 与 PDF 文件薄集成层
 
-该目录实现 DOCX、XLSX、PPTX 与 ONLYOFFICE Document Server 之间的最小安全边界。文件内容和版本仍属于 Gitea/Git/LFS；此处不解析 Office 二进制，也不创建第二套文档版本系统。
+该目录实现 DOCX、XLSX、PPTX、PDF 与 ONLYOFFICE Document Server 之间的最小安全边界。文件内容和版本仍属于 Gitea/Git/LFS；此处不解析二进制文档，也不创建第二套文档版本系统。
 
-当前 `office/app.py`、`core.py`、`workflow.py` 和 `adapters.py` 已组成可启动的薄服务。仓库文件页会直接在文件内容区域嵌入 DOCX、XLSX 或 PPTX 编辑器，不再跳到独立 Office 页面；后端用当前的一方 OAuth 会话解析仓库 ID 并检查读取/写入权限，不依赖浏览器额外调用仓库 API。首次接入在同源 iframe 内自动完成 PKCE 授权码交换，用户只看到加载过程，不显示授权页；管理员、受限账号或配置不匹配时仍由 Gitea 安全回退。服务不可用时原件下载和历史仍由 Gitea 独立提供。`/platform/lfs/upload` 提供独立的三类 Office 文件上传页，OAuth Token 只保存在服务端。
+当前 `office/app.py`、`core.py`、`workflow.py` 和 `adapters.py` 已组成可启动的薄服务。仓库文件页会直接在文件内容区域嵌入 DOCX、XLSX、PPTX 或 PDF 编辑器，不再跳到独立页面；后端用当前的一方 OAuth 会话解析仓库 ID 并检查读取/写入权限，不依赖浏览器额外调用仓库 API。首次接入在同源 iframe 内自动完成 PKCE 授权码交换，用户只看到加载过程，不显示授权页；管理员、受限账号或配置不匹配时仍由 Gitea 安全回退。服务不可用时原件下载和历史仍由 Gitea 独立提供。`/platform/lfs/upload` 提供四类文档的上传页，OAuth Token 只保存在服务端。
 
 核心规则包括：
 
-- 只接受 DOCX、XLSX、PPTX，单文件最大为十进制 100,000,000 字节；
+- 只接受 DOCX、XLSX、PPTX、PDF，单文件最大为十进制 100,000,000 字节；
 - 校验仓库 ID、分支、仓库内相对路径和 Git blob SHA；
 - 使用仓库、分支、路径和 blob SHA 生成版本固定的 ONLYOFFICE document key；
-- 生成中文、关闭聊天/评论/审阅的轻量编辑配置和 HS256 JWT；
+- 生成中文轻量编辑配置和 HS256 JWT；聊天和审阅保持关闭，PDF 按权限开放批注及表单填写；
 - 保留原生仓库导航、文件树、提交信息和文件操作，把 ONLYOFFICE 直接嵌入文件内容区；
   编辑区在桌面端和移动端都有明确高度，避免 iframe 回退到约 300 px 默认高度；
-- DOCX、XLSX、PPTX 分别使用 ONLYOFFICE 的文字、表格和演示文稿编辑器；保存继续走
+- DOCX、XLSX、PPTX、PDF 分别使用 ONLYOFFICE 的文字、表格、演示文稿和 PDF 编辑器；保存继续走
   Gitea Contents API，因此原文件、提交历史和 LFS 边界不变；
 - 区分无修改、最终保存和强制保存回调；兼容 Document Server v10 实际附带的
   `lastsave`、`notmodified` 和 `encrypted` 元数据，但仍逐项限制类型并拒绝未知字段；
@@ -30,7 +30,7 @@ HTTP 和持久化层当前已经完成：独立 Gitea confidential OAuth、服�
 4. 注入 [配置模板](config.env.example)中的真实值；环境文件、TLS 私钥、Fernet key 和 JWT secret 均为服务用户 0600 文件，不写仓库。
 5. 容器测试部署使用 [`Dockerfile`](Dockerfile)、[`office-test.override.yaml`](../../../infra/platform/office-test.override.yaml) 和 [`deploy/container_entrypoint.py`](deploy/container_entrypoint.py)；传统主机部署仍可使用 `deploy/` 下的 systemd 模板。
 6. 启动服务后先检查 `/health`、数据库 `/readiness` 和 Document Server API 脚本，再让文件页显示入口。
-7. 运行 DOCX/XLSX/PPTX 打开、保存、冲突和 100 MB 边界检查，并由人工在浏览器核对文件页内嵌编辑、一方登录接续和移动端高度。仓库文件页还会为 JPG、JPEG、PNG、GIF、WEBP、BMP 提供不修改原件的缩放、旋转和原图查看工具。2026-11-27 的同机测试部署已验证服务健康、DOCX 网页上传、签名下载和内部取文档链路；它不是本次内嵌界面的真实验收或生产容量结论。
+7. 使用 ONLYOFFICE Docs 8.0 或更高版本，运行 DOCX/XLSX/PPTX/PDF 打开、保存、冲突和 100 MB 边界检查，并由人工在浏览器核对返回入口、文件页内嵌编辑、一方登录接续和移动端高度。仓库文件页还会为 JPG、JPEG、PNG、GIF、WEBP、BMP 提供不修改原件的缩放、旋转和原图查看工具。2026-11-27 的同机测试部署已验证服务健康、DOCX 网页上传、签名下载和内部取文档链路；PDF 编辑及本次内嵌界面尚未部署或人工验收。
 
 本地安装和测试复用 C03 已锁定且带哈希的依赖闭包：
 
@@ -59,4 +59,4 @@ PYTHONPATH=services/integration/office:services/integration \
 
 容器化部署可以把 `OFFICE_TRUSTED_PROXY=1` 作为例外：Office HTTP 监听必须只加入一个由该服务和单个 Caddy 实例组成的专用 `internal` 网络，不发布端口；Caddy 负责外部 TLS并传入一跳 `X-Forwarded-Host`/`X-Forwarded-Proto`。没有这层网络隔离时保持 `0`，服务自行终止 TLS。该开关不会信任用户身份头，`X-User-*` 等伪造身份仍统一拒绝。
 
-依据为 ONLYOFFICE 官方的 [Callback handler](https://api.onlyoffice.com/docs/docs-api/usage-api/callback-handler)、[JWT security](https://api.onlyoffice.com/docs/docs-api/get-started/how-it-works/security/) 和 [document permissions](https://api.onlyoffice.com/docs/docs-api/usage-api/config/document/permissions)。
+依据为 ONLYOFFICE 官方的 [配置文档](https://api.onlyoffice.com/docs/docs-api/usage-api/config)、[PDF 编辑说明](https://helpcenter.onlyoffice.com/docs/userguides/pdf-editor/basic-operations/edit-pdf)、[Callback handler](https://api.onlyoffice.com/docs/docs-api/usage-api/callback-handler)、[JWT security](https://api.onlyoffice.com/docs/docs-api/get-started/how-it-works/security/) 和 [document permissions](https://api.onlyoffice.com/docs/docs-api/usage-api/config/document/permissions)。

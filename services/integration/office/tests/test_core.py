@@ -20,10 +20,11 @@ class OfficeCoreTests(unittest.TestCase):
 
     def test_exact_100mb_and_supported_types(self):
         self.assertEqual(self.target().size, 100_000_000)
+        self.assertEqual(self.target(path='课件/答辩.pdf').extension, 'pdf')
         with self.assertRaisesRegex(OfficeBoundaryError, 'FILE_TOO_LARGE'):
             self.target(size=100_000_001)
         with self.assertRaisesRegex(OfficeBoundaryError, 'UNSUPPORTED_FILE_TYPE'):
-            self.target(path='课件/答辩.pdf')
+            self.target(path='课件/答辩.txt')
 
     def test_path_branch_and_sha_are_not_freeform(self):
         for path in ('../secret.docx', '/root.docx', 'a//b.docx', 'a\\b.docx'):
@@ -58,6 +59,27 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertEqual(config['height'], '100%')
         self.assertEqual(config['width'], '100%')
         self.assertIn('token', config)
+
+    def test_pdf_config_enables_only_pdf_annotation_and_form_tools(self):
+        expiry = int(time.time()) + 600
+        config = build_editor_config(self.target(path='资料/论文.pdf'), title='论文.pdf',
+            user_id=9, user_name='珞珈同学', session_id='A' * 32,
+            read_capability='B' * 32, public_origin='https://code.example.edu',
+            jwt_secret=SECRET, expires=expiry)
+        self.assertEqual(config['documentType'], 'pdf')
+        self.assertEqual(config['document']['fileType'], 'pdf')
+        self.assertTrue(config['document']['permissions']['edit'])
+        self.assertTrue(config['document']['permissions']['comment'])
+        self.assertTrue(config['document']['permissions']['fillForms'])
+
+        readonly = build_editor_config(self.target(path='资料/论文.pdf'), title='论文.pdf',
+            user_id=9, user_name='珞珈同学', session_id='C' * 32,
+            read_capability='D' * 32, public_origin='https://code.example.edu',
+            jwt_secret=SECRET, expires=expiry, editable=False)
+        self.assertEqual(readonly['editorConfig']['mode'], 'view')
+        self.assertFalse(readonly['document']['permissions']['edit'])
+        self.assertFalse(readonly['document']['permissions']['comment'])
+        self.assertFalse(readonly['document']['permissions']['fillForms'])
 
     def test_editor_config_can_use_a_narrow_internal_storage_origin(self):
         expiry = int(time.time()) + 600

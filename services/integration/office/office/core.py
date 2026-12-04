@@ -16,8 +16,8 @@ import time
 from urllib.parse import quote, urlencode, urlsplit, urlunsplit
 
 MAX_FILE_BYTES = 100_000_000
-EDITABLE_EXTENSIONS = frozenset({'docx', 'xlsx', 'pptx'})
-DOCUMENT_TYPES = {'docx': 'word', 'xlsx': 'cell', 'pptx': 'slide'}
+EDITABLE_EXTENSIONS = frozenset({'docx', 'xlsx', 'pptx', 'pdf'})
+DOCUMENT_TYPES = {'docx': 'word', 'xlsx': 'cell', 'pptx': 'slide', 'pdf': 'pdf'}
 _SHA = re.compile(r'(?:[0-9a-f]{40}|[0-9a-f]{64})')
 _SESSION = re.compile(r'[A-Za-z0-9_-]{32,128}')
 
@@ -215,6 +215,7 @@ def build_editor_config(target, *, title, user_id, user_name, session_id,
     storage = validate_storage_origin(storage_origin or public_origin)
     document_url = capability_url(storage, '/platform/api/v1/office/file', session_id, read_capability)
     callback_url = storage + '/platform/api/v1/office/callback/' + quote(session_id, safe='')
+    is_pdf = target.extension == 'pdf'
     config = {
         'document': {
             'fileType': target.extension,
@@ -222,8 +223,9 @@ def build_editor_config(target, *, title, user_id, user_name, session_id,
             'title': title,
             'url': document_url,
             'permissions': {
-                'chat': False, 'comment': False, 'copy': True, 'download': True,
+                'chat': False, 'comment': is_pdf and editable, 'copy': True, 'download': True,
                 'edit': editable, 'print': True, 'protect': False, 'review': False,
+                'fillForms': is_pdf and editable,
             },
         },
         'documentType': DOCUMENT_TYPES[target.extension],

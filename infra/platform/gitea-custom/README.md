@@ -24,7 +24,7 @@
 | `public/assets/{css,js}/luojia-star-leaderboard.*` | 榜单样式、排序与分页、立体领奖台和可拖动头像球 | 手写 |
 | `public/assets/luojia-sync-fork.js` | 在有写权限的仓库页提供上游同步入口 | 手写，服务端仍负责权限复核和异步同步 |
 | `public/assets/luojia-lfs.js` | 原生上传页的单文件/100 MB 限制、LFS 规则准备和简明提示 | 手写，仍由 Gitea API、权限和提交表单执行写入 |
-| `public/assets/luojia-file-view.js` | 文件页的原件下载、PDF 内嵌预览、图片缩放/旋转查看、文本编辑入口和当前页面内的 Office 编辑器；Office 文件不进入 Gitea 原生文本编辑器，也不会跳到独立编辑页 | 手写，使用固定到当前 commit 的 Gitea media API；Office iframe 只加载同源受控入口 |
+| `public/assets/luojia-file-view.js` | 文件页的图片缩放/旋转、文本编辑入口，以及当前页面内统一的 DOCX/XLSX/PPTX/PDF 查看与编辑器；提供返回文件列表，并把下载、历史和原生低频操作整理为简洁操作栏 | 手写，使用固定到当前 commit 的 Gitea media API；文档 iframe 只加载同源受控入口，二进制文档不进入原生文本编辑器 |
 | `public/assets/luojia-onboarding.js`、`public/assets/css/luojia-onboarding.css` | 登录后的经验选择、跨页面新手教学、目标高亮、帮助抽屉、跳过与重播；进度只保存在当前浏览器 | 手写，渐进增强且不采集仓库内容 |
 | `public/assets/css/luojia-collaborators-menu-fix.css` | 修复协作者权限菜单裁剪 | 仅在协作者设置页加载，添加、改权和移除确认沿用 Gitea 原生交互 |
 | `theme-overrides.json` | 浅色/深色主题配色（武大标准色与辅助色） | 手写 |

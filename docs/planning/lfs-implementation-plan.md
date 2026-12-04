@@ -35,11 +35,11 @@
 | --- | --- | --- |
 | Markdown、纯文本、常见源码 | 语法高亮或渲染预览 | 网页文本/Markdown 编辑器 |
 | JPG、PNG、GIF、WebP、SVG | 图片预览 | 支持替换文件，不建设图片编辑器 |
-| PDF | 浏览器内翻页预览 | 只读，不建设 PDF 编辑器 |
+| PDF | 嵌入式 ONLYOFFICE 预览 | 基础文字、对象、页面和批注编辑并回写新版本 |
 | DOCX、XLSX、PPTX | 嵌入式 Office 预览 | 使用自托管 ONLYOFFICE 做基础编辑并回写新版本 |
 | 其他支持下载的 LFS 文件 | 文件信息、大小、版本和下载入口 | 通过上传新文件替换 |
 
-“基础编辑”包括文字、段落、常用格式、表格和幻灯片内容等成熟编辑器能够提供的能力。珞珈开源不自行解析和重写 Office 二进制格式，而是集成自托管 ONLYOFFICE Document Server。编辑器界面可以简化，但文件实际仍保持 DOCX/XLSX/PPTX 格式。
+“基础编辑”包括文字、段落、常用格式、表格、幻灯片内容，以及 PDF 的文字、对象、页面和批注等成熟编辑器能够提供的能力。珞珈开源不自行解析和重写二进制文档，而是集成自托管 ONLYOFFICE Document Server。编辑器界面可以简化，但文件实际仍保持原格式。
 
 ## 2. 开发方式
 
@@ -79,14 +79,14 @@
   PostgreSQL 与现有持久卷/备份
 ```
 
-Gitea 继续负责仓库、Git 历史、账号、权限和 LFS 协议。薄集成层只做网页上传和编辑所必需的转接，ONLYOFFICE 只负责 Office 文件的浏览器编辑。所有保存最终都形成正常的 Git commit，不另建一套脱离仓库的文档版本系统。
+Gitea 继续负责仓库、Git 历史、账号、权限和 LFS 协议。薄集成层只做网页上传和编辑所必需的转接，ONLYOFFICE 负责 Office 与 PDF 文件的浏览器编辑。所有保存最终都形成正常的 Git commit，不另建一套脱离仓库的文档版本系统。
 
 ### 3.1 明确不开发的复杂能力
 
 - 不自研 LFS 协议、分片上传、断点续传和秒传。
 - 不建立上传任务数据库、消息队列或复杂进度中心；页面只显示当前请求的进度和最终结果。
 - 不建设独立对象存储、跨仓库去重、自动冷热迁移或复杂配额系统；先使用 Gitea 持久卷。
-- 不自研 Office、PDF、图片编辑器；Office 交给 ONLYOFFICE，PDF/图片只预览或替换原件。
+- 不自研 Office、PDF、图片编辑器；Office 与 PDF 交给 ONLYOFFICE，图片只预览或替换原件。
 - 不建设多人实时协同、文件锁服务或自动合并二进制冲突；保存前只比较打开时的版本，版本已变化就提示刷新后重试。
 - 不做激进的 LFS 垃圾回收；历史版本仍引用的对象必须保留。
 
@@ -109,7 +109,7 @@ Gitea 继续负责仓库、Git 历史、账号、权限和 LFS 协议。薄集�
 
 ### 第 3 步：实现预览、下载和历史
 
-- 文本和 Markdown 直接预览，图片和 PDF 只读预览，Office 文件交给 ONLYOFFICE。
+- 文本和 Markdown 直接预览，图片只读预览，Office 与 PDF 文件交给 ONLYOFFICE。
 - “下载原件”返回真实文件，不显示 LFS 指针文本。
 - 历史版本固定到对应 commit；账号和仓库权限继续完全使用 Gitea。
 - 删除当前文件不删除历史版本仍引用的 LFS 对象。
@@ -121,9 +121,9 @@ Gitea 继续负责仓库、Git 历史、账号、权限和 LFS 协议。薄集�
 - 保存调用 Gitea Contents API，创建普通 Git commit。
 - LFS 路径使用接口返回的指针 blob SHA，不把 LFS OID 当作 blob SHA。
 
-### 第 5 步：接入 Office 基础预览和编辑
+### 第 5 步：接入 Office 与 PDF 基础预览和编辑
 
-- 自托管 ONLYOFFICE Document Server，不自行解析 DOCX/XLSX/PPTX。
+- 自托管 ONLYOFFICE Document Server 8.0 或更高版本，不自行解析 DOCX/XLSX/PPTX/PDF。
 - 薄集成层只负责 JWT、权限检查、短期下载地址和保存回调。
 - 保存回调再次检查权限、原版本和 100 MB 上限，然后写入 LFS 并生成 commit。
 - 文件已被别人更新时拒绝覆盖；Office 服务不可用时仍保留原件下载。
@@ -147,9 +147,9 @@ Gitea 继续负责仓库、Git 历史、账号、权限和 LFS 协议。薄集�
 | LFS-02 | 一次性原生 LFS 能力探针 | 已实现 | 自建协议探针 12 项通过；官方 `git-lfs 3.8.1` 标准客户端的指针、推送、精确 100,000,000 字节重新下载、摘要和私有拒绝 6 项通过 |
 | LFS-03 | 原生 LFS、持久路径、独立密钥和 100 MB 限制 | 已部署 | 测试实例已挂载独立密钥和持久目录；精确 100,000,000 字节标准客户端往返通过，100,000,001 字节返回 422 |
 | UPLOAD-01 | 简单网页上传和自动 `.gitattributes` | 已部署 | 独立 OAuth 上传页已真实提交 DOCX；仓库为单层 129 字节 LFS 指针，1,026 字节原件标准 LFS 下载摘要一致 |
-| VIEW-01 | 文件预览、原件下载和历史 | 已部署 | 原件下载、固定提交读取、PDF/文本入口已接线；Document Server 签名下载 DOCX 返回 200 且摘要一致 |
+| VIEW-01 | 文件预览、原件下载和历史 | 进行中 | 已部署原件下载和固定提交读取；本分支新增四类文档统一操作栏、返回文件列表和 PDF 编辑，尚未部署 |
 | EDIT-01 | Markdown、文本基础编辑 | 进行中 | 已把原生 Gitea 编辑能力改为明确的“在线编辑”入口；待真实页面联调和保存冲突检查 |
-| OFFICE-01 | ONLYOFFICE 基础预览与编辑 | 进行中 | 真实 Document Server、OAuth、编辑页、签名下载和最终保存新 LFS 版本均已通过；只剩人工可视化编辑、XLSX/PPTX 与只读/冲突场景签署 |
+| OFFICE-01 | ONLYOFFICE 基础预览与编辑 | 进行中 | 真实 Document Server、OAuth、DOCX 编辑页、签名下载和最终保存新 LFS 版本均已通过；本分支新增 PDF、XLSX/PPTX/PDF 及新版 UI 尚待服务器和人工验证 |
 | DEPLOY-01 | 备份、部署和使用说明 | 已部署 | 可恢复覆盖配置、固定 Document Server 镜像、只读 Office 容器、专用网络和 Caddy 路由已在测试实例运行；正式发布仍需评审 |
 
 ## 6. 当前已经完成的工作
@@ -161,7 +161,7 @@ Gitea 继续负责仓库、Git 历史、账号、权限和 LFS 协议。薄集�
 - 原生 LFS 隔离能力探针最终完成精确 100,000,000 字节上传/下载、指针提交、摘要一致和私有匿名拒绝共 12 项检查；历史失败原始记录仍如实保留。
 - 已在测试实例启用原生 LFS、独立密钥、持久路径和精确 100,000,000 字节限制，并同步初始化、Compose、运行核对与备份清单。
 - 已增加不修改源文件的现役配置升级准备工具 `infra/platform/lfs_upgrade.py`。
-- 已部署独立网页上传页：一次一个 DOCX/XLSX/PPTX、CSRF、精确大小限制、服务端 OAuth、push 权限复核和精确路径 `.gitattributes`；浏览器不接触 Gitea Token。
+- 已部署独立网页上传页的 DOCX/XLSX/PPTX 基线；本分支把 PDF 纳入同一 CSRF、精确大小限制、服务端 OAuth、push 权限复核和精确路径 `.gitattributes` 流程，尚未部署；浏览器不接触 Gitea Token。
 - 已完成 DOCX 真实上传联调：Gitea 原生 clean filter 生成单层 LFS 指针，标准 Git LFS 客户端取回原件后 SHA-256 一致；曾发现的原样网页上传普通 blob 和双重指针问题均已修复。
 - 已完成 Office 薄服务、真实 Document Server、反向代理和数据库接线；编辑页返回可编辑 Word 配置，Document Server 使用签名 URL 下载不可变提交中的原件并通过摘要检查。
 - 服务端最终保存回调已在真实服务器生成 `docs: 在线保存 lfs-acceptance-v2.docx` 提交；最终候选复验的新指针声明 1,027 字节修改版 DOCX，标准 Git LFS 下载摘要一致。冲突、权限撤销、上传前 push 权限和 100 MB 边界另有 37 项单元测试；人工浏览器编辑尚未签署。

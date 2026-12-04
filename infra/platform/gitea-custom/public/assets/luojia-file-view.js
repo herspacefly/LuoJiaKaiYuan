@@ -2,11 +2,12 @@
 (() => {
   'use strict';
 
-  const OFFICE_EXTENSIONS = new Set(['docx', 'xlsx', 'pptx']);
-  const OFFICE_LABELS = {
+  const DOCUMENT_EXTENSIONS = new Set(['docx', 'xlsx', 'pptx', 'pdf']);
+  const DOCUMENT_LABELS = {
     docx: ['W', 'Word 文档'],
     xlsx: ['X', 'Excel 表格'],
     pptx: ['P', 'PowerPoint 演示文稿'],
+    pdf: ['PDF', 'PDF 文档'],
   };
   const IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp']);
   const IMAGE_MIN_ZOOM = 0.25;
@@ -23,7 +24,7 @@
   }
 
   function supportsNativeEdit(path) {
-    return !OFFICE_EXTENSIONS.has(extension(path));
+    return !DOCUMENT_EXTENSIONS.has(extension(path));
   }
 
   function supportsImagePreview(path) {
@@ -81,9 +82,16 @@
     return `${base}/platform/office/editor?${query}`;
   }
 
+  function repositoryFilesUrl(base, context, branch) {
+    const directory = context.path.split('/').slice(0, -1).join('/');
+    const root = `${base}/${encodeURIComponent(context.owner)}/${encodeURIComponent(context.repo)}` +
+      `/src/branch/${encodeURIComponent(branch)}`;
+    return directory ? `${root}/${encodePath(directory)}` : root;
+  }
+
   function addActions(doc, context) {
     const actions = doc.querySelector('.file-header .file-actions');
-    if (!actions || actions.querySelector('.lj-file-action')) return;
+    if (!actions || DOCUMENT_EXTENSIONS.has(extension(context.path)) || actions.querySelector('.lj-file-action')) return;
     actions.dataset.ljOnboardingTarget = 'file-actions';
     const download = actionLink(doc, context.mediaUrl, '下载原件');
     download.setAttribute('download', context.path.split('/').pop() || 'file');
@@ -94,31 +102,6 @@
     if (nativeEdit && supportsNativeEdit(context.path)) {
       actions.prepend(actionLink(doc, nativeEdit.href, '在线编辑文本', 'primary'));
     }
-  }
-
-  function showPdf(doc, context) {
-    if (extension(context.path) !== 'pdf') return;
-    const view = doc.querySelector('.file-view-container .file-view');
-    if (!view || view.dataset.luojiaPdf) return;
-    view.dataset.luojiaPdf = 'true';
-    view.replaceChildren();
-
-    const object = doc.createElement('object');
-    object.className = 'lj-pdf-preview';
-    object.data = context.mediaUrl;
-    object.type = 'application/pdf';
-    object.setAttribute('aria-label', `${context.path.split('/').pop()} PDF 预览`);
-
-    const fallback = doc.createElement('div');
-    fallback.className = 'ui info message lj-preview-fallback';
-    fallback.append('浏览器无法直接显示这个 PDF。');
-    const link = doc.createElement('a');
-    link.href = context.mediaUrl;
-    link.textContent = '下载原件';
-    link.setAttribute('download', context.path.split('/').pop() || 'document.pdf');
-    fallback.append(' ', link, ' 后仍可正常查看。');
-    object.append(fallback);
-    view.append(object);
   }
 
   function viewerButton(doc, text, label, action) {
@@ -191,19 +174,9 @@
     render();
   }
 
-  function markOfficeFile(doc, context) {
-    if (!OFFICE_EXTENSIONS.has(extension(context.path))) return;
-    const header = doc.querySelector('.file-header');
-    if (!header || header.querySelector('.lj-office-note')) return;
-    const note = doc.createElement('span');
-    note.className = 'lj-office-note';
-    note.textContent = 'Office 文件可下载原件和查看历史；在线预览与编辑需要文档服务。';
-    header.after(note);
-  }
-
   function showOffice(doc, context) {
     const kind = extension(context.path);
-    if (!OFFICE_EXTENSIONS.has(kind)) return null;
+    if (!DOCUMENT_EXTENSIONS.has(kind)) return null;
     const branch = parseBranch(doc);
     const view = doc.querySelector('.file-view-container .file-view');
     if (!branch || !view || view.dataset.luojiaOffice) return null;
@@ -211,22 +184,26 @@
     view.replaceChildren();
 
     const base = (doc.defaultView.config && doc.defaultView.config.appSubUrl) || '';
-    const filename = context.path.split('/').pop() || 'Office 文件';
+    const filename = context.path.split('/').pop() || '文档';
     const shell = doc.createElement('section');
     shell.className = `lj-office-inline is-${kind}`;
     shell.setAttribute('aria-label', `${filename} 在线编辑器`);
     const toolbar = doc.createElement('header');
     toolbar.className = 'lj-office-inline-toolbar';
+    const back = actionLink(doc, repositoryFilesUrl(base, context, branch), '← 返回文件列表', 'lj-office-back');
+    back.setAttribute('aria-label', '返回当前文件所在的仓库目录');
     const mark = doc.createElement('span');
     mark.className = 'lj-office-inline-mark';
-    mark.textContent = OFFICE_LABELS[kind][0];
+    mark.textContent = DOCUMENT_LABELS[kind][0];
     mark.setAttribute('aria-hidden', 'true');
     const copy = doc.createElement('div');
     copy.className = 'lj-office-inline-copy';
     const title = doc.createElement('strong');
     title.textContent = filename;
     const description = doc.createElement('span');
-    description.textContent = `${OFFICE_LABELS[kind][1]} · 修改会保存为仓库新版本`;
+    description.textContent = kind === 'pdf'
+      ? 'PDF 文档 · 可查看、批注和基础编辑，保存后生成仓库新版本'
+      : `${DOCUMENT_LABELS[kind][1]} · 修改会保存为仓库新版本`;
     copy.append(title, description);
     const status = doc.createElement('span');
     status.className = 'lj-office-inline-status';
@@ -236,7 +213,7 @@
       status.textContent = '正在重新连接…';
       frame.src = frame.src;
     });
-    toolbar.append(mark, copy, status, reload);
+    toolbar.append(back, mark, copy, status, reload);
 
     const frame = doc.createElement('iframe');
     frame.className = 'lj-office-inline-frame';
@@ -251,30 +228,52 @@
     return shell;
   }
 
-  function addOfficeAction(doc, context) {
-    if (!OFFICE_EXTENSIONS.has(extension(context.path))) return;
+  function addDocumentActions(doc, context) {
+    if (!DOCUMENT_EXTENSIONS.has(extension(context.path))) return;
     const branch = parseBranch(doc);
     const actions = doc.querySelector('.file-header .file-actions');
-    if (!branch || !actions || actions.querySelector('.lj-office-action')) return;
+    if (!branch || !actions || actions.dataset.luojiaDocumentActions) return;
+    actions.dataset.luojiaDocumentActions = 'true';
     actions.dataset.ljOnboardingTarget = 'file-actions';
-    const button = viewerButton(doc, '在线编辑已展开', '定位到当前页面中的在线编辑器', () => {
+    actions.classList.add('lj-document-actions');
+
+    const originalItems = Array.from(actions.children);
+    const historySource = actions.querySelector('a[href*="/commits/"]');
+    const button = viewerButton(doc, '查看与编辑', '定位到当前页面中的查看与编辑区域', () => {
       const editor = doc.querySelector('.lj-office-inline');
       if (editor) editor.scrollIntoView({behavior: 'smooth', block: 'start'});
     });
     button.className += ' primary lj-file-action lj-office-action';
-    actions.prepend(button);
-    doc.querySelector('.lj-office-note')?.remove();
+
+    const download = actionLink(doc, context.mediaUrl, '下载');
+    download.setAttribute('download', context.path.split('/').pop() || 'document');
+    download.setAttribute('data-tooltip-content', '下载当前版本的真实文件');
+    const compact = [button, download];
+    if (historySource) compact.push(actionLink(doc, historySource.href, '历史'));
+
+    if (originalItems.length) {
+      const more = doc.createElement('details');
+      more.className = 'lj-file-more';
+      const summary = doc.createElement('summary');
+      summary.className = 'ui compact button lj-file-more-summary';
+      summary.textContent = '更多';
+      summary.setAttribute('aria-label', '更多文件操作');
+      const panel = doc.createElement('div');
+      panel.className = 'lj-file-more-panel';
+      panel.append(...originalItems);
+      more.append(summary, panel);
+      compact.push(more);
+    }
+    actions.replaceChildren(...compact);
   }
 
   function enhance(doc) {
     const context = parseFileContext(doc);
     if (!context) return;
     addActions(doc, context);
-    showPdf(doc, context);
     showImage(doc, context);
     showOffice(doc, context);
-    markOfficeFile(doc, context);
-    addOfficeAction(doc, context);
+    addDocumentActions(doc, context);
   }
 
   if (typeof document !== 'undefined') {
@@ -282,8 +281,8 @@
     else enhance(document);
   }
   if (typeof module !== 'undefined') module.exports = {
-    OFFICE_EXTENSIONS, OFFICE_LABELS, IMAGE_EXTENSIONS, extension, encodePath, supportsNativeEdit,
+    DOCUMENT_EXTENSIONS, DOCUMENT_LABELS, IMAGE_EXTENSIONS, extension, encodePath, supportsNativeEdit,
     supportsImagePreview, clampImageZoom, normalizeRotation,
-    parseFileContext, parseBranch, officeEditorUrl, showOffice, enhance,
+    parseFileContext, parseBranch, officeEditorUrl, repositoryFilesUrl, showOffice, addDocumentActions, enhance,
   };
 })();

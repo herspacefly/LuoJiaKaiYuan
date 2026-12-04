@@ -37,8 +37,8 @@
     },
     'file-actions': {
       eyebrow: '第 6 步', title: '在网页里查看或修改文件',
-      body: '文本文件可以在线编辑；DOCX、XLSX、PPTX 可以进入 Office 预览/编辑；PDF 可以直接预览。',
-      action: '试试高亮的预览或编辑区域', fallback: '上传完成后，请点击仓库中的文件名打开文件页面。',
+      body: '文本文件可以在线编辑；DOCX、XLSX、PPTX 和 PDF 会在当前仓库页面中直接打开查看与编辑区域。',
+      action: '试试高亮的查看与编辑区域', fallback: '上传完成后，请点击仓库中的文件名打开文件页面。',
     },
     'history-entry': {
       eyebrow: '第 7 步', title: '提交记录就是版本历史',

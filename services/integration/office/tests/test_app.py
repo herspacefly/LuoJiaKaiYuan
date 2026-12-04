@@ -132,11 +132,12 @@ class OfficeAppTests(unittest.TestCase):
             self.assertEqual(edit.opened_blob_sha, 'a' * 40)
             self.assertTrue(edit.editable)
 
-    def test_embedded_editor_matches_word_excel_and_powerpoint_modes(self):
+    def test_embedded_editor_matches_word_excel_powerpoint_and_pdf_modes(self):
         cases = (
             ('报告.docx', '"documentType":"word"'),
             ('数据.xlsx', '"documentType":"cell"'),
             ('答辩.pptx', '"documentType":"slide"'),
+            ('论文.pdf', '"documentType":"pdf"'),
         )
         for filename, document_type in cases:
             with self.subTest(filename=filename):
@@ -339,12 +340,13 @@ class OfficeAppTests(unittest.TestCase):
         with self.app.app_context():
             self.assertIsNone(db.session.get(Grant, 'grant'))
 
-    def test_lfs_upload_page_commits_office_file_and_redirects(self):
+    def test_lfs_upload_page_commits_document_file_and_redirects(self):
         query = ('/platform/lfs/upload?owner=alice&repo=course&branch=main'
                  '&directory=%E8%AF%BE%E4%BB%B6')
         page = self.get(query)
         self.assertEqual(page.status_code, 200, page.text)
         self.assertIn('最大 100 MB', page.text)
+        self.assertIn('accept=".docx,.xlsx,.pptx,.pdf"', page.text)
         self.assertIn('data-luojia-assistant data-assistant-repository-id="7"', page.text)
         self.assertIn("frame-src 'self'", page.headers['Content-Security-Policy'])
         self.assertEqual(page.headers['Referrer-Policy'], 'same-origin')
@@ -354,14 +356,14 @@ class OfficeAppTests(unittest.TestCase):
             content_type='multipart/form-data')
         self.assertEqual(missing_origin.status_code, 403)
         response = self.client.post(query, base_url=self.origin,
-            data={'_csrf': 'csrf', 'message': 'docs: 上传答辩',
-                  'file': (io.BytesIO(b'valid-office-fixture'), '答辩.pptx')},
+            data={'_csrf': 'csrf', 'message': 'docs: 上传论文',
+                  'file': (io.BytesIO(b'valid-pdf-fixture'), '论文.pdf')},
             headers={'Origin': self.origin}, content_type='multipart/form-data')
         self.assertEqual(response.status_code, 303, response.text)
         self.assertEqual(self.gitea.created[0],
-            ('main', '课件/答辩.pptx', b'valid-office-fixture', 'docs: 上传答辩'))
+            ('main', '课件/论文.pdf', b'valid-pdf-fixture', 'docs: 上传论文'))
         self.assertTrue(response.location.endswith(
-            '/alice/course/src/branch/main/%E8%AF%BE%E4%BB%B6/%E7%AD%94%E8%BE%A9.pptx'))
+            '/alice/course/src/branch/main/%E8%AF%BE%E4%BB%B6/%E8%AE%BA%E6%96%87.pdf'))
 
     def test_lfs_upload_page_rejects_read_only_user_before_receiving_file(self):
         self.gitea.repo = {**self.gitea.repo,

@@ -1,22 +1,24 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  OFFICE_EXTENSIONS, OFFICE_LABELS, IMAGE_EXTENSIONS, extension, encodePath, supportsNativeEdit,
+  DOCUMENT_EXTENSIONS, DOCUMENT_LABELS, IMAGE_EXTENSIONS, extension, encodePath, supportsNativeEdit,
   supportsImagePreview, clampImageZoom, normalizeRotation,
-  parseFileContext, parseBranch, officeEditorUrl, showOffice,
+  parseFileContext, parseBranch, officeEditorUrl, repositoryFilesUrl, showOffice, addDocumentActions,
 } = require('./gitea-custom/public/assets/luojia-file-view.js');
 
-test('recognizes only supported Office formats regardless of case', () => {
-  assert.equal(OFFICE_EXTENSIONS.has(extension('答辩.PPTX')), true);
-  assert.equal(OFFICE_EXTENSIONS.has(extension('报告.docx')), true);
-  assert.equal(OFFICE_EXTENSIONS.has(extension('旧格式.doc')), false);
+test('recognizes every editable document format regardless of case', () => {
+  assert.equal(DOCUMENT_EXTENSIONS.has(extension('答辩.PPTX')), true);
+  assert.equal(DOCUMENT_EXTENSIONS.has(extension('报告.docx')), true);
+  assert.equal(DOCUMENT_EXTENSIONS.has(extension('论文.PDF')), true);
+  assert.equal(DOCUMENT_EXTENSIONS.has(extension('旧格式.doc')), false);
   assert.equal(extension('无扩展名'), '');
 });
 
-test('never sends Office files to the native text editor', () => {
+test('never sends binary documents to the native text editor', () => {
   assert.equal(supportsNativeEdit('报告.docx'), false);
   assert.equal(supportsNativeEdit('数据.XLSX'), false);
   assert.equal(supportsNativeEdit('答辩.pptx'), false);
+  assert.equal(supportsNativeEdit('论文.pdf'), false);
   assert.equal(supportsNativeEdit('README.md'), true);
 });
 
@@ -89,10 +91,18 @@ test('builds a deterministic Office entry without a browser API lookup', () => {
   assert.equal(url.includes('/api/v1/repos/'), false);
 });
 
-test('labels every editable Office format for the inline repository viewer', () => {
-  assert.deepEqual(OFFICE_LABELS.docx, ['W', 'Word 文档']);
-  assert.deepEqual(OFFICE_LABELS.xlsx, ['X', 'Excel 表格']);
-  assert.deepEqual(OFFICE_LABELS.pptx, ['P', 'PowerPoint 演示文稿']);
+test('builds a return link to the current repository directory', () => {
+  assert.equal(repositoryFilesUrl('/git', {
+    owner: 'alice', repo: 'course', path: '课程 资料/论文.pdf',
+  }, 'feature/docs'),
+  '/git/alice/course/src/branch/feature%2Fdocs/%E8%AF%BE%E7%A8%8B%20%E8%B5%84%E6%96%99');
+});
+
+test('labels every editable document format for the inline repository viewer', () => {
+  assert.deepEqual(DOCUMENT_LABELS.docx, ['W', 'Word 文档']);
+  assert.deepEqual(DOCUMENT_LABELS.xlsx, ['X', 'Excel 表格']);
+  assert.deepEqual(DOCUMENT_LABELS.pptx, ['P', 'PowerPoint 演示文稿']);
+  assert.deepEqual(DOCUMENT_LABELS.pdf, ['PDF', 'PDF 文档']);
 });
 
 test('renders the Office editor as an iframe inside the current file view', () => {
@@ -114,7 +124,7 @@ test('renders the Office editor as an iframe inside the current file view', () =
     createElement: node,
     querySelector(selector) {
       if (selector.includes('/src/branch/')) {
-        return {href: 'https://example.edu/alice/course/src/branch/main/docs'};
+        return {href: 'https://example.edu/alice/course/src/branch/main'};
       }
       if (selector === '.file-view-container .file-view') return view;
       return null;
@@ -125,6 +135,10 @@ test('renders the Office editor as an iframe inside the current file view', () =
   });
   assert.equal(view.children[0], shell);
   assert.match(shell.className, /lj-office-inline/);
+  const toolbar = shell.children[0];
+  const back = toolbar.children[0];
+  assert.equal(back.textContent, '← 返回文件列表');
+  assert.equal(back.href, '/alice/course/src/branch/main/docs');
   const frame = shell.children[1];
   assert.equal(frame.tag, 'iframe');
   assert.equal(frame.className, 'lj-office-inline-frame');
@@ -133,4 +147,45 @@ test('renders the Office editor as an iframe inside the current file view', () =
   assert.equal(parsed.pathname, '/platform/office/editor');
   assert.equal(parsed.searchParams.get('embed'), '1');
   assert.equal(parsed.searchParams.get('path'), 'docs/report.docx');
+});
+
+test('keeps common document actions visible and moves native actions under More', () => {
+  function node(tag) {
+    const value = {
+      tag, children: [], dataset: {}, attributes: {}, className: '', textContent: '', href: '',
+      append(...children) { this.children.push(...children); },
+      replaceChildren(...children) { this.children = children; },
+      setAttribute(name, content) { this.attributes[name] = content; },
+      addEventListener(name, handler) { this[`on${name}`] = handler; },
+    };
+    value.classList = {add(name) { value.className += `${value.className ? ' ' : ''}${name}`; }};
+    return value;
+  }
+  const actions = node('div');
+  const raw = node('a'); raw.href = '/alice/course/raw/branch/main/report.pdf';
+  const history = node('a'); history.href = '/alice/course/commits/branch/main/report.pdf';
+  const edit = node('a'); edit.href = '/alice/course/_edit/main/report.pdf';
+  actions.children = [raw, history, edit];
+  actions.querySelector = (selector) => selector.includes('/commits/') ? history : null;
+  const doc = {
+    defaultView: {location: {href: 'https://example.edu/alice/course/src/branch/main/report.pdf'}},
+    createElement: node,
+    querySelector(selector) {
+      if (selector.includes('/src/branch/')) return {href: '/alice/course/src/branch/main'};
+      if (selector === '.file-header .file-actions') return actions;
+      return null;
+    },
+  };
+
+  addDocumentActions(doc, {
+    owner: 'alice', repo: 'course', path: 'report.pdf', mediaUrl: '/api/media/report.pdf',
+  });
+
+  assert.match(actions.className, /lj-document-actions/);
+  assert.deepEqual(actions.children.slice(0, 3).map((item) => item.textContent),
+    ['查看与编辑', '下载', '历史']);
+  const more = actions.children[3];
+  assert.equal(more.tag, 'details');
+  assert.equal(more.children[0].textContent, '更多');
+  assert.deepEqual(more.children[1].children, [raw, history, edit]);
 });

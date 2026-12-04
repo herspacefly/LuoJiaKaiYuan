@@ -47,7 +47,13 @@ class GiteaCustomTests(unittest.TestCase):
         self.assertIn("embed: '1'", script)
         self.assertIn("doc.createElement('iframe')", script)
         self.assertIn('lj-office-inline-frame', script)
+        self.assertIn("pdf: ['PDF', 'PDF 文档']", script)
+        self.assertIn('← 返回文件列表', script)
+        self.assertIn("viewerButton(doc, '查看与编辑'", script)
+        self.assertIn("summary.textContent = '更多'", script)
         self.assertIn('.repository .lj-office-inline', stylesheet)
+        self.assertIn('.repository .lj-office-back.ui.button', stylesheet)
+        self.assertIn('.repository .lj-file-more-panel', stylesheet)
         self.assertNotIn('target = \'_blank\';\n    link.className += \' primary lj-file-action lj-office-action\'', script)
 
     def test_no_development_markers_visible_to_users(self):

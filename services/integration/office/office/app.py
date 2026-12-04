@@ -581,14 +581,14 @@ input,button{{font:inherit}}input[type=file],input[type=text]{{width:100%;min-wi
 .office-form button{{margin-top:14px;min-height:36px;padding:6px 12px;background:var(--lj-accent,#116752);color:var(--lj-accent-ink,#fff);border:0;border-radius:8px;font-weight:650;cursor:pointer}}
 :focus-visible{{outline:2px solid var(--lj-focus,#087c73);outline-offset:3px}}.hint{{color:var(--lj-muted,#4d6560)}}
 </style></head><body><header class="office-header"><a href="/">珞珈开源</a><span aria-hidden="true">/</span><span>上传文档</span></header>
-<main><header class="office-heading"><h1>上传 Office 大文件</h1>
-<p>保存到 <strong>{title}</strong>。系统会把 DOCX、XLSX 或 PPTX 原件存入 LFS，并生成可追踪的新版本。</p></header>
+<main><header class="office-heading"><h1>上传文档大文件</h1>
+<p>保存到 <strong>{title}</strong>。系统会把 DOCX、XLSX、PPTX 或 PDF 原件存入 LFS，并生成可追踪的新版本。</p></header>
 <div class="office-form">
 <form method="post" enctype="multipart/form-data" action="{action}">
 <input type="hidden" name="_csrf" value="{csrf}"><label for="file">选择一个文档（最大 100 MB）</label>
-<input id="file" name="file" type="file" accept=".docx,.xlsx,.pptx" required>
-<label for="message">版本说明</label><input id="message" name="message" type="text" maxlength="100" value="docs: 上传 Office 文档">
-<p class="hint">上传完成后会回到文件页面，可下载原件、查看历史并进入在线预览/编辑。</p>
+<input id="file" name="file" type="file" accept=".docx,.xlsx,.pptx,.pdf" required>
+<label for="message">版本说明</label><input id="message" name="message" type="text" maxlength="100" value="docs: 上传文档">
+<p class="hint">上传完成后会回到文件页面，可直接查看与编辑、下载原件或查看历史。</p>
 <button type="submit">上传并保存版本</button></form></div></main>{assistant_markup(repository.get('id'), g.csp_nonce)}</body></html>'''
             return Response(page, content_type='text/html; charset=utf-8')
         upload = request.files.get('file')
