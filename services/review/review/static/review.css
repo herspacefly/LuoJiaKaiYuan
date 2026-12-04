@@ -145,3 +145,14 @@ textarea { resize: vertical; }
   #mine-table th:nth-child(3) { width: 25%; }
   #mine-table button { padding-inline: 5px; }
 }
+
+.stages li.done { color: var(--ink); }
+.stages li.done::before { background: var(--brand); border-color: var(--brand); }
+.stages li.active { color: var(--ink); font-weight: 700; }
+.stages li.active::before { background: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+.stages small { display: block; color: var(--muted); font-size: 11px; }
+.stages-detail { display: flex; flex-wrap: wrap; gap: 6px 0; margin: 4px 0 14px; }
+.stages-detail li { flex: 1 1 110px; border: 0; margin: 0; padding: 3px 0 3px 16px; font-size: 12px; }
+.stages-detail li::before { inset: 8px auto auto 0; width: 7px; height: 7px; }
+.role-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.role-row:last-child { border-bottom: 0; }

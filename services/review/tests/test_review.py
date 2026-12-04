@@ -10,20 +10,26 @@ from flask import g
 
 from c03.app import BoundaryError, Grant, db, digest, now
 from luojia_gitea.client import GiteaError, Response
-from review import ai_review
+from review import ai_review, store
 from review.app import API, create_app
+from review.models import LEAGUE, PARTY
 from review.models import PublishEvent, PublishRequest, StaticReview, StaticReviewSettings
 
 
 PRIVATE = {'id': 7, 'owner': {'login': 'student'}, 'name': 'course-lab',
-           'private': True, 'permissions': {'pull': True, 'push': True, 'admin': True}}
+           'private': True, 'default_branch': 'main',
+           'permissions': {'pull': True, 'push': True, 'admin': True}}
 PUBLIC = {'id': 8, 'owner': {'login': 'student'}, 'name': 'open-lab',
-          'private': False, 'permissions': {'pull': True, 'push': True, 'admin': True}}
+          'private': False, 'default_branch': 'main',
+          'permissions': {'pull': True, 'push': True, 'admin': True}}
 READ_ONLY = {'id': 9, 'owner': {'login': 'other'}, 'name': 'readonly',
              'private': True, 'permissions': {'pull': True, 'push': False, 'admin': False}}
 ORIGIN = 'https://platform.example'
 STUDENT = 41
 REVIEWER = 42
+LEAGUE_USER = 44
+PARTY_USER = 45
+MAINTAINER = 46
 HEAD = 'a' * 40
 MODEL_SETTINGS = {'endpoint': 'https://api.example.com/v1', 'model': 'site-review',
                   'api_key': 'harmless-review-key', 'enabled': True}
@@ -49,7 +55,30 @@ class FakeClient:
             raise GiteaError('not_found', 404)
         if path == '/user':
             return {'id': STUDENT, 'is_admin': False}
+        if path.startswith('/users/'):
+            login = path.rsplit('/', 1)[-1]
+            return {'id': {'another': 43, 'maintainer': MAINTAINER}.get(login, 99),
+                    'login': login}
+        if path.endswith('/collaborators'):
+            return [{'login': 'maintainer', 'permissions': {'push': True, 'admin': False}}]
+        if path.endswith('/permission'):
+            return {'permission': 'write'}
+        if path.endswith('/branches'):
+            return [{'name': 'main', 'commit': {'id': HEAD}},
+                    {'name': 'feature', 'commit': {'id': 'c' * 40}}]
+        if '/branches/' in path:
+            branch = path.rsplit('/branches/', 1)[-1]
+            return {'name': branch, 'commit': {'id': 'c' * 40}}
         return list(self.repos.values())
+
+    def request(self, method, path, *, params=None, payload=None):
+        if method == 'POST' and path.endswith('/pulls'):
+            self.calls.append(('POST', path, payload))
+            return {'number': 1, 'state': 'open'}, {}
+        if method == 'POST' and path.endswith('/pulls/1/merge'):
+            self.calls.append(('POST', path, payload))
+            return {'merged': True}, {}
+        return self.get(path), {}
 
     def resolve(self, repo, ref):
         return HEAD
@@ -88,6 +117,8 @@ class ReviewTests(TestCase):
         self.app.config.update(SERVER_NAME='platform.example')
         with self.app.app_context():
             db.create_all()
+            store.assign_role('league', LEAGUE_USER, LEAGUE, 'reviewer')
+            store.assign_role('party', PARTY_USER, PARTY, 'reviewer')
         self.http = self.app.test_client()
         with self.http.session_transaction() as session:
             session['csrf'] = 'csrf-token'
@@ -110,8 +141,9 @@ class ReviewTests(TestCase):
 
     def _identity(self):
         user_id, admin = self.identity_mode
-        g.c03_user = {'id': user_id, 'login': 'reviewer' if admin else 'student',
-                      'is_admin': admin}
+        login = {STUDENT: 'student', REVIEWER: 'reviewer', LEAGUE_USER: 'league',
+                 PARTY_USER: 'party', MAINTAINER: 'maintainer'}.get(user_id, 'other')
+        g.c03_user = {'id': user_id, 'login': login, 'is_admin': admin}
         return user_id, self.gitea
 
     def as_user(self, user_id=STUDENT, admin=False):
@@ -132,6 +164,18 @@ class ReviewTests(TestCase):
     def version(self, request_id):
         with self.app.app_context():
             return db.session.get(PublishRequest, request_id).updated_at
+
+    def approve_stage(self, request_id, note='通过'):
+        for user_id, admin in ((LEAGUE_USER, False), (PARTY_USER, False), (REVIEWER, True)):
+            response = self.post(f'{API}/requests/{request_id}/decision',
+                                 {'decision': 'approved', 'note': note,
+                                  'version': self.version(request_id)},
+                                 user_id=user_id, admin=admin)
+            self.assertEqual(response.status_code, 200, response.get_json())
+            payload = response.get_json()['request']
+            if payload['status'] == 'approved':
+                return payload
+        self.fail('审核流程未到达通过状态')
 
     def test_page_refreshes_identity_once_then_renders(self):
         first = self.http.get(ORIGIN + '/review/')
@@ -180,13 +224,13 @@ class ReviewTests(TestCase):
         response = self.post(f'{API}/requests/{request_id}/decision',
                              {'decision': 'approved', 'version': self.version(request_id)})
         self.assertEqual(response.status_code, 403)
-        self.assertEqual(response.get_json()['error']['code'], 'REVIEWER_REQUIRED')
+        self.assertEqual(response.get_json()['error']['code'], 'STAGE_REVIEWER_REQUIRED')
 
     def test_rejection_requires_reason(self):
         request_id = self.submit().get_json()['request']['id']
         response = self.post(f'{API}/requests/{request_id}/decision',
                              {'decision': 'rejected', 'version': self.version(request_id)},
-                             user_id=REVIEWER, admin=True)
+                             user_id=LEAGUE_USER)
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.get_json()['error']['code'], 'REASON_REQUIRED')
 
@@ -195,7 +239,7 @@ class ReviewTests(TestCase):
         rejected = self.post(f'{API}/requests/{request_id}/decision',
                              {'decision': 'rejected', 'note': '请补充单元测试',
                               'version': self.version(request_id)},
-                             user_id=REVIEWER, admin=True)
+                             user_id=LEAGUE_USER)
         self.assertEqual(rejected.status_code, 200)
         self.assertEqual(rejected.get_json()['request']['status'], 'rejected')
         again = self.submit(summary='已补充单元测试')
@@ -214,7 +258,7 @@ class ReviewTests(TestCase):
         previous_id = previous_request['id']
         self.post(f'{API}/requests/{previous_id}/decision',
                   {'decision': 'rejected', 'note': '旧申请的意见', 'version': self.version(previous_id)},
-                  user_id=REVIEWER, admin=True)
+                  user_id=LEAGUE_USER)
         another = self.post(API + '/requests', {'owner': 'student', 'name': 'course-lab'}, user_id=43)
         request = another.get_json()['request']
         self.assertNotEqual(request['id'], previous_id)
@@ -224,27 +268,25 @@ class ReviewTests(TestCase):
 
     def test_approval_publishes_repository_and_stales_versions(self):
         request_id = self.submit().get_json()['request']['id']
-        version = self.version(request_id)
-        approved = self.post(f'{API}/requests/{request_id}/decision',
-                             {'decision': 'approved', 'note': '通过', 'version': version},
-                             user_id=REVIEWER, admin=True)
-        self.assertEqual(approved.status_code, 200)
-        request = approved.get_json()['request']
+        request = self.approve_stage(request_id)
         self.assertTrue(request['published'])
         self.assertEqual([event['stage'] for event in request['events']],
-                         ['submitted', 'approved', 'published'])
+                         ['submitted', 'league_approved', 'party_approved',
+                          'campus_approved', 'published'])
         self.assertIn(('PATCH', '/repos/student/course-lab', {'private': False}),
                       self.gitea.calls)
         stale = self.post(f'{API}/requests/{request_id}/decision',
-                          {'decision': 'approved', 'version': version},
+                          {'decision': 'approved', 'version': request['updated_at']},
                           user_id=REVIEWER, admin=True)
         self.assertEqual(stale.status_code, 409)
 
     def test_self_review_is_refused(self):
         request_id = self.submit().get_json()['request']['id']
+        with self.app.app_context():
+            store.assign_role('student', STUDENT, LEAGUE, 'reviewer')
         response = self.post(f'{API}/requests/{request_id}/decision',
                              {'decision': 'approved', 'version': self.version(request_id)},
-                             user_id=STUDENT, admin=True)
+                             user_id=STUDENT)
         self.assertEqual(response.status_code, 403)
         self.assertEqual(response.get_json()['error']['code'], 'SELF_REVIEW_FORBIDDEN')
 
@@ -252,7 +294,7 @@ class ReviewTests(TestCase):
         request_id = self.submit().get_json()['request']['id']
         response = self.post(f'{API}/requests/{request_id}/decision',
                              {'decision': 'approved', 'version': self.version(request_id) - 1},
-                             user_id=REVIEWER, admin=True)
+                             user_id=LEAGUE_USER)
         self.assertEqual(response.status_code, 409)
         self.assertEqual(self.gitea.calls, [])
 
@@ -261,7 +303,7 @@ class ReviewTests(TestCase):
         self.post(f'{API}/requests/{request_id}/decision',
                   {'decision': 'rejected', 'note': '说明不足',
                    'version': self.version(request_id)},
-                  user_id=REVIEWER, admin=True)
+                  user_id=LEAGUE_USER)
         history = self.get(f'{API}/repositories/student/course-lab/history')
         self.assertEqual(history.status_code, 200)
         rows = history.get_json()['requests']
@@ -390,13 +432,125 @@ class ReviewTests(TestCase):
         self.assertEqual(submitted.status_code, 201)
         entry = submitted.get_json()['request']
         self.assertEqual(entry['commit_sha'], HEAD)
+        self.assertEqual(self.post(f"{API}/requests/{entry['id']}/decision",
+                                   {'decision': 'approved', 'version': self.version(entry['id'])},
+                                   user_id=LEAGUE_USER).status_code, 200)
+        self.assertEqual(self.post(f"{API}/requests/{entry['id']}/decision",
+                                   {'decision': 'approved', 'version': self.version(entry['id'])},
+                                   user_id=PARTY_USER).status_code, 200)
         with patch.object(self.gitea, 'resolve', return_value='b' * 40):
             rejected = self.post(f"{API}/requests/{entry['id']}/decision",
-                                 {'decision': 'approved', 'version': entry['updated_at']},
+                                 {'decision': 'approved', 'version': self.version(entry['id'])},
                                  user_id=REVIEWER, admin=True)
         self.assertEqual(rejected.status_code, 409)
         self.assertEqual(rejected.get_json()['error']['code'], 'REVIEW_REPOSITORY_CHANGED')
         self.assertFalse(self.gitea.calls)
+
+    def test_publish_walks_three_stages_in_order(self):
+        request_id = self.submit().get_json()['request']['id']
+        first = self.post(f'{API}/requests/{request_id}/decision',
+                          {'decision': 'approved', 'version': self.version(request_id)},
+                          user_id=LEAGUE_USER)
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(first.get_json()['request']['stage'], 'party')
+        second = self.post(f'{API}/requests/{request_id}/decision',
+                           {'decision': 'approved', 'version': self.version(request_id)},
+                           user_id=PARTY_USER)
+        self.assertEqual(second.get_json()['request']['stage'], 'campus')
+        final = self.post(f'{API}/requests/{request_id}/decision',
+                          {'decision': 'approved', 'version': self.version(request_id)},
+                          user_id=REVIEWER, admin=True)
+        self.assertEqual(final.get_json()['request']['status'], 'approved')
+        self.assertEqual([event['stage'] for event in final.get_json()['request']['events']],
+                         ['submitted', 'league_approved', 'party_approved',
+                          'campus_approved', 'published'])
+
+    def test_stage_cannot_be_skipped_or_acted_by_wrong_role(self):
+        request_id = self.submit().get_json()['request']['id']
+        self.assertEqual(self.post(f'{API}/requests/{request_id}/decision',
+                                   {'decision': 'approved', 'version': self.version(request_id)},
+                                   user_id=PARTY_USER).get_json()['error']['code'],
+                         'STAGE_REVIEWER_REQUIRED')
+        self.assertEqual(self.post(f'{API}/requests/{request_id}/decision',
+                                   {'decision': 'approved', 'version': self.version(request_id)},
+                                   user_id=REVIEWER, admin=True).get_json()['error']['code'],
+                         'STAGE_REVIEWER_REQUIRED')
+        self.assertEqual(self.post(f'{API}/requests/{request_id}/decision',
+                                   {'decision': 'approved', 'version': self.version(request_id)},
+                                   user_id=LEAGUE_USER).status_code, 200)
+        self.assertEqual(self.post(f'{API}/requests/{request_id}/decision',
+                                   {'decision': 'approved', 'version': self.version(request_id)},
+                                   user_id=LEAGUE_USER).get_json()['error']['code'],
+                         'STAGE_REVIEWER_REQUIRED')
+
+    def test_pending_list_marks_stage_and_actions(self):
+        self.submit()
+        league = self.get(API + '/pending', user_id=LEAGUE_USER).get_json()
+        self.assertEqual(len(league['requests']), 1)
+        self.assertTrue(league['requests'][0]['can_act'])
+        self.assertEqual(league['requests'][0]['stage'], 'league')
+        party = self.get(API + '/pending', user_id=PARTY_USER).get_json()
+        self.assertEqual(party['requests'], [])
+        campus = self.get(API + '/pending', user_id=REVIEWER, admin=True).get_json()
+        self.assertFalse(campus['requests'][0]['can_act'])
+        self.assertEqual(self.get(API + '/pending').status_code, 403)
+
+    def test_branch_update_runs_originator_stage_and_merges(self):
+        submitted = self.post(API + '/requests', {'owner': 'student', 'name': 'open-lab',
+                                                  'kind': 'branch_update',
+                                                  'branch': 'feature',
+                                                  'summary': '合入调度实验'})
+        self.assertEqual(submitted.status_code, 201, submitted.get_json())
+        request = submitted.get_json()['request']
+        self.assertEqual(request['kind'], 'branch_update')
+        self.assertEqual(request['stage'], 'league')
+        self.assertEqual(request['originator'], 'maintainer')
+        request_id = request['id']
+        self.assertEqual(self.post(f'{API}/requests/{request_id}/decision',
+                                   {'decision': 'approved', 'version': self.version(request_id)},
+                                   user_id=LEAGUE_USER).status_code, 200)
+        self.assertEqual(self.post(f'{API}/requests/{request_id}/decision',
+                                   {'decision': 'approved', 'version': self.version(request_id)},
+                                   user_id=PARTY_USER).status_code, 200)
+        blocked = self.post(f'{API}/requests/{request_id}/decision',
+                            {'decision': 'approved', 'version': self.version(request_id)},
+                            user_id=REVIEWER, admin=True)
+        self.assertEqual(blocked.get_json()['error']['code'], 'STAGE_REVIEWER_REQUIRED')
+        approved = self.post(f'{API}/requests/{request_id}/decision',
+                             {'decision': 'approved', 'version': self.version(request_id)},
+                             user_id=MAINTAINER)
+        self.assertEqual(approved.get_json()['request']['stage'], 'campus')
+        final = self.post(f'{API}/requests/{request_id}/decision',
+                          {'decision': 'approved', 'version': self.version(request_id)},
+                          user_id=REVIEWER, admin=True)
+        self.assertEqual(final.get_json()['request']['status'], 'approved')
+        self.assertIn(('POST', '/repos/student/open-lab/pulls',
+                       {'head': 'feature', 'base': 'main', 'title': '审核通过：合入 feature',
+                        'body': '分支更新审核通过后自动创建并合入。'}), self.gitea.calls)
+        self.assertIn(('POST', '/repos/student/open-lab/pulls/1/merge',
+                       {'Do': 'merge', 'MergeMessage': '审核通过：合入 feature'}), self.gitea.calls)
+        self.assertEqual([event['stage'] for event in final.get_json()['request']['events']],
+                         ['submitted', 'league_approved', 'party_approved',
+                          'originator_approved', 'campus_approved', 'merged'])
+
+    def test_branch_update_rejects_default_branch_and_private_repo(self):
+        default = self.post(API + '/requests', {'owner': 'student', 'name': 'open-lab',
+                                                'kind': 'branch_update', 'branch': 'main'})
+        self.assertEqual(default.get_json()['error']['code'], 'INVALID_BRANCH')
+        private = self.post(API + '/requests', {'owner': 'student', 'name': 'course-lab',
+                                                'kind': 'branch_update', 'branch': 'feature'})
+        self.assertEqual(private.get_json()['error']['code'], 'NOT_PUBLISHED')
+
+    def test_roles_api_assigns_and_revokes(self):
+        self.assertEqual(self.get(API + '/roles', user_id=LEAGUE_USER).status_code, 403)
+        granted = self.post(API + '/roles', {'login': 'another', 'role': 'league'},
+                            user_id=REVIEWER, admin=True)
+        self.assertEqual(granted.status_code, 201, granted.get_json())
+        rows = self.get(API + '/roles', user_id=REVIEWER, admin=True).get_json()['roles']
+        self.assertIn(('another', 'league'), {(row['login'], row['role']) for row in rows})
+        removed = self.http.delete(ORIGIN + API + '/roles/43',
+                                   headers={'Origin': ORIGIN, 'X-CSRF-Token': 'csrf-token'})
+        self.assertEqual(removed.status_code, 200)
 
     def test_settings_reject_api_key_in_public_model_metadata(self):
         for field, value in (('model', MODEL_SETTINGS['api_key']),

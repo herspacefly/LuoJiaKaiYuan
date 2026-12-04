@@ -1,13 +1,15 @@
-"""Persistence helpers for publish requests and their append-only event trail."""
+"""Persistence helpers for publish/update requests and their append-only trail."""
 import time
 from uuid import uuid4
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 
 from c03.app import db
 
-from .models import APPROVED, PENDING, REJECTED, PublishEvent, PublishRequest, PublishSnapshot
+from .models import (APPROVED, CAMPUS, LEAGUE, ORIGINATOR, PARTY, PENDING, REJECTED, STAGE_LABELS,
+                     STAGE_SEQUENCES, PublishEvent, PublishRequest, PublishSnapshot,
+                     ReviewRole, ReviewStage)
 
 
 class ReviewConflict(Exception):
@@ -68,7 +70,75 @@ def repo_history(repo_id, *, submitter_id=None, limit=50):
     return list(db.session.scalars(query.order_by(PublishRequest.created_at.desc()).limit(limit)))
 
 
-def open_request(repo, submitter, summary, *, commit_sha=None, static_review=None):
+def originator_pending(login):
+    """Request ids waiting specifically for this user's originator review."""
+    return list(db.session.scalars(
+        select(PublishRequest.id)
+        .join(ReviewStage, ReviewStage.request_id == PublishRequest.id)
+        .where(PublishRequest.status == PENDING, ReviewStage.stage == ORIGINATOR,
+               ReviewStage.originator_login == login)))
+
+
+def role_for(user_id):
+    row = db.session.get(ReviewRole, user_id)
+    return row.role if row is not None else None
+
+
+def role_list():
+    return list(db.session.scalars(select(ReviewRole).order_by(ReviewRole.role, ReviewRole.login)))
+
+
+def assign_role(login, user_id, role, actor_login):
+    if role not in (LEAGUE, 'party'):
+        raise ValueError('INVALID_ROLE')
+    row = db.session.get(ReviewRole, user_id)
+    if row is None:
+        row = ReviewRole(user_id=user_id, login=login, role=role,
+                         granted_by_login=actor_login, updated_at=now())
+        db.session.add(row)
+    else:
+        row.login, row.role = login, role
+        row.granted_by_login, row.updated_at = actor_login, now()
+    db.session.commit()
+    return row
+
+
+def remove_role(user_id):
+    db.session.execute(delete(ReviewRole).where(ReviewRole.user_id == user_id))
+    db.session.commit()
+
+
+def stage_for(request_id):
+    return db.session.get(ReviewStage, request_id)
+
+
+def sequence_for(stage):
+    if stage is None:
+        return STAGE_SEQUENCES['publish']
+    return STAGE_SEQUENCES.get(stage.kind, STAGE_SEQUENCES['publish'])
+
+
+def is_final_stage(stage):
+    seq = sequence_for(stage)
+    return stage is None or stage.stage == seq[-1]
+
+
+def _stage_row(request_id, kind, branch, base_branch, originator_login, commit_sha):
+    row = db.session.get(ReviewStage, request_id)
+    if row is None:
+        row = ReviewStage(request_id=request_id)
+        db.session.add(row)
+    row.kind = kind
+    row.stage = LEAGUE
+    row.originator_login = originator_login
+    row.branch = branch
+    row.base_branch = base_branch
+    row.commit_sha = commit_sha
+    return row
+
+
+def open_request(repo, submitter, summary, *, commit_sha=None, static_review=None,
+                 kind='publish', branch=None, base_branch=None, originator_login=None):
     """Create a pending request, or reopen the rejected one for the same repo."""
     previous = latest_for(repo['id'], lock=True)
     if pending_for(repo['id']) is not None:
@@ -89,7 +159,9 @@ def open_request(repo, submitter, summary, *, commit_sha=None, static_review=Non
         previous.decided_by_login = None
         previous.decided_at = None
         previous.decision_note = None
-        row, stage = previous, 'resubmitted'
+        previous.published = False
+        previous.published_at = None
+        row, stage_name = previous, 'resubmitted'
     else:
         stamp = now()
         row = PublishRequest(id=str(uuid4()), repo_id=repo['id'], repo_owner=repo['owner'],
@@ -98,10 +170,11 @@ def open_request(repo, submitter, summary, *, commit_sha=None, static_review=Non
                              status=PENDING, attempts=1, created_at=stamp, updated_at=stamp,
                              published=False)
         db.session.add(row)
-        stage = 'submitted'
+        stage_name = 'submitted'
     try:
         db.session.flush()
-        record(row.id, stage, submitter, summary)
+        _stage_row(row.id, kind, branch, base_branch, originator_login, commit_sha)
+        record(row.id, stage_name, submitter, summary)
         db.session.add(PublishSnapshot(request_id=row.id, submission=row.attempts, commit_sha=commit_sha))
         if static_review is not None:
             static_review.request_id = row.id
@@ -114,29 +187,47 @@ def open_request(repo, submitter, summary, *, commit_sha=None, static_review=Non
     return row
 
 
-def decide(request_id, reviewer, decision, note, version):
-    """Atomically move one pending request; a stale version is refused."""
-    stamp = max(now(), version + 1)
-    values = {'status': decision, 'decided_by_id': reviewer['id'],
-              'decided_by_login': reviewer['login'], 'decided_at': stamp,
-              'decision_note': note, 'updated_at': stamp}
-    if decision == APPROVED:
-        values['published'] = True
-        values['published_at'] = stamp
-    changed = db.session.execute(
-        update(PublishRequest)
-        .where(PublishRequest.id == request_id,
-               PublishRequest.status == PENDING,
-               PublishRequest.updated_at == version)
-        .values(**values))
-    if changed.rowcount != 1:
+def decide_stage(request_id, actor, decision, note, version):
+    """Move one stage, or close the request, against a stale-version guard.
+
+    Returns ``(request, next_stage_or_None)``. The caller performs the final
+    side effect (publish visibility or branch merge) before this call.
+    """
+    row = db.session.get(PublishRequest, request_id, with_for_update=True)
+    if row is None:
+        raise ReviewConflict('NOT_FOUND')
+    if row.status != PENDING or row.updated_at != version:
         db.session.rollback()
         raise ReviewConflict('REQUEST_STATE_CHANGED')
-    record(request_id, decision, reviewer, note)
-    if decision == APPROVED:
-        record(request_id, 'published', reviewer, '')
+    stage = stage_for(request_id)
+    current = stage.stage if stage is not None else CAMPUS
+    seq = sequence_for(stage)
+    position = seq.index(current) if current in seq else len(seq) - 1
+    stamp = max(now(), version + 1)
+    if decision == REJECTED:
+        row.status = REJECTED
+        row.decided_by_id, row.decided_by_login = actor['id'], actor['login']
+        row.decided_at, row.decision_note, row.updated_at = stamp, note, stamp
+        record(request_id, 'rejected', actor, note)
+        db.session.commit()
+        return row, None
+    record(request_id, current + '_approved', actor, note)
+    if position < len(seq) - 1:
+        stage.stage = seq[position + 1]
+        row.updated_at = stamp
+        db.session.commit()
+        return row, stage.stage
+    row.status = APPROVED
+    row.decided_by_id, row.decided_by_login = actor['id'], actor['login']
+    row.decided_at, row.decision_note, row.updated_at = stamp, note, stamp
+    if stage is None or stage.kind == 'publish':
+        row.published = True
+        row.published_at = stamp
+        record(request_id, 'published', actor, '')
+    else:
+        record(request_id, 'merged', actor, '')
     db.session.commit()
-    return db.session.get(PublishRequest, request_id)
+    return row, None
 
 
 def snapshot_for(row):
@@ -144,6 +235,7 @@ def snapshot_for(row):
 
 
 def serialize(request, with_events=True):
+    stage = stage_for(request.id)
     payload = {
         'id': request.id,
         'repo': {'owner': request.repo_owner, 'name': request.repo_name,
@@ -159,6 +251,12 @@ def serialize(request, with_events=True):
         'decision_note': request.decision_note,
         'published': request.published,
         'published_at': request.published_at,
+        'kind': stage.kind if stage is not None else 'publish',
+        'stage': stage.stage if stage is not None else (CAMPUS if request.status == PENDING else None),
+        'stage_label': STAGE_LABELS.get(stage.stage if stage is not None else CAMPUS, ''),
+        'originator': stage.originator_login if stage is not None else None,
+        'branch': stage.branch if stage is not None else None,
+        'base_branch': stage.base_branch if stage is not None else None,
     }
     candidate = snapshot_for(request)
     if candidate is not None:

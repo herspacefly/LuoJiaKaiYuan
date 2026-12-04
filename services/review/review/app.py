@@ -1,8 +1,12 @@
-"""Publish-review service: submit, review, publish, and keep the record.
+"""Publish/update-review service: submit, multi-stage review, publish, merge.
 
 Mounted on the platform's own HTTPS origin by the existing Caddy instance.
 Identity is the platform's Gitea OAuth (C03 mount); every decision runs with the
 reviewer's own token, so no privileged bot credential exists.
+
+Workflow:
+  publish:       分团委 → 分党委 → 智慧校园部 → 公开发布
+  branch update: 分团委 → 分党委 → 原创者 → 智慧校园部 → 合入默认分支
 """
 import os
 import re
@@ -19,7 +23,8 @@ from chat.gitea import RepositoryClient
 from luojia_gitea.client import GiteaError, segment, validate_json_value
 
 from . import ai_review, store
-from .models import APPROVED, REJECTED
+from .models import (APPROVED, CAMPUS, LEAGUE, ORIGINATOR, PARTY, REJECTED,
+                     ROLE_LABELS, STAGE_LABELS)
 from .store import ReviewConflict
 
 API = '/platform/api/v1/review'
@@ -60,8 +65,9 @@ def text(value, limit):
 def principal():
     user_id, client = identity()
     user = g.c03_user
-    return {'id': user_id, 'login': segment(user.get('login')),
-            'is_admin': user.get('is_admin') is True}, client
+    admin = user.get('is_admin') is True
+    return {'id': user_id, 'login': segment(user.get('login')), 'is_admin': admin,
+            'role': CAMPUS if admin else store.role_for(user_id)}, client
 
 
 def repository(client, owner, name):
@@ -157,10 +163,27 @@ def create_app(config=None):
             raise BoundaryError('REVIEWER_REQUIRED', 403)
         return user, client
 
+    def actor_for_stage(user, row, stage):
+        current = stage.stage if stage is not None else CAMPUS
+        if current == CAMPUS:
+            return user['is_admin'] or user['role'] == CAMPUS
+        if current == LEAGUE:
+            return user['role'] == LEAGUE
+        if current == PARTY:
+            return user['role'] == PARTY
+        if current == ORIGINATOR:
+            return user['login'] == (stage.originator_login or row.repo_owner)
+        return False
+
     def visible(request_id):
         user, client = principal()
         row = store.get(request_id)
-        if row is None or (row.submitter_id != user['id'] and not user['is_admin']):
+        if row is None:
+            raise BoundaryError('NOT_FOUND', 404)
+        stage = store.stage_for(request_id)
+        allowed = (row.submitter_id == user['id'] or user['is_admin']
+                   or (stage is not None and actor_for_stage(user, row, stage)))
+        if not allowed:
             raise BoundaryError('NOT_FOUND', 404)
         return user, client, row
 
@@ -184,7 +207,8 @@ def create_app(config=None):
                                 httponly=True, samesite='Lax', path='/review')
             return response
         purge_expired()
-        response = make_response(render_template('review.html'))
+        response = make_response(render_template('review.html', stage_labels=STAGE_LABELS,
+                                                 role_labels=ROLE_LABELS))
         response.delete_cookie('review_sync', path='/review')
         return response
 
@@ -204,7 +228,10 @@ def create_app(config=None):
     def whoami():
         user, _ = principal()
         profile = ai_review.public_profile()
-        return jsonify(user=user, csrf_token=session.get('csrf'),
+        can_review = (user['is_admin'] or user['role'] in (LEAGUE, PARTY)
+                      or bool(store.originator_pending(user['login'])))
+        return jsonify(user={**user, 'can_review': can_review}, csrf_token=session.get('csrf'),
+                       review_role=user['role'],
                        ai_review=profile.consent() if profile and profile.enabled else None)
 
     @blueprint.get(API + '/ai-review/settings')
@@ -218,6 +245,42 @@ def create_app(config=None):
         reviewer()
         payload = body(('endpoint', 'model', 'enabled'), ('api_key', 'protocol'))
         return jsonify(settings=ai_review.set_profile(payload).settings())
+
+    @blueprint.get(API + '/roles')
+    def roles():
+        reviewer()
+        return jsonify(roles=[{'user_id': row.user_id, 'login': row.login, 'role': row.role,
+                               'role_label': ROLE_LABELS.get(row.role, row.role),
+                               'granted_by': row.granted_by_login, 'updated_at': row.updated_at}
+                              for row in store.role_list()],
+                       labels=ROLE_LABELS)
+
+    @blueprint.post(API + '/roles')
+    def grant_role():
+        user, client = reviewer()
+        payload = body(('login', 'role'))
+        login = text(payload['login'], 255)
+        role = payload['role']
+        if role not in (LEAGUE, PARTY) or not NAME.fullmatch(login):
+            raise invalid('INVALID_ROLE')
+        try:
+            target = client.get('/users/' + segment(login))
+        except GiteaError as exc:
+            if exc.status in (403, 404):
+                raise BoundaryError('USER_NOT_FOUND', 404) from None
+            raise BoundaryError('GITEA_UNAVAILABLE', 503) from None
+        if not isinstance(target, dict) or type(target.get('id')) is not int or target.get('login') != login:
+            raise BoundaryError('USER_NOT_FOUND', 404)
+        row = store.assign_role(target['login'], target['id'], role, user['login'])
+        return jsonify(role={'user_id': row.user_id, 'login': row.login, 'role': row.role,
+                             'role_label': ROLE_LABELS.get(row.role, row.role),
+                             'granted_by': row.granted_by_login, 'updated_at': row.updated_at}), 201
+
+    @blueprint.delete(API + '/roles/<int:user_id>')
+    def revoke_role(user_id):
+        reviewer()
+        store.remove_role(user_id)
+        return jsonify(removed=user_id)
 
     @blueprint.get(API + '/repositories')
     def repositories():
@@ -244,6 +307,8 @@ def create_app(config=None):
                     'id': fields['id'], 'owner': fields['owner'], 'name': fields['name'],
                     'private': fields['private'], 'can_admin': fields['can_admin'],
                     'can_submit': fields['can_admin'] or fields['can_push'],
+                    'can_update': (not fields['private']) and (fields['can_admin'] or fields['can_push']),
+                    'default_branch': fields['default_branch'],
                     'description': repo.get('description') or '',
                     'updated_at': repo.get('updated_at'),
                     'review': None if latest is None else {
@@ -266,15 +331,72 @@ def create_app(config=None):
 
     @blueprint.get(API + '/pending')
     def pending():
-        reviewer_user, _ = reviewer()
-        return jsonify(requests=[store.serialize(row, with_events=False)
-                                 for row in store.pending_list()],
-                       reviewer=reviewer_user['login'])
+        user, _ = principal()
+        if (not user['is_admin'] and user['role'] not in (LEAGUE, PARTY)
+                and not store.originator_pending(user['login'])):
+            raise BoundaryError('REVIEWER_REQUIRED', 403)
+        visible_rows = []
+        for row in store.pending_list():
+            stage = store.stage_for(row.id)
+            can_act = actor_for_stage(user, row, stage)
+            if user['is_admin'] or can_act:
+                visible_rows.append(store.serialize(row, with_events=False))
+                visible_rows[-1]['can_act'] = can_act
+        return jsonify(requests=visible_rows, reviewer=user['login'],
+                       review_role=user['role'])
 
     @blueprint.get(API + '/requests/<request_id>')
     def request_detail(request_id):
         _, _, row = visible(request_id)
-        return jsonify(store.serialize(row))
+        payload = store.serialize(row)
+        stage = store.stage_for(request_id)
+        payload['can_act'] = actor_for_stage(principal()[0], row, stage)
+        return jsonify(payload)
+
+    @blueprint.get(API + '/repositories/<owner>/<name>/branches')
+    def branches(owner, name):
+        user, client = principal()
+        repo = repository(client, owner, name)
+        if not (repo['can_push'] or repo['can_admin']):
+            raise BoundaryError('WRITE_PERMISSION_REQUIRED', 403)
+        try:
+            data = client.get(f'/repos/{segment(owner)}/{segment(name)}/branches')
+        except GiteaError as exc:
+            if exc.status in (403, 404):
+                raise BoundaryError('NOT_FOUND', 404) from None
+            raise BoundaryError('GITEA_UNAVAILABLE', 503) from None
+        if not isinstance(data, list):
+            raise BoundaryError('GITEA_UNAVAILABLE', 503)
+        result = []
+        for branch in data:
+            commit = branch.get('commit') if isinstance(branch, dict) else None
+            if isinstance(branch, dict) and isinstance(branch.get('name'), str) and isinstance(commit, dict):
+                result.append({'name': branch['name'], 'commit': commit.get('id')})
+        return jsonify(default=repo['default_branch'], branches=result)
+
+    def originator_for(repo, user, client):
+        owner = repo['owner']
+        if owner != user['login']:
+            return owner
+        try:
+            collaborators = client.get(f'/repos/{segment(owner)}/{segment(repo["name"])}/collaborators')
+        except GiteaError:
+            collaborators = []
+        for item in collaborators if isinstance(collaborators, list) else []:
+            if not isinstance(item, dict) or not isinstance(item.get('login'), str):
+                continue
+            login = item['login']
+            if login == user['login']:
+                continue
+            try:
+                permission = client.get(
+                    f'/repos/{segment(owner)}/{segment(repo["name"])}/collaborators/{segment(login)}/permission')
+            except GiteaError:
+                continue
+            if (isinstance(permission, dict)
+                    and permission.get('permission') in ('write', 'admin')):
+                return login
+        raise BoundaryError('ORIGINATOR_REQUIRED', 409)
 
     def submission_repo(client, owner, name):
         repo = repository(client, owner, name)
@@ -299,20 +421,52 @@ def create_app(config=None):
     @blueprint.post(API + '/requests')
     def submit():
         user, client = principal()
-        payload = body(('owner', 'name'), ('summary', 'expected_commit_sha', 'ai_review_consent'))
-        repo = submission_repo(client, payload['owner'], payload['name'])
+        payload = body(('owner', 'name'), ('summary', 'expected_commit_sha', 'ai_review_consent',
+                                           'kind', 'branch'))
+        kind = payload.get('kind', 'publish')
+        if kind not in ('publish', 'branch_update'):
+            raise invalid('INVALID_KIND')
+        repo = repository(client, payload['owner'], payload['name'])
+        if not (repo['can_push'] or repo['can_admin']):
+            raise BoundaryError('WRITE_PERMISSION_REQUIRED', 403)
         summary = text(payload.get('summary', ''), MAX_SUMMARY)
         job = None
-        snapshot = ai_review.snapshot(repo, client)
-        if 'expected_commit_sha' in payload and payload['expected_commit_sha'] != snapshot:
-            raise BoundaryError('REVIEW_REPOSITORY_CHANGED', 409)
-        if 'ai_review_consent' in payload:
-            if 'expected_commit_sha' not in payload:
-                raise invalid()
-            job = ai_review.pending_job(snapshot, consent_id=payload['ai_review_consent'],
-                                       grant_id=analysis_grant(), user_id=user['id'])
+        branch = base_branch = originator = None
+        if kind == 'publish':
+            if not repo['private']:
+                raise BoundaryError('ALREADY_PUBLIC', 409)
+            snapshot = ai_review.snapshot(repo, client)
+            if 'expected_commit_sha' in payload and payload['expected_commit_sha'] != snapshot:
+                raise BoundaryError('REVIEW_REPOSITORY_CHANGED', 409)
+            if 'ai_review_consent' in payload:
+                if 'expected_commit_sha' not in payload:
+                    raise invalid()
+                job = ai_review.pending_job(snapshot, consent_id=payload['ai_review_consent'],
+                                            grant_id=analysis_grant(), user_id=user['id'])
+        else:
+            if repo['private']:
+                raise BoundaryError('NOT_PUBLISHED', 409)
+            if 'ai_review_consent' in payload:
+                raise invalid('AI_REVIEW_UNAVAILABLE')
+            branch = text(payload.get('branch', ''), 255)
+            if not branch or branch == repo['default_branch'] or not NAME.fullmatch(branch):
+                raise invalid('INVALID_BRANCH')
+            try:
+                data = client.get(f'/repos/{segment(repo["owner"])}/{segment(repo["name"])}/branches/{segment(branch)}')
+            except GiteaError as exc:
+                if exc.status in (403, 404):
+                    raise BoundaryError('INVALID_BRANCH', 404) from None
+                raise BoundaryError('GITEA_UNAVAILABLE', 503) from None
+            commit = data.get('commit') if isinstance(data, dict) else None
+            snapshot = commit.get('id') if isinstance(commit, dict) else None
+            if not isinstance(snapshot, str) or not re.fullmatch(r'[a-f0-9]{40}(?:[a-f0-9]{24})?', snapshot):
+                raise BoundaryError('INVALID_BRANCH', 409)
+            base_branch = repo['default_branch']
+            originator = originator_for(repo, user, client)
         try:
-            row = store.open_request(repo, user, summary, commit_sha=snapshot, static_review=job)
+            row = store.open_request(repo, user, summary, commit_sha=snapshot, static_review=job,
+                                     kind=kind, branch=branch, base_branch=base_branch,
+                                     originator_login=originator)
         except ReviewConflict:
             raise BoundaryError('ALREADY_PENDING', 409) from None
         return jsonify(request=store.serialize(row)), 201
@@ -345,7 +499,7 @@ def create_app(config=None):
 
     @blueprint.post(API + '/requests/<request_id>/decision')
     def decide(request_id):
-        reviewer_user, client = reviewer()
+        user, client = principal()
         payload = body(('decision', 'version'), ('note',))
         decision = payload['decision']
         if decision not in (APPROVED, REJECTED):
@@ -357,19 +511,37 @@ def create_app(config=None):
         row = store.get(request_id, lock=True)
         if row is None:
             raise BoundaryError('NOT_FOUND', 404)
+        stage = store.stage_for(request_id)
         if row.status != 'pending' or row.updated_at != version:
             raise BoundaryError('REQUEST_STATE_CHANGED', 409)
-        if row.submitter_id == reviewer_user['id']:
+        if not actor_for_stage(user, row, stage):
+            raise BoundaryError('STAGE_REVIEWER_REQUIRED', 403)
+        if row.submitter_id == user['id']:
             raise BoundaryError('SELF_REVIEW_FORBIDDEN', 403)
         if decision == REJECTED and not note:
             raise BoundaryError('REASON_REQUIRED', 400)
-        repo = repository_by_id(client, row.repo_id)
-        owner, name = repo['owner'], repo['name']
-        if decision == APPROVED:
-            candidate = store.snapshot_for(row)
-            if candidate is not None and candidate.commit_sha != ai_review.snapshot(repo, client):
-                raise BoundaryError('REVIEW_REPOSITORY_CHANGED', 409)
-        if decision == APPROVED and repo['private']:
+        kind = stage.kind if stage is not None else 'publish'
+        final = store.is_final_stage(stage)
+        # Middle reviewers of a private repository generally cannot read it
+        # through their own Gitea token. Only the final publish step and public
+        # branch updates need repository data here.
+        repo = repository_by_id(client, row.repo_id) if (kind == 'branch_update' or final) else None
+        if repo is not None:
+            owner, name = repo['owner'], repo['name']
+        if decision == APPROVED and repo is not None:
+            if kind == 'publish':
+                candidate = store.snapshot_for(row)
+                if candidate is not None and candidate.commit_sha != ai_review.snapshot(repo, client):
+                    raise BoundaryError('REVIEW_REPOSITORY_CHANGED', 409)
+            elif stage is not None:
+                try:
+                    data = client.get(f'/repos/{segment(owner)}/{segment(name)}/branches/{segment(stage.branch)}')
+                except GiteaError:
+                    raise BoundaryError('REVIEW_REPOSITORY_CHANGED', 409) from None
+                commit = data.get('commit') if isinstance(data, dict) else None
+                if not isinstance(commit, dict) or commit.get('id') != stage.commit_sha:
+                    raise BoundaryError('REVIEW_REPOSITORY_CHANGED', 409)
+        if decision == APPROVED and final and kind == 'publish' and repo['private']:
             try:
                 client.set_repository_private(owner, name, False)
             except GiteaError as exc:
@@ -381,12 +553,68 @@ def create_app(config=None):
                 raise BoundaryError('PUBLICATION_UNVERIFIED', 503) from None
             if observed['private']:
                 raise BoundaryError('PUBLICATION_FAILED', 503)
+        if decision == APPROVED and final and kind == 'branch_update' and stage is not None:
+            base = stage.base_branch or repo['default_branch']
+
+            def already_merged():
+                try:
+                    compared = client.get(
+                        f'/repos/{segment(owner)}/{segment(name)}/compare/'
+                        f'{segment(base)}...{segment(stage.branch)}')
+                except GiteaError:
+                    return False
+                return isinstance(compared, dict) and compared.get('total_commits') == 0
+
+            try:
+                if not already_merged():
+                    pull = None
+                    try:
+                        pull, _ = client.request(
+                            'POST', f'/repos/{segment(owner)}/{segment(name)}/pulls',
+                            payload={'head': stage.branch, 'base': base,
+                                     'title': f'审核通过：合入 {stage.branch}',
+                                     'body': '分支更新审核通过后自动创建并合入。'})
+                    except GiteaError as exc:
+                        if exc.status != 409:
+                            raise
+                        open_pulls = client.get(f'/repos/{segment(owner)}/{segment(name)}/pulls',
+                                                state='open', limit=50)
+                        for candidate in open_pulls if isinstance(open_pulls, list) else []:
+                            head = candidate.get('head') if isinstance(candidate, dict) else None
+                            target = candidate.get('base') if isinstance(candidate, dict) else None
+                            if (isinstance(head, dict) and isinstance(target, dict)
+                                    and head.get('ref') == stage.branch and target.get('ref') == base):
+                                pull = candidate
+                                break
+                        if pull is None:
+                            raise
+                    number = pull.get('number') if isinstance(pull, dict) else None
+                    if type(number) is not int or number <= 0:
+                        raise GiteaError('MERGE_REJECTED', 409)
+                    try:
+                        client.request(
+                            'POST', f'/repos/{segment(owner)}/{segment(name)}/pulls/{number}/merge',
+                            payload={'Do': 'merge', 'MergeMessage': f'审核通过：合入 {stage.branch}'})
+                    except GiteaError as exc:
+                        # Gitea returns an empty 2xx after a merge. A 405 means
+                        # the branch is already contained in the base.
+                        if exc.status not in (200, 201, 204) and not (exc.status == 405 and already_merged()):
+                            raise
+            except GiteaError as exc:
+                current_app.logger.warning('branch merge failure code=%s status=%s',
+                                           getattr(exc, 'code', ''), getattr(exc, 'status', ''))
+                if exc.status in (409, 422):
+                    raise BoundaryError('MERGE_FAILED', 409) from None
+                raise BoundaryError('MERGE_FAILED', 503) from None
         try:
-            row = store.decide(request_id, reviewer_user, decision, note, version)
+            row, next_stage = store.decide_stage(request_id, user, decision, note, version)
         except ReviewConflict:
-            code = 'PUBLICATION_UNVERIFIED' if decision == APPROVED else 'REQUEST_STATE_CHANGED'
-            raise BoundaryError(code, 503 if decision == APPROVED else 409) from None
-        return jsonify(request=store.serialize(row))
+            code = 'PUBLICATION_UNVERIFIED' if decision == APPROVED and final and kind == 'publish' else 'REQUEST_STATE_CHANGED'
+            raise BoundaryError(code, 503 if code == 'PUBLICATION_UNVERIFIED' else 409) from None
+        payload = store.serialize(row)
+        payload['next_stage'] = next_stage
+        payload['can_act'] = False
+        return jsonify(request=payload)
 
     @blueprint.get(API + '/repositories/<owner>/<name>/history')
     def history(owner, name):
