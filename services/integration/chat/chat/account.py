@@ -452,7 +452,7 @@ def search_platform(client, action):
                          'repository': repo.get('full_name') if isinstance(repo.get('full_name'), str) else '',
                          'labels': [label.get('name') for label in item.get('labels') or []
                                     if isinstance(label, dict) and isinstance(label.get('name'), str)][:10]})
-        return account_result(action, 'succeeded', f'找到 {len(rows)} 个议题或合并请求。',
+        return account_result(action, 'succeeded', f'找到 {len(rows)} 个问题或合并请求。',
                               kind=kind, query=action['query'], issues=rows)
     data, _ = call(client, 'repos/search' if kind == 'repositories' else 'users/search', query=query)
     if isinstance(data, dict):

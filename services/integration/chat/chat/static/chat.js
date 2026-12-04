@@ -21,9 +21,11 @@ const fileInput = byId("file-input");
 const draftAttachments = byId("draft-attachments");
 const send = byId("send");
 const stop = byId("stop-stream");
-const webSearch = byId("web-search");
+const composerForm = byId("composer");
+const webSearch = composerForm.elements.namedItem("web-search");
 const attachmentContent = byId("attachment-content");
-const agentMode = byId("agent-mode");
+const agentMode = composerForm.elements.namedItem("agent-mode");
+const agentModeOptions = byId("agent-mode");
 const modeDescriptions = {
   read_only: "可查询、读取和比较仓库。以「执行：」开头可在本轮申请操作。",
   workspace: "可写入所选工作区，执行前需确认。",
@@ -76,11 +78,11 @@ const actionLabels = {
   set_repository_collaborator: "修改仓库协作者权限",
   associate_attachments: "关联暂存附件",
   compare_versions: "版本比较",
-  list_issues: "议题列表",
-  get_issue: "读取议题",
-  create_issue: "创建议题",
-  comment_issue: "评论议题",
-  update_issue: "更新议题",
+  list_issues: "问题列表",
+  get_issue: "读取问题",
+  create_issue: "创建问题",
+  comment_issue: "评论问题",
+  update_issue: "更新问题",
   list_pull_requests: "合并请求列表",
   get_pull_request: "读取合并请求",
   comment_pull_request: "评论合并请求",
@@ -537,7 +539,10 @@ function renderWorkspaceOptions() {
   const available = [...workspaces.values()].filter(({ id }) => workspaceLabel(id).toLocaleLowerCase().includes(query));
   const rows = (query ? available : [{ id: null }, ...available]).map(({ id }) => {
     const row = element("li");
-    const control = button(workspaceLabel(id), () => chooseWorkspace(id), "desktop-option");
+    const control = button(workspaceLabel(id), () => chooseWorkspace(id), "picker-result");
+    const icon = element("span", id === null ? "icon icon-grid" : "icon icon-folder");
+    icon.setAttribute("aria-hidden", "true");
+    control.prepend(icon);
     if (id === workspaceId) control.setAttribute("aria-current", "true");
     row.append(control);
     return row;
@@ -547,7 +552,7 @@ function renderWorkspaceOptions() {
   }
   if (workspaceHasMore || (!workspacePage && !workspaceLoading && !workspaces.size)) {
     const more = element("li");
-    const control = button(workspacePage ? "加载更多仓库" : "加载仓库", () => void loadWorkspaces(), "desktop-option");
+    const control = button(workspacePage ? "加载更多仓库" : "加载仓库", () => void loadWorkspaces(), "picker-load");
     control.disabled = workspaceLoading;
     more.append(control);
     rows.push(more);
@@ -810,7 +815,7 @@ function updateLayout() {
 
 function updateActiveModel() {
   const control = byId("desktop-model");
-  control.textContent = model?.model || "配置模型";
+  byId("desktop-model-label").textContent = model?.model || "配置模型";
   control.title = model?.model || "配置模型";
   control.setAttribute("aria-label", model ? `选择模型，当前是 ${model.model}` : "配置模型");
   updateContextRing();
@@ -821,6 +826,16 @@ function savedModelDestination(config) {
   return { provider, protocol, auth, ...(endpoint ? { endpoint } : {}) };
 }
 
+function filterDesktopModels() {
+  const query = byId("desktop-model-query").value.trim().toLocaleLowerCase();
+  let count = 0;
+  for (const row of byId("desktop-model-list").children) {
+    row.hidden = !row.dataset.filter.includes(query);
+    if (!row.hidden) count++;
+  }
+  byId("desktop-model-empty").hidden = count > 0;
+}
+
 async function showDesktopModels() {
   if (!model) {
     showSettings();
@@ -829,16 +844,29 @@ async function showDesktopModels() {
   const config = model;
   const dialog = byId("desktop-model-dialog");
   const list = byId("desktop-model-list");
+  byId("desktop-model-query").value = "";
   const controller = new AbortController();
   desktopModelController = controller;
   function render(models) {
+    const rowHadFocus = list.contains(document.activeElement);
     list.replaceChildren(...models.map((candidate) => {
       const row = element("li");
-      const control = button(candidate.label || candidate.id, () => void selectDesktopModel(candidate), "desktop-result");
-      control.setAttribute("aria-current", String(candidate.id === model?.model));
+      const label = candidate.label || candidate.id;
+      const control = button("", () => void selectDesktopModel(candidate), "picker-result");
+      const icon = element("span", "icon icon-grid");
+      icon.setAttribute("aria-hidden", "true");
+      const text = element("span");
+      text.append(element("strong", "", label));
+      if (label !== candidate.id) text.append(element("small", "", candidate.id));
+      control.append(icon, text);
+      control.setAttribute("aria-label", label);
+      if (candidate.id === model?.model) control.setAttribute("aria-current", "true");
+      row.dataset.filter = `${label} ${candidate.id}`.toLocaleLowerCase();
       row.append(control);
       return row;
     }));
+    filterDesktopModels();
+    if (rowHadFocus) (list.querySelector("li:not([hidden]) [aria-current]") ?? byId("desktop-model-query")).focus();
   }
   render([{ id: config.model }]);
   feedback("desktop-model-status", "正在获取当前提供方的模型…");
@@ -1085,8 +1113,9 @@ function expressAvatar(state) {
   clearTimeout(avatarTimer);
   const avatar = byId("conversation-avatar");
   if (avatar) avatar.dataset.aiExpression = state;
-  if (state === "done") avatarTimer = setTimeout(() => expressAvatar("idle"), 2000);
-  notifyHost("mascot", {state});
+  if (state === "done" || state === "error") avatarTimer = setTimeout(() => expressAvatar("idle"), 2000);
+  if (embedded) notifyHost("mascot", {state});
+  else window.dispatchEvent(new CustomEvent("luojia:assistant-expression", {detail: state}));
 }
 
 function resumeDashboard() {
@@ -1995,7 +2024,9 @@ function renderReceipt(exchange, receipt) {
     : receipt.status === "needs_confirmation" ? "notification"
     : receipt.status === "processing" ? "thinking" : "happy");
   if (exchange === thread.lastElementChild) {
-    expressAvatar(receipt.status === "processing" ? "thinking" : receipt.status === "succeeded" ? "done" : "idle");
+    expressAvatar(receipt.status === "processing" ? "thinking"
+      : receipt.status === "succeeded" ? "done"
+      : receipt.status === "failed" ? "error" : "idle");
   }
   exchange.receipt = receipt;
   exchange.turnId = receipt.turn_id;
@@ -2069,7 +2100,7 @@ function renderReceipt(exchange, receipt) {
 function retryOptionsButton(exchange, receipt) {
   const blocked = receipt.status === "failed";
   return button(blocked ? "打开权限设置并准备重试" : "打开权限设置", () => {
-    if (agentMode.disabled) return;
+    if (agentModeOptions.disabled) return;
     if (blocked && !message.value.trim() && !files.length) {
       message.value = exchange.prompt ?? "";
       files = (receipt.attachments ?? exchange.stagedAttachments ?? [])
@@ -2079,7 +2110,7 @@ function retryOptionsButton(exchange, receipt) {
       window.composerUI.resize();
     }
     byId("composer-options").open = true;
-    agentMode.focus();
+    agentModeOptions.querySelector(":checked").focus();
   });
 }
 
@@ -2098,7 +2129,7 @@ const approvalLabels = {
   message: "提交说明", commit_message: "提交说明", commit: "提交", sha: "提交 ID",
   visibility: "可见性", role: "角色", permission: "权限", user: "账号", settings: "设置",
   state: "目标状态", labels: "标签", event: "评审结论", tag: "标签名",
-  method: "请求方法", query: "查询参数", target_number: "议题或合并请求编号",
+  method: "请求方法", query: "查询参数", target_number: "问题或合并请求编号",
   id: "编号", key: "公钥", kind: "类型", all: "包含已读", full_name: "全名",
   request_id: "申请编号", commit_sha: "提交 ID", ai_review: "将源码发给静态审查模型",
   review_destination: "源码发送地址", review_model: "静态审查模型", summary: "发布说明",
@@ -2412,7 +2443,7 @@ async function sendMessage(event) {
     void poll(exchange, receipt);
   } catch (error) {
     if (current !== generation) return;
-    expressAvatar("idle");
+    expressAvatar("error");
     if (pending) {
       if ([400, 403, 404, 413, 422].includes(error.status) ||
           ["conversation_archived", "conversation_turn_limit"].includes(error.message.toLowerCase())) {
@@ -3406,7 +3437,7 @@ async function renderCapability(tab) {
 
 const starterMessages = {
   repositories: "请列出我能访问的仓库，并用一句话告诉我每个仓库的用途。",
-  issues: "请列出这个仓库里还没解决的议题，简单说明每项要做什么。如果我还没指定仓库，先问我。",
+  issues: "请列出这个仓库里还没解决的问题，简单说明每项要做什么。如果我还没指定仓库，先问我。",
   review: "请列出这个仓库里等待合并的改动，解释它们分别解决什么问题。如果我还没指定仓库，先问我。",
   attachment: "请总结我上传的附件，提取要点和待办事项。",
 };
@@ -3415,12 +3446,12 @@ const taskExamples = [
   ["了解项目", [
     ["查找我的仓库", starterMessages.repositories],
     ["阅读项目说明", "请读一下这个仓库的 README，用新手能懂的话介绍用途和上手步骤。"],
-    ["查看待处理议题", starterMessages.issues],
+    ["查看待处理问题", starterMessages.issues],
     ["了解待合并的改动", starterMessages.review],
   ]],
   ["开展协作", [
     ["建立私有仓库", "请帮我创建一个私有仓库。先问我仓库名和用途，再告诉我将创建什么。"],
-    ["记录问题", "请在这个仓库创建一条议题来记录问题。先向我确认标题、复现步骤和预期结果。"],
+    ["记录问题", "请在这个仓库新建一条问题。先向我确认标题、复现步骤和预期结果。"],
     ["修改文档", "请根据我的描述修改这个仓库的文档，并提交合并请求。先向我确认文件路径及要改的内容。"],
     ["评审改动", "请为这个仓库的合并请求整理一份评审意见。先问我编号，再列出改动、疑点和待确认事项。"],
     ["查看检查结果", "请查看这个仓库最新提交的检查结果，并解释失败项。"],
@@ -3733,6 +3764,7 @@ byId("unread-conversation").addEventListener("click", () => {
 byId("archive-conversation").addEventListener("click", () => void patchConversation({ archived: true }));
 byId("open-settings").addEventListener("click", showSettings);
 byId("desktop-model").addEventListener("click", showDesktopModels);
+byId("desktop-model-query").addEventListener("input", filterDesktopModels);
 byId("desktop-model-dialog").addEventListener("close", () => desktopModelController?.abort());
 byId("desktop-model-close").addEventListener("click", () => byId("desktop-model-dialog").close());
 byId("desktop-model-settings").addEventListener("click", () => {
@@ -3859,6 +3891,26 @@ for (const control of document.querySelectorAll("[data-starter]")) {
   });
 }
 byId("composer").addEventListener("submit", sendMessage);
+if (!embedded) {
+  const hero = document.querySelector(".starter-heading");
+  const canAnimateHero = window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)");
+  const resetHero = () => {
+    hero.style.removeProperty("--workbench-shift-x");
+    hero.style.removeProperty("--workbench-shift-y");
+    hero.style.removeProperty("--workbench-turn");
+  };
+  hero.addEventListener("pointermove", (event) => {
+    if (!canAnimateHero.matches || event.pointerType !== "mouse") return;
+    const bounds = hero.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - .5;
+    const y = (event.clientY - bounds.top) / bounds.height - .5;
+    hero.style.setProperty("--workbench-shift-x", `${x * 17}px`);
+    hero.style.setProperty("--workbench-shift-y", `${y * 13}px`);
+    hero.style.setProperty("--workbench-turn", `${x * 12}deg`);
+  }, {passive: true});
+  hero.addEventListener("pointerleave", resetHero);
+  canAnimateHero.addEventListener("change", resetHero);
+}
 stop.addEventListener("click", () => {
   const target = stoppingTarget();
   if (!target || target.stopRequested) return;
@@ -3866,7 +3918,7 @@ stop.addEventListener("click", () => {
   updateControls();
   void sendStop(target);
 });
-agentMode.addEventListener("change", () => {
+agentModeOptions.addEventListener("change", () => {
   setAgentMode(agentMode.value);
   void window.composerUI.save({ permission: agentMode.value });
 });

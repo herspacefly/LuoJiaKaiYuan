@@ -56,6 +56,7 @@
   const mount = document.querySelector('[data-luojia-assistant]');
   if (!mount) return;
   const visitor = mount.hasAttribute('data-assistant-visitor');
+  const workbench = mount.hasAttribute('data-assistant-workbench');
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -69,10 +70,28 @@
   if (!visitor) trigger.title = '打开珞珈 AI 助手，可拖动位置';
   const launcherAvatar = visitor ? element('span', 'lj-assistant-mark', '✦') : element('span', 'lj-ai-avatar');
   launcherAvatar.setAttribute('aria-hidden', 'true');
-  trigger.append(launcherAvatar, element('span', '', 'AI 助手'));
-  trigger.setAttribute('aria-expanded', 'false');
-  trigger.setAttribute('aria-controls', 'lj-assistant-drawer');
+  trigger.append(launcherAvatar, element('span', 'lj-assistant-caption', 'AI 助手'));
+  if (!workbench) {
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-controls', 'lj-assistant-drawer');
+  }
   trigger.hidden = true;
+
+  const tools = element('button', 'lj-assistant-tools', '···');
+  tools.type = 'button';
+  tools.title = '助手互动与设置';
+  tools.setAttribute('aria-label', tools.title);
+  tools.setAttribute('aria-expanded', 'false');
+  tools.setAttribute('aria-controls', 'lj-assistant-actions');
+  tools.hidden = true;
+  const actions = element('div', 'lj-assistant-actions');
+  actions.id = 'lj-assistant-actions';
+  actions.setAttribute('popover', 'auto');
+  actions.setAttribute('role', 'group');
+  actions.setAttribute('aria-label', '助手互动与设置');
+  const bubble = element('span', 'lj-assistant-bubble');
+  bubble.setAttribute('role', 'status');
+  bubble.hidden = true;
 
   const drawer = element('dialog', 'lj-assistant-drawer');
   drawer.id = 'lj-assistant-drawer';
@@ -95,7 +114,7 @@
   const notice = element('section', 'lj-assistant-notice');
   const status = element('p', '', '正在连接 AI 助手…');
   status.setAttribute('role', 'status');
-  const signIn = element('a', 'lj-assistant-login', '授权 AI 工作台');
+  const signIn = element('a', 'lj-assistant-login', visitor ? '授权 AI 工作台' : '连接当前账号');
   signIn.href = '/chat/login';
   signIn.hidden = true;
   const retry = element('button', 'lj-assistant-login', '重新连接');
@@ -105,24 +124,60 @@
   const panel = element('div', 'lj-assistant-panel');
   panel.hidden = true;
   drawer.append(header, notice, panel);
-  mount.replaceChildren(trigger, drawer);
+  if (!visitor) mount.append(trigger, tools, actions, bubble);
+  else mount.append(trigger);
+  if (!workbench) mount.append(drawer);
 
   const narrow = matchMedia('(max-width: 700px)');
   let frame;
   let frameAccount = '';
   let check = 0;
   let expressionTimer;
+  let bubbleTimer;
+  let resting = false;
 
-  function express(expression) {
+  function say(text, duration = 0) {
     if (visitor) return;
+    clearTimeout(bubbleTimer);
+    if (!text) {
+      bubble.hidden = true;
+      bubble.textContent = '';
+      return;
+    }
+    bubble.textContent = text;
+    updateCompanionAnchors();
+    bubble.hidden = false;
+    if (duration) bubbleTimer = setTimeout(() => say(''), duration);
+  }
+
+  function express(expression, duration = 0) {
+    if (visitor) return;
+    if (resting && expression !== 'sleep') return;
+    if (launcherAvatar.dataset.aiExpression === expression && !duration) return;
     clearTimeout(expressionTimer);
     for (const avatar of [launcherAvatar, panelAvatar]) avatar.dataset.aiExpression = expression;
-    if (expression === 'greet' || expression === 'done') {
-      expressionTimer = setTimeout(() => express('idle'), 1350);
+    if (duration) expressionTimer = setTimeout(() => express('idle'), duration);
+  }
+
+  let activity = 'idle';
+  function showActivity(state) {
+    if (!['thinking', 'working', 'done', 'error', 'idle'].includes(state) || activity === state) return;
+    activity = state;
+    if (resting) return;
+    if (state === 'thinking' || state === 'working') {
+      express('working');
+      say('正在处理你的请求…');
+    } else if (state === 'done' || state === 'error') {
+      express(state === 'done' ? 'land' : 'error', 2250);
+      say(state === 'done' ? '回复准备好了' : '遇到一点问题，打开对话查看', 3200);
+    } else if (launcherAvatar.dataset.aiExpression === 'working') {
+      express('idle');
+      say('');
     }
   }
 
   const positionKey = 'luojia-assistant:position:v1';
+  const sizeKey = 'luojia-assistant:compact';
   let position;
   let drag;
   let suppressClick = false;
@@ -133,15 +188,19 @@
     };
   }
   function applyPosition() {
-    if (visitor || !position || trigger.hidden) return;
-    const limit = bounds();
-    trigger.style.setProperty('--lj-floating-x', `${8 + position.x * limit.x}px`);
-    trigger.style.setProperty('--lj-floating-y', `${8 + position.y * limit.y}px`);
-    trigger.dataset.floatingPosition = '';
+    if (visitor || trigger.hidden) return;
+    if (position) {
+      const limit = bounds();
+      trigger.style.setProperty('--lj-floating-x', `${8 + position.x * limit.x}px`);
+      trigger.style.setProperty('--lj-floating-y', `${8 + position.y * limit.y}px`);
+      trigger.dataset.floatingPosition = '';
+    } else delete trigger.dataset.floatingPosition;
+    updateCompanionAnchors();
   }
   try {
     const saved = JSON.parse(localStorage.getItem(positionKey) || 'null');
     if (saved && [saved.x, saved.y].every((value) => Number.isFinite(value) && value >= 0 && value <= 1)) position = saved;
+    if (localStorage.getItem(sizeKey) === '1') trigger.dataset.compact = '';
   } catch { /* A blocked store still allows dragging in the current page. */ }
   function place(left, top) {
     const limit = bounds();
@@ -152,9 +211,106 @@
     applyPosition();
   }
   function savePosition() {
-    try { localStorage.setItem(positionKey, JSON.stringify(position)); }
+    try {
+      if (position) localStorage.setItem(positionKey, JSON.stringify(position));
+      else localStorage.removeItem(positionKey);
+    }
     catch { /* Position is still applied on the current page. */ }
   }
+
+  function updateCompanionAnchors() {
+    if (visitor || trigger.hidden) return;
+    const box = trigger.getBoundingClientRect();
+    const center = box.left + box.width / 2;
+    const margin = 10;
+    const clamp = (value, start, end) => Math.max(start, Math.min(value, end));
+    tools.style.left = `${Math.max(0, box.right - tools.offsetWidth - 2)}px`;
+    tools.style.top = `${box.bottom - tools.offsetHeight - 3}px`;
+    bubble.style.left = `${clamp(center, 115, innerWidth - 115)}px`;
+    bubble.style.top = `${box.top < 75 ? box.bottom + 8 : box.top - 8}px`;
+    bubble.dataset.below = String(box.top < 75);
+    if (actions.matches(':popover-open')) {
+      actions.style.left = `${clamp(center - actions.offsetWidth / 2, margin, innerWidth - actions.offsetWidth - margin)}px`;
+      actions.style.top = `${box.top >= actions.offsetHeight + 16
+        ? box.top - actions.offsetHeight - 8 : clamp(box.bottom + 8, margin, innerHeight - actions.offsetHeight - margin)}px`;
+    }
+  }
+
+  function addAction(label, run) {
+    const button = element('button', 'lj-assistant-action', label);
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      actions.hidePopover();
+      trigger.focus({preventScroll: true});
+      run();
+    });
+    actions.append(button);
+    return button;
+  }
+
+  function takeRest() {
+    resting = !resting;
+    if (resting) {
+      express('sleep');
+      say('休息一下，点我就醒', 2400);
+    } else {
+      express('wave', 1600);
+      say('我在这儿', 2200);
+    }
+    restButton.textContent = resting ? '叫醒她' : '让她休息';
+  }
+
+  const talkButton = addAction('打开对话', () => { if (resting) takeRest(); startTalking(); });
+  for (const [label, path] of [['查看我的问题', '/issues?type=assigned'], ['查看合并请求', '/pulls']]) {
+    const link = element('a', 'lj-assistant-action', label);
+    link.href = path;
+    actions.append(link);
+  }
+  addAction('打个招呼', () => {
+    if (resting) takeRest();
+    express('wave', 1750);
+    say('你好！需要帮忙就点我', 2450);
+  });
+  const restButton = addAction('让她休息', takeRest);
+  function sizeLabel() { return trigger.hasAttribute('data-compact') ? '放大角色' : '缩小角色'; }
+  const sizeButton = addAction(sizeLabel(), () => {
+    const compact = trigger.toggleAttribute('data-compact');
+    sizeButton.textContent = sizeLabel();
+    try { localStorage.setItem(sizeKey, compact ? '1' : '0'); } catch { /* Current size still applies. */ }
+    applyPosition();
+  });
+  addAction('还原位置', () => {
+    position = undefined;
+    savePosition();
+    applyPosition();
+    if (!resting) express('land', 1200);
+  });
+  function toggleActions() {
+    if (visitor || drawer.open) return;
+    if (actions.matches(':popover-open')) actions.hidePopover();
+    else {
+      say('');
+      actions.showPopover();
+      updateCompanionAnchors();
+      talkButton.focus({preventScroll: true});
+    }
+  }
+  tools.addEventListener('click', toggleActions);
+  actions.addEventListener('toggle', () => {
+    tools.setAttribute('aria-expanded', String(actions.matches(':popover-open')));
+    if (!actions.matches(':popover-open') && actions.contains(document.activeElement)) trigger.focus();
+  });
+  trigger.addEventListener('contextmenu', (event) => {
+    if (visitor) return;
+    event.preventDefault();
+    toggleActions();
+  });
+  trigger.addEventListener('keydown', (event) => {
+    if (!visitor && (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))) {
+      event.preventDefault();
+      toggleActions();
+    }
+  });
   trigger.addEventListener('pointerdown', (event) => {
     if (visitor || !event.isPrimary || event.button !== 0) return;
     suppressClick = false;
@@ -167,6 +323,10 @@
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
     if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+    if (!drag.moved) {
+      express('lift');
+      say('');
+    }
     drag.moved = true;
     trigger.dataset.dragging = '';
     place(drag.left + dx, drag.top + dy);
@@ -174,15 +334,32 @@
   function finishDrag(event) {
     if (drag?.id !== event.pointerId) return;
     suppressClick = Boolean(drag.moved);
-    if (drag.moved) savePosition();
+    if (drag.moved) {
+      savePosition();
+      express('land', 1250);
+      say('就待在这儿吧', 1550);
+    }
     drag = undefined;
     delete trigger.dataset.dragging;
   }
   trigger.addEventListener('pointerup', finishDrag);
   trigger.addEventListener('pointercancel', finishDrag);
   trigger.addEventListener('lostpointercapture', finishDrag);
-  trigger.addEventListener('pointerenter', () => { if (!drawer.open) express('welcome'); });
-  trigger.addEventListener('pointerleave', () => { if (!drawer.open) express('idle'); });
+  trigger.addEventListener('pointerenter', () => {
+    if (!drawer.open && activity === 'idle') express('wink', 950);
+  });
+  // React only when the pointer approaches the character, to keep normal browsing quiet.
+  if (!visitor) document.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse' || trigger.hidden || drawer.open || resting || drag ||
+        activity !== 'idle' || actions.matches(':popover-open')) return;
+    const expression = launcherAvatar.dataset.aiExpression;
+    if (expression && !['idle', 'look-left', 'look-right'].includes(expression)) return;
+    const box = trigger.getBoundingClientRect();
+    const dx = event.clientX - (box.left + box.width / 2);
+    const dy = event.clientY - (box.top + box.height / 2);
+    if (Math.hypot(dx, dy) < 165 && Math.abs(dx) > 45) express(dx < 0 ? 'look-left' : 'look-right');
+    else if (expression?.startsWith('look')) express('idle');
+  }, {passive: true});
   window.addEventListener('resize', applyPosition, {passive: true});
 
   function clearFrame() {
@@ -226,7 +403,7 @@
             return;
           }
         }
-        showStatus('请授权当前账号使用 AI 助手。', 'login');
+        showStatus('请连接当前账号以继续对话。', 'login');
         return;
       }
       if (!session) throw new Error('assistant_unavailable');
@@ -257,9 +434,23 @@
     if (narrow.matches) drawer.showModal();
     else drawer.show();
     trigger.setAttribute('aria-expanded', 'true');
-    express('greet');
+    tools.hidden = true;
+    say('');
+    express('greet', 1350);
     close.focus();
     void connect(startAuthorization);
+  }
+
+  function startTalking() {
+    if (!workbench) {
+      open(true);
+      return;
+    }
+    express('wave', 1600);
+    const composer = document.querySelector('#message');
+    const welcomeLink = document.querySelector('#sign-in:not([hidden])');
+    if (composer?.getClientRects().length) composer.focus();
+    else welcomeLink?.focus();
   }
 
   trigger.addEventListener('click', (event) => {
@@ -267,23 +458,27 @@
       suppressClick = false;
       return;
     }
-    open(true);
+    if (resting) {
+      takeRest();
+      return;
+    }
+    startTalking();
   });
   close.addEventListener('click', () => drawer.close());
   drawer.addEventListener('close', () => {
     ++check;
     trigger.setAttribute('aria-expanded', 'false');
+    tools.hidden = visitor;
     express('idle');
     trigger.focus();
+    updateCompanionAnchors();
   });
   drawer.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !event.defaultPrevented && drawer.open) drawer.close();
   });
   window.addEventListener('message', (event) => {
     if (event.origin !== origin || event.source !== frame?.contentWindow) return;
-    if (event.data?.type === 'luojia-assistant:mascot' && ['thinking', 'done', 'idle'].includes(event.data.state)) {
-      express(event.data.state);
-    }
+    if (event.data?.type === 'luojia-assistant:mascot') showActivity(event.data.state);
     if (event.data?.type === 'luojia-assistant:close' && drawer.open) drawer.close();
     if (event.data?.type === 'luojia-assistant:reauth') void connect();
     if (event.data?.type === 'luojia-assistant:conversation') {
@@ -300,6 +495,7 @@
   window.addEventListener('pageshow', (event) => { if (event.persisted && drawer.open) void connect(); });
   window.addEventListener('focus', () => { if (drawer.open && document.visibilityState === 'visible') void connect(); });
   window.addEventListener('luojia:assistant-open', () => open(true));
+  window.addEventListener('luojia:assistant-expression', (event) => showActivity(event.detail));
   document.addEventListener('visibilitychange', () => {
     if (!drawer.open) return;
     if (document.visibilityState === 'hidden') panel.inert = true;
@@ -311,7 +507,13 @@
       const response = await fetch('/chat/healthz', {cache: 'no-store', redirect: 'error'});
       if (response.status === 404) return;
     } catch { /* Keep the entry available so an unavailable service can be retried. */ }
+    if (!visitor && !identifier(document.querySelector(accountMarker)?.content)) {
+      // Separate product services share the platform's login rather than guessing from their page.
+      try { if (!await readAccount()) return; }
+      catch { return; }
+    }
     trigger.hidden = false;
+    tools.hidden = visitor;
     applyPosition();
     if (takeState(openKey) === location.pathname + location.search + location.hash) open();
   }

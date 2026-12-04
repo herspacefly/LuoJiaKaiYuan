@@ -24,7 +24,7 @@
 			{{template "user/dashboard/work_items_panel" dict "Kind" "pulls" "Title" "打开的合并请求" "Icon" "octicon-git-pull-request" "Default" "created_by"}}
 		{{end}}
 		{{if $issues}}
-			{{template "user/dashboard/work_items_panel" dict "Kind" "issues" "Title" "打开的工单" "Icon" "octicon-issue-opened" "Default" "assigned"}}
+			{{template "user/dashboard/work_items_panel" dict "Kind" "issues" "Title" "待处理的问题" "Icon" "octicon-issue-opened" "Default" "assigned"}}
 		{{end}}
 	</div>
 	<script nonce="{{ctx.CspScriptNonce}}" src="{{AssetUrlPrefix}}/js/luojia-work-items.js?v=1" defer></script>

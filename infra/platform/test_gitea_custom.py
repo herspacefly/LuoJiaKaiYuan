@@ -1,5 +1,6 @@
 """Static checks for the LuoJia Gitea UI layer (infra/platform/gitea-custom)."""
 import configparser
+import json
 import re
 import unittest
 from pathlib import Path
@@ -93,6 +94,28 @@ class GiteaCustomTests(unittest.TestCase):
         self.assertIn('data-luojia-assistant', footer)
         self.assertIn('data-assistant-repository-id="{{.Repository.ID}}"', footer)
         self.assertNotIn('data-lj-chat-entry', navbar)
+
+    def test_personal_dashboard_groups_tools_and_contributions_below_repositories(self):
+        dashboard = (CUSTOM / 'templates/user/dashboard/dashboard.tmpl').read_text()
+        sidebar, activity = dashboard.split('<div class="lj-workspace-activity">')
+        left = ('user/dashboard/repolist', 'id="lj-tools-title"', 'user/dashboard/contributions')
+        right = ('data-lj-dashboard-assistant', 'user/dashboard/work_items', 'id="lj-activity-title"')
+        for template, markers in ((sidebar, left), (activity, right)):
+            self.assertEqual([template.index(marker) for marker in markers],
+                             sorted(template.index(marker) for marker in markers))
+        items = (CUSTOM / 'templates/user/dashboard/work_items.tmpl').read_text()
+        self.assertLess(items.index('"Kind" "pulls"'), items.index('"Kind" "issues"'))
+        self.assertIn('待处理的问题', items)
+
+    def test_full_chinese_locale_uses_consistent_product_terms(self):
+        locale = json.loads((CUSTOM / 'options/locale/locale_zh-CN.json').read_text())
+        self.assertGreater(len(locale), 2000)
+        for key, value in {'dashboard': '工作台', 'issues': '问题', 'repo.issues': '问题',
+                           'repo.issues.new': '创建问题', 'pull_requests': '合并请求',
+                           'repo.release.releases': '发布'}.items():
+            self.assertEqual(locale[key], value)
+        for value in locale.values():
+            self.assertNotRegex(value, '工单|议题|拉取请求|控制面板')
 
 
 if __name__ == '__main__':

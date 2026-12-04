@@ -276,19 +276,16 @@
 
 .lj-workspace-grid {
   display: grid;
-  grid-template-columns: minmax(224px, 277px) minmax(0, 1fr) minmax(180px, 229px);
+  grid-template-columns: clamp(258px, 24vw, 334px) minmax(0, 1fr);
   gap: clamp(14px, 2vw, 25px);
   align-items: start;
 }
 
 .lj-workspace-activity,
 .lj-workspace-repositories {
-  min-width: 0;
-}
-
-.lj-workspace-activity {
   display: grid;
   gap: 16px;
+  min-width: 0;
 }
 
 .lj-workspace-personal-heading {
@@ -297,6 +294,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  margin-bottom: 16px;
 }
 
 .lj-workspace-personal-heading h1 {
@@ -305,10 +303,6 @@
   color: var(--lj-ink);
   text-wrap: pretty;
   overflow-wrap: anywhere;
-}
-
-.lj-workspace-context {
-  margin-bottom: 14px;
 }
 
 .lj-workspace-context .secondary-nav {
@@ -341,7 +335,7 @@
 }
 
 .lj-dashboard-assistant-header .lj-ai-avatar {
-  --lj-ai-avatar-size: 34px;
+  --lj-ai-avatar-size: 52px;
 }
 
 .lj-dashboard-assistant-frame {
@@ -508,31 +502,109 @@
 }
 
 .lj-workspace-contributions {
-  padding: 12px 15px;
+  --lj-contribution-level-0: var(--lj-raised);
+  --lj-contribution-level-1: color-mix(in srgb, var(--lj-accent) 28%, var(--lj-surface));
+  --lj-contribution-level-2: color-mix(in srgb, var(--lj-accent) 50%, var(--lj-surface));
+  --lj-contribution-level-3: color-mix(in srgb, var(--lj-accent) 76%, var(--lj-surface));
+  --lj-contribution-level-4: var(--lj-accent);
+  display: flex;
+  flex-direction: column;
+  min-height: 275px;
+  aspect-ratio: 1;
 }
 
-.lj-workspace-contributions #user-heatmap {
+.lj-contributions-content {
+  display: grid;
+  align-items: center;
+  flex: 1;
+  padding: 14px 15px 16px;
+}
+
+.lj-contributions-content [data-lj-contribution-view]:not([hidden]) {
+  display: grid;
+  gap: clamp(12px, 1.3vw, 19px);
+}
+
+.lj-contributions-header {
+  display: grid;
+  gap: 9px;
+}
+
+.lj-contributions-header [data-lj-contribution-total] {
+  color: var(--lj-ink);
+  font-weight: 650;
+}
+
+.lj-contributions-header select {
+  min-height: 32px;
   width: 100%;
-  overflow-x: auto;
+  padding-inline: 8px;
+  border: 1px solid var(--lj-line);
+  border-radius: var(--lj-control-radius);
+  background-color: var(--lj-surface);
+  color: var(--lj-ink);
+  font: inherit;
+  font-size: 12px;
 }
 
-.lj-workspace-contributions summary {
-  cursor: pointer;
-  font-weight: 600;
+.lj-contributions-grid {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  grid-template-rows: repeat(7, auto);
+  grid-auto-flow: column;
+  gap: 3px;
 }
 
-.lj-workspace-contributions summary svg {
-  margin-inline-end: 3px;
-  vertical-align: text-bottom;
+.lj-contributions-grid [data-calendar-padding],
+.lj-contribution-cell,
+.lj-contributions-legend i {
+  aspect-ratio: 1;
+}
+
+.lj-contribution-cell,
+.lj-contributions-legend i {
+  background: var(--lj-cell-color, var(--lj-contribution-level-0));
+  border: 1px solid color-mix(in srgb, var(--lj-line) 85%, transparent);
+  border-radius: 3px;
+}
+
+.lj-workspace-contributions [data-level="1"] { --lj-cell-color: var(--lj-contribution-level-1); }
+.lj-workspace-contributions [data-level="2"] { --lj-cell-color: var(--lj-contribution-level-2); }
+.lj-workspace-contributions [data-level="3"] { --lj-cell-color: var(--lj-contribution-level-3); }
+.lj-workspace-contributions [data-level="4"] { --lj-cell-color: var(--lj-contribution-level-4); }
+
+.lj-contribution-cell:is(:hover, :focus-visible, [aria-current="date"]) {
+  outline: 1px solid var(--lj-ink);
+  outline-offset: 1px;
+}
+
+.lj-contributions-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 10px;
+}
+
+.lj-contributions-footer,
+.lj-contributions-status {
+  color: var(--lj-muted);
+  font-size: 12px;
+}
+
+.lj-contributions-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.lj-contributions-legend i {
+  width: 10px;
 }
 
 @media (width < 1120px) {
   .lj-workspace-grid {
-    grid-template-columns: minmax(224px, 255px) minmax(0, 1fr);
-  }
-
-  .lj-workspace-tools {
-    grid-column: 2;
+    grid-template-columns: minmax(248px, 28vw) minmax(0, 1fr);
   }
 }
 
@@ -541,8 +613,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .lj-workspace-tools {
-    grid-column: auto;
+  .lj-workspace-contributions {
+    min-height: 0;
+    aspect-ratio: auto;
   }
 }
 

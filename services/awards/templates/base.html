@@ -9,10 +9,10 @@
   <link rel="stylesheet" href="/assets/css/theme-luojia-auto.css">
   <link rel="stylesheet" href="/assets/css/luojia-ui.css?v=1">
   <link rel="stylesheet" href="/assets/css/ark-pixel.css?v=1">
-  <link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=4">
+  <link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=5">
   <link rel="stylesheet" href="{{ url_for('static', filename='awards.css', v=2) }}">
   <script defer src="{{ url_for('static', filename='forms.js') }}"></script>
-  <script defer src="/assets/js/luojia-assistant.js?v=3"></script>
+  <script defer src="/assets/js/luojia-assistant.js?v=4"></script>
   {% block head %}{% endblock %}
 </head>
 <body{% block body_class %}{% endblock %}>
@@ -25,7 +25,7 @@
       <a href="{{ url_for('inbox') }}"{% if request.endpoint == 'inbox' %} aria-current="page"{% elif request.endpoint == 'case_page' %} aria-current="location"{% endif %}>获奖待办{% if unread %} <span class="unread" aria-label="{{ unread }} 条未读提醒">{{ '99+' if unread > 99 else unread }}</span>{% endif %}</a>
       <a href="{{ url_for('manage') }}"{% if request.endpoint == 'manage' %} aria-current="page"{% endif %}>赛事管理</a>
     </div>
-    <div data-luojia-assistant{% if repo is defined %} data-assistant-repository-id="{{ repo.id }}"{% endif %}></div>
+    <div data-luojia-assistant data-assistant-dock{% if repo is defined %} data-assistant-repository-id="{{ repo.id }}"{% endif %}></div>
     {% if g.actor %}
       <form method="post" action="{{ url_for('logout') }}" class="nav-account">
         <input name="csrf" value="{{ csrf() }}" type="hidden">

@@ -71,8 +71,8 @@ COLLAB_PULL_ACCESS = {'fork_repository', 'star_repository', 'unstar_repository',
                       'comment_issue', 'comment_pull_request', 'update_issue', 'update_pull_request',
                       'create_issue', 'review_pull_request'}
 COLLAB_ACTION_NAMES = {
-    'list_issues': '议题列表', 'get_issue': '读取议题', 'create_issue': '创建议题',
-    'comment_issue': '评论议题', 'update_issue': '更新议题',
+    'list_issues': '问题列表', 'get_issue': '读取问题', 'create_issue': '创建问题',
+    'comment_issue': '评论问题', 'update_issue': '更新问题',
     'list_pull_requests': '合并请求列表', 'get_pull_request': '读取合并请求',
     'comment_pull_request': '评论合并请求', 'review_pull_request': '评审合并请求',
     'update_pull_request': '关闭或重开合并请求',
@@ -83,10 +83,10 @@ COLLAB_ACTION_NAMES = {
     'read_api': '读取仓库接口', 'call_api': '调用仓库接口',
 }
 COLLAB_GUIDE = {
-    'list_issues': '{repository, state?, page?}。列出仓库议题，state 为 open（默认）或 closed。',
-    'get_issue': '{repository, number}。读取议题正文和最近评论。编号来自议题列表或链接。',
+    'list_issues': '{repository, state?, page?}。列出仓库问题，state 为 open（默认）或 closed。',
+    'get_issue': '{repository, number}。读取问题正文和最近评论。编号来自问题列表或链接。',
     'create_issue': '{repository, title, body?, labels?}。labels 是仓库已有的标签名数组。',
-    'comment_issue': '{repository, number, body}。在议题下追加一条评论。',
+    'comment_issue': '{repository, number, body}。在问题下追加一条评论。',
     'update_issue': '{repository, number, state, labels?}。state 为 open 或 closed，用于关闭或重开；'
                     'labels 会整体替换现有标签。',
     'list_pull_requests': '{repository, state?, page?}。列出合并请求。',
@@ -97,7 +97,7 @@ COLLAB_GUIDE = {
     'update_pull_request': '{repository, number, state}。state 为 closed 或 open，用于关闭或重开。',
     'list_releases': '{repository}。列出最近发布。',
     'create_release': '{repository, tag, title, body?, draft?}。标签必须已在仓库中存在。',
-    'list_labels': '{repository}。列出标签名称，创建议题前可先查询。',
+    'list_labels': '{repository}。列出标签名称，创建问题前可先查询。',
     'list_ci_runs': '{repository, page?}。读取近期仓库 Actions 运行的状态和链接。',
     'get_ci_run': '{repository, run_id}。读取指定运行。run_id 取自运行列表中的 id 或派发回执。',
     'fork_repository': '{repository}。把仓库派生到当前账号下。',
@@ -111,8 +111,8 @@ COLLAB_GUIDE = {
 }
 COLLAB_ERROR_SUMMARIES = {
     'ISSUE_IS_PULL_REQUEST': '这个编号是合并请求，请按合并请求处理。',
-    'ISSUE_STATE_UNCHANGED': '议题已经是这个状态。',
-    'ISSUE_CHANGED': '议题在确认后又有变化，请重新读取后再操作。',
+    'ISSUE_STATE_UNCHANGED': '问题已经是这个状态。',
+    'ISSUE_CHANGED': '问题在确认后又有变化，请重新读取后再操作。',
     'ISSUE_LABEL_UNKNOWN': '仓库里没有这些标签，请先查询标签列表。',
     'PULL_REQUEST_CLOSED': '这个合并请求已关闭。',
     'PULL_REQUEST_STATE_UNCHANGED': '合并请求已经是这个状态。',
@@ -411,7 +411,7 @@ def read_collab_action(client, repo, action):
         return collab_result(action, 'succeeded', summary, repository=repo, **result)
     if kind == 'list_issues':
         issues, more = issue_page(client, repo, action)
-        return collab_result(action, 'succeeded', f'找到 {len(issues)} 个议题。', repository=repo,
+        return collab_result(action, 'succeeded', f'找到 {len(issues)} 个问题。', repository=repo,
                              issues=issues, state=action.get('state', 'open'), page=action.get('page', 1), more=more)
     if kind == 'get_issue':
         issue = current_issue(client, repo, action['number'])
@@ -423,7 +423,7 @@ def read_collab_action(client, repo, action):
             raise GiteaError('INVALID_COMMENT_LIST')
         comments = [comment_view(item) for item in data][-5:]
         issue.pop('is_pull')
-        return collab_result(action, 'succeeded', f"已读取议题 #{issue['number']} 和 {len(comments)} 条评论。",
+        return collab_result(action, 'succeeded', f"已读取问题 #{issue['number']} 和 {len(comments)} 条评论。",
                              repository=repo, issue=issue, comments=comments)
     if kind == 'list_pull_requests':
         state = action.get('state', 'open')
@@ -642,7 +642,7 @@ def create_issue(client, repo, action, expected):
         return unverified(repo, action, 'API_CREATE_UNVERIFIED',
                           COLLAB_ERROR_SUMMARIES['API_CREATE_UNVERIFIED'], issue=_issue_detail(found))
     found.pop('is_pull')
-    return collab_result(action, 'succeeded', f"已创建议题 #{found['number']} 并核实正文。",
+    return collab_result(action, 'succeeded', f"已创建问题 #{found['number']} 并核实正文。",
                          repository=repo, issue=_issue_detail(found))
 
 
@@ -687,7 +687,7 @@ def update_issue(client, repo, action, expected):
                           COLLAB_ERROR_SUMMARIES['API_CREATE_UNVERIFIED'])
     found.pop('is_pull')
     verb = '关闭' if action['state'] == 'closed' else '重开'
-    return collab_result(action, 'succeeded', f"已{verb}并核实议题 #{found['number']}。",
+    return collab_result(action, 'succeeded', f"已{verb}并核实问题 #{found['number']}。",
                          repository=repo, issue=_issue_detail(found))
 
 

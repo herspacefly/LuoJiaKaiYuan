@@ -13,9 +13,11 @@
 | `templates/custom/header.tmpl`、`footer.tmpl` | 注入珞珈样式及仓库、同步、LFS、文件预览和新手引导脚本，挂载全站 AI 侧栏 | 手写 |
 | `public/assets/js/luojia-assistant.js`、`public/assets/css/luojia-assistant.css` | Gitea、发布审核和 Office 共用的 AI 侧栏，按本次 Gitea 登录身份复核聊天账号 | 手写 |
 | `public/assets/css/luojia-ui.css`、`luojia-shell.css` | 主站和独立服务使用的浅色与深色变量、登录后的基础控件 | 手写 |
-| `public/assets/css/luojia-native.css`、`templates/explore/navbar.tmpl` | 仓库、议题、合并请求、探索、设置和通知的内容布局 | 保留原生筛选和表单；登录后在探索类别间切换时保留查询 |
+| `public/assets/css/luojia-native.css`、`templates/explore/navbar.tmpl` | 仓库、问题、合并请求、探索、设置和通知的内容布局 | 保留原生筛选和表单；登录后在探索类别间切换时保留查询 |
 | `public/assets/css/luojia-workspace.css`、`public/assets/js/luojia-workspace.js` | 顶栏、工作台、首页 AI 对话与完整 AI 工作台入口 | AI 对话使用同源聊天面板并核对当前账号 |
-| `templates/user/dashboard/work_items.tmpl`、`public/assets/js/luojia-work-items.js` | 个人工作台上的开放议题与 PR | 从当前账号可访问的 Gitea 原生列表载入 |
+| `templates/user/dashboard/work_items.tmpl`、`public/assets/js/luojia-work-items.js` | 个人工作台上的开放问题与 PR | 从当前账号可访问的 Gitea 原生列表载入 |
+| `templates/user/dashboard/contributions.tmpl`、`public/assets/js/luojia-contributions.js` | 工作台左栏的贡献记录 | 复用 Gitea 的贡献统计和日期筛选，一次显示约三个月，可切换过去一年的日期范围 |
+| `options/locale/locale_zh-CN.json` | 简体中文工作台、问题、合并请求与发布的术语 | 从部署版本的 Gitea 完整中文词库生成，保留其余翻译，见 `options/locale/LICENSE.gitea` |
 | `public/assets/js/luojia-repo-review.js`、`public/assets/css/luojia-repo-review.css` | 仓库内申请发布审核 | 通过审核服务验证仓库、授权、提交 SHA 和 AI 审核同意 |
 | `templates/explore/{navbar,repos,star_leaderboard}.tmpl` | 探索入口及 `/explore/repos?view=stars` 榜单，`scope=mine` 切换到个人榜 | 28.3.0 探索模板的局部定制 |
 | `public/assets/{css,js}/luojia-star-leaderboard.*` | 榜单样式、排序与分页、立体领奖台和可拖动头像球 | 手写 |
@@ -36,7 +38,7 @@ uv venv .venv && uv pip install --python .venv/bin/python pymupdf
 .venv/bin/python build.py --brand <武大视觉识别素材目录> --gitea <与线上同版本的 gitea 二进制>
 ```
 
-升级 Gitea 后必须用新版本二进制重跑 `--gitea`，并对比 `templates/base/head_navbar.tmpl` 及 `templates/explore/{navbar,repos}.tmpl` 与新版上游模板（`gitea embedded extract`）。修改 CSS/JS 后，在引用它的模板中递增 `?v=`，避免浏览器缓存。
+升级 Gitea 后必须用新版本二进制重跑 `--gitea`，并对比 `templates/base/head_navbar.tmpl` 及 `templates/explore/{navbar,repos}.tmpl` 与新版上游模板（`gitea embedded extract`）。仅更新简体中文词库时传 `--gitea <gitea 二进制> --locale-only`，部署后重启 Gitea 重新加载词库。修改 CSS/JS 后，在引用它的模板中递增 `?v=`，避免浏览器缓存。
 
 ## Star 排行榜部署与数据来源
 
@@ -46,9 +48,9 @@ uv venv .venv && uv pip install --python .venv/bin/python pymupdf
 
 ## 检查
 
-`python3 -m unittest test_gitea_custom`（在 `infra/platform` 下运行）检查主题完整、引用资源存在、无开发标注、只读挂载、引导目标和脚本 nonce。设置项目测试依赖后运行 `node --test test_workspace_ui.cjs test_onboarding_ui.cjs test_repository_ui.cjs test_lfs_ui.cjs test_file_view_ui.cjs`，覆盖搜索快捷键、全站入口、首次显示、用户状态隔离、跨页续接、缺目标降级、仓库创建、LFS 边界和文件上下文。
+`python3 -m unittest test_gitea_custom`（在 `infra/platform` 下运行）检查主题完整、引用资源存在、无开发标注、只读挂载、引导目标和脚本 nonce。设置项目测试依赖后运行 `node --test test_workspace_ui.cjs test_work_items_ui.cjs test_contributions_ui.cjs test_onboarding_ui.cjs test_repository_ui.cjs test_lfs_ui.cjs test_file_view_ui.cjs`，覆盖工作台分栏、问题筛选、贡献日期筛选、搜索快捷键、全站入口、首次显示、用户状态隔离、跨页续接、缺目标降级、仓库创建、LFS 边界和文件上下文。
 
-在隔离实例用普通、管理员及需修改密码的测试账号检查导航。在桌面检查访客首页、账号入口、工作台、仓库文件、议题和 PR Diff、探索、设置及通知。先验证工作台内授权及发消息，再切换到完整 AI 工作台并打开刚才的对话。打开主站右侧助手后验证主界面仍可操作，收起后恢复宽度。
+在隔离实例用普通、管理员及需修改密码的测试账号检查导航。在桌面检查访客首页、账号入口、工作台、仓库文件、问题和 PR Diff、探索、设置及通知。先验证工作台内授权及发消息，再切换到完整 AI 工作台并打开刚才的对话。打开主站右侧助手后验证主界面仍可操作，收起后恢复宽度。
 
 协作者菜单的浏览器回归使用曾导致裁剪的样式快照。复测命令及上线记录见[菜单修复验收](../../../docs/acceptance/evidence/collaborators-menu-fix/README.md)。
 
