@@ -8,17 +8,18 @@
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <title>AI 聊天 · 珞珈开源</title>
   <link rel="stylesheet" href="/assets/css/luojia-ui.css?v=1">
-  <link rel="stylesheet" href="/assets/css/luojia-ai-avatar.css?v=1">
-  <link rel="stylesheet" href="/chat/static/chat.css?v=4">
-  <link rel="stylesheet" href="/chat/static/composer.css?v=4">
+  {% if panel %}<link rel="stylesheet" href="/assets/css/luojia-ai-avatar.css?v=2">
+  {% else %}<link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=5">{% endif %}
+  <link rel="stylesheet" href="/chat/static/chat.css?v=workbench-1">
+  <link rel="stylesheet" href="/chat/static/composer.css?v=workbench-1">
   <link rel="stylesheet" href="/chat/static/mascot.css">
   {% if dashboard %}<link rel="stylesheet" href="/chat/static/dashboard.css?v=2">{% endif %}
-  <script src="/assets/js/luojia-assistant.js?v=3" defer></script>
+  <script src="/assets/js/luojia-assistant.js?v=4" defer></script>
   <script src="/chat/static/chat-metrics.js" defer></script>
   <script src="/chat/static/markdown.js" defer></script>
   <script src="/chat/static/mascot.js" defer></script>
-  <script src="/chat/static/composer.js?v=dashboard-2" defer></script>
-  <script src="/chat/static/chat.js?v=mascot-1" defer></script>
+  <script src="/chat/static/composer.js?v=workbench-1" defer></script>
+  <script src="/chat/static/chat.js?v=workbench-1" defer></script>
 </head>
 {% macro view_switch() %}
 <nav class="workspace-view-switch" aria-label="切换操作界面">
@@ -118,15 +119,15 @@
         <div id="empty-state" class="empty-state">
           <div class="starter-content">
             <header class="starter-heading">
-              <span class="hero-mark lj-ai-avatar" data-ai-expression="welcome" aria-hidden="true"></span>
-              <div>
+              <div class="starter-intro">
                 <h1>开始一段对话</h1>
-                <p>选择仓库，输入任务，或从下方的常用任务开始。</p>
+                <p>从仓库、代码改动或一份附件开始。</p>
               </div>
+              <span class="hero-mark lj-ai-avatar" data-ai-expression="welcome" aria-hidden="true"></span>
             </header>
             <div class="starters" aria-label="常用任务">
               <button type="button" data-starter="repositories"><span class="starter-icon"><span class="icon icon-folder" aria-hidden="true"></span></span><span><strong>查找我的仓库</strong><small>列出项目并给出用途摘要</small></span><span class="starter-arrow" aria-hidden="true">↗</span></button>
-              <button type="button" data-starter="issues"><span class="starter-icon"><span class="icon icon-list" aria-hidden="true"></span></span><span><strong>查看待处理议题</strong><small>了解项目里还有哪些事情要做</small></span><span class="starter-arrow" aria-hidden="true">↗</span></button>
+              <button type="button" data-starter="issues"><span class="starter-icon"><span class="icon icon-list" aria-hidden="true"></span></span><span><strong>查看待处理问题</strong><small>了解项目里还有哪些事情要做</small></span><span class="starter-arrow" aria-hidden="true">↗</span></button>
               <button type="button" data-starter="review"><span class="starter-icon"><span class="icon icon-branch" aria-hidden="true"></span></span><span><strong>了解待合并的改动</strong><small>看懂其他人改了什么</small></span><span class="starter-arrow" aria-hidden="true">↗</span></button>
               <button type="button" data-starter="attachment"><span class="starter-icon"><span class="icon icon-clip" aria-hidden="true"></span></span><span><strong>阅读附件</strong><small>上传文件并提取重点</small></span><span class="starter-arrow" aria-hidden="true">↗</span></button>
             </div>
@@ -175,10 +176,13 @@
                   <details id="desktop-project-menu" class="cc-disclosure">
                     <summary id="desktop-project-toggle" class="cc-control" title="选择仓库"><span class="icon icon-folder" aria-hidden="true"></span><span id="desktop-project-label">选择仓库</span><span class="chevron" aria-hidden="true"></span></summary>
                     <div class="cc-popover desktop-project-panel">
-                      <h3>选择对话要操作的仓库</h3>
+                      <h3>选择仓库</h3>
                       <p id="workspace-switch-note" class="field-note" hidden>切换仓库会开启新对话，当前历史仍然保留。</p>
-                      <label class="sr-only" for="workspace-query">筛选仓库</label>
-                      <input id="workspace-query" type="search" maxlength="100" placeholder="输入仓库名或所有者" autocomplete="off">
+                      <div class="picker-search">
+                        <span class="icon icon-search" aria-hidden="true"></span>
+                        <label class="sr-only" for="workspace-query">筛选仓库</label>
+                        <input id="workspace-query" type="search" maxlength="100" placeholder="搜索仓库名或所有者" autocomplete="off">
+                      </div>
                       <p id="desktop-project-status" class="field-note" role="status"></p>
                       <ul id="desktop-project-list" class="desktop-result-list" aria-label="可访问的仓库"></ul>
                     </div>
@@ -186,20 +190,34 @@
                   <details id="composer-options" class="cc-disclosure">
                     <summary class="cc-control" id="composer-options-toggle"><span class="icon icon-sliders" aria-hidden="true"></span><span id="cc-permission-label">只读</span><span class="chevron" aria-hidden="true"></span></summary>
                     <div class="cc-popover cc-options">
-                      <label for="agent-mode">操作权限</label>
-                      <select id="agent-mode" aria-describedby="agent-mode-note">
-                        <option value="read_only" selected>只读</option>
-                        <option value="workspace">所选仓库可写</option>
-                        <option value="full">账号授权范围内可写</option>
-                      </select>
+                      <fieldset id="agent-mode" class="picker-fieldset permission-options" aria-describedby="agent-mode-note">
+                        <legend>操作权限</legend>
+                        {% for value, name, note in [
+                          ('read_only', '只读', '查询、读取和比较仓库'),
+                          ('workspace', '所选仓库可写', '仅在所选仓库中申请修改'),
+                          ('full', '账号授权范围内可写', '在账号有权限的仓库中申请修改')
+                        ] %}
+                        <label class="picker-choice">
+                          <input type="radio" name="agent-mode" value="{{ value }}"{% if loop.first %} checked{% endif %}>
+                          <span class="choice-body"><strong>{{ name }}</strong><small>{{ note }}</small></span>
+                        </label>
+                        {% endfor %}
+                      </fieldset>
                       <p id="agent-mode-note" class="field-note"></p>
-                      <label class="content-sharing"><input id="cc-plan" type="checkbox">只制定计划</label>
-                      <label for="web-search">联网搜索</label>
-                      <select id="web-search">
-                        <option value="auto">需要时搜索</option>
-                        <option value="on">本轮使用搜索</option>
-                        <option value="off">关闭</option>
-                      </select>
+                      <label class="picker-switch">
+                        <span>只制定计划</span>
+                        <input id="cc-plan" type="checkbox">
+                        <span class="picker-switch-track" aria-hidden="true"></span>
+                      </label>
+                      <fieldset id="web-search" class="picker-fieldset web-search-options">
+                        <legend>联网搜索</legend>
+                        {% for value, name in [('auto', '需要时搜索'), ('on', '本轮搜索'), ('off', '关闭')] %}
+                        <label class="picker-choice">
+                          <input type="radio" name="web-search" value="{{ value }}"{% if loop.first %} checked{% endif %}>
+                          <span class="choice-body">{{ name }}</span>
+                        </label>
+                        {% endfor %}
+                      </fieldset>
                     </div>
                   </details>
                 </div>
@@ -214,7 +232,7 @@
                     </div>
                   </details>
                   <button id="cc-context-ring" class="cc-control cc-context-ring" type="button" aria-label="查看上下文用量"><span aria-hidden="true"></span></button>
-                  <button id="desktop-model" class="cc-control cc-model" type="button" aria-haspopup="dialog" aria-controls="desktop-model-dialog">配置模型</button>
+                  <button id="desktop-model" class="cc-control cc-model" type="button" aria-haspopup="dialog" aria-controls="desktop-model-dialog"><span class="icon icon-grid" aria-hidden="true"></span><span id="desktop-model-label">配置模型</span><span class="chevron" aria-hidden="true"></span></button>
                   <button id="stop-stream" class="cc-stop" type="button" hidden>停止</button>
                   <button id="send" class="cc-send" type="submit" disabled aria-label="发送消息" title="发送消息"><span class="icon icon-send" aria-hidden="true">↑</span></button>
                 </div>
@@ -236,18 +254,28 @@
       <h2 id="desktop-pet-heading">宠物设置</h2>
       <button id="desktop-pet-close" class="icon-button" type="button" aria-label="关闭个人宠物设置">×</button>
     </header>
-    <label for="pet-choice">内置宠物</label>
-    <select id="pet-choice">
-      <option value="crab">像素螃蟹</option>
-      <option value="deepy">Deepy</option>
-      <option value="whalegirl">鲸鱼少女</option>
-      <option value="off">不显示宠物</option>
-    </select>
-    <p class="field-note">选择你有权使用的 GIF、PNG 或 WebP。图像仅保存在当前浏览器。</p>
-    <label for="desktop-pet-file" class="sr-only">选择个人宠物图片</label>
-    <input id="desktop-pet-file" type="file" accept="image/gif,image/png,image/webp">
-    <p id="desktop-pet-status" class="desktop-dialog-status field-note" role="status"></p>
-    <button id="desktop-pet-remove" class="quiet" type="button">移除个人宠物</button>
+    <fieldset id="pet-choice" class="picker-fieldset pet-choice-grid">
+      <legend>内置宠物</legend>
+      {% for value, name in [('crab', '像素螃蟹'), ('deepy', 'Deepy'), ('whalegirl', '鲸鱼娘'), ('off', '不显示宠物')] %}
+      <label class="picker-choice">
+        <input type="radio" name="pet-choice" value="{{ value }}"{% if loop.first %} checked{% endif %}>
+        <span class="choice-body">
+          <span class="pet-preview" data-pet-preview="{{ value }}" aria-hidden="true"></span>
+          <strong>{{ name }}</strong>
+        </span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <div class="personal-pet-settings">
+      <p id="personal-pet-title"><strong>上传个人宠物</strong></p>
+      <p id="personal-pet-hint" class="field-note">支持 GIF、PNG 和 WebP。图片仅保存在当前浏览器。</p>
+      <label class="pet-file-select">
+        <input id="desktop-pet-file" type="file" accept="image/gif,image/png,image/webp" aria-describedby="personal-pet-hint">
+        <span>选取图片</span>
+      </label>
+      <p id="desktop-pet-status" class="desktop-dialog-status field-note" role="status"></p>
+      <button id="desktop-pet-remove" class="quiet" type="button">移除个人宠物</button>
+    </div>
   </dialog>
 
   <dialog id="desktop-model-dialog" class="desktop-dialog desktop-model-dialog" aria-labelledby="desktop-model-heading">
@@ -255,9 +283,17 @@
       <h2 id="desktop-model-heading">选择模型</h2>
       <button id="desktop-model-close" class="icon-button" type="button" aria-label="关闭模型选择">×</button>
     </header>
+    <div class="picker-search desktop-model-search">
+      <span class="icon icon-search" aria-hidden="true"></span>
+      <label for="desktop-model-query" class="sr-only">筛选模型</label>
+      <input id="desktop-model-query" type="search" maxlength="100" placeholder="搜索模型名称" autocomplete="off" autofocus>
+    </div>
     <p id="desktop-model-status" class="desktop-dialog-status field-note" role="status"></p>
-    <ul id="desktop-model-list" class="desktop-result-list" aria-label="可选模型"></ul>
-    <button id="desktop-model-settings" class="quiet desktop-model-settings" type="button">模型设置</button>
+    <ul id="desktop-model-list" class="desktop-result-list model-result-list" aria-label="可选模型"></ul>
+    <p id="desktop-model-empty" class="field-note" role="status" hidden>没有匹配的模型。</p>
+    <footer class="picker-footer">
+      <button id="desktop-model-settings" class="quiet desktop-model-settings" type="button"><span class="icon icon-settings" aria-hidden="true"></span>模型设置</button>
+    </footer>
   </dialog>
 
   <dialog id="conversation-rename" class="conversation-rename" aria-labelledby="rename-heading">
@@ -404,5 +440,6 @@
       </div>
     </form>
   </dialog>
+  {% if not panel %}<div data-luojia-assistant data-assistant-workbench></div>{% endif %}
 </body>
 </html>

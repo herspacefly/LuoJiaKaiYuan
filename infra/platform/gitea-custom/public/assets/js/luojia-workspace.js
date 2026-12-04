@@ -56,6 +56,7 @@
       if (avatar && event.data?.type === 'luojia-assistant:mascot' && ['thinking', 'done', 'idle'].includes(event.data.state)) {
         clearTimeout(expressionTimeout);
         avatar.dataset.aiExpression = event.data.state;
+        window.dispatchEvent(new CustomEvent('luojia:assistant-expression', {detail: event.data.state}));
         if (event.data.state === 'done') {
           expressionTimeout = setTimeout(() => { avatar.dataset.aiExpression = 'idle'; }, 2000);
         }

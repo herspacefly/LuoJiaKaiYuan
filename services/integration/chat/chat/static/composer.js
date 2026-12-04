@@ -14,12 +14,14 @@
   const petImage = id("desktop-personal-pet");
   const petStage = id("cc-pet");
   const petSelector = id("pet-choice");
+  const petChoices = [...petSelector.querySelectorAll("input")];
   let petChoice = "crab";
   let player;
   let mountedHost;
   let activeConversation = null;
   let compaction = null;
   let compactionVersion = 0;
+  let preferenceUpdate = Promise.resolve();
 
   function mountPet() {
     const custom = !petImage.hidden && petImage.hasAttribute("src");
@@ -33,7 +35,7 @@
       player = selected ? window.LuoJiaMascot?.create(selected, { pet: petChoice }) : null;
       mountedHost = selected;
     }
-    petSelector.value = petChoice;
+    for (const choice of petChoices) choice.checked = choice.value === petChoice;
   }
 
   function pet(name) {
@@ -46,15 +48,19 @@
     effort.setAttribute("aria-valuetext", label);
   }
 
-  async function save(patch) {
+  function save(patch) {
     const account = user;
-    try {
-      await request("/composer", { method: "PUT", body: patch });
-    } catch (error) {
-      if (user === account) {
-        feedback("notice", errorText(error, "此偏好暂时无法保存，当前页面仍可使用。"), true);
+    preferenceUpdate = preferenceUpdate.then(async () => {
+      if (!account || user !== account) return;
+      try {
+        await request("/composer", { method: "PUT", body: patch });
+      } catch (error) {
+        if (user === account) {
+          feedback("notice", errorText(error, "此偏好暂时无法保存，当前页面仍可使用。"), true);
+        }
       }
-    }
+    });
+    return preferenceUpdate;
   }
 
   async function load(account, {readOnly = false} = {}) {
@@ -64,7 +70,7 @@
       if (account !== user) return;
       plan.checked = data.settings.plan === true;
       setAgentMode(readOnly ? "read_only" : data.settings.permission);
-      if (Array.from(petSelector.options).some((option) => option.value === data.settings.pet)) {
+      if (petChoices.some((choice) => choice.value === data.settings.pet)) {
         petChoice = data.settings.pet;
         mountPet();
       }
@@ -147,7 +153,7 @@
       for (const other of disclosures) if (other !== disclosure) other.open = false;
     });
   }
-  document.addEventListener("click", (event) => {
+  document.addEventListener("pointerdown", (event) => {
     for (const disclosure of disclosures) if (!disclosure.contains(event.target)) disclosure.open = false;
   });
   document.addEventListener("keydown", (event) => {
@@ -175,13 +181,13 @@
 
   message.addEventListener("input", resize);
   plan.addEventListener("change", () => {
-    setAgentMode(id("agent-mode").value);
+    setAgentMode(agentMode.value);
     void save({ plan: plan.checked });
   });
   effort.addEventListener("input", renderEffort);
   effort.addEventListener("change", () => void save({ effort: efforts[Number(effort.value)] }));
-  petSelector.addEventListener("change", () => {
-    petChoice = petSelector.value;
+  petSelector.addEventListener("change", (event) => {
+    petChoice = event.target.value;
     if (!petImage.hidden) {
       try { localStorage.removeItem(storageKey() + ":pet"); } catch { /* Current selection still applies. */ }
       renderPersonalPet(null);

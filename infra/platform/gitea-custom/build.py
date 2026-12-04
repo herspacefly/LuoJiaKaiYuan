@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Rebuild the generated LuoJia UI assets under gitea-custom/public.
+"""Rebuild the generated LuoJia themes, brand assets and Chinese locale.
 
 Generated files (committed, so deployment needs no build step):
   public/assets/img/{logo,favicon}.svg, {logo,favicon,apple-touch-icon}.png
   public/assets/img/luojia/*.svg          brand marks and auxiliary patterns
   public/assets/css/theme-luojia-{light,dark,auto}.css
+  options/locale/locale_zh-CN.json        stock Chinese with platform terminology
 
 Inputs:
   --brand DIR   WHU visual-identity package (folders 校徽/校名/校标组合/校训/辅助图形,
@@ -26,6 +27,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 IMG = HERE / 'public/assets/img'
 CSS = HERE / 'public/assets/css'
+LOCALE = Path('options/locale/locale_zh-CN.json')
 
 # output name -> (source folder, file prefix)
 BRAND = {
@@ -133,18 +135,48 @@ def build_themes(gitea_bin):
         '@media (prefers-color-scheme: dark){' + body['dark'] + '}\n')
 
 
+def build_locale(gitea_bin):
+    # Gitea uses the custom file in place of the entire embedded locale.
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run([gitea_bin, 'embedded', 'extract', '--destination', tmp, str(LOCALE)],
+                       check=True, capture_output=True)
+        stock = json.loads((Path(tmp) / LOCALE).read_text())
+
+    locale = {
+        key: (value.replace('张工单', '个问题')
+              .replace('工单', '问题')
+              .replace('议题', '问题')
+              .replace('拉取请求', '合并请求'))
+        for key, value in stock.items()
+    }
+    locale.update({
+        'dashboard': '工作台',
+        'home.switch_dashboard_context': '切换工作台',
+        'repo.issues.dependency.issue_close_blocked': '请先关闭它依赖的未解决问题。',
+        'repo.release.releases': '发布',
+    })
+    destination = HERE / LOCALE
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(json.dumps(locale, ensure_ascii=False, indent=2) + '\n')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--brand', type=Path, help='WHU visual identity folder')
     parser.add_argument('--gitea', help='Gitea binary matching the deployed version')
+    parser.add_argument('--locale-only', action='store_true', help='extract and update only the Chinese locale with --gitea')
     args = parser.parse_args()
     if not (args.brand or args.gitea):
         parser.error('nothing to do: pass --brand and/or --gitea')
+    if args.locale_only and (not args.gitea or args.brand):
+        parser.error('--locale-only requires only --gitea')
     CSS.mkdir(parents=True, exist_ok=True)
     if args.brand:
         build_brand(args.brand)
     if args.gitea:
-        build_themes(args.gitea)
+        if not args.locale_only:
+            build_themes(args.gitea)
+        build_locale(args.gitea)
 
 
 if __name__ == '__main__':

@@ -14,6 +14,20 @@
   background: url("../img/luojia/ai-greeting.webp") center / contain no-repeat;
 }
 
+.lj-ai-avatar:is([data-ai-expression="wave"], [data-ai-expression="look-left"],
+  [data-ai-expression="look-right"], [data-ai-expression="wink"], [data-ai-expression="lift"],
+  [data-ai-expression="land"], [data-ai-expression="sleep"], [data-ai-expression="error"],
+  [data-ai-expression="working"]) {
+  background: url("../img/luojia/ai-avatar-actions.webp") var(--lj-pose-x, 0%) var(--lj-pose-y, 0%) / 300% 300% no-repeat;
+}
+
+.lj-ai-avatar[data-ai-expression="look-left"] { --lj-pose-x: 50%; }
+.lj-ai-avatar[data-ai-expression="look-right"] { --lj-pose-x: 100%; }
+.lj-ai-avatar:is([data-ai-expression="wink"], [data-ai-expression="lift"], [data-ai-expression="land"]) { --lj-pose-y: 50%; }
+.lj-ai-avatar:is([data-ai-expression="sleep"], [data-ai-expression="error"], [data-ai-expression="working"]) { --lj-pose-y: 100%; }
+.lj-ai-avatar:is([data-ai-expression="lift"], [data-ai-expression="error"]) { --lj-pose-x: 50%; }
+.lj-ai-avatar:is([data-ai-expression="land"], [data-ai-expression="working"]) { --lj-pose-x: 100%; }
+
 @media (prefers-reduced-motion: reduce) {
   .lj-ai-avatar[data-ai-expression="greet"] {
     background: url("../img/luojia/ai-avatar.webp") 100% 0 / 200% 200% no-repeat;

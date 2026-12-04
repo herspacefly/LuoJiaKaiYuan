@@ -8,9 +8,10 @@ const script = fs.readFileSync(`${__dirname}/gitea-custom/public/assets/js/luoji
 function loadWorkspace({landingSearch = false, searchVisible = true, services = false, account = '7'} = {}) {
   const listeners = new Map();
   const windowListeners = new Map();
+  const forwarded = [];
   const observers = [];
   const nav = {hidden: true};
-  const outer = {href: 'https://platform.test/chat/'};
+  const outer = {href: 'https://platform.test/chat/', dataset: {}};
   const classes = new Set();
   const chat = {
     hidden: true,
@@ -63,8 +64,15 @@ function loadWorkspace({landingSearch = false, searchVisible = true, services = 
   const window = {
     location: {origin: 'https://platform.test'},
     addEventListener: (event, listener) => windowListeners.set(event, listener),
+    dispatchEvent: event => forwarded.push(event),
   };
-  vm.runInNewContext(script, {document, window, URL, URLSearchParams, HTMLElement, MutationObserver});
+  class CustomEvent {
+    constructor(type, {detail}) {
+      this.type = type;
+      this.detail = detail;
+    }
+  }
+  vm.runInNewContext(script, {document, window, URL, URLSearchParams, HTMLElement, MutationObserver, CustomEvent, clearTimeout, setTimeout});
   function press(overrides = {}) {
     const event = {
       key: '/',
@@ -76,7 +84,7 @@ function loadWorkspace({landingSearch = false, searchVisible = true, services = 
     return event.defaultPrevented === true;
   }
   return {document, search, HTMLElement, press, listeners, observers, chat, awards, trigger,
-    nav, windowListeners, outer, classes};
+    nav, windowListeners, outer, classes, forwarded};
 }
 
 test('slash focuses the visible repository search', () => {
@@ -136,6 +144,15 @@ test('dashboard rejects an invalid account and messages outside the linked frame
   assert.equal(ready.classes.has(expanded), false);
   handle({origin: 'https://platform.test', source, data});
   assert.equal(ready.classes.has(expanded), true);
+
+  const expression = {type: 'luojia-assistant:mascot', state: 'thinking'};
+  handle({origin: 'https://another.test', source, data: expression});
+  handle({origin: 'https://platform.test', source: {}, data: expression});
+  assert.equal(ready.forwarded.length, 0);
+  handle({origin: 'https://platform.test', source, data: expression});
+  assert.equal(ready.outer.dataset.aiExpression, 'thinking');
+  assert.equal(ready.forwarded[0].type, 'luojia:assistant-expression');
+  assert.equal(ready.forwarded[0].detail, 'thinking');
 
   const id = '00000000-aaaa-4000-8000-000000000001';
   handle({origin: 'https://platform.test', source, data: {type: 'luojia-assistant:conversation', id}});

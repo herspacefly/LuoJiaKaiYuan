@@ -7,7 +7,7 @@ const script = readFileSync(`${__dirname}/gitea-custom/public/assets/js/luojia-w
 const dashboard = `
   <main data-lj-work-items-account="7">
     <section data-lj-work-items="issues">
-      <header class="lj-workspace-panel-header"><h2><svg></svg>打开的工单</h2></header>
+      <header class="lj-workspace-panel-header"><h2><svg></svg>待处理的问题</h2></header>
       <select data-lj-work-items-filter hidden>
         <option value="assigned">分配给我的</option>
         <option value="created_by">我创建的</option>
@@ -103,7 +103,7 @@ test('superseded and prior-session items are cleared before displaying a new res
   window.dispatchEvent(new window.PageTransitionEvent('pagehide'));
   assert.equal(list.childElementCount, 0);
   window.dispatchEvent(new window.PageTransitionEvent('pageshow', {persisted: true}));
-  requests[2].resolve(nativePage({account: '8', type: 'created_by', title: '其他账号的工单'}));
+  requests[2].resolve(nativePage({account: '8', type: 'created_by', title: '其他账号的问题'}));
   await settle();
   assert.equal(list.childElementCount, 0);
   assert.equal(list.hidden, true);
