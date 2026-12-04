@@ -216,6 +216,11 @@ def create_app(config=None):
             response.set_cookie('review_sync', '1', max_age=60, secure=True,
                                 httponly=True, samesite='Lax', path='/review')
             return response
+        pending = request.cookies.get('review_role_pending')
+        if pending in ('student', LEAGUE, PARTY):
+            response = redirect('/review/role?role=' + pending)
+            response.delete_cookie('review_role_pending', path='/review')
+            return response
         purge_expired()
         response = make_response(render_template('review.html', stage_labels=STAGE_LABELS,
                                                  role_labels=ROLE_LABELS))
@@ -233,6 +238,42 @@ def create_app(config=None):
     @blueprint.get('/review/healthz')
     def health():
         return jsonify(status='alive')
+
+    @blueprint.get('/review/role')
+    def role_page():
+        return render_template('role.html', role_labels=ROLE_LABELS)
+
+    @blueprint.get(API + '/self-role')
+    def self_role_status():
+        user, _ = principal()
+        claim = store.claim_for(user['id'])
+        record = store.role_record(user['id'])
+        role = user['role'] or 'student'
+        editable = (not user['is_admin'] and claim is None
+                    and (record is None or record.granted_by_login == 'self-signup'))
+        return jsonify(role=role, claimed=claim is not None,
+                       claimed_role=claim.role if claim is not None else None,
+                       editable=editable, is_admin=user['is_admin'])
+
+    @blueprint.post(API + '/self-role')
+    def self_role_save():
+        user, _ = principal()
+        payload = body(('role',))
+        role = payload['role']
+        if role not in ('student', LEAGUE, PARTY):
+            raise invalid('INVALID_ROLE')
+        claim = store.claim_for(user['id'])
+        record = store.role_record(user['id'])
+        if user['is_admin'] or (record is not None and record.granted_by_login != 'self-signup'):
+            raise BoundaryError('ROLE_LOCKED', 403)
+        if claim is not None and claim.role != role:
+            raise BoundaryError('ROLE_ALREADY_CLAIMED', 409)
+        if role == 'student':
+            store.remove_role(user['id'])
+        else:
+            store.assign_role(user['login'], user['id'], role, 'self-signup')
+        store.claim_role(user['id'], user['login'], role)
+        return jsonify(role=role, claimed=True, editable=False)
 
     @blueprint.get(API + '/session')
     def whoami():

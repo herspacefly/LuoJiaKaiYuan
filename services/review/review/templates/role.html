@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>身份设置 - 珞珈开源</title>
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/luojia-ui.css?v=1">
+  <link rel="stylesheet" href="/assets/css/ark-pixel.css?v=2">
+  <link rel="stylesheet" href="{{ url_for('review.static', filename='review.css', v=5) }}">
+  <link rel="stylesheet" href="{{ url_for('review.static', filename='role.css', v=1) }}">
+  <link rel="stylesheet" href="/assets/css/luojia-site-nav.css?v=1">
+  <script src="/assets/js/luojia-site-nav.js?v=1" defer></script>
+</head>
+<body>
+<header class="lj-site-nav" data-lj-site-nav="/review/role">
+  <nav class="lj-site-nav-group" aria-label="全站导航">
+    <a class="lj-site-brand" href="/"><img src="/assets/img/logo.svg" alt="" width="30" height="30">珞珈开源</a>
+    <div class="lj-site-nav-links" data-lj-site-links>
+      <a href="/">工作台</a><a href="/review/">发布审核</a><a href="/review/role" aria-current="page">身份设置</a>
+    </div>
+  </nav>
+  <div class="lj-site-nav-tools" data-lj-site-tools hidden>
+    <a href="/chat/"><span class="lj-ai-avatar" aria-hidden="true"></span> AI 工作台</a>
+    <a href="/user/settings">账号设置</a>
+  </div>
+</header>
+
+<main>
+  <header class="intro">
+    <h1>选择你的身份</h1>
+    <p>身份决定你在发布审核中的处理环节。每人只能确认一次；确认后如需调整，请联系智慧校园部管理员。</p>
+    <p id="role-account" role="status"></p>
+  </header>
+
+  <section class="role-card" aria-labelledby="role-options-title">
+    <h2 id="role-options-title">身份</h2>
+    <div id="role-state" class="state">正在核对当前账号…</div>
+    <div id="role-options" class="role-grid" hidden>
+      <button type="button" class="role-option" data-role="student" aria-pressed="false">
+        <span class="role-option-icon" aria-hidden="true">学</span>
+        <span class="role-option-title">学生</span>
+        <span class="role-option-text">创建和发布自己的仓库，参与 Issue、PR、Fork 与 Star。</span>
+      </button>
+      <button type="button" class="role-option" data-role="league" aria-pressed="false">
+        <span class="role-option-icon" aria-hidden="true">团</span>
+        <span class="role-option-title">分团委审核员</span>
+        <span class="role-option-text">处理发布与分支更新的第一道审核，审核通过后流转到分党委。</span>
+      </button>
+      <button type="button" class="role-option" data-role="party" aria-pressed="false">
+        <span class="role-option-icon" aria-hidden="true">党</span>
+        <span class="role-option-title">分党委审核员</span>
+        <span class="role-option-text">处理第二道审核，审核通过后流转到原创者/智慧校园部。</span>
+      </button>
+    </div>
+    <p id="role-hint" class="hint" role="status"></p>
+    <div class="actions">
+      <button type="button" id="role-save" class="primary" disabled>保存身份</button>
+      <a class="ghost role-back" href="/">返回工作台</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">珞珈开源 · 武汉大学师生代码协作平台</footer>
+<script src="{{ url_for('review.static', filename='role.js', v=1) }}" defer></script>
+</body>
+</html>

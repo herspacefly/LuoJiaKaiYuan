@@ -552,6 +552,33 @@ class ReviewTests(TestCase):
                                    headers={'Origin': ORIGIN, 'X-CSRF-Token': 'csrf-token'})
         self.assertEqual(removed.status_code, 200)
 
+    def test_self_role_claims_once_and_then_locks(self):
+        status = self.get(API + '/self-role').get_json()
+        self.assertEqual(status['role'], 'student')
+        self.assertTrue(status['editable'])
+        claimed = self.post(API + '/self-role', {'role': 'league'})
+        self.assertEqual(claimed.status_code, 200, claimed.get_json())
+        status = self.get(API + '/self-role').get_json()
+        self.assertEqual(status['role'], 'league')
+        self.assertTrue(status['claimed'])
+        self.assertFalse(status['editable'])
+        changed = self.post(API + '/self-role', {'role': 'party'})
+        self.assertEqual(changed.status_code, 409)
+        self.assertEqual(changed.get_json()['error']['code'], 'ROLE_ALREADY_CLAIMED')
+
+    def test_self_role_cannot_override_admin_grant(self):
+        granted = self.post(API + '/roles', {'login': 'another', 'role': 'league'},
+                            user_id=REVIEWER, admin=True)
+        self.assertEqual(granted.status_code, 201)
+        blocked = self.post(API + '/self-role', {'role': 'party'}, user_id=43)
+        self.assertEqual(blocked.status_code, 403)
+        self.assertEqual(blocked.get_json()['error']['code'], 'ROLE_LOCKED')
+
+    def test_role_page_renders_identity_choices(self):
+        response = self.http.get(ORIGIN + '/review/role')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('选择你的身份', response.get_data(as_text=True))
+
     def test_settings_reject_api_key_in_public_model_metadata(self):
         for field, value in (('model', MODEL_SETTINGS['api_key']),
                              ('endpoint', 'https://api.example.com/' + MODEL_SETTINGS['api_key'])):
