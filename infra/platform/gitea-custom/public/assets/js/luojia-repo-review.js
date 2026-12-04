@@ -19,7 +19,7 @@
     REVIEW_REPOSITORY_CHANGED: '仓库提交已变化，请重新核对后再提交。',
     REVIEW_AI_CONSENT_CHANGED: '静态审查设置已变化，请重新核对授权范围。',
     ACCOUNT_CHANGED: '站点账号已切换，请刷新仓库页面。',
-    UNAUTHENTICATED: '请授权当前账号使用发布审核。',
+    UNAUTHENTICATED: '发布审核暂未连接当前账号。',
   };
 
   function element(tag, text, className) {
@@ -60,7 +60,7 @@
   const submit = element('button', '提交审核', 'ui primary button');
   submit.type = 'submit';
   submit.disabled = true;
-  const authorize = element('a', '授权发布审核', 'ui primary button');
+  const authorize = element('a', '重新连接', 'ui primary button');
   authorize.href = '/review/';
   authorize.hidden = true;
   const reload = element('button', '重新核对', 'ui button');
@@ -125,7 +125,6 @@
       nativeVerified = true;
       const session = await request(api + '/session');
       if (String(session?.user?.id) !== account || !session.csrf_token) {
-        nativeVerified = false;
         throw new Error('UNAUTHENTICATED');
       }
       const candidate = await request(previewPath);

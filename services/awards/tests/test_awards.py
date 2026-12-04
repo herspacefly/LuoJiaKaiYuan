@@ -135,6 +135,67 @@ class AwardsTest(unittest.TestCase):
         self.post("owner", "/repository/100", action="submit", award=award, display_name="珞珈项目",
                   listed="1", public=public)
 
+    def test_native_repository_application_submits_multiple_events_to_review(self):
+        endpoint = self.origin + "/awards/repository/100/application.json"
+        self.setup_edition(evidence="both")
+        self.post("admin", "/manage", action="edition", unit="1", event="秋季赛事",
+                  title="2026 届", starts="2026-10-02", initial_reviewer=2)
+        self.post("admin", "/manage", action="award", edition=2, award="金奖", priority=1, track="")
+        owner = self.clients["owner"]
+        headers = {"Origin": self.origin, "X-Luojia-Account": "1"}
+        data = owner.get(endpoint, headers=headers).json
+        self.assertEqual(data["repository"]["full_name"], "org/project")
+        self.assertEqual({item["event"] for item in data["options"]}, {"春季赛事", "秋季赛事"})
+        self.assertEqual(data["claims"], [])
+
+        def submit(award, **extra):
+            return owner.post(endpoint, headers=headers, data={
+                "csrf": data["csrf"], "award": award, "display_name": "珞珈项目",
+                "link": "https://example.edu/results", **extra,
+            })
+
+        self.assertEqual(submit(1).status_code, 400)
+        self.assertEqual(self.sql("SELECT COUNT(*) FROM projects"), [(0,)])
+        self.assertEqual(self.sql("SELECT COUNT(*) FROM claims"), [(0,)])
+        self.assertEqual(self.sql("SELECT COUNT(*) FROM cases"), [(0,)])
+        self.assertEqual(submit(1, file=(io.BytesIO(b"%PDF-1.4 fixture"), "award.pdf")).json["state"], "pending")
+        self.assertEqual(submit(4).status_code, 201)
+        self.assertEqual(submit(4).status_code, 409)
+        self.assertEqual(self.sql("SELECT listed,public_consent FROM claims"), [(0, 0), (0, 0)])
+        reported = owner.get(endpoint, headers=headers).json
+        self.assertEqual({claim["event"] for claim in reported["claims"]}, {"春季赛事", "秋季赛事"})
+        self.assertNotIn(1, [item["id"] for item in reported["options"]])
+        self.assertNotIn(4, [item["id"] for item in reported["options"]])
+        self.assertIn("春季赛事", self.get("reviewer", "/inbox").get_data(as_text=True))
+        self.post("reviewer", "/case/1", action="verified")
+        self.post("reviewer", "/case/2", action="supplement", reason="请补交证书")
+        reported = owner.get(endpoint, headers=headers).json
+        self.assertEqual(reported["claims"][0]["status"], "待补充材料")
+        self.assertEqual(next(item for item in reported["options"] if item["id"] == 4)["proof_for"], 2)
+        self.assertEqual(submit(1, proof_for=2).status_code, 404)
+        self.assertEqual(submit(4, proof_for=2).status_code, 201)
+        self.assertEqual(self.sql("SELECT COUNT(*) FROM claims"), [(2,)])
+        self.assertEqual(self.get("owner", "/repository/100/return", 302).location,
+                         "/org/project?awards=application")
+
+    def test_native_repository_application_checks_account_repository_acl_and_csrf(self):
+        endpoint = self.origin + "/awards/repository/100/application.json"
+        owner = self.clients["owner"]
+        self.assertEqual(owner.get(endpoint, headers={"X-Luojia-Account": "2"}).status_code, 401)
+        self.assertEqual(self.clients["other"].get(endpoint, headers={"X-Luojia-Account": "4"}).status_code, 403)
+        self.assertEqual(self.clients["reviewer"].get(endpoint, headers={"X-Luojia-Account": "2"}).status_code, 404)
+        self.assertEqual(self.clients["anon"].get(endpoint, headers={"X-Luojia-Account": "1"}).status_code, 401)
+        for origin, csrf, account, status in (
+            ("https://foreign.example", "test-csrf", "1", 403),
+            (self.origin, "bad-csrf", "1", 403),
+            (self.origin, "test-csrf", "2", 401),
+        ):
+            response = owner.post(endpoint, headers={"Origin": origin, "X-Luojia-Account": account},
+                                  data={"csrf": csrf, "award": "1", "display_name": "报奖"})
+            self.assertEqual(response.status_code, status, response.get_data(as_text=True))
+            self.assertEqual(response.mimetype, "application/json")
+        self.assertEqual(self.sql("SELECT COUNT(*) FROM claims"), [(0,)])
+
     def test_self_report_and_verified_projection(self):
         self.get("other", "/repository/100", 403)
         self.get("maintainer", "/repositories")
@@ -245,7 +306,7 @@ class AwardsTest(unittest.TestCase):
         self.assertNotIn("data-awards-login=", denied.get_data(as_text=True))
         self.assertEqual(self.get("anon", "/board.json?edition=1", 401).mimetype, "application/json")
 
-    def test_handoff_binds_current_account_and_honors_explicit_sign_out(self):
+    def test_handoff_binds_current_account_and_logout_allows_native_session_resume(self):
         target = "/awards/repositories?mode=claimed"
         for account, code in (("2", 403), ("1", 302)):
             login = self.get("anon", f"/auth/login?account={account}&next={target}", 302)
@@ -260,8 +321,11 @@ class AwardsTest(unittest.TestCase):
         with self.clients["anon"].session_transaction(base_url=self.origin + "/awards/") as session:
             session["csrf"] = "test-csrf"
         self.post("anon", "/auth/logout", expected=302)
-        self.assertNotIn("data-awards-login=", self.get("anon", "/").get_data(as_text=True))
-        self.assertNotIn("data-awards-login=", self.get("anon", "/repositories", 401).get_data(as_text=True))
+        self.assertIn("data-awards-login=", self.get("anon", "/").get_data(as_text=True))
+        self.assertIn("data-awards-login=", self.get("anon", "/repositories", 401).get_data(as_text=True))
+        response = self.clients["anon"].get(self.origin + "/awards/repository/100/application.json",
+                                            headers={"X-Luojia-Account": "1"})
+        self.assertEqual(response.status_code, 401)
 
 
 if __name__ == "__main__":

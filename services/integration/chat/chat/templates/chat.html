@@ -8,22 +8,24 @@
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <title>AI 聊天 · 珞珈开源</title>
   <link rel="stylesheet" href="/assets/css/luojia-ui.css?v=1">
+  <link rel="stylesheet" href="/assets/css/ark-pixel.css?v=2">
   {% if panel %}<link rel="stylesheet" href="/assets/css/luojia-ai-avatar.css?v=2">
-  {% else %}<link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=5">{% endif %}
-  <link rel="stylesheet" href="/chat/static/chat.css?v=workbench-1">
-  <link rel="stylesheet" href="/chat/static/composer.css?v=workbench-1">
+  {% else %}<link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=6">{% endif %}
+  <link rel="stylesheet" href="/chat/static/chat.css?v=workbench-2">
+  <link rel="stylesheet" href="/chat/static/composer.css?v=workbench-2">
   <link rel="stylesheet" href="/chat/static/mascot.css">
-  {% if dashboard %}<link rel="stylesheet" href="/chat/static/dashboard.css?v=2">{% endif %}
-  <script src="/assets/js/luojia-assistant.js?v=4" defer></script>
+  {% if dashboard %}<link rel="stylesheet" href="/chat/static/dashboard.css?v=3">{% endif %}
+  <script src="/assets/js/luojia-assistant.js?v=5" defer></script>
+  {% if not panel %}<script src="/assets/js/luojia-site-nav.js?v=1" defer></script>{% endif %}
   <script src="/chat/static/chat-metrics.js" defer></script>
   <script src="/chat/static/markdown.js" defer></script>
   <script src="/chat/static/mascot.js" defer></script>
-  <script src="/chat/static/composer.js?v=workbench-1" defer></script>
-  <script src="/chat/static/chat.js?v=workbench-1" defer></script>
+  <script src="/chat/static/composer.js?v=workbench-2" defer></script>
+  <script src="/chat/static/chat.js?v=workbench-2" defer></script>
 </head>
 {% macro view_switch() %}
 <nav class="workspace-view-switch" aria-label="切换操作界面">
-  <a href="/">图形界面</a>
+  <a href="/" data-lj-gui-return>图形界面</a>
   <span aria-current="page">AI 工作台</span>
 </nav>
 {% endmacro %}
@@ -33,7 +35,7 @@
       <span class="lj-ai-avatar" data-ai-expression="welcome" aria-hidden="true"></span>
       <h1 id="welcome-heading">AI 工作台</h1>
       <p id="welcome-text" role="status">正在检查登录状态…</p>
-      <a id="sign-in" class="primary button-link" href="/chat/login"{% if panel %} target="_top"{% endif %} hidden>{% if dashboard %}开始使用珞珈 AI{% else %}登录珞珈开源{% endif %}</a>
+      <a id="sign-in" class="primary button-link" href="/chat/login"{% if panel %} target="_top"{% endif %} hidden>{% if dashboard %}开始对话{% else %}登录珞珈开源{% endif %}</a>
       <button id="retry-session" type="button" hidden>重新连接</button>
       {% if not panel %}{{ view_switch() }}
       {% elif not dashboard %}<a class="button-link quiet" href="/" target="_top">返回珞珈开源</a>{% endif %}
@@ -43,7 +45,7 @@
     <div id="workspace-layout" class="workspace-layout" hidden>
       <aside id="conversation-rail" class="conversation-rail" aria-label="工作台导航">
         <div class="rail-brand-row">
-          <a class="rail-brand" href="/"{% if panel %} target="_top"{% endif %} aria-label="返回珞珈开源主页">
+          <a class="rail-brand" href="/"{% if panel %} target="_top"{% else %} data-lj-gui-return{% endif %} aria-label="返回珞珈开源图形界面">
             <span class="brand-mark" aria-hidden="true"></span>
             <span>珞珈开源<small>AI 工作台</small></span>
           </a>
@@ -168,11 +170,19 @@
               <p class="field-note attachment-write-note" id="attachment-write-note" hidden>用附件替换仓库文件时，请在消息里写明文件路径。</p>
               <div class="cc-editor">
                 <label for="message" class="sr-only">给 AI 发送消息</label>
-                <textarea id="message" rows="2" maxlength="4000" placeholder="描述你想完成的任务…" enterkeyhint="send"></textarea>
+                <textarea id="message" rows="{{ 3 if dashboard else 2 }}" maxlength="4000" placeholder="描述你想完成的任务…" enterkeyhint="send"></textarea>
               </div>
               <div class="cc-bar">
                 <div class="cc-tools">
-                  <button id="add-file" class="cc-control" type="button" title="添加附件" aria-label="添加附件"><span class="icon icon-clip" aria-hidden="true"></span></button>
+                  <details class="cc-disclosure cc-quick-actions">
+                    <summary id="composer-add-toggle" class="cc-control" title="添加与操作" aria-label="添加与操作"><span class="icon icon-plus" aria-hidden="true"></span></summary>
+                    <div class="cc-popover">
+                      <button id="add-file" class="picker-result" type="button"><span class="icon icon-clip" aria-hidden="true"></span>添加文件</button>
+                      <button id="cc-quick-plan" class="picker-result" type="button"><span class="icon icon-list" aria-hidden="true"></span><span id="cc-quick-plan-label">开启计划模式</span></button>
+                      <button id="cc-quick-compact" class="picker-result" type="button" aria-describedby="cc-quick-compact-note"><span class="icon icon-sort" aria-hidden="true"></span>压缩上下文</button>
+                      <p id="cc-quick-compact-note" class="field-note">至少需要 5 轮对话</p>
+                    </div>
+                  </details>
                   <details id="desktop-project-menu" class="cc-disclosure">
                     <summary id="desktop-project-toggle" class="cc-control" title="选择仓库"><span class="icon icon-folder" aria-hidden="true"></span><span id="desktop-project-label">选择仓库</span><span class="chevron" aria-hidden="true"></span></summary>
                     <div class="cc-popover desktop-project-panel">
@@ -193,22 +203,18 @@
                       <fieldset id="agent-mode" class="picker-fieldset permission-options" aria-describedby="agent-mode-note">
                         <legend>操作权限</legend>
                         {% for value, name, note in [
+                          ('auto', '随工作区切换', '未选仓库时使用账号可写范围，选中后仅该仓库可写'),
                           ('read_only', '只读', '查询、读取和比较仓库'),
                           ('workspace', '所选仓库可写', '仅在所选仓库中申请修改'),
                           ('full', '账号授权范围内可写', '在账号有权限的仓库中申请修改')
                         ] %}
                         <label class="picker-choice">
-                          <input type="radio" name="agent-mode" value="{{ value }}"{% if loop.first %} checked{% endif %}>
+                          <input type="radio" name="agent-mode" value="{{ value }}"{% if value == 'read_only' %} checked{% endif %}>
                           <span class="choice-body"><strong>{{ name }}</strong><small>{{ note }}</small></span>
                         </label>
                         {% endfor %}
                       </fieldset>
                       <p id="agent-mode-note" class="field-note"></p>
-                      <label class="picker-switch">
-                        <span>只制定计划</span>
-                        <input id="cc-plan" type="checkbox">
-                        <span class="picker-switch-track" aria-hidden="true"></span>
-                      </label>
                       <fieldset id="web-search" class="picker-fieldset web-search-options">
                         <legend>联网搜索</legend>
                         {% for value, name in [('auto', '需要时搜索'), ('on', '本轮搜索'), ('off', '关闭')] %}
@@ -220,6 +226,11 @@
                       </fieldset>
                     </div>
                   </details>
+                  <label class="picker-switch" title="开启后只读取资料并制定计划">
+                    <span>计划模式</span>
+                    <input id="cc-plan" type="checkbox" role="switch">
+                    <span class="picker-switch-track" aria-hidden="true"></span>
+                  </label>
                 </div>
                 <div class="cc-actions">
                   <details class="cc-disclosure cc-effort">

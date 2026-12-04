@@ -338,14 +338,20 @@ function storageKey() {
 }
 
 function setAgentMode(mode) {
-  agentMode.value = Object.hasOwn(modeDescriptions, mode) ? mode : "read_only";
+  agentMode.value = mode === "auto" || Object.hasOwn(modeDescriptions, mode) ? mode : "read_only";
+  const effective = effectiveAgentMode();
   const plan = window.composerUI.plan;
-  byId("composer").dataset.agentMode = plan ? "read_only" : agentMode.value;
+  byId("composer").dataset.agentMode = plan ? "read_only" : effective;
   byId("agent-mode-note").textContent = (plan
     ? "本轮只读取资料并制定计划。"
-    : modeDescriptions[agentMode.value]) + " 任务需要时，可读取的仓库内容会发给所选模型。";
-  byId("cc-permission-label").textContent = plan ? "计划模式" : modeNames[agentMode.value];
+    : modeDescriptions[effective]) + " 任务需要时，可读取的仓库内容会发给所选模型。";
+  byId("cc-permission-label").textContent = plan ? "只读" : modeNames[effective];
+  byId("cc-quick-plan-label").textContent = plan ? "关闭计划模式" : "开启计划模式";
   updateAttachmentWriteNote();
+}
+
+function effectiveAgentMode() {
+  return agentMode.value === "auto" ? (workspaceId === null ? "full" : "workspace") : agentMode.value;
 }
 
 function recentTurns() {
@@ -525,6 +531,7 @@ function renderWorkspace() {
   const label = workspaceId === null ? "选择仓库" : workspaceLabel(workspaceId);
   byId("desktop-project-label").textContent = label;
   byId("desktop-project-toggle").title = label;
+  setAgentMode(agentMode.value);
   const pageControl = byId("use-page-repository");
   if (pageRepository) {
     pageControl.textContent = `使用当前仓库 · ${pageRepository.owner}/${pageRepository.name}`;
@@ -985,6 +992,7 @@ function updateControls() {
   for (const id of ["add-file", "web-search", "attachment-content", "agent-mode", "desktop-model", "cc-plan", "cc-effort"]) {
     byId(id).disabled = message.readOnly;
   }
+  window.composerUI.updateQuickActions();
   for (const id of ["new-chat", "restore-conversation"]) byId(id).disabled = locked;
   if (dashboard) byId("dashboard-new-chat").disabled = locked;
   byId("use-page-repository").disabled = message.readOnly;
@@ -1001,7 +1009,7 @@ function updateControls() {
   send.title = sendLabel;
   send.firstElementChild.textContent = retry ? "↻" : "↑";
   const live = stoppingTarget();
-  for (const id of ["desktop-project-toggle", "composer-options-toggle"]) {
+  for (const id of ["composer-add-toggle", "desktop-project-toggle", "composer-options-toggle"]) {
     byId(id).setAttribute("aria-disabled", String(message.readOnly));
   }
   stop.hidden = !live;
@@ -1136,17 +1144,31 @@ function initializeDashboardPanel() {
   const interactive = [...document.querySelectorAll("dialog, details")];
   const attachments = byId("draft-attachments");
   let expanded = false;
+  let overlay = false;
   const observer = new MutationObserver(() => {
     const next = !chat.hidden && (chat.dataset.empty === "false" || chat.dataset.pane !== "thread" ||
-      !attachments.hidden || interactive.some((element) => element.open));
-    if (expanded === next) return;
-    expanded = next;
-    document.body.toggleAttribute("data-dashboard-expanded", expanded);
-    notifyHost("dashboard-size", {expanded});
+      !attachments.hidden);
+    if (expanded !== next) {
+      expanded = next;
+      document.body.toggleAttribute("data-dashboard-expanded", expanded);
+      notifyHost("dashboard-size", {expanded});
+    }
+    const open = !chat.hidden && !expanded && interactive.some((element) => element.open);
+    if (overlay !== open) {
+      overlay = open;
+      document.body.toggleAttribute("data-dashboard-overlay", overlay);
+      notifyHost("dashboard-overlay", {open});
+    }
   });
   observer.observe(chat, {attributes: true, attributeFilter: ["data-empty", "data-pane", "hidden"]});
   observer.observe(attachments, {attributes: true, attributeFilter: ["hidden"]});
   for (const element of interactive) observer.observe(element, {attributes: true, attributeFilter: ["open"]});
+  window.addEventListener("message", (event) => {
+    if (event.origin !== location.origin || event.source !== window.parent ||
+        event.data?.type !== "luojia-assistant:dashboard-dismiss") return;
+    window.composerUI.closeDisclosures();
+    for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
+  });
   byId("dashboard-new-chat").addEventListener("click", newConversation);
   byId("sign-in").addEventListener("click", () => {
     try { sessionStorage.setItem(dashboardReturnKey, String(Date.now() + 5 * 60_000)); }
@@ -2393,7 +2415,7 @@ async function sendMessage(event) {
         message: text,
         attachment_ids: attachments.map((item) => item.id),
         attachment_content: attachments.length > 0 && attachmentContent.checked,
-        agent_mode: agentMode.value,
+        agent_mode: effectiveAgentMode(),
         web_search: webSearch.value,
         context: modelContext(),
         plan: window.composerUI.plan,
@@ -3125,14 +3147,22 @@ async function checkCurrentAccount({cover = true} = {}) {
 
 async function initialize() {
   const current = ++generation;
+  let native;
   byId("retry-session").hidden = true;
   byId("welcome-text").textContent = "正在检查登录状态…";
   try {
-    const session = await request("/session");
-    const native = await window.LuojiaAssistant.readAccount();
+    native = await window.LuojiaAssistant.readAccount();
     if (current !== generation) return;
-    if (native !== String(session.user.id) || (embedded && parentAccount !== native)) {
-      showSignedOut("请授权当前登录的珞珈开源账号使用 AI 工作台。");
+    if (!native || (embedded && parentAccount !== native)) {
+      showSignedOut(native ? "当前站点账号已变化，请刷新页面。" : undefined);
+      if (native) byId("sign-in").hidden = true;
+      return;
+    }
+    const session = await request("/session");
+    if (current !== generation) return;
+    if (native !== String(session.user.id)) {
+      showSignedOut(dashboard ? "开始对话后会使用当前珞珈开源账号。" : "正在核对当前珞珈开源账号…");
+      if (!embedded) reconnectWorkbench(native);
       return;
     }
     if (!embedded && (resumeDashboard() || window.LuojiaAssistant.resume())) return;
@@ -3148,7 +3178,7 @@ async function initialize() {
     await Promise.all([
       loadModel(),
       dashboard ? null : restoreWorkspace(),
-      window.composerUI.load(user, {readOnly: dashboard}),
+      window.composerUI.load(user),
     ]);
     if (!user || current !== generation) return;
     byId("welcome").hidden = true;
@@ -3164,8 +3194,8 @@ async function initialize() {
   } catch (error) {
     if (current !== generation) return;
     if (error.status === 401) {
-      showSignedOut();
-      if (!embedded) await reconnectWorkbench(generation);
+      showSignedOut(dashboard ? "点击开始，与珞珈 AI 对话。" : undefined);
+      if (!embedded) reconnectWorkbench(native);
       return;
     }
     clearConversation();
@@ -3174,14 +3204,14 @@ async function initialize() {
   }
 }
 
-async function reconnectWorkbench(current) {
+function reconnectWorkbench(account) {
   try {
-    const account = await window.LuojiaAssistant.readAccount();
-    if (!account || current !== generation) return;
+    if (!account) return;
     const attempt = JSON.parse(sessionStorage.getItem(reconnectKey) ?? "null");
     if (attempt?.account === account && attempt.until > Date.now()) return;
     sessionStorage.setItem(reconnectKey, JSON.stringify({account, until: Date.now() + 120_000, conversation: deepLink}));
     byId("welcome-text").textContent = "正在连接当前账号…";
+    byId("sign-in").hidden = true;
     location.replace("/chat/login");
   } catch { /* The explicit sign-in link remains available. */ }
 }
@@ -3340,7 +3370,7 @@ async function renderContextPane() {
       await window.composerUI.changeCompaction("POST", event.currentTarget);
       if (pane.isConnected && viewPane === "context") void renderContextPane();
     });
-    compact.disabled = thread.childElementCount < 5 || busy || Boolean(pending);
+    compact.disabled = !window.composerUI.canCompact();
     controls.append(compact);
     if (window.composerUI.compaction) {
       controls.append(button("取消压缩", async (event) => {
@@ -3691,7 +3721,7 @@ byId("desktop-project-menu").addEventListener("toggle", (event) => {
   if (!workspacePage) void loadWorkspaces();
   byId("workspace-query").focus();
 });
-for (const id of ["desktop-project-toggle", "composer-options-toggle"]) {
+for (const id of ["composer-add-toggle", "desktop-project-toggle", "composer-options-toggle"]) {
   byId(id).addEventListener("click", (event) => {
     if (event.currentTarget.getAttribute("aria-disabled") === "true") event.preventDefault();
   });
@@ -3879,7 +3909,11 @@ if (embedded) document.addEventListener("click", (event) => {
   link.target = "_blank";
   link.relList.add("noopener");
 });
-byId("add-file").addEventListener("click", () => fileInput.click());
+byId("add-file").addEventListener("click", () => {
+  window.composerUI.closeDisclosures();
+  byId("composer-add-toggle").focus();
+  fileInput.click();
+});
 fileInput.addEventListener("change", () => {
   addFiles([...fileInput.files]);
   fileInput.value = "";

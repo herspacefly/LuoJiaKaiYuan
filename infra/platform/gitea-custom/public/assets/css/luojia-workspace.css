@@ -175,6 +175,32 @@
   }
 }
 
+@media (1000px <= width <= 1600px) {
+  body:has([data-assistant-dock] .lj-assistant-drawer[open]) #navbar.lj-navbar {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    padding-bottom: 6px;
+  }
+
+  body:has([data-assistant-dock] .lj-assistant-drawer[open]) #navbar.lj-navbar .navbar-left {
+    display: contents;
+  }
+
+  body:has([data-assistant-dock] .lj-assistant-drawer[open]) #navbar.lj-navbar .navbar-right {
+    margin-inline-start: auto;
+  }
+
+  body:has([data-assistant-dock] .lj-assistant-drawer[open]) #navbar.lj-navbar .navbar-left > .item:not(#navbar-logo) {
+    order: 2;
+  }
+
+  body:has([data-assistant-dock] .lj-assistant-drawer[open]) #navbar.lj-navbar::after {
+    content: "";
+    order: 1;
+    flex: 0 0 100%;
+  }
+}
+
 @media (width < 768px) {
   #navbar.lj-navbar .navbar-left {
     flex-wrap: wrap;
@@ -338,16 +364,31 @@
   --lj-ai-avatar-size: 52px;
 }
 
+.lj-dashboard-assistant-slot {
+  position: relative;
+  height: 226px;
+}
+
 .lj-dashboard-assistant-frame {
   display: block;
   width: 100%;
-  height: 156px;
+  height: 100%;
   border: 0;
   border-radius: 0 0 var(--lj-panel-radius) var(--lj-panel-radius);
 }
 
-.lj-dashboard-assistant-expanded .lj-dashboard-assistant-frame {
+.lj-dashboard-assistant-expanded .lj-dashboard-assistant-slot {
   height: 440px;
+}
+
+.lj-dashboard-assistant-overlay:not(.lj-dashboard-assistant-expanded) .lj-dashboard-assistant-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  height: 440px;
+  background: var(--lj-surface);
+  box-shadow: 0 18px 26px -15px var(--color-shadow);
 }
 
 .lj-work-items {
@@ -432,6 +473,16 @@
   width: 100%;
   min-width: 0;
   margin: 0;
+}
+
+.lj-workspace-repositories .repos-search > .input {
+  margin-bottom: 8px;
+}
+
+.lj-workspace-repositories .repos-search .repos-filter .item {
+  min-height: 30px;
+  padding-block: 5px;
+  line-height: 1.3;
 }
 
 .lj-workspace-panel-header {

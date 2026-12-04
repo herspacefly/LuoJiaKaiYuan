@@ -111,7 +111,7 @@ async function login(page, settings, username, password, fromDashboard = false) 
     await page.waitForURL(`${settings.origin}/`);
     await page.locator('[data-lj-dashboard-assistant]').frameLocator('iframe').locator('#message').waitFor();
     await page.locator('[data-lj-nav-assistant]').click();
-    await page.waitForURL(settings.origin + '/chat/');
+    await page.waitForURL((url) => url.origin === settings.origin && url.pathname === '/chat/');
   } else await page.waitForURL(`${settings.origin}/chat/`);
   await page.locator('#chat').waitFor();
   const result = await read(page, api + '/session');
@@ -328,6 +328,8 @@ async function create(context, page, settings) {
       await dismissWelcome(host, launcher);
       await launcher.waitFor();
       const mascot = launcher.locator('.lj-ai-avatar');
+      await launcher.locator('[data-ai-expression="greet"]').waitFor();
+      await launcher.locator('[data-ai-expression="idle"]').waitFor();
       assert.match(await mascot.evaluate((avatar) => getComputedStyle(avatar).backgroundImage), /ai-avatar\.webp/);
       for (const [file, pixels] of [['ai-avatar.webp', 288], ['ai-greeting.webp', 144], ['ai-avatar-actions.webp', 630]]) {
         const asset = await host.evaluate(async (name) => {
@@ -367,21 +369,12 @@ async function create(context, page, settings) {
       assert.ok(Math.abs(reloaded.x - moved.x) < 2 && Math.abs(reloaded.y - moved.y) < 2);
       const interactions = host.getByRole('group', {name: '助手互动与设置'});
       await launcher.click({button: 'right'});
-      await interactions.getByRole('button', {name: '打个招呼'}).click();
-      await launcher.locator('[data-ai-expression="wave"]').waitFor();
-      await host.getByText('你好！需要帮忙就点我').waitFor();
-      await launcher.focus();
-      await host.keyboard.press('Shift+F10');
-      await interactions.getByRole('button', {name: '让她休息'}).click();
-      await launcher.locator('[data-ai-expression="sleep"]').waitFor();
-      await launcher.click();
+      assert.equal(await interactions.getByRole('button', {name: /打个招呼|让她休息|缩小角色/}).count(), 0);
+      await host.keyboard.press('Escape');
+      await launcher.locator('[data-ai-expression="sleep"]').waitFor({timeout: 12000});
+      await host.mouse.move(20, 200);
       await launcher.locator('[data-ai-expression="wave"]').waitFor();
       assert.equal(await launcher.getAttribute('aria-expanded'), 'false');
-      await host.getByRole('button', {name: '助手互动与设置'}).click();
-      await interactions.getByRole('button', {name: '缩小角色'}).click();
-      assert.equal(await mascot.evaluate((node) => getComputedStyle(node).width), '74px');
-      await host.getByRole('button', {name: '助手互动与设置'}).click();
-      await interactions.getByRole('button', {name: '放大角色'}).click();
       await launcher.click();
       await host.locator('.lj-assistant-header .lj-ai-avatar[data-ai-expression="greet"]').waitFor();
       await host.frameLocator('.lj-assistant-frame').locator('#chat').waitFor();
@@ -419,7 +412,14 @@ async function create(context, page, settings) {
         await dismissWelcome(host, launcher);
         await launcher.waitFor();
         assert.ok(await launcher.locator('.lj-ai-avatar').isVisible(), path);
+        assert.match(await host.locator('body').evaluate((body) => getComputedStyle(body).fontFamily),
+          /Ark Pixel 12px Proportional/, path);
       }
+      const tools = host.getByRole('button', {name: '助手互动与设置'});
+      const caption = await host.locator('.lj-assistant-caption').boundingBox();
+      const handle = await tools.boundingBox();
+      assert.ok(handle.x >= caption.x && handle.x + handle.width <= caption.x + caption.width);
+      assert.ok(Math.abs(handle.y + handle.height / 2 - caption.y - caption.height / 2) < 1);
       await host.locator('#message').waitFor();
       await host.locator('.lj-assistant-trigger').click();
       assert.equal(await host.locator('#message').evaluate((node) => document.activeElement === node), true);
@@ -455,7 +455,8 @@ async function create(context, page, settings) {
       await navigation.getByRole('button', {name: '关闭 AI 助手'}).click();
       await navigation.locator('#lj-assistant-drawer').waitFor({state: 'hidden'});
       await navigation.goto(`${settings.origin}/chat/panel/?account=${session.user.id + 1}`);
-      await navigation.locator('#sign-in').waitFor();
+      await navigation.getByText('当前站点账号已变化，请刷新页面。').waitFor();
+      assert.equal(await navigation.locator('#sign-in').isVisible(), false);
       assert.equal(await navigation.locator('#chat').isVisible(), false);
     } finally {
       await navigation.close();
@@ -529,7 +530,13 @@ async function create(context, page, settings) {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   });
   await check('add-and-remove-unsent-attachment', async () => {
-    await page.locator('#file-input').setInputFiles({name: 'draft.txt', mimeType: 'text/plain', buffer: Buffer.from('remove me')});
+    await page.locator('#composer-add-toggle').click();
+    assert.equal(await page.getByRole('button', {name: '压缩上下文', exact: true}).isDisabled(), true);
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.getByRole('button', {name: '添加文件', exact: true}).click(),
+    ]);
+    await chooser.setFiles({name: 'draft.txt', mimeType: 'text/plain', buffer: Buffer.from('remove me')});
     await page.getByRole('button', {name: '移除 draft.txt'}).click();
     assert.equal(await page.locator('#draft-attachments').isVisible(), false);
     await page.locator('#file-input').setInputFiles([
@@ -556,8 +563,8 @@ async function create(context, page, settings) {
     assert.equal(await page.locator('#thread .exchange').count(), 0);
     return rejected.request().postDataJSON().attachment_ids;
   });
-  assert.equal(await page.locator('#agent-mode input:checked').inputValue(), 'read_only');
-  await selectMode(page, 'full');
+  assert.equal(await page.locator('#agent-mode input:checked').inputValue(), 'auto');
+  assert.equal(await page.locator('#composer').getAttribute('data-agent-mode'), 'full');
   const {receipt, request} = await check('private-create-and-attachment-association-require-separate-approvals', async () => {
     const sent = await send(page, settings.createMessage);
     assert.deepEqual(sent.request.attachment_ids, stagedIds);
@@ -986,11 +993,16 @@ async function compare(browser, context, page, settings) {
     assert.equal(await page.locator('#thread').locator('.response').count(), 0);
   });
   await check('agent-modes-and-sequential-git-approval-in-desktop-workspace', async () => {
+    await selectMode(page, 'auto');
+    assert.equal(await page.locator('#composer').getAttribute('data-agent-mode'), 'full');
     await page.locator('#desktop-project-toggle').click();
     const project = `${settings.username}/course-notes`;
     await page.locator('#desktop-project-list').getByRole('button', {name: project}).click();
     await page.locator('#desktop-project-label').filter({hasText: project}).waitFor();
     const mode = page.locator('#agent-mode input:checked');
+    assert.equal(await mode.inputValue(), 'auto');
+    assert.equal(await page.locator('#composer').getAttribute('data-agent-mode'), 'workspace');
+    await selectMode(page, 'read_only');
     assert.equal(await mode.inputValue(), 'read_only');
     let turn = (await send(page, settings.gitWriteMessage)).receipt;
     assert.equal(turn.actions[0].code, 'AGENT_PERMISSION_DENIED');
@@ -998,8 +1010,10 @@ async function compare(browser, context, page, settings) {
     assert.equal(await page.locator('#message').inputValue(), settings.gitWriteMessage);
     assert.equal(await mode.inputValue(), 'read_only');
     await page.keyboard.press('Escape');
-    await selectMode(page, 'workspace');
-    turn = (await send(page, settings.outsideWorkspaceMessage)).receipt;
+    await selectMode(page, 'auto');
+    const outside = await send(page, settings.outsideWorkspaceMessage);
+    assert.equal(outside.request.agent_mode, 'workspace');
+    turn = outside.receipt;
     assert.equal(turn.actions[0].code, 'WORKSPACE_WRITE_REQUIRED');
     turn = (await send(page, settings.gitWriteMessage)).receipt;
     assert.equal(turn.next_step.action.type, 'create_branch');
@@ -1027,22 +1041,32 @@ async function compare(browser, context, page, settings) {
     assert.deepEqual(denied.approval, {decision: 'deny', type: 'update_repository_settings'});
   });
   await check('compaction-and-plan-use-authenticated-controls', async () => {
-    await page.locator('#composer-options-toggle').click();
+    const planSwitch = page.getByRole('switch', {name: '计划模式'});
+    await planSwitch.waitFor();
     const [preference] = await Promise.all([
       page.waitForResponse((response) => response.url().endsWith('/composer') && response.request().method() === 'PUT'),
-      page.locator('#cc-plan').check(),
+      planSwitch.check(),
     ]);
     assert.equal(preference.status(), 200);
-    await page.keyboard.press('Escape');
+    await page.locator('#composer-add-toggle').click();
+    const [disabled] = await Promise.all([
+      page.waitForResponse((response) => response.url().endsWith('/composer') && response.request().method() === 'PUT'),
+      page.getByRole('button', {name: '关闭计划模式'}).click(),
+    ]);
+    assert.equal(disabled.status(), 200);
+    assert.equal(await planSwitch.isChecked(), false);
+    await page.locator('#composer-add-toggle').click();
+    await page.getByRole('button', {name: '开启计划模式'}).click();
+    assert.equal(await planSwitch.isChecked(), true);
     const planned = await send(page, settings.gitWriteMessage);
     assert.equal(planned.request.plan, true);
     assert.equal(planned.receipt.plan_mode, true);
     assert.equal(planned.receipt.agent_mode, 'read_only');
     assert.notEqual(planned.receipt.next_step?.type, 'approve_action');
-    await page.locator('#tab-context').click();
+    await page.locator('#composer-add-toggle').click();
     const [compact] = await Promise.all([
       page.waitForResponse((response) => response.url().endsWith('/compaction') && response.request().method() === 'POST'),
-      page.getByRole('button', {name: '压缩较早的对话'}).click(),
+      page.getByRole('button', {name: '压缩上下文', exact: true}).click(),
     ]);
     assert.equal(compact.status(), 200);
     const data = await compact.json();
@@ -1073,6 +1097,22 @@ async function compare(browser, context, page, settings) {
     await dismissWelcome(page, dashboard);
     await message.waitFor();
     assert.equal(await composer.locator('body').getAttribute('data-chat-dashboard'), '');
+    assert.equal(await message.getAttribute('rows'), '3');
+    const search = page.locator('#dashboard-repo-list .repos-search input[type="search"]');
+    const filter = page.locator('#dashboard-repo-list .repos-filter .item.active');
+    await filter.waitFor();
+    await search.focus();
+    const searchBox = await search.boundingBox();
+    const filterBox = await filter.boundingBox();
+    assert.ok(filterBox.y - searchBox.y - searchBox.height >= 3, 'repository filter leaves room for the focus ring');
+    const below = page.locator('.lj-work-items').first();
+    const initialTop = (await below.boundingBox()).y;
+    await composer.locator('#desktop-model').click();
+    await page.locator('.lj-dashboard-assistant-overlay').waitFor();
+    assert.equal((await below.boundingBox()).y, initialTop);
+    await dashboard.locator('.lj-dashboard-assistant-header h2').click();
+    await page.locator('.lj-dashboard-assistant-overlay').waitFor({state:'hidden'});
+    assert.equal((await below.boundingBox()).y, initialTop);
     await message.fill(dashboardMessage);
     await composer.locator('#send').click();
     await composer.locator('#thread').getByText(dashboardReply, {exact: true}).waitFor();
@@ -1087,7 +1127,8 @@ async function compare(browser, context, page, settings) {
       await page.screenshot({path: process.env.LUOJIA_DASHBOARD_CAPTURE});
     }
     await full.click();
-    await page.waitForURL(`**/chat/?conversation=${id}`);
+    await page.waitForURL((url) => url.origin === settings.origin && url.pathname === '/chat/' &&
+      url.searchParams.get('conversation') === id);
     await page.locator('#thread').getByText(dashboardReply, {exact: true}).waitFor();
   });
 }

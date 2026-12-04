@@ -6,15 +6,23 @@
   <title>发布审核 - 珞珈开源</title>
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/luojia-ui.css?v=1">
-  <link rel="stylesheet" href="{{ url_for('review.static', filename='review.css', v=2) }}">
-  <link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=5">
+  <link rel="stylesheet" href="/assets/css/ark-pixel.css?v=2">
+  <link rel="stylesheet" href="{{ url_for('review.static', filename='review.css', v=3) }}">
+  <link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=6">
+  <link rel="stylesheet" href="/assets/css/luojia-site-nav.css?v=1">
+  <script src="/assets/js/luojia-site-nav.js?v=1" defer></script>
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="30" height="30">珞珈开源</a>
-  <nav class="crumbs" aria-label="当前位置"><span aria-hidden="true">/</span><span aria-current="page">发布审核</span></nav>
-  <div class="who"><span id="whoami">加载中…</span>
-    <a class="switch" href="/review/switch" title="退出当前账号并重新登录">切换账号</a>
+<header class="lj-site-nav" data-lj-site-nav="/review/">
+  <nav class="lj-site-nav-group" aria-label="全站导航">
+    <a class="lj-site-brand" href="/"><img src="/assets/img/logo.svg" alt="" width="30" height="30">珞珈开源</a>
+    <div class="lj-site-nav-links" data-lj-site-links>
+      <a href="/">工作台</a><a href="/review/" aria-current="page">发布审核</a>
+    </div>
+  </nav>
+  <div class="lj-site-nav-tools" data-lj-site-tools hidden>
+    <a href="/chat/"><span class="lj-ai-avatar" aria-hidden="true"></span> AI 工作台</a>
+    <a href="/user/settings">账号设置</a>
   </div>
 </header>
 
@@ -22,6 +30,7 @@
   <header class="intro">
     <h1>代码发布审核</h1>
     <p>仓库默认私有。作者提交发布申请后，由审核员审核；审核通过才切换为公开可见，全部环节与意见长期留档。</p>
+    <p id="whoami" role="status"></p>
   </header>
 
   <div class="review-layout">
@@ -125,8 +134,8 @@
 
 <footer class="foot">珞珈开源 · 武汉大学师生代码协作平台</footer>
 <div data-luojia-assistant data-assistant-dock></div>
-<script src="/assets/js/luojia-assistant.js?v=4" defer></script>
-<script src="{{ url_for('review.static', filename='review.js', v=3) }}" defer></script>
+<script src="/assets/js/luojia-assistant.js?v=5" defer></script>
+<script src="{{ url_for('review.static', filename='review.js', v=4) }}" defer></script>
 <script src="{{ url_for('review.static', filename='review-model-settings.js') }}" defer></script>
 </body>
 </html>

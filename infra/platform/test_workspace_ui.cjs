@@ -9,6 +9,7 @@ function loadWorkspace({landingSearch = false, searchVisible = true, services = 
   const listeners = new Map();
   const windowListeners = new Map();
   const forwarded = [];
+  const posted = [];
   const observers = [];
   const nav = {hidden: true};
   const outer = {href: 'https://platform.test/chat/', dataset: {}};
@@ -16,8 +17,12 @@ function loadWorkspace({landingSearch = false, searchVisible = true, services = 
   const chat = {
     hidden: true,
     frames: [],
-    append(frame) { this.frames.push(frame); },
-    classList: {toggle: (name, force) => force ? classes.add(name) : classes.delete(name)},
+    append(slot) { this.frames.push(...slot.children); },
+    classList: {
+      toggle: (name, force) => force ? classes.add(name) : classes.delete(name),
+      contains: (name) => classes.has(name),
+      remove: (name) => classes.delete(name),
+    },
     querySelector: () => outer,
   };
   const awards = {hidden: true};
@@ -40,7 +45,12 @@ function loadWorkspace({landingSearch = false, searchVisible = true, services = 
     querySelector: selector => selectors[selector],
     getElementById: id => id === 'navbar' ? {querySelector: () => services} : null,
     addEventListener: (event, listener) => listeners.set(event, listener),
-    createElement: () => ({contentWindow: {}}),
+    createElement: () => ({
+      contentWindow: {postMessage: (message, origin) => posted.push({message, origin})},
+      addEventListener() {},
+      children: [],
+      append(child) { this.children.push(child); },
+    }),
   };
   class HTMLElement {
     constructor({editing = false} = {}) {
@@ -84,7 +94,7 @@ function loadWorkspace({landingSearch = false, searchVisible = true, services = 
     return event.defaultPrevented === true;
   }
   return {document, search, HTMLElement, press, listeners, observers, chat, awards, trigger,
-    nav, windowListeners, outer, classes, forwarded};
+    nav, windowListeners, outer, classes, forwarded, posted};
 }
 
 test('slash focuses the visible repository search', () => {
@@ -144,6 +154,16 @@ test('dashboard rejects an invalid account and messages outside the linked frame
   assert.equal(ready.classes.has(expanded), false);
   handle({origin: 'https://platform.test', source, data});
   assert.equal(ready.classes.has(expanded), true);
+
+  const overlay = {type: 'luojia-assistant:dashboard-overlay', open: true};
+  const overlayClass = 'lj-dashboard-assistant-overlay';
+  handle({origin: 'https://platform.test', source: {}, data: overlay});
+  assert.equal(ready.classes.has(overlayClass), false);
+  handle({origin: 'https://platform.test', source, data: overlay});
+  assert.equal(ready.classes.has(overlayClass), true);
+  ready.listeners.get('pointerdown')();
+  assert.equal(ready.posted[0].message.type, 'luojia-assistant:dashboard-dismiss');
+  assert.equal(ready.posted[0].origin, 'https://platform.test');
 
   const expression = {type: 'luojia-assistant:mascot', state: 'thinking'};
   handle({origin: 'https://another.test', source, data: expression});

@@ -49,6 +49,20 @@
     frame.title = '珞珈 AI 对话';
     frame.referrerPolicy = 'no-referrer';
     frame.loading = 'lazy';
+    const frameSlot = document.createElement('div');
+    frameSlot.className = 'lj-dashboard-assistant-slot';
+    frame.addEventListener('load', () => {
+      panel.classList.remove('lj-dashboard-assistant-overlay');
+      for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'scroll', 'focusin']) {
+        frame.contentDocument?.addEventListener(type, () => window.dispatchEvent(new Event('luojia:assistant-activity')),
+          {passive: true, capture: true});
+      }
+    });
+    document.addEventListener('pointerdown', () => {
+      if (panel.classList.contains('lj-dashboard-assistant-overlay')) {
+        frame.contentWindow?.postMessage({type: 'luojia-assistant:dashboard-dismiss'}, window.location.origin);
+      }
+    }, {passive: true});
     const avatar = panel.querySelector('.lj-ai-avatar');
     let expressionTimeout;
     window.addEventListener('message', (event) => {
@@ -64,6 +78,9 @@
       if (event.data?.type === 'luojia-assistant:dashboard-size' && typeof event.data.expanded === 'boolean') {
         panel.classList.toggle('lj-dashboard-assistant-expanded', event.data.expanded);
       }
+      if (event.data?.type === 'luojia-assistant:dashboard-overlay' && typeof event.data.open === 'boolean') {
+        panel.classList.toggle('lj-dashboard-assistant-overlay', event.data.open);
+      }
       if (event.data?.type === 'luojia-assistant:conversation') {
         const {id} = event.data;
         if (typeof id === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) {
@@ -75,7 +92,8 @@
       }
     });
     frame.src = embedUrl.href;
-    panel.append(frame);
+    frameSlot.append(frame);
+    panel.append(frameSlot);
     panel.hidden = false;
   }
 

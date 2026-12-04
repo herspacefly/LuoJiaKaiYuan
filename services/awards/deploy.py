@@ -70,9 +70,15 @@ def deploy(args):
     fragment = (ROOT / "footer.fragment").read_bytes()
     after_footer = before[footer]
     if fragment not in after_footer:
-        if b"/awards/static/native.js" in after_footer:
+        old = fragment.replace(b" data-repository-account=\"{{.SignedUser.ID}}\"", b"")
+        old_matches = [entry for entry in (old.replace(b"?v=2", b"?v=1"), old.replace(b"?v=2", b""))
+                       if after_footer.count(entry) == 1]
+        if len(old_matches) == 1 and after_footer.count(b"/awards/static/native.js") == 1:
+            after_footer = after_footer.replace(old_matches[0], fragment)
+        elif b"/awards/static/native.js" in after_footer:
             raise RuntimeError("The live footer contains a different awards entry")
-        after_footer = after_footer.rstrip(b"\n") + b"\n" + fragment
+        else:
+            after_footer = after_footer.rstrip(b"\n") + b"\n" + fragment
     backup = Path(tempfile.mkdtemp(prefix="awards-", dir=args.backups))
     for path, content in before.items():
         saved = backup / path.name

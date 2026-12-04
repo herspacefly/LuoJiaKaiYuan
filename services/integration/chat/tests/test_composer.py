@@ -87,8 +87,10 @@ def test_session_stats_ignores_unreported_usage():
     assert stats['cost_cny'] is None
 
 
-def test_new_account_starts_read_only_and_keeps_saved_choices():
-    assert composer_view(None)['permission'] == 'read_only'
+def test_new_account_follows_the_workspace_and_keeps_saved_choices():
+    assert composer_view(None)['permission'] == 'auto'
+    assert composer_patch({'permission': 'auto'}) == {'permission': 'auto'}
+    assert composer_view({'permission': 'read_only'})['permission'] == 'read_only'
     assert composer_view({'permission': 'full'})['permission'] == 'full'
     assert composer_view({'permission': 'workspace'})['permission'] == 'workspace'
 

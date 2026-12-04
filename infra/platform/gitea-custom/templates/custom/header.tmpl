@@ -1,7 +1,6 @@
 {{if or (not .IsSigned) .PageIsSignIn .PageIsSignUp}}
 <meta name="theme-color" content="#002554">
 <link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia.css?v=9">
-<link rel="stylesheet" href="{{AssetUrlPrefix}}/css/ark-pixel.css?v=1">
 <script nonce="{{ctx.CspScriptNonce}}" src="{{AssetUrlPrefix}}/js/luojia.js?v=9" defer></script>
 {{if or .PageIsHome .PageIsSignIn .PageIsSignUp}}
 <link rel="stylesheet" href="{{AssetUrlPrefix}}/app/luojia.css?v=7">
@@ -12,14 +11,16 @@
 <link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-ui.css?v=1">
 <link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-shell.css?v=2">
 <link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-native.css?v=1">
-<link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-workspace.css?v=4">
-<script nonce="{{ctx.CspScriptNonce}}" src="{{AssetUrlPrefix}}/js/luojia-workspace.js?v=4" defer></script>
+<link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-workspace.css?v=5">
+<script nonce="{{ctx.CspScriptNonce}}" src="{{AssetUrlPrefix}}/js/luojia-site-nav.js?v=1" defer></script>
+<script nonce="{{ctx.CspScriptNonce}}" src="{{AssetUrlPrefix}}/js/luojia-workspace.js?v=5" defer></script>
 {{end}}
+<link rel="stylesheet" href="{{AssetUrlPrefix}}/css/ark-pixel.css?v=2">
 <link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-onboarding.css?v=2">
 <meta name="luojia-assistant-account" content="{{if and .IsSigned (not .MustChangePassword)}}{{.SignedUser.ID}}{{end}}">
 {{if not .MustChangePassword}}
-<link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-assistant.css?v=5">
-<script nonce="{{ctx.CspScriptNonce}}" src="{{AssetUrlPrefix}}/js/luojia-assistant.js?v=4" defer></script>
+<link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-assistant.css?v=6">
+<script nonce="{{ctx.CspScriptNonce}}" src="{{AssetUrlPrefix}}/js/luojia-assistant.js?v=5" defer></script>
 {{end}}
 {{if .PageIsSettingsCollaboration}}
 <link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-collaborators-menu-fix.css?v=1">
