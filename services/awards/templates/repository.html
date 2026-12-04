@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% from "shared.html" import hidden, field, checkbox, area with context %}
+{% block title %}仓库获奖{% endblock %}
+{% block main %}
+<section class="page-heading">
+  <div><h1>仓库获奖</h1><p>{{ repo.full_name }} · {{ '私有仓库' if repo.private else '公开仓库' }}</p></div>
+  <a class="button" href="{{ repo_url }}">返回仓库</a>
+</section>
+<div class="repository-awards-layout">
+<div>
+<section class="panel">
+  <h2>申报奖项</h2>
+  {% if catalog %}
+  <form method="post" id="award-submit">
+    {{ hidden('submit') }}
+    <label>搜索赛事或奖项<input type="search" id="award-search" placeholder="例如 计算机设计大赛 一等奖"></label>
+    <label>奖项<select required name="award" id="award-select">
+      <option value="">选择奖项</option>
+      {% for item in catalog %}<option value="{{ item.id }}" data-audience="{{ item.audience }}">{{ item.event }} · {{ item.edition }} · {% if item.track %}{{ item.track }} · {% endif %}{{ item.title }}（{{ item.unit }}）</option>{% endfor %}
+    </select></label>
+    {{ field('作品展示名', 'display_name', 100, repo.name) }}
+    <div class="notice" id="preview"><strong>获奖卡片预览</strong><br>
+      {% if avatar %}<img class="small-avatar" src="{{ avatar }}" alt="">{% endif %}
+      <span id="preview-name">{{ repo.name }}</span> · 自报 · 未核验<br>
+      <span id="preview-award">请先选择奖项</span><br>
+      看板展示名称、奖项、核验状态和仓库所有者头像。{% if repo.private %}私有仓库的访问仍需要原有权限。{% endif %}
+    </div>
+    {{ checkbox('listed', '在该届赛事的看板展示作品') }}
+    {{ checkbox('public', '如果该届赛事面向所有访客，确认向所有访客展示以上字段') }}
+    <div class="actions"><button class="primary">保存自报记录</button><a href="{{ url_for('suggest') }}">建议收录赛事</a></div>
+  </form>
+  {% else %}
+  <p>赛事方发布奖项后，就可以在这里选择并申报。<a href="{{ url_for('suggest') }}">建议收录赛事</a></p>
+  {% endif %}
+</section>
+{% if projects %}
+<section class="panel" id="display-settings">
+  <h2>作品设置</h2>
+  {% for project in projects %}
+  <details><summary>{{ project.event }} · {{ project.title }} · {{ project.display_name }}</summary>
+    <form method="post">
+      {{ hidden('project') }}<input name="project" type="hidden" value="{{ project.id }}">
+      {{ field('作品展示名', 'display_name', 100, project.display_name) }}
+      {% if project.layout == 'track' %}
+      <label>主展示赛道<select name="track"><option value="">自动选择最高奖项</option>
+        {% for track in claims|selectattr('project_id','equalto',project.id)|rejectattr('state','in',['removed','withdrawn'])|map(attribute='track')|unique %}
+          {% if track %}<option{% if track == project.preferred_track %} selected{% endif %}>{{ track }}</option>{% endif %}
+        {% endfor %}
+      </select></label>
+      {% endif %}
+      <button type="submit">保存作品设置</button>
+    </form>
+  </details>
+  {% endfor %}
+  <form method="post">{{ hidden('unlist_all') }}<button class="danger">撤下此仓库的全部获奖卡片</button></form>
+</section>
+{% endif %}
+</div>
+<div>
+<section class="panel">
+  <h2>获奖记录</h2>
+  {% for claim in claims %}
+  <details class="claim">
+    <summary><strong>{{ claim.event }} · {{ claim.edition }} · {{ claim.award }}</strong> <span class="pill">{{ states[claim.state] }}</span>
+      {% if claim.listed %}<span class="pill">{{ '所有访客可见' if claim.audience == 'public' and claim.public_consent else '登录可见' }}</span>{% endif %}
+    </summary>
+    {% for proof in proofs if proof.claim_id == claim.id %}
+    <p class="meta">已提交证明 · {{ proof.created|local_time }}
+      {% if proof.link %}<a href="{{ proof.link }}" target="_blank" rel="noopener noreferrer">公示链接</a>{% endif %}
+      {% if proof.filename %}<a href="{{ url_for('proof_download', proof_id=proof.id) }}">下载证书</a>{% endif %}
+    </p>
+    {% endfor %}
+    {% if claim.state not in ['withdrawn', 'removed'] %}
+    <div class="actions">
+      {% if claim.listed %}
+      <form method="post" action="{{ url_for('claim_action', claim_id=claim.id) }}">{{ hidden('unlist') }}<button>撤下卡片</button></form>
+      {% endif %}
+      {% if not claim.listed or (claim.audience == 'public' and not claim.public_consent) %}
+      <form method="post" action="{{ url_for('claim_action', claim_id=claim.id) }}">
+        {{ hidden('list') }}
+        <p>卡片会展示「{{ claim.display_name }}」、奖项、核验状态及仓库所有者头像。</p>
+        {% if claim.audience == 'public' %}{{ checkbox('public', '确认向所有访客展示卡片') }}{% endif %}
+        <button>{{ '确认公开' if claim.listed else '上榜' }}</button>
+      </form>
+      {% endif %}
+    </div>
+    {% if claim.state in ['self','supplement'] %}
+    <details>
+      <summary>提交核验证明</summary>
+      <form method="post" enctype="multipart/form-data" action="{{ url_for('claim_action', claim_id=claim.id) }}">
+        {{ hidden('proof') }}
+        <p>{{ {'either':'公示链接或证书文件至少提供一种。','link':'请提供官方公示链接。','file':'请上传证书文件。','both':'请提供官方公示链接并上传证书文件。'}[claim.evidence] }}</p>
+        {% if claim.requirements %}<p class="note-text">{{ claim.requirements }}</p>{% endif %}
+        {{ field('官方公示链接', 'link', 1500, required=claim.evidence in ('link','both'), type='url') }}
+        <label>证书文件（PDF、PNG、JPEG，5 MB 以内）<input type="file" name="file" accept=".pdf,.png,.jpeg,.jpg"{% if claim.evidence in ('file','both') %} required{% endif %}></label>
+        {{ area('参赛队名、作品名及其与仓库的关系', 'explanation') }}
+        <button class="primary">提交给赛事审核人员</button>
+      </form>
+    </details>
+    {% endif %}
+    <details><summary>更正或撤回</summary>
+      <form method="post" action="{{ url_for('claim_action', claim_id=claim.id) }}">
+        {{ hidden('correct') }}
+        <label>同届赛事的新奖项<select name="award" required><option value="">请选择</option>
+          {% for item in catalog if item.edition_id == claim.edition_id and item.id != claim.award_id %}
+          <option value="{{ item.id }}">{{ item.track ~ ' · ' if item.track else '' }}{{ item.title }}</option>
+          {% endfor %}
+        </select></label>
+        {{ checkbox('listed', '新自报记录上榜') }}
+        {% if claim.audience == 'public' %}{{ checkbox('public', '确认向所有访客展示新获奖卡片') }}{% endif %}
+        <button>撤回旧记录并更正奖项</button>
+      </form>
+      <form method="post" action="{{ url_for('claim_action', claim_id=claim.id) }}">{{ hidden('withdraw') }}<button class="danger">撤回记录</button></form>
+    </details>
+    {% endif %}
+  </details>
+  {% else %}<p>本仓库还没有获奖记录。</p>{% endfor %}
+</section>
+{% if history %}
+<section class="panel"><h2>操作历史</h2>
+  {% for row in history %}
+  <div class="item-row"><div>{{ row.award }} · {{ row.action }}{% if row.reason %}<p class="note-text">{{ row.reason }}</p>{% endif %}</div><small>{{ row.created|local_time }} · 账号 #{{ row.actor }}</small></div>
+  {% endfor %}
+</section>
+{% endif %}
+</div>
+</div>
+{% endblock %}

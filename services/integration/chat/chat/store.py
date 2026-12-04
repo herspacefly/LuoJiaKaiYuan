@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS chat_model_usage (
     PRIMARY KEY (user_id, day, provider, model)
 );
 CREATE INDEX IF NOT EXISTS chat_model_usage_day ON chat_model_usage(day);
+ALTER TABLE chat_model_usage ADD COLUMN IF NOT EXISTS cached_tokens bigint NOT NULL DEFAULT 0;
 
 CREATE TABLE IF NOT EXISTS chat_turns (
     id uuid PRIMARY KEY,
@@ -101,6 +102,14 @@ CREATE TABLE IF NOT EXISTS chat_conversation_turns (
     FOREIGN KEY (user_id, turn_id) REFERENCES chat_turns (user_id, id)
 );
 
+CREATE TABLE IF NOT EXISTS chat_composer_settings (
+    user_id bigint PRIMARY KEY,
+    settings jsonb NOT NULL,
+    updated_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+
+ALTER TABLE chat_conversations ADD COLUMN IF NOT EXISTS compacted jsonb;
+
 CREATE TABLE IF NOT EXISTS chat_attachments (
     id uuid PRIMARY KEY,
     user_id bigint NOT NULL CHECK (user_id > 0),
@@ -112,6 +121,20 @@ CREATE TABLE IF NOT EXISTS chat_attachments (
 );
 
 CREATE INDEX IF NOT EXISTS chat_attachments_expiry ON chat_attachments (expires_at);
+ALTER TABLE chat_attachments ADD COLUMN IF NOT EXISTS source_repository_ids bigint[] NOT NULL DEFAULT '{}';
+
+-- Recover the sources of live generated files from receipts written by older releases.
+UPDATE chat_attachments AS attachment
+SET source_repository_ids = ARRAY(
+    SELECT DISTINCT source::bigint FROM jsonb_array_elements_text(turn.receipt->'_source_repositories') AS source
+)
+FROM chat_turns AS turn
+CROSS JOIN LATERAL jsonb_array_elements(COALESCE(turn.receipt->'tools', '[]'::jsonb)) AS tool
+WHERE attachment.user_id = turn.user_id AND attachment.source_repository_ids = '{}'
+    AND attachment.expires_at > statement_timestamp()
+    AND turn.updated_at > statement_timestamp() - interval '24 hours'
+    AND tool->>'type' = 'draft_file' AND tool->'artifact'->>'id' = attachment.id::text
+    AND jsonb_typeof(turn.receipt->'_source_repositories') = 'array';
 
 CREATE TABLE IF NOT EXISTS chat_attachment_repositories (
     user_id bigint NOT NULL,
@@ -180,6 +203,11 @@ def attachment_metadata(row):
     }
 
 
+def attachment_authorized(row, authorize):
+    sources = row['source_repository_ids']
+    return not sources or (authorize is not None and all(authorize(repo_id) for repo_id in sources))
+
+
 class Store:
     def __init__(self, dsn):
         sqlalchemy_prefix = 'postgresql+psycopg://'
@@ -242,16 +270,62 @@ class Store:
         keys = ('input_tokens', 'output_tokens')
         counts = [usage.get(key) for key in keys] if isinstance(usage, dict) else []
         reported = len(counts) == 2 and all(type(count) is int and 0 <= count <= 10_000_000 for count in counts)
+        cached = usage.get('cached_tokens') if isinstance(usage, dict) else None
+        if type(cached) is not int or not 0 <= cached <= 10_000_000:
+            cached = 0
         with self.connect() as conn:
             conn.execute('''
-                INSERT INTO chat_model_usage (user_id, provider, model, calls, reported_calls, input_tokens, output_tokens)
-                VALUES (%s, %s, %s, 1, %s, %s, %s)
+                INSERT INTO chat_model_usage
+                    (user_id, provider, model, calls, reported_calls, input_tokens, output_tokens, cached_tokens)
+                VALUES (%s, %s, %s, 1, %s, %s, %s, %s)
                 ON CONFLICT (user_id, day, provider, model) DO UPDATE SET
                     calls = chat_model_usage.calls + 1,
                     reported_calls = chat_model_usage.reported_calls + EXCLUDED.reported_calls,
                     input_tokens = chat_model_usage.input_tokens + EXCLUDED.input_tokens,
-                    output_tokens = chat_model_usage.output_tokens + EXCLUDED.output_tokens
-            ''', (user_id, provider, model, int(reported), *(counts if reported else (0, 0))))
+                    output_tokens = chat_model_usage.output_tokens + EXCLUDED.output_tokens,
+                    cached_tokens = chat_model_usage.cached_tokens + EXCLUDED.cached_tokens
+            ''', (user_id, provider, model, int(reported), *(counts if reported else (0, 0)), cached))
+
+    def composer_settings(self, user_id):
+        with self.connect() as conn:
+            row = conn.execute(
+                'SELECT settings FROM chat_composer_settings WHERE user_id = %s', (user_id,)).fetchone()
+        return row['settings'] if row else None
+
+    def save_composer_settings(self, user_id, patch):
+        with self.connect() as conn:
+            row = conn.execute("""
+                INSERT INTO chat_composer_settings (user_id, settings) VALUES (%s, %s)
+                ON CONFLICT (user_id) DO UPDATE
+                SET settings = chat_composer_settings.settings || EXCLUDED.settings,
+                    updated_at = clock_timestamp()
+                RETURNING settings
+            """, (user_id, Jsonb(patch))).fetchone()
+        return row['settings']
+
+    def compaction(self, user_id, conversation_id):
+        with self.connect() as conn:
+            row = conn.execute(
+                'SELECT compacted FROM chat_conversations WHERE user_id = %s AND id = %s',
+                (user_id, conversation_id)).fetchone()
+        return row['compacted'] if row else None
+
+    def save_compaction(self, user_id, conversation_id, value):
+        with self.connect() as conn:
+            row = conn.execute("""
+                UPDATE chat_conversations SET compacted = %s
+                WHERE user_id = %s AND id = %s RETURNING compacted
+            """, (Jsonb(value), user_id, conversation_id)).fetchone()
+        if row is None:
+            raise ConversationError('NOT_FOUND')
+        return row['compacted']
+
+    def clear_compaction(self, user_id, conversation_id):
+        with self.connect() as conn:
+            return conn.execute("""
+                UPDATE chat_conversations SET compacted = NULL
+                WHERE user_id = %s AND id = %s
+            """, (user_id, conversation_id)).rowcount
 
     def usage(self, user_id):
         with self.connect() as conn:
@@ -345,7 +419,7 @@ class Store:
             self.lock_model(conn, user_id)
             conn.execute('DELETE FROM chat_model_configs WHERE user_id = %s', (user_id,))
 
-    def upload(self, user_id, files):
+    def upload(self, user_id, files, *, source_repository_ids=()):
         incoming_bytes = sum(len(content) for _, content in files)
         with self.connect() as conn:
             conn.execute("SELECT pg_advisory_xact_lock(hashtext('luojia_chat_upload_v1'))")
@@ -361,43 +435,46 @@ class Store:
                     or usage['stored_bytes'] + incoming_bytes > MAX_STORED_BYTES):
                 raise QuotaExceeded
             return [attachment_metadata(conn.execute('''
-                INSERT INTO chat_attachments (id, user_id, name, content) VALUES (%s, %s, %s, %s)
+                INSERT INTO chat_attachments (id, user_id, name, content, source_repository_ids)
+                VALUES (%s, %s, %s, %s, %s::bigint[])
                 RETURNING id, name, size, expires_at
-            ''', (uuid4(), user_id, name, content)).fetchone()) for name, content in files]
+            ''', (uuid4(), user_id, name, content, sorted(set(source_repository_ids)))).fetchone())
+                    for name, content in files]
 
     @staticmethod
-    def _attachments(conn, user_id, ids, *, lock=False, require_all=True):
+    def _attachments(conn, user_id, ids, *, lock=False, require_all=True, authorize=None):
         try:
             ids = [UUID(str(identifier)) for identifier in ids]
         except ValueError:
             raise MissingAttachment from None
         query = '''
-            SELECT id, name, size, expires_at FROM chat_attachments
+            SELECT id, name, size, expires_at, source_repository_ids FROM chat_attachments
             WHERE user_id = %s AND id = ANY(%s::uuid[]) AND expires_at > clock_timestamp()
             ORDER BY id
         '''
         if lock:
             query += ' FOR UPDATE'
-        rows = {row['id']: row for row in conn.execute(query, (user_id, ids))}
+        rows = {row['id']: row for row in conn.execute(query, (user_id, ids))
+                if attachment_authorized(row, authorize)}
         if require_all and len(rows) != len(ids):
             raise MissingAttachment
         return [attachment_metadata(rows[identifier]) for identifier in ids if identifier in rows]
 
-    def attachments(self, user_id, ids):
+    def attachments(self, user_id, ids, *, authorize=None):
         with self.connect() as conn:
-            return self._attachments(conn, user_id, ids)
+            return self._attachments(conn, user_id, ids, authorize=authorize)
 
-    def visible_attachments(self, user_id, ids):
+    def visible_attachments(self, user_id, ids, *, authorize=None):
         with self.connect() as conn:
-            return self._attachments(conn, user_id, ids, require_all=False)
+            return self._attachments(conn, user_id, ids, require_all=False, authorize=authorize)
 
-    def download(self, user_id, identifier):
+    def download(self, user_id, identifier, *, authorize=None):
         with self.connect() as conn:
             row = conn.execute('''
-                SELECT name, content FROM chat_attachments
+                SELECT name, content, source_repository_ids FROM chat_attachments
                 WHERE user_id = %s AND id = %s AND expires_at > clock_timestamp()
             ''', (user_id, identifier)).fetchone()
-            return (row['name'], row['content']) if row else None
+            return (row['name'], row['content']) if row and attachment_authorized(row, authorize) else None
 
     def remove(self, user_id, identifier):
         with self.connect() as conn:
@@ -405,9 +482,9 @@ class Store:
                 DELETE FROM chat_attachments WHERE user_id = %s AND id = %s AND expires_at > clock_timestamp()
             ''', (user_id, identifier)).rowcount == 1
 
-    def associate(self, user_id, ids, repo_id):
+    def associate(self, user_id, ids, repo_id, *, authorize=None):
         with self.connect() as conn:
-            attachments = self._attachments(conn, user_id, ids, lock=True)
+            attachments = self._attachments(conn, user_id, ids, lock=True, authorize=authorize)
             with conn.cursor() as cursor:
                 cursor.executemany('''
                     INSERT INTO chat_attachment_repositories (user_id, attachment_id, repository_id)

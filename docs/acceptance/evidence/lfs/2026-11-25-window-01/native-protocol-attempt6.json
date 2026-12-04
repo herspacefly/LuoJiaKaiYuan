@@ -1,0 +1,42 @@
+{
+  "scope": "local disposable native LFS capability; NOT security acceptance",
+  "image": "docker.gitea.com/gitea:28.3.0-rootless@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+  "container": "luojia-lfs-9beae9759743",
+  "checks": [
+    {
+      "id": "temporary-token-format",
+      "result": "PASS"
+    },
+    {
+      "id": "private-repository-created",
+      "result": "PASS"
+    },
+    {
+      "id": "native-batch-upload",
+      "result": "FAIL"
+    }
+  ],
+  "observations": {
+    "batch_upload": {
+      "status": 415,
+      "has_upload_action": false,
+      "object_error": null,
+      "message": null
+    }
+  },
+  "production_changed": false,
+  "transport": "loopback HTTP",
+  "database": "disposable SQLite",
+  "result": "FAIL",
+  "client_mode": "custom LFS HTTP probe; NOT standard git-lfs",
+  "probe_sha256": "07e04ea1d3d01865c0b9fffe434abde8a6c160485ff101a7f0f70537811c85ec",
+  "client_version": "NOT_RUN",
+  "fixture": {
+    "size": 100000000,
+    "sha256": "2257c0fa3c259dcb674b4f30f12470be5063707551f6a3103d527b29c762c9b7"
+  },
+  "failure": "native-batch-upload",
+  "diagnostic_tail": "2026/11/26 01:52:19 .../ssh_key_authorized_keys.go:55:rewriteAllPublicKeys.1() [W] Unable to remove temporary authorized keys file: /var/lib/gitea/git/.ssh/authorized_keys.tmp: Error: remove /var/lib/gitea/git/.ssh/authorized_keys.tmp: no such file or directory",
+  "cleanup": "PASS",
+  "checked_at_utc": "2026-11-26T01:52:20.976253+00:00"
+}

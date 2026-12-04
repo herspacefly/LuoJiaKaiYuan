@@ -21,6 +21,9 @@ async function verify() {
       page.locator('form').filter({has: page.locator('input[name="user_name"]')}).locator('button[type="submit"]').click(),
     ]);
     await page.goto(new URL('/user/settings/account', PASSWORD_TEST_URL).href);
+    const onboarding = page.locator(".lj-onboarding-welcome").getByRole("button", {name: /已经熟悉/});
+    await onboarding.or(page.locator("#luojia-password-minimum")).first().waitFor();
+    if (await onboarding.isVisible()) await onboarding.click();
     const form = page.locator('form[action$="/user/settings/account"]').filter({has: page.locator('#retype')});
     const current = form.locator('#old_password');
     const password = form.locator('#password');

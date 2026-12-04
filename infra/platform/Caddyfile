@@ -11,6 +11,10 @@ https://:8443 {
 	tls internal {
 		on_demand
 	}
+	@document_server host {$OFFICE_HOST:office.localhost}
+	handle @document_server {
+		reverse_proxy documentserver:80
+	}
 	@review path /review /review/* /platform/api/v1/review /platform/api/v1/review/*
 	handle @review {
 		@enabled expression `"{$LUOJIA_REVIEW_ENABLED:false}" == "true"`
@@ -45,6 +49,14 @@ https://:8443 {
 			respond 404
 		}
 	}
+	@office path /platform/office/* /platform/api/v1/office/* /platform/lfs/*
+	handle @office {
+		reverse_proxy office:8094 {
+			header_up Host {$OFFICE_PUBLIC_HOST:localhost:8443}
+			header_up X-Forwarded-Host {$OFFICE_PUBLIC_HOST:localhost:8443}
+			header_up X-Forwarded-Proto https
+		}
+	}
 	handle {
 		reverse_proxy gitea:3000 {
 			header_up X-Forwarded-Host {http.request.host}
@@ -57,6 +69,22 @@ http://127.0.0.1:8080 {
 	handle /healthz {
 		rewrite * /api/healthz
 		reverse_proxy gitea:3000
+	}
+	handle {
+		respond 404
+	}
+}
+
+# Document Server reaches only these capability/JWT-protected Office routes
+# through the two isolated proxy networks. This listener is not published.
+http://:8081 {
+	@document_storage path /platform/api/v1/office/file/* /platform/api/v1/office/callback/*
+	handle @document_storage {
+		reverse_proxy office:8094 {
+			header_up Host {$OFFICE_PUBLIC_HOST:localhost:8443}
+			header_up X-Forwarded-Host {$OFFICE_PUBLIC_HOST:localhost:8443}
+			header_up X-Forwarded-Proto https
+		}
 	}
 	handle {
 		respond 404

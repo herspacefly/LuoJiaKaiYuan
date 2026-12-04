@@ -7,6 +7,7 @@ from c03.app import BoundaryError
 from luojia_gitea.client import GiteaError, repository_segment, segment
 
 from .attachments import MAX_TEXT, extract_text
+from .collaboration import COLLAB_READ_FIELDS
 from .repository_jobs import repository_check_status, repository_diff_check
 from .store import QuotaExceeded
 from .turns import validate_plan
@@ -14,6 +15,7 @@ from .turns import validate_plan
 MAX_STEPS = 4
 ROUND_SECONDS = 70
 READ_ACTIONS = {'list_repositories', 'list_branches', 'list_commits', 'compare_versions', 'list_ci_workflows'}
+READ_ACTIONS |= set(COLLAB_READ_FIELDS)
 WEB_MODES = ('auto', 'on', 'off')
 TOOL_LABELS = {'web_search': '联网搜索', 'web_fetch': '读取网页', 'read_attachment': '读取附件',
                'inspect_repository': '查询仓库', 'read_repository': '读取仓库文件', 'draft_file': '生成文件',
@@ -152,7 +154,8 @@ class Agent:
                 raise BoundaryError('ATTACHMENT_NOT_SHARED', 403)
             if type(offset) is not int or not 0 <= offset <= MAX_TEXT:
                 raise BoundaryError('ATTACHMENT_INVALID_OFFSET', 422)
-            file = self.runner.store.download(self.runner.user['id'], identifier)
+            file = self.runner.store.download(self.runner.user['id'], identifier,
+                                              authorize=self.runner.authorize_attachment_source)
             if file is None:
                 raise BoundaryError('ATTACHMENT_NOT_FOUND', 404)
             result = extract_text(file[0], file[1], offset)
@@ -187,7 +190,10 @@ class Agent:
                     or any(not char.isprintable() or char in '/\\' for char in name)
                     or not isinstance(content, str) or not 0 < len(content.encode()) <= 16 * 1024):
                 raise BoundaryError('MODEL_INVALID_RESPONSE', 502)
-            item, = self.runner.store.upload(self.runner.user['id'], [(name, content.encode())])
+            item, = self.runner.store.upload(
+                self.runner.user['id'], [(name, content.encode())],
+                source_repository_ids=self.runner.receipt.get('_source_repositories', ()),
+            )
             public = {'type': kind, 'status': 'succeeded', 'summary': '已暂存生成的文件。',
                       'artifact': {**item, 'state': 'staged', 'available': True, 'content_shared': True}}
             return public, public

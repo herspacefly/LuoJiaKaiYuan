@@ -86,7 +86,7 @@ python3 docs/acceptance/evidence/T-B02/collect_checks.py --standalone-compose
 
 候选要求宿主 UID 1000，以便 Gitea/PG 读取 0600 秘密文件。其他 UID 被拒绝，由 B 修正并验证映射，不改为 0644/777。PostgreSQL 官方镜像支持任意非 root UID，使用 `PGDATA=/var/lib/postgresql/data/pgdata`；该映射已通过真实首次初始化、数据库认证和重建持久化验证。
 
-`init` 生成 `infra/platform/.local/`、`secrets/`，目录 0700、文件 0600，根 `.gitignore` 已覆盖。六项随机秘密为 `postgres_admin_password`、`gitea_db_password`、`integration_db_password`、`gitea_secret_key`、`gitea_internal_token`、`oauth2_jwt_secret`，相互独立。PG 从文件注入，Gitea 使用本地渲染 `app.ini` 和 URI 秘密文件；`.local/platform.env` 仅含项目名、URL/端口和镜像引用，也保护为 0600。
+`init` 生成 `infra/platform/.local/`、`secrets/`，目录 0700、文件 0600，根 `.gitignore` 已覆盖。七项随机秘密为 `postgres_admin_password`、`gitea_db_password`、`integration_db_password`、`gitea_secret_key`、`gitea_internal_token`、`oauth2_jwt_secret`、`lfs_jwt_secret`，相互独立。PG 从文件注入，Gitea 使用本地渲染 `app.ini` 和 URI 秘密文件；`.local/platform.env` 仅含项目名、URL/端口和镜像引用，也保护为 0600。
 
 `init` 拒绝覆盖已有目录；不要打印、提交或截图秘密和 `.local/app.ini`。不要删除 `.local` 重来：数据库卷密码会失配，丢失 Gitea 密钥可能破坏已加密数据。不要在有数据时随意轮换凭据。Compose secrets 是文件注入，不自动提供加密保管。
 
@@ -116,6 +116,18 @@ Caddy 使用持久化的内部开发 CA。`export-ca` 仅将公开根证书导�
 `verify_runtime.py` 仅在本项目维护测试实例运行：检查 HTTPS/版本/关闭入口，测试两业务角色登录和跨库/错误密码拒绝，创建随机 `b02_...` 临时表及 Gitea 卷文件，执行 `down/up` 后核对保留，最后仅清理自身标记。数据库反例必须取得 psql 连接失败退出码及匹配目标库/账号的 PostgreSQL 拒绝诊断，之后复验业务登录；Docker 断连、缺命令和其他连接故障不算拒绝通过。错误 CA 反例也必须取得证书验证错误，普通断连不算通过。前置不可用记 `BLOCKED`，进入验证后失败记 `FAIL`，清理残留始终非零报告。它会短暂中断本实例，已有联调使用者时先协调。它不创建真实仓库、不执行上传代码，只验证临时 DB 数据及 Gitea 文件持久化，不是账号/仓库全流程或 B06 空白恢复。本轮真实结果为 `PASS`；探针同时读取实际 Engine 容器配置，检查镜像、健康、权限、CPU/内存/PID 限额、网络及回环端口，并核对实际挂载/卷和网络owner/Internal/tmpfs/namespace，避免将仅配置存在当作生效。
 
 ## 维护白名单与 C/D 对接
+
+本节记录 B02/B08 历史受控配置，不是当前开放功能模板。当前 LFS 开发模板已经启用 Gitea 原生 LFS：对象保存在 `gitea_data` 卷的 `/var/lib/gitea/data/lfs`，单文件硬上限为 100,000,000 字节，LFS JWT 使用独立秘密文件，纯 SSH LFS 保持关闭。现役服务器尚未应用本分支配置；不能把模板变更写成已部署。
+
+现有私有配置升级前先生成一份不改源文件的准备包：
+
+```bash
+python3 infra/platform/lfs_upgrade.py \
+  --config /path/to/private/app.ini \
+  --output /secure/new-lfs-preparation
+```
+
+输入 `app.ini` 必须是当前身份或 root 所有的私有普通文件（0600），输出目录必须尚不存在。工具只生成 `app.ini.before`、候选 `app.ini`、独立的 `lfs_jwt_secret` 和不含秘密内容的 `receipt.json`，全部为 0600；不会连接 Docker、重启服务或修改生产配置。部署时仍需先按服务器约定核对现役路径并备份，再把候选配置和密钥接入 Compose；不能在当前步骤直接覆盖线上文件。
 
 代理允许 GET/HEAD 的 `/`、`/api/v1/version`、`/api/healthz`、`/api/v1/user`、`/user/login` 及受限静态资源；检查原始 URI。仅额外开放精确同源登录 POST，及带浏览器同源 Fetch Metadata 的原生退出 GET。其他方法/未知路径/查询和编码变体默认403。登录、错误密码、跨站拒绝、退出后旧 Cookie 失效已通过真实 HTTP 测试，不将 Token API 的401混同网页会话无效。仓库创建/导入/fork/编辑/合并、上传、Git HTTP/SSH、注册、Webhook、OAuth2、Actions、Packages、LFS、附件和镜像继续关闭。
 

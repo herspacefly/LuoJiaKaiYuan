@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "shared.html" import hidden, field, area with context %}
+{% block title %}赛事收录建议{% endblock %}
+{% block main %}
+<section class="panel narrow">
+  <h1>建议收录赛事</h1>
+  <p>赛事管理人员发布相应届次和奖项后，你就能在仓库中选择。</p>
+  <form method="post">
+    {{ hidden('suggest') }}{{ field('赛事名称', 'name', 160) }}{{ area('届次、赛道、奖项或赛事官网', 'details', required=true) }}
+    <button class="primary">提交收录建议</button>
+  </form>
+</section>
+{% endblock %}

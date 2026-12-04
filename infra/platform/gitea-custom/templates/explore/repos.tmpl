@@ -1,0 +1,16 @@
+{{$starLeaderboard := eq (ctx._req.URL.Query.Get "view") "stars"}}
+{{template "base/head" .}}
+<div role="main" aria-label="{{if $starLeaderboard}}Star 排行榜{{else}}{{.Title}}{{end}}" class="page-content explore repositories">
+	{{template "explore/navbar" .}}
+	{{if $starLeaderboard}}
+		{{template "explore/star_leaderboard" .}}
+	{{else}}
+		<div class="ui container">
+			{{template "shared/repo/search" .}}
+			<div class="divider"></div>
+			{{template "shared/repo/list" .}}
+			{{template "base/paginate" .}}
+		</div>
+	{{end}}
+</div>
+{{template "base/footer" .}}

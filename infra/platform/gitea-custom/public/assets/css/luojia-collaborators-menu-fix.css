@@ -1,0 +1,4 @@
+/* Native collaboration menu hotfix; append to the already loaded luojia.css. */
+.page-content.repository.settings.collaboration .repo-setting-content .flex-divided-list {
+  overflow: visible;
+}

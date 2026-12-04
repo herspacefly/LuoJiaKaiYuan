@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "shared.html" import hidden, area with context %}
+{% block title %}赛事审核{% endblock %}
+{% block main %}
+<section class="panel narrow">
+  <a href="{{ url_for('inbox') }}">返回获奖待办</a>
+  <h1>{{ '核验申请' if case.kind == 'verify' else '获奖举报' }}</h1>
+  <p>{{ claim.event }} · {{ claim.edition }} · {{ claim.display_name }} · {{ claim.award }}</p>
+  {% if proof %}
+  <h2>证明材料</h2>
+  {% if proof.link %}<p><a href="{{ proof.link }}" target="_blank" rel="noopener noreferrer">打开申报人提供的公示链接</a></p>{% endif %}
+  {% if proof.filename %}<p><a href="{{ url_for('proof_download', proof_id=proof.id) }}">下载证书 · {{ proof.filename }}</a></p>{% endif %}
+  {% if proof.explanation %}<p class="note-text">{{ proof.explanation }}</p>{% endif %}
+  {% endif %}
+  {% for report in reports %}
+  <div class="notice"><p class="note-text">{{ report.reason }}</p>
+    {% if report.link %}<a href="{{ report.link }}" target="_blank" rel="noopener noreferrer">打开举报人提供的公示链接</a>{% endif %}
+  </div>
+  {% endfor %}
+  {% if case.closed %}
+  <p class="notice">待办已结束 · {{ states.get(case.outcome, '已处理') }}</p>
+  {% elif claim.review_group and case.claimant != g.actor.id %}
+  {% if case.claimant %}<p>该待办已被其他组员领取。</p>
+  {% else %}<form method="post">{{ hidden('take') }}<button class="primary">领取待办</button></form>{% endif %}
+  {% else %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    {{ area('审核意见（要求补充或下架时必填）','reason') }}
+    <div class="actions">
+      {% if case.kind == 'verify' %}
+      <button name="action" value="verified" class="primary">核验通过</button>
+      <button name="action" value="supplement">要求补充材料</button>
+      {% else %}<button name="action" value="dismissed" class="primary">结案并保留展示</button>{% endif %}
+      <button name="action" value="removed" class="danger">确认申报不实并下架</button>
+    </div>
+  </form>
+  {% if claim.review_group %}<form method="post">{{ hidden('release') }}<button>退回共享队列</button></form>{% endif %}
+  {% endif %}
+</section>
+{% endblock %}

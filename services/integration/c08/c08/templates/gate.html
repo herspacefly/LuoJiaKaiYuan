@@ -1,27 +1,6 @@
-<!doctype html>
-<html lang="zh-CN">
-<meta charset="utf-8">
-<title>可信检查与评审事项</title>
-<h1>可信检查与评审事项</h1>
-<p>候选 {{ gate.candidate }}，版本 {{ gate.version }}</p>
-<p>目标 {{ gate.binding.target_ref }}；head {{ gate.binding.head_sha }}；base {{ gate.binding.base_sha }}</p>
-<p>范围：{{ gate.scope }}</p>
-<p>合并入口保持关闭。受理请求或普通绿色 Actions 均不表示获准合并。</p>
-<ul>
-  {% for reason in gate.reasons %}
-    <li>{{ reason }}</li>
-  {% endfor %}
-</ul>
-<table>
-  <tr><th>能力</th><th>覆盖</th><th>结论</th><th>来源</th></tr>
-  {% for e in gate.evidence %}
-    <tr><td>{{ e.kind }}</td><td>{{ e.coverage }}</td><td>{{ e.verdict }}</td><td>{{ e.provenance }}</td></tr>
-  {% endfor %}
-</table>
-{% for upstream in gate.upstream %}
-  <p>上游报告 {{ upstream.report_id }}：{{ upstream.reason }}，不能据此放行。</p>
-{% endfor %}
-
+{% extends "platform_panel.html" %}
+{% block title %}可信检查与评审事项{% endblock %}
+{% block main %}
 {% macro review_fields(command) %}
   <input type="hidden" name="csrf" value="{{ csrf }}">
   <input type="hidden" name="expected_candidate" value="{{ gate.candidate }}">
@@ -29,31 +8,78 @@
   <input type="hidden" name="command" value="{{ command }}">
 {% endmacro %}
 
-<h2>评审</h2>
-<form method="post">
-  {{ review_fields('approve') }}
-  <input type="hidden" name="expires" value="{{ expires }}">
-  <label>脱敏理由<textarea name="reason" maxlength="500" required></textarea></label>
-  <button>提交本人评审</button>
-</form>
-
-<h2>待解决事项</h2>
-{% for item in gate['items'] %}
-  <article>
-    <p>{{ item.text }} · {{ item.state }}</p>
-    {% if item.state == 'open' %}
+<header class="heading">
+  <h1>可信检查与评审事项</h1>
+  <p>仓库 {{ repo }} · 合并请求 #{{ number }} · 版本 {{ gate.version }}</p>
+</header>
+<div class="grid">
+  <div>
+    <section class="panel" aria-labelledby="evidence-heading">
+      <h2 id="evidence-heading">检查结果</h2>
+      <p class="warning">合并入口保持关闭。受理请求或普通绿色 Actions 均不表示获准合并。</p>
+      {% if gate.reasons %}
+      <ul>{% for reason in gate.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+      {% endif %}
+      <div class="table-scroll">
+        <table aria-label="检查证据">
+          <thead><tr><th scope="col">能力</th><th scope="col">覆盖</th><th scope="col">结论</th><th scope="col">来源</th></tr></thead>
+          <tbody>
+          {% for e in gate.evidence %}
+            <tr><td>{{ e.kind }}</td><td>{{ e.coverage }}</td><td>{{ e.verdict }}</td><td>{{ e.provenance }}</td></tr>
+          {% else %}
+            <tr><td colspan="4">暂无检查证据。</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% for upstream in gate.upstream %}
+        <p class="muted">上游报告 {{ upstream.report_id }}：{{ upstream.reason }}，不能据此放行。</p>
+      {% endfor %}
+    </section>
+    <section class="panel" aria-labelledby="items-heading">
+      <h2 id="items-heading">待解决事项</h2>
+      <ul class="rows">
+      {% for item in gate['items'] %}
+        <li>
+          <p>{{ item.text }} · <span class="muted">{{ item.state }}</span></p>
+          {% if item.state == 'open' %}
+            <form method="post">
+              {{ review_fields('resolve') }}
+              <input type="hidden" name="item_id" value="{{ item.id }}">
+              <label>解决依据<textarea name="reason" maxlength="500" required></textarea></label>
+              <button>授权评审者记录解决</button>
+            </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+      </ul>
       <form method="post">
-        {{ review_fields('resolve') }}
-        <input type="hidden" name="item_id" value="{{ item.id }}">
-        <label>解决依据<textarea name="reason" maxlength="500" required></textarea></label>
-        <button>授权评审者记录解决</button>
+        {{ review_fields('item') }}
+        <label>新事项<textarea name="text" maxlength="1000" required></textarea></label>
+        <button>记录事项</button>
       </form>
-    {% endif %}
-  </article>
-{% endfor %}
-<form method="post">
-  {{ review_fields('item') }}
-  <label>新事项<textarea name="text" maxlength="1000" required></textarea></label>
-  <button>记录事项</button>
-</form>
-</html>
+    </section>
+  </div>
+  <div>
+    <section class="panel" aria-labelledby="candidate-heading">
+      <h2 id="candidate-heading">候选版本</h2>
+      <dl>
+        <dt>候选</dt><dd><code>{{ gate.candidate }}</code></dd>
+        <dt>目标</dt><dd><code>{{ gate.binding.target_ref }}</code></dd>
+        <dt>Head</dt><dd><code>{{ gate.binding.head_sha }}</code></dd>
+        <dt>Base</dt><dd><code>{{ gate.binding.base_sha }}</code></dd>
+        <dt>范围</dt><dd>{{ gate.scope }}</dd>
+      </dl>
+    </section>
+    <section class="panel" aria-labelledby="review-heading">
+      <h2 id="review-heading">评审</h2>
+      <form method="post">
+        {{ review_fields('approve') }}
+        <input type="hidden" name="expires" value="{{ expires }}">
+        <label>脱敏理由<textarea name="reason" maxlength="500" required></textarea></label>
+        <button>提交本人评审</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

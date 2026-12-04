@@ -1,0 +1,84 @@
+/* Shared presentation for signed-in Gitea pages. */
+
+:root {
+  --lj-radius: var(--lj-panel-radius);
+  --border-radius: var(--lj-control-radius);
+  --border-radius-medium: var(--lj-panel-radius);
+  --fonts-proportional: var(--lj-type);
+  --fonts-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  background: var(--lj-canvas);
+  font-size: 14px;
+  line-height: 1.5;
+}
+::selection { background: var(--lj-accent-soft); color: var(--lj-ink); }
+:focus-visible { outline: 2px solid var(--lj-focus); outline-offset: 2px; }
+a { text-underline-offset: 3px; }
+
+.ui.button, .ui.input input, .ui.form input, .ui.form textarea, .ui.selection.dropdown {
+  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.ui.form input:focus, .ui.form textarea:focus, .ui.input input:focus, .ui.selection.dropdown.active {
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 3px var(--color-primary-alpha-20) !important;
+}
+.ui.segment, .ui.attached.segment, .ui.attached.header, .ui.menu, .ui.card, .ui.cards > .card {
+  border-color: var(--color-secondary);
+}
+.ui.top.attached.header, .ui.attached.segment:first-child {
+  border-top-left-radius: var(--lj-radius);
+  border-top-right-radius: var(--lj-radius);
+}
+.ui.attached.segment:last-child, .ui.bottom.attached.segment {
+  border-bottom-left-radius: var(--lj-radius);
+  border-bottom-right-radius: var(--lj-radius);
+}
+.ui.segment:not(.attached), .ui.message { border-radius: var(--lj-radius); }
+.ui.dropdown .menu, .ui.menu .dropdown.item .menu, .tippy-box {
+  border-radius: 10px !important;
+  box-shadow: 0 12px 32px -8px var(--color-shadow), 0 2px 6px -2px var(--color-shadow) !important;
+}
+
+.page-footer.lj-footer {
+  background: var(--lj-surface);
+  color: var(--lj-muted);
+  border-top: 1px solid var(--lj-line);
+  padding: 14px max(18px, calc((100% - 1320px) / 2));
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.lj-footer .left-links, .lj-footer .right-links {
+  gap: 14px !important;
+  flex-wrap: wrap;
+  justify-content: flex-start !important;
+}
+.lj-footer .right-links > a { border-left: 0 !important; padding-left: 0 !important; }
+.lj-footer-brand { display: inline-flex; align-items: center; gap: 8px; }
+.lj-footer-brand img { border-radius: 50%; }
+.lj-footer-motto { font-family: "Songti SC", "Noto Serif SC", "SimSun", serif; }
+
+.repository.file.editor.upload .lj-lfs-help { margin: 0 0 14px !important; }
+.repository.file.editor.upload .lj-lfs-help p { margin: 6px 0 0; }
+.repository.file.editor.upload .lj-lfs-status { min-height: 1.5em; margin: 10px 0 0; color: var(--color-text-light-2); }
+.repository .file-actions .lj-file-action { white-space: nowrap; }
+.repository .lj-pdf-preview { display: block; width: 100%; min-height: min(78vh, 920px); border: 0; background: var(--color-box-body); }
+.repository .lj-preview-fallback { margin: 24px !important; }
+.repository .lj-office-note { padding: 10px 14px; color: var(--color-text-light-2); background: var(--color-info-bg); border: 1px solid var(--color-info-border); border-top: 0; }
+
+@media (max-width: 767.98px) {
+  .page-content > .ui.container > .ui.grid { margin-inline: 0 !important; }
+  .repository .file-actions .lj-file-action { padding-inline: 10px; }
+  .repository .lj-pdf-preview { min-height: 68vh; }
+}
+
+@media (max-width: 470px) {
+  .lj-footer-motto { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui.button, .ui.input input, .ui.form input, .ui.form textarea,
+  .ui.selection.dropdown { transition: none; }
+}

@@ -1,5 +1,7 @@
 """Trusted synthetic identities/platform adapter: never a real-platform verdict."""
 import copy,fcntl,json,os,secrets,tempfile,time,unittest
+from base64 import b64encode
+from hashlib import sha256
 from urllib.parse import urlsplit
 from cryptography.fernet import Fernet
 from sqlalchemy import select
@@ -246,5 +248,14 @@ class ServiceTests(Fixture):
         page=self.http('/abuse/ui/cases/'+row.case_id);self.assertEqual(page.status_code,200);self.assertIn(b'&lt;script&gt;',page.data);self.assertNotIn(b'<script>',page.data)
         response=self.client.post(PREFIX+'/abuse/ui/report',data={'repository_id':'11','category':'research','description':'ok','key':'form-key-123456789','csrf':'wrong'},headers={'Origin':'https://integration.example'},base_url='https://integration.example');self.assertEqual(response.status_code,403)
         response=self.client.post(PREFIX+'/abuse/ui/report',data={'repository_id':'11','category':'research','description':'Fixed safe form','key':'form-key-123456789','csrf':'csrf'},headers={'Origin':'https://integration.example'},base_url='https://integration.example');self.assertEqual(response.status_code,303)
+
+    def test_platform_panel_allows_only_its_fixed_stylesheet(self):
+        page = self.http('/abuse/ui')
+        self.assertEqual(page.status_code, 200)
+        stylesheet = page.data.split(b'<style>', 1)[1].split(b'</style>', 1)[0]
+        digest = b64encode(sha256(stylesheet).digest()).decode('ascii')
+        default_csp = "default-src 'none'; frame-ancestors 'none'"
+        self.assertEqual(page.headers['Content-Security-Policy'], f"{default_csp}; style-src 'sha256-{digest}'")
+        self.assertEqual(self.http('/moderation/cases').headers['Content-Security-Policy'], default_csp)
 
 if __name__=='__main__':unittest.main()

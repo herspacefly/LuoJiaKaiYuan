@@ -14,13 +14,16 @@ let csrf = '';
 let user = null;
 let repos = [];
 let submitTarget = null;
+let aiProfile = null;
+let aiPreview = null;
+let detailRequestId = null;
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(attrs)) {
     if (key === 'class') node.className = value;
     else if (key === 'dataset') Object.assign(node.dataset, value);
-    else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+    else if (key.startsWith('on')) node.addEventListener(key.slice(2).toLowerCase(), value);
     else node.setAttribute(key, value);
   }
   for (const child of children) {
@@ -52,12 +55,16 @@ function hideState(node) {
 async function call(path, options = {}) {
   const init = { credentials: 'same-origin', headers: {}, ...options };
   if (init.body !== undefined) {
+    if (!user || await window.LuojiaAssistant.readAccount() !== String(user.id)) {
+      reconnect();
+      throw new Error('ACCOUNT_CHANGED');
+    }
     init.headers['Content-Type'] = 'application/json';
     init.headers['X-CSRF-Token'] = csrf;
   }
   const response = await fetch(path, init);
   if (response.status === 401) {
-    window.location.assign('/review/login');
+    reconnect();
     throw new Error('UNAUTHENTICATED');
   }
   let payload = null;
@@ -71,6 +78,24 @@ async function call(path, options = {}) {
   return payload;
 }
 
+function reconnect() {
+  const state = document.getElementById('whoami');
+  state.textContent = '正在重新连接珞珈开源账号…';
+  document.querySelector('.review-layout').inert = true;
+  try {
+    const key = 'luojia-review:reconnect';
+    if (Number(sessionStorage.getItem(key)) > Date.now()) {
+      state.textContent = '暂时无法核对账号，请返回工作台后重试。';
+      return;
+    }
+    sessionStorage.setItem(key, String(Date.now() + 120_000));
+  } catch {
+    state.textContent = '暂时无法核对账号，请返回工作台后重试。';
+    return;
+  }
+  window.location.replace('/review/');
+}
+
 function fail(node, error) {
   showState(node, '操作失败：' + (error.code || error.message || '未知错误') + '。请刷新后重试。', 'error');
 }
@@ -80,21 +105,65 @@ function badge(status) {
   return el('span', { class: 'badge ' + status }, STATUS_TEXT[status] || status);
 }
 
+function resumeRepositorySubmission(user) {
+  const key = 'luojia-review:repository-submission';
+  let target;
+  try {
+    target = JSON.parse(sessionStorage.getItem(key) || 'null');
+    sessionStorage.removeItem(key);
+  } catch {
+    return false;
+  }
+  const name = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
+  if (!target || target.account !== String(user.id) || !Number.isSafeInteger(target.until) ||
+      target.until <= Date.now() || target.until > Date.now() + 5 * 60_000 ||
+      typeof target.owner !== 'string' || typeof target.name !== 'string' ||
+      !name.test(target.owner) || !name.test(target.name)) return false;
+
+  const location = '/' + encodeURIComponent(target.owner) + '/' + encodeURIComponent(target.name);
+  window.location.replace(location + '?review=prepare-publication');
+  return true;
+}
+
 async function boot() {
   try {
-    const payload = await call(`${API}/session`);
+    const [payload, account] = await Promise.all([call(`${API}/session`), window.LuojiaAssistant.readAccount()]);
+    if (account !== String(payload.user.id)) {
+      reconnect();
+      return;
+    }
+    try { sessionStorage.removeItem('luojia-review:reconnect'); }
+    catch { /* The verified session remains usable when tab storage is disabled. */ }
     user = payload.user;
     csrf = payload.csrf_token;
+    aiProfile = payload.ai_review;
+    if (resumeRepositorySubmission(user)) return;
+    document.dispatchEvent(new CustomEvent('luojia:review-session', { detail: payload }));
   } catch (error) {
+    if (error.message !== 'UNAUTHENTICATED') {
+      document.getElementById('whoami').textContent = '暂时无法核对当前账号，请刷新页面重试。';
+    }
     return;
   }
-  document.getElementById('whoami').textContent = user.login + (user.is_admin ? '（审核员）' : '');
+  document.getElementById('whoami').textContent = '当前账号：' + user.login + (user.is_admin ? '（审核员）' : '');
   if (user.is_admin) {
     document.getElementById('tab-review').hidden = false;
     document.getElementById('reviewer-name').textContent = user.login;
   }
   await loadRepos();
 }
+
+async function verifyVisibleAccount() {
+  if (!user) return;
+  try {
+    if (await window.LuojiaAssistant.readAccount() !== String(user.id)) reconnect();
+  } catch {
+    document.getElementById('whoami').textContent = '暂时无法核对当前账号，请刷新页面重试。';
+  }
+}
+
+window.addEventListener('pageshow', event => { if (event.persisted) void verifyVisibleAccount(); });
+window.addEventListener('focus', () => void verifyVisibleAccount());
 
 async function loadRepos() {
   const state = document.getElementById('mine-state');
@@ -116,13 +185,13 @@ async function loadRepos() {
   for (const repo of repos) {
     const status = repo.review ? repo.review.status : null;
     const actions = el('td');
-    if (repo.private && (!repo.review || repo.review.status === 'rejected')) {
+    if (repo.private && repo.can_submit && (!repo.review || repo.review.status === 'rejected')) {
       actions.append(el('button', {
         class: 'primary', type: 'button',
         onClick: () => openSubmit(repo),
       }, repo.review ? '重新提交' : '申请发布'));
     }
-    if (repo.review) {
+    if (repo.review && repo.review.request_id) {
       actions.append(el('button', {
         class: 'ghost', type: 'button',
         onClick: () => openDetail(repo.review.request_id),
@@ -144,6 +213,31 @@ function openSubmit(repo) {
   document.getElementById('submit-hint').textContent = '';
   document.getElementById('submit-form').hidden = false;
   document.getElementById('submit-summary').focus();
+  loadSubmissionPreview(repo);
+}
+
+async function loadSubmissionPreview(repo) {
+  const scope = document.getElementById('submit-ai-scope');
+  scope.hidden = true;
+  document.getElementById('submit-ai-consent').checked = false;
+  aiPreview = null;
+  if (!aiProfile) return;
+  try {
+    const path = '/repositories/' + encodeURIComponent(repo.owner) + '/' +
+      encodeURIComponent(repo.name) + '/submission-preview';
+    const preview = await call(API + path);
+    if (submitTarget !== repo || !preview.ai_review || !preview.commit_sha) return;
+    aiPreview = preview;
+    const { destination, model } = preview.ai_review;
+    document.getElementById('submit-ai-disclosure').textContent =
+      '允许将提交 ' + preview.commit_sha.slice(0, 12) + ' 中符合规则且通过本地预检的源码发送给 ' +
+      model + '（' + destination + '）做静态审查。范围包括源码、代码相关配置和文档，总大小上限 192 KiB。审查建议仅审核员可见。';
+    scope.hidden = false;
+  } catch (error) {
+    if (submitTarget === repo) {
+      document.getElementById('submit-hint').textContent = '暂时无法准备 AI 审查，仍可提交发布申请。';
+    }
+  }
 }
 
 async function submitRequest() {
@@ -158,15 +252,23 @@ async function submitRequest() {
   button.disabled = true;
   hint.textContent = '提交中…';
   try {
+    const payloadBody = { owner: submitTarget.owner, name: submitTarget.name, summary };
+    if (aiPreview && document.getElementById('submit-ai-consent').checked) {
+      payloadBody.expected_commit_sha = aiPreview.commit_sha;
+      payloadBody.ai_review_consent = aiPreview.ai_review.consent_id;
+    }
     const payload = await call(`${API}/requests`, {
       method: 'POST',
-      body: JSON.stringify({ owner: submitTarget.owner, name: submitTarget.name, summary }),
+      body: JSON.stringify(payloadBody),
     });
     document.getElementById('submit-form').hidden = true;
     hint.textContent = '';
     await loadRepos();
     openDetail(payload.request.id);
   } catch (error) {
+    if (submitTarget && ['REVIEW_REPOSITORY_CHANGED', 'REVIEW_AI_CONSENT_CHANGED'].includes(error.code)) {
+      await loadSubmissionPreview(submitTarget);
+    }
     hint.textContent = '提交失败：' + (error.code || error.message);
   } finally {
     button.disabled = false;
@@ -176,11 +278,14 @@ async function submitRequest() {
 async function openDetail(requestId) {
   const panel = document.getElementById('detail');
   const timeline = document.getElementById('detail-timeline');
+  detailRequestId = requestId;
+  document.getElementById('detail-ai-review').hidden = true;
   panel.hidden = false;
   timeline.replaceChildren(el('li', {}, el('span', { class: 'meta' }, '加载中…')));
   try {
     const payload = await call(`${API}/requests/${requestId}`);
     const request = payload;
+    if (detailRequestId !== requestId) return;
     document.getElementById('detail-title').textContent =
       `审核记录：${request.repo.owner}/${request.repo.name}`;
     document.getElementById('detail-meta').textContent =
@@ -197,9 +302,65 @@ async function openDetail(requestId) {
     if (!request.events.length) {
       timeline.append(el('li', {}, el('span', { class: 'meta' }, '暂无记录')));
     }
-    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    panel.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+    if (user.is_admin) loadStaticReview(requestId);
   } catch (error) {
-    timeline.replaceChildren(el('li', {}, el('span', { class: 'meta' }, '读取失败：' + error.code)));
+    if (detailRequestId === requestId) {
+      timeline.replaceChildren(el('li', {}, el('span', { class: 'meta' }, '读取失败：' + error.code)));
+    }
+  }
+}
+
+const AI_STATUS = {
+  not_requested: '本次申请未授权 AI 审查',
+  queued: '等待 AI 审查',
+  running: '正在生成审查建议',
+  skipped: '没有可审查的源码',
+  failed: 'AI 审查未完成',
+  partial: 'AI 审查完成部分批次',
+  succeeded: 'AI 审查建议',
+};
+const AI_SEVERITY = { high: '高', medium: '中', low: '低' };
+
+async function loadStaticReview(requestId, retry = false) {
+  const box = document.getElementById('detail-ai-review');
+  const path = API + '/requests/' + requestId + '/ai-review';
+  box.hidden = false;
+  box.className = '';
+  box.replaceChildren(el('p', { class: 'hint' }, '读取 AI 审查…'));
+  try {
+    const status = await call(path, retry ? { method: 'POST', body: '{}' } : {});
+    if (detailRequestId !== requestId) return;
+    const content = [el('h3', {}, AI_STATUS[status.status] || 'AI 审查状态未知')];
+    if (status.commit) content.push(el('p', { class: 'hint' }, '源提交 ', el('code', {}, status.commit)));
+    if (status.error) content.push(el('p', { class: 'hint' }, status.error));
+    if (status.result) {
+      const { coverage, findings, model } = status.result;
+      content.push(el('p', { class: 'hint' }, (model || '静态检查') + ' · 预检 ' +
+        coverage.files + ' 个源码文件 · 完成 ' + coverage.batches_completed + '/' +
+        coverage.batches_total + ' 批 · 排除 ' + coverage.excluded_entries + ' 项 · 供人工审核参考'));
+      for (const finding of findings) {
+        content.push(el('div', { class: 'review-ai-finding' },
+          el('strong', {}, finding.title + ' · ' + AI_SEVERITY[finding.severity]),
+          el('p', {}, el('code', {}, finding.path + ':' + finding.line)),
+          el('p', {}, finding.recommendation)));
+      }
+      if (!findings.length && status.status === 'succeeded') {
+        content.push(el('p', { class: 'hint' }, '模型未在此次审查范围内报告问题。'));
+      }
+      if (status.result.findings_truncated) {
+        content.push(el('p', { class: 'hint' }, '报告已达到建议条数上限。'));
+      }
+    }
+    if (status.retryable) content.push(el('button', { type: 'button', class: 'ghost',
+      onClick: () => loadStaticReview(requestId, true) }, '重试审查'));
+    if (status.status === 'queued' || status.status === 'running') {
+      content.push(el('button', { type: 'button', class: 'ghost',
+        onClick: () => loadStaticReview(requestId) }, '刷新审查状态'));
+    }
+    box.replaceChildren(...content);
+  } catch (error) {
+    if (detailRequestId === requestId) fail(box, error);
   }
 }
 
@@ -227,6 +388,11 @@ async function loadPending() {
       el('td', {}, stamp(request.created_at)),
       el('td', {}, request.summary || '—'),
       el('td', {},
+        el('button', {
+          class: 'ghost', type: 'button',
+          onClick: () => openDetail(request.id),
+        }, '查看审查'),
+        ' ',
         el('button', {
           class: 'primary', type: 'button',
           onClick: () => decide(request, 'approved'),
@@ -298,13 +464,30 @@ async function queryRecords(event) {
 }
 
 function bindTabs() {
-  for (const tab of document.querySelectorAll('.tab')) {
+  const tabs = [...document.querySelectorAll('.tab')];
+  for (const tab of tabs) {
     tab.addEventListener('click', () => {
-      for (const other of document.querySelectorAll('.tab')) other.classList.toggle('active', other === tab);
+      for (const other of tabs) {
+        const selected = other === tab;
+        other.classList.toggle('active', selected);
+        other.setAttribute('aria-selected', String(selected));
+        other.tabIndex = selected ? 0 : -1;
+      }
       for (const panel of document.querySelectorAll('.panel')) {
         panel.classList.toggle('active', panel.dataset.panel === tab.dataset.tab);
+        panel.hidden = panel.dataset.panel !== tab.dataset.tab;
       }
       if (tab.dataset.tab === 'review') loadPending();
+    });
+    tab.addEventListener('keydown', (event) => {
+      const visible = tabs.filter((item) => !item.hidden);
+      const current = visible.indexOf(tab);
+      const next = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: visible.length - 1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      const target = visible[(next + visible.length) % visible.length];
+      target.focus();
+      if (target !== tab) target.click();
     });
   }
 }
@@ -315,11 +498,22 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('reload-pending').addEventListener('click', loadPending);
   document.getElementById('submit-confirm').addEventListener('click', submitRequest);
   document.getElementById('submit-cancel').addEventListener('click', () => {
+    submitTarget = null;
     document.getElementById('submit-form').hidden = true;
   });
   document.getElementById('detail-close').addEventListener('click', () => {
+    detailRequestId = null;
     document.getElementById('detail').hidden = true;
   });
   document.getElementById('records-form').addEventListener('submit', queryRecords);
+  document.addEventListener('luojia:review-model-saved', async () => {
+    try {
+      const payload = await call(API + '/session');
+      aiProfile = payload.ai_review;
+      if (submitTarget) loadSubmissionPreview(submitTarget);
+    } catch (error) {
+      aiProfile = null;
+    }
+  });
   boot();
 });

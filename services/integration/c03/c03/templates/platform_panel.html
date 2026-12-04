@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title required %}{% endblock %} · 珞珈开源</title>
+  <style>{{ platform_panel_css | safe }}</style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand">珞珈开源</a>
+    {% block nav %}{% endblock %}
+  </header>
+  <main>
+    {% block main required %}{% endblock %}
+  </main>
+</body>
+</html>

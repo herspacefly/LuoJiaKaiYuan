@@ -1,10 +1,15 @@
-{{$img := printf "%s/img/luojia" AssetUrlPrefix}}
+{{$accountEntry := or (not .IsSigned) .PageIsSignIn .PageIsSignUp}}
 <footer class="page-footer lj-footer" role="group" aria-label="{{ctx.Locale.Tr "aria.footer"}}">
-	<div class="lj-footer-pattern" aria-hidden="true"></div>
+	{{if $accountEntry}}<div class="lj-footer-pattern" aria-hidden="true"></div>{{end}}
 	<div class="left-links" role="contentinfo" aria-label="{{ctx.Locale.Tr "aria.footer.software"}}">
 		<a class="lj-footer-brand" href="{{AppSubUrl}}/">
-			<img src="{{$img}}/emblem-white.svg" alt="" width="28" height="28">
-			<span><b>{{AppName}}</b><small>武汉大学师生代码协作平台</small></span>
+			{{if $accountEntry}}
+				<img src="{{AssetUrlPrefix}}/img/luojia/emblem-white.svg" alt="" width="28" height="28">
+				<span><b>{{AppName}}</b><small>武汉大学师生代码协作平台</small></span>
+			{{else}}
+				<img src="{{AssetUrlPrefix}}/img/logo.svg" alt="" width="28" height="28">
+				<strong>{{AppName}}</strong>
+			{{end}}
 		</a>
 		<span class="lj-footer-motto">自强 · 弘毅 · 求是 · 拓新</span>
 		{{if .PageIsAdmin}}

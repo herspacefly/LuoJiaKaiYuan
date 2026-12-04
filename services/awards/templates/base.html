@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN" class="theme-luojia-auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#002554">
+  <title>{% block title %}获奖看板{% endblock %} · 珞珈开源</title>
+  <link rel="icon" href="/assets/img/favicon.png">
+  <link rel="stylesheet" href="/assets/css/theme-luojia-auto.css">
+  <link rel="stylesheet" href="/assets/css/luojia-ui.css?v=1">
+  <link rel="stylesheet" href="/assets/css/ark-pixel.css?v=2">
+  <link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=6">
+  <link rel="stylesheet" href="{{ url_for('static', filename='awards.css', v=3) }}">
+  <script defer src="{{ url_for('static', filename='forms.js') }}"></script>
+  <script defer src="/assets/js/luojia-assistant.js?v=5"></script>
+  <link rel="stylesheet" href="/assets/css/luojia-site-nav.css?v=1">
+  <script defer src="/assets/js/luojia-site-nav.js?v=1"></script>
+  {% if g.actor %}
+  <script defer src="{{ url_for('static', filename='session-handoff.js', v=2) }}"
+          data-awards-account="{{ g.actor.id }}"
+          data-awards-logout="{{ url_for('logout') }}"
+          data-awards-csrf="{{ csrf() }}"
+          data-awards-login="{{ url_for('login', next=request.full_path.rstrip('?')) }}"></script>
+  {% endif %}
+  {% block head %}{% endblock %}
+</head>
+<body{% block body_class %}{% endblock %}>
+<header class="lj-site-nav" data-lj-site-nav="/awards/">
+  <nav class="lj-site-nav-group" aria-label="全站导航">
+    <a class="lj-site-brand" href="/"><img src="/assets/img/logo.svg" width="30" height="30" alt="">珞珈开源</a>
+    <div class="lj-site-nav-links" data-lj-site-links>
+      <a href="/">工作台</a><a href="{{ url_for('board') }}" aria-current="page">获奖看板</a>
+    </div>
+  </nav>
+  <div class="lj-site-nav-tools" data-lj-site-tools hidden>
+    <a href="/chat/"><span class="lj-ai-avatar" aria-hidden="true"></span> AI 工作台</a>
+    <a href="/user/settings">账号设置</a>
+  </div>
+</header>
+<div class="topbar">
+  <nav aria-label="获奖导航">
+    <div class="nav-sections" aria-label="获奖模块">
+      <a href="{{ url_for('board') }}"{% if request.endpoint == 'board' %} aria-current="page"{% endif %}>获奖看板</a>
+      <a href="{{ url_for('repositories') }}"{% if request.endpoint == 'repositories' %} aria-current="page"{% elif request.endpoint == 'repository_page' %} aria-current="location"{% endif %}>我的获奖</a>
+      <a href="{{ url_for('inbox') }}"{% if request.endpoint == 'inbox' %} aria-current="page"{% elif request.endpoint == 'case_page' %} aria-current="location"{% endif %}>获奖待办{% if unread %} <span class="unread" aria-label="{{ unread }} 条未读提醒">{{ '99+' if unread > 99 else unread }}</span>{% endif %}</a>
+      {% if can_manage_events %}<a href="{{ url_for('manage') }}"{% if request.endpoint == 'manage' %} aria-current="page"{% endif %}>赛事管理</a>{% endif %}
+    </div>
+    {% if g.actor %}<span class="awards-current-account">{{ g.actor.login }}</span>{% endif %}
+    <div data-luojia-assistant data-assistant-dock{% if repo is defined %} data-assistant-repository-id="{{ repo.id }}"{% endif %}></div>
+  </nav>
+</div>
+<main class="wrap"{% if g.actor %} data-awards-session-check{% endif %}>
+  {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+  {% block main %}{% endblock %}
+</main>
+<footer class="foot"><a href="/">珞珈开源</a><a href="{{ url_for('suggest') }}">建议收录赛事</a></footer>
+</body>
+</html>

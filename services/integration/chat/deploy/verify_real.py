@@ -21,6 +21,7 @@ import tempfile
 import threading
 import time
 from urllib.parse import parse_qs, urljoin, urlsplit
+from uuid import uuid4
 
 from cryptography.fernet import Fernet
 import psycopg
@@ -55,6 +56,7 @@ OUTSIDE_WORKSPACE_MESSAGE = '在 chat-owner/scope-write-user 创建新分支。'
 DENY_SETTINGS_MESSAGE = '修改当前仓库的项目简介。'
 DRAFT_NAME = 'repo-note.md'
 DRAFT_HEADING = '# 仓库文件核对\n\n'
+DASHBOARD_MESSAGE = '请确认你已收到工作台首页的消息'
 
 
 class Form(HTMLParser):
@@ -402,6 +404,10 @@ def model_double(stack, key):
                     proposal = {'reply': '已读取仓库文件并生成可下载的报告。'}
             elif message == STOP_MESSAGE:
                 proposal = {'reply': '首段已经送达，第二段在停止后不应完成。'}
+            elif message == DASHBOARD_MESSAGE:
+                proposal = {'reply': '已从工作台首页收到消息。'}
+            elif message == GIT_WRITE_MESSAGE and request.get('plan_mode'):
+                proposal = {'reply': '先核对目标分支，再准备文件变更和合并请求。'}
             elif message == GIT_WRITE_MESSAGE:
                 if not request['observations']:
                     proposal = {'tool': {'type': 'inspect_repository', 'action': {
@@ -426,6 +432,20 @@ def model_double(stack, key):
             elif message == DENY_SETTINGS_MESSAGE:
                 proposal = {'actions': [{'type': 'update_repository_settings', 'repository': 'workspace',
                                          'settings': {'description': 'Disallowed by user'}}]}
+            elif message == '列出站点账号':
+                proposal = {'actions': [{'type': 'list_site_users'}]}
+            elif message == '禁止测试账号登录':
+                proposal = {'actions': [{'type': 'set_site_user_login', 'login': 'site-admin-target',
+                                         'prohibit_login': True}]}
+            elif message == '提交仓库发布测试申请':
+                proposal = {'actions': [{'type': 'submit_publish_request', 'repository': 'review-submitter/review-fixture',
+                                         'summary': '合成仓库发布演练'}]}
+            elif message == '列出待审发布申请':
+                proposal = {'actions': [{'type': 'list_pending_publish_requests'}]}
+            elif message == '通过刚才的发布申请':
+                review_id = request['previous']['publish_requests'][0]['id']
+                proposal = {'actions': [{'type': 'decide_publish_request', 'request_id': review_id,
+                                         'decision': 'approved'}]}
             if payload.get('stream') is True:
                 self.stream(proposal)
             else:
@@ -468,12 +488,15 @@ def browser_run(cases, args, settings, stage):
     return result
 
 
-def setup_chat(cases, stack, folder, args, origin, ca, unix_socket, application, model_port):
+def setup_chat(cases, stack, folder, args, origin, ca, unix_socket, application, admin_application, model_port,
+               review_socket, review_key):
     db = postgres(stack, folder, args.pg_bin, args.pg_port)
     env = dict(os.environ, PYTHONPATH=os.pathsep.join(map(str, (
         SERVICE, SERVICE.parent / 'c03', SERVICE.parent,
     ))), CHAT_PUBLIC_ORIGIN=origin, CHAT_GITEA_ORIGIN=origin, CHAT_DATABASE_URL=db,
         CHAT_CLIENT_ID=application['client_id'], CHAT_CLIENT_SECRET=application['client_secret'],
+        CHAT_ADMIN_CLIENT_ID=admin_application['client_id'], CHAT_ADMIN_CLIENT_SECRET=admin_application['client_secret'],
+        CHAT_REVIEW_SOCKET=str(review_socket), CHAT_REVIEW_LINK_KEY=review_key,
         CHAT_SECRET_KEY=secrets.token_urlsafe(48), CHAT_TOKEN_KEY=Fernet.generate_key().decode(),
         CHAT_MODEL_KEY=Fernet.generate_key().decode(), CHAT_CA_FILE=str(ca), CHAT_MODEL_CA_FILE=str(ca),
         CHAT_SESSION_DIR=str(folder / 'sessions'), CHAT_PROVIDERS=json.dumps({
@@ -486,8 +509,67 @@ def setup_chat(cases, stack, folder, args, origin, ca, unix_socket, application,
                    to_regclass('public.chat_model_configs')
         ''').fetchone()
         check(cases, 'postgres-chat-auth-independent-from-c03', bool(auth and not default_auth and models))
-    return start(stack, folder, 'chat', [sys.executable, '-m', 'gunicorn', '--bind', f'unix:{unix_socket}',
-                                         '--workers', '1', '--threads', '4', 'chat.app:create_app()'], env=env)
+    chat = start(stack, folder, 'chat', [sys.executable, '-m', 'gunicorn', '--bind', f'unix:{unix_socket}',
+                                        '--workers', '1', '--threads', '4', 'chat.app:create_app()'], env=env)
+    return chat, db
+
+
+def setup_review(stack, folder, origin, ca, db, application, review_socket, review_key):
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join(map(str, (
+        SERVICE, SERVICE.parent / 'c03', SERVICE.parent, SERVICE.parent.parent / 'review',
+    ))), REVIEW_PUBLIC_ORIGIN=origin, REVIEW_GITEA_ORIGIN=origin, REVIEW_DATABASE_URL=db,
+        REVIEW_CLIENT_ID=application['client_id'], REVIEW_CLIENT_SECRET=application['client_secret'],
+        REVIEW_SECRET_KEY=secrets.token_urlsafe(48), REVIEW_TOKEN_KEY=Fernet.generate_key().decode(),
+        REVIEW_CA_FILE=str(ca), REVIEW_SESSION_DIR=str(folder / 'review-sessions'), REVIEW_LINK_KEY=review_key)
+    run([sys.executable, '-m', 'flask', '--app', 'review.app', 'init-db'], env=env)
+    return start(stack, folder, 'review', [sys.executable, '-m', 'gunicorn', '--bind', f'unix:{review_socket}',
+                                           '--workers', '1', '--threads', '2', 'review.app:create_app()'], env=env)
+
+
+def chat_request(session, origin, headers, message, **details):
+    return session.post(origin + API + '/turns', headers=headers, timeout=20, json={
+        'request_id': str(uuid4()), 'message': message, 'attachment_ids': [], 'agent_mode': 'full', **details,
+    }).json()
+
+
+def approve_action(session, origin, headers, proposal):
+    return session.post(origin + API + '/turns/' + proposal['turn_id'] + '/confirm', headers=headers, timeout=20,
+                        json={'approval_id': proposal['next_step']['approval_id'], 'decision': 'approve'}).json()
+
+
+def verify_review_link(cases, stack, origin, ca, session, owner_password, model_key, admin, admin_headers):
+    submitter = 'review-submitter'
+    repo_name = 'review-fixture'
+    fixture_token = api(session, origin, 'POST', f'/users/{submitter}/tokens',
+                        auth=(submitter, owner_password), data={
+                            'name': 'disposable-review-fixture', 'scopes': ['write:user', 'write:repository'],
+                        })['sha1']
+    api(session, origin, 'POST', '/user/repos', token=fixture_token,
+        data={'name': repo_name, 'private': True, 'auto_init': True})
+    owner = client(stack, ca)
+    login = owner.get(origin + '/chat/login', timeout=8, allow_redirects=False)
+    callback = grant(owner, origin, submitter, owner_password, login.headers['Location'])
+    owner.get(callback, timeout=8, allow_redirects=False).raise_for_status()
+    identity = owner.get(origin + API + '/session', timeout=8).json()
+    headers = {'Origin': origin, 'X-CSRF-Token': identity['csrf_token']}
+    owner.put(origin + API + '/model', headers=headers, timeout=8,
+              json={'provider': 'fixture', 'model': MODEL_NAME, 'api_key': model_key}).raise_for_status()
+    proposal = chat_request(owner, origin, headers, '提交仓库发布测试申请')
+    commit = proposal.get('next_step', {}).get('action', {}).get('details', {}).get('commit_sha')
+    check(cases, 'review-link-submission-confirms-immutable-source', proposal['status'] == 'needs_confirmation'
+          and isinstance(commit, str) and len(commit) == 40)
+    submitted = approve_action(owner, origin, headers, proposal)
+    check(cases, 'ordinary-user-submits-publish-request-from-chat', submitted['status'] == 'succeeded'
+          and submitted['actions'][0]['publish_requests'][0]['status'] == 'pending')
+    pending = chat_request(admin, origin, admin_headers, '列出待审发布申请')
+    check(cases, 'admin-can-view-pending-publish-requests-in-chat', pending['status'] == 'succeeded'
+          and pending['actions'][0]['publish_requests'][0]['commit_sha'] == commit)
+    proposal = chat_request(admin, origin, admin_headers, '通过刚才的发布申请', previous_turn_id=pending['turn_id'])
+    check(cases, 'review-link-approval-confirms-expected-repository', proposal['status'] == 'needs_confirmation')
+    published = approve_action(admin, origin, admin_headers, proposal)
+    current = api(session, origin, 'GET', f'/repos/{submitter}/{repo_name}', token=fixture_token)
+    check(cases, 'approved-chat-review-publishes-native-repository', published['status'] == 'succeeded'
+          and published['actions'][0]['publish_requests'][0]['published'] is True and current['private'] is False)
 
 
 def cert_pin(origin, ca):
@@ -522,7 +604,7 @@ def verify(args, report):
         session_plain = client(stack)
         wait_until('gitea-ready', gitea, lambda: session_plain.get(f'http://127.0.0.1:{gitea_port}/api/healthz', timeout=2).ok)
         passwords = {}
-        for login in ('chat-bootstrap', OWNER, OUTSIDER):
+        for login in ('chat-bootstrap', OWNER, OUTSIDER, 'site-admin-target', 'review-submitter'):
             result = run([*gitea_command, 'admin', 'user', 'create', '--username', login,
                           '--email', login + '@example.invalid', '--random-password', '--random-password-length', '40',
                           '--must-change-password=false', *(['--admin'] if login == 'chat-bootstrap' else [])])
@@ -532,6 +614,7 @@ def verify(args, report):
         model_port, model_seen, discoveries = model_double(stack, model_key)
         config = caddy_config(folder, main, health, gitea_port, (model_tls, model_port))
         unix_socket = folder / 'chat.sock'
+        review_socket = folder / 'review.sock'
         caddy_env = dict(os.environ, XDG_DATA_HOME=str(folder / 'data'), XDG_CONFIG_HOME=str(folder / 'config'),
                          LUOJIA_CHAT_ENABLED='false', LUOJIA_CHAT_UPSTREAM=f'unix/{unix_socket}')
         caddy_args = [args.caddy, 'run', '--config', config, '--adapter', 'caddyfile']
@@ -571,19 +654,72 @@ def verify(args, report):
         browser_run(cases, args, browser_settings, 'disabled')
         application = register_sitewide(client(stack, ca), origin, 'chat-bootstrap', passwords['chat-bootstrap'],
                                         'Chat disposable browser', origin + '/chat/oauth/callback')
+        admin_application = register_sitewide(client(stack, ca), origin, 'chat-bootstrap', passwords['chat-bootstrap'],
+                                              'Chat admin disposable browser', origin + '/chat/admin/oauth/callback')
+        review_application = register_sitewide(client(stack, ca), origin, 'chat-bootstrap', passwords['chat-bootstrap'],
+                                                'Publish review disposable browser', origin + '/review/oauth/callback')
         check(cases, 'sitewide-confidential-oauth-app-registration', bool(application))
-        chat = setup_chat(cases, stack, folder, args, origin, ca, unix_socket, application, model_tls)
+        review_key = secrets.token_hex(32)
+        chat, database = setup_chat(cases, stack, folder, args, origin, ca, unix_socket, application, admin_application,
+                                    model_tls, review_socket, review_key)
+        review = setup_review(stack, folder, origin, ca, database, review_application, review_socket, review_key)
         wait_until('chat-socket-ready', chat, unix_socket.is_socket)
+        wait_until('review-socket-ready', review, review_socket.is_socket)
         stop(caddy)
-        caddy = start(stack, folder, 'caddy-on', caddy_args, {**caddy_env, 'LUOJIA_CHAT_ENABLED': 'true'})
+        caddy = start(stack, folder, 'caddy-on', caddy_args, {
+            **caddy_env, 'LUOJIA_CHAT_ENABLED': 'true', 'LUOJIA_REVIEW_ENABLED': 'true',
+            'LUOJIA_REVIEW_UPSTREAM': f'unix/{review_socket}',
+        })
         wait_until('chat-https-ready', caddy, lambda: session.get(origin + '/chat/healthz', timeout=2).ok)
         bootstrap = client(stack, ca)
         initial = bootstrap.get(origin + '/chat/login', timeout=8, allow_redirects=False)
         target = grant(bootstrap, origin, 'chat-bootstrap', passwords['chat-bootstrap'], initial.headers['Location'])
-        rejected = bootstrap.get(target, timeout=8, allow_redirects=False)
-        check(cases, 'native-admin-account-cannot-hold-chat-grant', rejected.status_code == 403 and
-              rejected.json()['error']['code'] == 'ORDINARY_ACCOUNT_REQUIRED' and
-              bootstrap.get(origin + API + '/session', timeout=8).status_code == 401)
+        granted = bootstrap.get(target, timeout=8, allow_redirects=False)
+        admin_session = bootstrap.get(origin + API + '/session', timeout=8)
+        check(cases, 'native-admin-account-can-hold-chat-grant', granted.status_code in (302, 303) and
+              admin_session.status_code == 200 and admin_session.json()['user']['login'] == 'chat-bootstrap')
+        admin_login = bootstrap.get(origin + '/chat/admin/login', timeout=8, allow_redirects=False)
+        admin_target = grant(bootstrap, origin, 'chat-bootstrap', passwords['chat-bootstrap'],
+                             admin_login.headers['Location'])
+        admin_granted = bootstrap.get(admin_target, timeout=8, allow_redirects=False)
+        check(cases, 'native-separate-site-admin-oauth', admin_granted.status_code in (302, 303))
+        admin_headers = {'Origin': origin, 'X-CSRF-Token': admin_session.json()['csrf_token']}
+        stored_model = bootstrap.put(origin + API + '/model', json={'provider': 'fixture', 'model': MODEL_NAME,
+                                    'api_key': model_key}, headers=admin_headers, timeout=8)
+        check(cases, 'admin-chat-can-configure-personal-model', stored_model.ok)
+        def admin_turn(message):
+            return bootstrap.post(origin + API + '/turns', headers=admin_headers, timeout=15, json={
+                'request_id': str(uuid4()), 'message': message, 'attachment_ids': [], 'agent_mode': 'full',
+            }).json()
+        listed = admin_turn('列出站点账号')
+        check(cases, 'native-site-admin-scoped-list-users', listed['status'] == 'succeeded' and
+              any(user['login'] == 'site-admin-target' for user in listed['actions'][0]['site_users']))
+        proposed = admin_turn('禁止测试账号登录')
+        check(cases, 'native-site-admin-user-change-requires-approval', proposed['status'] == 'needs_confirmation')
+        approved = bootstrap.post(origin + API + '/turns/' + proposed['turn_id'] + '/confirm',
+                                  headers=admin_headers, timeout=20, json={
+                                      'approval_id': proposed['next_step']['approval_id'], 'decision': 'approve',
+                                  }).json()
+        check(cases, 'native-site-admin-user-change-verified', approved['status'] == 'succeeded' and
+              approved['actions'][0]['site_users'][0]['prohibit_login'] is True)
+        check(cases, 'only-expected-administrator-prompts-reached-provider',
+              [entry['message'] for entry in model_seen] == ['列出站点账号', '禁止测试账号登录'])
+        check(cases, 'private-review-link-not-proxied', session.get(
+            origin + '/_internal/review/pending', timeout=8, allow_redirects=False).status_code == 404)
+        verify_review_link(cases, stack, origin, ca, session, passwords['review-submitter'], model_key,
+                           bootstrap, admin_headers)
+        model_seen.clear()
+        wrong_account = str(admin_session.json()['user']['id'] + 1)
+        mismatch = bootstrap.get(origin + API + '/conversations',
+                                 headers={'X-Chat-Account-ID': wrong_account}, timeout=8)
+        check(cases, 'stale-chat-tab-account-guard', mismatch.status_code == 409 and
+              mismatch.json()['error']['code'] == 'CHAT_ACCOUNT_CHANGED')
+        panel_headers = bootstrap.get(origin + '/chat/panel/', timeout=8).headers
+        page_headers = bootstrap.get(origin + '/chat/', timeout=8).headers
+        check(cases, 'selected-panel-allows-only-same-origin-embedding',
+              "frame-ancestors 'self'" in panel_headers['Content-Security-Policy'] and
+              "frame-ancestors 'none'" in page_headers['Content-Security-Policy'] and
+              "frame-ancestors 'none'" in admin_session.headers['Content-Security-Policy'])
         browser_settings['pin'] = cert_pin(origin, ca)
         created = browser_run(cases, args, browser_settings, 'create')
         check(cases, 'provider-model-list-queried-with-fixture-authorization', '/models' in discoveries)
@@ -591,12 +727,18 @@ def verify(args, report):
         check(cases, 'actual-gitea-private-empty-repository', repo['private'] and repo['empty'] and repo['owner']['login'] == OWNER)
         base, head = fixture_commits(session, origin, fixture_token)
         browser_run(cases, args, {**browser_settings, 'base': base, 'head': head, 'state': created['state'],
-                                 'receipt': created['receipt'], 'conversationId': created['conversationId']}, 'compare')
+                                 'receipt': created['receipt'], 'conversationId': created['conversationId'],
+                                 'repositoryPath': f'/{OWNER}/{REPOSITORY}'}, 'compare')
+        dashboard_turn = model_seen.pop()
+        check(cases, 'dashboard-emits-one-stream-without-inheriting-another-workspace',
+              dashboard_turn['message'] == DASHBOARD_MESSAGE and dashboard_turn['stream']
+              and not dashboard_turn['workspace'] and not dashboard_turn['repository_body']
+              and not dashboard_turn['attachment_body'])
         check(cases, 'provider-only-observed-expected-turns', [entry['message'] for entry in model_seen] == [
             CREATE_MESSAGE, COMPARE_MESSAGE, READ_REPO_MESSAGE, READ_REPO_MESSAGE, READ_REPO_MESSAGE,
             OUTSIDE_MESSAGE, OUTSIDE_READ_MESSAGE, OUTSIDE_READ_MESSAGE, READ_MESSAGE, READ_MESSAGE, STOP_MESSAGE,
             GIT_WRITE_MESSAGE, GIT_WRITE_MESSAGE, OUTSIDE_WORKSPACE_MESSAGE, GIT_WRITE_MESSAGE,
-            GIT_WRITE_MESSAGE, DENY_SETTINGS_MESSAGE,
+            GIT_WRITE_MESSAGE, DENY_SETTINGS_MESSAGE, GIT_WRITE_MESSAGE,
         ])
         check(cases, 'provider-received-native-stream-flag-for-all-browser-turns', all(entry['stream'] for entry in model_seen))
         check(cases, 'selected-workspace-is-sent-with-default-account-repository-read',
@@ -607,9 +749,9 @@ def verify(args, report):
               all(entry['max_tokens'] == MODEL_OUTPUT_LIMIT and entry['temperature'] == MODEL_OPTIONS['temperature']
                   for entry in model_seen if entry['message'] not in (OUTSIDE_MESSAGE, OUTSIDE_READ_MESSAGE)))
         check(cases, 'body-only-reached-provider-after-explicit-attachment-tool',
-              [entry['attachment_body'] for entry in model_seen] == [False] * 9 + [True] + [False] * 7)
+              [entry['attachment_body'] for entry in model_seen] == [False] * 9 + [True] + [False] * 8)
         check(cases, 'repository-bytes-only-in-owner-observations-after-read',
-              [entry['repository_body'] for entry in model_seen] == [False, False, False, True, True] + [False] * 12)
+              [entry['repository_body'] for entry in model_seen] == [False, False, False, True, True] + [False] * 13)
         path = f'/repos/{OWNER}/{REPOSITORY}'
         committed = api(session, origin, 'GET', path + '/contents/agent-notes.md?ref=feature/agent-notes', token=fixture_token)
         check(cases, 'actual-native-git-push-pr-and-denial',

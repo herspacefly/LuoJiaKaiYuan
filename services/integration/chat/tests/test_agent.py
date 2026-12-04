@@ -85,9 +85,23 @@ class AgentTests(unittest.TestCase):
                             shared=[FILE_ID])
         result = agent.run([], {'message': '请总结附件'}, {FILE_ID})
         self.assertEqual(result, {'reply': '附件摘要'})
-        self.runner.store.download.assert_called_once_with(8, FILE_ID)
+        self.runner.store.download.assert_called_once_with(8, FILE_ID,
+                                                           authorize=self.runner.authorize_attachment_source)
         self.assertEqual(self.requests[1]['observations'][0]['content'], TEXT)
         self.assertNotIn('content', self.runner.receipt['tools'][0])
+
+    def test_draft_file_records_repository_sources_before_storage(self):
+        draft = {'type': 'draft_file', 'name': 'report.md', 'content': TEXT}
+        agent = self.create([{'tool': draft}, {'reply': '草稿已准备。'}])
+        self.runner.receipt['_source_repositories'] = [61]
+        self.runner.store.upload.return_value = [{'id': FILE_ID, 'name': draft['name']}]
+
+        agent.run([], {'message': '把项目说明整理成文件'}, set())
+
+        self.runner.store.upload.assert_called_once_with(
+            8, [('report.md', TEXT.encode())], source_repository_ids=[61],
+        )
+        self.assertNotIn('source_repository_ids', self.runner.receipt['tools'][0]['artifact'])
 
     def test_autosearch_reads_only_discovered_urls_and_returns_citations(self):
         agent = self.create([{'tool': {'type': 'web_search', 'query': '武汉大学 校历'}},

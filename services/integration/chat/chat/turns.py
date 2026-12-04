@@ -6,14 +6,34 @@ from uuid import uuid4
 from c03.app import BoundaryError
 from luojia_gitea.client import GiteaError, repository_segment, segment
 
-from .ci_workflows import (CI_ACTION_FIELDS, CI_ACTION_NAMES, CI_ERROR_SUMMARIES, list_ci_workflows,
-                           perform_ci_action, validate_ci_action)
-from .gitea import SHA, repo_path, summarize_diff, valid_ref
-from .git_operations import GIT_ACTION_FIELDS, GIT_ACTION_NAMES, GIT_ERROR_SUMMARIES, perform_git_action, validate_git_action
+from .account import (ACCOUNT_ACTION_FIELDS, ACCOUNT_ACTION_NAMES, ACCOUNT_ERROR_SUMMARIES,
+                      ACCOUNT_MUTATIONS, ACCOUNT_OPTIONAL, ACCOUNT_READ_FIELDS, perform_account_action,
+                      prepare_account_action, read_account_action, validate_account_action)
+from .ci_workflows import (CI_ACTION_FIELDS, CI_ACTION_NAMES, CI_ERROR_SUMMARIES, CI_RUN_MUTATIONS,
+                           list_ci_workflows, perform_ci_action, prepare_ci_action, validate_ci_action)
+from .award_actions import (AWARD_FIELDS, AWARD_MUTATIONS, AWARD_NAMES, AWARD_OPTIONAL,
+                            prepare_award_action, read_award_action, validate_award_action, write_award_action)
+from .collaboration import (COLLAB_ACTION_FIELDS, COLLAB_ACTION_NAMES, COLLAB_ADMIN_ONLY,
+                            COLLAB_ERROR_SUMMARIES, COLLAB_MUTATIONS, COLLAB_OPTIONAL, COLLAB_PULL_ACCESS,
+                            COLLAB_READ_FIELDS,
+                            perform_collab_action, prepare_collab_action, read_collab_action,
+                            validate_collab_action)
+from .gitea import SHA, repo_path, repository_readable, summarize_diff, valid_ref
+from .git_operations import GIT_ACTION_FIELDS, GIT_ACTION_NAMES, GIT_ERROR_SUMMARIES, perform_git_action, prepare_merge, validate_git_action
+from .publish_review import (REVIEW_FIELDS, REVIEW_MUTATIONS, REVIEW_NAMES, REVIEW_OPTIONAL,
+                             prepare_review_action, review_analysis, review_entry, review_read, review_write,
+                             validate_review_action)
 from .repository_admin import ADMIN_FIELDS, ADMIN_NAMES, perform_admin_action, prepare_admin_action, validate_admin_action
 from .repository_file import (FILE_ACTION_FIELDS, FILE_CONTENT_FIELDS, FILE_ERROR_SUMMARIES, perform_file_action,
                               prepare_file_action, validate_file_action)
 from .store import MissingAttachment
+from .site_admin import (SITE_ADMIN_FIELDS, SITE_ADMIN_MUTATIONS, SITE_ADMIN_NAMES, prepare_site_admin,
+                         read_site_admin, validate_site_admin_action, write_site_admin)
+from .upstream_actions import (SYNC_ERRORS, SYNC_FIELDS, SYNC_MUTATIONS, SYNC_NAMES, prepare_sync,
+                               start_sync, sync_status, validate_sync_action)
+from .office_actions import (OFFICE_ERROR_SUMMARIES, OFFICE_FIELDS, OFFICE_MUTATIONS, OFFICE_NAMES,
+                             OFFICE_OPTIONAL, office_page, perform_lfs_upload, prepare_lfs_upload,
+                             validate_office_action)
 
 ACTION_FIELDS = {
     'list_repositories': set(),
@@ -27,6 +47,13 @@ ACTION_FIELDS = {
     **GIT_ACTION_FIELDS,
     **ADMIN_FIELDS,
     **CI_ACTION_FIELDS,
+    **COLLAB_ACTION_FIELDS,
+    **ACCOUNT_ACTION_FIELDS,
+    **REVIEW_FIELDS,
+    **AWARD_FIELDS,
+    **SITE_ADMIN_FIELDS,
+    **SYNC_FIELDS,
+    **OFFICE_FIELDS,
 }
 ACTION_NAMES = {
     'list_repositories': '查询仓库', 'list_branches': '查询分支', 'list_commits': '查询提交',
@@ -36,12 +63,23 @@ ACTION_NAMES = {
     **GIT_ACTION_NAMES,
     **ADMIN_NAMES,
     **CI_ACTION_NAMES,
+    **COLLAB_ACTION_NAMES,
+    **ACCOUNT_ACTION_NAMES,
+    **REVIEW_NAMES,
+    **AWARD_NAMES,
+    **SITE_ADMIN_NAMES,
+    **SYNC_NAMES,
+    **OFFICE_NAMES,
 }
 AGENT_MODES = ('read_only', 'workspace', 'full')
-MUTATIONS = {'create_repository', 'associate_attachments', *FILE_ACTION_FIELDS, *GIT_ACTION_FIELDS, *ADMIN_FIELDS,
-             *CI_ACTION_FIELDS}
-FULL_ONLY = {'create_repository', *ADMIN_FIELDS}
+MUTATIONS = {'create_repository', 'associate_attachments', *FILE_ACTION_FIELDS, *OFFICE_MUTATIONS,
+             *GIT_ACTION_FIELDS, *ADMIN_FIELDS,
+             *CI_ACTION_FIELDS, *COLLAB_MUTATIONS, *ACCOUNT_MUTATIONS, *REVIEW_MUTATIONS, *SITE_ADMIN_MUTATIONS,
+             *SYNC_MUTATIONS, *AWARD_MUTATIONS}
+FULL_ONLY = {'create_repository', *ADMIN_FIELDS, *COLLAB_ADMIN_ONLY, *ACCOUNT_MUTATIONS,
+             'decide_publish_request', 'retry_publish_analysis', 'decide_award_case', *SITE_ADMIN_MUTATIONS}
 ERROR_SUMMARIES = {
+    **SYNC_ERRORS,
     'MODEL_UNAVAILABLE': '模型暂时无法响应，请稍后再试。',
     'MODEL_KEY_REJECTED': '模型服务拒绝了 API Key，请在模型设置里检查。',
     'MODEL_RATE_LIMITED': '模型请求达到限额，请稍后再试。',
@@ -61,12 +99,40 @@ ERROR_SUMMARIES = {
     'AGENT_PERMISSION_DENIED': '当前权限模式不允许这项操作。',
     'WORKSPACE_WRITE_REQUIRED': '工作区模式下只能修改本对话选中的仓库。',
     'REPOSITORY_ADMIN_REQUIRED': '当前账号需要仓库管理员权限。',
+    'DEFAULT_BRANCH_PROTECTION_REQUIRED': '当前默认分支受保护。新的默认分支必须具备分支保护。',
     'REPOSITORY_ADMIN_PERMISSION_PROTECTED': '该用户已有所有者或管理员权限。',
     'REPOSITORY_COLLABORATOR_NOT_DIRECT': '该用户没有可以撤销的直接协作者权限。',
     'REPOSITORY_APPROVAL_STALE': '目标状态已改变，请重新生成并检查操作。',
+    'REVIEW_LINK_DISABLED': '发布审核暂未接入此工作台。',
+    'REVIEW_LINK_UNAVAILABLE': '暂时无法连接发布审核服务。',
+    'REVIEW_WRITE_UNVERIFIED': '审核服务未返回可核实的结果，请查询申请后再重试。',
+    'PUBLICATION_UNVERIFIED': '暂时无法核实发布结果，请先查询仓库可见性和审核状态。',
+    'REVIEW_MODEL_UNAVAILABLE': '管理员尚未配置自动静态审查模型。',
+    'REVIEW_RETRY_UNAVAILABLE': '这份静态审查当前无法重试。',
+    'REVIEW_REPOSITORY_CHANGED': '仓库提交已更新，请重新预览申请。',
+    'REQUEST_STATE_CHANGED': '申请已更新，请重新读取审核记录。',
+    'REVIEWER_REQUIRED': '当前操作需要站点审核员权限。',
+    'SELF_REVIEW_FORBIDDEN': '审核员不能处理自己提交的申请。',
+    'ALREADY_PENDING': '该仓库已有待审核申请。',
+    'ALREADY_PUBLIC': '该仓库已公开。',
+    'AWARDS_LINK_DISABLED': '获奖操作尚未接入此工作台。',
+    'AWARDS_UNAVAILABLE': '暂时无法连接获奖服务。',
+    'AWARDS_ACCESS_REQUIRED': '当前账号无权管理该仓库或处理这项获奖待办。',
+    'AWARDS_STATE_CHANGED': '奖项或待办状态已改变，请重新读取。',
+    'AWARDS_REJECTED': '获奖服务拒绝了操作，请核对奖项、说明与展示范围。',
+    'AWARDS_RATE_LIMITED': '获奖操作过于频繁，请稍后重试。',
+    'AWARDS_WRITE_UNVERIFIED': '获奖服务未返回可核实的结果，请查询状态后再重试。',
+    'SITE_ADMIN_REQUIRED': '当前操作需要站点管理员权限。',
+    'SITE_ADMIN_UNCONFIGURED': '工作台暂未接入站点管理 OAuth 应用。',
+    'SITE_ADMIN_AUTH_REQUIRED': '请先连接站点管理权限，再重新发送指令。',
+    'SITE_ADMIN_SELF_CHANGE': '请由另一位管理员处理当前账号。',
+    'SITE_ADMIN_UNVERIFIED': '站点返回的账号状态还无法核实，请查询后再重试。',
+    **COLLAB_ERROR_SUMMARIES,
+    **ACCOUNT_ERROR_SUMMARIES,
     **GIT_ERROR_SUMMARIES,
     **FILE_ERROR_SUMMARIES,
     **CI_ERROR_SUMMARIES,
+    **OFFICE_ERROR_SUMMARIES,
 }
 NAME = r'([A-Za-z0-9_.-]{1,100})'
 CREATE_PREFIX = r'^(?:请(?:帮我)?|帮我)?\s*(?:创建|新建|建)\s*'
@@ -182,8 +248,12 @@ def validate_plan(plan, attachment_ids):
             if kind in FILE_ACTION_FIELDS:
                 optional = FILE_CONTENT_FIELDS | {'branch'}
             else:
-                optional = {'associate_attachments': {'attachment_ids'}, 'create_repository': {'initialize'},
-                            'list_repositories': {'page'}, 'run_workflow': {'inputs'}}.get(kind, set())
+                optional = ({'associate_attachments': {'attachment_ids'}, 'create_repository': {'initialize'},
+                             'list_repositories': {'page'}, 'list_site_users': {'page'},
+                             'run_workflow': {'inputs'}}.get(kind, set())
+                            | COLLAB_OPTIONAL.get(kind, set()) | ACCOUNT_OPTIONAL.get(kind, set())
+                            | REVIEW_OPTIONAL.get(kind, set()) | OFFICE_OPTIONAL.get(kind, set())
+                            | AWARD_OPTIONAL.get(kind, set()))
             actual = set(action) - {'type'}
             if not fields <= actual <= fields | optional:
                 raise ValueError()
@@ -218,6 +288,22 @@ def validate_plan(plan, attachment_ids):
                     raise ValueError('unselected file attachment')
             if kind in CI_ACTION_FIELDS:
                 validate_ci_action(action)
+            if kind in COLLAB_ACTION_FIELDS:
+                validate_collab_action(action)
+            if kind in ACCOUNT_ACTION_FIELDS:
+                validate_account_action(action)
+            if kind in REVIEW_FIELDS:
+                validate_review_action(action)
+            if kind in AWARD_FIELDS:
+                validate_award_action(action)
+            if kind in SITE_ADMIN_FIELDS:
+                validate_site_admin_action(action)
+            if kind in SYNC_FIELDS:
+                validate_sync_action(action)
+            if kind in OFFICE_FIELDS:
+                validate_office_action(action)
+                if kind in OFFICE_MUTATIONS and action['attachment_id'] not in attachment_ids:
+                    raise ValueError('unselected file attachment')
             if 'attachment_ids' in action:
                 ids = action['attachment_ids']
                 if (not isinstance(ids, list) or not 1 <= len(ids) <= 5
@@ -292,13 +378,19 @@ class TurnRunner:
         if repo['id'] not in repos:
             repos.append(repo['id'])
 
+    def authorize_attachment_source(self, repository_id):
+        if not repository_readable(self.client, repository_id):
+            return False
+        self.note_repository({'id': repository_id})
+        return True
+
     def file_attachment(self, action):
         identifier = action.get('attachment_id')
         if identifier is None:
             return None
         if identifier not in self.attachment_ids:
             raise MissingAttachment()
-        attachment = self.store.download(self.user['id'], identifier)
+        attachment = self.store.download(self.user['id'], identifier, authorize=self.authorize_attachment_source)
         if attachment is None:
             raise MissingAttachment()
         return attachment
@@ -309,14 +401,38 @@ class TurnRunner:
             raise BoundaryError('AGENT_PERMISSION_DENIED', 403)
         if kind == 'create_repository':
             return None, None
-        repo = self.action_repository(action, write=True)
+        if kind in ACCOUNT_MUTATIONS:
+            return None, prepare_account_action(self.client, action, self.user['login'])
+        if kind in SITE_ADMIN_MUTATIONS:
+            return None, prepare_site_admin(self.client, action)
+        if kind in ('decide_publish_request', 'retry_publish_analysis'):
+            expected = prepare_review_action(self.client, action)
+            return expected['repository'], expected
+        if kind == 'decide_award_case':
+            return None, prepare_award_action(self.client, action)
+        repo = self.action_repository(action, write=kind not in COLLAB_PULL_ACCESS and kind not in ADMIN_FIELDS)
         if repo is None:
             raise BoundaryError('REPOSITORY_REFERENCE_REQUIRED', 400)
         if self.agent_mode == 'workspace' and repo['id'] != self.workspace:
             raise BoundaryError('WORKSPACE_WRITE_REQUIRED', 403)
         expected = None
-        if kind in ADMIN_FIELDS:
+        if kind == 'merge_pull_request':
+            expected = prepare_merge(self.client, repo, action)
+        elif kind in COLLAB_MUTATIONS:
+            expected = prepare_collab_action(self.client, repo, action)
+        elif kind in ADMIN_FIELDS:
             expected = prepare_admin_action(self.client, repo, action)
+        elif kind == 'submit_publish_request':
+            expected = prepare_review_action(self.client, action, repo)
+        elif kind == 'submit_award_claim':
+            expected = prepare_award_action(self.client, action, repo)
+        elif kind == 'start_upstream_sync':
+            expected = prepare_sync(self.client, repo)
+        elif kind in CI_RUN_MUTATIONS:
+            expected = prepare_ci_action(self.client, repo, action)
+        elif kind in OFFICE_MUTATIONS:
+            source = self.file_attachment(action) if attachment is None else attachment
+            expected = prepare_lfs_upload(self.client, repo, action, self.receipt['turn_id'], attachment=source)
         elif kind in FILE_ACTION_FIELDS:
             source = self.file_attachment(action) if attachment is None else attachment
             options = {'attachment': source} if source is not None else {}
@@ -330,8 +446,18 @@ class TurnRunner:
             details = {'owner': self.user['login'], 'private': True, **details}
         elif kind == 'associate_attachments':
             details = {'attachment_ids': action.get('attachment_ids', self.attachment_ids)}
-        elif kind in FILE_ACTION_FIELDS:
+        elif kind in FILE_ACTION_FIELDS or kind in OFFICE_MUTATIONS:
             details = expected
+        elif kind == 'submit_publish_request':
+            settings = expected['ai_review'] or {}
+            details = {'summary': action['summary'], 'commit_sha': expected['commit_sha'],
+                       'ai_review': bool(settings)}
+            if settings:
+                details.update(review_destination=settings['destination'], review_model=settings['model'])
+        elif kind in SITE_ADMIN_MUTATIONS:
+            details['before'] = {key: expected[key] for key in ('login', 'active', 'prohibit_login', 'is_admin')}
+        elif kind == 'start_upstream_sync':
+            details = {key: expected[key] for key in ('upstream_url', 'upstream_branch', 'target_branch')}
         elif expected is not None:
             details['before'] = expected
         return {'type': kind, 'summary': ACTION_NAMES[kind], 'details': details,
@@ -343,10 +469,7 @@ class TurnRunner:
             kind = action['type']
             if kind in MUTATIONS:
                 try:
-                    if kind == 'merge_pull_request':
-                        repo, _ = self.prepare_mutation(action)
-                        result = perform_git_action(self.client, repo, action)
-                    elif approved is None:
+                    if approved is None:
                         repo, expected = self.prepare_mutation(action)
                         approval_id = str(uuid4())
                         return self.save('needs_confirmation', '请核对并确认此项操作。',
@@ -373,20 +496,44 @@ class TurnRunner:
 
     def execute_approved(self, action, approved):
         kind = action['type']
-        attachment = self.file_attachment(action) if kind in FILE_ACTION_FIELDS else None
+        attachment = self.file_attachment(action) if kind in FILE_ACTION_FIELDS or kind in OFFICE_MUTATIONS else None
         options = {'attachment': attachment} if attachment is not None else {}
         repo, expected = self.prepare_mutation(action, **options)
         if repo != approved['repository'] or expected != approved['expected']:
             raise BoundaryError('REPOSITORY_APPROVAL_STALE', 409)
         self.check_active()
+        if kind in ACCOUNT_MUTATIONS:
+            return perform_account_action(self.client, action, expected, self.user['login'])
+        if kind in SITE_ADMIN_MUTATIONS:
+            user = write_site_admin(self.client, action, expected)
+            return action_result(kind, 'succeeded', '已更新并核实账号状态。', site_users=[user])
+        if kind == 'start_upstream_sync':
+            task = start_sync(self.client, repo, expected, approved['approval_id'])
+            return action_result(kind, 'succeeded', '已提交并排队，等待上游同步结果。', repository=repo,
+                                 upstream_sync=task)
+        if kind == 'retry_publish_analysis':
+            repo, report = review_analysis(self.client, action)
+            return action_result(kind, 'succeeded', '已重新排队，等待静态审查。', repository=repo,
+                                 publish_analysis=report)
+        if kind in REVIEW_MUTATIONS:
+            entry = review_entry(review_write(self.client, action, expected, repo))
+            return action_result(kind, 'succeeded', '已保存发布审核记录。', repository=repo, publish_requests=[entry])
+        if kind in AWARD_MUTATIONS:
+            result = write_award_action(self.client, action, expected, repo)
+            return action_result(kind, 'succeeded', '已保存获奖记录。', awards_data=result,
+                                 **({'repository': repo} if repo else {}))
+        if kind in COLLAB_MUTATIONS:
+            return perform_collab_action(self.client, repo, action, expected, login=self.user['login'])
         if kind in GIT_ACTION_FIELDS:
-            return perform_git_action(self.client, repo, action)
+            return perform_git_action(self.client, repo, action, expected=expected)
         if kind in ADMIN_FIELDS:
             return perform_admin_action(self.client, repo, action, expected)
         if kind in FILE_ACTION_FIELDS:
             return perform_file_action(self.client, repo, action, expected, **options)
+        if kind in OFFICE_MUTATIONS:
+            return perform_lfs_upload(self.client, repo, action, expected, attachment=attachment)
         if kind in CI_ACTION_FIELDS:
-            return perform_ci_action(self.client, repo, action)
+            return perform_ci_action(self.client, repo, action, expected=expected)
         if kind == 'create_repository':
             return self.create(action['name'], initialize=action.get('initialize', False))
         return self.associate(action, repo)
@@ -430,7 +577,10 @@ class TurnRunner:
         elif any(result.get('code') == 'REPOSITORY_REFERENCE_REQUIRED' for result in self.receipt['actions']):
             next_step = {'type': 'clarify', 'message': '请选择工作区，或在完整权限模式下提供所有者/仓库。'}
         elif any(result.get('code') == 'AGENT_PERMISSION_DENIED' for result in self.receipt['actions']):
-            next_step = {'type': 'agent_permission', 'message': '请在输入框下方选择工作区读写或完整权限，再发一次。'}
+            if self.receipt.get('plan_mode'):
+                next_step = {'type': 'agent_permission', 'message': '本轮采用计划模式，操作未执行。可继续询问计划步骤。'}
+            else:
+                next_step = {'type': 'agent_permission', 'message': '可在指令前加「执行：」，或在输入框下方选择操作权限。'}
         elif any(result.get('code') == 'WORKSPACE_WRITE_REQUIRED' for result in self.receipt['actions']):
             next_step = {'type': 'clarify', 'message': '请选择要修改的仓库作为工作区，再发一次。'}
         return self.save(status, summary, next_step)
@@ -451,7 +601,11 @@ class TurnRunner:
             code = exc.code if exc.status not in (403, 404) else 'NOT_FOUND'
             if code == 'RESPONSE_TOO_LARGE' and kind == 'compare_versions':
                 code = 'DIFF_TOO_LARGE'
-        status = 'clarify' if code == 'REPOSITORY_REFERENCE_REQUIRED' else 'failed'
+        if code in ('REVIEW_WRITE_UNVERIFIED', 'PUBLICATION_UNVERIFIED', 'SITE_ADMIN_UNVERIFIED',
+                    'SYNC_SUBMISSION_UNKNOWN', 'AWARDS_WRITE_UNVERIFIED'):
+            status = 'unknown'
+        else:
+            status = 'clarify' if code == 'REPOSITORY_REFERENCE_REQUIRED' else 'failed'
         return action_result(kind, status, ACTION_NAMES[kind] + '：' + error_message(code), code=code)
 
     def execute(self, action):
@@ -466,9 +620,37 @@ class TurnRunner:
             repos = [self.client.repo_info(item) for item in raw]
             return action_result(kind, 'succeeded', f'找到 {len(repos)} 个可访问的仓库。', page=page,
                                  repositories=repos, more='rel="next"' in headers.get('link', '') or len(raw) == 20)
+        if kind in ACCOUNT_READ_FIELDS:
+            return read_account_action(self.client, action, self.user['login'])
+        if kind in SITE_ADMIN_FIELDS and kind not in SITE_ADMIN_MUTATIONS:
+            users = read_site_admin(self.client, action)
+            return action_result(kind, 'succeeded', f'找到 {len(users)} 个站点账号。', site_users=users)
+        if kind == 'get_upstream_sync':
+            task = sync_status(self.client, action['task_id'])
+            return action_result(kind, 'succeeded', '已查询上游同步任务。', upstream_sync=task)
+        if kind == 'get_publish_analysis':
+            repo, report = review_analysis(self.client, action)
+            return action_result(kind, 'succeeded', '已读取静态审查状态。', repository=repo,
+                                 publish_analysis=report)
+        if kind in REVIEW_FIELDS and kind not in REVIEW_MUTATIONS:
+            entries = [review_entry(row) for row in review_read(self.client, action)]
+            return action_result(kind, 'succeeded', f'找到 {len(entries)} 条发布审核记录。', publish_requests=entries)
+        if kind in AWARD_FIELDS and kind not in AWARD_MUTATIONS:
+            repo = self.action_repository(action) if 'repository' in action else None
+            if repo is None and 'repository' in action:
+                raise BoundaryError('REPOSITORY_REFERENCE_REQUIRED', 400)
+            result = read_award_action(self.client, action, repo)
+            return action_result(kind, 'succeeded', '已读取获奖记录。', awards_data=result,
+                                 **({'repository': repo} if repo else {}))
         repo = self.action_repository(action, write=kind == 'associate_attachments')
         if repo is None:
             return action_result(kind, 'skipped', '建库尚未确认完成，已跳过这一步。', code='DEPENDENCY_INCOMPLETE')
+        if kind in OFFICE_FIELDS and kind not in OFFICE_MUTATIONS:
+            page = office_page(self.client, repo, action)
+            summary = '已核对目标分支和上传权限。' if kind == 'open_lfs_upload' else '已找到文档。'
+            return action_result(kind, 'succeeded', summary, repository=repo, **page)
+        if kind in COLLAB_READ_FIELDS:
+            return read_collab_action(self.client, repo, action)
         path = repo_path(repo)
         if kind == 'list_ci_workflows':
             return action_result(kind, 'succeeded', '已列出仓库的工作流。', repository=repo,
@@ -524,7 +706,7 @@ class TurnRunner:
         ids = action.get('attachment_ids', self.attachment_ids)
         if not ids:
             raise MissingAttachment()
-        metadata = self.store.associate(self.user['id'], ids, repo['id'])
+        metadata = self.store.associate(self.user['id'], ids, repo['id'], authorize=self.authorize_attachment_source)
         attachments = [{**item, 'state': 'staged', 'available': True} for item in metadata]
         return action_result(action['type'], 'succeeded', f'{len(attachments)} 个附件已暂存，未提交到仓库。',
                              repository=repo, attachments=attachments)

@@ -7,6 +7,7 @@ from io import BytesIO
 import json
 import os
 from pathlib import PurePath
+import re
 from threading import BoundedSemaphore
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
@@ -20,29 +21,34 @@ from sqlalchemy.engine import make_url
 from c03.app import AuthMount, BoundaryError, create_app as create_auth_app, identity
 from luojia_gitea.client import GiteaError, repository_segment, segment, validate_json_value
 
+from .account import recheck_team_receipt
 from .agent import Agent, WEB_MODES
+from .award_actions import AWARD_CASES, awards_call
 from .balance import ProviderBalance
 from .catalog import presets, public_presets
+from .composer import EFFORTS, compacted_context, register_composer
 from .configuration import (existing_ciphertext, flatten, model_destination, model_parameters,
                             public_model, public_search_backends, request_option_text, valid_name, validate_key)
 from .conversations import accessible_workspace, register_conversations
 from .endpoint import PublicModelTransport
-from .gitea import RepositoryClient
+from .gitea import RepositoryClient, repository_readable
 from . import keyless, pricing
 from .memory import register_memory
 from .metrics import register_metrics
 from .model import Model, read_providers
 from .public_repository_search import PublicRepositorySearch
 from .search import SearchHub
+from .site_admin import SITE_ADMIN_FIELDS, bind_site_admin, register_site_admin
 from .store import ConversationError, MissingAttachment, PRESERVE_SEARCH_KEY, QuotaExceeded, StaleTurn, Store
 from .stream import TurnStream, event_response, frame
 from .turns import AGENT_MODES, TurnRunner, TurnStopped, error_message, explicit_file_action, is_explicit_create, validate_plan
 
 API = '/platform/api/v1/chat'
-SCOPES = 'write:user write:repository'
+SCOPES = 'write:user write:repository write:organization write:notification'
 ATTACHMENT_LIMIT = 10 * 1024 * 1024
 MAX_JSON = 48 * 1024
 MODEL_OPTIONS = ('endpoint', 'protocol', 'auth', 'api_key')
+EXECUTION_COMMAND = re.compile(r'^(?:执行|/run)[：:]\s*([\s\S]+)$', re.IGNORECASE)
 ENV = ('SECRET_KEY', 'DATABASE_URL', 'TOKEN_KEY', 'MODEL_KEY', 'PUBLIC_ORIGIN', 'GITEA_ORIGIN',
        'CLIENT_ID', 'CLIENT_SECRET', 'CA_FILE', 'SESSION_DIR', 'PROVIDERS', 'MODEL_CA_FILE')
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
@@ -87,6 +93,10 @@ def identifier(value):
 
 def principal():
     user_id, client = identity()
+    expected = request.headers.get('X-Chat-Account-ID')
+    if expected is not None and expected != str(user_id):
+        raise BoundaryError('CHAT_ACCOUNT_CHANGED', 409)
+    bind_site_admin(current_app, g.c03_user, client)
     return {'id': user_id, 'login': segment(g.c03_user.get('login'))}, client
 
 
@@ -99,7 +109,7 @@ def fingerprint(secret, body):
 def process_input():
     body = document(('request_id', 'message', 'attachment_ids'),
                     ('previous_turn_id', 'context', 'attachment_content', 'repository_content', 'web_search',
-                     'conversation_id', 'agent_mode'))
+                     'conversation_id', 'agent_mode', 'effort', 'plan'))
     uuid_str(body['request_id'])
     message = body['message']
     ids = body['attachment_ids']
@@ -107,7 +117,7 @@ def process_input():
     context = body.get('context', [])
     if (not isinstance(message, str) or not 0 < len(message.strip()) <= 4000
             or len(message) > 4000 or not isinstance(ids, list) or len(ids) > 5
-            or not isinstance(context, list) or len(context) > 6):
+            or not isinstance(context, list) or len(context) > 8):
         raise invalid()
     if len({uuid_str(value) for value in ids}) != len(ids):
         raise invalid()
@@ -138,6 +148,14 @@ def process_input():
         if body['agent_mode'] not in AGENT_MODES:
             raise invalid()
         normalized['agent_mode'] = body['agent_mode']
+    if 'effort' in body:
+        if body['effort'] not in EFFORTS:
+            raise invalid()
+        normalized['effort'] = body['effort']
+    if 'plan' in body:
+        if type(body['plan']) is not bool:
+            raise invalid()
+        normalized['plan'] = body['plan']
     return normalized
 
 
@@ -155,12 +173,6 @@ def readable_receipt(store, user, client, receipt, *, repositories=None):
     live_ids = {item['id'] for action in result['actions'] for item in action.get('attachments', [])}
     live_ids.update(item['id'] for item in result.get('attachments', []))
     live_ids.update(tool['artifact']['id'] for tool in result.get('tools', []) if 'artifact' in tool)
-    live = {item['id'] for item in store.visible_attachments(user['id'], list(live_ids))} if live_ids else set()
-    result['attachments'] = [{**item, 'available': item['id'] in live}
-                             for item in result.get('attachments', [])]
-    for tool in result.get('tools', []):
-        if 'artifact' in tool:
-            tool['artifact']['available'] = tool['artifact']['id'] in live
     repos = {} if repositories is None else repositories
 
     def accessible(repo):
@@ -173,7 +185,55 @@ def readable_receipt(store, user, client, receipt, *, repositories=None):
                 repos[repo['id']] = None
         return repos[repo['id']]
 
+    admin_operations = {'list_pending_publish_requests', 'get_publish_analysis',
+                        'retry_publish_analysis', 'decide_publish_request', *SITE_ADMIN_FIELDS}
+
+    def admin_access():
+        if 'review_admin' not in repos:
+            repos['review_admin'] = client.get('/user').get('is_admin') is True
+        return repos['review_admin']
+
+    live = set()
+    if live_ids:
+        items = store.visible_attachments(user['id'], list(live_ids),
+                                          authorize=lambda repo_id: accessible({'id': repo_id}) is not None)
+        live = {item['id'] for item in items}
+    result['attachments'] = [{**item, 'available': True} if item['id'] in live else {'id': item['id'], 'name': '文件不可用',
+                             'available': False} for item in result.get('attachments', [])]
+    for tool in result.get('tools', []):
+        if 'artifact' in tool:
+            if tool['artifact']['id'] in live:
+                tool['artifact']['available'] = True
+            else:
+                tool.pop('artifact')
+                tool.update(status='unavailable', summary='生成的文件已过期或当前账号无法访问。')
+
     for index, action in enumerate(result['actions']):
+        if action['type'] in AWARD_CASES and action.get('awards_data'):
+            saved = action['awards_data'].get('cases', [])
+            try:
+                if action['type'] == 'list_award_review_cases':
+                    permitted = {row['id'] for row in awards_call(client, '/cases.json')['cases']}
+                else:
+                    permitted = {entry['id'] for entry in saved
+                                 if awards_call(client, f"/case/{entry['id']}.json")}
+            except BoundaryError:
+                permitted = set()
+            action['awards_data'] = {'cases': [entry for entry in saved if entry['id'] in permitted]}
+        action = result['actions'][index] = recheck_team_receipt(client, action)
+        if action['type'] in admin_operations and action['status'] == 'succeeded' and not admin_access():
+            result['actions'][index] = {'type': action['type'], 'status': 'unavailable',
+                                        'summary': '当前账号已无审核员权限。', 'code': 'REVIEWER_REQUIRED'}
+            continue
+        if 'publish_requests' in action:
+            current = []
+            for item in action['publish_requests']:
+                repo = accessible(item['repository'])
+                if repo is not None:
+                    current.append({**item, 'repository': repo})
+            if len(current) != len(action['publish_requests']):
+                action['summary'] = f'当前可查看 {len(current)} 条发布审核记录。'
+            action['publish_requests'] = current
         if 'repositories' in action:
             # Recheck the current bounded listing in one Gitea request.
             listing = ('listing', action.get('page', 1))
@@ -196,7 +256,9 @@ def readable_receipt(store, user, client, receipt, *, repositories=None):
             continue
         action['repository'] = repo
         if 'attachments' in action:
-            action['attachments'] = [{**item, 'available': item['id'] in live} for item in action['attachments']]
+            action['attachments'] = [{**item, 'available': True} if item['id'] in live else
+                                     {'id': item['id'], 'name': '文件不可用', 'available': False}
+                                     for item in action['attachments']]
     for index, tool in enumerate(result.get('tools', [])):
         if 'repository' in tool:
             repo = accessible(tool['repository'])
@@ -206,6 +268,8 @@ def readable_receipt(store, user, client, receipt, *, repositories=None):
             else:
                 tool['repository'] = repo
     step = result.get('next_step') or {}
+    if step.get('type') == 'approve_action' and step.get('action', {}).get('type') in admin_operations and not admin_access():
+        result['next_step'] = {'type': 'error', 'code': 'REVIEWER_REQUIRED'}
     preview_repo = step.get('action', {}).get('repository') if step.get('type') == 'approve_action' else None
     unavailable_sources = any(accessible({'id': repo_id}) is None
                               for repo_id in result.pop('_source_repositories', []))
@@ -246,8 +310,18 @@ def conversation_references(receipt):
         for item in action.get('attachments', []):
             if item['available']:
                 attachments[item['id']] = {**attachments.get(item['id'], {}), **item}
-    return (next(iter(targets)) if len(targets) == 1 else None,
-            {'repositories': list(repositories.values()), 'versions': hints, 'attachments': list(attachments.values())})
+    previous = {'repositories': list(repositories.values()), 'versions': hints, 'attachments': list(attachments.values())}
+    publish_requests = [item for action in receipt['actions'] for item in action.get('publish_requests', [])]
+    if publish_requests:
+        previous['publish_requests'] = publish_requests[:25]
+    for key in ('awards', 'claims', 'cases'):
+        items = [row for action in receipt['actions'] for row in action.get('awards_data', {}).get(key, [])]
+        if items:
+            previous['award_' + key] = items[:25]
+    sync_tasks = [action['upstream_sync']['task_id'] for action in receipt['actions'] if 'upstream_sync' in action]
+    if sync_tasks:
+        previous['upstream_sync_tasks'] = sync_tasks
+    return next(iter(targets)) if len(targets) == 1 else None, previous
 
 
 def download_bytes(data, name):
@@ -277,6 +351,9 @@ def create_app(config=None):
         'MAX_CONTENT_LENGTH': ATTACHMENT_LIMIT + 128 * 1024,
         'MAX_FORM_PARTS': 8,
         'C03_CONTENT_SECURITY_POLICY': CSP,
+        'C03_CONTENT_SECURITY_POLICY_BY_ENDPOINT': {
+            'chat.panel': CSP.replace("frame-ancestors 'none'", "frame-ancestors 'self'"),
+        },
         'TESTING': settings.get('TESTING', False),
     }
     for key in ('TOKEN_KEY', 'PUBLIC_ORIGIN', 'GITEA_ORIGIN', 'CLIENT_ID', 'CLIENT_SECRET', 'CA_FILE', 'SESSION_DIR'):
@@ -288,8 +365,9 @@ def create_app(config=None):
     app = create_auth_app(auth_config, mount=AuthMount(
         login='/chat/login', callback='/chat/oauth/callback', logout='/chat/logout',
         landing='/chat/', scopes=SCOPES, client_class=RepositoryClient, expose_c03_api=False,
-        dedicated_db_prefix='luojia_chat_', database_schema='chat_auth', ordinary_only=True,
+        dedicated_db_prefix='luojia_chat_', database_schema='chat_auth', ordinary_only=False,
     ))
+    register_site_admin(app, settings)
     blueprint = Blueprint('chat', __name__, static_url_path='/chat/static', static_folder='static',
                           template_folder='templates')
     store = Store(dsn)
@@ -353,6 +431,7 @@ def create_app(config=None):
     register_conversations(blueprint, API, store, principal, document, identifier, uuid_str, readable_receipt)
     register_metrics(blueprint, API, store, principal)
     register_memory(blueprint, API, store, principal, document, identifier)
+    register_composer(blueprint, API, store, principal, identifier)
 
     @app.errorhandler(GiteaError)
     def gitea_failure(exc):
@@ -362,6 +441,11 @@ def create_app(config=None):
     def page():
         return render_template('chat.html')
 
+    @blueprint.get('/chat/panel/')
+    def panel():
+        dashboard = request.args.getlist('surface') == ['dashboard']
+        return render_template('chat.html', panel=True, dashboard=dashboard)
+
     @blueprint.get('/chat/healthz')
     def health():
         return jsonify(status='alive')
@@ -370,6 +454,13 @@ def create_app(config=None):
     def whoami():
         user, _ = principal()
         return jsonify(user=user, csrf_token=session['csrf'])
+
+    @blueprint.get(API + '/workspaces/<int:repository_id>')
+    def workspace(repository_id):
+        _, client = principal()
+        if not 0 < repository_id < 2**53:
+            raise BoundaryError('NOT_FOUND', 404)
+        return jsonify(workspace=client.repo_by_id(repository_id))
 
     @blueprint.route(API + '/model', methods=['GET', 'PUT', 'DELETE'])
     def model_settings():
@@ -473,24 +564,42 @@ def create_app(config=None):
 
     @blueprint.route(API + '/attachments/<attachment_id>', methods=['GET', 'DELETE'])
     def attachment(attachment_id):
-        user, _ = principal()
+        user, client = principal()
         attachment_id = identifier(attachment_id)
         if request.method == 'DELETE':
             if not store.remove(user['id'], attachment_id):
                 raise BoundaryError('NOT_FOUND', 404)
             return '', 204
-        item = store.download(user['id'], attachment_id)
+        item = store.download(user['id'], attachment_id,
+                              authorize=lambda repo_id: repository_readable(client, repo_id))
         if item is None:
             raise BoundaryError('NOT_FOUND', 404)
-        return download_bytes(item[1], item[0])
+        response = download_bytes(item[1], item[0])
+        response.headers['Cache-Control'] = 'private, no-store'
+        return response
 
     def execute_turn(user, client, body, receipt, *, workspace_id=None, emit=None):
         agent_mode = body.get('agent_mode')
+        planning = body.get('plan') is True
+        if planning:
+            # 计划模式只做分析和阅读，不改动任何内容。
+            agent_mode = 'read_only'
+            receipt['plan_mode'] = True
+            receipt['agent_mode'] = agent_mode
+        elif agent_mode is not None:
+            explicit_execution = EXECUTION_COMMAND.fullmatch(body['message'])
+            if explicit_execution:
+                agent_mode = 'full'
+                receipt['agent_mode'] = agent_mode
+                body = {**body, 'message': explicit_execution[1].strip()}
+        if body.get('effort'):
+            receipt['effort'] = body['effort']
         runner = TurnRunner(store, user, client, receipt, body['attachment_ids'], None, workspace=workspace_id, emit=emit,
                             agent_mode=agent_mode)
         try:
             runner.check_active()
-            attachments = store.attachments(user['id'], body['attachment_ids']) if body['attachment_ids'] else []
+            attachments = store.attachments(user['id'], body['attachment_ids'],
+                                            authorize=runner.authorize_attachment_source) if body['attachment_ids'] else []
             share = body.get('attachment_content', False)
             receipt['attachments'] = [{**item, 'state': 'staged', 'available': True,
                                        **({'content_shared': True} if share else {})} for item in attachments]
@@ -501,7 +610,10 @@ def create_app(config=None):
                 runner.previous, previous = conversation_references(previous_receipt)
                 if (previous_receipt.get('next_step') or {}).get('code') == 'REPOSITORY_ACCESS_REVOKED':
                     body = {**body, 'context': [item for item in body['context'] if item['role'] == 'user']}
-            if agent_mode is not None:
+                else:
+                    for source in row['receipt'].get('_source_repositories', ()):
+                        runner.note_repository({'id': source})
+            if agent_mode is not None and not planning:
                 action = explicit_file_action(body['message'], workspace=workspace_id, previous=runner.previous,
                                               mode=agent_mode, attachments=body['attachment_ids'])
                 if action is not None:
@@ -538,9 +650,14 @@ def create_app(config=None):
                 payload['memories'] = memories
             if agent_mode is not None:
                 payload['agent_mode'] = agent_mode
+            if body.get('effort'):
+                payload['reasoning_effort'] = body['effort']
+            if planning:
+                payload['plan_mode'] = ('PLAN_ONLY：只输出分步计划与需要确认的点，不要执行任何写操作，'
+                                        '也不要在计划里附带可直接执行的 action。')
             if workspace:
                 payload['workspace'] = {'repository': f"{workspace['owner']}/{workspace['name']}"}
-            turn_usage = {'input_tokens': 0, 'output_tokens': 0, 'steps': 0}
+            turn_usage = {'input_tokens': 0, 'output_tokens': 0, 'cached_tokens': 0, 'steps': 0}
 
             def record_usage(value):
                 store.record_usage(user['id'], config['provider'], config['model'], value)
@@ -549,14 +666,21 @@ def create_app(config=None):
                     receipt['model_usage'] = {'provider': config['provider'], 'model': config['model'], **value}
                     for key in ('input_tokens', 'output_tokens'):
                         turn_usage[key] += value[key]
+                    turn_usage['cached_tokens'] += value.get('cached_tokens', 0)
                     receipt['turn_usage'] = {'provider': config['provider'], 'model': config['model'],
-                                             **{key: turn_usage[key] for key in ('input_tokens', 'output_tokens')},
+                                             **{key: turn_usage[key]
+                                                for key in ('input_tokens', 'output_tokens', 'cached_tokens')},
                                              'steps': turn_usage['steps']}
 
             agent = Agent(model, web, runner, config=config, key=key, web_key=web_key, mode=mode,
                           shared=shared, repository_content=body.get('repository_content', agent_mode is not None),
                           on_usage=record_usage, emit=emit, public_search=public_search)
-            plan = agent.run(body['context'], payload, allowed)
+            context = body['context']
+            if body.get('conversation_id'):
+                summary = compacted_context(store, user, client, body['conversation_id'], readable_receipt)
+                if summary:
+                    context = summary + context[-7:]
+            plan = agent.run(context, payload, allowed)
             if 'question' in plan:
                 return runner.save('needs_input', '需要补充信息。',
                                    {'type': 'clarify', 'message': plan['question'].strip()})

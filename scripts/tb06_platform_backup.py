@@ -112,7 +112,8 @@ def copy_platform_local(source: Path, destination: Path) -> None:
         recovery.write_private(destination / name, item.read_bytes())
     secret_source = source / "secrets"
     expected = {"postgres_admin_password", "gitea_db_password", "integration_db_password",
-                "gitea_secret_key", "gitea_internal_token", "oauth2_jwt_secret"}
+                "gitea_secret_key", "gitea_internal_token", "oauth2_jwt_secret",
+                "lfs_jwt_secret"}
     if secret_source.is_symlink() or not secret_source.is_dir():
         raise recovery.Refused("missing platform secret directory")
     actual = {item.name for item in secret_source.iterdir()}

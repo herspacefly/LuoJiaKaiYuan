@@ -1,0 +1,117 @@
+/* ── 珞珈开源聊天：像素桌面宠物（crab / deepy / whalegirl）─────────────────────
+   把 DSH 主题插件里的三只吉祥物搬到网页里：一只 sprite 元素，整张 sheet 作为
+   background-image，逐帧只改 background-position，窗口由元素自身裁出来。帧的
+   盒、列数、行数、每帧时长全部由 mascot.js 依 sheets.ts 的表算好后写在
+   element.style 上（CSP 为 style-src 'self'，所以本文件只放静态规则，运行期
+   尺寸走 CSSOM）。
+
+   三只的像素几何（用 Pillow 实测源 PNG 后反推，见报告）：
+     crab      52×36 格，每格 2px → 舞台 104×72；sheet 里一格 1 png px ＝ 1 格，
+               页面放大 2 倍（整数，pixelated 保持方像素）。
+     deepy     52×52 逻辑像素，每格 2px → 舞台 104×104；sheet 是 5 设备 px 对应
+               1 逻辑 px（DEEPY_SCALE），页面按 2px/格 画，于是整张 sheet 缩到
+               2/5（0.4 倍，非整数）。这里保留浏览器的平滑采样：whale.css 说明了
+               原因——pixelated 的缩小会把整行像素丢掉。
+     whalegirl 69×66 格，每格 2px → 舞台 138×132；sheet 里一格 1 png px ＝ 1 格，
+               页面放大 2 倍（pixelated）。
+   共同点：每帧的裁剪盒就是格子本身（源 PNG 没有主题构建期加的那圈 gutter），
+   所以窗口尺寸 = 盒的宽高 × 2，帧 i 的 background-position 是
+   -(i % columns × 宽 × 2, floor(i / columns) × 高 × 2)。
+
+   落位（主题 crab.css / whale.css / whale-girl.css 里"站在卡片上沿"的数字）由
+   使用方决定：宠物层是一个 position: relative 的盒子，宿主把它摆在想摆的地方，
+   主题里 crab 用 right:0; bottom:100%，deepy 用 right:8px; bottom:calc(100% - 4px)，
+   whalegirl 用 right:8px; bottom:calc(100% - 12px)。 */
+
+/* 宠物层：三只共用的容器，尺寸由 data-pet 决定，里面的 sprite 与热区都绝对定位。 */
+.mascot-layer {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  vertical-align: bottom;
+  /* 只有热区吃指针，宠物本体不吃，避免挡住宿主卡片。 */
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 第一张 sheet 画出帧之前不占位、不闪空框（同主题的 data-ready 做法）。 */
+.mascot-layer:not([data-ready]) {
+  visibility: hidden;
+}
+
+/* 窗口：sprite 元素自身就是取景框，背景是整张 sheet，位置逐帧改。 */
+.mascot-sprite {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: auto auto;
+  image-rendering: pixelated;
+}
+
+/* 指针热区：主题里各自"静息姿态的身体"那一块；poke 的左/右按这块的左右半区判。 */
+.mascot-hit {
+  position: absolute;
+  display: block;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+  background: transparent;
+}
+
+/* ── crab ─────────────────────────────────────────────────────────────────────
+   52×36 格 × 2px = 104×72；热区是静息那格（列 24–47、行 20–35）＝ 48×32 @ (48,40)。 */
+.mascot-layer[data-pet='crab'] {
+  width: 104px;
+  height: 72px;
+}
+
+.mascot-layer[data-pet='crab'] .mascot-sprite {
+  image-rendering: pixelated;
+}
+
+.mascot-layer[data-pet='crab'] .mascot-hit {
+  left: 48px;
+  top: 40px;
+  width: 48px;
+  height: 32px;
+}
+
+/* ── deepy ────────────────────────────────────────────────────────────────────
+   52×52 逻辑像素 × 2px = 104×104；热区是驼背那截身体（列 12–44、行 30–48）
+   ＝ 64×36 @ (24,60)。sheet 到页面是 0.4 倍缩小，pixelated 会丢行，故保持默认采样。 */
+.mascot-layer[data-pet='deepy'] {
+  width: 104px;
+  height: 104px;
+}
+
+.mascot-layer[data-pet='deepy'] .mascot-sprite {
+  image-rendering: auto;
+}
+
+.mascot-layer[data-pet='deepy'] .mascot-hit {
+  left: 24px;
+  top: 60px;
+  width: 64px;
+  height: 36px;
+}
+
+/* ── whalegirl ────────────────────────────────────────────────────────────────
+   69×66 格 × 2px = 138×132；热区是身体（列 13–55、行 12–60）＝ 104×104 @ (24,20)。 */
+.mascot-layer[data-pet='whalegirl'] {
+  width: 138px;
+  height: 132px;
+}
+
+.mascot-layer[data-pet='whalegirl'] .mascot-sprite {
+  image-rendering: pixelated;
+}
+
+.mascot-layer[data-pet='whalegirl'] .mascot-hit {
+  left: 24px;
+  top: 20px;
+  width: 104px;
+  height: 104px;
+}
