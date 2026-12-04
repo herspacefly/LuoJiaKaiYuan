@@ -61,3 +61,11 @@ REVIEW_PROXY_GID=<luojia-review gid> "${compose[@]}" -f "<review.compose.yaml>" 
 - 回退：`/opt/luojia/review-before-20261204-rubric/review.tgz`，覆盖回 `services/review` 后重启服务；新增表保留，不影响旧代码。
 - 实测：33 项审核单元测试、9 项 DOM 回归通过；现网临时账号完成“发布”三段链和“分支更新”四段链，分支合入后文件可从默认分支读取；测试账号与演示仓库已删除。
 - 风险：分团委/分党委为全局角色；分支更新需要提交人以外的写权限协作者作为原创者。
+
+## 2026-12-04 工作台排行与注册身份
+
+- 源码：`main` 合并提交 `e5fda89`。
+- 部署对象：`/opt/luojia/sitewide-ai-990213f/source/services/review`（`role.html`、`role.js`、`self-role` 接口）与 `gitea-custom`（工作台排行卡片、注册页身份选择）。
+- 数据库：`review.review_role_claims` 由 `init-db` 增量创建。
+- 实测：注册页选择分团委 → `/review/role` 确认 → 工作台显示热门排行；推荐/收藏/下载三个页签切换正常。
+- 回退：恢复 `review-before-20261204-rubric/review.tgz` 与 `custom-before-20261204-rubric/gitea-custom.tgz`；新增表与身份声明保留。
