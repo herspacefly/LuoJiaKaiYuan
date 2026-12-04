@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 from cryptography.fernet import Fernet
@@ -121,6 +122,36 @@ class ApiTests(unittest.TestCase):
         self.assertNotIn(b"actor1", self.queue.path.read_bytes())
         restarted = Queue(self.config["state_dir"], self.config["encryption_key"])
         self.assertEqual(restarted.get(identifier)["state"], "Queued")
+
+    def test_workbench_preview_rechecks_policy_and_push_permission(self):
+        endpoint = "/api/repos/1/sync"
+        self.assertEqual(self.call("GET", endpoint, token="invalid").status_code, 401)
+        preview = self.call("GET", endpoint).json
+        self.assertEqual(preview["upstream_url"], "https://github.com/owner/repo.git")
+        self.assertEqual(preview["target_branch"], "main")
+        self.app.extensions["sync"]["registry"]["1"]["branch"] = "other"
+        stale = self.call("POST", endpoint, json={"expected_config": preview["expected_config"]})
+        self.assertEqual(stale.status_code, 409)
+        self.assertEqual(stale.json["code"], "POLICY_CHANGED")
+        current = self.call("GET", endpoint).json
+        accepted = self.call("POST", endpoint, json={"expected_config": current["expected_config"]})
+        self.assertEqual(accepted.status_code, 202)
+
+    def test_workbench_grant_expiring_before_push_finishes_without_writing(self):
+        now = int(time.time())
+        accepted = self.call("POST", "/api/repos/1/sync", json={"grant_expires": now + 60})
+        self.assertEqual(accepted.status_code, 202)
+
+        def sync_with_expired_grant(**options):
+            with patch("services.upstream_sync.worker.time.time", return_value=now + 61):
+                options["before_push"]()
+            self.fail("expired task reached push")
+
+        with patch("services.upstream_sync.worker.synchronize", side_effect=sync_with_expired_grant):
+            self.assertTrue(run_one(self.app))
+        row = self.queue.get(accepted.json["task_id"])
+        self.assertEqual((row["state"], row["code"]), ("Failed", "UNAUTHENTICATED"))
+        self.assertIsNone(row["credentials"])
 
     def test_status_owner_and_revoked_write_acl(self):
         identifier = self.submit().json["task_id"]

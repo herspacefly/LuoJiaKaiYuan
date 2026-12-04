@@ -1,0 +1,31 @@
+{{define "user/dashboard/work_items_panel"}}
+<section class="lj-workspace-panel lj-work-items-panel" data-lj-work-items="{{.Kind}}" aria-labelledby="lj-work-items-{{.Kind}}">
+	<div class="lj-workspace-panel-header">
+		<h2 id="lj-work-items-{{.Kind}}">{{svg .Icon 16}} {{.Title}}</h2>
+		<div class="lj-work-items-controls">
+			<select class="lj-work-items-filter" data-lj-work-items-filter aria-label="{{.Title}}筛选" hidden>
+				<option value="created_by"{{if eq .Default "created_by"}} selected{{end}}>我创建的</option>
+				<option value="assigned"{{if eq .Default "assigned"}} selected{{end}}>分配给我的</option>
+				{{if eq .Kind "pulls"}}<option value="review_requested">待我审核的</option>{{end}}
+			</select>
+			<a class="lj-work-items-link" data-lj-work-items-link href="{{AppSubUrl}}/{{.Kind}}?type={{.Default}}&amp;state=open&amp;sort=recentupdate">查看全部</a>
+		</div>
+	</div>
+	<p class="lj-work-item-status" data-lj-work-items-status role="status" hidden></p>
+	<ul class="lj-work-item-list" data-lj-work-items-list hidden></ul>
+</section>
+{{end}}
+
+{{$pulls := not ctx.Consts.RepoUnitTypePullRequests.UnitGlobalDisabled}}
+{{$issues := not ctx.Consts.RepoUnitTypeIssues.UnitGlobalDisabled}}
+{{if and .IsSigned (not .MustChangePassword) (or $pulls $issues)}}
+	<div class="lj-work-items" data-lj-work-items-account="{{.SignedUser.ID}}">
+		{{if $pulls}}
+			{{template "user/dashboard/work_items_panel" dict "Kind" "pulls" "Title" "打开的合并请求" "Icon" "octicon-git-pull-request" "Default" "created_by"}}
+		{{end}}
+		{{if $issues}}
+			{{template "user/dashboard/work_items_panel" dict "Kind" "issues" "Title" "待处理的问题" "Icon" "octicon-issue-opened" "Default" "assigned"}}
+		{{end}}
+	</div>
+	<script nonce="{{ctx.CspScriptNonce}}" src="{{AssetUrlPrefix}}/js/luojia-work-items.js?v=1" defer></script>
+{{end}}

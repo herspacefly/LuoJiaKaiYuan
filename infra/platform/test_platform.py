@@ -57,7 +57,8 @@ def safe_model(root, local):
                          for name in ('ingress', 'edge', 'data')},
             'volumes': {name: {'name': project + '_' + name}
                         for name in ('postgres_data', 'gitea_data', 'gitea_config', 'caddy_data', 'caddy_config')},
-            'secrets': {'postgres_admin_password': {'file': str(local / 'secrets/postgres_admin_password')}}}
+            'secrets': {name: {'file': str(local / 'secrets' / name)}
+                        for name in platform.SECRET_NAMES}}
 
 
 class IsolatedLocalTest(unittest.TestCase):
@@ -97,6 +98,15 @@ class IsolatedLocalTest(unittest.TestCase):
     def test_oauth_jwt_secret_is_unpadded_base64url_for_32_bytes(self):
         self.initialize()
         value = (self.local / 'secrets/oauth2_jwt_secret').read_text().strip()
+        self.assertNotIn('=', value)
+        decoded = base64.urlsafe_b64decode(value + '=' * (-len(value) % 4))
+        self.assertEqual(len(decoded), 32)
+
+    def test_lfs_jwt_secret_is_independent_unpadded_base64url_for_32_bytes(self):
+        self.initialize()
+        value = (self.local / 'secrets/lfs_jwt_secret').read_text().strip()
+        oauth = (self.local / 'secrets/oauth2_jwt_secret').read_text().strip()
+        self.assertNotEqual(value, oauth)
         self.assertNotIn('=', value)
         decoded = base64.urlsafe_b64decode(value + '=' * (-len(value) % 4))
         self.assertEqual(len(decoded), 32)
@@ -155,6 +165,20 @@ class IsolatedLocalTest(unittest.TestCase):
         (self.local / 'secrets/oauth2_jwt_secret').write_text('a' * 64 + '\n')
         with self.assertRaises(platform.Refused):
             platform.settings()
+
+    def test_settings_rejects_lfs_secret_with_wrong_decoded_length(self):
+        self.initialize()
+        (self.local / 'secrets/lfs_jwt_secret').write_text('a' * 64 + '\n')
+        with self.assertRaises(platform.Refused):
+            platform.settings()
+
+    def test_lfs_configuration_has_exact_simple_limits(self):
+        cfg = platform.configparser.ConfigParser(interpolation=None)
+        cfg.read_string('[DEFAULT]\n' + (Path(__file__).with_name('gitea.app.ini')).read_text())
+        platform.validate_lfs_config(cfg)
+        cfg.set('server', 'LFS_MAX_FILE_SIZE', '100000001')
+        with self.assertRaises(platform.Refused):
+            platform.validate_lfs_config(cfg)
 
     def test_image_lock_rejects_unreviewed_repository_even_with_valid_digest(self):
         lock = candidate_lock()

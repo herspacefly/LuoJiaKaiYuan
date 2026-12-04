@@ -20,7 +20,8 @@ import urllib.request
 ROOT = Path(__file__).resolve().parent
 LOCAL = ROOT / '.local'
 SECRET_NAMES = ('postgres_admin_password', 'gitea_db_password', 'integration_db_password',
-                'gitea_secret_key', 'gitea_internal_token', 'oauth2_jwt_secret')
+                'gitea_secret_key', 'gitea_internal_token', 'oauth2_jwt_secret',
+                'lfs_jwt_secret')
 
 
 class Refused(RuntimeError):
@@ -90,6 +91,7 @@ def init(https_port=8443):
     secret_dir.mkdir(mode=0o700)
     values = {name: secrets.token_hex(32) for name in SECRET_NAMES}
     values['oauth2_jwt_secret'] = base64.urlsafe_b64encode(secrets.token_bytes(32)).rstrip(b'=').decode('ascii')
+    values['lfs_jwt_secret'] = base64.urlsafe_b64encode(secrets.token_bytes(32)).rstrip(b'=').decode('ascii')
     for name, value in values.items():
         private_file(secret_dir / name, value + '\n')
     template = (ROOT / 'gitea.app.ini').read_text()
@@ -131,6 +133,9 @@ def settings():
     jwt = (LOCAL / 'secrets/oauth2_jwt_secret').read_text().strip()
     if not re.fullmatch(r'[A-Za-z0-9_-]{43}', jwt) or len(base64.urlsafe_b64decode(jwt + '=')) != 32:
         raise Refused('OAuth JWT secret must be 32 bytes in unpadded base64url format')
+    lfs_jwt = (LOCAL / 'secrets/lfs_jwt_secret').read_text().strip()
+    if not re.fullmatch(r'[A-Za-z0-9_-]{43}', lfs_jwt) or len(base64.urlsafe_b64decode(lfs_jwt + '=')) != 32:
+        raise Refused('LFS JWT secret must be 32 bytes in unpadded base64url format')
     # A changed secret without corresponding DB rotation must not silently start.
     cfg = configparser.ConfigParser(interpolation=None)
     cfg.read_string('[DEFAULT]\n' + (LOCAL / 'app.ini').read_text())
@@ -229,9 +234,28 @@ def validate_model(model, refs, https_port=8443):
     for name, networks in {'postgres': {'data'}, 'gitea': {'edge', 'data', 'ingress'}, 'caddy': {'ingress', 'edge'}}.items():
         if set(services[name].get('networks', {})) != networks:
             raise Refused('service network membership changed: ' + name)
+    if set(model.get('secrets', {})) != set(SECRET_NAMES):
+        raise Refused('platform secret inventory changed')
     for value in model.get('secrets', {}).values():
         if Path(value['file']).parent.resolve() != (LOCAL / 'secrets').resolve():
             raise Refused('secret outside ignored project secret directory')
+
+
+def validate_lfs_config(cfg):
+    expected = {
+        ('server', 'LFS_START_SERVER'): 'true',
+        ('server', 'LFS_ALLOW_PURE_SSH'): 'false',
+        ('server', 'LFS_JWT_SECRET_URI'): 'file:/run/secrets/lfs_jwt_secret',
+        ('server', 'LFS_MAX_FILE_SIZE'): '100000000',
+        ('lfs', 'STORAGE_TYPE'): 'local',
+        ('lfs', 'PATH'): '/var/lib/gitea/data/lfs',
+        ('repository.upload', 'ENABLED'): 'true',
+        ('repository.upload', 'FILE_MAX_SIZE'): '100',
+        ('repository.upload', 'MAX_FILES'): '1',
+    }
+    for (section, key), value in expected.items():
+        if cfg.get(section, key, fallback='').strip().lower() != value.lower():
+            raise Refused('LFS configuration mismatch: ' + section + '.' + key)
 
 
 def check(*, standalone=False):
@@ -245,7 +269,8 @@ def check(*, standalone=False):
     cfg.read_string('[DEFAULT]\n' + (LOCAL / 'app.ini').read_text())
     if cfg.get('security', 'INSTALL_LOCK', fallback='').lower() != 'true':
         raise Refused('INSTALL_LOCK must remain true')
-    print('PASS: Compose model, pinned images, exposure, secret files and install-lock setting')
+    validate_lfs_config(cfg)
+    print('PASS: Compose model, pinned images, exposure, secret files, install-lock and LFS settings')
 
 
 def require_engine():

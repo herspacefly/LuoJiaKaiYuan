@@ -1,0 +1,46 @@
+{
+  "scope": "local disposable native LFS capability; NOT security acceptance",
+  "image": "docker.gitea.com/gitea:28.3.0-rootless@sha256:481be76469179d4edd90e40209c14d63759be0e5fbc57d567c0fb860df762e24",
+  "container": "luojia-lfs-a8786d6a7d74",
+  "checks": [
+    {
+      "id": "temporary-token-format",
+      "result": "PASS"
+    },
+    {
+      "id": "private-repository-created",
+      "result": "PASS"
+    },
+    {
+      "id": "native-batch-upload",
+      "result": "PASS"
+    },
+    {
+      "id": "upload-action-same-origin",
+      "result": "PASS"
+    }
+  ],
+  "observations": {
+    "batch_upload": {
+      "status": 200,
+      "has_upload_action": true,
+      "object_error": null,
+      "message": null
+    }
+  },
+  "production_changed": false,
+  "transport": "loopback HTTP",
+  "database": "disposable SQLite",
+  "result": "FAIL",
+  "client_mode": "custom LFS HTTP probe; NOT standard git-lfs",
+  "probe_sha256": "5b81e954ae3eb49d1d0757e3121e7136319a7426c991f4aea1fd0db6d0204888",
+  "client_version": "NOT_RUN",
+  "fixture": {
+    "size": 100000000,
+    "sha256": "2257c0fa3c259dcb674b4f30f12470be5063707551f6a3103d527b29c762c9b7"
+  },
+  "failure": "BrokenPipeError",
+  "diagnostic_tail": "2026/11/26 01:53:05 .../ssh_key_authorized_keys.go:55:rewriteAllPublicKeys.1() [W] Unable to remove temporary authorized keys file: /var/lib/gitea/git/.ssh/authorized_keys.tmp: Error: remove /var/lib/gitea/git/.ssh/authorized_keys.tmp: no such file or directory\n2026/11/26 01:53:07 .../lfs/content_store.go:58:(*ContentStore).Put() [E] Whilst putting LFS OID[[REDACTED_LONG_VALUE]]: Failed to copy to tmpPath: [REDACTED_LONG_VALUE] Error: chunked line ends with bare LF\n2026/11/26 01:53:07 services/lfs/server.go:362:UploadHandler.1() [E] Error putting LFS MetaObject [[REDACTED_LONG_VALUE]] into content store. Error: chunked line ends with bare LF\n2026/11/26 01:53:07 services/lfs/server.go:379:UploadHandler() [E] Error whilst uploadOrVerify LFS OID[[REDACTED_LONG_VALUE]]: chunked line ends with bare LF",
+  "cleanup": "PASS",
+  "checked_at_utc": "2026-11-26T01:53:08.189964+00:00"
+}

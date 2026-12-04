@@ -1,0 +1,10 @@
+[Unit]
+Description=Remove expired Luojia chat data every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+Unit=luojia-chat-purge.service
+
+[Install]
+WantedBy=timers.target

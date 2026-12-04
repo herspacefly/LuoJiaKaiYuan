@@ -43,20 +43,24 @@
 }
 
 /* 全局应用：像素字体在最前，渲染时禁用抗锯齿和亚像素渲染以保持像素风格 */
-:root {
+:root:root {
   --fonts-proportional: "Ark Pixel 12px Proportional", -apple-system, "PingFang SC", "Microsoft YaHei UI", sans-serif;
   --fonts-monospace: "Ark Pixel 12px Monospaced", ui-monospace, "SF Mono", Consolas, monospace;
+  --lj-type: var(--fonts-proportional);
 }
 
-html, body, body * {
+html, body {
   font-family: var(--fonts-proportional) !important;
-  -webkit-font-smoothing: none !important;
-  -moz-osx-font-smoothing: grayscale !important;
-  font-smooth: never !important;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:where(body *):not(.codicon, [class*="codicon-"], i.icon, .emoji) {
+  font-family: var(--fonts-proportional) !important;
 }
 
 /* 代码区域保持等宽 */
-code, code *, pre, pre *, .monaco-editor, .monaco-editor *, .markdown-code-block, .markdown-code-block *,
+code, code *, pre, pre *, .monaco-editor .view-lines, .monaco-editor .view-lines *, .markdown-code-block, .markdown-code-block *,
 .file-view, .file-view *, .diff-file-box, .diff-file-box *,
 input[type="text"].ui.input, input.code, textarea.code,
 .repository .diff-file-box .code-diff, .repository .diff-file-box .code-diff *,

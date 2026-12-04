@@ -1,0 +1,58 @@
+.lj-site-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 52px;
+  padding: 0 clamp(12px, 2vw, 32px);
+  background: var(--lj-surface);
+  border-bottom: 1px solid var(--lj-line);
+}
+
+.lj-site-nav-group, .lj-site-nav-links, .lj-site-nav-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+.lj-site-nav-group {
+  flex: 1 1 auto;
+  min-height: 51px;
+}
+
+.lj-site-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 8px;
+  color: var(--lj-ink);
+  text-decoration: none;
+  border-radius: var(--lj-control-radius);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.lj-site-nav a:hover,
+.lj-site-nav a[aria-current="page"] {
+  color: var(--lj-accent);
+  background: var(--lj-accent-soft);
+}
+
+.lj-site-nav a[aria-current="page"] { font-weight: 650; }
+.lj-site-nav-links svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
+
+.lj-site-nav .lj-site-brand {
+  flex: none;
+  padding: 4px 8px 4px 0;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.lj-site-nav .lj-site-brand img { border-radius: 50%; background: white; }
+.lj-site-nav-tools a { border: 1px solid var(--lj-line); background: var(--lj-raised); }
+.lj-site-nav-tools .lj-ai-avatar { --lj-ai-avatar-size: 23px; }

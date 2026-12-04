@@ -1,0 +1,181 @@
+(() => {
+  "use strict";
+
+  const panel = document.getElementById("desktop-usage");
+  const integer = new Intl.NumberFormat(document.documentElement.lang);
+  const compact = new Intl.NumberFormat(document.documentElement.lang, { notation: "compact", maximumFractionDigits: 1 });
+  const safeNumber = (value) => Number.isSafeInteger(value) && value >= 0;
+  const tabs = [["overview", "概览"], ["models", "模型"]];
+  const ranges = [["all", "全部"], ["30", "30 天"], ["7", "7 天"]];
+
+  let view = "overview";
+  let period = "all";
+  let metrics = null;
+  let loading = null;
+
+  function node(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  function controls(items, className, label, select) {
+    const group = node("div", className);
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", label);
+    for (const [key, text] of items) {
+      const button = node("button", null, text);
+      button.type = "button";
+      button.dataset.key = key;
+      button.addEventListener("click", () => select(key));
+      group.append(button);
+    }
+    return group;
+  }
+
+  const tabControls = controls(tabs, "usage-tabs", "用量视图", (key) => {
+    view = key;
+    updateControls();
+    if (metrics) render();
+  });
+  const periodControls = controls(ranges, "usage-ranges", "统计时间", (key) => {
+    if (period === key) return;
+    period = key;
+    metrics = null;
+    void refresh();
+  });
+  const header = node("div", "usage-header");
+  header.append(tabControls, periodControls);
+  const content = node("div", "usage-content");
+  const status = node("p", "usage-status");
+  status.setAttribute("role", "status");
+  panel?.append(header, status, content);
+
+  function updateControls() {
+    for (const [group, key] of [[tabControls, view], [periodControls, period]]) {
+      for (const button of group.children) button.setAttribute("aria-pressed", String(button.dataset.key === key));
+    }
+  }
+
+  function count(value) {
+    return safeNumber(value) ? integer.format(value) : "—";
+  }
+
+  function stat(label, value, title) {
+    const entry = node("div", "usage-stat");
+    const description = node("dt", null, label);
+    if (title) description.title = title;
+    entry.append(description, node("dd", null, value));
+    return entry;
+  }
+
+  function heatmap(days) {
+    const map = node("div", "usage-heatmap");
+    if (!days.length) return map;
+    map.setAttribute("role", "img");
+    map.setAttribute("aria-label", `最近 ${days.length} 天的消息活动，${days.filter((day) => day.turns > 0).length} 天有发送记录`);
+    const weekday = new Date(days[0].date + "T00:00:00Z").getUTCDay();
+    for (let index = 0; index < (weekday + 6) % 7; index += 1) {
+      map.append(node("span", "usage-day usage-day-placeholder"));
+    }
+    for (const day of days) {
+      const cell = node("span", "usage-day");
+      cell.dataset.level = day.turns >= 8 ? 4 : day.turns >= 4 ? 3 : day.turns >= 2 ? 2 : day.turns;
+      cell.title = `${day.date} · ${count(day.turns)} 次发送`;
+      map.append(cell);
+    }
+    return map;
+  }
+
+  function overview(data) {
+    const { summary } = data;
+    const stats = node("dl", "usage-summary");
+    const hour = safeNumber(summary.peak_hour) ? String(summary.peak_hour).padStart(2, "0") + ":00" : "—";
+    const tokens = safeNumber(summary.tokens) ? compact.format(summary.tokens) : summary.calls ? "—" : "0";
+    stats.append(
+      stat("会话数", count(summary.conversations), period === "all" ? "含已归档对话" : "这段时间发过消息的对话"),
+      stat("消息数", count(summary.messages), "已发送消息、助手正文和澄清问题"),
+      stat("Token 总量", tokens, safeNumber(summary.tokens) ? count(summary.tokens) + " Token" : "仅统计服务提供方回传的数据"),
+      stat("活跃天数", count(summary.active_days)),
+      stat("高峰时段", hour, "按发送时间统计，使用北京时间"),
+      stat("最常用模型", summary.model?.model || "—", summary.model?.provider),
+    );
+    return [stats, heatmap(data.activity)];
+  }
+
+  function modelTable(models) {
+    if (!models.length) return node("p", "usage-note", "这段时间还没有模型调用记录。");
+    const table = node("table", "usage-models");
+    const head = table.createTHead().insertRow();
+    for (const title of ["模型", "调用", "输入 Token", "输出 Token"]) {
+      const heading = node("th", null, title);
+      heading.scope = "col";
+      head.append(heading);
+    }
+    const body = table.createTBody();
+    for (const item of models) {
+      const row = body.insertRow();
+      const label = node("th", null, item.model);
+      label.scope = "row";
+      label.title = item.provider;
+      row.append(label);
+      for (const value of [item.calls, item.reported_calls ? item.input_tokens : null, item.reported_calls ? item.output_tokens : null]) {
+        row.append(node("td", null, count(value)));
+      }
+    }
+    return table;
+  }
+
+  function render() {
+    const { summary, models } = metrics;
+    const note = period === "all"
+      ? `Token 保留最近 ${metrics.token_retention_days} 天，采用模型服务回传的数据。`
+      : "Token 采用这段时间内模型服务回传的数据。";
+    const coverage = summary.calls ? ` ${count(summary.reported_calls)} / ${count(summary.calls)} 次调用回传了 Token。` : "";
+    content.replaceChildren(...(view === "overview" ? overview(metrics) : [modelTable(models)]),
+      node("p", "usage-note", note + coverage));
+  }
+
+  async function refresh({ force = false } = {}) {
+    if (!panel || panel.hidden) return;
+    updateControls();
+    if (!force && (metrics?.period === period || loading?.period === period)) return;
+    loading?.controller.abort();
+    const current = { controller: new AbortController(), period };
+    loading = current;
+    if (!metrics) content.replaceChildren();
+    status.hidden = false;
+    status.replaceChildren("正在读取使用情况…");
+    try {
+      const result = await request("/metrics?days=" + current.period, { signal: current.controller.signal });
+      if (loading !== current) return;
+      metrics = result;
+      status.hidden = true;
+      render();
+    } catch {
+      if (loading !== current) return;
+      const retry = node("button", "quiet", "重试");
+      retry.type = "button";
+      retry.addEventListener("click", () => void refresh({ force: true }));
+      status.replaceChildren("暂时无法读取使用情况。 ", retry);
+    } finally {
+      if (loading === current) loading = null;
+    }
+  }
+
+  function reset() {
+    loading?.controller.abort();
+    loading = null;
+    metrics = null;
+    view = "overview";
+    period = "all";
+    if (panel) panel.hidden = true;
+    content.replaceChildren();
+    status.replaceChildren();
+    updateControls();
+  }
+
+  reset();
+  window.chatMetrics = { refresh, reset };
+})();

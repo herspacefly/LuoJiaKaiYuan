@@ -21,6 +21,9 @@ def run_one(app):
 
     def verify():
         queue.progress(job, "authorize")
+        expires = credentials.get("grant_expires")
+        if expires is not None and expires <= int(time.time()):
+            raise SyncError("UNAUTHENTICATED")
         actor, repo = gitea.authorized(credentials["platform_token"], job["repo"])
         policy = policy_for(repo, config, extension["registry"])
         if (

@@ -1,0 +1,227 @@
+diff --git a/modules/setting/oauth2.go b/modules/setting/oauth2.go
+index d68b434..3713a34 100644
+--- a/modules/setting/oauth2.go
++++ b/modules/setting/oauth2.go
+@@ -102,0 +103,3 @@ var OAuth2 = struct {
++	LuoJiaChatClientID         string `ini:"LUOJIA_CHAT_CLIENT_ID"`
++	LuoJiaAwardsClientID       string `ini:"LUOJIA_AWARDS_CLIENT_ID"`
++	LuoJiaReviewClientID       string `ini:"LUOJIA_REVIEW_CLIENT_ID"`
+diff --git a/routers/web/auth/luojia_first_party_oauth.go b/routers/web/auth/luojia_first_party_oauth.go
+new file mode 100644
+index 0000000..1cccfb7
+--- /dev/null
++++ b/routers/web/auth/luojia_first_party_oauth.go
+@@ -0,0 +1,73 @@
++// SPDX-License-Identifier: MIT
++
++package auth
++
++import (
++	"encoding/base64"
++	"net/http"
++	"slices"
++	"strings"
++
++	"gitea.dev/models/auth"
++	"gitea.dev/modules/session"
++	"gitea.dev/modules/setting"
++	"gitea.dev/services/context"
++	"gitea.dev/services/forms"
++)
++
++func allowLuoJiaFirstPartyOAuth(ctx *context.Context, app *auth.OAuth2Application, form *forms.AuthorizationForm) bool {
++	if !ctx.IsSigned || ctx.Doer == nil || ctx.Session == nil ||
++		!ctx.Doer.IsIndividual() || !ctx.Doer.IsActive || ctx.Doer.IsAdmin ||
++		ctx.Doer.IsRestricted || ctx.Doer.ProhibitLogin || ctx.Doer.MustChangePassword {
++		return false
++	}
++	sessionUser, ok := ctx.Session.Get(session.KeyUID).(int64)
++	if !ok || sessionUser <= 0 || sessionUser != ctx.Doer.ID ||
++		ctx.Session.Get(session.KeyImpersonatorData) != nil {
++		return false
++	}
++
++	request := ctx.Req
++	if request.Method != http.MethodGet || request.Header.Get("Sec-Fetch-Mode") != "navigate" ||
++		request.Header.Get("Sec-Fetch-Dest") != "document" {
++		return false
++	}
++	if site := request.Header.Get("Sec-Fetch-Site"); site != "same-origin" && site != "none" {
++		return false
++	}
++	return matchesLuoJiaFirstPartyOAuth(app, form)
++}
++
++func matchesLuoJiaFirstPartyOAuth(app *auth.OAuth2Application, form *forms.AuthorizationForm) bool {
++	if !app.ConfidentialClient || len(app.RedirectURIs) != 1 || app.RedirectURIs[0] != form.RedirectURI ||
++		form.ResponseType != "code" || form.CodeChallengeMethod != "S256" ||
++		len(form.State) < 24 || len(form.State) > 256 || form.Nonce != "" ||
++		!strings.HasPrefix(setting.AppURL, "https://") {
++		return false
++	}
++	challenge, err := base64.RawURLEncoding.Strict().DecodeString(form.CodeChallenge)
++	if err != nil || len(challenge) != 32 {
++		return false
++	}
++
++	var clientID, scopes string
++	switch form.RedirectURI {
++	case setting.AppURL + "chat/oauth/callback":
++		clientID = setting.OAuth2.LuoJiaChatClientID
++		scopes = "write:notification write:organization write:repository write:user"
++	case setting.AppURL + "awards/auth/callback":
++		clientID = setting.OAuth2.LuoJiaAwardsClientID
++		scopes = "read:repository read:user"
++	case setting.AppURL + "review/oauth/callback":
++		clientID = setting.OAuth2.LuoJiaReviewClientID
++		scopes = "read:repository read:user write:repository"
++	default:
++		return false
++	}
++	if clientID == "" || app.ClientID != clientID || form.ClientID != clientID {
++		return false
++	}
++	requested := strings.Fields(form.Scope)
++	slices.Sort(requested)
++	return strings.Join(requested, " ") == scopes
++}
+diff --git a/routers/web/auth/oauth2_provider.go b/routers/web/auth/oauth2_provider.go
+index cf768bd..367af82 100644
+--- a/routers/web/auth/oauth2_provider.go
++++ b/routers/web/auth/oauth2_provider.go
+@@ -325,0 +326,14 @@ func AuthorizeOAuth(ctx *context.Context) {
++	if grant == nil && allowLuoJiaFirstPartyOAuth(ctx, app, form) {
++		grant, err = app.CreateGrant(ctx, ctx.Doer.ID, form.Scope)
++		if err != nil {
++			// Another browser tab may have created the unique user/application grant first.
++			grant, err = app.GetGrantByUserID(ctx, ctx.Doer.ID)
++			if err != nil || grant == nil {
++				handleServerError(ctx, form.State, form.RedirectURI)
++				return
++			}
++		} else {
++			audit.Record(ctx, audit_model.UserOAuth2ApplicationGrant, ctx.Doer, "oauth2_application", app.Name, "granted_scope", form.Scope, "authorization_mode", "first_party")
++		}
++	}
++
+diff --git a/tests/integration/luojia_first_party_oauth_test.go b/tests/integration/luojia_first_party_oauth_test.go
+new file mode 100644
+index 0000000..561ac4f
+--- /dev/null
++++ b/tests/integration/luojia_first_party_oauth_test.go
+@@ -0,0 +1,115 @@
++// SPDX-License-Identifier: MIT
++
++package integration
++
++import (
++	"crypto/sha256"
++	"encoding/base64"
++	"net/http"
++	"net/url"
++	"strings"
++	"testing"
++
++	"gitea.dev/models/auth"
++	"gitea.dev/models/unittest"
++	"gitea.dev/modules/setting"
++	api "gitea.dev/modules/structs"
++	"gitea.dev/modules/test"
++	"gitea.dev/tests"
++
++	"github.com/stretchr/testify/assert"
++	"github.com/stretchr/testify/require"
++)
++
++func TestLuoJiaFirstPartyOAuth(t *testing.T) {
++	defer tests.PrepareTestEnv(t)()
++	defer test.MockVariableValue(&setting.AppURL, "https://forge.example/")()
++
++	owner := loginUser(t, "user2")
++	admin := loginUser(t, "user1")
++	const verifier = "integration-code-verifier-for-luojia-first-party-testing"
++	const state = "test-state-held-by-first-party-service"
++	digest := sha256.Sum256([]byte(verifier))
++	challenge := base64.RawURLEncoding.EncodeToString(digest[:])
++	authorize := func(t *testing.T, app *api.OAuth2Application, callback, scope, origin, destination, method string) *RequestWrapper {
++		query := url.Values{
++			"client_id": {app.ClientID}, "redirect_uri": {callback}, "scope": {scope},
++			"state": {state}, "response_type": {"code"}, "code_challenge": {challenge},
++			"code_challenge_method": {method},
++		}
++		req := NewRequest(t, http.MethodGet, "/login/oauth/authorize?"+query.Encode())
++		req.SetHeader("Sec-Fetch-Site", origin)
++		req.SetHeader("Sec-Fetch-Dest", destination)
++		req.SetHeader("Sec-Fetch-Mode", "navigate")
++		return req
++	}
++
++	for _, service := range []struct {
++		name, path, scope string
++		configuredID      *string
++	}{
++		{"awards", "awards/auth/callback", "read:user read:repository", &setting.OAuth2.LuoJiaAwardsClientID},
++		{"review", "review/oauth/callback", "read:user read:repository write:repository", &setting.OAuth2.LuoJiaReviewClientID},
++		{"chat", "chat/oauth/callback", "write:user write:repository write:organization write:notification", &setting.OAuth2.LuoJiaChatClientID},
++	} {
++		t.Run(service.name, func(t *testing.T) {
++			callback := setting.AppURL + service.path
++			app := createOAuthTestApplication(t, "user1", "luojia-"+service.name, []string{callback})
++			defer test.MockVariableValue(service.configuredID, app.ClientID)()
++
++			for _, denied := range []struct {
++				name, scope, origin, destination, method string
++				session                                  *TestSession
++			}{
++				{"administrator", service.scope, "same-origin", "document", "S256", admin},
++				{"cross-site", service.scope, "cross-site", "document", "S256", owner},
++				{"iframe", service.scope, "same-origin", "iframe", "S256", owner},
++				{"added scope", service.scope + " write:admin", "same-origin", "document", "S256", owner},
++				{"no S256", service.scope, "same-origin", "document", "plain", owner},
++			} {
++				t.Run(denied.name, func(t *testing.T) {
++					req := authorize(t, app, callback, denied.scope, denied.origin, denied.destination, denied.method)
++					resp := denied.session.MakeRequest(t, req, http.StatusOK)
++					AssertHTMLElement(t, NewHTMLParser(t, resp.Body), "#authorize-app", true)
++					unittest.AssertNotExistsBean(t, &auth.OAuth2Grant{ApplicationID: app.ID})
++				})
++			}
++
++			anonymous := MakeRequest(t, authorize(t, app, callback, service.scope, "same-origin", "document", "S256"), http.StatusSeeOther)
++			assert.Contains(t, anonymous.Header().Get("Location"), "/user/login")
++
++			resp := owner.MakeRequest(t, authorize(t, app, callback, service.scope, "same-origin", "document", "S256"), http.StatusSeeOther)
++			redirect, err := resp.Result().Location()
++			require.NoError(t, err)
++			assert.Equal(t, callback, redirect.Scheme+"://"+redirect.Host+redirect.Path)
++			assert.Equal(t, state, redirect.Query().Get("state"))
++			code := redirect.Query().Get("code")
++			require.NotEmpty(t, code)
++			grant := unittest.AssertExistsAndLoadBean(t, &auth.OAuth2Grant{ApplicationID: app.ID, UserID: 2})
++			assert.Equal(t, service.scope, grant.Scope)
++
++			exchange := NewRequestWithValues(t, http.MethodPost, "/login/oauth/access_token", map[string]string{
++				"grant_type": "authorization_code", "client_id": app.ClientID, "client_secret": app.ClientSecret,
++				"redirect_uri": callback, "code": code, "code_verifier": verifier,
++			})
++			token := DecodeJSON(t, MakeRequest(t, exchange, http.StatusOK), struct {
++				AccessToken string `json:"access_token"`
++			}{})
++			require.NotEmpty(t, token.AccessToken)
++			user := DecodeJSON(t, MakeRequest(t, NewRequest(t, http.MethodGet, "/api/v1/user").
++				SetHeader("Authorization", "Bearer "+token.AccessToken), http.StatusOK), api.User{})
++			assert.Equal(t, int64(2), user.ID)
++
++			different := authorize(t, app, callback, strings.Fields(service.scope)[0], "same-origin", "document", "S256")
++			AssertHTMLElement(t, NewHTMLParser(t, owner.MakeRequest(t, different, http.StatusOK).Body), "#authorize-app", true)
++		})
++	}
++
++	t.Run("unconfigured application", func(t *testing.T) {
++		callback := setting.AppURL + "chat/oauth/callback"
++		app := createOAuthTestApplication(t, "user1", "third-party", []string{callback})
++		resp := owner.MakeRequest(t, authorize(t, app, callback, "write:user write:repository write:organization write:notification", "same-origin", "document", "S256"), http.StatusOK)
++		AssertHTMLElement(t, NewHTMLParser(t, resp.Body), "#authorize-app", true)
++		unittest.AssertNotExistsBean(t, &auth.OAuth2Grant{ApplicationID: app.ID})
++	})
++}

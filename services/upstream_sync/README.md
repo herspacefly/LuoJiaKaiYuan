@@ -120,6 +120,11 @@ Idempotency-Key: <每次操作新建、重试时复用的UUID>
 
 返回 202：`{"task_id":"不可预测ID","status":"Queued"}`。Token/URL/分支身份不能出现在查询串；未知请求字段被拒绝。
 
+AI 工作台用当前用户的 OAuth 和同一 API 同步已登记的公开上游。
+`GET /api/repos/<repoId>/sync` 在原生仓库权限校验后返回来源、默认目标分支和 `expected_config`。
+在对话确认后，工作台带该指纹以及短期授权到期时间提交，后台在执行前及推送前复查授权。
+私有上游仍从原生一键同步表单填写专用读取凭据。进度可在工作台按任务编号查询。
+
 ```http
 GET /api/tasks/<task_id>/status
 Authorization: Bearer <同一任务所有者当前有效的平台PAT>

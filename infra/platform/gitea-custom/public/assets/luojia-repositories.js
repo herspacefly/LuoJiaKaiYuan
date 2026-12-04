@@ -22,12 +22,15 @@
     const submit = form.querySelector('button[type="submit"]');
     if (!name || !submit) return;
     form.dataset.luojiaRepositories = 'true';
+    form.dataset.ljOnboardingTarget = 'repository-form';
+    name.dataset.ljOnboardingTarget = 'repository-name';
+    submit.dataset.ljOnboardingTarget = 'repository-submit';
     const failed = Boolean(page.querySelector('.negative.message:not(.tw-hidden), .field.error'));
 
     const hint = doc.createElement('p');
     hint.textContent = source
-      ? '粘贴源仓库地址后点击迁移。系统自动获取代码、分支和标签，并显示迁移结果。私有仓库请在高级选项中填写凭据。'
-      : '填写仓库名称后点击创建。默认初始化 README，其余选项可按需调整。';
+      ? '粘贴源仓库地址后点击迁移。系统自动获取代码、分支和标签，并显示迁移结果。私有仓库请在高级选项中填写凭据。新仓库一律以私有创建，公开需通过发布审核。'
+      : '填写仓库名称和描述后创建。默认初始化 README。新仓库以私有创建，可从仓库页申请发布审核。';
     form.prepend(hint);
     const status = doc.createElement('p');
     status.setAttribute('role', 'status');
@@ -53,6 +56,19 @@
       if (init && !init.disabled && !init.checked) {
         init.checked = true;
         init.dispatchEvent(new Event('change', {bubbles: true}));
+      }
+      // 评分要求：仓库名称与简介均为必填项，简介用于检索与审核判断。
+      const description = form.querySelector('[name="description"]');
+      if (description && !description.disabled) {
+        description.dataset.ljOnboardingTarget = 'repository-description';
+        description.required = true;
+        description.placeholder = '简要说明项目用途';
+        description.setAttribute('aria-required', 'true');
+        const label = description.closest('.field')?.querySelector('label');
+        if (label && !label.dataset.luojiaRequired) {
+          label.dataset.luojiaRequired = 'true';
+          label.insertAdjacentText('beforeend', '（必填）');
+        }
       }
     }
 

@@ -51,7 +51,8 @@ class PlatformAdapterTests(unittest.TestCase):
         (local / "platform.env").write_text("".join(f"{key}={value}\n" for key, value in env.items()))
         (local / "app.ini").write_text("[server]\nDOMAIN = localhost\nROOT_URL = https://localhost:8443/\n")
         names = {"postgres_admin_password", "gitea_db_password", "integration_db_password",
-                 "gitea_secret_key", "gitea_internal_token", "oauth2_jwt_secret"}
+                 "gitea_secret_key", "gitea_internal_token", "oauth2_jwt_secret",
+                 "lfs_jwt_secret"}
         for name in names:
             (secrets / name).write_text("fixture-value\n")
         for path in [local, secrets, local / "platform.env", local / "app.ini", *secrets.iterdir()]:
@@ -69,7 +70,8 @@ class PlatformAdapterTests(unittest.TestCase):
         self.assertFalse((destination / "ca.crt").exists())
         self.assertEqual({item.name for item in (destination / "secrets").iterdir()},
                          {"postgres_admin_password", "gitea_db_password", "integration_db_password",
-                          "gitea_secret_key", "gitea_internal_token", "oauth2_jwt_secret"})
+                          "gitea_secret_key", "gitea_internal_token", "oauth2_jwt_secret",
+                          "lfs_jwt_secret"})
 
     def test_read_env_rejects_foreign_project(self):
         local = self.local_fixture(self.root)

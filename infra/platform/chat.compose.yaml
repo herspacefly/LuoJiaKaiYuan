@@ -1,0 +1,14 @@
+# Optional Linux-host overlay. Start the chat systemd service first.
+services:
+  caddy:
+    environment:
+      LUOJIA_CHAT_ENABLED: "true"
+    group_add:
+      - "${CHAT_PROXY_GID:?Set CHAT_PROXY_GID to the chat service group ID}"
+    volumes:
+      - type: bind
+        source: /run/luojia-chat
+        target: /run/luojia-chat
+        read_only: true
+        bind:
+          create_host_path: false

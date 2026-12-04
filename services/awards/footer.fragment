@@ -1,0 +1,1 @@
+<script nonce="{{ctx.CspScriptNonce}}" src="{{AppSubUrl}}/awards/static/native.js?v=2" data-awards="{{AppSubUrl}}/awards"{{if and .Repository .IsSigned (.Permission.IsAdmin)}} data-repository="{{.Repository.ID}}" data-repository-account="{{.SignedUser.ID}}"{{end}}></script>

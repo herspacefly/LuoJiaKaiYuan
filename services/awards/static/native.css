@@ -1,0 +1,91 @@
+.lj-repository-awards {
+  box-sizing: border-box;
+  width: min(570px, calc(100vw - 32px));
+  max-height: calc(100dvh - 40px);
+  padding: 20px 24px;
+  overflow: auto;
+  color: var(--lj-ink, var(--color-text));
+  background: var(--lj-surface, var(--color-body));
+  border: 1px solid var(--lj-line, var(--color-secondary));
+  border-radius: var(--lj-panel-radius, 12px);
+  box-shadow: 0 12px 40px #172c2830;
+}
+
+.lj-repository-awards::backdrop {
+  background: #172c2878;
+}
+
+.lj-repository-awards [hidden] {
+  display: none;
+}
+
+.lj-repository-awards header,
+.lj-repository-awards footer,
+.lj-awards-records li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.lj-repository-awards h2 {
+  margin: 0;
+}
+
+.lj-repository-awards header .button {
+  margin: 0;
+}
+
+.lj-repository-awards :is(.lj-awards-meta, .lj-awards-status) {
+  margin: 8px 0 12px;
+  color: var(--lj-muted, var(--color-text-light-2));
+  overflow-wrap: anywhere;
+}
+
+.lj-repository-awards .lj-awards-field:not([hidden]) {
+  display: grid;
+  gap: 5px;
+  margin: 0 0 10px;
+}
+
+.lj-repository-awards .lj-awards-field > span {
+  font-weight: 600;
+}
+
+.lj-repository-awards .lj-awards-field select {
+  width: 100%;
+}
+
+.lj-repository-awards .lj-awards-records,
+.lj-repository-awards footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--lj-line, var(--color-secondary));
+}
+
+.lj-repository-awards footer {
+  flex-wrap: wrap;
+}
+
+.lj-awards-records summary {
+  cursor: pointer;
+}
+
+.lj-awards-records ul {
+  padding: 0;
+  margin: 8px 0 0;
+  list-style: none;
+}
+
+.lj-awards-records li {
+  padding: 7px 0;
+  overflow-wrap: anywhere;
+}
+
+.lj-awards-pill {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--lj-line, var(--color-secondary));
+  border-radius: 999px;
+  font-size: .875em;
+}

@@ -1,0 +1,14 @@
+# Optional Linux-host overlay. Start the review systemd service first.
+services:
+  caddy:
+    environment:
+      LUOJIA_REVIEW_ENABLED: "true"
+    group_add:
+      - "${REVIEW_PROXY_GID:?Set REVIEW_PROXY_GID to the review service group ID}"
+    volumes:
+      - type: bind
+        source: /run/luojia-review
+        target: /run/luojia-review
+        read_only: true
+        bind:
+          create_host_path: false

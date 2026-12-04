@@ -1,4 +1,26 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>本人申诉</title><h1>本人仓库的处置状态</h1>
-{% for case in cases %}<article><p>{{ case.id }} · {{ case.state }}</p>
-{% if case.reason %}<p>限制理由：{{ case.reason }}</p><p>复核时点（Unix 秒）：{{ case.review_due_at }}；到期不自动恢复，请联系处置人员。</p>{% endif %}
-{% if case.state == 'restricted' %}<form method="post" action="{{ prefix }}/abuse/ui/appeals/{{ case.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="version" value="{{ case.version }}"><label>申诉理由<textarea name="reason" required maxlength="500"></textarea></label><button>提交申诉</button></form>{% endif %}</article>{% endfor %}</html>
+{% extends "abuse_base.html" %}
+{% block title %}本人申诉{% endblock %}
+{% block main %}
+<header class="heading"><h1>本人仓库的处置状态</h1></header>
+{% for case in cases %}
+  <article class="panel">
+    <h2>{{ case.id }} · <span class="muted">{{ case.state }}</span></h2>
+    {% if case.reason %}
+      <dl>
+        <dt>限制理由</dt><dd>{{ case.reason }}</dd>
+        <dt>复核时点（Unix 秒）</dt><dd>{{ case.review_due_at }}；到期不自动恢复，请联系处置人员。</dd>
+      </dl>
+    {% endif %}
+    {% if case.state == 'restricted' %}
+      <form method="post" action="{{ prefix }}/abuse/ui/appeals/{{ case.id }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="version" value="{{ case.version }}">
+        <label>申诉理由<textarea name="reason" required maxlength="500"></textarea></label>
+        <button>提交申诉</button>
+      </form>
+    {% endif %}
+  </article>
+{% else %}
+  <p class="panel muted">本人仓库暂无处置记录。</p>
+{% endfor %}
+{% endblock %}

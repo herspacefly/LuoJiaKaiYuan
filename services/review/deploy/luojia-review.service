@@ -1,0 +1,32 @@
+[Unit]
+Description=Luojia publish-review service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=luojia-review
+Group=luojia-review
+WorkingDirectory=/opt/luojia/review-release-current/source
+EnvironmentFile=/etc/luojia-review/service.env
+Environment=PYTHONPATH=/opt/luojia/chat-release-34064f695be2/site:/opt/luojia/review-release-current/source/services/integration:/opt/luojia/review-release-current/source/services/integration/c03:/opt/luojia/review-release-current/source/services/integration/chat:/opt/luojia/review-release-current/source/services/review
+ExecStartPre=/opt/luojia/chat-release-34064f695be2/python/bin/python3.12 -m flask --app review.app init-db
+ExecStart=/opt/luojia/chat-release-34064f695be2/python/bin/python3.12 -m gunicorn --bind unix:/run/luojia-review/review.sock --umask 0o007 --workers 2 --threads 4 --timeout 60 --no-control-socket 'review.app:create_app()'
+Restart=on-failure
+RestartSec=15s
+TimeoutStartSec=60s
+UMask=0077
+StateDirectory=luojia-review
+StateDirectoryMode=0700
+RuntimeDirectory=luojia-review
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target
