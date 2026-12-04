@@ -11,7 +11,7 @@ handle @reviewDemoHost {
         }
         @demoAuthentication {
             method POST
-            path /user/login /user/logout /login/oauth/authorize /login/oauth/access_token
+            path /user/login /user/logout /login/oauth/authorize /login/oauth/grant /login/oauth/access_token
         }
         handle @demoAuthentication {
             reverse_proxy unix//run/luojia-review/demo-public.sock
