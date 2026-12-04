@@ -70,7 +70,6 @@ body:has(.lj-auth, .lj-home) [data-luojia-assistant] {
   transform-origin: center 90%;
 }
 
-.lj-assistant-trigger[data-compact] .lj-ai-avatar { --lj-ai-avatar-size: 74px; }
 .lj-assistant-trigger:has(.lj-ai-avatar) .lj-assistant-caption {
   z-index: 1;
   display: grid;

@@ -4,7 +4,6 @@ import base64
 import http.cookiejar
 from html.parser import HTMLParser
 import json
-import re
 import secrets
 import socket
 import ssl
@@ -59,10 +58,13 @@ def verify(args):
         if result.returncode:
             raise RuntimeError("Gitea fixture command failed: " + options[0])
 
-    def request(path, data=None, auth=None, as_json=False):
-        headers = {"Origin": args.origin, "Referer": args.origin + "/user/login", "Sec-Fetch-Site": "same-origin"}
+    def request(path, data=None, auth=None, as_json=False, account=None):
+        headers = {"Origin": args.origin, "Referer": args.origin + "/user/login", "Sec-Fetch-Site": "same-origin",
+                   "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Dest": "document"}
         if auth:
             headers["Authorization"] = auth
+        if account:
+            headers["X-Luojia-Account"] = str(account)
         if data is not None:
             headers["Content-Type"] = "application/json" if as_json else "application/x-www-form-urlencoded"
             data = (json.dumps(data) if as_json else urlencode(data)).encode()
@@ -95,19 +97,28 @@ def verify(args):
         form = Form(html, "/user/login").fields
         form.update(user_name=username, password=password)
         code, endpoint, html = request("/user/login", form)
-        if endpoint != "/login/oauth/authorize":
+        if endpoint not in (settings, "/login/oauth/authorize"):
             code, endpoint, html = request("/awards/auth/login?next=" + settings)
-        check(code == 200 and endpoint == "/login/oauth/authorize", "Gitea consent page")
-        grant = Form(html, "/login/oauth/grant").fields
-        check(bool(grant.get("client_id") and grant.get("state")), "Gitea authorization form")
-        grant["granted"] = "true"
-        code, endpoint, html = request("/login/oauth/grant", grant)
+        if args.require_first_party:
+            check(code == 200 and endpoint == settings, "first-party OAuth did not ask for further consent")
+        elif endpoint == "/login/oauth/authorize":
+            grant = Form(html, "/login/oauth/grant").fields
+            check(bool(grant.get("client_id") and grant.get("state")), "Gitea authorization form")
+            grant["granted"] = "true"
+            code, endpoint, html = request("/login/oauth/grant", grant)
         check(code == 200 and endpoint == settings and "仓库获奖" in html and repo["name"] in html,
               "OAuth PKCE callback and Gitea private-repo owner ACL")
         code, _, html = request("/awards/repositories")
         check(code == 200 and repo["full_name"] in html, "private repository in owner workspace")
         code, _, html = request(path)
-        check(code == 200 and 'data-repository="{}"'.format(repo["id"]) in html, "native repository context")
+        code_user, _, user_body = request("/api/v1/user", auth=basic)
+        account = json.loads(user_body)["id"] if code_user == 200 else None
+        check(code == 200 and f'data-repository="{repo["id"]}"' in html and
+              account and f'data-repository-account="{account}"' in html, "native repository context")
+        code, _, json_body = request(settings + "/application.json", account=account)
+        application = json.loads(json_body) if code == 200 else {}
+        check(code == 200 and application.get("repository", {}).get("full_name") == repo["full_name"],
+              "native repository awards dialog receives its catalog")
         code, _, html = request(path + "/settings")
         check(code == 200 and 'id="visibility-repo-modal"' in html, "native repository visibility modal")
         code, _, _ = request("/awards/manage")
@@ -116,10 +127,7 @@ def verify(args):
         check(code == 200 and "暂无提醒" in html, "ordinary user can access inbox")
         code, _, html = request(settings + "/visibility.json")
         check(code == 200 and json.loads(html) == {"listed": 0}, "visibility reminder lookup")
-        # The nav renders a CSRF field on the signed-in HTML shell.
-        _, _, html = request("/awards/inbox")
-        form = dict(re.findall(r'<input name="(csrf)" value="([^"]+)" type="hidden">', html))
-        code, _, _ = request("/awards/auth/logout", form)
+        code, _, _ = request("/awards/auth/logout", {"csrf": application["csrf"]})
         check(code == 200 and request(settings)[0] == 401, "awards logout invalidates the session")
     finally:
         cli("delete", "--username", username, "--purge")
@@ -131,4 +139,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     for name in ("origin", "ca", "gitea", "domain"):
         parser.add_argument("--" + name, required=True)
+    parser.add_argument("--require-first-party", action="store_true")
     verify(parser.parse_args())

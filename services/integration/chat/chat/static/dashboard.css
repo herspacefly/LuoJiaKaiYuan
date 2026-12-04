@@ -17,9 +17,14 @@
   background: var(--surface);
 }
 
+[data-chat-dashboard][data-dashboard-overlay],
+[data-chat-dashboard][data-dashboard-overlay] .chat[data-empty="true"][data-pane="thread"] {
+  background: transparent;
+}
+
 [data-chat-dashboard]:not([data-dashboard-expanded]) .chat {
   grid-template-rows: 0 0 auto;
-  align-content: center;
+  align-content: start;
 }
 
 [data-chat-dashboard]:not([data-dashboard-expanded]) .conversation-header {
@@ -53,9 +58,25 @@
 }
 
 [data-chat-dashboard] .cc-editor textarea {
-  min-height: 54px;
-  max-height: max(54px, min(25dvh, 140px));
+  min-height: calc(4.5em + 12px);
+  max-height: max(calc(4.5em + 12px), min(25dvh, 140px));
   font-size: 15px;
+}
+
+[data-chat-dashboard]:not([data-dashboard-expanded]) .cc-editor textarea {
+  max-height: calc(4.5em + 12px);
+}
+
+[data-chat-dashboard]:not([data-dashboard-expanded]) .cc-popover {
+  top: calc(100% + 4px);
+  bottom: auto;
+  transform-origin: top left;
+  max-height: min(250px, calc(100dvh - 188px));
+}
+
+[data-chat-dashboard] dialog[open] {
+  margin-block: 10px auto;
+  max-height: calc(100dvh - 20px);
 }
 
 [data-chat-dashboard] .welcome {

@@ -8,6 +8,9 @@
   const efforts = ["minimal", "low", "medium", "high", "maximal"];
   const effortLabels = ["最低", "低", "中", "高", "最高"];
   const plan = id("cc-plan");
+  const quickPlan = id("cc-quick-plan");
+  const quickCompact = id("cc-quick-compact");
+  const compactNote = id("cc-quick-compact-note");
   const compactBanner = id("cc-compaction-banner");
   const disclosures = Array.from(document.querySelectorAll(".cc-disclosure"));
   const previews = new WeakMap();
@@ -21,6 +24,7 @@
   let activeConversation = null;
   let compaction = null;
   let compactionVersion = 0;
+  let changingCompaction = false;
   let preferenceUpdate = Promise.resolve();
 
   function mountPet() {
@@ -63,13 +67,13 @@
     return preferenceUpdate;
   }
 
-  async function load(account, {readOnly = false} = {}) {
+  async function load(account) {
     mountPet();
     try {
       const data = await request("/composer");
       if (account !== user) return;
       plan.checked = data.settings.plan === true;
-      setAgentMode(readOnly ? "read_only" : data.settings.permission);
+      setAgentMode(data.settings.permission);
       if (petChoices.some((choice) => choice.value === data.settings.pet)) {
         petChoice = data.settings.pet;
         mountPet();
@@ -85,6 +89,17 @@
   function renderCompaction() {
     compactBanner.hidden = !compaction;
     id("cc-compact-text").textContent = compaction ? `已整理较早的 ${compaction.turn_count} 轮对话` : "";
+  }
+
+  function canCompact() {
+    return Boolean(activeConversation) && !message.readOnly && !changingCompaction &&
+      thread.childElementCount >= 5 && thread.lastElementChild?.dataset.status !== "processing";
+  }
+
+  function updateQuickActions() {
+    quickPlan.disabled = message.readOnly;
+    quickCompact.disabled = !canCompact();
+    compactNote.hidden = thread.childElementCount >= 5;
   }
 
   async function conversationChanged(next) {
@@ -105,11 +120,13 @@
   }
 
   async function changeCompaction(method, control) {
-    if (!activeConversation || control.disabled) return;
+    if (!activeConversation || control.disabled || changingCompaction || message.readOnly) return;
     const selected = activeConversation;
     const account = user;
     const version = ++compactionVersion;
+    changingCompaction = true;
     control.disabled = true;
+    updateQuickActions();
     try {
       const data = await request(conversationPath(selected) + "/compaction", { method });
       if (version !== compactionVersion) return;
@@ -125,7 +142,9 @@
         feedback("notice", errorText(error, text), true);
       }
     } finally {
+      changingCompaction = false;
       control.disabled = false;
+      updateQuickActions();
     }
   }
 
@@ -184,6 +203,16 @@
     setAgentMode(agentMode.value);
     void save({ plan: plan.checked });
   });
+  quickPlan.addEventListener("click", () => {
+    closeDisclosures();
+    plan.click();
+    plan.focus();
+  });
+  quickCompact.addEventListener("click", async () => {
+    closeDisclosures();
+    id("composer-add-toggle").focus();
+    await changeCompaction("POST", quickCompact);
+  });
   effort.addEventListener("input", renderEffort);
   effort.addEventListener("change", () => void save({ effort: efforts[Number(effort.value)] }));
   petSelector.addEventListener("change", (event) => {
@@ -203,6 +232,8 @@
     get plan() { return plan.checked; },
     get compaction() { return compaction; },
     closeDisclosures,
+    canCompact,
+    updateQuickActions,
     resize,
     pet,
     load,

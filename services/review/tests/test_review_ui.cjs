@@ -46,8 +46,10 @@ function repository() {
 }
 
 function harness({ admin = false, aiEnabled = false } = {}) {
-  const dom = new JSDOM(pageHtml(), { url: ORIGIN + '/review/', runScripts: 'outside-only' });
+  const dom = new JSDOM(pageHtml(), { url: ORIGIN + '/review/', runScripts: 'outside-only', virtualConsole: new VirtualConsole() });
   const { window } = dom;
+  const model = {nativeAccount: '1'};
+  window.LuojiaAssistant = {readAccount: async () => model.nativeAccount};
   const calls = [];
   window.prompt = () => '同意发布';
   window.alert = (message) => { calls.push(['alert', message]); };
@@ -98,7 +100,7 @@ function harness({ admin = false, aiEnabled = false } = {}) {
   };
   window.eval(fs.readFileSync(path.join(ROOT, 'review/static/review.js'), 'utf8'));
   window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
-  return { dom, window, calls };
+  return { dom, window, calls, model };
 }
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -203,6 +205,19 @@ function repositoryPage({ query = '', reviewAccount = 1 } = {}) {
   return {window, dialog, calls, model, submit};
 }
 
+test('review stops a mutation when the browser account has changed', async () => {
+  const {window, calls, model} = harness();
+  await tick();
+  buttonByText(window, '申请发布').click();
+  window.document.getElementById('submit-summary').value = '发布说明';
+  model.nativeAccount = '2';
+  buttonByText(window, '提交审核').click();
+  await tick();
+  assert.equal(window.document.querySelector('.review-layout').inert, true);
+  assert.equal(calls.some((call) => call[2] === 'POST'), false);
+  assert.ok(Number(window.sessionStorage.getItem('luojia-review:reconnect')) > Date.now());
+});
+
 test('private repository submits in place with the fixed commit, CSRF and consent off by default', async () => {
   const {window, dialog, calls, submit} = repositoryPage();
   buttonByText(window, '申请发布审核').click();
@@ -236,15 +251,13 @@ test('repository blocks submission after native account changes', async () => {
   assert.match(dialog.querySelector('[role="status"]').textContent, /站点账号已切换/);
 });
 
-test('a mismatched review grant offers normal authorization without previewing or posting', async () => {
+test('a mismatched review grant automatically starts reauthorization without previewing or posting', async () => {
   const {window, dialog, model, calls, submit} = repositoryPage();
   model.reviewAccount = 2;
   buttonByText(window, '申请发布审核').click();
   await tick();
   const authorize = dialog.querySelector('a[href="/review/"]');
   assert.equal(authorize.hidden, false);
-  authorize.addEventListener('click', (event) => event.preventDefault());
-  authorize.click();
   const saved = JSON.parse(window.sessionStorage.getItem('luojia-review:repository-submission'));
   assert.deepEqual({account: saved.account, owner: saved.owner, name: saved.name},
     {account: '1', owner: 'student', name: 'course-lab'});

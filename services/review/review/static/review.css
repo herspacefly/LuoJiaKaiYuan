@@ -44,20 +44,6 @@ body {
 }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 a { color: var(--brand); text-underline-offset: 3px; }
-.topbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 10px max(16px, calc((100% - 1240px) / 2));
-  border-bottom: 1px solid var(--line);
-  background: var(--bg);
-}
-.brand { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: var(--ink); text-decoration: none; }
-.brand img { border-radius: 8px; background: #fff; }
-.crumbs { color: var(--muted); flex: 1; display: flex; gap: 12px; }
-.who { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--muted); overflow-wrap: anywhere; }
-.switch { padding: 5px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); text-decoration: none; }
 main { flex: 1; width: min(100% - 32px, 1240px); margin: 0 auto; padding: clamp(22px, 5vw, 52px) 0 44px; }
 .intro { margin: 0 0 22px; }
 .intro h1 { margin: 0 0 4px; font-size: clamp(23px, 3vw, 32px); line-height: 1.25; }

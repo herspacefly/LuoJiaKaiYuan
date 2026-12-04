@@ -331,9 +331,12 @@ def create_app(config=None):
     @app.context_processor
     def context():
         unread = 0
+        can_manage_events = False
         if g.get("actor"):
             unread = one("SELECT COUNT(*) FROM notices WHERE recipient=? AND seen=0", g.actor["id"])[0]
-        return {"states": STATES, "notice_titles": NOTICE, "unread": unread,
+            can_manage_events = (g.actor.get("is_admin") is True or one(
+                "SELECT 1 FROM members WHERE user_id=? AND publish=1", g.actor["id"]) is not None)
+        return {"states": STATES, "notice_titles": NOTICE, "unread": unread, "can_manage_events": can_manage_events,
                 "csrf": lambda: session.setdefault("csrf", secrets.token_urlsafe(32))}
 
     @app.after_request
@@ -364,13 +367,14 @@ def create_app(config=None):
             return jsonify(error=exc.description), exc.code
         return render_template("error.html", description=exc.description, status=exc.code,
                                next_page=safe_return(request.full_path.rstrip("?")),
-                               handoff=(request.method == "GET" and exc.code == 401
-                                        and not session.get("skip_handoff"))), exc.code
+                               handoff=(request.method == "GET" and exc.code == 401)), exc.code
 
     @app.errorhandler(sqlite3.IntegrityError)
     def conflict(_exc):
-        return render_template("error.html", description="记录已存在或状态已变化，请返回刷新。",
-                               status=409), 409
+        message = "记录已存在或状态已变化，请返回刷新。"
+        if request.path.endswith(".json"):
+            return jsonify(error=message), 409
+        return render_template("error.html", description=message, status=409), 409
 
     @app.get(PREFIX + "/health.json")
     def health():
@@ -445,7 +449,6 @@ def create_app(config=None):
     def logout():
         write("DELETE FROM sessions WHERE id=?", session.get("sid", ""))
         session.clear()
-        session["skip_handoff"] = True
         return redirect(PREFIX + "/")
 
     from .board import register_board

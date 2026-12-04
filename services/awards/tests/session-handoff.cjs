@@ -10,17 +10,33 @@ const source = readFileSync(join(__dirname, '../static/session-handoff.js'), 'ut
 const origin = 'https://platform.example';
 const key = 'luojia-awards:session-handoff';
 
-async function visit({account, saved, login = '/awards/auth/login?next=%2Fawards%2Frepositories'}) {
+async function visit({account, signedIn, saved, login = '/awards/auth/login?next=%2Fawards%2Frepositories'}) {
   const window = {LuojiaAssistant: {readAccount: async () => account}};
   window.top = window;
+  window.addEventListener = () => {};
   const storage = new Map(saved ? [[key, JSON.stringify(saved)]] : []);
-  const document = {currentScript: {dataset: {awardsLogin: login}}};
+  let inert = false;
+  const content = {
+    setAttribute: (attr) => { if (attr === 'inert') inert = true; },
+    removeAttribute: (attr) => { if (attr === 'inert') inert = false; },
+  };
   const navigations = [];
-  const location = {origin, assign: (destination) => navigations.push(destination)};
-  const sessionStorage = {getItem: (name) => storage.get(name), setItem: (name, value) => storage.set(name, value)};
-  runInNewContext(source, {window, document, location, sessionStorage, URL});
+  const document = {
+    currentScript: {dataset: {awardsLogin: login, awardsAccount: signedIn,
+      awardsLogout: '/awards/auth/logout', awardsCsrf: 'csrf'}},
+    querySelector: () => content,
+  };
+  const navigate = (destination) => navigations.push(destination);
+  const location = {origin, assign: navigate, replace: navigate};
+  const fetch = async (path, options) => {
+    navigations.push([options.method, path, options.body.get('csrf'), options.referrerPolicy]);
+    return {ok: true};
+  };
+  const sessionStorage = {getItem: (name) => storage.get(name), setItem: (name, value) => storage.set(name, value),
+    removeItem: (name) => storage.delete(name)};
+  runInNewContext(source, {window, document, location, sessionStorage, URL, URLSearchParams, fetch});
   await new Promise(setImmediate);
-  return {navigations, saved: JSON.parse(storage.get(key) || 'null')};
+  return {navigations, saved: JSON.parse(storage.get(key) || 'null'), inert};
 }
 
 test('a Gitea user resumes the requested awards page once per tab', async () => {
@@ -37,4 +53,17 @@ test('a guest stays on the board and handoff cannot redirect off-site', async ()
   assert.deepEqual((await visit({account: ''})).navigations, []);
   assert.deepEqual((await visit({account: '7', login: 'https://external.example/awards/auth/login'}))
     .navigations, []);
+});
+
+test('an active module account must match the browser account before interaction', async () => {
+  const replacement = await visit({account: '8', signedIn: '7'});
+  assert.equal(replacement.inert, true);
+  assert.deepEqual(replacement.navigations, ['/awards/auth/login?next=%2Fawards%2Frepositories&account=8']);
+  const matched = await visit({account: '8', signedIn: '8', saved: replacement.saved});
+  assert.equal(matched.inert, false);
+  assert.equal(matched.saved, null);
+  assert.deepEqual(matched.navigations, []);
+  const signedOut = await visit({account: '', signedIn: '7'});
+  assert.equal(signedOut.inert, true);
+  assert.deepEqual(signedOut.navigations, [['POST', '/awards/auth/logout', 'csrf', 'same-origin'], '/awards/']);
 });

@@ -4,8 +4,8 @@
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='atlas.css', v=2) }}">
 <script type="module" src="{{ url_for('static', filename='board.js', v='atlas1') }}"></script>
-{% if not user and not demo and not session.get('skip_handoff') %}
-<script defer src="{{ url_for('static', filename='session-handoff.js') }}"
+{% if not user and not demo %}
+<script defer src="{{ url_for('static', filename='session-handoff.js', v=2) }}"
         data-awards-login="{{ url_for('login', next=request.full_path.rstrip('?')) }}"></script>
 {% endif %}
 {% endblock %}

@@ -55,12 +55,16 @@ function hideState(node) {
 async function call(path, options = {}) {
   const init = { credentials: 'same-origin', headers: {}, ...options };
   if (init.body !== undefined) {
+    if (!user || await window.LuojiaAssistant.readAccount() !== String(user.id)) {
+      reconnect();
+      throw new Error('ACCOUNT_CHANGED');
+    }
     init.headers['Content-Type'] = 'application/json';
     init.headers['X-CSRF-Token'] = csrf;
   }
   const response = await fetch(path, init);
   if (response.status === 401) {
-    window.location.assign('/review/login');
+    reconnect();
     throw new Error('UNAUTHENTICATED');
   }
   let payload = null;
@@ -72,6 +76,24 @@ async function call(path, options = {}) {
     throw error;
   }
   return payload;
+}
+
+function reconnect() {
+  const state = document.getElementById('whoami');
+  state.textContent = '正在重新连接珞珈开源账号…';
+  document.querySelector('.review-layout').inert = true;
+  try {
+    const key = 'luojia-review:reconnect';
+    if (Number(sessionStorage.getItem(key)) > Date.now()) {
+      state.textContent = '暂时无法核对账号，请返回工作台后重试。';
+      return;
+    }
+    sessionStorage.setItem(key, String(Date.now() + 120_000));
+  } catch {
+    state.textContent = '暂时无法核对账号，请返回工作台后重试。';
+    return;
+  }
+  window.location.replace('/review/');
 }
 
 function fail(node, error) {
@@ -105,13 +127,22 @@ function resumeRepositorySubmission(user) {
 
 async function boot() {
   try {
-    const payload = await call(`${API}/session`);
+    const [payload, account] = await Promise.all([call(`${API}/session`), window.LuojiaAssistant.readAccount()]);
+    if (account !== String(payload.user.id)) {
+      reconnect();
+      return;
+    }
+    try { sessionStorage.removeItem('luojia-review:reconnect'); }
+    catch { /* The verified session remains usable when tab storage is disabled. */ }
     user = payload.user;
     csrf = payload.csrf_token;
     aiProfile = payload.ai_review;
     if (resumeRepositorySubmission(user)) return;
     document.dispatchEvent(new CustomEvent('luojia:review-session', { detail: payload }));
   } catch (error) {
+    if (error.message !== 'UNAUTHENTICATED') {
+      document.getElementById('whoami').textContent = '暂时无法核对当前账号，请刷新页面重试。';
+    }
     return;
   }
   document.getElementById('whoami').textContent = '当前账号：' + user.login + (user.is_admin ? '（审核员）' : '');
@@ -121,6 +152,18 @@ async function boot() {
   }
   await loadRepos();
 }
+
+async function verifyVisibleAccount() {
+  if (!user) return;
+  try {
+    if (await window.LuojiaAssistant.readAccount() !== String(user.id)) reconnect();
+  } catch {
+    document.getElementById('whoami').textContent = '暂时无法核对当前账号，请刷新页面重试。';
+  }
+}
+
+window.addEventListener('pageshow', event => { if (event.persisted) void verifyVisibleAccount(); });
+window.addEventListener('focus', () => void verifyVisibleAccount());
 
 async function loadRepos() {
   const state = document.getElementById('mine-state');

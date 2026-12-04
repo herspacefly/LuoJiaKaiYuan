@@ -1,9 +1,11 @@
 """Repository claims, verification, report handling and reviewer inbox."""
-from flask import abort, flash, g, redirect, render_template, request, send_file, url_for
+import secrets
+
+from flask import abort, flash, g, redirect, render_template, request, send_file, session, url_for
 from io import BytesIO
 
 from .app import (
-    CLAIM, EDITION, PREFIX, actor, all_rows, avatar_for, can_manage_repository, checked, choice, close_cases,
+    CLAIM, EDITION, PREFIX, STATES, actor, all_rows, avatar_for, can_manage_repository, checked, choice, close_cases,
     external_link, load, may_review, new_claim, notice, number, one, record, repository,
     require_reviewer, text_field, upload_proof, visible_claim, write,
 )
@@ -19,6 +21,53 @@ def repo_home(repo_id):
 
 def claim_context(claim_id):
     return load(CLAIM + " WHERE c.id=?", claim_id)
+
+
+def submit_proof(claim):
+    if claim["state"] not in ("self", "supplement"):
+        abort(409, "当前记录不能重复申请核验。")
+    count = one("SELECT COUNT(*) FROM proofs WHERE actor=? AND created>datetime('now','-1 day')",
+                g.actor["id"])[0]
+    if count >= 25:
+        abort(429, "今天的证明提交次数已达上限。")
+    link = external_link("link")
+    filename, data = upload_proof()
+    rule = claim["evidence"]
+    if ((rule in ("link", "both") and not link) or (rule in ("file", "both") and not data)
+            or not (link or data)):
+        abort(400, "请按此届赛事的要求提交证明。")
+    proof = write("INSERT INTO proofs(claim_id,actor,link,filename,payload,explanation) VALUES (?,?,?,?,?,?)",
+                  claim["id"], g.actor["id"], link, filename, data,
+                  text_field("explanation", 1600, required=False))
+    case_id = write("INSERT INTO cases(claim_id,kind,proof_id) VALUES (?,'verify',?)", claim["id"], proof)
+    write("UPDATE claims SET state='pending' WHERE id=?", claim["id"])
+    notice(claim["publisher"], claim["id"], "verify", case_id)
+    record(claim["id"], "提交核验证明")
+
+
+def application_claim(claim):
+    return {
+        "id": claim["id"], "award_id": claim["award_id"], "edition_id": claim["edition_id"],
+        "event": claim["event"], "edition": claim["edition"], "track": claim["track"],
+        "award": claim["award"], "state": claim["state"],
+        "status": "待补充材料" if claim["state"] == "supplement" else STATES[claim["state"]],
+    }
+
+
+def application_options(claims):
+    existing = {row["award_id"]: row for row in claims if row["state"] != "withdrawn"}
+    names = {row["edition_id"]: row["display_name"] for row in claims if row["state"] in ACTIVE}
+    return [{
+        "id": row["id"], "edition_id": row["edition_id"], "event": row["event"], "edition": row["edition"],
+        "unit": row["unit"], "track": row["track"], "award": row["title"], "evidence": row["evidence"],
+        "requirements": row["requirements"], "display_name": names.get(row["edition_id"]),
+        "proof_for": existing[row["id"]]["id"] if row["id"] in existing else None,
+    } for row in all_rows("""
+        SELECT a.*, d.title AS edition, d.evidence, d.requirements, e.name AS event, u.name AS unit
+        FROM awards a JOIN editions d ON d.id=a.edition_id
+        JOIN events e ON e.id=d.event_id JOIN units u ON u.id=e.unit_id
+        ORDER BY e.name, d.starts DESC, a.priority, a.id
+    """) if row["id"] not in existing or existing[row["id"]]["state"] in ("self", "supplement")]
 
 
 def owners(claim_id):
@@ -116,6 +165,34 @@ def register_workflow(app):
                      WHERE p.repository_id=? AND c.listed=1 AND c.state NOT IN ('removed','withdrawn')""", repo_id)
         return {"listed": row["total"]}
 
+    @app.get(PREFIX + "/repository/<int:repo_id>/return")
+    def repository_application_return(repo_id):
+        return redirect(repo_path(repository(repo_id)) + "?awards=application")
+
+    @app.route(PREFIX + "/repository/<int:repo_id>/application.json", methods=["GET", "POST"])
+    def repository_application(repo_id):
+        user = actor()
+        if request.headers.get("X-Luojia-Account") != str(user["id"]):
+            abort(401, "获奖会话和当前珞珈开源账号不一致。")
+        repo = repository(repo_id)
+        if request.method == "POST":
+            award = number("award")
+            if request.form.get("proof_for"):
+                claim = claim_context(number("proof_for"))
+                if claim["repository_id"] != repo_id or claim["award_id"] != award:
+                    abort(404)
+            else:
+                claim = claim_context(new_claim(repo, award, text_field("display_name", 100), False, False))
+            submit_proof(claim)
+            return application_claim({**dict(claim), "state": "pending"}), 201
+        claims = all_rows(CLAIM + " WHERE p.repository_id=? ORDER BY c.id DESC", repo_id)
+        return {
+            "repository": {"name": repo["name"], "full_name": repo["full_name"]},
+            "csrf": session.setdefault("csrf", secrets.token_urlsafe(32)),
+            "claims": [application_claim(row) for row in claims],
+            "options": application_options(claims),
+        }
+
     @app.post(PREFIX + "/repository/<int:repo_id>")
     def repository_action(repo_id):
         repo = repository(repo_id)
@@ -165,25 +242,7 @@ def register_workflow(app):
             abort(409, "该获奖记录已结束。")
         action = choice("action", ("list", "unlist", "withdraw", "correct", "proof"))
         if action == "proof":
-            if claim["state"] not in ("self", "supplement"):
-                abort(409, "当前记录不能重复申请核验。")
-            count = one("SELECT COUNT(*) FROM proofs WHERE actor=? AND created>datetime('now','-1 day')",
-                        g.actor["id"])[0]
-            if count >= 25:
-                abort(429, "今天的证明提交次数已达上限。")
-            link = external_link("link")
-            filename, data = upload_proof()
-            rule = claim["evidence"]
-            if ((rule in ("link", "both") and not link) or (rule in ("file", "both") and not data)
-                    or not (link or data)):
-                abort(400, "请按此届赛事的要求提交证明。")
-            proof = write("INSERT INTO proofs(claim_id,actor,link,filename,payload,explanation) VALUES (?,?,?,?,?,?)",
-                          claim_id, g.actor["id"], link, filename, data,
-                          text_field("explanation", 1600, required=False))
-            case_id = write("INSERT INTO cases(claim_id,kind,proof_id) VALUES (?,'verify',?)", claim_id, proof)
-            write("UPDATE claims SET state='pending' WHERE id=?", claim_id)
-            notice(claim["publisher"], claim_id, "verify", case_id)
-            record(claim_id, "提交核验证明")
+            submit_proof(claim)
             flash("证明已提交，审核人员可以在获奖待办中处理。")
         elif action in ("withdraw", "correct"):
             if action == "correct":
