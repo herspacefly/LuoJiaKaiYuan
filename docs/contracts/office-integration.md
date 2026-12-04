@@ -1,6 +1,6 @@
 # Office 在线预览与编辑接口契约
 
-状态：代码已实现并部署到 `121.199.46.119:18443` 测试环境，已连接真实 ONLYOFFICE Document Server。该环境用于开发联调，不代表生产验收或容量结论。公共 origin 与 Gitea 相同，反向代理必须优先转发下列路径，不能落入 Gitea 404。
+状态：既有 Office/LFS 基线已部署到 `121.199.46.119:18443` 测试环境并连接真实 ONLYOFFICE Document Server；本分支新增的文件页内嵌编辑和 iframe 一方登录接续尚未部署或人工验收。该环境用于开发联调，不代表生产验收或容量结论。公共 origin 与 Gitea 相同，反向代理必须优先转发下列路径，不能落入 Gitea 404。
 
 浏览器仍通过 HTTPS 加载编辑器。Document Server 获取原件和发送保存回调时，可以使用 `OFFICE_DOCUMENT_STORAGE_ORIGIN` 指定的内部 Caddy 地址；容器部署当前使用未发布到宿主机的 `http://caddy:8081`。该监听只代理下表两个 capability/JWT 保护的路径，其他路径返回 404。内部 HTTP origin 只接受带显式端口的单段 Docker DNS 名，拒绝 localhost、IP、带点域名、用户信息和附加路径；不允许用关闭 TLS 校验代替此边界。
 
@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | `GET /platform/api/v1/office/health` | 无 | `200 {"status":"alive"}` | 服务不可达时文件页不显示 Office 按钮 |
 | `GET /platform/api/v1/office/readiness` | 无 | schema v1 存在时 `200` | 数据库未初始化为 `503 MIGRATION_REQUIRED` |
-| `GET /platform/office/editor` | 文件页使用 `owner`、`repo`、`branch`、`path`；内部调用可使用 `repository_id`、`branch`、`path`，参数各一个 | 后端用当前 OAuth 授权解析仓库 ID，再返回带 nonce/JWT 的编辑器页；页面保留珞珈开源导航、仓库返回入口和文件信息侧栏，ONLYOFFICE 在剩余工作区内以 100% 宽高嵌入；只读用户为 view | 未登录跳转 OAuth；名称与响应不一致、无权或文件错误不返回仓库细节；文档脚本加载失败时显示检查入口而不是空白页 |
+| `GET /platform/office/editor` | 文件页 iframe 使用 `owner`、`repo`、`branch`、`path`、`embed=1`；内部调用可使用 `repository_id`、`branch`、`path`，参数各一个 | 后端用当前 OAuth 授权解析仓库 ID，返回只含 100% 宽高 ONLYOFFICE 宿主的同源页面；仓库导航、文件树和版本操作始终由外层 Gitea 文件页保留；只读用户为 view | 未登录在 iframe 内自动接续一方 OAuth 并回到同一文件；名称与响应不一致、无权或文件错误不返回仓库细节；文档脚本加载失败时在当前区域提供重试而不是跳转 |
 | `GET /platform/api/v1/office/auth/login` | 不接受 query | 跳转 Gitea OAuth，S256 PKCE | 多余参数 400、尝试过多 429 |
 | `GET /platform/api/v1/office/auth/callback` | Gitea 返回的单次 state/code | 建立 30 分钟内的服务端会话并回到原文件 | state 重放/错配 400，授权失败 401 |
 | `GET /platform/api/v1/office/session` | `__Host-luojia-office` Cookie | 当前用户 ID 和 CSRF token | 未登录或令牌撤销 401 |
@@ -18,7 +18,7 @@
 | `GET /platform/lfs/upload` | `owner`、`repo`、`branch`、`directory`；服务端 OAuth 会话 | 返回单文件 Office 上传页，浏览器不接触 API Token | 未登录跳转 OAuth；无 push 权限统一 404 |
 | `POST /platform/lfs/upload` | 同源 `Origin`、CSRF、DOCX/XLSX/PPTX 与不超过 100 字的版本说明 | 最大 100,000,000 字节；写入 LFS 后 `303` 回到文件页 | 类型/路径/说明错误 400，超限 413，无权 404 |
 
-OAuth scope 固定为 `read:user write:repository`。访问令牌以 Fernet 密文存入 integration PostgreSQL，浏览器、编辑器配置、URL和日志都不返回令牌。每次打开重新读取 Gitea 用户、仓库权限和文件元数据；没有 push 时仍可预览但不能保存。
+OAuth scope 固定为 `read:user write:repository`。Gitea 一方 OAuth 补丁只对同源、固定回调、准确 scope、S256 PKCE 的 Office 客户端允许 iframe 自动接续；第三方客户端、管理员、受限账号、跨站请求、额外 scope 或错误回调仍显示原生确认/拒绝。访问令牌以 Fernet 密文存入 integration PostgreSQL，浏览器、编辑器配置、URL和日志都不返回令牌。每次打开重新读取 Gitea 用户、仓库权限和文件元数据；没有 push 时仍可预览但不能保存。
 
 上传页使用 `Referrer-Policy: same-origin`，使浏览器的同源 HTML 表单提交保留可校验的 `Origin`；其他 Office 接口继续使用 `no-referrer`。这不会替代 CSRF Token：POST 必须同时具备服务端会话、匹配的 Token 和准确同源 `Origin`，缺少任一项仍返回 403。
 

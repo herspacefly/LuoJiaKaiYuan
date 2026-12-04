@@ -32,26 +32,7 @@ from .workflow import EditSession, open_document, save_document
 
 PAGE_STYLES = ('<link rel="stylesheet" href="/assets/css/luojia-ui.css?v=1">'
                '<link rel="stylesheet" href="/assets/css/ark-pixel.css?v=2">'
-               '<link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=6">'
-               '<link rel="stylesheet" href="/assets/css/luojia-office.css?v=1">')
-
-OFFICE_PRESENTATION = {
-    'docx': {
-        'label': 'Word 文档', 'mark': 'W', 'tone': 'word',
-        'summary': '编写正文、调整段落与样式，并插入图片或表格。',
-        'features': ('文字与段落排版', '图片、表格与链接', '查找、打印与下载'),
-    },
-    'xlsx': {
-        'label': 'Excel 表格', 'mark': 'X', 'tone': 'excel',
-        'summary': '修改单元格、公式和工作表，适合课程数据与项目清单。',
-        'features': ('单元格与数字格式', '公式、排序与筛选', '多工作表编辑'),
-    },
-    'pptx': {
-        'label': 'PowerPoint 演示文稿', 'mark': 'P', 'tone': 'powerpoint',
-        'summary': '调整幻灯片文字和版式，并插入图片或形状。',
-        'features': ('幻灯片与版式', '文字、图片与形状', '放映、打印与下载'),
-    },
-}
+               '<link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=6">')
 
 
 def assistant_markup(repository_id, nonce):
@@ -60,17 +41,6 @@ def assistant_markup(repository_id, nonce):
     return (f'<div data-luojia-assistant{context}></div>'
             f'<script nonce="{nonce}" src="/assets/js/luojia-assistant.js?v=5" defer></script>')
 
-
-def repository_file_url(public, repository, branch, path):
-    owner = repository.get('owner', {}).get('login') if isinstance(repository, dict) else None
-    name = repository.get('name') if isinstance(repository, dict) else None
-    if (not isinstance(owner, str) or not isinstance(name, str)
-            or not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}', owner)
-            or not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}', name)):
-        raise BoundaryError('REPOSITORY_NOT_FOUND', 404)
-    return (public + '/' + quote(owner, safe='') + '/' + quote(name, safe='')
-            + '/src/branch/' + quote(branch, safe='') + '/'
-            + '/'.join(quote(part, safe='') for part in path.split('/')))
 
 db = SQLAlchemy()
 PREFIX = '/platform/api/v1/office'
@@ -171,6 +141,14 @@ def _pending(args):
             or '..' in owner or '..' in repo):
         raise BoundaryError('INVALID_REQUEST', 400)
     return {'owner': owner, 'repo': repo, 'branch': branch, 'path': path}
+
+
+def _editor_pending(args):
+    if len(args.getlist('embed')) > 1 or args.get('embed') not in (None, '1'):
+        raise BoundaryError('INVALID_REQUEST', 400)
+    values = args.copy()
+    embedded = values.pop('embed', None) == '1'
+    return _pending(values), embedded
 
 
 def _lfs_pending(args):
@@ -284,6 +262,7 @@ def create_app(config=None):
 
     def invalidate(*, keep_pending=False):
         pending = session.get('pending') if keep_pending else None
+        pending_embed = session.get('pending_embed') if keep_pending else None
         lfs_pending = session.get('lfs_pending') if keep_pending else None
         identifier = session.get('grant_id')
         if identifier:
@@ -293,6 +272,8 @@ def create_app(config=None):
         session.clear()
         if pending:
             session['pending'] = pending
+            if pending_embed:
+                session['pending_embed'] = True
         if lfs_pending:
             session['lfs_pending'] = lfs_pending
 
@@ -461,6 +442,7 @@ def create_app(config=None):
             invalidate(keep_pending=True)
             raise BoundaryError('OAUTH_FAILED', 401) from None
         pending = session.get('pending')
+        pending_embed = session.get('pending_embed') is True
         lfs_pending = session.get('lfs_pending')
         session.clear()
         session['authenticated'] = True
@@ -473,7 +455,10 @@ def create_app(config=None):
         session['grant_id'] = grant.id
         session['csrf'] = secrets.token_urlsafe(32)
         if pending:
-            return redirect(public + '/platform/office/editor?' + urlencode(pending))
+            query = dict(pending)
+            if pending_embed:
+                query['embed'] = '1'
+            return redirect(public + '/platform/office/editor?' + urlencode(query))
         if lfs_pending:
             return redirect(public + '/platform/lfs/upload?' + urlencode(lfs_pending))
         return redirect(public + PREFIX + '/session')
@@ -490,15 +475,18 @@ def create_app(config=None):
 
     @app.get('/platform/office/editor')
     def editor():
-        target = _pending(request.args)
+        target, embedded = _editor_pending(request.args)
         try:
             grant, token = identity()
         except BoundaryError as exc:
             if exc.status != 401:
                 raise
             session['pending'] = target
+            if embedded:
+                session['pending_embed'] = True
             return redirect(public + PREFIX + '/auth/login')
         session.pop('pending', None)
+        session.pop('pending_embed', None)
         adapter = gitea_adapter(token)
         repository = None
         if 'repository_id' not in target:
@@ -528,54 +516,25 @@ def create_app(config=None):
             editable=edit.editable, expires=edit.expires, closed=False))
         db.session.commit()
         script = document_origin + '/web-apps/apps/api/documents/api.js'
-        check = document_origin + '/healthcheck'
-        file_url = repository_file_url(public, repository, edit.branch, edit.path)
-        presentation = OFFICE_PRESENTATION[edit.path.rsplit('.', 1)[-1].lower()]
-        owner = repository['owner']['login']
-        repository_name = repository['name']
         filename = edit.path.rsplit('/', 1)[-1]
-        feature_items = ''.join(f'<li>{html.escape(item)}</li>' for item in presentation['features'])
         raw = json.dumps(config_value, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
         page_html = (f'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
                 f'<meta name="viewport" content="width=device-width,initial-scale=1">'
                 f'<title>{"编辑" if edit.editable else "预览"} {html.escape(filename)}</title>'
-                + PAGE_STYLES + '</head><body class="lj-office-page">'
-                '<header class="lj-office-topbar">'
-                '<a class="lj-office-brand" href="/" aria-label="返回珞珈开源首页">'
-                '<span class="lj-office-brand-mark" aria-hidden="true">珞</span><span>珞珈开源</span></a>'
-                '<nav class="lj-office-breadcrumb" aria-label="文档位置">'
-                f'<a href="/{quote(owner, safe="")}/{quote(repository_name, safe="")}">'
-                f'{html.escape(owner)}/{html.escape(repository_name)}</a><span aria-hidden="true">/</span>'
-                f'<span title="{html.escape(edit.path, quote=True)}">{html.escape(filename)}</span></nav>'
-                f'<a class="lj-office-back" href="{html.escape(file_url, quote=True)}">'
-                '<span aria-hidden="true">←</span> 返回仓库文件</a></header>'
-                '<main class="lj-office-layout">'
-                '<aside class="lj-office-sidebar" aria-label="文档信息">'
-                f'<div class="lj-office-file-mark is-{presentation["tone"]}" aria-hidden="true">'
-                f'{presentation["mark"]}</div><div class="lj-office-file-copy">'
-                f'<p class="lj-office-kicker">{presentation["label"]}</p>'
-                f'<h1>{html.escape(filename)}</h1>'
-                f'<p class="lj-office-path">{html.escape(edit.path)}</p>'
-                f'<p>{presentation["summary"]}</p></div>'
-                f'<span class="lj-office-mode">{"可在线编辑" if edit.editable else "只读预览"}</span>'
-                f'<ul class="lj-office-capabilities">{feature_items}</ul>'
-                '<div class="lj-office-version-note"><strong>自动保存为新版本</strong>'
-                '<span>点击编辑器左上角的保存按钮，会把修改写回当前分支并保留历史。</span></div>'
-                f'<a class="lj-office-secondary" href="{html.escape(file_url, quote=True)}">查看提交记录与原文件</a>'
-                '</aside><section class="lj-office-workspace" aria-label="在线文档编辑区">'
-                '<header class="lj-office-workspace-head"><div><span class="lj-office-live-dot" aria-hidden="true"></span>'
-                '<strong>在线编辑器</strong><span>修改区嵌入在珞珈开源内，可随时返回仓库。</span></div>'
-                f'<a href="{html.escape(file_url, quote=True)}">退出编辑</a></header>'
-                '<div class="lj-office-editor-frame"><div id="editor">'
-                '<div id="loading" class="lj-office-status" role="status">正在加载文档编辑器……</div>'
-                '<div id="load-error" class="lj-office-status" hidden><h2>文档编辑器未能加载</h2>'
-                '<p>测试环境的文档服务使用独立 HTTPS 主机。请先打开检查页并信任本项目测试 CA，'
-                '看到 <code>true</code> 后回到这里刷新。</p>'
-                f'<a href="{html.escape(check, quote=True)}" target="_blank" rel="noreferrer">'
-                '打开文档服务检查页</a></div></div></div></section></main>'
+                '<style>html,body,#editor{width:100%;height:100%;margin:0;overflow:hidden}'
+                'body{background:#f4f6f7;font:14px/1.5 system-ui,sans-serif}'
+                '.status{box-sizing:border-box;width:min(100% - 32px,560px);margin:12vh auto;padding:22px;'
+                'border:1px solid #d8e4df;border-radius:12px;background:#fff;color:#172c28}'
+                '.status h1{font-size:20px;margin:0 0 8px}.status button{padding:8px 13px;border:0;border-radius:8px;'
+                'background:#116752;color:#fff;cursor:pointer}</style></head><body>'
+                '<div id="editor"><div id="loading" class="status" role="status">正在连接在线编辑器……</div>'
+                '<div id="load-error" class="status" hidden><h1>编辑器暂时没有加载成功</h1>'
+                '<p>请检查文档服务后在这里直接重试，不需要离开当前仓库页面。</p>'
+                '<button id="retry" type="button">重新加载</button></div></div>'
                 f'<script nonce="{g.csp_nonce}">const editor=document.getElementById("editor");'
                 'const loading=document.getElementById("loading");'
                 'const failure=document.getElementById("load-error");'
+                'document.getElementById("retry").addEventListener("click",()=>location.reload());'
                 'const showFailure=()=>{loading.hidden=true;failure.hidden=false};'
                 'const source=document.createElement("script");'
                 f'source.src={json.dumps(script)};'
@@ -584,7 +543,7 @@ def create_app(config=None):
                 'source.onload=()=>{clearTimeout(timer);failure.hidden=true;loading.remove();'
                 f'new DocsAPI.DocEditor("editor",{raw})}};'
                 'document.head.append(source);</script>'
-                + assistant_markup(edit.repository_id, g.csp_nonce) + '</body></html>')
+                '</body></html>')
         return Response(page_html, content_type='text/html; charset=utf-8')
 
     @app.route('/platform/lfs/upload', methods=['GET', 'POST'])

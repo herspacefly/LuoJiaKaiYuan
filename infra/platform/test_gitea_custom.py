@@ -41,13 +41,14 @@ class GiteaCustomTests(unittest.TestCase):
         for ref in sorted(refs):
             self.assertTrue((CUSTOM / 'public/assets' / ref).is_file(), ref)
 
-    def test_office_shell_styles_are_packaged(self):
-        stylesheet = CUSTOM / 'public/assets/css/luojia-office.css'
-        self.assertTrue(stylesheet.is_file())
-        text = stylesheet.read_text()
-        self.assertIn('.lj-office-layout', text)
-        self.assertIn('.lj-office-editor-frame', text)
-        self.assertIn('@media (max-width: 860px)', text)
+    def test_office_editor_stays_inside_the_repository_file_page(self):
+        script = (CUSTOM / 'public/assets/luojia-file-view.js').read_text()
+        stylesheet = (CUSTOM / 'public/assets/css/luojia-native.css').read_text()
+        self.assertIn("embed: '1'", script)
+        self.assertIn("doc.createElement('iframe')", script)
+        self.assertIn('lj-office-inline-frame', script)
+        self.assertIn('.repository .lj-office-inline', stylesheet)
+        self.assertNotIn('target = \'_blank\';\n    link.className += \' primary lj-file-action lj-office-action\'', script)
 
     def test_no_development_markers_visible_to_users(self):
         cfg = app_ini()

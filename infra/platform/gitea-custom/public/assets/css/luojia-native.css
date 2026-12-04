@@ -86,6 +86,69 @@
   .repository .lj-image-stage img { transition: none; }
 }
 
+/* Office stays inside the repository file page; OAuth continuation happens in the frame. */
+.repository .lj-office-inline {
+  min-height: min(78vh, 920px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--lj-line);
+  border-radius: var(--lj-radius-lg);
+  background: var(--lj-surface);
+  box-shadow: var(--lj-shadow-sm);
+}
+.repository .lj-office-inline-toolbar {
+  min-width: 0;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 13px;
+  border-bottom: 1px solid var(--lj-line);
+  background: var(--lj-raised);
+}
+.repository .lj-office-inline-mark {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: #fff;
+  font-weight: 800;
+}
+.repository .lj-office-inline.is-docx .lj-office-inline-mark { background: #185abd; }
+.repository .lj-office-inline.is-xlsx .lj-office-inline-mark { background: #107c41; }
+.repository .lj-office-inline.is-pptx .lj-office-inline-mark { background: #c43e1c; }
+.repository .lj-office-inline-copy { min-width: 0; display: grid; }
+.repository .lj-office-inline-copy strong,
+.repository .lj-office-inline-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.repository .lj-office-inline-copy span { color: var(--lj-muted); font-size: 12px; }
+.repository .lj-office-inline-status {
+  margin-inline-start: auto;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: var(--lj-accent);
+  background: var(--lj-accent-soft, #e3f4ed);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.repository .lj-office-inline-toolbar .button { margin: 0 !important; white-space: nowrap; }
+.repository .lj-office-inline-frame {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: block;
+  border: 0;
+  background: #f4f6f7;
+}
+
+@media (max-width: 700px) {
+  .repository .lj-office-inline { min-height: 72vh; }
+  .repository .lj-office-inline-toolbar { flex-wrap: wrap; }
+  .repository .lj-office-inline-status { order: 3; width: 100%; margin-inline-start: 47px; }
+}
+
 .page-content:is(.repository, .organization, .user.profile, .user.settings, .user.notification, .admin, .dashboard.issues, .package) > .ui.container {
   padding-bottom: var(--page-spacing);
 }

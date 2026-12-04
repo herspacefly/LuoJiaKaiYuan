@@ -3,6 +3,11 @@
   'use strict';
 
   const OFFICE_EXTENSIONS = new Set(['docx', 'xlsx', 'pptx']);
+  const OFFICE_LABELS = {
+    docx: ['W', 'Word 文档'],
+    xlsx: ['X', 'Excel 表格'],
+    pptx: ['P', 'PowerPoint 演示文稿'],
+  };
   const IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp']);
   const IMAGE_MIN_ZOOM = 0.25;
   const IMAGE_MAX_ZOOM = 4;
@@ -71,7 +76,7 @@
 
   function officeEditorUrl(base, context, branch) {
     const query = new URLSearchParams({
-      owner: context.owner, repo: context.repo, branch, path: context.path,
+      owner: context.owner, repo: context.repo, branch, path: context.path, embed: '1',
     });
     return `${base}/platform/office/editor?${query}`;
   }
@@ -196,17 +201,68 @@
     header.after(note);
   }
 
+  function showOffice(doc, context) {
+    const kind = extension(context.path);
+    if (!OFFICE_EXTENSIONS.has(kind)) return null;
+    const branch = parseBranch(doc);
+    const view = doc.querySelector('.file-view-container .file-view');
+    if (!branch || !view || view.dataset.luojiaOffice) return null;
+    view.dataset.luojiaOffice = 'true';
+    view.replaceChildren();
+
+    const base = (doc.defaultView.config && doc.defaultView.config.appSubUrl) || '';
+    const filename = context.path.split('/').pop() || 'Office 文件';
+    const shell = doc.createElement('section');
+    shell.className = `lj-office-inline is-${kind}`;
+    shell.setAttribute('aria-label', `${filename} 在线编辑器`);
+    const toolbar = doc.createElement('header');
+    toolbar.className = 'lj-office-inline-toolbar';
+    const mark = doc.createElement('span');
+    mark.className = 'lj-office-inline-mark';
+    mark.textContent = OFFICE_LABELS[kind][0];
+    mark.setAttribute('aria-hidden', 'true');
+    const copy = doc.createElement('div');
+    copy.className = 'lj-office-inline-copy';
+    const title = doc.createElement('strong');
+    title.textContent = filename;
+    const description = doc.createElement('span');
+    description.textContent = `${OFFICE_LABELS[kind][1]} · 修改会保存为仓库新版本`;
+    copy.append(title, description);
+    const status = doc.createElement('span');
+    status.className = 'lj-office-inline-status';
+    status.textContent = '正在连接在线编辑器…';
+    status.setAttribute('aria-live', 'polite');
+    const reload = viewerButton(doc, '重新加载', '重新加载在线编辑器', () => {
+      status.textContent = '正在重新连接…';
+      frame.src = frame.src;
+    });
+    toolbar.append(mark, copy, status, reload);
+
+    const frame = doc.createElement('iframe');
+    frame.className = 'lj-office-inline-frame';
+    frame.src = officeEditorUrl(base, context, branch);
+    frame.title = `${filename} 在线编辑器`;
+    frame.setAttribute('loading', 'eager');
+    frame.setAttribute('allowfullscreen', '');
+    frame.setAttribute('allow', 'clipboard-read; clipboard-write');
+    frame.addEventListener('load', () => { status.textContent = '已连接，可直接查看和编辑'; });
+    shell.append(toolbar, frame);
+    view.append(shell);
+    return shell;
+  }
+
   function addOfficeAction(doc, context) {
     if (!OFFICE_EXTENSIONS.has(extension(context.path))) return;
     const branch = parseBranch(doc);
     const actions = doc.querySelector('.file-header .file-actions');
     if (!branch || !actions || actions.querySelector('.lj-office-action')) return;
     actions.dataset.ljOnboardingTarget = 'file-actions';
-    const win = doc.defaultView;
-    const base = (win.config && win.config.appSubUrl) || '';
-    const link = actionLink(doc, officeEditorUrl(base, context, branch),
-      '在线预览/编辑 Office', 'primary lj-office-action');
-    actions.prepend(link);
+    const button = viewerButton(doc, '在线编辑已展开', '定位到当前页面中的在线编辑器', () => {
+      const editor = doc.querySelector('.lj-office-inline');
+      if (editor) editor.scrollIntoView({behavior: 'smooth', block: 'start'});
+    });
+    button.className += ' primary lj-file-action lj-office-action';
+    actions.prepend(button);
     doc.querySelector('.lj-office-note')?.remove();
   }
 
@@ -216,6 +272,7 @@
     addActions(doc, context);
     showPdf(doc, context);
     showImage(doc, context);
+    showOffice(doc, context);
     markOfficeFile(doc, context);
     addOfficeAction(doc, context);
   }
@@ -225,8 +282,8 @@
     else enhance(document);
   }
   if (typeof module !== 'undefined') module.exports = {
-    OFFICE_EXTENSIONS, IMAGE_EXTENSIONS, extension, encodePath, supportsNativeEdit,
+    OFFICE_EXTENSIONS, OFFICE_LABELS, IMAGE_EXTENSIONS, extension, encodePath, supportsNativeEdit,
     supportsImagePreview, clampImageZoom, normalizeRotation,
-    parseFileContext, parseBranch, officeEditorUrl, enhance,
+    parseFileContext, parseBranch, officeEditorUrl, showOffice, enhance,
   };
 })();

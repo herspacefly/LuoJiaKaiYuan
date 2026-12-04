@@ -105,53 +105,46 @@ class OfficeAppTests(unittest.TestCase):
         return self.client.get(path, base_url=self.origin, **kwargs)
 
     def editor(self):
-        return self.get('/platform/office/editor?repository_id=7&branch=main&path=%E8%AF%BE%E4%BB%B6/%E7%AD%94%E8%BE%A9.pptx')
+        return self.get('/platform/office/editor?repository_id=7&branch=main&path=%E8%AF%BE%E4%BB%B6/%E7%AD%94%E8%BE%A9.pptx&embed=1')
 
     def test_editor_creates_short_session_and_signed_config(self):
         response = self.editor()
         self.assertEqual(response.status_code, 200, response.text)
         self.assertIn(self.document_origin + '/web-apps/apps/api/documents/api.js', response.text)
-        self.assertIn(self.document_origin + '/healthcheck', response.text)
         self.assertIn(self.storage_origin + '/platform/api/v1/office/file/', response.text)
         self.assertIn(self.storage_origin + '/platform/api/v1/office/callback/', response.text)
-        self.assertIn('文档编辑器未能加载', response.text)
+        self.assertIn('编辑器暂时没有加载成功', response.text)
         self.assertIn('source.onerror', response.text)
         self.assertIn('new DocsAPI.DocEditor', response.text)
-        self.assertIn('/assets/css/luojia-office.css?v=1', response.text)
-        self.assertIn('class="lj-office-layout"', response.text)
-        self.assertIn('class="lj-office-sidebar"', response.text)
-        self.assertIn('class="lj-office-editor-frame"', response.text)
-        self.assertIn('返回仓库文件', response.text)
-        self.assertIn('/alice/course/src/branch/main/', response.text)
-        self.assertIn('PowerPoint 演示文稿', response.text)
-        self.assertIn('幻灯片与版式', response.text)
+        self.assertIn('正在连接在线编辑器', response.text)
+        self.assertIn('id="retry"', response.text)
+        self.assertNotIn('lj-office-layout', response.text)
+        self.assertNotIn('返回仓库文件', response.text)
         self.assertIn('"height":"100%"', response.text)
         self.assertIn('"width":"100%"', response.text)
         self.assertNotIn(self.access, response.text)
         self.assertIn("script-src 'nonce-", response.headers['Content-Security-Policy'])
         self.assertIn("frame-src 'self' " + self.document_origin, response.headers['Content-Security-Policy'])
-        self.assertIn('data-luojia-assistant data-assistant-repository-id="7"', response.text)
-        self.assertIn('/assets/js/luojia-assistant.js', response.text)
+        self.assertNotIn('/assets/js/luojia-assistant.js', response.text)
         with self.app.app_context():
             edit = db.session.scalar(select(Edit))
             self.assertEqual(edit.repository_id, 7)
             self.assertEqual(edit.opened_blob_sha, 'a' * 40)
             self.assertTrue(edit.editable)
 
-    def test_editor_shell_matches_word_excel_and_powerpoint_modes(self):
+    def test_embedded_editor_matches_word_excel_and_powerpoint_modes(self):
         cases = (
-            ('报告.docx', 'Word 文档', '文字与段落排版', '"documentType":"word"'),
-            ('数据.xlsx', 'Excel 表格', '公式、排序与筛选', '"documentType":"cell"'),
-            ('答辩.pptx', 'PowerPoint 演示文稿', '幻灯片与版式', '"documentType":"slide"'),
+            ('报告.docx', '"documentType":"word"'),
+            ('数据.xlsx', '"documentType":"cell"'),
+            ('答辩.pptx', '"documentType":"slide"'),
         )
-        for filename, label, feature, document_type in cases:
+        for filename, document_type in cases:
             with self.subTest(filename=filename):
                 self.gitea.meta = {**self.gitea.meta, 'path': '课件/' + filename}
                 response = self.get('/platform/office/editor?repository_id=7&branch=main&path='
-                                    + quote('课件/' + filename, safe=''))
+                                    + quote('课件/' + filename, safe='') + '&embed=1')
                 self.assertEqual(response.status_code, 200, response.text)
-                self.assertIn(label, response.text)
-                self.assertIn(feature, response.text)
+                self.assertIn(filename, response.text)
                 self.assertIn(document_type, response.text)
 
     def test_editor_resolves_repository_name_on_the_server(self):
@@ -253,16 +246,20 @@ class OfficeAppTests(unittest.TestCase):
 
     def test_anonymous_editor_preserves_only_internal_target(self):
         other = self.app.test_client()
-        response = other.get('/platform/office/editor?repository_id=7&branch=main&path=notes.docx',
+        response = other.get('/platform/office/editor?repository_id=7&branch=main&path=notes.docx&embed=1',
                              base_url=self.origin)
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.location, self.origin + PREFIX + '/auth/login')
         with other.session_transaction(base_url=self.origin) as state:
             self.assertEqual(state['pending'],
                 {'repository_id': 7, 'branch': 'main', 'path': 'notes.docx'})
+            self.assertTrue(state['pending_embed'])
         rejected = other.get('/platform/office/editor?repository_id=7&branch=main&path=notes.docx&next=https://attacker.invalid',
                              base_url=self.origin)
         self.assertEqual(rejected.status_code, 400)
+        invalid_embed = other.get('/platform/office/editor?repository_id=7&branch=main&path=notes.docx&embed=0',
+                                   base_url=self.origin)
+        self.assertEqual(invalid_embed.status_code, 400)
 
     def test_login_requests_exact_write_scope_pkce_and_fixed_callback(self):
         other = self.app.test_client()

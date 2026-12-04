@@ -17,6 +17,14 @@ class OfficeDeployTests(unittest.TestCase):
         self.assertIn('SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt', override)
         self.assertIn(f'./.local/ca.crt:{CA_PATH}:ro', override)
 
+    def test_office_client_is_registered_as_a_same_origin_first_party_client(self):
+        override = OVERRIDE.read_text()
+        patch = (ROOT / 'infra/platform/gitea-first-party-oauth/gitea-28.3.0.patch').read_text()
+        self.assertIn('GITEA__oauth2__LUOJIA_OFFICE_CLIENT_ID', override)
+        self.assertIn('LUOJIA_OFFICE_CLIENT_ID', patch)
+        self.assertIn('platform/api/v1/office/auth/callback', patch)
+        self.assertIn('destination == "iframe"', patch)
+
     def test_documentserver_uses_only_the_internal_capability_proxy(self):
         override = OVERRIDE.read_text()
         caddy = (ROOT / 'infra/platform/Caddyfile').read_text()

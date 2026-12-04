@@ -1,4 +1,8 @@
 services:
+  gitea:
+    environment:
+      GITEA__oauth2__LUOJIA_OFFICE_CLIENT_ID: ${OFFICE_CLIENT_ID:?Register the Gitea OAuth application}
+
   caddy:
     volumes:
       - ./.local/office.Caddyfile:/etc/caddy/Caddyfile:ro

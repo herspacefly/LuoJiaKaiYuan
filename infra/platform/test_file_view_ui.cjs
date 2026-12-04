@@ -1,9 +1,9 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  OFFICE_EXTENSIONS, IMAGE_EXTENSIONS, extension, encodePath, supportsNativeEdit,
+  OFFICE_EXTENSIONS, OFFICE_LABELS, IMAGE_EXTENSIONS, extension, encodePath, supportsNativeEdit,
   supportsImagePreview, clampImageZoom, normalizeRotation,
-  parseFileContext, parseBranch, officeEditorUrl,
+  parseFileContext, parseBranch, officeEditorUrl, showOffice,
 } = require('./gitea-custom/public/assets/luojia-file-view.js');
 
 test('recognizes only supported Office formats regardless of case', () => {
@@ -84,6 +84,53 @@ test('builds a deterministic Office entry without a browser API lookup', () => {
   assert.equal(parsed.pathname, '/git/platform/office/editor');
   assert.deepEqual(Object.fromEntries(parsed.searchParams), {
     owner: 'alice', repo: 'course', branch: 'feature/docs', path: '课件/答辩 v2.pptx',
+    embed: '1',
   });
   assert.equal(url.includes('/api/v1/repos/'), false);
+});
+
+test('labels every editable Office format for the inline repository viewer', () => {
+  assert.deepEqual(OFFICE_LABELS.docx, ['W', 'Word 文档']);
+  assert.deepEqual(OFFICE_LABELS.xlsx, ['X', 'Excel 表格']);
+  assert.deepEqual(OFFICE_LABELS.pptx, ['P', 'PowerPoint 演示文稿']);
+});
+
+test('renders the Office editor as an iframe inside the current file view', () => {
+  function node(tag) {
+    return {
+      tag, children: [], dataset: {}, attributes: {}, className: '', textContent: '',
+      append(...children) { this.children.push(...children); },
+      replaceChildren(...children) { this.children = children; },
+      setAttribute(name, value) { this.attributes[name] = value; },
+      addEventListener(name, handler) { this[`on${name}`] = handler; },
+    };
+  }
+  const view = node('div');
+  const doc = {
+    defaultView: {
+      location: {href: 'https://example.edu/alice/course/src/branch/main/docs/report.docx'},
+      config: {appSubUrl: ''},
+    },
+    createElement: node,
+    querySelector(selector) {
+      if (selector.includes('/src/branch/')) {
+        return {href: 'https://example.edu/alice/course/src/branch/main/docs'};
+      }
+      if (selector === '.file-view-container .file-view') return view;
+      return null;
+    },
+  };
+  const shell = showOffice(doc, {
+    owner: 'alice', repo: 'course', path: 'docs/report.docx', commit: 'abc', mediaUrl: '/media',
+  });
+  assert.equal(view.children[0], shell);
+  assert.match(shell.className, /lj-office-inline/);
+  const frame = shell.children[1];
+  assert.equal(frame.tag, 'iframe');
+  assert.equal(frame.className, 'lj-office-inline-frame');
+  assert.equal(frame.attributes.allow, 'clipboard-read; clipboard-write');
+  const parsed = new URL(frame.src, 'https://example.edu');
+  assert.equal(parsed.pathname, '/platform/office/editor');
+  assert.equal(parsed.searchParams.get('embed'), '1');
+  assert.equal(parsed.searchParams.get('path'), 'docs/report.docx');
 });

@@ -2,7 +2,7 @@
 
 该目录实现 DOCX、XLSX、PPTX 与 ONLYOFFICE Document Server 之间的最小安全边界。文件内容和版本仍属于 Gitea/Git/LFS；此处不解析 Office 二进制，也不创建第二套文档版本系统。
 
-当前 `office/app.py`、`core.py`、`workflow.py` 和 `adapters.py` 已组成可启动的薄服务。仓库文件页使用仓库名称、分支和路径生成确定性的“在线预览/编辑 Office”入口；后端再用当前 OAuth 授权解析仓库 ID 并检查读取/写入权限，不依赖浏览器额外调用仓库 API。服务不可用时原件下载和历史仍由 Gitea 独立提供。`/platform/lfs/upload` 提供独立的三类 Office 文件上传页，OAuth Token 只保存在服务端。
+当前 `office/app.py`、`core.py`、`workflow.py` 和 `adapters.py` 已组成可启动的薄服务。仓库文件页会直接在文件内容区域嵌入 DOCX、XLSX 或 PPTX 编辑器，不再跳到独立 Office 页面；后端用当前的一方 OAuth 会话解析仓库 ID 并检查读取/写入权限，不依赖浏览器额外调用仓库 API。首次接入在同源 iframe 内自动完成 PKCE 授权码交换，用户只看到加载过程，不显示授权页；管理员、受限账号或配置不匹配时仍由 Gitea 安全回退。服务不可用时原件下载和历史仍由 Gitea 独立提供。`/platform/lfs/upload` 提供独立的三类 Office 文件上传页，OAuth Token 只保存在服务端。
 
 核心规则包括：
 
@@ -10,10 +10,10 @@
 - 校验仓库 ID、分支、仓库内相对路径和 Git blob SHA；
 - 使用仓库、分支、路径和 blob SHA 生成版本固定的 ONLYOFFICE document key；
 - 生成中文、关闭聊天/评论/审阅的轻量编辑配置和 HS256 JWT；
-- 保留珞珈开源的顶部导航、仓库返回入口和文件信息侧栏，把 ONLYOFFICE 嵌入剩余工作区；
+- 保留原生仓库导航、文件树、提交信息和文件操作，把 ONLYOFFICE 直接嵌入文件内容区；
   编辑区在桌面端和移动端都有明确高度，避免 iframe 回退到约 300 px 默认高度；
-- DOCX、XLSX、PPTX 分别展示适合文字、表格和演示文稿的说明，实际编辑能力仍由同一个
-  ONLYOFFICE 服务提供；保存继续走 Gitea Contents API，因此原文件、提交历史和 LFS 边界不变；
+- DOCX、XLSX、PPTX 分别使用 ONLYOFFICE 的文字、表格和演示文稿编辑器；保存继续走
+  Gitea Contents API，因此原文件、提交历史和 LFS 边界不变；
 - 区分无修改、最终保存和强制保存回调；兼容 Document Server v10 实际附带的
   `lastsave`、`notmodified` 和 `encrypted` 元数据，但仍逐项限制类型并拒绝未知字段；
 - 校验回调签名、文档 key 和编辑后文件下载地址，下载地址必须与配置的 Document Server 精确同源。
@@ -24,13 +24,13 @@
 
 HTTP 和持久化层当前已经完成：独立 Gitea confidential OAuth、服务端加密访问令牌、现有 integration PostgreSQL 中的短时编辑会话、只读/可写编辑器配置、带 inbox JWT 的原件下载、幂等回调、保存冲突和过期清理。测试部署需要按以下步骤接线：
 
-1. 注册 Gitea OAuth 应用，精确回调为 `OFFICE_PUBLIC_ORIGIN/platform/api/v1/office/auth/callback`，授权范围固定为 `read:user write:repository`。
+1. 注册 Gitea OAuth 应用，精确回调为 `OFFICE_PUBLIC_ORIGIN/platform/api/v1/office/auth/callback`，授权范围固定为 `read:user write:repository`；把客户端 ID 配为一方 OAuth 的 `LUOJIA_OFFICE_CLIENT_ID`。客户端密钥仍只属于 Office 服务。
 2. 在现有 integration PostgreSQL 运行一次 `flask --app office.app:create_app init-db`，不创建独立 Office 数据库。
 3. 配置 Document Server 的 browser/inbox/outbox JWT secret 为同一随机密钥，并启用 outbox token；反向代理必须把 `/platform/office/*`、`/platform/api/v1/office/*` 和 `/platform/lfs/*` 路由到本服务，且这些规则排在 Gitea 之前。若 Document Server 的封装 Node 运行时不能使用测试 CA，可把 `OFFICE_DOCUMENT_STORAGE_ORIGIN` 配为专用内部 Caddy 地址；内部监听只允许 capability/JWT 保护的文件下载和保存回调路径，其余路径统一 404，不能直接关闭 TLS 校验或开放 Office 服务端口。
 4. 注入 [配置模板](config.env.example)中的真实值；环境文件、TLS 私钥、Fernet key 和 JWT secret 均为服务用户 0600 文件，不写仓库。
 5. 容器测试部署使用 [`Dockerfile`](Dockerfile)、[`office-test.override.yaml`](../../../infra/platform/office-test.override.yaml) 和 [`deploy/container_entrypoint.py`](deploy/container_entrypoint.py)；传统主机部署仍可使用 `deploy/` 下的 systemd 模板。
 6. 启动服务后先检查 `/health`、数据库 `/readiness` 和 Document Server API 脚本，再让文件页显示入口。
-7. 运行 DOCX/XLSX/PPTX 打开、保存、冲突和 100 MB 边界检查，并由人工在浏览器核对内嵌编辑区、返回仓库入口和移动端高度。仓库文件页还会为 JPG、JPEG、PNG、GIF、WEBP、BMP 提供不修改原件的缩放、旋转和原图查看工具。2026-11-27 的同机测试部署已验证服务健康、DOCX 网页上传、签名下载和内部取文档链路；它不是生产容量结论。
+7. 运行 DOCX/XLSX/PPTX 打开、保存、冲突和 100 MB 边界检查，并由人工在浏览器核对文件页内嵌编辑、一方登录接续和移动端高度。仓库文件页还会为 JPG、JPEG、PNG、GIF、WEBP、BMP 提供不修改原件的缩放、旋转和原图查看工具。2026-11-27 的同机测试部署已验证服务健康、DOCX 网页上传、签名下载和内部取文档链路；它不是本次内嵌界面的真实验收或生产容量结论。
 
 本地安装和测试复用 C03 已锁定且带哈希的依赖闭包：
 
