@@ -50,7 +50,11 @@
 }
 
 [data-chat-dashboard] .composer-area {
-  padding: 4px 0;
+  padding: 4px 0 6px;
+}
+
+[data-chat-dashboard] .chat[data-empty="true"][data-pane="thread"] .composer-area {
+  margin-bottom: 0;
 }
 
 [data-chat-dashboard] .cc-card {

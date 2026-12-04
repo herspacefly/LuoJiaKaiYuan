@@ -1106,7 +1106,7 @@ function showSignedOut(prompt = "登录后即可使用珞珈开源的聊天工�
   byId("workspace-layout").hidden = true;
   byId("welcome").hidden = false;
   byId("welcome-text").textContent = prompt;
-  byId("sign-in").hidden = false;
+  byId("sign-in").hidden = dashboard;
   byId("retry-session").hidden = true;
   document.body.classList.remove("chat-session-checking");
   notifyHost("reauth");
@@ -1170,10 +1170,13 @@ function initializeDashboardPanel() {
     for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
   });
   byId("dashboard-new-chat").addEventListener("click", newConversation);
-  byId("sign-in").addEventListener("click", () => {
-    try { sessionStorage.setItem(dashboardReturnKey, String(Date.now() + 5 * 60_000)); }
-    catch { /* Authorization can continue in the full workbench when storage is disabled. */ }
-  });
+  const composerArea = byId("composer-area");
+  new ResizeObserver(() => {
+    if (!chat.hidden && !expanded) {
+      const height = Math.ceil(composerArea.getBoundingClientRect().bottom);
+      notifyHost("dashboard-height", {height});
+    }
+  }).observe(composerArea);
 }
 
 function humanSize(size) {
@@ -3161,8 +3164,9 @@ async function initialize() {
     const session = await request("/session");
     if (current !== generation) return;
     if (native !== String(session.user.id)) {
-      showSignedOut(dashboard ? "开始对话后会使用当前珞珈开源账号。" : "正在核对当前珞珈开源账号…");
-      if (!embedded) reconnectWorkbench(native);
+      showSignedOut("正在核对当前珞珈开源账号…");
+      if (dashboard && native === parentAccount) notifyHost("dashboard-session", {account: native});
+      else if (!embedded) reconnectWorkbench(native);
       return;
     }
     if (!embedded && (resumeDashboard() || window.LuojiaAssistant.resume())) return;
@@ -3194,8 +3198,9 @@ async function initialize() {
   } catch (error) {
     if (current !== generation) return;
     if (error.status === 401) {
-      showSignedOut(dashboard ? "点击开始，与珞珈 AI 对话。" : undefined);
-      if (!embedded) reconnectWorkbench(native);
+      showSignedOut(dashboard ? "正在同步珞珈开源登录状态…" : undefined);
+      if (dashboard && native === parentAccount) notifyHost("dashboard-session", {account: native});
+      else if (!embedded) reconnectWorkbench(native);
       return;
     }
     clearConversation();

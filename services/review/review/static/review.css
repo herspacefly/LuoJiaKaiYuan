@@ -46,7 +46,14 @@ body {
 a { color: var(--brand); text-underline-offset: 3px; }
 main { flex: 1; width: min(100% - 32px, 1240px); margin: 0 auto; padding: clamp(22px, 5vw, 52px) 0 44px; }
 .intro { margin: 0 0 22px; }
-.intro h1 { margin: 0 0 4px; font-size: clamp(23px, 3vw, 32px); line-height: 1.25; }
+body {
+  font-synthesis: none;
+}
+body :is(input, textarea, select, option, button) {
+  font-family: var(--fonts-proportional) !important;
+  font-synthesis: none;
+}
+.intro h1 { margin: 0 0 4px; font-size: 24px; line-height: 1.25; }
 .intro p { color: var(--muted); margin: 0; }
 .review-layout { display: grid; grid-template-columns: minmax(0, 1fr) 220px; align-items: start; gap: 18px; }
 .review-workspace { grid-column: 1; grid-row: 1; min-width: 0; }

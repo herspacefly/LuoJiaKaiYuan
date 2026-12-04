@@ -95,11 +95,7 @@ async function dismissWelcome(page, target) {
 }
 
 async function login(page, settings, username, password, fromDashboard = false) {
-  if (fromDashboard) {
-    const dashboard = page.locator('[data-lj-dashboard-assistant]');
-    await dismissWelcome(page, dashboard);
-    await dashboard.frameLocator('iframe').locator('#sign-in').click();
-  } else {
+  if (!fromDashboard) {
     await page.goto(settings.origin + '/chat/');
     await page.locator('#sign-in').click();
   }
@@ -1098,6 +1094,12 @@ async function compare(browser, context, page, settings) {
     await message.waitFor();
     assert.equal(await composer.locator('body').getAttribute('data-chat-dashboard'), '');
     assert.equal(await message.getAttribute('rows'), '3');
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('.lj-dashboard-assistant-frame');
+      const composer = frame.contentDocument.getElementById('composer-area');
+      const gap = frame.clientHeight - composer.getBoundingClientRect().bottom;
+      return gap >= 0 && gap < 3;
+    });
     const search = page.locator('#dashboard-repo-list .repos-search input[type="search"]');
     const filter = page.locator('#dashboard-repo-list .repos-filter .item.active');
     await filter.waitFor();

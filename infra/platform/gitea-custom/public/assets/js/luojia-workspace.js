@@ -75,6 +75,20 @@
           expressionTimeout = setTimeout(() => { avatar.dataset.aiExpression = 'idle'; }, 2000);
         }
       }
+      if (event.data?.type === 'luojia-assistant:dashboard-session' && event.data.account === account) {
+        const key = 'luojia-chat:dashboard-sync:' + account;
+        try {
+          if (Number(sessionStorage.getItem(key)) > Date.now()) return;
+          const until = Date.now() + 120_000;
+          sessionStorage.setItem(key, String(until));
+          sessionStorage.setItem('luojia-chat:dashboard-return', String(until));
+          window.location.replace(new URL('login', workbenchUrl).href);
+        } catch { /* The full workbench remains available when tab storage is blocked. */ }
+      }
+      const height = event.data?.height;
+      if (event.data?.type === 'luojia-assistant:dashboard-height' && Number.isInteger(height) && height >= 110 && height <= 300) {
+        frameSlot.style.setProperty('--lj-dashboard-composer-height', height + 'px');
+      }
       if (event.data?.type === 'luojia-assistant:dashboard-size' && typeof event.data.expanded === 'boolean') {
         panel.classList.toggle('lj-dashboard-assistant-expanded', event.data.expanded);
       }
