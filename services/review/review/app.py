@@ -18,14 +18,14 @@ from c03.app import (Attempt, AuthMount, BoundaryError, Grant, create_app as cre
 from chat.gitea import RepositoryClient
 from luojia_gitea.client import GiteaError, segment, validate_json_value
 
-from . import ai_review, store
+from . import ai_review, staged_api, store, workflow
 from .models import APPROVED, REJECTED
 from .store import ReviewConflict
 
 API = '/platform/api/v1/review'
 SCOPES = 'read:user read:repository write:repository'
 ENV = ('SECRET_KEY', 'DATABASE_URL', 'TOKEN_KEY', 'PUBLIC_ORIGIN', 'GITEA_ORIGIN',
-       'CLIENT_ID', 'CLIENT_SECRET', 'CA_FILE', 'SESSION_DIR', 'LINK_KEY')
+       'CLIENT_ID', 'CLIENT_SECRET', 'CA_FILE', 'SESSION_DIR', 'LINK_KEY', 'STAGE_ASSIGNMENTS')
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
        "connect-src 'self'; font-src 'self'; form-action 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'")
 NAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$')
@@ -139,6 +139,7 @@ def create_app(config=None):
     if settings.get('TESTING') and settings.get('REVIEW_AI_TEST_TRANSPORT'):
         app.config['REVIEW_AI_TEST_TRANSPORT'] = settings['REVIEW_AI_TEST_TRANSPORT']
     app.config['REVIEW_LINK_KEY'] = settings['REVIEW_LINK_KEY']
+    app.config['REVIEW_STAGE_ASSIGNMENTS'] = workflow.assignments(settings['REVIEW_STAGE_ASSIGNMENTS'])
     blueprint = Blueprint('review', __name__, static_url_path='/review/static',
                           static_folder='static', template_folder='templates')
 
@@ -160,7 +161,16 @@ def create_app(config=None):
     def visible(request_id):
         user, client = principal()
         row = store.get(request_id)
-        if row is None or (row.submitter_id != user['id'] and not user['is_admin']):
+        if row is None:
+            raise BoundaryError('NOT_FOUND', 404)
+        round_ = workflow.round_for(row.id)
+        if round_ is not None:
+            allowed = workflow.can_read_record(row, round_, user['id'])
+            if allowed and row.submitter_id != user['id']:
+                allowed = repository_by_id(client, row.repo_id)['can_pull']
+        else:
+            allowed = row.submitter_id == user['id'] or user['is_admin']
+        if not allowed:
             raise BoundaryError('NOT_FOUND', 404)
         return user, client, row
 
@@ -204,8 +214,11 @@ def create_app(config=None):
     def whoami():
         user, _ = principal()
         profile = ai_review.public_profile()
-        return jsonify(user=user, csrf_token=session.get('csrf'),
-                       ai_review=profile.consent() if profile and profile.enabled else None)
+        staged = staged_api.enabled()
+        return jsonify(user=user, csrf_token=session.get('csrf'), staged=staged,
+                       can_review=(workflow.is_school_reviewer(user['id']) or workflow.has_author_role(user['id']))
+                       if staged else user['is_admin'],
+                       ai_review=profile.consent() if profile and profile.enabled and not staged else None)
 
     @blueprint.get(API + '/ai-review/settings')
     def ai_settings():
@@ -239,19 +252,26 @@ def create_app(config=None):
                 except BoundaryError:
                     continue
                 latest = store.latest_for(fields['id'])
-                can_see = latest is not None and (user['is_admin'] or latest.submitter_id == user['id'])
+                latest_round = workflow.round_for(latest.id) if latest else None
+                can_see = latest is not None and (latest.submitter_id == user['id']
+                                                  or (latest_round is None and user['is_admin']))
+                staged = bool(workflow.roles(fields['id']))
+                summary = workflow.present(latest, latest_round, with_events=False) if can_see else None
+                review = None
+                if summary is not None:
+                    review = {'status': summary['status'], 'request_id': latest.id, 'attempts': latest.attempts,
+                              'decision_note': latest.decision_note, 'decided_by': latest.decided_by_login,
+                              'updated_at': latest.updated_at}
+                elif latest and latest_round is None and not staged_api.enabled():
+                    review = {'status': latest.status}
                 rows.append({
                     'id': fields['id'], 'owner': fields['owner'], 'name': fields['name'],
                     'private': fields['private'], 'can_admin': fields['can_admin'],
                     'can_submit': fields['can_admin'] or fields['can_push'],
+                    'staged': staged, 'can_nominate': staged and not fields['private'] and fields['can_admin'],
                     'description': repo.get('description') or '',
                     'updated_at': repo.get('updated_at'),
-                    'review': None if latest is None else {
-                        'status': latest.status,
-                        **({'request_id': latest.id, 'attempts': latest.attempts,
-                            'decision_note': latest.decision_note, 'decided_by': latest.decided_by_login,
-                            'updated_at': latest.updated_at} if can_see else {}),
-                    },
+                    'review': review,
                 })
             if len(batch) < 50:
                 break
@@ -261,20 +281,28 @@ def create_app(config=None):
     @blueprint.get(API + '/requests')
     def my_requests():
         user, _ = principal()
-        return jsonify(requests=[store.serialize(row, with_events=False)
+        return jsonify(requests=[workflow.present(row, with_events=False)
                                  for row in store.for_author(user['id'])])
 
     @blueprint.get(API + '/pending')
     def pending():
+        if staged_api.enabled():
+            user, _ = principal()
+            return jsonify(requests=[workflow.present(row, round_, with_events=False)
+                                     for row, round_ in workflow.queue(user['id'])],
+                           reviewer=user['login'])
         reviewer_user, _ = reviewer()
         return jsonify(requests=[store.serialize(row, with_events=False)
-                                 for row in store.pending_list()],
+                                 for row in store.pending_list() if workflow.round_for(row.id) is None],
                        reviewer=reviewer_user['login'])
 
     @blueprint.get(API + '/requests/<request_id>')
     def request_detail(request_id):
-        _, _, row = visible(request_id)
-        return jsonify(store.serialize(row))
+        user, _, row = visible(request_id)
+        payload = workflow.present(row)
+        payload['can_withdraw'] = bool(payload.get('phase') and row.status == 'pending'
+                                       and user['id'] == row.submitter_id and workflow.roles(row.repo_id))
+        return jsonify(payload)
 
     def submission_repo(client, owner, name):
         repo = repository(client, owner, name)
@@ -289,7 +317,16 @@ def create_app(config=None):
 
     @blueprint.get(API + '/repositories/<owner>/<name>/submission-preview')
     def submission_preview(owner, name):
-        _, client = principal()
+        user, client = principal()
+        if staged_api.enabled():
+            staged_api.require_browser()
+            target = repository(client, owner, name)
+            source_owner = request.args.get('source_owner')
+            source_name = request.args.get('source_name')
+            source = repository(client, source_owner, source_name) if source_owner or source_name else None
+            _, sha, base = staged_api.prepare(user, client, target, source)
+            return jsonify(repo={key: target[key] for key in ('id', 'owner', 'name', 'private')},
+                           commit_sha=sha, base_sha=base, ai_review=None)
         repo = submission_repo(client, owner, name)
         profile = ai_review.public_profile()
         return jsonify(repo={key: repo[key] for key in ('id', 'owner', 'name', 'private')},
@@ -299,8 +336,27 @@ def create_app(config=None):
     @blueprint.post(API + '/requests')
     def submit():
         user, client = principal()
+        if staged_api.enabled():
+            staged_api.require_browser()
+            payload = body(('owner', 'name', 'summary', 'expected_commit_sha'),
+                           ('source_owner', 'source_name', 'expected_base_sha'))
+            target = repository(client, payload['owner'], payload['name'])
+            source = None
+            if 'source_owner' in payload or 'source_name' in payload:
+                source = repository(client, payload.get('source_owner'), payload.get('source_name'))
+            source, sha, base = staged_api.prepare(user, client, target, source)
+            if (sha, base) != (payload['expected_commit_sha'], payload.get('expected_base_sha')):
+                raise BoundaryError('REVIEW_REPOSITORY_CHANGED', 409)
+            summary = text(payload['summary'], MAX_SUMMARY)
+            if not summary:
+                raise invalid()
+            row, round_ = workflow.add_round(target, source, sha, base, user, summary)
+            return jsonify(request=workflow.present(row, round_)), 201
         payload = body(('owner', 'name'), ('summary', 'expected_commit_sha', 'ai_review_consent'))
         repo = submission_repo(client, payload['owner'], payload['name'])
+        previous = store.latest_for(repo['id'])
+        if previous and workflow.round_for(previous.id):
+            raise BoundaryError('REVIEW_USE_STAGED_WORKFLOW', 409)
         summary = text(payload.get('summary', ''), MAX_SUMMARY)
         job = None
         snapshot = ai_review.snapshot(repo, client)
@@ -320,7 +376,7 @@ def create_app(config=None):
     def review_job_request(request_id, *, lock=False):
         user, client = reviewer()
         row = store.get(request_id, lock=lock)
-        if row is None:
+        if row is None or workflow.round_for(request_id):
             raise BoundaryError('NOT_FOUND', 404)
         repo = repository_by_id(client, row.repo_id)
         return user, client, row, repo
@@ -345,7 +401,7 @@ def create_app(config=None):
 
     @blueprint.post(API + '/requests/<request_id>/decision')
     def decide(request_id):
-        reviewer_user, client = reviewer()
+        reviewer_user, client = principal() if staged_api.enabled() else reviewer()
         payload = body(('decision', 'version'), ('note',))
         decision = payload['decision']
         if decision not in (APPROVED, REJECTED):
@@ -357,6 +413,19 @@ def create_app(config=None):
         row = store.get(request_id, lock=True)
         if row is None:
             raise BoundaryError('NOT_FOUND', 404)
+        round_ = workflow.round_for(request_id)
+        if round_ is not None and workflow.roles(row.repo_id):
+            staged_api.require_browser()
+            if row.status != 'pending' or row.updated_at != version:
+                raise BoundaryError('REQUEST_STATE_CHANGED', 409)
+            if not workflow.can_decide(row, round_, reviewer_user['id']):
+                raise BoundaryError('REVIEW_STAGE_REQUIRED', 403)
+            if decision == APPROVED:
+                staged_api.verify_approval(client, row, round_)
+            row = workflow.transition(row, round_, reviewer_user, decision, note, version)
+            return jsonify(request=workflow.present(row, round_))
+        if round_ is not None or staged_api.enabled():
+            raise BoundaryError('REVIEW_USE_STAGED_WORKFLOW', 409)
         if row.status != 'pending' or row.updated_at != version:
             raise BoundaryError('REQUEST_STATE_CHANGED', 409)
         if row.submitter_id == reviewer_user['id']:
@@ -394,14 +463,23 @@ def create_app(config=None):
         repo = repository(client, owner, name)
         if not (repo['can_pull'] or user['is_admin']):
             raise BoundaryError('NOT_FOUND', 404)
-        rows = store.repo_history(repo['id'], submitter_id=None if user['is_admin'] else user['id'])
+        if staged_api.enabled():
+            rows = []
+            for row in store.repo_history(repo['id']):
+                round_ = workflow.round_for(row.id)
+                if row.submitter_id == user['id'] or (round_ and workflow.can_read_record(row, round_, user['id'])):
+                    rows.append(row)
+        else:
+            rows = store.repo_history(repo['id'], submitter_id=None if user['is_admin'] else user['id'])
+            rows = [row for row in rows if row.submitter_id == user['id'] or workflow.round_for(row.id) is None]
         return jsonify(repo={'owner': repo['owner'], 'name': repo['name']},
-                       requests=[store.serialize(row) for row in rows])
+                       requests=[workflow.present(row) for row in rows])
 
     @app.cli.command('run-ai-review')
     def run_ai_review():
         ai_review.work_once()
 
+    staged_api.register(blueprint, API)
     app.register_blueprint(blueprint)
     register_review_link(app)
     return app

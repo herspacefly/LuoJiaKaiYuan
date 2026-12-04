@@ -7,7 +7,7 @@
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/luojia-ui.css?v=1">
   <link rel="stylesheet" href="/assets/css/ark-pixel.css?v=2">
-  <link rel="stylesheet" href="{{ url_for('review.static', filename='review.css', v=4) }}">
+  <link rel="stylesheet" href="{{ url_for('review.static', filename='review.css', v=5) }}">
   <link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=6">
   <link rel="stylesheet" href="/assets/css/luojia-site-nav.css?v=1">
   <script src="/assets/js/luojia-site-nav.js?v=1" defer></script>
@@ -29,7 +29,7 @@
 <main>
   <header class="intro">
     <h1>代码发布审核</h1>
-    <p>仓库默认私有。作者提交发布申请后，由审核员审核；审核通过才切换为公开可见，全部环节与意见长期留档。</p>
+    <p id="review-intro">仓库默认私有。作者提交发布申请后，由审核员审核；审核通过才切换为公开可见，全部环节与意见长期留档。</p>
     <p id="whoami" role="status"></p>
   </header>
 
@@ -53,6 +53,14 @@
 
   <section class="panel active" id="panel-mine" data-panel="mine" role="tabpanel" aria-labelledby="tab-mine">
     <div class="panel-head"><h2>我的仓库</h2><button type="button" class="ghost" id="reload-mine">刷新</button></div>
+    <div id="staged-start" class="actions" hidden>
+      <button type="button" id="start-update" class="ghost">申请更新已发布仓库</button>
+      <button type="button" id="manage-author" class="ghost">查询或登记原作者</button>
+    </div>
+    <section id="staged-my-requests" hidden aria-labelledby="staged-my-requests-title">
+      <h3 id="staged-my-requests-title">我的申请</h3>
+      <div id="staged-request-list" aria-live="polite"></div>
+    </section>
     <div id="mine-state" class="state" hidden></div>
     <div class="table-scroll" tabindex="0" aria-label="我的仓库列表"><table class="grid" id="mine-table" hidden aria-label="我的仓库及发布状态">
       <thead><tr><th>仓库</th><th>可见性</th><th>发布状态</th><th>操作</th></tr></thead>
@@ -60,6 +68,11 @@
     </table></div>
     <div class="submit-form" id="submit-form" hidden>
       <h3 id="submit-title">提交发布申请</h3>
+      <div id="staged-version" hidden>
+        <label id="staged-source">私有候选仓库<input id="candidate-source" placeholder="所有者/仓库名" autocomplete="off"></label>
+        <button type="button" id="check-candidate" class="ghost">核对待审版本</button>
+        <p id="candidate-reference" class="hint" role="status"></p>
+      </div>
       <label>发布说明<textarea id="submit-summary" rows="3" maxlength="2000"
         placeholder="说明本次发布的版本要点、自测情况，便于审核员判断。"></textarea></label>
       <label id="submit-ai-scope" class="hint" hidden>
@@ -125,6 +138,8 @@
       <button type="button" class="ghost" id="detail-close">关闭</button>
     </div>
     <p id="detail-meta" class="hint"></p>
+    <div id="detail-actions" class="actions" hidden></div>
+    <div id="detail-candidate" hidden aria-live="polite"></div>
     <div id="detail-ai-review" hidden aria-live="polite"></div>
     <ol class="timeline" id="detail-timeline"></ol>
   </section>
@@ -135,7 +150,7 @@
 <footer class="foot">珞珈开源 · 武汉大学师生代码协作平台</footer>
 <div data-luojia-assistant data-assistant-dock></div>
 <script src="/assets/js/luojia-assistant.js?v=5" defer></script>
-<script src="{{ url_for('review.static', filename='review.js', v=4) }}" defer></script>
+<script src="{{ url_for('review.static', filename='review.js', v=5) }}" defer></script>
 <script src="{{ url_for('review.static', filename='review-model-settings.js') }}" defer></script>
 </body>
 </html>

@@ -103,3 +103,29 @@ class StaticReview(db.Model):
     created_at = db.Column(db.BigInteger, nullable=False)
     updated_at = db.Column(db.BigInteger, nullable=False)
     result = db.Column(db.JSON)
+
+
+class ReviewRound(db.Model):
+    __tablename__ = 'review_rounds'
+
+    request_id = db.Column(db.String(36),
+                           db.ForeignKey('review_publish_requests.id', ondelete='CASCADE'),
+                           primary_key=True)
+    source_repo_id = db.Column(db.BigInteger, nullable=False)
+    source_branch = db.Column(db.String(255), nullable=False)
+    target_branch = db.Column(db.String(255), nullable=False)
+    base_sha = db.Column(db.String(64))
+    previous_request_id = db.Column(db.String(36), db.ForeignKey('review_publish_requests.id'))
+    phase = db.Column(db.String(24), nullable=False, index=True)
+    author_reviewer_id = db.Column(db.BigInteger)
+
+
+class RepositoryAuthor(db.Model):
+    __tablename__ = 'review_repository_authors'
+
+    repo_id = db.Column(db.BigInteger, primary_key=True)
+    user_id = db.Column(db.BigInteger, nullable=False)
+    login = db.Column(db.String(255), nullable=False)
+    nominated_by_id = db.Column(db.BigInteger, nullable=False)
+    nominated_at = db.Column(db.BigInteger, nullable=False)
+    confirmed_at = db.Column(db.BigInteger)

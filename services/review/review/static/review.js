@@ -7,8 +7,23 @@ const STAGE_TEXT = {
   approved: '审核通过',
   published: '公开发布',
   rejected: '审核驳回',
+  author_submission: '原作者本人提交',
 };
-const STATUS_TEXT = { pending: '待审核', approved: '已通过', rejected: '已驳回' };
+const PHASE_TEXT = { branch_youth: '分团委', branch_party: '分党委', original_author: '原创者',
+  campus_final: '智慧校园部' };
+const STATUS_TEXT = { pending: '待审核', approved: '已通过', rejected: '已驳回',
+  awaiting_publication: '审核通过 · 待系统发布', withdrawn: '已撤回', needs_resubmit: '需按新流程重新提交' };
+
+function eventLabel(stage) {
+  const phase = stage.replace(/_(pass|reject)$/, '');
+  if (PHASE_TEXT[phase]) return PHASE_TEXT[phase] + (stage.endsWith('_pass') ? '通过' : '驳回');
+  return STAGE_TEXT[stage] || STATUS_TEXT[stage] || stage;
+}
+
+function requestStatus(item) {
+  return PHASE_TEXT[item.phase] && item.status === 'pending'
+    ? '待' + PHASE_TEXT[item.phase] + '审核' : STATUS_TEXT[item.status] || item.status;
+}
 
 let csrf = '';
 let user = null;
@@ -17,6 +32,9 @@ let submitTarget = null;
 let aiProfile = null;
 let aiPreview = null;
 let detailRequestId = null;
+let staged = false;
+let stagedPreview = null;
+let canReview = false;
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -96,8 +114,26 @@ function reconnect() {
   window.location.replace('/review/');
 }
 
+const REVIEW_ERRORS = {
+  REVIEW_TARGET_UNASSIGNED: '这个仓库尚未配置多级审核。',
+  REVIEW_AUTHOR_REQUIRED: '请先登记原作者并由本人确认。',
+  REVIEW_PRIVATE_SOURCE_REQUIRED: '请选择独立的私有候选仓库。',
+  REVIEW_CANDIDATE_UNAVAILABLE: '无法读取已绑定的待审版本，请检查仓库和访问权限。',
+  REVIEW_REPOSITORY_CHANGED: '版本发生了变化，请重新核对。',
+  REVIEW_TARGET_CHANGED: '已发布版本发生了变化，请重新提交。',
+  REVIEW_STAGE_REQUIRED: '当前账号无法处理这一环节。',
+  REVIEW_AUTHOR_SCHOOL_ROLE: '请选择没有承担本仓库学校审核职责的原作者。',
+  REVIEW_DISTINCT_REVIEWER_REQUIRED: '该账号已处理过前面的审核环节。',
+  ALREADY_PENDING: '该仓库已有一轮审核在进行。',
+};
+
+function reviewError(error) {
+  const code = error.code || error.message;
+  return REVIEW_ERRORS[code] || code || '未知错误';
+}
+
 function fail(node, error) {
-  showState(node, '操作失败：' + (error.code || error.message || '未知错误') + '。请刷新后重试。', 'error');
+  showState(node, '操作失败：' + reviewError(error), 'error');
 }
 
 function badge(status) {
@@ -137,6 +173,9 @@ async function boot() {
     user = payload.user;
     csrf = payload.csrf_token;
     aiProfile = payload.ai_review;
+    staged = payload.staged === true;
+    canReview = payload.can_review === true;
+    if (staged) showStagedStart();
     if (resumeRepositorySubmission(user)) return;
     document.dispatchEvent(new CustomEvent('luojia:review-session', { detail: payload }));
   } catch (error) {
@@ -146,7 +185,7 @@ async function boot() {
     return;
   }
   document.getElementById('whoami').textContent = '当前账号：' + user.login + (user.is_admin ? '（审核员）' : '');
-  if (user.is_admin) {
+  if (staged ? canReview : user.is_admin) {
     document.getElementById('tab-review').hidden = false;
     document.getElementById('reviewer-name').textContent = user.login;
   }
@@ -166,6 +205,7 @@ window.addEventListener('pageshow', event => { if (event.persisted) void verifyV
 window.addEventListener('focus', () => void verifyVisibleAccount());
 
 async function loadRepos() {
+  if (staged) void loadMyRequests();
   const state = document.getElementById('mine-state');
   const table = document.getElementById('mine-table');
   table.hidden = true;
@@ -185,11 +225,14 @@ async function loadRepos() {
   for (const repo of repos) {
     const status = repo.review ? repo.review.status : null;
     const actions = el('td');
-    if (repo.private && repo.can_submit && (!repo.review || repo.review.status === 'rejected')) {
+    const maySubmit = staged
+      ? repo.staged && ((!repo.private) || repo.can_admin)
+      : repo.private && repo.can_submit;
+    if (maySubmit && (!repo.review || !['pending', 'awaiting_publication'].includes(status))) {
       actions.append(el('button', {
         class: 'primary', type: 'button',
         onClick: () => openSubmit(repo),
-      }, repo.review ? '重新提交' : '申请发布'));
+      }, repo.review && ['rejected', 'withdrawn', 'needs_resubmit'].includes(status) ? '重新提交' : (repo.private ? '申请发布' : '申请更新')));
     }
     if (repo.review && repo.review.request_id) {
       actions.append(el('button', {
@@ -213,7 +256,17 @@ function openSubmit(repo) {
   document.getElementById('submit-hint').textContent = '';
   document.getElementById('submit-form').hidden = false;
   document.getElementById('submit-summary').focus();
-  loadSubmissionPreview(repo);
+  if (staged) {
+    stagedPreview = null;
+    const source = document.getElementById('candidate-source');
+    source.value = '';
+    document.getElementById('staged-source').hidden = repo.private;
+    document.getElementById('candidate-reference').textContent = repo.private ? '正在核对当前提交…' : '请填写私有候选仓库，再核对版本。';
+    document.getElementById('submit-confirm').disabled = true;
+    if (repo.private) void previewStagedCandidate();
+  } else {
+    loadSubmissionPreview(repo);
+  }
 }
 
 async function loadSubmissionPreview(repo) {
@@ -253,7 +306,10 @@ async function submitRequest() {
   hint.textContent = '提交中…';
   try {
     const payloadBody = { owner: submitTarget.owner, name: submitTarget.name, summary };
-    if (aiPreview && document.getElementById('submit-ai-consent').checked) {
+    if (staged) {
+      if (!stagedPreview) return;
+      Object.assign(payloadBody, stagedPreview);
+    } else if (aiPreview && document.getElementById('submit-ai-consent').checked) {
       payloadBody.expected_commit_sha = aiPreview.commit_sha;
       payloadBody.ai_review_consent = aiPreview.ai_review.consent_id;
     }
@@ -267,11 +323,12 @@ async function submitRequest() {
     openDetail(payload.request.id);
   } catch (error) {
     if (submitTarget && ['REVIEW_REPOSITORY_CHANGED', 'REVIEW_AI_CONSENT_CHANGED'].includes(error.code)) {
-      await loadSubmissionPreview(submitTarget);
+      if (staged) await previewStagedCandidate();
+      else await loadSubmissionPreview(submitTarget);
     }
-    hint.textContent = '提交失败：' + (error.code || error.message);
+    hint.textContent = '提交失败：' + reviewError(error);
   } finally {
-    button.disabled = false;
+    button.disabled = staged && !stagedPreview;
   }
 }
 
@@ -280,6 +337,10 @@ async function openDetail(requestId) {
   const timeline = document.getElementById('detail-timeline');
   detailRequestId = requestId;
   document.getElementById('detail-ai-review').hidden = true;
+  if (staged) {
+    document.getElementById('detail-actions').hidden = true;
+    document.getElementById('detail-candidate').hidden = true;
+  }
   panel.hidden = false;
   timeline.replaceChildren(el('li', {}, el('span', { class: 'meta' }, '加载中…')));
   try {
@@ -289,13 +350,14 @@ async function openDetail(requestId) {
     document.getElementById('detail-title').textContent =
       `审核记录：${request.repo.owner}/${request.repo.name}`;
     document.getElementById('detail-meta').textContent =
-      `提交人 ${request.submitter.login} · 当前状态 ${STATUS_TEXT[request.status] || request.status}` +
+      `提交人 ${request.submitter.login} · 当前状态 ${requestStatus(request)}` +
       (request.decided_by ? ` · 处理人 ${request.decided_by}` : '') +
-      (request.attempts > 1 ? ` · 第 ${request.attempts} 次提交` : '');
+      (request.attempts > 1 ? ` · 第 ${request.attempts} 次提交` : '') +
+      (request.phase && request.commit_sha ? ` · 待审版本 ${request.commit_sha.slice(0, 12)}` : '');
     timeline.replaceChildren();
     for (const event of request.events) {
       timeline.append(el('li', {},
-        el('div', { class: 'stage' }, STAGE_TEXT[event.stage] || event.stage),
+        el('div', { class: 'stage' }, eventLabel(event.stage)),
         el('div', { class: 'meta' }, `${event.actor} · ${stamp(event.created_at)}`),
         event.note ? el('div', { class: 'note' }, event.note) : null));
     }
@@ -303,7 +365,8 @@ async function openDetail(requestId) {
       timeline.append(el('li', {}, el('span', { class: 'meta' }, '暂无记录')));
     }
     panel.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
-    if (user.is_admin) loadStaticReview(requestId);
+    if (staged) showCandidateActions(request);
+    else if (user.is_admin) loadStaticReview(requestId);
   } catch (error) {
     if (detailRequestId === requestId) {
       timeline.replaceChildren(el('li', {}, el('span', { class: 'meta' }, '读取失败：' + error.code)));
@@ -386,7 +449,7 @@ async function loadPending() {
       el('td', {}, `${request.repo.owner}/${request.repo.name}`),
       el('td', {}, request.submitter.login),
       el('td', {}, stamp(request.created_at)),
-      el('td', {}, request.summary || '—'),
+      el('td', {}, request.phase ? requestStatus(request) + ' · ' + (request.summary || '—') : request.summary || '—'),
       el('td', {},
         el('button', {
           class: 'ghost', type: 'button',
@@ -407,7 +470,7 @@ async function loadPending() {
 }
 
 async function decide(request, decision) {
-  const label = decision === 'approved' ? '审核通过并公开发布' : '驳回申请';
+  const label = decision === 'approved' ? (staged ? '通过本环节' : '审核通过并公开发布') : '驳回申请';
   const note = window.prompt(`${label}：${request.repo.owner}/${request.repo.name}\n` +
     (decision === 'rejected' ? '请填写驳回意见（必填，作者可见）：' : '审核意见（可选）：'), '');
   if (note === null) return;
@@ -422,8 +485,9 @@ async function decide(request, decision) {
     });
     await loadPending();
     await loadRepos();
+    if (staged) await openDetail(request.id);
   } catch (error) {
-    window.alert('操作失败：' + (error.code || error.message));
+    window.alert('操作失败：' + reviewError(error));
   }
 }
 
@@ -452,11 +516,11 @@ async function queryRecords(event) {
   for (const request of payload.requests) {
     const node = el('div', { class: 'detail' },
       el('div', { class: 'panel-head' },
-        el('h2', {}, `${request.repo.owner}/${request.repo.name} · ${STATUS_TEXT[request.status] || request.status}`),
+        el('h2', {}, `${request.repo.owner}/${request.repo.name} · ${requestStatus(request)}`),
         el('span', { class: 'meta' }, `提交人 ${request.submitter.login} · ${stamp(request.created_at)}`)),
       el('ol', { class: 'timeline' },
         ...request.events.map((entry) => el('li', {},
-          el('div', { class: 'stage' }, STAGE_TEXT[entry.stage] || entry.stage),
+          el('div', { class: 'stage' }, eventLabel(entry.stage)),
           el('div', { class: 'meta' }, `${entry.actor} · ${stamp(entry.created_at)}`),
           entry.note ? el('div', { class: 'note' }, entry.note) : null))));
     list.append(node);
@@ -517,3 +581,154 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   boot();
 });
+
+function splitRepo(value) {
+  const parts = value?.trim().split('/');
+  const name = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
+  return parts?.length === 2 && parts.every(part => name.test(part)) ? parts : null;
+}
+
+function repoPath(owner, name) {
+  return API + '/repositories/' + encodeURIComponent(owner) + '/' + encodeURIComponent(name);
+}
+
+function showStagedStart() {
+  document.getElementById('staged-start').hidden = false;
+  document.getElementById('staged-my-requests').hidden = false;
+  document.getElementById('staged-version').hidden = false;
+  document.getElementById('review-intro').textContent =
+    '首发依次由分团委、分党委和智慧校园部审核。其他同学提交更新时，在终审前由原作者审核。审核通过后等待系统发布。';
+  document.getElementById('stage-pending').textContent = '分团委 → 分党委';
+  document.getElementById('stage-decision').textContent = '原创者（适用时）→ 智慧校园部';
+  document.getElementById('start-update').addEventListener('click', () => {
+    const target = splitRepo(window.prompt('填写要更新的已发布仓库（所有者/仓库名）', ''));
+    if (target) openSubmit({owner: target[0], name: target[1], private: false});
+  });
+  document.getElementById('manage-author').addEventListener('click', manageAuthor);
+  document.getElementById('check-candidate').addEventListener('click', previewStagedCandidate);
+  document.getElementById('candidate-source').addEventListener('input', () => {
+    stagedPreview = null;
+    document.getElementById('candidate-reference').textContent = '候选仓库已更改，请重新核对版本。';
+    document.getElementById('submit-confirm').disabled = true;
+  });
+}
+
+async function manageAuthor() {
+  const target = splitRepo(window.prompt('填写已发布仓库（所有者/仓库名）', ''));
+  if (!target) return;
+  const path = repoPath(...target) + '/author';
+  try {
+    const info = await call(path);
+    if (info.can_confirm && window.confirm('以当前账号确认你是这个仓库的首发原作者？')) {
+      await call(path + '/confirm', {method: 'POST', body: JSON.stringify({version: info.author.version})});
+      window.alert('已确认原作者。');
+    } else if (info.author?.confirmed) {
+      window.alert('首发原作者：' + info.author.login);
+    } else if (info.can_nominate && !info.can_confirm) {
+      const login = window.prompt('填写被提名人的登录名', info.author?.login || '');
+      if (!login?.trim()) return;
+      await call(path, {method: 'POST', body: JSON.stringify({login: login.trim()})});
+      window.alert('提名已登记，请被提名人登录并确认。');
+    } else {
+      window.alert(info.author ? '当前提名：' + info.author.login + '，待本人确认。' : '暂无原作者登记。');
+    }
+  } catch (error) {
+    fail(document.getElementById('mine-state'), error);
+  }
+}
+
+async function previewStagedCandidate() {
+  const target = submitTarget;
+  if (!target) return;
+  const sourceInput = document.getElementById('candidate-source');
+  const entered = sourceInput.value;
+  const state = document.getElementById('candidate-reference');
+  const submit = document.getElementById('submit-confirm');
+  const candidate = target.private ? null : splitRepo(entered);
+  stagedPreview = null;
+  submit.disabled = true;
+  if (!target.private && !candidate) {
+    state.textContent = '请填写私有候选仓库，格式为「所有者/仓库名」。';
+    return;
+  }
+  state.textContent = '正在核对版本…';
+  const query = candidate ? '?' + new URLSearchParams({source_owner: candidate[0], source_name: candidate[1]}) : '';
+  try {
+    const preview = await call(repoPath(target.owner, target.name) + '/submission-preview' + query);
+    if (submitTarget !== target || sourceInput.value !== entered) return;
+    stagedPreview = {expected_commit_sha: preview.commit_sha, expected_base_sha: preview.base_sha};
+    if (candidate) Object.assign(stagedPreview, {source_owner: candidate[0], source_name: candidate[1]});
+    state.textContent = '待审版本 ' + preview.commit_sha + (preview.base_sha ? ' · 已发布版本 ' + preview.base_sha : '');
+    submit.disabled = false;
+  } catch (error) {
+    if (submitTarget === target && sourceInput.value === entered) state.textContent = '无法核对版本：' + reviewError(error);
+  }
+}
+
+async function loadMyRequests() {
+  const list = document.getElementById('staged-request-list');
+  showState(list, '正在加载申请…');
+  try {
+    const payload = await call(API + '/requests');
+    if (!payload.requests.length) return showState(list, '你还没有提交过发布申请。', 'empty');
+    list.className = '';
+    list.replaceChildren(el('ul', {}, ...payload.requests.map(item =>
+      el('li', {}, el('button', {type: 'button', class: 'ghost', onClick: () => openDetail(item.id)},
+        item.repo.owner + '/' + item.repo.name + ' · ' + requestStatus(item))))));
+  } catch (error) {
+    fail(list, error);
+  }
+}
+
+function showCandidateActions(item) {
+  const actions = document.getElementById('detail-actions');
+  const candidate = document.getElementById('detail-candidate');
+  actions.replaceChildren();
+  candidate.hidden = true;
+  actions.hidden = !item.phase;
+  if (!item.phase) return;
+  actions.append(el('button', {type: 'button', class: 'ghost',
+    onClick: () => loadCandidate(item.id, {path: ''})}, '查看待审文件'));
+  if (item.base_sha) actions.append(el('button', {type: 'button', class: 'ghost',
+    onClick: () => loadCandidate(item.id, {view: 'diff'})}, '查看改动'));
+  if (item.can_withdraw) actions.append(el('button', {type: 'button', class: 'danger', onClick: async () => {
+    if (!window.confirm('撤回这次申请？旧审核记录会保留。')) return;
+    try {
+      await call(API + '/requests/' + item.id + '/withdraw', {
+        method: 'POST', body: JSON.stringify({version: item.updated_at}),
+      });
+      await loadRepos();
+      await openDetail(item.id);
+    } catch (error) {
+      fail(candidate, error);
+    }
+  }}, '撤回申请'));
+}
+
+async function loadCandidate(id, query) {
+  const candidate = document.getElementById('detail-candidate');
+  showState(candidate, '正在读取待审版本…');
+  try {
+    const data = await call(API + '/requests/' + id + '/candidate?' + new URLSearchParams(query));
+    if (detailRequestId !== id) return;
+    candidate.className = '';
+    const content = [el('p', {class: 'hint'}, '待审版本 ' + (data.commit_sha || data.commit))];
+    if (data.path) content.push(el('button', {type: 'button', class: 'ghost', onClick: () => {
+      loadCandidate(id, {path: data.path.split('/').slice(0, -1).join('/')});
+    }}, '返回上一级'), el('span', {}, ' ' + data.path));
+    if (data.type === 'directory') {
+      content.push(el('ul', {}, ...data.entries.map(entry => el('li', {}, el('button', {
+        type: 'button', class: 'ghost',
+        onClick: () => loadCandidate(id, {path: data.path ? data.path + '/' + entry.name : entry.name}),
+      }, entry.name + (entry.type === 'directory' ? '/' : ''))))));
+    } else {
+      content.push(el('pre', {}, data.diff ?? data.content));
+    }
+    if (data.next_offset != null) content.push(el('button', {
+      type: 'button', class: 'ghost', onClick: () => loadCandidate(id, {path: data.path, offset: data.next_offset}),
+    }, '查看下一页'));
+    candidate.replaceChildren(...content);
+  } catch (error) {
+    if (detailRequestId === id) fail(candidate, error);
+  }
+}

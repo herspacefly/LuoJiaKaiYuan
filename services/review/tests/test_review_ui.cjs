@@ -45,7 +45,7 @@ function repository() {
   };
 }
 
-function harness({ admin = false, aiEnabled = false } = {}) {
+function harness({ admin = false, aiEnabled = false, staged = false } = {}) {
   const dom = new JSDOM(pageHtml(), { url: ORIGIN + '/review/', runScripts: 'outside-only', virtualConsole: new VirtualConsole() });
   const { window } = dom;
   const model = {nativeAccount: '1'};
@@ -57,13 +57,17 @@ function harness({ admin = false, aiEnabled = false } = {}) {
     calls.push(['fetch', url, init.method || 'GET', init.body ? JSON.parse(init.body) : null]);
     if (url.endsWith('/platform/api/v1/review/session')) {
       return jsonResponse(200, { user: { id: 1, login: admin ? 'reviewer' : 'student', is_admin: admin },
-        csrf_token: 'csrf', ai_review: aiEnabled ? AI_PROFILE : null });
+        csrf_token: 'csrf', ai_review: aiEnabled ? AI_PROFILE : null, staged, can_review: staged });
     }
-    if (url.endsWith('/submission-preview')) {
-      return jsonResponse(200, { repo: repository(), commit_sha: SHA, ai_review: AI_PROFILE });
+    if (url.includes('/submission-preview')) {
+      return jsonResponse(200, { repo: repository(), commit_sha: SHA, base_sha: staged ? 'b'.repeat(40) : null, ai_review: AI_PROFILE });
+    }
+    if (url.endsWith('/platform/api/v1/review/requests') && (init.method || 'GET') === 'GET' && staged) {
+      return jsonResponse(200, {requests: [{ id: 'req-1', repo: repository(),
+        phase: 'awaiting_publication', status: 'awaiting_publication' }]});
     }
     if (url.endsWith('/platform/api/v1/review/repositories')) {
-      return jsonResponse(200, { user: { login: admin ? 'reviewer' : 'student' }, repositories: [repository()] });
+      return jsonResponse(200, { user: { login: admin ? 'reviewer' : 'student' }, repositories: [{ ...repository(), staged }] });
     }
     if (url.endsWith('/platform/api/v1/review/pending')) {
       return jsonResponse(200, {
@@ -190,7 +194,7 @@ function repositoryPage({ query = '', reviewAccount = 1 } = {}) {
       if (model.reviewAccount === null) return jsonResponse(401, {});
       return jsonResponse(200, {user: {id: model.reviewAccount}, csrf_token: 'review-csrf'});
     }
-    if (url.endsWith('/submission-preview')) {
+    if (url.includes('/submission-preview')) {
       return jsonResponse(200, {repo: repository(), commit_sha: SHA, ai_review: AI_PROFILE});
     }
     return jsonResponse(201, {request: {status: 'pending'}});
@@ -287,4 +291,28 @@ test('an unsuccessful authorization return offers a fallback without restarting 
   assert.equal(window.sessionStorage.getItem('luojia-review:repository-submission'), null);
   assert.equal(dialog.querySelector('a[href="/review/"]').hidden, false);
   assert.equal(calls.length, 1);
+});
+
+test('staged update shows pending publication and binds both previewed versions', async () => {
+  const { dom, window, calls } = harness({ staged: true });
+  try {
+    await new Promise(resolve => setTimeout(resolve, 25));
+    const doc = window.document;
+    assert.match(doc.getElementById('staged-request-list').textContent, /待系统发布/);
+    window.prompt = () => 'student/course-lab';
+    doc.getElementById('start-update').click();
+    doc.getElementById('candidate-source').value = 'student/private-candidate';
+    doc.getElementById('candidate-source').dispatchEvent(new window.Event('input'));
+    doc.getElementById('check-candidate').click();
+    await new Promise(resolve => setTimeout(resolve, 20));
+    doc.getElementById('submit-summary').value = '第二版';
+    doc.getElementById('submit-confirm').click();
+    await new Promise(resolve => setTimeout(resolve, 20));
+    const submission = calls.find(call => call[0] === 'fetch' && call[1].endsWith('/requests') && call[2] === 'POST');
+    assert.equal(submission[3].source_name, 'private-candidate');
+    assert.equal(submission[3].expected_commit_sha, SHA);
+    assert.equal(submission[3].expected_base_sha, 'b'.repeat(40));
+  } finally {
+    dom.window.close();
+  }
 });

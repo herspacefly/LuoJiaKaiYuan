@@ -38,7 +38,7 @@ def pending_for(repo_id):
 
 def latest_for(repo_id, *, lock=False):
     query = (select(PublishRequest).where(PublishRequest.repo_id == repo_id)
-        .order_by(PublishRequest.created_at.desc(), PublishRequest.id.desc())
+        .order_by(PublishRequest.created_at.desc(), PublishRequest.updated_at.desc(), PublishRequest.id.desc())
         .limit(1))
     if lock:
         query = query.with_for_update()

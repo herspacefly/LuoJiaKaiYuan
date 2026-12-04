@@ -145,3 +145,11 @@ textarea { resize: vertical; }
   #mine-table th:nth-child(3) { width: 25%; }
   #mine-table button { padding-inline: 5px; }
 }
+
+#detail-candidate pre {
+  max-height: 32rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+}
