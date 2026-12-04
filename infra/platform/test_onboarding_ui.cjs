@@ -5,13 +5,15 @@ const {controller, readState, storageKey} = require('./gitea-custom/public/asset
 
 const user = 'new-student';
 const prefix = '/' + user + '/guide';
+const workbench = '<main class="page-content lj-workspace"><a href="/repo/create" data-lj-onboarding-target="create-repository">新建仓库</a></main>';
+const filePath = prefix + '/src/branch/main/note.txt';
 const createForm = `<main class="page-content repository new-repo">
   <form><input name="repo_name" value="guide" required><button>创建</button></form>
 </main>`;
 const repository = `<main class="page-content repository">
   <div class="repo-add-file"><a href="${prefix}/_upload/main/">上传文件</a></div>
   <div class="repository-menu"><a href="${prefix}/commits/branch/main">提交</a></div>
-  <div id="repo-files-table"><div class="repo-file-cell name"><a class="entry-name">note.txt</a></div></div>
+  <div id="repo-files-table"><div class="repo-file-cell name"><a class="entry-name" href="${filePath}">note.txt</a></div></div>
 </main>`;
 
 function browser(userName = user) {
@@ -37,7 +39,7 @@ function browser(userName = user) {
     const guide = controller(document, userName, url => navigations.push(url));
     if (autoInit) guide.initNative();
     function click(text) {
-      const button = [...document.querySelectorAll('button')].find(item => item.textContent === text);
+      const button = [...document.querySelectorAll('button')].find(item => item.textContent === text || item.getAttribute('aria-label') === text);
       assert.ok(button, text);
       button.click();
     }
@@ -49,10 +51,22 @@ function browser(userName = user) {
   return {open, local, close: () => windows.forEach(window => window.close())};
 }
 
+function clickLink(doc, selector) {
+  const link = doc.querySelector(selector);
+  link.addEventListener('click', event => event.preventDefault());
+  link.click();
+}
+
 function begin(open) {
-  const home = open('/', '<main class="page-content lj-workspace"></main>');
+  const home = open('/', workbench);
   home.document.querySelector('[data-lj-onboarding-profile="novice"]').click();
-  assert.deepEqual(home.navigations, ['/repo/create']);
+  assert.match(home.document.querySelector('.lj-onboarding-popover').textContent, /从工作台开始/);
+  assert.equal(home.document.querySelectorAll('.lj-onboarding-mask').length, 4);
+  assert.deepEqual(home.navigations, []);
+  for (let index = 0; index < 4; index++) home.click('下一步');
+  assert.match(home.document.querySelector('.lj-onboarding-popover').textContent, /新建仓库/);
+  clickLink(home.document, '[data-lj-onboarding-target="create-repository"]');
+  assert.equal(home.guide.getState().expected, '/repo/create');
 }
 
 test('advances from successful native actions without another guide click', t => {
@@ -60,18 +74,24 @@ test('advances from successful native actions without another guide click', t =>
   t.after(close);
   begin(open);
   const create = open('/repo/create', createForm);
-  assert.match(create.document.querySelector('aside').textContent, /创建第一个仓库/);
+  assert.match(create.document.querySelector('.lj-onboarding-popover').textContent, /给项目起一个清楚的名字/);
   assert.deepEqual(create.navigations, []);
   create.submit();
   const saved = open(prefix, repository);
-  assert.deepEqual(saved.navigations, [prefix + '/_upload/main/']);
+  assert.deepEqual(saved.navigations, []);
+  saved.click('下一步');
+  clickLink(saved.document, '.repo-add-file a');
 
   const upload = open(prefix + '/_upload/main/', `<main class="page-content repository file editor upload">
-    <form><div class="dropzone"><div class="dz-success"><span class="dz-filename">note.txt</span></div></div></form>
+    <form class="repo-file-upload"><div class="dropzone"><div class="dz-success"><span class="dz-filename">note.txt</span></div></div></form>
   </main>`);
-  assert.match(upload.document.querySelector('aside').textContent, /上传文件并保存一个版本/);
+  assert.match(upload.document.querySelector('.lj-onboarding-popover').textContent, /选择文件并保存一个版本/);
   upload.submit();
-  assert.deepEqual(open(prefix + '/src/branch/main', repository).navigations, [prefix + '/commits/branch/main']);
+  const files = open(prefix + '/src/branch/main', repository);
+  clickLink(files.document, '.entry-name');
+  const file = open(filePath, '<main class="page-content repository"><div class="file-header"></div><div class="repository-menu"><a href="' + prefix + '/commits/branch/main">提交</a></div></main>');
+  file.click('下一步');
+  assert.deepEqual(file.navigations, [prefix + '/commits/branch/main']);
 
   const commits = open(prefix + '/commits/branch/main', `<main class="page-content repository commits">
     <span class="commit-summary"><a href="${prefix}/commit/123">首个版本</a></span>
@@ -93,10 +113,13 @@ test('advances from successful native actions without another guide click', t =>
     ['/chat/']);
 
   const chat = open('/chat/', `<main id="workspace-layout">
-    <dialog id="settings"><form><div class="settings-heading"></div><select id="provider"></select></form></dialog>
+    <aside id="conversation-rail"></aside><form id="composer"></form>
+    <dialog id="settings"><form id="model-form"><div class="settings-heading"></div><select id="provider"></select></form></dialog>
   </main>`, {autoInit: false});
   const dialog = chat.document.querySelector('#settings');
   chat.guide.chatReady(false, () => dialog.setAttribute('open', ''));
+  chat.click('下一步');
+  chat.click('下一步');
   assert.match(dialog.textContent, /个人模型/);
   assert.equal(chat.guide.getState().step, 'model');
   dialog.removeAttribute('open');

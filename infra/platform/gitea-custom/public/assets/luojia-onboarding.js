@@ -4,39 +4,98 @@
 
   const VERSION = 'v2';
   const PROFILE_STEPS = {
-    novice: ['create', 'upload', 'history', 'issue', 'discover', 'model'],
-    basic: ['create', 'upload', 'history', 'discover', 'model'],
+    novice: ['workspace', 'repositories', 'review-tool', 'awards-tool', 'create-entry', 'create',
+      'repository-tabs', 'upload-entry', 'upload', 'open-file', 'file-view', 'history', 'issue',
+      'discover', 'chat-sidebar', 'chat-composer', 'model'],
+    basic: ['create-entry', 'create', 'upload-entry', 'upload', 'history', 'discover', 'chat-composer', 'model'],
   };
   const STEPS = {
+    workspace: {
+      title: '从工作台开始',
+      body: '这里是项目操作区。「新建仓库」适合开始一个项目，「导入仓库」用来迁入已有项目。',
+      selector: '.lj-workspace [data-lj-onboarding-target="workspace"]', page: '/',
+    },
+    repositories: {
+      title: '在左侧找自己的仓库',
+      body: '你可以在这里搜索和打开有权访问的仓库，也可以切换个人或组织工作台。',
+      selector: '.lj-workspace-repositories #dashboard-repo-list, .lj-workspace-repositories .lj-workspace-context',
+      page: '/',
+    },
+    'review-tool': {
+      title: '申请公开发布代码',
+      body: '「发布审核」是提交公开申请和查看处理结果的入口。你可以在里面选私有仓库、填发布说明，也能查看历史申请。',
+      selector: '.lj-workspace-tools a[href$="/review/"]', page: '/',
+    },
+    'awards-tool': {
+      title: '查看赛事获奖和审核待办',
+      body: '「获奖看板」里可以浏览赛事和获奖作品、查看自己的获奖记录及待办。提交获奖证明时，从对应仓库的「获奖」页签进入。',
+      selector: '.lj-workspace-tools [data-lj-workspace-awards]', page: '/',
+    },
+    'create-entry': {
+      title: '点击「新建仓库」',
+      body: '仓库是一个带版本记录的项目文件夹。点亮的按钮会打开创建表单。',
+      selector: '.lj-workspace [data-lj-onboarding-target="create-repository"]', page: '/', action: true,
+    },
     create: {
-      title: '创建第一个仓库',
-      body: '填写仓库名称和描述，保留默认的 README，再点击「一键创建仓库」。仓库是带版本记录的项目文件夹，创建后默认为私有。',
-      selector: '.repository.new-repo [name="repo_name"]',
+      title: '给项目起一个清楚的名字',
+      body: '填写仓库名称和描述，保留默认的 README，再点击「一键创建仓库」。README 会显示在项目主页，介绍这个项目是做什么的。',
+      selector: '.repository.new-repo form:has([name="repo_name"])', page: '/repo/create', action: true,
+    },
+    'repository-tabs': {
+      title: '仓库的页签各管什么',
+      body: '「代码」是文件和版本入口，「问题」用来讨论和跟踪待办，「合并请求」用来审阅分支改动。维护者也可以在仓库页找到相关设置。',
+      selector: '.repository .secondary-nav .menu, .repository .secondary-nav', repoPage: '',
+    },
+    'upload-entry': {
+      title: '从「添加文件」进入上传页面',
+      body: '打开高亮的「添加文件」菜单，然后选「上传文件」。还没有文件的仓库可以直接点「上传文件」。',
+      selector: '.repository .repo-add-file, .repository.quickstart a[href*="/_upload/"]',
+      repoPage: '', action: true,
     },
     upload: {
-      title: '上传文件并保存一个版本',
-      body: '选择一个小文本文件，填写提交说明并保存。平台会记录文件内容、作者和时间。Office 文档和大文件可用页面的 LFS 入口。',
-      selector: '.repository.file.editor.upload .dropzone',
+      title: '选择文件并保存一个版本',
+      body: '把一个小文本文件加到上传区域，填写提交说明，再点提交。提交说明让同学知道这次改了什么。',
+      selector: '.repository.file.editor.upload form.repo-file-upload', action: true,
+    },
+    'open-file': {
+      title: '点击文件名打开详情',
+      body: '文件列表显示当前版本里的内容。请选择一个文件，打开后可以查看它的内容和可用操作。',
+      selector: '#repo-files-table', repoPage: '', action: true,
+    },
+    'file-view': {
+      title: '文件页可以预览、编辑或下载',
+      body: '上方的操作栏会根据文件类型和你的权限显示入口。也可以从这里看这个文件自己的修改历史。',
+      selector: '.file-header', repoPage: '',
     },
     history: {
       title: '打开一次提交，查看版本差异',
-      body: '点击任意一条提交记录，查看当时改了什么。文件页也可以预览、编辑或查看单个文件的历史。',
-      selector: '.repository.commits .commit-summary a[href*="/commit/"]',
+      body: '列表里的每一项都是一次保存记录，包含作者、时间和说明。点一条记录就能看到改了哪些内容。',
+      selector: '.repository.commits .commit-summary a[href*="/commit/"]', action: true,
     },
     issue: {
-      title: '新建一个问题，记录待办',
-      body: '填写标题和说明，点击提交。团队可以用问题讨论和跟踪进度，也可以通过分支和合并请求协作修改。',
-      selector: '#new-issue [name="title"]',
+      title: '用问题记录待办',
+      body: '「问题」可以记任务、报错或发起讨论。给练习问题填标题和说明，再点提交。',
+      selector: 'form#new-issue', action: true,
     },
     discover: {
-      title: '在探索中搜索仓库',
-      body: '输入关键词后提交搜索。也可以从探索进入 Star 排行榜，或到仓库页点 Star 收藏项目。',
-      selector: '.explore.repositories input[name="q"]',
+      title: '在「探索」中搜索仓库',
+      body: '在高亮的搜索框输入关键词。你也可以用探索页的 Star 排行榜发现项目，或在项目页点 Star 收藏。',
+      selector: '.explore.repositories form:has(input[name="q"])', page: '/explore/repos', action: true,
+    },
+    'chat-sidebar': {
+      title: '从左侧管理对话',
+      body: '「新对话」可以换一个任务。左侧列表可以打开以前的对话，下面的「账号与模型设置」管理你自己的模型。',
+      selector: '#conversation-rail', page: '/chat/',
+    },
+    'chat-composer': {
+      title: '在输入框里告诉 Agent 你想做什么',
+      body: '可以描述任务、添加附件，也可以选择仓库和权限范围。例如输入「列出我有哪些仓库」。如果需要写入，先检查 Agent 列出的目标和操作，再确认。',
+      selector: '#composer', page: '/chat/',
     },
     model: {
       title: '配置 AI 工作台的个人模型',
-      body: '在模型设置中选择提供方，填入模型名称及个人 API Key，再点击「保存设置」。请把 Key 填在设置表单。',
-      selector: '#settings #provider',
+      body: '在这里选择提供方，填写模型名称和个人 API Key，再点击「保存设置」。',
+      selector: '#settings #model-form', page: '/chat/', action: true,
     },
   };
   const RUN_KEY = 'luojia:onboarding:active-run';
@@ -154,15 +213,18 @@
 
     function destination(step) {
       const repo = repoPath();
-      if (step === 'create') return base + '/repo/create';
-      if (step === 'discover') return base + '/explore/repos';
-      if (step === 'model') return '/chat/';
+      if (STEPS[step].page) return base + STEPS[step].page;
       if (!repo) return null;
       if (step === 'issue') return base + repo + '/issues/new';
+      if (step === 'file-view' && state.filePath && sameRepository(state.filePath, state.repo)) {
+        return base + state.filePath;
+      }
+      if (Object.hasOwn(STEPS[step], 'repoPage')) return base + repo;
       if (!sameRepository(path, state.repo)) return base + repo;
       const selector = step === 'upload' ? '.repository .repo-add-file a[href*="/_upload/"], .repository.quickstart a[href*="/_upload/"]'
         : '.repository-menu a[href*="/commits/"]';
-      return doc.querySelector(selector)?.getAttribute('href');
+      const link = doc.querySelector(selector)?.getAttribute('href');
+      return link || (path.replace(/\/$/, '') !== repo ? base + repo : null);
     }
 
     function activate(profile, resume = false) {
@@ -183,10 +245,12 @@
       else proceed();
     }
 
-    function nextStep() {
+    function nextStep(offset = 1) {
       if (!active()) return;
       const steps = PROFILE_STEPS[state.profile];
-      const step = steps[steps.indexOf(state.step) + 1];
+      const index = steps.indexOf(state.step) + offset;
+      if (index < 0) return;
+      const step = steps[index];
       clear();
       if (!step) {
         doc.querySelector('#settings[open]')?.close();
@@ -199,7 +263,8 @@
         return;
       }
       const next = destination(step);
-      if (next) go(next);
+      if (onCurrentStep()) proceed();
+      else if (next) go(next);
       else proceed();
     }
 
@@ -209,15 +274,16 @@
       restoreFocus?.focus();
     }
 
-    function onCurrentStep() {
-      if (state.step === 'create') return path === '/repo/create';
-      if (state.step === 'discover') return path === '/explore/repos';
-      if (state.step === 'model') return path === '/chat/';
+    function onCurrentStep(step = state.step) {
+      if (!step) return false;
+      if (STEPS[step].page) return path === STEPS[step].page;
       if (!sameRepository(path, state.repo)) return false;
       const suffix = path.split('/').slice(3).join('/');
-      return (state.step === 'upload' && suffix.startsWith('_upload/')) ||
-        (state.step === 'history' && suffix.startsWith('commits/')) ||
-        (state.step === 'issue' && suffix === 'issues/new');
+      if (step === 'file-view') return path === state.filePath;
+      if (Object.hasOwn(STEPS[step], 'repoPage')) return !suffix || suffix.startsWith('src/');
+      return (step === 'upload' && suffix.startsWith('_upload/')) ||
+        (step === 'history' && suffix.startsWith('commits/')) ||
+        (step === 'issue' && suffix === 'issues/new');
     }
 
     function confirmOperation() {
@@ -232,6 +298,11 @@
           .map(node => node.textContent.trim());
         return Array.isArray(expected) && expected.length > 0 && expected.every(name => files.includes(name));
       }
+      if (step === 'create-entry') return path === '/repo/create';
+      if (step === 'upload-entry') return sameRepository(path, state.repo) && !!doc.querySelector('.repository.upload');
+      if (step === 'open-file' && path === expected && doc.querySelector('.repository .file-header')) {
+        return persist({...state, filePath: path});
+      }
       if (step === 'history') return path === expected && !!doc.querySelector('.repository');
       if (step === 'issue') {
         return sameRepository(path, state.repo) && /\/issues\/\d+\/?$/.test(path) &&
@@ -243,20 +314,27 @@
     function watchOperation() {
       const {step} = state;
       const input = target(step);
-      if (step === 'history') {
-        const history = doc.querySelector('.repository.commits');
-        if (!history) return;
-        const openCommit = (event) => {
-          const href = event.target.closest('a[href*="/commit/"]')?.getAttribute('href');
-          if (!href || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          const url = localPath(href, win.location.origin);
-          const relative = url?.pathname.slice(base.length);
-          if (relative?.split('/')[3] === 'commit' && sameRepository(relative, state.repo)) {
+      if (['create-entry', 'upload-entry', 'open-file', 'history'].includes(step)) {
+        const container = step === 'upload-entry' ? input : doc.querySelector('.page-content');
+        if (!container) return;
+        const observeLink = (event) => {
+          const link = event.target.closest('a[href]');
+          if (!link || !active() || event.defaultPrevented || event.metaKey || event.ctrlKey ||
+              event.shiftKey || event.altKey || link.target === '_blank') return;
+          const url = localPath(link.getAttribute('href'), win.location.origin);
+          if (!url) return;
+          const relative = url.pathname.slice(base.length);
+          if (step === 'create-entry' && link === input) persist({...state, expected: relative});
+          if (!sameRepository(relative, state.repo)) return;
+          const action = relative.split('/')[3];
+          if ((step === 'history' && action === 'commit') ||
+              (step === 'upload-entry' && action === '_upload') ||
+              (step === 'open-file' && action === 'src' && input?.contains(link))) {
             persist({...state, expected: relative});
           }
         };
-        history.addEventListener('click', openCommit);
-        cleanup = () => history.removeEventListener('click', openCommit);
+        container.addEventListener('click', observeLink, true);
+        cleanup = () => container.removeEventListener('click', observeLink, true);
         return;
       }
       const form = input?.closest('form');
@@ -266,7 +344,7 @@
         let expected;
         if (step === 'create') {
           const owner = form.querySelector('.owner .text[title]')?.title || username;
-          const name = input.value.trim();
+          const name = form.elements.repo_name?.value.trim();
           if (!name) return;
           expected = {owner, name};
         } else if (step === 'upload') {
@@ -274,10 +352,10 @@
             .map(node => node.textContent.trim()).filter(Boolean);
           if (!expected.length) return;
         } else if (step === 'issue') {
-          if (!input.value.trim()) return;
+          if (!form.elements.title?.value.trim()) return;
           expected = true;
         } else {
-          expected = input.value.trim();
+          expected = form.elements.q?.value.trim();
           if (!expected) return;
         }
         persist({...state, expected});
@@ -286,61 +364,145 @@
       cleanup = () => form.removeEventListener('submit', markSubmission, true);
     }
 
-    function renderStep({openSettings = true} = {}) {
+    function positionGuide(layer, spotlight, card, focus) {
+      const menu = focus?.matches('.repo-add-file[aria-expanded="true"]') ? focus.querySelector('.menu') : null;
+      const rect = focus?.getBoundingClientRect();
+      const menuRect = menu?.getBoundingClientRect();
+      const left = Math.max(0, Math.min(rect?.left ?? 0, menuRect?.left ?? Infinity) - 6);
+      const top = Math.max(0, Math.min(rect?.top ?? 0, menuRect?.top ?? Infinity) - 6);
+      const right = Math.min(win.innerWidth, Math.max(rect?.right ?? 0, menuRect?.right ?? 0) + 6);
+      const bottom = Math.min(win.innerHeight, Math.max(rect?.bottom ?? 0, menuRect?.bottom ?? 0) + 6);
+      const visible = Boolean(rect?.width && rect.height && right > left && bottom > top);
+      layer.classList.toggle('lj-onboarding-no-target', !visible);
+      spotlight.hidden = !visible;
+      if (!visible) return;
+
+      layer.style.setProperty('--lj-tour-left', `${left}px`);
+      layer.style.setProperty('--lj-tour-top', `${top}px`);
+      layer.style.setProperty('--lj-tour-right', `${right}px`);
+      layer.style.setProperty('--lj-tour-bottom', `${bottom}px`);
+      const width = card.offsetWidth;
+      const height = card.offsetHeight;
+      const clamp = (value, limit) => Math.max(12, Math.min(value, limit - 12));
+      const xLimit = win.innerWidth - width;
+      const yLimit = win.innerHeight - height;
+      const positions = [
+        [right + 14, top], [left - width - 14, top],
+        [left, bottom + 14], [left, top - height - 14],
+      ].map(([x, y]) => [clamp(x, xLimit), clamp(y, yLimit)]);
+      const overlap = ([x, y]) => Math.max(0, Math.min(x + width, right) - Math.max(x, left)) *
+        Math.max(0, Math.min(y + height, bottom) - Math.max(y, top));
+      const [x, y] = positions.sort((a, b) => overlap(a) - overlap(b))[0];
+      card.style.left = `${x}px`;
+      card.style.top = `${y}px`;
+    }
+
+    function renderStep() {
+      clear();
       const {step, profile} = state;
       const copy = STEPS[step];
       const steps = PROFILE_STEPS[profile];
-      const intro = element(doc, 'aside', 'lj-onboarding-inline');
-      intro.dataset.ljOnboardingLayer = 'step';
-      intro.setAttribute('aria-labelledby', 'lj-onboarding-step-title');
+      const currentPage = onCurrentStep();
+      const layer = element(doc, 'div', 'lj-onboarding-tour');
+      layer.dataset.ljOnboardingLayer = 'step';
+      const masks = ['top', 'bottom', 'left', 'right'].map(side =>
+        element(doc, 'div', `lj-onboarding-mask lj-onboarding-mask-${side}`));
+      const spotlight = element(doc, 'div', 'lj-onboarding-spotlight');
+      spotlight.setAttribute('aria-hidden', 'true');
+      const card = element(doc, 'section', 'lj-onboarding-popover');
+      card.setAttribute('role', 'dialog');
+      card.setAttribute('aria-labelledby', 'lj-onboarding-step-title');
       const heading = element(doc, 'h2', '', copy.title);
       heading.id = 'lj-onboarding-step-title';
+      heading.tabIndex = -1;
+      const header = element(doc, 'div', 'lj-onboarding-popover-header');
       const progress = element(doc, 'span', 'lj-onboarding-progress', `${steps.indexOf(step) + 1} / ${steps.length}`);
-      const controls = element(doc, 'div', 'lj-onboarding-controls');
-      const later = button(doc, '暂停引导', 'secondary');
+      const later = button(doc, '×', 'close');
+      later.setAttribute('aria-label', '暂停引导');
       later.addEventListener('click', pause);
-      const skip = button(doc, '跳过此步', 'link-button');
-      skip.addEventListener('click', nextStep);
-      controls.append(later, skip);
+      header.append(progress, later);
+      const controls = element(doc, 'div', 'lj-onboarding-controls');
+      const previousStep = steps[steps.indexOf(step) - 1];
+      if (currentPage && previousStep && !STEPS[previousStep].action && onCurrentStep(previousStep)) {
+        const previous = button(doc, '上一步', 'secondary');
+        previous.addEventListener('click', () => nextStep(-1));
+        controls.append(previous);
+      }
+      const skip = button(doc, copy.action ? '跳过此步' : '下一步', copy.action ? 'link-button' : 'primary');
+      skip.addEventListener('click', () => nextStep());
+      controls.append(skip);
       const description = element(doc, 'p', '', copy.body);
-      intro.append(progress, heading, description, controls);
-      const page = doc.querySelector('.page-content, #conversation-header') || doc.body;
+      description.id = 'lj-onboarding-instruction';
+      card.setAttribute('aria-describedby', description.id);
+      card.append(header, heading, description, controls);
+      layer.append(...masks, spotlight, card);
+      card.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          pause();
+        }
+      });
+
       const dialog = step === 'model' ? doc.querySelector('#settings') : null;
+      const focusTarget = () => currentPage ? target(step) : null;
+      function update() {
+        positionGuide(layer, spotlight, card, focusTarget());
+      }
+      function mount() {
+        (dialog?.open ? dialog : doc.body).append(layer);
+        const focus = focusTarget();
+        const rect = focus?.getBoundingClientRect();
+        if (rect && (rect.bottom < 0 || rect.top > win.innerHeight)) focus.scrollIntoView?.({block: 'center'});
+        update();
+        heading.focus({preventScroll: true});
+      }
       if (dialog && chatSettings) {
         const edit = button(doc, '打开模型设置', 'primary');
-        edit.addEventListener('click', chatSettings);
-        const place = () => {
-          if (dialog.open) {
-            dialog.querySelector('.settings-heading').after(intro);
-            edit.remove();
-          } else {
-            page.append(intro);
-            controls.prepend(edit);
-          }
-        };
-        if (openSettings) chatSettings();
-        place();
-        edit.addEventListener('click', place);
-        dialog.addEventListener('close', place);
-        cleanup = () => dialog.removeEventListener('close', place);
+        function open() {
+          chatSettings();
+          edit.remove();
+          mount();
+        }
+        function closed() {
+          controls.prepend(edit);
+          mount();
+        }
+        edit.addEventListener('click', open);
+        dialog.addEventListener('close', closed);
+        cleanup = () => dialog.removeEventListener('close', closed);
+        open();
       } else {
-        page.prepend(intro);
-        if (!onCurrentStep()) {
-          description.textContent = '请继续到对应页面，也可以跳过这一步。';
+        if (!currentPage) {
+          description.textContent = '请打开这一步对应的页面，再按提示操作。';
           const next = destination(step);
           if (next && next !== win.location.pathname) {
             const open = button(doc, '继续此步', 'primary');
             open.addEventListener('click', () => go(next));
             controls.prepend(open);
           }
-        } else {
+        } else if (copy.action) {
           watchOperation();
         }
+        mount();
       }
-      const focus = onCurrentStep() ? target(step) : null;
-      focus?.classList.add('lj-onboarding-highlight');
+      const focus = focusTarget();
+      const menu = focus?.matches('.repo-add-file') ? focus : null;
+      const observer = menu && new win.MutationObserver(update);
+      if (menu) observer.observe(menu, {attributes: true, attributeFilter: ['aria-expanded', 'class'], subtree: true});
+      const sizeObserver = win.ResizeObserver ? new win.ResizeObserver(update) : null;
+      if (focus) sizeObserver?.observe(focus);
+      sizeObserver?.observe(card);
+      win.addEventListener('resize', update);
+      win.addEventListener('scroll', update, {capture: true, passive: true});
       const detach = cleanup;
-      cleanup = () => { detach(); focus?.classList.remove('lj-onboarding-highlight'); };
+      cleanup = () => {
+        detach();
+        observer?.disconnect();
+        sizeObserver?.disconnect();
+        win.removeEventListener('resize', update);
+        win.removeEventListener('scroll', update, true);
+      };
     }
 
     function proceed() {
@@ -358,6 +520,7 @@
           return;
         }
       }
+      if (STEPS[step].page === '/chat/' && !chatSettings) return;
       if (step !== 'model') renderStep();
       else if (chatConfigured) nextStep();
       else if (chatSettings) renderStep();
@@ -475,9 +638,9 @@
     }
 
     function chatReady(configured, openSettings) {
-      chatSettings = openSettings;
+      if (openSettings) chatSettings = openSettings;
       chatConfigured = configured;
-      if (!active() || state.step !== 'model') return;
+      if (!active() || STEPS[state.step].page !== '/chat/') return;
       if (configured || !doc.querySelector('[data-lj-onboarding-layer="step"]')) proceed();
     }
 
