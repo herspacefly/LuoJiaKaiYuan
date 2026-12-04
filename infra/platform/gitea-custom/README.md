@@ -13,7 +13,7 @@
 | `templates/custom/header.tmpl`、`footer.tmpl` | 注入珞珈样式及仓库、同步、LFS、文件预览和新手引导脚本，挂载全站 AI 侧栏 | 手写 |
 | `templates/custom/password_visibility.tmpl`、`public/assets/{css,js}/luojia-password.*` | 账号设置页的密码显示切换与最小长度提示 | 手写，复用 Gitea 图标和翻译 |
 | `public/assets/js/luojia-assistant.js`、`public/assets/css/luojia-assistant.css` | Gitea、发布审核和 Office 共用的 AI 侧栏，按本次 Gitea 登录身份复核聊天账号 | 手写 |
-| `public/assets/css/luojia-ui.css`、`luojia-shell.css` | 主站和独立服务使用的浅色与深色变量、登录后的基础控件 | 手写 |
+| `public/assets/css/luojia-ui.css`、`luojia-shell.css`、`luojia-office.css` | 主站和独立服务使用的浅色与深色变量、登录后的基础控件与内嵌 Office 工作区 | 手写 |
 | `public/assets/css/luojia-native.css`、`templates/explore/navbar.tmpl` | 仓库、问题、合并请求、探索、设置和通知的内容布局 | 保留原生筛选和表单；登录后在探索类别间切换时保留查询 |
 | `public/assets/css/luojia-workspace.css`、`public/assets/js/luojia-workspace.js` | 顶栏、工作台、首页 AI 对话与完整 AI 工作台入口 | AI 对话使用同源聊天面板并核对当前账号 |
 | `templates/user/dashboard/work_items.tmpl`、`public/assets/js/luojia-work-items.js` | 个人工作台上的开放问题与 PR | 从当前账号可访问的 Gitea 原生列表载入 |
@@ -24,7 +24,7 @@
 | `public/assets/{css,js}/luojia-star-leaderboard.*` | 榜单样式、排序与分页、立体领奖台和可拖动头像球 | 手写 |
 | `public/assets/luojia-sync-fork.js` | 在有写权限的仓库页提供上游同步入口 | 手写，服务端仍负责权限复核和异步同步 |
 | `public/assets/luojia-lfs.js` | 原生上传页的单文件/100 MB 限制、LFS 规则准备和简明提示 | 手写，仍由 Gitea API、权限和提交表单执行写入 |
-| `public/assets/luojia-file-view.js` | 文件页的原件下载、PDF 内嵌预览、文本编辑入口和 Office 在线预览/编辑入口；Office 文件不进入 Gitea 原生文本编辑器 | 手写，使用固定到当前 commit 的 Gitea media API |
+| `public/assets/luojia-file-view.js` | 文件页的原件下载、PDF 内嵌预览、图片缩放/旋转查看、文本编辑入口和 Office 在线预览/编辑入口；Office 文件不进入 Gitea 原生文本编辑器 | 手写，使用固定到当前 commit 的 Gitea media API |
 | `public/assets/luojia-onboarding.js`、`public/assets/css/luojia-onboarding.css` | 登录后的经验选择、跨页面新手教学、目标高亮、帮助抽屉、跳过与重播；进度只保存在当前浏览器 | 手写，渐进增强且不采集仓库内容 |
 | `public/assets/css/luojia-collaborators-menu-fix.css` | 修复协作者权限菜单裁剪 | 仅在协作者设置页加载，添加、改权和移除确认沿用 Gitea 原生交互 |
 | `theme-overrides.json` | 浅色/深色主题配色（武大标准色与辅助色） | 手写 |

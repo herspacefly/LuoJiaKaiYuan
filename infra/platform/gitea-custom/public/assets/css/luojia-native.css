@@ -6,6 +6,86 @@
   background: var(--lj-canvas);
 }
 
+/* Repository image viewer: keep the file page and its navigation visible. */
+.repository .lj-image-viewer {
+  min-height: min(72vh, 820px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--lj-line);
+  border-radius: var(--lj-radius-lg);
+  background: var(--lj-surface);
+  box-shadow: var(--lj-shadow-sm);
+}
+.repository .lj-image-toolbar {
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--lj-line);
+  background: var(--lj-raised);
+}
+.repository .lj-image-toolbar > strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.repository .lj-image-status {
+  color: var(--lj-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.repository .lj-image-controls {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.repository .lj-image-controls .button { min-height: 32px; margin: 0 !important; }
+.repository .lj-image-stage {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: clamp(14px, 3vw, 36px);
+  background:
+    linear-gradient(45deg, rgb(21 55 48 / .035) 25%, transparent 25%, transparent 75%, rgb(21 55 48 / .035) 75%),
+    linear-gradient(45deg, rgb(21 55 48 / .035) 25%, transparent 25%, transparent 75%, rgb(21 55 48 / .035) 75%),
+    var(--lj-canvas);
+  background-position: 0 0, 12px 12px;
+  background-size: 24px 24px;
+}
+.repository .lj-image-stage img {
+  display: block;
+  max-width: none;
+  max-height: none;
+  transform-origin: center;
+  transition: transform 160ms ease;
+  border-radius: 4px;
+  box-shadow: 0 18px 46px rgb(18 48 42 / .18);
+}
+.repository .lj-image-stage.is-fitted img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+@media (max-width: 700px) {
+  .repository .lj-image-viewer { min-height: 62vh; }
+  .repository .lj-image-toolbar { align-items: flex-start; flex-wrap: wrap; }
+  .repository .lj-image-controls { width: 100%; margin-inline-start: 0; justify-content: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .repository .lj-image-stage img { transition: none; }
+}
+
 .page-content:is(.repository, .organization, .user.profile, .user.settings, .user.notification, .admin, .dashboard.issues, .package) > .ui.container {
   padding-bottom: var(--page-spacing);
 }

@@ -6,7 +6,7 @@ import secrets
 import tempfile
 import time
 import unittest
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 from cryptography.fernet import Fernet
 from sqlalchemy import select
@@ -117,10 +117,14 @@ class OfficeAppTests(unittest.TestCase):
         self.assertIn('文档编辑器未能加载', response.text)
         self.assertIn('source.onerror', response.text)
         self.assertIn('new DocsAPI.DocEditor', response.text)
-        self.assertIn('html,body{width:100%;height:100%;margin:0;overflow:hidden}',
-                      response.text)
-        self.assertIn('#editor{position:fixed;inset:0;width:100vw;height:100vh;',
-                      response.text)
+        self.assertIn('/assets/css/luojia-office.css?v=1', response.text)
+        self.assertIn('class="lj-office-layout"', response.text)
+        self.assertIn('class="lj-office-sidebar"', response.text)
+        self.assertIn('class="lj-office-editor-frame"', response.text)
+        self.assertIn('返回仓库文件', response.text)
+        self.assertIn('/alice/course/src/branch/main/', response.text)
+        self.assertIn('PowerPoint 演示文稿', response.text)
+        self.assertIn('幻灯片与版式', response.text)
         self.assertIn('"height":"100%"', response.text)
         self.assertIn('"width":"100%"', response.text)
         self.assertNotIn(self.access, response.text)
@@ -133,6 +137,22 @@ class OfficeAppTests(unittest.TestCase):
             self.assertEqual(edit.repository_id, 7)
             self.assertEqual(edit.opened_blob_sha, 'a' * 40)
             self.assertTrue(edit.editable)
+
+    def test_editor_shell_matches_word_excel_and_powerpoint_modes(self):
+        cases = (
+            ('报告.docx', 'Word 文档', '文字与段落排版', '"documentType":"word"'),
+            ('数据.xlsx', 'Excel 表格', '公式、排序与筛选', '"documentType":"cell"'),
+            ('答辩.pptx', 'PowerPoint 演示文稿', '幻灯片与版式', '"documentType":"slide"'),
+        )
+        for filename, label, feature, document_type in cases:
+            with self.subTest(filename=filename):
+                self.gitea.meta = {**self.gitea.meta, 'path': '课件/' + filename}
+                response = self.get('/platform/office/editor?repository_id=7&branch=main&path='
+                                    + quote('课件/' + filename, safe=''))
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertIn(label, response.text)
+                self.assertIn(feature, response.text)
+                self.assertIn(document_type, response.text)
 
     def test_editor_resolves_repository_name_on_the_server(self):
         response = self.get('/platform/office/editor?owner=alice&repo=course&branch=main&path='

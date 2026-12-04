@@ -1,7 +1,8 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  OFFICE_EXTENSIONS, extension, encodePath, supportsNativeEdit,
+  OFFICE_EXTENSIONS, IMAGE_EXTENSIONS, extension, encodePath, supportsNativeEdit,
+  supportsImagePreview, clampImageZoom, normalizeRotation,
   parseFileContext, parseBranch, officeEditorUrl,
 } = require('./gitea-custom/public/assets/luojia-file-view.js');
 
@@ -17,6 +18,19 @@ test('never sends Office files to the native text editor', () => {
   assert.equal(supportsNativeEdit('数据.XLSX'), false);
   assert.equal(supportsNativeEdit('答辩.pptx'), false);
   assert.equal(supportsNativeEdit('README.md'), true);
+});
+
+test('recognizes common photo formats and keeps transformations bounded', () => {
+  for (const name of ['照片.JPG', '截图.png', '海报.webp', '动画.gif', '扫描.bmp']) {
+    assert.equal(IMAGE_EXTENSIONS.has(extension(name)), true, name);
+    assert.equal(supportsImagePreview(name), true, name);
+  }
+  assert.equal(supportsImagePreview('矢量.svg'), false);
+  assert.equal(clampImageZoom(0), 1);
+  assert.equal(clampImageZoom(0.1), 0.25);
+  assert.equal(clampImageZoom(5), 4);
+  assert.equal(normalizeRotation(-90), 270);
+  assert.equal(normalizeRotation(450), 90);
 });
 
 test('encodes each file path component without losing directories', () => {

@@ -3,6 +3,9 @@
   'use strict';
 
   const OFFICE_EXTENSIONS = new Set(['docx', 'xlsx', 'pptx']);
+  const IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp']);
+  const IMAGE_MIN_ZOOM = 0.25;
+  const IMAGE_MAX_ZOOM = 4;
 
   function extension(path) {
     const base = String(path || '').split('/').pop();
@@ -16,6 +19,18 @@
 
   function supportsNativeEdit(path) {
     return !OFFICE_EXTENSIONS.has(extension(path));
+  }
+
+  function supportsImagePreview(path) {
+    return IMAGE_EXTENSIONS.has(extension(path));
+  }
+
+  function clampImageZoom(value) {
+    return Math.min(IMAGE_MAX_ZOOM, Math.max(IMAGE_MIN_ZOOM, Number(value) || 1));
+  }
+
+  function normalizeRotation(value) {
+    return ((Number(value) || 0) % 360 + 360) % 360;
   }
 
   function parseFileContext(doc) {
@@ -101,6 +116,76 @@
     view.append(object);
   }
 
+  function viewerButton(doc, text, label, action) {
+    const button = doc.createElement('button');
+    button.type = 'button';
+    button.className = 'ui compact button';
+    button.textContent = text;
+    button.setAttribute('aria-label', label);
+    button.addEventListener('click', action);
+    return button;
+  }
+
+  function showImage(doc, context) {
+    if (!supportsImagePreview(context.path)) return;
+    const view = doc.querySelector('.file-view-container .file-view');
+    if (!view || view.dataset.luojiaImage) return;
+    view.dataset.luojiaImage = 'true';
+    view.replaceChildren();
+
+    let zoom = 1;
+    let rotation = 0;
+    let fitted = true;
+    const shell = doc.createElement('section');
+    shell.className = 'lj-image-viewer';
+    shell.setAttribute('aria-label', `${context.path.split('/').pop()} 图片查看器`);
+    const toolbar = doc.createElement('div');
+    toolbar.className = 'lj-image-toolbar';
+    const title = doc.createElement('strong');
+    title.textContent = context.path.split('/').pop() || '图片';
+    const controls = doc.createElement('div');
+    controls.className = 'lj-image-controls';
+    const status = doc.createElement('span');
+    status.className = 'lj-image-status';
+    status.setAttribute('aria-live', 'polite');
+
+    const stage = doc.createElement('div');
+    stage.className = 'lj-image-stage is-fitted';
+    const image = doc.createElement('img');
+    image.src = context.mediaUrl;
+    image.alt = context.path.split('/').pop() || '仓库图片';
+    image.loading = 'eager';
+    image.decoding = 'async';
+
+    const render = () => {
+      const effectiveZoom = clampImageZoom(zoom);
+      rotation = normalizeRotation(rotation);
+      image.style.transform = `rotate(${rotation}deg) scale(${effectiveZoom})`;
+      stage.classList.toggle('is-fitted', fitted);
+      status.textContent = `${Math.round(effectiveZoom * 100)}% · 旋转 ${rotation}°`;
+    };
+    const changeZoom = (step) => {
+      fitted = false;
+      zoom = clampImageZoom(zoom + step);
+      render();
+    };
+    controls.append(
+      viewerButton(doc, '−', '缩小图片', () => changeZoom(-0.25)),
+      viewerButton(doc, '+', '放大图片', () => changeZoom(0.25)),
+      viewerButton(doc, '↻', '顺时针旋转图片', () => { fitted = false; rotation += 90; render(); }),
+      viewerButton(doc, '适应窗口', '让图片适应查看区域', () => { fitted = true; zoom = 1; rotation = 0; render(); }),
+    );
+    const original = actionLink(doc, context.mediaUrl, '打开原图');
+    original.target = '_blank';
+    original.rel = 'noreferrer';
+    controls.append(original);
+    toolbar.append(title, status, controls);
+    stage.append(image);
+    shell.append(toolbar, stage);
+    view.append(shell);
+    render();
+  }
+
   function markOfficeFile(doc, context) {
     if (!OFFICE_EXTENSIONS.has(extension(context.path))) return;
     const header = doc.querySelector('.file-header');
@@ -130,6 +215,7 @@
     if (!context) return;
     addActions(doc, context);
     showPdf(doc, context);
+    showImage(doc, context);
     markOfficeFile(doc, context);
     addOfficeAction(doc, context);
   }
@@ -139,7 +225,8 @@
     else enhance(document);
   }
   if (typeof module !== 'undefined') module.exports = {
-    OFFICE_EXTENSIONS, extension, encodePath, supportsNativeEdit,
+    OFFICE_EXTENSIONS, IMAGE_EXTENSIONS, extension, encodePath, supportsNativeEdit,
+    supportsImagePreview, clampImageZoom, normalizeRotation,
     parseFileContext, parseBranch, officeEditorUrl, enhance,
   };
 })();

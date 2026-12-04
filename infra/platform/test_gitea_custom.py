@@ -41,6 +41,14 @@ class GiteaCustomTests(unittest.TestCase):
         for ref in sorted(refs):
             self.assertTrue((CUSTOM / 'public/assets' / ref).is_file(), ref)
 
+    def test_office_shell_styles_are_packaged(self):
+        stylesheet = CUSTOM / 'public/assets/css/luojia-office.css'
+        self.assertTrue(stylesheet.is_file())
+        text = stylesheet.read_text()
+        self.assertIn('.lj-office-layout', text)
+        self.assertIn('.lj-office-editor-frame', text)
+        self.assertIn('@media (max-width: 860px)', text)
+
     def test_no_development_markers_visible_to_users(self):
         cfg = app_ini()
         self.assertEqual(cfg.get('DEFAULT', 'APP_NAME'), '珞珈开源')

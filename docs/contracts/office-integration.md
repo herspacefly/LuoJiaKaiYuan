@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | `GET /platform/api/v1/office/health` | 无 | `200 {"status":"alive"}` | 服务不可达时文件页不显示 Office 按钮 |
 | `GET /platform/api/v1/office/readiness` | 无 | schema v1 存在时 `200` | 数据库未初始化为 `503 MIGRATION_REQUIRED` |
-| `GET /platform/office/editor` | 文件页使用 `owner`、`repo`、`branch`、`path`；内部调用可使用 `repository_id`、`branch`、`path`，参数各一个 | 后端用当前 OAuth 授权解析仓库 ID，再返回带 nonce/JWT 的编辑器页；宿主容器和编辑器配置均使用 100% 浏览器视口；只读用户为 view | 未登录跳转 OAuth；名称与响应不一致、无权或文件错误不返回仓库细节；文档脚本加载失败时显示检查入口而不是空白页 |
+| `GET /platform/office/editor` | 文件页使用 `owner`、`repo`、`branch`、`path`；内部调用可使用 `repository_id`、`branch`、`path`，参数各一个 | 后端用当前 OAuth 授权解析仓库 ID，再返回带 nonce/JWT 的编辑器页；页面保留珞珈开源导航、仓库返回入口和文件信息侧栏，ONLYOFFICE 在剩余工作区内以 100% 宽高嵌入；只读用户为 view | 未登录跳转 OAuth；名称与响应不一致、无权或文件错误不返回仓库细节；文档脚本加载失败时显示检查入口而不是空白页 |
 | `GET /platform/api/v1/office/auth/login` | 不接受 query | 跳转 Gitea OAuth，S256 PKCE | 多余参数 400、尝试过多 429 |
 | `GET /platform/api/v1/office/auth/callback` | Gitea 返回的单次 state/code | 建立 30 分钟内的服务端会话并回到原文件 | state 重放/错配 400，授权失败 401 |
 | `GET /platform/api/v1/office/session` | `__Host-luojia-office` Cookie | 当前用户 ID 和 CSRF token | 未登录或令牌撤销 401 |
@@ -21,6 +21,8 @@
 OAuth scope 固定为 `read:user write:repository`。访问令牌以 Fernet 密文存入 integration PostgreSQL，浏览器、编辑器配置、URL和日志都不返回令牌。每次打开重新读取 Gitea 用户、仓库权限和文件元数据；没有 push 时仍可预览但不能保存。
 
 上传页使用 `Referrer-Policy: same-origin`，使浏览器的同源 HTML 表单提交保留可校验的 `Origin`；其他 Office 接口继续使用 `no-referrer`。这不会替代 CSRF Token：POST 必须同时具备服务端会话、匹配的 Token 和准确同源 `Origin`，缺少任一项仍返回 403。
+
+仓库文件页对 JPG、JPEG、PNG、GIF、WEBP、BMP 使用当前不可变提交的 `/media` 地址显示图片，并提供缩放、90° 旋转、适应窗口和打开原图。该查看器只在浏览器中改变显示效果，不修改或重新编码仓库文件；SVG 暂不进入此查看器，避免把可执行内容当作普通照片嵌入。
 
 ## Document Server 接口
 
