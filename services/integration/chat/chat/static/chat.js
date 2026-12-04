@@ -1069,6 +1069,7 @@ function clearConversation() {
 
 function showSignedOut(prompt = "登录后即可使用珞珈开源的聊天工作台。") {
   if (!user && !byId("sign-in").hidden) return;
+  window.LuojiaOnboarding?.chatSignedOut();
   for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
   searchController?.abort();
   clearTimeout(searchTimer);
@@ -3011,6 +3012,10 @@ function showSettings() {
   setSettingsTab("connection");
 }
 
+function updateOnboarding() {
+  if (!embedded && user) window.LuojiaOnboarding?.chatReady(user.login, Boolean(model?.has_key), showSettings);
+}
+
 async function loadModel() {
   const data = await request("/model");
   model = data.model;
@@ -3037,6 +3042,7 @@ async function changeModel(method, body) {
     settings.close();
     feedback("notice", method === "PUT" ? "模型设置已保存。" : "已移除模型设置。");
     if (!pending) message.focus();
+    if (method === "PUT") updateOnboarding();
   } catch (error) {
     if (user === account) feedback("settings-notice", errorText(error, "无法更新模型设置，请重试。"), true);
   } finally {
@@ -3195,6 +3201,7 @@ async function initialize() {
     void loadPrices();
     void refreshPageRepository();
     scrollToEnd();
+    updateOnboarding();
   } catch (error) {
     if (current !== generation) return;
     if (error.status === 401) {

@@ -4,7 +4,7 @@
 {{if not .MustChangePassword}}
 <div data-luojia-assistant{{if .IsSigned}} data-assistant-dock{{else}} data-assistant-visitor{{end}}{{if .Repository}} data-assistant-repository-id="{{.Repository.ID}}"{{end}}></div>
 {{end}}
-<script nonce="{{ctx.CspScriptNonce}}" src="{{AppSubUrl}}/assets/luojia-onboarding.js?v=2" defer></script>
+<script nonce="{{ctx.CspScriptNonce}}" src="{{AppSubUrl}}/assets/luojia-onboarding.js?v=3" defer></script>
 {{if and .Repository (.Permission.CanWrite ctx.Consts.RepoUnitTypeCode)}}
 <script nonce="{{ctx.CspScriptNonce}}" src="{{AppSubUrl}}/assets/luojia-sync-fork.js?v=2" data-luojia-sync-repo="{{.Repository.ID}}" data-app-sub-url="{{AppSubUrl}}" data-archived="{{.Repository.IsArchived}}" data-mirror="{{.Repository.IsMirror}}" defer></script>
 {{end}}

@@ -11,12 +11,12 @@
   <link rel="stylesheet" href="/assets/css/ark-pixel.css?v=2">
   <link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=6">
   <link rel="stylesheet" href="{{ url_for('static', filename='awards.css', v=3) }}">
-  <script defer src="{{ url_for('static', filename='forms.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='forms.js', v=2) }}"></script>
   <script defer src="/assets/js/luojia-assistant.js?v=5"></script>
   <link rel="stylesheet" href="/assets/css/luojia-site-nav.css?v=1">
   <script defer src="/assets/js/luojia-site-nav.js?v=1"></script>
   {% if g.actor %}
-  <script defer src="{{ url_for('static', filename='session-handoff.js', v=2) }}"
+  <script defer src="{{ url_for('static', filename='session-handoff.js', v=3) }}"
           data-awards-account="{{ g.actor.id }}"
           data-awards-logout="{{ url_for('logout') }}"
           data-awards-csrf="{{ csrf() }}"
@@ -49,7 +49,15 @@
     <div data-luojia-assistant data-assistant-dock{% if repo is defined %} data-assistant-repository-id="{{ repo.id }}"{% endif %}></div>
   </nav>
 </div>
-<main class="wrap"{% if g.actor %} data-awards-session-check{% endif %}>
+{% if g.actor %}
+<section class="wrap panel" data-awards-session-status aria-label="核对账号">
+  <p data-awards-session-message role="status">正在核对当前登录账号…</p>
+  <button type="button" data-awards-session-retry hidden>重试账号检查</button>
+  <a href="{{ request.full_path.rstrip('?') }}">刷新页面</a>
+  <a href="{{ url_for('login', next=request.full_path.rstrip('?')) }}">重新连接账号</a>
+</section>
+{% endif %}
+<main class="wrap"{% if g.actor %} data-awards-session-check inert{% endif %}>
   {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
   {% block main %}{% endblock %}
 </main>

@@ -51,13 +51,14 @@
   {% else %}<p>暂无可管理的届次。</p>{% endfor %}
   {% if units %}
   <details{% if not editions %} open{% endif %}><summary>发布新届次</summary>
-    <form method="post" action="{{ url_for('manage_action') }}">
+    <form method="post" action="{{ url_for('manage_action') }}" data-awards-edition-form data-current-reviewer="{{ g.actor.id }}">
       {{ hidden('edition') }}{{ unit_select() }}
       {{ field('赛事名称', 'event') }}{{ field('届次名称', 'title') }}{{ field('开赛日期', 'starts', type='date') }}
-      <label>初始审核人<select name="initial_reviewer">
-        <option value="">由我审核（需要该单位的审核资格）</option>
-        {% for member in members if member.review %}<option value="{{ member.user_id }}">{{ member.unit }} · {{ member.login }}</option>{% endfor %}
+      <label>初始审核人<select name="initial_reviewer" required aria-describedby="initial-reviewer-status">
+        <option value="">请选择审核人</option>
+        {% for member in members if member.review %}<option value="{{ member.user_id }}" data-review-unit="{{ member.unit_id }}">{{ member.unit }} · {{ member.login }}</option>{% endfor %}
       </select></label>
+      <p id="initial-reviewer-status" class="meta" role="status"></p>
       <p class="meta">同单位使用相同赛事名称可创建下一届。默认仅登录用户可见。</p>
       <button class="primary">发布届次</button>
     </form>
