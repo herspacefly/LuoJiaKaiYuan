@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>珞珈开源审核演示</title>
+<link rel="stylesheet" href="/review/static/review.css">
+<main>
+  <header class="intro">
+    <h1>珞珈开源审核演示</h1>
+    <p>线上独立演示环境。以下三个仓库是预置样例，请用它们完成验收。同一组账号共用一套演示记录，请由一个小组按顺序操作。</p>
+    <p><a href="/review/">打开发布审核</a> · <a href="/demo-custodian/campus-example">查看已发布仓库</a></p>
+  </header>
+  <section class="detail">
+    <h2>演示账号</h2>
+    <ul>
+      <li>学生甲（原作者）<code>student-a</code></li>
+      <li>学生乙（提交更新）<code>student-b</code></li>
+      <li>分团委老师 <code>fentuanwei</code></li>
+      <li>分党委老师 <code>fendangwei</code></li>
+      <li>智慧校园部 <code>zhihuixiaoyuan</code></li>
+      <li>普通读者 <code>reader</code></li>
+    </ul>
+    <p>请使用项目方通过私下渠道提供的演示账号密码。每个账号有独立密码。首次登录如果出现新手引导，可选择「已经熟悉」。如出现应用授权，点击「应用授权」。切换角色时，从账号菜单退出后，再用下一位的账号打开「发布审核」。</p>
+  </section>
+  <section class="detail">
+    <h2>首次发布 V1</h2>
+    <ol>
+      <li>学生甲打开「发布审核 → 我的发布」，找到 <code>student-a/v1-application</code>，点「申请发布」，填写说明并提交。</li>
+      <li>分团委老师、分党委老师、智慧校园部依次登录，进入「发布审核」待办，通过各自环节。</li>
+      <li>用读者账号打开 <a href="/demo-custodian/campus-example">已发布仓库</a>。末审前应无法访问，末审后 README 显示「公开版本 V1」。</li>
+    </ol>
+  </section>
+  <section class="detail">
+    <h2>二次发布 V2（驳回并重提）</h2>
+    <ol>
+      <li>学生乙在「我的发布」点击「申请更新已发布仓库」，输入 <code>demo-custodian/campus-example</code>。私有候选仓库填 <code>student-b/v2-draft</code>，点击「核对待审版本」，写说明并提交。</li>
+      <li>分团委老师、分党委老师依次通过。学生甲在待办查看改动，填写意见「请在 README 补充使用说明」并驳回。普通读者此时仍看到 V1。</li>
+      <li>学生乙再次申请更新。目标仓库相同，私有候选仓库改为 <code>student-b/v2-revised</code>。这是准备好的修改版。核对并提交后，回到分团委开始审核。</li>
+      <li>分团委老师、分党委老师、学生甲、智慧校园部依次通过。几秒后用 Ctrl+F5 刷新 <a href="/demo-custodian/campus-example">已发布仓库</a>，README 显示 V2 的使用说明。旧的驳回和意见仍在审核记录里。</li>
+    </ol>
+  </section>
+</main>
+</html>

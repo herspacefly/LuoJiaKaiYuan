@@ -1,0 +1,31 @@
+# Insert at the start of the existing HTTPS site block, before its other handles.
+@reviewDemoHost host review-demo.121-199-46-119.sslip.io
+handle @reviewDemoHost {
+    request_body {
+        max_size 128KB
+    }
+    route {
+        @demoReview path /review /review/* /platform/api/v1/review /platform/api/v1/review/*
+        handle @demoReview {
+            reverse_proxy unix//run/luojia-review/demo-public.sock
+        }
+        @demoAuthentication {
+            method POST
+            path /user/login /user/logout /login/oauth/authorize /login/oauth/access_token
+        }
+        handle @demoAuthentication {
+            reverse_proxy unix//run/luojia-review/demo-public.sock
+        }
+        @demoReads method GET HEAD
+        handle @demoReads {
+            reverse_proxy unix//run/luojia-review/demo-public.sock
+        }
+        handle {
+            respond 405
+        }
+    }
+}
+
+handle /review-demo {
+    redir https://review-demo.121-199-46-119.sslip.io:18443/review/demo-guide 302
+}
