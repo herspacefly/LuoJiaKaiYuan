@@ -18,7 +18,7 @@
 
 ## 接线与持久化
 
-- `/awards/auth/login` 和 `/awards/auth/callback` 使用 Gitea OAuth 授权码、S256 PKCE、一次性 state 和独立会话。每次权限相关请求重新获取 Gitea 用户，仓库管理与仓库访问重新查原生 ACL。写操作需要同源 Origin 和 CSRF 凭证。
+- `/awards/auth/login` 和 `/awards/auth/callback` 使用 Gitea OAuth 授权码、S256 PKCE、一次性 state 和独立会话。每次权限相关请求重新获取 Gitea 用户，仓库管理与仓库访问重新查原生 ACL。写操作需要同源 Origin 和 CSRF 凭证。HTML 页面使用 same-origin Referrer-Policy，浏览器提交本站表单时会保留来源，打开站外公示链接时不会发送来源页面地址。
 - `GET /awards/repository/<id>/application.json` 提供可申报奖项、仓库记录和 CSRF 值。仓库对话框使用同一路径的 multipart POST 提交作品名、奖项和证明。两种请求的 `X-Luojia-Account` 都必须与获奖服务会话相同，且账号仍须满足仓库管理权限。申报、证明和审核待办在同一事务内写入，失败后可修正重试；成功返回 201，重复申报返回 409。仓库内提交只进入审核流程，用户可在原有获奖管理页设置公开展示。
 - `/awards/board.json` 返回允许访客看到的赛事和作品；`edition` 可指定届次，`verified=1` 筛选已核验，`demo=1` 切换到演示。左侧统计按访客可见的全部已上榜记录计算。赛事按赛事 ID 去重，获奖仓库按仓库 ID 去重，首档奖项按该届配置的最优顺序计算，分赛道场景分别计算。正式赛事使用已有的单位、日期和布局展示信息。私有 API 对缺少身份、无权限、不存在和并发冲突分别使用 401、403、404 和 409，同一个源提供页面及 JSON。
 - 业务数据和受控证书文件存于独立 SQLite WAL 库，使用本机磁盘。此方案适合单台部署和多个同机 worker。状态转移、展示同意、待办生成及操作审计在同一个写事务中执行。证书最大 5 MB，原文件只作为附件从有权访问的路由下载。官方链接只在审核页面展示，由人打开。

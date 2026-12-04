@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {JSDOM} = require('jsdom');
 const {
   VERSION, PROFILE_STEPS, storageKey, routeKind, loadState, saveState,
-  storageAvailable, trapFocus, normalizeStateForRoute, init,
+  storageAvailable, trapFocus, normalizeStateForRoute, targetFor, init,
 } = require('./gitea-custom/public/assets/luojia-onboarding.js');
 
 function page(path = '/') {
@@ -16,7 +16,9 @@ function page(path = '/') {
         <a href="#lj-help" data-lj-help-open data-lj-onboarding-target="help-entry">帮助与新手引导</a>
       </div>
     </nav>
-    <main><button id="native-action">原有操作</button></main>
+    <main class="${path === '/' ? 'lj-workspace' : path.startsWith('/alice/demo') ? 'repository' : ''}">
+      <button id="native-action">原有操作</button>
+    </main>
   </body></html>`, {url: `https://platform.example${path}`, pretendToBeVisual: true});
 }
 
@@ -90,7 +92,7 @@ test('missing targets fall back to a centered explanation without blocking the p
   init(dom.window.document);
   const popover = dom.window.document.querySelector('.lj-onboarding-popover');
   assert.ok(popover.classList.contains('lj-onboarding-popover-centered'));
-  assert.match(popover.textContent, /前往仪表板/);
+  assert.match(popover.textContent, /打开工作台/);
   assert.equal(dom.window.document.querySelector('#native-action').disabled, false);
   dom.window.close();
 });
@@ -140,15 +142,36 @@ test('modal focus stays inside the welcome choices', () => {
   dom.window.close();
 });
 
-test('clicking a highlighted target advances without changing the native action', async () => {
+test('the next button leaves native navigation to the highlighted workbench entry', () => {
   const dom = page();
-  const controller = init(dom.window.document);
-  dom.window.document.querySelector('[data-lj-onboarding-profile="novice"]').click();
-  const target = dom.window.document.querySelector('[data-lj-onboarding-target="create-menu"]');
-  target.click();
-  await new Promise((resolve) => dom.window.setTimeout(resolve, 0));
+  const doc = dom.window.document;
+  const controller = init(doc);
+  doc.querySelector('[data-lj-onboarding-profile="novice"]').click();
+  doc.querySelector('.lj-onboarding-controls .lj-onboarding-primary').click();
   assert.equal(controller.getState().step, 'create-repository');
-  assert.ok(dom.window.document.querySelector('[data-lj-onboarding-layer="step"]'));
+  assert.equal(doc.querySelector('a[data-lj-onboarding-target="create-repository"]').getAttribute('href'), '/repo/create');
+  dom.window.close();
+});
+
+test('existing completion and paused progress survive the new guide', () => {
+  const dom = page();
+  const storage = dom.window.localStorage;
+  saveState(storage, 'new-student', {status: 'paused', profile: 'novice', step: 'create-menu'});
+  const doc = dom.window.document;
+  const controller = init(doc);
+  assert.equal(doc.querySelector('[data-lj-onboarding-layer="welcome"]'), null);
+  doc.querySelector('[data-lj-help-open]').click();
+  const resume = [...doc.querySelectorAll('button')].find(node => node.textContent === '继续新手引导');
+  resume.click();
+  assert.equal(controller.getState().step, 'workspace');
+  assert.equal(controller.getState().status, 'active');
+  dom.window.close();
+});
+
+test('a first direct visit to a native form leaves it available', () => {
+  const dom = page('/repo/create');
+  init(dom.window.document);
+  assert.equal(dom.window.document.querySelector('[data-lj-onboarding-layer="welcome"]'), null);
   dom.window.close();
 });
 
@@ -165,5 +188,31 @@ test('a cancelled form submission does not advance the teaching state', async ()
   form.dispatchEvent(new dom.window.Event('submit', {bubbles: true, cancelable: true}));
   await Promise.resolve();
   assert.equal(controller.getState().step, 'repository-form');
+  dom.window.close();
+});
+
+test('the updated guide uses the visible workbench entry instead of the closed navbar menu', () => {
+  const dom = page();
+  const doc = dom.window.document;
+  const navbarLink = doc.querySelector('[data-lj-onboarding-target="create-repository"]');
+  navbarLink.parentElement.hidden = true;
+  const create = navbarLink.cloneNode(true);
+  doc.querySelector('main').append(create);
+  assert.equal(targetFor(doc, 'create-repository'), create);
+  dom.window.close();
+});
+
+test('the basic guide stays on a valid step after upload returns to the branch file list', () => {
+  const dom = page('/alice/demo/src/branch/main');
+  const doc = dom.window.document;
+  const files = doc.createElement('div');
+  files.id = 'repo-files-table';
+  doc.querySelector('main').append(files);
+  saveState(dom.window.localStorage, 'new-student', {
+    status: 'active', profile: 'basic', step: 'upload-form',
+  });
+  const controller = init(doc);
+  assert.equal(controller.getState().step, 'history-entry');
+  assert.equal(loadState(dom.window.localStorage, 'new-student').step, 'history-entry');
   dom.window.close();
 });

@@ -346,7 +346,9 @@ def create_app(config=None):
         if request.endpoint != "static":
             response.headers["Cache-Control"] = "private, no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Referrer-Policy"] = "no-referrer"
+        # A document's no-referrer policy makes native form POSTs send Origin: null.
+        # Keep the exact Origin check and omit referrers on cross-origin navigation.
+        response.headers["Referrer-Policy"] = "same-origin" if response.mimetype == "text/html" else "no-referrer"
         response.headers["Content-Security-Policy"] = (
             "default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; "
             "img-src 'self'; connect-src 'self'; font-src 'self'; "

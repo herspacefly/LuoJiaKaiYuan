@@ -148,6 +148,8 @@
 .lj-onboarding-popover {
   position: fixed;
   width: min(360px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
   padding: 20px;
   pointer-events: auto;
 }
