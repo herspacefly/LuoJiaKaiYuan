@@ -5,50 +5,50 @@
   const VERSION = 'v1';
   const PREFIX = `luojia:onboarding:${VERSION}:`;
   const PROFILE_STEPS = Object.freeze({
-    novice: ['create-menu', 'create-repository', 'repository-form', 'upload-entry', 'upload-form', 'file-actions', 'history-entry', 'help-entry'],
-    basic: ['create-menu', 'create-repository', 'repository-form', 'upload-entry', 'upload-form', 'history-entry', 'help-entry'],
+    novice: ['workspace', 'create-repository', 'repository-form', 'upload-entry', 'upload-form', 'file-actions', 'history-entry', 'help-entry'],
+    basic: ['create-repository', 'repository-form', 'upload-entry', 'upload-form', 'history-entry', 'help-entry'],
     experienced: [],
   });
   const STEP_COPY = Object.freeze({
-    'create-menu': {
-      eyebrow: '第 1 步', title: '从“＋”开始一个项目',
-      body: '仓库可以理解成一个带历史记录的项目文件夹。点击右上角“＋”，我们先创建一个仓库。',
-      action: '请点击高亮的“＋”', fallback: '前往仪表板后，打开右上角“＋”菜单。',
+    workspace: {
+      title: '从工作台开始',
+      body: '工作台左侧是仓库和协作工具，还可以在首页查看动态和使用 AI 工作台。顶部可新建项目，也可导入已有仓库。',
+      action: '先认识这两个入口，然后继续。', fallback: '打开工作台，找到顶部的仓库操作。', href: '/',
     },
     'create-repository': {
-      eyebrow: '第 2 步', title: '选择“新建仓库”',
+      title: '点击「新建仓库」',
       body: '新仓库默认是私有的，只有你和获准的协作者能看到。以后需要公开时再提交发布审核。',
-      action: '请点击“新建仓库”', fallback: '也可以直接打开新建仓库页面。', href: '/repo/create',
+      action: '点击高亮的「新建仓库」。', fallback: '从工作台顶部进入，或直接打开新建仓库页面。', href: '/repo/create',
     },
     'repository-form': {
-      eyebrow: '第 3 步', title: '给项目起一个清楚的名字',
-      body: '填写仓库名称和一句简介。系统会默认创建 README，它就像项目首页上的说明卡。',
-      action: '填写后点击“一键创建仓库”', fallback: '先进入新建仓库页面，填写名称和简介。', href: '/repo/create',
+      title: '填写名称和简介',
+      body: '填写仓库名称和描述，保留默认的 README，再点击「一键创建仓库」。README 会显示在项目首页。',
+      action: '创建成功后会在仓库页继续。', fallback: '进入新建仓库页面后继续。', href: '/repo/create',
     },
     'upload-entry': {
-      eyebrow: '第 4 步', title: '不会命令行也能上传',
-      body: '在仓库页面找到“上传文件”。普通文件和 Office 文档都可以从网页开始上传，单个文件最大 100 MB。',
-      action: '请点击“上传文件”', fallback: '请先打开你刚创建的仓库，再找到“上传文件”。',
+      title: '打开「上传文件」',
+      body: '在仓库「代码」页切到可写分支，从文件列表上方的添加文件菜单选择「上传文件」。',
+      action: '打开上传页面后继续。', fallback: '回到刚创建的仓库，在「代码」页找添加文件入口。',
     },
     'upload-form': {
-      eyebrow: '第 5 步', title: '选择文件并保存一个版本',
+      title: '选择文件并保存一个版本',
       body: '选好文件后填写简短的版本说明，例如“上传第一次汇报稿”，再保存。一次改动就是一个可追踪的版本。',
       action: '选择文件并提交', fallback: '进入仓库的上传页面后继续。',
     },
     'file-actions': {
-      eyebrow: '第 6 步', title: '在网页里查看或修改文件',
+      title: '在网页里查看或修改文件',
       body: '文本文件可以在线编辑；DOCX、XLSX、PPTX 可以进入 Office 预览/编辑；PDF 可以直接预览。',
-      action: '试试高亮的预览或编辑区域', fallback: '上传完成后，请点击仓库中的文件名打开文件页面。',
+      action: '打开文件后，试试预览或编辑操作。', fallback: '从仓库的文件列表打开一个文件。',
     },
     'history-entry': {
-      eyebrow: '第 7 步', title: '提交记录就是版本历史',
+      title: '提交记录就是版本历史',
       body: '每次保存都会留下时间、作者和说明。以后改错了，可以从这里找到以前的内容。',
-      action: '打开“提交”或历史入口', fallback: '回到仓库页面，找到“提交”或时钟形状的历史入口。',
+      action: '点击「提交」或文件的历史入口。', fallback: '回到仓库「代码」页，打开文件列表上方的提交记录。',
     },
     'help-entry': {
-      eyebrow: '最后一步', title: '忘记了也没有关系',
-      body: '用户菜单里的“帮助与新手引导”会一直保留。你可以随时查看说明或重新播放教学。',
-      action: '打开帮助，完成教学', fallback: '从右上角头像菜单打开“帮助与新手引导”。',
+      title: '随时打开帮助',
+      body: '工作台的「协作工具」和右上角「账户」菜单都有「帮助与新手引导」。',
+      action: '打开帮助以完成引导。', fallback: '点击下面的「完成」打开帮助。',
     },
   });
 
@@ -68,9 +68,9 @@
   function routeKind(location, base = '') {
     const path = stripBase(location?.pathname || '/', base).replace(/\/+$/, '') || '/';
     if (path === '/repo/create') return 'repository-form';
-    if (path.includes('/_upload/')) return 'upload-form';
-    if (path.includes('/src/branch/') || path.includes('/src/commit/')) return 'file-actions';
-    if (path.includes('/commits/')) return 'history';
+    if (/^\/[^/]+\/[^/]+\/_upload\//.test(path)) return 'upload-form';
+    if (/^\/[^/]+\/[^/]+\/src\/(branch|commit|tag)\//.test(path)) return 'file-actions';
+    if (/^\/[^/]+\/[^/]+\/commits(?:\/|$)/.test(path)) return 'history';
     if (/^\/[^/]+\/[^/]+$/.test(path)) return 'repository';
     return path === '/' ? 'dashboard' : 'other';
   }
@@ -89,6 +89,7 @@
       const state = safeParse(storage?.getItem(storageKey(username)));
       if (state?.version !== VERSION || !['active', 'paused', 'skipped', 'completed'].includes(state.status)) return null;
       if (state.profile !== null && state.profile !== undefined && !Object.hasOwn(PROFILE_STEPS, state.profile)) return null;
+      if (state.step === 'create-menu') state.step = state.profile === 'basic' ? 'create-repository' : 'workspace';
       if (state.status === 'active') {
         const steps = PROFILE_STEPS[state.profile];
         if (!steps || !steps.includes(state.step)) return null;
@@ -163,32 +164,51 @@
       doc.querySelector('[data-signed-in-username]')?.dataset.signedInUsername || '';
   }
 
-  function targetFor(doc, stepId) {
-    if (!Object.hasOwn(STEP_COPY, stepId)) return null;
-    const explicit = doc.querySelector(`[data-lj-onboarding-target="${stepId}"]`);
-    if (explicit) return explicit;
-    const selectors = {
-      'create-menu': '.navbar-right .ui.dropdown.jump.item:has(a[href$="/repo/create"])',
-      'create-repository': '.navbar-right a[href$="/repo/create"]',
-      'repository-form': '.repository.new-repo form',
-      'upload-entry': 'a[href*="/_upload/"], a[href*="/upload/"]',
-      'upload-form': '.repository.file.editor.upload form.repo-file-upload',
-      'file-actions': '.file-header .file-actions',
-      'history-entry': 'a[href*="/commits/branch/"], a[href*="/commits/commit/"], a[href$="/commits"]',
-      'help-entry': '[data-lj-help-open]',
-    };
-    try { return doc.querySelector(selectors[stepId] || 'html[data-never-match]'); } catch { return null; }
+  function visibleTarget(node) {
+    const win = node.ownerDocument.defaultView;
+    for (let ancestor = node; ancestor; ancestor = ancestor.parentElement) {
+      if (ancestor.hidden || ancestor.getAttribute('aria-hidden') === 'true') return false;
+      const style = win.getComputedStyle(ancestor);
+      if (style.display === 'none' || style.visibility === 'hidden') return false;
+    }
+    return true;
   }
 
-  function normalizeStateForRoute(state, location, base) {
+  function targetFor(doc, stepId) {
+    const selectors = {
+      'repository-form': '.repository.new-repo [name="repo_name"]',
+      'upload-entry': '.repository .repo-add-file:has(a[href*="/_upload/"])',
+      'upload-form': '.repository.file.editor.upload form.repo-file-upload',
+      'file-actions': '#repo-files-table .repo-file-cell.name a[href*="/src/"], .file-header .file-actions',
+      'history-entry': '.repository-menu a[href*="/commits/"], .file-header a[href*="/commits/"]',
+    };
+    if (!Object.hasOwn(STEP_COPY, stepId)) return null;
+    const key = {'repository-form': 'repository-name', 'upload-form': 'upload-dropzone'}[stepId] || stepId;
+    const explicit = `[data-lj-onboarding-target="${key}"]`;
+    const candidates = [
+      ...doc.querySelectorAll(`.lj-workspace ${explicit}`),
+      ...doc.querySelectorAll(explicit),
+      ...(selectors[stepId] ? doc.querySelectorAll(selectors[stepId]) : []),
+    ];
+    return candidates.find(visibleTarget) || null;
+  }
+
+  function normalizeStateForRoute(state, location, base, doc) {
     if (!state || state.status !== 'active') return state;
-    const kind = routeKind(location, base);
-    if (kind === 'repository-form' && ['upload-entry', 'upload-form'].includes(state.step)) {
+    let kind = routeKind(location, base);
+    if (kind === 'file-actions' && doc?.querySelector('#repo-files-table')) kind = 'repository';
+    if (doc && kind === 'repository' && !doc.querySelector('.repository, #repo-files-table')) kind = 'other';
+    const {step} = state;
+    if (kind === 'repository-form' && ['workspace', 'create-repository', 'upload-entry', 'upload-form'].includes(step)) {
       return {...state, step: 'repository-form'};
     }
-    if (kind === 'repository' && state.step === 'repository-form') return {...state, step: 'upload-entry'};
-    if (kind === 'upload-form' && state.step === 'upload-entry') return {...state, step: 'upload-form'};
-    if (kind === 'file-actions' && ['upload-form', 'upload-entry'].includes(state.step)) return {...state, step: 'file-actions'};
+    if (kind === 'repository' && step === 'repository-form') return {...state, step: 'upload-entry'};
+    if (kind === 'upload-form' && step === 'upload-entry') return {...state, step: 'upload-form'};
+    if (['file-actions', 'repository'].includes(kind) &&
+        (step === 'upload-form' || (kind === 'file-actions' && step === 'upload-entry'))) {
+      return {...state, step: state.profile === 'basic' ? 'history-entry' : 'file-actions'};
+    }
+    if (kind === 'history' && step === 'history-entry') return {...state, step: 'help-entry'};
     return state;
   }
 
@@ -202,7 +222,7 @@
     const canPersist = storageAvailable(storage);
     const base = appBase(win);
     const storedState = canPersist ? loadState(storage, username) : null;
-    let state = normalizeStateForRoute(storedState, win.location, base);
+    let state = normalizeStateForRoute(storedState, win.location, base, doc);
     if (storedState && state.step !== storedState.step) saveState(storage, username, state);
     let cleanupStep = () => {};
     let restoreFocus = null;
@@ -229,7 +249,7 @@
         return;
       }
       const steps = PROFILE_STEPS[choice] || PROFILE_STEPS.novice;
-      persist({status: 'active', profile: choice, step: steps[0]});
+      persist(normalizeStateForRoute({status: 'active', profile: choice, step: steps[0]}, win.location, base, doc));
       renderStep();
     }
 
@@ -248,7 +268,7 @@
       dialog.append(title, element(doc, 'p', 'lj-onboarding-lead', '你以前使用过 GitHub 或 Git 吗？选择只会改变教学内容，不会限制任何功能。'));
       const choices = element(doc, 'div', 'lj-onboarding-choices');
       const definitions = [
-        ['novice', '从来没有', '从创建仓库开始，一步一步带我操作'],
+        ['novice', '从来没有', '认识工作台，学会创建、上传和查看文件'],
         ['basic', '用过基础功能', '只提示创建、上传和版本历史'],
         ['experienced', '已经熟悉', '不用自动教学，只保留帮助入口'],
       ];
@@ -299,24 +319,6 @@
       restoreFocus?.focus?.();
     }
 
-    function attachAdvance(target, stepId) {
-      const eventName = ['repository-form', 'upload-form'].includes(stepId) ? 'submit' : 'click';
-      const handler = (event) => {
-        if (eventName === 'click') {
-          win.setTimeout(() => move(1), 0);
-          return;
-        }
-        // Wait until every native/custom submit listener has run. A validation or
-        // server-side helper may cancel the event; cancelled submissions must not
-        // make the teaching state pretend that the operation succeeded.
-        win.queueMicrotask(() => {
-          if (!event.defaultPrevented) move(1);
-        });
-      };
-      target.addEventListener(eventName, handler, {once: true});
-      return () => target.removeEventListener(eventName, handler);
-    }
-
     function position(target, spotlight, popover) {
       popover.classList.remove('lj-onboarding-popover-centered');
       if (!target) {
@@ -325,7 +327,7 @@
         return;
       }
       const rect = target.getBoundingClientRect();
-      if (!rect.width || !rect.height) {
+      if (!rect.width || !rect.height || rect.bottom < 0 || rect.top > win.innerHeight) {
         spotlight.hidden = true;
         popover.classList.add('lj-onboarding-popover-centered');
         return;
@@ -337,9 +339,13 @@
       spotlight.style.setProperty('--lj-tour-height', `${rect.height + 12}px`);
       const popWidth = Math.min(360, win.innerWidth - 24);
       const popHeight = popover.getBoundingClientRect().height || 280;
-      const below = rect.bottom + 18;
       const above = rect.top - popHeight - 18;
-      const top = below + popHeight + 12 <= win.innerHeight
+      const menu = target.matches('.repo-add-file') ? target.querySelector('.menu') : null;
+      const menuBottom = menu?.getBoundingClientRect().bottom || rect.bottom;
+      const below = Math.max(rect.bottom, menuBottom) + 18;
+      const top = menu && above >= 12
+        ? above
+        : below + popHeight + 12 <= win.innerHeight
         ? below
         : Math.max(12, Math.min(above, win.innerHeight - popHeight - 12));
       const left = Math.min(Math.max(12, rect.left), win.innerWidth - popWidth - 12);
@@ -365,7 +371,7 @@
       const steps = stepsForState();
       const index = Math.max(0, steps.indexOf(state.step));
       const header = element(doc, 'div', 'lj-onboarding-popover-header');
-      header.append(element(doc, 'span', 'lj-onboarding-kicker', copy.eyebrow), element(doc, 'span', 'lj-onboarding-progress', `${index + 1} / ${steps.length}`));
+      header.append(element(doc, 'span', 'lj-onboarding-progress', `${index + 1} / ${steps.length}`));
       const close = button(doc, '×', 'lj-onboarding-close');
       close.setAttribute('aria-label', '退出新手引导');
       close.addEventListener('click', pauseTour);
@@ -399,15 +405,20 @@
       popover.append(header, title, body, instruction, controls);
       layer.append(spotlight, popover);
       doc.body.append(layer);
+      if (target) {
+        const rect = target.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > win.innerHeight) target.scrollIntoView?.({block: 'center'});
+      }
       position(target, spotlight, popover);
-      const detachAdvance = target ? attachAdvance(target, state.step) : () => {};
       const update = () => position(target, spotlight, popover);
+      const menuToggle = target?.matches('.repo-add-file') ? new win.MutationObserver(update) : null;
+      menuToggle?.observe(target, {attributes: true, attributeFilter: ['aria-expanded']});
       win.addEventListener('resize', update, {passive: true});
-      win.addEventListener('scroll', update, {passive: true});
+      win.addEventListener('scroll', update, {capture: true, passive: true});
       cleanupStep = () => {
-        detachAdvance();
+        menuToggle?.disconnect();
         win.removeEventListener('resize', update);
-        win.removeEventListener('scroll', update);
+        win.removeEventListener('scroll', update, true);
       };
       popover.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') pauseTour();
@@ -426,7 +437,9 @@
 
     function showHelp(tourFinished = false) {
       clearLayer('help');
-      restoreFocus = doc.activeElement;
+      const previousFocus = doc.activeElement;
+      cleanupStep();
+      clearLayer('step');
       const backdrop = element(doc, 'div', 'lj-help-backdrop');
       backdrop.dataset.ljOnboardingLayer = 'help';
       const panel = element(doc, 'aside', 'lj-help-panel');
@@ -436,19 +449,25 @@
       const top = element(doc, 'div', 'lj-help-top');
       const heading = element(doc, 'div');
       heading.append(element(doc, 'span', 'lj-onboarding-kicker', tourFinished ? '教学完成' : '随时回来看看'));
-      const title = element(doc, 'h2', '', tourFinished ? '你已经会完成最基本的操作了' : '帮助与新手引导');
+      const title = element(doc, 'h2', '', tourFinished ? '新手引导已结束' : '帮助与新手引导');
       title.id = 'lj-help-title';
       heading.append(title);
       const close = button(doc, '×', 'lj-onboarding-close');
       close.setAttribute('aria-label', '关闭帮助');
-      const closeHelp = () => { backdrop.remove(); restoreFocus?.focus?.(); };
+      const closeHelp = () => {
+        backdrop.remove();
+        if (state?.status === 'active') renderStep();
+        else if (previousFocus?.isConnected) previousFocus.focus();
+        else restoreFocus?.focus?.();
+      };
       close.addEventListener('click', closeHelp);
       top.append(heading, close);
       const content = element(doc, 'div', 'lj-help-content');
       content.append(
-        helpSection('第一次使用', '先建一个私有仓库。仓库就是带有历史记录的项目文件夹，README 是项目首页说明。'),
-        helpSection('上传与修改文件', '仓库页可以直接上传文件。文本、PDF 和 Office 文档会根据类型提供预览、下载或在线编辑入口。'),
-        helpSection('版本历史', '一次“提交”就是一个存档点。提交记录会保存作者、时间和说明，方便比较或找回以前的版本。'),
+        helpSection('开始一个项目', '工作台顶部可以新建私有仓库或导入已有仓库。左侧可切换仓库和查看协作工具。'),
+        helpSection('上传、修改和找回文件', '在仓库「代码」页通过添加文件菜单上传。打开文件可查看可用的预览和编辑操作，打开「提交」可查看以前的版本。'),
+        helpSection('发布审核和获奖', '从私有仓库申请发布审核。仓库管理员可用「获奖」标签选择赛事和奖项，提交后到获奖看板查看进度。'),
+        helpSection('AI 工作台', '可从工作台发起对话，或点击 AI 助手打开侧栏。首次使用需要配置个人模型。'),
         helpSection('遇到问题', '先看页面上的红色提示；刷新不会删除已经成功保存的版本。仍无法解决时，把错误文字和操作步骤发给维护同学。'),
       );
       const actions = element(doc, 'div', 'lj-help-actions');
@@ -461,6 +480,14 @@
       });
       const dismiss = button(doc, '关闭', 'lj-onboarding-secondary');
       dismiss.addEventListener('click', closeHelp);
+      if (state?.status === 'paused' && stepsForState().includes(state.step)) {
+        const resume = button(doc, '继续新手引导', 'lj-onboarding-secondary');
+        resume.addEventListener('click', () => {
+          persist(normalizeStateForRoute({...state, status: 'active'}, win.location, base, doc));
+          closeHelp();
+        });
+        actions.append(resume);
+      }
       actions.append(restart, dismiss);
       panel.append(top, content, actions);
       backdrop.append(panel);
@@ -473,14 +500,16 @@
     }
 
     doc.querySelectorAll('[data-lj-help-open]').forEach((entry) => {
-      entry.addEventListener('click', (event) => { event.preventDefault(); showHelp(false); });
+      entry.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (state?.status === 'active' && state.step === 'help-entry') completeTour();
+        else showHelp();
+      });
     });
 
-    if (state && state.status === 'active') {
-      const normalized = normalizeStateForRoute(state, win.location, base);
-      if (normalized.step !== state.step) persist(normalized);
+    if (state?.status === 'active') {
       renderStep();
-    } else if (!state && canPersist) {
+    } else if (!state && canPersist && doc.querySelector('.lj-workspace')) {
       showWelcome();
     }
     return {getState: () => state, showWelcome, showHelp, renderStep, pauseTour};

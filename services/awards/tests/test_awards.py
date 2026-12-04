@@ -92,6 +92,18 @@ class AwardsTest(unittest.TestCase):
         health = self.get("anon", "/health.json")
         self.assertNotIn("frame-src", health.headers["Content-Security-Policy"])
 
+    def test_form_documents_keep_same_origin_browser_posts_working(self):
+        page = self.get("admin", "/manage")
+        self.assertEqual(page.headers["Referrer-Policy"], "same-origin")
+        self.assertEqual(self.get("anon", "/health.json").headers["Referrer-Policy"], "no-referrer")
+        for origin in ("null", "https://other.example.edu"):
+            response = self.clients["admin"].post(
+                self.origin + "/awards/manage", headers={"Origin": origin},
+                data={"csrf": "test-csrf", "action": "unit", "name": "Invalid origin"},
+            )
+            self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.sql("SELECT name FROM units WHERE name='Invalid origin'"), [])
+
     def test_workbench_claims_and_review_use_live_acl_and_bound_preview(self):
         calls = self.clients["anon"]
         path = self.origin + "/awards/assistant/repository/100/award/1.json"
