@@ -10,17 +10,17 @@
 | 分支更新 | 个人提交 → 分团委 → 分党委 → 原创者 → 智慧校园部 | 创建合并请求并合入默认分支 |
 
 - **分团委 / 分党委**：站点管理员在「发布审核 → 审核角色管理」中授予普通账号。一个账号只能有一个中间审核角色。
-- **原创者**：仓库所有者；若提交人正是所有者，服务会从具有写权限的协作者中选择一人，并在提交时固定该原创者。
+- **原创者**：新申请提交时以仓库所有者为原创者。其他人提交时，由原创者在分党委通过后审核。所有者本人提交时，系统在同一轮时间线记录本人已确认，分党委通过后直接进入智慧校园部审核。
 - **智慧校园部**：Gitea 站点管理员（`is_admin`）。
 - 任何角色都不能审核自己提交的申请。提交分支的 SHA 会被固定；中间环节分支再次变化时，审核返回 `REVIEW_REPOSITORY_CHANGED`。
 
 ## 能力与边界
 
 - 身份复用平台 Gitea OAuth（C03 认证挂载），每个请求都用**当前登录人自己的令牌**调用 Gitea，没有特权机器人账号。
-- 新仓库提交要求对仓库有推送或管理权限，且仓库当前为私有。分团委和分党委通常无法读取私有仓库，因此中间环节不读取仓库内容，只在智慧校园部最终发布时校验固定提交并切换可见性。
+- 新仓库提交要求对仓库有推送或管理权限，且仓库当前为私有。提交人和当前环节的审核人可以尝试预览固定提交的目录与文本，服务沿用各自的 Gitea 仓库读取权限。私有仓库的中间审核人需要已有仓库读权限才能预览。智慧校园部最终发布时校验固定提交并切换可见性。
 - 分支更新只对已公开仓库开放；提交时校验分支存在、不是默认分支，并记录分支头 SHA。
 - 平台启用 Gitea 原生 `[repository] FORCE_PRIVATE = true`：新仓库一律私有，普通作者把仓库改为公开会被拒绝；公开发布只能经审核通过路径触发。
-- 记录写入 `integration` 数据库 `review` schema：申请、事件、提交快照、角色和当前环节分别持久化。
+- 记录写入 `integration` 数据库 `review` schema。申请、事件、提交快照、角色、当前环节与各轮的前后关系分别持久化。撤回只关闭当前申请，已发生的审核记录和固定提交仍可查询。重提会创建新申请并从分团委开始；新版上线前没有环节记录的待审申请，提交人可撤回后重提。
 - 不读取或改写 Gitea 自有表。发布使用 `luojia_gitea.Client.set_repository_private`，分支更新使用 Gitea 的 pull request + merge API（Gitea 28.3 没有直接分支合并 API）。
 
 ## 注册时选择身份
@@ -36,7 +36,7 @@
 
 `GET /review/` 提供三个页签：
 
-- **我的发布**：私有仓库可申请发布；公开仓库可申请分支更新；显示审核状态与进度。
+- **我的发布**：私有仓库可申请发布，公开仓库可申请分支更新。提交人可查看进度和提交版本、撤回待审申请，并在重新提交后从新申请打开上一轮记录。
 - **发布审核**：只有当前环节的审核人能看到并处理对应申请；站点管理员同时可管理分团委/分党委角色。
 - **审核记录**：按 `所有者/仓库名` 查询历史。
 
@@ -68,6 +68,8 @@
 | `GET /platform/api/v1/review/requests` | 我提交过的申请 |
 | `GET /platform/api/v1/review/pending` | 当前角色可处理的待审核列表 |
 | `GET /platform/api/v1/review/requests/{id}` | 申请详情与事件时间线 |
+| `GET /platform/api/v1/review/requests/{id}/candidate` | 读取固定提交的目录或文本，可提供 `path`、`offset`；需具备仓库读取权限且为提交人或当前审核人 |
+| `POST /platform/api/v1/review/requests/{id}/withdraw` | 提交人撤回待审申请，提供详情返回的 `updated_at` 作为 `version` |
 | `POST /platform/api/v1/review/requests/{id}/decision` | 当前环节通过/驳回（`decision`、`version`、`note`） |
 | `GET /platform/api/v1/review/repositories/{owner}/{name}/history` | 按仓库查询记录 |
 | `GET /platform/api/v1/review/requests/{id}/ai-review` | 查询当前提交轮次的审查状态与报告（审核员） |
@@ -87,11 +89,12 @@
 | `ALREADY_PUBLIC` / `NOT_PUBLISHED` | 仓库已公开仍申请发布 / 仓库未公开却申请分支更新 |
 | `ALREADY_PENDING` | 该仓库已有待审核申请 |
 | `INVALID_BRANCH` | 分支不存在、为默认分支或名称非法 |
-| `ORIGINATOR_REQUIRED` | 找不到提交人以外的写权限协作者作为原创者 |
 | `REVIEWER_REQUIRED` / `STAGE_REVIEWER_REQUIRED` | 账号没有审核角色 / 不是当前环节的审核人 |
 | `SELF_REVIEW_FORBIDDEN` | 审核自己提交的申请 |
 | `REASON_REQUIRED` | 驳回未填写意见 |
 | `REQUEST_STATE_CHANGED` | 记录已被他人处理（版本不一致） |
+| `REVIEW_ROUND_NEEDS_RESUBMIT` | 待审申请创建于旧版单级流程，需要提交人撤回重提 |
+| `REVIEW_CANDIDATE_UNAVAILABLE` | 本轮没有可预览的固定提交 |
 | `REVIEW_REPOSITORY_CHANGED` | 固定提交或分支头已变化 |
 | `PUBLICATION_FAILED` / `PUBLICATION_UNVERIFIED` | 可见性切换失败 / 回读未确认 |
 | `MERGE_FAILED` | 分支更新合并请求创建或合入失败 |
@@ -115,11 +118,11 @@ PYTHONPATH=<site>:$PWD/../integration:$PWD/../integration/c03:$PWD/../integratio
 NODE_PATH=/tmp/review-ui-test/node_modules node --test services/review/tests/test_review_ui.cjs
 ```
 
-单元测试覆盖：三段发布链、四段分支更新链、环节越权、自审拒绝、驳回必填意见、驳回后重新提交、角色授予/撤销、待审核列表按环节过滤、分支头变化、原创者选择、合并请求创建与合入、按仓库查询记录、未登录 401。
+单元测试覆盖三段发布链、协作者的四段分支更新链、原作者本人的确认留档、环节越权、驳回和撤回后逐轮保存、固定提交预览的读取校验、旧版待审申请重提、合入时检查提交、角色授予与撤销、按仓库查询记录、未登录 401。
 
 ## 已知限制
 
-- 分支更新要求存在一个非提交人的写权限协作者作为原创者；没有协作者时提交会被拒绝，这是有意限制。
-- 分支更新通过“创建 PR 并合入”实现；如果分支已包含在默认分支中，会识别为已合入并记录 `merged` 事件。
+- 分支更新通过“创建 PR 并合入”实现。合并请求携带审核记录中的源提交编号；如果该提交已包含在目标分支中，则记录 `merged`。公开仓库里的候选分支仍遵循 Gitea 自身的可见性。发布闸门和候选版本的读隔离需要平台集成。
+- 私有仓库的固定提交预览依赖对应 Git 对象仍可读取；申请、提交编号和处理记录独立保存在审核数据库。
 - 分团委/分党委角色是全局角色，尚未按学院细分；如需学院范围，需要在角色表上增加学院维度。
 - 审核通过时先执行 Gitea 可见性切换/合并、再落库；写库失败会记录日志，但不会自动回滚已完成的 Gitea 操作。

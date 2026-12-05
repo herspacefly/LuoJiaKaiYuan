@@ -174,7 +174,9 @@ def create_app(config=None):
         return user, client
 
     def actor_for_stage(user, row, stage):
-        current = stage.stage if stage is not None else CAMPUS
+        if stage is None or row.status != 'pending':
+            return False
+        current = stage.stage
         if current == CAMPUS:
             return user['is_admin'] or user['role'] == CAMPUS
         if current == LEAGUE:
@@ -396,13 +398,49 @@ def create_app(config=None):
         return jsonify(requests=visible_rows, reviewer=user['login'],
                        review_role=user['role'])
 
+    def detail_payload(user, row):
+        payload = store.serialize(row)
+        stage = store.stage_for(row.id)
+        payload['can_act'] = actor_for_stage(user, row, stage)
+        is_submitter = row.submitter_id == user['id']
+        payload['can_view_candidate'] = bool(payload.get('commit_sha')) and (is_submitter or payload['can_act'])
+        payload['can_withdraw'] = row.status == 'pending' and is_submitter
+        payload['needs_resubmit'] = row.status == 'pending' and stage is None
+        return payload
+
     @blueprint.get(API + '/requests/<request_id>')
     def request_detail(request_id):
-        _, _, row = visible(request_id)
-        payload = store.serialize(row)
-        stage = store.stage_for(request_id)
-        payload['can_act'] = actor_for_stage(principal()[0], row, stage)
-        return jsonify(payload)
+        user, _, row = visible(request_id)
+        return jsonify(detail_payload(user, row))
+
+    @blueprint.post(API + '/requests/<request_id>/withdraw')
+    def withdraw_request(request_id):
+        user, _ = principal()
+        row = store.get(request_id, lock=True)
+        if row is None or row.submitter_id != user['id']:
+            raise BoundaryError('NOT_FOUND', 404)
+        payload = body(('version',))
+        if type(payload['version']) is not int:
+            raise invalid()
+        row = store.withdraw(row, user, payload['version'])
+        return jsonify(request=detail_payload(user, row))
+
+    @blueprint.get(API + '/requests/<request_id>/candidate')
+    def candidate_content(request_id):
+        user, client, row = visible(request_id)
+        if row.submitter_id != user['id'] and not actor_for_stage(user, row, store.stage_for(row.id)):
+            raise BoundaryError('NOT_FOUND', 404)
+        snapshot = store.snapshot_for(row)
+        if snapshot is None or not snapshot.commit_sha:
+            raise BoundaryError('REVIEW_CANDIDATE_UNAVAILABLE', 404)
+        repo = repository_by_id(client, row.repo_id)
+        if not repo['can_pull']:
+            raise BoundaryError('NOT_FOUND', 404)
+        offset = request.args.get('offset', '0')
+        if not re.fullmatch(r'[0-9]{1,7}', offset):
+            raise invalid()
+        return jsonify(client.read_repository(repo, ref=snapshot.commit_sha,
+                                              path=request.args.get('path', ''), offset=int(offset)))
 
     @blueprint.get(API + '/repositories/<owner>/<name>/branches')
     def branches(owner, name):
@@ -424,30 +462,6 @@ def create_app(config=None):
             if isinstance(branch, dict) and isinstance(branch.get('name'), str) and isinstance(commit, dict):
                 result.append({'name': branch['name'], 'commit': commit.get('id')})
         return jsonify(default=repo['default_branch'], branches=result)
-
-    def originator_for(repo, user, client):
-        owner = repo['owner']
-        if owner != user['login']:
-            return owner
-        try:
-            collaborators = client.get(f'/repos/{segment(owner)}/{segment(repo["name"])}/collaborators')
-        except GiteaError:
-            collaborators = []
-        for item in collaborators if isinstance(collaborators, list) else []:
-            if not isinstance(item, dict) or not isinstance(item.get('login'), str):
-                continue
-            login = item['login']
-            if login == user['login']:
-                continue
-            try:
-                permission = client.get(
-                    f'/repos/{segment(owner)}/{segment(repo["name"])}/collaborators/{segment(login)}/permission')
-            except GiteaError:
-                continue
-            if (isinstance(permission, dict)
-                    and permission.get('permission') in ('write', 'admin')):
-                return login
-        raise BoundaryError('ORIGINATOR_REQUIRED', 409)
 
     def submission_repo(client, owner, name):
         repo = repository(client, owner, name)
@@ -513,7 +527,7 @@ def create_app(config=None):
             if not isinstance(snapshot, str) or not re.fullmatch(r'[a-f0-9]{40}(?:[a-f0-9]{24})?', snapshot):
                 raise BoundaryError('INVALID_BRANCH', 409)
             base_branch = repo['default_branch']
-            originator = originator_for(repo, user, client)
+            originator = repo['owner']
         try:
             row = store.open_request(repo, user, summary, commit_sha=snapshot, static_review=job,
                                      kind=kind, branch=branch, base_branch=base_branch,
@@ -542,6 +556,8 @@ def create_app(config=None):
     def retry_static_review(request_id):
         body(())
         user, client, row, repo = review_job_request(request_id, lock=True)
+        if row.status == 'withdrawn':
+            raise BoundaryError('REQUEST_STATE_CHANGED', 409)
         candidate = store.snapshot_for(row)
         if candidate is not None and candidate.commit_sha != ai_review.snapshot(repo, client):
             raise BoundaryError('REVIEW_REPOSITORY_CHANGED', 409)
@@ -565,13 +581,15 @@ def create_app(config=None):
         stage = store.stage_for(request_id)
         if row.status != 'pending' or row.updated_at != version:
             raise BoundaryError('REQUEST_STATE_CHANGED', 409)
+        if stage is None and user['is_admin']:
+            raise BoundaryError('REVIEW_ROUND_NEEDS_RESUBMIT', 409)
         if not actor_for_stage(user, row, stage):
             raise BoundaryError('STAGE_REVIEWER_REQUIRED', 403)
         if row.submitter_id == user['id']:
             raise BoundaryError('SELF_REVIEW_FORBIDDEN', 403)
         if decision == REJECTED and not note:
             raise BoundaryError('REASON_REQUIRED', 400)
-        kind = stage.kind if stage is not None else 'publish'
+        kind = stage.kind
         final = store.is_final_stage(stage)
         # Middle reviewers of a private repository generally cannot read it
         # through their own Gitea token. Only the final publish step and public
@@ -611,7 +629,7 @@ def create_app(config=None):
                 try:
                     compared = client.get(
                         f'/repos/{segment(owner)}/{segment(name)}/compare/'
-                        f'{branch_path(base)}...{branch_path(stage.branch)}')
+                        f'{branch_path(base)}...{stage.commit_sha}')
                 except GiteaError:
                     return False
                 return isinstance(compared, dict) and compared.get('total_commits') == 0
@@ -645,7 +663,8 @@ def create_app(config=None):
                     try:
                         client.request(
                             'POST', f'/repos/{segment(owner)}/{segment(name)}/pulls/{number}/merge',
-                            payload={'Do': 'merge', 'MergeMessage': f'审核通过：合入 {stage.branch}'})
+                            payload={'Do': 'merge', 'head_commit_id': stage.commit_sha,
+                                     'MergeMessage': f'审核通过：合入 {stage.branch}'})
                     except GiteaError as exc:
                         # Gitea returns an empty 2xx after a merge. A 405 means
                         # the branch is already contained in the base.

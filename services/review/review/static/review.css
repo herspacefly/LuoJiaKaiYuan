@@ -156,3 +156,10 @@ textarea { resize: vertical; }
 .stages-detail li::before { inset: 8px auto auto 0; width: 7px; height: 7px; }
 .role-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); }
 .role-row:last-child { border-bottom: 0; }
+
+#detail-candidate pre {
+  max-height: 32rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

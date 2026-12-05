@@ -10,7 +10,8 @@ from c03.app import db
 PENDING = 'pending'
 APPROVED = 'approved'
 REJECTED = 'rejected'
-STATUSES = (PENDING, APPROVED, REJECTED)
+WITHDRAWN = 'withdrawn'
+STATUSES = (PENDING, APPROVED, REJECTED, WITHDRAWN)
 
 # Workflow stages. A publish request walks 分团委 → 分党委 → 智慧校园部; a
 # branch update inserts the repository originator before 智慧校园部.
@@ -33,15 +34,17 @@ KINDS = tuple(STAGE_SEQUENCES)
 
 STAGES = (
     'submitted',        # 提交申请
-    'resubmitted',      # 驳回后修改并重新提交
+    'resubmitted',      # 驳回或撤回后重新提交
     'league_approved',  # 分团委通过
     'party_approved',   # 分党委通过
     'originator_approved',  # 原创者通过
+    'originator_confirmed',  # 原作者本人提交时确认
     'campus_approved',  # 智慧校园部通过
     'approved',         # 审核通过
     'published',        # 公开发布（可见性已切换）
     'merged',           # 分支更新已合入默认分支
     'rejected',         # 审核驳回
+    'withdrawn',        # 提交者撤回
 )
 
 
@@ -138,6 +141,19 @@ class ReviewStage(db.Model):
     branch = db.Column(db.String(255))
     base_branch = db.Column(db.String(255))
     commit_sha = db.Column(db.String(64))
+
+
+class ReviewRoundLink(db.Model):
+    """The new request after a withdrawn or rejected round."""
+
+    __tablename__ = 'review_round_links'
+
+    request_id = db.Column(db.String(36),
+                           db.ForeignKey('review_publish_requests.id', ondelete='CASCADE'),
+                           primary_key=True)
+    previous_request_id = db.Column(db.String(36),
+                                    db.ForeignKey('review_publish_requests.id'),
+                                    nullable=False)
 
 
 class StaticReviewSettings(db.Model):

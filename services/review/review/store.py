@@ -8,8 +8,8 @@ from sqlalchemy.exc import IntegrityError
 from c03.app import db
 
 from .models import (APPROVED, CAMPUS, LEAGUE, ORIGINATOR, PARTY, PENDING, REJECTED, STAGE_LABELS,
-                     STAGE_SEQUENCES, PublishEvent, PublishRequest, PublishSnapshot,
-                     ReviewRole, ReviewRoleClaim, ReviewStage)
+                     STAGE_SEQUENCES, WITHDRAWN, PublishEvent, PublishRequest, PublishSnapshot,
+                     ReviewRole, ReviewRoleClaim, ReviewRoundLink, ReviewStage, StaticReview)
 
 
 class ReviewConflict(Exception):
@@ -40,7 +40,7 @@ def pending_for(repo_id):
 
 def latest_for(repo_id, *, lock=False):
     query = (select(PublishRequest).where(PublishRequest.repo_id == repo_id)
-        .order_by(PublishRequest.created_at.desc(), PublishRequest.id.desc())
+        .order_by(PublishRequest.created_at.desc(), PublishRequest.updated_at.desc(), PublishRequest.id.desc())
         .limit(1))
     if lock:
         query = query.with_for_update()
@@ -48,13 +48,13 @@ def latest_for(repo_id, *, lock=False):
 
 
 def get(request_id, *, lock=False):
-    return db.session.get(PublishRequest, request_id, with_for_update=lock)
+    return db.session.get(PublishRequest, request_id, with_for_update=lock, populate_existing=lock)
 
 
 def for_author(user_id, limit=100):
     return list(db.session.scalars(
         select(PublishRequest).where(PublishRequest.submitter_id == user_id)
-        .order_by(PublishRequest.created_at.desc()).limit(limit)))
+        .order_by(PublishRequest.created_at.desc(), PublishRequest.updated_at.desc()).limit(limit)))
 
 
 def pending_list(limit=100):
@@ -67,7 +67,7 @@ def repo_history(repo_id, *, submitter_id=None, limit=50):
     query = select(PublishRequest).where(PublishRequest.repo_id == repo_id)
     if submitter_id is not None:
         query = query.where(PublishRequest.submitter_id == submitter_id)
-    return list(db.session.scalars(query.order_by(PublishRequest.created_at.desc()).limit(limit)))
+    return list(db.session.scalars(query.order_by(PublishRequest.created_at.desc(), PublishRequest.updated_at.desc()).limit(limit)))
 
 
 def originator_pending(login):
@@ -138,8 +138,7 @@ def sequence_for(stage):
 
 
 def is_final_stage(stage):
-    seq = sequence_for(stage)
-    return stage is None or stage.stage == seq[-1]
+    return stage is not None and stage.stage == sequence_for(stage)[-1]
 
 
 def _stage_row(request_id, kind, branch, base_branch, originator_login, commit_sha):
@@ -158,42 +157,27 @@ def _stage_row(request_id, kind, branch, base_branch, originator_login, commit_s
 
 def open_request(repo, submitter, summary, *, commit_sha=None, static_review=None,
                  kind='publish', branch=None, base_branch=None, originator_login=None):
-    """Create a pending request, or reopen the rejected one for the same repo."""
+    """Create a new round without rewriting the previous decision or version."""
     previous = latest_for(repo['id'], lock=True)
     if pending_for(repo['id']) is not None:
         db.session.rollback()
         raise ReviewConflict('ALREADY_PENDING')
-    if (previous is not None and previous.status == REJECTED
-            and previous.submitter_id == submitter['id']):
-        stamp = max(now(), previous.updated_at + 1)
-        previous.status = PENDING
-        previous.summary = summary
-        previous.repo_owner = repo['owner']
-        previous.repo_name = repo['name']
-        previous.submitter_id = submitter['id']
-        previous.submitter_login = submitter['login']
-        previous.attempts = previous.attempts + 1
-        previous.updated_at = stamp
-        previous.decided_by_id = None
-        previous.decided_by_login = None
-        previous.decided_at = None
-        previous.decision_note = None
-        previous.published = False
-        previous.published_at = None
-        row, stage_name = previous, 'resubmitted'
-    else:
-        stamp = now()
-        row = PublishRequest(id=str(uuid4()), repo_id=repo['id'], repo_owner=repo['owner'],
-                             repo_name=repo['name'], submitter_id=submitter['id'],
-                             submitter_login=submitter['login'], summary=summary,
-                             status=PENDING, attempts=1, created_at=stamp, updated_at=stamp,
-                             published=False)
-        db.session.add(row)
-        stage_name = 'submitted'
+    retry = (previous is not None and previous.status in (REJECTED, WITHDRAWN)
+             and previous.submitter_id == submitter['id'])
+    created = now()
+    version = max(created, previous.updated_at + 1) if previous is not None else created
+    row = PublishRequest(id=str(uuid4()), repo_id=repo['id'], repo_owner=repo['owner'],
+                         repo_name=repo['name'], submitter_id=submitter['id'],
+                         submitter_login=submitter['login'], summary=summary,
+                         status=PENDING, attempts=previous.attempts + 1 if retry else 1,
+                         created_at=created, updated_at=version, published=False)
+    db.session.add(row)
     try:
         db.session.flush()
         _stage_row(row.id, kind, branch, base_branch, originator_login, commit_sha)
-        record(row.id, stage_name, submitter, summary)
+        if retry:
+            db.session.add(ReviewRoundLink(request_id=row.id, previous_request_id=previous.id))
+        record(row.id, 'resubmitted' if retry else 'submitted', submitter, summary)
         db.session.add(PublishSnapshot(request_id=row.id, submission=row.attempts, commit_sha=commit_sha))
         if static_review is not None:
             static_review.request_id = row.id
@@ -203,6 +187,26 @@ def open_request(repo, submitter, summary, *, commit_sha=None, static_review=Non
     except IntegrityError:
         db.session.rollback()
         raise ReviewConflict('ALREADY_PENDING') from None
+    return row
+
+
+def withdraw(row, actor, version):
+    if row.status != PENDING or row.updated_at != version:
+        raise ReviewConflict('REQUEST_STATE_CHANGED')
+    stamp = max(now(), version + 1)
+    changed = db.session.execute(update(PublishRequest)
+        .where(PublishRequest.id == row.id, PublishRequest.status == PENDING,
+               PublishRequest.updated_at == version)
+        .values(status=WITHDRAWN, updated_at=stamp))
+    if changed.rowcount != 1:
+        db.session.rollback()
+        raise ReviewConflict('REQUEST_STATE_CHANGED')
+    db.session.execute(update(StaticReview)
+        .where(StaticReview.request_id == row.id, StaticReview.status.in_(('queued', 'running')))
+        .values(status='skipped', error='REVIEW_REQUEST_WITHDRAWN', lease_id=None,
+                lease_until=None, updated_at=stamp))
+    record(row.id, WITHDRAWN, actor)
+    db.session.commit()
     return row
 
 
@@ -219,7 +223,9 @@ def decide_stage(request_id, actor, decision, note, version):
         db.session.rollback()
         raise ReviewConflict('REQUEST_STATE_CHANGED')
     stage = stage_for(request_id)
-    current = stage.stage if stage is not None else CAMPUS
+    if stage is None:
+        raise ReviewConflict('REVIEW_ROUND_NEEDS_RESUBMIT')
+    current = stage.stage
     seq = sequence_for(stage)
     position = seq.index(current) if current in seq else len(seq) - 1
     stamp = max(now(), version + 1)
@@ -232,14 +238,20 @@ def decide_stage(request_id, actor, decision, note, version):
         return row, None
     record(request_id, current + '_approved', actor, note)
     if position < len(seq) - 1:
-        stage.stage = seq[position + 1]
+        next_stage = seq[position + 1]
+        if (next_stage == ORIGINATOR and stage.originator_login == row.repo_owner
+                and stage.originator_login == row.submitter_login):
+            record(request_id, 'originator_confirmed',
+                   {'id': row.submitter_id, 'login': row.submitter_login})
+            next_stage = CAMPUS
+        stage.stage = next_stage
         row.updated_at = stamp
         db.session.commit()
         return row, stage.stage
     row.status = APPROVED
     row.decided_by_id, row.decided_by_login = actor['id'], actor['login']
     row.decided_at, row.decision_note, row.updated_at = stamp, note, stamp
-    if stage is None or stage.kind == 'publish':
+    if stage.kind == 'publish':
         row.published = True
         row.published_at = stamp
         record(request_id, 'published', actor, '')
@@ -271,8 +283,8 @@ def serialize(request, with_events=True):
         'published': request.published,
         'published_at': request.published_at,
         'kind': stage.kind if stage is not None else 'publish',
-        'stage': stage.stage if stage is not None else (CAMPUS if request.status == PENDING else None),
-        'stage_label': STAGE_LABELS.get(stage.stage if stage is not None else CAMPUS, ''),
+        'stage': stage.stage if stage is not None else None,
+        'stage_label': STAGE_LABELS.get(stage.stage, '') if stage is not None else '',
         'originator': stage.originator_login if stage is not None else None,
         'branch': stage.branch if stage is not None else None,
         'base_branch': stage.base_branch if stage is not None else None,
@@ -281,6 +293,9 @@ def serialize(request, with_events=True):
     if candidate is not None:
         payload['commit_sha'] = candidate.commit_sha
     if with_events:
+        retry = db.session.get(ReviewRoundLink, request.id)
+        if retry is not None:
+            payload['previous_request_id'] = retry.previous_request_id
         payload['events'] = [{'stage': entry.stage, 'actor': entry.actor_login,
                               'note': entry.note, 'created_at': entry.created_at}
                              for entry in events(request.id)]

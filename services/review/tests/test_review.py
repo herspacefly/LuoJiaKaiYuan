@@ -13,7 +13,7 @@ from luojia_gitea.client import GiteaError, Response
 from review import ai_review, store
 from review.app import API, create_app
 from review.models import LEAGUE, PARTY
-from review.models import PublishEvent, PublishRequest, StaticReview, StaticReviewSettings
+from review.models import PublishEvent, PublishRequest, ReviewStage, StaticReview, StaticReviewSettings
 
 
 PRIVATE = {'id': 7, 'owner': {'login': 'student'}, 'name': 'course-lab',
@@ -242,16 +242,89 @@ class ReviewTests(TestCase):
                              user_id=LEAGUE_USER)
         self.assertEqual(rejected.status_code, 200)
         self.assertEqual(rejected.get_json()['request']['status'], 'rejected')
-        again = self.submit(summary='已补充单元测试')
+        replacement = 'b' * 40
+        with patch.object(self.gitea, 'resolve', return_value=replacement):
+            again = self.submit(summary='已补充单元测试')
         self.assertEqual(again.status_code, 201)
         payload = again.get_json()['request']
-        self.assertEqual(payload['id'], request_id)
+        self.assertNotEqual(payload['id'], request_id)
+        self.assertEqual(payload['previous_request_id'], request_id)
         self.assertEqual(payload['attempts'], 2)
-        self.assertEqual([event['stage'] for event in payload['events']],
-                         ['submitted', 'rejected', 'resubmitted'])
-        self.assertEqual(payload['events'][1]['note'], '请补充单元测试')
+        self.assertEqual(payload['stage'], 'league')
+        self.assertEqual(payload['commit_sha'], replacement)
+        self.assertEqual([event['stage'] for event in payload['events']], ['resubmitted'])
         self.assertIsNone(payload['decision_note'])
         self.assertGreater(payload['updated_at'], rejected.get_json()['request']['updated_at'])
+        previous = self.get(f'{API}/requests/{request_id}').get_json()
+        self.assertEqual(previous['status'], 'rejected')
+        self.assertEqual(previous['commit_sha'], HEAD)
+        self.assertEqual(previous['decision_note'], '请补充单元测试')
+        self.assertEqual([event['stage'] for event in previous['events']], ['submitted', 'rejected'])
+
+    def test_only_submitter_can_withdraw_current_round_and_resubmit(self):
+        row = self.submit().get_json()['request']
+        route = f"{API}/requests/{row['id']}"
+        self.assertEqual(self.post(route + '/withdraw', {'version': row['updated_at']},
+                                   user_id=REVIEWER, admin=True).status_code, 404)
+        progressed = self.post(route + '/decision', {'decision': 'approved', 'note': '初审通过',
+                                                     'version': row['updated_at']}, user_id=LEAGUE_USER)
+        self.assertEqual(progressed.status_code, 200)
+        self.assertEqual(self.post(route + '/withdraw', {'version': row['updated_at']}).status_code, 409)
+        version = progressed.get_json()['request']['updated_at']
+        response = self.post(route + '/withdraw', {'version': version})
+        self.assertEqual(response.status_code, 200)
+        withdrawn = response.get_json()['request']
+        self.assertEqual(withdrawn['status'], 'withdrawn')
+        self.assertFalse(withdrawn['can_withdraw'])
+        self.assertEqual(withdrawn['commit_sha'], HEAD)
+        self.assertEqual(withdrawn['events'][1]['note'], '初审通过')
+        self.assertEqual(withdrawn['events'][-1]['stage'], 'withdrawn')
+        self.assertEqual(self.post(route + '/decision', {'version': withdrawn['updated_at'],
+                         'decision': 'approved'}, user_id=PARTY_USER).status_code, 409)
+        retried = self.submit().get_json()['request']
+        self.assertEqual(retried['stage'], 'league')
+        self.assertEqual(retried['previous_request_id'], row['id'])
+
+    def test_withdraw_cancels_queued_analysis(self):
+        request_id, _ = self.opted_in()
+        withdrawn = self.post(f'{API}/requests/{request_id}/withdraw', {'version': self.version(request_id)})
+        self.assertEqual(withdrawn.status_code, 200)
+        state = self.get(f'{API}/requests/{request_id}/ai-review', user_id=REVIEWER, admin=True).get_json()
+        self.assertEqual(state['status'], 'skipped')
+        self.assertEqual(state['error'], 'REVIEW_REQUEST_WITHDRAWN')
+        retry = self.post(f'{API}/requests/{request_id}/ai-review', {}, user_id=REVIEWER, admin=True)
+        self.assertEqual(retry.status_code, 409)
+
+    def test_candidate_content_uses_frozen_commit_and_current_repository_read_access(self):
+        request_id = self.submit().get_json()['request']['id']
+        route = f'{API}/requests/{request_id}/candidate?path=src%2Fmain.txt&offset=5'
+        content = {'type': 'file', 'content': 'scoring fixture'}
+        with patch.object(self.gitea, 'read_repository', create=True, return_value=content) as read:
+            self.assertEqual(self.get(route, user_id=43).status_code, 404)
+            self.assertEqual(self.get(route, user_id=PARTY_USER).status_code, 404)
+            read.assert_not_called()
+            self.assertEqual(self.get(route, user_id=LEAGUE_USER).get_json(), content)
+            read.assert_called_once()
+            self.assertEqual(read.call_args.kwargs,
+                             {'ref': HEAD, 'path': 'src/main.txt', 'offset': 5})
+            read.reset_mock()
+            self.gitea.repos[('student', 'course-lab')]['permissions'] = {'pull': False}
+            self.assertEqual(self.get(route, user_id=LEAGUE_USER).status_code, 404)
+            read.assert_not_called()
+
+    def test_legacy_pending_round_can_be_replaced_but_cannot_bypass_review_chain(self):
+        row = self.submit().get_json()['request']
+        route = f"{API}/requests/{row['id']}"
+        with self.app.app_context():
+            db.session.delete(db.session.get(ReviewStage, row['id']))
+            db.session.commit()
+        self.assertTrue(self.get(route).get_json()['needs_resubmit'])
+        decision = self.post(route + '/decision', {'version': row['updated_at'], 'decision': 'approved'},
+                             user_id=REVIEWER, admin=True)
+        self.assertEqual(decision.get_json()['error']['code'], 'REVIEW_ROUND_NEEDS_RESUBMIT')
+        self.assertEqual(self.gitea.calls, [])
+        self.assertEqual(self.post(route + '/withdraw', {'version': row['updated_at']}).status_code, 200)
+        self.assertEqual(self.submit().get_json()['request']['stage'], 'league')
 
     def test_another_contributor_gets_their_own_request(self):
         previous_request = self.submit().get_json()['request']
@@ -499,12 +572,12 @@ class ReviewTests(TestCase):
         submitted = self.post(API + '/requests', {'owner': 'student', 'name': 'open-lab',
                                                   'kind': 'branch_update',
                                                   'branch': 'feature',
-                                                  'summary': '合入调度实验'})
+                                                  'summary': '合入调度实验'}, user_id=MAINTAINER)
         self.assertEqual(submitted.status_code, 201, submitted.get_json())
         request = submitted.get_json()['request']
         self.assertEqual(request['kind'], 'branch_update')
         self.assertEqual(request['stage'], 'league')
-        self.assertEqual(request['originator'], 'maintainer')
+        self.assertEqual(request['originator'], 'student')
         request_id = request['id']
         self.assertEqual(self.post(f'{API}/requests/{request_id}/decision',
                                    {'decision': 'approved', 'version': self.version(request_id)},
@@ -518,7 +591,7 @@ class ReviewTests(TestCase):
         self.assertEqual(blocked.get_json()['error']['code'], 'STAGE_REVIEWER_REQUIRED')
         approved = self.post(f'{API}/requests/{request_id}/decision',
                              {'decision': 'approved', 'version': self.version(request_id)},
-                             user_id=MAINTAINER)
+                             user_id=STUDENT)
         self.assertEqual(approved.get_json()['request']['stage'], 'campus')
         final = self.post(f'{API}/requests/{request_id}/decision',
                           {'decision': 'approved', 'version': self.version(request_id)},
@@ -528,10 +601,23 @@ class ReviewTests(TestCase):
                        {'head': 'feature', 'base': 'main', 'title': '审核通过：合入 feature',
                         'body': '分支更新审核通过后自动创建并合入。'}), self.gitea.calls)
         self.assertIn(('POST', '/repos/student/open-lab/pulls/1/merge',
-                       {'Do': 'merge', 'MergeMessage': '审核通过：合入 feature'}), self.gitea.calls)
+                       {'Do': 'merge', 'head_commit_id': 'c' * 40,
+                        'MergeMessage': '审核通过：合入 feature'}), self.gitea.calls)
         self.assertEqual([event['stage'] for event in final.get_json()['request']['events']],
                          ['submitted', 'league_approved', 'party_approved',
                           'originator_approved', 'campus_approved', 'merged'])
+
+    def test_owner_update_records_confirmation_and_keeps_all_school_stages(self):
+        response = self.post(API + '/requests', {'owner': 'student', 'name': 'open-lab',
+                                                 'kind': 'branch_update', 'branch': 'feature'})
+        self.assertEqual(response.status_code, 201)
+        row = response.get_json()['request']
+        self.assertEqual(row['originator'], 'student')
+        approved = self.approve_stage(row['id'])
+        self.assertEqual([event['stage'] for event in approved['events']],
+                         ['submitted', 'league_approved', 'party_approved',
+                          'originator_confirmed', 'campus_approved', 'merged'])
+        self.assertEqual(approved['events'][3]['actor'], 'student')
 
     def test_branch_update_rejects_default_branch_and_private_repo(self):
         default = self.post(API + '/requests', {'owner': 'student', 'name': 'open-lab',

@@ -28,6 +28,8 @@ REVIEW_PROXY_GID=<luojia-review gid> "${compose[@]}" -f "<review.compose.yaml>" 
 ```
 
 检查原站点、`/review/healthz` 与登录后入口，再用普通账号和审核员账号各完成一次流程。
+
+启用逐轮留档的版本时，启动前的 `flask --app review.app init-db` 会在 `review` schema 增量创建 `review_round_links`，记录新申请与上一轮的关系。原申请和历史事件继续保留。回退服务源码时保留该表。新版单元验证应覆盖撤回、重提、旧轮次阅读及原作者本人更新的时间线。
 生产数据库和公共服务的启用由平台维护者在已授权窗口执行。
 
 ## 自动静态审查与工作台接线
