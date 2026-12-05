@@ -48,6 +48,32 @@ class PostgreSQLStoreTests(unittest.TestCase):
         self.assertIsNone(self.store.model(1))
         self.assertEqual(self.store.model(2)['ciphertext'], b'ciphertext-2')
 
+    def test_memory_limit_is_atomic_across_simultaneous_inserts(self):
+        from chat.memory import MAX_ENTRIES
+
+        with self.store.connect() as conn:
+            conn.execute("""
+                INSERT INTO chat_memory (user_id, id, kind, content, pinned)
+                SELECT 1, gen_random_uuid(), 'fact', 'existing', false
+                FROM generate_series(1, %s)
+            """, (MAX_ENTRIES - 1,))
+        gate = Barrier(6)
+
+        def insert(index):
+            gate.wait(timeout=10)
+            return self.store.add_memory(1, 'fact', f'concurrent {index}')
+
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            results = list(pool.map(insert, range(6)))
+        inserted = [row for row in results if row is not None]
+        self.assertEqual(len(inserted), 1)
+        self.assertEqual(self.store.count_memories(1), MAX_ENTRIES)
+        self.assertIsNone(self.store.add_memory(1, 'fact', 'full'))
+        self.assertIsNotNone(self.store.add_memory(2, 'fact', 'separate account'))
+        self.assertTrue(self.store.delete_memory(1, inserted[0]['id']))
+        self.assertIsNotNone(self.store.add_memory(1, 'fact', 'released slot'))
+        self.assertEqual(self.store.count_memories(1), MAX_ENTRIES)
+
     def test_disjoint_composer_patches_survive_concurrent_updates(self):
         self.store.save_composer_settings(1, {'pet': 'deepy'})
         gate = Barrier(2)

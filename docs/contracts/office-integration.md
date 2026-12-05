@@ -12,7 +12,7 @@
 | --- | --- | --- | --- |
 | `GET /platform/api/v1/office/health` | 无 | `200 {"status":"alive"}` | 服务不可达时文件页不显示 Office 按钮 |
 | `GET /platform/api/v1/office/readiness` | 无 | schema v1 存在时 `200` | 数据库未初始化为 `503 MIGRATION_REQUIRED` |
-| `GET /platform/office/editor` | 文件页 iframe 使用 `owner`、`repo`、`branch`、`path`、`embed=1`；内部调用可使用 `repository_id`、`branch`、`path`，参数各一个 | 后端用当前 OAuth 授权解析仓库 ID，返回只含 100% 宽高 ONLYOFFICE 宿主的同源页面；DOCX/XLSX/PPTX/PDF 共用“查看与编辑”入口，PDF 使用 `documentType=pdf`；只读用户为 view | 未登录在 iframe 内自动接续一方 OAuth 并回到同一文件；名称与响应不一致、无权或文件错误不返回仓库细节；文档脚本加载失败时在当前区域提供重试而不是跳转 |
+| `GET /platform/office/editor` | 文件页 iframe 使用 `owner`、`repo`、`branch`、`path`、`embed=1`；内部调用可使用 `repository_id`、`branch`、`path`，参数各一个 | 后端用当前 OAuth 授权解析仓库 ID，返回带 nonce/JWT 的 100% 宽高编辑器宿主；DOCX/XLSX/PPTX/PDF 共用入口，PDF 使用 `documentType=pdf`；只读用户为 view | 无 Office 会话时进入 OAuth 并在授权后返回同一文件；文件读取失败仅返回通用错误，编辑器加载失败可在当前区域重试 |
 | `GET /platform/api/v1/office/auth/login` | 不接受 query | 跳转 Gitea OAuth，S256 PKCE | 多余参数 400、尝试过多 429 |
 | `GET /platform/api/v1/office/auth/callback` | Gitea 返回的单次 state/code | 建立 30 分钟内的服务端会话并回到原文件 | state 重放/错配 400，授权失败 401 |
 | `GET /platform/api/v1/office/session` | `__Host-luojia-office` Cookie | 当前用户 ID 和 CSRF token | 未登录或令牌撤销 401 |

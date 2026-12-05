@@ -76,6 +76,7 @@
 | `POST /platform/api/v1/review/requests/{id}/ai-review` | 重试未完成的同一修订（审核员） |
 | `GET / PUT /platform/api/v1/review/ai-review/settings` | 读取或设置站点模型（审核员） |
 | `GET /platform/api/v1/review/roles` | 列出已授权的角色和待核验申请（站点管理员） |
+| `GET /platform/api/v1/review/roles/users` | 按分团委、分党委、学生、站点管理员列出全部账号及当前身份（站点管理员） |
 | `POST /platform/api/v1/review/roles` | 授予角色（审核员，`login`、`role`） |
 | `DELETE /platform/api/v1/review/roles/{user_id}` | 撤销角色（审核员） |
 

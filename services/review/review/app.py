@@ -308,6 +308,46 @@ def create_app(config=None):
                                        for row in store.pending_role_claims()],
                        labels=ROLE_LABELS)
 
+    @blueprint.get(API + '/roles/users')
+    def role_users():
+        """Every platform account with its current review identity, grouped for the admin page."""
+        user, client = reviewer()
+        rows = []
+        page_number = 1
+        while page_number <= 20:
+            try:
+                batch = client.get('/admin/users', limit=50, page=page_number)
+            except GiteaError as exc:
+                if exc.status in (401, 403):
+                    raise BoundaryError('ADMIN_REQUIRED', 403) from None
+                raise BoundaryError('GITEA_UNAVAILABLE', 503) from None
+            if not isinstance(batch, list):
+                raise BoundaryError('GITEA_UNAVAILABLE', 503)
+            for item in batch:
+                if (not isinstance(item, dict) or type(item.get('id')) is not int
+                        or not isinstance(item.get('login'), str) or not NAME.fullmatch(item['login'])):
+                    continue
+                rows.append({'user_id': item['id'], 'login': item['login'],
+                             'full_name': item.get('full_name') if isinstance(item.get('full_name'), str) else '',
+                             'site_admin': item.get('is_admin') is True})
+            if len(batch) < 50:
+                break
+            page_number += 1
+        assigned = {row.user_id: row for row in store.role_list()}
+        for item in rows:
+            record = assigned.get(item['user_id'])
+            if item['site_admin']:
+                item['role'] = CAMPUS
+            elif record is not None:
+                item['role'] = record.role
+            else:
+                item['role'] = 'student'
+            item['role_label'] = ROLE_LABELS.get(item['role'], item['role'])
+            item['granted_by'] = record.granted_by_login if record is not None else None
+        order = {LEAGUE: 0, PARTY: 1, 'student': 2, CAMPUS: 3}
+        rows.sort(key=lambda item: (order.get(item['role'], 4), item['login'].lower()))
+        return jsonify(users=rows, labels=ROLE_LABELS)
+
     @blueprint.post(API + '/roles')
     def grant_role():
         user, client = reviewer()

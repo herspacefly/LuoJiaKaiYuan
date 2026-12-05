@@ -26,11 +26,60 @@ class Tb07PreflightTests(unittest.TestCase):
     def setUp(self):
         self.profile = tb07.load_object(tb07.PROFILE)
 
+    @contextlib.contextmanager
+    def reviewed_source_fixture(self, *, include_b06=True):
+        """Unit-only source/receipt fixture; never rewrite live acceptance records."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def write(relative, value):
+                target = root / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(value if isinstance(value, str) else json.dumps(value), encoding="utf-8")
+
+            for component in self.profile["components"]:
+                if component["id"] == "backup-recovery" and not include_b06:
+                    continue
+                for relative in component["paths"]:
+                    write(relative, "unit-test source fixture\n")
+            write("infra/platform/compose.yaml", '\n'.join([
+                'ports:', '  - "127.0.0.1:${HTTPS_PORT:-8443}:8443"',
+                'read_only: true', 'cap_drop: [ALL]',
+                'security_opt: [no-new-privileges:true]',
+                'postgres_data:/var/lib/postgresql/data',
+                'gitea_data:/var/lib/gitea',
+            ]))
+            digest = "sha256:" + "a" * 64
+            write("infra/platform/images.lock.json", {
+                "platform": "linux/amd64", "images": {
+                    name: {"digest": digest, "ref": "unit-test@" + digest}
+                    for name in ("gitea", "postgres", "caddy")}})
+            write("infra/runner/isolation-policy.json", {"runtime": {
+                "docker_socket": False, "privileged": False, "network": "none", "host_mounts": []}})
+            write("infra/platform/b08-policy.json", {"entries": {
+                "enabled_for_demo": [], "kept_closed": [
+                    "pull_request_merge", "repository_auto_init", "tag_release_write"]}})
+            for dependency in self.profile["dependencies"]:
+                write(dependency["record_path"], {
+                    "task_id": dependency["task_id"], "status": "done", "source_commit": "a" * 40,
+                    "readiness": {key: True for key in dependency["required_readiness"]}})
+                if dependency.get("acceptance_path") and include_b06:
+                    source = "scripts/tb06_recovery.py"
+                    write(dependency["acceptance_path"], {
+                        "task_id": dependency["task_id"], "result": "PASS_RESTRICTED_DEMO",
+                        "source_commit": "a" * 40, "source_binding": [{
+                            "path": source, "sha256": tb07.sha256(root / source), "result": "PASS"}]})
+            profile = root / "infra/platform/b07-operations.json"
+            write("infra/platform/b07-operations.json", self.profile)
+            with mock.patch.object(tb07, "ROOT", root), mock.patch.object(tb07, "PROFILE", profile):
+                yield root
+
     def test_profile_is_valid(self):
         tb07.validate_profile(self.profile)
 
     def test_dependency_contracts_and_b06_source_binding_pass(self):
-        checks, missing = tb07.check_dependencies(self.profile, "integration")
+        with self.reviewed_source_fixture():
+            checks, missing = tb07.check_dependencies(self.profile, "integration")
         self.assertFalse(missing)
         self.assertEqual(5, len(checks))
         self.assertTrue(all(item["result"] == "PASS" for item in checks))
@@ -39,7 +88,7 @@ class Tb07PreflightTests(unittest.TestCase):
         self.assertGreaterEqual(b06["bound_files"], 1)
 
     def test_b06_accepted_source_drift_blocks_integration(self):
-        with mock.patch.object(tb07, "sha256", return_value="0" * 64):
+        with self.reviewed_source_fixture(), mock.patch.object(tb07, "sha256", return_value="0" * 64):
             checks, missing = tb07.check_dependencies(self.profile, "integration")
         self.assertTrue(missing)
         b06 = next(item for item in checks if item["id"] == "dependency:T-B06")
@@ -47,7 +96,8 @@ class Tb07PreflightTests(unittest.TestCase):
         self.assertIn("drifted", b06["reason"])
 
     def test_local_source_preflight_passes_without_b06(self):
-        report, status = tb07.source_check("local")
+        with self.reviewed_source_fixture(include_b06=False):
+            report, status = tb07.source_check("local")
         self.assertEqual(0, status)
         self.assertEqual("PASS", report["result"])
         self.assertFalse(report["missing"])
@@ -57,7 +107,8 @@ class Tb07PreflightTests(unittest.TestCase):
         self.assertTrue(any(item["path"] == "infra/platform/compose.yaml" for item in report["artifacts"]))
 
     def test_integration_preflight_is_blocked_until_b06_is_in_tree(self):
-        report, status = tb07.source_check("integration")
+        with self.reviewed_source_fixture(include_b06=False):
+            report, status = tb07.source_check("integration")
         b06_paths = {item["path"] for item in report["missing"] if item["component"] == "backup-recovery"}
         if b06_paths:
             self.assertEqual(3, status)
@@ -66,6 +117,13 @@ class Tb07PreflightTests(unittest.TestCase):
         else:
             self.assertEqual(0, status)
             self.assertEqual("PASS", report["result"])
+
+    def test_source_preflight_rejects_public_bind_in_reviewed_loopback_fixture(self):
+        with self.reviewed_source_fixture() as root:
+            compose = root / "infra/platform/compose.yaml"
+            compose.write_text(compose.read_text().replace("127.0.0.1:", "0.0.0.0:"), encoding="utf-8")
+            with self.assertRaisesRegex(tb07.Invalid, "Compose safety"):
+                tb07.check_platform_sources()
 
     def test_profile_rejects_destructive_command(self):
         profile = copy.deepcopy(self.profile)
