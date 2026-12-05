@@ -85,8 +85,10 @@
     <p class="hint">当前环节由角色决定：<span id="reviewer-name">—</span>。只有当前环节的审核人可以处理；驳回必须填写意见。</p>
     <details id="role-admin" class="submit-form" hidden>
       <summary>审核角色管理（智慧校园部）</summary>
-      <p class="hint">把分团委、分党委审核账号授予具体用户。站点管理员固定为智慧校园部。</p>
+      <p class="hint">核验账号身份后，再授予分团委或分党委审核资格。</p>
       <div id="role-list" class="role-list"></div>
+      <h3>待核验的审核员申请</h3>
+      <div id="role-claims" class="role-list" aria-live="polite"></div>
       <form id="role-form" class="inline">
         <input id="role-login" placeholder="用户名" aria-label="用户名" required>
         <select id="role-kind" aria-label="角色">
@@ -156,7 +158,7 @@
 <footer class="foot">珞珈开源 · 武汉大学师生代码协作平台</footer>
 <div data-luojia-assistant data-assistant-dock></div>
 <script src="/assets/js/luojia-assistant.js?v=5" defer></script>
-<script src="{{ url_for('review.static', filename='review.js', v=6) }}" defer></script>
+<script src="{{ url_for('review.static', filename='review.js', v=7) }}" defer></script>
 <script src="{{ url_for('review.static', filename='review-model-settings.js') }}" defer></script>
 </body>
 </html>

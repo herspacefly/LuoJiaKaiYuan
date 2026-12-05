@@ -2,7 +2,7 @@
 import time
 from uuid import uuid4
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import and_, delete, select, update
 from sqlalchemy.exc import IntegrityError
 
 from c03.app import db
@@ -80,30 +80,47 @@ def originator_pending(login):
 
 
 def role_for(user_id):
-    row = db.session.get(ReviewRole, user_id)
+    row = role_record(user_id)
     return row.role if row is not None else None
 
 
 def role_list():
-    return list(db.session.scalars(select(ReviewRole).order_by(ReviewRole.role, ReviewRole.login)))
+    return list(db.session.scalars(
+        select(ReviewRole).where(ReviewRole.granted_by_login != 'self-signup')
+        .order_by(ReviewRole.role, ReviewRole.login)))
 
 
 def role_record(user_id):
-    return db.session.get(ReviewRole, user_id)
+    row = db.session.get(ReviewRole, user_id)
+    return row if row is not None and row.granted_by_login != 'self-signup' else None
 
 
 def claim_for(user_id):
     return db.session.get(ReviewRoleClaim, user_id)
 
 
+def pending_role_claims():
+    active_assignment = and_(ReviewRole.user_id == ReviewRoleClaim.user_id,
+                             ReviewRole.granted_by_login != 'self-signup')
+    return list(db.session.scalars(select(ReviewRoleClaim).outerjoin(ReviewRole, active_assignment)
+        .where(ReviewRoleClaim.role.in_((LEAGUE, PARTY)), ReviewRole.user_id.is_(None))
+        .order_by(ReviewRoleClaim.claimed_at, ReviewRoleClaim.user_id).limit(100)))
+
+
 def claim_role(user_id, login, role):
-    row = db.session.get(ReviewRoleClaim, user_id)
+    row = claim_for(user_id)
     if row is None:
         row = ReviewRoleClaim(user_id=user_id, login=login, role=role, claimed_at=now())
         db.session.add(row)
-    else:
-        row.login, row.role, row.claimed_at = login, role, now()
-    db.session.commit()
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            row = claim_for(user_id)
+            if row is None:
+                raise
+    if row.role != role:
+        raise ReviewConflict('ROLE_ALREADY_CLAIMED')
     return row
 
 
