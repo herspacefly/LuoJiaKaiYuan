@@ -57,3 +57,9 @@ PYTHONPATH=services/integration/office:services/integration \
 容器化部署可以把 `OFFICE_TRUSTED_PROXY=1` 作为例外：Office HTTP 监听必须只加入一个由该服务和单个 Caddy 实例组成的专用 `internal` 网络，不发布端口；Caddy 负责外部 TLS并传入一跳 `X-Forwarded-Host`/`X-Forwarded-Proto`。没有这层网络隔离时保持 `0`，服务自行终止 TLS。该开关不会信任用户身份头，`X-User-*` 等伪造身份仍统一拒绝。
 
 依据为 ONLYOFFICE 官方的 [Callback handler](https://api.onlyoffice.com/docs/docs-api/usage-api/callback-handler)、[JWT security](https://api.onlyoffice.com/docs/docs-api/get-started/how-it-works/security/) 和 [document permissions](https://api.onlyoffice.com/docs/docs-api/usage-api/config/document/permissions)。
+
+## 2026-12-05 测试服务器：同源提供编辑器
+
+文件页内嵌编辑器要求 `api.js` 与文档服务资源来自同一站点源，否则浏览器需要单独信任 `office.*` 测试主机，未信任时页面会提示“编辑器暂时没有加载成功”。现网把 `OFFICE_DOCUMENT_SERVER_ORIGIN` 指向平台源（`https://121.199.46.119:18443`），由 Caddy 将 `/web-apps`、`/sdkjs`、`/hosting`、`/coauthoring`、`/fonts`、`/themes`、`/doc`、`/downloadfile`、`/cache`、`/info`、`/healthcheck`、`/converter*`、`/10.*` 转发到 Document Server；`@document_server` 的独立主机路由保留给旧链接。
+
+要让 iframe 内首次授权也不出现 Gitea 同意页，需要带 `LUOJIA_OFFICE_CLIENT_ID` 的 Gitea 二进制（`gitea-first-party-oauth` 补丁），并在 `[oauth2]` 中配置 Office 的客户端 ID。未部署该二进制时，首次进入编辑器会在 iframe 中显示一次原生同意页，同意后再次进入不再询问。
