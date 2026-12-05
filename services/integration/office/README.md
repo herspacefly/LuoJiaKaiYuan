@@ -28,9 +28,9 @@ HTTP 和持久化层当前已经完成：独立 Gitea confidential OAuth、服�
 2. 在现有 integration PostgreSQL 运行一次 `flask --app office.app:create_app init-db`，不创建独立 Office 数据库。
 3. 配置 Document Server 的 browser/inbox/outbox JWT secret 为同一随机密钥，并启用 outbox token；反向代理必须把 `/platform/office/*`、`/platform/api/v1/office/*` 和 `/platform/lfs/*` 路由到本服务，且这些规则排在 Gitea 之前。若 Document Server 的封装 Node 运行时不能使用测试 CA，可把 `OFFICE_DOCUMENT_STORAGE_ORIGIN` 配为专用内部 Caddy 地址；内部监听只允许 capability/JWT 保护的文件下载和保存回调路径，其余路径统一 404，不能直接关闭 TLS 校验或开放 Office 服务端口。
 4. 注入 [配置模板](config.env.example)中的真实值；环境文件、TLS 私钥、Fernet key 和 JWT secret 均为服务用户 0600 文件，不写仓库。
-5. 容器测试部署使用 [`Dockerfile`](Dockerfile)、[`office-test.override.yaml`](../../../infra/platform/office-test.override.yaml) 和 [`deploy/container_entrypoint.py`](deploy/container_entrypoint.py)；传统主机部署仍可使用 `deploy/` 下的 systemd 模板。
+5. 容器测试部署使用 [`Dockerfile`](Dockerfile)、[`office-test.override.yaml`](../../../infra/platform/office-test.override.yaml) 和 [`deploy/container_entrypoint.py`](deploy/container_entrypoint.py)。测试覆盖配置默认使用仓库中的 Caddyfile，并把 Document Server 的浏览器与保存下载 origin 指向平台 HTTPS 地址。已有自定义代理配置的环境通过 `OFFICE_CADDYFILE` 指回原文件，核对其同源 Document Server 路由和独立的内部文件与回调监听。传统主机可使用 `deploy/` 下的 systemd 模板。
 6. 启动服务后先检查 `/health`、数据库 `/readiness` 和 Document Server API 脚本，再让文件页显示入口。
-7. 使用 ONLYOFFICE Docs 8.0 或更高版本，运行 DOCX/XLSX/PPTX/PDF 打开、保存、冲突和 100 MB 边界检查，并由人工在浏览器核对返回入口、文件页内嵌编辑、一方登录接续和移动端高度。仓库文件页还会为 JPG、JPEG、PNG、GIF、WEBP、BMP 提供不修改原件的缩放、旋转和原图查看工具。2026-11-27 的同机测试部署已验证服务健康、DOCX 网页上传、签名下载和内部取文档链路；PDF 编辑及本次内嵌界面尚未部署或人工验收。
+7. 使用 ONLYOFFICE Docs 8.0 或更高版本，运行 DOCX/XLSX/PPTX/PDF 打开、保存、冲突和 100 MB 边界检查。浏览器中核对内嵌编辑、只读模式、重新加载和返回入口。跟踪[文档界面检查记录](../../../docs/acceptance/evidence/lfs/2026-12-05-document-ui/README.md)中的部署及验收进度。
 
 本地安装和测试复用 C03 已锁定且带哈希的依赖闭包：
 

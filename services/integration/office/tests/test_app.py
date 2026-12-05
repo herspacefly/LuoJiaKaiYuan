@@ -117,6 +117,12 @@ class OfficeAppTests(unittest.TestCase):
         self.assertIn('source.onerror', response.text)
         self.assertIn('new DocsAPI.DocEditor', response.text)
         self.assertIn('正在连接在线编辑器', response.text)
+        self.assertIn('id="editor"></div>', response.text)
+        self.assertIn('onAppReady', response.text)
+        self.assertIn('onDocumentReady', response.text)
+        self.assertIn('onError: showFailure', response.text)
+        self.assertIn("type: 'luojia-office-status'", response.text)
+        self.assertIn('notifyParent("ready")', response.text)
         self.assertIn('id="retry"', response.text)
         self.assertNotIn('lj-office-layout', response.text)
         self.assertNotIn('返回仓库文件', response.text)
@@ -131,6 +137,12 @@ class OfficeAppTests(unittest.TestCase):
             self.assertEqual(edit.repository_id, 7)
             self.assertEqual(edit.opened_blob_sha, 'a' * 40)
             self.assertTrue(edit.editable)
+
+    def test_editor_notifies_parent_of_readonly_mode(self):
+        self.gitea.repo['permissions']['push'] = False
+        response = self.editor()
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('notifyParent("readonly")', response.text)
 
     def test_embedded_editor_matches_word_excel_powerpoint_and_pdf_modes(self):
         cases = (

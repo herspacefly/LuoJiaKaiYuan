@@ -1,6 +1,8 @@
 # Office 与 PDF 在线查看和编辑接口契约
 
-状态：既有 Office/LFS 基线已部署到 `121.199.46.119:18443` 测试环境并连接真实 ONLYOFFICE Document Server；2026-12-05 只读核对其版本为 `10.0.0-169`，满足 PDF 编辑所需的 8.0+。本分支新增的四类文档内嵌查看与编辑、返回入口和操作栏整理尚未部署或人工验收。该环境用于开发联调，不代表生产验收或容量结论。公共 origin 与 Gitea 相同，反向代理必须优先转发下列路径，不能落入 Gitea 404。
+`121.199.46.119:18443` 测试环境已部署 PR #85 的 `1e10741` 版本并连接 ONLYOFFICE Document Server `10.0.0-169`，满足 PDF 编辑所需的 8.0+。部署记录和真实文档验收进度见[文档界面检查记录](../acceptance/evidence/lfs/2026-12-05-document-ui/README.md)。
+
+测试部署由 Caddy 在平台源提供 `/web-apps`、`/sdkjs`、`/coauthoring`、`/doc` 等 Document Server 路径。`OFFICE_DOCUMENT_SERVER_ORIGIN` 使用平台公开 HTTPS origin。浏览器加载资源只需要信任平台证书。
 
 浏览器仍通过 HTTPS 加载编辑器。Document Server 获取原件和发送保存回调时，可以使用 `OFFICE_DOCUMENT_STORAGE_ORIGIN` 指定的内部 Caddy 地址；容器部署当前使用未发布到宿主机的 `http://caddy:8081`。该监听只代理下表两个 capability/JWT 保护的路径，其他路径返回 404。内部 HTTP origin 只接受带显式端口的单段 Docker DNS 名，拒绝 localhost、IP、带点域名、用户信息和附加路径；不允许用关闭 TLS 校验代替此边界。
 
@@ -24,7 +26,7 @@ OAuth scope 固定为 `read:user write:repository`。Gitea 一方 OAuth 补丁�
 
 仓库文件页对 JPG、JPEG、PNG、GIF、WEBP、BMP 使用当前不可变提交的 `/media` 地址显示图片，并提供缩放、90° 旋转、适应窗口和打开原图。该查看器只在浏览器中改变显示效果，不修改或重新编码仓库文件；SVG 暂不进入此查看器，避免把可执行内容当作普通照片嵌入。
 
-文件页顶部的常用操作统一为“查看与编辑、下载、历史、更多”；原生永久链接、原始文件和仓库管理操作保留在“更多”中。编辑区左侧“返回文件列表”回到当前文件所在目录，不依赖浏览器后退历史。PDF 编辑要求 ONLYOFFICE Docs 8.0 或更高版本；本分支代码和协议替身已覆盖，测试服务器部署与浏览器人工验收仍需单独执行。
+文件页顶部提供“查看与编辑、下载、历史、更多”，编辑区的“返回文件列表”回到当前分支中的文件目录。文件页收到同源编辑器 iframe 发出的 `onDocumentReady` 通知后显示可编辑或只读。初始化失败、文档打开出错或等待超时时，用户可以在当前区域重新加载。 [ONLYOFFICE 编辑器生命周期](https://api.onlyoffice.com/docs/docs-api/get-started/how-it-works/lifecycle-of-opening-editor)
 
 ## Document Server 接口
 

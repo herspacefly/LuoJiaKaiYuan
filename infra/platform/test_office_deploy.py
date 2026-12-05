@@ -34,6 +34,15 @@ class OfficeDeployTests(unittest.TestCase):
         self.assertIn('/platform/api/v1/office/callback/*', caddy)
         self.assertIn('respond 404', caddy)
 
+    def test_office_test_profile_defaults_to_the_public_caddy_origin(self):
+        override = OVERRIDE.read_text()
+        caddy = (ROOT / 'infra/platform/Caddyfile').read_text()
+        self.assertNotIn('.local/office.Caddyfile', override)
+        self.assertIn('${OFFICE_CADDYFILE:-./Caddyfile}:/etc/caddy/Caddyfile:ro', override)
+        self.assertIn('OFFICE_DOCUMENT_SERVER_ORIGIN: ${PLATFORM_ORIGIN:', override)
+        self.assertIn('@office_documents path /web-apps/*', caddy)
+        self.assertIn('handle @office_documents {\n\t\treverse_proxy documentserver:80', caddy)
+
     def test_entrypoint_fails_closed_and_exports_ca_before_start(self):
         entrypoint = ENTRYPOINT.read_text()
         self.assertIn('missing Document Server outbound CA', entrypoint)

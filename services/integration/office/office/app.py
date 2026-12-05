@@ -518,32 +518,64 @@ def create_app(config=None):
         script = document_origin + '/web-apps/apps/api/documents/api.js'
         filename = edit.path.rsplit('/', 1)[-1]
         raw = json.dumps(config_value, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+        ready_status = json.dumps('ready' if edit.editable else 'readonly')
         page_html = (f'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
                 f'<meta name="viewport" content="width=device-width,initial-scale=1">'
                 f'<title>{"编辑" if edit.editable else "预览"} {html.escape(filename)}</title>'
                 '<style>html,body,#editor{width:100%;height:100%;margin:0;overflow:hidden}'
                 'body{background:#f4f6f7;font:14px/1.5 system-ui,sans-serif}'
-                '.status{box-sizing:border-box;width:min(100% - 32px,560px);margin:12vh auto;padding:22px;'
+                '.status{position:absolute;left:50%;top:0;z-index:1;transform:translateX(-50%);'
+                'box-sizing:border-box;width:min(100% - 32px,560px);margin:12vh auto;padding:22px;'
                 'border:1px solid #d8e4df;border-radius:12px;background:#fff;color:#172c28}'
                 '.status h1{font-size:20px;margin:0 0 8px}.status button{padding:8px 13px;border:0;border-radius:8px;'
                 'background:#116752;color:#fff;cursor:pointer}</style></head><body>'
-                '<div id="editor"><div id="loading" class="status" role="status">正在连接在线编辑器……</div>'
+                '<div id="editor"></div><div id="loading" class="status" role="status">正在连接在线编辑器……</div>'
                 '<div id="load-error" class="status" hidden><h1>编辑器暂时没有加载成功</h1>'
-                '<p>请检查文档服务后在这里直接重试，不需要离开当前仓库页面。</p>'
-                '<button id="retry" type="button">重新加载</button></div></div>'
-                f'<script nonce="{g.csp_nonce}">const editor=document.getElementById("editor");'
-                'const loading=document.getElementById("loading");'
-                'const failure=document.getElementById("load-error");'
-                'document.getElementById("retry").addEventListener("click",()=>location.reload());'
-                'const showFailure=()=>{loading.hidden=true;failure.hidden=false};'
-                'const source=document.createElement("script");'
-                f'source.src={json.dumps(script)};'
-                'const timer=setTimeout(showFailure,10000);'
-                'source.onerror=()=>{clearTimeout(timer);showFailure()};'
-                'source.onload=()=>{clearTimeout(timer);failure.hidden=true;loading.remove();'
-                f'new DocsAPI.DocEditor("editor",{raw})}};'
-                'document.head.append(source);</script>'
-                '</body></html>')
+                '<p>请检查文档服务后重试。</p>'
+                '<button id="retry" type="button">重新加载</button></div>'
+                f'<script nonce="{g.csp_nonce}">\n'
+                f'const config = {raw};\n'
+                f'const scriptUrl = {json.dumps(script)};\n'
+                '''const loading = document.getElementById('loading');
+const failure = document.getElementById('load-error');
+function notifyParent(status) {
+    if (window.parent !== window) {
+        window.parent.postMessage({type: 'luojia-office-status', status}, location.origin);
+    }
+}
+function finishLoading() {
+    clearTimeout(timer);
+    loading.hidden = true;
+    failure.hidden = true;
+}
+function showFailure() {
+    finishLoading();
+    failure.hidden = false;
+    notifyParent('error');
+}
+document.getElementById('retry').addEventListener('click', () => location.reload());
+const timer = setTimeout(showFailure, 45000);
+const source = document.createElement('script');
+source.src = scriptUrl;
+source.onerror = showFailure;
+source.onload = () => {
+    config.events = {
+        onAppReady: () => { loading.hidden = true; },
+        onDocumentReady: () => {
+            finishLoading();
+'''
+                f'            notifyParent({ready_status});\n'
+                '''        },
+        onError: showFailure,
+    };
+    try {
+        new DocsAPI.DocEditor("editor", config);
+    } catch {
+        showFailure();
+    }
+};
+document.head.append(source);
+</script></body></html>''')
         return Response(page_html, content_type='text/html; charset=utf-8')
 
     @app.route('/platform/lfs/upload', methods=['GET', 'POST'])

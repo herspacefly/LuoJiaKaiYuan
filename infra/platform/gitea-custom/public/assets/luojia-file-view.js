@@ -9,6 +9,12 @@
     pptx: ['P', 'PowerPoint 演示文稿'],
     pdf: ['PDF', 'PDF 文档'],
   };
+  const OFFICE_STATUS_LABELS = new Map([
+    ['ready', '文档已打开，可编辑'],
+    ['readonly', '文档已打开，可查看'],
+    ['error', '在线编辑器加载失败，可重新加载'],
+  ]);
+  const OFFICE_READY_TIMEOUT_MS = 60000;
   const IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp']);
   const IMAGE_MIN_ZOOM = 0.25;
   const IMAGE_MAX_ZOOM = 4;
@@ -39,32 +45,37 @@
     return ((Number(value) || 0) % 360 + 360) % 360;
   }
 
+  function sourceSegments(doc, link, refType) {
+    const page = new URL(doc.defaultView.location.href);
+    const url = new URL(link.href, page);
+    const prefix = `${doc.defaultView.config?.appSubUrl || ''}/`;
+    if (url.origin !== page.origin || !url.pathname.startsWith(prefix)) return null;
+    const segments = url.pathname.slice(prefix.length).split('/');
+    if (!segments[0] || !segments[1] || segments[2] !== 'src' ||
+        segments[3] !== refType || !segments[4]) return null;
+    return segments.map(decodeURIComponent);
+  }
+
   function parseFileContext(doc) {
-    const permalink = doc.querySelector('.file-actions a[href*="/src/commit/"]');
-    if (!permalink) return null;
-    const url = new URL(permalink.href, doc.defaultView.location.href);
-    const segments = url.pathname.split('/').filter(Boolean);
-    const marker = segments.lastIndexOf('src');
-    if (marker < 2 || segments[marker + 1] !== 'commit' || marker + 3 >= segments.length) return null;
-    const owner = decodeURIComponent(segments[marker - 2]);
-    const repo = decodeURIComponent(segments[marker - 1]);
-    const commit = decodeURIComponent(segments[marker + 2]);
-    const path = segments.slice(marker + 3).map(decodeURIComponent).join('/');
-    const base = (doc.defaultView.config && doc.defaultView.config.appSubUrl) || '';
-    return {
-      owner, repo, commit, path,
-      mediaUrl: `${base}/api/v1/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/media/${encodePath(path)}?ref=${encodeURIComponent(commit)}`,
-    };
+    for (const link of doc.querySelectorAll('.file-actions a[href*="/src/commit/"]')) {
+      const segments = sourceSegments(doc, link, 'commit');
+      if (!segments || segments.length < 6) continue;
+      const [owner, repo, , , commit, ...file] = segments;
+      const path = file.join('/');
+      const base = doc.defaultView.config?.appSubUrl || '';
+      return {
+        owner, repo, commit, path,
+        mediaUrl: `${base}/api/v1/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/media/${encodePath(path)}?ref=${encodeURIComponent(commit)}`,
+      };
+    }
+    return null;
   }
 
   function parseBranch(doc) {
-    const branchLink = doc.querySelector('.breadcrumb a.section[href*="/src/branch/"]');
+    const branchLink = doc.querySelector('.breadcrumb > a.section[href*="/src/branch/"]');
     if (!branchLink) return null;
-    const url = new URL(branchLink.href, doc.defaultView.location.href);
-    const segments = url.pathname.split('/').filter(Boolean);
-    const marker = segments.lastIndexOf('src');
-    if (marker < 0 || segments[marker + 1] !== 'branch' || marker + 2 >= segments.length) return null;
-    return segments.slice(marker + 2).map(decodeURIComponent).join('/');
+    const segments = sourceSegments(doc, branchLink, 'branch');
+    return segments ? segments.slice(4).join('/') : null;
   }
 
   function actionLink(doc, href, text, className = '') {
@@ -85,7 +96,7 @@
   function repositoryFilesUrl(base, context, branch) {
     const directory = context.path.split('/').slice(0, -1).join('/');
     const root = `${base}/${encodeURIComponent(context.owner)}/${encodeURIComponent(context.repo)}` +
-      `/src/branch/${encodeURIComponent(branch)}`;
+      `/src/branch/${encodePath(branch)}`;
     return directory ? `${root}/${encodePath(directory)}` : root;
   }
 
@@ -207,22 +218,45 @@
     copy.append(title, description);
     const status = doc.createElement('span');
     status.className = 'lj-office-inline-status';
-    status.textContent = '正在连接在线编辑器…';
     status.setAttribute('aria-live', 'polite');
+    const win = doc.defaultView;
+    const origin = win.location.origin;
+    const editorUrl = officeEditorUrl(base, context, branch);
+    const createFrame = () => {
+      const iframe = doc.createElement('iframe');
+      iframe.className = 'lj-office-inline-frame';
+      iframe.src = editorUrl;
+      iframe.title = `${filename} 在线编辑器`;
+      iframe.setAttribute('loading', 'eager');
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.setAttribute('allow', 'clipboard-read; clipboard-write');
+      return iframe;
+    };
+    let frame = createFrame();
+    let statusTimer;
+    const waitForDocument = (label) => {
+      status.textContent = label;
+      win.clearTimeout(statusTimer);
+      statusTimer = win.setTimeout(() => {
+        status.textContent = '在线编辑器尚未就绪，可重新加载';
+      }, OFFICE_READY_TIMEOUT_MS);
+    };
+    win.addEventListener('message', ({origin: sender, source, data}) => {
+      if (sender !== origin || source !== frame.contentWindow ||
+          data?.type !== 'luojia-office-status') return;
+      const label = OFFICE_STATUS_LABELS.get(data.status);
+      if (!label) return;
+      win.clearTimeout(statusTimer);
+      status.textContent = label;
+    });
     const reload = viewerButton(doc, '重新加载', '重新加载在线编辑器', () => {
-      status.textContent = '正在重新连接…';
-      frame.src = frame.src;
+      const previousFrame = frame;
+      frame = createFrame();
+      waitForDocument('正在重新连接…');
+      previousFrame.replaceWith(frame);
     });
     toolbar.append(back, mark, copy, status, reload);
-
-    const frame = doc.createElement('iframe');
-    frame.className = 'lj-office-inline-frame';
-    frame.src = officeEditorUrl(base, context, branch);
-    frame.title = `${filename} 在线编辑器`;
-    frame.setAttribute('loading', 'eager');
-    frame.setAttribute('allowfullscreen', '');
-    frame.setAttribute('allow', 'clipboard-read; clipboard-write');
-    frame.addEventListener('load', () => { status.textContent = '已连接，可直接查看和编辑'; });
+    waitForDocument('正在连接在线编辑器…');
     shell.append(toolbar, frame);
     view.append(shell);
     return shell;

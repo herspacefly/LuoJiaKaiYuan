@@ -46,11 +46,11 @@ test('pins the media URL to the commit represented by the file page', () => {
       location: {href: 'https://example.edu/git/alice/course/src/branch/main/docs/demo.pdf'},
       config: {appSubUrl: '/git'},
     },
-    querySelector(selector) {
+    querySelectorAll(selector) {
       if (selector.includes('/src/commit/')) {
-        return {href: 'https://example.edu/git/alice/course/src/commit/abc123/docs/%E7%AD%94%E8%BE%A9%20%E6%9D%90%E6%96%99.pdf'};
+        return [{href: 'https://example.edu/git/alice/course/src/commit/abc123/docs/%E7%AD%94%E8%BE%A9%20%E6%9D%90%E6%96%99.pdf'}];
       }
-      return null;
+      return [];
     },
   };
   assert.deepEqual(parseFileContext(doc), {
@@ -60,21 +60,44 @@ test('pins the media URL to the commit represented by the file page', () => {
 });
 
 test('ignores pages without an immutable file permalink', () => {
-  const doc = {querySelector: () => null};
+  const doc = {
+    querySelectorAll: () => [],
+    defaultView: {location: {href: 'https://example.edu/'}},
+  };
   assert.equal(parseFileContext(doc), null);
+});
+
+test('distinguishes the source URL from folders named src and commit', () => {
+  const root = 'https://example.edu/git/alice/course';
+  const filePath = 'src/commit/guide.pdf';
+  const links = [
+    {href: `${root}/raw/branch/main/${filePath}`},
+    {href: `${root}/src/commit/abc123/${filePath}`},
+  ];
+  const doc = {
+    defaultView: {location: {href: `${root}/src/branch/main/${filePath}`}, config: {appSubUrl: '/git'}},
+    querySelectorAll: () => links,
+  };
+  assert.deepEqual(parseFileContext(doc), {
+    owner: 'alice', repo: 'course', commit: 'abc123', path: filePath,
+    mediaUrl: '/git/api/v1/repos/alice/course/media/src/commit/guide.pdf?ref=abc123',
+  });
 });
 
 test('uses the native branch breadcrumb for Office saves', () => {
   const doc = {
-    defaultView: {location: {href: 'https://example.edu/git/alice/course/src/branch/feature/docs/课件/答辩.pptx'}},
+    defaultView: {
+      location: {href: 'https://example.edu/git/alice/course/src/branch/feature/src/docs/课件/答辩.pptx'},
+      config: {appSubUrl: '/git'},
+    },
     querySelector(selector) {
       if (selector.includes('/src/branch/')) {
-        return {href: 'https://example.edu/git/alice/course/src/branch/feature/docs'};
+        return {href: 'https://example.edu/git/alice/course/src/branch/feature/src/docs'};
       }
       return null;
     },
   };
-  assert.equal(parseBranch(doc), 'feature/docs');
+  assert.equal(parseBranch(doc), 'feature/src/docs');
   assert.equal(parseBranch({querySelector: () => null}), null);
 });
 
@@ -95,7 +118,7 @@ test('builds a return link to the current repository directory', () => {
   assert.equal(repositoryFilesUrl('/git', {
     owner: 'alice', repo: 'course', path: '课程 资料/论文.pdf',
   }, 'feature/docs'),
-  '/git/alice/course/src/branch/feature%2Fdocs/%E8%AF%BE%E7%A8%8B%20%E8%B5%84%E6%96%99');
+  '/git/alice/course/src/branch/feature/docs/%E8%AF%BE%E7%A8%8B%20%E8%B5%84%E6%96%99');
 });
 
 test('labels every editable document format for the inline repository viewer', () => {
@@ -109,17 +132,32 @@ test('renders the Office editor as an iframe inside the current file view', () =
   function node(tag) {
     return {
       tag, children: [], dataset: {}, attributes: {}, className: '', textContent: '',
-      append(...children) { this.children.push(...children); },
+      append(...children) {
+        for (const child of children) child.parent = this;
+        this.children.push(...children);
+      },
       replaceChildren(...children) { this.children = children; },
+      replaceWith(replacement) {
+        const siblings = this.parent.children;
+        siblings[siblings.indexOf(this)] = replacement;
+        replacement.parent = this.parent;
+      },
+      contentWindow: tag === 'iframe' ? {} : undefined,
       setAttribute(name, value) { this.attributes[name] = value; },
       addEventListener(name, handler) { this[`on${name}`] = handler; },
     };
   }
   const view = node('div');
+  let onMessage;
+  let expire;
+  const origin = 'https://example.edu';
   const doc = {
     defaultView: {
-      location: {href: 'https://example.edu/alice/course/src/branch/main/docs/report.docx'},
+      location: {href: origin + '/alice/course/src/branch/main/docs/report.docx', origin},
       config: {appSubUrl: ''},
+      addEventListener(type, handler) { if (type === 'message') onMessage = handler; },
+      setTimeout(handler) { expire = handler; return 1; },
+      clearTimeout() { expire = undefined; },
     },
     createElement: node,
     querySelector(selector) {
@@ -143,10 +181,36 @@ test('renders the Office editor as an iframe inside the current file view', () =
   assert.equal(frame.tag, 'iframe');
   assert.equal(frame.className, 'lj-office-inline-frame');
   assert.equal(frame.attributes.allow, 'clipboard-read; clipboard-write');
-  const parsed = new URL(frame.src, 'https://example.edu');
+  const parsed = new URL(frame.src, origin);
   assert.equal(parsed.pathname, '/platform/office/editor');
   assert.equal(parsed.searchParams.get('embed'), '1');
   assert.equal(parsed.searchParams.get('path'), 'docs/report.docx');
+
+  const [, , , status, reload] = toolbar.children;
+  frame.onload?.();
+  assert.equal(status.textContent, '正在连接在线编辑器…');
+  const sendStatus = (source, value, messageOrigin = origin) => {
+    onMessage({origin: messageOrigin, source, data: {type: 'luojia-office-status', status: value}});
+  };
+  sendStatus({}, 'ready');
+  sendStatus(frame.contentWindow, 'ready', 'https://document.example.edu');
+  assert.equal(status.textContent, '正在连接在线编辑器…');
+  expire();
+  assert.equal(status.textContent, '在线编辑器尚未就绪，可重新加载');
+  sendStatus(frame.contentWindow, 'readonly');
+  assert.equal(status.textContent, '文档已打开，可查看');
+  assert.equal(expire, undefined);
+
+  reload.onclick();
+  const replacement = shell.children[1];
+  assert.notEqual(replacement, frame);
+  assert.equal(replacement.src, frame.src);
+  sendStatus(frame.contentWindow, 'ready');
+  assert.equal(status.textContent, '正在重新连接…');
+  sendStatus(replacement.contentWindow, 'error');
+  assert.equal(status.textContent, '在线编辑器加载失败，可重新加载');
+  sendStatus(replacement.contentWindow, 'ready');
+  assert.equal(status.textContent, '文档已打开，可编辑');
 });
 
 test('keeps common document actions visible and moves native actions under More', () => {
