@@ -18,11 +18,14 @@ from review.models import PublishEvent, PublishRequest, ReviewStage, StaticRevie
 
 
 PRIVATE = {'id': 7, 'owner': {'login': 'student'}, 'name': 'course-lab',
-           'private': True, 'default_branch': 'main',
+           'description': '编译原理课程实验', 'private': True, 'default_branch': 'main',
            'permissions': {'pull': True, 'push': True, 'admin': True}}
 PUBLIC = {'id': 8, 'owner': {'login': 'student'}, 'name': 'open-lab',
-          'private': False, 'default_branch': 'main',
+          'description': '公开的实验示例', 'private': False, 'default_branch': 'main',
           'permissions': {'pull': True, 'push': True, 'admin': True}}
+UNNAMED = {'id': 10, 'owner': {'login': 'student'}, 'name': 'no-description',
+           'description': '', 'private': True, 'default_branch': 'main',
+           'permissions': {'pull': True, 'push': True, 'admin': True}}
 READ_ONLY = {'id': 9, 'owner': {'login': 'other'}, 'name': 'readonly',
              'private': True, 'permissions': {'pull': True, 'push': False, 'admin': False}}
 ORIGIN = 'https://platform.example'
@@ -40,6 +43,8 @@ class FakeClient:
     def __init__(self, repos):
         self.repos = {(repo['owner']['login'], repo['name']): dict(repo) for repo in repos}
         self.calls = []
+        self.protections = {}
+        self.fail_protection = False
         self.users = [
             {'id': user_id, 'login': login, 'is_admin': user_id == REVIEWER, 'type': 'User'}
             for user_id, login in ((STUDENT, 'student'), (REVIEWER, 'reviewer'), (43, 'another'),
@@ -54,7 +59,7 @@ class FakeClient:
 
     def get(self, path, **params):
         if path == '/admin/users':
-            raise GiteaError('forbidden', 403)
+            return [row for row in self.users if row['is_admin']]
         if path.startswith('/repositories/'):
             repo_id = int(path.split('/')[-1])
             for repo in self.repos.values():
@@ -73,6 +78,8 @@ class FakeClient:
             return [{'login': 'maintainer', 'permissions': {'push': True, 'admin': False}}]
         if path.endswith('/permission'):
             return {'permission': 'write'}
+        if path.endswith('/branch_protections'):
+            return self.protections.get(path, [])
         if path.endswith('/branches'):
             return [{'name': 'main', 'commit': {'id': HEAD}},
                     {'name': 'feature', 'commit': {'id': 'c' * 40}}]
@@ -87,6 +94,14 @@ class FakeClient:
             offset = (params['page'] - 1) * 3
             self.calls.append((method, path, params))
             return {'ok': True, 'data': self.users[offset:offset + 3]}, {'x-total-count': str(len(self.users))}
+        if method == 'POST' and path.endswith('/branch_protections'):
+            self.calls.append(('POST', path, payload))
+            if self.fail_protection:
+                raise GiteaError('HTTP_ERROR', 500)
+            rule = dict(payload)
+            rule.setdefault('rule_name', payload.get('branch_name'))
+            self.protections.setdefault(path, []).append(rule)
+            return rule, {}
         if method == 'POST' and path.endswith('/pulls'):
             self.calls.append(('POST', path, payload))
             return {'number': 1, 'state': 'open'}, {}
@@ -117,7 +132,7 @@ class FakeClient:
 class ReviewTests(TestCase):
     def setUp(self):
         sessions = self.enterContext(TemporaryDirectory())
-        self.gitea = FakeClient([PRIVATE, PUBLIC, READ_ONLY])
+        self.gitea = FakeClient([PRIVATE, PUBLIC, READ_ONLY, UNNAMED])
         self.identity_mode = (STUDENT, False)
         self.enterContext(patch('c03.app.identity', side_effect=self._identity))
         self.enterContext(patch('review.app.identity', side_effect=self._identity))
@@ -195,6 +210,64 @@ class ReviewTests(TestCase):
             if payload['status'] == 'approved':
                 return payload
         self.fail('审核流程未到达通过状态')
+
+    def test_publish_requires_repository_description(self):
+        response = self.submit(owner='student', name='no-description')
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.get_json()['error']['code'], 'DESCRIPTION_REQUIRED')
+
+    def test_publish_protects_default_branch_before_visibility(self):
+        request_id = self.submit().get_json()['request']['id']
+        payload = self.approve_stage(request_id)
+        self.assertTrue(payload['published'])
+        calls = self.gitea.calls
+        protect = [i for i, call in enumerate(calls)
+                   if call[0] == 'POST' and call[1].endswith('/branch_protections')]
+        patch = [i for i, call in enumerate(calls) if call[0] == 'PATCH']
+        self.assertEqual(len(protect), 1, calls)
+        self.assertLess(protect[0], patch[0])
+        rule = calls[protect[0]][2]
+        self.assertFalse(rule['enable_push'])
+        self.assertTrue(rule['enable_merge_whitelist'])
+        self.assertEqual(rule['merge_whitelist_usernames'], ['reviewer'])
+
+    def test_failed_publication_is_recorded_and_retryable(self):
+        request_id = self.submit().get_json()['request']['id']
+        for user_id, admin in ((LEAGUE_USER, False), (PARTY_USER, False)):
+            response = self.post(f'{API}/requests/{request_id}/decision',
+                                 {'decision': 'approved', 'note': '通过',
+                                  'version': self.version(request_id)},
+                                 user_id=user_id, admin=admin)
+            self.assertEqual(response.status_code, 200, response.get_json())
+        self.gitea.fail_protection = True
+        failed = self.post(f'{API}/requests/{request_id}/decision',
+                           {'decision': 'approved', 'note': '通过',
+                            'version': self.version(request_id)},
+                           user_id=REVIEWER, admin=True)
+        self.assertEqual(failed.status_code, 503, failed.get_json())
+        self.assertEqual(failed.get_json()['error']['code'], 'BRANCH_PROTECTION_FAILED')
+        with self.app.app_context():
+            row = db.session.get(PublishRequest, request_id)
+            effect = store.effect_for(request_id)
+            self.assertEqual(row.status, 'approved')
+            self.assertFalse(row.published)
+            self.assertEqual(effect.status, 'failed')
+        self.assertTrue(self.gitea.repos[('student', 'course-lab')]['private'])
+        self.gitea.fail_protection = False
+        retried = self.post(f'{API}/requests/{request_id}/effect', {},
+                            user_id=REVIEWER, admin=True)
+        self.assertEqual(retried.status_code, 200, retried.get_json())
+        self.assertTrue(retried.get_json()['request']['published'])
+        with self.app.app_context():
+            self.assertEqual(store.effect_for(request_id).status, 'applied')
+
+    def test_effect_retry_requires_site_admin(self):
+        request_id = self.submit().get_json()['request']['id']
+        self.approve_stage(request_id)
+        response = self.post(f'{API}/requests/{request_id}/effect', {},
+                             user_id=LEAGUE_USER, admin=False)
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.get_json()['error']['code'], 'REVIEWER_REQUIRED')
 
     def test_page_refreshes_identity_once_then_renders(self):
         first = self.http.get(ORIGIN + '/review/')

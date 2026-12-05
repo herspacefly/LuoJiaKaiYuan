@@ -9,7 +9,8 @@ from c03.app import db
 
 from .models import (APPROVED, CAMPUS, LEAGUE, ORIGINATOR, PARTY, PENDING, REJECTED, STAGE_LABELS,
                      STAGE_SEQUENCES, WITHDRAWN, PublishEvent, PublishRequest, PublishSnapshot,
-                     ReviewRole, ReviewRoleClaim, ReviewRoundLink, ReviewStage, StaticReview)
+                     ReviewEffect, ReviewRole, ReviewRoleClaim, ReviewRoundLink, ReviewStage,
+                     StaticReview)
 
 
 class ReviewConflict(Exception):
@@ -55,6 +56,14 @@ def for_author(user_id, limit=100):
     return list(db.session.scalars(
         select(PublishRequest).where(PublishRequest.submitter_id == user_id)
         .order_by(PublishRequest.created_at.desc(), PublishRequest.updated_at.desc()).limit(limit)))
+
+
+def published_requests(limit=200):
+    """Approved publish requests, newest first, for protection backfill."""
+    return list(db.session.scalars(
+        select(PublishRequest).where(PublishRequest.status == APPROVED,
+                                     PublishRequest.published.is_(True))
+        .order_by(PublishRequest.updated_at.desc()).limit(limit)))
 
 
 def pending_list(limit=100):
@@ -268,14 +277,61 @@ def decide_stage(request_id, actor, decision, note, version):
     row.status = APPROVED
     row.decided_by_id, row.decided_by_login = actor['id'], actor['login']
     row.decided_at, row.decision_note, row.updated_at = stamp, note, stamp
-    if stage.kind == 'publish':
-        row.published = True
-        row.published_at = stamp
+    # The external side effect (visibility flip or branch merge) is applied by
+    # the caller and recorded by complete_effect(); the ledger never claims a
+    # publication that Gitea did not confirm.
+    db.session.commit()
+    return row, None
+
+
+def begin_effect(row, actor, *, kind, version, note='', branch=None, base_branch=None,
+                 commit_sha=None):
+    """Persist the intent to change Gitea before the change is attempted."""
+    effect = db.session.get(ReviewEffect, row.id)
+    if effect is None:
+        effect = ReviewEffect(request_id=row.id, created_at=now())
+        db.session.add(effect)
+    stamp = now()
+    effect.kind = kind
+    effect.status = 'pending'
+    effect.actor_id, effect.actor_login = actor['id'], actor['login']
+    effect.note, effect.version = note, version
+    effect.branch, effect.base_branch, effect.commit_sha = branch, base_branch, commit_sha
+    effect.error, effect.updated_at = None, stamp
+    db.session.commit()
+    return effect
+
+
+def effect_for(request_id):
+    return db.session.get(ReviewEffect, request_id)
+
+
+def fail_effect(request_id, code):
+    effect = db.session.get(ReviewEffect, request_id)
+    if effect is None:
+        return None
+    effect.status, effect.error, effect.updated_at = 'failed', code, now()
+    db.session.commit()
+    return effect
+
+
+def complete_effect(request_id, actor):
+    """Confirm the side effect and append the published/merged audit event."""
+    row = db.session.get(PublishRequest, request_id, with_for_update=True)
+    effect = db.session.get(ReviewEffect, request_id)
+    if row is None or effect is None:
+        db.session.rollback()
+        raise ReviewConflict('NOT_FOUND')
+    stamp = max(now(), row.updated_at + 1)
+    effect.status, effect.error, effect.updated_at = 'applied', None, stamp
+    if effect.kind == 'publish':
+        row.published, row.published_at = True, stamp
         record(request_id, 'published', actor, '')
     else:
         record(request_id, 'merged', actor, '')
+    row.updated_at = stamp
     db.session.commit()
-    return row, None
+    return row
 
 
 def snapshot_for(row):
@@ -306,6 +362,9 @@ def serialize(request, with_events=True):
         'branch': stage.branch if stage is not None else None,
         'base_branch': stage.base_branch if stage is not None else None,
     }
+    effect = db.session.get(ReviewEffect, request.id)
+    payload['effect'] = None if effect is None else {
+        'kind': effect.kind, 'status': effect.status, 'error': effect.error}
     candidate = snapshot_for(request)
     if candidate is not None:
         payload['commit_sha'] = candidate.commit_sha

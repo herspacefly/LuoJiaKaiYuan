@@ -32,6 +32,12 @@ const ERROR_TEXT = {
   REPOSITORY_CONTENT_TOO_LARGE: '这个文件超出了在线预览大小。',
   ROLE_LOCKED: '站点管理员固定为智慧校园部。',
   USER_NOT_FOUND: '找不到此用户，请核对用户名。',
+  DESCRIPTION_REQUIRED: '仓库简介为空。请先到仓库设置补全简介，再提交发布申请。',
+  BRANCH_PROTECTION_FAILED: '未能为默认分支建立保护。请确认当前是站点管理员账号后重试。',
+  BRANCH_PROTECTION_WEAK: '默认分支已有一条较弱的保护规则，请先在仓库设置中停用后重试。',
+  PUBLICATION_FAILED: '公开切换失败，仓库仍是私有状态。可稍后在审核记录中重试。',
+  PUBLICATION_UNVERIFIED: '已请求公开，但回读仍为私有。可稍后在审核记录中重试。',
+  MERGE_FAILED: '分支合入失败。可稍后在审核记录中重试。',
 };
 
 let csrf = '';
@@ -188,6 +194,7 @@ async function boot() {
   if (user.is_admin) {
     document.getElementById('tab-members').hidden = false;
     document.getElementById('review-model-settings').hidden = false;
+    document.getElementById('backfill-protection').hidden = false;
     void loadMembers();
   }
   await loadRepos();
@@ -341,7 +348,8 @@ async function submitRequest() {
       body: JSON.stringify(payloadBody),
     });
     document.getElementById('submit-form').hidden = true;
-    hint.textContent = '';
+    hint.className = 'hint success';
+    hint.textContent = '申请已提交，已进入分团委审核环节。可在下方审核记录中查看进度。';
     await loadRepos();
     openDetail(payload.request.id);
   } catch (error) {
@@ -434,12 +442,35 @@ function renderRoundActions(request) {
     actions.append(el('button', { type: 'button', class: 'ghost',
       onClick: () => openDetail(request.previous_request_id) }, '查看上一轮记录'));
   }
+  if (user.is_admin && request.effect && request.effect.status !== 'applied') {
+    const retry = el('button', { type: 'button', class: 'primary',
+      onClick: () => retryEffect(request, retry) }, '重试发布/合入');
+    actions.append(retry);
+  }
   if (request.can_withdraw) {
     const button = el('button', { type: 'button', class: 'danger',
       onClick: () => withdrawRound(request, button) }, '撤回申请');
     actions.append(button);
   }
   actions.hidden = !actions.childElementCount;
+}
+
+async function retryEffect(request, button) {
+  const state = document.getElementById('detail-action-state');
+  button.disabled = true;
+  showState(state, '正在重试…');
+  try {
+    await call(`${API}/requests/${request.id}/effect`, { method: 'POST', body: '{}' });
+    await loadRepos();
+    if (detailRequestId === request.id) {
+      await openDetail(request.id);
+      showState(state, '已完成发布/合入，审核记录已补齐。', 'success');
+    }
+  } catch (error) {
+    if (detailRequestId === request.id) fail(state, error);
+  } finally {
+    button.disabled = false;
+  }
 }
 
 async function withdrawRound(request, button) {
@@ -774,10 +805,27 @@ function bindTabs() {
   }
 }
 
+async function backfillProtection() {
+  const button = document.getElementById('backfill-protection');
+  const state = document.getElementById('publish-state');
+  button.disabled = true;
+  showState(state, '正在为已发布仓库补建分支保护…');
+  try {
+    const result = await call(`${API}/effects/backfill`, { method: 'POST', body: '{}' });
+    showState(state, `已检查 ${result.checked} 个仓库，补建 ${result.protected} 个，失败 ${result.failed} 个。`,
+      result.failed ? 'error' : 'success');
+  } catch (error) {
+    fail(state, error);
+  } finally {
+    button.disabled = false;
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   bindTabs();
   document.getElementById('reload-mine').addEventListener('click', loadRepos);
   document.getElementById('reload-publish').addEventListener('click', () => loadPending('publish'));
+  document.getElementById('backfill-protection').addEventListener('click', backfillProtection);
   document.getElementById('reload-branch').addEventListener('click', () => loadPending('branch'));
   document.getElementById('reload-members').addEventListener('click', loadMembers);
   document.getElementById('submit-confirm').addEventListener('click', submitRequest);

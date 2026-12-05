@@ -156,8 +156,36 @@ class ReviewRoundLink(db.Model):
                                     nullable=False)
 
 
+class ReviewEffect(db.Model):
+    """Durable intent for the external side effect of a final decision.
+
+    The row is committed before Gitea is touched, so a crash or upstream error
+    between "approved" and "published/merged" is visible and retryable instead of
+    leaving a public repository without a review record.
+    """
+
+    __tablename__ = 'review_effects'
+
+    request_id = db.Column(db.String(36),
+                           db.ForeignKey('review_publish_requests.id', ondelete='CASCADE'),
+                           primary_key=True)
+    kind = db.Column(db.String(16), nullable=False)      # publish | branch_merge
+    status = db.Column(db.String(16), nullable=False, default='pending', index=True)
+    actor_id = db.Column(db.BigInteger, nullable=False)
+    actor_login = db.Column(db.String(255), nullable=False)
+    note = db.Column(db.Text, nullable=False, default='')
+    version = db.Column(db.BigInteger, nullable=False)
+    branch = db.Column(db.String(255))
+    base_branch = db.Column(db.String(255))
+    commit_sha = db.Column(db.String(64))
+    error = db.Column(db.String(48))
+    created_at = db.Column(db.BigInteger, nullable=False)
+    updated_at = db.Column(db.BigInteger, nullable=False)
+
+
 class StaticReviewSettings(db.Model):
     __tablename__ = 'review_static_settings'
+
 
     id = db.Column(db.Integer, primary_key=True)
     endpoint = db.Column(db.String(512), nullable=False)
