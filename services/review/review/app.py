@@ -378,7 +378,7 @@ def create_app(config=None):
             if login is not None:
                 target = client.get('/users/' + login)
             else:
-                result = client.get('/users/search', uid=user_id, limit=1)
+                result, _ = client.api_json('GET', '/users/search', query={'uid': user_id, 'limit': 1})
                 matches = result.get('data') if isinstance(result, dict) and result.get('ok') is True else None
                 if not isinstance(matches, list) or len(matches) > 1:
                     raise BoundaryError('GITEA_UNAVAILABLE', 503)

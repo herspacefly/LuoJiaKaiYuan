@@ -9,6 +9,7 @@ from cryptography.fernet import Fernet
 from flask import g
 
 from c03.app import BoundaryError, Grant, db, digest, now
+from chat.gitea import RepositoryClient
 from luojia_gitea.client import GiteaError, Response
 from review import ai_review, store
 from review.app import API, create_app
@@ -54,9 +55,6 @@ class FakeClient:
     def get(self, path, **params):
         if path == '/admin/users':
             raise GiteaError('forbidden', 403)
-        if path == '/users/search':
-            self.calls.append(('GET', path, params))
-            return {'ok': True, 'data': [row for row in self.users if row['id'] == params['uid']]}
         if path.startswith('/repositories/'):
             repo_id = int(path.split('/')[-1])
             for repo in self.repos.values():
@@ -96,6 +94,10 @@ class FakeClient:
             self.calls.append(('POST', path, payload))
             return {'merged': True}, {}
         return self.get(path), {}
+
+    def api_json(self, method, path, *, query):
+        self.calls.append((method, path, query))
+        return {'ok': True, 'data': [row for row in self.users if row['id'] == query['uid']]}, {}
 
     def resolve(self, repo, ref):
         return HEAD
@@ -720,13 +722,22 @@ class ReviewTests(TestCase):
         claims = self.get(API + '/roles', user_id=REVIEWER, admin=True).get_json()['pending_claims']
         self.assertEqual([(row['login'], row['user_id']) for row in claims], [('student', STUDENT)])
 
-        response = self.post(API + '/roles', {'user_id': claims[0]['user_id'], 'role': 'party'},
-                             user_id=REVIEWER, admin=True)
+        upstream = {'ok': True, 'data': [self.gitea.users[0]]}
+        transport = Mock(return_value=Response(200, {'content-type': 'application/json'},
+                                               json.dumps(upstream).encode()))
+        client = RepositoryClient(ORIGIN + '/api/v1', lambda: 'fixture-token', transport=transport)
+        with patch.object(self, 'gitea', client):
+            response = self.post(API + '/roles', {'user_id': claims[0]['user_id'], 'role': 'party'},
+                                 user_id=REVIEWER, admin=True)
         self.assertEqual(response.status_code, 201, response.get_json())
         assigned = response.get_json()['role']
         self.assertEqual((assigned['user_id'], assigned['login'], assigned['role']),
                          (STUDENT, 'RenamedStudent', 'party'))
-        self.assertIn(('GET', '/users/search', {'uid': STUDENT, 'limit': 1}), self.gitea.calls)
+        transport.assert_called_once()
+        method, url, headers, request_body, _, _ = transport.call_args.args
+        self.assertEqual((method, url), ('GET', f'{ORIGIN}/api/v1/users/search?uid={STUDENT}&limit=1'))
+        self.assertEqual(headers['Authorization'], 'Bearer fixture-token')
+        self.assertIsNone(request_body)
         self.assertEqual(self.get(API + '/self-role').get_json()['role'], 'party')
         self.assertEqual(self.get(API + '/roles', user_id=REVIEWER, admin=True).get_json()['pending_claims'], [])
 
