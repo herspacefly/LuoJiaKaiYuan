@@ -45,6 +45,19 @@ class LandingDataTests(unittest.TestCase):
             rows = landing_data.repo_rows('SELECT fixture')
         self.assertEqual([row['description'] for row in rows], ['', 'a\r\nb'])
 
+    def test_topic_and_language_rows_carry_names_and_counts(self):
+        stream = io.StringIO()
+        csv.writer(stream).writerows([['机器学习', 3], ['遥感', 1]])
+        with patch.object(landing_data, 'query', return_value=stream.getvalue()):
+            topics = landing_data.topic_rows()
+        self.assertEqual(topics, [{'name': '机器学习', 'count': 3},
+                                  {'name': '遥感', 'count': 1}])
+        stream = io.StringIO()
+        csv.writer(stream).writerows([['Python', 4]])
+        with patch.object(landing_data, 'query', return_value=stream.getvalue()):
+            languages = landing_data.language_rows()
+        self.assertEqual(languages, [{'name': 'Python', 'count': 4}])
+
     def test_malformed_query_row_is_not_silently_discarded(self):
         with patch.object(landing_data, 'query', return_value='1,2\n'):
             with self.assertRaisesRegex(RuntimeError, 'column count'):

@@ -27,7 +27,18 @@ python3 infra/platform/manage.py up
 python3 infra/platform/manage.py status
 ```
 
-`init` 仅在新实例上执行一次。核心平台默认从 `https://localhost:8443/` 访问。开发 CA 的导出与 HTTPS 验证步骤见[平台手册](infra/platform/README.md#启动验证和停止)。Office、AI 工作台和发布审核需要各自的配置与部署步骤。
+`init` 仅在新实例上执行一次。核心平台默认从 `https://localhost:8443/` 访问。开发 CA 的导出与 HTTPS 验证步骤见[平台手册](infra/platform/README.md#启动验证和停止)。
+
+完整产品按以下顺序装配，每一步都用[发布校验脚本](scripts/release/README.md)确认文件字节和运行解释器：
+
+| 顺序 | 组件 | 入口 |
+| --- | --- | --- |
+| 1 | Gitea + PostgreSQL + Caddy | [核心平台手册](infra/platform/README.md) |
+| 2 | 发布审核（systemd + OAuth） | [审核服务部署](services/review/deploy/README.md) |
+| 3 | 首页公开快照 | [平台手册·首页公开快照](infra/platform/README.md#首页公开快照) |
+| 4 | AI 工作台 | [工作台部署](services/integration/chat/deploy/README.md) |
+| 5 | 在线 Office | [Office 服务](services/integration/office/README.md) |
+| 6 | 获奖申报 | [获奖服务](services/awards/README.md) |
 
 ## 文档
 

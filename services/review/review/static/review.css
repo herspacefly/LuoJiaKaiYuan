@@ -100,6 +100,8 @@ button:not(:disabled):hover { filter: brightness(.95); }
 button:disabled { opacity: .5; cursor: not-allowed; }
 .state { padding: 12px 14px; border: 1px dashed var(--line); border-radius: 8px; background: var(--soft); color: var(--muted); }
 .state.error { color: var(--bad); border-color: var(--bad); }
+.state.success { color: var(--ok); border-color: var(--ok); }
+.hint.success { color: var(--ok); }
 .submit-form { margin-top: 16px; border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: var(--soft); }
 .submit-form h3 { margin: 0 0 10px; font-size: 15px; overflow-wrap: anywhere; }
 .submit-form label { display: block; color: var(--muted); }

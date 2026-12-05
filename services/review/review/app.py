@@ -115,8 +115,10 @@ def repository_fields(repo):
             or not isinstance(owner_row.get('login'), str) or not NAME.fullmatch(owner_row['login'])
             or not isinstance(repo.get('name'), str) or not NAME.fullmatch(repo['name'])):
         raise BoundaryError('GITEA_UNAVAILABLE', 503)
+    description = repo.get('description')
     return {'id': repo['id'], 'owner': owner_row['login'], 'name': repo['name'],
             'private': repo['private'], 'default_branch': repo.get('default_branch', 'HEAD'),
+            'description': description.strip() if isinstance(description, str) else '',
             'empty': repo.get('empty') is True, 'can_pull': permissions.get('pull') is True,
             'can_admin': permissions.get('admin') is True,
             'can_push': permissions.get('push') is True}
@@ -573,6 +575,8 @@ def create_app(config=None):
         if kind == 'publish':
             if not repo['private']:
                 raise BoundaryError('ALREADY_PUBLIC', 409)
+            if not repo['description']:
+                raise BoundaryError('DESCRIPTION_REQUIRED', 409)
             snapshot = ai_review.snapshot(repo, client)
             if 'expected_commit_sha' in payload and payload['expected_commit_sha'] != snapshot:
                 raise BoundaryError('REVIEW_REPOSITORY_CHANGED', 409)
@@ -637,6 +641,139 @@ def create_app(config=None):
         ai_review.retry(row, grant_id=analysis_grant(), user_id=user['id'])
         return jsonify(ai_review.job_status(row)), 202
 
+    def ensure_branch_protection(client, owner, name, branch):
+        """Require the default branch to change only through an approved merge.
+
+        Direct pushes are refused for every account, including the owner. Only
+        Gitea site administrators may merge a pull request, so a student cannot
+        push to or self-merge the published branch around this review flow.
+        """
+        path = f'/repos/{segment(owner)}/{segment(name)}/branch_protections'
+        try:
+            rules = client.get(path)
+        except GiteaError as exc:
+            if exc.status == 404:
+                rules = []
+            else:
+                raise BoundaryError('BRANCH_PROTECTION_FAILED', 503) from None
+        if not isinstance(rules, list):
+            raise BoundaryError('BRANCH_PROTECTION_FAILED', 503)
+        for rule in rules:
+            if not isinstance(rule, dict):
+                continue
+            if rule.get('rule_name') == branch or rule.get('branch_name') == branch:
+                if rule.get('enable_push') is False and rule.get('enable_merge_whitelist') is True:
+                    return rule
+                raise BoundaryError('BRANCH_PROTECTION_WEAK', 409)
+        try:
+            admins = client.get('/admin/users', limit=50)
+        except GiteaError:
+            admins = []
+        logins = [row['login'] for row in admins
+                  if isinstance(row, dict) and row.get('is_admin') is True
+                  and isinstance(row.get('login'), str)] if isinstance(admins, list) else []
+        payload = {
+            'rule_name': branch,
+            'enable_push': False,
+            'enable_push_whitelist': False,
+            'enable_force_push': False,
+            'enable_merge_whitelist': bool(logins),
+            'merge_whitelist_usernames': logins,
+            'required_approvals': 0,
+        }
+        try:
+            created = client.request('POST', path, payload=payload)[0]
+        except GiteaError as exc:
+            if exc.status in (403, 409):
+                try:
+                    rules = client.get(path)
+                except GiteaError:
+                    rules = []
+                for rule in rules if isinstance(rules, list) else []:
+                    if isinstance(rule, dict) and (rule.get('rule_name') == branch
+                                                   or rule.get('branch_name') == branch):
+                        return rule
+            raise BoundaryError('BRANCH_PROTECTION_FAILED', 503) from None
+        if not isinstance(created, dict):
+            raise BoundaryError('BRANCH_PROTECTION_FAILED', 503)
+        return created
+
+    def merge_branch(client, owner, name, stage, base):
+        def already_merged():
+            try:
+                compared = client.get(
+                    f'/repos/{segment(owner)}/{segment(name)}/compare/'
+                    f'{branch_path(base)}...{stage.commit_sha}')
+            except GiteaError:
+                return False
+            return isinstance(compared, dict) and compared.get('total_commits') == 0
+
+        if already_merged():
+            return
+        pull = None
+        try:
+            pull, _ = client.request(
+                'POST', f'/repos/{segment(owner)}/{segment(name)}/pulls',
+                payload={'head': stage.branch, 'base': base,
+                         'title': f'审核通过：合入 {stage.branch}',
+                         'body': '分支更新审核通过后自动创建并合入。'})
+        except GiteaError as exc:
+            if exc.status != 409:
+                raise
+            open_pulls = client.get(f'/repos/{segment(owner)}/{segment(name)}/pulls',
+                                    state='open', limit=50)
+            for candidate in open_pulls if isinstance(open_pulls, list) else []:
+                head = candidate.get('head') if isinstance(candidate, dict) else None
+                target = candidate.get('base') if isinstance(candidate, dict) else None
+                if (isinstance(head, dict) and isinstance(target, dict)
+                        and head.get('ref') == stage.branch and target.get('ref') == base):
+                    pull = candidate
+                    break
+            if pull is None:
+                raise
+        number = pull.get('number') if isinstance(pull, dict) else None
+        if type(number) is not int or number <= 0:
+            raise GiteaError('MERGE_REJECTED', 409)
+        try:
+            client.request(
+                'POST', f'/repos/{segment(owner)}/{segment(name)}/pulls/{number}/merge',
+                payload={'Do': 'merge', 'head_commit_id': stage.commit_sha,
+                         'MergeMessage': f'审核通过：合入 {stage.branch}'})
+        except GiteaError as exc:
+            # Gitea returns an empty 2xx after a merge. A 405 means the branch
+            # is already contained in the base.
+            if exc.status not in (200, 201, 204) and not (exc.status == 405 and already_merged()):
+                raise
+
+    def apply_final_effect(user, client, row, stage, note):
+        kind = 'publish' if stage.kind == 'publish' else 'branch_merge'
+        repo = repository_by_id(client, row.repo_id)
+        owner, name = repo['owner'], repo['name']
+        base = stage.base_branch or repo['default_branch']
+        store.begin_effect(row, user, kind=kind, version=row.updated_at, note=note,
+                           branch=stage.branch, base_branch=base,
+                           commit_sha=stage.commit_sha)
+        try:
+            ensure_branch_protection(client, owner, name, base)
+            if kind == 'publish':
+                if repo['private']:
+                    client.set_repository_private(owner, name, False)
+                observed = repository_by_id(client, row.repo_id)
+                if observed['private']:
+                    raise BoundaryError('PUBLICATION_UNVERIFIED', 503)
+            else:
+                merge_branch(client, owner, name, stage, base)
+        except BoundaryError as exc:
+            code, = exc.args
+            store.fail_effect(row.id, code)
+            raise
+        except GiteaError as exc:
+            code = ('MERGE_FAILED' if kind == 'branch_merge' else 'PUBLICATION_FAILED')
+            store.fail_effect(row.id, code)
+            status = 409 if kind == 'branch_merge' and exc.status in (409, 422) else 503
+            raise BoundaryError(code, status) from None
+        return store.complete_effect(row.id, user)
+
     @blueprint.post(API + '/requests/<request_id>/decision')
     def decide(request_id):
         user, client = principal()
@@ -683,81 +820,80 @@ def create_app(config=None):
                 commit = data.get('commit') if isinstance(data, dict) else None
                 if not isinstance(commit, dict) or commit.get('id') != stage.commit_sha:
                     raise BoundaryError('REVIEW_REPOSITORY_CHANGED', 409)
-        if decision == APPROVED and final and kind == 'publish' and repo['private']:
-            try:
-                client.set_repository_private(owner, name, False)
-            except GiteaError as exc:
-                if exc.status in (400, 401, 403, 404, 409, 422, 429):
-                    raise BoundaryError('PUBLICATION_FAILED', 503) from None
-            try:
-                observed = repository_by_id(client, row.repo_id)
-            except BoundaryError:
-                raise BoundaryError('PUBLICATION_UNVERIFIED', 503) from None
-            if observed['private']:
-                raise BoundaryError('PUBLICATION_FAILED', 503)
-        if decision == APPROVED and final and kind == 'branch_update' and stage is not None:
-            base = stage.base_branch or repo['default_branch']
-
-            def already_merged():
-                try:
-                    compared = client.get(
-                        f'/repos/{segment(owner)}/{segment(name)}/compare/'
-                        f'{branch_path(base)}...{stage.commit_sha}')
-                except GiteaError:
-                    return False
-                return isinstance(compared, dict) and compared.get('total_commits') == 0
-
-            try:
-                if not already_merged():
-                    pull = None
-                    try:
-                        pull, _ = client.request(
-                            'POST', f'/repos/{segment(owner)}/{segment(name)}/pulls',
-                            payload={'head': stage.branch, 'base': base,
-                                     'title': f'审核通过：合入 {stage.branch}',
-                                     'body': '分支更新审核通过后自动创建并合入。'})
-                    except GiteaError as exc:
-                        if exc.status != 409:
-                            raise
-                        open_pulls = client.get(f'/repos/{segment(owner)}/{segment(name)}/pulls',
-                                                state='open', limit=50)
-                        for candidate in open_pulls if isinstance(open_pulls, list) else []:
-                            head = candidate.get('head') if isinstance(candidate, dict) else None
-                            target = candidate.get('base') if isinstance(candidate, dict) else None
-                            if (isinstance(head, dict) and isinstance(target, dict)
-                                    and head.get('ref') == stage.branch and target.get('ref') == base):
-                                pull = candidate
-                                break
-                        if pull is None:
-                            raise
-                    number = pull.get('number') if isinstance(pull, dict) else None
-                    if type(number) is not int or number <= 0:
-                        raise GiteaError('MERGE_REJECTED', 409)
-                    try:
-                        client.request(
-                            'POST', f'/repos/{segment(owner)}/{segment(name)}/pulls/{number}/merge',
-                            payload={'Do': 'merge', 'head_commit_id': stage.commit_sha,
-                                     'MergeMessage': f'审核通过：合入 {stage.branch}'})
-                    except GiteaError as exc:
-                        # Gitea returns an empty 2xx after a merge. A 405 means
-                        # the branch is already contained in the base.
-                        if exc.status not in (200, 201, 204) and not (exc.status == 405 and already_merged()):
-                            raise
-            except GiteaError as exc:
-                current_app.logger.warning('branch merge failure code=%s status=%s',
-                                           getattr(exc, 'code', ''), getattr(exc, 'status', ''))
-                if exc.status in (409, 422):
-                    raise BoundaryError('MERGE_FAILED', 409) from None
-                raise BoundaryError('MERGE_FAILED', 503) from None
         try:
             row, next_stage = store.decide_stage(request_id, user, decision, note, version)
         except ReviewConflict:
-            code = 'PUBLICATION_UNVERIFIED' if decision == APPROVED and final and kind == 'publish' else 'REQUEST_STATE_CHANGED'
-            raise BoundaryError(code, 503 if code == 'PUBLICATION_UNVERIFIED' else 409) from None
+            raise BoundaryError('REQUEST_STATE_CHANGED', 409) from None
+        if decision == APPROVED and final and stage is not None:
+            try:
+                row = apply_final_effect(user, client, row, stage, note)
+            except BoundaryError as exc:
+                code, = exc.args
+                effect = store.effect_for(request_id)
+                return jsonify(error={'code': code, 'request_id': request_id,
+                                      'retryable': True,
+                                      'effect': effect.status if effect is not None else None}), exc.status
         payload = store.serialize(row)
         payload['next_stage'] = next_stage
         payload['can_act'] = False
         return jsonify(request=payload)
+
+    @blueprint.post(API + '/requests/<request_id>/effect')
+    def retry_effect(request_id):
+        """Re-apply an approved request whose Gitea side effect did not land."""
+        user, client = principal()
+        if not user['is_admin']:
+            raise BoundaryError('REVIEWER_REQUIRED', 403)
+        body(())
+        row = store.get(request_id, lock=True)
+        if row is None:
+            raise BoundaryError('NOT_FOUND', 404)
+        stage = store.stage_for(request_id)
+        effect = store.effect_for(request_id)
+        if (row.status != 'approved' or stage is None or effect is None
+                or effect.status == 'applied'):
+            raise BoundaryError('REQUEST_STATE_CHANGED', 409)
+        repo = repository_by_id(client, row.repo_id)
+        if stage.kind == 'publish':
+            candidate = store.snapshot_for(row)
+            if candidate is not None and candidate.commit_sha != ai_review.snapshot(repo, client):
+                raise BoundaryError('REVIEW_REPOSITORY_CHANGED', 409)
+        else:
+            try:
+                data = client.get(
+                    f'/repos/{segment(repo["owner"])}/{segment(repo["name"])}/branches/'
+                    f'{branch_path(stage.branch)}')
+            except GiteaError:
+                raise BoundaryError('REVIEW_REPOSITORY_CHANGED', 409) from None
+            commit = data.get('commit') if isinstance(data, dict) else None
+            if not isinstance(commit, dict) or commit.get('id') != stage.commit_sha:
+                raise BoundaryError('REVIEW_REPOSITORY_CHANGED', 409)
+        try:
+            row = apply_final_effect(user, client, row, stage, effect.note or '')
+        except BoundaryError as exc:
+            code, = exc.args
+            return jsonify(error={'code': code, 'request_id': request_id,
+                                  'retryable': True}), exc.status
+        return jsonify(request=store.serialize(row))
+
+    @blueprint.post(API + '/effects/backfill')
+    def backfill_protection():
+        """Install the protected-branch rule on already published repositories."""
+        user, client = principal()
+        if not user['is_admin']:
+            raise BoundaryError('REVIEWER_REQUIRED', 403)
+        body(())
+        checked = protected = failed = 0
+        for row in store.published_requests():
+            checked += 1
+            try:
+                repo = repository_by_id(client, row.repo_id)
+                ensure_branch_protection(client, repo['owner'], repo['name'],
+                                         repo['default_branch'])
+                protected += 1
+            except (BoundaryError, GiteaError):
+                failed += 1
+        return jsonify(checked=checked, protected=protected, failed=failed)
 
     @blueprint.get(API + '/repositories/<owner>/<name>/history')
     def history(owner, name):

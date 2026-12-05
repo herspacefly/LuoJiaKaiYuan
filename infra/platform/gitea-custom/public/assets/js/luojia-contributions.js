@@ -126,6 +126,12 @@
         activity.set(key, (activity.get(key) ?? 0) + count);
       }
       panel.querySelector('[data-lj-contribution-total]').textContent = `过去一年 ${number.format(totalContributions)} 次贡献`;
+      if (totalContributions === 0 && !selectedDate) {
+        status.hidden = false;
+        status.textContent = '过去一年还没有贡献记录。完成第一次提交或评审后，这里会开始记录。';
+        view.hidden = true;
+        return;
+      }
       buildCalendar(activity);
       view.hidden = false;
       status.hidden = true;
