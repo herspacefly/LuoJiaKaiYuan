@@ -6,6 +6,213 @@
   background: var(--lj-canvas);
 }
 
+/* Repository image viewer: keep the file page and its navigation visible. */
+.repository .lj-image-viewer {
+  min-height: min(72vh, 820px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--lj-line);
+  border-radius: var(--lj-radius-lg);
+  background: var(--lj-surface);
+  box-shadow: var(--lj-shadow-sm);
+}
+.repository .lj-image-toolbar {
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--lj-line);
+  background: var(--lj-raised);
+}
+.repository .lj-image-toolbar > strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.repository .lj-image-status {
+  color: var(--lj-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.repository .lj-image-controls {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.repository .lj-image-controls .button { min-height: 32px; margin: 0 !important; }
+.repository .lj-image-stage {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: clamp(14px, 3vw, 36px);
+  background:
+    linear-gradient(45deg, rgb(21 55 48 / .035) 25%, transparent 25%, transparent 75%, rgb(21 55 48 / .035) 75%),
+    linear-gradient(45deg, rgb(21 55 48 / .035) 25%, transparent 25%, transparent 75%, rgb(21 55 48 / .035) 75%),
+    var(--lj-canvas);
+  background-position: 0 0, 12px 12px;
+  background-size: 24px 24px;
+}
+.repository .lj-image-stage img {
+  display: block;
+  max-width: none;
+  max-height: none;
+  transform-origin: center;
+  transition: transform 160ms ease;
+  border-radius: 4px;
+  box-shadow: 0 18px 46px rgb(18 48 42 / .18);
+}
+.repository .lj-image-stage.is-fitted img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+@media (max-width: 700px) {
+  .repository .lj-image-viewer { min-height: 62vh; }
+  .repository .lj-image-toolbar { align-items: flex-start; flex-wrap: wrap; }
+  .repository .lj-image-controls { width: 100%; margin-inline-start: 0; justify-content: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .repository .lj-image-stage img { transition: none; }
+}
+
+/* Editable documents stay inside the repository file page; OAuth continuation happens in the frame. */
+.repository .lj-office-inline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--lj-line);
+  border-radius: var(--lj-radius-lg);
+  background: var(--lj-surface);
+  box-shadow: var(--lj-shadow-sm);
+}
+.repository .lj-office-inline-toolbar {
+  min-width: 0;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 13px;
+  border-bottom: 1px solid var(--lj-line);
+  background: var(--lj-raised);
+}
+.repository .lj-office-back.ui.button {
+  min-height: 36px;
+  border-color: var(--lj-accent) !important;
+  color: var(--lj-accent) !important;
+  background: var(--lj-surface) !important;
+  font-weight: 700;
+}
+.repository .lj-office-back.ui.button:hover {
+  color: var(--lj-accent-ink) !important;
+  background: var(--lj-accent) !important;
+}
+.repository .lj-office-inline-mark {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: #fff;
+  font-weight: 800;
+}
+.repository .lj-office-inline.is-docx .lj-office-inline-mark { background: #185abd; }
+.repository .lj-office-inline.is-xlsx .lj-office-inline-mark { background: #107c41; }
+.repository .lj-office-inline.is-pptx .lj-office-inline-mark { background: #c43e1c; }
+.repository .lj-office-inline.is-pdf .lj-office-inline-mark { background: #c62828; font-size: 11px; }
+.repository .lj-office-inline-copy { min-width: 0; display: grid; }
+.repository .lj-office-inline-copy strong,
+.repository .lj-office-inline-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.repository .lj-office-inline-copy span { color: var(--lj-muted); font-size: 12px; }
+.repository .lj-office-inline-status {
+  margin-inline-start: auto;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: var(--lj-accent);
+  background: var(--lj-accent-soft, #e3f4ed);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.repository .lj-office-inline-toolbar .button { margin: 0 !important; white-space: nowrap; }
+.repository .lj-office-inline-frame {
+  width: 100%;
+  height: max(600px, 86vh);
+  display: block;
+  border: 0;
+  background: #f4f6f7;
+}
+
+.repository .lj-office-commit {
+  padding: 16px;
+  border-top: 1px solid var(--lj-line);
+}
+.repository .lj-office-commit [role="status"] { margin-top: 8px; }
+.repository .lj-office-commit .field > span { display: block; margin-bottom: 4px; }
+.repository .lj-office-inline [hidden] { display: none !important; }
+
+/* Primary file actions stay visible beside the menu for native file actions. */
+.repository .file-actions.lj-document-actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.repository .file-actions.lj-document-actions > .button { margin: 0 !important; }
+.repository .lj-file-more { position: relative; }
+.repository .lj-file-more > summary {
+  display: inline-flex;
+  align-items: center;
+  list-style: none;
+  margin: 0 !important;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.repository .lj-file-more > summary::-webkit-details-marker { display: none; }
+.repository .lj-file-more[open] > summary {
+  color: var(--lj-accent) !important;
+  border-color: var(--lj-accent) !important;
+}
+.repository .lj-file-more-panel {
+  position: absolute;
+  z-index: 20;
+  inset-block-start: calc(100% + 7px);
+  inset-inline-end: 0;
+  min-width: 220px;
+  max-width: min(88vw, 480px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--lj-line);
+  border-radius: var(--lj-control-radius);
+  background: var(--lj-surface);
+  box-shadow: var(--lj-shadow-md);
+}
+.repository .lj-file-more-panel > * { margin: 0 !important; }
+.repository .lj-file-more-panel > .ui.buttons { display: flex; flex-wrap: wrap; }
+
+@media (max-width: 700px) {
+  .repository .lj-office-inline-frame { height: max(480px, 78vh); }
+  .repository .lj-office-inline-toolbar { flex-wrap: wrap; }
+  .repository .lj-office-inline-copy { order: 3; width: calc(100% - 47px); }
+  .repository .lj-office-inline-status { order: 4; width: 100%; margin-inline-start: 0; }
+  .repository .lj-file-more-panel { inset-inline-end: auto; inset-inline-start: 0; }
+}
+
 .page-content:is(.repository, .organization, .user.profile, .user.settings, .user.notification, .admin, .dashboard.issues, .package) > .ui.container {
   padding-bottom: var(--page-spacing);
 }

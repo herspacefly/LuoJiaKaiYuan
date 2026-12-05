@@ -1,0 +1,68 @@
+{
+  "deployed": true,
+  "image": "luojia/cohesive-office:pr92-3c1f030",
+  "origin": "https://121.199.46.119:18443",
+  "rollback": "/opt/luojia/office-pr92-20261205-3c1f030/rollback.sh",
+  "checks": [
+    "office readiness",
+    "Document Server api.js",
+    "Gitea health",
+    "asset digests",
+    "purge command"
+  ],
+  "tests": "NOT_RUN",
+  "services": {
+    "office": {
+      "state": "running",
+      "health": "healthy",
+      "image_id": "sha256:06ff58e9e85b6b6af9366d3e572859f9e984ffef68d446ab438d6578019e54fb"
+    },
+    "gitea": {
+      "state": "running",
+      "health": "healthy",
+      "image_id": "sha256:d60f400a84b1b4d8483d494f4e77d17aba9765ef072e3ccfe42399a53e0ffb76"
+    },
+    "documentserver": {
+      "state": "running",
+      "health": "healthy",
+      "image_id": "sha256:82ba611d7112e642a06c900d6a6ba652f852a21db90ba6524516ed85ebdf655d"
+    },
+    "caddy": {
+      "state": "running",
+      "health": "healthy",
+      "image_id": "sha256:5813f7eb9b94fac4970f9f576695fe1ed1d53d41586fd3eaa350caf7c4627d9c"
+    }
+  },
+  "http": {
+    "/api/healthz": 200,
+    "/review/healthz": 200,
+    "/platform/api/v1/office/health": 200,
+    "/platform/api/v1/office/readiness": 200,
+    "/web-apps/apps/api/documents/api.js": 200
+  },
+  "template_versions": {
+    "file_view": 9,
+    "native_css": 3,
+    "native_css_visibility": "signed-in template branch inspected statically"
+  },
+  "python_hashes": {
+    "app.py": "314ac3ad0782298676a314a96fb3c1b6c3ca8b9f60fd45e990df9a7f5eb7832b",
+    "core.py": "a4b525eba8c98393f9110749f266450bf45e7e4acd6092fe5372de1ba81626a0",
+    "adapters.py": "996a753a3c7e80c61e39eeaf257a8b80ffbd0f2dbb091ab2ff72d59d0d211e4f",
+    "workflow.py": "16163935e13210ef84dcc16dc0d450106fd01239a622ae48a8905d852d9386e4"
+  },
+  "draft_table": "office_drafts",
+  "database_backup_bytes": 87358,
+  "purge_schedule": "*/10 * * * * root /usr/bin/flock -n /run/lock/luojia-office-purge.lock /usr/bin/docker exec luojia-b02-a8a11e8d-office-1 python /usr/local/bin/luojia-office-entrypoint purge-expired >> /var/log/luojia-office-purge.log 2>&1",
+  "cron_service": "crond: active",
+  "browser_acceptance": "NOT_RUN",
+  "source_commit": "3c1f030f8d03d68e03d07340a042fce2bc2a0b8e",
+  "date": "2026-12-05",
+  "pull_request": 93,
+  "static_checks": {
+    "python_ast": "10 files passed",
+    "node_check": "file-view JS and UI test file passed",
+    "git_diff_check": "passed"
+  },
+  "manual_tests": "NOT_RUN"
+}

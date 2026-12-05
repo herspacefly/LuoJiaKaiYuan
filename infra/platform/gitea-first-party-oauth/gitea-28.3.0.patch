@@ -2,16 +2,17 @@ diff --git a/modules/setting/oauth2.go b/modules/setting/oauth2.go
 index d68b434..3713a34 100644
 --- a/modules/setting/oauth2.go
 +++ b/modules/setting/oauth2.go
-@@ -102,0 +103,3 @@ var OAuth2 = struct {
+@@ -102,0 +103,4 @@ var OAuth2 = struct {
 +	LuoJiaChatClientID         string `ini:"LUOJIA_CHAT_CLIENT_ID"`
 +	LuoJiaAwardsClientID       string `ini:"LUOJIA_AWARDS_CLIENT_ID"`
 +	LuoJiaReviewClientID       string `ini:"LUOJIA_REVIEW_CLIENT_ID"`
++	LuoJiaOfficeClientID       string `ini:"LUOJIA_OFFICE_CLIENT_ID"`
 diff --git a/routers/web/auth/luojia_first_party_oauth.go b/routers/web/auth/luojia_first_party_oauth.go
 new file mode 100644
 index 0000000..1cccfb7
 --- /dev/null
 +++ b/routers/web/auth/luojia_first_party_oauth.go
-@@ -0,0 +1,73 @@
+@@ -0,0 +1,83 @@
 +// SPDX-License-Identifier: MIT
 +
 +package auth
@@ -42,17 +43,18 @@ index 0000000..1cccfb7
 +	}
 +
 +	request := ctx.Req
++	destination := request.Header.Get("Sec-Fetch-Dest")
 +	if request.Method != http.MethodGet || request.Header.Get("Sec-Fetch-Mode") != "navigate" ||
-+		request.Header.Get("Sec-Fetch-Dest") != "document" {
++		(destination != "document" && destination != "iframe") {
 +		return false
 +	}
 +	if site := request.Header.Get("Sec-Fetch-Site"); site != "same-origin" && site != "none" {
 +		return false
 +	}
-+	return matchesLuoJiaFirstPartyOAuth(app, form)
++	return matchesLuoJiaFirstPartyOAuth(app, form, destination)
 +}
 +
-+func matchesLuoJiaFirstPartyOAuth(app *auth.OAuth2Application, form *forms.AuthorizationForm) bool {
++func matchesLuoJiaFirstPartyOAuth(app *auth.OAuth2Application, form *forms.AuthorizationForm, destination string) bool {
 +	if !app.ConfidentialClient || len(app.RedirectURIs) != 1 || app.RedirectURIs[0] != form.RedirectURI ||
 +		form.ResponseType != "code" || form.CodeChallengeMethod != "S256" ||
 +		len(form.State) < 24 || len(form.State) > 256 || form.Nonce != "" ||
@@ -75,7 +77,16 @@ index 0000000..1cccfb7
 +	case setting.AppURL + "review/oauth/callback":
 +		clientID = setting.OAuth2.LuoJiaReviewClientID
 +		scopes = "read:repository read:user write:repository"
++	case setting.AppURL + "platform/api/v1/office/auth/callback":
++		clientID = setting.OAuth2.LuoJiaOfficeClientID
++		scopes = "read:user write:repository"
++		if destination != "iframe" && destination != "document" {
++			return false
++		}
 +	default:
++		return false
++	}
++	if destination == "iframe" && form.RedirectURI != setting.AppURL+"platform/api/v1/office/auth/callback" {
 +		return false
 +	}
 +	if clientID == "" || app.ClientID != clientID || form.ClientID != clientID {
@@ -109,7 +120,7 @@ new file mode 100644
 index 0000000..561ac4f
 --- /dev/null
 +++ b/tests/integration/luojia_first_party_oauth_test.go
-@@ -0,0 +1,115 @@
+@@ -0,0 +1,124 @@
 +// SPDX-License-Identifier: MIT
 +
 +package integration
@@ -159,10 +170,12 @@ index 0000000..561ac4f
 +	for _, service := range []struct {
 +		name, path, scope string
 +		configuredID      *string
++		allowIframe       bool
 +	}{
-+		{"awards", "awards/auth/callback", "read:user read:repository", &setting.OAuth2.LuoJiaAwardsClientID},
-+		{"review", "review/oauth/callback", "read:user read:repository write:repository", &setting.OAuth2.LuoJiaReviewClientID},
-+		{"chat", "chat/oauth/callback", "write:user write:repository write:organization write:notification", &setting.OAuth2.LuoJiaChatClientID},
++		{"awards", "awards/auth/callback", "read:user read:repository", &setting.OAuth2.LuoJiaAwardsClientID, false},
++		{"review", "review/oauth/callback", "read:user read:repository write:repository", &setting.OAuth2.LuoJiaReviewClientID, false},
++		{"chat", "chat/oauth/callback", "write:user write:repository write:organization write:notification", &setting.OAuth2.LuoJiaChatClientID, false},
++		{"office", "platform/api/v1/office/auth/callback", "read:user write:repository", &setting.OAuth2.LuoJiaOfficeClientID, true},
 +	} {
 +		t.Run(service.name, func(t *testing.T) {
 +			callback := setting.AppURL + service.path
@@ -179,6 +192,9 @@ index 0000000..561ac4f
 +				{"added scope", service.scope + " write:admin", "same-origin", "document", "S256", owner},
 +				{"no S256", service.scope, "same-origin", "document", "plain", owner},
 +			} {
++				if denied.name == "iframe" && service.allowIframe {
++					continue
++				}
 +				t.Run(denied.name, func(t *testing.T) {
 +					req := authorize(t, app, callback, denied.scope, denied.origin, denied.destination, denied.method)
 +					resp := denied.session.MakeRequest(t, req, http.StatusOK)
@@ -190,7 +206,11 @@ index 0000000..561ac4f
 +			anonymous := MakeRequest(t, authorize(t, app, callback, service.scope, "same-origin", "document", "S256"), http.StatusSeeOther)
 +			assert.Contains(t, anonymous.Header().Get("Location"), "/user/login")
 +
-+			resp := owner.MakeRequest(t, authorize(t, app, callback, service.scope, "same-origin", "document", "S256"), http.StatusSeeOther)
++			destination := "document"
++			if service.allowIframe {
++				destination = "iframe"
++			}
++			resp := owner.MakeRequest(t, authorize(t, app, callback, service.scope, "same-origin", destination, "S256"), http.StatusSeeOther)
 +			redirect, err := resp.Result().Location()
 +			require.NoError(t, err)
 +			assert.Equal(t, callback, redirect.Scheme+"://"+redirect.Host+redirect.Path)

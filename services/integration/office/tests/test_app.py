@@ -6,13 +6,13 @@ import secrets
 import tempfile
 import time
 import unittest
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 from cryptography.fernet import Fernet
 from sqlalchemy import select
 
 from luojia_gitea.client import Response
-from office.app import Edit, Grant, PREFIX, create_app, db, digest
+from office.app import Draft, Edit, Grant, PREFIX, create_app, db, digest
 from office.core import sign_jwt
 
 
@@ -50,6 +50,14 @@ class FakeGitea:
 
 
 class FakeDocumentServer:
+    def __init__(self):
+        self.requests = []
+        self.has_changes = True
+
+    def force_save(self, key, request_id, jwt_secret):
+        self.requests.append((key, request_id))
+        return self.has_changes
+
     def download_edited(self, url):
         return b'edited-office-file'
 
@@ -63,6 +71,7 @@ class OfficeAppTests(unittest.TestCase):
         self.jwt_secret = 'j' * 32
         self.token_key = Fernet.generate_key()
         self.gitea = FakeGitea()
+        self.document_server = FakeDocumentServer()
 
         def identity_transport(method, url, headers, body, timeout, max_bytes):
             return Response(200, {'Content-Type': 'application/json'},
@@ -80,7 +89,7 @@ class OfficeAppTests(unittest.TestCase):
             OFFICE_SESSION_DIR=self.temp.name + '/sessions', OFFICE_CA_FILE=None,
             OFFICE_DOCUMENT_CA_FILE=None, OFFICE_IDENTITY_TRANSPORT=identity_transport,
             OFFICE_GITEA_ADAPTER_FACTORY=lambda token: self.gitea,
-            OFFICE_DOCUMENT_ADAPTER_FACTORY=lambda: FakeDocumentServer())
+            OFFICE_DOCUMENT_ADAPTER_FACTORY=lambda: self.document_server)
         self.app = create_app(self.config)
         result = self.app.test_cli_runner().invoke(args=['init-db'])
         self.assertEqual(result.exit_code, 0, result.output)
@@ -104,35 +113,77 @@ class OfficeAppTests(unittest.TestCase):
     def get(self, path, **kwargs):
         return self.client.get(path, base_url=self.origin, **kwargs)
 
-    def editor(self):
-        return self.get('/platform/office/editor?repository_id=7&branch=main&path=%E8%AF%BE%E4%BB%B6/%E7%AD%94%E8%BE%A9.pptx')
+    def editor(self, *, embedded=True):
+        path = '/platform/office/editor?repository_id=7&branch=main&path=%E8%AF%BE%E4%BB%B6/%E7%AD%94%E8%BE%A9.pptx'
+        return self.get(path + ('&embed=1' if embedded else ''))
+
+    def post(self, path, payload):
+        return self.client.post(path, base_url=self.origin, json=payload,
+            headers={'Origin': self.origin, 'X-CSRF-Token': 'csrf'})
+
+    def send_callback(self, session_id, payload):
+        token = sign_jwt({'payload': payload, 'operation': 'callback'}, self.jwt_secret.encode())
+        return self.client.post(PREFIX + '/callback/' + session_id, base_url=self.origin,
+                                json={'token': token})
+
+    def start_draft(self):
+        self.assertEqual(self.editor().status_code, 200)
+        with self.app.app_context():
+            edit = db.session.scalar(select(Edit))
+            return edit.id, edit.document_key
 
     def test_editor_creates_short_session_and_signed_config(self):
         response = self.editor()
         self.assertEqual(response.status_code, 200, response.text)
         self.assertIn(self.document_origin + '/web-apps/apps/api/documents/api.js', response.text)
-        self.assertIn(self.document_origin + '/healthcheck', response.text)
         self.assertIn(self.storage_origin + '/platform/api/v1/office/file/', response.text)
         self.assertIn(self.storage_origin + '/platform/api/v1/office/callback/', response.text)
-        self.assertIn('文档编辑器未能加载', response.text)
+        self.assertIn('编辑器暂时没有加载成功', response.text)
         self.assertIn('source.onerror', response.text)
         self.assertIn('new DocsAPI.DocEditor', response.text)
-        self.assertIn('html,body{width:100%;height:100%;margin:0;overflow:hidden}',
-                      response.text)
-        self.assertIn('#editor{position:fixed;inset:0;width:100vw;height:100vh;',
-                      response.text)
+        self.assertIn('正在连接在线编辑器', response.text)
+        self.assertIn('id="editor"></div>', response.text)
+        self.assertIn('onAppReady', response.text)
+        self.assertIn('onDocumentReady', response.text)
+        self.assertIn('onError: showFailure', response.text)
+        self.assertIn("type: 'luojia-office-status'", response.text)
+        self.assertIn('notifyParent("ready", draftAccess)', response.text)
+        self.assertIn('id="retry"', response.text)
+        self.assertNotIn('lj-office-layout', response.text)
+        self.assertNotIn('返回仓库文件', response.text)
         self.assertIn('"height":"100%"', response.text)
         self.assertIn('"width":"100%"', response.text)
         self.assertNotIn(self.access, response.text)
         self.assertIn("script-src 'nonce-", response.headers['Content-Security-Policy'])
         self.assertIn("frame-src 'self' " + self.document_origin, response.headers['Content-Security-Policy'])
-        self.assertIn('data-luojia-assistant data-assistant-repository-id="7"', response.text)
-        self.assertIn('/assets/js/luojia-assistant.js', response.text)
+        self.assertNotIn('/assets/js/luojia-assistant.js', response.text)
         with self.app.app_context():
             edit = db.session.scalar(select(Edit))
             self.assertEqual(edit.repository_id, 7)
             self.assertEqual(edit.opened_blob_sha, 'a' * 40)
             self.assertTrue(edit.editable)
+
+    def test_editor_notifies_parent_of_readonly_mode(self):
+        self.gitea.repo['permissions']['push'] = False
+        response = self.editor()
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('notifyParent("readonly", draftAccess)', response.text)
+
+    def test_embedded_editor_matches_word_excel_powerpoint_and_pdf_modes(self):
+        cases = (
+            ('报告.docx', '"documentType":"word"'),
+            ('数据.xlsx', '"documentType":"cell"'),
+            ('答辩.pptx', '"documentType":"slide"'),
+            ('论文.pdf', '"documentType":"pdf"'),
+        )
+        for filename, document_type in cases:
+            with self.subTest(filename=filename):
+                self.gitea.meta = {**self.gitea.meta, 'path': '课件/' + filename}
+                response = self.get('/platform/office/editor?repository_id=7&branch=main&path='
+                                    + quote('课件/' + filename, safe='') + '&embed=1')
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertIn(filename, response.text)
+                self.assertIn(document_type, response.text)
 
     def test_editor_resolves_repository_name_on_the_server(self):
         response = self.get('/platform/office/editor?owner=alice&repo=course&branch=main&path='
@@ -176,7 +227,7 @@ class OfficeAppTests(unittest.TestCase):
         self.assertEqual(self.gitea.downloads, [])
 
     def test_callback_saves_once_with_blob_precondition(self):
-        self.editor()
+        self.editor(embedded=False)
         with self.app.app_context():
             edit = db.session.scalar(select(Edit)); session_id, key = edit.id, edit.document_key
         body = {'key': key, 'status': 2,
@@ -197,7 +248,7 @@ class OfficeAppTests(unittest.TestCase):
             self.assertTrue(edit.closed)
 
     def test_force_save_accepts_document_server_metadata_and_keeps_session_open(self):
-        self.editor()
+        self.editor(embedded=False)
         with self.app.app_context():
             edit = db.session.scalar(select(Edit)); session_id, key = edit.id, edit.document_key
         payload = {'key': key, 'status': 6,
@@ -218,7 +269,7 @@ class OfficeAppTests(unittest.TestCase):
             self.assertFalse(edit.closed)
 
     def test_conflict_returns_only_onlyoffice_error_contract(self):
-        self.editor()
+        self.editor(embedded=False)
         with self.app.app_context():
             edit = db.session.scalar(select(Edit)); session_id, key = edit.id, edit.document_key
         self.gitea.meta = {**self.gitea.meta, 'sha': 'c' * 40}
@@ -231,18 +282,101 @@ class OfficeAppTests(unittest.TestCase):
         self.assertEqual(response.json, {'error': 1})
         self.assertEqual(self.gitea.updated, [])
 
+    def test_embedded_save_draft_then_commit_once(self):
+        session_id, key = self.start_draft()
+        draft_path = PREFIX + '/draft/' + session_id
+        commit_path = PREFIX + '/commit/' + session_id
+        self.assertEqual(self.client.post(draft_path, base_url=self.origin).status_code, 403)
+        request_id = secrets.token_urlsafe(32)
+        save = self.post(draft_path, {'id': request_id})
+        self.assertEqual(save.status_code, 202, save.text)
+        snapshot = save.json['id']
+        self.assertEqual(self.document_server.requests, [(key, snapshot)])
+        self.assertEqual(self.post(draft_path, {'id': request_id}).json, save.json)
+        concurrent = self.post(draft_path, {'id': secrets.token_urlsafe(32)})
+        self.assertEqual(concurrent.json['error']['code'], 'DRAFT_IN_PROGRESS')
+        payload = {'id': snapshot, 'summary': '更新汇报', 'description': '校对第三页。'}
+        self.assertEqual(self.post(commit_path, payload).status_code, 409)
+        edit_callback = {'key': key, 'status': 6, 'forcesavetype': 0, 'filetype': 'pptx',
+                         'url': self.document_origin + '/cache/edited.pptx'}
+        ignored = self.send_callback(session_id, {**edit_callback, 'userdata': 'wrong-id'})
+        self.assertEqual(ignored.json, {'error': 1})
+        self.assertEqual(self.get(draft_path + '/' + snapshot).status_code, 202)
+        accepted = self.send_callback(session_id, {**edit_callback, 'userdata': snapshot})
+        self.assertEqual(accepted.json, {'error': 0})
+        self.assertEqual(self.get(draft_path + '/' + snapshot).json,
+                         {'status': 'saved', 'id': snapshot})
+        self.assertEqual(self.gitea.updated, [])
+        final = self.send_callback(session_id, {'key': key, 'status': 2, 'url': edit_callback['url']})
+        self.assertEqual(final.json, {'error': 0})
+        self.assertEqual(self.gitea.updated, [])
+
+        self.gitea.meta['sha'] = 'c' * 40
+        conflict = self.post(commit_path, payload)
+        self.assertEqual(conflict.json['error']['code'], 'VERSION_CONFLICT')
+        self.assertEqual(self.gitea.updated, [])
+        self.gitea.meta['sha'] = 'a' * 40
+        response = self.post(commit_path, payload)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json, {'blob_sha': 'b' * 40})
+        self.assertEqual(self.post(commit_path, payload).json, response.json)
+        self.assertEqual(self.gitea.updated, [(b'edited-office-file', 'a' * 40, '更新汇报\n\n校对第三页。')])
+
+    def test_unmodified_session_has_no_commit_draft(self):
+        session_id, _ = self.start_draft()
+        self.document_server.has_changes = False
+        save = self.post(PREFIX + '/draft/' + session_id, {'id': secrets.token_urlsafe(32)})
+        self.assertEqual(save.status_code, 409)
+        self.assertEqual(save.json['error']['code'], 'DRAFT_NOT_READY')
+        self.assertEqual(self.gitea.updated, [])
+
+    def test_late_matching_draft_callback_is_retained(self):
+        session_id, key = self.start_draft()
+        path = PREFIX + '/draft/' + session_id
+        request_id = secrets.token_urlsafe(32)
+        self.assertEqual(self.post(path, {'id': request_id}).status_code, 202)
+        with self.app.app_context():
+            db.session.get(Draft, session_id).pending_until = 0
+            db.session.commit()
+        callback = {'key': key, 'status': 6, 'forcesavetype': 0, 'filetype': 'pptx',
+                    'userdata': request_id, 'url': self.document_origin + '/cache/edited.pptx'}
+        self.assertEqual(self.send_callback(session_id, callback).json, {'error': 0})
+        self.assertEqual(self.post(path, {'id': request_id}).json,
+                         {'status': 'saved', 'id': request_id})
+        self.assertEqual(self.gitea.updated, [])
+
+    def test_disconnected_manual_session_can_save_after_reconnect(self):
+        session_id, key = self.start_draft()
+        self.assertEqual(self.send_callback(session_id, {'key': key, 'status': 4}).json,
+                         {'error': 0})
+        self.assertEqual(self.send_callback(session_id, {'key': key, 'status': 1}).json,
+                         {'error': 0})
+        response = self.post(PREFIX + '/draft/' + session_id,
+                             {'id': secrets.token_urlsafe(32)})
+        self.assertEqual(response.status_code, 202)
+
+    def test_readonly_editor_cannot_request_draft(self):
+        self.gitea.repo['permissions']['push'] = False
+        session_id, _ = self.start_draft()
+        self.assertEqual(self.post(PREFIX + '/draft/' + session_id, {}).status_code, 404)
+        self.assertEqual(self.document_server.requests, [])
+
     def test_anonymous_editor_preserves_only_internal_target(self):
         other = self.app.test_client()
-        response = other.get('/platform/office/editor?repository_id=7&branch=main&path=notes.docx',
+        response = other.get('/platform/office/editor?repository_id=7&branch=main&path=notes.docx&embed=1',
                              base_url=self.origin)
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.location, self.origin + PREFIX + '/auth/login')
         with other.session_transaction(base_url=self.origin) as state:
             self.assertEqual(state['pending'],
                 {'repository_id': 7, 'branch': 'main', 'path': 'notes.docx'})
+            self.assertTrue(state['pending_embed'])
         rejected = other.get('/platform/office/editor?repository_id=7&branch=main&path=notes.docx&next=https://attacker.invalid',
                              base_url=self.origin)
         self.assertEqual(rejected.status_code, 400)
+        invalid_embed = other.get('/platform/office/editor?repository_id=7&branch=main&path=notes.docx&embed=0',
+                                   base_url=self.origin)
+        self.assertEqual(invalid_embed.status_code, 400)
 
     def test_login_requests_exact_write_scope_pkce_and_fixed_callback(self):
         other = self.app.test_client()
@@ -280,8 +414,8 @@ class OfficeAppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json, {'error': 1})
 
-    def test_token_only_closed_callback_closes_session(self):
-        self.editor()
+    def test_token_only_closed_callback_closes_standalone_session(self):
+        self.editor(embedded=False)
         with self.app.app_context():
             edit = db.session.scalar(select(Edit))
             session_id, key = edit.id, edit.document_key
@@ -322,12 +456,13 @@ class OfficeAppTests(unittest.TestCase):
         with self.app.app_context():
             self.assertIsNone(db.session.get(Grant, 'grant'))
 
-    def test_lfs_upload_page_commits_office_file_and_redirects(self):
+    def test_lfs_upload_page_commits_document_file_and_redirects(self):
         query = ('/platform/lfs/upload?owner=alice&repo=course&branch=main'
                  '&directory=%E8%AF%BE%E4%BB%B6')
         page = self.get(query)
         self.assertEqual(page.status_code, 200, page.text)
         self.assertIn('最大 100 MB', page.text)
+        self.assertIn('accept=".docx,.xlsx,.pptx,.pdf"', page.text)
         self.assertIn('data-luojia-assistant data-assistant-repository-id="7"', page.text)
         self.assertIn("frame-src 'self'", page.headers['Content-Security-Policy'])
         self.assertEqual(page.headers['Referrer-Policy'], 'same-origin')
@@ -337,14 +472,14 @@ class OfficeAppTests(unittest.TestCase):
             content_type='multipart/form-data')
         self.assertEqual(missing_origin.status_code, 403)
         response = self.client.post(query, base_url=self.origin,
-            data={'_csrf': 'csrf', 'message': 'docs: 上传答辩',
-                  'file': (io.BytesIO(b'valid-office-fixture'), '答辩.pptx')},
+            data={'_csrf': 'csrf', 'message': 'docs: 上传论文',
+                  'file': (io.BytesIO(b'valid-pdf-fixture'), '论文.pdf')},
             headers={'Origin': self.origin}, content_type='multipart/form-data')
         self.assertEqual(response.status_code, 303, response.text)
         self.assertEqual(self.gitea.created[0],
-            ('main', '课件/答辩.pptx', b'valid-office-fixture', 'docs: 上传答辩'))
+            ('main', '课件/论文.pdf', b'valid-pdf-fixture', 'docs: 上传论文'))
         self.assertTrue(response.location.endswith(
-            '/alice/course/src/branch/main/%E8%AF%BE%E4%BB%B6/%E7%AD%94%E8%BE%A9.pptx'))
+            '/alice/course/src/branch/main/%E8%AF%BE%E4%BB%B6/%E8%AE%BA%E6%96%87.pdf'))
 
     def test_lfs_upload_page_rejects_read_only_user_before_receiving_file(self):
         self.gitea.repo = {**self.gitea.repo,

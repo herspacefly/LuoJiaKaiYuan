@@ -41,6 +41,21 @@ class GiteaCustomTests(unittest.TestCase):
         for ref in sorted(refs):
             self.assertTrue((CUSTOM / 'public/assets' / ref).is_file(), ref)
 
+    def test_office_editor_stays_inside_the_repository_file_page(self):
+        script = (CUSTOM / 'public/assets/luojia-file-view.js').read_text()
+        stylesheet = (CUSTOM / 'public/assets/css/luojia-native.css').read_text()
+        self.assertIn("embed: '1'", script)
+        self.assertIn("doc.createElement('iframe')", script)
+        self.assertIn('lj-office-inline-frame', script)
+        self.assertIn("pdf: ['PDF', 'PDF 文档']", script)
+        self.assertIn('← 返回文件列表', script)
+        self.assertIn("viewerButton(doc, '查看与编辑'", script)
+        self.assertIn("summary.textContent = '更多'", script)
+        self.assertIn('.repository .lj-office-inline', stylesheet)
+        self.assertIn('.repository .lj-office-back.ui.button', stylesheet)
+        self.assertIn('.repository .lj-file-more-panel', stylesheet)
+        self.assertNotIn('target = \'_blank\';\n    link.className += \' primary lj-file-action lj-office-action\'', script)
+
     def test_no_development_markers_visible_to_users(self):
         cfg = app_ini()
         self.assertEqual(cfg.get('DEFAULT', 'APP_NAME'), '珞珈开源')

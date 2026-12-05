@@ -17,6 +17,14 @@ class OfficeDeployTests(unittest.TestCase):
         self.assertIn('SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt', override)
         self.assertIn(f'./.local/ca.crt:{CA_PATH}:ro', override)
 
+    def test_office_client_is_registered_as_a_same_origin_first_party_client(self):
+        override = OVERRIDE.read_text()
+        patch = (ROOT / 'infra/platform/gitea-first-party-oauth/gitea-28.3.0.patch').read_text()
+        self.assertIn('GITEA__oauth2__LUOJIA_OFFICE_CLIENT_ID', override)
+        self.assertIn('LUOJIA_OFFICE_CLIENT_ID', patch)
+        self.assertIn('platform/api/v1/office/auth/callback', patch)
+        self.assertIn('destination == "iframe"', patch)
+
     def test_documentserver_uses_only_the_internal_capability_proxy(self):
         override = OVERRIDE.read_text()
         caddy = (ROOT / 'infra/platform/Caddyfile').read_text()
@@ -25,6 +33,15 @@ class OfficeDeployTests(unittest.TestCase):
         self.assertIn('/platform/api/v1/office/file/*', caddy)
         self.assertIn('/platform/api/v1/office/callback/*', caddy)
         self.assertIn('respond 404', caddy)
+
+    def test_office_test_profile_defaults_to_the_public_caddy_origin(self):
+        override = OVERRIDE.read_text()
+        caddy = (ROOT / 'infra/platform/Caddyfile').read_text()
+        self.assertNotIn('.local/office.Caddyfile', override)
+        self.assertIn('${OFFICE_CADDYFILE:-./Caddyfile}:/etc/caddy/Caddyfile:ro', override)
+        self.assertIn('OFFICE_DOCUMENT_SERVER_ORIGIN: ${PLATFORM_ORIGIN:', override)
+        self.assertIn('@office_documents path /web-apps/*', caddy)
+        self.assertIn('handle @office_documents {\n\t\treverse_proxy documentserver:80', caddy)
 
     def test_entrypoint_fails_closed_and_exports_ca_before_start(self):
         entrypoint = ENTRYPOINT.read_text()
