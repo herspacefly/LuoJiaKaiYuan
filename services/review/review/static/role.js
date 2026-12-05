@@ -10,9 +10,118 @@
   const account = document.getElementById('role-account');
   const buttons = [...document.querySelectorAll('[data-role]')];
   const requested = new URLSearchParams(location.search).get('role');
+  const title = document.getElementById('role-title');
+  const intro = document.getElementById('role-intro');
+  const optionsSection = document.getElementById('role-options-section');
+  const adminSection = document.getElementById('admin-identity');
+  const identityState = document.getElementById('identity-state');
+  const identityGroups = document.getElementById('identity-groups');
   let csrf = '';
   let editable = false;
   let selected = 'student';
+
+
+  function el(tag, attrs = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(attrs)) {
+      if (key === 'class') node.className = value;
+      else if (key === 'onClick') node.addEventListener('click', value);
+      else node.setAttribute(key, value);
+    }
+    for (const child of children) {
+      if (child == null) continue;
+      node.append(typeof child === 'string' ? document.createTextNode(child) : child);
+    }
+    return node;
+  }
+
+  const IDENTITY_GROUPS = [
+    { role: 'league', title: '分团委', hint: '第一道审核' },
+    { role: 'party', title: '分党委', hint: '第二道审核' },
+    { role: 'student', title: '学生（未授予审核身份）', hint: '可在此直接设为审核员' },
+    { role: 'campus', title: '智慧校园部（站点管理员）', hint: '固定为站点管理员' },
+  ];
+
+  async function setIdentity(login, userId, role) {
+    identityState.hidden = false;
+    identityState.className = 'state';
+    identityState.textContent = `正在更新 ${login}…`;
+    try {
+      if (role === 'student') {
+        await request(`${API}/roles/${userId}`, { method: 'DELETE', headers: { 'X-CSRF-Token': csrf } });
+      } else {
+        await request(API + '/roles', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+          body: JSON.stringify({ login, role }),
+        });
+      }
+      identityState.textContent = `已把 ${login} 设为${ROLE_TEXT[role] || role}。`;
+      await loadIdentity();
+    } catch (error) {
+      identityState.className = 'state error';
+      identityState.textContent = '更新失败：' + (error.code || error.message);
+    }
+  }
+
+  function identityRow(user) {
+    const person = el('div', { class: 'identity-person' },
+      el('strong', {}, user.login),
+      el('span', {}, user.full_name || (user.site_admin ? '站点管理员' : '未填写姓名')));
+    const actions = el('div', { class: 'identity-actions' });
+    if (user.role === 'campus') {
+      actions.append(el('span', { class: 'identity-role' }, user.role_label));
+    } else {
+      if (user.role !== 'league') {
+        actions.append(el('button', {
+          class: 'ghost', type: 'button',
+          onClick: () => setIdentity(user.login, user.user_id, 'league'),
+        }, '设为分团委'));
+      }
+      if (user.role !== 'party') {
+        actions.append(el('button', {
+          class: 'ghost', type: 'button',
+          onClick: () => setIdentity(user.login, user.user_id, 'party'),
+        }, '设为分党委'));
+      }
+      if (user.role !== 'student') {
+        actions.append(el('button', {
+          class: 'danger', type: 'button',
+          onClick: () => setIdentity(user.login, user.user_id, 'student'),
+        }, '撤销审核身份'));
+      }
+    }
+    return el('div', { class: 'identity-row' }, person, actions);
+  }
+
+  async function loadIdentity() {
+    identityGroups.replaceChildren(el('p', { class: 'hint' }, '正在读取全部账号…'));
+    let payload;
+    try {
+      payload = await request(API + '/roles/users');
+    } catch (error) {
+      identityGroups.replaceChildren();
+      identityState.hidden = false;
+      identityState.className = 'state error';
+      identityState.textContent = '读取账号失败：' + (error.code || error.message);
+      return;
+    }
+    const users = payload.users || [];
+    if (!users.length) {
+      identityGroups.replaceChildren(el('p', { class: 'hint' }, '平台还没有可管理的账号。'));
+      return;
+    }
+    const groups = IDENTITY_GROUPS.map((group) => {
+      const members = users.filter((user) => user.role === group.role);
+      if (!members.length) return null;
+      return el('section', { class: 'identity-group' },
+        el('h3', {}, group.title,
+          el('span', { class: 'count' }, `${members.length} 人`),
+          group.hint ? el('span', { class: 'hint' }, group.hint) : null),
+        el('div', { class: 'identity-list' }, ...members.map(identityRow)));
+    }).filter(Boolean);
+    identityGroups.replaceChildren(...groups);
+  }
 
   function show(message, error = false) {
     state.hidden = false;
@@ -70,8 +179,12 @@
     try {
       const status = await request(API + '/self-role');
       if (status.is_admin || status.role === 'campus') {
-        show('当前账号是智慧校园部站点管理员，无需选择中间审核身份。');
-        hint.textContent = '你仍可在“发布审核 → 审核角色管理”里给其他账号授予分团委或分党委角色。';
+        title.textContent = '审核身份设置';
+        intro.textContent = '这里按分团委、分党委、学生的顺序列出全部账号，可直接设置或撤销审核身份。';
+        account.textContent = '当前账号：' + user.login + '（智慧校园部站点管理员）';
+        optionsSection.hidden = true;
+        adminSection.hidden = false;
+        await loadIdentity();
         return;
       }
       if (status.pending_approval) {

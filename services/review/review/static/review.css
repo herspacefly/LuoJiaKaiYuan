@@ -154,8 +154,10 @@ textarea { resize: vertical; }
 .stages-detail { display: flex; flex-wrap: wrap; gap: 6px 0; margin: 4px 0 14px; }
 .stages-detail li { flex: 1 1 110px; border: 0; margin: 0; padding: 3px 0 3px 16px; font-size: 12px; }
 .stages-detail li::before { inset: 8px auto auto 0; width: 7px; height: 7px; }
-.role-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); }
-.role-row:last-child { border-bottom: 0; }
+.role-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.role-row + .role-row { margin-top: 6px; }
+.role-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.role-actions button { min-height: 30px; padding: 3px 9px; font-size: 12px; }
 
 #detail-candidate pre {
   max-height: 32rem;

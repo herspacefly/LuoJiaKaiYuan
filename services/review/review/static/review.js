@@ -178,12 +178,14 @@ async function boot() {
   const canReview = user.can_review === true || user.is_admin ||
     user.role === 'league' || user.role === 'party';
   if (canReview) {
-    document.getElementById('tab-review').hidden = false;
-    document.getElementById('reviewer-name').textContent = user.login + '（' + roleText + '）';
+    document.getElementById('tab-publish').hidden = false;
+    document.getElementById('tab-branch').hidden = false;
+    document.getElementById('reviewer-name-publish').textContent = user.login + '（' + roleText + '）';
   }
   if (user.is_admin) {
-    document.getElementById('role-admin').hidden = false;
-    void loadRoles();
+    document.getElementById('tab-members').hidden = false;
+    document.getElementById('review-model-settings').hidden = false;
+    void loadMembers();
   }
   await loadRepos();
 }
@@ -547,9 +549,19 @@ async function loadStaticReview(requestId, retry = false) {
   }
 }
 
-async function loadPending() {
-  const state = document.getElementById('pending-state');
-  const table = document.getElementById('pending-table');
+let currentPendingKind = 'publish';
+
+function pendingElements(kind) {
+  return kind === 'branch'
+    ? { state: 'branch-state', table: 'branch-table' }
+    : { state: 'publish-state', table: 'publish-table' };
+}
+
+async function loadPending(kind = 'publish') {
+  currentPendingKind = kind;
+  const ids = pendingElements(kind);
+  const state = document.getElementById(ids.state);
+  const table = document.getElementById(ids.table);
   table.hidden = true;
   showState(state, '加载中…');
   let payload;
@@ -558,13 +570,17 @@ async function loadPending() {
   } catch (error) {
     return fail(state, error);
   }
-  if (!payload.requests.length) {
-    return showState(state, '当前环节没有待你处理的申请。', 'empty');
+  const requests = payload.requests.filter((request) =>
+    kind === 'branch' ? request.kind === 'branch_update' : request.kind !== 'branch_update');
+  if (!requests.length) {
+    return showState(state, kind === 'branch'
+      ? '当前没有待你处理的分支更新申请。'
+      : '当前没有待你处理的新仓库发布申请。', 'empty');
   }
   hideState(state);
   const body = table.querySelector('tbody');
   body.replaceChildren();
-  for (const request of payload.requests) {
+  for (const request of requests) {
     const actions = el('td');
     actions.append(el('button', {
       class: 'ghost', type: 'button',
@@ -577,7 +593,7 @@ async function loadPending() {
       actions.append(el('button', {
         class: 'primary', type: 'button',
         onClick: () => decide(request, 'approved'),
-      }, '通过'));
+      }, kind === 'branch' ? (request.stage === 'campus' ? '通过并合入' : '通过') : '通过'));
       actions.append(' ');
       actions.append(el('button', {
         class: 'danger', type: 'button',
@@ -586,14 +602,64 @@ async function loadPending() {
     } else {
       actions.append(el('span', { class: 'hint' }, '等待' + (STAGE_LABEL[request.stage] || request.stage)));
     }
-    body.append(el('tr', {},
-      el('td', {}, `${request.repo.owner}/${request.repo.name}`),
-      el('td', {}, KIND_TEXT[request.kind] || request.kind),
+    const cells = [el('td', {}, `${request.repo.owner}/${request.repo.name}`)];
+    if (kind === 'branch') cells.push(el('td', {}, request.branch || '—'));
+    cells.push(
       el('td', {}, STAGE_LABEL[request.stage] || request.stage || '—'),
       el('td', {}, request.submitter.login),
-      actions));
+      actions);
+    body.append(el('tr', {}, ...cells));
   }
   table.hidden = false;
+}
+
+async function loadMembers() {
+  const state = document.getElementById('members-state');
+  const list = document.getElementById('member-claims');
+  list.replaceChildren(el('p', { class: 'hint' }, '加载中…'));
+  hideState(state);
+  let payload;
+  try {
+    payload = await call(`${API}/roles`);
+  } catch (error) {
+    list.replaceChildren();
+    return fail(state, error);
+  }
+  const claims = payload.pending_claims || [];
+  if (!claims.length) {
+    list.replaceChildren(el('p', { class: 'hint' }, '没有待核验的成员申请。'));
+    return;
+  }
+  list.replaceChildren(...claims.map((entry) => el('div', { class: 'role-row' },
+    el('span', {}, `${entry.login} · 申请${entry.role_label}`),
+    el('span', { class: 'role-actions' },
+      el('button', {
+        class: 'primary', type: 'button',
+        onClick: () => grantClaim(entry),
+      }, '授予' + entry.role_label),
+      el('button', {
+        class: 'ghost', type: 'button',
+        onClick: () => {
+          document.getElementById('role-login').value = entry.login;
+          document.getElementById('role-kind').value = entry.role;
+          document.getElementById('role-status').textContent = '已填入账号，可在下方调整后授予。';
+        },
+      }, '手动处理')))));
+}
+
+async function grantClaim(entry) {
+  const status = document.getElementById('role-status');
+  status.textContent = `正在授予 ${entry.login} ${entry.role_label}…`;
+  try {
+    await call(`${API}/roles`, {
+      method: 'POST',
+      body: JSON.stringify({ login: entry.login, role: entry.role }),
+    });
+    status.textContent = `已授予 ${entry.login} ${entry.role_label}。`;
+    await loadMembers();
+  } catch (error) {
+    status.textContent = '授予失败：' + (error.code || error.message);
+  }
 }
 
 async function decide(request, decision) {
@@ -612,7 +678,7 @@ async function decide(request, decision) {
       method: 'POST',
       body: JSON.stringify({ decision, note: note.trim(), version: request.updated_at }),
     });
-    await loadPending();
+    await loadPending(currentPendingKind);
     await loadRepos();
     await openDetail(payload.request.id);
     if (payload.request.next_stage) {
@@ -620,54 +686,6 @@ async function decide(request, decision) {
     }
   } catch (error) {
     window.alert('操作失败：' + (error.code || error.message));
-  }
-}
-
-async function loadRoles() {
-  const list = document.getElementById('role-list');
-  const status = document.getElementById('role-status');
-  const claims = document.getElementById('role-claims');
-  list.replaceChildren(el('p', { class: 'hint' }, '加载中…'));
-  claims?.replaceChildren(el('p', { class: 'hint' }, '加载中…'));
-  try {
-    const payload = await call(`${API}/roles`);
-    const requests = payload.pending_claims || [];
-    if (claims) claims.replaceChildren(...(requests.length ? requests.map(entry =>
-      el('div', { class: 'role-row' },
-        el('span', {}, `${entry.login} · 申请${entry.role_label}`),
-        el('button', {
-          class: 'ghost', type: 'button',
-          onClick: () => {
-            document.getElementById('role-login').value = entry.login;
-            document.getElementById('role-kind').value = entry.role;
-            status.textContent = '请核验身份和所申请的职位，确认后点击授予。';
-            document.querySelector('#role-form button[type="submit"]').focus();
-          },
-        }, '查看并核验'))) : [el('p', { class: 'hint' }, '暂无待核验申请。')]));
-    list.replaceChildren();
-    if (!Array.isArray(payload.roles) || !payload.roles.length) {
-      list.append(el('p', { class: 'hint' }, '尚未授予分团委或分党委审核角色。'));
-      return;
-    }
-    for (const role of payload.roles) {
-      list.append(el('div', { class: 'role-row' },
-        el('span', {}, `${role.login} · ${role.role_label}`),
-        el('button', {
-          class: 'danger', type: 'button',
-          onClick: async () => {
-            if (!window.confirm(`撤销 ${role.login} 的${role.role_label}角色？`)) return;
-            try {
-              await call(`${API}/roles/${role.user_id}`, { method: 'DELETE' });
-              await loadRoles();
-            } catch (error) {
-              status.textContent = '撤销失败：' + (error.code || error.message);
-            }
-          },
-        }, '撤销')));
-    }
-  } catch (error) {
-    list.replaceChildren(el('p', { class: 'state error' }, '读取角色失败：' + (error.code || error.message)));
-    claims?.replaceChildren(el('p', { class: 'hint' }, '暂时无法读取申请。'));
   }
 }
 
@@ -739,7 +757,9 @@ function bindTabs() {
         panel.classList.toggle('active', panel.dataset.panel === tab.dataset.tab);
         panel.hidden = panel.dataset.panel !== tab.dataset.tab;
       }
-      if (tab.dataset.tab === 'review') loadPending();
+      if (tab.dataset.tab === 'publish') loadPending('publish');
+      if (tab.dataset.tab === 'branch') loadPending('branch');
+      if (tab.dataset.tab === 'members') loadMembers();
     });
     tab.addEventListener('keydown', (event) => {
       const visible = tabs.filter((item) => !item.hidden);
@@ -757,7 +777,9 @@ function bindTabs() {
 document.addEventListener('DOMContentLoaded', () => {
   bindTabs();
   document.getElementById('reload-mine').addEventListener('click', loadRepos);
-  document.getElementById('reload-pending').addEventListener('click', loadPending);
+  document.getElementById('reload-publish').addEventListener('click', () => loadPending('publish'));
+  document.getElementById('reload-branch').addEventListener('click', () => loadPending('branch'));
+  document.getElementById('reload-members').addEventListener('click', loadMembers);
   document.getElementById('submit-confirm').addEventListener('click', submitRequest);
   document.getElementById('submit-cancel').addEventListener('click', () => {
     submitTarget = null;

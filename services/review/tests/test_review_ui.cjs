@@ -168,8 +168,8 @@ test('审核员 sees the pending request and can approve it', async () => {
   const { window, calls } = harness({ admin: true });
   await tick();
   await tick();
-  const tab = [...window.document.querySelectorAll('.tab')].find((node) => node.dataset.tab === 'review');
-  assert.equal(tab.hidden, false, 'review tab visible for administrators');
+  const tab = [...window.document.querySelectorAll('.tab')].find((node) => node.dataset.tab === 'publish');
+  assert.equal(tab.hidden, false, 'publish tab visible for administrators');
   tab.dispatchEvent(new window.Event('click', { bubbles: true }));
   await tick();
   await tick();
