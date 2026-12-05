@@ -55,6 +55,7 @@ function RepoCard({ r }: { r: Repo }) {
 
 export function Landing() {
   const [data, setData] = useState<{ repos: Repo[]; ranking: Repo[]; total: number; users: number; orgs: number; downloads: Record<string, number> } | null>(null);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const { scrollY } = useScroll();
   const heroY = useTransform(scrollY, [0, 600], [0, 120]);
   const heroOpacity = useTransform(scrollY, [0, 500], [1, 0.35]);
@@ -62,7 +63,9 @@ export function Landing() {
   const appUrl = giteaConfig().appUrl.replace(/\/$/, '');
 
   useEffect(() => {
-    fetchLandingData().then((payload) => setData(payload)).catch(() => setData(null));
+    fetchLandingData()
+      .then((payload) => { setData(payload); setStatus('ready'); })
+      .catch(() => { setData(null); setStatus('error'); });
   }, []);
 
   useEffect(() => {
@@ -157,6 +160,23 @@ export function Landing() {
           ))}
         </div>
       </section>
+
+      {status === 'loading' && (
+        <section className="mx-auto max-w-[1200px] px-6 pt-[clamp(72px,8vw,112px)]" aria-busy="true">
+          <div className="h-[180px] animate-pulse rounded-2xl bg-white/[.04] ring-1 ring-white/10" />
+          <p className="mt-4 text-center text-sm text-white/50">正在加载近期推荐项目…</p>
+        </section>
+      )}
+      {status === 'error' && (
+        <section className="mx-auto max-w-[1200px] px-6 pt-[clamp(72px,8vw,112px)]">
+          <p className="text-center text-sm text-white/60">推荐项目暂时无法加载，请稍后刷新页面。</p>
+        </section>
+      )}
+      {status === 'ready' && data && data.repos.length < 3 && (
+        <section className="mx-auto max-w-[1200px] px-6 pt-[clamp(72px,8vw,112px)]">
+          <p className="text-center text-sm text-white/60">公开项目还在陆续发布中，登录后可以发布第一个仓库。</p>
+        </section>
+      )}
 
       {/* ================= RECENT REPOS ================= */}
       {data && data.repos.length >= 3 && (
