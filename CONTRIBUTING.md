@@ -1,6 +1,6 @@
 # 参与开发
 
-先读 [AGENTS.md](AGENTS.md)、[分工](docs/governance/team.md) 和 [分支与 PR 流程](docs/governance/workflow.md)。本周仅允许文档、规范、模板和计划初始化；业务实现进入后续任务。
+先读 [AGENTS.md](AGENTS.md)、[分工](docs/governance/team.md) 和 [分支与 PR 流程](docs/governance/workflow.md)。本地工具和验证入口见[开发环境指南](docs/onboarding/development.md)。
 
 ## 一次任务的最短路径
 
@@ -17,7 +17,7 @@
 - 用户说明用简体中文，代码/路径/命令/API 标识用英文。Markdown UTF-8、LF、结尾换行。
 - 修改说明文档直接更新对应章节、段落、表格或步骤，合并重复内容、清理失效表述；仅在逻辑上适合收尾、附录或历史记录时追加到末尾。此约定不限制代码文件的编辑方式。
 - 标题说明实际变化；提交信息使用 `docs:`、`feat:`、`fix:`、`test:`、`chore:`、`refactor:` 等类型。
-- 负责人已授权：任务内实现、检查、Conventional Commits 提交和正常推送自己的任务分支、创建/更新本任务 PR 可自主完成。只纳入本任务和明确依赖，纯文档检查后自动提交并正常推默认分支，其他改动走 PR；不向 `MVP` 提交当前开发，不强推、删远程分支或自批自合；缺联调条件的独立实现可推 Draft 并明确未运行项。
+- 负责人已授权：任务内实现、检查、Conventional Commits 提交和正常推送自己的任务分支、创建/更新本任务 PR 可自主完成。只纳入本任务和明确依赖，纯文档检查后自动提交并正常推默认分支，其他改动走 PR；历史分支 `MVP` 用作参考。推送、合并和分支清理按[协作流程](docs/governance/workflow.md)及负责人授权执行。待联调的实现可推 Draft 并标记尚未运行的检查。
 - 不提交真实密码、Token、私有仓库内容或含凭据的截图；本地配置放被忽略的 `.local/` 或 `.env`。
 - 功能、接口、配置变化同步文档。新增依赖写用途、锁定版本、许可和维护代价；服务落地时提交锁文件，不用浮动 `latest`。
 - 不在平台主机执行上传的仓库脚本。CI/扫描执行环境见 [架构](docs/architecture/system.md)。

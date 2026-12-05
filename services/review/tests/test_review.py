@@ -9,6 +9,7 @@ from cryptography.fernet import Fernet
 from flask import g
 
 from c03.app import BoundaryError, Grant, db, digest, now
+from chat.gitea import RepositoryClient
 from luojia_gitea.client import GiteaError, Response
 from review import ai_review, store
 from review.app import API, create_app
@@ -39,6 +40,11 @@ class FakeClient:
     def __init__(self, repos):
         self.repos = {(repo['owner']['login'], repo['name']): dict(repo) for repo in repos}
         self.calls = []
+        self.users = [
+            {'id': user_id, 'login': login, 'is_admin': user_id == REVIEWER, 'type': 'User'}
+            for user_id, login in ((STUDENT, 'student'), (REVIEWER, 'reviewer'), (43, 'another'),
+                                   (LEAGUE_USER, 'league'), (PARTY_USER, 'party'), (MAINTAINER, 'maintainer'))
+        ]
 
     def repository(self, owner, name):
         repo = self.repos.get((owner, name))
@@ -47,6 +53,8 @@ class FakeClient:
         return repo
 
     def get(self, path, **params):
+        if path == '/admin/users':
+            raise GiteaError('forbidden', 403)
         if path.startswith('/repositories/'):
             repo_id = int(path.split('/')[-1])
             for repo in self.repos.values():
@@ -57,8 +65,10 @@ class FakeClient:
             return {'id': STUDENT, 'is_admin': False}
         if path.startswith('/users/'):
             login = path.rsplit('/', 1)[-1]
-            return {'id': {'student': STUDENT, 'another': 43, 'maintainer': MAINTAINER}.get(login, 99),
-                    'login': login}
+            for row in self.users:
+                if row['login'].lower() == login.lower():
+                    return row
+            raise GiteaError('not_found', 404)
         if path.endswith('/collaborators'):
             return [{'login': 'maintainer', 'permissions': {'push': True, 'admin': False}}]
         if path.endswith('/permission'):
@@ -72,6 +82,11 @@ class FakeClient:
         return list(self.repos.values())
 
     def request(self, method, path, *, params=None, payload=None):
+        if path == '/users/search':
+            # Use a smaller configured page size, as Gitea may clamp the requested limit.
+            offset = (params['page'] - 1) * 3
+            self.calls.append((method, path, params))
+            return {'ok': True, 'data': self.users[offset:offset + 3]}, {'x-total-count': str(len(self.users))}
         if method == 'POST' and path.endswith('/pulls'):
             self.calls.append(('POST', path, payload))
             return {'number': 1, 'state': 'open'}, {}
@@ -79,6 +94,10 @@ class FakeClient:
             self.calls.append(('POST', path, payload))
             return {'merged': True}, {}
         return self.get(path), {}
+
+    def api_json(self, method, path, *, query):
+        self.calls.append((method, path, query))
+        return {'ok': True, 'data': [row for row in self.users if row['id'] == query['uid']]}, {}
 
     def resolve(self, repo, ref):
         return HEAD
@@ -638,6 +657,28 @@ class ReviewTests(TestCase):
                                    headers={'Origin': ORIGIN, 'X-CSRF-Token': 'csrf-token'})
         self.assertEqual(removed.status_code, 200)
 
+    def test_identity_directory_uses_review_oauth_and_includes_each_role(self):
+        self.assertEqual(self.get(API + '/roles/users', user_id=LEAGUE_USER).status_code, 403)
+        response = self.get(API + '/roles/users', user_id=REVIEWER, admin=True)
+        self.assertEqual(response.status_code, 200, response.get_json())
+        rows = response.get_json()['users']
+        self.assertEqual([(row['login'], row['role']) for row in rows],
+                         [('league', 'league'), ('party', 'party'), ('another', 'student'),
+                          ('maintainer', 'student'), ('student', 'student'), ('reviewer', 'campus')])
+        self.assertEqual([params['page'] for _, path, params in self.gitea.calls if path == '/users/search'], [1, 2])
+
+    def test_admin_reassigns_canonical_account_and_keeps_site_admin_role_fixed(self):
+        self.gitea.users[2]['login'] = 'Another'
+        for role in ('league', 'party'):
+            response = self.post(API + '/roles', {'login': 'another', 'role': role},
+                                 user_id=REVIEWER, admin=True)
+            self.assertEqual(response.status_code, 201, response.get_json())
+            self.assertEqual(response.get_json()['role']['login'], 'Another')
+            self.assertEqual(self.get(API + '/self-role', user_id=43).get_json()['role'], role)
+        response = self.post(API + '/roles', {'login': 'reviewer', 'role': 'party'},
+                             user_id=REVIEWER, admin=True)
+        self.assertEqual(response.get_json()['error']['code'], 'ROLE_LOCKED')
+
     def test_self_role_claims_once_and_then_locks(self):
         status = self.get(API + '/self-role').get_json()
         self.assertEqual(status['role'], 'student')
@@ -674,6 +715,40 @@ class ReviewTests(TestCase):
         self.assertEqual(listing['pending_claims'], [])
         with self.app.app_context():
             self.assertEqual(store.claim_for(STUDENT).role, 'league')
+
+    def test_admin_grants_pending_claim_after_applicant_renames_account(self):
+        self.assertEqual(self.post(API + '/self-role', {'role': 'league'}).status_code, 200)
+        self.gitea.users[0]['login'] = 'RenamedStudent'
+        claims = self.get(API + '/roles', user_id=REVIEWER, admin=True).get_json()['pending_claims']
+        self.assertEqual([(row['login'], row['user_id']) for row in claims], [('student', STUDENT)])
+
+        upstream = {'ok': True, 'data': [self.gitea.users[0]]}
+        transport = Mock(return_value=Response(200, {'content-type': 'application/json'},
+                                               json.dumps(upstream).encode()))
+        client = RepositoryClient(ORIGIN + '/api/v1', lambda: 'fixture-token', transport=transport)
+        with patch.object(self, 'gitea', client):
+            response = self.post(API + '/roles', {'user_id': claims[0]['user_id'], 'role': 'party'},
+                                 user_id=REVIEWER, admin=True)
+        self.assertEqual(response.status_code, 201, response.get_json())
+        assigned = response.get_json()['role']
+        self.assertEqual((assigned['user_id'], assigned['login'], assigned['role']),
+                         (STUDENT, 'RenamedStudent', 'party'))
+        transport.assert_called_once()
+        method, url, headers, request_body, _, _ = transport.call_args.args
+        self.assertEqual((method, url), ('GET', f'{ORIGIN}/api/v1/users/search?uid={STUDENT}&limit=1'))
+        self.assertEqual(headers['Authorization'], 'Bearer fixture-token')
+        self.assertIsNone(request_body)
+        self.assertEqual(self.get(API + '/self-role').get_json()['role'], 'party')
+        self.assertEqual(self.get(API + '/roles', user_id=REVIEWER, admin=True).get_json()['pending_claims'], [])
+
+    def test_role_grant_requires_a_single_valid_account_identifier(self):
+        for target in ({}, {'login': 'student', 'user_id': STUDENT}, {'user_id': True},
+                       {'user_id': '41'}, {'user_id': 0}, {'user_id': 2**63}):
+            with self.subTest(target=target):
+                response = self.post(API + '/roles', {**target, 'role': 'league'}, user_id=REVIEWER, admin=True)
+                self.assertEqual(response.status_code, 400, response.get_json())
+        missing = self.post(API + '/roles', {'user_id': 999, 'role': 'league'}, user_id=REVIEWER, admin=True)
+        self.assertEqual(missing.get_json()['error']['code'], 'USER_NOT_FOUND')
 
     def test_self_role_cannot_override_admin_grant(self):
         granted = self.post(API + '/roles', {'login': 'another', 'role': 'league'},

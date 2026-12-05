@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 import re
 
 from .core import (CallbackAction, MAX_FILE_BYTES, OfficeBoundaryError,
-                   OfficeTarget, build_editor_config)
+                   OfficeTarget, build_editor_config, draft_document_key)
 
 
 def _fail(code):
@@ -52,40 +52,44 @@ class EditSession:
     document_key: str
     editable: bool
     expires: int
+    manual_save: bool = False
 
     def __post_init__(self):
         if not isinstance(self.id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{32,128}', self.id):
             _fail('INVALID_SESSION')
         target = OfficeTarget(self.repository_id, self.branch, self.path,
                               self.opened_blob_sha, 0)
+        key = draft_document_key(target, self.id) if self.manual_save else target.document_key
         if (not isinstance(self.current_blob_sha, str)
                 or not re.fullmatch(r'(?:[0-9a-f]{40}|[0-9a-f]{64})', self.current_blob_sha)
-                or self.document_key != target.document_key or type(self.editable) is not bool
+                or self.document_key != key or type(self.editable) is not bool
                 or type(self.user_id) is not int or self.user_id <= 0 or type(self.expires) is not int):
             _fail('INVALID_SESSION')
 
 
 def open_document(adapter, *, repository_id, branch, path, user_id, user_name,
                   session_id, read_capability, public_origin, jwt_secret, expires,
-                  storage_origin=None):
+                  storage_origin=None, manual_save=False):
     """Revalidate access, read immutable metadata, and return editor config/session."""
     repository = adapter.repository(repository_id)
     editable = _repository(repository, repository_id)
     metadata = adapter.file_metadata(repository, branch, path)
     target = _target(repository_id, branch, path, metadata)
+    manual_save = manual_save and editable
+    key = draft_document_key(target, session_id) if manual_save else target.document_key
     session = EditSession(id=session_id, user_id=user_id, repository_id=repository_id,
         branch=branch, path=path, opened_blob_sha=target.blob_sha,
-        current_blob_sha=target.blob_sha, document_key=target.document_key,
-        editable=editable, expires=expires)
+        current_blob_sha=target.blob_sha, document_key=key,
+        editable=editable, expires=expires, manual_save=manual_save)
     config = build_editor_config(target, title=path.rsplit('/', 1)[-1],
         user_id=user_id, user_name=user_name, session_id=session_id,
         read_capability=read_capability, public_origin=public_origin,
         jwt_secret=jwt_secret, expires=expires, editable=editable,
-        storage_origin=storage_origin)
+        storage_origin=storage_origin, manual_save=manual_save)
     return session, config
 
 
-def save_document(adapter, session, content, action):
+def save_document(adapter, session, content, action, *, message=None):
     """Create one Git commit unless permission/version/size changed.
 
     The adapter must perform its update with the supplied expected SHA in the
@@ -110,7 +114,7 @@ def save_document(adapter, session, content, action):
     # the edited binary itself.
     updated = adapter.update_lfs_file(repository, session.branch, session.path,
         content, expected_blob_sha=session.current_blob_sha,
-        message='docs: 在线保存 ' + session.path.rsplit('/', 1)[-1])
+        message=message or 'docs: 在线保存 ' + session.path.rsplit('/', 1)[-1])
     if (not isinstance(updated, dict) or not isinstance(updated.get('sha'), str)
             or not re.fullmatch(r'(?:[0-9a-f]{40}|[0-9a-f]{64})', updated['sha'])):
         _fail('INVALID_SAVE_RESPONSE')

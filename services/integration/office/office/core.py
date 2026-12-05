@@ -16,8 +16,8 @@ import time
 from urllib.parse import quote, urlencode, urlsplit, urlunsplit
 
 MAX_FILE_BYTES = 100_000_000
-EDITABLE_EXTENSIONS = frozenset({'docx', 'xlsx', 'pptx'})
-DOCUMENT_TYPES = {'docx': 'word', 'xlsx': 'cell', 'pptx': 'slide'}
+EDITABLE_EXTENSIONS = frozenset({'docx', 'xlsx', 'pptx', 'pdf'})
+DOCUMENT_TYPES = {'docx': 'word', 'xlsx': 'cell', 'pptx': 'slide', 'pdf': 'pdf'}
 _SHA = re.compile(r'(?:[0-9a-f]{40}|[0-9a-f]{64})')
 _SESSION = re.compile(r'[A-Za-z0-9_-]{32,128}')
 
@@ -190,6 +190,10 @@ class OfficeTarget:
         return hashlib.sha256(material).hexdigest()
 
 
+def draft_document_key(target, session_id):
+    return hashlib.sha256(f'{target.document_key}\0{session_id}'.encode()).hexdigest()
+
+
 def capability_url(public_origin, route, session_id, capability):
     origin = validate_storage_origin(public_origin)
     if not route.startswith('/') or '//' in route or not _SESSION.fullmatch(session_id):
@@ -201,7 +205,7 @@ def capability_url(public_origin, route, session_id, capability):
 
 def build_editor_config(target, *, title, user_id, user_name, session_id,
                         read_capability, public_origin, jwt_secret, expires,
-                        editable=True, storage_origin=None):
+                        editable=True, storage_origin=None, manual_save=False):
     if not isinstance(target, OfficeTarget):
         _fail('INVALID_TARGET')
     if (not isinstance(title, str) or not title.strip() or len(title) > 255
@@ -215,15 +219,17 @@ def build_editor_config(target, *, title, user_id, user_name, session_id,
     storage = validate_storage_origin(storage_origin or public_origin)
     document_url = capability_url(storage, '/platform/api/v1/office/file', session_id, read_capability)
     callback_url = storage + '/platform/api/v1/office/callback/' + quote(session_id, safe='')
+    is_pdf = target.extension == 'pdf'
     config = {
         'document': {
             'fileType': target.extension,
-            'key': target.document_key,
+            'key': draft_document_key(target, session_id) if manual_save else target.document_key,
             'title': title,
             'url': document_url,
             'permissions': {
-                'chat': False, 'comment': False, 'copy': True, 'download': True,
+                'chat': False, 'comment': is_pdf and editable, 'copy': True, 'download': True,
                 'edit': editable, 'print': True, 'protect': False, 'review': False,
+                'fillForms': is_pdf and editable,
             },
         },
         'documentType': DOCUMENT_TYPES[target.extension],
@@ -231,7 +237,13 @@ def build_editor_config(target, *, title, user_id, user_name, session_id,
             'callbackUrl': callback_url,
             'lang': 'zh-CN', 'mode': 'edit' if editable else 'view',
             'user': {'id': str(user_id), 'name': user_name},
-            'customization': {'forcesave': True, 'help': False},
+            'customization': {
+                'autosave': True,
+                'compactHeader': True,
+                'forcesave': not manual_save,
+                'help': False,
+                'hideRightMenu': True,
+            },
         },
         'height': '100%',
         'type': 'desktop',
@@ -257,6 +269,13 @@ def validate_document_server_url(value, document_server_origin):
 
 def parse_callback(body, *, expected_key, jwt_secret, document_server_origin,
                    authorization_token=None, clock=time.time):
+    return inspect_callback(body, expected_key=expected_key, jwt_secret=jwt_secret,
+        document_server_origin=document_server_origin,
+        authorization_token=authorization_token, clock=clock)[:3]
+
+
+def inspect_callback(body, *, expected_key, jwt_secret, document_server_origin,
+                     authorization_token=None, clock=time.time):
     if not isinstance(body, dict) or set(body) - {
             'actions', 'changeshistory', 'changesurl', 'encrypted', 'filetype', 'forcesavetype',
             'formsdataurl', 'history', 'key', 'lastsave', 'notmodified', 'status',
@@ -271,7 +290,7 @@ def parse_callback(body, *, expected_key, jwt_secret, document_server_origin,
     signed = claims.get('payload', claims)
     if not isinstance(signed, dict):
         _fail('INVALID_CALLBACK')
-    for field in ('key', 'status', 'url'):
+    for field in ('key', 'status', 'url', 'userdata', 'forcesavetype', 'filetype'):
         if field in body and signed.get(field) != body[field]:
             _fail('CALLBACK_SIGNATURE_MISMATCH')
     # With outbox.inBody enabled ONLYOFFICE may send only {token: ...}; the
@@ -293,8 +312,8 @@ def parse_callback(body, *, expected_key, jwt_secret, document_server_origin,
     if type(status) is not int or status not in (1, 2, 3, 4, 6, 7):
         _fail('INVALID_CALLBACK_STATUS')
     if status in (1, 4):
-        return CallbackAction.ACK, None, status
+        return CallbackAction.ACK, None, status, signed
     if status in (3, 7):
         _fail('DOCUMENT_SERVER_SAVE_FAILED')
     url = validate_document_server_url(effective.get('url'), document_server_origin)
-    return (CallbackAction.SAVE_FINAL if status == 2 else CallbackAction.SAVE_FORCE), url, status
+    return (CallbackAction.SAVE_FINAL if status == 2 else CallbackAction.SAVE_FORCE), url, status, signed

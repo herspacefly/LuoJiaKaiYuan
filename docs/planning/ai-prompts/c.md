@@ -392,7 +392,7 @@ AC-AUTH/PLATFORM 会话分项测试错回调/state、伪身份头、CSRF、撤�
 - [services/integration/README.md](../../../services/integration/README.md)
 - [docs/decisions/0001-platform-baseline.md](../../decisions/0001-platform-baseline.md)
 - [docs/acceptance/security-cases.md](../../acceptance/security-cases.md)
-- [apps/README.md](../../../apps/README.md)
+- [Gitea 界面定制](../../../infra/platform/gitea-custom/README.md)
 - [docs/planning/task-execution.md](../task-execution.md)
 - [docs/planning/ai-prompts/handoff-template.md](handoff-template.md)
 
@@ -411,7 +411,7 @@ AC-AUTH/PLATFORM 会话分项测试错回调/state、伪身份头、CSRF、撤�
 本轮范围：只完成单服务器受限演示版本，核心平台与专用 CI 容器共机，每作业新容器/工作区并销毁；只执行团队受审的固定无害仓库/提交/工作流。按本轮技术前置、真实检查和独立评审结项，范围外部署与危险实验不列为当前阻塞；不宣称生产或任意不可信代码安全。
 
 二、界限
-先读：AGENTS.md；docs/planning/ai-prompts/README.md；docs/governance/team.md；docs/governance/workflow.md；docs/planning/backlog.md；docs/acceptance/criteria.md；docs/security/code-security-plan.md；docs/contracts/integration-boundaries.md；services/integration/README.md；docs/decisions/0001-platform-baseline.md；docs/acceptance/security-cases.md；apps/README.md；docs/planning/task-execution.md；docs/planning/ai-prompts/handoff-template.md。
+先读：AGENTS.md；docs/planning/ai-prompts/README.md；docs/governance/team.md；docs/governance/workflow.md；docs/planning/backlog.md；docs/acceptance/criteria.md；docs/security/code-security-plan.md；docs/contracts/integration-boundaries.md；services/integration/README.md；docs/decisions/0001-platform-baseline.md；docs/acceptance/security-cases.md；infra/platform/gitea-custom/README.md；docs/planning/task-execution.md；docs/planning/ai-prompts/handoff-template.md。
 写入：services/integration/、docs/contracts/、必要的 apps/ 最小评审界面和服务内测试；B 接收配置/D 测试联动先交文件方案。 以及 docs/planning/ai-handoffs/T-C08/ 的 PROGRESS.md、BLOCKED.md、handoff.json；实际证据放 docs/acceptance/evidence/T-C08/。按 team 核对职责与预授权协作文件：授权范围内主动修复配套，不逐文件重复问；无授权的跨模块缺陷先交复现/可应用补丁和待确认文件清单，不覆盖他人改动。
 
 三、现状与任务0
@@ -601,7 +601,7 @@ C07 可行性成立后，先实现证据绑定、授权时效、审批事项状�
 - [docs/contracts/integration-boundaries.md](../../contracts/integration-boundaries.md)
 - [services/integration/README.md](../../../services/integration/README.md)
 - [docs/decisions/0001-platform-baseline.md](../../decisions/0001-platform-baseline.md)
-- [apps/README.md](../../../apps/README.md)
+- [Gitea 界面定制](../../../infra/platform/gitea-custom/README.md)
 - [services/ai/README.md](../../../services/ai/README.md)
 - [docs/planning/task-execution.md](../task-execution.md)
 - [docs/planning/ai-prompts/handoff-template.md](handoff-template.md)
@@ -621,7 +621,7 @@ C07 可行性成立后，先实现证据绑定、授权时效、审批事项状�
 本轮范围：只完成单服务器受限演示版本，核心平台与专用 CI 容器共机，每作业新容器/工作区并销毁；只执行团队受审的固定无害仓库/提交/工作流。按本轮技术前置、真实检查和独立评审结项，范围外部署与危险实验不列为当前阻塞；不宣称生产或任意不可信代码安全。
 
 二、界限
-先读：AGENTS.md；docs/planning/ai-prompts/README.md；docs/governance/team.md；docs/governance/workflow.md；docs/planning/backlog.md；docs/acceptance/criteria.md；docs/security/code-security-plan.md；docs/contracts/integration-boundaries.md；services/integration/README.md；docs/decisions/0001-platform-baseline.md；apps/README.md；services/ai/README.md；docs/planning/task-execution.md；docs/planning/ai-prompts/handoff-template.md。
+先读：AGENTS.md；docs/planning/ai-prompts/README.md；docs/governance/team.md；docs/governance/workflow.md；docs/planning/backlog.md；docs/acceptance/criteria.md；docs/security/code-security-plan.md；docs/contracts/integration-boundaries.md；services/integration/README.md；docs/decisions/0001-platform-baseline.md；infra/platform/gitea-custom/README.md；services/ai/README.md；docs/planning/task-execution.md；docs/planning/ai-prompts/handoff-template.md。
 写入：services/integration/、确需时 apps/portal/、服务/前端自身测试和说明、docs/contracts/。 以及 docs/planning/ai-handoffs/T-C05/ 的 PROGRESS.md、BLOCKED.md、handoff.json；实际证据放 docs/acceptance/evidence/T-C05/。按 team 核对职责与预授权协作文件：授权范围内主动修复配套，不逐文件重复问；无授权的跨模块缺陷先交复现/可应用补丁和待确认文件清单，不覆盖他人改动。
 
 三、现状与任务0

@@ -1,10 +1,12 @@
 # 文档索引
 
-PR35/PR37 合入后的历史清理记录见[最终清理记录](governance/audits/2026-11-18-final-cleanup.md)。
+- 使用平台请读[用户指南](guides/beginner-guide.md)。
+- 安装和维护请读[核心平台手册](../infra/platform/README.md)与[备份与恢复](../infra/platform/backup-recovery.md)。
+- 参与贡献请读[贡献指南](../CONTRIBUTING.md)与[开发环境指南](onboarding/development.md)。
 
-阅读顺序：[项目入口](../README.md) → [项目规则](../AGENTS.md) → [开发指南](onboarding/development.md) → [分工](governance/team.md) → [任务](planning/backlog.md) → [验收](acceptance/criteria.md)。当前完成范围、任务数量和运行入口统一见[项目当前事实](../README.md#范围与当前事实)及各任务交接，避免在索引复制易过期的统计。
+## 工程与验收档案
 
-2026-11-18 的远端 PR/分支、现役服务器、已结项任务遗留问题和清理清单及执行回执见[仓库审计](governance/audits/2026-11-18-repository-cleanup.md)。
+历史清理见[2026-11-18 仓库审计](governance/audits/2026-11-18-repository-cleanup.md)与[清理回执](governance/audits/2026-11-18-final-cleanup.md)。
 
 负责人带读与任务布置：[成员带读与任务布置指南](governance/member-onboarding-guide.md)。 成员执行入口：[37 项 AI 提示词与附件](planning/ai-prompts/README.md)（按 A/B/C/D 和阶段组织），开工按[开发/联调/验收矩阵](planning/task-execution.md)，交接按[固定模板](planning/ai-prompts/handoff-template.md)。
 

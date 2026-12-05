@@ -1,7 +1,11 @@
 services:
+  gitea:
+    environment:
+      GITEA__oauth2__LUOJIA_OFFICE_CLIENT_ID: ${OFFICE_CLIENT_ID:?Register the Gitea OAuth application}
+
   caddy:
     volumes:
-      - ./.local/office.Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${OFFICE_CADDYFILE:-./Caddyfile}:/etc/caddy/Caddyfile:ro
 
   office:
     image: ${OFFICE_IMAGE:?Build and select the Office integration image}
@@ -15,7 +19,7 @@ services:
       HOME: /tmp
       OFFICE_PUBLIC_ORIGIN: ${PLATFORM_ORIGIN:?Set the public HTTPS origin}
       OFFICE_GITEA_ORIGIN: ${PLATFORM_ORIGIN:?Set the public HTTPS origin}
-      OFFICE_DOCUMENT_SERVER_ORIGIN: ${DOCUMENT_SERVER_ORIGIN:?Set the Document Server HTTPS origin}
+      OFFICE_DOCUMENT_SERVER_ORIGIN: ${PLATFORM_ORIGIN:?Set the public HTTPS origin}
       OFFICE_DOCUMENT_STORAGE_ORIGIN: http://caddy:8081
       OFFICE_CLIENT_ID: ${OFFICE_CLIENT_ID:?Register the Gitea OAuth application}
       OFFICE_SECRET_KEY_FILE: /run/secrets/office_secret_key

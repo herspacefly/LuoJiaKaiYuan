@@ -63,8 +63,8 @@
       selector: '#repo-files-table', repoPage: '', action: true,
     },
     'file-view': {
-      title: '文件页可以预览、编辑或下载',
-      body: '上方的操作栏会根据文件类型和你的权限显示入口。也可以从这里看这个文件自己的修改历史。',
+      title: '文件页可以查看、编辑或下载',
+      body: '文本文件可以在线编辑；DOCX、XLSX、PPTX 和 PDF 会在当前文件页里直接打开查看与编辑区域。上方的操作栏会根据文件类型和你的权限显示入口。',
       selector: '.file-header', repoPage: '',
     },
     history: {

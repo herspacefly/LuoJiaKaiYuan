@@ -46,17 +46,19 @@
     identityState.hidden = false;
     identityState.className = 'state';
     identityState.textContent = `正在更新 ${login}…`;
+    let updatedLogin = login;
     try {
       if (role === 'student') {
         await request(`${API}/roles/${userId}`, { method: 'DELETE', headers: { 'X-CSRF-Token': csrf } });
       } else {
-        await request(API + '/roles', {
+        const result = await request(API + '/roles', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
-          body: JSON.stringify({ login, role }),
+          body: JSON.stringify({ user_id: userId, role }),
         });
+        updatedLogin = result.role.login;
       }
-      identityState.textContent = `已把 ${login} 设为${ROLE_TEXT[role] || role}。`;
+      identityState.textContent = `已把 ${updatedLogin} 设为${ROLE_TEXT[role] || role}。`;
       await loadIdentity();
     } catch (error) {
       identityState.className = 'state error';

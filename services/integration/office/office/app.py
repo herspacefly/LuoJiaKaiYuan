@@ -17,15 +17,16 @@ from cryptography.fernet import Fernet, InvalidToken
 from flask import Flask, Response, g, jsonify, redirect, request, session
 from flask_session import Session
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import delete, func, select, text, update
+from sqlalchemy import delete, func, inspect, select, text, update
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import deferred
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from luojia_gitea.client import Client, GiteaError, UrllibTransport, validate_base
 from .adapters import DocumentServerAdapter, GiteaOfficeAdapter
-from .core import (CallbackAction, OfficeBoundaryError, parse_callback,
-                   capability_url, safe_branch, safe_file_path,
+from .core import (CallbackAction, OfficeBoundaryError, inspect_callback,
+                   capability_url, file_extension, safe_branch, safe_file_path,
                    validate_storage_origin, verify_jwt)
 from .workflow import EditSession, open_document, save_document
 
@@ -41,9 +42,11 @@ def assistant_markup(repository_id, nonce):
     return (f'<div data-luojia-assistant{context}></div>'
             f'<script nonce="{nonce}" src="/assets/js/luojia-assistant.js?v=5" defer></script>')
 
+
 db = SQLAlchemy()
 PREFIX = '/platform/api/v1/office'
 SCOPES = 'read:user write:repository'
+SAVE_TIMEOUT = 75
 
 
 class Grant(db.Model):
@@ -81,6 +84,17 @@ class Edit(db.Model):
     expires = db.Column(db.BigInteger, nullable=False, index=True)
     last_event_digest = db.Column(db.String(64))
     closed = db.Column(db.Boolean, nullable=False, default=False)
+
+
+class Draft(db.Model):
+    __tablename__ = 'office_drafts'
+    edit_id = db.Column(db.String(128), db.ForeignKey('office_edits.id', ondelete='CASCADE'),
+                        primary_key=True)
+    pending_id = db.Column(db.String(64))
+    pending_until = db.Column(db.BigInteger, nullable=False, default=0)
+    snapshot_id = db.Column(db.String(64))
+    content = deferred(db.Column(db.LargeBinary))
+    committed_id = db.Column(db.String(64))
 
 
 class Revision(db.Model):
@@ -140,6 +154,14 @@ def _pending(args):
             or '..' in owner or '..' in repo):
         raise BoundaryError('INVALID_REQUEST', 400)
     return {'owner': owner, 'repo': repo, 'branch': branch, 'path': path}
+
+
+def _editor_pending(args):
+    if len(args.getlist('embed')) > 1 or args.get('embed') not in (None, '1'):
+        raise BoundaryError('INVALID_REQUEST', 400)
+    values = args.copy()
+    embedded = values.pop('embed', None) == '1'
+    return _pending(values), embedded
 
 
 def _lfs_pending(args):
@@ -253,6 +275,7 @@ def create_app(config=None):
 
     def invalidate(*, keep_pending=False):
         pending = session.get('pending') if keep_pending else None
+        pending_embed = session.get('pending_embed') if keep_pending else None
         lfs_pending = session.get('lfs_pending') if keep_pending else None
         identifier = session.get('grant_id')
         if identifier:
@@ -262,6 +285,8 @@ def create_app(config=None):
         session.clear()
         if pending:
             session['pending'] = pending
+            if pending_embed:
+                session['pending_embed'] = True
         if lfs_pending:
             session['lfs_pending'] = lfs_pending
 
@@ -360,7 +385,8 @@ def create_app(config=None):
 
     @app.get(PREFIX + '/readiness')
     def readiness():
-        if db.session.get(Revision, 1) is None:
+        if (db.session.get(Revision, 1) is None
+                or not inspect(db.engine).has_table(Draft.__tablename__)):
             raise BoundaryError('MIGRATION_REQUIRED', 503)
         return jsonify(status='ready')
 
@@ -430,6 +456,7 @@ def create_app(config=None):
             invalidate(keep_pending=True)
             raise BoundaryError('OAUTH_FAILED', 401) from None
         pending = session.get('pending')
+        pending_embed = session.get('pending_embed') is True
         lfs_pending = session.get('lfs_pending')
         session.clear()
         session['authenticated'] = True
@@ -442,7 +469,10 @@ def create_app(config=None):
         session['grant_id'] = grant.id
         session['csrf'] = secrets.token_urlsafe(32)
         if pending:
-            return redirect(public + '/platform/office/editor?' + urlencode(pending))
+            query = dict(pending)
+            if pending_embed:
+                query['embed'] = '1'
+            return redirect(public + '/platform/office/editor?' + urlencode(query))
         if lfs_pending:
             return redirect(public + '/platform/lfs/upload?' + urlencode(lfs_pending))
         return redirect(public + PREFIX + '/session')
@@ -459,16 +489,20 @@ def create_app(config=None):
 
     @app.get('/platform/office/editor')
     def editor():
-        target = _pending(request.args)
+        target, embedded = _editor_pending(request.args)
         try:
             grant, token = identity()
         except BoundaryError as exc:
             if exc.status != 401:
                 raise
             session['pending'] = target
+            if embedded:
+                session['pending_embed'] = True
             return redirect(public + PREFIX + '/auth/login')
         session.pop('pending', None)
+        session.pop('pending_embed', None)
         adapter = gitea_adapter(token)
+        repository = None
         if 'repository_id' not in target:
             repository = adapter.repository_by_name(target['owner'], target['repo'])
             repository_id = repository.get('id') if isinstance(repository, dict) else None
@@ -478,53 +512,95 @@ def create_app(config=None):
                 raise BoundaryError('REPOSITORY_NOT_FOUND', 404)
             target = {'repository_id': repository_id, 'branch': target['branch'],
                       'path': target['path']}
+        if repository is None:
+            repository = adapter.repository(target['repository_id'])
+        if (not isinstance(repository, dict) or repository.get('id') != target['repository_id']
+                or repository.get('permissions', {}).get('pull') is not True):
+            raise BoundaryError('REPOSITORY_NOT_FOUND', 404)
         session_id, capability = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
         expires = min(grant.expires, now() + 1800)
         edit, config_value = open_document(adapter, **target,
             user_id=grant.user_id, user_name=grant.user_name, session_id=session_id,
             read_capability=capability, public_origin=public,
-            jwt_secret=jwt_secret, expires=expires, storage_origin=storage_origin)
+            jwt_secret=jwt_secret, expires=expires, storage_origin=storage_origin, manual_save=embedded)
         db.session.add(Edit(id=edit.id, grant_id=grant.id, user_id=edit.user_id,
             repository_id=edit.repository_id, branch=edit.branch, path=edit.path,
             opened_blob_sha=edit.opened_blob_sha, current_blob_sha=edit.current_blob_sha,
             document_key=edit.document_key, capability_digest=digest(capability),
             editable=edit.editable, expires=edit.expires, closed=False))
+        if edit.manual_save:
+            db.session.flush()
+            db.session.add(Draft(edit_id=edit.id))
         db.session.commit()
         script = document_origin + '/web-apps/apps/api/documents/api.js'
-        check = document_origin + '/healthcheck'
+        filename = edit.path.rsplit('/', 1)[-1]
         raw = json.dumps(config_value, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-        page_html = (f'<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
+        ready_status = json.dumps('ready' if edit.editable else 'readonly')
+        draft_access = json.dumps({'editId': edit.id, 'csrf': session['csrf']}
+                                  if edit.manual_save else None).replace('</', '<\\/')
+        page_html = (f'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
                 f'<meta name="viewport" content="width=device-width,initial-scale=1">'
-                f'<title>{"编辑" if edit.editable else "预览"} Office 文件</title>'
-                + PAGE_STYLES +
-                '<style>html,body{width:100%;height:100%;margin:0;overflow:hidden}'
-                'body{font:15px/1.6 var(--lj-type,system-ui,sans-serif);'
-                'color:var(--lj-ink,#172c28);background:var(--lj-canvas,#f4f8f7)}'
-                '#editor{position:fixed;inset:0;width:100vw;height:100vh;min-height:100vh;overflow:hidden}'
-                '.status{box-sizing:border-box;width:min(100% - 32px,680px);margin:12vh auto;padding:clamp(16px,4vw,28px);'
-                'border:1px solid var(--lj-line,#d8e4df);border-radius:12px;background:var(--lj-surface,#fff)}'
-                '.status h1{font-size:clamp(20px,4vw,26px);margin:0 0 .5em}'
-                '.status a{display:inline-block;margin-top:10px;padding:9px 14px;border-radius:8px;'
-                'background:var(--lj-accent,#116752);color:var(--lj-accent-ink,#fff);text-decoration:none}'
-                ':focus-visible{outline:2px solid var(--lj-focus,#087c73);outline-offset:3px}</style>'
-                '<div id="editor"><div id="loading" class="status" role="status">正在加载文档编辑器……</div>'
-                '<div id="load-error" class="status" hidden><h1>文档编辑器未能加载</h1>'
-                '<p>测试环境的文档服务使用独立 HTTPS 主机。请先打开检查页并信任本项目测试 CA，'
-                '看到 <code>true</code> 后回到这里刷新。</p>'
-                f'<a href="{html.escape(check, quote=True)}" target="_blank" rel="noreferrer">'
-                '打开文档服务检查页</a></div></div>'
-                f'<script nonce="{g.csp_nonce}">const editor=document.getElementById("editor");'
-                'const loading=document.getElementById("loading");'
-                'const failure=document.getElementById("load-error");'
-                'const showFailure=()=>{loading.hidden=true;failure.hidden=false};'
-                'const source=document.createElement("script");'
-                f'source.src={json.dumps(script)};'
-                'const timer=setTimeout(showFailure,10000);'
-                'source.onerror=()=>{clearTimeout(timer);showFailure()};'
-                'source.onload=()=>{clearTimeout(timer);failure.hidden=true;loading.remove();'
-                f'new DocsAPI.DocEditor("editor",{raw})}};'
-                'document.head.append(source);</script>'
-                + assistant_markup(edit.repository_id, g.csp_nonce) + '</html>')
+                f'<title>{"编辑" if edit.editable else "预览"} {html.escape(filename)}</title>'
+                '<style>html,body,#editor{width:100%;height:100%;margin:0;overflow:hidden}'
+                'body{background:#f4f6f7;font:14px/1.5 system-ui,sans-serif}'
+                '.status{position:absolute;left:50%;top:0;z-index:1;transform:translateX(-50%);'
+                'box-sizing:border-box;width:min(100% - 32px,560px);margin:12vh auto;padding:22px;'
+                'border:1px solid #d8e4df;border-radius:12px;background:#fff;color:#172c28}'
+                '.status h1{font-size:20px;margin:0 0 8px}.status button{padding:8px 13px;border:0;border-radius:8px;'
+                'background:#116752;color:#fff;cursor:pointer}</style></head><body>'
+                '<div id="editor"></div><div id="loading" class="status" role="status">正在连接在线编辑器……</div>'
+                '<div id="load-error" class="status" hidden><h1>编辑器暂时没有加载成功</h1>'
+                '<p>请检查文档服务后重试。</p>'
+                '<button id="retry" type="button">重新加载</button></div>'
+                f'<script nonce="{g.csp_nonce}">\n'
+                f'const config = {raw};\n'
+                f'const scriptUrl = {json.dumps(script)};\n'
+                f'const draftAccess = {draft_access};\n'
+                '''const loading = document.getElementById('loading');
+const failure = document.getElementById('load-error');
+function notifyParent(status, data = {}) {
+    if (window.parent !== window) {
+        window.parent.postMessage({type: 'luojia-office-status', status, ...data}, location.origin);
+    }
+}
+function finishLoading() {
+    clearTimeout(timer);
+    loading.hidden = true;
+    failure.hidden = true;
+}
+function showFailure() {
+    finishLoading();
+    failure.hidden = false;
+    notifyParent('error');
+}
+document.getElementById('retry').addEventListener('click', () => location.reload());
+const timer = setTimeout(showFailure, 45000);
+const source = document.createElement('script');
+source.src = scriptUrl;
+source.onerror = showFailure;
+source.onload = () => {
+    config.events = {
+        onAppReady: () => { loading.hidden = true; },
+        onDocumentReady: () => {
+            finishLoading();
+'''
+                f'            notifyParent({ready_status}, draftAccess);\n'
+                '''        },
+        onDocumentStateChange: ({data}) => {
+            if (draftAccess && typeof data === 'boolean') {
+                notifyParent(data ? 'editing' : 'synced');
+            }
+        },
+        onError: showFailure,
+    };
+    try {
+        new DocsAPI.DocEditor("editor", config);
+    } catch {
+        showFailure();
+    }
+};
+document.head.append(source);
+</script></body></html>''')
         return Response(page_html, content_type='text/html; charset=utf-8')
 
     @app.route('/platform/lfs/upload', methods=['GET', 'POST'])
@@ -562,14 +638,14 @@ input,button{{font:inherit}}input[type=file],input[type=text]{{width:100%;min-wi
 .office-form button{{margin-top:14px;min-height:36px;padding:6px 12px;background:var(--lj-accent,#116752);color:var(--lj-accent-ink,#fff);border:0;border-radius:8px;font-weight:650;cursor:pointer}}
 :focus-visible{{outline:2px solid var(--lj-focus,#087c73);outline-offset:3px}}.hint{{color:var(--lj-muted,#4d6560)}}
 </style></head><body><header class="office-header"><a href="/">珞珈开源</a><span aria-hidden="true">/</span><span>上传文档</span></header>
-<main><header class="office-heading"><h1>上传 Office 大文件</h1>
-<p>保存到 <strong>{title}</strong>。系统会把 DOCX、XLSX 或 PPTX 原件存入 LFS，并生成可追踪的新版本。</p></header>
+<main><header class="office-heading"><h1>上传文档大文件</h1>
+<p>保存到 <strong>{title}</strong>。系统会把 DOCX、XLSX、PPTX 或 PDF 原件存入 LFS，并生成可追踪的新版本。</p></header>
 <div class="office-form">
 <form method="post" enctype="multipart/form-data" action="{action}">
 <input type="hidden" name="_csrf" value="{csrf}"><label for="file">选择一个文档（最大 100 MB）</label>
-<input id="file" name="file" type="file" accept=".docx,.xlsx,.pptx" required>
-<label for="message">版本说明</label><input id="message" name="message" type="text" maxlength="100" value="docs: 上传 Office 文档">
-<p class="hint">上传完成后会回到文件页面，可下载原件、查看历史并进入在线预览/编辑。</p>
+<input id="file" name="file" type="file" accept=".docx,.xlsx,.pptx,.pdf" required>
+<label for="message">版本说明</label><input id="message" name="message" type="text" maxlength="100" value="docs: 上传文档">
+<p class="hint">上传完成后会回到文件页面，可直接查看与编辑、下载原件或查看历史。</p>
 <button type="submit">上传并保存版本</button></form></div></main>{assistant_markup(repository.get('id'), g.csp_nonce)}</body></html>'''
             return Response(page, content_type='text/html; charset=utf-8')
         upload = request.files.get('file')
@@ -594,8 +670,8 @@ input,button{{font:inherit}}input[type=file],input[type=text]{{width:100%;min-wi
                     '/'.join(quote(part, safe='') for part in path.split('/')))
         return redirect(location, code=303)
 
-    def edit_grant(session_id, capability=None):
-        row = db.session.get(Edit, session_id)
+    def edit_grant(session_id, capability=None, *, lock=False):
+        row = db.session.get(Edit, session_id, with_for_update=lock)
         if row is None or row.expires <= now():
             raise BoundaryError('NOT_FOUND', 404)
         if capability is not None and not hmac.compare_digest(
@@ -609,6 +685,109 @@ input,button{{font:inherit}}input[type=file],input[type=text]{{width:100%;min-wi
         except InvalidToken:
             raise BoundaryError('NOT_FOUND', 404) from None
         return row, grant, token
+
+    def draft_access(session_id, *, lock=False):
+        current_grant, _ = identity()
+        row, grant, token = edit_grant(session_id, lock=lock)
+        if not row.editable or grant.id != current_grant.id:
+            raise BoundaryError('NOT_FOUND', 404)
+        draft = db.session.get(Draft, row.id)
+        if draft is None:
+            raise BoundaryError('NOT_FOUND', 404)
+        return row, draft, token
+
+    def document_adapter():
+        factory = app.config.get('OFFICE_DOCUMENT_ADAPTER_FACTORY')
+        return factory() if factory else DocumentServerAdapter(
+            document_origin, ca_file=app.config['OFFICE_DOCUMENT_CA_FILE'])
+
+    @app.post(PREFIX + '/draft/<session_id>')
+    def request_draft(session_id):
+        row, draft, token = draft_access(session_id, lock=True)
+        if row.closed:
+            raise BoundaryError('EDIT_SESSION_CLOSED', 409)
+        repository = gitea_adapter(token).repository(row.repository_id)
+        if repository.get('permissions', {}).get('push') is not True:
+            raise BoundaryError('NOT_FOUND', 404)
+        values = request.get_json(silent=True)
+        if (not isinstance(values, dict) or set(values) != {'id'}
+                or not isinstance(values['id'], str)
+                or not re.fullmatch(r'[A-Za-z0-9_-]{32,64}', values['id'])):
+            raise BoundaryError('INVALID_REQUEST', 400)
+        request_id = values['id']
+        if draft.snapshot_id == request_id and draft.committed_id != request_id:
+            return jsonify(status='saved', id=request_id)
+        if draft.committed_id == request_id:
+            return jsonify(status='unchanged')
+        if draft.pending_id and draft.pending_until > now():
+            if draft.pending_id == request_id:
+                return jsonify(status='pending', id=request_id), 202
+            raise BoundaryError('DRAFT_IN_PROGRESS', 409)
+
+        key = row.document_key
+        draft.pending_id = request_id
+        draft.pending_until = now() + SAVE_TIMEOUT
+        db.session.commit()  # The Document Server callback can arrive during the request.
+        try:
+            if document_adapter().force_save(key, request_id, jwt_secret):
+                return jsonify(status='pending', id=request_id), 202
+        except OfficeBoundaryError:
+            _, draft, _ = draft_access(session_id, lock=True)
+            if draft.snapshot_id == request_id:
+                return jsonify(status='saved', id=request_id)
+            # A transport failure can happen after the command was accepted.
+            # Retain its identity so a late callback and a retry refer to one save.
+            raise
+
+        _, draft, _ = draft_access(session_id, lock=True)
+        if draft.snapshot_id == request_id and draft.committed_id != request_id:
+            return jsonify(status='saved', id=request_id)
+        # No-change responses can also follow an uncertain earlier command.
+        # Never label a previous snapshot as this request's current contents.
+        raise BoundaryError('DRAFT_NOT_READY', 409)
+
+    @app.get(PREFIX + '/draft/<session_id>/<request_id>')
+    def draft_status(session_id, request_id):
+        _, draft, _ = draft_access(session_id)
+        if draft.snapshot_id == request_id and draft.committed_id != request_id:
+            return jsonify(status='saved', id=request_id)
+        if draft.pending_id == request_id and draft.pending_until > now():
+            return jsonify(status='pending', id=request_id), 202
+        raise BoundaryError('DRAFT_UNAVAILABLE', 409)
+
+    @app.post(PREFIX + '/commit/<session_id>')
+    def commit_draft(session_id):
+        row, draft, token = draft_access(session_id, lock=True)
+        values = request.get_json(silent=True)
+        if not isinstance(values, dict) or set(values) != {'id', 'summary', 'description'}:
+            raise BoundaryError('INVALID_REQUEST', 400)
+        snapshot, summary, description = values['id'], values['summary'], values['description']
+        if (not isinstance(snapshot, str) or not isinstance(summary, str)
+                or not summary.strip() or len(summary) > 100
+                or any(ord(char) < 32 or ord(char) == 127 for char in summary)
+                or not isinstance(description, str) or len(description) > 1000
+                or any(ord(char) < 32 and char not in '\n\t' for char in description)):
+            raise BoundaryError('INVALID_MESSAGE', 400)
+        if draft.committed_id == snapshot:
+            return jsonify(blob_sha=row.current_blob_sha)
+        if (draft.snapshot_id != snapshot or draft.content is None
+                or (draft.pending_id and draft.pending_until > now())):
+            raise BoundaryError('DRAFT_UNAVAILABLE', 409)
+
+        message = summary.strip()
+        if description.strip():
+            message += '\n\n' + description.strip()
+        edit = EditSession(id=row.id, user_id=row.user_id, repository_id=row.repository_id,
+            branch=row.branch, path=row.path, opened_blob_sha=row.opened_blob_sha,
+            current_blob_sha=row.current_blob_sha, document_key=row.document_key,
+            editable=row.editable, expires=row.expires, manual_save=True)
+        saved = save_document(gitea_adapter(token), edit, draft.content,
+                              CallbackAction.SAVE_FORCE, message=message)
+        row.current_blob_sha = saved.current_blob_sha
+        draft.committed_id = snapshot
+        draft.content = None
+        db.session.commit()
+        return jsonify(blob_sha=saved.current_blob_sha)
 
     @app.get(PREFIX + '/file/<session_id>')
     def office_file(session_id):
@@ -639,15 +818,37 @@ input,button{{font:inherit}}input[type=file],input[type=text]{{width:100%;min-wi
     def callback(session_id):
         body = None
         try:
-            row, _, token = edit_grant(session_id)
+            row, _, token = edit_grant(session_id, lock=True)
             body = request.get_json(force=False, silent=True)
             if not isinstance(body, dict):
                 raise OfficeBoundaryError('INVALID_CALLBACK')
             auth = request.headers.get('Authorization', '')
             header_token = auth.removeprefix('Bearer ') if auth.startswith('Bearer ') else None
-            action, download_url, status = parse_callback(body, expected_key=row.document_key,
+            action, download_url, status, signed = inspect_callback(body, expected_key=row.document_key,
                 jwt_secret=jwt_secret, document_server_origin=document_origin,
                 authorization_token=header_token)
+            draft = db.session.get(Draft, row.id)
+            if draft is not None:
+                if status == 2:
+                    row.closed = True
+                    db.session.commit()
+                if (status != 6 or type(signed.get('forcesavetype')) is not int
+                        or signed['forcesavetype'] != 0):
+                    return jsonify(error=0)
+                if signed.get('userdata') == draft.snapshot_id and draft.snapshot_id:
+                    return jsonify(error=0)
+                if not draft.pending_id or signed.get('userdata') != draft.pending_id:
+                    raise OfficeBoundaryError('DRAFT_REQUEST_MISMATCH')
+                if signed.get('filetype') != file_extension(row.path):
+                    raise OfficeBoundaryError('UNEXPECTED_SAVE_FORMAT')
+                content = document_adapter().download_edited(download_url)
+                if not content or len(content) > file_limit:
+                    raise OfficeBoundaryError('INVALID_DRAFT_SIZE')
+                draft.content = content
+                draft.snapshot_id = draft.pending_id
+                draft.pending_id = None
+                db.session.commit()
+                return jsonify(error=0)
             event = digest(json.dumps(
                 [row.document_key, status, download_url], ensure_ascii=False,
                 separators=(',', ':')))
@@ -661,10 +862,7 @@ input,button{{font:inherit}}input[type=file],input[type=text]{{width:100%;min-wi
                     row.closed = True
                 db.session.commit()
                 return jsonify(error=0)
-            factory = app.config.get('OFFICE_DOCUMENT_ADAPTER_FACTORY')
-            document_adapter = factory() if factory else DocumentServerAdapter(
-                document_origin, ca_file=app.config['OFFICE_DOCUMENT_CA_FILE'])
-            content = document_adapter.download_edited(download_url)
+            content = document_adapter().download_edited(download_url)
             edit = EditSession(id=row.id, user_id=row.user_id, repository_id=row.repository_id,
                 branch=row.branch, path=row.path, opened_blob_sha=row.opened_blob_sha,
                 current_blob_sha=row.current_blob_sha, document_key=row.document_key,

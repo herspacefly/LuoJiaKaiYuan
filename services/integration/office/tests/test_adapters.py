@@ -4,7 +4,7 @@ import unittest
 from urllib.parse import parse_qs, urlsplit
 
 from office.adapters import DocumentServerAdapter, GiteaOfficeAdapter, HttpResponse
-from office.core import MAX_FILE_BYTES, OfficeBoundaryError
+from office.core import MAX_FILE_BYTES, OfficeBoundaryError, verify_jwt
 
 
 class FakeTransport:
@@ -90,6 +90,26 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(transport.calls[0][4], MAX_FILE_BYTES)
         with self.assertRaisesRegex(OfficeBoundaryError, 'UNSAFE_DOCUMENT_URL'):
             client.download_edited('https://office.example.edu.attacker.invalid/file.docx')
+
+
+    def test_force_save_sends_signed_fixed_origin_command(self):
+        key, request_id, secret = 'a' * 64, 'snapshot-request', b'j' * 32
+        self.transport.queue(200, json.dumps({'key': key, 'error': 0}).encode())
+        self.transport.queue(200, b'{"error":4}')
+        client = DocumentServerAdapter('https://office.example.edu', transport=self.transport)
+        self.assertTrue(client.force_save(key, request_id, secret))
+        method, url, _, raw, _ = self.transport.calls[0]
+        self.assertEqual(method, 'POST')
+        target = urlsplit(url)
+        self.assertEqual((target.netloc, target.path),
+                         ('office.example.edu', '/coauthoring/CommandService.ashx'))
+        self.assertEqual(parse_qs(target.query), {'shardkey': [key]})
+        payload = json.loads(raw)
+        signed = verify_jwt(payload.pop('token'), secret)
+        self.assertEqual(payload, {'c': 'forcesave', 'key': key, 'userdata': request_id})
+        self.assertEqual(signed['userdata'], request_id)
+        self.assertEqual(signed['operation'], 'command')
+        self.assertFalse(client.force_save(key, request_id, secret))
 
 
 if __name__ == '__main__':
