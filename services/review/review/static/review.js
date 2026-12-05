@@ -526,9 +526,24 @@ async function decide(request, decision) {
 async function loadRoles() {
   const list = document.getElementById('role-list');
   const status = document.getElementById('role-status');
+  const claims = document.getElementById('role-claims');
   list.replaceChildren(el('p', { class: 'hint' }, '加载中…'));
+  claims?.replaceChildren(el('p', { class: 'hint' }, '加载中…'));
   try {
     const payload = await call(`${API}/roles`);
+    const requests = payload.pending_claims || [];
+    if (claims) claims.replaceChildren(...(requests.length ? requests.map(entry =>
+      el('div', { class: 'role-row' },
+        el('span', {}, `${entry.login} · 申请${entry.role_label}`),
+        el('button', {
+          class: 'ghost', type: 'button',
+          onClick: () => {
+            document.getElementById('role-login').value = entry.login;
+            document.getElementById('role-kind').value = entry.role;
+            status.textContent = '请核验身份和所申请的职位，确认后点击授予。';
+            document.querySelector('#role-form button[type="submit"]').focus();
+          },
+        }, '查看并核验'))) : [el('p', { class: 'hint' }, '暂无待核验申请。')]));
     list.replaceChildren();
     if (!Array.isArray(payload.roles) || !payload.roles.length) {
       list.append(el('p', { class: 'hint' }, '尚未授予分团委或分党委审核角色。'));
@@ -552,6 +567,7 @@ async function loadRoles() {
     }
   } catch (error) {
     list.replaceChildren(el('p', { class: 'state error' }, '读取角色失败：' + (error.code || error.message)));
+    claims?.replaceChildren(el('p', { class: 'hint' }, '暂时无法读取申请。'));
   }
 }
 

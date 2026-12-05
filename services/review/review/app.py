@@ -243,17 +243,21 @@ def create_app(config=None):
     def role_page():
         return render_template('role.html', role_labels=ROLE_LABELS)
 
+    def identity_status(user):
+        claim = store.claim_for(user['id'])
+        role = user['role'] or 'student'
+        requested = claim.role if claim is not None else None
+        return {
+            'role': role, 'claimed': claim is not None, 'claimed_role': requested,
+            'pending_approval': role == 'student' and requested in (LEAGUE, PARTY),
+            'editable': not user['is_admin'] and role == 'student' and claim is None,
+            'is_admin': user['is_admin'],
+        }
+
     @blueprint.get(API + '/self-role')
     def self_role_status():
         user, _ = principal()
-        claim = store.claim_for(user['id'])
-        record = store.role_record(user['id'])
-        role = user['role'] or 'student'
-        editable = (not user['is_admin'] and claim is None
-                    and (record is None or record.granted_by_login == 'self-signup'))
-        return jsonify(role=role, claimed=claim is not None,
-                       claimed_role=claim.role if claim is not None else None,
-                       editable=editable, is_admin=user['is_admin'])
+        return jsonify(identity_status(user))
 
     @blueprint.post(API + '/self-role')
     def self_role_save():
@@ -262,18 +266,10 @@ def create_app(config=None):
         role = payload['role']
         if role not in ('student', LEAGUE, PARTY):
             raise invalid('INVALID_ROLE')
-        claim = store.claim_for(user['id'])
-        record = store.role_record(user['id'])
-        if user['is_admin'] or (record is not None and record.granted_by_login != 'self-signup'):
+        if user['is_admin'] or store.role_record(user['id']) is not None:
             raise BoundaryError('ROLE_LOCKED', 403)
-        if claim is not None and claim.role != role:
-            raise BoundaryError('ROLE_ALREADY_CLAIMED', 409)
-        if role == 'student':
-            store.remove_role(user['id'])
-        else:
-            store.assign_role(user['login'], user['id'], role, 'self-signup')
         store.claim_role(user['id'], user['login'], role)
-        return jsonify(role=role, claimed=True, editable=False)
+        return jsonify(identity_status(user))
 
     @blueprint.get(API + '/session')
     def whoami():
@@ -304,6 +300,10 @@ def create_app(config=None):
                                'role_label': ROLE_LABELS.get(row.role, row.role),
                                'granted_by': row.granted_by_login, 'updated_at': row.updated_at}
                               for row in store.role_list()],
+                       pending_claims=[{'login': row.login, 'role': row.role,
+                                        'role_label': ROLE_LABELS[row.role],
+                                        'claimed_at': row.claimed_at}
+                                       for row in store.pending_role_claims()],
                        labels=ROLE_LABELS)
 
     @blueprint.post(API + '/roles')

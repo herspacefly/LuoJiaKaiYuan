@@ -29,7 +29,7 @@
 <main>
   <header class="intro">
     <h1>选择你的身份</h1>
-    <p>身份决定你在发布审核中的处理环节。每人只能确认一次；确认后如需调整，请联系智慧校园部管理员。</p>
+    <p>学生可以直接确认身份。分团委、分党委审核资格由智慧校园部管理员核验并授予。</p>
     <p id="role-account" role="status"></p>
   </header>
 
@@ -55,13 +55,13 @@
     </div>
     <p id="role-hint" class="hint" role="status"></p>
     <div class="actions">
-      <button type="button" id="role-save" class="primary" disabled>保存身份</button>
+      <button type="button" id="role-save" class="primary" disabled>确认选择</button>
       <a class="ghost role-back" href="/">返回工作台</a>
     </div>
   </section>
 </main>
 
 <footer class="foot">珞珈开源 · 武汉大学师生代码协作平台</footer>
-<script src="{{ url_for('review.static', filename='role.js', v=1) }}" defer></script>
+<script src="{{ url_for('review.static', filename='role.js', v=2) }}" defer></script>
 </body>
 </html>

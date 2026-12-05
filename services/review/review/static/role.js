@@ -74,6 +74,13 @@
         hint.textContent = '你仍可在“发布审核 → 审核角色管理”里给其他账号授予分团委或分党委角色。';
         return;
       }
+      if (status.pending_approval) {
+        show('已申请' + ROLE_TEXT[status.claimed_role] + '，等待智慧校园部确认。');
+        hint.textContent = '等待期间，你可以使用学生功能。';
+        options.hidden = false;
+        render(status.claimed_role);
+        return;
+      }
       if (!status.editable) {
         show('当前身份：' + (ROLE_TEXT[status.role] || status.role) + '。');
         hint.textContent = status.claimed ? '身份已确认，如需调整请联系智慧校园部管理员。' :
@@ -87,7 +94,7 @@
       editable = true;
       const initial = status.claimed_role || requested || 'student';
       render(['student', 'league', 'party'].includes(initial) ? initial : 'student');
-      hint.textContent = '确认后不可自行修改；请按实际身份选择。';
+      hint.textContent = '选择审核员后，由智慧校园部核验并授予权限。';
     } catch (error) {
       show('读取身份失败：' + (error.code || error.message), true);
     }
@@ -105,12 +112,13 @@
     save.disabled = true;
     hint.textContent = '正在保存…';
     try {
-      await request(API + '/self-role', {
+      const status = await request(API + '/self-role', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
         body: JSON.stringify({ role }),
       });
-      hint.textContent = '身份已保存，正在返回工作台…';
+      hint.textContent = status.pending_approval
+        ? '已提交审核员资格申请，正在返回工作台…' : '学生身份已确认，正在返回工作台…';
       window.setTimeout(() => location.replace('/'), 900);
     } catch (error) {
       hint.textContent = error.code === 'ROLE_ALREADY_CLAIMED' ?

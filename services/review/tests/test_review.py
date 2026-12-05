@@ -57,7 +57,7 @@ class FakeClient:
             return {'id': STUDENT, 'is_admin': False}
         if path.startswith('/users/'):
             login = path.rsplit('/', 1)[-1]
-            return {'id': {'another': 43, 'maintainer': MAINTAINER}.get(login, 99),
+            return {'id': {'student': STUDENT, 'another': 43, 'maintainer': MAINTAINER}.get(login, 99),
                     'login': login}
         if path.endswith('/collaborators'):
             return [{'login': 'maintainer', 'permissions': {'push': True, 'admin': False}}]
@@ -559,12 +559,35 @@ class ReviewTests(TestCase):
         claimed = self.post(API + '/self-role', {'role': 'league'})
         self.assertEqual(claimed.status_code, 200, claimed.get_json())
         status = self.get(API + '/self-role').get_json()
-        self.assertEqual(status['role'], 'league')
+        self.assertEqual(status['role'], 'student')
+        self.assertEqual(status['claimed_role'], 'league')
+        self.assertTrue(status['pending_approval'])
         self.assertTrue(status['claimed'])
         self.assertFalse(status['editable'])
         changed = self.post(API + '/self-role', {'role': 'party'})
         self.assertEqual(changed.status_code, 409)
         self.assertEqual(changed.get_json()['error']['code'], 'ROLE_ALREADY_CLAIMED')
+
+    def test_admin_can_approve_existing_signup_claim(self):
+        with self.app.app_context():
+            store.assign_role('student', STUDENT, 'league', 'self-signup')
+            store.claim_role(STUDENT, 'student', 'league')
+        student_session = self.get(API + '/session').get_json()
+        self.assertIsNone(student_session['review_role'])
+        self.assertFalse(student_session['user']['can_review'])
+        self.assertTrue(self.get(API + '/self-role').get_json()['pending_approval'])
+        listing = self.get(API + '/roles', user_id=REVIEWER, admin=True).get_json()
+        self.assertEqual([entry['login'] for entry in listing['pending_claims']], ['student'])
+        self.assertNotIn('student', {entry['login'] for entry in listing['roles']})
+        approved = self.post(API + '/roles', {'login': 'student', 'role': 'league'},
+                             user_id=REVIEWER, admin=True)
+        self.assertEqual(approved.status_code, 201)
+        self.assertEqual(self.get(API + '/session').get_json()['review_role'], 'league')
+        self.assertFalse(self.get(API + '/self-role').get_json()['pending_approval'])
+        listing = self.get(API + '/roles', user_id=REVIEWER, admin=True).get_json()
+        self.assertEqual(listing['pending_claims'], [])
+        with self.app.app_context():
+            self.assertEqual(store.claim_for(STUDENT).role, 'league')
 
     def test_self_role_cannot_override_admin_grant(self):
         granted = self.post(API + '/roles', {'login': 'another', 'role': 'league'},

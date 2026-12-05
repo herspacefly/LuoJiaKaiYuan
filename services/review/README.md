@@ -25,12 +25,12 @@
 
 ## 注册时选择身份
 
-注册页增加“身份”选择：学生、分团委审核员、分党委审核员。提交注册时把选择带到 `/review/role`，用户确认一次后写入 `review_role_claims`；分团委/分党委同时写入 `review_roles`，学生不写角色行。
+注册页可选择学生，或提交分团委、分党委审核员资格申请。注册完成后在 `/review/role` 确认并写入 `review_role_claims`。智慧校园部管理员在「审核角色管理」核验账号后授予资格，授权写入 `review_roles`。等待期间账号可以使用学生功能。
 
 - 每人只能确认一次；确认后页面显示已锁定，需智慧校园部管理员在「审核角色管理」中调整。
 - 管理员已分配角色的账号不能自助覆盖。
 - 站点管理员固定为智慧校园部，不参与自助选择。
-- 这是注册引导，不是强身份认证；学校如要求严格授权，应把 `granted_by_login=self-signup` 的角色改为人工审核后生效。
+- 上一版由注册自动授予的角色保留为历史记录，只有经管理员授予后才用于审核。管理员可在「待核验的审核员申请」查看这些申请。
 
 ## 页面与角色管理
 
@@ -60,7 +60,7 @@
 | `GET /review/role` | 注册后的身份确认/设置页 |
 | `GET /platform/api/v1/review/session` | 当前用户、角色、CSRF、是否可审核 |
 | `GET /platform/api/v1/review/self-role` | 当前身份、是否已确认、是否可自助修改 |
-| `POST /platform/api/v1/review/self-role` | 确认一次身份（`role=student|league|party`） |
+| `POST /platform/api/v1/review/self-role` | 确认学生身份或申请审核资格（`role=student|league|party`） |
 | `GET /platform/api/v1/review/repositories` | 我有权限的仓库 + 最新审核状态 |
 | `GET /platform/api/v1/review/repositories/{owner}/{name}/branches` | 可提交审核的非默认分支 |
 | `GET /platform/api/v1/review/repositories/{owner}/{name}/submission-preview` | 核对发布提交、提交 SHA 与 AI 授权范围 |
@@ -73,7 +73,7 @@
 | `GET /platform/api/v1/review/requests/{id}/ai-review` | 查询当前提交轮次的审查状态与报告（审核员） |
 | `POST /platform/api/v1/review/requests/{id}/ai-review` | 重试未完成的同一修订（审核员） |
 | `GET / PUT /platform/api/v1/review/ai-review/settings` | 读取或设置站点模型（审核员） |
-| `GET /platform/api/v1/review/roles` | 列出分团委/分党委角色（审核员） |
+| `GET /platform/api/v1/review/roles` | 列出已授权的角色和待核验申请（站点管理员） |
 | `POST /platform/api/v1/review/roles` | 授予角色（审核员，`login`、`role`） |
 | `DELETE /platform/api/v1/review/roles/{user_id}` | 撤销角色（审核员） |
 
@@ -122,4 +122,5 @@ NODE_PATH=/tmp/review-ui-test/node_modules node --test services/review/tests/tes
 - 分支更新要求存在一个非提交人的写权限协作者作为原创者；没有协作者时提交会被拒绝，这是有意限制。
 - 分支更新通过“创建 PR 并合入”实现；如果分支已包含在默认分支中，会识别为已合入并记录 `merged` 事件。
 - 分团委/分党委角色是全局角色，尚未按学院细分；如需学院范围，需要在角色表上增加学院维度。
+- 已发布仓库的分支更新当前在原仓库内操作。读者看得到仓库时也可能看到这个分支，首发改变可见性时还会影响仓库中其他内容。正式达成待审版本隔离，需要独立私有候选、核对实际发布范围及可信发布端。[发布门禁联调说明](../../docs/contracts/c08-platform-integration-plan.md)
 - 审核通过时先执行 Gitea 可见性切换/合并、再落库；写库失败会记录日志，但不会自动回滚已完成的 Gitea 操作。
