@@ -103,6 +103,33 @@ class WorkspaceRoutes(TestCase):
         self.assertEqual(result.json, {'conversations': [{'id': conversation}]})
         self.store.search_conversations.assert_called_once_with(USER, '测试_%')
 
+    def test_conversation_list_resolves_repository_beyond_the_first_page_once(self):
+        self.store.conversations.return_value = [
+            {'id': str(uuid4()), 'workspace_id': WORKSPACE['id']},
+            {'id': str(uuid4()), 'workspace_id': WORKSPACE['id']},
+        ]
+        self.transport.side_effect = [
+            upstream([], headers={'X-Total-Count': '101'}),
+            upstream(RAW_REPOSITORY),
+        ]
+        result = self.client.get(API + '/conversations', base_url=ORIGIN)
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual([row['workspace'] for row in result.json['conversations']],
+                         [WORKSPACE, WORKSPACE])
+        self.assertEqual(self.transport.call_count, 2)
+        self.assertEqual(urlsplit(self.transport.call_args.args[1]).path,
+                         f"/api/v1/repositories/{WORKSPACE['id']}")
+
+    def test_missing_repository_from_later_page_remains_unavailable(self):
+        self.store.conversations.return_value = [
+            {'id': str(uuid4()), 'workspace_id': WORKSPACE['id']},
+        ]
+        self.transport.side_effect = [upstream([], headers={'X-Total-Count': '101'}),
+                                      upstream(status=404)]
+        result = self.client.get(API + '/conversations', base_url=ORIGIN)
+        self.assertEqual(result.status_code, 200)
+        self.assertIsNone(result.json['conversations'][0]['workspace'])
+
     def test_search_redacts_repository_reply_when_access_is_revoked(self):
         conversation, turn = str(uuid4()), str(uuid4())
         item = {'id': conversation, 'turn_id': turn, 'excerpt': '当前项目的内部摘要', 'role': 'assistant'}

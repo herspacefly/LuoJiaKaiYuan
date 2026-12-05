@@ -1,0 +1,50 @@
+name: Code regressions
+on:
+  pull_request:
+    paths:
+      - 'services/**'
+      - 'infra/platform/**'
+      - 'scripts/check_code_regressions.py'
+      - '.github/workflows/code-regressions.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: docker.io/library/postgres:17.11-bookworm@sha256:73bedc9eaa0121b92b9b26bb52e5141b3f6f37479c7ef913c0160455763ca80a
+        env:
+          POSTGRES_USER: audit
+          POSTGRES_PASSWORD: audit-ci-only
+          POSTGRES_DB: audit
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U audit -d audit"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      CHAT_TEST_DATABASE_URL: postgresql://audit:audit-ci-only@127.0.0.1:5432/audit
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install locked application and test dependencies
+        run: |
+          python3 -m venv .local/audit-env
+          .local/audit-env/bin/pip install --only-binary=:all: --require-hashes -r services/integration/c03/requirements.lock
+          .local/audit-env/bin/pip install --only-binary=:all: pytest==9.1.1 PyYAML==6.0.3 cvss==3.6 packaging==25.0 semantic-version==2.10.0
+          npm ci --prefix services/upstream_sync/tests/ui --ignore-scripts --no-audit --no-fund
+      - name: Backend, PostgreSQL concurrency, UI and static regressions
+        env:
+          NODE_PATH: ${{ github.workspace }}/services/upstream_sync/tests/ui/node_modules
+        run: .local/audit-env/bin/python scripts/check_code_regressions.py
+      - name: TypeScript check and frontend production build
+        if: ${{ !cancelled() }}
+        run: |
+          npm ci --prefix infra/platform/gitea-custom/frontend --ignore-scripts --no-audit --no-fund
+          npm run build --prefix infra/platform/gitea-custom/frontend

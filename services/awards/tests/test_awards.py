@@ -82,6 +82,14 @@ class AwardsTest(unittest.TestCase):
         self.assertEqual(response.status_code, expected, response.get_data(as_text=True)[:1200])
         return response
 
+    def test_missing_or_invalid_numeric_fields_return_400_without_writing(self):
+        before = self.sql("SELECT COUNT(*) FROM editions")
+        for value in (None, "", "not-a-number", "1.5", "0", "-1", str(2**53)):
+            with self.subTest(value=value):
+                fields = {} if value is None else {"unit": value}
+                self.post("admin", "/manage", expected=400, action="edition", **fields)
+        self.assertEqual(self.sql("SELECT COUNT(*) FROM editions"), before)
+
     def test_site_assistant_is_available_across_awards_pages(self):
         landing = self.get("anon", "/")
         self.assertIn('data-luojia-assistant', landing.get_data(as_text=True))
