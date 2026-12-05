@@ -81,7 +81,9 @@ class GiteaCustomTests(unittest.TestCase):
         self.assertIn('nonce="{{ctx.CspScriptNonce}}"', header)
         self.assertIn('luojia-onboarding.css', header)
         footer = (CUSTOM / 'templates/custom/footer.tmpl').read_text()
-        self.assertEqual(footer.count('nonce="{{ctx.CspScriptNonce}}"'), 7)
+        # Every inline/shared script must carry the per-request CSP nonce; the
+        # explorer filter script added for rubric item 5 raises the count to 8.
+        self.assertEqual(footer.count('nonce="{{ctx.CspScriptNonce}}"'), 8)
         self.assertIn('luojia-repo-review.js', footer)
         self.assertIn('luojia-lfs.js', footer)
         self.assertIn('luojia-file-view.js', footer)

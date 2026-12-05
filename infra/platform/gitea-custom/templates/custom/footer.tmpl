@@ -9,6 +9,10 @@
 <script nonce="{{ctx.CspScriptNonce}}" src="{{AppSubUrl}}/assets/luojia-sync-fork.js?v=2" data-luojia-sync-repo="{{.Repository.ID}}" data-app-sub-url="{{AppSubUrl}}" data-archived="{{.Repository.IsArchived}}" data-mirror="{{.Repository.IsMirror}}" defer></script>
 {{end}}
 <script nonce="{{ctx.CspScriptNonce}}" src="{{AppSubUrl}}/awards/static/native.js?v=2" data-awards="{{AppSubUrl}}/awards"{{if and .Repository .IsSigned (.Permission.IsAdmin)}} data-repository="{{.Repository.ID}}" data-repository-account="{{.SignedUser.ID}}"{{end}}></script>
+{{if .PageIsExplore}}
+<link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-explore.css?v=1">
+<script nonce="{{ctx.CspScriptNonce}}" src="{{AssetUrlPrefix}}/js/luojia-explore.js?v=1" defer></script>
+{{end}}
 {{if and .IsSigned (not .MustChangePassword) .Repository .Repository.IsPrivate (or .Permission.IsAdmin (.Permission.CanWrite ctx.Consts.RepoUnitTypeCode))}}
 <link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-repo-review.css?v=1">
 <script nonce="{{ctx.CspScriptNonce}}" src="{{AssetUrlPrefix}}/js/luojia-repo-review.js?v=3" data-lj-review-owner="{{.Repository.OwnerName}}" data-lj-review-repo="{{.Repository.Name}}" data-lj-review-account="{{.SignedUser.ID}}" defer></script>

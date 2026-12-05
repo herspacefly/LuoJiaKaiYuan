@@ -57,6 +57,25 @@ def repo_rows(sql):
     return result
 
 
+def topic_rows():
+    """Topic names that appear on at least one public, unarchived repository."""
+    return [{'name': name, 'count': int(count)} for name, count in rows(
+        'select t.name, count(distinct rt.repo_id) from topic t '
+        'join repo_topic rt on rt.topic_id = t.id '
+        'join repository r on r.id = rt.repo_id '
+        'where r.is_private = false and r.is_archived = false '
+        'group by t.name order by count(distinct rt.repo_id) desc, t.name limit 30', 2)]
+
+
+def language_rows():
+    """Primary languages used by public, unarchived repositories."""
+    return [{'name': name, 'count': int(count)} for name, count in rows(
+        'select l.language, count(distinct l.repo_id) from language_stat l '
+        'join repository r on r.id = l.repo_id '
+        'where l.is_primary = true and r.is_private = false and r.is_archived = false '
+        'group by l.language order by count(distinct l.repo_id) desc, l.language limit 30', 2)]
+
+
 def main():
     output = sys.argv[1] if len(sys.argv) > 1 else '/tmp/landing.json'
     recent = repo_rows(
@@ -91,6 +110,8 @@ def main():
         'users': users,
         'orgs': orgs,
         'downloads': downloads,
+        'topics': topic_rows(),
+        'languages': language_rows(),
         'generated_at': datetime.now(timezone.utc).isoformat(),
     }
     directory = os.path.dirname(output) or '.'

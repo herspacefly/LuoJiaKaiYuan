@@ -6,6 +6,24 @@
 		{{template "explore/star_leaderboard" .}}
 	{{else}}
 		<div class="ui container">
+			<form class="lj-explore-filters" id="lj-explore-filters" method="get"
+				action="{{AppSubUrl}}/explore/repos" role="search"
+				aria-label="按语言和主题标签筛选仓库">
+				<input type="hidden" name="topic" value="1">
+				<label class="lj-filter-field">语言
+					<select name="language" id="lj-filter-language" data-current="{{.Language}}">
+						<option value="">全部语言</option>
+					</select>
+				</label>
+				<label class="lj-filter-field">主题标签
+					<input name="q" value="{{.Keyword}}" list="lj-topic-options"
+						placeholder="例如 machine-learning" autocomplete="off">
+				</label>
+				<datalist id="lj-topic-options"></datalist>
+				<button type="submit" class="ui small primary button">筛选</button>
+				<a class="lj-filter-reset" href="{{AppSubUrl}}/explore/repos">清除主题</a>
+				<span class="lj-filter-status" id="lj-filter-status" role="status" aria-live="polite"></span>
+			</form>
 			{{template "shared/repo/search" .}}
 			<div class="divider"></div>
 			{{template "shared/repo/list" .}}
