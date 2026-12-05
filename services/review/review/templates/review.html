@@ -7,7 +7,7 @@
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/luojia-ui.css?v=1">
   <link rel="stylesheet" href="/assets/css/ark-pixel.css?v=2">
-  <link rel="stylesheet" href="{{ url_for('review.static', filename='review.css', v=5) }}">
+  <link rel="stylesheet" href="{{ url_for('review.static', filename='review.css', v=6) }}">
   <link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=6">
   <link rel="stylesheet" href="/assets/css/luojia-site-nav.css?v=1">
   <script src="/assets/js/luojia-site-nav.js?v=1" defer></script>
@@ -148,6 +148,9 @@
     </div>
     <p id="detail-meta" class="hint"></p>
     <ol class="stages stages-detail" id="detail-stages" aria-label="当前审核进度"></ol>
+    <div id="detail-actions" class="actions" hidden></div>
+    <div id="detail-action-state" class="state" role="status" hidden></div>
+    <div id="detail-candidate" aria-live="polite" hidden></div>
     <div id="detail-ai-review" hidden aria-live="polite"></div>
     <ol class="timeline" id="detail-timeline"></ol>
   </section>

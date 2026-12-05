@@ -7,11 +7,13 @@ const STAGE_TEXT = {
   league_approved: '分团委审核通过',
   party_approved: '分党委审核通过',
   originator_approved: '原创者审核通过',
+  originator_confirmed: '原作者本人提交时确认',
   campus_approved: '智慧校园部审核通过',
   approved: '审核通过',
   published: '公开发布',
   merged: '已合入默认分支',
   rejected: '审核驳回',
+  withdrawn: '提交人撤回',
 };
 const STAGE_LABEL = {
   league: '分团委审核',
@@ -20,7 +22,15 @@ const STAGE_LABEL = {
   campus: '智慧校园部审核',
 };
 const KIND_TEXT = { publish: '新仓库发布', branch_update: '分支更新' };
-const STATUS_TEXT = { pending: '待审核', approved: '已通过', rejected: '已驳回' };
+const STATUS_TEXT = { pending: '待审核', approved: '已通过', rejected: '已驳回', withdrawn: '已撤回' };
+const ERROR_TEXT = {
+  REQUEST_STATE_CHANGED: '这条申请已更新。请刷新后查看最新进度。',
+  REVIEW_REPOSITORY_CHANGED: '代码分支已更新。请联系提交人撤回本轮申请并提交最新版本。',
+  REVIEW_ROUND_NEEDS_RESUBMIT: '这条旧申请需要由提交人撤回，再按新版流程提交。',
+  REPOSITORY_CONTENT_DENIED: '这个文件含有受保护的内容。',
+  REPOSITORY_CONTENT_UNSUPPORTED: '这个文件格式无法在线预览。',
+  REPOSITORY_CONTENT_TOO_LARGE: '这个文件超出了在线预览大小。',
+};
 
 let csrf = '';
 let user = null;
@@ -31,6 +41,7 @@ let submitBranch = '';
 let aiProfile = null;
 let aiPreview = null;
 let detailRequestId = null;
+let candidateLoad = 0;
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -111,7 +122,9 @@ function reconnect() {
 }
 
 function fail(node, error) {
-  showState(node, '操作失败：' + (error.code || error.message || '未知错误') + '。请刷新后重试。', 'error');
+  const message = ERROR_TEXT[error.code] ||
+    '操作失败：' + (error.code || error.message || '未知错误') + '。请刷新后重试。';
+  showState(node, message, 'error');
 }
 
 function badge(status) {
@@ -207,13 +220,13 @@ async function loadRepos() {
   for (const repo of repos) {
     const status = repo.review ? repo.review.status : null;
     const actions = el('td');
-    if (repo.private && repo.can_submit && (!repo.review || repo.review.status === 'rejected')) {
+    if (repo.private && repo.can_submit && (status === null || ['rejected', 'withdrawn'].includes(status))) {
       actions.append(el('button', {
         class: 'primary', type: 'button',
         onClick: () => openSubmit(repo, 'publish'),
       }, repo.review ? '重新提交' : '申请发布'));
     }
-    if (!repo.private && repo.can_update && (!repo.review || repo.review.status === 'rejected')) {
+    if (!repo.private && repo.can_update && status !== 'pending') {
       actions.append(el('button', {
         class: 'primary', type: 'button',
         onClick: () => openSubmit(repo, 'branch_update'),
@@ -344,13 +357,18 @@ function renderStages(request) {
     : [['submitted', '提交申请'], ['league', '分团委'], ['party', '分党委'],
        ['campus', '智慧校园部'], ['done', '公开发布']];
   const current = request.status === 'approved' ? 'done' :
-    (request.status === 'rejected' ? null : request.stage);
+    (request.status === 'pending' && !request.needs_resubmit ? request.stage : null);
   const currentIndex = current ? sequence.findIndex(([key]) => key === current) : -1;
+  const completed = new Set(request.events.map((event) => event.stage));
+  const confirmed = completed.has('originator_confirmed');
   node.replaceChildren();
   sequence.forEach(([key, label], index) => {
-    const state = current === 'done' || (currentIndex >= 0 && index < currentIndex) ? 'done' :
+    const passed = key === 'submitted' ? completed.has('submitted') || completed.has('resubmitted') :
+      completed.has(key + '_approved') || (key === 'originator' && confirmed);
+    const state = current === 'done' || passed || (currentIndex >= 0 && index < currentIndex) ? 'done' :
       (index === currentIndex ? 'active' : '');
-    node.append(el('li', { class: state, dataset: { stage: key } }, label));
+    node.append(el('li', { class: state, dataset: { stage: key } },
+      key === 'originator' && confirmed ? '原作者本人已确认' : label));
   });
 }
 
@@ -358,7 +376,11 @@ async function openDetail(requestId) {
   const panel = document.getElementById('detail');
   const timeline = document.getElementById('detail-timeline');
   detailRequestId = requestId;
+  candidateLoad += 1;
   document.getElementById('detail-ai-review').hidden = true;
+  for (const id of ['detail-actions', 'detail-action-state', 'detail-candidate']) {
+    document.getElementById(id).hidden = true;
+  }
   panel.hidden = false;
   timeline.replaceChildren(el('li', {}, el('span', { class: 'meta' }, '加载中…')));
   try {
@@ -366,8 +388,9 @@ async function openDetail(requestId) {
     if (detailRequestId !== requestId) return;
     document.getElementById('detail-title').textContent =
       `审核记录：${request.repo.owner}/${request.repo.name}`;
-    const stageText = request.status === 'pending' ? (STAGE_LABEL[request.stage] || request.stage) :
-      (STATUS_TEXT[request.status] || request.status);
+    const stageText = request.needs_resubmit ? '旧版申请，需按新流程重提' :
+      (request.status === 'pending' ? (STAGE_LABEL[request.stage] || request.stage) :
+        (STATUS_TEXT[request.status] || request.status));
     document.getElementById('detail-meta').textContent =
       `提交人 ${request.submitter.login} · ${KIND_TEXT[request.kind] || request.kind} · ${stageText}` +
       (request.branch ? ` · 分支 ${request.branch} → ${request.base_branch}` : '') +
@@ -375,6 +398,7 @@ async function openDetail(requestId) {
       (request.decided_by ? ` · 最终处理人 ${request.decided_by}` : '') +
       (request.attempts > 1 ? ` · 第 ${request.attempts} 次提交` : '');
     renderStages(request);
+    renderRoundActions(request);
     timeline.replaceChildren();
     for (const event of request.events) {
       timeline.append(el('li', {},
@@ -390,6 +414,82 @@ async function openDetail(requestId) {
   } catch (error) {
     if (detailRequestId === requestId) {
       timeline.replaceChildren(el('li', {}, el('span', { class: 'meta' }, '读取失败：' + error.code)));
+    }
+  }
+}
+
+function renderRoundActions(request) {
+  const actions = document.getElementById('detail-actions');
+  actions.replaceChildren();
+  if (request.can_view_candidate) {
+    actions.append(el('button', { type: 'button', class: 'ghost',
+      onClick: () => loadCandidate(request.id, '') }, '查看待审版本'));
+  }
+  if (request.previous_request_id) {
+    actions.append(el('button', { type: 'button', class: 'ghost',
+      onClick: () => openDetail(request.previous_request_id) }, '查看上一轮记录'));
+  }
+  if (request.can_withdraw) {
+    const button = el('button', { type: 'button', class: 'danger',
+      onClick: () => withdrawRound(request, button) }, '撤回申请');
+    actions.append(button);
+  }
+  actions.hidden = !actions.childElementCount;
+}
+
+async function withdrawRound(request, button) {
+  if (!window.confirm('撤回后，本轮的版本和审核历史会保留。确认撤回？')) return;
+  const state = document.getElementById('detail-action-state');
+  button.disabled = true;
+  showState(state, '正在撤回…');
+  try {
+    await call(`${API}/requests/${request.id}/withdraw`, {
+      method: 'POST', body: JSON.stringify({version: request.updated_at}),
+    });
+    await loadRepos();
+    if (detailRequestId === request.id) {
+      await openDetail(request.id);
+      showState(state, '已撤回。你可以在我的发布里重新提交。', 'success');
+    }
+  } catch (error) {
+    if (detailRequestId === request.id) fail(state, error);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function loadCandidate(requestId, path, offset = 0) {
+  const load = ++candidateLoad;
+  const panel = document.getElementById('detail-candidate');
+  showState(panel, '正在读取提交版本…');
+  const params = new URLSearchParams({path, offset});
+  try {
+    const content = await call(`${API}/requests/${requestId}/candidate?${params}`);
+    if (detailRequestId !== requestId || candidateLoad !== load) return;
+    const heading = el('p', {class: 'hint'}, '待审版本 ', el('code', {}, content.commit),
+      content.path ? ' · ' + content.path : '');
+    panel.className = '';
+    panel.replaceChildren(heading);
+    if (path) panel.append(el('button', {type: 'button', class: 'ghost',
+      onClick: () => loadCandidate(requestId, path.split('/').slice(0, -1).join('/'))}, '返回上一级'));
+    if (content.type === 'directory') {
+      const entries = content.entries.map((entry) => el('li', {}, el('button', {
+        type: 'button', class: 'ghost',
+        onClick: () => loadCandidate(requestId, path ? path + '/' + entry.name : entry.name),
+      }, entry.name + (entry.type === 'dir' ? '/' : ''))));
+      panel.append(entries.length ? el('ul', {}, ...entries) :
+        el('p', {class: 'hint'}, '这个目录中没有可预览的文件。'));
+    } else {
+      panel.append(el('pre', {}, content.content));
+    }
+    if (content.next_offset != null) panel.append(el('button', {type: 'button', class: 'ghost',
+      onClick: () => loadCandidate(requestId, path, content.next_offset)}, '下一页'));
+  } catch (error) {
+    if (detailRequestId !== requestId || candidateLoad !== load) return;
+    if (error.code === 'NOT_FOUND') {
+      showState(panel, '当前账号无法读取这个仓库的待审文件。', 'error');
+    } else {
+      fail(panel, error);
     }
   }
 }
@@ -614,7 +714,8 @@ async function queryRecords(event) {
     const node = el('div', { class: 'detail' },
       el('div', { class: 'panel-head' },
         el('h2', {}, `${request.repo.owner}/${request.repo.name} · ${STATUS_TEXT[request.status] || request.status}`),
-        el('span', { class: 'meta' }, `提交人 ${request.submitter.login} · ${stamp(request.created_at)}`)),
+        el('span', { class: 'meta' }, `提交人 ${request.submitter.login} · ${stamp(request.created_at)}`),
+        el('button', {type: 'button', class: 'ghost', onClick: () => openDetail(request.id)}, '查看本轮')),
       el('ol', { class: 'timeline' },
         ...request.events.map((entry) => el('li', {},
           el('div', { class: 'stage' }, STAGE_TEXT[entry.stage] || entry.stage),
