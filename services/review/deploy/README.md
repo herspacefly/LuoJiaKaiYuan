@@ -80,3 +80,11 @@ REVIEW_PROXY_GID=<luojia-review gid> "${compose[@]}" -f "<review.compose.yaml>" 
 - 实测：服务 `active`，`GET /review/healthz` 返回 `{"status":"alive"}`，未登录 `GET /platform/api/v1/review/session` 返回 401，`/review/role` 返回 200；公开的 `review.js` 已含待核验申请逻辑（`role-claims`），`role.js` 已含 `pending_approval`；`review_round_links` 表存在，历史 `review_publish_requests` 4 条、待审 1 条均保留，无缺环节的旧待审申请。
 - 迁移影响：`review_roles` 中 `granted_by_login='self-signup'` 的记录不再生效。测试账号 `TUANWEI`、测试仓库 `spacefly/private` 及其待审申请、自报角色记录已于同日删除；现网没有待审申请，也没有经管理员授予的分团委/分党委角色，正式启用前需先核验授予。
 - 回退验证范围：仅覆盖审核服务源码；未改动 Caddy、Gitea、数据库结构和 `gitea-custom`。
+
+## 2026-12-05 现网发布：审核工作台页签与管理员身份设置
+
+- 源码：`main` 合并提交 `b0635b3`（#87），包含把待审列表拆成“待审核项目 / 待审核 PR / 待审核成员”，以及身份设置页的全量账号管理。
+- 部署对象：`/opt/luojia/sitewide-ai-990213f/source/services/review`，`systemctl restart luojia-review.service`。
+- 备份与回退：`/opt/luojia/review-backup-20261205-ui/review.tgz`，覆盖回 `services/review` 后重启服务；没有数据库结构变化。
+- 实测：42 项审核服务回归测试通过；`/review/healthz` 200，`/review/role` 200，未登录 `GET /platform/api/v1/review/roles/users` 返回 401；线上 `role.js?v=3` 含全量身份分组逻辑，`review.html` 使用 `review.js?v=8`。
+- 新接口：`GET /platform/api/v1/review/roles/users` 通过 Gitea `GET /admin/users` 读取全部账号，按分团委、分党委、学生、站点管理员排序返回当前身份；授予/撤销继续复用既有 `POST/DELETE /roles` 接口。
