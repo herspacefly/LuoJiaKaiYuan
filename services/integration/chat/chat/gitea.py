@@ -12,6 +12,15 @@ SHA = re.compile(r'[a-f0-9]{40}(?:[a-f0-9]{24})?')
 MAX_DIFF = 1024 * 1024
 MAX_REPOSITORY_FILE = 128 * 1024
 MAX_REPOSITORY_RESPONSE = 512 * 1024
+MAX_CODE_TREE_ENTRIES = 400
+MAX_CODE_SEARCH_FILES = 24
+MAX_CODE_SEARCH_MATCHES = 20
+MAX_CODE_FILE = 96 * 1024
+CODE_EXTENSIONS = {'py', 'js', 'jsx', 'ts', 'tsx', 'c', 'h', 'cc', 'cpp', 'hpp', 'cs', 'go', 'rs',
+                   'java', 'kt', 'rb', 'php', 'swift', 'm', 'mm', 'sh', 'bash', 'ps1', 'sql',
+                   'html', 'htm', 'css', 'scss', 'vue', 'svelte', 'json', 'yaml', 'yml', 'toml',
+                   'md', 'txt', 'ini', 'cfg', 'dockerfile', 'makefile'}
+SKIP_CODE_DIRS = {'.git', 'node_modules', 'vendor', 'dist', 'build', '__pycache__', '.venv', 'venv'}
 MAX_BINARY_COMMIT_BYTES = 10 * 1024 * 1024
 MAX_BINARY_JSON_BYTES = 4 * ((MAX_BINARY_COMMIT_BYTES + 2) // 3) + MAX_REPOSITORY_RESPONSE
 MAX_API_BODY = 16 * 1024
@@ -204,6 +213,94 @@ class RepositoryClient(Client):
             raise BoundaryError('INVALID_REF', 400)
         return self._git_read(repo_path(repo) + f'/compare/{base}..{head}',
                               query={'output': 'diff'}, accept='text/plain', limit=MAX_DIFF)
+
+    def repository_tree(self, repo, ref='HEAD'):
+        """List blobs of one commit with the recursive Git tree endpoint."""
+        commit = self.resolve(repo, ref)
+        entries = []
+        for page in range(1, 5):
+            raw = self._git_read(
+                repo_path(repo) + '/git/trees/' + commit,
+                query={'recursive': 'true', 'per_page': '100', 'page': str(page)},
+                accept='application/json', limit=MAX_REPOSITORY_RESPONSE)
+            try:
+                value = validate_json_value(json.loads(raw))
+            except (ValueError, RecursionError):
+                raise GiteaError('INVALID_REPOSITORY_CONTENT') from None
+            tree = value.get('tree') if isinstance(value, dict) else None
+            if not isinstance(tree, list):
+                raise GiteaError('INVALID_REPOSITORY_CONTENT')
+            for item in tree:
+                if not isinstance(item, dict) or item.get('type') != 'blob':
+                    continue
+                path, size = item.get('path'), item.get('size')
+                if (not isinstance(path, str) or len(path.encode()) > 384
+                        or '..' in path.split('/') or not path.isprintable()):
+                    continue
+                if type(size) is not int or not 0 <= size <= 2**63 - 1:
+                    continue
+                entries.append({'path': path, 'size': size})
+                if len(entries) >= MAX_CODE_TREE_ENTRIES:
+                    return commit, entries
+            if len(tree) < 100:
+                break
+        return commit, entries
+
+    def search_code(self, repo, ref, query, *, path='', limit=MAX_CODE_SEARCH_MATCHES):
+        """Bounded text search over a repository tree at one resolved commit."""
+        if (not isinstance(query, str) or not 0 < len(query) <= 80
+                or not query.isprintable()):
+            raise BoundaryError('REPOSITORY_SEARCH_INVALID_QUERY', 422)
+        if type(limit) is not int or not 1 <= limit <= MAX_CODE_SEARCH_MATCHES:
+            raise BoundaryError('REPOSITORY_SEARCH_INVALID_QUERY', 422)
+        if path:
+            repository_content_path(path)
+            base = path.strip('/')
+        else:
+            base = ''
+        commit, entries = self.repository_tree(repo, ref)
+        selected = []
+        for entry in entries:
+            target = entry['path']
+            if base and not (target == base or target.startswith(base + '/')):
+                continue
+            parts = target.split('/')
+            if any(part in SKIP_CODE_DIRS for part in parts[:-1]):
+                continue
+            name = parts[-1].lower()
+            extension = name.rsplit('.', 1)[-1] if '.' in name else name
+            if extension not in CODE_EXTENSIONS:
+                continue
+            try:
+                repository_content_path(target)
+            except BoundaryError:
+                continue
+            if entry['size'] > MAX_CODE_FILE:
+                continue
+            selected.append(target)
+            if len(selected) >= MAX_CODE_SEARCH_FILES:
+                break
+        matches = []
+        needle = query.casefold()
+        for target in selected:
+            try:
+                raw = self._git_read(repo_path(repo) + '/raw', path_segments=tuple(target.split('/')),
+                                     query={'ref': commit}, accept='text/plain', limit=MAX_CODE_FILE)
+            except (GiteaError, BoundaryError):
+                continue
+            try:
+                content = raw.decode('utf-8')
+            except UnicodeDecodeError:
+                continue
+            if _SECRET_CONTENT.search(content):
+                continue
+            for number, line in enumerate(content.splitlines(), 1):
+                if needle in line.casefold():
+                    matches.append({'path': target, 'line': number, 'text': line.strip()[:200]})
+                    if len(matches) >= limit:
+                        return {'commit': commit, 'matches': matches,
+                                'files_scanned': len(selected), 'truncated': True}
+        return {'commit': commit, 'matches': matches, 'files_scanned': len(selected), 'truncated': False}
 
     def read_repository(self, repo, ref='HEAD', path='', offset=0):
         """Read an authorized repository's Git tree at the resolved commit."""

@@ -20,6 +20,7 @@ WEB_MODES = ('auto', 'on', 'off')
 TOOL_LABELS = {'web_search': '联网搜索', 'web_fetch': '读取网页', 'read_attachment': '读取附件',
                'inspect_repository': '查询仓库', 'read_repository': '读取仓库文件', 'draft_file': '生成文件',
                'search_public_repositories': '搜索 GitHub 公开仓库', 'repository_check_status': '查询检查记录',
+               'search_repository_code': '检索仓库代码',
                'repository_diff_check': '检查变更文本'}
 TOOL_ERRORS = {
     'ATTACHMENT_UNSUPPORTED': '这个附件格式或编码暂时无法读取正文。',
@@ -39,6 +40,7 @@ TOOL_ERRORS = {
     'REPOSITORY_CONTENT_DENIED': '这个路径可能包含敏感配置。',
     'REPOSITORY_CONTENT_UNSUPPORTED': '这个路径没有可读取的文本。',
     'REPOSITORY_CONTENT_TOO_LARGE': '文件或目录超过了读取上限。',
+    'REPOSITORY_SEARCH_INVALID_QUERY': '代码检索关键词应取自本轮消息，长度不超过 80 个字符。',
     'ATTACHMENT_QUOTA': '暂存空间已满，无法生成文件。',
     'TOOL_ALREADY_USED': '本轮已经执行了这一步。',
     'PUBLIC_REPOSITORY_SEARCH_INVALID_QUERY': '请在本轮消息里写明要公开搜索的关键词。',
@@ -72,7 +74,8 @@ class Agent:
         self.urls = set()
         self.available = {'inspect_repository', 'draft_file'}
         if repository_content:
-            self.available.update(('read_repository', 'repository_check_status', 'repository_diff_check'))
+            self.available.update(('read_repository', 'repository_check_status', 'repository_diff_check',
+                                   'search_repository_code'))
         if shared:
             self.available.add('read_attachment')
         if mode != 'off':
@@ -176,6 +179,8 @@ class Agent:
                     self.runner.note_repository(repo)
             summary = '已读取仓库信息。' if result['status'] == 'succeeded' else result['summary']
             return {'type': kind, 'result': result}, {'type': kind, 'status': result['status'], 'summary': summary}
+        if kind == 'search_repository_code':
+            return self.search_repository_code(tool)
         if kind == 'read_repository':
             return self.read_repository(tool, fields)
         if kind in ('repository_check_status', 'repository_diff_check'):
@@ -229,6 +234,31 @@ class Agent:
                 raise BoundaryError('PUBLIC_REPOSITORY_SEARCH_INVALID_QUERY', 422)
         result = self.public_search.search(tool['query'], **{key: tool[key] for key in tool.keys() - required})
         return result, result
+
+    def search_repository_code(self, tool):
+        required = {'type', 'repository', 'query'}
+        target = tool.get('repository')
+        if (not required <= tool.keys() <= required | {'ref', 'path', 'limit'}
+                or not isinstance(target, str)):
+            raise BoundaryError('MODEL_INVALID_RESPONSE', 502)
+        query = compact(tool['query']) if isinstance(tool['query'], str) else ''
+        if (not 0 < len(query) <= 80 or not query.isprintable()
+                or query.casefold() not in self.message.casefold()):
+            raise BoundaryError('REPOSITORY_SEARCH_INVALID_QUERY', 422)
+        path = tool.get('path', '')
+        limit = tool.get('limit', 10)
+        if not isinstance(path, str) or type(limit) is not int or not 1 <= limit <= 20:
+            raise BoundaryError('MODEL_INVALID_RESPONSE', 502)
+        repo = self.read_target(target)
+        result = self.runner.client.search_code(repo, tool.get('ref', 'HEAD'), query,
+                                                path=path, limit=limit)
+        self.runner.note_repository(repo)
+        summary = '已检索 %d 个文件，找到 %d 处匹配。' % (
+            result['files_scanned'], len(result['matches']))
+        public = {'type': 'search_repository_code', 'status': 'succeeded', 'summary': summary,
+                  'repository': repo, 'commit': result['commit'],
+                  'matches': result['matches'], 'truncated': result['truncated']}
+        return {**public, 'result': result}, public
 
     def read_repository(self, tool, fields):
         required = {'type', 'repository', 'path'}
