@@ -62,6 +62,8 @@
 
 PR #93 保持 Draft 并以 PR #92 分支为基线。前序 PR #85/#91/#92 的合入路径及真实浏览器文档验收仍需后续完成。
 
+随后 GitHub 自动运行的 Code regressions #15 报告 Office 一项失败。旧 `test_token_only_closed_callback_closes_session` 使用默认内嵌入口，却断言 status 4 必须关闭会话，与断线重连修复冲突。现将此用例明确改为独立编辑器入口，继续验证该入口的关闭行为；内嵌入口的 status 4、status 1 与随后保存由新增重连用例覆盖。修正只影响测试，部署版本继续使用 `3c1f030`。本地差异和 Python 语法检查通过，后续自动 CI 的实际状态见 PR #93。
+
 ## 尚未完成
 
 - 使用真实 PDF、DOCX、XLSX、PPTX 人工检查打开、返回、修改和保存；

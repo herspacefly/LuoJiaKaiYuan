@@ -414,8 +414,8 @@ class OfficeAppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json, {'error': 1})
 
-    def test_token_only_closed_callback_closes_session(self):
-        self.editor()
+    def test_token_only_closed_callback_closes_standalone_session(self):
+        self.editor(embedded=False)
         with self.app.app_context():
             edit = db.session.scalar(select(Edit))
             session_id, key = edit.id, edit.document_key
