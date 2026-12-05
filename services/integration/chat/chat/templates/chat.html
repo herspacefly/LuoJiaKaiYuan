@@ -11,17 +11,21 @@
   <link rel="stylesheet" href="/assets/css/ark-pixel.css?v=2">
   {% if panel %}<link rel="stylesheet" href="/assets/css/luojia-ai-avatar.css?v=2">
   {% else %}<link rel="stylesheet" href="/assets/css/luojia-assistant.css?v=6">{% endif %}
-  <link rel="stylesheet" href="/chat/static/chat.css?v=workbench-3">
+  <link rel="stylesheet" href="/chat/static/chat.css?v=workbench-4">
   <link rel="stylesheet" href="/chat/static/composer.css?v=workbench-3">
   <link rel="stylesheet" href="/chat/static/mascot.css">
   {% if dashboard %}<link rel="stylesheet" href="/chat/static/dashboard.css?v=4">{% endif %}
   <script src="/assets/js/luojia-assistant.js?v=5" defer></script>
-  {% if not panel %}<script src="/assets/js/luojia-site-nav.js?v=1" defer></script>{% endif %}
+  {% if not panel %}
+  <link rel="stylesheet" href="/assets/css/luojia-onboarding.css?v=5">
+  <script src="/assets/luojia-onboarding.js?v=4" defer></script>
+  <script src="/assets/js/luojia-site-nav.js?v=1" defer></script>
+  {% endif %}
   <script src="/chat/static/chat-metrics.js" defer></script>
   <script src="/chat/static/markdown.js" defer></script>
   <script src="/chat/static/mascot.js" defer></script>
   <script src="/chat/static/composer.js?v=workbench-3" defer></script>
-  <script src="/chat/static/chat.js?v=workbench-3" defer></script>
+  <script src="/chat/static/chat.js?v=workbench-5" defer></script>
 </head>
 {% macro view_switch() %}
 <nav class="workspace-view-switch" aria-label="切换操作界面">
@@ -53,7 +57,10 @@
         </div>
         <nav class="rail-actions" aria-label="工作台">
           <button id="new-chat" class="primary" type="button"><span class="icon icon-plus" aria-hidden="true"></span>新对话</button>
-          <button id="nav-capabilities" class="quiet" type="button" aria-controls="capabilities" aria-pressed="false"><span class="icon icon-grid" aria-hidden="true"></span>工具与用量</button>
+          <button id="tools-examples" class="quiet" type="button" data-capability="examples" aria-controls="capability-body" aria-pressed="false"><span class="icon icon-grid" aria-hidden="true"></span>任务示例</button>
+          <button id="tools-memory" class="quiet" type="button" data-capability="memory" aria-controls="capability-body" aria-pressed="false"><span class="icon icon-memory" aria-hidden="true"></span>记忆</button>
+          <button id="tools-cost" class="quiet" type="button" data-capability="cost" aria-controls="capability-body" aria-pressed="false"><span class="icon icon-usage" aria-hidden="true"></span>用量与费用</button>
+          {% if not panel %}<button class="quiet" type="button" data-chat-help-open><span class="icon icon-help" aria-hidden="true"></span>帮助与新手引导</button>{% endif %}
         </nav>
         <div class="rail-history">
           <div class="rail-search">
@@ -138,13 +145,7 @@
         </div>
 
         <section id="capabilities" class="tools-page" aria-label="工具与用量" hidden>
-          <div class="capability-tabs" role="tablist" aria-label="工具与用量">
-            <button id="tools-examples" type="button" role="tab" data-capability="examples" aria-controls="capability-body" aria-selected="true">任务示例</button>
-            <button id="tools-memory" type="button" role="tab" data-capability="memory" aria-controls="capability-body" aria-selected="false" tabindex="-1">记忆</button>
-            <button id="tools-search" type="button" role="tab" data-capability="search" aria-controls="capability-body" aria-selected="false" tabindex="-1">免费搜索</button>
-            <button id="tools-cost" type="button" role="tab" data-capability="cost" aria-controls="capability-body" aria-selected="false" tabindex="-1">用量与费用</button>
-          </div>
-          <div id="capability-body" class="capability-body" role="tabpanel" aria-labelledby="tools-examples" tabindex="0"></div>
+          <div id="capability-body" class="capability-body" role="region" aria-labelledby="conversation-title" tabindex="-1"></div>
           <section id="desktop-usage" class="desktop-usage" aria-label="模型用量统计" hidden></section>
         </section>
 

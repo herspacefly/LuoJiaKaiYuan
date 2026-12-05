@@ -35,3 +35,6 @@ htmlcov/
 Thumbs.db
 
 # Keep reviewed, sanitized acceptance evidence in docs/acceptance/evidence/
+
+# Generated public landing snapshot (see infra/platform/landing_data.py)
+infra/platform/gitea-custom/public/assets/app/landing.json

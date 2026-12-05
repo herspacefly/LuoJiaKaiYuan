@@ -8,8 +8,8 @@
 				<div>
 					<h1>{{.ContextUser.ShortName 40}}</h1>
 				</div>
-				<div class="lj-workspace-header-actions">
-					<a class="ui primary button" href="{{AppSubUrl}}/repo/create">{{svg "octicon-plus" 16}} 新建仓库</a>
+				<div class="lj-workspace-header-actions" data-lj-onboarding-target="workspace">
+					<a class="ui primary button" href="{{AppSubUrl}}/repo/create" data-lj-onboarding-target="create-repository">{{svg "octicon-plus" 16}} 新建仓库</a>
 					{{if not .DisableMigrations}}<a class="ui button" href="{{AppSubUrl}}/repo/migrate">{{svg "octicon-repo-push" 16}} 导入仓库</a>{{end}}
 				</div>
 			</div>
@@ -18,8 +18,8 @@
 		{{else}}
 		<header class="lj-workspace-personal-heading">
 			<h1>{{.ContextUser.ShortName 40}} 的工作台</h1>
-			<div class="lj-workspace-header-actions">
-				<a class="ui primary button" href="{{AppSubUrl}}/repo/create">{{svg "octicon-plus" 16}} 新建仓库</a>
+			<div class="lj-workspace-header-actions" data-lj-onboarding-target="workspace">
+				<a class="ui primary button" href="{{AppSubUrl}}/repo/create" data-lj-onboarding-target="create-repository">{{svg "octicon-plus" 16}} 新建仓库</a>
 				{{if not .DisableMigrations}}<a class="ui button" href="{{AppSubUrl}}/repo/migrate">{{svg "octicon-repo-push" 16}} 导入仓库</a>{{end}}
 			</div>
 		</header>
@@ -44,10 +44,14 @@
 					<a href="{{AppSubUrl}}/awards/" class="lj-workspace-tool" data-lj-workspace-awards hidden>
 						{{svg "octicon-trophy" 18}} <span>获奖看板</span> {{svg "octicon-chevron-right" 14}}
 					</a>
-					<a href="#lj-help" class="lj-workspace-tool" data-lj-help-open>
+					<a href="{{AppSubUrl}}/review/role" class="lj-workspace-tool">
+						{{svg "octicon-person" 18}} <span>身份设置</span> {{svg "octicon-chevron-right" 14}}
+					</a>
+					<a href="#lj-help" class="lj-workspace-tool" data-lj-help-open data-lj-onboarding-target="help-entry">
 						{{svg "octicon-question" 18}} <span>帮助与新手引导</span> {{svg "octicon-chevron-right" 14}}
 					</a>
 				</section>
+				{{template "user/dashboard/rankings" .}}
 				{{if .EnableHeatmap}}
 					{{template "user/dashboard/contributions" .}}
 				{{end}}

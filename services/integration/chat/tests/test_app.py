@@ -56,6 +56,8 @@ class ChatHeadTests(TestCase):
         self.assertEqual((panel.status_code, full.status_code), (200, 200))
         self.assertIn(b'<body data-chat-panel>', panel.data)
         self.assertIn(b'<body>', full.data)
+        self.assertIn(b'/assets/luojia-onboarding.js', full.data)
+        self.assertNotIn(b'/assets/luojia-onboarding.js', panel.data)
         self.assertIn("frame-ancestors 'self'", panel.headers['Content-Security-Policy'])
         self.assertIn("frame-ancestors 'none'", full.headers['Content-Security-Policy'])
 

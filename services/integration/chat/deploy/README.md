@@ -39,6 +39,24 @@ compose=(docker compose --project-name "<现役项目名>" --env-file "<现役�
 
 ## 珞珈开源现役实例
 
+2026-12-04，在现役服务目录上替换文件并重启，发布工作台侧栏拆分与新手引导修复。聊天版本为
+`be0a5e12802f28aad7cb0fd09ff486730f876962`（PR #79），左栏把「工具与用量」拆成任务示例、记忆、
+用量与费用三个入口，帮助与新手引导增加问号图标，并移除与对话联网搜索重复的免费搜索页签。此前 21:55
+已用同一方式发布 `976723c7f24d41a4b5b10a31db6d95b1386aa2f1`（PR #78）的新手引导遮罩高亮。
+两次发布的备份、回退脚本与线上核对文件分别位于 `/opt/luojia/chat-sidebar-be0a5e1/` 与
+`/opt/luojia/spotlight-976723c/`。
+
+核对结果：`luojia-chat` active，工作目录仍为 `/opt/luojia/sitewide-ai-990213f/source`；线上
+`chat.css`、`chat.js`、`chat.html` 哈希与合并提交一致；`/chat/` 含 `tools-examples`、
+`tools-memory`、`tools-cost` 和 `icon-help`，不含 `tools-search`；`chat.js?v=workbench-5` 与
+发布文件一致；`/`、`/api/healthz`、`/awards/health.json`、`/review/healthz`、`/chat/healthz`、
+`/chat/panel/`、`/platform/api/v1/office/readiness` 均返回 200。Chat 单元测试 245 项通过、21 项
+环境相关跳过；隔离 Chromium 固定页面验证左栏三项、图标、选中状态、草稿保留与帮助对话框通过。
+浏览器登录后的真实聊天流程与商业模型调用 **NOT_RUN**。
+
+回退时执行 `/opt/luojia/chat-sidebar-be0a5e1/rollback.sh`，恢复上一版三份聊天静态文件并重启
+`luojia-chat`；更早的 PR #78 回退材料保存在 `/opt/luojia/spotlight-976723c/`。
+
 2026-12-03，生产通过 Workbench 发布 `990213fb16febd6789da1e6b6cb2960d0a1d98bb`（PR #64，含 #57 与 #63）。
 Chat 与 Review 从 `/opt/luojia/sitewide-ai-990213f/source` 运行，使用各自 systemd 的 `80-sitewide-ai.conf`。
 Gitea custom 保留现役的新手引导、密码显示及获奖入口，叠加共享侧栏。Office 与上游同步镜像标签为

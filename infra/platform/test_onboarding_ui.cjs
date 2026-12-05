@@ -1,169 +1,179 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {JSDOM} = require('jsdom');
-const {
-  VERSION, PROFILE_STEPS, storageKey, routeKind, loadState, saveState,
-  storageAvailable, trapFocus, normalizeStateForRoute, init,
-} = require('./gitea-custom/public/assets/luojia-onboarding.js');
+const {controller, readState, storageKey} = require('./gitea-custom/public/assets/luojia-onboarding.js');
 
-function page(path = '/') {
-  return new JSDOM(`<!doctype html><html><body>
-    <nav class="navbar-right">
-      <div class="ui dropdown jump item" data-lj-onboarding-target="create-menu">
-        <a href="/repo/create" data-lj-onboarding-target="create-repository">新建仓库</a>
-      </div>
-      <div data-signed-in-username="new-student" data-lj-onboarding-user="new-student">
-        <a href="#lj-help" data-lj-help-open data-lj-onboarding-target="help-entry">帮助与新手引导</a>
-      </div>
-    </nav>
-    <main><button id="native-action">原有操作</button></main>
-  </body></html>`, {url: `https://platform.example${path}`, pretendToBeVisual: true});
+const user = 'new-student';
+const prefix = '/' + user + '/guide';
+const workbench = '<main class="page-content lj-workspace"><a href="/repo/create" data-lj-onboarding-target="create-repository">新建仓库</a></main>';
+const filePath = prefix + '/src/branch/main/note.txt';
+const createForm = `<main class="page-content repository new-repo">
+  <form><input name="repo_name" value="guide" required><button>创建</button></form>
+</main>`;
+const repository = `<main class="page-content repository">
+  <div class="repo-add-file"><a href="${prefix}/_upload/main/">上传文件</a></div>
+  <div class="repository-menu"><a href="${prefix}/commits/branch/main">提交</a></div>
+  <div id="repo-files-table"><div class="repo-file-cell name"><a class="entry-name" href="${filePath}">note.txt</a></div></div>
+</main>`;
+
+function browser(userName = user) {
+  const local = new Map();
+  const session = new Map();
+  const windows = [];
+  function open(path, content, {tab = session, autoInit = true, blocked = false} = {}) {
+    const {window} = new JSDOM(`<body><nav><a data-lj-help-open>帮助</a></nav>${content}</body>`, {
+      url: 'https://platform.example' + path,
+    });
+    windows.push(window);
+    const stored = source => ({
+      getItem: key => source.get(key) ?? null,
+      setItem: (key, value) => source.set(key, value),
+    });
+    Object.defineProperty(window, 'localStorage', {get() {
+      if (blocked) throw new Error('blocked');
+      return stored(local);
+    }});
+    Object.defineProperty(window, 'sessionStorage', {value: stored(tab)});
+    const {document} = window;
+    const navigations = [];
+    const guide = controller(document, userName, url => navigations.push(url));
+    if (autoInit) guide.initNative();
+    function click(text) {
+      const button = [...document.querySelectorAll('button')].find(item => item.textContent === text || item.getAttribute('aria-label') === text);
+      assert.ok(button, text);
+      button.click();
+    }
+    function submit() {
+      document.querySelector('form').dispatchEvent(new window.Event('submit', {bubbles: true, cancelable: true}));
+    }
+    return {document, navigations, click, submit, guide, tab};
+  }
+  return {open, local, close: () => windows.forEach(window => window.close())};
 }
 
-test('uses a versioned per-user key and validates stored state', () => {
-  const dom = page();
-  assert.match(storageKey('new student'), /^luojia:onboarding:v1:new%20student$/);
-  assert.equal(saveState(dom.window.localStorage, 'new-student', {status: 'paused'}), true);
-  const state = loadState(dom.window.localStorage, 'new-student');
-  assert.equal(state.version, VERSION);
-  assert.equal(state.status, 'paused');
-  dom.window.localStorage.setItem(storageKey('other'), '{bad json');
-  assert.equal(loadState(dom.window.localStorage, 'other'), null);
-  dom.window.localStorage.setItem(storageKey('other'), JSON.stringify({
-    version: VERSION, status: 'active', profile: 'novice', step: '\"] * { display: none }',
-  }));
-  assert.equal(loadState(dom.window.localStorage, 'other'), null);
-  dom.window.close();
+function clickLink(doc, selector) {
+  const link = doc.querySelector(selector);
+  link.addEventListener('click', event => event.preventDefault());
+  link.click();
+}
+
+function begin(open) {
+  const home = open('/', workbench);
+  home.document.querySelector('[data-lj-onboarding-profile="novice"]').click();
+  assert.match(home.document.querySelector('.lj-onboarding-popover').textContent, /从工作台开始/);
+  assert.equal(home.document.querySelectorAll('.lj-onboarding-mask').length, 4);
+  assert.deepEqual(home.navigations, []);
+  for (let index = 0; index < 4; index++) home.click('下一步');
+  assert.match(home.document.querySelector('.lj-onboarding-popover').textContent, /新建仓库/);
+  clickLink(home.document, '[data-lj-onboarding-target="create-repository"]');
+  assert.equal(home.guide.getState().expected, '/repo/create');
+}
+
+test('advances from successful native actions without another guide click', t => {
+  const {open, close} = browser();
+  t.after(close);
+  begin(open);
+  const create = open('/repo/create', createForm);
+  assert.match(create.document.querySelector('.lj-onboarding-popover').textContent, /给项目起一个清楚的名字/);
+  assert.deepEqual(create.navigations, []);
+  create.submit();
+  const saved = open(prefix, repository);
+  assert.deepEqual(saved.navigations, []);
+  saved.click('下一步');
+  clickLink(saved.document, '.repo-add-file a');
+
+  const upload = open(prefix + '/_upload/main/', `<main class="page-content repository file editor upload">
+    <form class="repo-file-upload"><div class="dropzone"><div class="dz-success"><span class="dz-filename">note.txt</span></div></div></form>
+  </main>`);
+  assert.match(upload.document.querySelector('.lj-onboarding-popover').textContent, /选择文件并保存一个版本/);
+  upload.submit();
+  const files = open(prefix + '/src/branch/main', repository);
+  clickLink(files.document, '.entry-name');
+  const file = open(filePath, '<main class="page-content repository"><div class="file-header"></div><div class="repository-menu"><a href="' + prefix + '/commits/branch/main">提交</a></div></main>');
+  file.click('下一步');
+  assert.deepEqual(file.navigations, [prefix + '/commits/branch/main']);
+
+  const commits = open(prefix + '/commits/branch/main', `<main class="page-content repository commits">
+    <span class="commit-summary"><a href="${prefix}/commit/123">首个版本</a></span>
+  </main>`);
+  const commit = commits.document.querySelector('.repository a');
+  commit.addEventListener('click', event => event.preventDefault());
+  commit.click();
+  assert.deepEqual(open(prefix + '/commit/123', '<main class="page-content repository"></main>').navigations,
+    [prefix + '/issues/new']);
+
+  const issue = open(prefix + '/issues/new', '<main class="page-content repository"><form id="new-issue"><input name="title" value="示例问题"></form></main>');
+  issue.submit();
+  assert.deepEqual(open(prefix + '/issues/1', '<main class="page-content repository view issue pull"></main>').navigations,
+    ['/explore/repos']);
+
+  const explore = open('/explore/repos', '<main class="page-content explore repositories"><form><input name="q" value="guide"></form></main>');
+  explore.submit();
+  assert.deepEqual(open('/explore/repos?q=guide', '<main class="page-content explore repositories"></main>').navigations,
+    ['/chat/']);
+
+  const chat = open('/chat/', `<main id="workspace-layout">
+    <aside id="conversation-rail"></aside><form id="composer"></form>
+    <dialog id="settings"><form id="model-form"><div class="settings-heading"></div><select id="provider"></select></form></dialog>
+  </main>`, {autoInit: false});
+  const dialog = chat.document.querySelector('#settings');
+  chat.guide.chatReady(false, () => dialog.setAttribute('open', ''));
+  chat.click('下一步');
+  chat.click('下一步');
+  assert.match(dialog.textContent, /个人模型/);
+  assert.equal(chat.guide.getState().step, 'model');
+  dialog.removeAttribute('open');
+  chat.guide.chatReady(true);
+  assert.equal(chat.guide.getState().status, 'completed');
+  assert.match(chat.document.querySelector('[data-lj-onboarding-layer=complete]').textContent, /让 Agent 帮你操作/);
 });
 
-test('classifies the pages used by the cross-page tour', () => {
-  const location = (pathname) => ({pathname});
-  assert.equal(routeKind(location('/repo/create')), 'repository-form');
-  assert.equal(routeKind(location('/alice/demo/_upload/main')), 'upload-form');
-  assert.equal(routeKind(location('/alice/demo/src/branch/main/README.md')), 'file-actions');
-  assert.equal(routeKind(location('/alice/demo/commits/branch/main')), 'history');
-  assert.equal(routeKind(location('/alice/demo')), 'repository');
-  assert.equal(routeKind(location('/git/repo/create'), '/git'), 'repository-form');
+test('failed creation and an unrelated repository cannot trigger upload', t => {
+  const {open, close} = browser();
+  t.after(close);
+  begin(open);
+  open('/repo/create', createForm).submit();
+  const error = open('/repo/create', createForm);
+  assert.equal(error.guide.getState().expected, null);
+  assert.deepEqual(error.navigations, []);
+  assert.deepEqual(open(prefix, repository).navigations, []);
+  open('/repo/create', createForm).submit();
+  assert.deepEqual(open('/another/guide', repository).navigations, []);
 });
 
-test('a first-time user chooses a level and starts the novice tour', () => {
-  const dom = page();
-  const controller = init(dom.window.document);
-  assert.ok(controller);
-  assert.ok(dom.window.document.querySelector('[data-lj-onboarding-layer="welcome"]'));
-  dom.window.document.querySelector('[data-lj-onboarding-profile="novice"]').click();
-  assert.equal(controller.getState().profile, 'novice');
-  assert.equal(controller.getState().step, PROFILE_STEPS.novice[0]);
-  assert.ok(dom.window.document.querySelector('[data-lj-onboarding-layer="step"]'));
-  assert.equal(dom.window.document.querySelector('#native-action').disabled, false);
-  dom.window.close();
+test('a second tab cannot start a pending guide and pause can be resumed from help', t => {
+  const {open, close} = browser();
+  t.after(close);
+  begin(open);
+  const other = open('/', '<main class="page-content lj-workspace"></main>', {tab: new Map()});
+  assert.equal(other.document.querySelector('[data-lj-onboarding-layer]'), null);
+  assert.deepEqual(other.navigations, []);
+  open('/repo/create', createForm).click('暂停引导');
+  const home = open('/', '<main class="page-content lj-workspace"></main>');
+  home.document.querySelector('[data-lj-help-open]').click();
+  home.click('继续新手引导');
+  assert.deepEqual(home.navigations, ['/repo/create']);
 });
 
-test('experienced users do not receive an automatic tour', () => {
-  const dom = page();
-  const controller = init(dom.window.document);
-  dom.window.document.querySelector('[data-lj-onboarding-profile="experienced"]').click();
-  assert.equal(controller.getState().status, 'completed');
-  assert.equal(dom.window.document.querySelector('[data-lj-onboarding-layer="step"]'), null);
-  assert.ok(dom.window.document.querySelector('[data-lj-help-open]'));
-  dom.window.close();
+test('legacy completion survives the new guide and a first direct form visit stays usable', t => {
+  const {open, close, local} = browser();
+  t.after(close);
+  const direct = open('/repo/create', createForm);
+  assert.equal(direct.document.querySelector('[data-lj-onboarding-layer]'), null);
+  local.set(storageKey(user, 'v1'), JSON.stringify({status: 'completed'}));
+  const home = open('/', '<main class="page-content lj-workspace"></main>');
+  assert.equal(readState(home.document.defaultView.localStorage, user).status, 'completed');
+  assert.equal(home.document.querySelector('[data-lj-onboarding-layer]'), null);
+  home.document.querySelector('[data-lj-help-open]').click();
+  home.click('重新开始新手引导');
+  assert.ok(home.document.querySelector('[data-lj-onboarding-profile="basic"]'));
 });
 
-test('the help drawer opens and can restart the welcome choice', () => {
-  const dom = page();
-  saveState(dom.window.localStorage, 'new-student', {status: 'completed', profile: 'experienced', step: null});
-  const controller = init(dom.window.document);
-  dom.window.document.querySelector('[data-lj-help-open]').click();
-  assert.ok(dom.window.document.querySelector('[data-lj-onboarding-layer="help"]'));
-  const restart = [...dom.window.document.querySelectorAll('button')]
-    .find((node) => node.textContent === '重新开始新手引导');
-  restart.click();
-  assert.ok(dom.window.document.querySelector('[data-lj-onboarding-layer="welcome"]'));
-  assert.equal(controller.getState(), null);
-  dom.window.close();
-});
-
-test('missing targets fall back to a centered explanation without blocking the page', () => {
-  const dom = page('/unrelated');
-  dom.window.document.querySelector('[data-lj-onboarding-target="create-menu"]').remove();
-  saveState(dom.window.localStorage, 'new-student', {status: 'active', profile: 'novice', step: 'create-menu'});
-  init(dom.window.document);
-  const popover = dom.window.document.querySelector('.lj-onboarding-popover');
-  assert.ok(popover.classList.contains('lj-onboarding-popover-centered'));
-  assert.match(popover.textContent, /前往仪表板/);
-  assert.equal(dom.window.document.querySelector('#native-action').disabled, false);
-  dom.window.close();
-});
-
-test('route normalization resumes after successful create, upload and file navigation', () => {
-  const initial = {status: 'active', profile: 'novice', step: 'repository-form'};
-  assert.equal(normalizeStateForRoute(initial, {pathname: '/alice/demo'}, '').step, 'upload-entry');
-  assert.equal(normalizeStateForRoute({...initial, step: 'upload-entry'}, {pathname: '/alice/demo/_upload/main'}, '').step, 'upload-form');
-  assert.equal(normalizeStateForRoute({...initial, step: 'upload-form'}, {pathname: '/alice/demo/src/branch/main/a.txt'}, '').step, 'file-actions');
-  assert.equal(normalizeStateForRoute({...initial, step: 'upload-entry'}, {pathname: '/repo/create'}, '').step, 'repository-form');
-  assert.ok(PROFILE_STEPS.basic.includes('repository-form'));
-  assert.ok(PROFILE_STEPS.basic.includes('upload-form'));
-});
-
-test('route normalization is persisted before rendering the resumed step', () => {
-  const dom = page('/alice/demo');
-  saveState(dom.window.localStorage, 'new-student', {
-    status: 'active', profile: 'novice', step: 'repository-form',
-  });
-  const controller = init(dom.window.document);
-  assert.equal(controller.getState().step, 'upload-entry');
-  assert.equal(loadState(dom.window.localStorage, 'new-student').step, 'upload-entry');
-  dom.window.close();
-});
-
-test('storage failure does not stop sign-in pages from working', () => {
-  const dom = page();
-  Object.defineProperty(dom.window, 'localStorage', {configurable: true, get() { throw new Error('disabled'); }});
-  assert.doesNotThrow(() => init(dom.window.document));
-  assert.equal(storageAvailable(null), false);
-  assert.equal(dom.window.document.querySelector('[data-lj-onboarding-layer="welcome"]'), null);
-  assert.ok(dom.window.document.querySelector('[data-lj-help-open]'));
-  assert.equal(dom.window.document.querySelector('#native-action').disabled, false);
-  dom.window.close();
-});
-
-test('modal focus stays inside the welcome choices', () => {
-  const dom = page();
-  init(dom.window.document);
-  const dialog = dom.window.document.querySelector('.lj-onboarding-welcome');
-  const buttons = dialog.querySelectorAll('button');
-  buttons[buttons.length - 1].focus();
-  const event = new dom.window.KeyboardEvent('keydown', {key: 'Tab', bubbles: true, cancelable: true});
-  trapFocus(dialog, event);
-  assert.equal(event.defaultPrevented, true);
-  assert.equal(dom.window.document.activeElement, buttons[0]);
-  dom.window.close();
-});
-
-test('clicking a highlighted target advances without changing the native action', async () => {
-  const dom = page();
-  const controller = init(dom.window.document);
-  dom.window.document.querySelector('[data-lj-onboarding-profile="novice"]').click();
-  const target = dom.window.document.querySelector('[data-lj-onboarding-target="create-menu"]');
-  target.click();
-  await new Promise((resolve) => dom.window.setTimeout(resolve, 0));
-  assert.equal(controller.getState().step, 'create-repository');
-  assert.ok(dom.window.document.querySelector('[data-lj-onboarding-layer="step"]'));
-  dom.window.close();
-});
-
-test('a cancelled form submission does not advance the teaching state', async () => {
-  const dom = page('/repo/create');
-  const form = dom.window.document.createElement('form');
-  form.dataset.ljOnboardingTarget = 'repository-form';
-  dom.window.document.body.append(form);
-  saveState(dom.window.localStorage, 'new-student', {
-    status: 'active', profile: 'novice', step: 'repository-form',
-  });
-  const controller = init(dom.window.document);
-  form.addEventListener('submit', (event) => event.preventDefault());
-  form.dispatchEvent(new dom.window.Event('submit', {bubbles: true, cancelable: true}));
-  await Promise.resolve();
-  assert.equal(controller.getState().step, 'repository-form');
-  dom.window.close();
+test('storage denial leaves the help available', t => {
+  const {open, close} = browser();
+  t.after(close);
+  const home = open('/', '<main class="page-content lj-workspace"></main>', {blocked: true});
+  assert.equal(home.document.querySelector('[data-lj-onboarding-layer]'), null);
+  home.document.querySelector('[data-lj-help-open]').click();
+  assert.match(home.document.querySelector('[data-lj-onboarding-layer=help]').textContent, /获奖看板/);
 });

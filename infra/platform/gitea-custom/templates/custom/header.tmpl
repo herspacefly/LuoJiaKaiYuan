@@ -3,8 +3,8 @@
 <link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia.css?v=9">
 <script nonce="{{ctx.CspScriptNonce}}" src="{{AssetUrlPrefix}}/js/luojia.js?v=9" defer></script>
 {{if or .PageIsHome .PageIsSignIn .PageIsSignUp}}
-<link rel="stylesheet" href="{{AssetUrlPrefix}}/app/luojia.css?v=7">
-<script nonce="{{ctx.CspScriptNonce}}" type="module" src="{{AssetUrlPrefix}}/app/luojia.js?v=7"></script>
+<link rel="stylesheet" href="{{AssetUrlPrefix}}/app/luojia.css?v=8">
+<script nonce="{{ctx.CspScriptNonce}}" type="module" src="{{AssetUrlPrefix}}/app/luojia.js?v=8"></script>
 {{end}}
 {{else}}
 <meta name="theme-color" content="#116752">
@@ -16,7 +16,7 @@
 <script nonce="{{ctx.CspScriptNonce}}" src="{{AssetUrlPrefix}}/js/luojia-workspace.js?v=6" defer></script>
 {{end}}
 <link rel="stylesheet" href="{{AssetUrlPrefix}}/css/ark-pixel.css?v=2">
-<link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-onboarding.css?v=2">
+<link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-onboarding.css?v=5">
 <meta name="luojia-assistant-account" content="{{if and .IsSigned (not .MustChangePassword)}}{{.SignedUser.ID}}{{end}}">
 {{if not .MustChangePassword}}
 <link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-assistant.css?v=6">

@@ -45,13 +45,15 @@ function repository() {
   };
 }
 
-function harness({ admin = false, aiEnabled = false } = {}) {
+function harness({ admin = false, aiEnabled = false, activeRound = false } = {}) {
   const dom = new JSDOM(pageHtml(), { url: ORIGIN + '/review/', runScripts: 'outside-only', virtualConsole: new VirtualConsole() });
   const { window } = dom;
   const model = {nativeAccount: '1'};
   window.LuojiaAssistant = {readAccount: async () => model.nativeAccount};
   const calls = [];
+  let withdrawn = false;
   window.prompt = () => '同意发布';
+  window.confirm = () => true;
   window.alert = (message) => { calls.push(['alert', message]); };
   window.fetch = async (url, init = {}) => {
     calls.push(['fetch', url, init.method || 'GET', init.body ? JSON.parse(init.body) : null]);
@@ -63,7 +65,9 @@ function harness({ admin = false, aiEnabled = false } = {}) {
       return jsonResponse(200, { repo: repository(), commit_sha: SHA, ai_review: AI_PROFILE });
     }
     if (url.endsWith('/platform/api/v1/review/repositories')) {
-      return jsonResponse(200, { user: { login: admin ? 'reviewer' : 'student' }, repositories: [repository()] });
+      const repo = repository();
+      if (activeRound) repo.review = {request_id: 'req-1', status: withdrawn ? 'withdrawn' : 'pending'};
+      return jsonResponse(200, { user: { login: admin ? 'reviewer' : 'student' }, repositories: [repo] });
     }
     if (url.endsWith('/platform/api/v1/review/pending')) {
       return jsonResponse(200, {
@@ -76,6 +80,16 @@ function harness({ admin = false, aiEnabled = false } = {}) {
           published: false, published_at: null,
         }],
       });
+    }
+    if (url.endsWith('/requests/req-1/withdraw')) {
+      withdrawn = true;
+      return jsonResponse(200, {});
+    }
+    if (url.includes('/requests/req-1/candidate?')) {
+      const params = new URL(url, ORIGIN).searchParams;
+      return jsonResponse(200, params.get('path') ?
+        {type: 'file', commit: SHA, path: 'readme.txt', content: '这轮提交的文件'} :
+        {type: 'directory', commit: SHA, path: '', entries: [{name: 'readme.txt', type: 'file'}]});
     }
     if (url.includes('/platform/api/v1/review/requests') && (init.method || 'GET') === 'POST') {
       return jsonResponse(201, {
@@ -91,7 +105,8 @@ function harness({ admin = false, aiEnabled = false } = {}) {
     if (url.endsWith('/review/static/review.css')) return jsonResponse(200, {});
     return jsonResponse(200, {
       id: 'req-1', repo: { owner: 'student', name: 'course-lab', id: 7 },
-      submitter: { login: 'student' }, summary: '首版', status: 'pending',
+      submitter: { login: 'student' }, summary: '首版', status: withdrawn ? 'withdrawn' : 'pending',
+      can_withdraw: activeRound && !withdrawn, can_view_candidate: activeRound,
       attempts: 1, created_at: 1796000000, updated_at: 1796000000,
       decided_by: null, decided_at: null, decision_note: null,
       published: false, published_at: null,
@@ -108,6 +123,25 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 function buttonByText(window, text) {
   return [...window.document.querySelectorAll('button')].find((node) => node.textContent.trim() === text);
 }
+
+test('author can browse the submitted files and then withdraw their round', async () => {
+  const { window, calls } = harness({ activeRound: true });
+  await tick();
+  buttonByText(window, '查看进度').click();
+  await tick();
+  buttonByText(window, '查看待审版本').click();
+  await tick();
+  buttonByText(window, 'readme.txt').click();
+  await tick();
+  assert.match(window.document.getElementById('detail-candidate').textContent, /这轮提交的文件/);
+  buttonByText(window, '撤回申请').click();
+  await tick();
+  assert.deepEqual(calls.find((call) => call[1].endsWith('/req-1/withdraw')).slice(2),
+    ['POST', {version: 1796000000}]);
+  assert.ok(buttonByText(window, '重新提交'));
+  assert.equal(buttonByText(window, '撤回申请'), undefined);
+  assert.match(window.document.getElementById('detail-action-state').textContent, /已撤回/);
+});
 
 test('申请发布 opens the submit form and submits a request', async () => {
   const { window, calls } = harness();
@@ -287,4 +321,24 @@ test('an unsuccessful authorization return offers a fallback without restarting 
   assert.equal(window.sessionStorage.getItem('luojia-review:repository-submission'), null);
   assert.equal(dialog.querySelector('a[href="/review/"]').hidden, false);
   assert.equal(calls.length, 1);
+});
+
+test('reviewer signup shows pending authorization and keeps the student role', async () => {
+  const raw = fs.readFileSync(path.join(ROOT, 'review/templates/role.html'), 'utf8');
+  const dom = new JSDOM(raw, {url: ORIGIN + '/review/role?role=league', runScripts: 'outside-only'});
+  const {window} = dom;
+  try {
+    window.fetch = async (url) => {
+      if (url.endsWith('/session')) return jsonResponse(200, {csrf_token: 'csrf', user: {login: 'alice'}});
+      return jsonResponse(200, {role: 'student', claimed: true, claimed_role: 'league',
+        pending_approval: true, editable: false, is_admin: false});
+    };
+    window.eval(fs.readFileSync(path.join(ROOT, 'review/static/role.js'), 'utf8'));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.match(window.document.getElementById('role-state').textContent, /等待智慧校园部确认/);
+    assert.match(window.document.getElementById('role-hint').textContent, /可以使用学生功能/);
+    assert.equal(window.document.getElementById('role-save').disabled, true);
+  } finally {
+    window.close();
+  }
 });

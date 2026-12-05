@@ -1,0 +1,118 @@
+.lj-dashboard-rank-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.lj-dashboard-rank-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--lj-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.lj-dashboard-rank-more:hover {
+  color: var(--lj-accent);
+  text-decoration: none;
+}
+
+.lj-dashboard-rank-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--lj-line);
+}
+
+.lj-dashboard-rank-tabs button {
+  flex: 1;
+  min-height: 28px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lj-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.lj-dashboard-rank-tabs button:hover {
+  background: var(--lj-accent-soft);
+  color: var(--lj-accent);
+}
+
+.lj-dashboard-rank-tabs button[aria-selected="true"] {
+  border-color: var(--lj-line);
+  background: var(--lj-accent-soft);
+  color: var(--lj-accent);
+  font-weight: 650;
+}
+
+.lj-dashboard-rank-body {
+  padding: 4px 6px 8px;
+}
+
+.lj-dashboard-rank-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lj-dashboard-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 7px;
+  border-radius: var(--lj-control-radius);
+  color: var(--lj-ink);
+}
+
+.lj-dashboard-rank-row:hover {
+  background: var(--lj-accent-soft);
+  color: var(--lj-accent);
+  text-decoration: none;
+}
+
+.lj-dashboard-rank-index {
+  flex: none;
+  width: 18px;
+  color: var(--lj-muted);
+  font-family: var(--lj-mono, ui-monospace, Consolas, monospace);
+  font-size: 11px;
+  text-align: center;
+}
+
+.lj-dashboard-rank-row:nth-child(-n+3) .lj-dashboard-rank-index {
+  color: var(--lj-accent);
+  font-weight: 700;
+}
+
+.lj-dashboard-rank-name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lj-dashboard-rank-metric {
+  flex: none;
+  color: var(--lj-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.lj-dashboard-rank-state {
+  margin: 10px 8px;
+  color: var(--lj-muted);
+  font-size: 12.5px;
+}
+
+.lj-dashboard-rank-state[data-error] {
+  color: var(--lj-danger, #a42e25);
+}

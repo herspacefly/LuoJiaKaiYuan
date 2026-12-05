@@ -1,0 +1,17 @@
+<link rel="stylesheet" href="{{AssetUrlPrefix}}/css/luojia-dashboard-rank.css?v=1">
+<section class="lj-workspace-panel lj-dashboard-rank" aria-labelledby="lj-dashboard-rank-title" data-lj-dashboard-rank>
+	<div class="lj-workspace-panel-header lj-dashboard-rank-header">
+		<h2 id="lj-dashboard-rank-title">{{svg "octicon-graph" 18}} 热门排行</h2>
+		<a href="{{AppSubUrl}}/explore/repos" class="lj-dashboard-rank-more">全部 {{svg "octicon-chevron-right" 12}}</a>
+	</div>
+	<div class="lj-dashboard-rank-tabs" role="tablist" aria-label="排行类型">
+		<button type="button" role="tab" aria-selected="true" data-rank-tab="recent">推荐</button>
+		<button type="button" role="tab" aria-selected="false" data-rank-tab="stars">收藏</button>
+		<button type="button" role="tab" aria-selected="false" data-rank-tab="downloads">下载</button>
+	</div>
+	<div class="lj-dashboard-rank-body" data-rank-body aria-live="polite">
+		<p class="lj-dashboard-rank-state" role="status">正在加载排行…</p>
+	</div>
+	<noscript><p class="lj-dashboard-rank-state">启用 JavaScript 后查看热门排行。</p></noscript>
+</section>
+<script nonce="{{ctx.CspScriptNonce}}" src="{{AssetUrlPrefix}}/js/luojia-dashboard-rank.js?v=1" defer></script>

@@ -30,8 +30,27 @@ T-B08 另提供[固定无害接收保护演示](receive-protection.md)：全局�
 | [verify_b08_receive.py](verify_b08_receive.py) / [receive-protection.md](receive-protection.md) | B08 独立临时实例的真实正反例、维护恢复与操作边界 |
 | [b06-policy.json](b06-policy.json) / [b06-restore.override.json](b06-restore.override.json) / [backup-recovery.md](backup-recovery.md) | B06 持久对象/排除项、受限恢复资源与一致备份/空白恢复手册 |
 | [check_proxy.py](check_proxy.py) / [tools.lock.json](tools.lock.json) | 锁定原生 Caddy、Cosign、Go 元数据与静态 Compose 工具；真实 Caddy/TLS 使用合成上游，均独立于 Docker Engine |
+| [landing_data.py](landing_data.py) / [luojia-landing-data.service](luojia-landing-data.service) / [luojia-landing-data.timer](luojia-landing-data.timer) | 只读本机 Gitea 数据库，生成匿名首页公开快照（近期仓库、Star 榜、发行版下载、聚合数量），每 5 分钟刷新 |
 
 脚本只依赖 Python 标准库，无需 `pip install`。真实部署要求 Python 3.12、Linux/amd64 Docker Engine 和 Compose 插件。候选补丁推荐仍为 Engine 29.9.3 / Compose 5.7.0；用户明确要求使用现有 29.9.2，本轮已验证 Engine 29.9.2 / API 1.56 / Compose 5.6.1 的受控维护部署。`pull/up` 接受稳定 Engine ≥29.9.2，并检查 Linux/amd64、API ≥1.44、CPU/内存/PID 限制、seccomp 和 Swarm 未启用；拒绝缺能力、未知/预发布版本和旧版本。版本适用性及授权边界见[复核](../../docs/acceptance/evidence/T-B02/docker-version-assessment.md)，不扩大为生产、用户构建或 CI 的安全认可；本任务没有升级 Desktop 或安装第二套 Engine。
+
+## 首页公开快照
+
+现役站点设置 `[service] REQUIRE_SIGNIN_VIEW = true`，匿名浏览器不能调用 Gitea 的 `/api/v1/repos/search`。首页的“近期推荐项目”“收藏量排行”“发行版下载”因此读取一个公开静态快照 `public/assets/app/landing.json`，由 `landing_data.py` 只读本机 Gitea 数据库生成。
+
+安装（路径按实际部署替换）：
+
+```sh
+install -m 755 landing_data.py /usr/local/lib/luojia/landing_data.py
+install -m 644 luojia-landing-data.service /etc/systemd/system/
+install -m 644 luojia-landing-data.timer /etc/systemd/system/
+# 修改 service 中的 LUOJIA_LANDING_OUTPUT 为实际 custom/public/assets/app/landing.json
+systemctl daemon-reload
+systemctl enable --now luojia-landing-data.timer
+/usr/bin/python3 /usr/local/lib/luojia/landing_data.py "$LUOJIA_LANDING_OUTPUT"
+```
+
+快照只包含公开、未归档仓库的 ID、`owner/name`、简介、Star/Fork 数、更新时间、发行版附件下载汇总，以及公开仓库/账号/组织数量；不包含私有仓库、邮箱、令牌或用户资料。脚本依赖本机 `docker exec` 访问 PostgreSQL（Gitea 库的 `gitea` 角色），以 root 运行；不要把它改成对公网暴露的接口。
 
 ## 镜像、资源与网络
 
