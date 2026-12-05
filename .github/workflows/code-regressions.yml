@@ -43,3 +43,8 @@ jobs:
         env:
           NODE_PATH: ${{ github.workspace }}/services/upstream_sync/tests/ui/node_modules
         run: .local/audit-env/bin/python scripts/check_code_regressions.py
+      - name: TypeScript check and frontend production build
+        if: ${{ !cancelled() }}
+        run: |
+          npm ci --prefix infra/platform/gitea-custom/frontend --ignore-scripts --no-audit --no-fund
+          npm run build --prefix infra/platform/gitea-custom/frontend

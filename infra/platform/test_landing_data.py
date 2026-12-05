@@ -1,6 +1,8 @@
 """Homepage snapshot transport preserves free-form repository descriptions."""
 import csv
 import io
+import os
+import subprocess
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -20,6 +22,19 @@ class LandingDataTests(unittest.TestCase):
         self.assertEqual(result[0]['description'], description)
         self.assertEqual(result[0]['full_name'], 'student/project')
         self.assertEqual((result[0]['stars_count'], result[0]['forks_count']), (12, 3))
+
+    @unittest.skipUnless(os.environ.get('CHAT_TEST_DATABASE_URL'), 'requires isolated PostgreSQL')
+    def test_real_psql_csv_transport(self):
+        result = subprocess.run([
+            'psql', '--dbname', os.environ['CHAT_TEST_DATABASE_URL'], '--no-psqlrc',
+            '--csv', '--tuples-only', '--command',
+            """SELECT 7, 'student', 'project', 'first | "quoted"' || chr(10) || 'second,中文',
+                      12, 3, 1700000000""",
+        ], capture_output=True, text=True, encoding='utf-8', check=True)
+        with patch.object(landing_data.subprocess, 'run', return_value=result):
+            rows = landing_data.repo_rows('SELECT fixture')
+        self.assertEqual(rows[0]['description'], 'first | "quoted"\nsecond,中文')
+        self.assertEqual(rows[0]['stars_count'], 12)
 
     def test_rows_preserve_empty_descriptions_and_multiple_repositories(self):
         stream = io.StringIO()
