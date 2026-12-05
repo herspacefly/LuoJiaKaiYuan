@@ -79,7 +79,7 @@ def exchange_rate():
         rate = Decimal(raw.strip())
     except Exception:
         return USD_CNY_DEFAULT
-    return rate if RATE_RANGE[0] <= rate <= RATE_RANGE[1] else USD_CNY_DEFAULT
+    return rate if rate.is_finite() and RATE_RANGE[0] <= rate <= RATE_RANGE[1] else USD_CNY_DEFAULT
 
 
 def price_table():

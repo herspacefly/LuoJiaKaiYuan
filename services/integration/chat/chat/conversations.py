@@ -112,6 +112,10 @@ def register_conversations(blueprint, api, store, principal, document, identifie
             if repo_ids:
                 repositories, _more = workspace_page(client, 1)
                 workspaces = {item['id']: item for item in repositories if item['id'] in repo_ids}
+                # A linked repository may be beyond the first page. Resolve only
+                # missing IDs, once each, using the same fresh access check.
+                for repo_id in sorted(repo_ids - workspaces.keys()):
+                    workspaces[repo_id] = accessible_workspace(client, repo_id)
                 for row in rows:
                     row['workspace'] = workspaces.get(row['workspace_id'])
             return jsonify(conversations=rows)

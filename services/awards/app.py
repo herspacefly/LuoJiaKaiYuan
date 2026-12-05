@@ -93,7 +93,7 @@ def text_field(name, max_length=160, required=True):
 
 
 def number(name):
-    value = request.form.get(name, "", type=int)
+    value = request.form.get(name, type=int)
     if value is None or not 0 < value < 2**53:
         abort(400, "请从列表选择一项。")
     return value

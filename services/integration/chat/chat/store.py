@@ -376,7 +376,17 @@ class Store:
                                 (user_id,)).fetchone()['total']
 
     def add_memory(self, user_id, kind, content, pinned=False):
+        from .memory import MAX_ENTRIES
+
         with self.connect() as conn:
+            # The HTTP precheck cannot enforce a quota across concurrent requests.
+            # Serialize inserts per account until this transaction has committed.
+            conn.execute("SELECT pg_advisory_xact_lock(hashtextextended('luojia_chat_memory:' || %s::text, 0))",
+                         (user_id,))
+            count = conn.execute('SELECT count(*) AS total FROM chat_memory WHERE user_id = %s',
+                                 (user_id,)).fetchone()['total']
+            if count >= MAX_ENTRIES:
+                return None
             return conn.execute("""
                 INSERT INTO chat_memory (user_id, id, kind, content, pinned)
                 VALUES (%s, gen_random_uuid(), %s, %s, %s)

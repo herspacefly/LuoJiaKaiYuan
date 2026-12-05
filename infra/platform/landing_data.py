@@ -6,6 +6,8 @@ cannot call the authenticated Gitea API. A root-owned timer reads the local
 Gitea database and writes one static JSON file; it contains only public
 repository metadata, aggregate counts and release-asset download totals.
 """
+import csv
+import io
 import json
 import os
 import subprocess
@@ -18,9 +20,10 @@ DATABASE = 'gitea'
 OWNER = 'gitea'
 
 
-def query(sql):
+def query(sql, *, csv_output=False):
     result = subprocess.run(
-        ['docker', 'exec', CONTAINER, 'psql', '-U', OWNER, '-d', DATABASE, '-Atc', sql],
+        ['docker', 'exec', CONTAINER, 'psql', '-U', OWNER, '-d', DATABASE,
+         *(['--csv', '--tuples-only', '--command'] if csv_output else ['-Atc']), sql],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, timeout=60,
     )
     if result.returncode != 0:
@@ -29,10 +32,11 @@ def query(sql):
 
 
 def rows(sql, width):
-    for line in query(sql).splitlines():
-        fields = line.split('|')
-        if len(fields) >= width:
-            yield fields[:width]
+    # CSV preserves delimiters, quotes and embedded newlines in descriptions.
+    for fields in csv.reader(io.StringIO(query(sql, csv_output=True))):
+        if len(fields) != width:
+            raise RuntimeError('Unexpected landing query column count')
+        yield fields
 
 
 def repo_rows(sql):
