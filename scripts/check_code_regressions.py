@@ -19,7 +19,8 @@ def run(label, command, paths):
 def main():
     python = sys.executable
     shared = ['', 'services/integration', 'services/integration/c03',
-              'services/integration/chat', 'services/integration/office', 'services/review']
+              'services/integration/chat', 'services/integration/office', 'services/review',
+              'services/scanner', 'infra/platform']
     passed = []
     tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode().split('\0')
     try:
@@ -31,7 +32,7 @@ def main():
         print(f'Python syntax: {error}', flush=True)
         passed.append(('Python syntax', False))
     suites = [
-        ('Homepage snapshot', 'infra/platform', 'test_landing_data.py'),
+        ('Platform', 'infra/platform', 'test_*.py'),
         ('AI workbench', 'services/integration/chat/tests', 'test_*.py'),
         ('Office', 'services/integration/office/tests', 'test_*.py'),
         ('Awards', 'services/awards/tests', 'test_*.py'),
@@ -39,10 +40,14 @@ def main():
         ('Gitea client', 'services/integration/tests', 'test_*.py'),
         ('Repository import', 'services/repository_import/tests', 'test_*.py'),
         ('Upstream sync', 'services/upstream_sync/tests', 'test_*.py'),
+        ('Runner', 'infra/runner/tests', 'test_*.py'),
+        ('Scanner controller', 'infra/scanner/tests', 'test_*.py'),
+        ('Scanner service', 'services/scanner/tests', 'test_*.py'),
+        ('Backup and upgrade scripts', 'scripts', 'test_*.py'),
     ]
     for label, folder, pattern in suites:
         command = [python, '-m', 'unittest', 'discover', '-s', folder, '-p', pattern, '-v']
-        passed.append((label, run(label, command, [folder, *shared])))
+        passed.append((label, run(label, command, [folder, str(Path(folder).parent), *shared])))
     passed.append(('Composer', run('Composer', [python, '-m', 'pytest',
         'services/integration/chat/tests/test_composer.py', '-q'], shared)))
     js_files = [name for name in tracked if name.endswith(('.js', '.cjs', '.mjs'))]
