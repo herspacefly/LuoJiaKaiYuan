@@ -302,7 +302,7 @@ def create_app(config=None):
                                'role_label': ROLE_LABELS.get(row.role, row.role),
                                'granted_by': row.granted_by_login, 'updated_at': row.updated_at}
                               for row in store.role_list()],
-                       pending_claims=[{'login': row.login, 'role': row.role,
+                       pending_claims=[{'user_id': row.user_id, 'login': row.login, 'role': row.role,
                                         'role_label': ROLE_LABELS[row.role],
                                         'claimed_at': row.claimed_at}
                                        for row in store.pending_role_claims()],
@@ -359,23 +359,38 @@ def create_app(config=None):
     @blueprint.post(API + '/roles')
     def grant_role():
         user, client = reviewer()
-        payload = body(('login', 'role'))
-        login = text(payload['login'], 255)
+        payload = body(('role',), ('login', 'user_id'))
+        if ('login' in payload) == ('user_id' in payload):
+            raise invalid()
         role = payload['role']
-        try:
-            login = segment(login)
-        except GiteaError:
-            raise invalid('INVALID_ROLE') from None
         if role not in (LEAGUE, PARTY):
             raise invalid('INVALID_ROLE')
+        login = None
+        user_id = payload.get('user_id')
+        if 'login' in payload:
+            try:
+                login = segment(text(payload['login'], 255))
+            except GiteaError:
+                raise invalid('INVALID_ROLE') from None
+        elif type(user_id) is not int or not 0 < user_id < 2**63:
+            raise invalid()
         try:
-            target = client.get('/users/' + login)
+            if login is not None:
+                target = client.get('/users/' + login)
+            else:
+                result = client.get('/users/search', uid=user_id, limit=1)
+                matches = result.get('data') if isinstance(result, dict) and result.get('ok') is True else None
+                if not isinstance(matches, list) or len(matches) > 1:
+                    raise BoundaryError('GITEA_UNAVAILABLE', 503)
+                target = matches[0] if matches else None
         except GiteaError as exc:
             if exc.status in (403, 404):
                 raise BoundaryError('USER_NOT_FOUND', 404) from None
             raise BoundaryError('GITEA_UNAVAILABLE', 503) from None
         if (not isinstance(target, dict) or type(target.get('id')) is not int or target['id'] <= 0
-                or not isinstance(target.get('login'), str) or target['login'].lower() != login.lower()
+                or not isinstance(target.get('login'), str) or not target['login']
+                or (user_id is not None and target['id'] != user_id)
+                or (login is not None and target['login'].lower() != login.lower())
                 or target.get('type') != 'User'):
             raise BoundaryError('USER_NOT_FOUND', 404)
         if type(target.get('is_admin')) is not bool:

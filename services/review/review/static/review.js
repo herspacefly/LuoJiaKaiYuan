@@ -44,6 +44,7 @@ let aiProfile = null;
 let aiPreview = null;
 let detailRequestId = null;
 let candidateLoad = 0;
+let selectedClaim = null;
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -637,30 +638,30 @@ async function loadMembers() {
     el('span', { class: 'role-actions' },
       el('button', {
         class: 'primary', type: 'button',
-        onClick: () => grantClaim(entry),
+        onClick: () => saveRole({ user_id: entry.user_id, role: entry.role }, entry.login),
       }, '授予' + entry.role_label),
       el('button', {
         class: 'ghost', type: 'button',
         onClick: () => {
+          selectedClaim = entry;
           document.getElementById('role-login').value = entry.login;
           document.getElementById('role-kind').value = entry.role;
-          document.getElementById('role-status').textContent = '已填入账号，可在下方调整后授予。';
+          document.getElementById('role-status').textContent = '已选中申请人，可调整审核级别。编辑用户名后将按填写的账号授予。';
         },
       }, '手动处理')))));
 }
 
-async function grantClaim(entry) {
+async function saveRole(grant, login) {
   const status = document.getElementById('role-status');
-  status.textContent = `正在授予 ${entry.login} ${entry.role_label}…`;
+  status.textContent = `正在授予 ${login}…`;
   try {
-    await call(`${API}/roles`, {
-      method: 'POST',
-      body: JSON.stringify({ login: entry.login, role: entry.role }),
-    });
-    status.textContent = `已授予 ${entry.login} ${entry.role_label}。`;
+    const { role } = await call(`${API}/roles`, { method: 'POST', body: JSON.stringify(grant) });
+    status.textContent = `已授予 ${role.login} ${role.role_label}。`;
     await loadMembers();
+    return true;
   } catch (error) {
     status.textContent = '授予失败：' + (ERROR_TEXT[error.code] || error.code || error.message);
+    return false;
   }
 }
 
@@ -693,18 +694,15 @@ async function decide(request, decision) {
 
 async function grantRole(event) {
   event.preventDefault();
-  const login = document.getElementById('role-login').value.trim();
+  const input = document.getElementById('role-login');
+  const login = input.value.trim();
   const role = document.getElementById('role-kind').value;
-  const status = document.getElementById('role-status');
   if (!login) return;
-  status.textContent = '授予中…';
-  try {
-    await call(`${API}/roles`, { method: 'POST', body: JSON.stringify({ login, role }) });
-    document.getElementById('role-login').value = '';
-    status.textContent = '已授予。';
-    await loadMembers();
-  } catch (error) {
-    status.textContent = '授予失败：' + (ERROR_TEXT[error.code] || error.code || error.message);
+  const claim = selectedClaim;
+  const target = claim?.login === login ? { user_id: claim.user_id } : { login };
+  if (await saveRole({ ...target, role }, login) && selectedClaim === claim && input.value.trim() === login) {
+    input.value = '';
+    selectedClaim = null;
   }
 }
 
@@ -793,6 +791,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('records-form').addEventListener('submit', queryRecords);
   document.getElementById('role-form').addEventListener('submit', grantRole);
+  document.getElementById('role-login').addEventListener('input', () => { selectedClaim = null; });
   document.addEventListener('luojia:review-model-saved', async () => {
     try {
       const payload = await call(API + '/session');

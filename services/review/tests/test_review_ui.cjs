@@ -64,9 +64,11 @@ function harness({ admin = false, aiEnabled = false, activeRound = false, pendin
     if (url.endsWith('/platform/api/v1/review/roles')) {
       if (init.method === 'POST') {
         assert.equal(init.headers['X-CSRF-Token'], 'csrf');
-        const {login, role} = JSON.parse(init.body);
-        pendingClaims = pendingClaims.filter((claim) => claim.login !== login);
-        return jsonResponse(201, {role: {login, role}});
+        const {login, user_id, role} = JSON.parse(init.body);
+        const claim = pendingClaims.find((entry) => user_id === undefined ? entry.login === login : entry.user_id === user_id);
+        pendingClaims = pendingClaims.filter((entry) => entry !== claim);
+        return jsonResponse(201, {role: {login: claim?.current_login || login, role,
+          role_label: role === 'party' ? '分党委审核员' : '分团委审核员'}});
       }
       return jsonResponse(200, {pending_claims: pendingClaims});
     }
@@ -133,10 +135,11 @@ function buttonByText(window, text) {
   return [...window.document.querySelectorAll('button')].find((node) => node.textContent.trim() === text);
 }
 
-test('administrator grants a role manually or from a membership claim and both refresh the list', async () => {
+test('granting a membership claim uses the selected account until the username is edited', async () => {
   const { dom, window, calls } = harness({admin: true, pendingClaims: [
-    {login: 'first', role: 'league', role_label: '分团委审核员'},
-    {login: 'second', role: 'party', role_label: '分党委审核员'},
+    {user_id: 2, login: 'first', current_login: 'FirstCurrent', role: 'league', role_label: '分团委审核员'},
+    {user_id: 3, login: 'second', current_login: 'SecondCurrent', role: 'party', role_label: '分党委审核员'},
+    {user_id: 4, login: 'third', role: 'league', role_label: '分团委审核员'},
   ]});
   try {
     const document = window.document;
@@ -145,21 +148,34 @@ test('administrator grants a role manually or from a membership claim and both r
     await tick();
 
     const form = document.getElementById('role-form');
-    document.getElementById('role-login').value = 'first';
+    const loginInput = document.getElementById('role-login');
+    buttonByText(window, '手动处理').click();
+    assert.equal(loginInput.value, 'first');
     document.getElementById('role-kind').value = 'party';
     form.requestSubmit();
     await tick();
     const status = document.getElementById('role-status');
     const claims = document.getElementById('member-claims');
-    assert.match(status.textContent, /^已授予/);
+    assert.match(status.textContent, /^已授予 FirstCurrent 分党委审核员/);
     assert.doesNotMatch(claims.textContent, /first/);
 
     buttonByText(window, '授予分党委审核员').click();
     await tick();
-    assert.match(status.textContent, /^已授予/);
-    assert.match(claims.textContent, /没有待核验/);
+    assert.match(status.textContent, /^已授予 SecondCurrent 分党委审核员/);
+    assert.doesNotMatch(claims.textContent, /second/);
+
+    buttonByText(window, '手动处理').click();
+    assert.equal(loginInput.value, 'third');
+    loginInput.value = 'different';
+    loginInput.dispatchEvent(new window.Event('input', {bubbles: true}));
+    form.requestSubmit();
+    await tick();
+    assert.match(status.textContent, /^已授予 different 分团委审核员/);
+    assert.match(claims.textContent, /third/);
     assert.deepEqual(calls.filter(([, url, method]) => url.endsWith('/roles') && method === 'POST')
-      .map(([, , , body]) => body), [{login: 'first', role: 'party'}, {login: 'second', role: 'party'}]);
+      .map(([, , , body]) => body), [
+      {user_id: 2, role: 'party'}, {user_id: 3, role: 'party'}, {login: 'different', role: 'league'},
+    ]);
   } finally {
     dom.window.close();
   }
@@ -178,8 +194,8 @@ test('identity settings show the granted role, allow reassignment and revoke it'
     if (url.endsWith('/roles/users')) return jsonResponse(200, {users: [student, admin]});
     assert.equal(options.headers['X-CSRF-Token'], 'csrf');
     if (options.method === 'POST' && url.endsWith('/roles')) {
-      const {login, role} = JSON.parse(options.body);
-      assert.equal(login, student.login);
+      const {user_id, role} = JSON.parse(options.body);
+      assert.equal(user_id, student.user_id);
       changes.push(role);
       student.role = role;
       return jsonResponse(201, {role: student});
@@ -196,10 +212,11 @@ test('identity settings show the granted role, allow reassignment and revoke it'
     await tick();
     assert.equal(window.document.getElementById('admin-identity').hidden, false);
     assert.equal(window.document.querySelector('.identity-row:last-child .identity-role').textContent, '智慧校园部');
+    student.login = 'StudentCurrent';
     for (const action of ['设为分团委', '设为分党委', '撤销审核身份']) {
       buttonByText(window, action).click();
       await tick();
-      assert.match(window.document.getElementById('identity-state').textContent, /已把 student 设为/);
+      assert.match(window.document.getElementById('identity-state').textContent, /已把 StudentCurrent 设为/);
     }
     assert.deepEqual(changes, ['league', 'party', 'student']);
     assert.equal(buttonByText(window, '撤销审核身份'), undefined);

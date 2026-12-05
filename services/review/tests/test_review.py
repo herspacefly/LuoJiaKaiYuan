@@ -54,6 +54,9 @@ class FakeClient:
     def get(self, path, **params):
         if path == '/admin/users':
             raise GiteaError('forbidden', 403)
+        if path == '/users/search':
+            self.calls.append(('GET', path, params))
+            return {'ok': True, 'data': [row for row in self.users if row['id'] == params['uid']]}
         if path.startswith('/repositories/'):
             repo_id = int(path.split('/')[-1])
             for repo in self.repos.values():
@@ -710,6 +713,31 @@ class ReviewTests(TestCase):
         self.assertEqual(listing['pending_claims'], [])
         with self.app.app_context():
             self.assertEqual(store.claim_for(STUDENT).role, 'league')
+
+    def test_admin_grants_pending_claim_after_applicant_renames_account(self):
+        self.assertEqual(self.post(API + '/self-role', {'role': 'league'}).status_code, 200)
+        self.gitea.users[0]['login'] = 'RenamedStudent'
+        claims = self.get(API + '/roles', user_id=REVIEWER, admin=True).get_json()['pending_claims']
+        self.assertEqual([(row['login'], row['user_id']) for row in claims], [('student', STUDENT)])
+
+        response = self.post(API + '/roles', {'user_id': claims[0]['user_id'], 'role': 'party'},
+                             user_id=REVIEWER, admin=True)
+        self.assertEqual(response.status_code, 201, response.get_json())
+        assigned = response.get_json()['role']
+        self.assertEqual((assigned['user_id'], assigned['login'], assigned['role']),
+                         (STUDENT, 'RenamedStudent', 'party'))
+        self.assertIn(('GET', '/users/search', {'uid': STUDENT, 'limit': 1}), self.gitea.calls)
+        self.assertEqual(self.get(API + '/self-role').get_json()['role'], 'party')
+        self.assertEqual(self.get(API + '/roles', user_id=REVIEWER, admin=True).get_json()['pending_claims'], [])
+
+    def test_role_grant_requires_a_single_valid_account_identifier(self):
+        for target in ({}, {'login': 'student', 'user_id': STUDENT}, {'user_id': True},
+                       {'user_id': '41'}, {'user_id': 0}, {'user_id': 2**63}):
+            with self.subTest(target=target):
+                response = self.post(API + '/roles', {**target, 'role': 'league'}, user_id=REVIEWER, admin=True)
+                self.assertEqual(response.status_code, 400, response.get_json())
+        missing = self.post(API + '/roles', {'user_id': 999, 'role': 'league'}, user_id=REVIEWER, admin=True)
+        self.assertEqual(missing.get_json()['error']['code'], 'USER_NOT_FOUND')
 
     def test_self_role_cannot_override_admin_grant(self):
         granted = self.post(API + '/roles', {'login': 'another', 'role': 'league'},

@@ -38,7 +38,7 @@
 
 - **我的发布**：私有仓库可申请发布，公开仓库可申请分支更新。提交人可查看进度和提交版本、撤回待审申请，并在重新提交后从新申请打开上一轮记录。
 - **待审核项目 / 待审核 PR**：分别列出发布与分支更新申请。只有当前环节的审核人可以处理。
-- **待审核成员**：站点管理员可核验已有申请，也可填写用户名后选择分团委或分党委直接授予。授予后页面自动刷新待核验列表。
+- **待审核成员**：站点管理员可核验已有申请，也可填写用户名后选择分团委或分党委直接授予。从申请选择账号时按账号 ID 授予，申请人改名后仍可处理。编辑预填的用户名后改为按填写的账号授予。页面显示授予时的当前用户名并刷新待核验列表。
 - **审核记录**：按 `所有者/仓库名` 查询历史。
 
 `GET /review/role` 的「身份设置」按审核角色分组显示平台个人账号。站点管理员可直接授予分团委或分党委、切换审核角色，或撤销审核资格。调整立即生效。
@@ -76,9 +76,9 @@
 | `GET /platform/api/v1/review/requests/{id}/ai-review` | 查询当前提交轮次的审查状态与报告（审核员） |
 | `POST /platform/api/v1/review/requests/{id}/ai-review` | 重试未完成的同一修订（审核员） |
 | `GET / PUT /platform/api/v1/review/ai-review/settings` | 读取或设置站点模型（审核员） |
-| `GET /platform/api/v1/review/roles` | 列出已授权的角色和待核验申请（站点管理员） |
+| `GET /platform/api/v1/review/roles` | 列出已授权的角色和待核验申请，申请含 `user_id` 和提交时的 `login`（站点管理员） |
 | `GET /platform/api/v1/review/roles/users` | 使用站点管理员现有 OAuth 的 `read:user` 权限分页查询 Gitea 个人账号，按当前审核身份分组（需保留 Gitea 用户搜索） |
-| `POST /platform/api/v1/review/roles` | 授予或调整普通账号的角色（站点管理员，`login`、`role=league\|party`） |
+| `POST /platform/api/v1/review/roles` | 授予或调整普通账号的角色，提供 `login` 或 `user_id`，以及 `role`（`league` 或 `party`），返回授予时的账号和角色（站点管理员） |
 | `DELETE /platform/api/v1/review/roles/{user_id}` | 撤销审核角色（站点管理员） |
 
 所有写请求必须带 `Origin: <站点源>` 与 `X-CSRF-Token`（取自 `session` 接口）。
@@ -100,7 +100,7 @@
 | `REVIEW_REPOSITORY_CHANGED` | 固定提交或分支头已变化 |
 | `PUBLICATION_FAILED` / `PUBLICATION_UNVERIFIED` | 可见性切换失败 / 回读未确认 |
 | `MERGE_FAILED` | 分支更新合并请求创建或合入失败 |
-| `USER_NOT_FOUND` | 授予角色时用户名不存在 |
+| `USER_NOT_FOUND` | 授予角色时未找到对应的个人账号 |
 | `ROLE_LOCKED` | 身份已由管理员分配或账号为站点管理员 |
 | `ROLE_ALREADY_CLAIMED` | 身份已确认，不能自行改选 |
 
