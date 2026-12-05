@@ -15,6 +15,14 @@ https://:8443 {
 	handle @document_server {
 		reverse_proxy documentserver:80
 	}
+	# Serve ONLYOFFICE through the platform origin as well: the repository file page
+	# embeds the editor and must load api.js as same-origin content, so users do not
+	# need to trust a second test hostname. The OFFICE_HOST route above stays for
+	# legacy links.
+	@office_documents path /web-apps/* /sdkjs/* /hosting/* /coauthoring/* /fonts/* /themes/* /doc/* /downloadfile/* /cache/* /info/* /healthcheck /converter* /10.*
+	handle @office_documents {
+		reverse_proxy documentserver:80
+	}
 	@review path /review /review/* /platform/api/v1/review /platform/api/v1/review/*
 	handle @review {
 		@enabled expression `"{$LUOJIA_REVIEW_ENABLED:false}" == "true"`
