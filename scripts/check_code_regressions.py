@@ -47,7 +47,8 @@ def main():
     ]
     for label, folder, pattern in suites:
         command = [python, '-m', 'unittest', 'discover', '-s', folder, '-p', pattern, '-v']
-        passed.append((label, run(label, command, [folder, str(Path(folder).parent), *shared])))
+        extra = [str(Path(folder).parent)] if folder.startswith('infra/') else []
+        passed.append((label, run(label, command, [folder, *extra, *shared])))
     passed.append(('Composer', run('Composer', [python, '-m', 'pytest',
         'services/integration/chat/tests/test_composer.py', '-q'], shared)))
     js_files = [name for name in tracked if name.endswith(('.js', '.cjs', '.mjs'))]
