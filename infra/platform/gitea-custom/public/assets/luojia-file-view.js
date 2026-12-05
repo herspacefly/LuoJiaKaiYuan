@@ -15,6 +15,8 @@
     ['error', '在线编辑器加载失败，可重新加载'],
   ]);
   const OFFICE_READY_TIMEOUT_MS = 60000;
+  const OFFICE_DRAFT_TIMEOUT_MS = 80000;
+  const officeCleanup = new WeakMap();
   const IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp']);
   const IMAGE_MIN_ZOOM = 0.25;
   const IMAGE_MAX_ZOOM = 4;
@@ -185,6 +187,172 @@
     render();
   }
 
+  function draftControls(doc, context, branch, status, signal) {
+    const win = doc.defaultView;
+    const base = win.config?.appSubUrl || '';
+    let access, snapshot;
+    let revision = 0;
+    let savedRevision = 0;
+    let committedRevision = 0;
+    let syncing = false;
+    let busy = false;
+    let ready = false;
+
+    const form = doc.createElement('form');
+    form.className = 'ui form lj-office-commit';
+    form.hidden = true;
+    const heading = doc.createElement('h3');
+    heading.textContent = '提交更改';
+    const target = doc.createElement('p');
+    target.textContent = `提交到当前分支 ${branch}`;
+    const summary = doc.createElement('input');
+    summary.type = 'text';
+    summary.name = 'commit_summary';
+    summary.maxLength = 100;
+    summary.required = true;
+    summary.defaultValue = `更新 ${context.path.split('/').pop()}`.slice(0, 100);
+    const description = doc.createElement('textarea');
+    description.name = 'commit_message';
+    description.maxLength = 1000;
+    description.rows = 3;
+    const field = (name, input) => {
+      const label = doc.createElement('label');
+      label.className = 'field';
+      const caption = doc.createElement('span');
+      caption.textContent = name;
+      label.append(caption, input);
+      return label;
+    };
+    const submit = doc.createElement('button');
+    submit.type = 'submit';
+    submit.className = 'ui primary button';
+    submit.textContent = '提交更改';
+    const feedback = doc.createElement('div');
+    feedback.setAttribute('role', 'status');
+    form.append(heading, target, field('提交标题', summary),
+      field('详细说明（选填）', description), submit, feedback);
+
+    const save = viewerButton(doc, '保存', '保存文档草稿', async () => {
+      if (!ready || save.disabled) return;
+      const savingRevision = revision;
+      busy = true;
+      render();
+      status.textContent = '正在保存草稿…';
+      let result;
+      try {
+        const deadline = Date.now() + OFFICE_DRAFT_TIMEOUT_MS;
+        result = await api('draft', {});
+        while (result.status === 'pending' && !signal.aborted && Date.now() < deadline) {
+          await new Promise((resolve) => win.setTimeout(resolve, 1000));
+          if (signal.aborted) return;
+          result = await api('draft', undefined, result.id);
+        }
+        if (result.status === 'saved') {
+          snapshot = result.id;
+          savedRevision = savingRevision;
+          status.textContent = '草稿已保存，可在下方提交';
+          feedback.textContent = '草稿已保存';
+        } else if (result.status === 'unchanged') {
+          snapshot = undefined;
+          committedRevision = savingRevision;
+          status.textContent = '没有需要保存的修改';
+          feedback.textContent = '';
+        } else {
+          throw new Error('DRAFT_UNAVAILABLE');
+        }
+      } catch (error) {
+        if (!signal.aborted) status.textContent = message(error, '保存失败，请重试');
+      } finally {
+        busy = false;
+        render();
+      }
+    });
+    save.className += ' primary lj-office-save';
+
+    function render() {
+      save.hidden = !access;
+      save.disabled = !ready || syncing || busy;
+      form.hidden = !access;
+      submit.disabled = busy || syncing || !snapshot || savedRevision !== revision;
+    }
+
+    function message(error, fallback) {
+      if (error.message === 'VERSION_CONFLICT' || error.message === 'UPSTREAM_CONFLICT') {
+        return '文件已有新版本，当前草稿仍在本次会话中';
+      }
+      if (error.message === 'UNAUTHENTICATED' || error.message === 'NOT_FOUND') {
+        return '编辑会话已过期或写入权限已变更';
+      }
+      return fallback;
+    }
+
+    async function api(action, payload, requestId) {
+      const url = `${base}/platform/api/v1/office/${action}/${encodeURIComponent(access.editId)}` +
+        (requestId ? `/${encodeURIComponent(requestId)}` : '');
+      const response = await win.fetch(url, payload === undefined ? {signal} : {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRF-Token': access.csrf},
+        body: JSON.stringify(payload),
+        signal,
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error?.code);
+      return result;
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      const submittingRevision = savedRevision;
+      busy = true;
+      render();
+      feedback.textContent = '正在提交更改…';
+      try {
+        await api('commit', {id: snapshot, summary: summary.value, description: description.value});
+        snapshot = undefined;
+        committedRevision = submittingRevision;
+        status.textContent = feedback.textContent = `已提交到 ${branch}`;
+        description.value = '';
+      } catch (error) {
+        if (!signal.aborted) feedback.textContent = message(error, '提交失败，草稿已保留');
+      } finally {
+        busy = false;
+        render();
+      }
+    });
+
+    render();
+    return {
+      save, form,
+      isBusy: () => busy,
+      hasUncommittedChanges: () => busy || Boolean(snapshot) || revision !== committedRevision,
+      reset() {
+        access = snapshot = undefined;
+        revision = savedRevision = committedRevision = 0;
+        syncing = ready = false;
+        form.reset();
+        feedback.textContent = '';
+        render();
+      },
+      receive(data) {
+        if (data.status === 'ready' && typeof data.csrf === 'string' &&
+            typeof data.editId === 'string' && /^[A-Za-z0-9_-]{32,128}$/.test(data.editId)) {
+          access = {editId: data.editId, csrf: data.csrf};
+          ready = true;
+        } else if (data.status === 'error' || data.status === 'readonly') {
+          ready = false;
+        } else if (data.status === 'editing' || data.status === 'synced') {
+          syncing = data.status === 'editing';
+          if (syncing) {
+            revision += 1;
+            if (snapshot) feedback.textContent = '有新的修改，请重新保存后提交';
+          }
+        }
+        render();
+      },
+    };
+  }
+
   function showOffice(doc, context) {
     const kind = extension(context.path);
     if (!DOCUMENT_EXTENSIONS.has(kind)) return null;
@@ -212,9 +380,7 @@
     const title = doc.createElement('strong');
     title.textContent = filename;
     const description = doc.createElement('span');
-    description.textContent = kind === 'pdf'
-      ? 'PDF 文档 · 可查看、批注和基础编辑，保存后生成仓库新版本'
-      : `${DOCUMENT_LABELS[kind][1]} · 修改会保存为仓库新版本`;
+    description.textContent = DOCUMENT_LABELS[kind][1];
     copy.append(title, description);
     const status = doc.createElement('span');
     status.className = 'lj-office-inline-status';
@@ -234,6 +400,28 @@
     };
     let frame = createFrame();
     let statusTimer;
+    const lifetime = new AbortController();
+    const controls = draftControls(doc, context, branch, status, lifetime.signal);
+    const confirmLeave = () => !controls.hasUncommittedChanges() ||
+      win.confirm('此文档还有尚未提交的更改。离开后将结束本次编辑，确定继续吗？');
+    const pencil = () => doc.querySelector('.file-header .lj-office-pencil');
+    officeCleanup.set(view, () => {
+      lifetime.abort();
+      win.clearTimeout(statusTimer);
+    });
+
+    // The Gitea file tree swaps HTML without a page unload.
+    doc.addEventListener?.('click', (event) => {
+      if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const treeLink = event.target.closest?.('.repo-view-file-tree-container a.tree-item');
+      if (treeLink && !event.target.closest('.item-toggle') && !confirmLeave()) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }, {capture: true, signal: lifetime.signal});
+    win.addEventListener('beforeunload', (event) => {
+      if (controls.hasUncommittedChanges()) event.preventDefault();
+    }, {signal: lifetime.signal});
     const waitForDocument = (label) => {
       status.textContent = label;
       win.clearTimeout(statusTimer);
@@ -244,20 +432,27 @@
     win.addEventListener('message', ({origin: sender, source, data}) => {
       if (sender !== origin || source !== frame.contentWindow ||
           data?.type !== 'luojia-office-status') return;
+      controls.receive(data);
       const label = OFFICE_STATUS_LABELS.get(data.status);
       if (!label) return;
       win.clearTimeout(statusTimer);
       status.textContent = label;
-    });
+      const editButton = pencil();
+      if (editButton) editButton.disabled = data.status !== 'ready';
+    }, {signal: lifetime.signal});
     const reload = viewerButton(doc, '重新加载', '重新加载在线编辑器', () => {
+      if (controls.isBusy() || !confirmLeave()) return;
+      controls.reset();
+      const editButton = pencil();
+      if (editButton) editButton.disabled = true;
       const previousFrame = frame;
       frame = createFrame();
       waitForDocument('正在重新连接…');
       previousFrame.replaceWith(frame);
     });
-    toolbar.append(back, mark, copy, status, reload);
+    toolbar.append(back, mark, copy, status, reload, controls.save);
     waitForDocument('正在连接在线编辑器…');
-    shell.append(toolbar, frame);
+    shell.append(toolbar, frame, controls.form);
     view.append(shell);
     return shell;
   }
@@ -271,8 +466,9 @@
     actions.dataset.ljOnboardingTarget = 'file-actions';
     actions.classList.add('lj-document-actions');
 
-    const originalItems = Array.from(actions.children);
     const historySource = actions.querySelector('a[href*="/commits/"]');
+    const nativePencil = actions.querySelector('svg.octicon-pencil')?.parentElement ||
+      actions.querySelector('a[href*="/_edit/"]');
     const button = viewerButton(doc, '查看与编辑', '定位到当前页面中的查看与编辑区域', () => {
       const editor = doc.querySelector('.lj-office-inline');
       if (editor) editor.scrollIntoView({behavior: 'smooth', block: 'start'});
@@ -283,7 +479,26 @@
     download.setAttribute('download', context.path.split('/').pop() || 'document');
     download.setAttribute('data-tooltip-content', '下载当前版本的真实文件');
     const compact = [button, download];
-    if (historySource) compact.push(actionLink(doc, historySource.href, '历史'));
+    if (historySource) {
+      compact.push(actionLink(doc, historySource.href, '历史'));
+      historySource.remove();
+    }
+
+    if (nativePencil) {
+      const pencil = viewerButton(doc, '', '在线编辑文档', () => {
+        const editor = doc.querySelector('.lj-office-inline');
+        editor?.scrollIntoView({behavior: 'smooth', block: 'start'});
+        editor?.querySelector('iframe')?.focus({preventScroll: true});
+      });
+      pencil.className += ' icon lj-office-pencil';
+      pencil.setAttribute('data-tooltip-content', '在线编辑文档');
+      pencil.disabled = true;
+      const icon = nativePencil.querySelector('svg');
+      if (icon) pencil.append(icon);
+      compact.push(pencil);
+    }
+    const originalItems = Array.from(actions.children).filter((item) =>
+      item !== nativePencil && !item.matches('a[download], .disabled, .tw-hidden'));
 
     if (originalItems.length) {
       const more = doc.createElement('details');
@@ -310,13 +525,33 @@
     addDocumentActions(doc, context);
   }
 
+  function watchFileView(doc) {
+    const container = doc.querySelector('.repo-view-content');
+    if (!container) {
+      enhance(doc);
+      return;
+    }
+    let previousView;
+    const refresh = () => {
+      const view = container.querySelector('.file-view-container .file-view');
+      if (view === previousView) return;
+      officeCleanup.get(previousView)?.();
+      previousView = view;
+      enhance(doc);
+    };
+    refresh();
+    const observer = new doc.defaultView.MutationObserver(refresh);
+    observer.observe(container, {childList: true, subtree: true});
+  }
+
   if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => enhance(document));
-    else enhance(document);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => watchFileView(document), {once: true});
+    } else watchFileView(document);
   }
   if (typeof module !== 'undefined') module.exports = {
     DOCUMENT_EXTENSIONS, DOCUMENT_LABELS, IMAGE_EXTENSIONS, extension, encodePath, supportsNativeEdit,
     supportsImagePreview, clampImageZoom, normalizeRotation,
-    parseFileContext, parseBranch, officeEditorUrl, repositoryFilesUrl, showOffice, addDocumentActions, enhance,
+    parseFileContext, parseBranch, officeEditorUrl, repositoryFilesUrl, showOffice, addDocumentActions, enhance, watchFileView,
   };
 })();

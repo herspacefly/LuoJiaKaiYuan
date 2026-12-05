@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {
   DOCUMENT_EXTENSIONS, DOCUMENT_LABELS, IMAGE_EXTENSIONS, extension, encodePath, supportsNativeEdit,
   supportsImagePreview, clampImageZoom, normalizeRotation,
-  parseFileContext, parseBranch, officeEditorUrl, repositoryFilesUrl, showOffice, addDocumentActions,
+  parseFileContext, parseBranch, officeEditorUrl, repositoryFilesUrl, showOffice, addDocumentActions, watchFileView,
 } = require('./gitea-custom/public/assets/luojia-file-view.js');
 
 test('recognizes every editable document format regardless of case', () => {
@@ -128,7 +128,7 @@ test('labels every editable document format for the inline repository viewer', (
   assert.deepEqual(DOCUMENT_LABELS.pdf, ['PDF', 'PDF 文档']);
 });
 
-test('renders the Office editor as an iframe inside the current file view', () => {
+test('renders the Office editor and saves before enabling the commit form', async () => {
   function node(tag) {
     return {
       tag, children: [], dataset: {}, attributes: {}, className: '', textContent: '',
@@ -142,6 +142,7 @@ test('renders the Office editor as an iframe inside the current file view', () =
         siblings[siblings.indexOf(this)] = replacement;
         replacement.parent = this.parent;
       },
+      reset() {},
       contentWindow: tag === 'iframe' ? {} : undefined,
       setAttribute(name, value) { this.attributes[name] = value; },
       addEventListener(name, handler) { this[`on${name}`] = handler; },
@@ -150,6 +151,7 @@ test('renders the Office editor as an iframe inside the current file view', () =
   const view = node('div');
   let onMessage;
   let expire;
+  const requests = [];
   const origin = 'https://example.edu';
   const doc = {
     defaultView: {
@@ -158,6 +160,12 @@ test('renders the Office editor as an iframe inside the current file view', () =
       addEventListener(type, handler) { if (type === 'message') onMessage = handler; },
       setTimeout(handler) { expire = handler; return 1; },
       clearTimeout() { expire = undefined; },
+      confirm: () => true,
+      async fetch(url, options) {
+        requests.push({url, options});
+        return {ok: true, json: async () => url.includes('/draft/') ?
+          {status: 'saved', id: 'snapshot-id'} : {blob_sha: 'abc'}};
+      },
     },
     createElement: node,
     querySelector(selector) {
@@ -186,11 +194,13 @@ test('renders the Office editor as an iframe inside the current file view', () =
   assert.equal(parsed.searchParams.get('embed'), '1');
   assert.equal(parsed.searchParams.get('path'), 'docs/report.docx');
 
-  const [, , , status, reload] = toolbar.children;
+  const [, , , status, reload, save] = toolbar.children;
+  const form = shell.children[2];
+  const submit = form.children[4];
   frame.onload?.();
   assert.equal(status.textContent, '正在连接在线编辑器…');
-  const sendStatus = (source, value, messageOrigin = origin) => {
-    onMessage({origin: messageOrigin, source, data: {type: 'luojia-office-status', status: value}});
+  const sendStatus = (source, value, messageOrigin = origin, extra = {}) => {
+    onMessage({origin: messageOrigin, source, data: {type: 'luojia-office-status', status: value, ...extra}});
   };
   sendStatus({}, 'ready');
   sendStatus(frame.contentWindow, 'ready', 'https://document.example.edu');
@@ -199,6 +209,8 @@ test('renders the Office editor as an iframe inside the current file view', () =
   assert.equal(status.textContent, '在线编辑器尚未就绪，可重新加载');
   sendStatus(frame.contentWindow, 'readonly');
   assert.equal(status.textContent, '文档已打开，可查看');
+  assert.equal(save.hidden, true);
+  assert.equal(form.hidden, true);
   assert.equal(expire, undefined);
 
   reload.onclick();
@@ -209,8 +221,33 @@ test('renders the Office editor as an iframe inside the current file view', () =
   assert.equal(status.textContent, '正在重新连接…');
   sendStatus(replacement.contentWindow, 'error');
   assert.equal(status.textContent, '在线编辑器加载失败，可重新加载');
-  sendStatus(replacement.contentWindow, 'ready');
+  const editId = 'a'.repeat(43);
+  sendStatus(replacement.contentWindow, 'ready', origin, {editId, csrf: 'csrf'});
   assert.equal(status.textContent, '文档已打开，可编辑');
+  assert.equal(save.hidden, false);
+  assert.equal(submit.disabled, true);
+  sendStatus(replacement.contentWindow, 'editing');
+  assert.equal(save.disabled, true);
+  sendStatus(replacement.contentWindow, 'synced');
+  await save.onclick();
+  assert.equal(status.textContent, '草稿已保存，可在下方提交');
+  assert.equal(submit.disabled, false);
+  assert.equal(requests[0].url, '/platform/api/v1/office/draft/' + editId);
+  sendStatus(replacement.contentWindow, 'editing');
+  sendStatus(replacement.contentWindow, 'synced');
+  assert.equal(submit.disabled, true);
+  await save.onclick();
+  const summary = form.children[2].children[1];
+  const description = form.children[3].children[1];
+  summary.value = '更新文档';
+  description.value = '校对第三页';
+  await form.onsubmit({preventDefault() {}});
+  assert.equal(requests[2].url, '/platform/api/v1/office/commit/' + editId);
+  assert.equal(requests[2].options.headers['X-CSRF-Token'], 'csrf');
+  assert.deepEqual(JSON.parse(requests[2].options.body),
+    {id: 'snapshot-id', summary: '更新文档', description: '校对第三页'});
+  assert.equal(status.textContent, '已提交到 main');
+  assert.equal(submit.disabled, true);
 });
 
 test('keeps common document actions visible and moves native actions under More', () => {
@@ -229,8 +266,16 @@ test('keeps common document actions visible and moves native actions under More'
   const raw = node('a'); raw.href = '/alice/course/raw/branch/main/report.pdf';
   const history = node('a'); history.href = '/alice/course/commits/branch/main/report.pdf';
   const edit = node('a'); edit.href = '/alice/course/_edit/main/report.pdf';
+  const icon = node('svg');
+  edit.querySelector = () => icon;
+  raw.matches = () => false;
   actions.children = [raw, history, edit];
-  actions.querySelector = (selector) => selector.includes('/commits/') ? history : null;
+  history.remove = () => { actions.children = [raw, edit]; };
+  actions.querySelector = (selector) => {
+    if (selector.includes('/commits/')) return history;
+    if (selector.includes('/_edit/')) return edit;
+    return null;
+  };
   const doc = {
     defaultView: {location: {href: 'https://example.edu/alice/course/src/branch/main/report.pdf'}},
     createElement: node,
@@ -248,8 +293,55 @@ test('keeps common document actions visible and moves native actions under More'
   assert.match(actions.className, /lj-document-actions/);
   assert.deepEqual(actions.children.slice(0, 3).map((item) => item.textContent),
     ['查看与编辑', '下载', '历史']);
-  const more = actions.children[3];
+  const pencil = actions.children[3];
+  assert.equal(pencil.tag, 'button');
+  assert.equal(pencil.attributes['aria-label'], '在线编辑文档');
+  assert.equal(pencil.children[0], icon);
+  assert.equal(pencil.disabled, true);
+  const more = actions.children[4];
   assert.equal(more.tag, 'details');
   assert.equal(more.children[0].textContent, '更多');
-  assert.deepEqual(more.children[1].children, [raw, history, edit]);
+  assert.deepEqual(more.children[1].children, [raw]);
+});
+
+test('enhances each replacement file view after sidebar navigation', () => {
+  let view = {};
+  let file = 'first.txt';
+  let refresh;
+  const result = [];
+  const root = 'https://example.edu/alice/course';
+  const doc = {
+    defaultView: {
+      location: {href: root + '/src/branch/main/first.txt'},
+      MutationObserver: class {
+        constructor(callback) { refresh = callback; }
+        observe(element, options) {
+          assert.equal(element, container);
+          assert.deepEqual(options, {childList: true, subtree: true});
+        }
+      },
+    },
+    createElement: () => ({setAttribute() {}}),
+    querySelector: (selector) => selector === '.repo-view-content' ? container : actions,
+    querySelectorAll: () => file ? [{href: root + '/src/commit/abc123/' + file}] : [],
+  };
+  const container = {querySelector: () => view};
+  const actions = {
+    dataset: {},
+    querySelector: () => null,
+    prepend(link) { result.push(link.href); },
+  };
+  watchFileView(doc);
+  refresh();
+  view = {};
+  file = 'second.txt';
+  refresh();
+  view = null;
+  file = null;
+  refresh();
+  view = {};
+  file = 'first.txt';
+  refresh();
+  assert.deepEqual(result, ['first.txt', 'second.txt', 'first.txt']
+    .map((name) => '/api/v1/repos/alice/course/media/' + name + '?ref=abc123'));
 });

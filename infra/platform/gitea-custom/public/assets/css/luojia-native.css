@@ -88,9 +88,8 @@
 
 /* Editable documents stay inside the repository file page; OAuth continuation happens in the frame. */
 .repository .lj-office-inline {
-  min-height: min(78vh, 920px);
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   border: 1px solid var(--lj-line);
   border-radius: var(--lj-radius-lg);
@@ -148,14 +147,21 @@
 .repository .lj-office-inline-toolbar .button { margin: 0 !important; white-space: nowrap; }
 .repository .lj-office-inline-frame {
   width: 100%;
-  height: 100%;
-  min-height: 0;
+  height: max(600px, 86vh);
   display: block;
   border: 0;
   background: #f4f6f7;
 }
 
-/* Keep the file header calm: common actions stay visible and native advanced actions remain under More. */
+.repository .lj-office-commit {
+  padding: 16px;
+  border-top: 1px solid var(--lj-line);
+}
+.repository .lj-office-commit [role="status"] { margin-top: 8px; }
+.repository .lj-office-commit .field > span { display: block; margin-bottom: 4px; }
+.repository .lj-office-inline [hidden] { display: none !important; }
+
+/* Primary file actions stay visible beside the menu for native file actions. */
 .repository .file-actions.lj-document-actions {
   position: relative;
   display: flex;
@@ -186,22 +192,21 @@
   inset-inline-end: 0;
   min-width: 220px;
   max-width: min(88vw, 480px);
-  max-height: min(60vh, 360px);
   display: flex;
+  flex-direction: column;
   align-items: stretch;
-  gap: 6px;
-  flex-wrap: wrap;
-  padding: 9px;
+  gap: 8px;
+  padding: 12px;
   border: 1px solid var(--lj-line);
   border-radius: var(--lj-control-radius);
   background: var(--lj-surface);
   box-shadow: var(--lj-shadow-md);
-  overflow: auto;
 }
 .repository .lj-file-more-panel > * { margin: 0 !important; }
+.repository .lj-file-more-panel > .ui.buttons { display: flex; flex-wrap: wrap; }
 
 @media (max-width: 700px) {
-  .repository .lj-office-inline { min-height: 72vh; }
+  .repository .lj-office-inline-frame { height: max(480px, 78vh); }
   .repository .lj-office-inline-toolbar { flex-wrap: wrap; }
   .repository .lj-office-inline-copy { order: 3; width: calc(100% - 47px); }
   .repository .lj-office-inline-status { order: 4; width: 100%; margin-inline-start: 0; }

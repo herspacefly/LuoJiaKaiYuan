@@ -17,15 +17,16 @@ from cryptography.fernet import Fernet, InvalidToken
 from flask import Flask, Response, g, jsonify, redirect, request, session
 from flask_session import Session
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import delete, func, select, text, update
+from sqlalchemy import delete, func, inspect, select, text, update
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import deferred
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from luojia_gitea.client import Client, GiteaError, UrllibTransport, validate_base
 from .adapters import DocumentServerAdapter, GiteaOfficeAdapter
-from .core import (CallbackAction, OfficeBoundaryError, parse_callback,
-                   capability_url, safe_branch, safe_file_path,
+from .core import (CallbackAction, OfficeBoundaryError, inspect_callback,
+                   capability_url, file_extension, safe_branch, safe_file_path,
                    validate_storage_origin, verify_jwt)
 from .workflow import EditSession, open_document, save_document
 
@@ -45,6 +46,7 @@ def assistant_markup(repository_id, nonce):
 db = SQLAlchemy()
 PREFIX = '/platform/api/v1/office'
 SCOPES = 'read:user write:repository'
+SAVE_TIMEOUT = 75
 
 
 class Grant(db.Model):
@@ -82,6 +84,17 @@ class Edit(db.Model):
     expires = db.Column(db.BigInteger, nullable=False, index=True)
     last_event_digest = db.Column(db.String(64))
     closed = db.Column(db.Boolean, nullable=False, default=False)
+
+
+class Draft(db.Model):
+    __tablename__ = 'office_drafts'
+    edit_id = db.Column(db.String(128), db.ForeignKey('office_edits.id', ondelete='CASCADE'),
+                        primary_key=True)
+    pending_id = db.Column(db.String(64))
+    pending_until = db.Column(db.BigInteger, nullable=False, default=0)
+    snapshot_id = db.Column(db.String(64))
+    content = deferred(db.Column(db.LargeBinary))
+    committed_id = db.Column(db.String(64))
 
 
 class Revision(db.Model):
@@ -372,7 +385,8 @@ def create_app(config=None):
 
     @app.get(PREFIX + '/readiness')
     def readiness():
-        if db.session.get(Revision, 1) is None:
+        if (db.session.get(Revision, 1) is None
+                or not inspect(db.engine).has_table(Draft.__tablename__)):
             raise BoundaryError('MIGRATION_REQUIRED', 503)
         return jsonify(status='ready')
 
@@ -508,17 +522,22 @@ def create_app(config=None):
         edit, config_value = open_document(adapter, **target,
             user_id=grant.user_id, user_name=grant.user_name, session_id=session_id,
             read_capability=capability, public_origin=public,
-            jwt_secret=jwt_secret, expires=expires, storage_origin=storage_origin)
+            jwt_secret=jwt_secret, expires=expires, storage_origin=storage_origin, manual_save=embedded)
         db.session.add(Edit(id=edit.id, grant_id=grant.id, user_id=edit.user_id,
             repository_id=edit.repository_id, branch=edit.branch, path=edit.path,
             opened_blob_sha=edit.opened_blob_sha, current_blob_sha=edit.current_blob_sha,
             document_key=edit.document_key, capability_digest=digest(capability),
             editable=edit.editable, expires=edit.expires, closed=False))
+        if edit.manual_save:
+            db.session.flush()
+            db.session.add(Draft(edit_id=edit.id))
         db.session.commit()
         script = document_origin + '/web-apps/apps/api/documents/api.js'
         filename = edit.path.rsplit('/', 1)[-1]
         raw = json.dumps(config_value, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
         ready_status = json.dumps('ready' if edit.editable else 'readonly')
+        draft_access = json.dumps({'editId': edit.id, 'csrf': session['csrf']}
+                                  if edit.manual_save else None).replace('</', '<\\/')
         page_html = (f'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
                 f'<meta name="viewport" content="width=device-width,initial-scale=1">'
                 f'<title>{"编辑" if edit.editable else "预览"} {html.escape(filename)}</title>'
@@ -536,11 +555,12 @@ def create_app(config=None):
                 f'<script nonce="{g.csp_nonce}">\n'
                 f'const config = {raw};\n'
                 f'const scriptUrl = {json.dumps(script)};\n'
+                f'const draftAccess = {draft_access};\n'
                 '''const loading = document.getElementById('loading');
 const failure = document.getElementById('load-error');
-function notifyParent(status) {
+function notifyParent(status, data = {}) {
     if (window.parent !== window) {
-        window.parent.postMessage({type: 'luojia-office-status', status}, location.origin);
+        window.parent.postMessage({type: 'luojia-office-status', status, ...data}, location.origin);
     }
 }
 function finishLoading() {
@@ -564,8 +584,13 @@ source.onload = () => {
         onDocumentReady: () => {
             finishLoading();
 '''
-                f'            notifyParent({ready_status});\n'
+                f'            notifyParent({ready_status}, draftAccess);\n'
                 '''        },
+        onDocumentStateChange: ({data}) => {
+            if (draftAccess && typeof data === 'boolean') {
+                notifyParent(data ? 'editing' : 'synced');
+            }
+        },
         onError: showFailure,
     };
     try {
@@ -645,8 +670,8 @@ input,button{{font:inherit}}input[type=file],input[type=text]{{width:100%;min-wi
                     '/'.join(quote(part, safe='') for part in path.split('/')))
         return redirect(location, code=303)
 
-    def edit_grant(session_id, capability=None):
-        row = db.session.get(Edit, session_id)
+    def edit_grant(session_id, capability=None, *, lock=False):
+        row = db.session.get(Edit, session_id, with_for_update=lock)
         if row is None or row.expires <= now():
             raise BoundaryError('NOT_FOUND', 404)
         if capability is not None and not hmac.compare_digest(
@@ -660,6 +685,100 @@ input,button{{font:inherit}}input[type=file],input[type=text]{{width:100%;min-wi
         except InvalidToken:
             raise BoundaryError('NOT_FOUND', 404) from None
         return row, grant, token
+
+    def draft_access(session_id, *, lock=False):
+        current_grant, _ = identity()
+        row, grant, token = edit_grant(session_id, lock=lock)
+        if not row.editable or grant.id != current_grant.id:
+            raise BoundaryError('NOT_FOUND', 404)
+        draft = db.session.get(Draft, row.id)
+        if draft is None:
+            raise BoundaryError('NOT_FOUND', 404)
+        return row, draft, token
+
+    def document_adapter():
+        factory = app.config.get('OFFICE_DOCUMENT_ADAPTER_FACTORY')
+        return factory() if factory else DocumentServerAdapter(
+            document_origin, ca_file=app.config['OFFICE_DOCUMENT_CA_FILE'])
+
+    @app.post(PREFIX + '/draft/<session_id>')
+    def request_draft(session_id):
+        row, draft, token = draft_access(session_id, lock=True)
+        if row.closed:
+            raise BoundaryError('EDIT_SESSION_CLOSED', 409)
+        repository = gitea_adapter(token).repository(row.repository_id)
+        if repository.get('permissions', {}).get('push') is not True:
+            raise BoundaryError('NOT_FOUND', 404)
+        if draft.pending_id and draft.pending_until > now():
+            return jsonify(status='pending', id=draft.pending_id), 202
+
+        request_id = secrets.token_urlsafe(32)
+        key = row.document_key
+        draft.pending_id = request_id
+        draft.pending_until = now() + SAVE_TIMEOUT
+        db.session.commit()  # The Document Server callback can arrive during the request.
+        try:
+            if document_adapter().force_save(key, request_id, jwt_secret):
+                return jsonify(status='pending', id=request_id), 202
+        except OfficeBoundaryError:
+            _, draft, _ = draft_access(session_id, lock=True)
+            if draft.snapshot_id == request_id:
+                return jsonify(status='saved', id=request_id)
+            if draft.pending_id == request_id:
+                draft.pending_id = None
+                db.session.commit()
+            raise
+
+        _, draft, _ = draft_access(session_id, lock=True)
+        if draft.pending_id == request_id:
+            draft.pending_id = None
+            db.session.commit()
+        if draft.snapshot_id and draft.snapshot_id != draft.committed_id:
+            return jsonify(status='saved', id=draft.snapshot_id)
+        return jsonify(status='unchanged')
+
+    @app.get(PREFIX + '/draft/<session_id>/<request_id>')
+    def draft_status(session_id, request_id):
+        _, draft, _ = draft_access(session_id)
+        if draft.snapshot_id == request_id and draft.committed_id != request_id:
+            return jsonify(status='saved', id=request_id)
+        if draft.pending_id == request_id and draft.pending_until > now():
+            return jsonify(status='pending', id=request_id), 202
+        raise BoundaryError('DRAFT_UNAVAILABLE', 409)
+
+    @app.post(PREFIX + '/commit/<session_id>')
+    def commit_draft(session_id):
+        row, draft, token = draft_access(session_id, lock=True)
+        values = request.get_json(silent=True)
+        if not isinstance(values, dict) or set(values) != {'id', 'summary', 'description'}:
+            raise BoundaryError('INVALID_REQUEST', 400)
+        snapshot, summary, description = values['id'], values['summary'], values['description']
+        if (not isinstance(snapshot, str) or not isinstance(summary, str)
+                or not summary.strip() or len(summary) > 100
+                or any(ord(char) < 32 or ord(char) == 127 for char in summary)
+                or not isinstance(description, str) or len(description) > 1000
+                or any(ord(char) < 32 and char not in '\n\t' for char in description)):
+            raise BoundaryError('INVALID_MESSAGE', 400)
+        if draft.committed_id == snapshot:
+            return jsonify(blob_sha=row.current_blob_sha)
+        if (draft.snapshot_id != snapshot or draft.content is None
+                or (draft.pending_id and draft.pending_until > now())):
+            raise BoundaryError('DRAFT_UNAVAILABLE', 409)
+
+        message = summary.strip()
+        if description.strip():
+            message += '\n\n' + description.strip()
+        edit = EditSession(id=row.id, user_id=row.user_id, repository_id=row.repository_id,
+            branch=row.branch, path=row.path, opened_blob_sha=row.opened_blob_sha,
+            current_blob_sha=row.current_blob_sha, document_key=row.document_key,
+            editable=row.editable, expires=row.expires, manual_save=True)
+        saved = save_document(gitea_adapter(token), edit, draft.content,
+                              CallbackAction.SAVE_FORCE, message=message)
+        row.current_blob_sha = saved.current_blob_sha
+        draft.committed_id = snapshot
+        draft.content = None
+        db.session.commit()
+        return jsonify(blob_sha=saved.current_blob_sha)
 
     @app.get(PREFIX + '/file/<session_id>')
     def office_file(session_id):
@@ -690,15 +809,36 @@ input,button{{font:inherit}}input[type=file],input[type=text]{{width:100%;min-wi
     def callback(session_id):
         body = None
         try:
-            row, _, token = edit_grant(session_id)
+            row, _, token = edit_grant(session_id, lock=True)
             body = request.get_json(force=False, silent=True)
             if not isinstance(body, dict):
                 raise OfficeBoundaryError('INVALID_CALLBACK')
             auth = request.headers.get('Authorization', '')
             header_token = auth.removeprefix('Bearer ') if auth.startswith('Bearer ') else None
-            action, download_url, status = parse_callback(body, expected_key=row.document_key,
+            action, download_url, status, signed = inspect_callback(body, expected_key=row.document_key,
                 jwt_secret=jwt_secret, document_server_origin=document_origin,
                 authorization_token=header_token)
+            draft = db.session.get(Draft, row.id)
+            if draft is not None:
+                if status in (2, 4):
+                    row.closed = True
+                    db.session.commit()
+                if (status != 6 or type(signed.get('forcesavetype')) is not int
+                        or signed['forcesavetype'] != 0):
+                    return jsonify(error=0)
+                if (not draft.pending_id or signed.get('userdata') != draft.pending_id
+                        or draft.pending_until <= now()):
+                    return jsonify(error=0)
+                if signed.get('filetype') != file_extension(row.path):
+                    raise OfficeBoundaryError('UNEXPECTED_SAVE_FORMAT')
+                content = document_adapter().download_edited(download_url)
+                if not content or len(content) > file_limit:
+                    raise OfficeBoundaryError('INVALID_DRAFT_SIZE')
+                draft.content = content
+                draft.snapshot_id = draft.pending_id
+                draft.pending_id = None
+                db.session.commit()
+                return jsonify(error=0)
             event = digest(json.dumps(
                 [row.document_key, status, download_url], ensure_ascii=False,
                 separators=(',', ':')))
@@ -712,10 +852,7 @@ input,button{{font:inherit}}input[type=file],input[type=text]{{width:100%;min-wi
                     row.closed = True
                 db.session.commit()
                 return jsonify(error=0)
-            factory = app.config.get('OFFICE_DOCUMENT_ADAPTER_FACTORY')
-            document_adapter = factory() if factory else DocumentServerAdapter(
-                document_origin, ca_file=app.config['OFFICE_DOCUMENT_CA_FILE'])
-            content = document_adapter.download_edited(download_url)
+            content = document_adapter().download_edited(download_url)
             edit = EditSession(id=row.id, user_id=row.user_id, repository_id=row.repository_id,
                 branch=row.branch, path=row.path, opened_blob_sha=row.opened_blob_sha,
                 current_blob_sha=row.current_blob_sha, document_key=row.document_key,

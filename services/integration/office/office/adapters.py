@@ -4,11 +4,12 @@ import base64
 import json
 import re
 import ssl
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
-from .core import MAX_FILE_BYTES, OfficeBoundaryError, validate_document_server_url
+from .core import MAX_FILE_BYTES, OfficeBoundaryError, sign_jwt, validate_document_server_url
 
 
 def _fail(code):
@@ -236,6 +237,26 @@ class DocumentServerAdapter:
     def __init__(self, origin, *, transport=None, ca_file=None):
         self.origin = _https_origin(origin)
         self._transport = transport or BoundedTransport(ca_file)
+
+    def force_save(self, key, request_id, jwt_secret):
+        params = {'c': 'forcesave', 'key': key, 'userdata': request_id}
+        token = sign_jwt({**params, 'operation': 'command', 'exp': int(time.time()) + 60},
+                         jwt_secret)
+        # The pinned Document Server serves this alias through the existing
+        # /coauthoring proxy. It uses the same handler as /command.
+        url = self.origin + '/coauthoring/CommandService.ashx?' + urllib.parse.urlencode(
+            {'shardkey': key})
+        response = self._transport('POST', url, {'Content-Type': 'application/json'},
+                                   json.dumps({**params, 'token': token}).encode(), 65536)
+        if response.status != 200:
+            _fail('DOCUMENT_SERVER_UNAVAILABLE')
+        result = _json(response.body)
+        error = result.get('error')
+        if type(error) is not int or error not in (0, 4):
+            _fail('DOCUMENT_SERVER_SAVE_FAILED')
+        if error == 0 and result.get('key') != key:
+            _fail('DOCUMENT_SERVER_SAVE_FAILED')
+        return error == 0
 
     def download_edited(self, url):
         safe = validate_document_server_url(url, self.origin)
