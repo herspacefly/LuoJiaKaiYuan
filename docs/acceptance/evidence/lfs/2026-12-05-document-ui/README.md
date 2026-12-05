@@ -12,7 +12,7 @@
 - PDF 网页上传、100,000,000 字节上限、ONLYOFFICE 配置及保存权限；
 - 图片查看功能的既有回归。
 
-本轮没有部署分支、重启服务、修改服务器配置、写入测试仓库或创建测试账号。
+首次本地检查没有操作服务器。下文分别记录当日后续部署和最新的 PR #93 修复部署。
 
 ## 本地检查
 
@@ -47,6 +47,20 @@
 - 备份与回退：`/opt/luojia/pr85-deploy-20261205/`（`gitea-custom-changed.tgz`、旧 `office.yaml`、旧镜像 ID）。回退时恢复五个自定义文件并重启 Gitea，把 `office.yaml` 改回 `d5d2ca4f5316` 后 `docker compose ... up -d --no-deps office`。
 - 实测：`office` 与 `gitea` 容器 `healthy`；`/api/healthz`、`/review/healthz`、`/platform/api/v1/office/health`、`/platform/api/v1/office/readiness` 均 200；`/assets/luojia-file-view.js?v=6` 含内嵌编辑器逻辑；`embed=1` 匿名访问返回 302 登录跳转，重复 `embed` 返回 400。
 - 已知边界：本机没有 1.27.3 Go 工具链，未重建带 `LUOJIA_OFFICE_CLIENT_ID` 的 Gitea 二进制，因此 iframe 内首次仍会看到 Gitea 原生同意页，点击后进入编辑器；要消除这一步需按 `gitea-first-party-oauth/README.md` 重新构建并在 `app.ini` 配置该客户端。
+
+## PR #93 修复及现役部署
+
+2026-12-05，按用户要求对 PR #92 `d60fa2e` 静态复核后，在独立分支提交修复 `3c1f030f8d03d68e03d07340a042fce2bc2a0b8e`，创建 [PR #93](https://github.com/herspacefly/LuoJiaKaiYuan/pull/93)。修复保存请求与修改版本混淆、迟到回调被丢弃、短暂断线无法再次保存，以及浏览器前进后退绕过离开确认的问题。草稿请求新增必填 JSON `id`，同次重试复用 ID，后续修改使用新 ID。无法确认快照时返回错误，用户可先在编辑器内保存再重试。
+
+使用 Workbench 在沙箱外执行后恢复服务器连接。目标仍为 `https://121.199.46.119:18443`。现役 Office 镜像从 `luojia/cohesive-office:pr85-fix-3d334cd` 更新为 `luojia/cohesive-office:pr92-3c1f030`，新镜像只覆盖四个 Office Python 模块及容器入口。Compose 重建 Office 时先执行 `init-db`，确认新增 `office_drafts` 表和 readiness 后发布文件页 JS v9、原生样式 v3，并重启 Gitea 加载模板。模板只替换对应版本参数，保留现役其他定制。
+
+运行命令包括 `git diff --check`、Office 10 个 Python 文件的 `ast.parse`、文件页脚本和 UI 用例的 `node --check`，均通过。新增回归用例已保存，本轮按用户要求未执行测试套件。部署使用 `docker build --network=none`、现役 Compose 参数的 `up -d --no-deps office`、目标 Gitea 容器重启和容器维护命令。新增 `/etc/cron.d/luojia-office-pr92-purge`，每 10 分钟执行 `purge-expired`，已核对 `crond` 活跃并执行一次清理命令。
+
+部署核验确认 Office、Gitea、Document Server、Caddy 均为 `healthy`，五个相关 HTTPS 健康或脚本端点返回 200。核对了四个 Office 模块的镜像内 SHA-256，公开 JS/CSS 与发布文件的摘要一致。首页渲染 JS v9，CSS v3 属于登录后模板分支，已静态检查该引用。原始脱敏结果见 [pr93-deployment.json](pr93-deployment.json)。
+
+备份目录为 `/opt/luojia/office-pr92-20261205-3c1f030/backup`，保存原四个前端文件、旧 Office 覆盖配置、镜像 ID 和 integration 数据库备份。回退命令为 `workbench exec -i i-bp1cgu6q2xx1uelxxn18 -c '/opt/luojia/office-pr92-20261205-3c1f030/rollback.sh'`。它恢复旧服务配置和前端文件并重启相关服务，保留新增表和现有数据。回退脚本已作 Python 3.6 语法兼容核对，实际回退未运行。
+
+PR #93 保持 Draft 并以 PR #92 分支为基线。前序 PR #85/#91/#92 的合入路径及真实浏览器文档验收仍需后续完成。
 
 ## 尚未完成
 
