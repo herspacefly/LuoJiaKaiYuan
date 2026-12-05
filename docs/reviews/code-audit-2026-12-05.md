@@ -30,7 +30,30 @@
 
 本次新增 `Code regressions` 工作流和 `scripts/check_code_regressions.py`：使用锁定运行依赖、隔离 PostgreSQL 和临时 CI 数据，运行 AI 工作台、Office、获奖、评审、Gitea 客户端、仓库导入、上游同步、前端单元及 Python/JavaScript 语法检查。不使用生产账号、平台数据库或外部私库凭据。
 
-GitHub 本次运行结果：待实际执行后更新。服务器部署及线上浏览器验收：未运行；此报告不把源码修改视为线上已生效。
+GitHub Linux 最终回归：[Code regressions #4](https://github.com/herspacefly/LuoJiaKaiYuan/actions/runs/47483663796)，测试提交 `82e840cb1fc7454ac58a2082bd3d8c9bd01f62cc`，结论 **SUCCESS**。之后如仅更新本报告，不改变已验证代码。
+
+| 检查 | 数量 | 结果 |
+| --- | ---: | --- |
+| 平台配置与首页数据 | 185 | 173 通过，12 项跨 UID 检查因非 root 跳过 |
+| AI 工作台与 PostgreSQL 存储 | 251 | 250 通过，1 项原生 Gitea/Caddy 测试缺二进制跳过 |
+| Office | 42 | 通过 |
+| 获奖服务 | 11 | 通过 |
+| 评审服务 | 42 | 通过 |
+| Gitea 客户端 | 44 | 通过 |
+| 仓库导入 | 14 | 通过 |
+| 上游同步 | 24 | 通过 |
+| Runner | 288 | 通过 |
+| 扫描器控制器 | 33 | 通过 |
+| 扫描服务 | 124 | 通过 |
+| 备份与升级脚本单元测试 | 52 | 通过；B07 的正向检查使用临时合成样例，见下文 |
+| Composer | 9 | 通过 |
+| 前端单元测试 | 53 | 通过 |
+
+合计 **1,159 项通过，13 项跳过，0 项失败**。五项缺陷的新增回归、真实 PostgreSQL CSV 输出和记忆并发额度测试均通过；Python/JavaScript 语法检查、TypeScript 检查和前端生产构建均通过。没有将跳过项计为通过。
+
+本机恢复后另运行 `python -m unittest discover -s services/integration/chat/tests -p test_pricing.py -v`，3 项通过。
+
+服务器部署及线上浏览器验收：未运行。源码修复和上述测试不代表线上已生效。
 
 ## 扩展检查中的历史预检与测试环境
 
