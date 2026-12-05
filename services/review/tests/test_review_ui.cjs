@@ -322,3 +322,23 @@ test('an unsuccessful authorization return offers a fallback without restarting 
   assert.equal(dialog.querySelector('a[href="/review/"]').hidden, false);
   assert.equal(calls.length, 1);
 });
+
+test('reviewer signup shows pending authorization and keeps the student role', async () => {
+  const raw = fs.readFileSync(path.join(ROOT, 'review/templates/role.html'), 'utf8');
+  const dom = new JSDOM(raw, {url: ORIGIN + '/review/role?role=league', runScripts: 'outside-only'});
+  const {window} = dom;
+  try {
+    window.fetch = async (url) => {
+      if (url.endsWith('/session')) return jsonResponse(200, {csrf_token: 'csrf', user: {login: 'alice'}});
+      return jsonResponse(200, {role: 'student', claimed: true, claimed_role: 'league',
+        pending_approval: true, editable: false, is_admin: false});
+    };
+    window.eval(fs.readFileSync(path.join(ROOT, 'review/static/role.js'), 'utf8'));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.match(window.document.getElementById('role-state').textContent, /等待智慧校园部确认/);
+    assert.match(window.document.getElementById('role-hint').textContent, /可以使用学生功能/);
+    assert.equal(window.document.getElementById('role-save').disabled, true);
+  } finally {
+    window.close();
+  }
+});
