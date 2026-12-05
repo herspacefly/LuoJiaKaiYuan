@@ -71,3 +71,12 @@ REVIEW_PROXY_GID=<luojia-review gid> "${compose[@]}" -f "<review.compose.yaml>" 
 - 数据库：`review.review_role_claims` 由 `init-db` 增量创建。
 - 实测：注册页选择分团委 → `/review/role` 确认 → 工作台显示热门排行；推荐/收藏/下载三个页签切换正常。
 - 回退：恢复 `review-before-20261204-rubric/review.tgz` 与 `custom-before-20261204-rubric/gitea-custom.tgz`；新增表与身份声明保留。
+
+## 2026-12-05 现网发布：审核资格核验与独立审核轮次
+
+- 源码：`main` 合并提交 `a338694`（含 #83 `3171e72`、#84 `a338694`），部署文件 25 个，SHA-256 清单与 `git archive a338694 services/review` 一致。
+- 部署对象：`/opt/luojia/sitewide-ai-990213f/source/services/review`，`systemctl restart luojia-review.service`；`ExecStartPre` 的 `flask --app review.app init-db` 增量创建 `review.review_round_links`。
+- 备份与回退：`/opt/luojia/review-backup-20261205-pre-a338694/review.tgz`（含 `review.tgz.sha256`），覆盖回 `services/review` 后重启服务；新增表保留，旧代码不使用该表。
+- 实测：服务 `active`，`GET /review/healthz` 返回 `{"status":"alive"}`，未登录 `GET /platform/api/v1/review/session` 返回 401，`/review/role` 返回 200；公开的 `review.js` 已含待核验申请逻辑（`role-claims`），`role.js` 已含 `pending_approval`；`review_round_links` 表存在，历史 `review_publish_requests` 4 条、待审 1 条均保留，无缺环节的旧待审申请。
+- 迁移影响：`review_roles` 中 `granted_by_login='self-signup'` 的记录不再生效。现网有 1 个申请（`TUANWEI`，分团委）待管理员核验授予；未授予前，分团委/分党委环节无可处理人。
+- 回退验证范围：仅覆盖审核服务源码；未改动 Caddy、Gitea、数据库结构和 `gitea-custom`。
