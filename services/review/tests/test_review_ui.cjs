@@ -45,7 +45,7 @@ function repository() {
   };
 }
 
-function harness({ admin = false, aiEnabled = false, activeRound = false } = {}) {
+function harness({ admin = false, aiEnabled = false, activeRound = false, pendingClaims = [] } = {}) {
   const dom = new JSDOM(pageHtml(), { url: ORIGIN + '/review/', runScripts: 'outside-only', virtualConsole: new VirtualConsole() });
   const { window } = dom;
   const model = {nativeAccount: '1'};
@@ -60,6 +60,17 @@ function harness({ admin = false, aiEnabled = false, activeRound = false } = {})
     if (url.endsWith('/platform/api/v1/review/session')) {
       return jsonResponse(200, { user: { id: 1, login: admin ? 'reviewer' : 'student', is_admin: admin },
         csrf_token: 'csrf', ai_review: aiEnabled ? AI_PROFILE : null });
+    }
+    if (url.endsWith('/platform/api/v1/review/roles')) {
+      if (init.method === 'POST') {
+        assert.equal(init.headers['X-CSRF-Token'], 'csrf');
+        const {login, user_id, role} = JSON.parse(init.body);
+        const claim = pendingClaims.find((entry) => user_id === undefined ? entry.login === login : entry.user_id === user_id);
+        pendingClaims = pendingClaims.filter((entry) => entry !== claim);
+        return jsonResponse(201, {role: {login: claim?.current_login || login, role,
+          role_label: role === 'party' ? '分党委审核员' : '分团委审核员'}});
+      }
+      return jsonResponse(200, {pending_claims: pendingClaims});
     }
     if (url.endsWith('/submission-preview')) {
       return jsonResponse(200, { repo: repository(), commit_sha: SHA, ai_review: AI_PROFILE });
@@ -123,6 +134,96 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 function buttonByText(window, text) {
   return [...window.document.querySelectorAll('button')].find((node) => node.textContent.trim() === text);
 }
+
+test('granting a membership claim uses the selected account until the username is edited', async () => {
+  const { dom, window, calls } = harness({admin: true, pendingClaims: [
+    {user_id: 2, login: 'first', current_login: 'FirstCurrent', role: 'league', role_label: '分团委审核员'},
+    {user_id: 3, login: 'second', current_login: 'SecondCurrent', role: 'party', role_label: '分党委审核员'},
+    {user_id: 4, login: 'third', role: 'league', role_label: '分团委审核员'},
+  ]});
+  try {
+    const document = window.document;
+    await tick();
+    document.getElementById('tab-members').click();
+    await tick();
+
+    const form = document.getElementById('role-form');
+    const loginInput = document.getElementById('role-login');
+    buttonByText(window, '手动处理').click();
+    assert.equal(loginInput.value, 'first');
+    document.getElementById('role-kind').value = 'party';
+    form.requestSubmit();
+    await tick();
+    const status = document.getElementById('role-status');
+    const claims = document.getElementById('member-claims');
+    assert.match(status.textContent, /^已授予 FirstCurrent 分党委审核员/);
+    assert.doesNotMatch(claims.textContent, /first/);
+
+    buttonByText(window, '授予分党委审核员').click();
+    await tick();
+    assert.match(status.textContent, /^已授予 SecondCurrent 分党委审核员/);
+    assert.doesNotMatch(claims.textContent, /second/);
+
+    buttonByText(window, '手动处理').click();
+    assert.equal(loginInput.value, 'third');
+    loginInput.value = 'different';
+    loginInput.dispatchEvent(new window.Event('input', {bubbles: true}));
+    form.requestSubmit();
+    await tick();
+    assert.match(status.textContent, /^已授予 different 分团委审核员/);
+    assert.match(claims.textContent, /third/);
+    assert.deepEqual(calls.filter(([, url, method]) => url.endsWith('/roles') && method === 'POST')
+      .map(([, , , body]) => body), [
+      {user_id: 2, role: 'party'}, {user_id: 3, role: 'party'}, {login: 'different', role: 'league'},
+    ]);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('identity settings show the granted role, allow reassignment and revoke it', async () => {
+  const raw = fs.readFileSync(path.join(ROOT, 'review/templates/role.html'), 'utf8');
+  const dom = new JSDOM(raw, {url: ORIGIN + '/review/role', runScripts: 'outside-only'});
+  const {window} = dom;
+  const student = {user_id: 2, login: 'student', role: 'student'};
+  const admin = {user_id: 1, login: 'reviewer', role: 'campus', site_admin: true, role_label: '智慧校园部'};
+  const changes = [];
+  window.fetch = async (url, options = {}) => {
+    if (url.endsWith('/session')) return jsonResponse(200, {user: {login: 'reviewer'}, csrf_token: 'csrf'});
+    if (url.endsWith('/self-role')) return jsonResponse(200, {is_admin: true, role: 'campus'});
+    if (url.endsWith('/roles/users')) return jsonResponse(200, {users: [student, admin]});
+    assert.equal(options.headers['X-CSRF-Token'], 'csrf');
+    if (options.method === 'POST' && url.endsWith('/roles')) {
+      const {user_id, role} = JSON.parse(options.body);
+      assert.equal(user_id, student.user_id);
+      changes.push(role);
+      student.role = role;
+      return jsonResponse(201, {role: student});
+    }
+    assert.equal(options.method, 'DELETE');
+    assert.ok(url.endsWith('/roles/2'));
+    changes.push('student');
+    student.role = 'student';
+    return jsonResponse(200, {removed: 2});
+  };
+
+  try {
+    window.eval(fs.readFileSync(path.join(ROOT, 'review/static/role.js'), 'utf8'));
+    await tick();
+    assert.equal(window.document.getElementById('admin-identity').hidden, false);
+    assert.equal(window.document.querySelector('.identity-row:last-child .identity-role').textContent, '智慧校园部');
+    student.login = 'StudentCurrent';
+    for (const action of ['设为分团委', '设为分党委', '撤销审核身份']) {
+      buttonByText(window, action).click();
+      await tick();
+      assert.match(window.document.getElementById('identity-state').textContent, /已把 StudentCurrent 设为/);
+    }
+    assert.deepEqual(changes, ['league', 'party', 'student']);
+    assert.equal(buttonByText(window, '撤销审核身份'), undefined);
+  } finally {
+    dom.window.close();
+  }
+});
 
 test('author can browse the submitted files and then withdraw their round', async () => {
   const { window, calls } = harness({ activeRound: true });
