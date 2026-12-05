@@ -62,4 +62,4 @@ PYTHONPATH=services/integration/office:services/integration \
 
 文件页内嵌编辑器要求 `api.js` 与文档服务资源来自同一站点源，否则浏览器需要单独信任 `office.*` 测试主机，未信任时页面会提示“编辑器暂时没有加载成功”。现网把 `OFFICE_DOCUMENT_SERVER_ORIGIN` 指向平台源（`https://121.199.46.119:18443`），由 Caddy 将 `/web-apps`、`/sdkjs`、`/hosting`、`/coauthoring`、`/fonts`、`/themes`、`/doc`、`/downloadfile`、`/cache`、`/info`、`/healthcheck`、`/converter*`、`/10.*` 转发到 Document Server；`@document_server` 的独立主机路由保留给旧链接。
 
-要让 iframe 内首次授权也不出现 Gitea 同意页，需要带 `LUOJIA_OFFICE_CLIENT_ID` 的 Gitea 二进制（`gitea-first-party-oauth` 补丁），并在 `[oauth2]` 中配置 Office 的客户端 ID。未部署该二进制时，首次进入编辑器会在 iframe 中显示一次原生同意页，同意后再次进入不再询问。
+要让 iframe 内首次授权也不出现 Gitea 同意页，需要带 `LUOJIA_OFFICE_CLIENT_ID` 的 Gitea 二进制（`gitea-first-party-oauth` 补丁），并在 `[oauth2]` 中配置 Office 的客户端 ID。2026-12-05 已按 `gitea-first-party-oauth/build.sh` 在测试服务器重建并部署该二进制（SHA-256 `dc6c6800…`），`app.ini` 增加 `LUOJIA_OFFICE_CLIENT_ID` 后，文件页 iframe 内的首次 Office 授权不再经过同意页；旧的 `8df1bba5…` 二进制备份在 `/opt/luojia/gitea-binary-backup-20261205/`。
