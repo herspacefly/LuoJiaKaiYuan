@@ -78,5 +78,5 @@ REVIEW_PROXY_GID=<luojia-review gid> "${compose[@]}" -f "<review.compose.yaml>" 
 - 部署对象：`/opt/luojia/sitewide-ai-990213f/source/services/review`，`systemctl restart luojia-review.service`；`ExecStartPre` 的 `flask --app review.app init-db` 增量创建 `review.review_round_links`。
 - 备份与回退：`/opt/luojia/review-backup-20261205-pre-a338694/review.tgz`（含 `review.tgz.sha256`），覆盖回 `services/review` 后重启服务；新增表保留，旧代码不使用该表。
 - 实测：服务 `active`，`GET /review/healthz` 返回 `{"status":"alive"}`，未登录 `GET /platform/api/v1/review/session` 返回 401，`/review/role` 返回 200；公开的 `review.js` 已含待核验申请逻辑（`role-claims`），`role.js` 已含 `pending_approval`；`review_round_links` 表存在，历史 `review_publish_requests` 4 条、待审 1 条均保留，无缺环节的旧待审申请。
-- 迁移影响：`review_roles` 中 `granted_by_login='self-signup'` 的记录不再生效。现网有 1 个申请（`TUANWEI`，分团委）待管理员核验授予；未授予前，分团委/分党委环节无可处理人。
+- 迁移影响：`review_roles` 中 `granted_by_login='self-signup'` 的记录不再生效。测试账号 `TUANWEI`、测试仓库 `spacefly/private` 及其待审申请、自报角色记录已于同日删除；现网没有待审申请，也没有经管理员授予的分团委/分党委角色，正式启用前需先核验授予。
 - 回退验证范围：仅覆盖审核服务源码；未改动 Caddy、Gitea、数据库结构和 `gitea-custom`。
