@@ -39,9 +39,17 @@
 
 未读取容器环境变量、凭据、业务日志或用户数据，未执行部署、重启或写操作。
 
+## 2026-12-05 测试服务器部署
+
+- 源码：`codex/office-embedded-editor-20261204` 合并 `main` 后的提交 `1e10741`；与 `main` 的唯一冲突在 `luojia-onboarding.js`，保留 `main` 的 `open-file` 步骤，并把 `file-view` 文案改为“DOCX/XLSX/PPTX/PDF 在当前文件页直接查看与编辑”。
+- 部署对象：`/opt/luojia/a08-core-0aea2ca.lH7xQY/infra/platform/gitea-custom` 的 `luojia-file-view.js`、`luojia-native.css`、`luojia-onboarding.js`、`header.tmpl`、`footer.tmpl`（模板版本 `v=6`／`v=2`），重建 `luojia-review` 之外的 Gitea 容器以加载新模板。
+- Office 服务：以 `luojia/cohesive-office:d5d2ca4f5316` 为基础，把 `services/integration/office/office` 覆盖为 `1e10741` 版本后提交为 `luojia/cohesive-office:pr85-1e10741`；用现役 compose 配置重建 `office` 服务。
+- 备份与回退：`/opt/luojia/pr85-deploy-20261205/`（`gitea-custom-changed.tgz`、旧 `office.yaml`、旧镜像 ID）。回退时恢复五个自定义文件并重启 Gitea，把 `office.yaml` 改回 `d5d2ca4f5316` 后 `docker compose ... up -d --no-deps office`。
+- 实测：`office` 与 `gitea` 容器 `healthy`；`/api/healthz`、`/review/healthz`、`/platform/api/v1/office/health`、`/platform/api/v1/office/readiness` 均 200；`/assets/luojia-file-view.js?v=6` 含内嵌编辑器逻辑；`embed=1` 匿名访问返回 302 登录跳转，重复 `embed` 返回 400。
+- 已知边界：本机没有 1.27.3 Go 工具链，未重建带 `LUOJIA_OFFICE_CLIENT_ID` 的 Gitea 二进制，因此 iframe 内首次仍会看到 Gitea 原生同意页，点击后进入编辑器；要消除这一步需按 `gitea-first-party-oauth/README.md` 重新构建并在 `app.ini` 配置该客户端。
+
 ## 尚未完成
 
-- 将本分支部署到测试服务器；
 - 使用真实 PDF、DOCX、XLSX、PPTX 人工检查打开、返回、修改和保存；
 - 核对管理员首次授权回退及只读用户界面；
 - 在窄屏浏览器检查操作栏和“更多”弹层。
