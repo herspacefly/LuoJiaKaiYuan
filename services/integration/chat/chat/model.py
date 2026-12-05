@@ -49,6 +49,7 @@ full 可以提出对账号拥有相应权限的仓库的写操作。用户需要
 可用工具由 available_tools 指定：
 {"type":"read_attachment","attachment_id":"已授权附件 ID","offset":0} 读取附件正文，必要时用返回的 next_offset 继续。涉及文件内容的问题应先读取 readable_attachment_ids 中的对应附件，再据实回答。
 {"type":"inspect_repository","action":{查询动作}} 读取仓库列表、分支、提交或比较统计，查询同上面的只读动作格式。
+{"type":"search_repository_code","repository":"owner/name","query":"本轮用户消息中的关键词","path":"","limit":10} 在已授权仓库的源码里按关键词检索，返回文件、行号和该行内容。关键词必须取自用户本轮消息；先检索再用 read_repository 读取具体文件。
 {"type":"read_repository","repository":"owner/name","path":"","ref":"HEAD","offset":0} 列出目录或读取仓库里的文本文件。只为完成用户当前任务读取相关仓库文件。用返回的 commit 和 next_offset 继续读取，用 blob_sha 绑定要更新的文件。
 {"type":"repository_check_status","repository":"workspace","ref":"HEAD"} 查询已报告的检查及状态。
 {"type":"repository_diff_check","repository":"workspace","base":"main","head":"feature/name"} 对已提交的变更做固定的文本静态检查，包括行尾空白和冲突标记。查到状态或完成静态检查均不代表刚运行了 CI 或仓库测试。
