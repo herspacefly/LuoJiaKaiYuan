@@ -1,54 +1,25 @@
 # 项目目录设计
 
-采用单仓库，先按职责隔离，不复制 Gitea 源码。现有根目录 `AGENTS.md` 保留。当前已有`infra/platform/`的Compose与验收入口、`infra/runner/`的受限执行基础、`services/integration/`的已交付适配/能力实验，以及`services/scanner/`和`infra/scanner/`的D08密钥扫描与D05受限SAST/SCA实现。各项可用范围以[任务交接](../planning/ai-handoffs/)为准，不能从目录存在推导完整产品通过。
+本仓库通过配置、模板、补丁和独立服务扩展 Gitea。维护分工见[团队职责](../governance/team.md)。
 
-目录所有权以 [team](../governance/team.md) 为准：A 维护根入口和目录设计，B 维护平台/运维，C 维护界面/集成，D 维护 AI/扫描与共享测试。目录存在不表示组件已选型、服务已部署或测试已通过。
+| 目录 | 内容 |
+| --- | --- |
+| [infra/platform/](../../infra/platform/) | 核心平台部署、代理、Gitea 定制界面与备份恢复 |
+| [services/integration/](../../services/integration/) | Gitea 集成、AI 工作台和 Office 服务 |
+| [services/review/](../../services/review/) | 发布审核、审核员身份与管理界面 |
+| [services/awards/](../../services/awards/) | 仓库获奖核验与展示 |
+| [services/repository_import/](../../services/repository_import/) 与 [services/upstream_sync/](../../services/upstream_sync/) | 仓库导入与 Fork 上游同步 |
+| [infra/runner/](../../infra/runner/) | 受控 CI 执行环境 |
+| [services/scanner/](../../services/scanner/) 与 [infra/scanner/](../../infra/scanner/) | 扫描服务和执行配置 |
+| [scripts/](../../scripts/) 与 [tests/](../../tests/) | 运维脚本、契约与跨服务验证 |
+| [docs/](../README.md) | 用户指南、架构、契约与验收记录 |
 
-以下为初始化时的职责布局（历史设计，不代表当前文件清单）；实际文件以仓库为准，D08现役入口见[扫描服务](../../services/scanner/README.md)及[运行手册](../../infra/scanner/README.md)。
-
-```text
-<repository-root>/
-├── AGENTS.md                    # 当前项目规则（已有）
-├── README.md                    # 新成员入口和实际状态
-├── CONTRIBUTING.md              # 参与开发最短路径
-├── .editorconfig
-├── .gitattributes
-├── .gitignore
-├── .github/                     # GitHub Issue/PR 模板
-├── .gitea/                      # Gitea Issue/PR 模板
-├── apps/                        # 未来扩展界面；当前只有边界说明
-├── services/
-│   ├── integration/             # 未来身份授权、事件与任务协调
-│   ├── ai/                      # 未来模型调用适配
-│   └── scanner/                 # 未来扫描任务适配与报告归一化
-├── infra/                       # 未来平台部署、代理、Runner 隔离配置
-├── scripts/                     # 未来已审查的项目维护脚本
-├── tests/                       # 未来契约、集成及端到端验收
-└── docs/
-    ├── README.md
-    ├── research/                # 官方来源及功能矩阵
-    ├── architecture/            # 组件与目录设计
-    ├── decisions/               # ADR
-    ├── contracts/               # 对接边界；冻结后再生成接口定义
-    ├── governance/              # 分工与工作流
-    ├── security/                # 24 项代码检查、拦截策略与防攻击方案
-    ├── planning/
-    │   ├── backlog.md           # 37 项任务及验收前置
-    │   ├── milestones.md        # 阶段目标；不是实测结果
-    │   ├── task-execution.md    # 开发/联调/验收三层前置
-    │   ├── ai-prompts/          # 角色提示词、交接模板与 JSON Schema
-    │   └── ai-handoffs/T-A01/    # 本任务实际进度、阻塞和交接记录
-    ├── plans/                   # 本次实施计划
-    ├── onboarding/              # 新成员环境指南
-    └── acceptance/              # 标准、模板、历史报告
-        └── evidence/T-A01/      # 本任务实测静态证据及复跑命令
-```
+平台 UI 使用 [Gitea 定制目录](../../infra/platform/gitea-custom/README.md)，服务专用页面和测试随各服务维护。
 
 ## 后续落地位置
 
 | 内容 | 后续位置 | 创建条件 |
 | --- | --- | --- |
-| 项目独立扩展页面 | `apps/portal/` | C 确认原生界面不能满足当前任务后再建；不重写 Gitea 页面 |
 | 服务代码及其单元测试 | 各服务内 `src/`、`tests/` | W2/W3 已认领任务和运行时决策 |
 | 平台开发部署 | `infra/platform/` | B 完成版本与持久化设计，文件包含启动/停止/恢复说明 |
 | 隔离 Runner | `infra/runner/` | 本轮采用B04共机专用受限运行时；只执行固定受审无害输入，保持平台数据网络隔离 |
