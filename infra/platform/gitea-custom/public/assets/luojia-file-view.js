@@ -191,6 +191,7 @@
     const win = doc.defaultView;
     const base = win.config?.appSubUrl || '';
     let access, snapshot;
+    let saveAttempt;
     let revision = 0;
     let savedRevision = 0;
     let committedRevision = 0;
@@ -235,19 +236,23 @@
     const save = viewerButton(doc, '保存', '保存文档草稿', async () => {
       if (!ready || save.disabled) return;
       const savingRevision = revision;
+      if (!saveAttempt || saveAttempt.revision !== savingRevision) {
+        saveAttempt = {id: win.crypto.randomUUID(), revision: savingRevision};
+      }
+      const requestId = saveAttempt.id;
       busy = true;
       render();
       status.textContent = '正在保存草稿…';
       let result;
       try {
         const deadline = Date.now() + OFFICE_DRAFT_TIMEOUT_MS;
-        result = await api('draft', {});
+        result = await api('draft', {id: requestId});
         while (result.status === 'pending' && !signal.aborted && Date.now() < deadline) {
           await new Promise((resolve) => win.setTimeout(resolve, 1000));
           if (signal.aborted) return;
           result = await api('draft', undefined, result.id);
         }
-        if (result.status === 'saved') {
+        if (result.status === 'saved' && result.id === requestId) {
           snapshot = result.id;
           savedRevision = savingRevision;
           status.textContent = '草稿已保存，可在下方提交';
@@ -283,6 +288,8 @@
       if (error.message === 'UNAUTHENTICATED' || error.message === 'NOT_FOUND') {
         return '编辑会话已过期或写入权限已变更';
       }
+      if (error.message === 'DRAFT_IN_PROGRESS') return '上次保存仍在处理中，请稍后重新保存';
+      if (error.message === 'DRAFT_NOT_READY') return '尚未取得本次修改的草稿，请先在编辑器内保存后重试';
       return fallback;
     }
 
@@ -327,7 +334,7 @@
       isBusy: () => busy,
       hasUncommittedChanges: () => busy || Boolean(snapshot) || revision !== committedRevision,
       reset() {
-        access = snapshot = undefined;
+        access = snapshot = saveAttempt = undefined;
         revision = savedRevision = committedRevision = 0;
         syncing = ready = false;
         form.reset();
@@ -345,6 +352,7 @@
           syncing = data.status === 'editing';
           if (syncing) {
             revision += 1;
+            status.textContent = '修改尚在同步；PDF 请先点击编辑器内的保存';
             if (snapshot) feedback.textContent = '有新的修改，请重新保存后提交';
           }
         }
@@ -422,6 +430,16 @@
     win.addEventListener('beforeunload', (event) => {
       if (controls.hasUncommittedChanges()) event.preventDefault();
     }, {signal: lifetime.signal});
+    const currentUrl = win.location.href;
+    const currentHistoryState = win.history?.state;
+    win.addEventListener('popstate', (event) => {
+      if (!confirmLeave()) {
+        // Gitea's popstate handler replaces the iframe without a page unload.
+        // Restore the current URL before its listener can replace the content.
+        event.stopImmediatePropagation();
+        win.history.pushState(currentHistoryState, '', currentUrl);
+      }
+    }, {capture: true, signal: lifetime.signal});
     const waitForDocument = (label) => {
       status.textContent = label;
       win.clearTimeout(statusTimer);

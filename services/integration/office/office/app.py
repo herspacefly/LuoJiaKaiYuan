@@ -709,10 +709,21 @@ input,button{{font:inherit}}input[type=file],input[type=text]{{width:100%;min-wi
         repository = gitea_adapter(token).repository(row.repository_id)
         if repository.get('permissions', {}).get('push') is not True:
             raise BoundaryError('NOT_FOUND', 404)
+        values = request.get_json(silent=True)
+        if (not isinstance(values, dict) or set(values) != {'id'}
+                or not isinstance(values['id'], str)
+                or not re.fullmatch(r'[A-Za-z0-9_-]{32,64}', values['id'])):
+            raise BoundaryError('INVALID_REQUEST', 400)
+        request_id = values['id']
+        if draft.snapshot_id == request_id and draft.committed_id != request_id:
+            return jsonify(status='saved', id=request_id)
+        if draft.committed_id == request_id:
+            return jsonify(status='unchanged')
         if draft.pending_id and draft.pending_until > now():
-            return jsonify(status='pending', id=draft.pending_id), 202
+            if draft.pending_id == request_id:
+                return jsonify(status='pending', id=request_id), 202
+            raise BoundaryError('DRAFT_IN_PROGRESS', 409)
 
-        request_id = secrets.token_urlsafe(32)
         key = row.document_key
         draft.pending_id = request_id
         draft.pending_until = now() + SAVE_TIMEOUT
@@ -724,18 +735,16 @@ input,button{{font:inherit}}input[type=file],input[type=text]{{width:100%;min-wi
             _, draft, _ = draft_access(session_id, lock=True)
             if draft.snapshot_id == request_id:
                 return jsonify(status='saved', id=request_id)
-            if draft.pending_id == request_id:
-                draft.pending_id = None
-                db.session.commit()
+            # A transport failure can happen after the command was accepted.
+            # Retain its identity so a late callback and a retry refer to one save.
             raise
 
         _, draft, _ = draft_access(session_id, lock=True)
-        if draft.pending_id == request_id:
-            draft.pending_id = None
-            db.session.commit()
-        if draft.snapshot_id and draft.snapshot_id != draft.committed_id:
-            return jsonify(status='saved', id=draft.snapshot_id)
-        return jsonify(status='unchanged')
+        if draft.snapshot_id == request_id and draft.committed_id != request_id:
+            return jsonify(status='saved', id=request_id)
+        # No-change responses can also follow an uncertain earlier command.
+        # Never label a previous snapshot as this request's current contents.
+        raise BoundaryError('DRAFT_NOT_READY', 409)
 
     @app.get(PREFIX + '/draft/<session_id>/<request_id>')
     def draft_status(session_id, request_id):
@@ -820,15 +829,16 @@ input,button{{font:inherit}}input[type=file],input[type=text]{{width:100%;min-wi
                 authorization_token=header_token)
             draft = db.session.get(Draft, row.id)
             if draft is not None:
-                if status in (2, 4):
+                if status == 2:
                     row.closed = True
                     db.session.commit()
                 if (status != 6 or type(signed.get('forcesavetype')) is not int
                         or signed['forcesavetype'] != 0):
                     return jsonify(error=0)
-                if (not draft.pending_id or signed.get('userdata') != draft.pending_id
-                        or draft.pending_until <= now()):
+                if signed.get('userdata') == draft.snapshot_id and draft.snapshot_id:
                     return jsonify(error=0)
+                if not draft.pending_id or signed.get('userdata') != draft.pending_id:
+                    raise OfficeBoundaryError('DRAFT_REQUEST_MISMATCH')
                 if signed.get('filetype') != file_extension(row.path):
                     raise OfficeBoundaryError('UNEXPECTED_SAVE_FORMAT')
                 content = document_adapter().download_edited(download_url)

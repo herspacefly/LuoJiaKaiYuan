@@ -12,7 +12,7 @@ from cryptography.fernet import Fernet
 from sqlalchemy import select
 
 from luojia_gitea.client import Response
-from office.app import Edit, Grant, PREFIX, create_app, db, digest
+from office.app import Draft, Edit, Grant, PREFIX, create_app, db, digest
 from office.core import sign_jwt
 
 
@@ -287,17 +287,20 @@ class OfficeAppTests(unittest.TestCase):
         draft_path = PREFIX + '/draft/' + session_id
         commit_path = PREFIX + '/commit/' + session_id
         self.assertEqual(self.client.post(draft_path, base_url=self.origin).status_code, 403)
-        save = self.post(draft_path, {})
+        request_id = secrets.token_urlsafe(32)
+        save = self.post(draft_path, {'id': request_id})
         self.assertEqual(save.status_code, 202, save.text)
         snapshot = save.json['id']
         self.assertEqual(self.document_server.requests, [(key, snapshot)])
-        self.assertEqual(self.post(draft_path, {}).json, save.json)
+        self.assertEqual(self.post(draft_path, {'id': request_id}).json, save.json)
+        concurrent = self.post(draft_path, {'id': secrets.token_urlsafe(32)})
+        self.assertEqual(concurrent.json['error']['code'], 'DRAFT_IN_PROGRESS')
         payload = {'id': snapshot, 'summary': '更新汇报', 'description': '校对第三页。'}
         self.assertEqual(self.post(commit_path, payload).status_code, 409)
         edit_callback = {'key': key, 'status': 6, 'forcesavetype': 0, 'filetype': 'pptx',
                          'url': self.document_origin + '/cache/edited.pptx'}
         ignored = self.send_callback(session_id, {**edit_callback, 'userdata': 'wrong-id'})
-        self.assertEqual(ignored.json, {'error': 0})
+        self.assertEqual(ignored.json, {'error': 1})
         self.assertEqual(self.get(draft_path + '/' + snapshot).status_code, 202)
         accepted = self.send_callback(session_id, {**edit_callback, 'userdata': snapshot})
         self.assertEqual(accepted.json, {'error': 0})
@@ -322,9 +325,35 @@ class OfficeAppTests(unittest.TestCase):
     def test_unmodified_session_has_no_commit_draft(self):
         session_id, _ = self.start_draft()
         self.document_server.has_changes = False
-        save = self.post(PREFIX + '/draft/' + session_id, {})
-        self.assertEqual(save.json, {'status': 'unchanged'})
+        save = self.post(PREFIX + '/draft/' + session_id, {'id': secrets.token_urlsafe(32)})
+        self.assertEqual(save.status_code, 409)
+        self.assertEqual(save.json['error']['code'], 'DRAFT_NOT_READY')
         self.assertEqual(self.gitea.updated, [])
+
+    def test_late_matching_draft_callback_is_retained(self):
+        session_id, key = self.start_draft()
+        path = PREFIX + '/draft/' + session_id
+        request_id = secrets.token_urlsafe(32)
+        self.assertEqual(self.post(path, {'id': request_id}).status_code, 202)
+        with self.app.app_context():
+            db.session.get(Draft, session_id).pending_until = 0
+            db.session.commit()
+        callback = {'key': key, 'status': 6, 'forcesavetype': 0, 'filetype': 'pptx',
+                    'userdata': request_id, 'url': self.document_origin + '/cache/edited.pptx'}
+        self.assertEqual(self.send_callback(session_id, callback).json, {'error': 0})
+        self.assertEqual(self.post(path, {'id': request_id}).json,
+                         {'status': 'saved', 'id': request_id})
+        self.assertEqual(self.gitea.updated, [])
+
+    def test_disconnected_manual_session_can_save_after_reconnect(self):
+        session_id, key = self.start_draft()
+        self.assertEqual(self.send_callback(session_id, {'key': key, 'status': 4}).json,
+                         {'error': 0})
+        self.assertEqual(self.send_callback(session_id, {'key': key, 'status': 1}).json,
+                         {'error': 0})
+        response = self.post(PREFIX + '/draft/' + session_id,
+                             {'id': secrets.token_urlsafe(32)})
+        self.assertEqual(response.status_code, 202)
 
     def test_readonly_editor_cannot_request_draft(self):
         self.gitea.repo['permissions']['push'] = False

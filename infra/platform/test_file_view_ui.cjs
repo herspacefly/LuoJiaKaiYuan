@@ -150,6 +150,10 @@ test('renders the Office editor and saves before enabling the commit form', asyn
   }
   const view = node('div');
   let onMessage;
+  let onPopState;
+  let leaveAllowed = true;
+  let restoredUrl;
+  let snapshotSequence = 0;
   let expire;
   const requests = [];
   const origin = 'https://example.edu';
@@ -157,14 +161,19 @@ test('renders the Office editor and saves before enabling the commit form', asyn
     defaultView: {
       location: {href: origin + '/alice/course/src/branch/main/docs/report.docx', origin},
       config: {appSubUrl: ''},
-      addEventListener(type, handler) { if (type === 'message') onMessage = handler; },
+      addEventListener(type, handler) {
+        if (type === 'message') onMessage = handler;
+        if (type === 'popstate') onPopState = handler;
+      },
+      crypto: {randomUUID: () => `save-request-${String(++snapshotSequence).padStart(32, '0')}`},
+      history: {state: {treePath: 'docs/report.docx'}, pushState(state, title, url) { restoredUrl = url; }},
       setTimeout(handler) { expire = handler; return 1; },
       clearTimeout() { expire = undefined; },
-      confirm: () => true,
+      confirm: () => leaveAllowed,
       async fetch(url, options) {
         requests.push({url, options});
         return {ok: true, json: async () => url.includes('/draft/') ?
-          {status: 'saved', id: 'snapshot-id'} : {blob_sha: 'abc'}};
+          {status: 'saved', id: JSON.parse(options.body).id} : {blob_sha: 'abc'}};
       },
     },
     createElement: node,
@@ -229,6 +238,12 @@ test('renders the Office editor and saves before enabling the commit form', asyn
   sendStatus(replacement.contentWindow, 'editing');
   assert.equal(save.disabled, true);
   sendStatus(replacement.contentWindow, 'synced');
+  leaveAllowed = false;
+  let stopped = false;
+  onPopState({stopImmediatePropagation() { stopped = true; }});
+  assert.equal(stopped, true);
+  assert.equal(restoredUrl, doc.defaultView.location.href);
+  leaveAllowed = true;
   await save.onclick();
   assert.equal(status.textContent, '草稿已保存，可在下方提交');
   assert.equal(submit.disabled, false);
@@ -245,7 +260,7 @@ test('renders the Office editor and saves before enabling the commit form', asyn
   assert.equal(requests[2].url, '/platform/api/v1/office/commit/' + editId);
   assert.equal(requests[2].options.headers['X-CSRF-Token'], 'csrf');
   assert.deepEqual(JSON.parse(requests[2].options.body),
-    {id: 'snapshot-id', summary: '更新文档', description: '校对第三页'});
+    {id: JSON.parse(requests[1].options.body).id, summary: '更新文档', description: '校对第三页'});
   assert.equal(status.textContent, '已提交到 main');
   assert.equal(submit.disabled, true);
 });

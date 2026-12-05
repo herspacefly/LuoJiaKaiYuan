@@ -13,7 +13,7 @@
 | `GET /platform/api/v1/office/health` | 无 | `200 {"status":"alive"}` | 服务不可达时文件页不显示 Office 按钮 |
 | `GET /platform/api/v1/office/readiness` | 无 | schema v1 和 `office_drafts` 都存在时 `200` | 数据库未初始化为 `503 MIGRATION_REQUIRED` |
 | `GET /platform/office/editor` | 文件页 iframe 使用 `owner`、`repo`、`branch`、`path`、`embed=1`；内部调用可使用 `repository_id`、`branch`、`path`，参数各一个 | 后端用当前 OAuth 授权解析仓库 ID，返回带 nonce/JWT 的 100% 宽高编辑器宿主；DOCX/XLSX/PPTX/PDF 共用入口，PDF 使用 `documentType=pdf`；只读用户为 view | 无 Office 会话时进入 OAuth 并在授权后返回同一文件；文件读取失败仅返回通用错误，编辑器加载失败可在当前区域重试 |
-| `POST /platform/api/v1/office/draft/{session}` | 当前可写编辑会话、同源 Origin、CSRF | 已准备时 `200`，开始生成草稿时 `202`，返回 `status` 和草稿请求 ID；无变化时返回 `unchanged` | 会话过期、关闭、失去写权限或文档服务失败时返回错误 |
+| `POST /platform/api/v1/office/draft/{session}` | 当前可写编辑会话、同源 Origin、CSRF、JSON `id`（32–64 位字母、数字、下划线或连字符）；同一版本重试复用 ID，后续修改使用新 ID | 已准备时 `200`，开始生成草稿时 `202`，返回相同请求 ID；已提交的同一请求返回 `unchanged` | 其他保存仍在处理时 `409 DRAFT_IN_PROGRESS`；未能取得当前快照时 `409 DRAFT_NOT_READY`，保留匹配回调的接收状态 |
 | `GET /platform/api/v1/office/draft/{session}/{request}` | 当前编辑会话所有者 | 等待中 `202`，收到这一请求的文档快照后 `200 {"status":"saved","id":"…"}` | 未找到或已过期返回 404 或 409 |
 | `POST /platform/api/v1/office/commit/{session}` | 同源 Origin、CSRF、JSON `id`、`summary`（1–100 字）、`description`（可空，最多 1000 字） | 把该草稿提交到打开时的分支，返回 `blob_sha` | 草稿不匹配、分支策略拒绝、权限或文件版本变化时返回错误 |
 | `GET /platform/api/v1/office/auth/login` | 不接受 query | 跳转 Gitea OAuth，S256 PKCE | 多余参数 400、尝试过多 429 |

@@ -41,6 +41,12 @@ def main():
     session_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     session_dir.chmod(0o700)
 
+    if sys.argv[1:] == ['purge-expired']:
+        command = [sys.executable, '-m', 'flask', '--app', 'office.app:create_app',
+                   'purge-expired']
+        os.execvpe(command[0], command, environment)
+    if sys.argv[1:]:
+        raise SystemExit('unsupported Office maintenance command')
     subprocess.run([sys.executable, '-m', 'flask', '--app', 'office.app:create_app',
                     'init-db'], env=environment, check=True)
     command = [sys.executable, '-m', 'gunicorn', '--bind', '0.0.0.0:8094',
