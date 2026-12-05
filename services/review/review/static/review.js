@@ -30,6 +30,8 @@ const ERROR_TEXT = {
   REPOSITORY_CONTENT_DENIED: '这个文件含有受保护的内容。',
   REPOSITORY_CONTENT_UNSUPPORTED: '这个文件格式无法在线预览。',
   REPOSITORY_CONTENT_TOO_LARGE: '这个文件超出了在线预览大小。',
+  ROLE_LOCKED: '站点管理员固定为智慧校园部。',
+  USER_NOT_FOUND: '找不到此用户，请核对用户名。',
 };
 
 let csrf = '';
@@ -658,7 +660,7 @@ async function grantClaim(entry) {
     status.textContent = `已授予 ${entry.login} ${entry.role_label}。`;
     await loadMembers();
   } catch (error) {
-    status.textContent = '授予失败：' + (error.code || error.message);
+    status.textContent = '授予失败：' + (ERROR_TEXT[error.code] || error.code || error.message);
   }
 }
 
@@ -700,9 +702,9 @@ async function grantRole(event) {
     await call(`${API}/roles`, { method: 'POST', body: JSON.stringify({ login, role }) });
     document.getElementById('role-login').value = '';
     status.textContent = '已授予。';
-    await loadRoles();
+    await loadMembers();
   } catch (error) {
-    status.textContent = '授予失败：' + (error.code || error.message);
+    status.textContent = '授予失败：' + (ERROR_TEXT[error.code] || error.code || error.message);
   }
 }
 

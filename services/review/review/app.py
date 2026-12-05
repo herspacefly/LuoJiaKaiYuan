@@ -310,29 +310,37 @@ def create_app(config=None):
 
     @blueprint.get(API + '/roles/users')
     def role_users():
-        """Every platform account with its current review identity, grouped for the admin page."""
-        user, client = reviewer()
+        """List individual accounts with the site administrator's existing read:user grant."""
+        _, client = reviewer()
         rows = []
-        page_number = 1
-        while page_number <= 20:
+        seen_ids = set()
+        total = None
+        for page in range(1, 21):
             try:
-                batch = client.get('/admin/users', limit=50, page=page_number)
-            except GiteaError as exc:
-                if exc.status in (401, 403):
-                    raise BoundaryError('ADMIN_REQUIRED', 403) from None
+                result, headers = client.request('GET', '/users/search', params={'limit': 50, 'page': page})
+            except GiteaError:
                 raise BoundaryError('GITEA_UNAVAILABLE', 503) from None
-            if not isinstance(batch, list):
+            count = headers.get('x-total-count', '')
+            batch = result.get('data') if isinstance(result, dict) and result.get('ok') is True else None
+            if (not isinstance(batch, list) or not re.fullmatch(r'[0-9]{1,10}', count)
+                    or (total is not None and int(count) != total)):
                 raise BoundaryError('GITEA_UNAVAILABLE', 503)
+            total = int(count)
             for item in batch:
                 if (not isinstance(item, dict) or type(item.get('id')) is not int
-                        or not isinstance(item.get('login'), str) or not NAME.fullmatch(item['login'])):
-                    continue
+                        or item['id'] <= 0 or item['id'] in seen_ids
+                        or not isinstance(item.get('login'), str) or type(item.get('is_admin')) is not bool):
+                    raise BoundaryError('GITEA_UNAVAILABLE', 503)
+                seen_ids.add(item['id'])
                 rows.append({'user_id': item['id'], 'login': item['login'],
                              'full_name': item.get('full_name') if isinstance(item.get('full_name'), str) else '',
-                             'site_admin': item.get('is_admin') is True})
-            if len(batch) < 50:
+                             'site_admin': item['is_admin']})
+            if len(rows) == total:
                 break
-            page_number += 1
+            if not batch or len(rows) > total:
+                raise BoundaryError('GITEA_UNAVAILABLE', 503)
+        else:
+            raise BoundaryError('GITEA_UNAVAILABLE', 503)
         assigned = {row.user_id: row for row in store.role_list()}
         for item in rows:
             record = assigned.get(item['user_id'])
@@ -354,16 +362,26 @@ def create_app(config=None):
         payload = body(('login', 'role'))
         login = text(payload['login'], 255)
         role = payload['role']
-        if role not in (LEAGUE, PARTY) or not NAME.fullmatch(login):
+        try:
+            login = segment(login)
+        except GiteaError:
+            raise invalid('INVALID_ROLE') from None
+        if role not in (LEAGUE, PARTY):
             raise invalid('INVALID_ROLE')
         try:
-            target = client.get('/users/' + segment(login))
+            target = client.get('/users/' + login)
         except GiteaError as exc:
             if exc.status in (403, 404):
                 raise BoundaryError('USER_NOT_FOUND', 404) from None
             raise BoundaryError('GITEA_UNAVAILABLE', 503) from None
-        if not isinstance(target, dict) or type(target.get('id')) is not int or target.get('login') != login:
+        if (not isinstance(target, dict) or type(target.get('id')) is not int or target['id'] <= 0
+                or not isinstance(target.get('login'), str) or target['login'].lower() != login.lower()
+                or target.get('type') != 'User'):
             raise BoundaryError('USER_NOT_FOUND', 404)
+        if type(target.get('is_admin')) is not bool:
+            raise BoundaryError('GITEA_UNAVAILABLE', 503)
+        if target['is_admin']:
+            raise BoundaryError('ROLE_LOCKED', 403)
         row = store.assign_role(target['login'], target['id'], role, user['login'])
         return jsonify(role={'user_id': row.user_id, 'login': row.login, 'role': row.role,
                              'role_label': ROLE_LABELS.get(row.role, row.role),
