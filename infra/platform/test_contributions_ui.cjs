@@ -82,6 +82,14 @@ test('selected dates restore the correct period and can be cleared', async t => 
   assert.equal(new URL(active.href).searchParams.has('date'), false);
 });
 
+test('an empty year shows an explanation instead of an empty calendar', async t => {
+  const ui = setup(t, {data: {heatmapData: [], totalContributions: 0}});
+  await ui.load();
+  assert.equal(ui.view.hidden, true);
+  assert.equal(ui.status.hidden, false);
+  assert.match(ui.status.textContent, /还没有贡献记录/);
+});
+
 test('invalid data and off-site activity paths keep the rest of the dashboard usable', async t => {
   const offsite = setup(t, {endpoint: '//example.test/activity'});
   assert.equal(offsite.requests.length, 0);
