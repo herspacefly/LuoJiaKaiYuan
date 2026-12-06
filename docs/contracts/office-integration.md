@@ -25,6 +25,8 @@
 
 OAuth scope 固定为 `read:user write:repository`。Gitea 一方 OAuth 补丁只对同源、固定回调、准确 scope、S256 PKCE 的 Office 客户端允许 iframe 自动接续；第三方客户端、管理员、受限账号、跨站请求、额外 scope 或错误回调仍显示原生确认/拒绝。访问令牌以 Fernet 密文存入 integration PostgreSQL，浏览器、编辑器配置、URL和日志都不返回令牌。每次打开重新读取 Gitea 用户、仓库权限和文件元数据；没有 push 时仍可预览但不能保存。
 
+Gitea 的 `oauth2_application.client_secret` 列只保存 bcrypt 哈希。部署时应在 Gitea 中创建应用并立即保存一次性返回的明文密钥；若为了固定 client ID 而直接写数据库，必须写入该明文的 bcrypt 哈希，不能写入明文，否则令牌端点会固定返回 `unauthorized_client: invalid client secret`，LFS 上传页和文件页编辑器都无法完成授权。2026-12-06 的同类故障修复记录见[OAuth 密钥修复](../acceptance/evidence/lfs/2026-12-06-oauth-secret-fix/README.md)。
+
 上传页使用 `Referrer-Policy: same-origin`，使浏览器的同源 HTML 表单提交保留可校验的 `Origin`；其他 Office 接口继续使用 `no-referrer`。这不会替代 CSRF Token：POST 必须同时具备服务端会话、匹配的 Token 和准确同源 `Origin`，缺少任一项仍返回 403。
 
 仓库文件页对 JPG、JPEG、PNG、GIF、WEBP、BMP 使用当前不可变提交的 `/media` 地址显示图片，并提供缩放、90° 旋转、适应窗口和打开原图。该查看器只在浏览器中改变显示效果，不修改或重新编码仓库文件；SVG 暂不进入此查看器，避免把可执行内容当作普通照片嵌入。
